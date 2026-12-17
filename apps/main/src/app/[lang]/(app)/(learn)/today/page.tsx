@@ -1,4 +1,7 @@
-import { LazyStartClient } from "@/app/[lang]/(app)/(onboarding)/start/lazy-start-client";
+import {
+  LazyStartClient,
+  LazyStartClientOnRead,
+} from "@/app/[lang]/(app)/(onboarding)/start/lazy-start-client";
 import { DRAFT_PARAM } from "@/app/[lang]/(app)/(onboarding)/start/start-params";
 import { loadStartView } from "@/app/[lang]/(app)/(onboarding)/start/start-view";
 import { LessonPlayerPreload } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
@@ -120,9 +123,10 @@ async function TodayFirstGoal({
 
   const history = places && (places.lessons || places.readyMistakes > 0);
   const { allowance, canAttach, draft, goalLimit, needsAccount } = start;
+  const Client = draft?.status === "understood" ? LazyStartClientOnRead : LazyStartClient;
 
   return (
-    <LazyStartClient
+    <Client
       allowance={allowance}
       canAttach={canAttach}
       defaultGoal=""

@@ -52,9 +52,16 @@ export function toDraftState({
   return { draft, kind: "draft", sentAt };
 }
 
-export function getScreenKey(state: StartState): string {
+/** A read whose screen hasn't loaded still shows the wait. */
+export function getScreenKey({
+  readShown,
+  state,
+}: {
+  readShown: boolean;
+  state: StartState;
+}): string {
   if (state.kind === "draft") {
-    return state.draft.status === "understood" ? `${state.draft.id}:read` : "wait";
+    return readShown && state.draft.status === "understood" ? `${state.draft.id}:read` : "wait";
   }
 
   return state.kind === "sending" ? "wait" : state.kind;

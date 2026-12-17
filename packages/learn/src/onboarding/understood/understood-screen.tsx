@@ -11,8 +11,8 @@ import { useRef, useState, useTransition } from "react";
 import { CreateAccountLink } from "../../_components/create-account-link";
 import { EnterButton } from "../../_components/enter-button";
 import { GateWords, SubscribeGate } from "../../_components/subscribe-gate";
+import { GoalActions, GoalErrorMessage } from "../entry/goal-error";
 import { GoalLimitBar } from "../entry/goal-limit-notice";
-import { GoalActions, GoalErrorMessage } from "../entry/goal-outcomes";
 import { type GoalError } from "../goal-errors";
 import { type GoalLimit } from "../onboarding-actions";
 import {

@@ -1,15 +1,10 @@
 "use client";
 
-import { cn } from "@zoonk/ui/lib/utils";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { BellIcon, GuitarIcon, HandHeartIcon, LightbulbIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useLimitText } from "../../_components/comes-back-words";
-import { useLiveLimit } from "../../_components/help-limit-notice";
 import { ChangeSaveError } from "../../_components/save-error";
-import { SignUpMainLink } from "../../_components/subscribe-gate";
 import { useSentenceSpace } from "../../_utils/locale";
-import { useHeldSlot } from "../../_utils/use-held-slot";
 import { type GoalError } from "../goal-errors";
 import { type WaitlistOutcome } from "../onboarding-actions";
 import {
@@ -21,77 +16,10 @@ import {
   OnboardingSecondaryButton,
   OnboardingTitle,
 } from "../onboarding-frame";
-import { GoalLimitNotice, isPlusGoalLimit } from "./goal-limit-notice";
-
-const BUBBLE_CLASS =
-  "bg-muted self-end rounded-xl rounded-br-sm px-3.5 py-2.5 text-reading leading-relaxed whitespace-pre-wrap";
+import { GoalActions, GoalErrorMessage } from "./goal-error";
+import { TypedGoal } from "./typed-goal";
 
 export const OUTCOME_ICON_CLASS = "text-muted-foreground flex [&_svg]:size-6";
-
-/** What starting a goal couldn't do. The way on (an account to create) is `GoalActions`' or the alert's. */
-export function GoalErrorMessage({ error }: { error: GoalError | null }) {
-  const message = useLimitText(error?.message);
-  const limit = useLiveLimit(error?.limit ?? null);
-
-  if (!error || (error.limit && !limit)) {
-    return null;
-  }
-
-  if (error.limit && isPlusGoalLimit(error.limit.reason)) {
-    return (
-      <div role="alert">
-        <GoalLimitNotice limit={error.limit} />
-      </div>
-    );
-  }
-
-  return error.needsAccount ? (
-    <p className={cn("text-muted-foreground text-sm", message.hidden && "invisible")} role="alert">
-      {message.text}
-    </p>
-  ) : (
-    <ChangeSaveError className={cn(message.hidden && "invisible")}>{message.text}</ChangeSaveError>
-  );
-}
-
-/** For a screen with no bar: the message with its way on under it. */
-export function GoalErrorAlert({
-  error,
-  signUpHref,
-}: {
-  error: GoalError | null;
-  signUpHref: string;
-}) {
-  const slot = useHeldSlot<HTMLDivElement>(useLiveLimit(error?.limit ?? null) !== null);
-
-  return (
-    <div className="flex flex-col gap-4 [&:not([data-held]):empty]:hidden" ref={slot}>
-      <GoalErrorMessage error={error} />
-      {error?.needsAccount && <SignUpMainLink href={signUpHref} />}
-    </div>
-  );
-}
-
-/** A goal screen's bar: creating an account takes its actions' place when the goal needs one. */
-export function GoalActions({
-  children,
-  error,
-  signUpHref,
-}: {
-  children: React.ReactNode;
-  error: GoalError | null;
-  signUpHref: string;
-}) {
-  return (
-    <OnboardingActions>
-      {error?.needsAccount ? <SignUpMainLink href={signUpHref} /> : children}
-    </OnboardingActions>
-  );
-}
-
-export function TypedGoal({ goal }: { goal: string }) {
-  return <p className={BUBBLE_CLASS}>{goal}</p>;
-}
 
 /**
  * Right after sending it opens by itself (`isStarting`); coming back later it waits for a tap,

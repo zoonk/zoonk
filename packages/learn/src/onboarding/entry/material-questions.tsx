@@ -33,7 +33,7 @@ import {
   OnboardingTitle,
 } from "../onboarding-frame";
 import { GOAL_PANEL_CLASS } from "./goal-field";
-import { TypedGoal } from "./goal-outcomes";
+import { TypedGoal } from "./typed-goal";
 
 const READ_CHECK_MS = 3000;
 
