@@ -433,10 +433,10 @@
         <item quantity="one">%d question</item>
         <item quantity="other">%d questions</item>
     </plurals>
-    <!-- The setup questions and the level test tailoring the plan asks, as one fact in a line such as "3 questions and a level test · about 5 min". -->
+    <!-- The setup questions and the level test tailoring the plan asks, as one fact in a line such as "3 questions, a level test · about 5 min". -->
     <plurals name="onboarding_choice_questions_and_test">
-        <item quantity="one">%d question and a level test</item>
-        <item quantity="other">%d questions and a level test</item>
+        <item quantity="one">%d question, a level test</item>
+        <item quantity="other">%d questions, a level test</item>
     </plurals>
     <!-- Tailoring the plan asks only the level test, as one fact in a line such as "A level test · about 5 min". -->
     <string name="onboarding_choice_level_test">A level test</string>
