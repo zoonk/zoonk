@@ -26,6 +26,7 @@ import com.zoonk.android.feature.wait.TryLessonRow
 import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.feature.wait.WaitLessons
 import com.zoonk.android.feature.wait.WaitNotice
+import com.zoonk.android.feature.wait.WaitStop
 import com.zoonk.android.feature.wait.pressGuard
 import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.ui.components.Button
@@ -44,6 +45,8 @@ internal data class SetupWaitContext(
     val firstLesson: GenerationFirstLesson? = null,
     val onStartLesson: ((String) -> Unit)? = null,
     val lessons: TryLessons? = null,
+    /** Lesson 1's own stop: its run's, or its reads' lost connection, whose Reconnect only reads again. */
+    val lessonStop: WaitStop? = null,
 )
 
 internal val LocalSetupWait = compositionLocalOf { SetupWaitContext() }

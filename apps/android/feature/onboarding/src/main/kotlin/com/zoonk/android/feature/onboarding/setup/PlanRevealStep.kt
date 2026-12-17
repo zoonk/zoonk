@@ -66,13 +66,14 @@ internal fun ColumnScope.PlanRevealStep(
 
         else -> {
             val followed = run.withPoll(poll.stopped)
-            val stop =
+            val planStop =
                 if (plan?.ready == true) {
                     run.stoppedBy(pollFailed = poll.stopped)?.let { WaitStop(it, if (poll.stopped) poll::restart else onRetryRun) }
                 } else {
                     followed.stop(if (poll.stopped) poll::restart else onRetryRun)
                 }
-            val wait = setupWait(LocalSetupWait.current.firstLesson, plan?.ready == true, readingNotice, stop, tailor)
+            val context = LocalSetupWait.current
+            val wait = setupWait(context.firstLesson, plan?.ready == true, readingNotice, planStop ?: context.lessonStop, tailor)
             PlanWait(
                 wait,
                 followed,

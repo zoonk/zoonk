@@ -408,7 +408,7 @@ private fun ColumnScope.SetupStep(
 
     CompositionLocalProvider(
         LocalPlanStart provides planStart,
-        LocalSetupWait provides SetupWaitContext(goalId, view.goal.kind, firstLesson, startLesson, lessons),
+        LocalSetupWait provides SetupWaitContext(goalId, view.goal.kind, firstLesson, startLesson, lessons, lessonOne.stop),
         LocalQuestionWait provides questionWait,
         LocalOnboardingAnnounce provides announce,
     ) {
