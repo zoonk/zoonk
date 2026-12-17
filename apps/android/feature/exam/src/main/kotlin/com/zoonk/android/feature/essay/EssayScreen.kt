@@ -165,7 +165,7 @@ fun EssayScreen(
     val loaded by app.essays.essays[blockId].collectShown()
     when (val read = loaded) {
         is LoadState.Loaded -> {
-            EssayLoaded(read.value, signedIn, app, navigator)
+            EssayLoaded(read.value, signedIn, app, navigator, route.rewriteAdmissionId)
         }
 
         is LoadState.Failed -> {
@@ -463,6 +463,7 @@ private fun EssayLoaded(
     signedIn: AuthenticatedSession,
     app: AppContainer,
     navigator: AppNavigator,
+    rewriteAdmissionId: String?,
 ) {
     val viewModel =
         viewModel(key = "essay:${essay.blockId}:${signedIn.localId}") {
@@ -475,6 +476,7 @@ private fun EssayLoaded(
                 app.scope,
                 app.networkAvailable,
                 app.timeSource,
+                rewriteAdmissionId,
             )
         }
     val ui by viewModel.ui.collectAsStateWithLifecycle()
@@ -908,13 +910,14 @@ internal fun WritingResultScreen(
                             } else {
                                 OutlinedButton(
                                     busy = finishing,
+                                    enabled = !ui.rewriting,
                                     onClick = viewModel::finish,
                                     leadingIcon = if (ui.unsent != null) ({ ButtonIcon(R.drawable.ic_skip_next) }) else null,
                                 ) {
                                     Text(stringResource(if (ui.unsent != null) R.string.essay_skip_rewrite else R.string.essay_continue))
                                 }
                             }
-                            RewriteButton(ui.rewriteIssue, navigator, width, ui.rewriting, !ui.finished, viewModel::rewrite)
+                            RewriteButton(ui.rewriteIssue, navigator, width, ui.rewriting, !finishing && !ui.finished, viewModel::rewrite)
                         }
                     }
                 }
@@ -1135,7 +1138,7 @@ private fun RewriteButton(
     onRewrite: () -> Unit,
 ) {
     if (issue == RewriteIssue.SignUpRequired) {
-        Button(onClick = { navigator.open(AppRoute.Login) }, modifier = modifier) {
+        Button(onClick = { navigator.open(AppRoute.Login) }, modifier = modifier, enabled = enabled) {
             Text(stringResource(R.string.limit_create_account))
         }
     } else {
@@ -1165,10 +1168,24 @@ private class RewriteViewModel : ViewModel() {
         viewModelScope.launch {
             val result = store.rewrite(answer, blockId)
             when (val start = (result as? MutationResult.Done)?.value) {
-                is WritingStartAnswer.Ready -> leaving.send(started, AppRoute.Essay(blockId.toString()))
-                is WritingStartAnswer.LimitReached -> refused.send(started, start)
-                WritingStartAnswer.SignUpRequired -> issue.send(started, RewriteIssue.SignUpRequired)
-                else -> if (result !is MutationResult.Obsolete) issue.send(started, RewriteIssue.Failed)
+                is WritingStartAnswer.Ready -> {
+                    leaving.send(
+                        started,
+                        AppRoute.Essay(blockId.toString(), rewriteAdmissionId = start.admissionId.toString()),
+                    )
+                }
+
+                is WritingStartAnswer.LimitReached -> {
+                    refused.send(started, start)
+                }
+
+                WritingStartAnswer.SignUpRequired -> {
+                    issue.send(started, RewriteIssue.SignUpRequired)
+                }
+
+                else -> {
+                    if (result !is MutationResult.Obsolete) issue.send(started, RewriteIssue.Failed)
+                }
             }
             busy = false
         }

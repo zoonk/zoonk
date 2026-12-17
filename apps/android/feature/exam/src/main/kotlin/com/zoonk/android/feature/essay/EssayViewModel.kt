@@ -104,6 +104,7 @@ class EssayViewModel(
     private val scope: CoroutineScope,
     networkAvailable: Flow<Unit> = emptyFlow(),
     private val clock: TimeSource = TimeSource.Monotonic,
+    private val rewriteAdmissionId: String? = null,
 ) : ViewModel() {
     private val mutableUi = MutableStateFlow(EssayUi())
     val ui: StateFlow<EssayUi> = mutableUi.asStateFlow()
@@ -257,7 +258,7 @@ class EssayViewModel(
     fun rewrite() {
         val ui = mutableUi.value
         val latest = ui.latest ?: return
-        if (ui.rewriting || ui.finished || (ui.closed && ui.unsent == null)) return
+        if (ui.rewriting || ui.finishing || ui.finished || (ui.closed && ui.unsent == null)) return
         mutableUi.update { it.copy(rewriting = true, rewriteIssue = null) }
 
         viewModelScope.launch {
@@ -299,7 +300,8 @@ class EssayViewModel(
 
     /** Every answer still being graded is recorded first, so the block counts it. */
     fun finish() {
-        if (mutableUi.value.finishing || leaving.value != null) return
+        val ui = mutableUi.value
+        if (ui.finishing || ui.rewriting || ui.mode == WritingMode.Write || leaving.value != null) return
         val started = visit.number
         mutableUi.update { it.copy(finishing = true) }
         viewModelScope.launch {
@@ -374,7 +376,12 @@ class EssayViewModel(
                     field = TextFieldState(start.text),
                     unsent = unsent,
                     conflict = (start as? DraftStart.Conflict)?.saved,
-                    mode = if (graded) WritingMode.Result else WritingMode.Question,
+                    mode =
+                        when {
+                            graded -> WritingMode.Result
+                            draft != null && draft.admissionId.toString() == rewriteAdmissionId -> WritingMode.Write
+                            else -> WritingMode.Question
+                        },
                     readClosed = essay.writingClosed,
                 )
             }

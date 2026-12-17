@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.essay
 
 import com.zoonk.android.data.ANA
+import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
@@ -202,12 +203,17 @@ internal class FakeEssayApi(
         return grade(input)
     }
 
+    var finishes = 0
+
     override suspend fun finish(
         session: AuthenticatedSession,
         sessionId: UUID,
         blockId: UUID,
         timeZone: String,
-    ): StudyBlockCompletion = error("Not used")
+    ): StudyBlockCompletion {
+        finishes++
+        throw ApiException(ApiError.Network)
+    }
 
     override suspend fun attempt(
         session: AuthenticatedSession,

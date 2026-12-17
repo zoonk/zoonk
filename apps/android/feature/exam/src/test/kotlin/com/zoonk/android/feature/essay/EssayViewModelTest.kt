@@ -753,6 +753,28 @@ class EssayViewModelTest {
         }
 
     @Test
+    fun finishingAndRewritingCannotBothStartBeforeTheBarUpdates() =
+        runTest(dispatcher) {
+            val read = essay(graded = listOf(LEVELS_RESULT))
+            val continuing = FakeEssayApi(read)
+            val first = opened(continuing)
+            first.finish()
+            first.rewrite()
+            advanceUntilIdle()
+            assertEquals(1, continuing.finishes)
+            assertTrue(continuing.started.isEmpty())
+
+            val rewriting = FakeEssayApi(read)
+            val second = opened(rewriting)
+            second.rewrite()
+            second.finish()
+            advanceUntilIdle()
+            assertEquals(1, rewriting.started.size)
+            assertEquals(0, rewriting.finishes)
+            assertEquals(WritingMode.Write, second.ui.value.mode)
+        }
+
+    @Test
     fun anAdmittedRewriteStartsFromTheGradedText() =
         runTest(dispatcher) {
             val api = FakeEssayApi(essay(graded = listOf(LEVELS_RESULT)))
