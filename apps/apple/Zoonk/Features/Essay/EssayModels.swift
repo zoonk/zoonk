@@ -22,11 +22,6 @@ struct WritingPrompt: Hashable, Decodable, Sendable {
     case publishedStandard
   }
 
-  enum Unit: String, Decodable, Sendable {
-    case answer
-    case drill
-  }
-
   struct Criterion: Hashable, Decodable, Sendable, Identifiable {
     var id: String
     var name: String
@@ -71,7 +66,6 @@ struct WritingPrompt: Hashable, Decodable, Sendable {
   var points: Double?
   var taskKey: String
   var title: String
-  var unit: Unit
 }
 
 /// How long the task takes: the notice's clock, an estimate, the learner's own pace, or practice
@@ -399,7 +393,6 @@ enum WritingStart: Hashable, Sendable {
     var number: Int?
     var points: Double?
     var total: Int?
-    var unit: WritingPrompt.Unit?
 
     /// Its place in the written test, which names it; nil from older servers.
     var writingTask: WritingTaskName? {
@@ -410,8 +403,7 @@ enum WritingStart: Hashable, Sendable {
   }
 
   case ready(admissionId: String)
-  /// `unit` names what's being written, so a drill's wait says so.
-  case writing(generationId: String, unit: WritingPrompt.Unit?)
+  case writing(generationId: String)
   case limitReached(returnsOn: String, task: Task?)
   case signUpRequired
   /// A notice read again removed the task: nothing was admitted or written.

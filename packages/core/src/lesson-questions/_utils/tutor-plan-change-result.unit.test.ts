@@ -29,7 +29,7 @@ function propose(effect: PlanChangeView["effect"]) {
   return toPlanChangeModelResult({
     cautions: [],
     change: { ...CHANGE, effect },
-    leftOut: [],
+    entries: [{ kind: "focusAreas", result: "included" }],
     replaced: [],
     status: "proposed",
   });
@@ -41,7 +41,7 @@ describe(toPlanChangeModelResult, () => {
       cautions: [],
       changes: "more depth for Biologia, Língua Inglesa",
       effect: { lessonCount: { count: 2, kind: "more" }, topics: ["Genética"] },
-      leftOut: [],
+      entries: [{ kind: "focusAreas", result: "included" }],
       officialExamDate: null,
       status: "proposed",
     });

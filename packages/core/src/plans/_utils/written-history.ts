@@ -41,7 +41,7 @@ export function writtenHistory(samples: readonly WrittenSample[]) {
   }
 
   return history.toReversed().map(({ first, versions }) => {
-    const { taskKey, title, unit } = first.prompt;
+    const { taskKey, title } = first.prompt;
     const latest = [...versions.values()].at(-1) ?? first;
     const [firstResult, latestResult] = [versionResult(first), versionResult(latest)];
     const comparable = (firstResult.range === null) === (latestResult.range === null);
@@ -53,7 +53,6 @@ export function writtenHistory(samples: readonly WrittenSample[]) {
       ...(versions.size > 1 && comparable && { latestRewrite: latestResult }),
       taskKey,
       title,
-      unit,
     };
   });
 }

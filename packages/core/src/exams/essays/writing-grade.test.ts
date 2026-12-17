@@ -25,7 +25,7 @@ import { type WritingCalibration, writingCalibrationSchema } from "./_utils/writ
 import savedCalibration from "./_utils/writing-calibration-data.json";
 import { applyWritingArithmetic, buildWritingFeedback } from "./_utils/writing-feedback";
 import { createWritingQuoteLookup } from "./_utils/writing-quotes";
-import { getWritingTaskBasis, matchesWritingTaskBasis } from "./_utils/writing-task-basis";
+import { matchesWritingTaskBasis } from "./_utils/writing-task-basis";
 import { essaySubmissionInputSchema } from "./essay-contract";
 import { MAX_ESSAY_CHARACTERS, MAX_WRITING_MS } from "./essay-limits";
 import { getWritingAttempt } from "./get-writing-attempt";
@@ -100,7 +100,6 @@ const basis = writtenItemSchema.parse({
   points: 0.75,
   taskKey: "question-a",
   title: "A question",
-  unit: "answer",
 });
 
 const evidence: WritingEvidence = {
@@ -714,23 +713,6 @@ describe("writing grades", () => {
     await expect(gradeWriting(inPortuguese)).resolves.toMatchObject({ errors: [{ kind: "" }] });
   });
 
-  it("honors the issued drill's shorter word floor", async () => {
-    mockEvidence();
-    vi.mocked(gradeWritingEvidence).mockClear();
-
-    await expect(
-      gradeWriting({ content, language: "pt", previousNextSteps: [], text: "Claim" }),
-    ).resolves.toMatchObject({ nextStep: { kind: "short", text: "", title: null } });
-
-    expect(gradeWritingEvidence).not.toHaveBeenCalled();
-
-    const drill = { ...content, writing: { ...basis, minimumWords: 1, unit: "drill" as const } };
-
-    await gradeWriting({ content: drill, language: "en", previousNextSteps: [], text: "Claim" });
-
-    expect(gradeWritingEvidence).toHaveBeenCalledOnce();
-  });
-
   it("tells an answer too short to grade that its signature scores zero", async () => {
     vi.mocked(gradeWritingEvidence).mockClear();
 
@@ -784,11 +766,10 @@ describe("writing grades", () => {
   });
 });
 
-const rounded = (rounding: { mode: "down" | "nearest"; step: number; text: string }) =>
-  getWritingTaskBasis({
-    ...basis,
-    grading: { ...basis.grading, rounding: { citation, stage: "total", ...rounding } },
-  });
+const rounded = (rounding: { mode: "down" | "nearest"; step: number; text: string }) => ({
+  ...basis,
+  grading: { ...basis.grading, rounding: { citation, stage: "total" as const, ...rounding } },
+});
 
 const mean = (weights: readonly number[]) => ({
   ...basis,
@@ -810,11 +791,7 @@ const mean = (weights: readonly number[]) => ({
   points: 10,
 });
 
-// The basis a weighted mean's drill was issued with before its weights were part of it.
-const ISSUED_MEAN_BASIS =
-  '[30,10,{"criteria":[10,10],"language":null,"rounding":null,"zeroing":[],"combination":{"method":"mean","step":null}}]';
-
-describe(getWritingTaskBasis, () => {
+describe(matchesWritingTaskBasis, () => {
   it("keeps cosmetic changes out of the task compatibility key", () => {
     const revised = {
       ...basis,
@@ -830,41 +807,29 @@ describe(getWritingTaskBasis, () => {
       minimumWords: basis.minimumWords + 10,
     };
 
-    const prompt = { ...basis, taskBasis: getWritingTaskBasis(basis) };
+    expect(matchesWritingTaskBasis({ prompt: basis, task: revised })).toBe(true);
+    expect(matchesWritingTaskBasis({ prompt: basis, task: { ...revised, lines: 40 } })).toBe(false);
 
-    expect(matchesWritingTaskBasis({ prompt, task: revised })).toBe(true);
-    expect(matchesWritingTaskBasis({ prompt, task: { ...revised, lines: 40 } })).toBe(false);
-
-    expect(getWritingTaskBasis({ ...revised, points: 10 })).not.toBe(getWritingTaskBasis(basis));
+    expect(matchesWritingTaskBasis({ prompt: basis, task: { ...revised, points: 10 } })).toBe(
+      false,
+    );
 
     expect(isNumericWritingRubric(revised)).toBe(false);
   });
 
   it("tells apart a weighted mean's weights, which move its marks", () => {
-    expect(getWritingTaskBasis(mean([1, 3]))).not.toBe(getWritingTaskBasis(mean([1, 1])));
-    expect(getWritingTaskBasis(mean([1, 1]))).toBe(ISSUED_MEAN_BASIS);
-  });
-
-  it("keeps matching a basis stored in today's shape", () => {
-    const prompt = { ...mean([1, 1]), taskBasis: ISSUED_MEAN_BASIS };
-
-    expect(matchesWritingTaskBasis({ prompt, task: mean([1, 1]) })).toBe(true);
-    expect(matchesWritingTaskBasis({ prompt, task: mean([1, 3]) })).toBe(false);
-  });
-
-  it("reads an earlier drill's weights from the sheet it was issued with", () => {
-    const prompt = { ...mean([1, 3]), taskBasis: ISSUED_MEAN_BASIS };
-
-    expect(matchesWritingTaskBasis({ prompt, task: mean([1, 3]) })).toBe(true);
-    expect(matchesWritingTaskBasis({ prompt, task: mean([1, 1]) })).toBe(false);
+    expect(matchesWritingTaskBasis({ prompt: mean([1, 3]), task: mean([1, 1]) })).toBe(false);
   });
 
   it("fingerprints the rounding rule by its numbers, not its wording", () => {
     const two = { mode: "nearest", step: 0.01, text: "Round to two places." } as const;
 
-    expect(rounded(two)).toBe(rounded({ ...two, text: "Rounded to 2 decimal places." }));
-    expect(rounded({ ...two, mode: "down" })).not.toBe(rounded(two));
-    expect(rounded({ ...two, step: 0.001 })).not.toBe(rounded(two));
+    const matches = (other: Parameters<typeof rounded>[0]) =>
+      matchesWritingTaskBasis({ prompt: rounded(two), task: rounded(other) });
+
+    expect(matches({ ...two, text: "Rounded to 2 decimal places." })).toBe(true);
+    expect(matches({ ...two, mode: "down" })).toBe(false);
+    expect(matches({ ...two, step: 0.001 })).toBe(false);
   });
 });
 
@@ -963,7 +928,7 @@ describe(recordEssayGrade, () => {
       kind: "produce",
       payload: {
         itemIds: [item.id],
-        writing: { admissionId, draft: null, taskKey: basis.taskKey, unit: basis.unit },
+        writing: { admissionId, draft: null, taskKey: basis.taskKey },
       },
       sessionId: session.id,
       status: "active",

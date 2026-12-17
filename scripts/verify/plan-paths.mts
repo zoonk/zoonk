@@ -133,6 +133,10 @@ function nativeChecks(paths: string[]): PlannedCheck[] {
   const android = contract || built.some((path) => path.startsWith("apps/android/"));
   const apple = contract || built.some((path) => path.startsWith("apps/apple/"));
 
+  const appleScreens = paths.some((path) =>
+    /^apps\/apple\/Zoonk(?:Tests)?\/.*\.swift$/u.test(path),
+  );
+
   const changed = (app: string) =>
     contract ? "the API contract changed" : `the ${app} app changed`;
 
@@ -155,6 +159,19 @@ function nativeChecks(paths: string[]): PlannedCheck[] {
             "pnpm apple:check",
             `${changed("Apple")}: formatting, translations, String Catalogs and the Mac unit tests`,
             { needs: ["Xcode"] },
+          ),
+        ]
+      : []),
+    ...(appleScreens
+      ? [
+          check(
+            "apple:iphone",
+            "make -C apps/apple test",
+            "the tests that read a screen as VoiceOver does (a board keeping its place, what a page says) skip on Mac, and no check on GitHub runs them",
+            {
+              needs: ["Xcode", "a free iPhone simulator, which `make test` leases"],
+              stage: "ready",
+            },
           ),
         ]
       : []),

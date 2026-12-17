@@ -373,15 +373,16 @@ private fun TurnView(
             Answer(turn, vm, state, routes, others, answerWords(inPanel))
         }
         if (turn.showsCards) {
-            val change = turn.planChange
-            if (change != null && vm.goalId != null) {
-                CompositionLocalProvider(LocalTutorActionFilled provides (latestOffer && !turn.hasToolOffer)) {
+            val change = turn.planChange?.takeIf { vm.goalId != null }
+            val asksPlanChange = change != null && change.id == liveProposal
+            if (change != null) {
+                CompositionLocalProvider(LocalTutorActionFilled provides latestOffer) {
                     TutorPlanChange(
                         change = change,
                         deciding = change.id in state.decidingChanges,
                         failed = change.id in state.failedDecisions,
                         repriced = change.id in state.repricedChanges,
-                        live = change.id == liveProposal,
+                        live = asksPlanChange,
                         lessonId =
                             when (val scope = vm.scope) {
                                 is TutorScope.Lesson -> scope.lessonId
@@ -395,7 +396,7 @@ private fun TurnView(
             }
             turn.toolOffer?.let { offer ->
                 val (save, apply) = offerWrite(vm, turn.id, offer, currentLocale().language)
-                CompositionLocalProvider(LocalTutorActionFilled provides latestOffer) {
+                CompositionLocalProvider(LocalTutorActionFilled provides (latestOffer && !asksPlanChange)) {
                     TutorOffer(offer, routes, save, apply, goalError = vm.goalNotice?.takeIf { it.turnId == turn.id }?.error)
                 }
             }

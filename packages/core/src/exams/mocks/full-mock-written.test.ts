@@ -145,7 +145,6 @@ async function setup({ objectiveCount = 0, plus = true, shortOnly = false, struc
           points: taskKey === "short" ? 30 : 70,
           taskKey,
           title: `Topic for ${taskKey}`,
-          unit: "answer",
         },
       },
       examBlueprintId: blueprint.id,
@@ -376,9 +375,7 @@ describe("written mock sittings", () => {
           later: false,
           quickFormat: "multipleChoice",
           writes: [],
-          writing: [
-            { count: 1, goalId: goal.id, taskKey: "long", unit: "answer", userId: user.id },
-          ],
+          writing: [{ count: 1, goalId: goal.id, taskKey: "long", userId: user.id }],
         },
       ],
       urgentShort: true,
@@ -683,9 +680,7 @@ describe("written mock sittings", () => {
         writtenPractice: {
           subjects: [
             {
-              answers: [
-                { range: null, taskKey: "short", title: "Topic for short", unit: "answer" },
-              ],
+              answers: [{ range: null, taskKey: "short", title: "Topic for short" }],
               minutes: 210,
               points: { standing: "unmeasured" },
               questions: 2,
@@ -721,7 +716,7 @@ describe("written mock sittings", () => {
             userId: user.id,
           }),
           loadWrittenSamples({
-            scope: { examBlueprintId: goal.examBlueprintId, firstDraft: true, wholeAnswers: true },
+            scope: { examBlueprintId: goal.examBlueprintId, firstDraft: true },
             userId: user.id,
           }),
           view(id),
@@ -778,7 +773,7 @@ describe("written mock sittings", () => {
           ...gradedContent,
           context: "Revised context",
           question: "Revised question",
-          writing: { ...gradedContent.writing, title: "Updated prompt", unit: "drill" },
+          writing: { ...gradedContent.writing, title: "Updated prompt" },
         },
         examBlueprintId: null,
       },

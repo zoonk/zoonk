@@ -7,18 +7,18 @@ import { redirect, useRouter } from "@/i18n/navigation";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
 import { useLessonPlayerHref } from "@/lib/lessons/use-lesson-player-href";
-import { type ShownStop } from "@/lib/session/read-stop-skip";
+import { type GoalShownStop } from "@/lib/session/read-stop-skip";
 import { forgetHandedStory, readHandedStory } from "@/lib/session/story-handoff";
 import { sendStudyAnswer } from "@/lib/session/study-answer-request";
 import { finishStudyBlockAction } from "@/lib/session/study-session-actions";
 import { useContinueStudy } from "@/lib/session/use-study-navigation";
 import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
-import { type GoalStop } from "@zoonk/core/sets/set-contract";
+import { type GoalNext, type GoalStop } from "@zoonk/core/sets/set-contract";
 import { useStopTitle } from "@zoonk/learn/_components/stop-copy";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { QuestionBlock } from "@zoonk/learn/session/question-block/question-block";
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
-import { type GoalNextSet } from "@zoonk/learn/session/set-stops";
+import { type ShownStop } from "@zoonk/learn/session/set-stops";
 import { GoalStory } from "@zoonk/learn/session/story/session-story";
 import { type StoryEnd } from "@zoonk/learn/session/story/story";
 import { useCanSayIt } from "@zoonk/player/lesson/can-say-it";
@@ -36,7 +36,7 @@ export function SessionBlockClient({
   tutor,
 }: {
   detail: StudyBlockDetail;
-  offer: ShownStop | null;
+  offer: GoalShownStop | null;
   sessionId: string;
   /** The stop these questions are; null for questions outside the goal's set. */
   stop: GoalStop | null;
@@ -93,7 +93,7 @@ function useHandedStory(storyId: string | null): CompletionStory | null {
   return story;
 }
 
-type UpNextProps = Omit<ComponentProps<typeof GoalUpNext>, "goalId" | "next" | "stop" | "story">;
+type UpNextProps = Omit<ComponentProps<typeof GoalUpNext>, "goalId" | "next" | "shown" | "story">;
 
 /**
  * Up next for a goal. A story a tap handed over (`storyId`) plays before it, and the story of the
@@ -105,7 +105,7 @@ export function SessionNextClient({
   goalId,
   next,
   readback = null,
-  stop,
+  shown,
   storyId,
   ...facts
 }: UpNextProps & {
@@ -113,7 +113,7 @@ export function SessionNextClient({
   goalId: string;
   readback?: CompletionStory | null;
   storyId: string | null;
-} & ({ next: GoalNextSet; stop: GoalStop } | { next?: undefined; stop?: undefined })) {
+} & ({ next: GoalNext; shown: ShownStop } | { next?: undefined; shown?: undefined })) {
   const router = useRouter();
   const locale = useAppLocale();
   const handed = useHandedStory(storyId);
@@ -131,7 +131,7 @@ export function SessionNextClient({
 
   const upNext = next
     ? (end: StoryEnd | null) => (
-        <GoalUpNext {...facts} goalId={goalId} next={next} rereads stop={stop} story={end} />
+        <GoalUpNext {...facts} goalId={goalId} next={next} rereads shown={shown} story={end} />
       )
     : undefined;
 

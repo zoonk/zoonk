@@ -1,6 +1,5 @@
 "use client";
 
-import { type WritingPrompt } from "@zoonk/core/exams/essays/writing-contract";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -24,7 +23,6 @@ export function ResultActions({
   refused,
   rewriting,
   step,
-  unit,
   unsent,
 }: {
   closed: boolean;
@@ -34,13 +32,10 @@ export function ResultActions({
   refused: RefusedRewrite | null;
   rewriting: boolean;
   step: NextStep["kind"];
-  unit: WritingPrompt["unit"];
   unsent: boolean;
 }) {
   const t = useExtracted();
   const ungraded = step === "short" || step === "zero";
-  const complete = step === "done" || step === "corrections";
-  const onlyContinues = complete || (unit === "answer" && !ungraded);
 
   if (closed) {
     return unsent ? (
@@ -58,7 +53,7 @@ export function ResultActions({
     );
   }
 
-  if (!unsent && onlyContinues) {
+  if (!unsent && !ungraded) {
     return (
       <TaskMainButton busy={finishing.pending} onClick={() => void finishing.finish()}>
         {t("Continue")}

@@ -206,6 +206,23 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      'export const A = <p>{t("Start free, no account needed.")}</p>;',
+      'export const B = <GoalTree note={t("Start free, no account needed.")} />;',
+    ],
+    good: [
+      "export const A = <p><StartFreeNote /></p>;",
+      'export const B = t("We build your plan. Start free, no account needed.");',
+    ],
+    rule: "one-start-note",
+    skipped: {
+      "(onboarding)/start/course/[courseId]/page.tsx":
+        'export const A = t("Start free, no account needed.");',
+      "components/public/start-free-note.tsx":
+        'export const A = t("Start free, no account needed.");',
+    },
+  },
+  {
+    bad: [
       "export const A = <Stage><StageObject /><StageObject /><StageTitle /></Stage>;",
       "export const B = <><StageObject /><StageTitle /><StageTitle /></>;",
       "export const C = <Stage><StageTitle /><StageLabel /><StageReadouts /></Stage>;",

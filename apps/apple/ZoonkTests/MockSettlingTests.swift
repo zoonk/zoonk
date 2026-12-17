@@ -109,11 +109,12 @@ final class MockSettlingTests: XCTestCase {
     let (run, window) = try await showResult(transport)
 
     try await activate("Continue", in: window)
+    // SwiftUI can draw the bar's answers a pass before a new step's list fills its rows.
     try await waitForTestCondition("The offer didn't wait unpressable: \(spoken(in: window))") {
-      self.waitsUnpressable("Skip them", in: window)
+      self.spoken(in: window).contains("Your preparation")
+        && self.waitsUnpressable("Skip them", in: window)
         && self.waitsUnpressable("Keep them", in: window)
     }
-    XCTAssertTrue(spoken(in: window).contains("Your preparation"))
     XCTAssertFalse(spoken(in: window).contains("Continue"), "A Continue stood in for the offer")
 
     await run.follow()
@@ -189,7 +190,8 @@ final class MockSettlingTests: XCTestCase {
   ) async throws -> (MockRun, UIWindow) {
     let dependencies = AppDependencies.hosted(transport: transport)
     let run = MockRun(
-      store: dependencies.examStore, blockId: SettlingTransport.blockId, pace: Self.pace)
+      store: dependencies.examStore, blockId: SettlingTransport.blockId, defaults: ownDefaults(),
+      pace: Self.pace)
     await run.mock.load()
     let window = try show(
       SettlingResult(run: run, presented: presented)
@@ -208,7 +210,8 @@ final class MockSettlingTests: XCTestCase {
         clients: APIClientFactory(
           baseURL: URL(string: "https://api.zoonk.test")!, transport: transport)),
       cache: AppCache(session: .preview(account: .settlingFixture)))
-    let run = MockRun(store: store, blockId: SettlingTransport.blockId, pace: Self.pace)
+    let run = MockRun(
+      store: store, blockId: SettlingTransport.blockId, defaults: ownDefaults(), pace: Self.pace)
     await run.mock.load()
     run.adopt(try XCTUnwrap(run.view))
     return run

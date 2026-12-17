@@ -10,6 +10,7 @@ import { readAlignment, webCapture } from "../alignment-probe.mts";
 import { alignmentLines, summaryLine } from "../alignment-summary.mts";
 import { WEB_TABLE } from "../alignment-table.mts";
 import { evaluateFile } from "../alignment.mts";
+import { waitForNetworkIdle, watchNetwork } from "../network-quiet.mts";
 import { installPageHelpers } from "../page-helpers.mts";
 import { launchCaptureBrowser, screenshot } from "../screenshot.mts";
 import { signIn } from "../sign-in.mts";
@@ -44,6 +45,8 @@ const mailboxUrl = getMailboxCaptureUrl(
 );
 
 const SETTLE_MS = 1200;
+
+const CAPTURE_IDLE_MS = 30_000;
 
 /** A fresh learner for each set of prerequisites, so one scenario's taps never reach another. */
 function makePersona(
@@ -187,7 +190,13 @@ async function capture(
 
     await installFailure({ failure: scenario.failure, page });
 
-    await page.goto(path, { waitUntil: "networkidle" });
+    const network = watchNetwork(page);
+    await page.goto(path);
+
+    // A page that never goes quiet still shows its state: say so, and judge what it shows.
+    if (!(await waitForNetworkIdle(page, network, { timeoutMs: CAPTURE_IDLE_MS }))) {
+      console.error(`${scenario.id} ${label}: requests still open after ${CAPTURE_IDLE_MS} ms`);
+    }
 
     // A step that can't be taken leaves the scenario unreached, never a crash of the run.
     const failure = await takeSteps({ page, steps: scenario.reach ?? [] });

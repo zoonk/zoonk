@@ -396,7 +396,7 @@ describe(normalizePlanEdit, () => {
       raw: {
         changes: [
           change({ areas: ["mathematics", "lingua portuguesa", "History"], kind: "focusAreas" }),
-          change({ bias: "morePractice", kind: "setPracticeBias" }),
+          change({ bias: "harder", kind: "setDifficultyBias" }),
         ],
         summary: " Mathematics and Portuguese come first. ",
         understood: true,
@@ -407,7 +407,7 @@ describe(normalizePlanEdit, () => {
       leftOut: [],
       operations: [
         { areas: ["Mathematics", "Língua Portuguesa"], kind: "focusAreas", parts: [] },
-        { bias: "morePractice", kind: "setPracticeBias" },
+        { bias: "harder", kind: "setDifficultyBias" },
       ],
       summary: "Mathematics and Portuguese come first.",
       understood: true,
@@ -422,7 +422,7 @@ describe(normalizePlanEdit, () => {
           change({ date: "2026-09-01", kind: "setTargetDate" }),
           change({ date: "2026-02-30", kind: "setTargetDate" }),
           change({ areas: ["History"], kind: "skipAreas" }),
-          change({ bias: "harder", kind: "setPracticeBias" }),
+          change({ bias: "morePractice", kind: "setDifficultyBias" }),
         ],
         summary: "Something changed.",
         understood: true,

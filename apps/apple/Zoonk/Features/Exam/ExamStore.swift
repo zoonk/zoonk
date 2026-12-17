@@ -108,7 +108,9 @@ final class ExamStore {
 
   /// A past answer's rewrite, with its text saved as the draft, or what this device typed after it
   /// was graded. One already begun keeps its own: the save finds it and changes nothing.
-  func rewrite(_ answer: WritingAttempt, blockId: String) async -> WritingStart {
+  func rewrite(
+    _ answer: WritingAttempt, blockId: String, defaults: UserDefaults = .standard
+  ) async -> WritingStart {
     guard
       case .done(let start) = await startWriting(
         blockId: blockId, previousAttemptId: answer.attemptId)
@@ -116,7 +118,7 @@ final class ExamStore {
 
     guard case .ready(let admissionId) = start else { return start }
 
-    let edits = KeptWriting.edits(after: answer)
+    let edits = KeptWriting.edits(after: answer, in: defaults)
     let saved = await saveWritingDraft(
       blockId: blockId,
       draft: .init(admissionId: admissionId, revision: 0, text: edits ?? answer.text))
@@ -125,9 +127,10 @@ final class ExamStore {
 
     if let edits {
       switch outcome {
-      case .saved: KeptWriting.clear(blockId)
+      case .saved: KeptWriting.clear(blockId, in: defaults)
       case .conflict:
-        KeptWriting.keep(.init(admissionId: admissionId, base: 0, text: edits), blockId: blockId)
+        KeptWriting.keep(
+          .init(admissionId: admissionId, base: 0, text: edits), blockId: blockId, in: defaults)
       case .closed: break
       }
     }

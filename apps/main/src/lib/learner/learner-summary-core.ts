@@ -10,7 +10,7 @@ import {
   isSameIdentity,
 } from "./learner-snapshot";
 import { fetchLearnerSummary } from "./learner-summary-response";
-import { getSessionHint, hasSessionHint } from "./session-hint";
+import { getSessionHint, hasSessionHint, markSession } from "./session-hint";
 
 /** Better Auth's own session read drops a stale session hint with the session cookie; the summary's read can't. */
 const SESSION_READ_PATH = "/api/auth/get-session";
@@ -74,6 +74,7 @@ function hold(snapshot: Snapshot) {
   store.receivedAt = snapshot.readAt === store.readAt ? store.receivedAt : Date.now();
   store.readAt = snapshot.readAt;
   scheduleNextChange(snapshot.summary);
+  markSession(snapshot.summary !== null);
   notify();
 }
 

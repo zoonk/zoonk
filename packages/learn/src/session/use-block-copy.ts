@@ -29,7 +29,6 @@ type BlockCopyInput = Pick<
   | "topics"
   | "writingAvailability"
   | "writingTask"
-  | "writingUnit"
 >;
 
 /** A challenge's row has one name, from what the learner does in it. */
@@ -126,7 +125,7 @@ export function useBlockTitle() {
     }
 
     if (block.kind === "produce") {
-      return writingTitle({ task: block.writingTask, title: block.title, unit: block.writingUnit });
+      return writingTitle({ task: block.writingTask, title: block.title });
     }
 
     if (block.mistakesOnly) {

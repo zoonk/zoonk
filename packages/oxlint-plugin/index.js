@@ -18,6 +18,7 @@ import noHandMadePanel from "./rules/no-hand-made-panel.js";
 import noHandPlacedIconButton from "./rules/no-hand-placed-icon-button.js";
 import noHardcodedAriaLabel from "./rules/no-hardcoded-aria-label.js";
 import noInstantOptOut from "./rules/no-instant-opt-out.js";
+import noNetworkIdle from "./rules/no-network-idle.js";
 import noObjectParamsInCache from "./rules/no-object-params-in-cache.js";
 import noOfficialExamText from "./rules/no-official-exam-text.js";
 import noPageTopSpacing from "./rules/no-page-top-spacing.js";
@@ -32,6 +33,7 @@ import oneGlyphButton from "./rules/one-glyph-button.js";
 import oneQuestionActionBar from "./rules/one-question-action-bar.js";
 import oneSoundPlayer from "./rules/one-sound-player.js";
 import oneStage from "./rules/one-stage.js";
+import oneStartNote from "./rules/one-start-note.js";
 import paddingAroundMultilineStatements from "./rules/padding-around-multiline-statements.js";
 import shortcutKeys from "./rules/shortcut-keys.js";
 import staticFailureOperation from "./rules/static-failure-operation.js";
@@ -56,6 +58,7 @@ export default eslintCompatPlugin({
     "no-workflow-ai-task": noWorkflowAiTask,
     "no-current-prompt-version": noCurrentPromptVersion,
     "no-custom-retry": noCustomRetry,
+    "no-network-idle": noNetworkIdle,
     "no-dynamic-translation-key": noDynamicTranslationKey,
     "no-effect-navigation": noEffectNavigation,
     "no-get-extracted-in-promise": noGetExtractedInPromise,
@@ -77,6 +80,7 @@ export default eslintCompatPlugin({
     "one-question-action-bar": oneQuestionActionBar,
     "one-sound-player": oneSoundPlayer,
     "one-stage": oneStage,
+    "one-start-note": oneStartNote,
     "shortcut-keys": shortcutKeys,
     "static-failure-operation": staticFailureOperation,
     "story-not-dialog": storyNotDialog,

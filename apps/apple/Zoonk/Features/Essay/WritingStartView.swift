@@ -13,13 +13,10 @@ struct WritingStartView: View {
   let start: WritingStart?
   /// The task as the day lists it, for a block nothing was asked for yet on this visit.
   var task: WritingRefusedView.Task?
-  var unasked: WritingPrompt.Unit?
   let onReady: (WritingStart) -> Void
 
   @State private var asking = VisitRequest<WritingStart>()
   @State private var viewedWait: String?
-  /// What's being written, kept once a wait names it so its failure still does.
-  @State private var unit: WritingPrompt.Unit?
 
   private var shown: WritingStart? { asking.outcome ?? start }
 
@@ -27,12 +24,6 @@ struct WritingStartView: View {
   private var isRefused: Bool {
     if case .limitReached = shown { return true }
     return false
-  }
-
-  private var shownUnit: WritingPrompt.Unit? {
-    if case .writing(_, let unit?) = shown { return unit }
-    if case .writing(_, let unit?) = start { return unit }
-    return unit ?? unasked
   }
 
   var body: some View {
@@ -44,12 +35,12 @@ struct WritingStartView: View {
         WritingRefusedView(
           task: task.map {
             .init(
-              title: WritingLabels.taskTitle(
-                unit: $0.unit, task: $0.writingTask, fallback: $0.description) ?? $0.description,
+              title: WritingLabels.taskTitle(task: $0.writingTask, fallback: $0.description)
+                ?? $0.description,
               minutes: $0.minutes)
           }, isBusy: false,
           onContinue: { dismiss() })
-      case .writing(let generationId, _):
+      case .writing(let generationId):
         waiting(generationId)
       case .unavailable:
         unavailable
@@ -61,8 +52,8 @@ struct WritingStartView: View {
     }
     .studySkipOptions(asking.isRunning ? nil : .task(blockID: blockId))
     .taskTitle(
-      isRefused ? nil : Text(WritingLabels.header(shownUnit)),
-      name: Text(WritingLabels.header(shownUnit))
+      isRefused ? nil : Text(WritingLabels.header),
+      name: Text(WritingLabels.header)
     )
     .toolbar(removing: isRefused ? .title : nil)
     .toolbar {
@@ -80,16 +71,10 @@ struct WritingStartView: View {
       Section {
         VStack(alignment: .leading, spacing: 20) {
           PageHeader(
-            shownUnit == .drill
-              ? Text("Writing your exercise…", tableName: "Essay")
-              : Text("Writing your question…", tableName: "Essay"),
-            supporting: shownUnit == .drill
-              ? Text(
-                "A short exercise on what you just learned. It opens here when it’s ready.",
-                tableName: "Essay")
-              : Text(
-                "A new question like the ones on your exam. It opens here when it’s ready.",
-                tableName: "Essay")
+            Text("Writing your question…", tableName: "Essay"),
+            supporting: Text(
+              "A new question like the ones on your exam. It opens here when it’s ready.",
+              tableName: "Essay")
           ) {
             EmptyView()
           }
@@ -99,8 +84,6 @@ struct WritingStartView: View {
     }
     .lonePage()
     .onAppear {
-      if case .writing(_, let shownUnit?) = shown { unit = shownUnit }
-
       if viewedWait != generationId {
         viewedWait = generationId
         UsageAnalytics.track(
@@ -116,7 +99,7 @@ struct WritingStartView: View {
     ZoonkList {
       Section {
         PageHeader(
-          task?.title ?? WritingLabels.header(unasked),
+          task?.title ?? WritingLabels.header,
           supporting: task?.minutes.map {
             Text(
               "About \(studyDuration(minutes: $0))", tableName: "Essay",
@@ -143,7 +126,13 @@ struct WritingStartView: View {
   private var signUp: some View {
     ZoonkList {
       Section {
-        PageHeader(HelpLimit.signUpRequired.sentence())
+        PageHeader(
+          HelpLimit.signUpRequired.sentence(),
+          supporting: Text(
+            "With one, we write your question and grade what you write.", tableName: "Essay",
+            comment:
+              "Under “This needs a free account” before a guest's written exam question is written")
+        )
       }
     }
     .bottomBar {
@@ -183,9 +172,7 @@ struct WritingStartView: View {
     ZoonkList {
       Section {
         PageHeader(
-          shownUnit == .drill
-            ? Text("We couldn’t write your exercise", tableName: "Essay")
-            : Text("We couldn’t write your question", tableName: "Essay"),
+          Text("We couldn’t write your question", tableName: "Essay"),
           supporting: Text("Nothing was lost. Try again in a moment.", tableName: "Essay")
         ) {
           EmptyView()

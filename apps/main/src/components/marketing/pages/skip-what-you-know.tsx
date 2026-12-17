@@ -54,7 +54,8 @@ export async function getSkipWhatYouKnowPage(): Promise<FeaturePageContent> {
       {
         headline: t("Test out of a part you know."),
         label: t({
-          description: "The word beside an idea's number: testing out of part of a plan later on.",
+          description:
+            "[idea-label] The word beside an idea's number: testing out of part of a plan later on.",
           message: "Later",
         }),
         lead: t("Already know a later part of your plan? Take its test, and its lessons come off."),

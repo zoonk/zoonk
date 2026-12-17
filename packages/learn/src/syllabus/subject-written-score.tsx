@@ -19,10 +19,8 @@ import {
   PageSectionTitle,
 } from "../_components/page";
 import { StepRow, StepRows } from "../_components/step-card";
-import { FactSegments } from "../_components/task-meta";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { useFormatScore } from "../essay/essay-labels";
-import { useWritingTaskTitle } from "../writing/writing-header";
 import { useFormatPointsRange } from "../writing/writing-labels";
 import { WrittenStanding } from "./subject-written-standing";
 import { type SyllabusSubject } from "./syllabus-types";
@@ -227,7 +225,6 @@ function VersionScores({
 
 function AnswerRow({ answer, href }: { answer: WrittenAnswer; href: string }) {
   const formatDate = useFormatIsoDate();
-  const writingTitle = useWritingTaskTitle();
   const versions = useAnswerVersions()(answer);
   const result = useResultOf()(answer);
 
@@ -236,14 +233,7 @@ function AnswerRow({ answer, href }: { answer: WrittenAnswer; href: string }) {
       <ListRowBody>
         <ListRowContent>
           <ListRowTitle>{answer.title}</ListRowTitle>
-          <ListRowDescription>
-            <FactSegments
-              facts={[
-                answer.unit === "drill" && writingTitle({ title: null, unit: "drill" }),
-                formatDate(answer.date),
-              ]}
-            />
-          </ListRowDescription>
+          <ListRowDescription>{formatDate(answer.date)}</ListRowDescription>
         </ListRowContent>
         {versions && (
           <ListRowTrailing className="font-mono text-xs">

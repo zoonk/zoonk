@@ -39,17 +39,17 @@ data class StopRef(
     val key: String,
 )
 
-fun GoalNextView.OnSet.ref(
+fun GoalNextView.ref(
     goalId: UUID,
     stop: SetStop,
-) = StopRef(goalId, set.id, stop.key)
+) = StopRef(goalId, stop.turnId ?: (this as GoalNextView.OnSet).set.id, stop.key)
 
 /** A set's closing stop asks about its lessons, so it opens once they're over, and the Review after the day's first lesson. */
-fun GoalNextView.OnSet.canStart(stop: SetStop): Boolean =
+fun GoalNextView.canStart(stop: SetStop): Boolean =
     when {
         stop.isOver || stop.status == StopStatus.Later -> false
         stop.status == StopStatus.Active || stop.kind !in CLOSING_KINDS -> true
-        else -> set.stops.none { it.kind == StopKind.Lesson && !it.isOver }
+        else -> this is GoalNextView.OnSet && set.stops.none { it.kind == StopKind.Lesson && !it.isOver }
     }
 
 private val CLOSING_KINDS = setOf(StopKind.Practice, StopKind.Trickster, StopKind.Call)
@@ -59,9 +59,7 @@ fun afterTask(
     goalId: UUID?,
     next: GoalNextView?,
 ): AppRoute =
-    if (goalId != null &&
-        (next as? GoalNextView.OnSet)?.next != null
-    ) {
+    if (goalId != null && next?.next != null) {
         AppRoute.Session(goalId = goalId.toString())
     } else {
         AppRoute.Today
@@ -248,7 +246,7 @@ class GoalStopStore(
     ): MutationResult<AppRoute?> {
         val read = next[goalId]
         read.refresh()
-        val set = read.state.value.value as? GoalNextView.OnSet ?: return MutationResult.Done(null)
+        val set = read.state.value.value ?: return MutationResult.Done(null)
         val stop = set.rows.firstOrNull { it.blockId == blockId } ?: return MutationResult.Done(null)
         return when (val started = start(set.ref(goalId, stop))) {
             is MutationResult.Done -> MutationResult.Done((started.value as? StopStart.Open)?.route)

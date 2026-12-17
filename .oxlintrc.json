@@ -197,6 +197,7 @@
     "zoonk/no-object-params-in-cache": ["error", { "exceptions": ["headers"] }],
     "zoonk/no-hardcoded-aria-label": "off",
     "zoonk/no-instant-opt-out": "error",
+    "zoonk/no-network-idle": "error",
     "zoonk/no-t-function-as-argument": "error",
     "zoonk/no-uncaught-transition-await": "error",
     "zoonk/no-page-top-spacing": "error",
@@ -486,6 +487,7 @@
       "files": ["apps/main/**/*.tsx", "apps/api/**/*.tsx"],
       "rules": { "zoonk/no-hardcoded-aria-label": "error" }
     },
+    { "files": ["apps/main/src/**/*.tsx"], "rules": { "zoonk/one-start-note": "error" } },
     {
       "files": [
         "apps/api/src/**",

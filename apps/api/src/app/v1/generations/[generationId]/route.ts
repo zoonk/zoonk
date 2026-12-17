@@ -9,11 +9,6 @@ import { safeAsync } from "@zoonk/utils/error";
 import { NextResponse } from "next/server";
 import { parseWorkflowName } from "workflow/observability";
 
-const WRITING_UNITS = new Map<string, "answer" | "drill">([
-  ["writingDrillWorkflow", "drill"],
-  ["writingPromptWorkflow", "answer"],
-]);
-
 async function getGeneration(
   _request: Request,
   context: { params: Promise<{ generationId: string }> },
@@ -32,11 +27,9 @@ async function getGeneration(
 
   const name = parseWorkflowName(run.workflowName)?.functionName;
 
-  const unit = name ? WRITING_UNITS.get(name) : undefined;
+  const kind = name === "writingPromptWorkflow" ? WRITING_PROMPT_KIND : undefined;
 
-  const kind = unit ? WRITING_PROMPT_KIND : undefined;
-
-  return NextResponse.json({ id: path.generationId, kind, status: run.status, unit });
+  return NextResponse.json({ id: path.generationId, kind, status: run.status });
 }
 
 export const GET = withApiErrorBoundary("/v1/generations/[generationId]", getGeneration);

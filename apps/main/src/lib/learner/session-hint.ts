@@ -15,3 +15,13 @@ export function getSessionHint(): "none" | "session" | "unknown" {
 export function hasSessionHint(): boolean {
   return getSessionHint() === "session";
 }
+
+export const SIGNED_IN_ATTRIBUTE = "data-signed-in";
+
+/**
+ * The page marks the document from the cookie once, as it loads. The store can hold a visitor
+ * while the cookie still says a session (it reads again then), so the cookie keeps the mark.
+ */
+export function markSession(held: boolean): void {
+  document.documentElement.toggleAttribute(SIGNED_IN_ATTRIBUTE, held || hasSessionHint());
+}

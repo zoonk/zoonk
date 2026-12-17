@@ -84,8 +84,12 @@ enum MockLabels {
       comment: "[assessment-count] The number of questions in a mock exam.")
   }
 
-  static func size(_ option: MockOption) -> String? {
-    option.questions > 0 ? questionCount(option.questions) : nil
+  /// Its questions and time, as the picked mock says them over Start.
+  static func size(_ option: MockOption) -> String {
+    [
+      option.questions > 0 ? questionCount(option.questions) : nil,
+      duration(minutes: option.minutes),
+    ].compactMap(\.self).joinedFacts()
   }
 
   static func optionName(_ option: MockOption, severalDays: Bool, tests: Int = 0) -> String {

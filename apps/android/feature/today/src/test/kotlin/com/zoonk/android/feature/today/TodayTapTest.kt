@@ -118,15 +118,17 @@ class TodayTapTest {
     @Test
     fun openingAnUnstartedPaperGoesToItsIntroWithoutSendingStart() =
         runTest(dispatcher) {
-            val viewModel = today()
-            val exam = TodayModel(todayRead("mock-next"))
-            val paper = exam.set!!.next!!
+            for (name in listOf("mock-next", "dated-mock", "dated-mock-preparing", "dated-mock-finished")) {
+                val viewModel = today()
+                val exam = TodayModel(todayRead("mock-next", "next" to goalNextJson(name)))
+                val paper = (exam.action as TodayMainAction.Start).stop
 
-            viewModel.start(exam, paper, TodayTap.Stop(paper.key))
-            advanceUntilIdle()
+                viewModel.start(exam, paper, TodayTap.Stop(paper.key))
+                advanceUntilIdle()
 
-            assertEquals(1, owed(viewModel).size)
-            assertEquals(0, api.starts.size)
+                assertEquals(AppRoute.Session(goalId = exam.goalId.toString(), stopKey = paper.key), owed(viewModel).single().route)
+                assertEquals(0, api.starts.size)
+            }
         }
 
     @Test

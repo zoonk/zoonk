@@ -104,8 +104,8 @@ private struct UnstartedWriting: View {
         if let stop = today.stop(blockID: blockId)?.stop {
           WritingStartView(
             blockId: blockId, start: nil,
-            task: .init(title: stop.title ?? WritingLabels.header(.answer), minutes: stop.minutes),
-            unasked: .answer, onReady: onReady)
+            task: .init(title: stop.title ?? WritingLabels.header, minutes: stop.minutes),
+            onReady: onReady)
         } else {
           WritingStartView(blockId: blockId, start: .unavailable, onReady: onReady)
         }
@@ -230,8 +230,8 @@ private struct EssayContent: View {
         beforeSkip: { await writer.flush() }
       )
       .taskTitle(
-        writer.mode == .refused ? nil : Text(WritingLabels.header(essay.writing.unit)),
-        name: Text(WritingLabels.header(essay.writing.unit))
+        writer.mode == .refused ? nil : Text(WritingLabels.header),
+        name: Text(WritingLabels.header)
       )
       .toolbar(removing: writer.mode == .refused ? .title : nil)
       .toolbar {
@@ -337,8 +337,7 @@ private struct EssayContent: View {
     case .refused:
       WritingRefusedView(
         task: .init(
-          title: WritingLabels.taskTitle(
-            unit: essay.writing.unit, task: essay.writingTask, fallback: essay.writing.title)
+          title: WritingLabels.taskTitle(task: essay.writingTask, fallback: essay.writing.title)
             ?? essay.writing.title,
           minutes: essay.pacing.minutes),
         isBusy: finishing.isRunning,
@@ -451,9 +450,7 @@ private struct EssayContent: View {
   private func onlyContinues(from answer: WritingAnswer) -> Bool {
     guard !hasUnsentEdits else { return false }
 
-    let step = WritingNextStep(grade: answer.grade, text: answer.text)
-    return [.done, .corrections].contains(step)
-      || (essay.writing.unit == .answer && !step.isUngraded)
+    return !WritingNextStep(grade: answer.grade, text: answer.text).isUngraded
   }
 
   private var todayButton: some View {

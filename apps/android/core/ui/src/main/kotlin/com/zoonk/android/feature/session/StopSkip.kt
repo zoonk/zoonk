@@ -140,7 +140,7 @@ fun studyBlockSkip(
 
     val today by app.today.today.collectShown()
     val read = today.value as? TodayRead.Day
-    val next = read?.next as? GoalNextView.OnSet
+    val next = read?.next
     val stop = next?.rows?.firstOrNull { it.canSkip && select(it) }
     if (!canSkip || stop == null) return StudyBlockSkipAction(busy = model.busy)
     val ref = next.ref(read.today.goal.id, stop)

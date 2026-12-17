@@ -302,7 +302,7 @@ describe(getGoalNext, () => {
     await prisma.planItem.update({ data: { lessonId: null }, where: { id: items[0]?.id } });
 
     await expect(getGoalNext({ goalId: goal.id })).resolves.toStrictEqual({
-      next: { exam: null, status: "preparing", writing: false },
+      next: { datedMock: null, exam: null, status: "preparing", writing: false },
       status: "ready",
     });
 
@@ -320,7 +320,7 @@ describe(getGoalNext, () => {
     expect(counts.writes).toBe(0);
 
     expect(counts.result).toStrictEqual({
-      next: { exam: null, offer: null, status: "finished" },
+      next: { datedMock: null, exam: null, offer: null, status: "finished" },
       status: "ready",
     });
   });

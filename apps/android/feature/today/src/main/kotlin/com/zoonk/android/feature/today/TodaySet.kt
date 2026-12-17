@@ -22,6 +22,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.session.SetMeter
+import com.zoonk.android.feature.session.SetStop
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.canStart
@@ -46,6 +47,14 @@ internal fun LazyListScope.todayNext(
 
     item(key = "heading", contentType = "heading") { TodayHeading(model, Modifier.pageItem()) }
 
+    next.datedMock?.let { mock ->
+        item(key = mock.key, contentType = "stops") {
+            TodayStops(model, listOf(mock), viewModel, actions)
+        }
+    }
+
+    if (next.datedMock != null && next !is GoalNextView.OnSet) return
+
     if (offer != null) {
         item(key = "offer", contentType = "offer") {
             PageStage(Modifier.pageItem()) {
@@ -65,7 +74,7 @@ internal fun LazyListScope.todayNext(
                     }
                 }
             }
-            item(key = "stops", contentType = "stops") { TodayStops(model, next, viewModel, actions) }
+            item(key = "stops", contentType = "stops") { TodayStops(model, next.setRows, viewModel, actions, next) }
         }
 
         is GoalNextView.Preparing -> {
@@ -88,15 +97,17 @@ internal fun LazyListScope.todayNext(
 @Composable
 private fun TodayStops(
     model: TodayModel,
-    next: GoalNextView.OnSet,
+    rows: List<SetStop>,
     viewModel: TodayViewModel,
     actions: TodayActions,
+    set: GoalNextView.OnSet? = null,
 ) {
+    val next = model.read.next
     StopRows(
-        next.rows,
-        next.nextKey,
-        Modifier.pageRow().padding(top = if (next.set.title == null) 24.dp else 12.dp),
-        next.following,
+        rows,
+        next.next?.key,
+        Modifier.pageRow().padding(top = if (set?.set?.title == null) 24.dp else 12.dp),
+        set?.following,
     ) { stop, isNext, divider ->
         val replay = stop.lessonId?.takeIf { stop.kind == StopKind.Lesson && stop.status == StopStatus.Done }
         val tap = TodayTap.Stop(stop.key)

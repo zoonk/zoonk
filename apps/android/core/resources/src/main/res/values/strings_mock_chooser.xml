@@ -7,10 +7,6 @@
     <!-- The group of options that take all or part of the exam, above mock_chooser_one_subject. -->
     <string name="mock_chooser_the_exam">The exam</string>
     <!-- Over the options of an exam made of several tests, such as an objective test in the morning and a written one in the afternoon. -->
-    <plurals name="mock_chooser_exam_tests">
-        <item quantity="one">Your exam has %d test</item>
-        <item quantity="other">Your exam has %d tests</item>
-    </plurals>
     <!-- The option that takes both tests of an exam of two tests. -->
     <string name="mock_chooser_both_tests">Both tests</string>
     <!-- The option that takes every test of an exam of several tests. %1$d is how many. -->
@@ -27,4 +23,5 @@
     <string name="mock_chooser_full_exam_without">The full exam, without %1$s</string>
     <string name="mock_chooser_failed">We couldn’t start the mock exam. Try again.</string>
     <string name="mock_chooser_last_mock">Your last mock exam</string>
+    <string name="mock_chooser_last_result">Last result</string>
 </resources>

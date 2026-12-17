@@ -197,7 +197,7 @@ private struct SubjectWrittenAnswers: View {
           } label: {
             ListRow(
               Text(answer.title),
-              descriptionFacts: facts(answer)
+              description: Text(PlanDate.text(answer.date, today: PlanDate.today()))
             ) {
               EmptyView()
             } trailing: {
@@ -272,10 +272,4 @@ private struct SubjectWrittenAnswers: View {
     )
   }
 
-  private func facts(_ answer: Answer) -> [String] {
-    [
-      answer.unit == .drill ? WritingLabels.taskTitle(unit: .drill, task: nil, fallback: nil) : nil,
-      PlanDate.text(answer.date, today: PlanDate.today()),
-    ].compactMap(\.self)
-  }
 }

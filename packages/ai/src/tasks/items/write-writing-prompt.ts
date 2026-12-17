@@ -11,7 +11,6 @@ import {
   chooseServiceTier,
 } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
-import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type WrittenTask } from "../research/blueprint-written-schema";
 import taskPrompt from "./write-writing-prompt.prompt.md";
 
@@ -49,11 +48,6 @@ const schema = z.object({
   context: z.string().nullable(),
   criteria: z.array(z.object({ id: z.string(), name: z.string(), points })).min(1),
   keyPoints: z.array(z.string()).min(1),
-  lines: z
-    .int()
-    .positive()
-    .nullable()
-    .describe("A drill's line limit when the task has one; null for a whole answer"),
   question: z.string().min(1),
   sampleOutline: z.string(),
   title: z.string().min(1),
@@ -63,13 +57,11 @@ export type WritingPromptOutput = z.infer<typeof schema>;
 export type WritingPromptInput = {
   board?: string;
   choices: { group: string; subject: string }[];
-  drillSkillId: string | null;
   exam: string;
   language: string;
   skills: { id: string; name: string }[];
   subject: { name: string; topics: string[] } | null;
   task: WrittenTask;
-  unit: "answer" | "drill";
   usedTitles: string[];
 };
 
@@ -86,7 +78,6 @@ export async function writeWritingPrompt({
   appendedInstructions,
   input,
   model = defaultModel,
-  practitioner = false,
   reasoning,
   shared,
   useFallback = true,
@@ -97,7 +88,6 @@ export async function writeWritingPrompt({
   appendedInstructions?: string;
   input: WritingPromptInput;
   model?: string;
-  practitioner?: boolean;
   reasoning?: Reasoning;
   shared: boolean;
   useFallback?: boolean;
@@ -105,10 +95,7 @@ export async function writeWritingPrompt({
 }) {
   const systemPrompt = fillPromptLanguages({
     learnerLanguage: input.language,
-    template: selectPromptVariants({
-      template: appendedInstructions ? `${taskPrompt}\n${appendedInstructions}` : taskPrompt,
-      variants: { practitioner },
-    }),
+    template: appendedInstructions ? `${taskPrompt}\n${appendedInstructions}` : taskPrompt,
   });
 
   const userPrompt = JSON.stringify(input);

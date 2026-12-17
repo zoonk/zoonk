@@ -1,18 +1,15 @@
 "use client";
 
-import { type WritingPrompt } from "@zoonk/core/exams/essays/writing-contract";
 import { useExtracted } from "next-intl";
 import { type StudyBlock } from "../session/session-types";
-
-type WritingUnit = WritingPrompt["unit"];
 
 /** Where a task sits in the exam's written test, as the server says it before any question is assigned. */
 export type WritingTaskPlace = NonNullable<StudyBlock["writingTask"]>;
 
 /**
- * A writing task by the name a learner knows it: a whole answer by its line limit when that tells
- * it apart ("Answer the 30-line question"), else by its place in the test; a drill as its own short
- * exercise, so the two never share a name on one list. Without its place, the block's own title.
+ * A writing task by the name a learner knows it: by its line limit when that tells it apart
+ * ("Answer the 30-line question"), else by its place in the test. Without its place, the block's
+ * own title.
  */
 export function useWritingTaskTitle() {
   const t = useExtracted();
@@ -20,20 +17,10 @@ export function useWritingTaskTitle() {
   return function writingTitle({
     task,
     title,
-    unit,
   }: {
     task?: WritingTaskPlace | null;
     title: string | null;
-    unit?: WritingUnit;
   }): string {
-    if (unit === "drill") {
-      return t({
-        description:
-          "A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer.",
-        message: "Short writing exercise",
-      });
-    }
-
     if (task?.distinctLines && task.lines) {
       return t({
         description:
@@ -98,7 +85,7 @@ export function useWritingTaskName() {
 }
 
 /** The screen's header: what kind of writing this is. The topic is the page's own title. */
-export function useHeaderLabel(writing: Pick<WritingPrompt, "unit">): string {
+export function useHeaderLabel(): string {
   const t = useExtracted();
-  return writing.unit === "drill" ? t("Writing practice") : t("Written answer");
+  return t("Written answer");
 }

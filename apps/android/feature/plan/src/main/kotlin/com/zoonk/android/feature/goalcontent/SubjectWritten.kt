@@ -41,7 +41,6 @@ import com.zoonk.android.feature.writing.toName
 import com.zoonk.android.feature.writing.writingTaskName
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.zoonkType
@@ -89,16 +88,7 @@ internal fun LazyListScope.subjectWritten(
                     ListRow(
                         headline = { Text(answer.title) },
                         onClick = { openAnswer(answer.attemptId) },
-                        supporting = {
-                            Text(
-                                factsLine(
-                                    stringResource(R.string.essay_short_exercise).takeIf {
-                                        answer.unit == WrittenPracticeSubjectsInnerAnswersInner.Unit.DRILL
-                                    },
-                                    formatDate(answer.date.toJavaLocalDate(), locale),
-                                ),
-                            )
-                        },
+                        supporting = { Text(formatDate(answer.date.toJavaLocalDate(), locale)) },
                         meta = { AnswerResult(answer) },
                     )
                 }

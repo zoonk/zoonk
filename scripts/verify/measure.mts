@@ -1,6 +1,11 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
+import {
+  type Browser,
+  type BrowserContext,
+  type BrowserContextOptions,
+  type Page,
+} from "@playwright/test";
 import { type Capture } from "./alignment-capture.mts";
 import { readAlignment, webCapture } from "./alignment-probe.mts";
 import { WEB_TABLE } from "./alignment-table.mts";
@@ -20,6 +25,7 @@ import { measureFrames } from "./content-frames.mts";
 import { readCraft } from "./craft-probe.mts";
 import { craftFindings } from "./craft.mts";
 import { type Shortcuts } from "./keys.mts";
+import { waitForNetworkIdle, watchNetwork } from "./network-quiet.mts";
 import { type PressRecord } from "./press-walk.mts";
 import {
   findOverflow,
@@ -52,8 +58,6 @@ import {
   titleTopFindings,
   wordFindings,
 } from "./words.mts";
-
-export const NETWORK_IDLE_MS = 15_000;
 
 export type Target = {
   actions: Map<string, string>;
@@ -106,19 +110,55 @@ export function slug(path: string): string {
 }
 
 /**
- * An unmeasured load first, so the measured one's server CPU is the page's steady cost rather than
- * the first request's compiling and cache filling.
+ * An unmeasured load first, so the measured ones time the page's steady cost rather than the first
+ * request's compiling and cache filling.
  */
 export async function warmUp(target: Target, path: string) {
   const context = await target.browser.newContext({ storageState: target.storageState });
   const page = await context.newPage();
+  const network = watchNetwork(page);
 
   try {
     await page.goto(new URL(path, target.baseUrl).toString(), { timeout: LOAD_TIMEOUT_MS });
-    await page.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_MS }).catch(() => null);
+    await waitForNetworkIdle(page, network);
   } finally {
     await context.close();
   }
+}
+
+type ServerLoad = { context: BrowserContext; serverPid: number; url: string };
+
+const SERVER_QUIET_MS = 1000;
+
+/** Null when the load never went quiet, so its CPU isn't the page's. */
+async function serverCpuOfLoad({ context, serverPid, url }: ServerLoad): Promise<number | null> {
+  const tab = await context.newPage();
+  const network = watchNetwork(tab);
+
+  try {
+    const before = readCpuMs(serverPid);
+    await tab.goto(url, { timeout: LOAD_TIMEOUT_MS, waitUntil: "load" });
+
+    const quiet = await waitForNetworkIdle(tab, network, { idleMs: SERVER_QUIET_MS });
+
+    const after = readCpuMs(serverPid);
+    return !quiet || before === null || after === null ? null : after - before;
+  } finally {
+    await tab.close();
+  }
+}
+
+/**
+ * The server's work for the page: its document, data and prefetches. Another tab of the measured
+ * browser already holds the static files, which a CDN serves in production, and the time zone
+ * cookie, whose first write reloads a dated page. Node collects its garbage in some loads and not
+ * in others, so the lower of two loads is the page's own.
+ */
+async function measureServerCpu(load: ServerLoad): Promise<number | null> {
+  const first = await serverCpuOfLoad(load);
+  const second = first === null ? null : await serverCpuOfLoad(load);
+  const measured = [first, second].filter((cpu) => cpu !== null);
+  return measured.length > 0 ? Math.min(...measured) : null;
 }
 
 async function readLoadedPage(page: Page, traffic: Traffic) {
@@ -176,14 +216,11 @@ export async function measureLoad(
   const screencast = await recordScreencast(cdp);
 
   try {
-    const cpuBefore = target.serverPid ? readCpuMs(target.serverPid) : null;
     const workBefore = await readMainThreadMs(cdp);
     const from = Date.now();
     const url = new URL(path, target.baseUrl).toString();
     const response = await page.goto(url, { timeout: LOAD_TIMEOUT_MS, waitUntil: "load" });
-    await page.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_MS }).catch(() => null);
     const settled = await waitForQuiet(page, traffic);
-    const cpuAfter = target.serverPid ? readCpuMs(target.serverPid) : null;
     const window = { from, to: Date.now() };
     const mainThreadMs = (await readMainThreadMs(cdp)) - workBefore;
     await screencast.stop();
@@ -205,6 +242,21 @@ export async function measureLoad(
     });
 
     const appearances = await checkSchemes(page, { name, schemes });
+    const html = (await response?.text().catch(() => "")) ?? "";
+
+    // Read before the tab closes, so what it still polls reaches neither this report nor the
+    // server while its CPU is read.
+    const seen = {
+      console: [...traffic.console],
+      pageErrors: [...traffic.pageErrors],
+      requests: traffic.requests.map((request) => ({ ...request })),
+    };
+
+    await page.close();
+
+    const serverCpuMs = target.serverPid
+      ? await measureServerCpu({ context, serverPid: target.serverPid, url })
+      : null;
 
     const {
       alignment,
@@ -223,13 +275,13 @@ export async function measureLoad(
     const measurement: LoadMeasurement = {
       ...measured,
       accessibility: appearances.accessibility,
-      console: traffic.console,
+      console: seen.console,
       lastPaintMs: paints.at(-1) ?? null,
-      pageErrors: traffic.pageErrors,
+      pageErrors: seen.pageErrors,
       regularContrast: appearances.regularContrast,
-      requests: traffic.requests,
-      rscBytes: inlineRscCharacters((await response?.text().catch(() => "")) ?? ""),
-      serverCpuMs: cpuBefore === null || cpuAfter === null ? null : cpuAfter - cpuBefore,
+      requests: seen.requests,
+      rscBytes: inlineRscCharacters(html),
+      serverCpuMs,
       settled,
       ttfbMs: responseStart >= 0 ? responseStart : null,
     };

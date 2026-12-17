@@ -93,7 +93,6 @@ async function createEssayBlock(userId: string) {
     points: null,
     taskKey: TASK.key,
     title: "Disinformation in Brazil",
-    unit: "answer",
   };
 
   const essay = {
@@ -128,7 +127,7 @@ async function createEssayBlock(userId: string) {
       itemIds: [],
       skillIds: [skill.id],
       title: TASK.description,
-      writing: { admissionId: null, draft: null, taskKey: TASK.key, unit: "answer" },
+      writing: { admissionId: null, draft: null, taskKey: TASK.key },
     },
     sessionId: session.id,
     status: "active",
@@ -356,10 +355,8 @@ test.describe("Essays API", () => {
           points: null,
           taskKey: TASK.key,
           total: 1,
-          unit: "answer",
           writingTask: WRITING_TASK,
         },
-        unit: "answer",
       });
 
       const unissued = await api.get(path);

@@ -36,7 +36,7 @@ export function WritingAnswerScreen({
    */
   rewrite?: (unsent: string | null) => Promise<RewriteAnswer>;
 }) {
-  const label = useHeaderLabel(answer.writing);
+  const label = useHeaderLabel();
   const [asked, setAsked] = useState<RewriteAnswer | null>(null);
   const [asking, setAsking] = useState(false);
   const limited = asked === "limitReached";
@@ -58,7 +58,6 @@ export function WritingAnswerScreen({
         task={{
           minutes: null,
           title: answer.writing.title,
-          unit: answer.writing.unit,
           writingTask: answer.writingTask ?? null,
         }}
       />

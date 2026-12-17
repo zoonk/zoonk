@@ -10,6 +10,7 @@ import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { writeSiteSheetSources } from "./site-sheet";
+import exampleMapPictures from "./src/lib/public/examples/mind-maps/pictures.json" with { type: "json" };
 
 const CACHE_IMAGE_DAYS = 30;
 
@@ -77,6 +78,18 @@ const unsubscribePageHeaders = localePrefixes.map((prefix) => ({
   source: `${prefix}/study-reminders/unsubscribe`,
 }));
 
+/**
+ * Local pictures are optimized without a query string, except the example mind maps, which are
+ * asked for by their content's hash so a redrawn file at the same path isn't served from the cache.
+ */
+const localImagePatterns = [
+  { pathname: "/**", search: "" },
+  ...Object.values(exampleMapPictures)
+    .flatMap((maps): ({ url: string; version: string } | null)[] => Object.values(maps))
+    .filter((picture) => picture !== null)
+    .map(({ url, version }) => ({ pathname: url, search: `?v=${version}` })),
+];
+
 /** A still's file name carries its content's hash, so a browser keeps it for good. */
 const stillHeaders = [
   {
@@ -127,6 +140,7 @@ const nextConfig: NextConfig = {
     ...stillHeaders,
   ],
   images: {
+    localPatterns: localImagePatterns,
     minimumCacheTTL: 60 * 60 * 24 * CACHE_IMAGE_DAYS,
     remotePatterns: [
       new URL("https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/**"),

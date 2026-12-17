@@ -1,55 +1,82 @@
 "use client";
 
-import { type GoalStop } from "@zoonk/core/sets/set-contract";
+import { type GoalNext } from "@zoonk/core/sets/set-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PageSectionTitle } from "../_components/page";
 import { SetMeter } from "../_components/set-meter";
 import { FollowingSetRow, type StopOpen, StopRow, StopRows } from "../_components/stop-row";
-import { type GoalNextSet, canStartStop, getSetRows } from "../session/set-stops";
+import {
+  type GoalNextSet,
+  type ShownStop,
+  canStartStop,
+  getSetRows,
+  getUpNext,
+} from "../session/set-stops";
 import { type TodayActions, useTodayScreen } from "./today-context";
 
 const SET_TITLE_ID = "today-set-title";
 
 function getStopOpen({
   actions,
+  isNext,
   next,
-  stop,
+  shown,
 }: {
   actions: TodayActions;
-  next: GoalNextSet;
-  stop: GoalStop;
+  isNext: boolean;
+  next: GoalNext;
+  shown: ShownStop;
 }): StopOpen | undefined {
+  const { stop } = shown;
+
   if (stop.kind === "lesson" && stop.status === "done" && stop.lessonId) {
     return { href: actions.lessonAgainHref(stop.lessonId), lessonWritten: true, prefetch: false };
   }
 
-  if (!canStartStop({ set: next.set, stop }) || (stop.hold && stop.key !== next.nextKey)) {
+  if (!canStartStop({ next, stop }) || (stop.hold && !isNext)) {
     return;
   }
 
-  return actions.open({ setId: next.set.id, stop });
+  return actions.open(shown);
 }
 
-function TodayStop({ next, stop }: { next: GoalNextSet; stop: GoalStop }) {
+function TodayStop({ setId, stop }: ShownStop) {
   const { actions, today } = useTodayScreen();
+  const { next } = today;
+  const isNext = getUpNext(next)?.stop.key === stop.key;
 
   const mission = today.missions.some(
     (entry) =>
       entry.status === "todo" &&
       entry.opens?.kind === "stop" &&
       entry.opens.goalId === today.goal.id &&
-      entry.opens.setId === next.set.id &&
+      entry.opens.setId === setId &&
       entry.opens.stopKey === stop.key,
   );
 
   return (
     <StopRow
-      current={stop.key === next.nextKey ? "tile" : undefined}
+      current={isNext ? "tile" : undefined}
       locked={stop.hold !== null}
       mission={mission}
-      open={getStopOpen({ actions, next, stop })}
+      open={getStopOpen({ actions, isNext, next, shown: { setId, stop } })}
       stop={stop}
     />
+  );
+}
+
+/** A mock the learner dated, over the set: it isn't part of it, so it sits above the set's name. */
+export function TodayDatedMock({
+  className,
+  mock,
+}: {
+  className?: string;
+  mock: NonNullable<GoalNext["datedMock"]>;
+}) {
+  return (
+    <StopRows className={className}>
+      <TodayStop setId={mock.turnId} stop={mock} />
+    </StopRows>
   );
 }
 
@@ -75,7 +102,7 @@ export function TodaySet({ className, next }: { className?: string; next: GoalNe
 
       <StopRows>
         {getSetRows(next).map((stop) => (
-          <TodayStop key={stop.key} next={next} stop={stop} />
+          <TodayStop key={stop.key} setId={next.set.id} stop={stop} />
         ))}
         {next.following && <FollowingSetRow following={next.following} />}
       </StopRows>

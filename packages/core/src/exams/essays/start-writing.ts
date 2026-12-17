@@ -51,11 +51,9 @@ function findCurrentTask({
 function summarizeTask({
   estimatedMinutes,
   task,
-  unit,
 }: {
   estimatedMinutes: number | null;
   task: ReturnType<typeof findCurrentTask>;
-  unit: NonNullable<BlockPayload["writing"]>["unit"];
 }) {
   return task && estimatedMinutes
     ? {
@@ -70,7 +68,6 @@ function summarizeTask({
         }),
         points: task.points,
         taskKey: task.key,
-        unit,
       }
     : undefined;
 }
@@ -92,12 +89,7 @@ async function findFirstWriting({
   userId: string;
   writing: NonNullable<BlockPayload["writing"]>;
 }) {
-  const request = {
-    count: 1,
-    skillId: writing.unit === "drill" ? payload.skillIds[0] : undefined,
-    taskKey: writing.taskKey,
-    unit: writing.unit,
-  };
+  const request = { count: 1, taskKey: writing.taskKey };
 
   const found = await findWritingPrompts({
     goal,
@@ -166,7 +158,7 @@ export async function startWriting({
       }
 
       if (block.status === "skipped" && writing.admissionId) {
-        return { status: "blockNotActive" as const, unit: writing.unit };
+        return { status: "blockNotActive" as const };
       }
 
       if (!previousAttemptId && writing.admissionId) {
@@ -175,7 +167,6 @@ export async function startWriting({
           admitted: false,
           sessionId: block.sessionId,
           status: "ready" as const,
-          unit: writing.unit,
         };
       }
 
@@ -191,11 +182,11 @@ export async function startWriting({
         : findCurrentTask({ blueprint: goal.examBlueprint, taskKey: writing.taskKey, userId });
 
       if (!previousAttemptId && !task) {
-        return { status: "taskRemoved" as const, unit: writing.unit };
+        return { status: "taskRemoved" as const };
       }
 
       if (block.status === "skipped") {
-        return { status: "blockNotActive" as const, unit: writing.unit };
+        return { status: "blockNotActive" as const };
       }
 
       const localDate = getDateInTimeZone({
@@ -220,10 +211,9 @@ export async function startWriting({
           task:
             task ??
             findCurrentTask({ blueprint: goal.examBlueprint, taskKey: writing.taskKey, userId }),
-          unit: writing.unit,
         });
 
-        return { ...admission, ...(summary && { task: summary }), unit: writing.unit };
+        return { ...admission, ...(summary && { task: summary }) };
       }
 
       return admission.status === "ready"
@@ -231,14 +221,13 @@ export async function startWriting({
             ...admission,
             admitted: admission.admissionId !== writing.admissionId,
             sessionId: block.sessionId,
-            unit: writing.unit,
           }
         : admission;
     }),
   );
 
   if (error instanceof InvalidWritingRewriteError) {
-    return { status: "invalidRewrite" as const, unit: error.unit };
+    return { status: "invalidRewrite" as const };
   }
 
   if (error) {
@@ -256,7 +245,7 @@ export async function startWriting({
   const opened = await startStudyBlock({ blockId, input: {}, sessionId: started.sessionId });
 
   if (opened.status !== "ready" && opened.status !== "blockFinished") {
-    return { status: "blockNotActive" as const, unit: started.unit };
+    return { status: "blockNotActive" as const };
   }
 
   return { admissionId: started.admissionId, status: "ready" as const };

@@ -652,11 +652,11 @@ class EssayViewModelTest {
             val runs = WritingRuns(write = "writeWritingPrompt", ready = "ready")
 
             for (outcome in listOf("run-1", "failed", "signUp", "limit", "removed")) {
-                val live = AppRoute.Essay(ESSAY_BLOCK.toString(), writing = outcome, taskDescription = "Old task", drill = true)
+                val live = AppRoute.Essay(ESSAY_BLOCK.toString(), writing = outcome, taskDescription = "Old task")
                 val saved = ApiJson.encodeToString(AppRoute.serializer(), live)
                 val restored = ApiJson.decodeFromString(AppRoute.serializer(), saved) as AppRoute.Essay
                 assertEquals(AppRoute.Essay(ESSAY_BLOCK.toString()), restored)
-                val model = WritingStartViewModel(ESSAY_BLOCK, WritingBefore.of(restored.writing), restored.drill, device.store, runs)
+                val model = WritingStartViewModel(ESSAY_BLOCK, WritingBefore.of(restored.writing), device.store, runs)
                 advanceUntilIdle()
                 assertEquals(WritingStartState.Available, model.state.value)
             }
@@ -672,7 +672,7 @@ class EssayViewModelTest {
             val device = Device(this, api)
             val runs = WritingRuns(write = "writeWritingPrompt", ready = "ready")
             val link = AppLink.parse("/essay/$ESSAY_BLOCK?writing=run-1") as AppRoute.Essay
-            val model = WritingStartViewModel(ESSAY_BLOCK, WritingBefore.of(link.writing), link.drill, device.store, runs)
+            val model = WritingStartViewModel(ESSAY_BLOCK, WritingBefore.of(link.writing), device.store, runs)
 
             advanceUntilIdle()
             assertEquals(WritingStartState.Available, model.state.value)

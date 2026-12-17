@@ -29,7 +29,6 @@
   "essay_error_mark": "9e1175bfa2f35945a9834c8b3987d3485a67233d1ba072fe7990d91c8287ea6a",
   "essay_errors": "06c961afa6c4333ad6b1f9a8310e9119bcef15902a95959e0ce27a3cc02050c7",
   "essay_estimated_score": "468f292db1e14bae7d29ff14778770c144e08e4ad0a9ef2f5dda43bc300ce10f",
-  "essay_exercise_failed": "f6ec0360e92f3871bd31ddd8a579f306ec1e574d6906ea081d1b3f10b416492b",
   "essay_finish_failed": "33b8d26aab44f88bd55ba5d73bdf71171203eb03df502f6be37018fe37186e7a",
   "essay_first_draft": "2dccdad32897b4fa867b47eb66e939b4ee9a5f601a154078fb4d88197815d9f9",
   "essay_for_example": "0fb360513a3e3f174d79b93dbe085bd871327d314ceda050462c5e9ccf00297e",
@@ -84,9 +83,9 @@
   "essay_rewrite_label": "98740ebf98d786c0cf4940577f14cce02cba5b5f72dcab9d8f5e1f25afc41737",
   "essay_score_of": "46bf4caf303dd8412adbf36c249e4fa54188b57b9ed1fb6b1f6dc231e0d8386c",
   "essay_send_failed": "ed3dec3be9abcb6c97592d73204a3aed76a6a705fb393fde4384ae125fc49094",
-  "essay_short_exercise": "5518aee83c0de2b42155978d0ec8e7690180ca44fde3ab41b0e2dbe796c3e78d",
   "essay_short_text": "393cb762c2da967d20d3a891100040ec3e5138a633ea78bd74bad0d53e58d20b",
   "essay_short_title": "3165e3756371e1d1805b94702b2f5ddc91fa4120dee114de25e58cb55a36b45e",
+  "essay_sign_up_detail": "b380fca10652a13cd7fd0aa030bac450f6f9349e22ecb2975c77ab0776db2622",
   "essay_skip_rewrite": "4e09ae6f37e8f1969d54b8fffa04feb1f28e210e2f0d0765a05e1deff7ef575d",
   "essay_skipped": "ab861c93cd0f154d076d208338a2a412456533f900f1f1c788a8491b86093402",
   "essay_start_about_time": "ee54ad7a4b3d9c71b12638439b6e626698a7e81a51d0542ac72dbf956dfd4084",
@@ -103,8 +102,6 @@
   "essay_words": "fbdb6ae68fed0c2e23c0996105b724bc62c03ea22ef8053a1cd384f59bc5705e",
   "essay_write": "7576dcf0d9bacf755fc00521bffad33476e17eaa51082fcaab9b14ac3628e992",
   "essay_write_tomorrow": "95994c5487f5e472f28e6b925c211cee384961e4949bf52132bb6da06badb582",
-  "essay_writing_exercise": "dabd9fb3f258857838e8bb86ab9d5c7d583c5efeeda35be421e690b905542bda",
-  "essay_writing_exercise_detail": "74d50bf78e1998a5c69b3d60b8963b932499e65462d24c5a375b44972eddb8dc",
   "essay_writing_practice": "cc7f73cb845f9bb3a890752c93e4038885a4d081347361ebf097f0cb1a42abc5",
   "essay_writing_question": "1ee82daab0bf5c126f1e420b066d5367084aca1bd979d4212cf41f33f9e7e148",
   "essay_writing_question_detail": "a67ce0ef2eddae27405936ccd077e664070366b48cb487509380599bb9e96d2c",
@@ -123,8 +120,6 @@
 -->
 <resources>
     <string name="essay_writing_practice">Schreibübung</string>
-    <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
-    <string name="essay_short_exercise">Kurze Schreibübung</string>
     <!-- A task's name that asks the learner to write their whole answer to one question of an exam's written test, named by the answer's line limit, such as 30 lines. A verb, as in a to-do list. -->
     <string name="essay_answer_lines_question">%1$d-Zeilen-Frage beantworten</string>
     <!-- A task's name that asks the learner to write their whole answer to one question of an exam's written test whose questions share a line limit, named by its place in the test. A verb, as in a to-do list. -->
@@ -217,10 +212,8 @@
     <string name="essay_grading_slow">Wir bewerten noch. Das dauert länger als üblich.</string>
     <string name="essay_writing_question">Wir erstellen deine Frage…</string>
     <string name="essay_writing_question_detail">Eine neue Frage, wie sie auch in deiner Prüfung vorkommt. Sie wird hier angezeigt, sobald sie fertig ist.</string>
-    <string name="essay_writing_exercise">Wir erstellen deine Übung…</string>
-    <string name="essay_writing_exercise_detail">Eine kurze Übung zu dem, was du gerade gelernt hast. Sie wird hier angezeigt, sobald sie fertig ist.</string>
-    <string name="essay_exercise_failed">Wir konnten deine Übung nicht erstellen</string>
     <string name="essay_question_failed">Wir konnten deine Frage nicht erstellen</string>
+    <string name="essay_sign_up_detail">Mit einem Konto erstellen wir deine Frage und bewerten, was du schreibst.</string>
     <string name="essay_nothing_lost">Nichts ist verloren gegangen. Versuch es gleich noch einmal.</string>
     <string name="essay_try_again">Noch einmal versuchen</string>
     <string name="essay_removed">Diese Frage kommt in deiner Prüfung nicht mehr vor</string>

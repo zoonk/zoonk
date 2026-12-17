@@ -29,7 +29,7 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { readMindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
-import { type GoalNextSet, findSetStop } from "@zoonk/learn/session/set-stops";
+import { findShownStop, getShownStops, getUpNext } from "@zoonk/learn/session/set-stops";
 import { safeAsync } from "@zoonk/utils/error";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -61,15 +61,15 @@ async function leaveToToday() {
   return null;
 }
 
-/** A link that names only the block finds its session in the goal's open set. */
+/** A link that names only the block finds its session among the goal's stops. */
 function findNamedBlock({ next, search }: { next: GoalNext | null; search: Search }) {
   const blockId = readSessionBlockParam(search[SESSION_BLOCK_PARAM]);
 
   const sessionId =
     readSessionBlockParam(search[STUDY_SESSION_PARAM]) ??
-    (next?.status === "set"
-      ? findSetStop(next, (stop) => stop.blockId !== null && stop.blockId === blockId)?.sessionId
-      : null);
+    (next &&
+      findShownStop(next, (stop) => stop.blockId !== null && stop.blockId === blockId)?.stop
+        .sessionId);
 
   return blockId && sessionId ? { blockId, sessionId } : null;
 }
@@ -122,20 +122,22 @@ async function NextView({
   /** The finished task the address names: its story is read back before what's next. */
   finished: NamedBlock | null;
   goalId: string;
-  next: GoalNextSet;
+  next: GoalNext;
   search: Search;
 }) {
   const stopKey = readSessionStopParam(search[SESSION_STOP_PARAM]);
 
-  const stop =
-    findSetStop(
+  const shown =
+    findShownStop(
       next,
       ({ key, status }) => key === stopKey && (status === "active" || status === "todo"),
-    ) ?? findSetStop(next, ({ key }) => key === next.nextKey);
+    ) ?? getUpNext(next);
 
-  if (!stop) {
+  if (!shown) {
     return leaveToToday();
   }
+
+  const { setId, stop } = shown;
 
   const [facts, told, buddy] = await Promise.all([
     loadLessonFacts({ search, stop }),
@@ -155,10 +157,10 @@ async function NextView({
         {...(wait && { generationId: typeof generation === "string" ? generation : null })}
         buddy={buddy}
         goalId={goalId}
-        key={`${goalId}:${next.set.id}:${stop.key}`}
+        key={`${goalId}:${setId}:${stop.key}`}
         next={next}
         readback={told?.status === "ready" ? told.story : null}
-        stop={stop}
+        shown={shown}
         storyId={readSessionStopParam(search[SESSION_STORY_PARAM])}
         wait={wait}
       />
@@ -194,19 +196,16 @@ async function BlockView({
     );
   }
 
-  const stop =
-    next?.status === "set" ? findSetStop(next, ({ blockId }) => blockId === block.id) : null;
+  const shown = next && findShownStop(next, ({ blockId }) => blockId === block.id);
 
   return (
     <SessionMain>
       <DrawnMath content={detail}>
         <SessionBlockClient
           detail={detail}
-          offer={
-            stop?.canSkip && next?.status === "set" ? { goalId, setId: next.set.id, stop } : null
-          }
+          offer={shown?.stop.canSkip ? { ...shown, goalId } : null}
           sessionId={sessionId}
-          stop={stop}
+          stop={shown?.stop ?? null}
           tutor={await getQuestionTutorViewer()}
         />
       </DrawnMath>
@@ -260,7 +259,7 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
 
   const storyId = readSessionStopParam(search[SESSION_STORY_PARAM]);
 
-  if (next?.status !== "set") {
+  if (!next || getShownStops(next).length === 0) {
     return storyId ? (
       <SessionMain>
         <SessionNextClient buddy={await getLearnerBuddy()} goalId={goalId} storyId={storyId} />

@@ -116,7 +116,7 @@ class StoryOpening(
 @Immutable
 class UpNextStory(
     val goalId: UUID,
-    val next: GoalNextView.OnSet,
+    val next: GoalNextView,
     val end: StoryEnd,
     /** What the finished task offers beside what's next, such as a chapter's test. */
     val extra: (@Composable () -> Unit)?,

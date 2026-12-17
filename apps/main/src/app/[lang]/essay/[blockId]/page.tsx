@@ -55,14 +55,13 @@ async function getUnadmittedWriting(blockId: string) {
 
   const { block } = owned.detail;
 
-  if (!block.writingUnit) {
+  if (!block.writingAvailability) {
     return null;
   }
 
   const task = {
     minutes: block.estimatedMinutes,
     title: block.title,
-    unit: block.writingUnit,
     writingTask: block.writingTask ?? null,
   };
 

@@ -20,7 +20,7 @@ final class WrittenStandingRenderTests: XCTestCase {
   private static let prompt = """
     {"charactersPerLine":87,"keySource":"notice","lines":30,"maxCharactersPerLine":160,\
     "minimumWords":30,"points":100,"taskKey":"q1","title":"Internal and external control",\
-    "unit":"answer","criteria":[{"id":"c1","name":"Argument","points":40},\
+    "criteria":[{"id":"c1","name":"Argument","points":40},\
     {"id":"c2","name":"Cohesion","points":30},{"id":"c3","name":"Language","points":30}]}
     """
 
@@ -125,7 +125,7 @@ final class WrittenStandingRenderTests: XCTestCase {
       {"attemptId":"second","date":"2026-11-18","max":70,"range":{"low":45,"high":46},\
       "taskKey":"q2","title":"Accountability of public managers"},\
       {"attemptId":"third","date":"2026-11-17","criteria":{"complete":2,"total":3},"range":null,\
-      "taskKey":"drill","title":"Paragraph with a cause and an example","unit":"drill"}],\
+      "taskKey":"q3","title":"Paragraph with a cause and an example"}],\
       "trend":[{"date":"2026-11-17","contentShare":0.4,"presentationShare":0.5,"errors":6},\
       {"date":"2026-11-18","contentShare":0.6,"presentationShare":0.7,"errors":4},\
       {"date":"2026-11-19","contentShare":0.1,"presentationShare":null,"errors":2}],"scale":"points","points":{"name":"Written test","max":30,"range":{"low":2,"high":2},"tasks":[]}}
@@ -224,7 +224,7 @@ final class WrittenStandingRenderTests: XCTestCase {
         "goalId":null,"gradesLeft":6,"itemId":"00000000-0000-4000-8000-0000000000e1","pacing":{"minutes":70,"source":"estimated"},"question":"Write it.",\
         "sessionId":"01a1fac7-1f46-7548-a88d-e54152b01cad","status":"active","writing":\(Self.prompt)}
         """)
-      let writer = EssayWriter(store: store, view: essay, admissionId: nil)
+      let writer = EssayWriter(store: store, view: essay, admissionId: nil, defaults: ownDefaults())
       writer.write(String(repeating: line, count: lines * 87 / line.count))
       try await write(
         NavigationStack { WritingEditorPage(writer: writer, essay: essay, onSend: {}) },

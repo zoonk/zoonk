@@ -7,7 +7,6 @@ import { CertificateDetails } from "@zoonk/learn/certificates/certificate-detail
 import {
   CertificateCovered,
   CertificateMeaning,
-  CertificateStart,
 } from "@zoonk/learn/certificates/certificate-meaning";
 import {
   CertificateIntro,
@@ -25,12 +24,10 @@ export function CertificateView({
   facts,
   links,
   owner,
-  startHref,
 }: {
   facts: CertificateFacts;
   links: CertificateLinks;
   owner: boolean;
-  startHref: string | null;
 }) {
   const ownerActions = owner ? { saveName: saveCertificateNameAction } : null;
 
@@ -59,14 +56,6 @@ export function CertificateView({
           <CertificateCovered facts={facts} />
         </div>
       </section>
-
-      {!owner && startHref && (
-        <section className="bg-ground">
-          <div className={cn(PUBLIC_CONTAINER_CLASS, "py-11")}>
-            <CertificateStart facts={facts} href={startHref} />
-          </div>
-        </section>
-      )}
 
       <CertificatePrint src={links.imageUrls.print} />
     </>

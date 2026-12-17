@@ -36,8 +36,8 @@ struct WritingAnswerScreen: View {
             WritingRefusedView(
               task: .init(
                 title: WritingLabels.taskTitle(
-                  unit: answer.writing.unit, task: answer.writingTask,
-                  fallback: answer.writing.title) ?? answer.writing.title, minutes: nil),
+                  task: answer.writingTask, fallback: answer.writing.title)
+                  ?? answer.writing.title, minutes: nil),
               isBusy: false, onContinue: { rewriting.leave() })
           } else {
             page(answer)
@@ -67,7 +67,7 @@ struct WritingAnswerScreen: View {
   }
 
   private func title(_ answer: WritingAttempt) -> String {
-    answer.writing.title.isEmpty ? WritingLabels.header(answer.writing.unit) : answer.writing.title
+    answer.writing.title.isEmpty ? WritingLabels.header : answer.writing.title
   }
 
   private func page(_ answer: WritingAttempt) -> some View {

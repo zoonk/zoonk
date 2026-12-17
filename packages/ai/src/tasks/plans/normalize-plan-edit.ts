@@ -18,7 +18,6 @@ import {
 import { type PlanEditTopic, toTopicsOperation } from "./plan-edit-topics";
 import { keepReducedOutOfFocus } from "./reduced-focus";
 
-const PRACTICE_BIASES = ["moreExplanation", "balanced", "morePractice"] as const;
 export const LANGUAGE_ACTIVITIES = ["vocabulary", "listening", "writing", "speaking"] as const;
 const DIFFICULTY_BIASES = ["easier", "standard", "harder"] as const;
 export const AREA_STARTS = ["pastBasics", "basics"] as const;
@@ -35,7 +34,6 @@ type PlanEditOperation =
   | FocusOperation
   | { areas: string[]; kind: "setAreaStart"; start: (typeof AREA_STARTS)[number] }
   | { bias: (typeof DIFFICULTY_BIASES)[number]; kind: "setDifficultyBias" }
-  | { bias: (typeof PRACTICE_BIASES)[number]; kind: "setPracticeBias" }
   | { focus: LanguageFocus; kind: "setLanguageFocus" }
   | DateOperation
   | { cadence: (typeof WRITTEN_CADENCES)[number]; kind: "setWrittenCadence" }
@@ -69,9 +67,11 @@ type RawChange = {
   topics: readonly PlanEditTopic[] | null;
 };
 
-type Context = {
+export type PlanEditContext = {
   examStrategyOffered?: boolean;
   lesson?: DeepeningLesson;
+  /** How many more lessons, when the caller already has the learner's number. */
+  lessons?: number | null;
   openProposal?: OpenDeepeningProposal;
   areas: readonly string[];
   goalKind: string;
@@ -86,7 +86,13 @@ type Context = {
   writtenParts?: readonly string[];
 };
 
-function toAreas({ context, values }: { context: Context; values: readonly string[] | null }) {
+function toAreas({
+  context,
+  values,
+}: {
+  context: PlanEditContext;
+  values: readonly string[] | null;
+}) {
   return matchAreas({ areas: context.areas, values });
 }
 
@@ -100,7 +106,7 @@ function toAreaOperation({
   kind,
 }: {
   change: RawChange;
-  context: Context;
+  context: PlanEditContext;
   kind: AreaKind;
 }): PlanEditOperation | null {
   const areas = toAreas({ context, values: change.areas });
@@ -112,7 +118,7 @@ function toAreaStartOperation({
   context,
 }: {
   change: RawChange;
-  context: Context;
+  context: PlanEditContext;
 }): PlanEditOperation | null {
   const areas = toAreas({ context, values: change.areas });
   const { start } = change;
@@ -127,7 +133,7 @@ function toActivityOperation({
   kind,
 }: {
   change: RawChange;
-  context: Context;
+  context: PlanEditContext;
   kind: ActivityKind;
 }): PlanEditOperation | null {
   const activities = [...new Set(change.activities)];
@@ -144,7 +150,7 @@ function toCadenceOperation({
   context,
 }: {
   change: RawChange;
-  context: Context;
+  context: PlanEditContext;
 }): PlanEditOperation | null {
   const { cadence } = change;
   const hasWritten = (context.writtenParts ?? []).length > 0;
@@ -159,10 +165,6 @@ function toCadenceOperation({
 }
 
 function toBiasOperation(change: RawChange): PlanEditOperation | null {
-  if (change.kind === "setPracticeBias" && includes(PRACTICE_BIASES, change.bias)) {
-    return { bias: change.bias, kind: "setPracticeBias" };
-  }
-
   if (change.kind === "setDifficultyBias" && includes(DIFFICULTY_BIASES, change.bias)) {
     return { bias: change.bias, kind: "setDifficultyBias" };
   }
@@ -175,7 +177,7 @@ function toFocusChange({
   context,
 }: {
   change: RawChange;
-  context: Context;
+  context: PlanEditContext;
 }): PlanEditOperation | null {
   const { focus = null } = change;
 
@@ -190,7 +192,7 @@ function toFocusChange({
   return { focus, kind: "setLanguageFocus" };
 }
 
-function toSettingOperation({ change, context }: { change: RawChange; context: Context }) {
+function toSettingOperation({ change, context }: { change: RawChange; context: PlanEditContext }) {
   return change.kind === "setLanguageFocus"
     ? toFocusChange({ change, context })
     : toBiasOperation(change);
@@ -201,7 +203,7 @@ function toOperation({
   context,
 }: {
   change: RawChange;
-  context: Context;
+  context: PlanEditContext;
 }): PlanEditOperation | null {
   switch (change.kind) {
     case "setTargetDate":
@@ -228,7 +230,11 @@ function toOperation({
     case "deepenTopic":
     case "reviseDeepening":
       return toDeepenOperation({
-        change: { ...change, revise: change.kind === "reviseDeepening" },
+        change: {
+          ...change,
+          lessons: context.lessons ?? change.lessons,
+          revise: change.kind === "reviseDeepening",
+        },
         context,
       });
     case "addTopics":
@@ -236,6 +242,23 @@ function toOperation({
     default:
       return toSettingOperation({ change, context });
   }
+}
+
+/**
+ * One change a caller already typed, such as the buddy's, checked against the plan the same way
+ * as the interpreter's: null when the plan can't take it.
+ */
+export function toPlanEditOperation({
+  change,
+  input,
+}: {
+  change: Partial<RawChange> & { kind: string };
+  input: PlanEditContext;
+}): PlanEditOperation | null {
+  return toOperation({
+    change: { areas: null, bias: null, parts: null, start: null, topics: null, ...change },
+    context: input,
+  });
 }
 
 function toLeftOut(values: readonly string[] | null | undefined): string[] {
@@ -248,7 +271,7 @@ export function normalizePlanEdit({
   input,
   raw,
 }: {
-  input: Context;
+  input: PlanEditContext;
   raw: {
     changes: readonly RawChange[];
     leftOut?: readonly string[] | null;

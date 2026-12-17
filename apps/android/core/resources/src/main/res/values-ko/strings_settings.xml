@@ -53,7 +53,7 @@
     <string name="settings_memory">메모리</string>
     <!-- [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">개인정보 보호</string>
-    <!-- Beside "Reminders" in Settings when neither email nor push reminders are on. -->
+    <!-- [setting] Beside "Reminders" in Settings when neither email nor push reminders are on. -->
     <string name="settings_reminders_off">꺼짐</string>
     <string name="settings_profile">프로필</string>
     <!-- Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty. -->

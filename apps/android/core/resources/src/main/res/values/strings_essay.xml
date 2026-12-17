@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="essay_writing_practice">Writing practice</string>
-    <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
-    <string name="essay_short_exercise">Short writing exercise</string>
     <!-- A task's name that asks the learner to write their whole answer to one question of an exam's written test, named by the answer's line limit, such as 30 lines. A verb, as in a to-do list. -->
     <string name="essay_answer_lines_question">Answer the %1$d-line question</string>
     <!-- A task's name that asks the learner to write their whole answer to one question of an exam's written test whose questions share a line limit, named by its place in the test. A verb, as in a to-do list. -->
@@ -95,10 +93,8 @@
     <string name="essay_grading_slow">Still grading. This is taking longer than usual.</string>
     <string name="essay_writing_question">Writing your question…</string>
     <string name="essay_writing_question_detail">A new question like the ones on your exam. It opens here when it’s ready.</string>
-    <string name="essay_writing_exercise">Writing your exercise…</string>
-    <string name="essay_writing_exercise_detail">A short exercise on what you just learned. It opens here when it’s ready.</string>
-    <string name="essay_exercise_failed">We couldn’t write your exercise</string>
     <string name="essay_question_failed">We couldn’t write your question</string>
+    <string name="essay_sign_up_detail">With one, we write your question and grade what you write.</string>
     <string name="essay_nothing_lost">Nothing was lost. Try again in a moment.</string>
     <string name="essay_try_again">Try again</string>
     <string name="essay_removed">This question is no longer on your exam</string>

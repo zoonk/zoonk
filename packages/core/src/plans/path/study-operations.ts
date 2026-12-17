@@ -1,4 +1,5 @@
 import { type GoalKind } from "@zoonk/db";
+import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { type PlanOperation } from "../plan-contract";
 import { type BaseChoice, type PlanState } from "./plan-state";
 
@@ -9,7 +10,11 @@ const STUDY_KINDS: ReadonlySet<PlanOperation["kind"]> = new Set([
   "setDifficultyBias",
   "setExtras",
   "setFullCourse",
-  "setPracticeBias",
+  "setMockCadence",
+  "setPractice",
+  "setReview",
+  "addMockTurns",
+  "removeMockTurns",
   "setWrittenCadence",
 ]);
 
@@ -55,6 +60,33 @@ function setExtras({
     : { state: { ...state, settings: { ...state.settings, extras } } };
 }
 
+/** A dated mock's id: one per day the learner named, so a day never gets a second. */
+export function getMockTurnId({ day, from }: { day: number | null; from: string }): string {
+  return getHashedUuid(`mockTurn:${from}:${day ?? 0}`);
+}
+
+/**
+ * A day the learner named again replaces the turn it had, unless that one's sitting already started:
+ * it keeps its place, and the day gets no second one.
+ */
+function addMockTurns({
+  mocks,
+  turns,
+}: {
+  mocks: PlanState["settings"]["mocks"];
+  turns: readonly { day: number | null; from: string }[];
+}): PlanState["settings"]["mocks"] {
+  const named = new Set(turns.map((turn) => turn.from));
+  const kept = mocks.turns.filter((turn) => !named.has(turn.from) || turn.blockId);
+  const taken = new Set(kept.map((turn) => turn.from));
+
+  const added = [...new Map(turns.map((turn) => [turn.from, turn])).values()]
+    .filter((turn) => !taken.has(turn.from))
+    .map(({ day, from }) => ({ day, from, id: getMockTurnId({ day, from }) }));
+
+  return { ...mocks, turns: [...kept, ...added].toSorted((a, b) => a.from.localeCompare(b.from)) };
+}
+
 export type StudyOperation = Extract<
   PlanOperation,
   {
@@ -63,7 +95,11 @@ export type StudyOperation = Extract<
       | "setDifficultyBias"
       | "setExtras"
       | "setFullCourse"
-      | "setPracticeBias"
+      | "setMockCadence"
+      | "setPractice"
+      | "setReview"
+      | "addMockTurns"
+      | "removeMockTurns"
       | "setWrittenCadence";
   }
 >;
@@ -82,8 +118,29 @@ export function applyStudyOperation({
   });
 
   switch (operation.kind) {
-    case "setPracticeBias":
-      return withSettings({ practiceBias: operation.bias });
+    case "setPractice":
+      return withSettings({ practice: { amount: operation.amount, until: operation.until } });
+    case "setReview":
+      return withSettings({ review: { off: operation.off, until: operation.until } });
+    case "setMockCadence":
+      return goalKind === "exam"
+        ? withSettings({ mocks: { ...state.settings.mocks, cadence: operation.cadence } })
+        : { error: "notExam" };
+    case "addMockTurns":
+      return goalKind === "exam"
+        ? withSettings({
+            mocks: addMockTurns({ mocks: state.settings.mocks, turns: operation.turns }),
+          })
+        : { error: "notExam" };
+    case "removeMockTurns":
+      return withSettings({
+        mocks: {
+          ...state.settings.mocks,
+          turns: state.settings.mocks.turns.filter(
+            (turn) => turn.blockId || !operation.froms.includes(turn.from),
+          ),
+        },
+      });
     case "setDifficultyBias":
       return withSettings({ difficultyBias: operation.bias });
     case "setWrittenCadence":

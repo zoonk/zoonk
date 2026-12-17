@@ -7,7 +7,6 @@ import {
   writingRangeSchema,
   writingScaleSchema,
   writingTaskSchema,
-  writingUnitSchema,
   writtenTasksSchema,
 } from "../exams/essays/writing-contract";
 import { writtenPartPointsSchema } from "../exams/scoring/written-points-contract";
@@ -32,7 +31,6 @@ const writtenSubjectSchema = z.object({
         ),
       taskKey: z.string(),
       title: z.string(),
-      unit: writingUnitSchema.optional(),
     }),
   ),
   availability: writingNeedsChoiceSchema.optional(),

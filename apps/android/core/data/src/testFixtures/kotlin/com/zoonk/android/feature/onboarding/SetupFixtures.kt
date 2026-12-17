@@ -248,7 +248,8 @@ fun planOf(
          "planId":"$PLAN_ID","ready":$ready${notice?.let { ""","notice":"$it"""" }.orEmpty()},
          "currentPhase":${0.takeIf { ready }},"challengesLeft":0,"keepsStudying":false,"next":null,"pendingRedos":[],"examDate":$examDate,
          "state":null,"numbers":{"known":0,"studied":0,"total":${12 * phases.size}},
-         "steering":{"difficultyBias":"standard","lessonsStudied":0,"practiceBias":"balanced","skippedActivities":[]},
+         "steering":{"difficultyBias":"standard","lessonsStudied":0,"practice":{"amount":"usual","until":null},
+                 "review":{"off":false,"until":null},"mocks":null,"skippedActivities":[]},
          "languageAim":null,"tools":[]}
         """.trimIndent(),
     )

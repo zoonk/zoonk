@@ -168,7 +168,6 @@ export async function getWritingStory(): Promise<DemoWritingStory> {
       description: "The question of an example essay on a public page about writing feedback.",
       message: "Should cities close their centers to cars?",
     }),
-    unit: "answer",
   });
 
   return { cards, grade, prompt, text };
