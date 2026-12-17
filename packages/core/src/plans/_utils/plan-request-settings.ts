@@ -45,6 +45,8 @@ export type Resolved =
 
 export type Facts = {
   context: PlanContext;
+  /** The papers of the dated mocks this answer takes out, by date, so a move keeps each paper. */
+  movedPapers: (number | null)[];
   /** The exam's paper days in order, read once for the dated mocks. */
   paperDays: () => Promise<(number | null)[]>;
 };
@@ -179,7 +181,10 @@ async function resolveMockTurns(facts: Facts, request: PlanChangeRequest): Promi
     operation: {
       kind: "addMockTurns",
       turns: allowed.map((from, index) => ({
-        day: paperDays[index % paperDays.length] ?? null,
+        day:
+          index < facts.movedPapers.length
+            ? (facts.movedPapers[index] ?? null)
+            : (paperDays[(index - facts.movedPapers.length) % paperDays.length] ?? null),
         from,
       })),
     },
@@ -187,14 +192,43 @@ async function resolveMockTurns(facts: Facts, request: PlanChangeRequest): Promi
 }
 
 /** Only mocks the learner dated and hasn't started can come out; a day without one changes nothing. */
-function resolveRemovedTurns({ context }: Facts, request: PlanChangeRequest): Resolved {
+function findRemovedTurns({
+  context,
+  request,
+}: {
+  context: PlanContext;
+  request: PlanChangeRequest;
+}) {
   const dates = (request.days ?? []).flatMap(
     (day) => resolveRequestDay({ day, today: context.today }) ?? [],
   );
 
-  const froms = context.state.settings.mocks.turns.flatMap((turn) =>
-    !turn.blockId && dates.includes(turn.from) ? [turn.from] : [],
-  );
+  return {
+    dates,
+    turns: context.state.settings.mocks.turns.filter(
+      (turn) => !turn.blockId && dates.includes(turn.from),
+    ),
+  };
+}
+
+/** The papers of the dated mocks the answer takes out, in date order, for the days it dates. */
+export function findMovedPapers({
+  context,
+  requests,
+}: {
+  context: PlanContext;
+  requests: readonly PlanChangeRequest[];
+}): (number | null)[] {
+  return requests
+    .filter((request) => request.kind === "removeMockTurns")
+    .flatMap((request) => findRemovedTurns({ context, request }).turns)
+    .toSorted((a, b) => a.from.localeCompare(b.from))
+    .map((turn) => turn.day ?? null);
+}
+
+function resolveRemovedTurns({ context }: Facts, request: PlanChangeRequest): Resolved {
+  const { dates, turns } = findRemovedTurns({ context, request });
+  const froms = turns.map((turn) => turn.from);
 
   return froms.length > 0
     ? { dates: froms, operation: { froms, kind: "removeMockTurns" } }

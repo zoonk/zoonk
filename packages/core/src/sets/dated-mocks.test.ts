@@ -272,6 +272,46 @@ describe("mocks a learner dates through the buddy", () => {
     await expect(readNext(goal.id)).resolves.toMatchObject({ datedMock: null });
   });
 
+  it("keeps the second paper when the buddy moves it to another day", async () => {
+    freezeClock();
+    const { goal, user } = await examGoal({ days: 2, targetDate: "2026-11-15" });
+
+    await expect(
+      changeGoalPath({
+        goalId: goal.id,
+        input: {
+          operations: [
+            {
+              kind: "addMockTurns",
+              turns: [
+                { day: 1, from: "2026-10-01" },
+                { day: 2, from: "2026-10-02" },
+              ],
+            },
+          ],
+        },
+      }),
+    ).resolves.toMatchObject({ status: "applied" });
+
+    const result = await proposeTutorPlanChange({
+      ...(await buddyAnswer({ goalId: goal.id, userId: user.id })),
+      requests: [
+        planRequest({ days: ["friday"], kind: "removeMockTurns" }),
+        planRequest({ days: ["saturday"], kind: "addMockTurns" }),
+      ],
+    });
+
+    expect(result).toMatchObject({
+      change: {
+        operations: [
+          { froms: ["2026-10-02"], kind: "removeMockTurns" },
+          { kind: "addMockTurns", turns: [{ day: 2, from: "2026-10-03" }] },
+        ],
+      },
+      status: "proposed",
+    });
+  });
+
   it("brings a dated mock back when the learner undoes taking it out", async () => {
     freezeClock();
     const { goal, plan } = await examGoal({ days: 1, targetDate: "2026-11-15" });

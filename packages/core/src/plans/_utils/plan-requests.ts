@@ -16,6 +16,7 @@ import { toPlanEditInput } from "./plan-edit-input";
 import {
   type Facts,
   type Resolved,
+  findMovedPapers,
   findSettingResolver,
   resolveRequestDay,
 } from "./plan-request-settings";
@@ -205,7 +206,11 @@ export async function resolvePlanRequests({
     requests.filter((request) => needsWords(request)).slice(0, MAX_WORDS_CHANGES),
   );
 
-  const facts: Facts = { context, paperDays: once(() => loadPaperDays(context.goal)) };
+  const facts: Facts = {
+    context,
+    movedPapers: findMovedPapers({ context, requests }),
+    paperDays: once(() => loadPaperDays(context.goal)),
+  };
 
   type Answer = { request: PlanChangeRequest; resolved: Resolved; words?: ResolvedWords };
 
