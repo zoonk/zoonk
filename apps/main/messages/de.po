@@ -3432,169 +3432,169 @@ msgid "With a driver you’ve just met, say hello, say where you’re going and 
 msgstr "Bei einer Person am Steuer, die du gerade erst kennengelernt hast, sag Hallo, sag, wohin du möchtest, und füge ein *bitte* hinzu. So bist du höflich, ohne steif zu klingen."
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.b1Wxj3"
 msgid "It spreads out like a wave"
 msgstr "Es breitet sich wellenförmig aus"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.JPOlXy"
 msgid "It always travels in a straight line"
 msgstr "Es bewegt sich immer geradlinig"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.w9W4BU"
 msgid "It can’t pass through two slits"
 msgstr "Es kann nicht durch zwei Spalte gehen"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.iQaAhz"
 msgid "What did the double-slit experiment show about light?"
 msgstr "Was hat das Doppelspaltexperiment über Licht gezeigt?"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.0gOBUq"
 msgid "A kind of electron"
 msgstr "Eine Art Elektron"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.B0kk4-"
 msgid "A packet of light’s energy"
 msgstr "Ein Energiepaket des Lichts"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.J8iOXR"
 msgid "A wave of sound"
 msgstr "Eine Schallwelle"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.942R33"
 msgid "What is a photon?"
 msgstr "Was ist ein Photon?"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.6kPeIi"
 msgid "The electron splits in two"
 msgstr "Das Elektron teilt sich in zwei Teile"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.lmWUNp"
 msgid "Nothing changes"
 msgstr "Nichts verändert sich"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.Y7LiVs"
 msgid "The wave pattern disappears"
 msgstr "Das Wellenmuster verschwindet"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.qkrfJ4"
 msgid "What happens when you watch which slit each electron goes through?"
 msgstr "Was passiert, wenn man beobachtet, durch welchen Spalt jedes Elektron geht?"
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.gK5ODl"
 msgid "Its frequency"
 msgstr ""
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.TSyGkP"
 msgid "How bright the light is"
 msgstr ""
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.9yZKCn"
 msgid "How far it has traveled"
 msgstr ""
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing._BUoIz"
 msgid "What does a photon’s energy depend on?"
 msgstr ""
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.2QQhJs"
 msgid "Brighter light frees faster electrons"
 msgstr ""
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.pZ9J1Y"
 msgid "Light’s energy arrives in packets"
 msgstr ""
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.8q8162"
 msgid "Metals give off light when cold"
 msgstr ""
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.KQUZeD"
 msgid "What did the photoelectric effect show?"
 msgstr ""
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.1_CUAz"
 msgid "Every measurement is a little wrong"
 msgstr ""
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.4O6a2M"
 msgid "Particles stop moving when measured"
 msgstr ""
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.1HaU4s"
 msgid "Position and momentum can’t both be known exactly"
 msgstr ""
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.zlCgzV"
 msgid "What does the uncertainty principle say?"
 msgstr ""
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.gs5gaC"
 msgid "An electron"
 msgstr ""
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.fFmwI8"
 msgid "Nothing but light"
 msgstr ""
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.kHLEm9"
 msgid "Only sound"
 msgstr ""
 
 #. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
-#: src/components/demo/demo-duel-story.ts
+#: src/components/demo/demo-duel-questions.ts
 msgctxt "marketing.O2oMqQ"
 msgid "Which of these also behaves like a wave?"
 msgstr ""
