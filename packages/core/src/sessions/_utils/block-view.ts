@@ -1,5 +1,6 @@
 import { type GoalKind, type StudySessionBlock } from "@zoonk/db";
 import { type z } from "zod";
+import { countsOwnAnswersOnly } from "../../checkpoints/_utils/checkpoint-answer-evidence";
 import { getPlannedQuestions } from "../../checkpoints/checkpoint-rules";
 import { getWritingAttemptId } from "../../exams/essays/_utils/writing-attempt-id";
 import { type indexWritingTasks } from "../../exams/essays/_utils/writing-task-positions";
@@ -170,7 +171,7 @@ function getAnsweredCount({
       ? new Set([...answeredItemIds, ...payload.sayIt.replacesItemIds])
       : answeredItemIds;
 
-  return payload.checkpoint?.weeklyActivity === "trickster"
+  return countsOwnAnswersOnly(payload)
     ? payload.checkpointAnswers.length
     : itemIds.filter((id) => covered.has(id)).length;
 }
