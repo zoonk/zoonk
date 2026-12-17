@@ -9,6 +9,7 @@ import { pausedBlockTiming } from "../sessions/_utils/block-timing";
 import { buildSkipStory } from "../sessions/_utils/story-beats";
 import { readBlockPayload } from "../sessions/block-payload";
 import { type MissionDocument } from "../sessions/missions/catalog";
+import { withTurn } from "./_utils/dated-mocks";
 import { ensureDayRecord, loadNewDayMissions } from "./_utils/day-record";
 import { loadGoalNext } from "./_utils/load-goal-next";
 import { ensureOpenSet } from "./_utils/open-set";
@@ -88,6 +89,38 @@ async function skipReview(
   return { setId: null, status: "skipped" };
 }
 
+/** Skipping a mock the learner dated takes it off their plan, with its sitting when one started. */
+async function skipTurn(
+  tx: TransactionClient,
+  { goal, input, now, projected }: Skip,
+): Promise<SkipOutcome> {
+  const facts = await loadSetFacts({ client: tx, goal, now, projected, timeZone: input.timeZone });
+  const turn = facts?.turns.find((candidate) => candidate.id === input.setId);
+
+  if (!facts || !turn || (turn.status !== "due" && turn.status !== "active")) {
+    return { status: "changed" };
+  }
+
+  if (turn.blockId) {
+    await skipBlock(tx, { blockId: turn.blockId, now });
+  }
+
+  // A started one stays, over once its block is skipped, so its day can't be dated again.
+  await tx.plan.update({
+    data: {
+      inputVersion: { increment: 1 },
+      settings: withTurn({
+        change: (saved) => (saved.blockId ? saved : null),
+        settings: facts.settings,
+        turnId: turn.id,
+      }),
+    },
+    where: { id: facts.planId },
+  });
+
+  return { setId: null, status: "skipped" };
+}
+
 /**
  * Skips a stop of the goal's set, opening the set first when the goal has none. The stop leaves
  * nothing to come back to, except a lesson, which stays on the path for a later set. Skipping the
@@ -158,9 +191,13 @@ async function skipOwnedStop({
   const outcome =
     target.kind === "changed"
       ? { status: "changed" as const }
-      : await writeStop({ facts, goal, timeZone: input.timeZone }, (tx) =>
-          target.kind === "review" ? skipReview(tx, skip) : skipSetStop(tx, skip),
-        );
+      : await writeStop({ facts, goal, timeZone: input.timeZone }, (tx) => {
+          if (target.kind === "turn") {
+            return skipTurn(tx, skip);
+          }
+
+          return target.kind === "review" ? skipReview(tx, skip) : skipSetStop(tx, skip);
+        });
 
   if (outcome.status === "stale") {
     return changedStop(input);

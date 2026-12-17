@@ -805,7 +805,8 @@
         "title": "How shares work"
       },
       "status": "set",
-      "following": { "lessons": 3, "title": "Picking dividend payers" }
+      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "datedMock": null
     }
   },
   "reminder-ask": {
@@ -929,7 +930,8 @@
         "title": "How shares work"
       },
       "status": "set",
-      "following": { "lessons": 3, "title": "Picking dividend payers" }
+      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "datedMock": null
     }
   },
   "set-done": {
@@ -1053,7 +1055,8 @@
         "title": "How shares work"
       },
       "status": "set",
-      "following": { "lessons": 3, "title": "Picking dividend payers" }
+      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "datedMock": null
     }
   },
   "set-done-skipped-and-known": {
@@ -1105,7 +1108,7 @@
         }
       ]
     },
-    "goalNext": { "status": "preparing", "writing": true }
+    "goalNext": { "status": "preparing", "writing": true, "datedMock": null }
   },
   "next-level": {
     "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a34",
@@ -1182,7 +1185,8 @@
         "startedGoalId": null,
         "title": "Living on dividends"
       },
-      "status": "finished"
+      "status": "finished",
+      "datedMock": null
     }
   }
 }

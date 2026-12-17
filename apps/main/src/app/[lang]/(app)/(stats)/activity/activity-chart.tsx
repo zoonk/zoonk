@@ -78,7 +78,7 @@ async function getActivityDays(days: LearningActivityDay[]) {
       message: "Activity from less to more",
     }),
     low: legend({
-      description: "The light end of a heatmap's legend: less activity.",
+      description: "[activity-legend] The light end of a heatmap's legend: less activity.",
       message: "Less",
     }),
     title: t({

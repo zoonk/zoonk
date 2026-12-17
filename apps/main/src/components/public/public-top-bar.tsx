@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import { BRAND_NAME } from "@/lib/brand";
+import { BRAND_NAME } from "@zoonk/utils/brand";
 import { type ReactNode } from "react";
 import { PublicTopBarSurface } from "./public-top-bar-surface";
 import { SiteLogo } from "./site-logo";

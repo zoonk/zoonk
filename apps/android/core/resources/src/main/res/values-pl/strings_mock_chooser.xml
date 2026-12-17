@@ -6,11 +6,11 @@
   "mock_chooser_both_tests": "1e353c2ca3d96b9267b842a895e5d625735d7bbd2045e03c8c1624e104e4fafc",
   "mock_chooser_day": "d86c8ad1de5e1c4eb67b678975fbbd2de4662bb6744ea20eb796cea68f52fe4e",
   "mock_chooser_day_without": "7a64f39ae0b0e6e33b8541bb4894f09ae1cd4b5bd29e0aa76b6a4ca58ce4319d",
-  "mock_chooser_exam_tests": "2ac82658cb8f00087ec107f3ad934e147c2885a0a43a5f26d9adf86c316943b6",
   "mock_chooser_failed": "9228d433f8a8a1b15d8597186abcf4b70021078696a1669264d72d36a69a2809",
   "mock_chooser_full_exam": "218b55567b91cf1381b38c787573fc90fc79ad70945845f02d5c670734f1d1a8",
   "mock_chooser_full_exam_without": "fa138f330e97bbefa32900a6ce3854237e4345cf3fe9f87e10b92adbcc280de5",
   "mock_chooser_last_mock": "b7d8423c88cd598464a9d867b311e1cc1c58db8a34c4bbc5314a3d41e4891acd",
+  "mock_chooser_last_result": "c4ac9ba52527aca36cfb5457c42f10097f74f635a9ecb7b8d730883076e1661f",
   "mock_chooser_one_subject": "bb643e4c1836624c66a4933d36f9f6b91fd2556c2e8f6b5f2bd21e7a5ff0ca6e",
   "mock_chooser_start": "ca34c5635b72b1e75b75b02db0d1aa60079665ca23ed1cfcded75997d05a215b",
   "mock_chooser_the_exam": "6b23ca6f1612bead032d892c5c3579516d04f13242f59372fadf1d1ea58f7101"
@@ -24,12 +24,6 @@
     <!-- The group of options that take all or part of the exam, above mock_chooser_one_subject. -->
     <string name="mock_chooser_the_exam">Egzamin</string>
     <!-- Over the options of an exam made of several tests, such as an objective test in the morning and a written one in the afternoon. -->
-    <plurals name="mock_chooser_exam_tests">
-        <item quantity="one">Twój egzamin obejmuje %d test</item>
-        <item quantity="few">Twój egzamin obejmuje %d testy</item>
-        <item quantity="many">Twój egzamin obejmuje %d testów</item>
-        <item quantity="other">Twój egzamin obejmuje %d testu</item>
-    </plurals>
     <!-- The option that takes both tests of an exam of two tests. -->
     <string name="mock_chooser_both_tests">Oba testy</string>
     <!-- The option that takes every test of an exam of several tests. %1$d is how many. -->
@@ -48,4 +42,5 @@
     <string name="mock_chooser_full_exam_without">Cały egzamin, bez części: %1$s</string>
     <string name="mock_chooser_failed">Nie udało nam się rozpocząć egzaminu próbnego. Spróbuj ponownie.</string>
     <string name="mock_chooser_last_mock">Twój ostatni egzamin próbny</string>
+    <string name="mock_chooser_last_result">Ostatni wynik</string>
 </resources>

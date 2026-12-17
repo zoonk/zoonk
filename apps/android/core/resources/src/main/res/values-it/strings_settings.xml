@@ -40,7 +40,7 @@
   "settings_profile": "65b24ab5fd4ebaedd693c3eaea02beb2a4d35ffff1f8bbd2ac4b7240e0e8da35",
   "settings_profile_name_preview": "f2dbc017c1724594befea3778c3c93f3a2d5450853a7bc47c3d3a88bfc7e56bc",
   "settings_profile_needs_account": "97c1e7193c1e35d9ef458659ea7c666bb72dfb02d8f6d549facd7ad89887fee9",
-  "settings_reminders_off": "0f87caada30cc8fefb5a15f5446f4704c4e13ad1aae6ff2b9055b2fab9e6dcfa",
+  "settings_reminders_off": "11be30fe162e3f00d178a72f009cfdc8a906fde85982d9ade590b89336c41fbd",
   "settings_save": "ddc0ecf517ec166a0fa780faa442afebffa3f622574fe5baa604d17f8fd8f449",
   "settings_saved": "b279d24e3a09cc9f9ebb51d9cab86ed1a6a817d6827cfaade5a91582c3bd1df5",
   "settings_your_account": "bb443a8d18405071bff35ec55f1b35ffe3aa670d3b51ea1103f53b34ec934c92",
@@ -53,8 +53,8 @@
     <string name="settings_memory">Memoria</string>
     <!-- [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">Privacy</string>
-    <!-- Beside "Reminders" in Settings when neither email nor push reminders are on. -->
-    <string name="settings_reminders_off">Disattivati</string>
+    <!-- [setting] Beside "Reminders" in Settings when neither email nor push reminders are on. -->
+    <string name="settings_reminders_off">Disattivato</string>
     <string name="settings_profile">Profilo</string>
     <!-- Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty. -->
     <string name="settings_profile_name_preview">Il tuo nome</string>

@@ -82,7 +82,7 @@ struct ActivityCalendar: View {
       low: Text(
         "Less", tableName: "Progress",
         comment:
-          "The light end of a heatmap's legend: less activity."),
+          "[activity-legend] The light end of a heatmap's legend: less activity."),
       high: Text(
         "More", tableName: "Progress",
         comment:

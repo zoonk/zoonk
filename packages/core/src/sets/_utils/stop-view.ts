@@ -8,7 +8,6 @@ import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload"
 import { type HeldStart } from "../../sessions/next-hold-contract";
 import { type GoalStop, type StopKind } from "../set-contract";
 import { type PlannedStop } from "./planned-set";
-import { SET_PRACTICE_QUESTIONS } from "./set-practice-rules";
 
 export type StopLesson = { description: string; title: string; writing: boolean };
 
@@ -26,6 +25,8 @@ export type StopContext = StopProgress & {
   goalKind: GoalKind;
   hold: HeldStart | null;
   lesson: StopLesson | null;
+  /** How many questions an unstarted set practice asks. */
+  practiceQuestions: number;
   /** True for the challenges a goal needs won to finish, which no skip takes away. */
   required: boolean;
   /** A long task's real size, read from the paper it will sit. */
@@ -97,7 +98,7 @@ function getStopSize({ context, stop }: { context: StopContext; stop: StopSource
     case "lesson":
       return { ...PLAIN, kind: "lesson", minutes: null, questions: null };
     case "practice":
-      return sizeQuestions("practice", started ?? SET_PRACTICE_QUESTIONS);
+      return sizeQuestions("practice", started ?? context.practiceQuestions);
     case "trickster":
       return sizeQuestions("trickster", started ?? SHORT_TRICKSTER_QUESTIONS);
     case "phaseEvent":

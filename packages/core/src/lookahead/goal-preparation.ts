@@ -96,6 +96,7 @@ function isMockAhead({ facts, items }: { facts: SetFacts; items: readonly PathIt
     items,
     longTask: facts.longTask,
     phaseChallengesRequired: facts.phaseChallengesRequired,
+    practice: facts.practice,
     prerequisites: facts.prerequisites,
     sets,
   });

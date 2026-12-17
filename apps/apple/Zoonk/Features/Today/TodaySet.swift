@@ -11,8 +11,14 @@ struct TodaySetSection: View {
   let start: (GoalStop) -> Void
 
   var body: some View {
+    if let mock = next.datedMock {
+      Section {
+        row(mock.stop)
+      }
+    }
+
     Section {
-      ForEach(next.stops) { stop in
+      ForEach(next.setStops) { stop in
         row(stop)
       }
 
@@ -141,74 +147,84 @@ extension NextLevelOffer {
 
 struct TodayActions: View {
   let next: GoalNext
-  let isWriting: Bool
   let busy: TodayGoalView.Tap?
   let tap: (TodayGoalView.Tap) -> Void
 
   var body: some View {
-    switch next {
-    case .set(let next):
-      if let limit = next.next?.hold?.helpLimit {
-        LimitWayOn(limit: limit)
-          .buttonStyle(.mainAction)
-          .keyboardShortcut(.defaultAction)
-          .disabled(busy != nil)
-      } else if let stop = next.next {
-        if stop.isLongTask, stop.canSkip {
-          button(.skip) {
-            Text(
-              "Skip", tableName: "Today",
-              comment:
-                "Leaves out a long task, such as a mock exam, and goes on to the next lessons."
-            )
-          }
-          .buttonStyle(.outline)
-        }
+    if let stop = next.open?.next {
+      stopActions(stop)
+    } else {
+      lessonsAction
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+    }
+  }
 
-        button(.main) {
-          if stop.needsIntro {
-            Text(
-              "View test", tableName: "Today", comment: "Opens the details before the clock starts."
-            )
-          } else if stop.status == .active {
-            Text("Continue", tableName: "Today", comment: "Continues today's session")
-          } else {
-            Text("Start", tableName: "Today", comment: "[start-button] Starts today's session")
-          }
-        }
-        .accessibilityValue(Text(verbatim: stop.displayTitle))
+  @ViewBuilder
+  private func stopActions(_ stop: GoalStop) -> some View {
+    if let limit = stop.hold?.helpLimit {
+      LimitWayOn(limit: limit)
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
-      }
-    case .preparing:
-      if !isWriting {
-        button(.prepare) {
+        .disabled(busy != nil)
+    } else {
+      if stop.isLongTask, stop.canSkip {
+        button(.skip) {
           Text(
-            "Get lessons", tableName: "Today",
-            comment: "Asks for the next lessons, which aren't written yet")
+            "Skip", tableName: "Today",
+            comment:
+              "Leaves out a long task, such as a mock exam, and goes on to the next lessons."
+          )
         }
-        .buttonStyle(.mainAction)
-        .keyboardShortcut(.defaultAction)
+        .buttonStyle(.outline)
       }
-    case .finished(let offer, _):
-      if offer?.isOneStep == true {
-        button(.keepGoing) {
+
+      button(.main) {
+        if stop.needsIntro {
           Text(
-            "Keep going", tableName: "Session",
-            comment: "Starts the next level of a goal the learner finished.")
+            "View test", tableName: "Today", comment: "Opens the details before the clock starts."
+          )
+        } else if stop.status == .active {
+          Text("Continue", tableName: "Today", comment: "Continues today's session")
+        } else {
+          Text("Start", tableName: "Today", comment: "[start-button] Starts today's session")
         }
-        .buttonStyle(.mainAction)
-        .keyboardShortcut(.defaultAction)
       }
+      .accessibilityValue(Text(verbatim: stop.displayTitle))
+      .buttonStyle(.mainAction)
+      .keyboardShortcut(.defaultAction)
+    }
+  }
+
+  /// What brings more lessons to a goal with nothing open.
+  @ViewBuilder
+  private var lessonsAction: some View {
+    switch next {
+    case .preparing(writing: false, _, _):
+      button(.prepare) {
+        Text(
+          "Get lessons", tableName: "Today",
+          comment: "Asks for the next lessons, which aren't written yet")
+      }
+    case .finished(let offer?, _, _) where offer.isOneStep:
+      button(.keepGoing) {
+        Text(
+          "Keep going", tableName: "Session",
+          comment: "Starts the next level of a goal the learner finished.")
+      }
+    case .finished, .preparing, .set:
+      EmptyView()
     }
   }
 
   /// Whether the bar holds a filled action, which an answer on the page gives way to.
-  static func hasMainAction(next: GoalNext, isWriting: Bool) -> Bool {
-    switch next {
-    case .set(let next): next.next?.hold?.helpLimit.hasWayOn ?? (next.next != nil)
-    case .preparing: !isWriting
-    case .finished(let offer, _): offer?.isOneStep == true
+  static func hasMainAction(next: GoalNext) -> Bool {
+    if let stop = next.open?.next { return stop.hold?.helpLimit.hasWayOn ?? true }
+
+    return switch next {
+    case .set: false
+    case .preparing(let writing, _, _): !writing
+    case .finished(let offer, _, _): offer?.isOneStep == true
     }
   }
 

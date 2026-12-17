@@ -25,6 +25,7 @@ export const LESSON_STOP: GoalNextSet["set"]["stops"][number] = {
 };
 
 export const LESSON_NEXT: GoalNextSet = {
+  datedMock: null,
   exam: null,
   following: null,
   nextKey: LESSON_STOP.key,

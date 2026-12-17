@@ -1,8 +1,10 @@
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { type AnytimeMockSetup } from "../../exams/mocks/_utils/anytime-mock-setup";
+import { oweMockPaper } from "../../exams/mocks/_utils/mock-supply-request";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { type PathItem } from "../../plans/path/path-items";
+import { isReviewOff } from "../../plans/path/study-choices";
 import {
   StudyBlockStartUnchangedError,
   startBlockInTransaction,
@@ -13,8 +15,10 @@ import {
 } from "../../sessions/_utils/study-session-access";
 import { isCallCheckpoint, readBlockPayload } from "../../sessions/block-payload";
 import { type MissionDocument } from "../../sessions/missions/catalog";
+import { withTurn } from "./dated-mocks";
 import { appendBlock, ensureDayRecord } from "./day-record";
 import { ensureOpenSet } from "./open-set";
+import { countStudiedSets } from "./planned-set";
 import { type SetFacts, loadSetFacts } from "./set-facts";
 import { settleOpenSet } from "./settle-stop";
 import { type StopBlockPlan } from "./stop-blocks";
@@ -225,7 +229,7 @@ export async function startDailyReview(
     return block ? resumeBlock(tx, { blockId: block.id, facts, start }) : { status: "changed" };
   }
 
-  if (!plan) {
+  if (!plan || isReviewOff({ settings: facts.settings, today: facts.today })) {
     return { status: "changed" };
   }
 
@@ -266,4 +270,58 @@ export async function passOverStop(tx: TransactionClient, input: StopTarget): Pr
 
   await owePath(tx, { facts, goal });
   await settleOpenSet(tx, { goalId: goal.id, now });
+}
+
+/**
+ * Starts the mock the learner dated, or goes on with its sitting, under the learner's lock. Its
+ * block joins the day's record as the Review's does, and the turn keeps it so the plan counts the
+ * sitting among the goal's mocks.
+ */
+export async function startDatedMock(
+  tx: TransactionClient,
+  start: StopStart,
+): Promise<StopStartOutcome> {
+  const { plan, setId } = start;
+  const facts = await loadStartFacts(tx, start);
+  const turn = facts?.turns.find((candidate) => candidate.id === setId);
+
+  if (!facts || !turn || (turn.status !== "due" && turn.status !== "active")) {
+    return { status: "changed" };
+  }
+
+  if (turn.blockId) {
+    return resumeBlock(tx, { blockId: turn.blockId, facts, start });
+  }
+
+  if (!plan) {
+    return { status: "changed" };
+  }
+
+  const { blockId, record } = await createBlock(tx, { facts, plan, start });
+  const afterSets = countStudiedSets(facts.sets);
+
+  await tx.plan.update({
+    data: {
+      inputVersion: { increment: 1 },
+      settings: withTurn({
+        change: (saved) => ({ ...saved, afterSets, blockId }),
+        settings: facts.settings,
+        turnId: turn.id,
+      }),
+    },
+    where: { id: facts.planId },
+  });
+
+  const next = facts.turns.find((other) => other.id !== turn.id && other.status !== "over");
+
+  if (next && !next.blockId) {
+    await oweMockPaper({
+      goal: start.goal,
+      paper: { area: null, day: next.day, kind: "full" },
+      planned: true,
+      tx,
+    });
+  }
+
+  return startBlock(tx, { blockId, facts, record, start });
 }

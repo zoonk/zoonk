@@ -1,6 +1,6 @@
 # Layout capture for the Apple app
 
-A Debug build measures what the shared pieces laid out (each part's frame in points, a text's first baseline, capitals and type role, each action's look), so the [alignment check](pages.md#alignment) judges the app's screens by the web's rules. The shared rows name their parts with `layoutRow` and `layoutPart` (`DesignSystem/LayoutReport.swift`); a piece that draws rows of its own names them the same way, or they aren't measured.
+A Debug build measures what the shared pieces laid out (each part's frame in points, a text's first baseline, capitals and type role, each action's look), so the [alignment check](alignment.md) judges the app's screens by the web's rules. The shared rows name their parts with `layoutRow` and `layoutPart` (`DesignSystem/LayoutReport.swift`); a piece that draws rows of its own names them the same way, or they aren't measured.
 
 1. Build the Debug app as in [set up](apple.md#set-up).
 2. Enable capture with `node apps/apple/scripts/layout-capture.mts --udid "$UDID" --enable`, then run `agent-device open com.zoonk.dev --udid "$UDID" --relaunch --launch-args=-ZOONK_LAYOUT_CAPTURE --launch-args=1`. Use the bound device command if your harness supplied one. Open the screen and state, and let it settle. Future Debug relaunches read the switch in the app's data. To turn capture off, remove `Documents/layout-capture/on` from that app's data container and relaunch without the flag.

@@ -131,11 +131,25 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   }
 
   struct Steering: Decodable, Equatable, Sendable {
+    struct Mocks: Decodable, Equatable, Sendable {
+      let cadence: MockCadence
+    }
+
+    struct Practice: Decodable, Equatable, Sendable {
+      let amount: PracticeAmount
+    }
+
+    struct Review: Decodable, Equatable, Sendable {
+      let off: Bool
+    }
+
     /// `easier`, `standard` or `harder`.
     let difficultyBias: String
     let lessonsStudied: Int
-    /// `moreExplanation`, `balanced` or `morePractice`.
-    let practiceBias: String
+    /// When mock exams come on their own; nil for a learner without them.
+    let mocks: Mocks?
+    let practice: Practice
+    let review: Review
     /// A language plan's activities left out: `vocabulary`, `listening`, `writing`, `speaking`.
     let skippedActivities: [String]
   }

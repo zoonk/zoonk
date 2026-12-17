@@ -32,7 +32,7 @@ Read the PNGs. Images aren't committed. A render shows layout, color and type; i
 
 ## Layout capture
 
-With `-Pzoonk.shots=<folder>`, each render taken with `captureRender()` and saved with `writeRender()` also writes its layout beside the picture as `<name>.json`, so the [alignment check](pages.md#alignment) judges Android's screens by the web's rules: run `pnpm verify:alignment <folder>`. Without the flag, nothing is measured or written.
+With `-Pzoonk.shots=<folder>`, each render taken with `captureRender()` and saved with `writeRender()` also writes its layout beside the picture as `<name>.json`, so the [alignment check](alignment.md) judges Android's screens by the web's rules: run `pnpm verify:alignment <folder>`. Without the flag, nothing is measured or written.
 
 The capture reads the unmerged semantics tree of the frame `captureRender()` copied, in dp from the picture's top start: each part's bounds; a text's first baseline, its capitals from the font file's own cap height, its line bounds, line count and type (`Geist 14 500 20`); ink from the picture's pixels; how many descriptions a row drew; each filled action and its surface (a dialog's window is its own); and the size, locale, font scale and night mode. What the tree or the picture can't give is written "not measured", never estimated, and fails the check. Pass `captureRender(scenario = "<id>")` to name the state.
 

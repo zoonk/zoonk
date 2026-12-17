@@ -78,6 +78,15 @@ export const SCENARIOS: Scenario[] = [
     screen: "/settings/about-you/conditions",
     sizes: PHONE_AND_LAPTOP,
   },
+  {
+    anchors: [],
+    id: "catalog.visitor",
+    prerequisites: { persona: "visitor" },
+    proof: "Example courses",
+    reach: [],
+    screen: "/courses",
+    sizes: [{ pointer: "keys", size: "laptop" }],
+  },
   // The catalog at a phone's text x2: its subject glyphs and chips, for a large-text learner.
   {
     anchors: [],

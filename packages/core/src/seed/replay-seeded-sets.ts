@@ -1,5 +1,6 @@
 import { type GoalSetStop } from "@zoonk/db";
 import { type PathItem } from "../plans/path/path-items";
+import { type PracticeAmount } from "../plans/path/plan-state";
 import { isLearnItem } from "../sets/_utils/cut-set";
 import {
   type LongTaskFacts,
@@ -32,6 +33,7 @@ type Replay = {
   facts: {
     longTask: LongTaskFacts | null;
     phaseChallengesRequired: boolean;
+    practice: PracticeAmount;
     prerequisites: ReadonlyMap<string, readonly string[]>;
   };
   history: SeededHistory;
@@ -150,6 +152,7 @@ function replayFrom({ facts, history, now }: Replay, progress: Progress): Seeded
     items,
     longTask: facts.longTask,
     phaseChallengesRequired: facts.phaseChallengesRequired,
+    practice: facts.practice,
     prerequisites: facts.prerequisites,
     sets: sets.map((set) => ({ ...set, studied: isStudied(set) })),
   });

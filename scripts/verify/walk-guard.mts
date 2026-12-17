@@ -1,4 +1,5 @@
 import { type Page } from "@playwright/test";
+import { waitForNetworkIdle, watchNetwork } from "./network-quiet.mts";
 import { holdStill } from "./states-wait.mts";
 import { LOAD_TIMEOUT_MS } from "./tap.mts";
 
@@ -36,10 +37,11 @@ export async function guardWrites(page: Page): Promise<WriteGuard> {
 /** Loads the page with its own writes let through, and waits until it holds still. */
 export async function loadPage(page: Page, url: string, guard: WriteGuard) {
   guard.loading(true);
+  const network = watchNetwork(page);
 
   try {
     await page.goto(url, { timeout: LOAD_TIMEOUT_MS });
-    await page.waitForLoadState("networkidle").catch(() => null);
+    await waitForNetworkIdle(page, network);
     await holdStill(page);
   } finally {
     guard.loading(false);

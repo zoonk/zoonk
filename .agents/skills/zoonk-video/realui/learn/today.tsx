@@ -101,6 +101,7 @@ export function firstSet({ done, lang }: { done: number; lang: "en" | "pt" }): G
   const all = second ? [...stops, PRACTICE] : stops;
 
   return {
+    datedMock: null,
     exam: null,
     // The second module has more lessons than one set takes, so the set after it is its own too.
     following: { lessons: 3, title: career.lessons[3]![1] },

@@ -1,6 +1,7 @@
 import "server-only";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type GoalStop } from "../set-contract";
+import { canDeferTurn, findShownTurn, getDatedMockKey } from "./dated-mocks";
 import { loadEssayTask } from "./essay-block";
 import { lessonStopProgress } from "./lesson-stop-progress";
 import { type NextContext, type ShownSet } from "./load-goal-next";
@@ -9,6 +10,7 @@ import { loadLessonHolds } from "./next-hold";
 import { isRequiredSet } from "./planned-set";
 import { type SetClient } from "./set-facts";
 import { buildTopicTest } from "./set-practice";
+import { getSetPracticeQuestions } from "./set-practice-rules";
 import {
   type StopBlock,
   type StopContext,
@@ -232,6 +234,7 @@ export async function toStopViews({
           goalKind: goal.kind,
           hold: (stop.lessonId && holds.get(stop.lessonId)) || null,
           lesson: stop.lessonId ? (lessons.get(stop.lessonId) ?? null) : null,
+          practiceQuestions: getSetPracticeQuestions(facts.practice),
           required,
           size,
         },
@@ -239,4 +242,87 @@ export async function toStopViews({
       });
     }),
   );
+}
+
+/**
+ * The mock the learner dated that they meet now, as a stop beside their set: the exam's whole real
+ * paper for its day, sized as any mock stop. Null when none is due or under way.
+ */
+export async function loadDatedMockStop({
+  client,
+  facts,
+  goal,
+  now,
+  readBlueprint,
+}: NextContext): Promise<(GoalStop & { turnId: string }) | null> {
+  const turn = findShownTurn(facts.turns);
+
+  if (!turn) {
+    return null;
+  }
+
+  const stop = {
+    key: getDatedMockKey(turn.id),
+    kind: "mock" as const,
+    lessonId: null,
+    planItemId: null,
+    title: null,
+  };
+
+  const [block, paper] = await Promise.all([
+    turn.blockId
+      ? client.studySessionBlock.findUnique({
+          select: {
+            estimatedMinutes: true,
+            id: true,
+            payload: true,
+            sessionId: true,
+            startedAt: true,
+            status: true,
+          },
+          where: { id: turn.blockId },
+        })
+      : null,
+    loadMockPaper({
+      day: turn.day,
+      goal,
+      known: { blueprint: readBlueprint?.(), picks: facts.settings },
+    }),
+  ]);
+
+  const progress = await countAnswered({
+    block: block ?? undefined,
+    client,
+    facts,
+    goal,
+    now,
+    stop: { ...stop, blockId: block?.id ?? null },
+  });
+
+  const view = toStopView({
+    context: {
+      ...progress,
+      block,
+      goalKind: goal.kind,
+      hold: null,
+      lesson: null,
+      practiceQuestions: getSetPracticeQuestions(facts.practice),
+      required: false,
+      size: {
+        minutes: paper.minutes,
+        number: paper.number,
+        paper: {
+          canDefer: !block && canDeferTurn({ goal, today: facts.today }),
+          day: paper.identity.day,
+          requested: !block && paper.requested,
+        },
+        questions: paper.questions || null,
+        summary: paper.summary,
+        title: paper.title,
+      },
+    },
+    stop,
+  });
+
+  return { ...view, turnId: turn.id };
 }

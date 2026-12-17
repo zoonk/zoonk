@@ -1,6 +1,6 @@
 # Craft
 
-How a Zoonk screen is drawn, as rules with a number. The [taste bar](../SKILL.md#the-taste-bar) has the short form; this file has each rule, how to check it and how it usually gets broken. Rule ids (E1, H4…) are stable: findings and measured leads name them. A name in code type at the end of a Check line is a check that holds the rule; [measuring pages](../../verify/references/pages.md#what-it-judges) says what each one tests and what it leaves to the reader, and its [alignment](../../verify/references/pages.md#alignment) section the relationships (`end-edge`, `line`…) it measures in the declared shared pieces.
+How a Zoonk screen is drawn, as rules with a number. The [taste bar](../SKILL.md#the-taste-bar) has the short form; this file has each rule, how to check it and how it usually gets broken. Rule ids (E1, H4…) are stable: findings and measured leads name them. A name in code type at the end of a Check line is a check that holds the rule; [measuring pages](../../verify/references/pages.md#what-it-judges) says what each one tests and what it leaves to the reader, and its [alignment](../../verify/references/alignment.md) section the relationships (`end-edge`, `line`…) it measures in the declared shared pieces.
 
 The design system is the reference. A fault is one of two kinds:
 
@@ -330,7 +330,7 @@ A screen that changes height or moves a neighbor when data, a picture or a font 
 
 A loading placeholder draws only what it can place: the page's own words (its title, section labels) for real, and each part whose position and size don't depend on the learner's data, stopping at the first part that does. A placeholder whose rows then jump is worse than a shorter one.
 
-- **Check.** Between two state screenshots nothing else moves (`X3 a state change moves nothing`, from a walk that types, picks, opens, hovers and presses, and from any shift while the page loads). A placeholder paired with its page in the [scenarios](../../verify/references/pages.md#scenarios) fails when anything it draws moves or leaves once the page arrives. States the walk can't reach without submitting (saving, a check that calls the server, a busy button, a lesson's result) stay with the craft read: put their screenshots side by side.
+- **Check.** Between two state screenshots nothing else moves (`X3 a state change moves nothing`, from a walk that types, picks, opens, hovers and presses, and from any shift while the page loads). A placeholder paired with its page in the [scenarios](../../verify/references/alignment.md#scenarios) fails when anything it draws moves or leaves once the page arrives. States the walk can't reach without submitting (saving, a check that calls the server, a busy button, a lesson's result) stay with the craft read: put their screenshots side by side.
 - **Usual break.** A heavier weight or a thicker border on the selected item. A hint that appears and pushes the form down. A spinner larger than the icon it replaces. A picture with no reserved size.
 
 ## Behavior

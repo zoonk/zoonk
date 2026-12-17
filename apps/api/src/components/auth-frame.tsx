@@ -1,11 +1,9 @@
 import { BackLink, PageTopBar } from "@zoonk/ui/components/page-top";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
+import { BRAND_NAME } from "@zoonk/utils/brand";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
-
-/** The product's name, the same in every language. */
-const BRAND_NAME = "Zoonk";
 
 /** The way back to the app that sent the learner, in the shared page top's bar across the frame. */
 async function AuthBackLink({

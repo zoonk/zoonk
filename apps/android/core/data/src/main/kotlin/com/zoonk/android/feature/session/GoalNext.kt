@@ -3,6 +3,7 @@ package com.zoonk.android.feature.session
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.reached
+import com.zoonk.api.models.GoalDatedMockStop
 import com.zoonk.api.models.GoalNext
 import com.zoonk.api.models.GoalNextSet
 import com.zoonk.api.models.GoalReviewStop
@@ -19,7 +20,7 @@ enum class StopKind { Lesson, Practice, Trickster, Call, Mock, Essay, Test, Revi
 
 enum class StopStatus { Later, Todo, Active, Done, Skipped, Known }
 
-/** One stop of a set, or the day's Review. */
+/** A set stop, the daily Review or a mock the learner dated. */
 @Immutable
 data class SetStop(
     val key: String,
@@ -45,6 +46,7 @@ data class SetStop(
     val sessionId: UUID? = null,
     val lessonId: UUID? = null,
     val planItemId: UUID? = null,
+    val turnId: UUID? = null,
 ) {
     val needsIntro: Boolean get() = kind == StopKind.Mock && status == StopStatus.Todo
 
@@ -108,6 +110,9 @@ sealed interface NextLevel {
 sealed interface GoalNextView {
     /** The goal's exam in its last 30 days, in every state; null outside them. */
     val exam: ExamSoon?
+    val datedMock: SetStop?
+    val rows: List<SetStop> get() = listOfNotNull(datedMock)
+    val next: SetStop? get() = datedMock
 
     data class OnSet(
         val set: GoalSetView,
@@ -117,9 +122,10 @@ sealed interface GoalNextView {
         val reviewAfterKey: String?,
         val following: SetFollowing?,
         override val exam: ExamSoon?,
+        override val datedMock: SetStop? = null,
     ) : GoalNextView {
         /** The set's stops with the day's Review in its place among them. */
-        val rows: List<SetStop> =
+        val setRows: List<SetStop> =
             if (review == null) {
                 set.stops
             } else {
@@ -127,17 +133,20 @@ sealed interface GoalNextView {
                 set.stops.take(at) + review + set.stops.drop(at)
             }
 
-        val next: SetStop? = rows.firstOrNull { it.key == nextKey }
+        override val rows = if (datedMock == null) setRows else listOf(datedMock) + setRows
+        override val next: SetStop? = rows.firstOrNull { it.key == nextKey }
     }
 
     data class Preparing(
         val writing: Boolean,
         override val exam: ExamSoon? = null,
+        override val datedMock: SetStop? = null,
     ) : GoalNextView
 
     data class Finished(
         val offer: NextLevel?,
         override val exam: ExamSoon? = null,
+        override val datedMock: SetStop? = null,
     ) : GoalNextView
 }
 
@@ -149,11 +158,23 @@ fun GoalNext.toView(): GoalNextView? =
         }
 
         is GoalNext.GoalNextPreparingValue -> {
-            GoalNextView.Preparing(value.writing, value.exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) })
+            GoalNextView.Preparing(
+                value.writing,
+                value.exam?.let {
+                    ExamSoon(it.name, it.daysLeft.toInt(), it.estimated)
+                },
+                value.datedMock?.toSetStop(),
+            )
         }
 
         is GoalNext.GoalNextFinishedValue -> {
-            GoalNextView.Finished(value.offer?.toNextLevel(), value.exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) })
+            GoalNextView.Finished(
+                value.offer?.toNextLevel(),
+                value.exam?.let {
+                    ExamSoon(it.name, it.daysLeft.toInt(), it.estimated)
+                },
+                value.datedMock?.toSetStop(),
+            )
         }
 
         is GoalNext.GoalNextUnknownValue -> {
@@ -166,6 +187,7 @@ private fun GoalNextSet.toView(): GoalNextView.OnSet? {
     return GoalNextView.OnSet(
         set = GoalSetView(set.id, kind, set.title, set.stops.mapNotNull { it.toSetStop() }),
         nextKey = nextKey,
+        datedMock = datedMock?.toSetStop(),
         review = review?.toSetStop(),
         reviewAfterKey = review?.afterKey,
         following = following?.let { SetFollowing(it.title, it.lessons.toInt()) },
@@ -214,6 +236,31 @@ fun GoalStop.toSetStop(): SetStop? {
         canSkip = canSkip,
         hold = hold?.reached(),
         writing = wait == GoalStop.Wait.WRITING,
+        blockId = blockId,
+        sessionId = sessionId,
+        lessonId = lessonId,
+        planItemId = planItemId,
+    )
+}
+
+private fun GoalDatedMockStop.toSetStop(): SetStop? {
+    return SetStop(
+        key = key,
+        turnId = turnId,
+        kind = kind.toStopKind() ?: return null,
+        status = stopStatus(status.value) ?: return null,
+        title = title,
+        summary = summary,
+        minutes = minutes?.toInt(),
+        questions = questions?.toInt(),
+        number = number?.toInt(),
+        answeredShare = answeredShare.toFloat(),
+        big = big,
+        fullPaper = fullPaper,
+        paper = paper,
+        canSkip = canSkip,
+        hold = hold?.reached(),
+        writing = wait == GoalDatedMockStop.Wait.WRITING,
         blockId = blockId,
         sessionId = sessionId,
         lessonId = lessonId,

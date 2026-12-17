@@ -90,14 +90,21 @@ struct TutorPlanChangeCard: View {
             .accessibilityValue(Text(statusLine ?? ""))
             .accessibilityFocused($isResultFocused)
 
-          if facts?.deepen == nil, let why = words.why {
-            Text(why)
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
+          if facts?.deepen == nil {
+            ForEach(words.why, id: \.self) { line in
+              Text(line)
+                .typeStyle(.note)
+                .foregroundStyle(.mutedForeground)
+            }
           }
         }
 
         if change.status == .proposed {
+          TutorMockTurnRows(
+            turns: (facts?.operations ?? []).flatMap { operation in
+              operation.kind == "addMockTurns" ? operation.turns ?? [] : []
+            })
+
           if let deepen = facts?.deepen {
             let anchor = facts?.operations.first { $0.kind == "deepenTopic" }?.anchorLessonId
             TutorDeepenRows(
@@ -303,6 +310,40 @@ private struct TutorDeepen: Decodable {
   let topic: String
   let incoming: [Incoming]
   let donors: [Donor]
+}
+
+/// The full mock exams a change dates, one row each.
+private struct TutorMockTurnRows: View {
+  let turns: [PlanChangeOperation.MockTurn]
+
+  var body: some View {
+    if !turns.isEmpty {
+      VStack(alignment: .leading, spacing: 0) {
+        ForEach(turns, id: \.self) { turn in
+          if turn != turns.first { RowDivider() }
+
+          HStack(alignment: .firstTextBaseline, spacing: MarkColumnMetrics.gap) {
+            KindMark(kind: .mock)
+              .markColumn()
+              .accessibilityLabel(Text(verbatim: LearnKind.mock.name))
+
+            Text(
+              verbatim: PlanDate.format(turn.from, .row, today: PlanDate.today(), weekday: true))
+
+            if let day = turn.day {
+              Spacer(minLength: 0)
+              Text(verbatim: MockLabels.daySize(fullLength: true, day: day))
+                .typeStyle(.meta)
+                .foregroundStyle(.mutedForeground)
+            }
+          }
+          .typeStyle(.body.weight(.medium))
+          .padding(.vertical, 8)
+          .accessibilityElement(children: .combine)
+        }
+      }
+    }
+  }
 }
 
 /// The lessons a deepening brings, by what they are, never by the day they come.

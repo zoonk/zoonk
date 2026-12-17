@@ -131,7 +131,9 @@ export function pathPlan(input: {
     steering: {
       difficultyBias: "standard",
       lessonsStudied: studied,
-      practiceBias: "balanced",
+      mocks: null,
+      practice: { amount: "usual", until: null },
+      review: { off: false, until: null },
       skippedActivities: [],
     },
     tools: input.tools ?? [],
