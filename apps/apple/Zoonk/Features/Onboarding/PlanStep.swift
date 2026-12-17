@@ -401,7 +401,7 @@ private struct PlanReveal: View {
     .keyboardShortcut(.defaultAction)
   }
 
-  /// What a tap couldn't do, or, for a guest, that the plan isn't saved yet.
+  /// What a tap couldn't do.
   private var barNote: BarNote? {
     switch start.outcome {
     case .save:
@@ -415,18 +415,7 @@ private struct PlanReveal: View {
           "We couldn’t open this step. Try again.", table: "Today",
           comment: "Under a step of the day, or a mission, that didn't open"))
     case nil:
-      guard learner.summary.value?.identity.isAnonymous == true else { return nil }
-
-      return BarNote(
-        LocalizedStringResource(
-          "Save your plan so it’s here next time.", table: "Onboarding",
-          comment: "A guest's plan isn't saved to an account yet"),
-        tone: .status,
-        action: BarNote.Action(
-          label: Text(
-            "Create a free account", tableName: "Onboarding",
-            comment: "Opens sign-up from the plan"),
-          perform: { router.present(.signIn) }))
+      return nil
     }
   }
 
