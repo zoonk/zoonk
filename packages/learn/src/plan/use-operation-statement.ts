@@ -7,7 +7,8 @@ import { useExtracted, useFormatter } from "next-intl";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { useTopicNames } from "../plan-diff/change-names";
 import { useAudienceSwitchWords } from "./audience-words";
-import { useActivityNames, useAreaNames, useBalancedPractice } from "./use-operation-names";
+import { useActivityNames, useAreaNames } from "./use-operation-names";
+import { useStudyWords } from "./use-study-words";
 import { useToolSentence } from "./use-tool-sentence";
 import { useWrittenCadenceWords } from "./written-cadence";
 
@@ -152,7 +153,6 @@ function useDateStatement() {
 }
 
 function useLessonsStatement() {
-  const balanced = useBalancedPractice();
   const t = useExtracted();
   const activityNames = useActivityNames();
   const difficultySentence = useDifficultySentence();
@@ -165,16 +165,6 @@ function useLessonsStatement() {
       return operation.kind === "skipActivities"
         ? t("Your lessons no longer have {activities}.", { activities })
         : t("{activities} back in your lessons.", { activities });
-    }
-
-    if (operation.kind === "setPracticeBias") {
-      if (operation.bias === "balanced") {
-        return balanced;
-      }
-
-      return operation.bias === "morePractice"
-        ? t("More practice from now on.")
-        : t("More explanation from now on.");
     }
 
     if (operation.kind === "setAudience") {
@@ -237,6 +227,7 @@ export function useOperationStatement() {
   const lessonsStatement = useLessonsStatement();
   const settingStatement = useSettingStatement();
   const followsGuide = useFollowsGuideSentence();
+  const studyWords = useStudyWords();
 
   return function operationStatement({
     document,
@@ -250,6 +241,7 @@ export function useOperationStatement() {
       dateStatement(operation) ??
       lessonsStatement(operation) ??
       settingStatement(operation) ??
+      studyWords.statement(operation) ??
       (operation.kind === "followNotice" ? followsGuide(document) : t("Your plan changed."))
     );
   };

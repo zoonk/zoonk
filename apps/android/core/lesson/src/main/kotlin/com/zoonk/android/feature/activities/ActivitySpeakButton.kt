@@ -22,11 +22,13 @@ fun ActivitySpeakButton(
     text: String,
     label: String,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     val name = speechActionLabel(audio.state, label)
     OutlinedIconButton(
         onClick = { if (audio.isBusy) audio.cancel() else audio.speak(listOf(SpokenText(text))) },
         modifier = modifier.semantics { contentDescription = name },
+        enabled = enabled,
     ) {
         SpeechStatusIcon(audio.state) {
             Icon(painterResource(R.drawable.ic_volume_up), contentDescription = null, modifier = Modifier.size(buttonIconSize()))

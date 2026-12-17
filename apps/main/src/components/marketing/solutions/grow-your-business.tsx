@@ -15,8 +15,6 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
     getFreeQuestion(),
   ]);
 
-  const goal = goals["grow-your-business"];
-
   return {
     also: {
       cells: [
@@ -39,11 +37,12 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
       "Tell Zoonk your next step, like your first customers or a bigger audience. It builds a plan of short lessons on what that step takes. Start free.",
     ),
     examples: [
-      goal,
+      goals["grow-your-business"],
       more[0].goal,
       more[1].goal,
       t({
-        description: "An example goal written after “I want to”, on a public page.",
+        description:
+          "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).",
         message: "bring more people to my hair salon",
       }),
     ],
@@ -60,7 +59,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
         ),
         scene: (
           <Scene>
-            <Said lead={t("I want to")} words={goal} />
+            <Said lead={t("I want to")} words={goals["grow-your-business"]} />
             <Stem />
             <Plate
               alt={t("Today’s lessons in a plan to find a business’s first customers.")}

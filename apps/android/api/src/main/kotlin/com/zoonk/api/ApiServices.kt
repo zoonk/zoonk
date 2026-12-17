@@ -179,7 +179,9 @@ private object GoalSetBodies : Converter.Factory() {
             if (source.request(MAX_WRITING_BYTES + 1)) return@Converter next.convert(body)
             val text = source.readUtf8()
             if (type == GoalNext::class.java && text.namesRun()) {
-                return@Converter GoalNext.GoalNextPreparingValue(GoalNextPreparing(GoalNextPreparing.Status.PREPARING, writing = true))
+                return@Converter GoalNext.GoalNextPreparingValue(
+                    GoalNextPreparing(datedMock = null, status = GoalNextPreparing.Status.PREPARING, writing = true),
+                )
             }
             if (type == GoalStopStart::class.java && text.namesRun()) throw StopWritingAnswer(ApiJson.decodeFromString(text))
             next.convert(text.toResponseBody(body.contentType()))

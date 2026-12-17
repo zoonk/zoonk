@@ -16,6 +16,8 @@ extension TutorTurn {
 
   var offerAction: TutorPrimaryAction {
     guard showsCards else { return .neither }
+    // Beside a feature's card, the change still to answer keeps the one filled button.
+    if planChange?.status == .proposed { return .change }
     if let toolOffer {
       switch toolOffer {
       case .TutorToolOfferUnknown: break

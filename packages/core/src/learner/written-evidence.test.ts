@@ -33,7 +33,6 @@ async function samplesFixture() {
           points: null,
           taskKey: "argument",
           title: "Support the claim",
-          unit: "answer",
         },
       },
       format: "essay",

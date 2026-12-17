@@ -74,7 +74,7 @@ export const STUDY_SET_SCENARIOS: Scenario[] = [
     ],
     id: "today.mock",
     prerequisites: { persona: { flags: ["--locale", "en"], name: "ana" }, state: "mock-ready" },
-    proof: "Start",
+    proof: "View test",
     proofWithin: "[data-slot=bottom-bar]",
     reach: [],
     screen: "/today",

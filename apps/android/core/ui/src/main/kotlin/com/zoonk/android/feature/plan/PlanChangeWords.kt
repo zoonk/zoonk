@@ -10,7 +10,6 @@ import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.api.models.PlanChange
@@ -28,14 +27,9 @@ const val PRACTITIONER = "practitioner"
 
 private val NEVER_APPLIED = setOf(PlanChange.Status.PROPOSED, PlanChange.Status.DECLINED, PlanChange.Status.REPLACED)
 
-/**
- * What a plan change says: [title], the question a proposal asks or what an applied change did, and at most one [why].
- * A [general] title ("Change your plan?") names no change, so a line showing it says [why] too.
- */
 data class ChangeWords(
     val title: String,
-    val why: String?,
-    val general: Boolean = false,
+    val why: List<String> = emptyList(),
 )
 
 /**
@@ -43,27 +37,30 @@ data class ChangeWords(
  * applied it says what it did. What it moves is never said here: that's its effect ([PlanEffectDiff]).
  */
 @Composable
-fun planChangeWords(change: PlanChange): ChangeWords {
-    val ops = change.operations.map { it.op }
+fun planChangeWords(
+    change: PlanChange,
+    ops: List<PlanOp> = change.operations.map { it.op },
+): ChangeWords {
     val first = ops.firstOrNull()
 
-    systemChangeSentence(change)?.let { return ChangeWords(it, null) }
+    systemChangeSentence(change)?.let { return ChangeWords(it) }
     if (change.source == OWN_LEVEL_SOURCE && first is PlanOp.AddSkills) {
-        return ChangeWords(stringResource(R.string.plan_change_own_level_first, topicNames(first.names)), null)
+        return ChangeWords(stringResource(R.string.plan_change_own_level_first, topicNames(first.names)))
     }
     if (change.source == FOCUS_TEST_SOURCE && first is PlanOp.FocusAreas && first.areas.isNotEmpty()) {
-        return ChangeWords(stringResource(R.string.plan_change_focus_test, joinList(first.areas)), null)
+        return ChangeWords(stringResource(R.string.plan_change_focus_test, joinList(first.areas)))
     }
 
-    val statements = @Composable { ops.map { operationStatement(it) }.joinSentences() }
     if (change.status !in NEVER_APPLIED) {
-        return ChangeWords(if (ops.isEmpty()) stringResource(R.string.plan_change_changed) else statements(), null)
+        val title = ops.map { operationStatement(it) }.joinSentences().ifEmpty { stringResource(R.string.plan_change_changed) }
+        return ChangeWords(title)
     }
 
-    estimatedDateQuestion(ops)?.let { return ChangeWords(it, change.reason) }
-    val own = first?.takeIf { ops.size == 1 }?.let { operationQuestion(it) }
-    if (own != null) return ChangeWords(own, change.reason)
-    return ChangeWords(stringResource(R.string.plan_ask_change), change.reason ?: statements().ifEmpty { null }, general = true)
+    val reason = listOfNotNull(change.reason)
+    val question = estimatedDateQuestion(ops) ?: ops.singleOrNull()?.let { operationQuestion(it) }
+    if (question != null) return ChangeWords(question, reason)
+    val why = reason.ifEmpty { ops.filterNot { it is PlanOp.AddMockTurns }.map { operationStatement(it) } }
+    return ChangeWords(stringResource(R.string.plan_ask_change), why)
 }
 
 /** The switch's one question, wherever it's asked (Today's offer, Adjust plan's confirm). */
@@ -121,8 +118,16 @@ fun noticeDayText(
     )
 }
 
+/** Learners date a mock by its weekday, and a move names two days in one sentence. */
 @Composable
-private fun balancedPractice() = factsLine(stringResource(R.string.plan_phase_practice), stringResource(R.string.plan_focus_balanced))
+private fun mockDates(days: List<LocalDate>) = joinList(days.map { formatDate(it, currentLocale(), DateStyle.WeekdayDay) })
+
+@Composable
+private fun datedWords(
+    until: LocalDate?,
+    usual: Int,
+    dated: Int,
+): String = if (until == null) stringResource(usual) else stringResource(dated, longDate(until))
 
 /** Main's `useOperationQuestion`: a change nobody applied yet is a question; null when the operation has none of its own. */
 @Composable
@@ -170,12 +175,39 @@ private fun operationQuestion(op: PlanOp): String? =
             stringResource(if (op.fullCourse) R.string.plan_ask_keep_studying else R.string.plan_ask_end_at_exam)
         }
 
-        is PlanOp.PracticeBias -> {
-            when (op.bias) {
-                "balanced" -> balancedPractice()
-                "morePractice" -> stringResource(R.string.plan_ask_more_practice)
-                else -> stringResource(R.string.plan_ask_more_explanation)
+        is PlanOp.Practice -> {
+            when (op.amount) {
+                "off" -> datedWords(op.until, R.string.plan_ask_practice_off, R.string.plan_ask_practice_off_until)
+                "less" -> datedWords(op.until, R.string.plan_ask_practice_less, R.string.plan_ask_practice_less_until)
+                "more" -> datedWords(op.until, R.string.plan_ask_practice_more, R.string.plan_ask_practice_more_until)
+                else -> datedWords(op.until, R.string.plan_ask_practice_usual, R.string.plan_ask_practice_usual_until)
             }
+        }
+
+        is PlanOp.Review -> {
+            if (op.off) {
+                datedWords(op.until, R.string.plan_ask_review_off, R.string.plan_ask_review_off_until)
+            } else {
+                stringResource(R.string.plan_ask_review_on)
+            }
+        }
+
+        is PlanOp.MockCadence -> {
+            stringResource(
+                when (op.cadence) {
+                    "weekly" -> R.string.plan_ask_mock_weekly
+                    "off" -> R.string.plan_ask_mock_off
+                    else -> R.string.plan_ask_mock_usual
+                },
+            )
+        }
+
+        is PlanOp.AddMockTurns -> {
+            stringResource(R.string.plan_ask_mock_dates, mockDates(op.turns.map { it.from.toJavaLocalDate() }))
+        }
+
+        is PlanOp.RemoveMockTurns -> {
+            stringResource(R.string.plan_ask_remove_mock_dates, mockDates(op.froms))
         }
 
         is PlanOp.DifficultyBias -> {
@@ -257,12 +289,39 @@ private fun operationStatement(op: PlanOp): String =
             stringResource(R.string.plan_change_activities_back, activityList(op.activities))
         }
 
-        is PlanOp.PracticeBias -> {
-            when (op.bias) {
-                "balanced" -> balancedPractice()
-                "morePractice" -> stringResource(R.string.plan_change_more_practice)
-                else -> stringResource(R.string.plan_change_more_explanation)
+        is PlanOp.Practice -> {
+            when (op.amount) {
+                "off" -> datedWords(op.until, R.string.plan_change_practice_off, R.string.plan_change_practice_off_until)
+                "less" -> datedWords(op.until, R.string.plan_change_practice_less, R.string.plan_change_practice_less_until)
+                "more" -> datedWords(op.until, R.string.plan_change_practice_more, R.string.plan_change_practice_more_until)
+                else -> datedWords(op.until, R.string.plan_change_practice_usual, R.string.plan_change_practice_usual_until)
             }
+        }
+
+        is PlanOp.Review -> {
+            if (op.off) {
+                datedWords(op.until, R.string.plan_change_review_off, R.string.plan_change_review_off_until)
+            } else {
+                stringResource(R.string.plan_change_review_on)
+            }
+        }
+
+        is PlanOp.MockCadence -> {
+            stringResource(
+                when (op.cadence) {
+                    "weekly" -> R.string.plan_change_mock_weekly
+                    "off" -> R.string.plan_change_mock_off
+                    else -> R.string.plan_change_mock_usual
+                },
+            )
+        }
+
+        is PlanOp.AddMockTurns -> {
+            stringResource(R.string.plan_change_mock_dates, mockDates(op.turns.map { it.from.toJavaLocalDate() }))
+        }
+
+        is PlanOp.RemoveMockTurns -> {
+            stringResource(R.string.plan_change_remove_mock_dates, mockDates(op.froms))
         }
 
         is PlanOp.DifficultyBias -> {

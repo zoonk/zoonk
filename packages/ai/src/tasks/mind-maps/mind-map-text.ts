@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@zoonk/utils/brand";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 
 /**
@@ -8,7 +9,7 @@ import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 const MAX_MISSING_SHARE = 0.04;
 
 /**
- * Wrong words a picture may have before it's redrawn: a slip or two (a swapped letter, a word on a
+ * Wrong words a picture may have and still be shown: a slip or two (a swapped letter, a word on a
  * sketch) still reads fine, while garbled or misspelled text shows many more.
  */
 const MAX_UNKNOWN_WORDS = 2;
@@ -131,18 +132,16 @@ function findUnknownWords({
 export type MindMapTextComparison = { missing: string[]; unknown: string[]; passed: boolean };
 
 export function compareMindMapText({
-  allowedWords = [],
   expected,
   language,
   transcript,
 }: {
-  allowedWords?: readonly string[];
   expected: readonly string[];
   language: string;
   transcript: readonly string[];
 }): MindMapTextComparison {
   const toRuns = createRunReader(language);
-  const allowed = new Set(allowedWords.flatMap((text) => toRuns(text).flat()));
+  const allowed = new Set(toRuns(BRAND_NAME).flat());
   const expectedRuns = expected.flatMap((text) => toRuns(text));
   const expectedWords = new Set(expectedRuns.flat());
   const longest = Math.max(0, ...expectedRuns.map((run) => run.join("").length));

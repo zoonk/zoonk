@@ -1,15 +1,15 @@
 "use client";
 
-import { type GoalStop } from "@zoonk/core/sets/set-contract";
+import { type GoalNext } from "@zoonk/core/sets/set-contract";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
-import { type GoalNextSet, getSetRows } from "@zoonk/learn/session/set-stops";
+import { type ShownStop, getUpNext } from "@zoonk/learn/session/set-stops";
 import { SessionStory } from "@zoonk/learn/session/story/session-story";
 import { Story } from "@zoonk/learn/session/story/story";
 import { type StoryBeat } from "@zoonk/learn/session/story/story-beats";
 import { type StoryHost, StoryHostProvider } from "@zoonk/learn/session/story/story-host";
 import { UpNext } from "@zoonk/learn/session/up-next";
 import { ADAPTERS, BUDDY, ignore } from "../../design/moments/celebration-specimens";
-import { readSet, readStory } from "./next-fixtures";
+import { readGoalNext, readSet, readStory } from "./next-fixtures";
 import { BEATS, DONE, EVERY } from "./story-beat-fixtures";
 import { GOAL_ID, HELD, moment } from "./story-fixtures";
 
@@ -48,25 +48,21 @@ const ACTIONS: UpNextProps["actions"] = {
   start: succeed,
 };
 
-function getNextStop(next: GoalNextSet): GoalStop | null {
-  return getSetRows(next).find((stop) => stop.key === next.nextKey) ?? null;
-}
-
 function Next({
   next,
   ...props
-}: Partial<Omit<UpNextProps, "next" | "stop">> & { next: GoalNextSet | null }) {
-  const stop = next && getNextStop(next);
+}: Partial<Omit<UpNextProps, "next" | "shown">> & { next: GoalNext | null }) {
+  const shown = next && getUpNext(next);
 
   return (
     next &&
-    stop && (
+    shown && (
       <UpNext
         actions={ACTIONS}
         exitHref="/kit"
         goalId={GOAL_ID}
         next={next}
-        stop={stop}
+        shown={shown}
         {...props}
       />
     )
@@ -123,9 +119,9 @@ function Played({
 }
 
 /** A review the learner can do while the next lesson waits. */
-function getReview(): GoalStop | null {
-  const review = readSet("review-next")?.review;
-  return review ?? null;
+function getReview(): ShownStop | null {
+  const next = readSet("review-next");
+  return next?.review ? { setId: next.set.id, stop: next.review } : null;
 }
 
 const LIVE_BEATS: ReadonlySet<string> = new Set(["week-ask", "week-ask-sunday"]);
@@ -150,6 +146,8 @@ function Specimen({ state }: { state: string }) {
       return <Next next={readSet("review-next")} />;
     case "next-active":
       return <Next next={readSet("lesson-under-way")} />;
+    case "next-dated-mock":
+      return <Next next={readGoalNext("dated-mock")} />;
     case "next-test":
       return <Next next={readSet("test-next")} />;
     case "next-wait":

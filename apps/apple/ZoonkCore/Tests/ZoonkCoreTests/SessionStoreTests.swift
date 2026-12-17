@@ -5,9 +5,9 @@ import XCTest
 final class SessionStoreTests: XCTestCase {
   @MainActor
   func testBuddyNameFollowsTheRestoredAccountAndClearsOnSignOut() async throws {
-    let suite = UUID().uuidString
+    let suite = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString).path
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-    defer { defaults.removePersistentDomain(forName: suite) }
+    defer { try? FileManager.default.removeItem(atPath: suite + ".plist") }
     let memory = BuddyTabMemory(defaults: defaults)
     memory.remember("Milo", accountID: "learner")
 

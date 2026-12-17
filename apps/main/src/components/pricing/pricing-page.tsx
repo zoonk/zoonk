@@ -49,7 +49,12 @@ export async function PricingPage({ currency }: { currency: string }) {
   const example = goals["career-change"];
 
   return (
-    <PublicPage closing={<SiteClosing example={example} />} ownStart pathname="/pricing">
+    <PublicPage
+      closing={<SiteClosing example={example} />}
+      ownStart
+      pathname="/pricing"
+      rootClassName="st-pricing"
+    >
       <IndexHero
         example={example}
         name={name}

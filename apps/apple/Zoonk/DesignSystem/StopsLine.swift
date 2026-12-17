@@ -97,6 +97,15 @@ struct StopsLine: View {
             GeometryReader { cell in
               let width = cell.size.width
               ZStack {
+                if runsOn, index == stops.count - 1 {
+                  LinearGradient(
+                    colors: [.surface3, .surface3.opacity(0)], startPoint: .leading,
+                    endPoint: .trailing
+                  )
+                  .frame(width: width / 2, height: 2)
+                  .frame(width: width, alignment: .trailing)
+                }
+
                 if index > 0 {
                   track(to: index)
                     .frame(width: width)
@@ -119,16 +128,6 @@ struct StopsLine: View {
             }
           }
           .zIndex(Double(stops.count - index))
-      }
-
-      if runsOn {
-        LinearGradient(
-          colors: [.surface3, .surface3.opacity(0)], startPoint: .leading, endPoint: .trailing
-        )
-        .frame(minWidth: 16, maxWidth: 40)
-        .frame(height: 2)
-        // Clear of the next stop's halo.
-        .padding(.leading, next == stops.count - 1 ? 8 : 0)
       }
     }
   }

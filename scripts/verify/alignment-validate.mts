@@ -122,6 +122,7 @@ const CAPTURE = z
     measuredRules: z.array(z.enum(PAGE_RULES)).optional(),
     notMeasurable: z.partialRecord(z.enum(PAGE_RULES), z.string().trim().min(1)).optional(),
     platform: z.enum(["android", "apple", "web"]),
+    publicPage: z.boolean().optional(),
     scale: z.number().positive(),
     scenario: z.string().nullable(),
     screen: z.string(),

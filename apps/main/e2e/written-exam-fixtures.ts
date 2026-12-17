@@ -55,7 +55,6 @@ function promptContent({
       points,
       taskKey: key,
       title,
-      unit: "answer",
     },
   };
 }
@@ -247,7 +246,7 @@ export async function addGradedAnswer({
   const payload = {
     ...(isJsonObject(block.payload) ? block.payload : {}),
     itemIds: [itemId],
-    writing: { admissionId, draft: null, taskKey: "short", unit: "answer" },
+    writing: { admissionId, draft: null, taskKey: "short" },
   };
 
   await Promise.all([

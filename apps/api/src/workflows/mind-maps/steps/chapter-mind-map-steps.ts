@@ -4,6 +4,7 @@ import {
 } from "@zoonk/core/library/generation/lesson-generation-state";
 import {
   type MindMapAnalytics,
+  type MindMapCandidate,
   type MindMapImageCheck,
   checkChapterMindMapImage,
   claimChapterMindMapRedraw,
@@ -13,7 +14,9 @@ import {
   holdChapterMindMap,
   listOwedMindMapRedraws,
   removeChapterMindMapImage,
+  saveChapterMindMapCandidate,
   showChapterMindMap,
+  showChapterMindMapCandidate,
   writeChapterMindMapStructure,
 } from "@zoonk/core/mind-maps/chapter-mind-map-generation";
 import { releaseEndedMaps } from "@zoonk/core/mind-maps/release-ended-maps";
@@ -89,7 +92,6 @@ export async function claimMindMapRedrawStep(input: {
 export async function drawMindMapStep(input: {
   analytics: MindMapAnalytics;
   chapterId: string;
-  corrections?: string[];
 }): Promise<void> {
   "use step";
 
@@ -106,13 +108,51 @@ export async function drawMindMapStep(input: {
   }
 }
 
+/** Draws the picture again and stores it apart from the map, paid for like the first one. */
+export async function redrawMindMapStep(input: {
+  analytics: MindMapAnalytics;
+  chapterId: string;
+  corrections: string[];
+}): Promise<MindMapCandidate | null> {
+  "use step";
+
+  const drawn = await drawChapterMindMap(input);
+
+  const { data, error } = await safeAsync(() =>
+    saveChapterMindMapCandidate({
+      chapterId: input.chapterId,
+      drawn,
+      runId: input.analytics.runId,
+    }),
+  );
+
+  if (error) {
+    throw new FatalError(
+      `Chapter ${input.chapterId}'s redrawn mind map couldn't be stored: ${error.message}`,
+    );
+  }
+
+  return data;
+}
+
 export async function checkMindMapStep(input: {
   analytics: MindMapAnalytics;
+  candidate?: MindMapCandidate;
   chapterId: string;
 }): Promise<MindMapImageCheck> {
   "use step";
 
   return checkChapterMindMapImage(input);
+}
+
+export async function showMindMapCandidateStep(input: {
+  candidate: MindMapCandidate;
+  chapterId: string;
+  runId: string;
+}): Promise<void> {
+  "use step";
+
+  await showChapterMindMapCandidate(input);
 }
 
 export async function removeMindMapImageStep(input: {

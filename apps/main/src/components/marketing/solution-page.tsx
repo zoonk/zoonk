@@ -2,6 +2,7 @@ import { JsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { SiteClosing } from "@/components/public/site-closing";
+import { StartFreeNote } from "@/components/public/start-free-note";
 import { getAppLocale } from "@/i18n/locale";
 import { getLocalizedAlternates, getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
@@ -159,7 +160,7 @@ export async function SolutionPage({
           examples={content.examples.map((words) => ({ id: words, words }))}
           formId="goal"
           label={t("Examples")}
-          note={t("Start free, no account needed.")}
+          note={<StartFreeNote />}
           noteId={INDEX_NOTE_ID}
         />
       </IndexHero>

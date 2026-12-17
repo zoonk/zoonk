@@ -17,6 +17,7 @@ import { decidePathChange } from "../plans/decide-plan-change";
 import { getGoalPath } from "../plans/get-goal-plan";
 import { parsePlanSettings } from "../plans/path/plan-state";
 import { prepareDeepeningLesson } from "../plans/prepare-deepening-lesson";
+import { planRequest } from "./_test-utils/plan-request";
 import { proposeTutorPlanChange } from "./propose-tutor-plan-change";
 
 const NOW = new Date("2026-11-28T12:00:00Z");
@@ -55,10 +56,12 @@ function mockDeepening(payFrom?: string[]) {
 async function asking({
   goalId,
   request,
+  requests,
   threadId,
 }: {
   goalId: string;
   request: string;
+  requests: Parameters<typeof planRequest>[0][];
   threadId: string;
 }) {
   const question = await prisma.lessonQuestion.create({
@@ -75,7 +78,11 @@ async function asking({
     },
   });
 
-  return { questionId: question.id, request, revision: 1 };
+  return {
+    questionId: question.id,
+    requests: requests.map((entry) => planRequest(entry)),
+    revision: 1,
+  };
 }
 
 async function extraLesson({
@@ -216,7 +223,12 @@ describe("deepening the topic in a lesson thread", () => {
     mockDeepening();
 
     const first = await proposeTutorPlanChange(
-      await asking({ goalId: goal.id, request: ASK, threadId: thread.id }),
+      await asking({
+        goalId: goal.id,
+        request: ASK,
+        requests: [{ kind: "deepenTopic", words: ASK }],
+        threadId: thread.id,
+      }),
     );
 
     expect(first.status).toBe("proposed");
@@ -261,8 +273,13 @@ describe("deepening the topic in a lesson thread", () => {
       await asking({
         goalId: goal.id,
         request: `Quero mais aulas sobre ${TITLE}`,
+        requests: [{ kind: "deepenTopic", words: `Mais aulas sobre ${TITLE}` }],
         threadId: otherThread.id,
       }),
+    );
+
+    expect(interpretPlanEdit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: "addTopics" }),
     );
 
     expect(otherCard.status).toBe("proposed");
@@ -285,7 +302,12 @@ describe("deepening the topic in a lesson thread", () => {
     mockDeepening([]);
 
     const revised = await proposeTutorPlanChange(
-      await asking({ goalId: goal.id, request: REFINE, threadId: thread.id }),
+      await asking({
+        goalId: goal.id,
+        request: REFINE,
+        requests: [{ kind: "reviseDeepening", words: REFINE }],
+        threadId: thread.id,
+      }),
     );
 
     expect(revised.status).toBe("proposed");
@@ -371,7 +393,6 @@ describe("deepening the topic in a lesson thread", () => {
     });
 
     mockPlanWords([
-      { bias: "harder", kind: "setDifficultyBias" },
       {
         kind: "addTopics",
         topics: [
@@ -386,11 +407,16 @@ describe("deepening the topic in a lesson thread", () => {
         await asking({
           goalId: goal.id,
           request: `Aulas mais difíceis e mais aulas sobre ${TITLE} e grafos dirigidos`,
+          requests: [
+            { bias: "harder", kind: "setDifficultyBias" },
+            { kind: "addTopics", words: `Mais aulas sobre ${TITLE} e grafos dirigidos` },
+          ],
           threadId: thread.id,
         }),
       ),
     ).resolves.toMatchObject({
-      leftOut: ["harder lessons", "add lessons on Grafos dirigidos"],
+      change: { operations: [{ kind: "deepenTopic" }] },
+      entries: [{ kind: "setDifficultyBias", result: "afterDeepening" }, { kind: "addTopics" }],
       status: "proposed",
     });
 
@@ -415,6 +441,7 @@ describe("deepening the topic in a lesson thread", () => {
         await asking({
           goalId: goal.id,
           request: `Quero mais aulas sobre ${TITLE}`,
+          requests: [{ kind: "addTopics", words: `Mais aulas sobre ${TITLE}` }],
           threadId: thread.id,
         }),
       ),
@@ -430,7 +457,12 @@ describe("deepening the topic in a lesson thread", () => {
     mockDeepening();
 
     const proposal = await proposeTutorPlanChange(
-      await asking({ goalId: goal.id, request: ASK, threadId: thread.id }),
+      await asking({
+        goalId: goal.id,
+        request: ASK,
+        requests: [{ kind: "deepenTopic", words: ASK }],
+        threadId: thread.id,
+      }),
     );
 
     expect(proposal.status).toBe("proposed");
@@ -494,7 +526,12 @@ describe("deepening the topic in a lesson thread", () => {
     mockDeepening();
 
     const proposal = await proposeTutorPlanChange(
-      await asking({ goalId: goal.id, request: ASK, threadId: thread.id }),
+      await asking({
+        goalId: goal.id,
+        request: ASK,
+        requests: [{ kind: "deepenTopic", words: ASK }],
+        threadId: thread.id,
+      }),
     );
 
     expect(proposal).toMatchObject({

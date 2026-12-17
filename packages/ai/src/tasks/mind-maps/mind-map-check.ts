@@ -14,19 +14,18 @@ import { type MindMapStructure, listMindMapTexts } from "./mind-map-schema";
 import { compareMindMapText } from "./mind-map-text";
 
 /**
- * The mind-map-check eval (9 Dec 2026, 12 drawings with 34 known misspelled, extra or missing words
- * × 2 runs, at no reasoning): Gemini 3.8 Flash reported 60 of 68 errors, flagged 2 right words and
- * passed or failed every picture rightly, at $1.11 per 1k. GPT-6.1 Terra reported 52, flagged 2 and
- * judged every picture rightly, at $1.43; Haiku 5.5 reported 47, flagged 9 and let one misspelled
- * map pass, at $0.42. Gemini 3.5 Flash Lite reported 60 but raised 3 false alarms on 2 of 8 clean
- * maps' runs, and Luna read most misspellings as the right word (18 of 68). A chapter's check
- * runs after its map is shown and asks for flex, which makes Gemini's p50 about a minute; a map
- * whose picture waits for its check (`wait: "learner"`) asks for priority: on flex a visitor's
- * map took three minutes (10 Dec 2026).
+ * The mind-map-check eval (16 Dec 2026, 19 drawings with 50 known misspelled, extra or missing words
+ * × 2 runs, at no reasoning): Gemini 4 Hydrogen reported 92 of 100 errors, flagged no right word and
+ * made production's call (keep, redraw or drop) rightly on 36 of 38 reads, at $9.85 per 1k and a p50
+ * of 6 seconds. Its two wrong calls read "Kazdą" as "Każdą", which no model caught. Gemini 3.8
+ * Flash, the reader before it, reported 73, flagged 8 right words and made 28 right calls at $1.16;
+ * on the seven Polish and Turkish drawings, whose mistakes are marks on letters, it reported 11 of
+ * 26 where Hydrogen reported 22, and it let a drawing with four wrong words pass. GPT-6.1 Terra
+ * reported 61 of 100, Haiku 5.5 56, Luna 23, and Gemini 3.5 Flash Lite 77 with 20 right words flagged.
  */
-const defaultModel = "google/gemini-3.8-flash";
+const defaultModel = "google/gemini-4-hydrogen";
 const defaultReasoning: Reasoning = "none";
-const fallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-haiku-5.5"] as const;
+const fallbackModels = ["google/gemini-3.8-flash", "openai/gpt-6.1-terra"] as const;
 
 const schema = z.object({ lines: z.array(z.string()) });
 
@@ -50,11 +49,12 @@ export type MindMapCheckParams = {
   analytics?: AiGenerationContext;
   model?: string;
   reasoning?: Reasoning;
-  /** Words the stored picture may carry that aren't the map's, such as its brand mark's. */
-  allowedWords?: readonly string[];
   useFallback?: boolean;
-  /** Whether someone is waiting for the check to see the picture. */
-  wait?: Extract<CallWait, "later" | "learner">;
+  /**
+   * `soon` when someone waits for the check to see the picture. Hydrogen was no faster on the
+   * priority tier (a p50 of 6.9 seconds against 6.2, at $0.019 against $0.010 a check, 16 Dec 2026).
+   */
+  wait?: Extract<CallWait, "later" | "soon">;
 };
 
 function quote(words: readonly string[]): string {
@@ -80,10 +80,10 @@ function describeProblems({
 
 /**
  * A vision model reads every word as written and code compares them with the map's text. It fails
- * only on a serious problem (several wrong words, or a part left out).
+ * only on a serious problem (several wrong words, or a part left out); `problems` lists every
+ * difference, a passing picture's too.
  */
 export async function checkMindMapImage({
-  allowedWords,
   analytics,
   image,
   language,
@@ -124,7 +124,6 @@ export async function checkMindMapImage({
   const transcript = result.output.lines;
 
   const comparison = compareMindMapText({
-    allowedWords,
     expected: listMindMapTexts({ language, structure }),
     language,
     transcript,

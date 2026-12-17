@@ -56,6 +56,7 @@ export async function loadFinishFacts(tx: TransactionClient, finish: Finish): Pr
       items: facts.items,
       longTask: facts.longTask,
       phaseChallengesRequired: facts.phaseChallengesRequired,
+      practice: facts.practice,
       prerequisites: facts.prerequisites,
       sets: facts.sets,
     }).status === "finished";

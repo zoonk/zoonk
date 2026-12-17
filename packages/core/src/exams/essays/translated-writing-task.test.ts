@@ -67,7 +67,7 @@ describe("a written section the notice lists no tasks for, read in another langu
     });
 
     const block = await studySessionBlockFixture({
-      ...toProduceBlock({ minutes: 90, taskKey: official.key, title: ESSAY, unit: "answer" }),
+      ...toProduceBlock({ minutes: 90, taskKey: official.key, title: ESSAY }),
       sessionId: session.id,
     });
 

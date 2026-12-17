@@ -21,6 +21,9 @@ final class VisitOutcomeTests: XCTestCase {
     await api.waitForHeldUpdate()
     try await activate(where: { $0.hasPrefix(Self.email) }, in: window)
     await api.releaseUpdate()
+    try await waitForTestCondition("The email's change did not save") {
+      await api.saved > 0
+    }
     try await waitForTestCondition("Expected state did not arrive") {
       shows(Self.didntSave, in: window)
     }
@@ -40,7 +43,8 @@ final class VisitOutcomeTests: XCTestCase {
       NavigationStack { page }
         .environment(
           StudyRemindersStore(
-            api: reminders, cache: dependencies.cache, push: PushNotifications.shared)
+            api: reminders, cache: dependencies.cache, push: PushNotifications.shared,
+            defaults: ownDefaults())
         )
         .appDependencies(dependencies)
         .environment(AppRouter())
@@ -59,11 +63,11 @@ final class VisitOutcomeTests: XCTestCase {
   }
 }
 
-/// A reminder with email off, whose changes fail (those `fails` names) after they're released when
-/// held.
+/// A reminder with email on, so its time has Change, whose changes fail (those `fails` names) after
+/// they're released when held.
 private actor VisitRemindersAPI: StudyRemindersAPIClient {
   private static let reminder = StudyReminder(
-    time: "20:00", timeZone: "America/Sao_Paulo", emailOn: false,
+    time: "20:00", timeZone: "America/Sao_Paulo", emailOn: true,
     emailAddress: "learner@zoonk.test", pushOn: false, phone: nil, quiet: false)
 
   private let fails: @Sendable (StudyReminderChange) -> Bool
@@ -71,6 +75,7 @@ private actor VisitRemindersAPI: StudyRemindersAPIClient {
   private var held: TestContinuation<Void>?
   private var completed = 0
   private var heldWaiter: TestContinuation<Void>?
+  private(set) var saved = 0
 
   init(fails: @escaping @Sendable (StudyReminderChange) -> Bool = { _ in true }) {
     self.fails = fails
@@ -114,6 +119,7 @@ private actor VisitRemindersAPI: StudyRemindersAPIClient {
       throw APIError.unavailable
     }
 
+    saved += 1
     return change.applied(to: Self.reminder)
   }
 

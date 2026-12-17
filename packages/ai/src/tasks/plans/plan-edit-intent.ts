@@ -42,7 +42,6 @@ export const PLAN_EDIT_KINDS = [
   "restoreAreas",
   "skipActivities",
   "restoreActivities",
-  "setPracticeBias",
   "setDifficultyBias",
   "setLanguageFocus",
   "setAreaStart",
@@ -53,15 +52,13 @@ export const PLAN_EDIT_KINDS = [
   "reviseDeepening",
 ] as const;
 
-type PlanEditKind = (typeof PLAN_EDIT_KINDS)[number];
+export type PlanEditKind = (typeof PLAN_EDIT_KINDS)[number];
 
 /** Flat, with nullable fields, so every provider's structured output reads it the same way. */
 const changeSchema = z.object({
   activities: z.array(z.enum(LANGUAGE_ACTIVITIES)).nullable(),
   areas: z.array(z.string()).nullable(),
-  bias: z
-    .enum(["moreExplanation", "balanced", "morePractice", "easier", "standard", "harder"])
-    .nullable(),
+  bias: z.enum(["easier", "standard", "harder"]).nullable(),
   cadence: z.enum(WRITTEN_CADENCES).nullable(),
   date: z.string().nullable(),
   focus: z.enum(LANGUAGE_FOCUSES).nullable(),
@@ -112,6 +109,12 @@ export type PlanEditInput = {
 
 export type PlanEditParams = PlanEditInput & {
   analytics?: AiGenerationContext;
+  /**
+   * The one kind of change the words are for, when the caller already knows it: the answer can't
+   * be another, so a request is never read as a change nobody asked for.
+   */
+  kind?: PlanEditKind;
+  lessons?: number | null;
   model?: string;
   reasoning?: Reasoning;
   useFallback?: boolean;
@@ -153,10 +156,16 @@ const FIELD_KINDS: [ContextField, PlanEditKind[]][] = [
 ];
 
 /** A field only for a call that can return a kind that uses it. */
-function getPlanEditSchema(variants: PlanEditVariants): z.ZodType<RawPlanEdit> {
+function getPlanEditSchema({
+  only,
+  variants,
+}: {
+  only?: PlanEditKind;
+  variants: PlanEditVariants;
+}): z.ZodType<RawPlanEdit> {
   const kinds = PLAN_EDIT_KINDS.filter((kind) => {
     const variant = KIND_VARIANTS[kind];
-    return variant === undefined || variants[variant];
+    return (only === undefined || kind === only) && (variant === undefined || variants[variant]);
   });
 
   const omitted: Partial<Record<ContextField, true>> = {};
@@ -253,7 +262,7 @@ export async function interpretPlanEdit(
   usage: LanguageModelUsage;
   userPrompt: string;
 }> {
-  const { analytics, model = defaultModel, reasoning, useFallback = true } = params;
+  const { analytics, kind, model = defaultModel, reasoning, useFallback = true } = params;
   const variants = getPlanEditVariants(params);
   const systemPrompt = getPlanEditPrompt(variants);
   const userPrompt = buildUserPrompt(params);
@@ -271,7 +280,7 @@ export async function interpretPlanEdit(
       generateText({
         instructions: systemPrompt,
         model,
-        output: Output.object<RawPlanEdit>({ schema: getPlanEditSchema(variants) }),
+        output: Output.object<RawPlanEdit>({ schema: getPlanEditSchema({ only: kind, variants }) }),
         prompt: userPrompt,
         providerOptions,
         reasoning,
@@ -326,7 +335,6 @@ export const planEditKindClassifier = {
     setDifficultyBias: "Lessons feel too easy or too hard.",
     setLanguageFocus:
       "A language plan that leans toward speaking and holding conversations with people, or back to every skill alike.",
-    setPracticeBias: "More practice or more explanation.",
     setTargetDate: "A new date for the exam.",
     setWrittenCadence:
       "How often to practice the exam's written tests (an essay): as often as recommended, half as often or only near the exam.",

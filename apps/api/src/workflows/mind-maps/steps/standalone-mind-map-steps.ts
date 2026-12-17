@@ -7,6 +7,8 @@ import {
 } from "@zoonk/core/mind-maps/standalone-map-admission";
 import {
   type MindMapAnalytics,
+  type MindMapCandidate,
+  type MindMapImageCheck,
   checkStandaloneMindMapImage,
   claimStandaloneMindMapRedraw,
   drawStandaloneMindMap,
@@ -14,7 +16,9 @@ import {
   finishStandaloneMindMap,
   listOwedStandaloneMindMapRedraws,
   removeStandaloneMindMapImage,
+  saveStandaloneMindMapCandidate,
   showStandaloneMindMap,
+  showStandaloneMindMapCandidate,
   writeStandaloneMindMapStructure,
 } from "@zoonk/core/mind-maps/standalone-map-generation";
 import {
@@ -111,7 +115,6 @@ export async function listOwedStandaloneMindMapRedrawsStep(): Promise<string[]> 
 /** A drawn picture is paid for, so a failed store fails the run instead of retrying to draw another. */
 export async function drawStandaloneMindMapStep(input: {
   analytics: MindMapAnalytics;
-  corrections?: string[];
   mindMapId: string;
 }): Promise<void> {
   "use step";
@@ -127,13 +130,51 @@ export async function drawStandaloneMindMapStep(input: {
   }
 }
 
+/** Draws the picture again and stores it apart from the map, paid for like the first one. */
+export async function redrawStandaloneMindMapStep(input: {
+  analytics: MindMapAnalytics;
+  corrections: string[];
+  mindMapId: string;
+}): Promise<MindMapCandidate | null> {
+  "use step";
+
+  const drawn = await drawStandaloneMindMap(input);
+
+  const { data, error } = await safeAsync(() =>
+    saveStandaloneMindMapCandidate({
+      drawn,
+      mindMapId: input.mindMapId,
+      runId: input.analytics.runId,
+    }),
+  );
+
+  if (error) {
+    throw new FatalError(
+      `Mind map ${input.mindMapId}'s redraw couldn't be stored: ${error.message}`,
+    );
+  }
+
+  return data;
+}
+
 export async function checkStandaloneMindMapStep(input: {
   analytics: MindMapAnalytics;
+  candidate?: MindMapCandidate;
   mindMapId: string;
-}) {
+}): Promise<MindMapImageCheck> {
   "use step";
 
   return checkStandaloneMindMapImage(input);
+}
+
+export async function showStandaloneMindMapCandidateStep(input: {
+  candidate: MindMapCandidate;
+  mindMapId: string;
+  runId: string;
+}): Promise<void> {
+  "use step";
+
+  await showStandaloneMindMapCandidate(input);
 }
 
 export async function removeStandaloneMindMapImageStep(input: {

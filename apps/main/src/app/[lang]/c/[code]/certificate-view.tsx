@@ -16,6 +16,7 @@ import {
 } from "@zoonk/learn/certificates/certificate-page";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type CertificateLinks } from "@zoonk/utils/certificate-links";
+import { type ReactNode } from "react";
 import { CertificatePrint } from "./certificate-print";
 import { CERTIFICATE_TOP_CLASS } from "./certificate-top";
 
@@ -26,11 +27,13 @@ export function CertificateView({
   links,
   owner,
   startHref,
+  startNote,
 }: {
   facts: CertificateFacts;
   links: CertificateLinks;
   owner: boolean;
   startHref: string | null;
+  startNote: ReactNode;
 }) {
   const ownerActions = owner ? { saveName: saveCertificateNameAction } : null;
 
@@ -63,7 +66,7 @@ export function CertificateView({
       {!owner && startHref && (
         <section className="bg-ground">
           <div className={cn(PUBLIC_CONTAINER_CLASS, "py-11")}>
-            <CertificateStart facts={facts} href={startHref} />
+            <CertificateStart facts={facts} href={startHref} note={startNote} />
           </div>
         </section>
       )}

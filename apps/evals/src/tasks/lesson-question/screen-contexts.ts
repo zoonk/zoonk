@@ -86,7 +86,7 @@ export const PLAIN_SETUP = {
   areas: [],
   difficultyBias: "standard",
   ownLevel: null,
-  practiceBias: "balanced",
+  practice: { amount: "usual", until: null },
   writtenCadence: null,
 } satisfies PlanScopeContext["setup"];
 
@@ -194,7 +194,7 @@ export const ENEM_PLAN = {
     ),
     difficultyBias: "standard",
     ownLevel: "basic",
-    practiceBias: "balanced",
+    practice: { amount: "usual", until: null },
     writtenCadence: "weekly",
     writtenLessonsBetween: { biweekly: 30, weekly: 15 },
   },

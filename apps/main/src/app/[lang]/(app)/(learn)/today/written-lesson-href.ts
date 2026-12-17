@@ -1,7 +1,7 @@
 import { getStopLessonHref } from "@/lib/session/stop-lesson-href";
 import { type GoalStop } from "@zoonk/core/sets/set-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
-import { findSetStop } from "@zoonk/learn/session/set-stops";
+import { getUpNext } from "@zoonk/learn/session/set-stops";
 
 export function writtenLessonHref({
   setId,
@@ -23,12 +23,6 @@ export function writtenLessonHref({
 }
 
 export function nextLessonHref(today: GoalTodayView) {
-  const { next } = today;
-
-  if (next.status !== "set") {
-    return null;
-  }
-
-  const stop = findSetStop(next, ({ key }) => key === next.nextKey);
-  return stop ? writtenLessonHref({ setId: next.set.id, stop, today }) : null;
+  const shown = getUpNext(today.next);
+  return shown && writtenLessonHref({ ...shown, today });
 }

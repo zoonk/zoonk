@@ -95,7 +95,7 @@ describe("writing with an empty prompt bank", () => {
             where: { id: goal.id },
           });
 
-      const request = { count: 1, taskKey: "short", unit: "answer" as const };
+      const request = { count: 1, taskKey: "short" };
 
       await expect(
         findWritingPrompts({ goalId: goal.id, requests: [request], tx: prisma, userId: user.id }),
@@ -103,7 +103,7 @@ describe("writing with an empty prompt bank", () => {
 
       await expect(
         loadProduce({ goal: linked, planSettings: null, userId: user.id }),
-      ).resolves.toMatchObject({ minutes: 70, taskKey: "short", unit: "answer" });
+      ).resolves.toMatchObject({ minutes: 70, taskKey: "short" });
 
       const writer = vi.mocked(writeWritingPrompt);
       writer.mockClear();

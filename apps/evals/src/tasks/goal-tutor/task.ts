@@ -14,6 +14,7 @@ import {
 } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { listGoalTutorPages } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
 import { type GoalTutorAppTool } from "@zoonk/ai/tasks/tutor/goal-tutor-tools";
+import { type PlanChangeRequest } from "@zoonk/ai/tasks/tutor/plan-change-requests";
 import { createAnswerLinks } from "@zoonk/core/lesson-questions/tutor-app-links";
 import { LEARNER_NEEDS_CASES } from "../lesson-question/learner-needs-cases";
 import { QUANTUM_PLAN } from "../lesson-question/screen-contexts";
@@ -39,7 +40,7 @@ export type GoalTutorPlanChangeStandIn =
       cautions?: ProposedResult["cautions"];
       changes?: string;
       effect?: ProposedResult["effect"];
-      leftOut?: string[];
+      entries?: ProposedResult["entries"];
       officialExamDate?: { date: string; source: string | null };
     };
 
@@ -92,15 +93,27 @@ function standInAppTool({
     : { offered, status: "offered", tool };
 }
 
+/** The change as a reader checks it: each kind with the fields the buddy filled. */
+function describeChanges(changes: readonly PlanChangeRequest[]): string {
+  return changes
+    .map(({ kind, ...fields }) => {
+      const filled = Object.entries(fields).filter(([, value]) => value !== null);
+      return `${kind}(${filled.map(([key, value]) => `${key}=${JSON.stringify(value)}`).join(", ")})`;
+    })
+    .join("; ");
+}
+
 function standInPlanChange({
+  changes,
   planChange,
-  request,
 }: {
+  changes: readonly PlanChangeRequest[];
   planChange?: GoalTutorPlanChangeStandIn;
-  request: string;
 }): GoalTutorPlanChangeResult {
+  const included = changes.map(({ kind }) => ({ kind, result: "included" as const }));
+
   if (planChange === "unchanged") {
-    return { leftOut: [], status: "unchanged" };
+    return { entries: included, status: "unchanged" };
   }
 
   if (planChange && "status" in planChange) {
@@ -109,9 +122,9 @@ function standInPlanChange({
 
   return {
     cautions: planChange?.cautions ?? [],
-    changes: planChange?.changes ?? request,
+    changes: planChange?.changes ?? describeChanges(changes),
     effect: planChange?.effect ?? NO_EFFECT,
-    leftOut: planChange?.leftOut ?? [],
+    entries: planChange?.entries ?? included,
     officialExamDate: planChange?.officialExamDate ?? null,
     status: "proposed",
   };
@@ -150,10 +163,10 @@ async function generate({
       results.push(answer);
       return Promise.resolve(answer);
     },
-    proposePlanChange: (request) => {
-      requests.push(request);
+    proposePlanChange: (changes) => {
+      requests.push(describeChanges(changes));
 
-      const answer = standInPlanChange({ planChange, request });
+      const answer = standInPlanChange({ changes, planChange });
       results.push(answer);
       return Promise.resolve(answer);
     },

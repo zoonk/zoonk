@@ -2,8 +2,9 @@
 /**
  * Draws the example mind maps the public Mind maps page shows, once, through the same drawing and
  * word check production uses, from the fixed outlines in Main (never a learner's map). A picture
- * that fails its check is drawn again with the problems as corrections, as production does; one
- * that fails twice is left out, and that language's page shows the outline instead.
+ * with any wrong or missing word is drawn again with the problems as corrections and kept only
+ * when it passes with fewer, as production does; a map whose pictures never pass is left out, and
+ * that language's page shows the outline instead.
  *
  * pnpm --filter evals exec tsx --conditions=react-server --env-file-if-exists=.env \
  *   --import ../../scripts/dev/register-core-imports.mts scripts/draw-marketing-mind-maps.ts [locale | locale-id ...]
@@ -41,6 +42,8 @@ async function draw({
   structure: MindMapStructure;
 }) {
   let corrections: string[] = [];
+  let picture: Picture = null;
+  let fewest = Number.POSITIVE_INFINITY;
 
   for (let attempt = 1; attempt <= TRIES; attempt += 1) {
     // oxlint-disable-next-line no-await-in-loop -- The next drawing needs this one's problems.
@@ -52,27 +55,35 @@ async function draw({
       structure,
     });
 
-    if (verdict.passed) {
+    const mistakes = verdict.unknown.length + verdict.missing.length;
+
+    if (verdict.passed && mistakes < fewest) {
       // oxlint-disable-next-line no-await-in-loop -- As above.
-      const picture = await finishMindMapPicture(data.image);
+      const finished = await finishMindMapPicture(data.image);
       const name = `${locale}-${id}.webp`;
       // oxlint-disable-next-line no-await-in-loop -- As above.
-      await writeFile(path.join(MAIN, "public", PUBLIC_FOLDER, name), picture);
-      console.log(`${locale} ${id}: passed on try ${attempt}`);
+      await writeFile(path.join(MAIN, "public", PUBLIC_FOLDER, name), finished);
 
-      return {
+      picture = {
         height: SIDE,
         url: `/${PUBLIC_FOLDER}/${name}`,
-        version: createHash("sha256").update(picture).digest("hex").slice(0, VERSION_LENGTH),
+        version: createHash("sha256").update(finished).digest("hex").slice(0, VERSION_LENGTH),
         width: SIDE,
       };
+
+      fewest = mistakes;
     }
 
-    console.log(`${locale} ${id}: try ${attempt} failed: ${verdict.problems.join("; ")}`);
+    if (verdict.problems.length === 0) {
+      console.log(`${locale} ${id}: every word right on try ${attempt}`);
+      return picture;
+    }
+
+    console.log(`${locale} ${id}: try ${attempt} found ${verdict.problems.join("; ")}`);
     corrections = verdict.problems;
   }
 
-  return null;
+  return picture;
 }
 
 async function main() {

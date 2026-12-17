@@ -366,7 +366,7 @@ test.describe("Tutor threads beyond lessons", () => {
       kind: "edited",
       payload: {
         effect: { lessonsAdded: 0, lessonsRemoved: 0, topics: [] },
-        operations: [{ bias: "morePractice", kind: "setPracticeBias" }],
+        operations: [{ amount: "more", kind: "setPractice", until: null }],
         previewBasis: {
           inputVersion: plan.inputVersion,
           planVersion: plan.version,
@@ -392,7 +392,7 @@ test.describe("Tutor threads beyond lessons", () => {
 
     const proposal = {
       id: change.id,
-      operations: [{ bias: "morePractice", kind: "setPracticeBias" }],
+      operations: [{ amount: "more", kind: "setPractice", until: null }],
       reason: null,
       status: "proposed",
     };

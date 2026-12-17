@@ -7,8 +7,7 @@ import { type GenerationStatus } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { readStoredFile } from "../../files/read-stored-file";
 import { findMapRun } from "../map-run";
-import { BRAND_MARK_WORDS } from "./brand-mark";
-import { saveMindMapImage } from "./save-mind-map-image";
+import { type SavedMindMapImage, saveMindMapImage } from "./save-mind-map-image";
 
 export type MindMapAnalytics = Pick<AiGenerationContext, "distinctId" | "goalId"> & {
   runId: string;
@@ -255,47 +254,112 @@ export async function showMap({
   });
 }
 
-export type MindMapImageCheck = { imageUrl: string | null; passed: boolean; problems: string[] };
+export type MindMapImageCheck = {
+  imageUrl: string | null;
+  /** Wrong and missing words, which a redraw has to beat. */
+  mistakes: number;
+  passed: boolean;
+  problems: string[];
+};
 
-/** Runs after display and treats maps without a picture as passed. A picture that passes is marked checked. */
+/** A redrawn picture, stored but not on its map until its words are checked. */
+export type MindMapCandidate = SavedMindMapImage & { model: string };
+
+/** Stores a redrawn picture apart, so the map keeps the picture it shows. Null once runId lost the map. */
+export async function saveCandidate({
+  drawn,
+  rows,
+  runId,
+}: {
+  drawn: DrawnMindMap | null;
+  rows: DrawingRows;
+  runId: string;
+}): Promise<MindMapCandidate | null> {
+  const map = await rows.find();
+
+  if (!drawn || !map || map.runId !== runId) {
+    return null;
+  }
+
+  const saved = await saveMindMapImage({ image: drawn.image, ownerId: map.ownerId });
+  return { ...saved, model: drawn.model };
+}
+
+/** Puts a checked redraw on the map in place of its picture. Writes nothing once runId lost the map. */
+export async function showCandidate({
+  candidate,
+  rows,
+  runId,
+}: {
+  candidate: MindMapCandidate;
+  rows: DrawingRows;
+  runId: string;
+}): Promise<void> {
+  await rows.update({
+    data: {
+      generatedAt: new Date(),
+      imageCheckedAt: new Date(),
+      imageHeight: candidate.height,
+      imageModel: candidate.model,
+      imageUrl: candidate.url,
+      imageWidth: candidate.width,
+      thumbnailUrl: candidate.thumbnailUrl,
+    },
+    where: { runId },
+  });
+}
+
+/**
+ * Checks the map's picture after display, or a redraw before it's shown, and treats a map without
+ * a picture as passed. The map's own picture is marked checked when it passes.
+ */
 export async function checkMapImage({
   analytics,
+  candidate,
   rows,
 }: {
   analytics: MindMapAnalytics;
+  candidate?: MindMapCandidate;
   rows: DrawingRows;
 }): Promise<MindMapImageCheck> {
   const map = await rows.find();
   const structure = mindMapStructureSchema.safeParse(map?.structure);
+  const imageUrl = candidate?.url ?? map?.imageUrl;
 
-  if (!map?.imageUrl || map.runId !== analytics.runId || !structure.success) {
-    return { imageUrl: null, passed: true, problems: [] };
+  if (!map || !imageUrl || map.runId !== analytics.runId || !structure.success) {
+    return { imageUrl: null, mistakes: 0, passed: true, problems: [] };
   }
 
-  const image = await readStoredFile({ url: map.imageUrl });
+  const image = await readStoredFile({ url: imageUrl });
 
   const { data } = await checkMindMapImage({
-    allowedWords: BRAND_MARK_WORDS,
     analytics: toDrawingContext({ analytics, libraryOnly: map.libraryOnly }),
     image,
     language: map.language,
     structure: structure.data,
-    wait: map.shownAfterCheck ? "learner" : "later",
+    wait: map.shownAfterCheck ? "soon" : "later",
   });
 
-  if (data.passed) {
+  if (data.passed && !candidate) {
     await rows.update({
       data: { imageCheckedAt: new Date() },
-      where: { imageUrl: map.imageUrl, runId: analytics.runId },
+      where: { imageUrl, runId: analytics.runId },
     });
-  } else {
+  }
+
+  if (!data.passed) {
     logInfo("[mind-maps] A mind map's picture failed its text check", {
       map: rows.label,
       problems: data.problems,
     });
   }
 
-  return { imageUrl: map.imageUrl, passed: data.passed, problems: data.problems };
+  return {
+    imageUrl,
+    mistakes: data.unknown.length + data.missing.length,
+    passed: data.passed,
+    problems: data.problems,
+  };
 }
 
 /** Removes only the named current image link of a map runId still owns and keeps the file for open readers. */

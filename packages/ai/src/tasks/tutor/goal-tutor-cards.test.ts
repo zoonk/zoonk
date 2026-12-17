@@ -6,19 +6,9 @@ import {
   type GoalTutorPlanChangeResult,
   createCardTools,
 } from "./goal-tutor-cards";
+import { type PlanChangeRequest } from "./plan-change-requests";
 
-const QUESTION: ModelMessage = {
-  content: "quero treinar falando e quero aulas de SQL",
-  role: "user",
-};
-
-const FIRST_STEP = [QUESTION];
-
-const SECOND_STEP: ModelMessage[] = [
-  QUESTION,
-  { content: [], role: "assistant" },
-  { content: [], role: "tool" },
-];
+const QUESTION: ModelMessage = { content: "tira as práticas e quero uma chamada", role: "user" };
 
 const CALL: GoalTutorAppToolRequest = {
   area: null,
@@ -36,119 +26,81 @@ const OFFERED: GoalTutorAppToolResult = {
 
 const PROPOSED: GoalTutorPlanChangeResult = {
   cautions: [],
-  changes: "SQL, dashboards and stakeholders come into the plan",
+  changes: "no practice after lessons",
   effect: null,
-  leftOut: [],
+  entries: [{ kind: "setPractice", result: "included" }],
   officialExamDate: null,
   status: "proposed",
 };
+
+const CHANGES: PlanChangeRequest[] = [
+  {
+    activities: null,
+    aim: null,
+    amount: "off",
+    areas: null,
+    bias: null,
+    date: null,
+    days: null,
+    focus: null,
+    fullCourse: null,
+    kind: "setPractice",
+    lessons: null,
+    mockCadence: null,
+    off: null,
+    start: null,
+    until: null,
+    words: null,
+    writtenCadence: null,
+  },
+];
+
+const OPTIONS = { context: {}, messages: [QUESTION], toolCallId: "call" };
 
 function setup(change: GoalTutorPlanChangeResult = PROPOSED) {
   const offerAppTool = vi.fn(async () => OFFERED);
   const proposePlanChange = vi.fn(async () => change);
   const tools = createCardTools({ offerAppTool, proposePlanChange });
+  const runChange = () => tools.proposePlanChange.execute?.({ changes: CHANGES }, OPTIONS);
+  const runOffer = () => tools.offerAppTool.execute?.(CALL, OPTIONS);
 
-  /** The model asks for a plan change in a step: the SDK announces it before any call runs. */
-  const askChange = ({ messages, toolCallId }: { messages: ModelMessage[]; toolCallId: string }) =>
-    tools.proposePlanChange.onInputAvailable?.({
-      context: {},
-      input: { request: "add SQL lessons" },
-      messages,
-      toolCallId,
-    });
-
-  const runChange = ({ messages, toolCallId }: { messages: ModelMessage[]; toolCallId: string }) =>
-    tools.proposePlanChange.execute?.(
-      { request: "add SQL lessons" },
-      { context: {}, messages, toolCallId },
-    );
-
-  const runOffer = ({ messages, toolCallId }: { messages: ModelMessage[]; toolCallId: string }) =>
-    tools.offerAppTool.execute?.(CALL, { context: {}, messages, toolCallId });
-
-  return { askChange, offerAppTool, proposePlanChange, runChange, runOffer };
+  return { offerAppTool, proposePlanChange, runChange, runOffer };
 }
 
-describe("one card per message", () => {
-  it("gives the card to a plan change asked for in the same step, even when the feature runs first", async () => {
-    const { askChange, offerAppTool, runChange, runOffer } = setup();
-    await askChange({ messages: FIRST_STEP, toolCallId: "change" });
+describe("cards in one message", () => {
+  it("shows a plan change and a feature together, in either order", async () => {
+    const { runChange, runOffer } = setup();
+    const [offer, change] = await Promise.all([runOffer(), runChange()]);
 
-    const [offer, change] = await Promise.all([
-      runOffer({ messages: FIRST_STEP, toolCallId: "call" }),
-      runChange({ messages: FIRST_STEP, toolCallId: "change" }),
-    ]);
-
-    expect(offer).toStrictEqual({
-      reason: "changeFirst",
-      status: "unavailable",
-      tool: "conversationCall",
-    });
-
+    expect(offer).toBe(OFFERED);
     expect(change).toStrictEqual(PROPOSED);
-    expect(offerAppTool).not.toHaveBeenCalled();
   });
 
-  it("turns away a feature after a plan change in the same step showed its card", async () => {
-    const { askChange, offerAppTool, runChange, runOffer } = setup();
-    await askChange({ messages: FIRST_STEP, toolCallId: "change" });
+  it("holds every plan change in one card, so a second call is refused", async () => {
+    const { proposePlanChange, runChange } = setup();
 
-    const [change, offer] = await Promise.all([
-      runChange({ messages: FIRST_STEP, toolCallId: "change" }),
-      runOffer({ messages: FIRST_STEP, toolCallId: "call" }),
-    ]);
+    await expect(runChange()).resolves.toStrictEqual(PROPOSED);
 
-    expect(change).toStrictEqual(PROPOSED);
-
-    expect(offer).toStrictEqual({
+    await expect(runChange()).resolves.toStrictEqual({
       reason: "onePerMessage",
-      status: "unavailable",
-      tool: "conversationCall",
+      status: "notPossible",
     });
 
-    expect(offerAppTool).not.toHaveBeenCalled();
+    expect(proposePlanChange).toHaveBeenCalledOnce();
   });
 
-  it("shows the feature when the plan change it waited for shows no card", async () => {
-    const { askChange, offerAppTool, runChange, runOffer } = setup({ status: "notUnderstood" });
-    await askChange({ messages: FIRST_STEP, toolCallId: "change" });
+  it("leaves the plan card free when a change showed none", async () => {
+    const { proposePlanChange, runChange } = setup({ status: "notUnderstood" });
 
-    const [waited] = await Promise.all([
-      runOffer({ messages: FIRST_STEP, toolCallId: "call" }),
-      runChange({ messages: FIRST_STEP, toolCallId: "change" }),
-    ]);
+    await runChange();
+    await runChange();
 
-    expect(waited).toMatchObject({ reason: "changeFirst" });
-
-    // The model offers it again in its next step, and the card is free.
-    await expect(runOffer({ messages: SECOND_STEP, toolCallId: "call-again" })).resolves.toBe(
-      OFFERED,
-    );
-
-    expect(offerAppTool).toHaveBeenCalledOnce();
+    expect(proposePlanChange).toHaveBeenCalledTimes(2);
   });
 
-  it("keeps a feature's card when a plan change comes only in a later step", async () => {
-    const { askChange, proposePlanChange, runChange, runOffer } = setup();
-
-    await expect(runOffer({ messages: FIRST_STEP, toolCallId: "call" })).resolves.toBe(OFFERED);
-
-    await askChange({ messages: SECOND_STEP, toolCallId: "change" });
-
-    await expect(runChange({ messages: SECOND_STEP, toolCallId: "change" })).resolves.toStrictEqual(
-      { reason: "onePerMessage", status: "notPossible" },
-    );
-
-    expect(proposePlanChange).not.toHaveBeenCalled();
-  });
-
-  it("shows one feature when a step offers two", async () => {
+  it("shows one feature when a message offers two", async () => {
     const { offerAppTool, runOffer } = setup();
-
-    const [first, second] = await Promise.all([
-      runOffer({ messages: FIRST_STEP, toolCallId: "call" }),
-      runOffer({ messages: FIRST_STEP, toolCallId: "call-2" }),
-    ]);
+    const [first, second] = await Promise.all([runOffer(), runOffer()]);
 
     expect(first).toBe(OFFERED);
     expect(second).toMatchObject({ reason: "onePerMessage" });

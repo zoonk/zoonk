@@ -388,11 +388,6 @@ export const TEST_CASES: PlanEditTestCase[] = [
     userInput: learnInput({ request: "start the mathematics part from the basics again" }),
   }),
   editCase({
-    changes: [{ bias: "morePractice", kind: "setPracticeBias" }],
-    id: "en-more-exercises",
-    userInput: learnInput({ request: "more exercises, less theory please" }),
-  }),
-  editCase({
     changes: [],
     id: "en-content-question",
     userInput: learnInput({ request: "what's the derivative of x squared?" }),
@@ -421,11 +416,6 @@ export const TEST_CASES: PlanEditTestCase[] = [
       language: "pt",
       request: "não preciso de ciências humanas, já sei bem",
     }),
-  }),
-  editCase({
-    changes: [{ bias: "moreExplanation", kind: "setPracticeBias" }],
-    id: "pt-explica-mais",
-    userInput: examInput({ language: "pt", request: "explica mais antes de me dar as questões" }),
   }),
   editCase({
     changes: [{ date: "2026-12-20", kind: "setTargetDate" }],
@@ -548,10 +538,5 @@ export const TEST_CASES: PlanEditTestCase[] = [
     changes: [{ activities: ["speaking"], kind: "restoreActivities" }],
     id: "pt-language-volta-a-fala",
     userInput: languageInput({ language: "pt", request: "pode voltar os exercícios de fala" }),
-  }),
-  editCase({
-    changes: [{ bias: "morePractice", kind: "setPracticeBias" }],
-    id: "en-language-more-exercises",
-    userInput: languageInput({ language: "en", request: "more exercises, less explanation" }),
   }),
 ];

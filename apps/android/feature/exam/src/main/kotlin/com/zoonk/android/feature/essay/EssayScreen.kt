@@ -164,9 +164,9 @@ fun EssayScreen(
                                 route.taskNumber?.let { number ->
                                     route.taskTotal?.let { WritingTaskName(route.taskLines, number, it, route.taskDistinctLines) }
                                 }
-                            RefusedTask(description, route.taskMinutes ?: 0, route.taskLines, route.drill, name)
+                            RefusedTask(description, route.taskMinutes ?: 0, route.taskLines, name)
                         }
-                    WritingStart(blockId, before, route.drill, refused, signedIn, app, navigator)
+                    WritingStart(blockId, before, refused, signedIn, app, navigator)
                 }
 
                 read.error == ApiError.NotFound -> {
@@ -201,10 +201,10 @@ private fun WritingDayStart(
             val next = (read.value as? TodayRead.Day)?.next as? GoalNextView.OnSet
             val stop = next?.set?.stops?.firstOrNull { it.blockId == blockId && it.kind == StopKind.Essay }
             if (stop == null) {
-                WritingRemoved(stringResource(R.string.essay_written_answer), onClose = close)
+                WritingRemoved(onClose = close)
             } else {
-                val task = RefusedTask(stop.title.orEmpty(), stop.minutes ?: 0, lines = null, drill = false, name = null)
-                WritingStart(blockId, null, drill = false, task, signedIn, app, navigator)
+                val task = RefusedTask(stop.title.orEmpty(), stop.minutes ?: 0)
+                WritingStart(blockId, null, task, signedIn, app, navigator)
             }
         }
 
@@ -222,7 +222,6 @@ private fun WritingDayStart(
 private fun WritingStart(
     blockId: UUID,
     before: WritingBefore?,
-    drill: Boolean,
     task: RefusedTask?,
     signedIn: AuthenticatedSession,
     app: AppContainer,
@@ -230,24 +229,23 @@ private fun WritingStart(
 ) {
     val viewModel =
         viewModel(key = "writing-start:$blockId:${signedIn.localId}") {
-            WritingStartViewModel(blockId, before, drill, app.essays, LiveGenerationSource(app.api, signedIn))
+            WritingStartViewModel(blockId, before, app.essays, LiveGenerationSource(app.api, signedIn))
         }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val asking by viewModel.asking.collectAsStateWithLifecycle()
     val run by viewModel.run.collectAsStateWithLifecycle()
-    val header = stringResource(if (drill) R.string.essay_writing_practice else R.string.essay_written_answer)
     val skip = studyBlockSkip(app, navigator, modelKey = "writing-start-block-skip") { it.blockId == blockId }
 
     when (val shown = state) {
         WritingStartState.Available -> {
-            WritingAvailable(header, drill, task, asking, viewModel::requestStart, navigator::closeTask, skip)
+            WritingAvailable(task, asking, viewModel::requestStart, navigator::closeTask, skip)
         }
 
         is WritingStartState.LimitReached -> {
             WritingRefused(
                 task =
                     (shown.task ?: task)?.let {
-                        writingTaskTitle(drill = it.drill, task = it.name, fallback = it.description, lines = it.lines) to it.minutes
+                        writingTaskTitle(task = it.name, fallback = it.description, lines = it.lines) to it.minutes
                     },
                 busy = false,
                 onContinue = navigator::closeTask,
@@ -260,15 +258,12 @@ private fun WritingStart(
         }
 
         WritingStartState.Removed -> {
-            WritingRemoved(header, onClose = navigator::closeTask)
+            WritingRemoved(onClose = navigator::closeTask)
         }
 
         is WritingStartState.Writing -> {
-            val exercise = shown.drill
             if (run.status == GenerationRun.Status.Failed) {
                 WritingFailed(
-                    stringResource(if (exercise) R.string.essay_writing_practice else R.string.essay_written_answer),
-                    exercise,
                     busy = false,
                     onRetry = viewModel::retryRun,
                     onClose = navigator::closeTask,
@@ -279,17 +274,14 @@ private fun WritingStart(
             TrackShown(AnalyticsEvent.WritingPromptWaitViewed(shown.generationId, AnalyticsEvent.WritingSurface.Practice))
             TaskScaffold(
                 onClose = navigator::closeTask,
-                title = { LessonTitle(stringResource(if (exercise) R.string.essay_writing_practice else R.string.essay_written_answer)) },
+                title = { LessonTitle(stringResource(R.string.essay_written_answer)) },
                 actions = { TaskBlockMenu(skip) },
             ) { padding ->
                 RunColumn(Modifier.padding(padding)) {
                     // One model call writes the question: the wait says what's coming, with no steps it doesn't have.
                     IndeterminateWait(
-                        title = stringResource(if (exercise) R.string.essay_writing_exercise else R.string.essay_writing_question),
-                        description =
-                            stringResource(
-                                if (exercise) R.string.essay_writing_exercise_detail else R.string.essay_writing_question_detail,
-                            ),
+                        title = stringResource(R.string.essay_writing_question),
+                        description = stringResource(R.string.essay_writing_question_detail),
                         titleModifier = Modifier.pageTitle(),
                     )
                 }
@@ -297,19 +289,17 @@ private fun WritingStart(
         }
 
         WritingStartState.Failed -> {
-            WritingFailed(header, drill, busy = asking, onRetry = viewModel::requestStart, onClose = navigator::closeTask, blockSkip = skip)
+            WritingFailed(busy = asking, onRetry = viewModel::requestStart, onClose = navigator::closeTask, blockSkip = skip)
         }
 
         WritingStartState.SignUpRequired -> {
-            WritingSignUp(header, onCreateAccount = { navigator.open(AppRoute.Login) }, onClose = navigator::closeTask, blockSkip = skip)
+            WritingSignUp(onCreateAccount = { navigator.open(AppRoute.Login) }, onClose = navigator::closeTask, blockSkip = skip)
         }
     }
 }
 
 @Composable
 internal fun WritingAvailable(
-    header: String,
-    drill: Boolean,
     task: RefusedTask?,
     busy: Boolean,
     onWrite: () -> Unit,
@@ -318,7 +308,7 @@ internal fun WritingAvailable(
 ) {
     RunPage(
         onClose = onClose,
-        title = { LessonTitle(header) },
+        title = { LessonTitle(stringResource(R.string.essay_written_answer)) },
         headerActions = { TaskBlockMenu(blockSkip) },
         bottomBar = {
             TaskActionBar {
@@ -335,7 +325,7 @@ internal fun WritingAvailable(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             StepTitle(
-                writingTaskTitle(drill, task?.name, task?.description?.ifBlank { null }),
+                writingTaskTitle(task?.name, task?.description?.ifBlank { null }),
                 Modifier.pageTitle(),
             )
             task?.minutes?.takeIf { it > 0 }?.let {
@@ -352,7 +342,6 @@ internal fun WritingAvailable(
 /** A guest's question would cost a model call: an account funds it, so its way on is creating one. */
 @Composable
 internal fun WritingSignUp(
-    header: String,
     onCreateAccount: () -> Unit,
     onClose: () -> Unit,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
@@ -360,7 +349,7 @@ internal fun WritingSignUp(
     // The same page a failed question gets, as the web's: the title says what's needed, the bar's one action gives it.
     RunPage(
         onClose = onClose,
-        title = { LessonTitle(header) },
+        title = { LessonTitle(stringResource(R.string.essay_written_answer)) },
         headerActions = { TaskBlockMenu(blockSkip) },
         bottomBar = {
             TaskActionBar {
@@ -370,15 +359,20 @@ internal fun WritingSignUp(
             }
         },
     ) {
-        StepTitle(stringResource(R.string.limit_sign_up_required), Modifier.pageTitle())
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            StepTitle(stringResource(R.string.limit_sign_up_required), Modifier.pageTitle())
+            Text(
+                stringResource(R.string.essay_sign_up_detail),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
     }
 }
 
 /** The question couldn't be written, whether its start or its run failed: nothing was lost, and Try again asks again. */
 @Composable
 internal fun WritingFailed(
-    header: String,
-    drill: Boolean,
     busy: Boolean,
     onRetry: () -> Unit,
     onClose: () -> Unit,
@@ -386,7 +380,7 @@ internal fun WritingFailed(
 ) {
     RunPage(
         onClose = onClose,
-        title = { LessonTitle(header) },
+        title = { LessonTitle(stringResource(R.string.essay_written_answer)) },
         headerActions = { TaskBlockMenu(blockSkip) },
         bottomBar = {
             TaskActionBar {
@@ -403,7 +397,7 @@ internal fun WritingFailed(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             StepTitle(
-                stringResource(if (drill) R.string.essay_exercise_failed else R.string.essay_question_failed),
+                stringResource(R.string.essay_question_failed),
                 Modifier.pageTitle(),
             )
             Text(
@@ -417,13 +411,10 @@ internal fun WritingFailed(
 
 /** A notice read again dropped this task: nothing was admitted or graded, and Today goes on without it. */
 @Composable
-internal fun WritingRemoved(
-    header: String,
-    onClose: () -> Unit,
-) {
+internal fun WritingRemoved(onClose: () -> Unit) {
     RunPage(
         onClose = onClose,
-        title = { LessonTitle(header) },
+        title = { LessonTitle(stringResource(R.string.essay_written_answer)) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { width ->
@@ -494,7 +485,6 @@ private fun EssayLoaded(
             WritingRefused(
                 task =
                     writingTaskTitle(
-                        drill = essay.writing.unit == WritingPromptOutput.Unit.DRILL,
                         task = essay.writingTask?.toName(),
                         fallback = essay.writing.title,
                         lines = essay.writing.lines?.toInt(),
@@ -530,7 +520,7 @@ internal fun WritingQuestionScreen(
     TaskScaffold(
         onClose = navigator::closeTask,
         actions = { TaskBlockMenu(blockSkip) },
-        title = { LessonTitle(writingLabel(essay.writing)) },
+        title = { LessonTitle(stringResource(R.string.essay_written_answer)) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { width ->
@@ -586,7 +576,7 @@ internal fun WriteScreen(
 
     TaskScaffold(
         onClose = close,
-        title = { LessonTitle(writingLabel(essay.writing)) },
+        title = { LessonTitle(stringResource(R.string.essay_written_answer)) },
         actions = {
             if (!taskAsideBeside()) {
                 TextButton(onClick = { questionOpen = true }) { Text(stringResource(R.string.essay_question)) }
@@ -842,7 +832,7 @@ internal fun WritingResultScreen(
 
     TaskScaffold(
         onClose = navigator::closeTask,
-        title = { LessonTitle(writingLabel(essay.writing)) },
+        title = { LessonTitle(stringResource(R.string.essay_written_answer)) },
         bottomBar = {
             TaskActionBar {
                 if (ui.unsent != null && !ui.closed) {
@@ -985,7 +975,7 @@ private fun SkippedEssay(
 ) {
     RunPage(
         onClose = navigator::closeTask,
-        title = { LessonTitle(writingLabel(essay.writing)) },
+        title = { LessonTitle(stringResource(R.string.essay_written_answer)) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { width ->

@@ -63,7 +63,6 @@ describe("essay render reads", () => {
           points: 1000,
           taskKey: "redacao",
           title: "Disinformation",
-          unit: "answer",
         },
       },
       examBlueprintId: blueprint.id,
@@ -87,10 +86,7 @@ describe("essay render reads", () => {
 
     const block = await studySessionBlockFixture({
       kind: "produce",
-      payload: {
-        itemIds: [item.id],
-        writing: { admissionId, draft: null, taskKey: "redacao", unit: "answer" },
-      },
+      payload: { itemIds: [item.id], writing: { admissionId, draft: null, taskKey: "redacao" } },
       sessionId: session.id,
     });
 
