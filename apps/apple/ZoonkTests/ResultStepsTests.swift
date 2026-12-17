@@ -79,8 +79,8 @@ final class ResultStepsWalkTests: XCTestCase {
       .zoonkStyles())
 
     try await waitFor("Step 1 of 4", in: window)
-    XCTAssertTrue(spoken(in: window).contains("One"))
-    XCTAssertTrue(spoken(in: window).contains("Ask Zu about this call"))
+    try await waitFor("One", in: window)
+    try await waitFor("Ask Zu about this call", in: window)
 
     try await activate("Two", in: window)
     try await waitFor("Step 2 of 4", in: window)
@@ -91,15 +91,15 @@ final class ResultStepsWalkTests: XCTestCase {
     try await activate("Two", in: window)
     try await activate("Three", in: window)
     try await waitFor("Step 3 of 4", in: window)
-    XCTAssertTrue(spoken(in: window).contains("Ask Zu about this call"))
+    try await waitFor("Ask Zu about this call", in: window)
 
     try await activate("Continue", in: window)
     try await waitFor("Step 4 of 4", in: window)
-    XCTAssertTrue(spoken(in: window).contains("Energy"))
+    try await waitFor("Energy", in: window)
 
     try await activate("Back", in: window)
     try await waitFor("Step 3 of 4", in: window)
-    XCTAssertTrue(spoken(in: window).contains("Three"))
+    try await waitFor("Three", in: window)
     XCTAssertEqual(left, 0)
   }
 

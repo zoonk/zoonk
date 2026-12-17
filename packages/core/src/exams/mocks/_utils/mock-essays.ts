@@ -29,9 +29,7 @@ export async function loadMockEssays({
 
   const bank = await loadUnseenWritingPrompts({ goalId: goal.id, tx: client, userId });
 
-  return bank
-    .filter(({ writing }) => writing.unit === "answer")
-    .map(({ id, writing }) => ({ itemId: id, taskKey: writing.taskKey }));
+  return bank.map(({ id, writing }) => ({ itemId: id, taskKey: writing.taskKey }));
 }
 
 export type MockEssayItem = { content: EssayContent; item: Item };

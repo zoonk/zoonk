@@ -54,7 +54,7 @@ function ResultScreen({
 }) {
   const t = useExtracted();
   const finishing = useFinishTask(finish);
-  const label = useHeaderLabel(writing);
+  const label = useHeaderLabel();
   const done = !unsent && getNextStep({ grade: graded.grade, text: graded.text }).kind === "done";
 
   useEffect(() => focusStepTitle(document.body), []);
@@ -118,7 +118,7 @@ function QuestionScreen({
   onWrite: () => void;
 }) {
   const t = useExtracted();
-  const label = useHeaderLabel(essay.writing);
+  const label = useHeaderLabel();
 
   return (
     <TaskFrame
@@ -192,7 +192,6 @@ export function WritingScreen({
           task={{
             minutes: essay.pacing?.minutes ?? null,
             title: essay.writing.title,
-            unit: essay.writing.unit,
             writingTask: essay.writingTask ?? null,
           }}
         />

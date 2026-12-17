@@ -15,7 +15,7 @@ const SMALL_SELECT_FRAME_CLASS = cn(
   "data-[size=sm]:has-[select:hover]:before:bg-muted data-[size=sm]:has-[select:focus-visible]:before:border-ring data-[size=sm]:has-[select:focus-visible]:before:ring-ring/50 data-[size=sm]:has-[select:focus-visible]:before:ring-[3px]",
 );
 
-const FIELD_CONTENT_CLASS = "py-1 pr-8 pl-3 text-(length:--field-text)";
+const FIELD_CONTENT_CLASS = "py-1 pr-8 pl-3 text-field";
 
 /** A field's look at rest, hover, focus and invalid, shared by the select and the button drawn as one. */
 const FIELD_CLASS = cn(

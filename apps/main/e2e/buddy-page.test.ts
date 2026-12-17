@@ -81,11 +81,16 @@ function conversationFixture({
 }
 
 test.describe("Buddy tab", () => {
-  test("deleting only the confirmed conversation opens a blank one and keeps its sibling", async ({
+  test("deleting only the confirmed conversation opens a blank one that a question and its follow-up go to, and keeps its sibling", async ({
     browser,
   }) => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
       const scope = { goalId: user.goalId, userId: user.id };
+
+      await stubBuddy({
+        answers: [{ answer: "Disorder grows." }, { answer: "Heat flows one way." }],
+        page,
+      });
 
       const [chat] = await Promise.all([
         conversationFixture({ ...scope, question: "Which topic was difficult?" }),
@@ -129,14 +134,37 @@ test.describe("Buddy tab", () => {
       await expect(composer).toHaveValue("");
       await expect(page.getByText(/Which topic was difficult/u)).toHaveCount(0);
 
+      await composer.fill("What is entropy?");
+      await composer.press("Enter");
+
+      await expect(page.getByText("Disorder grows.")).toBeVisible();
+
+      await composer.fill("Why does it grow?");
+      await composer.press("Enter");
+
+      await expect(page.getByText("Heat flows one way.")).toBeVisible();
+
+      await expect(
+        page.getByRole("region", { name: "Conversation with Otto" }).getByText("What is entropy?"),
+      ).toBeVisible();
+
+      const threads = await prisma.lessonQuestionThread.findMany({
+        select: { questions: { select: { question: true } } },
+        where: { goalId: user.goalId, kind: "plan", userId: user.id },
+      });
+
+      expect(
+        threads.map(({ questions }) => questions.map(({ question }) => question).toSorted()),
+      ).toContainEqual(["What is entropy?", "Why does it grow?"]);
+
       await page.reload();
+
+      await expect(
+        page.getByRole("region", { name: "Conversation with Otto" }).getByText("Why does it grow?"),
+      ).toBeVisible();
 
       await expect(page.getByRole("link", { name: /What is superposition/u })).toBeVisible();
       await expect(page.getByText(/Which topic was difficult/u)).toHaveCount(0);
-
-      await menu.click();
-
-      await expect(remove).toHaveCount(0);
 
       await page.goto("/plan");
       const card = page.getByRole("region", { name: /practice/u });
@@ -369,7 +397,7 @@ test.describe("Buddy tab", () => {
     });
   });
 
-  test("a question that saves after the learner left for Today leaves the next new conversation blank", async ({
+  test("a question still on its way when the learner leaves for Today and comes back leaves the next new conversation blank", async ({
     browser,
   }) => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
@@ -377,6 +405,85 @@ test.describe("Buddy tab", () => {
         answers: [{ answer: "Light spreads like a wave." }, { answer: "Through measurement." }],
         page,
       });
+
+      const { promise: sent, resolve: arrived } = Promise.withResolvers<null>();
+      const { promise: saved, resolve: save } = Promise.withResolvers<null>();
+      const { promise: replied, resolve: reply } = Promise.withResolvers<null>();
+      let holdNext = true;
+
+      await page.route("**/v1/goals/*/buddy/conversations/*/questions", async (route) => {
+        if (route.request().method() !== "POST" || !holdNext) {
+          await route.continue();
+          return;
+        }
+
+        holdNext = false;
+        arrived(null);
+        await saved;
+        const response = await route.fetch();
+        await replied;
+        await route.fulfill({ response });
+      });
+
+      const countConversations = () =>
+        prisma.lessonQuestionThread.count({
+          where: { goalId: user.goalId, kind: "plan", userId: user.id },
+        });
+
+      await page.goto("/buddy/new");
+
+      const conversation = page.getByRole("region", { name: "Conversation with Otto" });
+      const composer = conversation.getByRole("textbox", { name: "Message Otto" });
+      const tabs = page.getByRole("navigation", { name: "Learning tabs" });
+      const list = page.getByRole("complementary", { name: "Conversations" });
+
+      await expectHydrated(composer);
+      await composer.fill("Why is light a wave?");
+      await composer.press("Enter");
+      await sent;
+
+      await tabs.getByRole("link", { exact: true, name: "Today" }).click();
+
+      await expect(page).toHaveURL(/\/today$/u);
+
+      save(null);
+
+      await expect.poll(countConversations).toBe(1);
+
+      await tabs.getByRole("link", { name: /Otto/u }).click();
+
+      await expect(page).toHaveURL(/\/buddy$/u);
+      await expect(conversation.getByText("Why is light a wave?")).toBeVisible();
+
+      await list.getByRole("link", { name: "New conversation" }).click();
+
+      await expect(page).toHaveURL(/\/buddy\/new$/u);
+      await expect(conversation.getByRole("article")).toHaveCount(0);
+
+      reply(null);
+
+      await expect(list.getByRole("link", { name: /^Why is light a wave\?/u })).toBeVisible();
+      await expect(page).toHaveURL(/\/buddy\/new$/u);
+      await expect(conversation.getByText("Why is light a wave?")).toBeHidden();
+      await expect(conversation.getByRole("article")).toHaveCount(0);
+
+      await composer.fill("How do you read one?");
+      await composer.press("Enter");
+
+      await expect(conversation.getByText("Through measurement.")).toBeVisible();
+      await expect.poll(countConversations).toBe(2);
+
+      await list.getByRole("link", { name: /^Why is light a wave\?/u }).click();
+
+      await expect(conversation.getByText("Light spreads like a wave.")).toBeVisible();
+    });
+  });
+
+  test("a question from search that saves after the learner left isn't offered again on Back", async ({
+    browser,
+  }) => {
+    await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
+      await stubBuddy({ answers: [{ answer: "Air scatters blue light most." }], page });
 
       const { promise: held, resolve: release } = Promise.withResolvers<null>();
       const { promise: sent, resolve: arrived } = Promise.withResolvers<null>();
@@ -397,14 +504,16 @@ test.describe("Buddy tab", () => {
           where: { goalId: user.goalId, kind: "plan", userId: user.id },
         });
 
-      await page.goto("/buddy/new");
+      await page.goto("/buddy/new?ask=Why%20is%20the%20sky%20blue%3F");
 
       const conversation = page.getByRole("region", { name: "Conversation with Otto" });
       const composer = conversation.getByRole("textbox", { name: "Message Otto" });
       const tabs = page.getByRole("navigation", { name: "Learning tabs" });
 
       await expectHydrated(composer);
-      await composer.fill("Why is light a wave?");
+
+      await expect(composer).toHaveValue("Why is the sky blue?");
+
       await composer.press("Enter");
       await sent;
 
@@ -416,25 +525,13 @@ test.describe("Buddy tab", () => {
 
       await expect.poll(countConversations).toBe(1);
 
-      await tabs.getByRole("link", { name: /Otto/u }).click();
-
-      await expect(page).toHaveURL(/\/buddy$/u);
-      await expect(conversation.getByText("Light spreads like a wave.")).toBeVisible();
-
-      await page
-        .getByRole("complementary", { name: "Conversations" })
-        .getByRole("link", { name: "New conversation" })
-        .click();
+      await page.goBack();
 
       await expect(page).toHaveURL(/\/buddy\/new$/u);
-      await expect(conversation.getByText("Why is light a wave?")).toBeHidden();
+      await expect(page.getByRole("link", { name: /Why is the sky blue\?/u })).toBeVisible();
       await expect(conversation.getByRole("article")).toHaveCount(0);
-
-      await composer.fill("How do you read one?");
-      await composer.press("Enter");
-
-      await expect(conversation.getByText("Through measurement.")).toBeVisible();
-      await expect.poll(countConversations).toBe(2);
+      await expect(composer).toHaveValue("");
+      expect(await countConversations()).toBe(1);
     });
   });
 

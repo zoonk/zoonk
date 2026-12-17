@@ -686,4 +686,59 @@ describe("the keeper of presses made before React owns a control", () => {
     expect(cloud.hasAttribute("aria-busy")).toBe(false);
     expect(planet.dataset.held).toBe("");
   });
+
+  it("holds Enter pressed before React answers it as a press on the screen's ⏎ button", () => {
+    const { commit, find, frame, page, reached } = openPage(
+      '<button data-enter="bound">Start</button><button data-enter="bound" hidden>Start</button>',
+    );
+
+    const enter = (init: KeyboardEventInit = {}) =>
+      page.document.body.dispatchEvent(
+        new page.KeyboardEvent("keydown", {
+          bubbles: true,
+          cancelable: true,
+          key: "Enter",
+          ...init,
+        }),
+      );
+
+    const start = find("button");
+    Object.assign(start, { getClientRects: () => [new page.DOMRect()] });
+
+    expect(enter()).toBe(false);
+
+    enter({ repeat: true });
+
+    expect(start.dataset.held).toBe("");
+
+    commit();
+    own(start);
+    frame(2);
+
+    expect(reached).toHaveLength(1);
+    expect(reached[0]?.target).toBe(start);
+    expect(reached[0]).toMatchObject({ pointerType: "" });
+
+    frame(2);
+    page.zoonkHeldPresses?.bindEnter(start);
+
+    expect(enter()).toBe(true);
+
+    expect(reached).toHaveLength(1);
+    expect("held" in start.dataset).toBe(false);
+  });
+
+  it("leaves Enter to the control or field in focus and to a modified press", () => {
+    const { find, page } = openPage('<input name="goal"><button data-enter="bound">Start</button>');
+
+    Object.assign(find("button"), { getClientRects: () => [new page.DOMRect()] });
+
+    find("input").dispatchEvent(new page.KeyboardEvent("keydown", { bubbles: true, key: "Enter" }));
+
+    page.document.body.dispatchEvent(
+      new page.KeyboardEvent("keydown", { bubbles: true, key: "Enter", shiftKey: true }),
+    );
+
+    expect("held" in find("button").dataset).toBe(false);
+  });
 });

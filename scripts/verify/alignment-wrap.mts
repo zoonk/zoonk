@@ -118,6 +118,11 @@ function beside(text: CaptureElement, elements: CaptureElement[]) {
  * centered: a button's label, a dialog's or a sheet's text, a single line (a readout, an empty
  * state's title), a text in a narrow form or card, and a text with another beside it (a tile in a
  * grid). A laptop's hero may center.
+ *
+ * So may a title in the app, at any width: it is a few balanced words under its mark (a login's
+ * logo, a missing page's buddy, a story's object), and a narrower phone or a longer language only
+ * gives the same title a second line. Whether a title is centered at all is craft E9's to judge by
+ * eye. A public page's headline starts on the edge in one column, however short.
  */
 function centeredLeads(context: Context): AlignmentFinding[] {
   const { elements } = context.capture;
@@ -134,6 +139,7 @@ function centeredLeads(context: Context): AlignmentFinding[] {
       text.align !== "center" ||
       lines < 2 ||
       text.textRole === "button" ||
+      (text.textRole === "title" && !context.capture.publicPage) ||
       (text.surface ?? "page") !== "page" ||
       text.bounds[2] < width * FULL_WIDTH ||
       beside(text, elements)
@@ -147,7 +153,7 @@ function centeredLeads(context: Context): AlignmentFinding[] {
         level: "fail",
         measured: lines,
         message:
-          "a text that wraps is centered in a one-column layout: left-align it there; only a laptop layout's hero may center",
+          "a text that wraps is centered in a one-column layout: left-align it there; only a laptop layout's hero and a title in the app may center",
         piece: "page",
         rule: "centered-lines",
       }),

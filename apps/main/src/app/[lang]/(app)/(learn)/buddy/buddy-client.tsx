@@ -19,7 +19,7 @@ import {
 } from "@zoonk/learn/buddies/buddy-screen";
 import { TutorConversation } from "@zoonk/player/questions/tutor-conversation";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useBuddyPages } from "./buddy-pages";
 import { useBuddyConversations } from "./use-buddy-conversations";
 
@@ -32,13 +32,23 @@ const HREFS: BuddyHrefs = {
 
 type ThreadPage = ReturnType<ReturnType<typeof useBuddyPages>["readOf"]>;
 
+type ConversationState = { asking: boolean; busy: boolean; id: string; populated: boolean };
+
 const NOTHING_ASKED: NonNullable<ThreadPage> = { hasMore: false, nextCursor: null, questions: [] };
+
+/** The address hands its question over once, so Back to it later doesn't bring a sent one again. */
+function dropBroughtQuestion() {
+  const url = new URL(globalThis.location.href);
+  url.searchParams.delete("ask");
+  globalThis.history.replaceState(null, "", url);
+}
 
 /** A question from search (`?ask=`) waits in the composer: only the learner's own send asks it. */
 function BuddyConversation({
   canAsk,
   conversationId,
   goalId,
+  onQuestionRejected,
   onQuestionSaved,
   onConversationState,
   thread,
@@ -46,7 +56,8 @@ function BuddyConversation({
   canAsk: boolean;
   conversationId: string;
   goalId: string;
-  onConversationState: (value: { id: string; busy: boolean; populated: boolean }) => void;
+  onConversationState: (value: ConversationState) => void;
+  onQuestionRejected: (rejected: { conversationId: string }) => void;
   onQuestionSaved: (saved: { conversationId: string; question: LessonQuestionResource }) => void;
   thread: ThreadPage;
 }) {
@@ -58,6 +69,13 @@ function BuddyConversation({
 
   const question = useSearchParams().get("ask") ?? undefined;
 
+  // The composer's own effect, a child's, has already taken the question.
+  useEffect(() => {
+    if (question) {
+      dropBroughtQuestion();
+    }
+  }, [question]);
+
   return (
     <TutorConversation
       conversationId={conversationId}
@@ -65,6 +83,7 @@ function BuddyConversation({
       goalId={goalId}
       onConversationState={onConversationState}
       onMissionMoment={() => router.refresh()}
+      onQuestionRejected={onQuestionRejected}
       onQuestionSaved={onQuestionSaved}
       thread={thread}
       tutor={tutor}
@@ -96,18 +115,20 @@ export function BuddyClient({
 
   const pages = useBuddyPages(null);
 
-  const [conversation, setConversation] = useState<{
-    id: string;
-    busy: boolean;
-    populated: boolean;
-  }>();
+  const [conversation, setConversation] = useState<ConversationState>();
 
-  const { list, open, questionSaved, remove } = useBuddyConversations({
-    goalId,
-    isOfAnotherGoal: pages.isOfAnotherGoal,
-    read: conversations,
-    readAt,
-  });
+  const { list, noteConversation, open, questionRejected, questionSaved, remove } =
+    useBuddyConversations({
+      goalId,
+      isOfAnotherGoal: pages.isOfAnotherGoal,
+      read: conversations,
+      readAt,
+    });
+
+  const reportConversation = (state: ConversationState) => {
+    setConversation(state);
+    noteConversation(state);
+  };
 
   useReportTabMissions({
     day: status.today && { goalId: status.today.goalId, localDate: status.today.localDate },
@@ -144,7 +165,8 @@ export function BuddyClient({
         canAsk={canAsk}
         conversationId={open.id}
         goalId={goalId}
-        onConversationState={setConversation}
+        onConversationState={reportConversation}
+        onQuestionRejected={questionRejected}
         onQuestionSaved={questionSaved}
         thread={open.blank ? NOTHING_ASKED : pages.readOf(open.id)}
       />

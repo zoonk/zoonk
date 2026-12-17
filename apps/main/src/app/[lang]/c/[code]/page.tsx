@@ -2,6 +2,7 @@ import { CertificateClaimArrival } from "@/components/learn/certificate-claim-ar
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
 import { PublicPage } from "@/components/public/public-page";
+import { StartFreeNote } from "@/components/public/start-free-note";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { getCourseStartHref } from "@/lib/public/public-hrefs";
 import {
@@ -133,6 +134,7 @@ async function CertificateBody({ params }: Props) {
         links={getLinks(facts)}
         owner={read.owner}
         startHref={facts.courseId ? getCourseStartHref({ courseId: facts.courseId }) : null}
+        startNote={<StartFreeNote />}
       />
     </>
   );

@@ -44,7 +44,7 @@ When the report says the machine was busy, measure on a runner of its own: `gh w
 - **Late change, never settled**: Something changed after the page looked done (client-only UI after hydration, a client fetch, a late image, an animation), or keeps changing (a poll, a loop, an endless animation). Open the frames.
 - **Blocking time**: Long main-thread tasks after first paint, counted until the page settled: too much JS or hydration work, or heavy work in an effect.
 - **LCP, content, FCP**: Large HTML or JS, render-blocking work, or content waiting on data. Compare the KB column; `next-bundle-optimizer`.
-- **Server CPU**: The Next.js process behind the URL only, after a warm-up load, prefetches included: work done on read that belongs on write, or repeated reads.
+- **Server CPU**: The Next.js process's work on the document, data and prefetches, not static files: work done on read that belongs on write, or repeated reads.
 - **Not prefetched, navigation, tap response, tap content, prefetch**: The tap waited on the network: a `<Link prefetch={false}>`, a plain `<a>`, a read outside a cache, or a link that prefetches only the static shell (`apps/main/AGENTS.md`, `next-partial-prefetching-optimizer`). A tap that shows nothing needs its own pressed or busy state (a tab marks itself with `useLinkStatus`). A `full page load` lead is a tap that loaded a new document.
 - **Flash**: A boundary that suspends again after it showed, a key that remounts the page, or a client fetch that replaces server content.
 - **Shell words**: The shell draws only bars: put the page's static words (title, labels, placeholders) in it.

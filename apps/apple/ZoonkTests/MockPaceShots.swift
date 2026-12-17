@@ -30,7 +30,7 @@ final class MockPaceShots: XCTestCase {
             baseURL: URL(string: "https://api.zoonk.test")!,
             transport: PacedTransport(answered: answered, paced: paced))),
         cache: AppCache(session: .preview(account: .paceShotsLearner)))
-      let run = MockRun(store: store, blockId: PacedTransport.blockId)
+      let run = MockRun(store: store, blockId: PacedTransport.blockId, defaults: ownDefaults())
       await run.mock.load()
       let view = try XCTUnwrap(run.view)
       let current = try XCTUnwrap(view.current)

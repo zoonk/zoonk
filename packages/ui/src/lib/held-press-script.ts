@@ -1,5 +1,6 @@
 import { type HeldMicrophone } from "./held-microphone";
 import {
+  ENTER_CONTROL_SELECTOR,
   HELD_ASK_ATTRIBUTE,
   HELD_PRESS_SELECTOR,
   OPENS_PAGE_ATTRIBUTE,
@@ -27,16 +28,19 @@ type Held = {
  * Runs inline in the page's `<head>`. A press made before React owns its control is held: the
  * control shows at once that it's on its way, a repeat is swallowed, and the press reaches the
  * control once React owns it. A link pressed then shows it's on its way while the browser follows it. A form whose action is a client function is replayed by React's own
- * script with the values it had at the press; this marks its button and stops a second send.
+ * script with the values it had at the press; this marks its button and stops a second send. Enter
+ * pressed before React binds it to the screen's ⏎ control is a press on that control.
  * Serialized with `toString`, so it may use only its argument and globals.
  */
 function holdPressesBeforeReady({
   ask,
+  enterControl,
   held,
   opensPage,
   selector,
 }: {
   ask: string;
+  enterControl: string;
   held: string;
   opensPage: string;
   selector: string;
@@ -63,6 +67,7 @@ function holdPressesBeforeReady({
   const heldForms = new Set<HTMLFormElement>();
   const openingForms = new Map<HTMLFormElement, { repeats: boolean; submitter: Element | null }>();
   const addedBusy = new Set<Element>();
+  const enterBound = new WeakSet<Element>();
 
   const page = {
     committed: false,
@@ -575,6 +580,13 @@ function holdPressesBeforeReady({
     (submitter?.getAttribute("formAction") ?? form.action) === REACT_ACTION;
 
   globalThis.zoonkHeldPresses = {
+    bindEnter: (control) => {
+      enterBound.add(control);
+
+      return () => {
+        enterBound.delete(control);
+      };
+    },
     commit: () => {
       page.committed = true;
       // Were React to rename its props key, nothing would ever look React's: hold nothing then.
@@ -583,6 +595,37 @@ function holdPressesBeforeReady({
     },
     microphone: null,
   };
+
+  /**
+   * Enter with nothing in focus presses the screen's drawn ⏎ control, but React answers it only once
+   * that control's part of the page commits. Until then the key presses the control as a tap does,
+   * so it's held like one.
+   */
+  globalThis.addEventListener(
+    "keydown",
+    (event) => {
+      const { target } = event;
+
+      const isScreenEnter =
+        event.key === "Enter" &&
+        !event.repeat &&
+        !(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) &&
+        (target === document.body || target === document.documentElement);
+
+      if (!isScreenEnter) {
+        return;
+      }
+
+      for (const control of document.querySelectorAll<HTMLElement>(enterControl)) {
+        if (!enterBound.has(control) && control.getClientRects().length > 0) {
+          // The click can hydrate the control at once, and React then hears this same key.
+          event.preventDefault();
+          control.click();
+        }
+      }
+    },
+    { capture: true },
+  );
 
   globalThis.addEventListener(
     "click",
@@ -757,4 +800,4 @@ function holdPressesBeforeReady({
   });
 }
 
-export const HELD_PRESS_SCRIPT = `(${holdPressesBeforeReady.toString()})(${JSON.stringify({ ask: HELD_ASK_ATTRIBUTE, held: HELD_ATTRIBUTE, opensPage: OPENS_PAGE_ATTRIBUTE, selector: HELD_PRESS_SELECTOR })})`;
+export const HELD_PRESS_SCRIPT = `(${holdPressesBeforeReady.toString()})(${JSON.stringify({ ask: HELD_ASK_ATTRIBUTE, enterControl: ENTER_CONTROL_SELECTOR, held: HELD_ATTRIBUTE, opensPage: OPENS_PAGE_ATTRIBUTE, selector: HELD_PRESS_SELECTOR })})`;

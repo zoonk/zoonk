@@ -139,8 +139,9 @@ class LiveMockRunApi(
             }
             SaveOutcome.Stored
         } catch (e: ApiException) {
-            // The server won't keep it (time's up, the answer is locked, the mock is gone): sending it again changes nothing.
-            if (e.error == ApiError.NotFound || (e.error == ApiError.Unavailable && e.status in REFUSALS)) SaveOutcome.Refused else throw e
+            // The server won't keep it (time's up, the answer is locked): sending it again changes nothing. A 404 isn't
+            // a refusal: as on main, the answer stays on the device and goes again, as when signed out.
+            if (e.error == ApiError.Unavailable && e.status in REFUSALS) SaveOutcome.Refused else throw e
         }
 
     override suspend fun submitSection(

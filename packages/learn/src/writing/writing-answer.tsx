@@ -14,7 +14,7 @@ export function WritingAnswerScreen({
   answer: { grade: WritingResult; text: string; writing: WritingPrompt };
   exitHref: string;
 }) {
-  const label = useHeaderLabel(answer.writing);
+  const label = useHeaderLabel();
 
   return (
     <TaskFrame
