@@ -5,6 +5,7 @@ import {
   type BrowserContext,
   type BrowserContextOptions,
   type Page,
+  type Request,
 } from "@playwright/test";
 import { type Capture } from "./alignment-capture.mts";
 import { readAlignment, webCapture } from "./alignment-probe.mts";
@@ -128,15 +129,56 @@ export async function warmUp(target: Target, path: string) {
 
 type ServerLoad = { context: BrowserContext; serverPid: number; url: string };
 
+const SERVER_QUIET_MS = 1000;
+const SERVER_POLL_MS = 100;
+
+/**
+ * Whether every request got its response and a second passed with none starting. Playwright's
+ * network idle never comes here: the browser answers a public page's prefetch from its cache and
+ * checks it again in the background (`stale-while-revalidate`), and never reports that as finished.
+ */
+function watchResponses(tab: Page) {
+  const waiting = new Set<Request>();
+  const traffic = { lastAt: Date.now() };
+
+  function settle(request: Request) {
+    waiting.delete(request);
+    traffic.lastAt = Date.now();
+  }
+
+  tab.on("request", (request) => {
+    waiting.add(request);
+    traffic.lastAt = Date.now();
+  });
+
+  tab.on("response", (response) => settle(response.request()));
+  tab.on("requestfailed", settle);
+
+  const quiet = () => waiting.size === 0 && Date.now() - traffic.lastAt >= SERVER_QUIET_MS;
+
+  return async function untilQuiet(): Promise<boolean> {
+    const deadline = Date.now() + NETWORK_IDLE_MS;
+
+    while (!quiet() && Date.now() < deadline) {
+      // oxlint-disable-next-line no-await-in-loop -- Polls the tab until its requests are answered.
+      await tab.waitForTimeout(SERVER_POLL_MS);
+    }
+
+    return quiet();
+  };
+}
+
+/** Null when the load never went quiet, so its CPU isn't the page's. */
 async function serverCpuOfLoad({ context, serverPid, url }: ServerLoad): Promise<number | null> {
   const tab = await context.newPage();
+  const untilQuiet = watchResponses(tab);
 
   try {
     const before = readCpuMs(serverPid);
     await tab.goto(url, { timeout: LOAD_TIMEOUT_MS, waitUntil: "load" });
-    await tab.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_MS }).catch(() => null);
+    const quiet = await untilQuiet();
     const after = readCpuMs(serverPid);
-    return before === null || after === null ? null : after - before;
+    return !quiet || before === null || after === null ? null : after - before;
   } finally {
     await tab.close();
   }
@@ -151,7 +193,8 @@ async function serverCpuOfLoad({ context, serverPid, url }: ServerLoad): Promise
 async function measureServerCpu(load: ServerLoad): Promise<number | null> {
   const first = await serverCpuOfLoad(load);
   const second = await serverCpuOfLoad(load);
-  return first === null || second === null ? null : Math.min(first, second);
+  const measured = [first, second].filter((cpu) => cpu !== null);
+  return measured.length > 0 ? Math.min(...measured) : null;
 }
 
 async function readLoadedPage(page: Page, traffic: Traffic) {
@@ -236,6 +279,17 @@ export async function measureLoad(
     });
 
     const appearances = await checkSchemes(page, { name, schemes });
+    const html = (await response?.text().catch(() => "")) ?? "";
+
+    // Read before the tab closes, so what it still polls reaches neither this report nor the
+    // server while its CPU is read.
+    const seen = {
+      console: [...traffic.console],
+      pageErrors: [...traffic.pageErrors],
+      requests: traffic.requests.map((request) => ({ ...request })),
+    };
+
+    await page.close();
 
     const serverCpuMs = target.serverPid
       ? await measureServerCpu({ context, serverPid: target.serverPid, url })
@@ -258,12 +312,12 @@ export async function measureLoad(
     const measurement: LoadMeasurement = {
       ...measured,
       accessibility: appearances.accessibility,
-      console: traffic.console,
+      console: seen.console,
       lastPaintMs: paints.at(-1) ?? null,
-      pageErrors: traffic.pageErrors,
+      pageErrors: seen.pageErrors,
       regularContrast: appearances.regularContrast,
-      requests: traffic.requests,
-      rscBytes: inlineRscCharacters((await response?.text().catch(() => "")) ?? ""),
+      requests: seen.requests,
+      rscBytes: inlineRscCharacters(html),
       serverCpuMs,
       settled,
       ttfbMs: responseStart >= 0 ? responseStart : null,
