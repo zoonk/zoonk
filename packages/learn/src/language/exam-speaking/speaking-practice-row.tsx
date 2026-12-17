@@ -28,7 +28,7 @@ export function SpeakingPracticeRow({ href, seconds }: { href: string; seconds?:
         <ListRowContent>
           <ListRowTitle>{t("Speaking")}</ListRowTitle>
         </ListRowContent>
-        {time && <ListRowTrailing className="font-sans">{time}</ListRowTrailing>}
+        {time && <ListRowTrailing>{time}</ListRowTrailing>}
       </ListRowBody>
     </ListRowLink>
   );
