@@ -420,10 +420,10 @@ internal fun WhereItFits(fit: LessonFit) {
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         chapter.title,
-                        modifier = Modifier.weight(1f).alignByBaseline(),
+                        modifier = Modifier.weight(1f),
                         fontWeight = FontWeight.Medium,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
@@ -436,7 +436,6 @@ internal fun WhereItFits(fit: LessonFit) {
                             count(chapter.lessonNumber.toInt()),
                             count(chapter.lessonCount.toInt()),
                         ),
-                        modifier = Modifier.alignByBaseline(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.zoonkType.data,
                     )
