@@ -1,9 +1,10 @@
 import { AuthGate } from "@/components/auth-gate";
 import { LoginBarLink } from "@/components/login-bar-link";
 import { redirect } from "@/i18n/navigation";
-import { TAILOR_PARAM } from "@/lib/goals/goal-opens-href";
+import { TAILOR_PARAM, getTailorHref } from "@/lib/goals/goal-opens-href";
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
 import { listGoalSampleLessons } from "@/lib/goals/sample-lessons";
+import { getGoalSetupHref } from "@/lib/public/public-hrefs";
 import {
   getGoalsCacheTag,
   getLearnerModelCacheTag,
@@ -41,7 +42,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { robots: { follow: false, index: false }, title: t("Your plan") };
 }
 
-async function StepsGate({ goalId }: { goalId: string }) {
+/** Logging in comes back to the same setup, tailoring included. */
+async function StepsGate({ goalId, tailor }: { goalId: string; tailor: boolean }) {
   const t = await getExtracted();
 
   return (
@@ -55,7 +57,7 @@ async function StepsGate({ goalId }: { goalId: string }) {
             </OnboardingDescription>
           </OnboardingHeading>
 
-          <AuthGate next={`/start/${goalId}`} />
+          <AuthGate next={tailor ? getTailorHref(goalId) : getGoalSetupHref(goalId)} />
         </OnboardingColumn>
       </OnboardingFrame>
     </OnboardingPage>
@@ -118,7 +120,7 @@ async function StepsContent({ params, searchParams }: Props) {
   ]);
 
   if (result.status === "unauthorized") {
-    return <StepsGate goalId={goalId} />;
+    return <StepsGate goalId={goalId} tailor={tailor} />;
   }
 
   if (result.status !== "ready") {

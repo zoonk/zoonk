@@ -11,6 +11,7 @@ import {
 } from "@/lib/goals/goal-uploads";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { readLearnerSummaryAgain } from "@/lib/learner/learner-store";
+import { getGoalLessonHref } from "@/lib/public/public-hrefs";
 import {
   type ConfirmedCard,
   type CreateGoalsOutcome,
@@ -91,7 +92,7 @@ export const WEB_ONBOARDING_ACTIONS: OnboardingActions = {
 
 const WEB_ONBOARDING_ROUTES = {
   focusTest: getGoalFocusTestHref,
-  lesson: (lessonId) => `/learn/${lessonId}`,
+  lesson: ({ goalId, lessonId }) => getGoalLessonHref({ lessonId, place: { goalId } }),
   today: "/today",
 } satisfies Omit<OnboardingRoutes, "signUp">;
 

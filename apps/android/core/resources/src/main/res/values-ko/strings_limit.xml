@@ -25,7 +25,8 @@
   "limit_lesson_ready": "52105243d9c35dc00a81da2ce5b5d2ea1565cd33d9c30c5516628fa95ca80fa1",
   "limit_lessons_day": "855c10d88704806031dda2e126f87a5b8b4a89e7061eeac61bf30cf995cc5e0c",
   "limit_lessons_free": "ee11121db54a7b9bb0a194b1e2b36bc07720331bb128ffd9d8b84b8b25397840",
-  "limit_lessons_guest": "c83658ed6aa9a44450ae42ac7ada8cc73d3d44d6f71fd5d68b3719283b578c6f",
+  "limit_lessons_guest": "a535308bd72931b7e11fd739b5558cf6e8b7cf4e59ebab2d4de6b84e4c803bb8",
+  "limit_lessons_guest_line": "3b0d8863366e2de49a9a075ec59acfc8d7aaa3ad6753056ef7ac43565ed16c57",
   "limit_map_enough_on": "65b86a18aabbfae6aa7a2f996a09714ddbd767b27037c5f4f2e16873e09506ac",
   "limit_map_enough_today": "879d40f036236bf8e22cf6451a5c74426e70a7f9cd711f8eea7da63e11faafdf",
   "limit_map_enough_tomorrow": "1db7654d626f92b52ae9d748f2fdf48a1845ff680a655771c175eadf94c460fe",
@@ -115,7 +116,9 @@
     <string name="limit_call_time_used">대화 시간을 다 썼어요</string>
     <!-- The title over "You can try again now." once a call the learner's call time stopped can be made again. -->
     <string name="limit_call_time_back">다시 대화할 수 있어요</string>
-    <string name="limit_lessons_guest">레슨을 더 하려면 계정이 필요해요</string>
+    <string name="limit_lessons_guest">무료 계정으로 계속하기</string>
+    <!-- On the next lesson's screen for a learner without an account at their lesson cap, under that lesson's title; the button under it is "Create a free account". -->
+    <string name="limit_lessons_guest_line">무료 계정으로 계속하기. 지금까지 배운 내용도 모두 가져갈 수 있어요.</string>
     <string name="limit_lessons_free">무료 레슨을 모두 이용했어요</string>
     <string name="limit_lessons_day">오늘은 새 레슨을 더 시작할 수 없어요</string>
     <string name="limit_lesson_ready">다음 무료 레슨이 준비됐어요</string>
@@ -179,5 +182,4 @@
     <plurals name="limit_left">
         <item quantity="other">%1$s 남음</item>
     </plurals>
-    <!-- On the next lesson's screen for a learner without an account at their lesson cap, under that lesson's title; the button under it is "Create a free account". -->
 </resources>

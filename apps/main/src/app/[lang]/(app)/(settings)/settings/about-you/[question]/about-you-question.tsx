@@ -2,8 +2,7 @@
 
 import { useRouter } from "@/i18n/navigation";
 import { getPageLanguage } from "@/i18n/page-language";
-import { TODAY_PATH } from "@/lib/profile/today-question";
-import { ORIGIN_PARAM } from "@/lib/public/public-hrefs";
+import { ORIGIN_PARAM, TODAY_PATH } from "@/lib/public/public-hrefs";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import {
   type ProfileAnswerInput,

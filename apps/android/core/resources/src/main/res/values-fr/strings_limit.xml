@@ -25,7 +25,8 @@
   "limit_lesson_ready": "4d2c1de49def5744182288f9450c5dfdb0220d863975c1fdff95304364d8bd76",
   "limit_lessons_day": "6c7b7cb3034746386593a0a6447f929d21ff39f8f9f943eecce7abbedf5143a8",
   "limit_lessons_free": "e47c93e3cf44c09bd08612a0784cb1fe9920cc79b4328884c38b16aeb323e639",
-  "limit_lessons_guest": "1f478638254bb78bb6922537723474481c7c897083025db8113f940a9d122966",
+  "limit_lessons_guest": "83d22d38d5a050d0c0aa60065e200011721eefb51b09c34109fa76e93a222a29",
+  "limit_lessons_guest_line": "ee68d0c70a855c28db5101fba0810d250e7eab8634ed064b8822fb9a4cc9533e",
   "limit_map_enough_on": "548b6f243bf9cf1c78b525cfb91e5e4bcfd245ad0324b728ee2fcadd268adec5",
   "limit_map_enough_today": "fe974a88d103f929abb4dddda329d50571ee89740f257a1cdf2c8918ed0c7341",
   "limit_map_enough_tomorrow": "83b97c981eccddeec650f7462a7bdc03ef91d822cb04fe2fae86137393c8bbb1",
@@ -119,7 +120,9 @@
     <string name="limit_call_time_used">Tu as utilisé tout ton temps d’appel</string>
     <!-- The title over "You can try again now." once a call the learner's call time stopped can be made again. -->
     <string name="limit_call_time_back">Tu as de nouveau du temps d’appel</string>
-    <string name="limit_lessons_guest">Il te faut un compte pour d’autres leçons</string>
+    <string name="limit_lessons_guest">Continuer avec un compte gratuit</string>
+    <!-- On the next lesson's screen for a learner without an account at their lesson cap, under that lesson's title; the button under it is "Create a free account". -->
+    <string name="limit_lessons_guest_line">Continue avec un compte gratuit. Tu gardes tout ce que tu as appris.</string>
     <string name="limit_lessons_free">Tu as utilisé toutes tes leçons gratuites</string>
     <string name="limit_lessons_day">Limite de nouvelles leçons atteinte pour aujourd’hui</string>
     <string name="limit_lesson_ready">Ta prochaine leçon gratuite est prête</string>
@@ -185,5 +188,4 @@
         <item quantity="many">Il reste %1$s</item>
         <item quantity="other">Il reste %1$s</item>
     </plurals>
-    <!-- On the next lesson's screen for a learner without an account at their lesson cap, under that lesson's title; the button under it is "Create a free account". -->
 </resources>

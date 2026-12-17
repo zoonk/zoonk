@@ -2,6 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "language_alphabet_anytime": "6a4bd48b81e53da3c2e16196af0edb961074700054d2632e91464aef1cabce5e",
+  "language_alphabet_learn_to_read": "55cc329b3cd22924718955c90c6c8cff5960821994277c06d66507cade9b4e2f",
   "language_alphabet_skip": "c80ec36c323f4232c9dbaef8590e9f8513e48f070153640d045c32a5d234d1ce",
   "language_alphabet_skip_failed": "02e2234f6c0648139a754b6b9a45552ce665752f99104b4f3d69fe3969f61071",
   "language_can_already": "3da8bff22819b07e6f0bb389f519edcab605148ebc78f2d2b561787afada168d",
@@ -97,6 +98,9 @@
         <item quantity="one">%d kelimeyi tekrar söyle</item>
         <item quantity="other">%d kelimeyi tekrar söyle</item>
     </plurals>
+    <!-- Skips the alphabet lesson for a learner who reads the script. -->
+    <!-- Under an alphabet's or script's name, such as Hangul: opens its lessons. -->
+    <string name="language_alphabet_learn_to_read">Okumayı öğren</string>
     <string name="language_alphabet_anytime">İstediğin zaman pratik yap</string>
     <string name="language_alphabet_skip">Zaten okuyabiliyorum</string>
     <string name="language_alphabet_skip_failed">Kaydedilemedi. Tekrar dene.</string>
@@ -104,6 +108,4 @@
     <string name="language_say_them">Sesli söyle</string>
     <!-- [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
     <string name="language_reading_script">Alfabe</string>
-    <!-- Skips the alphabet lesson for a learner who reads the script. -->
-    <!-- Under an alphabet's or script's name, such as Hangul: opens its lessons. -->
 </resources>

@@ -290,6 +290,7 @@ export function CheckList<Value extends string>({
   toggle?: (value: readonly Value[], choice: Value) => Value[] | null;
   value: readonly Value[];
 }) {
+  const touch = useQuestionTouch();
   const isFull = max !== undefined && value.length >= max;
 
   const next = (choice: Choice<Value>): Value[] | null => {
@@ -324,6 +325,7 @@ export function CheckList<Value extends string>({
         return false;
       }
 
+      touch();
       pick(choice);
     },
   });

@@ -85,6 +85,7 @@
   "player_key_points": "4901e6706743504d5f18a54878043caa97b88de829fd24bfe29aa9126c3c4291",
   "player_know_this": "894986bf8e7f15b93b4c87ebe8ede9da1b8998aaaa7e0f4ab52f681fff824903",
   "player_latin_letters": "3edeb556d2063ed2e87e6bb06e20089c2d661fb4da7dcb93d26247a068d4b6cb",
+  "player_learn_something_else": "ae57140b86d4946543ce8669cb7d582d6607decc1d378069a655685dca5b9903",
   "player_leave_description": "6fda6d37fc87980919112cf68c38c63d67b492dff3bc3ce9630b364641da2555",
   "player_leave_title": "b77ee31c269b5ef943550e5c15ef76fbe1a80177de45db2a7aa2b963b070677d",
   "player_lesson_complete": "6233462eee97f4fce15433c2cf99884419f1fcb6cb0d52ce6549c6228c2b10a5",
@@ -390,6 +391,8 @@ Marks the learner's answer as wrong. -->
     </plurals>
     <string name="player_build_my_plan">Créer mon plan</string>
     <string name="player_create_account_to_save">Créer un compte gratuit</string>
+    <!-- At the end of a lesson tried without a goal: opens the goal box to name something else to learn. -->
+    <string name="player_learn_something_else">Apprendre autre chose</string>
     <string name="player_nothing_left_title">Tu as répondu à tout</string>
     <string name="player_nothing_left_description">Termine pour voir tes résultats.</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
@@ -399,5 +402,4 @@ Marks the learner's answer as wrong. -->
     <string name="player_not_found_description">Le lien est peut-être ancien ou mal saisi.</string>
     <!-- In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic -->
     <string name="player_latin_letters">Lettres latines</string>
-    <!-- At the end of a lesson tried without a goal: opens the goal box to name something else to learn. -->
 </resources>

@@ -1,4 +1,8 @@
-import { getGoalSetupHref, getSampleLessonHref } from "@/lib/public/public-hrefs";
+import {
+  getGoalLessonHref,
+  getGoalSetupHref,
+  getSampleLessonHref,
+} from "@/lib/public/public-hrefs";
 import { type GoalOpens } from "@zoonk/learn/onboarding/onboarding-actions";
 
 /** Every setup question still left, in the address so a refresh keeps it. */
@@ -11,7 +15,7 @@ export function getTailorHref(goalId: string) {
 export function getGoalOpensHref({ goalId, opens }: { goalId: string; opens: GoalOpens }) {
   switch (opens.kind) {
     case "lesson":
-      return `/learn/${opens.lessonId}` as const;
+      return getGoalLessonHref({ lessonId: opens.lessonId, place: { goalId } });
     case "sample":
       return getSampleLessonHref({ lessonId: opens.lessonId, origin: { goalId } });
     case "tailor":

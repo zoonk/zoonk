@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { lessonContentWorkflow } from "@/workflows/lessons/lesson-content-workflow";
 import { STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
+import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { start } from "workflow/api";
+import { getRun, start } from "workflow/api";
 import { cliTokenFixture } from "../../../../../../packages/auth/src/_test-utils/cli-tokens";
 import { openingCourseFixture } from "../../../../../../packages/core/src/goals/_test-utils/opening-course";
 import { staffRequest } from "../_test-utils/requests";
@@ -68,5 +69,34 @@ describe("sample openings", () => {
     expect(vi.mocked(start).mock.calls).toStrictEqual([
       [lessonContentWorkflow, [{ forExam: false, lessonId, wait: "later" }], expect.anything()],
     ]);
+  });
+
+  it("writes again an opening whose writer no longer exists, so the new run takes its claim", async () => {
+    const learner = await userFixture();
+
+    const { chapters, course } = await openingCourseFixture({
+      chapters: [{ written: false }],
+      language: "ko",
+      title: "Chemistry",
+    });
+
+    await goalFixture({ kind: "learn", primaryCourseId: course.id, userId: learner.id });
+
+    const lessonId = chapters[0]?.lessons[0]?.id ?? "";
+
+    await prisma.lesson.update({
+      data: { contentRunId: "wrun_gone", contentStatus: "running" },
+      where: { id: lessonId },
+    });
+
+    vi.mocked(getRun).mockReturnValue({ exists: Promise.resolve(false) } as never);
+    await signInRepairStaff();
+
+    const applied = await sampleOpenings({ apply: true, lessonIds: [lessonId] });
+
+    await expect(applied.json()).resolves.toMatchObject({
+      skipped: [],
+      writing: [{ lessonId, runId: "opening-run" }],
+    });
   });
 });

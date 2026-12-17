@@ -15,17 +15,26 @@ async function signInCli(scopes = [STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE]) {
 }
 
 const language = "nso";
+
+const WRITERS = { wrun_ended: "ended", wrun_unread: "unknown" } as const;
+
+async function writerActivity(runId: string) {
+  return runId in WRITERS ? WRITERS[runId as keyof typeof WRITERS] : ("alive" as const);
+}
+
 const languages = [language];
 
 async function followedCourse({
   goals,
   kind,
+  shelf = language,
   targetLanguage = null,
   title,
   written,
 }: {
   goals: number;
   kind: GoalKind;
+  shelf?: string;
   targetLanguage?: string | null;
   title: string;
   written: boolean;
@@ -35,7 +44,7 @@ async function followedCourse({
   const opening = await openingCourseFixture({
     chapters: [{ written }],
     format: targetLanguage ? "language" : "core",
-    language,
+    language: shelf,
     targetLanguage,
     title,
   });
@@ -72,7 +81,9 @@ describe(writeSampleOpenings, () => {
 
     await signInCli([STAFF_READ_SCOPE]);
 
-    await expect(writeSampleOpenings({ apply: false, languages })).resolves.toMatchObject({
+    await expect(
+      writeSampleOpenings({ apply: false, languages, writerActivity }),
+    ).resolves.toMatchObject({
       estimatedCostUsd: 1.2,
       shelves: [
         {
@@ -89,17 +100,27 @@ describe(writeSampleOpenings, () => {
     });
 
     await expect(
-      writeSampleOpenings({ apply: true, languages, lessonIds: [portuguese] }),
+      writeSampleOpenings({ apply: true, languages, lessonIds: [portuguese], writerActivity }),
     ).resolves.toStrictEqual({ status: "missingScope" });
 
     await signInCli();
 
     await expect(
-      writeSampleOpenings({ apply: true, languages, lessonIds: [portuguese, spanish] }),
+      writeSampleOpenings({
+        apply: true,
+        languages,
+        lessonIds: [portuguese, spanish],
+        writerActivity,
+      }),
     ).resolves.toMatchObject({ lessonIds: [spanish], status: "notPreviewed" });
 
     await expect(
-      writeSampleOpenings({ apply: true, languages, lessonIds: [portuguese, italian] }),
+      writeSampleOpenings({
+        apply: true,
+        languages,
+        lessonIds: [portuguese, italian],
+        writerActivity,
+      }),
     ).resolves.toMatchObject({
       skipped: [italian],
       status: "start",
@@ -112,11 +133,66 @@ describe(writeSampleOpenings, () => {
     });
 
     await expect(
-      writeSampleOpenings({ apply: true, languages, lessonIds: [portuguese, biology] }),
+      writeSampleOpenings({
+        apply: true,
+        languages,
+        lessonIds: [portuguese, biology],
+        writerActivity,
+      }),
     ).resolves.toMatchObject({
       skipped: [portuguese],
       status: "start",
       writing: [{ forExam: false, lessonId: biology }],
     });
+  });
+
+  it("writes again an opening whose writer ended, and leaves a live or unread one alone", async () => {
+    const shelf = "zu";
+
+    const portuguese = await followedCourse({
+      goals: 2,
+      kind: "exam",
+      shelf,
+      title: "Portuguese",
+      written: false,
+    });
+
+    await signInCli();
+
+    const writtenBy = async (runId: string) => {
+      await prisma.lesson.update({
+        data: { contentRunId: runId, contentStatus: "running" },
+        where: { id: portuguese },
+      });
+
+      const [preview, applied] = await Promise.all([
+        writeSampleOpenings({ apply: false, languages: [shelf], writerActivity }),
+        writeSampleOpenings({
+          apply: true,
+          languages: [shelf],
+          lessonIds: [portuguese],
+          writerActivity,
+        }),
+      ]);
+
+      return { applied, toWrite: preview.status === "preview" ? preview.toWrite : null };
+    };
+
+    for (const runId of ["wrun_alive", "wrun_unread"]) {
+      // oxlint-disable-next-line no-await-in-loop -- one writer at a time on the same lesson
+      await expect(writtenBy(runId)).resolves.toMatchObject({
+        applied: { skipped: [portuguese], writing: [] },
+        toWrite: [],
+      });
+    }
+
+    await expect(writtenBy("wrun_ended")).resolves.toMatchObject({
+      applied: { skipped: [], writing: [{ forExam: true, lessonId: portuguese }] },
+      toWrite: [portuguese],
+    });
+
+    await expect(
+      prisma.lesson.findUniqueOrThrow({ where: { id: portuguese } }),
+    ).resolves.toMatchObject({ contentRunId: "wrun_ended", contentStatus: "running" });
   });
 });

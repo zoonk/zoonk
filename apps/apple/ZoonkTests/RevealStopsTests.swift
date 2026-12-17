@@ -51,6 +51,31 @@ final class RevealStopsTests: XCTestCase {
     XCTAssertEqual(stops(kept).first?.status, .done)
   }
 
+  func testStartFollowsTheLatestNextStopAmongTheShownOnes() throws {
+    let shown = try trimmed(read(firstDone: false), to: 2)
+    let shownStops = stops(shown)
+    let later = try nextKey(read(firstDone: true), shownStops.last?.key)
+
+    guard case .set(let kept)? = GoalNext.keepingShown(shown, read: later) else {
+      return XCTFail("The shown set stays")
+    }
+
+    XCTAssertEqual(kept.nextKey, shownStops.last?.key)
+    XCTAssertEqual(RevealFirstSet(.set(kept))?.stop.key, shownStops.last?.key)
+
+    let none = try nextKey(read(firstDone: true), nil)
+    XCTAssertNil(RevealFirstSet(GoalNext.keepingShown(shown, read: none)), "Continue goes to Today")
+  }
+
+  private func nextKey(_ next: GoalNext, _ key: String?) throws -> GoalNext {
+    guard case .set(let set) = next else { return try XCTUnwrap(nil) }
+
+    return .set(
+      NextSet(
+        datedMock: set.datedMock, exam: set.exam, following: set.following, nextKey: key,
+        review: set.review, set: set.set, preparesMore: set.preparesMore))
+  }
+
   func testTheFirstSetReadIsShownAsItIs() throws {
     let later = try read(firstDone: false)
 

@@ -5,6 +5,7 @@ import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onb
 import { TryLessons } from "@/components/learn/try-lessons";
 import { useRouter } from "@/i18n/navigation";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
+import { getGoalLessonHref } from "@/lib/public/public-hrefs";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { type SampleLesson } from "@zoonk/core/catalog/sample-lesson-contract";
 import { type FirstLessonRead, useFirstLesson } from "@zoonk/learn/onboarding/use-first-lesson";
@@ -44,12 +45,14 @@ export function TodayPreparingClient({
     readFirstLesson: readFirstLessonAction,
   });
 
+  const place = { goalId, today: true };
+
   return (
-    <TryLessons lessons={sampleLessons} origin={{ goalId }}>
+    <TryLessons lessons={sampleLessons} origin={place}>
       <TodayPreparing
         {...preparing}
         firstLesson={lesson.firstLesson}
-        lessonHref={(lessonId) => `/learn/${lessonId}`}
+        lessonHref={(lessonId) => getGoalLessonHref({ lessonId, place })}
         onRefresh={refresh}
         run={lesson.run ?? generation}
       />

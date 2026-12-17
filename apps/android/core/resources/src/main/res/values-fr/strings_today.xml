@@ -36,6 +36,8 @@
   "today_plan_ready_title": "90a649008898dc4bcf7d507966f9c13b9f9305a7ac85a381b7a493f585b494b4",
   "today_plan_use_my_date": "65d950cf8f2b3189278275b9fe3b26fc40020b98403079c2be98437b60dd6c8e",
   "today_practice_anytime": "6598fd15846747828788e5dc2dfa4791e2601e17c27492370326071e9ad22776",
+  "today_profile_for_examples": "f152586a89c58458b7d2d5efb509339437cf3a64ac8adef48941c1c2808df518",
+  "today_profile_for_lessons": "7ed814a982aa859531b2af1ea65899073f9dfdac38188482273d9bcaa08454ff",
   "today_quick_explanation": "939dea790c1dd9ade990c77927c9c77d23daf77c6fddcbb6cc1fc185bcaa3f5b",
   "today_resume": "95e76e8b143182dc464fd7d764725585a3521836972295dee0503cb404ccaa5b",
   "today_save_failed": "f63002f84fcf97d8dfedfbe43b1e9af15f839c97d8b29d0e0f27b5948b67ba77",
@@ -160,5 +162,7 @@
     <string name="today_plan_ready_title">Ton plan est prêt</string>
     <string name="today_view_test">Voir le test</string>
     <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
+    <string name="today_profile_for_lessons">Pour tes leçons</string>
     <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->
+    <string name="today_profile_for_examples">Pour tes exemples</string>
 </resources>

@@ -26,6 +26,11 @@
   "onboarding_buddy_description": "5e279b1d9e23cf1a6965dc1015b7d33f161b4e50e94c5c182cc25eb79d1e6b6d",
   "onboarding_buddy_title": "e860635b79cae6427181a12e5a993a1aebedb5ebe9e738fbfa45edf97f061206",
   "onboarding_cancel": "0c3fe371100ca487746792c93efc4905ac17f95b7371e04aa5e5bda6f4855d43",
+  "onboarding_choice_level_test": "e28f4cb8246416a14156f65c38f55b6063eae6eb74b95c84167072ce480ef59d",
+  "onboarding_choice_questions": "91c30a5fe14fc46ec8f42cf1ad80d085b85a052baf698f5238168621c3c77511",
+  "onboarding_choice_questions_and_test": "cabb09f93f97757837610b7e2570ecd9978f34a4f699c6839b1a02a9fae60d58",
+  "onboarding_choice_ready_now": "3c2a3ace1e5acd74ae922f2d087781106ea46619cd22e0c4afb820a88a3a4ddb",
+  "onboarding_choice_tailor_first": "a6c734c66306f0fb0d4dc6f0ae76d531d59eb4877498784d1391d28a1806195d",
   "onboarding_continue": "b87f76bd23a8ea11eef65c0a385053f19df4563c0c5b79dd4761f396b14f50bc",
   "onboarding_country_description": "0913f5aee80a80dcf1486a664c1853fcdafdb4f8a1aea19a4134b8a8037812a4",
   "onboarding_country_from_home": "78223098a61e3f2c3d3df24dd0f1bad9d61a75c95b440e6f4447301652fadd59",
@@ -50,6 +55,8 @@
   "onboarding_decide_later": "82418d805cfc07900e017dfc8cfe419bd6eff820e064942f1ed44ab7b54e335d",
   "onboarding_declined_description": "4ea3b857c9a668d9fa41acb7783b697a124b2bee0a08f63096b50c58c1b2322e",
   "onboarding_declined_title": "4472796cf3891a361fd3a9de6d6a6d4cb3101e2e3ecdbdacbf7e41f3a3ec7321",
+  "onboarding_done": "0c993ac71eded5a128bae4f019348c03cd7d553f925e6eef23916288fd8c5b2b",
+  "onboarding_edit": "6108503aa09cf102d961947d472edf3f288f902cb0c8ad7bb5d1ae1e906a0999",
   "onboarding_edit_fact": "8d3f46bf31897079073002cf91a8a6ef84df0ad7af358b742af267c07faf5aec",
   "onboarding_error_could_not_read": "656a1f0360b62f108fbf45645753ed2a808499f22cdd8fee55a8906a1a800d28",
   "onboarding_error_could_not_save": "0fdf1eebc96bfe69f07880d7ebf0232dedaf7fa5eb4dfdcb72ad218593a1e96a",
@@ -66,6 +73,7 @@
   "onboarding_finish_later": "587877ada00bd7a77375760b90296110252f5d8f90d52968052fd02899ddbe3a",
   "onboarding_finish_later_description": "3f4166ad02823405d3ba4174d789c2ce0f632f6d1f17506801ee1c5f4a297b65",
   "onboarding_fix_something": "8bec742480541afd967d6384918f423ce91bb9027a6831bda4f8fdb8a6fa40c9",
+  "onboarding_get_lesson_one": "ec69ff578d5aa7b43d376610e4237c0b7e53e322856216017d5d3e361214bd31",
   "onboarding_go_to_plan": "31f47954a7cf9a7e32407b429f606c3d81b80fff4fb03461be33145b01d8f6f2",
   "onboarding_goals_at_once_line": "87a0d8370ac6791830c49587c646ef6eef7a0432eb89a475f25f2ec51c12c801",
   "onboarding_goals_at_once_title": "85145919e7891568c456807cb1027600dfb37b9370c6aa502abcf3dd0f291aa3",
@@ -73,6 +81,8 @@
   "onboarding_guest_gate_title": "58f031370dda9b531a7a2967f487a1882b8f7dfde211122a5a83226ff068adfa",
   "onboarding_how_it_works": "3888870e7ebbe9f12f95a68f311dc6cd6d345df93c17c0e656814d502f4b9ad7",
   "onboarding_how_it_works_current": "5ccaef7db5c33725a0c09a1e89db741390be812400af7821935592db981d28e2",
+  "onboarding_how_it_works_follow": "401def8dd45aa8ed7c6a5596777f940a77fcd329814f3b6d06afdf8dbd669138",
+  "onboarding_how_it_works_play": "44ae392e81dffb0858896a4f913aa7fcc5987264a2f9321cfa34ffb58be261e3",
   "onboarding_how_it_works_say": "22e2f3d9427f2e91566ff1bb8e53f6342ac0a8faf77c710fd9efc7fcc0aac3c4",
   "onboarding_instrument_description": "a8ffb3f4ec532c900544186b45b37f80cf84a78c383a08717ebb7dadb872604a",
   "onboarding_instrument_title": "564cc7d6e64e064d6cadc5a0c87d2ae739902dcfe3d1ef6ab7be4fb0b6614938",
@@ -93,6 +103,8 @@
   "onboarding_language_test_play_again": "cab320e380d9f1ea91eda59247d91b8c831c905f4810cf15368df218af53e23e",
   "onboarding_language_test_reading": "7d5c4d036fd25eac8ec7a96ff29c8e9137edd163bba985fd899a3d0b5a7efc6b",
   "onboarding_language_test_use_app_in": "e70978b73eb87322bf876e7a8745c97944bd5e42df2d4e1011170a67fbea2857",
+  "onboarding_lesson_one_to_prepare": "da1c638f4465984d6e0bd5b486042690b415e00e40246548ec705e602db8f2fd",
+  "onboarding_lesson_one_to_write": "42a0d96161f6b14d629e149c513e846f5e8a0e1e0ff83be9517bb5fa6294ac81",
   "onboarding_level_advanced": "bb1d27bb26897ac52cca079eabb635ee181b6c62abc1986ba812e845ea7e6f0f",
   "onboarding_level_advanced_description": "fa17b0c0cb21144174de1836a283cf50283866e267a059dc3fe9649b04653845",
   "onboarding_level_basic": "c7bd14c408278debc93ad832bc07c046139f12985a318da6be7e46fa6aefa036",
@@ -146,6 +158,7 @@
   "onboarding_plan_not_started": "de1499b2ffb311b26409bfb1ffa42527d00b362aa37b38a9d46ad178f75c0dd8",
   "onboarding_plan_so_far": "fa363d8876049adb3d950c8f10ff75aab6b5354ceaa9f7f861f660194397d163",
   "onboarding_plan_stopped": "a742850dbf98c4dbabd32579694517b995c5a4d523841dad9480a5d002d77a6d",
+  "onboarding_play": "2083eeea167677454374068ebde70a3c4e8a0730a3eff67fb385a109ae66f98f",
   "onboarding_position_label": "be01c3b89afc65546162a88bca4e9221bf6211a02fefb9e304f6ab9ae2988aec",
   "onboarding_position_title": "4316ce4d23af82ef6b085bdbd260f24bcd1e1fd401c3136390273480b38068d1",
   "onboarding_purpose_career_change": "d3c1d72bc2779ca8889295a611d56a653bc5bf95b11ea4ca1a7c154f867c8e42",
@@ -262,6 +275,7 @@
   "onboarding_subjects_description": "ecad18a628e205f6d443856191fee37b093d74f14ebe95e17b202d8eba0655a4",
   "onboarding_subjects_label": "6ff3c49a7bdeeb52938e6ef38fe36e154e43cc276a402726e22c58008fa94dce",
   "onboarding_subjects_title": "13a50317aaea844be3d58ce1cf4025b07632f1f662774189218ac14cee62727e",
+  "onboarding_tailor_my_plan": "70f9315a3ad954da3c4fa149a1e3a5b9011817d2eef4eb54745442a4f0cbb621",
   "onboarding_target_label": "af6eee1ad4d31df0dde87601bd20bdf084bcff1453b4197950941f8a0fe38364",
   "onboarding_test_question_progress": "0681a4ae9cb2a39daf4152dcea487dfc687f1322dab14f0d72b6ac9c1c3504b6",
   "onboarding_to_add_material": "f718c98e736571c3db21a990dca33e3e9d46dccc3fbb097666bfc4f92ab6cd9d",
@@ -287,10 +301,8 @@
   "onboarding_waitlist_joined": "621b01ffe0b4db083bab822cc17fd5cd2799bbf3d0d2ea7590cf1084428fe03a",
   "onboarding_waitlist_sign_in": "e6452ea4146bde31bc0c801ad09ab4db1ead60d228c75a1b95178b54f083dfaf",
   "onboarding_what_you_wrote": "3cfe32255e34a7f3b3814e9b7fa90b73e5a0f96ffee62859f0e7345f33f52b2e",
-  "onboarding_whats_next": "b5238be5e61a9a34cce9946820a1ac5552a7137b12946205fe457dbbbcfd6067",
   "onboarding_you_picked": "080551822c9fff78b6e74b67707fad11bb9256470dbdf734cf01041bc2bfde0b",
   "onboarding_your_answer": "17cb2aba66ff04830c9eda17fb6b58996b491b78e7abef66a2eabed722c5caa3",
-  "onboarding_your_plan_ready": "e2c5330b242ce2343e52522c025710622647eb4200d9df54d9f6fbe19253b8ba",
   "onboarding_your_question": "7563094f5373d315b127feabc4d76d11af6473c9ad16772dfcad516a05f199e6",
   "onboarding_your_text": "86b1ebc425210bc039b55d1fe8bf687f253656355db7afd05f1d2a0ea1335c5f"
 }
@@ -302,6 +314,8 @@
     <!-- Aside on wide screens. -->
     <string name="onboarding_how_it_works">Nasıl işliyor</string>
     <string name="onboarding_how_it_works_say">Neyi başarmak istediğini söyle</string>
+    <string name="onboarding_how_it_works_play">İlk dersine başla</string>
+    <string name="onboarding_how_it_works_follow">Planını birkaç derslik adımlarla takip et</string>
     <!-- Screen reader state of the step the learner is on in How it works. -->
     <string name="onboarding_how_it_works_current">bulunduğun adım</string>
     <string name="onboarding_start_free">Ücretsiz başla, hesap gerekmez.</string>
@@ -638,8 +652,6 @@
     <string name="onboarding_plan_stopped">Planını hazırlamaya devam edemedik</string>
     <string name="onboarding_plan_answers_saved">Cevapların kaydedildi. Soruları bitirdiğinde planın hazır olsun diye tekrar dene.</string>
     <string name="onboarding_see_plan">Planı gör</string>
-    <string name="onboarding_whats_next">Sıradaki adımlar</string>
-    <string name="onboarding_your_plan_ready">Planın hazır</string>
     <string name="onboarding_aim_travel">Seyahatlerde anlaşabilmek</string>
     <string name="onboarding_aim_talk">Günlük sohbetler</string>
     <string name="onboarding_aim_work">İş veya eğitim için kullanmak</string>
@@ -709,13 +721,31 @@
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">Henüz bilmiyorum</string>
     <!-- A lesson that can be opened at once. -->
-    <!-- How many setup questions tailoring the plan asks, as one fact in a line such as "3 questions · about 1 min". -->
+    <string name="onboarding_choice_ready_now">Şimdi hazırım</string>
+    <string name="onboarding_choice_tailor_first">Önce planımı özelleştir</string>
+    <!-- [setup-count] How many setup questions tailoring the plan asks, as one fact in a line such as "3 questions · about 1 min". -->
+    <plurals name="onboarding_choice_questions">
+        <item quantity="one">%d soru</item>
+        <item quantity="other">%d soru</item>
+    </plurals>
     <!-- The setup questions and the level test tailoring the plan asks, as one fact in a line such as "3 questions, a level test · about 5 min". -->
+    <plurals name="onboarding_choice_questions_and_test">
+        <item quantity="one">%d soru, bir seviye tespit testi</item>
+        <item quantity="other">%d soru, bir seviye tespit testi</item>
+    </plurals>
     <!-- Tailoring the plan asks only the level test, as one fact in a line such as "A level test · about 5 min". -->
+    <string name="onboarding_choice_level_test">Bir seviye tespit testi</string>
     <!-- [play-lesson] Button that opens the first lesson, written already, to study it now. Not audio or a game. -->
+    <string name="onboarding_play">Başla</string>
     <!-- Button that asks for the learner's first lesson, which is then written for them. -->
+    <string name="onboarding_get_lesson_one">1. dersi hazırla</string>
     <!-- How long the learner's first lesson takes to write, such as about 2 min to write. -->
+    <string name="onboarding_lesson_one_to_write">Yazılması yaklaşık %1$s</string>
     <!-- How long an exam's first lesson takes to prepare, its official documents read first, such as about 4 min to prepare. -->
+    <string name="onboarding_lesson_one_to_prepare">Hazırlanması yaklaşık %1$s</string>
     <!-- Top bar action that opens what was understood of the learner's goal, to change it. -->
+    <string name="onboarding_edit">Düzenle</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
+    <string name="onboarding_done">Tamam</string>
+    <string name="onboarding_tailor_my_plan">Planımı özelleştir</string>
 </resources>

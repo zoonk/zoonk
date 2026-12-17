@@ -3334,6 +3334,65 @@
         }
       }
     },
+    "Keep going with a free account" : {
+      "comment" : "A guest took the lessons they can try without an account; an account lets them go on",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit einem kostenlosen Konto weitermachen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir con una cuenta gratis"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer avec un compte gratuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua con un account gratuito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料アカウントで続ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무료 계정으로 계속하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ucz się dalej z bezpłatnym kontem"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue com uma conta grátis"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretsiz hesapla devam et"
+          }
+        }
+      }
+    },
     "Lessons" : {
       "comment" : "On the Free card of the subscription page, names the lessons a learner can start in 30 days.",
       "localizations" : {
@@ -10865,9 +10924,6 @@
           }
         }
       }
-    },
-    "Keep going with a free account" : {
-      "comment" : "A guest took the lessons they can try without an account; an account lets them go on"
     }
   },
   "version" : "1.0"

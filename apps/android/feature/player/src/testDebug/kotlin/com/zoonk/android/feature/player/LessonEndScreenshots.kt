@@ -136,10 +136,6 @@ class LessonEndScreenshots {
     fun tabletPlanReveal() = capture("lessonend-plan-reveal-tablet", PLAN_REVEAL, LessonEnding())
 
     @Test
-    @Config(qualifiers = PHONE)
-    fun phonePlanBuilding() = capture("lessonend-plan-building-phone", PLAN_BUILDING, LessonEnding())
-
-    @Test
     @Config(qualifiers = "w390dp-h850dp-xxhdpi")
     fun dismissLevelOfferPhone() = captureDismissedOffer("level-check-dismissed-phone")
 
@@ -315,7 +311,7 @@ class LessonEndScreenshots {
         if (fold) compose.unfoldBook(folds) else compose.waitForIdle()
         compose.mainClock.advanceTimeBy(10_000)
         compose.waitForIdle()
-        if (showActions || json == LEVEL_CHECK || json == PLAN_REVEAL || json == PLAN_BUILDING) {
+        if (showActions || json == LEVEL_CHECK || json == PLAN_REVEAL) {
             val beats = ApiJson.decodeFromString(LibraryLessonCompletion.serializer(), json).storyBeats(LESSON_ID, 2, 3)
             // A ready plan puts "See plan" on the story's last screen, so the render stops there.
             repeat(if ((showActions && !ending.guest) || json == PLAN_REVEAL) beats.lastIndex else beats.size) {
@@ -362,8 +358,6 @@ private val PLAN_REVEAL =
         "\"studyBlock\":null",
         "\"studyBlock\":null,\"planReveal\":{\"goalId\":\"00000000-0000-4000-8000-000000000031\",\"goalTitle\":\"Learn bird songs\",\"planReady\":true}",
     )
-
-private val PLAN_BUILDING = PLAN_REVEAL.replace("\"planReady\":true", "\"planReady\":false")
 
 private val IN_SESSION =
     SIGNED_IN.replace(

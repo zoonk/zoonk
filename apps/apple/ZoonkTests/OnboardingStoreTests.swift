@@ -99,6 +99,20 @@ final class OnboardingStoreTests: XCTestCase {
     XCTAssertFalse(confirmation.matches(setup))
   }
 
+  func testARevealedGoalsSetupOpensTodayOnlyWithNothingLeftToAsk() throws {
+    var setup = try view()
+    setup.planRevealed = true
+    XCTAssertTrue(setup.livesOnToday(tailor: false), "No steps is only the plan")
+    XCTAssertFalse(setup.livesOnToday(tailor: true))
+
+    setup.steps = [.contentCountry, .plan]
+    XCTAssertFalse(setup.livesOnToday(tailor: false), "The country is still asked")
+
+    setup.steps = [.plan]
+    setup.planRevealed = false
+    XCTAssertFalse(setup.livesOnToday(tailor: false))
+  }
+
   func testEditingAConfirmedCardReleasesItsWholeGroupOnce() async throws {
     let ids = [Self.goalID, "00000000-0000-4000-8000-0000000000a2"]
     let server = ReleaseTransport(status: .noContent)

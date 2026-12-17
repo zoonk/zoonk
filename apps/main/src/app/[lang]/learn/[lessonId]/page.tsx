@@ -8,6 +8,7 @@ import { readLessonWritingRequest } from "@/lib/lessons/lesson-writing-href";
 import { type LessonRequest } from "@/lib/lessons/use-lesson-writing";
 import {
   FIRST_ANSWER_PARAM,
+  LESSON_GOAL_PARAM,
   type LessonOrigin,
   ORIGIN_PARAM,
   readLessonOrigin,
@@ -80,7 +81,7 @@ function readPlayerQuery(query: Awaited<Props["searchParams"]>) {
   return {
     firstAnswer: typeof firstAnswer === "string" ? firstAnswer : null,
     inSession: opening !== null || isUuid(sessionParam),
-    openedFrom: readLessonOrigin(query[ORIGIN_PARAM]),
+    openedFrom: readLessonOrigin(query[ORIGIN_PARAM], query[LESSON_GOAL_PARAM]),
     opening,
     studySessionId: isUuid(sessionParam) ? sessionParam : null,
   };
@@ -128,7 +129,7 @@ function PlayedLesson({
   waitingGoal,
 }: {
   guest: Pick<ComponentProps<typeof LazyGuestLessonPlayer>, "fit" | "tried"> | null;
-  learner: Pick<PlayerProps, "goalId" | "guestRuns" | "saved" | "tutorWords">;
+  learner: Pick<PlayerProps, "goalId" | "guestRuns" | "saved" | "startsForGoalId" | "tutorWords">;
   played: Omit<PlayerProps, "studySessionId">;
   session: Pick<PlayerProps, "finishedBlockId" | "opening" | "studySessionId" | "tutorAsksWhy">;
   waitingGoal: ComponentProps<typeof LazyWaitLessonPlayer>["goal"] | null;
@@ -242,7 +243,13 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
               ? { fit, tried: isTriedLesson(origin, goalId) }
               : null
           }
-          learner={{ goalId, guestRuns, saved, tutorWords }}
+          learner={{
+            goalId,
+            guestRuns,
+            saved,
+            startsForGoalId: origin?.kind === "wait" ? origin.goalId : null,
+            tutorWords,
+          }}
           played={{
             challengeTeam,
             firstAnswer,

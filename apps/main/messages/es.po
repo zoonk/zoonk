@@ -2222,7 +2222,7 @@ msgstr "Quiero entender {topic} a fondo"
 #: src/app/[lang]/learn/[lessonId]/guest-lesson-player.tsx
 msgctxt "iRb1ZD"
 msgid "Learn something else"
-msgstr ""
+msgstr "Aprender otra cosa"
 
 #: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
@@ -2327,7 +2327,7 @@ msgstr "Preparar"
 #: src/app/[lang]/learn/[lessonId]/lesson-waiting.tsx
 msgctxt "iCO2M8"
 msgid "Writing lesson 1"
-msgstr ""
+msgstr "Creando la lección 1"
 
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
@@ -5188,7 +5188,7 @@ msgstr "Escribe un objetivo y consulta el plan"
 #: src/components/marketing/home-lessons.tsx
 msgctxt "SFqn9B"
 msgid "Try a lesson"
-msgstr ""
+msgstr "Probar una lección"
 
 #. The Career change page's headline, as a visitor changing careers would ask it.
 #: src/components/marketing/marketing-heroes.ts

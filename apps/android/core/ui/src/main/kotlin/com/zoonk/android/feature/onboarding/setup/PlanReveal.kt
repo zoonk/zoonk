@@ -223,7 +223,8 @@ class RevealShown(
 
 /**
  * Main's `keepShownStops`: the stops the reveal showed first, with each one's latest state. A set that gains stops while
- * the learner looks keeps the ones they saw, so nothing moves under them.
+ * the learner looks keeps the ones they saw, so nothing moves under them. Start follows the latest next stop, so a lesson
+ * finished elsewhere meanwhile is never the one it opens; with none of the shown stops left to start, it leads to Today.
  */
 internal fun keepShownStops(
     shown: GoalNextView?,
@@ -232,7 +233,7 @@ internal fun keepShownStops(
     if (shown !is GoalNextView.OnSet) return read
     if (read !is GoalNextView.OnSet || read.set.id != shown.set.id) return shown
     val latest = read.set.stops.associateBy { it.key }
-    return shown.copy(set = shown.set.copy(stops = shown.set.stops.map { latest[it.key] ?: it }))
+    return shown.copy(nextKey = read.nextKey, set = shown.set.copy(stops = shown.set.stops.map { latest[it.key] ?: it }))
 }
 
 /** Main's `getFirstSet`: the first set with the stop Start opens; null while its lessons are being chosen. */

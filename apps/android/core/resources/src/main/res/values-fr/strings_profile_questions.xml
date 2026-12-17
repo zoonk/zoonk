@@ -68,8 +68,8 @@
   "profile_questions_watch_placeholder": "06b55b1a097137f2f8b0b93b5ca8a0bc8b2d9f452cca78ac4f2b474a22d12631",
   "profile_questions_watch_title": "7baedcc487dc71196d6f9a0e481d0be4ff0593d26a4839b57d12f4dd813fa907",
   "profile_questions_which_field": "e1ce10b931db863563c02eb0e8724c6194ec42810ef39ee8e205c396b7d606c6",
-  "profile_questions_work_description": "62bbcc0b11b106360d52a727cc1e1cf6ae78154809c62872527c4340251bb1d9",
-  "profile_questions_work_title": "72db61cce7e9889b8de1dc02b3d8e27e0ebabb1fbdabd011d1e17f7a0c8b3d81",
+  "profile_questions_work_description": "8be8a62376adee23f5dcddd9014790d8ab8ce2973e952000c0990378ff3a30e2",
+  "profile_questions_work_title": "b4464ce28164003c66f980e99201aa731bcf5ad56d221645528abe4ad782817e",
   "profile_questions_you_told_us": "354fb9a33be4965dddde7dc5bddd7c11061900831aaea7766220d7cb8cfb564e",
   "profile_questions_your_day": "b627aaaca1e24d2255101eda7aae7e13351a6f833d6ed4a8ffe271028c7ef2e6"
 }
@@ -81,8 +81,8 @@
     <string name="profile_questions_skip_all_label">Sauter le reste des questions à ton sujet</string>
     <string name="profile_questions_never_ask">Ne plus me poser ces questions</string>
     <string name="profile_questions_never_ask_help">Tu peux toujours y répondre quand tu veux dans Paramètres › À propos de toi.</string>
-    <string name="profile_questions_work_title">Que fais-tu dans la vie actuellement ?</string>
-    <string name="profile_questions_work_description">Nous utiliserons des situations de ton quotidien dans tes exemples.</string>
+    <string name="profile_questions_work_title">Tu travailles ou tu étudies ?</string>
+    <string name="profile_questions_work_description">On s’en sert pour choisir des exemples qui t’intéressent.</string>
     <string name="profile_questions_job">Ton métier (facultatif)</string>
     <string name="profile_questions_job_placeholder">Ex. : ingénieur logiciel, infirmière</string>
     <string name="profile_questions_earlier_answer">D’après ta réponse précédente</string>
