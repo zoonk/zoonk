@@ -417,7 +417,7 @@ private struct GoalSteps: View {
     .id(step)
     .navigationDestination(isPresented: $showsLessons) {
       SetupLessonsPage(
-        wait: wait ?? setupWait, goalKind: view.goal.kind, run: run, subject: view.subject,
+        wait: wait ?? setupWait, goalKind: view.goal.kind, run: run, subject: view.goal.displayName,
         goalID: view.goal.id, startLesson: startLesson)
     }
     .sheet(isPresented: $showsSteps) {
@@ -802,23 +802,7 @@ private struct StepScreen: View {
     }
   }
 
-  private var subject: String { view.subject }
-}
-
-extension GoalOnboarding {
-  /// Main's `getGoalSubject`: what the goal is about, for a step's chip.
-  var subject: String {
-    struct Details: Decodable {
-      let subject: String?
-    }
-
-    // Written to sit mid-sentence ("inglês"); the chip starts a line, so it starts with a capital.
-    guard
-      let subject = (try? PracticeJSON.recode(goal.details, as: Details.self))?.subject,
-      !subject.trimmingCharacters(in: .whitespaces).isEmpty
-    else { return goal.displayName }
-    return subject.prefix(1).uppercased(with: .current) + subject.dropFirst()
-  }
+  private var subject: String { view.goal.displayName }
 }
 
 extension View {

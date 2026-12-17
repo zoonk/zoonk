@@ -112,14 +112,14 @@ private struct PlanWaitView: View {
     let arrives = !Self.sameKind(wait, opened)
 
     WaitScreen(
-      subject: view.subject, tried: .wait(goalId: view.goal.id),
+      subject: view.goal.displayName, tried: .wait(goalId: view.goal.id),
       showsLessons: !Self.isLessonReady(opened), stepsTitle: title, ready: ready
     ) {
       SetupStrip(
         wait: wait, goalKind: view.goal.kind, run: run, arrives: arrives,
         noticeTitle: noticeTitle, startLesson: press(startLesson))
     } progress: {
-      StepHeader(subject: view.subject, title: title, description: description)
+      StepHeader(subject: view.goal.displayName, title: title, description: description)
 
       Section {
         switch wait {
