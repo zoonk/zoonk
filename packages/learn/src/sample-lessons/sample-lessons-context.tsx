@@ -24,7 +24,6 @@ export function useSampleLessons(except?: string | null): readonly SampleLesson[
   return except ? lessons.filter(({ course }) => course.targetLanguage !== except) : lessons;
 }
 
-/** Where a row opens its lesson, or null outside a provider. */
 export function useSampleLessonHref(): ((lessonId: string) => string) | null {
   return use(SampleLessonsContext)?.hrefOf ?? null;
 }
