@@ -1,0 +1,48 @@
+"use client";
+
+import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { useFollowSavedDraft } from "./entry/use-follow-saved-draft";
+import { type useGoalCreation } from "./entry/use-goal-creation";
+import { type GoalError } from "./goal-errors";
+import { type OnboardingNavigation } from "./onboarding-actions";
+import { type StartState, toDraftState } from "./start-state";
+
+export function useStartDraft({
+  confirmed,
+  creation,
+  initialDraft,
+  navigation,
+  setState,
+  state,
+}: {
+  confirmed?: boolean;
+  creation: ReturnType<typeof useGoalCreation>;
+  initialDraft: OnboardingDraftView | null;
+  navigation: OnboardingNavigation;
+  setState: React.Dispatch<React.SetStateAction<StartState>>;
+  state: StartState;
+}) {
+  const takeDraft = (draft: OnboardingDraftView) => {
+    creation.clearActiveGoalsError(draft);
+    setState((current) => toDraftState({ current, draft }));
+  };
+
+  const shown = state.kind === "draft" ? state.draft : null;
+  const savedDraft = useFollowSavedDraft({ follow: takeDraft, initialDraft, shown });
+
+  const showDraft = (draft: OnboardingDraftView) => {
+    navigation.showDraft(draft.id);
+    savedDraft.markOwn();
+    takeDraft(draft);
+  };
+
+  const restoreCard =
+    confirmed && state.kind === "draft"
+      ? ({ error }: { error: GoalError }) => {
+          creation.setError(error);
+          setState(state);
+        }
+      : undefined;
+
+  return { draft: shown, restoreCard, showDraft };
+}

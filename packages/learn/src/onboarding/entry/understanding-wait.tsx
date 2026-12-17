@@ -10,7 +10,8 @@ import { useVisibleWait } from "../../generation/use-visible-wait";
 import { useLearnAnalytics } from "../../learn-context";
 import { type GoalError } from "../goal-errors";
 import { OnboardingColumn, OnboardingHeading, OnboardingTitle } from "../onboarding-frame";
-import { GoalErrorAlert, TypedGoal } from "./goal-outcomes";
+import { GoalErrorAlert } from "./goal-error";
+import { TypedGoal } from "./typed-goal";
 
 const WAITING_RUN: GenerationRun = { failure: null, status: "waiting", steps: {} };
 
@@ -83,7 +84,7 @@ export function SendingGoal({
 }: {
   attemptId?: string;
   goal: string;
-  since: number;
+  since?: number;
 }) {
   return (
     <UnderstandingWaitScreen attemptId={attemptId} goal={goal} run={WAITING_RUN} since={since} />

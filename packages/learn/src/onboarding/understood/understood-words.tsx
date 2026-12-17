@@ -7,7 +7,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { GOAL_PANEL_CLASS } from "../entry/goal-field";
-import { TypedGoal } from "../entry/goal-outcomes";
+import { TypedGoal } from "../entry/typed-goal";
 
 export function UnderstoodWords({
   disabled,

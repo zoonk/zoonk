@@ -1,11 +1,9 @@
 "use client";
 
-import { Suspense, lazy } from "react";
-import { loadAfterSend } from "../load-after-send";
+import { useEffect } from "react";
+import { loadAfterSend, useAfterSendScreens } from "../load-after-send";
 import { type DraftStepProps } from "./draft-read";
-import { UnderstandingWait } from "./understanding-wait";
-
-const ReadDraft = lazy(() => loadAfterSend().then((screens) => ({ default: screens.ReadDraft })));
+import { SendingGoal, UnderstandingWait } from "./understanding-wait";
 
 export function DraftScreen({
   draft,
@@ -13,32 +11,42 @@ export function DraftScreen({
   sentAt,
   ...props
 }: DraftStepProps & { sentAt?: number }) {
+  const screens = useAfterSendScreens();
   const understanding = draft.status === "understood" ? draft.understanding : null;
+  const waitsForScreens = Boolean(understanding) && !screens;
 
-  if (!understanding) {
+  useEffect(() => {
+    if (waitsForScreens) {
+      void loadAfterSend().catch(() => null);
+    }
+  }, [waitsForScreens]);
+
+  if (understanding && screens) {
     return (
-      <UnderstandingWait
-        draft={draft}
-        isRetrying={draftActions.isRetrying}
-        limitError={draftActions.limit}
-        onReady={() => void draftActions.loadRead()}
-        onRestart={draftActions.restart}
-        onRetry={draftActions.retry}
-        readFailed={draftActions.readFailed}
-        sentAt={sentAt}
-        signUpHref={props.routes.signUp}
-      />
-    );
-  }
-
-  return (
-    <Suspense>
-      <ReadDraft
+      <screens.ReadDraft
         draft={draft}
         draftActions={draftActions}
         understanding={understanding}
         {...props}
       />
-    </Suspense>
+    );
+  }
+
+  if (understanding) {
+    return <SendingGoal goal={draft.prompt} since={sentAt} />;
+  }
+
+  return (
+    <UnderstandingWait
+      draft={draft}
+      isRetrying={draftActions.isRetrying}
+      limitError={draftActions.limit}
+      onReady={() => void draftActions.loadRead()}
+      onRestart={draftActions.restart}
+      onRetry={draftActions.retry}
+      readFailed={draftActions.readFailed}
+      sentAt={sentAt}
+      signUpHref={props.routes.signUp}
+    />
   );
 }

@@ -11,12 +11,11 @@ import { useStartMaterial, useSubmitGoal } from "./entry/material-goal";
 import { SendingGoal } from "./entry/understanding-wait";
 import { type MaterialStorage } from "./entry/unsent-material";
 import { useDraftActions } from "./entry/use-draft-actions";
-import { useFollowSavedDraft } from "./entry/use-follow-saved-draft";
 import { useFollowSubmission } from "./entry/use-follow-submission";
 import { useGoalCreation } from "./entry/use-goal-creation";
 import { useSubmitUnderstanding } from "./entry/use-submit-understanding";
 import { type GoalError } from "./goal-errors";
-import { usePreloadAfterSend } from "./load-after-send";
+import { showAfterSend } from "./load-after-send";
 import {
   type GoalLimit,
   type OnboardingActions,
@@ -30,16 +29,10 @@ import {
   StartRail,
   useExamplesThroughBox,
   useExplanationStart,
+  useStartScreens,
 } from "./start-screens";
-import {
-  type StartState,
-  getBack,
-  getInitialState,
-  getScreenKey,
-  showsRail,
-  toDraftState,
-} from "./start-state";
-import { useFocusTitleOnNewScreen } from "./use-focus-title";
+import { type StartState, getBack, getInitialState, showsRail } from "./start-state";
+import { useStartDraft } from "./use-start-draft";
 
 export function StartFlow({
   needsAccount = false,
@@ -82,46 +75,6 @@ type GoalStartFlowProps = {
   unsent?: MaterialStorage;
 };
 
-function useStartDraft({
-  confirmed,
-  creation,
-  initialDraft,
-  navigation,
-  setState,
-  state,
-}: {
-  confirmed?: boolean;
-  creation: ReturnType<typeof useGoalCreation>;
-  initialDraft: OnboardingDraftView | null;
-  navigation: OnboardingNavigation;
-  setState: React.Dispatch<React.SetStateAction<StartState>>;
-  state: StartState;
-}) {
-  const takeDraft = (draft: OnboardingDraftView) => {
-    creation.clearActiveGoalsError(draft);
-    setState((current) => toDraftState({ current, draft }));
-  };
-
-  const shown = state.kind === "draft" ? state.draft : null;
-  const savedDraft = useFollowSavedDraft({ follow: takeDraft, initialDraft, shown });
-
-  const showDraft = (draft: OnboardingDraftView) => {
-    navigation.showDraft(draft.id);
-    savedDraft.markOwn();
-    takeDraft(draft);
-  };
-
-  const restoreCard =
-    confirmed && state.kind === "draft"
-      ? ({ error }: { error: GoalError }) => {
-          creation.setError(error);
-          setState(state);
-        }
-      : undefined;
-
-  return { draft: shown, restoreCard, showDraft };
-}
-
 function GoalStartFlow({
   actions,
   buddy,
@@ -139,8 +92,6 @@ function GoalStartFlow({
 }: GoalStartFlowProps) {
   const creation = useGoalCreation();
 
-  usePreloadAfterSend();
-
   const [state, setState] = useState<StartState>(() =>
     getInitialState({ defaultGoal, initialDraft, takesHandedOffGoal }),
   );
@@ -150,7 +101,7 @@ function GoalStartFlow({
     unsent: state.kind === "sending" ? undefined : unsent,
   });
 
-  useFocusTitleOnNewScreen(getScreenKey(state));
+  useStartScreens(state);
 
   const card = useStartDraft({ confirmed, creation, initialDraft, navigation, setState, state });
 
@@ -174,7 +125,8 @@ function GoalStartFlow({
     creation,
     material,
     navigation,
-    toQuestions: (firstQuestion) => setState({ firstQuestion, kind: "questions" }),
+    toQuestions: (firstQuestion) =>
+      showAfterSend(() => setState({ firstQuestion, kind: "questions" })),
   });
 
   const submission = useSubmitUnderstanding({
@@ -204,11 +156,12 @@ function GoalStartFlow({
 
   const goalSend = useSubmitGoal({
     material,
-    onAsk: (firstQuestion) => {
-      material.clear();
-      setState({ firstQuestion, kind: "questions" });
-    },
-    onChoose: () => setState({ kind: "choose" }),
+    onAsk: (firstQuestion) =>
+      showAfterSend(() => {
+        material.clear();
+        setState({ firstQuestion, kind: "questions" });
+      }),
+    onChoose: () => showAfterSend(() => setState({ kind: "choose" })),
     understand: (sent) => void submission.send(sent),
   });
 
@@ -220,7 +173,6 @@ function GoalStartFlow({
 
   const atGoalLimit = goalLimit?.reason === "activeGoals";
   const onBack = getBack({ editDraft, question: material.question, showEntry, state });
-  const bar = { backDisabled: creation.isCreating, onBack };
 
   const t = useExtracted();
   const examples = useExamplesThroughBox(goalSend.submit);
@@ -232,7 +184,7 @@ function GoalStartFlow({
   return (
     <OnboardingRailProvider rail={rail}>
       <OnboardingFrame
-        bar={{ ...bar, backLabel: t("What’s your goal?") }}
+        bar={{ backDisabled: creation.isCreating, backLabel: t("What’s your goal?"), onBack }}
         notice={state.kind === "entry" && entryNotice}
       >
         {state.kind === "entry" && (

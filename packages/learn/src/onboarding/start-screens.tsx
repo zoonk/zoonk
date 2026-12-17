@@ -1,7 +1,7 @@
 "use client";
 
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { Suspense, lazy, useOptimistic, useRef } from "react";
+import { useOptimistic, useRef } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useDraftGoals } from "./entry/draft-goals";
 import { GoalExamples } from "./entry/goal-examples";
@@ -9,18 +9,11 @@ import { type StartAttachment, type useStartMaterial } from "./entry/material-go
 import { type MaterialIntent } from "./entry/material-intent";
 import { type useGoalCreation } from "./entry/use-goal-creation";
 import { OnboardingHowItWorks } from "./how-it-works";
-import { loadAfterSend } from "./load-after-send";
+import { useAfterSendScreens, usePreloadAfterSend } from "./load-after-send";
 import { type OnboardingActions, type OnboardingNavigation } from "./onboarding-actions";
 import { useOnboardingSection } from "./onboarding-host";
-import { type StartState } from "./start-state";
-
-const MaterialIntentScreen = lazy(() =>
-  loadAfterSend().then((screens) => ({ default: screens.MaterialIntentScreen })),
-);
-
-const MaterialQuestions = lazy(() =>
-  loadAfterSend().then((screens) => ({ default: screens.MaterialQuestions })),
-);
+import { type StartState, getScreenKey } from "./start-state";
+import { useFocusTitleOnNewScreen } from "./use-focus-title";
 
 /** Embedded in another page, the goal box has no room for examples, so they go beside it. */
 function SectionExamples({
@@ -94,24 +87,24 @@ export function MaterialScreen({
   question: React.Ref<HTMLTextAreaElement>;
   state: StartState;
 }) {
+  const screens = useAfterSendScreens();
+
+  if (!screens) {
+    return null;
+  }
+
   if (state.kind === "choose") {
-    return (
-      <Suspense>
-        <MaterialIntentScreen items={items} onChoose={onChoose} />
-      </Suspense>
-    );
+    return <screens.MaterialIntentScreen items={items} onChoose={onChoose} />;
   }
 
   return state.kind === "questions" ? (
-    <Suspense>
-      <MaterialQuestions
-        ask={ask}
-        buddy={buddy}
-        firstQuestion={state.firstQuestion}
-        input={question}
-        sources={items}
-      />
-    </Suspense>
+    <screens.MaterialQuestions
+      ask={ask}
+      buddy={buddy}
+      firstQuestion={state.firstQuestion}
+      input={question}
+      sources={items}
+    />
   ) : null;
 }
 
@@ -154,4 +147,10 @@ export function useExamplesThroughBox(
       boxSend.current ? boxSend.current(typed) : submit({ attached: [], typed }),
     waiting,
   };
+}
+
+/** Loads the screens a send leads to once the page is idle; focus goes to the title of the screen shown. */
+export function useStartScreens(state: StartState) {
+  usePreloadAfterSend();
+  useFocusTitleOnNewScreen(getScreenKey({ readShown: useAfterSendScreens() !== null, state }));
 }
