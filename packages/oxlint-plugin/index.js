@@ -32,6 +32,7 @@ import oneGlyphButton from "./rules/one-glyph-button.js";
 import oneQuestionActionBar from "./rules/one-question-action-bar.js";
 import oneSoundPlayer from "./rules/one-sound-player.js";
 import oneStage from "./rules/one-stage.js";
+import oneStartNote from "./rules/one-start-note.js";
 import paddingAroundMultilineStatements from "./rules/padding-around-multiline-statements.js";
 import shortcutKeys from "./rules/shortcut-keys.js";
 import staticFailureOperation from "./rules/static-failure-operation.js";
@@ -77,6 +78,7 @@ export default eslintCompatPlugin({
     "one-question-action-bar": oneQuestionActionBar,
     "one-sound-player": oneSoundPlayer,
     "one-stage": oneStage,
+    "one-start-note": oneStartNote,
     "shortcut-keys": shortcutKeys,
     "static-failure-operation": staticFailureOperation,
     "story-not-dialog": storyNotDialog,

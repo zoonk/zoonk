@@ -486,6 +486,7 @@
       "files": ["apps/main/**/*.tsx", "apps/api/**/*.tsx"],
       "rules": { "zoonk/no-hardcoded-aria-label": "error" }
     },
+    { "files": ["apps/main/src/**/*.tsx"], "rules": { "zoonk/one-start-note": "error" } },
     {
       "files": [
         "apps/api/src/**",

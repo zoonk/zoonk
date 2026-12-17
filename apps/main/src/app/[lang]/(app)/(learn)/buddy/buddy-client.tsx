@@ -19,7 +19,7 @@ import {
 } from "@zoonk/learn/buddies/buddy-screen";
 import { TutorConversation } from "@zoonk/player/questions/tutor-conversation";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useBuddyPages } from "./buddy-pages";
 import { useBuddyConversations } from "./use-buddy-conversations";
 
@@ -33,6 +33,13 @@ const HREFS: BuddyHrefs = {
 type ThreadPage = ReturnType<ReturnType<typeof useBuddyPages>["readOf"]>;
 
 const NOTHING_ASKED: NonNullable<ThreadPage> = { hasMore: false, nextCursor: null, questions: [] };
+
+/** The address hands its question over once, so Back to it later doesn't bring a sent one again. */
+function dropBroughtQuestion() {
+  const url = new URL(globalThis.location.href);
+  url.searchParams.delete("ask");
+  globalThis.history.replaceState(null, "", url);
+}
 
 /** A question from search (`?ask=`) waits in the composer: only the learner's own send asks it. */
 function BuddyConversation({
@@ -57,6 +64,13 @@ function BuddyConversation({
   const tutor = useTutorConfig({ appLinks, buddy: null, canAsk });
 
   const question = useSearchParams().get("ask") ?? undefined;
+
+  // The composer's own effect, a child's, has already taken the question.
+  useEffect(() => {
+    if (question) {
+      dropBroughtQuestion();
+    }
+  }, [question]);
 
   return (
     <TutorConversation

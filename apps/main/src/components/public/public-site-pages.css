@@ -76,7 +76,7 @@
 
   &::before {
     top: 0;
-    height: 20px;
+    height: var(--st-stem-top, 20px);
   }
 
   &::after {

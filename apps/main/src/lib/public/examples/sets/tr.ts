@@ -47,7 +47,7 @@ export const tr: ExampleSet = {
     anything: "kuantum fiziğini anlamak",
     business: "ilk 10 müşterimi bulmak",
     language: "Londra'da yaşamak için İngilizce konuşmak",
-    school: "lineer cebir sınavını geçmek",
+    school: "lineer cebir sınavımı geçmek",
   },
   move: "london",
   topic: {

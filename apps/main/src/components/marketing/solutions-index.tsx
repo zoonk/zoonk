@@ -2,6 +2,7 @@ import { JsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { SiteClosing } from "@/components/public/site-closing";
+import { StartFreeNote } from "@/components/public/start-free-note";
 import { getAppLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import { getLocalizedAlternates, getLocalizedUrl } from "@/lib/metadata/localized-url";
@@ -168,7 +169,7 @@ export async function SolutionsIndexPage() {
           <i aria-hidden="true" className="st-branch-turn" />
           <i aria-hidden="true" className="st-branch-arc" />
           <p className="st-note st-tree-note" id={INDEX_NOTE_ID}>
-            {t("Start free, no account needed.")}
+            <StartFreeNote />
           </p>
         </div>
       </IndexHero>

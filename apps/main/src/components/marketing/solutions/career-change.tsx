@@ -15,8 +15,6 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
     getAiLessonsQuestion(),
   ]);
 
-  const goal = goals["career-change"];
-
   return {
     also: {
       cells: [
@@ -39,11 +37,12 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
       "Tell Zoonk the job you want. It builds a plan of what that job asks for, in order, skips what you already know and gives you a few short lessons at a time. Start free.",
     ),
     examples: [
-      goal,
+      goals["career-change"],
       more[0].goal,
       more[1].goal,
       t({
-        description: "An example goal written after “I want to”, on a public page.",
+        description:
+          "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).",
         message: "become a project manager",
       }),
     ],
@@ -61,7 +60,7 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
         ),
         scene: (
           <Scene>
-            <Said lead={t("I want to")} words={goal} />
+            <Said lead={t("I want to")} words={goals["career-change"]} />
             <Stem />
             <Plate
               alt={t("The first lessons of a plan to become a data analyst.")}

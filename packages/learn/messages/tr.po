@@ -2410,12 +2410,6 @@ msgctxt "VJA_YD"
 msgid "Start this course"
 msgstr "Bu kursa başla"
 
-#: src/certificates/certificate-meaning.tsx
-#: src/onboarding/free-start-note.tsx
-msgctxt "npIkqE"
-msgid "Start free, no account needed."
-msgstr "Ücretsiz başla, hesap gerekmez."
-
 #: src/certificates/certificate-name.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
@@ -9391,6 +9385,11 @@ msgstr "Ne öğrenmek istiyorsun?"
 msgctxt "VWeoXs"
 msgid "We couldn’t save your goal. Try again in a moment."
 msgstr "Hedefini kaydedemedik. Birazdan tekrar dene."
+
+#: src/onboarding/free-start-note.tsx
+msgctxt "npIkqE"
+msgid "Start free, no account needed."
+msgstr "Ücretsiz başla, hesap gerekmez."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.ngFchc"
