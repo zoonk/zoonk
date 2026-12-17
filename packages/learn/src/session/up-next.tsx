@@ -40,6 +40,8 @@ function useSetAside({ next, stopKey }: { next: GoalNext; stopKey: string }): Ta
 
   const cap = rows.find(({ stop }) => stop.hold)?.stop.hold?.limit;
   const limited = useLiveLimit(cap ?? null);
+  // As on the hero, an account is a way on, not a lock: the rows keep their minutes.
+  const locks = limited !== null && limited.tier !== "guest";
   const title = next.status === "set" && !isDated ? next.set.title : null;
 
   return {
@@ -49,7 +51,7 @@ function useSetAside({ next, stopKey }: { next: GoalNext; stopKey: string }): Ta
           <StopRow
             current={stop.key === stopKey ? "row" : undefined}
             key={stop.key}
-            locked={Boolean(limited && stop.hold)}
+            locked={locks && Boolean(stop.hold)}
             stop={stop}
           />
         ))}
