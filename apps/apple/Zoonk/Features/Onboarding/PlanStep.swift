@@ -80,7 +80,7 @@ struct PlanStep: View {
     SetupWait(
       firstLesson: firstLesson,
       plan: SetupWait.PlanReadiness(readingNotice: read.notice == .reading, ready: read.ready),
-      stop: SetupWait.planStop(shownRun, planBuilt: read.ready, firstLesson: firstLesson),
+      stop: shownRun.failure,
       tailor: tailor)
   }
 

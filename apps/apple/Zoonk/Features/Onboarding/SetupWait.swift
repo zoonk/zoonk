@@ -41,9 +41,7 @@ enum SetupWait: Equatable {
       self = .planReady
     } else if let firstLesson, status == .ready {
       self = .lessonReady(firstLesson)
-    } else if let stop, !plan.isDone || stop == .connection {
-      // Past a built plan only lesson 1 is still waited for: its reads lost reach it as a lost
-      // connection, with Reconnect.
+    } else if let stop {
       self = .stopped(stop)
     } else if status == .done || status == .stopped {
       self = .plan(plan.readingNotice ? .notice : .building)
@@ -52,17 +50,6 @@ enum SetupWait: Equatable {
     } else {
       self = .lesson(plan.readingNotice ? .notice : .preparing)
     }
-  }
-
-  /// Main's plan wait: once the plan is read as built, the run's later stream says nothing the wait
-  /// needs, unless the run stopped or lesson 1 is still written and its reads were lost.
-  static func planStop(
-    _ run: FollowedRun, planBuilt: Bool, firstLesson: GenerationWait.FirstLesson?
-  )
-    -> GenerationFailure?
-  {
-    let writes = firstLesson.map { FirstLessonStatus($0) == .writing } ?? false
-    return planBuilt && !run.isStopped && !writes ? nil : run.failure
   }
 
   var isReadingNotice: Bool {
