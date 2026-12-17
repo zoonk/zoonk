@@ -61,7 +61,11 @@ const DRAWN: CheckCase[] = [
     unsure: ["làmpada"],
   }),
   drawnCase({ caseId: "pt-functions", errors: [], imageFile: "flare-pt-functions.webp" }),
-  drawnCase({ caseId: "pt-user-research", errors: [], imageFile: "flare-pt-user-research.webp" }),
+  drawnCase({
+    caseId: "pt-user-research",
+    errors: [swap("concluí", "")],
+    imageFile: "flare-pt-user-research.webp",
+  }),
   drawnCase({
     caseId: "pt-solar-energy",
     errors: [
@@ -100,6 +104,7 @@ const DRAWN: CheckCase[] = [
       swap("episódio", "episódido"),
       swap("acesso", "acceso"),
       swap("três", "trés"),
+      swap("concluí", ""),
     ],
     imageFile: "seedream-pt-user-research.webp",
   }),

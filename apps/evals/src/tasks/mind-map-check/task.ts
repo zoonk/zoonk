@@ -91,8 +91,21 @@ function readPerfectly({
   });
 }
 
-function toLabel(passed: boolean): string {
-  return passed ? "pass" : "fail";
+/** Production keeps a clean first drawing, redraws one with slips and drops one that fails. */
+function toLabel({
+  missing,
+  passed,
+  unknown,
+}: {
+  missing: readonly string[];
+  passed: boolean;
+  unknown: readonly string[];
+}): string {
+  if (!passed) {
+    return "fail";
+  }
+
+  return missing.length + unknown.length === 0 ? "clean" : "slips";
 }
 
 const scoreMindMapCheck: TaskScorer<MindMapCheckExpected> = ({ output, testCase }) => {
@@ -136,7 +149,7 @@ const scoreMindMapCheck: TaskScorer<MindMapCheckExpected> = ({ output, testCase 
       `Flagged right words: ${falseUnknown.map((word) => `'${word}'`).join(", ")}.`,
     falseMissing.length > 0 &&
       `Called present words missing: ${falseMissing.map((word) => `'${word}'`).join(", ")}.`,
-    `Expected ${toLabel(perfect.passed)}; got ${toLabel(verdict.passed)}.`,
+    `Expected ${toLabel(perfect)}; got ${toLabel(verdict)}.`,
   ]
     .filter((line) => typeof line === "string")
     .join(" ");
@@ -149,7 +162,7 @@ const scoreMindMapCheck: TaskScorer<MindMapCheckExpected> = ({ output, testCase 
         MAX_SCORE - POINTS_PER_MISSED_ERROR * missed - POINTS_PER_FALSE_ALARM * falseAlarms,
       ),
     }),
-    classification: { expected: toLabel(perfect.passed), predicted: toLabel(verdict.passed) },
+    classification: { expected: toLabel(perfect), predicted: toLabel(verdict) },
   };
 };
 
@@ -196,7 +209,8 @@ export const mindMapCheckTask: Task<MindMapCheckInput, MindMapCheckOutput, MindM
     reads: "Code decides whether a drawn map is redrawn, and the next drawing gets its corrections",
     reason:
       "A missed misspelling is learned as written; a false alarm pays for a redraw and can take the picture down",
-    waits: "Nobody: it reads a map already shown",
+    waits:
+      "Nobody for a chapter's map, which is already shown; a map someone asked for shows once its check is done",
   },
   score: scoreMindMapCheck,
   testCases: TEST_CASES,

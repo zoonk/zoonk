@@ -133,13 +133,14 @@ type MarkCase = {
  * eye corrects. Production's image model drew each picture on 16 Dec 2026, the planted ones from a
  * copy of the outline with single letters changed, and each was then read letter by letter at
  * nearly three times its size. A case lists what its picture letters: the model fixed some
- * planted words and got others wrong by itself ('Sano', 'Samb', 'porównuję', 'bül').
+ * planted words and got others wrong by itself ('Sano', 'Samb', 'porównuję', 'bül'). No model read
+ * 'Kazdą' as written (16 Dec 2026): that case stays as the failure it is.
  */
 const MARK_CASES: MarkCase[] = [
   {
     errors: [
       { right: "Maleńkie", shown: "Waleńkie", within: "1. Maleńkie cegiełki" },
-      { right: "cegiełka", shown: "cegiętka" },
+      { right: "cegiełka", shown: "cegięłka" },
       { right: "dla", shown: "dła" },
       { right: "Sam", shown: "Sano", within: "Sam atom jest za mały" },
     ],
