@@ -21,6 +21,7 @@ import { measureFrames } from "./content-frames.mts";
 import { readCraft } from "./craft-probe.mts";
 import { craftFindings } from "./craft.mts";
 import { type Shortcuts } from "./keys.mts";
+import { waitForNetworkIdle, watchNetwork } from "./network-quiet.mts";
 import { type PressRecord } from "./press-walk.mts";
 import {
   findOverflow,
@@ -42,7 +43,7 @@ import {
 import { readRoleFacts, roleFindings } from "./role-checks.mts";
 import { measureServerCpu } from "./server-cpu.mts";
 import { type WalkCoverage } from "./states.mts";
-import { LOAD_TIMEOUT_MS, NETWORK_IDLE_MS } from "./tap.mts";
+import { LOAD_TIMEOUT_MS } from "./tap.mts";
 import { type Scheme, type ViewportName } from "./viewports.mts";
 import {
   type PageWords,
@@ -113,10 +114,11 @@ export function slug(path: string): string {
 export async function warmUp(target: Target, path: string) {
   const context = await target.browser.newContext({ storageState: target.storageState });
   const page = await context.newPage();
+  const network = watchNetwork(page);
 
   try {
     await page.goto(new URL(path, target.baseUrl).toString(), { timeout: LOAD_TIMEOUT_MS });
-    await page.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_MS }).catch(() => null);
+    await waitForNetworkIdle(page, network);
   } finally {
     await context.close();
   }
@@ -181,7 +183,6 @@ export async function measureLoad(
     const from = Date.now();
     const url = new URL(path, target.baseUrl).toString();
     const response = await page.goto(url, { timeout: LOAD_TIMEOUT_MS, waitUntil: "load" });
-    await page.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_MS }).catch(() => null);
     const settled = await waitForQuiet(page, traffic);
     const window = { from, to: Date.now() };
     const mainThreadMs = (await readMainThreadMs(cdp)) - workBefore;

@@ -13,7 +13,7 @@ import {
 import { navigationFramesFolder } from "./navigation-frames.mts";
 import { isNextDev, readProbe } from "./probe.mts";
 import { pathOf, redactQuery } from "./requests.mts";
-import { LOAD_TIMEOUT_MS, NETWORK_IDLE_MS, revealLinkTo, tapTo } from "./tap.mts";
+import { LOAD_TIMEOUT_MS, revealLinkTo, tapTo } from "./tap.mts";
 import { type ViewportName } from "./viewports.mts";
 
 export type NavigationReport = NavigationMeasurement & {
@@ -252,7 +252,6 @@ export async function measureNavigations(
       waitUntil: "load",
     });
 
-    await page.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_MS }).catch(() => null);
     await waitForQuiet(page, traffic);
     const production = !(await page.evaluate(isNextDev));
 

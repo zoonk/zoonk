@@ -3,8 +3,9 @@ import { type AlignmentFinding } from "./alignment-capture.mts";
 import { readAlignment, webCapture } from "./alignment-probe.mts";
 import { WEB_TABLE } from "./alignment-table.mts";
 import { evaluateCapture } from "./alignment.mts";
+import { waitForNetworkIdle, watchNetwork } from "./network-quiet.mts";
 import { installPageHelpers } from "./page-helpers.mts";
-import { LOAD_TIMEOUT_MS, NETWORK_IDLE_MS } from "./tap.mts";
+import { LOAD_TIMEOUT_MS } from "./tap.mts";
 import { type Scheme, VIEWPORTS, type ViewportName } from "./viewports.mts";
 
 /**
@@ -101,8 +102,9 @@ export async function readWidths(
   try {
     await context.addInitScript(installPageHelpers);
     const page = await context.newPage();
+    const network = watchNetwork(page);
     const response = await page.goto(url, { timeout: LOAD_TIMEOUT_MS, waitUntil: "load" });
-    await page.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_MS }).catch(() => null);
+    await waitForNetworkIdle(page, network);
 
     // A mistyped path draws the not-found page, which passes: say so where the verdict is read.
     if (!response?.ok()) {

@@ -7,6 +7,7 @@ import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
+import { waitForNetworkIdle, watchNetwork } from "../verify/network-quiet.mts";
 
 export const MAIN = resolve(import.meta.dirname, "../../apps/main");
 const STILLS = join(MAIN, "public/marketing/stills");
@@ -29,6 +30,8 @@ const DARK_PLATE_SURFACE = ":root { --background: oklch(0.205 0.007 270); }";
 
 /** Time for a late font or picture after the network goes quiet. */
 const SETTLE_MS = 800;
+
+const CAPTURE_IDLE_MS = 30_000;
 
 /** How much of a still's content hash its file name carries. */
 const HASH_LENGTH = 8;
@@ -105,7 +108,13 @@ export async function openScreen({
   });
 
   const page = await context.newPage();
-  await page.goto(`${base}/${locale}/demo/${screen}`, { waitUntil: "networkidle" });
+  const network = watchNetwork(page);
+  const url = `${base}/${locale}/demo/${screen}`;
+  await page.goto(url);
+
+  if (!(await waitForNetworkIdle(page, network, { timeoutMs: CAPTURE_IDLE_MS }))) {
+    throw new Error(`${url} still had requests open after ${CAPTURE_IDLE_MS} ms`);
+  }
 
   // Next's development badge, should the script run against `pnpm dev`.
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
