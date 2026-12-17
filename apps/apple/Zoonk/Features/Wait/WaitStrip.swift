@@ -34,6 +34,9 @@ enum WaitEstimate {
 struct WaitStrip: View {
   let label: Text
   let seconds: Double
+  /// When the wait began: once its usual time has passed by the clock, no time is shown. The ring
+  /// only eases toward its end, so it alone would keep "about 1 min" up long after.
+  let since: Date
   /// The progress at a moment, from 0 to 1.
   let share: (Date) -> Double
 
@@ -74,7 +77,9 @@ struct WaitStrip: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
 
-          if let minutes = WaitEstimate.minutesLeft(seconds: seconds, share: shown) {
+          if context.date < since.addingTimeInterval(seconds),
+            let minutes = WaitEstimate.minutesLeft(seconds: seconds, share: shown)
+          {
             Text(
               "about \(studyDuration(minutes: minutes))", tableName: "Onboarding",
               comment: "How long is left of a short wait, such as about 2 min."

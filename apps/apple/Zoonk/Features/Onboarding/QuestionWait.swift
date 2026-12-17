@@ -42,7 +42,7 @@ struct SetupStrip<Extra: View>: View {
       let seconds = SetupWait.lessonOneSeconds(goalKind)
       let since = run.wait.runStartedAt ?? openedAt
 
-      WaitStrip(label: lessonLabel(phase), seconds: seconds) {
+      WaitStrip(label: lessonLabel(phase), seconds: seconds, since: since) {
         WaitEstimate.share(since: since, seconds: seconds, at: $0)
       }
     case .lessonReady(let lesson):
@@ -54,7 +54,7 @@ struct SetupStrip<Extra: View>: View {
 
       WaitStrip(
         label: phase == .notice ? noticeTitle ?? Text(Self.notice) : Text(Self.building),
-        seconds: seconds
+        seconds: seconds, since: run.wait.runStartedAt ?? openedAt
       ) {
         run.wait.shownShare(at: $0)
       }

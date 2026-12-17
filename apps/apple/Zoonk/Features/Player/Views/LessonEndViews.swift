@@ -780,7 +780,7 @@ private struct TriedInWaitLead: View {
           } else {
             let seconds = SetupWait.lessonOneSeconds(view.goal.kind)
 
-            WaitStrip(label: label(lesson), seconds: seconds) {
+            WaitStrip(label: label(lesson), seconds: seconds, since: openedAt) {
               WaitEstimate.share(since: openedAt, seconds: seconds, at: $0)
             }
           }
@@ -1014,6 +1014,8 @@ struct FirstLessonWaitView: View {
   let holding: WaitHolding?
   let write: () -> Void
 
+  @State private var openedAt = Date.now
+
   var body: some View {
     WaitScreen(
       except: except, tried: goalID.map { .wait(goalId: $0) } ?? .entry,
@@ -1027,7 +1029,8 @@ struct FirstLessonWaitView: View {
           StoppedStrip(failure: .generation, retry: write)
         } else {
           WaitStrip(
-            label: Text(Self.writing), seconds: GenerationWait.usualSeconds(progress.kind)
+            label: Text(Self.writing), seconds: GenerationWait.usualSeconds(progress.kind),
+            since: progress.runStartedAt ?? openedAt
           ) {
             progress.shownShare(at: $0)
           }
