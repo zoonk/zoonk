@@ -14,6 +14,7 @@ import com.zoonk.android.feature.session.LessonLimitAction
 import com.zoonk.android.feature.session.NextLevel
 import com.zoonk.android.feature.session.OpeningWaitLine
 import com.zoonk.android.feature.session.PathStop
+import com.zoonk.android.feature.session.PracticeInsteadButton
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.WaitState
 import com.zoonk.android.feature.session.isLong
@@ -70,7 +71,7 @@ internal fun TodayActionBar(
     noteRoom: BarNoteRoom,
 ) {
     val action = model.action ?: return
-    val wait = rememberWaitState(viewModel.pending == TodayTap.Next)
+    val wait = rememberWaitState(viewModel.pending == TodayTap.Next || viewModel.pending == TodayTap.PracticeInstead)
     val failure = failure(viewModel.failed)
 
     BottomBar(
@@ -122,7 +123,7 @@ internal fun TodayActionBar(
 @StringRes
 private fun failure(tap: TodayTap?): Int? =
     when (tap) {
-        TodayTap.Next -> R.string.today_open_failed
+        TodayTap.Next, TodayTap.PracticeInstead -> R.string.today_open_failed
         TodayTap.Prepare, TodayTap.KeepGoing -> R.string.today_save_failed
         is TodayTap.Stop, is TodayTap.Mission, null -> null
     }
@@ -146,10 +147,17 @@ private fun StartActions(
     val busy = viewModel.pending == TodayTap.Next
     val failed = viewModel.failed == TodayTap.Next
     val waiting = skipping || (viewModel.pending != null && !busy)
-    // A long task can be skipped here, and so can any stop that wouldn't start, so nothing holds the learner up.
     TaskActions(
         back =
-            if (stop.canSkip && (stop.kind.isLong || failed)) {
+            if (stop.practiceKey != null) {
+                {
+                    PracticeInsteadButton(
+                        busy = viewModel.pending == TodayTap.PracticeInstead,
+                        enabled = !skipping && viewModel.pending == null,
+                        onClick = { actions.start(stop, TodayTap.PracticeInstead) },
+                    )
+                }
+            } else if (stop.canSkip && (stop.kind.isLong || failed)) {
                 {
                     OutlinedButton(onClick = { actions.skip(stop) }, busy = skipping, enabled = viewModel.pending == null) {
                         Text(stringResource(R.string.today_skip))

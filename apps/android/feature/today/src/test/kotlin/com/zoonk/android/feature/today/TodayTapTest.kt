@@ -111,6 +111,28 @@ class TodayTapTest {
         }
 
     @Test
+    fun practicingInsteadStartsThePracticeForTheSameUnit() =
+        runTest(dispatcher) {
+            val language = TodayModel(todayRead("mid-block", "next" to goalNextJson("call-closes-the-unit")))
+            val call =
+                language.study!!
+                    .block.stops
+                    .last()
+            val viewModel = today()
+
+            viewModel.start(language, call, TodayTap.PracticeInstead)
+            viewModel.start(language, call, TodayTap.Next)
+            advanceUntilIdle()
+
+            assertEquals(
+                "practice:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f510b",
+                api.starts
+                    .single()
+                    .second.stopKey,
+            )
+        }
+
+    @Test
     fun openingAnUnstartedPaperGoesToItsIntroWithoutSendingStart() =
         runTest(dispatcher) {
             val viewModel = today()
