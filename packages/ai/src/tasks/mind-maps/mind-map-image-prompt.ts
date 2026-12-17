@@ -1,7 +1,7 @@
 import { type MindMapStructure, getMindMapHeadings } from "./mind-map-schema";
 
 /** Every map stores it: bump it when new maps would look different. */
-export const MIND_MAP_STYLE_VERSION = 2;
+export const MIND_MAP_STYLE_VERSION = 3;
 
 /** One color per branch, in order, the same on every map. */
 const BRANCH_COLORS = ["purple", "orange", "blue", "green", "golden yellow", "pink"] as const;
@@ -17,9 +17,41 @@ function quoteList(points: readonly string[]): string {
   return points.map((point) => `"• ${point}"`).join(" ");
 }
 
-function describeBranch(branch: MindMapStructure["branches"][number], index: number): string {
+const ROWS_BY_BRANCHES_ON_A_SIDE: readonly (readonly string[])[] = [
+  [],
+  ["middle"],
+  ["top", "bottom"],
+  ["top", "middle", "bottom"],
+];
+
+/**
+ * A mind map is read clockwise from the top right: the first half of the branches runs down the
+ * right side and the rest runs up the left.
+ */
+function listBranchPlaces(count: number): string[] {
+  const right = Math.ceil(count / 2);
+  const rightRows = ROWS_BY_BRANCHES_ON_A_SIDE[right] ?? [];
+  const leftRows = ROWS_BY_BRANCHES_ON_A_SIDE[count - right] ?? [];
+
   return [
-    `${index + 1}. Label (${BRANCH_COLORS[index] ?? "teal"}): "${index + 1}. ${branch.title}"`,
+    ...rightRows.map((row) => `${row} right`),
+    ...leftRows.toReversed().map((row) => `${row} left`),
+  ];
+}
+
+function describeBranch({
+  branch,
+  index,
+  place,
+}: {
+  branch: MindMapStructure["branches"][number];
+  index: number;
+  place: string | undefined;
+}): string {
+  const where = place ? `, at the ${place} of the center` : "";
+
+  return [
+    `${index + 1}. Label (${BRANCH_COLORS[index] ?? "teal"})${where}: "${index + 1}. ${branch.title}"`,
     `   Sentence: "${branch.explanation}"`,
     `   Bullets: ${quoteList(branch.points)}`,
     `   Small sketch beside it (draw it, never write these words): ${branch.drawing}`,
@@ -48,7 +80,11 @@ export function formatMindMapImageContent({
   structure: MindMapStructure;
 }): string {
   const headings = getMindMapHeadings(language);
-  const branches = structure.branches.map((branch, index) => describeBranch(branch, index));
+  const places = listBranchPlaces(structure.branches.length);
+
+  const branches = structure.branches.map((branch, index) =>
+    describeBranch({ branch, index, place: places[index] }),
+  );
 
   const fixes =
     corrections.length > 0
@@ -59,10 +95,10 @@ export function formatMindMapImageContent({
 
 TOP CENTER: a small green rounded label "${headings.centralIdea}" and under it, in small print: "${structure.centralIdea}"
 
-AROUND THE CENTER: ${structure.branches.length} numbered branches spread evenly, each a rounded label box outlined in its own color and joined to the center cloud by a curved line of that color. Under each label: its sentence in small print, then a dashed rounded box in the same color with its bullets.
+AROUND THE CENTER: ${structure.branches.length} numbered branches read clockwise like a clock face: number 1 at the top right, the next ones down the right side, then up the left side. Each is a rounded label box outlined in its own color and joined to the center cloud by a curved line of that color. Under each label: its sentence in small print, then a dashed rounded box in the same color with its bullets.
 ${branches.join("\n")}
 ${describeComparison(structure.comparison)}
-BOTTOM: a long rounded box with a small lightbulb sketch on its left and the text "${headings.summary}: ${structure.summary}"
+BOTTOM: a long rounded box with a small lightbulb sketch on its left and the text "${headings.summary}: ${structure.summary}". Under it, along the image's bottom edge, a strip of plain white as tall as a line of small print stays empty.
 ${fixes}`;
 }
 

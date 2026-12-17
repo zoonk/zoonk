@@ -51,7 +51,9 @@ export const PATH_PLAN: PlanPathView = {
   steering: {
     difficultyBias: "standard",
     lessonsStudied: 0,
-    practiceBias: "balanced",
+    mocks: null,
+    practice: { amount: "usual", until: null },
+    review: { off: false, until: null },
     skippedActivities: [],
   },
   tools: [],

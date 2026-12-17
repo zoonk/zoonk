@@ -5,6 +5,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.api.models.MockLeftOut
@@ -65,10 +66,19 @@ internal fun mockOptionName(
 }
 
 @Composable
-internal fun mockOptionQuestions(option: MockOption): String? {
-    val count = option.questions
-    if (count <= 0) return null
-    return pluralStringResource(R.plurals.exam_questions, count.toInt(), count.toInt())
+internal fun mockOptionDay(
+    option: MockOption,
+    severalDays: Boolean,
+): String? {
+    val partial = option.kind == MockOption.Kind.OBJECTIVE || option.kind == MockOption.Kind.WRITTEN
+    return if (severalDays && partial) stringResource(R.string.mock_chooser_day, (option.day ?: 1).toInt()) else null
+}
+
+@Composable
+internal fun mockOptionSize(option: MockOption): String {
+    val count = option.questions.toInt()
+    val questions = if (count > 0) pluralStringResource(R.plurals.exam_questions, count, count) else null
+    return factsLine(questions, minutesText(option.minutes))
 }
 
 private const val SECONDS_PER_MINUTE = 60L

@@ -40,6 +40,16 @@ const mockOptionSchema = mockShapeSchema
           "The exam day's sections it sits, by the notice's names (Listening, Reading), when it leaves one out that isn't a written part (IELTS's Speaking). Null when it sits every such section, and for a subject's mock",
       }),
     estimatedMinutes: estimatedMinutesSchema,
+    lastPercent: z
+      .number()
+      .int()
+      .min(0)
+      .max(100)
+      .optional()
+      .meta({
+        description:
+          "How the learner last did on it, from its latest sitting among the goal's 20 latest mocks: a percent of its points, or of its questions where the exam isn't scored in points. Absent before the first, and for a mock of written parts alone, whose grade comes outside its result",
+      }),
     leftOut: mockLeftOutSchema,
     minutes: z
       .number()

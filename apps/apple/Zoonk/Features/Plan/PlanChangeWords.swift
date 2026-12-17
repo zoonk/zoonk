@@ -16,21 +16,32 @@ struct PlanChangeOperation: Decodable, Equatable, Sendable {
     let choice: BaseChoice
   }
 
+  /// A full mock exam the learner dated; `day` is the exam's own, nil for a one-day exam.
+  struct MockTurn: Decodable, Hashable, Sendable {
+    let day: Int?
+    let from: String
+  }
+
   let kind: String
   var activities: [String]?
+  /// `off`, `less`, `usual` or `more`.
+  var amount: String?
   var aim: String?
   var audience: String?
   var anchorLessonId: String?
   var areas: [String]?
-  /// `easier`, `standard`, `harder`, `moreExplanation`, `balanced` or `morePractice`.
+  /// `easier`, `standard` or `harder`.
   var bias: String?
   var cadence: String?
   var choices: [BaseChoiceEntry]?
   var estimated: Bool?
   /// `conversation` or `balanced`.
   var focus: String?
+  /// The days of the dated mock exams a change takes out.
+  var froms: [String]?
   var fullCourse: Bool?
   var group: String?
+  var off: Bool?
   var parts: [Part]?
   var skillIds: [String]?
   var skills: [Skill]?
@@ -38,15 +49,19 @@ struct PlanChangeOperation: Decodable, Equatable, Sendable {
   var start: String?
   var subjects: [String]?
   var targetDate: String?
+  var turns: [MockTurn]?
+  /// The last day a practice or review choice holds; nil while it holds until changed.
+  var until: String?
 }
 
 /// Main's `useChangeWords`: a proposed change asks a question in the learner's words, once applied
 /// it says what it did. What it moves is never said here: that's `PlanEffectDiff`.
 enum PlanChangeWords {
-  /// What a card shows: its title, and at most one sentence under it.
+  /// What a card shows: its title, and under it the proposal's reason or a line for each change a
+  /// mixed one holds.
   struct Words: Equatable {
     let title: String
-    let why: String?
+    var why: [String] = []
   }
 
   static func words(
@@ -54,7 +69,7 @@ enum PlanChangeWords {
     reason: String?, effect: PlanEffect?, lessonsKnown: Int = 0
   ) -> Words {
     if let system = systemSentence(kind: kind, effect: effect, lessonsKnown: lessonsKnown) {
-      return Words(title: system, why: nil)
+      return Words(title: system)
     }
 
     let first = operations.first
@@ -63,8 +78,7 @@ enum PlanChangeWords {
       let skills = planTopicList((first?.skills ?? []).map(\.name))
       return Words(
         title: String(
-          localized: "For your new level, these come first: \(skills).", table: "Plan"),
-        why: nil)
+          localized: "For your new level, these come first: \(skills).", table: "Plan"))
     }
 
     if source == "focusTest", first?.kind == "focusAreas", let areas = first?.areas,
@@ -77,8 +91,7 @@ enum PlanChangeWords {
           table: "Plan",
           comment:
             "{subjects} lists exam subjects: the Focus test found the learner should study them before the others."
-        ),
-        why: nil)
+        ))
     }
 
     if ["proposed", "declined", "replaced"].contains(status) {
@@ -88,15 +101,7 @@ enum PlanChangeWords {
     return Words(
       title: operations.isEmpty
         ? String(localized: "Your plan changed.", table: "Plan", comment: "A plan change, applied")
-        : statements(operations),
-      why: nil)
-  }
-
-  private static var balancedPractice: String {
-    let practice = String(
-      localized: "Practice", table: "Plan",
-      comment: "[noun] Name of an exam plan's practice phase")
-    return [practice, LanguageFocus.balanced.name].joinedFacts()
+        : statements(operations))
   }
 
   /// Each operation's applied statement, one after the other.
@@ -107,19 +112,23 @@ enum PlanChangeWords {
   private static func asked(operations: [PlanChangeOperation], reason: String?)
     -> Words
   {
+    let reasons = [reason].compactMap(\.self)
+
     if let around = estimatedDateQuestion(operations) {
-      return Words(title: around, why: reason)
+      return Words(title: around, why: reasons)
     }
 
     if let only = operations.first, operations.count == 1, let own = question(only) {
-      return Words(title: own, why: reason)
+      return Words(title: own, why: reasons)
     }
 
     return Words(
       title: String(
         localized: "Change your plan?", table: "Plan",
         comment: "Title of a plan change that makes several changes at once"),
-      why: reason ?? (operations.isEmpty ? nil : statements(operations)))
+      // The card draws the mock exams it dates as rows.
+      why: reason == nil
+        ? operations.filter { $0.kind != "addMockTurns" }.map { statement($0) } : reasons)
   }
 
   /// Main's `useEstimatedDateQuestion`: a notice that gives only a likely date asks about that
@@ -176,7 +185,8 @@ enum PlanChangeWords {
 
   /// Nil when the operation has no question of its own.
   static func question(_ operation: PlanChangeOperation) -> String? {
-    areaQuestion(operation) ?? dateQuestion(operation) ?? lessonsQuestion(operation)
+    areaQuestion(operation) ?? dateQuestion(operation) ?? studyQuestion(operation)
+      ?? lessonsQuestion(operation)
   }
 
   private static func subjects(_ operation: PlanChangeOperation) -> String {
@@ -254,6 +264,120 @@ enum PlanChangeWords {
     }
   }
 
+  /// What comes between lessons: practice, the daily review and mock exams.
+  private static func studyQuestion(_ operation: PlanChangeOperation) -> String? {
+    switch operation.kind {
+    case "setPractice":
+      return practiceQuestion(operation)
+    case "setReview":
+      return reviewQuestion(operation)
+    case "setMockCadence":
+      switch operation.cadence {
+      case "weekly":
+        return String(
+          localized: "A mock exam every week?", table: "Plan",
+          comment: "Asks to take a mock exam once a week")
+      case "off":
+        return String(
+          localized: "No mock exams on their own?", table: "Plan",
+          comment:
+            "Asks to stop mock exams from coming up by themselves between lessons; the learner can still take one"
+        )
+      default:
+        return String(
+          localized: "Mock exams at the usual pace?", table: "Plan",
+          comment: "Asks to go back to mock exams coming up as often as usual")
+      }
+    case "addMockTurns":
+      return String(
+        localized: "Full mock exam: \(mockDates(operation))?", table: "Plan",
+        comment:
+          "Asks to add a full mock exam on each of these days; the argument lists days that start with the weekday, like \"Thursday, December 17 and Friday, December 18\"; keep the colon, so no preposition has to agree with each day"
+      )
+    case "removeMockTurns":
+      return String(
+        localized: "No full mock exam: \(mockDates(operation))?", table: "Plan",
+        comment:
+          "Asks whether to take out the full mock exams the learner had planned for these days; the argument lists days that start with the weekday, like \"Thursday, December 17 and Friday, December 18\"; keep the colon, so no preposition has to agree with each day"
+      )
+    default:
+      return nil
+    }
+  }
+
+  private static func practiceQuestion(_ operation: PlanChangeOperation) -> String {
+    switch (operation.amount, untilDate(operation)) {
+    case ("off", let date?):
+      String(
+        localized: "Take practice out of your plan until \(date)?", table: "Plan",
+        comment:
+          "Asks to leave out the practice after lessons through a day, such as \"December 17\"")
+    case ("off", nil):
+      String(
+        localized: "Take practice out of your plan?", table: "Plan",
+        comment: "Asks to leave out the practice after lessons")
+    case ("less", let date?):
+      String(
+        localized: "Practice half as often until \(date)?", table: "Plan",
+        comment:
+          "Asks to practice half as often, after every second set of lessons, through a day such as \"December 17\""
+      )
+    case ("less", nil):
+      String(
+        localized: "Practice half as often?", table: "Plan",
+        comment: "Asks to practice half as often: after every second set of lessons")
+    case ("more", let date?):
+      String(
+        localized: "Longer practice after your lessons until \(date)?", table: "Plan",
+        comment:
+          "Asks for more practice questions after each set of lessons, through a day such as \"December 17\""
+      )
+    case ("more", nil):
+      String(
+        localized: "Longer practice after your lessons?", table: "Plan",
+        comment: "Asks for more practice questions after each set of lessons")
+    case (_, let date?):
+      String(
+        localized: "Back to the usual practice until \(date)?", table: "Plan",
+        comment:
+          "Asks to go back to the usual practice after lessons through a day such as \"December 17\""
+      )
+    default:
+      String(
+        localized: "Back to the usual practice?", table: "Plan",
+        comment: "Asks to go back to the usual practice after lessons")
+    }
+  }
+
+  private static func reviewQuestion(_ operation: PlanChangeOperation) -> String {
+    guard operation.off == true else {
+      return String(
+        localized: "Bring back your daily review?", table: "Plan",
+        comment: "Asks to have the day's review again")
+    }
+
+    return untilDate(operation).map { date in
+      String(
+        localized: "Pause your daily review until \(date)?", table: "Plan",
+        comment: "Asks to leave out the day's review through a day such as \"December 17\"")
+    }
+      ?? String(
+        localized: "Pause your daily review?", table: "Plan",
+        comment: "Asks to leave out the day's review")
+  }
+
+  private static func untilDate(_ operation: PlanChangeOperation) -> String? {
+    operation.until.map { PlanDate.format($0, .sentence, today: PlanDate.today()) }
+  }
+
+  /// The days a change dates or takes out. Learners date a mock by its weekday, and a move names
+  /// two days in one sentence.
+  private static func mockDates(_ operation: PlanChangeOperation) -> String {
+    (operation.froms ?? (operation.turns ?? []).map(\.from))
+      .map { PlanDate.format($0, .sentence, today: PlanDate.today(), weekday: true) }
+      .formatted(.list(type: .and))
+  }
+
   private static func lessonsQuestion(_ operation: PlanChangeOperation) -> String? {
     switch operation.kind {
     case "skipActivities":
@@ -268,12 +392,6 @@ enum PlanChangeWords {
       return String(
         localized: "Bring \(activities) back to your lessons?", table: "Plan",
         comment: "Asks to bring practice activities back to the lessons, such as Listening")
-    case "setPracticeBias":
-      if operation.bias == "balanced" { return balancedPractice }
-      return operation.bias == "morePractice"
-        ? String(localized: "More practice?", table: "Plan", comment: "Asks for more practice")
-        : String(
-          localized: "More explanation?", table: "Plan", comment: "Asks for more explanation")
     case "setDifficultyBias":
       switch operation.bias {
       case "harder":
@@ -385,15 +503,24 @@ enum PlanChangeWords {
         localized:
           "\((operation.activities ?? []).map(planActivityName).formatted(.list(type: .and))) back in your lessons.",
         table: "Plan", comment: "Says practice activities are back in the lessons")
-    case "setPracticeBias":
-      if operation.bias == "balanced" { return balancedPractice }
-      return operation.bias == "morePractice"
-        ? String(
-          localized: "More practice from now on.", table: "Plan",
-          comment: "Says the lessons have more practice")
-        : String(
-          localized: "More explanation from now on.", table: "Plan",
-          comment: "Says the lessons have more explanation")
+    case "setPractice":
+      return practiceStatement(operation)
+    case "setReview":
+      return reviewStatement(operation)
+    case "setMockCadence":
+      return mockCadenceStatement(operation)
+    case "addMockTurns":
+      return String(
+        localized: "Full mock exam: \(mockDates(operation)).", table: "Plan",
+        comment:
+          "Says a full mock exam comes on each of these days; the argument lists days that start with the weekday, like \"Thursday, December 17 and Friday, December 18\"; keep the colon, so no preposition has to agree with each day"
+      )
+    case "removeMockTurns":
+      return String(
+        localized: "No full mock exam: \(mockDates(operation)).", table: "Plan",
+        comment:
+          "Says the full mock exams the learner had planned for these days are no longer in the plan; the argument lists days that start with the weekday, like \"Thursday, December 17 and Friday, December 18\"; keep the colon, so no preposition has to agree with each day"
+      )
     case "setDifficultyBias":
       switch operation.bias {
       case "harder":
@@ -438,6 +565,83 @@ enum PlanChangeWords {
     default:
       return String(
         localized: "Your plan changed.", table: "Plan", comment: "A plan change, applied")
+    }
+  }
+
+  private static func practiceStatement(_ operation: PlanChangeOperation) -> String {
+    switch (operation.amount, untilDate(operation)) {
+    case ("off", let date?):
+      String(
+        localized: "No practice after your lessons until \(date).", table: "Plan",
+        comment: "Says no practice follows the lessons through a day such as \"December 17\"")
+    case ("off", nil):
+      String(
+        localized: "No practice after your lessons.", table: "Plan",
+        comment: "Says no practice follows the lessons")
+    case ("less", let date?):
+      String(
+        localized: "Practice half as often until \(date).", table: "Plan",
+        comment:
+          "Says practice follows every second set of lessons through a day such as \"December 17\"")
+    case ("less", nil):
+      String(
+        localized: "Practice half as often.", table: "Plan",
+        comment: "Says practice follows every second set of lessons")
+    case ("more", let date?):
+      String(
+        localized: "Longer practice after your lessons until \(date).", table: "Plan",
+        comment:
+          "Says each set of lessons ends with more practice questions through a day such as \"December 17\""
+      )
+    case ("more", nil):
+      String(
+        localized: "Longer practice after your lessons.", table: "Plan",
+        comment: "Says each set of lessons ends with more practice questions")
+    case (_, let date?):
+      String(
+        localized: "The usual practice after your lessons until \(date).", table: "Plan",
+        comment:
+          "Says the practice after lessons is the usual one through a day such as \"December 17\"")
+    default:
+      String(
+        localized: "The usual practice after your lessons.", table: "Plan",
+        comment: "Says the practice after each set of lessons is back to the usual")
+    }
+  }
+
+  private static func reviewStatement(_ operation: PlanChangeOperation) -> String {
+    guard operation.off == true else {
+      return String(
+        localized: "Your daily review is back.", table: "Plan",
+        comment: "Says the day's review comes again")
+    }
+
+    return untilDate(operation).map { date in
+      String(
+        localized: "Your daily review is paused until \(date).", table: "Plan",
+        comment: "Says the day's review is left out through a day such as \"December 17\"")
+    }
+      ?? String(
+        localized: "Your daily review is paused.", table: "Plan",
+        comment: "Says the day's review is left out")
+  }
+
+  private static func mockCadenceStatement(_ operation: PlanChangeOperation) -> String {
+    switch operation.cadence {
+    case "weekly":
+      String(
+        localized: "A mock exam every week.", table: "Plan",
+        comment: "Says a mock exam comes once a week")
+    case "off":
+      String(
+        localized: "No mock exams on their own.", table: "Plan",
+        comment:
+          "Says mock exams no longer come up by themselves between lessons; the learner can still take one"
+      )
+    default:
+      String(
+        localized: "Mock exams at the usual pace.", table: "Plan",
+        comment: "Says mock exams come up as often as usual")
     }
   }
 

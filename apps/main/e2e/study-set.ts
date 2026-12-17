@@ -284,6 +284,16 @@ export async function seedPracticeStop(goalId: string) {
   ]);
 }
 
+/** A full mock exam the learner asked for today. */
+export async function seedDatedMock(goalId: string) {
+  const from = utcDay(0).toISOString().slice(0, "YYYY-MM-DD".length);
+
+  await prisma.plan.update({
+    data: { settings: { mocks: { turns: [{ day: null, from, id: randomUUID() }] } } },
+    where: { goalId },
+  });
+}
+
 export async function seedMockStop(goalId: string) {
   return prisma.goalSet.create({
     data: {

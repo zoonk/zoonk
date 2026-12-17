@@ -4,13 +4,13 @@ import {
   type MemoryInsightAnswerInput,
   type MemoryInsightView,
 } from "@zoonk/core/memory/memory-contract";
-import { type GoalStop } from "@zoonk/core/sets/set-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { createContext, use } from "react";
 import { type StopOpen } from "../_components/stop-row";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type MissionLinks } from "../missions/mission-links";
 import { type LessonReadiness } from "../session/session-types";
+import { type ShownStop } from "../session/set-stops";
 import { type NextCourse, type NextLevel } from "../session/story/story-next-level";
 
 /** The change an exam choice made to the plan, as far as Today needs it to undo it. */
@@ -20,9 +20,6 @@ export type ExamChoiceChange = { canUndo: boolean; id: string };
  * Each action resolves to whether it worked, or what it saved. One that stops because the learner
  * left (another page or goal) resolves true: it has nothing to report, even when they come back.
  */
-/** A stop of the set Today shows, with that set's id, which starting or skipping it sends. */
-type ShownStop = { setId: string; stop: GoalStop };
-
 export type TodayActions = {
   /** Starts the next level of a finished goal and opens it. */
   acceptNextLevel: (offer: NextLevel) => Promise<boolean>;

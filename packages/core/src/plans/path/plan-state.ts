@@ -17,7 +17,9 @@ const PLAN_PHASE_KINDS = [
   "afterExam",
 ] as const;
 
-export const PRACTICE_BIASES = ["moreExplanation", "balanced", "morePractice"] as const;
+/** How much practice closes a set: none, every second set, every set, or every set at ten questions. */
+export const PRACTICE_AMOUNTS = ["off", "less", "usual", "more"] as const;
+export const MOCK_CADENCES = ["usual", "weekly", "off"] as const;
 export const DIFFICULTY_BIASES = ["easier", "standard", "harder"] as const;
 export const AREA_STARTS = ["pastBasics", "basics"] as const;
 export const WRITTEN_CADENCES = ["weekly", "biweekly", "finalWeeks"] as const;
@@ -25,7 +27,8 @@ export const WRITTEN_CADENCES = ["weekly", "biweekly", "finalWeeks"] as const;
 export const BASE_CHOICES = ["deep", "essential", "quick", "skip"] as const;
 
 export type BaseChoice = (typeof BASE_CHOICES)[number];
-export type PracticeBias = (typeof PRACTICE_BIASES)[number];
+export type PracticeAmount = (typeof PRACTICE_AMOUNTS)[number];
+export type MockCadence = (typeof MOCK_CADENCES)[number];
 export type DifficultyBias = (typeof DIFFICULTY_BIASES)[number];
 export type WrittenCadence = (typeof WRITTEN_CADENCES)[number];
 const isoDateSchema = z.iso.date();
@@ -104,6 +107,34 @@ export const toolChoiceSchema = z.object({
   system: z.enum(TOOL_SYSTEMS).nullable().default(null),
 });
 
+/** `until` is the last local day the choice holds; null keeps it until the learner changes it. */
+const practiceSchema = z.object({
+  amount: z.enum(PRACTICE_AMOUNTS).default("usual"),
+  until: isoDateSchema.nullable().default(null),
+});
+
+const reviewSchema = z.object({
+  off: z.boolean().default(false),
+  until: isoDateSchema.nullable().default(null),
+});
+
+/**
+ * A mock the learner asked for from a day they named: due from `from`, on the paper's `day`. Its
+ * sitting's block once started, with the lesson sets studied by then, which mock spacing counts.
+ */
+const mockTurnSchema = z.object({
+  afterSets: z.int().nonnegative().optional(),
+  blockId: z.string().optional(),
+  day: z.int().positive().nullable(),
+  from: isoDateSchema,
+  id: z.string(),
+});
+
+const mocksSchema = z.object({
+  cadence: z.enum(MOCK_CADENCES).default("usual"),
+  turns: z.array(mockTurnSchema).default([]),
+});
+
 const baseChoiceSchema = z.object({
   choice: z.enum(BASE_CHOICES).exclude(["essential"]),
   skillId: z.string(),
@@ -129,10 +160,12 @@ const planSettingsSchema = z.object({
   fullCourse: z.boolean().default(false),
   lessonRedos: z.array(lessonRedoSchema).optional(),
   mockReplan: z.object({ applied: z.boolean(), mockId: z.string() }).optional(),
+  mocks: mocksSchema.prefault({}),
   noticeDate: isoDateSchema.nullable().default(null),
   pastBasicsAreas: z.array(z.string()).default([]),
-  practiceBias: z.enum(PRACTICE_BIASES).default("balanced"),
+  practice: practiceSchema.prefault({}),
   reducedAreas: z.array(z.string()).default([]),
+  review: reviewSchema.prefault({}),
   skippedActivities: z.array(z.enum(LANGUAGE_ACTIVITY_TYPES)).default([]),
   skippedAreas: z.array(z.string()).default([]),
   /**
@@ -162,6 +195,7 @@ export type LessonRedo = z.infer<typeof lessonRedoSchema>;
 export type FocusPart = z.infer<typeof focusPartSchema>;
 export type PlanToolChoice = z.infer<typeof toolChoiceSchema>;
 export type StoredBaseChoice = z.infer<typeof baseChoiceSchema>;
+export type MockTurn = z.infer<typeof mockTurnSchema>;
 
 export const planStateSchema = z.object({
   goal: z.object({

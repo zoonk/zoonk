@@ -79,7 +79,7 @@ class TodayViewModel(
         stop: SetStop,
         tap: TodayTap,
     ) {
-        val next = model.set ?: return
+        val next = model.read.next
         if (pending != null) return
         val lesson = model.writtenLesson(stop)
         val destination =
@@ -91,7 +91,7 @@ class TodayViewModel(
                 lesson != null -> {
                     AppRoute.Lesson(
                         lesson,
-                        stop = AppRoute.Lesson.Stop(model.goalId.toString(), next.set.id.toString(), stop.key),
+                        stop = AppRoute.Lesson.Stop(model.goalId.toString(), next.ref(model.goalId, stop).setId.toString(), stop.key),
                     )
                 }
 
@@ -107,8 +107,8 @@ class TodayViewModel(
         model: TodayModel,
         stop: StopRef,
     ) {
-        val next = model.set
-        val shown = next?.rows?.firstOrNull { next.ref(model.goalId, it) == stop }
+        val next = model.read.next
+        val shown = next.rows.firstOrNull { next.ref(model.goalId, it) == stop }
         val tap = TodayTap.Mission(stop.key)
         if (shown != null) start(model, shown, tap) else open(model.read, tap, stop)
     }

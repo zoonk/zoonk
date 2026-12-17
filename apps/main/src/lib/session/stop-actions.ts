@@ -115,7 +115,7 @@ export async function prepareGoalNextAction({
   }
 
   return response.status === ACCEPTED
-    ? { status: "preparing", writing: true }
+    ? { datedMock: null, status: "preparing", writing: true }
     : (goalNextSchema.safeParse(response.json).data ?? null);
 }
 

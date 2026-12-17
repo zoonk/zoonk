@@ -12,6 +12,7 @@ import { applyStudyOperation, isStudyOperation } from "./study-operations";
 
 export type PlanOperationError =
   | "audienceChangeUnavailable"
+  | "badMockDay"
   | "badMove"
   | "baseChoiceClosed"
   | "extraUnavailable"
@@ -22,6 +23,9 @@ export type PlanOperationError =
   | "notLanguage"
   | "nothingLeft"
   | "pastDate"
+  | "plusRequired"
+  | "tooCloseToExam"
+  | "tooManyMocks"
   | "unfundedMove"
   | "unknownArea";
 

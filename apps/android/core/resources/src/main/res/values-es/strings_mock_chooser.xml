@@ -6,11 +6,11 @@
   "mock_chooser_both_tests": "97e4928f6b72953b85b8d74bd09923e0d295a07d256fd43bc35beca3caf47f70",
   "mock_chooser_day": "b9992d4c90acd9e43bcfdd06258b5bd8742e6748510727923ce6d989b36bd094",
   "mock_chooser_day_without": "588b35bf9ea0138ba23407e2e71a627ec5cfdf2490037a3d7978963cbe217f2e",
-  "mock_chooser_exam_tests": "5cd257c60a204bf6fab63fcf6496baa0e845005184ca5daaf7ae4ffe1cacd749",
   "mock_chooser_failed": "a918b7f43d29a87dd716fcb9e6fe214d08822cbf918924639a250df5b2badd2e",
   "mock_chooser_full_exam": "5e4e5a0d4704e7dfbf6c3cf12bb311e6267956926e88cfc6fde9cb501d62ac9a",
   "mock_chooser_full_exam_without": "9b94f1c7291c3d1e85d44c2727ab75a44f6ae121b116dd89ce03a6df1019ef20",
   "mock_chooser_last_mock": "891cd274ee03dc3675921d13a62271cba3b7a16a9ed2b91f0545b89614b3db5c",
+  "mock_chooser_last_result": "3a79a74687ad35b6d7ae8bc1d5b958ee940effe522b3885eb3ee509b17bc92b6",
   "mock_chooser_one_subject": "7a32d5dafda1a1dae2d31075aab2e60e8066856c8f2faaab2336934bf80d7a81",
   "mock_chooser_start": "c1f87f1be888a3c40b1bd8ab7bf91c09639baa563d65041f7d854d1fdebd0ea7",
   "mock_chooser_the_exam": "ed675343269a8d5188b4f851c5c3ce94961c626bd81f4fc54836db6ba671f884"
@@ -24,11 +24,6 @@
     <!-- The group of options that take all or part of the exam, above mock_chooser_one_subject. -->
     <string name="mock_chooser_the_exam">El examen</string>
     <!-- Over the options of an exam made of several tests, such as an objective test in the morning and a written one in the afternoon. -->
-    <plurals name="mock_chooser_exam_tests">
-        <item quantity="one">Tu examen tiene %d prueba</item>
-        <item quantity="many">Tu examen tiene %d pruebas</item>
-        <item quantity="other">Tu examen tiene %d pruebas</item>
-    </plurals>
     <!-- The option that takes both tests of an exam of two tests. -->
     <string name="mock_chooser_both_tests">Ambas pruebas</string>
     <!-- The option that takes every test of an exam of several tests. %1$d is how many. -->
@@ -46,4 +41,5 @@
     <string name="mock_chooser_full_exam_without">El examen completo, sin %1$s</string>
     <string name="mock_chooser_failed">No pudimos empezar el simulacro. Inténtalo de nuevo.</string>
     <string name="mock_chooser_last_mock">Tu último simulacro de examen</string>
+    <string name="mock_chooser_last_result">Último resultado</string>
 </resources>

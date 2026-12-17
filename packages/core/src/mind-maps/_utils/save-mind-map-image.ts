@@ -1,8 +1,8 @@
 import "server-only";
 import { getPrivateImageFolder } from "@zoonk/utils/user-blobs";
 import sharp from "sharp";
-import { optimizeImage } from "../../images/optimize-image";
 import { uploadImage } from "../../images/upload-image";
+import { finishMindMapPicture } from "../mind-map-picture";
 import { MIND_MAP_THUMBNAIL_WIDTH } from "../mind-map-thumbnail";
 
 export type SavedMindMapImage = {
@@ -43,19 +43,15 @@ export async function saveMindMapImage({
   image: Uint8Array;
   ownerId: string | null;
 }): Promise<SavedMindMapImage> {
-  const { data: optimized, error } = await optimizeImage({ image: Buffer.from(image) });
-
-  if (error) {
-    throw error;
-  }
+  const picture = await finishMindMapPicture(image);
 
   const [thumbnail, { height, width }] = await Promise.all([
-    sharp(optimized).resize({ width: MIND_MAP_THUMBNAIL_WIDTH }).webp().toBuffer(),
-    sharp(optimized).metadata(),
+    sharp(picture).resize({ width: MIND_MAP_THUMBNAIL_WIDTH }).webp().toBuffer(),
+    sharp(picture).metadata(),
   ]);
 
   const [url, thumbnailUrl] = await Promise.all([
-    upload({ image: optimized, name: "mind-map.webp", ownerId }),
+    upload({ image: picture, name: "mind-map.webp", ownerId }),
     upload({ image: thumbnail, name: "mind-map-thumb.webp", ownerId }),
   ]);
 

@@ -3,6 +3,7 @@ package com.zoonk.android.feature.plan
 import com.zoonk.android.feature.goalcontent.toTopicWords
 import com.zoonk.api.ApiRequestJson
 import com.zoonk.api.models.PathPlanOperation
+import com.zoonk.api.models.PlanSteeringMocksTurnsInner
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
@@ -27,7 +28,13 @@ class PlanOpTest {
                 PlanOp.AreaStart(listOf("Math"), pastBasics = false) to """{"kind":"setAreaStart","areas":["Math"],"start":"basics"}""",
                 PlanOp.SkipActivities(listOf("listening")) to """{"kind":"skipActivities","activities":["listening"]}""",
                 PlanOp.RestoreActivities(listOf("speaking")) to """{"kind":"restoreActivities","activities":["speaking"]}""",
-                PlanOp.PracticeBias("morePractice") to """{"kind":"setPracticeBias","bias":"morePractice"}""",
+                PlanOp.Practice("off") to """{"kind":"setPractice","amount":"off","until":null}""",
+                PlanOp.Practice("less", LocalDate.of(2026, 12, 17)) to """{"kind":"setPractice","amount":"less","until":"2026-12-17"}""",
+                PlanOp.Review(true, LocalDate.of(2026, 12, 17)) to """{"kind":"setReview","off":true,"until":"2026-12-17"}""",
+                PlanOp.MockCadence("weekly") to """{"kind":"setMockCadence","cadence":"weekly"}""",
+                PlanOp.AddMockTurns(listOf(PlanSteeringMocksTurnsInner(null, kotlinx.datetime.LocalDate(2026, 12, 18)))) to
+                    """{"kind":"addMockTurns","turns":[{"day":null,"from":"2026-12-18"}]}""",
+                PlanOp.RemoveMockTurns(listOf(LocalDate.of(2026, 12, 18))) to """{"kind":"removeMockTurns","froms":["2026-12-18"]}""",
                 PlanOp.DifficultyBias("harder") to """{"kind":"setDifficultyBias","bias":"harder"}""",
                 PlanOp.WrittenCadence("finalWeeks") to """{"kind":"setWrittenCadence","cadence":"finalWeeks"}""",
                 PlanOp.FullCourse(true) to """{"kind":"setFullCourse","fullCourse":true}""",

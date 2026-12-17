@@ -85,6 +85,7 @@ export function firstSet(learner: SampleLearner): GoalNextSet {
     }));
 
   return {
+    datedMock: null,
     exam: null,
     following: learner.following,
     nextKey: stops[0]?.key ?? null,
@@ -183,7 +184,9 @@ export function planView(learner: SampleLearner): PlanPathView {
     steering: {
       difficultyBias: "standard",
       lessonsStudied: 0,
-      practiceBias: "balanced",
+      mocks: null,
+      practice: { amount: "usual", until: null },
+      review: { off: false, until: null },
       skippedActivities: [],
     },
     tools: [],

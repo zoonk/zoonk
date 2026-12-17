@@ -2,7 +2,8 @@
 
 import { type MockOptionView } from "@zoonk/core/exams/mocks/mock-contract";
 import { useExtracted, useFormatter } from "next-intl";
-import { writtenTaskFacts } from "../writing/written-task-facts";
+import { useFormatDuration } from "../_utils/time-format";
+import { useExamQuestionCount } from "../exam/use-exam-question-count";
 
 /** An exam of several tests (an objective test in the morning, a written one in the afternoon). */
 export function getExamTests(options: readonly MockOptionView[]): number {
@@ -55,43 +56,21 @@ export function useMockOptionName() {
   };
 }
 
-export function useMockOptionDetail() {
+export function useMockOptionDay() {
   const t = useExtracted();
 
-  return (option: MockOptionView, severalDays: boolean): string => {
+  return (option: MockOptionView, severalDays: boolean): string | undefined => {
     const partial = option.kind === "written" || option.kind === "objective";
-    const day = severalDays && partial ? t("Day {day}", { day: String(option.day ?? 1) }) : null;
-
-    const sessions = new Set(
-      (option.sections ?? []).flatMap(({ session }) => (session ? [session] : [])),
-    );
-
-    return [day, ...sessions].filter(Boolean).join(" · ");
+    return severalDays && partial ? t("Day {day}", { day: String(option.day ?? 1) }) : undefined;
   };
 }
 
-export function useOptionSubjects() {
-  const format = useFormatter();
+export function useMockOptionSize() {
+  const duration = useFormatDuration();
+  const questions = useExamQuestionCount();
 
-  return (option: MockOptionView): string | undefined => {
-    if (option.kind === "area") {
-      return undefined;
-    }
-
-    const areas = format.list(option.areas, { type: "conjunction" });
-
-    const written = option.written.flatMap((name) => {
-      if (option.kind !== "written") {
-        return name;
-      }
-
-      const section = option.sections?.find(
-        (part) => part.kind === "written" && part.name === name,
-      );
-
-      return writtenTaskFacts(section?.tasks);
-    });
-
-    return [areas, ...written].filter(Boolean).join(" · ") || undefined;
-  };
+  return (option: MockOptionView): string =>
+    [option.questions > 0 ? questions(option.questions) : null, duration(option.minutes)]
+      .filter(Boolean)
+      .join(" · ");
 }

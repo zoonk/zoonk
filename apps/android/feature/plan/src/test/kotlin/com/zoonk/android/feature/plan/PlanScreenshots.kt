@@ -832,7 +832,8 @@ class PlanScreenshots {
             plan(
                 """
                 "examDate":$DATED,"keepsStudying":true,
-                "steering":{"difficultyBias":"harder","lessonsStudied":12,"practiceBias":"balanced","skippedActivities":[]},
+                "steering":{"difficultyBias":"harder","lessonsStudied":12,"practice":{"amount":"usual","until":null},
+                 "review":{"off":false,"until":null},"mocks":{"cadence":"usual","turns":[]},"skippedActivities":[]},
                 "writtenPractice":{"cadence":"weekly","finalWeeksFrom":"2027-09-01","lessonsBetween":{"biweekly":30,"weekly":15},"parts":["the essay"]},
                 $EDITOR_CHOICES
                 """.trimIndent(),

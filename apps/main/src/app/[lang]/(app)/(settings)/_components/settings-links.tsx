@@ -156,7 +156,8 @@ function RemindersValue({ reminders }: { reminders: HubReminders }) {
   return reminders.on
     ? formatTime(reminders.time)
     : t({
-        description: "Study reminders are off: the value beside the Reminders row in Settings",
+        description:
+          "[setting] Study reminders are off: the value beside the Reminders row in Settings",
         id: "remindersOff",
         message: "Off",
       });

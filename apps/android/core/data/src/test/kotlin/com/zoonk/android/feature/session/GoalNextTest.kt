@@ -10,6 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
 import java.io.File
+import java.util.UUID
 
 class GoalNextTest {
     private val scenarios = ApiJson.parseToJsonElement(File(System.getProperty("zoonk.goalNextFixtures").orEmpty()).readText()).jsonObject
@@ -34,6 +35,22 @@ class GoalNextTest {
                 assertNotNull(name, view.next)
             }
         }
+    }
+
+    @Test
+    fun aDatedMockOpensItsOwnTurnWithOrWithoutASet() {
+        val turnId = UUID.fromString("2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5601")
+        for (name in listOf("dated-mock", "dated-mock-preparing", "dated-mock-finished")) {
+            val view = requireNotNull(next(name))
+            val mock = view.rows.first()
+            assertEquals(mock, view.next)
+            assertEquals(StopRef(TODAY_GOAL, turnId, "mock:$turnId"), view.ref(TODAY_GOAL, mock))
+            assertEquals(1L, mock.paper?.day)
+        }
+        val set = onSet("dated-mock")
+        val lesson = set.set.stops.first()
+        assertEquals(lesson, set.copy(nextKey = lesson.key).next)
+        assertEquals(set.set.id, set.ref(TODAY_GOAL, lesson).setId)
     }
 
     @Test

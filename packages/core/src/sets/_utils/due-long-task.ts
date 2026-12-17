@@ -1,5 +1,5 @@
 import { FINAL_STRETCH_DAYS } from "../../exams/final-stretch/final-stretch-rules";
-import { type WrittenCadence } from "../../plans/path/plan-state";
+import { type MockCadence, type WrittenCadence } from "../../plans/path/plan-state";
 import { SET_LESSONS } from "./cut-set";
 
 /** So close to the exam, a full paper would take the place of rest. */
@@ -51,19 +51,21 @@ function isOwedAt({ boundary, last }: { boundary: number | null; last: number | 
 }
 
 function isMockDue({
+  cadence,
   daysToExam,
   finishedLessonSets,
   mocks,
 }: {
+  cadence: MockCadence;
   daysToExam: number | null;
   finishedLessonSets: number;
   mocks: TaskHistory;
 }): boolean {
-  if (daysToExam !== null && daysToExam <= NO_MOCK_DAYS) {
+  if (cadence === "off" || (daysToExam !== null && daysToExam <= NO_MOCK_DAYS)) {
     return false;
   }
 
-  if (daysToExam !== null && daysToExam <= FINAL_STRETCH_DAYS) {
+  if (cadence === "weekly" || (daysToExam !== null && daysToExam <= FINAL_STRETCH_DAYS)) {
     return !mocks.openedThisWeek;
   }
 
@@ -107,11 +109,13 @@ function isEssayDue({
 /**
  * The long task that comes before a goal's next set of lessons, checked when a set of lessons is
  * finished. A mock comes after the fifth finished set and every tenth after it, then once a
- * calendar week in the exam's last 30 days, and never in its last 3. A mock wins a tie, and the
- * essay it took the place of comes after the next set.
+ * calendar week in the exam's last 30 days, and never in its last 3. A learner can ask for one a
+ * week (`weekly`) or none (`off`). A mock wins a tie, and the essay it took the place of comes after
+ * the next set.
  */
 export function getDueLongTask({
   daysToExam,
+  mockCadence,
   essayCadence,
   essays,
   finishedLessonSets,
@@ -126,6 +130,7 @@ export function getDueLongTask({
   finishedLessonSets: number;
   /** Mocks and all-topic tests together, since a test stands where a mock would. */
   mocks: TaskHistory;
+  mockCadence: MockCadence;
   /** False for a learner whose plan has no mock exams: the all-topic test comes at the same stops. */
   mocksAllowed: boolean;
 }): LongTask | null {
@@ -133,7 +138,7 @@ export function getDueLongTask({
     return null;
   }
 
-  if (isMockDue({ daysToExam, finishedLessonSets, mocks })) {
+  if (isMockDue({ cadence: mockCadence, daysToExam, finishedLessonSets, mocks })) {
     return mocksAllowed ? "mock" : "test";
   }
 

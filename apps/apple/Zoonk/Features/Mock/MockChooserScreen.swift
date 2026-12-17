@@ -105,7 +105,6 @@ private enum ChooserStatus: Equatable {
 private struct MockChooser: View {
   @Environment(ExamStore.self) private var exam
   @Environment(AppRouter.self) private var router
-  @Environment(\.stacksContent) private var isStacked
   @State private var picked: String?
   @State private var starting = VisitRequest<ChooserStatus>()
 
@@ -129,7 +128,7 @@ private struct MockChooser: View {
 
   private var isPreparing: Bool {
     if case .refused = status { return false }
-    guard let requested = view.requested, let pickedOption, rowLimit(pickedOption) == nil
+    guard let requested = view.requested, let pickedOption, !isBlocked(pickedOption)
     else { return false }
     return requested.status == .preparing && requested.shape == pickedOption.shape
   }
@@ -211,14 +210,9 @@ private struct MockChooser: View {
     let rest = view.options.filter { !leads($0) }
 
     Section {
-      ForEach(examOptions) { optionRow($0) }
+      tiles(examOptions, spansLast: true)
     } header: {
-      if tests > 1 {
-        SectionTitle(
-          Text(
-            "Your exam has \(tests) tests", tableName: "Mock",
-            comment: "Over the mock exams of an exam held as several tests"))
-      } else if !rest.isEmpty {
+      if tests > 1 || !rest.isEmpty {
         SectionTitle(
           Text("The exam", tableName: "Mock", comment: "Mock exams of a whole exam or exam day"))
       }
@@ -226,7 +220,7 @@ private struct MockChooser: View {
 
     if !rest.isEmpty {
       Section {
-        ForEach(rest) { optionRow($0) }
+        tiles(rest)
       } header: {
         SectionTitle(Text("One subject", tableName: "Mock", comment: "Mocks of one subject"))
       }
@@ -283,7 +277,7 @@ private struct MockChooser: View {
         startLabel
       }
       .buttonStyle(.mainAction)
-      .disabled(pickedOption.map { rowLimit($0) != nil } ?? true)
+      .disabled(pickedOption.map(isBlocked) ?? true)
       .keyboardShortcut(.defaultAction)
     }
   }
@@ -302,10 +296,8 @@ private struct MockChooser: View {
       return BarNote(limit.sentence(), tone: .status)
     }
 
-    if pickedChoice != nil { return nil }
-
-    if let pickedOption, let reason = rowLimit(pickedOption) {
-      return BarNote(reason, tone: .status)
+    if let pickedOption, let returnsOn = gradingReturns(pickedOption) {
+      return BarNote(WritingLabels.gradingReturns(returnsOn), tone: .status)
     }
 
     if isPreparing {
@@ -322,7 +314,14 @@ private struct MockChooser: View {
       }
     }
 
-    return failure.map { BarNote($0) }
+    if let failure {
+      return BarNote(failure)
+    }
+
+    return pickedOption.map {
+      let name = MockLabels.optionName($0, severalDays: severalDays, tests: tests)
+      return BarNote(figure: [name, MockLabels.size($0)].joinedFacts())
+    }
   }
 
   /// The exam choices an option's written test waits for, from the options or a refused start.
@@ -332,17 +331,18 @@ private struct MockChooser: View {
     return nil
   }
 
-  /// Why an option can't start now, said on its own row the way Today says it.
-  private func rowLimit(_ option: MockOption) -> String? {
-    if let groups = pendingChoice(option) {
-      return WritingLabels.choiceLine(groups)
-    }
+  /// When a written test's gradings come back, once today's ran out. One that waits for an exam
+  /// choice says that instead, on Start.
+  private func gradingReturns(_ option: MockOption) -> String? {
+    guard pendingChoice(option) == nil, case .writingLimitReached(let returnsOn) = status,
+      option.hasWrittenTest
+    else { return nil }
+    return returnsOn
+  }
 
-    if case .writingLimitReached(let returnsOn) = status, option.hasWrittenTest {
-      return WritingLabels.gradingReturns(returnsOn)
-    }
-
-    return nil
+  /// It can't start now: its written test waits for an exam choice or for tomorrow's gradings.
+  private func isBlocked(_ option: MockOption) -> Bool {
+    pendingChoice(option) != nil || gradingReturns(option) != nil
   }
 
   private var startLabel: Text {
@@ -358,85 +358,37 @@ private struct MockChooser: View {
       : nil
   }
 
-  private func optionRow(_ option: MockOption) -> some View {
-    let longest = view.options.map(\.minutes).max() ?? option.minutes
-    let facts = optionFacts(option)
-    let title = Text(MockLabels.optionName(option, severalDays: severalDays, tests: tests))
-
-    let isPicked = option.id == pickedOption?.id
-
-    return Button {
-      picked = option.id
-    } label: {
-      VStack(alignment: .leading, spacing: 2) {
-        ChoiceRowLabel(isPicked: isPicked) {
-          AccessibilityStack(spacing: 12, stackedSpacing: 4) {
-            title
-              .layoutPart(.label, text: title)
-              .typeStyle(ChoiceWords.titleStyle)
-              .foregroundStyle(Color(.foreground))
-              .frame(maxWidth: .infinity, alignment: .leading)
-
-            VStack(alignment: isStacked ? .leading : .trailing, spacing: 4) {
-              if let size = MockLabels.size(option) { Text(size) }
-              Text(MockLabels.duration(minutes: option.minutes))
-            }
-            .typeStyle(.data)
-            .foregroundStyle(.mutedForeground)
-          }
-        }
-
-        DurationBar(minutes: option.minutes, longest: longest)
-          .padding(.top, 8)
-          .padding(.bottom, 2)
-
-        if !facts.isEmpty {
-          FactSegments(facts)
-            .layoutPart(.note, text: Text(verbatim: facts.joinedFacts()))
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-        }
-        if let groups = pendingChoice(option) {
-          Text(WritingLabels.choiceLine(groups)).typeStyle(.meta).foregroundStyle(.mutedForeground)
-        } else if case .writingLimitReached(let day) = status, option.hasWrittenTest {
-          let today = PlanDate.today()
-          let date =
-            PlanDate.days(from: today, to: day) <= 1
-            ? String(localized: "Tomorrow", table: "Exam")
-            : PlanDate.longDay(day, today: today)
-          Label(date, systemImage: "clock").typeStyle(.meta)
-        }
-      }
-      .multilineTextAlignment(.leading)
-      .contentShape(.rect)
+  private func tiles(_ options: [MockOption], spansLast: Bool = false) -> some View {
+    MockTiles(
+      tiles: options.map(tile), picked: pickedOption?.id, spansLast: spansLast
+    ) {
+      picked = $0
     }
-    .choiceTraits(.one, isPicked: isPicked)
-    .pickedRow(isPicked)
     .disabled(busy)
+    .listRowSeparator(.hidden)
+    .rowInsets(.top, 2)
+    .rowInsets(.bottom, 0)
   }
 
-  private func optionFacts(_ option: MockOption) -> [String] {
-    guard option.kind != .area else { return [] }
-    let sections = option.sections ?? []
-    var facts: [String] = []
-    if severalDays, option.kind == .objective || option.kind == .written {
-      facts.append(MockLabels.daySize(fullLength: true, day: option.day ?? 1))
-    }
-    for session in sections.compactMap(\.session) where !facts.contains(session) {
-      facts.append(session)
-    }
-    if !option.areas.isEmpty {
-      facts.append(option.areas.formatted(.list(type: .and).locale(.appLanguage)))
-    }
-    for name in option.written {
-      guard option.kind == .written else {
-        facts.append(name)
-        continue
-      }
-      let section = sections.first { $0.kind == .written && $0.name == name }
-      facts.append(contentsOf: (section?.tasks ?? []).map(\.label))
-    }
-    return facts
+  private func tile(_ option: MockOption) -> MockTile {
+    let partial = option.kind == .objective || option.kind == .written
+
+    return MockTile(
+      id: option.id,
+      name: MockLabels.optionName(option, severalDays: severalDays, tests: tests),
+      day: severalDays && partial
+        ? MockLabels.daySize(fullLength: true, day: option.day ?? 1) : nil,
+      lastPercent: option.lastPercent,
+      returns: gradingReturns(option).map(Self.returnDay),
+      isScored: option.questions > 0)
+  }
+
+  private static func returnDay(_ day: String) -> String {
+    let today = PlanDate.today()
+
+    return PlanDate.days(from: today, to: day) <= 1
+      ? String(localized: "Tomorrow", table: "Exam")
+      : PlanDate.longDay(day, today: today)
   }
 
   private func start() {
