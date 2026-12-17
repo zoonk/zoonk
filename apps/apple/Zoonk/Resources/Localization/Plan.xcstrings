@@ -3897,7 +3897,7 @@
       }
     },
     "%lld more chapters" : {
-      "comment" : "Shows the phase's chapters left out around the next one",
+      "comment" : "Shows the stage's chapters left out around the next one",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -20318,65 +20318,6 @@
         }
       }
     },
-    "Phases" : {
-      "comment" : "Header over a new plan's phases",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phasen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fases"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phases"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fasi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フェーズ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "단계"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Etapy"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fases"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aşamalar"
-          }
-        }
-      }
-    },
     "Phone only" : {
       "comment" : "A device's system",
       "localizations" : {
@@ -22738,7 +22679,7 @@
       }
     },
     "Show fewer chapters" : {
-      "comment" : "Folds a phase's chapters back to the ones around the next",
+      "comment" : "Folds a stage's chapters back to the ones around the next",
       "localizations" : {
         "de" : {
           "stringUnit" : {

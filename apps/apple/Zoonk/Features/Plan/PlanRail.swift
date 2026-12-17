@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Main's rail: the path drawn as one line through every phase's node, green as far as the learner
-/// has come. Each row draws its own half above and below its node, so a phase that opens or folds
+/// Main's rail: the path drawn as one line through every stage's node, green as far as the learner
+/// has come. Each row draws its own half above and below its node, so a stage that opens or folds
 /// keeps the line whole; the first row has no half above and the last none below.
 enum RailState {
   /// Behind the learner: the line is green above and below.
@@ -39,7 +39,7 @@ extension RailState {
     return rail == .place ? .ahead : rail
   }
 
-  /// A row under a phase's own rows, such as a fold or its challenge: walked behind the place,
+  /// A row under a stage's own rows, such as a fold or its challenge: walked behind the place,
   /// ahead from it.
   var under: RailState {
     self == .walked ? .walked : .ahead

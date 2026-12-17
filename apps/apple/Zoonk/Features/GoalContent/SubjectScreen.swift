@@ -387,7 +387,7 @@ private struct SubjectContent: View {
           MoreRowsFold(
             words: Text(
               "\(hidden) more chapters", tableName: "Plan",
-              comment: "Shows the phase's chapters left out around the next one"),
+              comment: "Shows the stage's chapters left out around the next one"),
             isUnfolded: $showsAllChapters)
         }
       } header: {

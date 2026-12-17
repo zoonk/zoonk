@@ -3376,7 +3376,7 @@
       }
     },
     "Rematch" : {
-      "comment" : "A second go at the Trickster, the character a phase's challenge is against",
+      "comment" : "A second go at the Trickster, the character a stage's challenge is against",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4854,7 +4854,7 @@
       }
     },
     "The Trickster" : {
-      "comment" : "A phase's challenge, named by the character it's against",
+      "comment" : "A stage's challenge, named by the character it's against",
       "localizations" : {
         "de" : {
           "stringUnit" : {

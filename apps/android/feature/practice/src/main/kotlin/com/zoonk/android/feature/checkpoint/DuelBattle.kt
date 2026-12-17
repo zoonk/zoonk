@@ -207,7 +207,7 @@ internal fun DuelOver(
     }
 }
 
-/** A phase's lost duel can be fought again from its own page; a set's short one isn't played twice. */
+/** A stage's lost fight can be fought again from its own page; an older weekly one isn't played twice. */
 @Composable
 internal fun duelRematch(
     duel: Duel,

@@ -66,7 +66,7 @@ extension GoalStop.Kind {
     case .trickster:
       String(
         localized: "The Trickster", table: "Today",
-        comment: "A phase's challenge, named by the character it's against")
+        comment: "A stage's challenge, named by the character it's against")
     case .call, .essay, .lesson, .mock, .practice, .review, .test:
       learnKind.name
     }

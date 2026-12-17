@@ -518,8 +518,8 @@ struct CheckpointResultView: View {
         "Continue", table: "Practice"), action: action)
   }
 
-  /// A phase's lost fight can be fought again from its own page; a set's short one isn't played
-  /// twice.
+  /// A stage's lost fight can be fought again from its own page; an older weekly one isn't
+  /// played twice.
   private var rematch: DuelRematch? {
     if checkpoint.retry == .passed {
       return .won

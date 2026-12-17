@@ -136,7 +136,7 @@ struct DuelShowdown: View {
               Text(
                 "Rematch", tableName: "Today",
                 comment:
-                  "A second go at the Trickster, the character a phase's challenge is against")
+                  "A second go at the Trickster, the character a stage's challenge is against")
             } icon: {
               Image(systemName: "figure.fencing")
             }

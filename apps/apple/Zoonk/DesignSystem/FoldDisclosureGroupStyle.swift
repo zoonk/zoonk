@@ -23,7 +23,7 @@ struct FoldDisclosureGroupStyle: DisclosureGroupStyle {
 extension DisclosureGroupStyle where Self == FoldDisclosureGroupStyle {
   static var fold: Self { Self() }
 
-  /// Main's path: a phase's chapters put their marks on the rail through the phase's node.
+  /// Main's path: a stage's chapters put their marks on the rail through the stage's node.
   static var foldOnRail: Self { Self(opensOnRail: true) }
 
   /// For a row with a mark whose fold opens under its words, as the speaking paper's task rows do.
