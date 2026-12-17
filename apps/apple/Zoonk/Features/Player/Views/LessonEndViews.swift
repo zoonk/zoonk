@@ -1010,7 +1010,6 @@ struct FirstLessonWaitView: View {
   let writing: LessonPlayerStore.LessonWriting
   let progress: GenerationWait
   let goalID: String?
-  let except: WaitingGoal?
   let holding: WaitHolding?
   let write: () -> Void
 
@@ -1018,7 +1017,7 @@ struct FirstLessonWaitView: View {
 
   var body: some View {
     WaitScreen(
-      except: except, tried: goalID.map { .wait(goalId: $0) } ?? .entry,
+      tried: goalID.map { .wait(goalId: $0) } ?? .entry,
       stepsTitle: Text(Self.writing),
       ready: holding.map { WaitReady(label: Text(kind.start), action: $0.moveOn) }
     ) {

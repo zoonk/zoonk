@@ -66,7 +66,7 @@ private struct BuddyTryLessons: View {
   @Environment(SampleLessonsStore.self) private var store
 
   var body: some View {
-    let lessons = store.lessons(except: nil)
+    let lessons = store.shown(goalID: nil)
 
     VStack(alignment: .leading, spacing: 8) {
       if !lessons.isEmpty {

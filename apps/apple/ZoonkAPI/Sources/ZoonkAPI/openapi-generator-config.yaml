@@ -216,6 +216,7 @@ filter:
     - listCurrentUserMilestones
     - listCurrentUserMistakes
     - listGoalMindMaps
+    - listGoalSampleLessons
     - listGoals
     - listInstrumentWaitlist
     - listMocks

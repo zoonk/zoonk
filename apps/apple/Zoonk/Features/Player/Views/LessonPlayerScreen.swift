@@ -260,7 +260,7 @@ private struct LessonPlayerContent: View {
       store.holdsWritten = holds
     }
     .loads(activeSetup.map { [$0] } ?? [], refreshable: false)
-    .loadsSampleLessons()
+    .loadsSampleLessons(goalID: activeSetup?.value?.goal.id)
     .onChange(of: learnerSummary?.summary.value?.activeGoalID, initial: true) { _, goalID in
       store.goalID = goalID
 
@@ -336,7 +336,7 @@ private struct LessonPlayerContent: View {
     guard let setup = activeSetup?.value, setup.firstLesson?.value1.id == store.lessonId else {
       return false
     }
-    return !sampleLessons.lessons(except: setup.waitingGoal).isEmpty
+    return !sampleLessons.shown(goalID: setup.goal.id).isEmpty
   }
 
   @ViewBuilder
@@ -351,7 +351,7 @@ private struct LessonPlayerContent: View {
           FirstLessonWaitView(
             outline: outline, kind: LessonWaitWords(store.writingKind), writing: writing,
             progress: store.writingProgress, goalID: store.goalID,
-            except: activeSetup?.value?.waitingGoal, holding: holding
+            holding: holding
           ) {
             Task { await store.writeLesson() }
           }

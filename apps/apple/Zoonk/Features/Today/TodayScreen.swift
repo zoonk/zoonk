@@ -356,7 +356,7 @@ private struct TodaySetupWait: View {
       .listRowSeparator(.hidden)
 
       if ready == nil {
-        SampleLessonsSection(tried: .wait(goalId: view.goal.id), except: view.waitingGoal)
+        SampleLessonsSection(tried: .wait(goalId: view.goal.id))
       }
     }
     .bottomBar {
@@ -370,7 +370,7 @@ private struct TodaySetupWait: View {
         .keyboardShortcut(.defaultAction)
       }
     }
-    .loadsSampleLessons()
+    .loadsSampleLessons(goalID: view.goal.id)
     .onAppear {
       if openedReady == nil { openedReady = ready != nil }
     }

@@ -63,7 +63,6 @@ struct PlacementWaitScreen: View {
       : Text(Self.questionsReady)
 
     WaitScreen(
-      except: onboarding?.waitingGoal,
       tried: .wait(goalId: goalID),
       stepsTitle: title,
       ready: holding.map { holding in

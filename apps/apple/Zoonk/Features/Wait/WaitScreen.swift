@@ -22,8 +22,7 @@ extension EnvironmentValues {
 struct WaitScreen<Strip: View, Progress: View, Extra: View>: View {
   /// What the learner waits for, over the lessons' title, where no other title on the screen says it.
   var subject: String?
-  /// The goal waited for: its own course isn't one of the lessons to try.
-  var except: WaitingGoal?
+  /// A goal's wait shows the goal's own lessons to try, which leave its course out.
   let tried: TriedLesson
   /// False where lesson 1 is all there is to show: the wait's own progress has the column.
   var showsLessons = true
@@ -40,7 +39,7 @@ struct WaitScreen<Strip: View, Progress: View, Extra: View>: View {
   @State private var showsSteps = false
 
   var body: some View {
-    let lessons = sampleLessons.lessons(except: except)
+    let lessons = sampleLessons.shown(goalID: tried.goalID)
 
     ZoonkList {
       if lessons.isEmpty || !showsLessons {
@@ -82,7 +81,7 @@ struct WaitScreen<Strip: View, Progress: View, Extra: View>: View {
       }
       .zoonkSheet()
     }
-    .loadsSampleLessons()
+    .loadsSampleLessons(goalID: tried.goalID)
   }
 
   private var note: BarNote? {
@@ -126,7 +125,6 @@ struct WaitHeading: View {
 extension WaitScreen where Extra == EmptyView {
   init(
     subject: String? = nil,
-    except: WaitingGoal? = nil,
     tried: TriedLesson,
     showsLessons: Bool = true,
     stepsTitle: Text,
@@ -136,7 +134,7 @@ extension WaitScreen where Extra == EmptyView {
     @ViewBuilder progress: @escaping () -> Progress
   ) {
     self.init(
-      subject: subject, except: except, tried: tried, showsLessons: showsLessons,
+      subject: subject, tried: tried, showsLessons: showsLessons,
       stepsTitle: stepsTitle, ready: ready,
       extraNote: extraNote, strip: strip, progress: progress, extra: { EmptyView() })
   }

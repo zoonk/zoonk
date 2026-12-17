@@ -114,7 +114,7 @@ private struct PlanWaitView: View {
     let arrives = !Self.sameKind(wait, opened)
 
     WaitScreen(
-      subject: view.subject, except: view.waitingGoal, tried: .wait(goalId: view.goal.id),
+      subject: view.subject, tried: .wait(goalId: view.goal.id),
       showsLessons: !Self.isLessonReady(opened), stepsTitle: title, ready: ready
     ) {
       SetupStrip(
