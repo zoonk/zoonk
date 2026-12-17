@@ -111,6 +111,11 @@ type GoalStartFlowProps = {
   unsent?: MaterialStorage;
 };
 
+/** Beside the flow: how it works, with the step the learner is on. */
+function StartRail({ hasAccount, state }: { hasAccount: boolean; state: StartState }) {
+  return <OnboardingHowItWorks done={state.kind === "draft" ? 1 : 0} hasAccount={hasAccount} />;
+}
+
 function GoalStartFlow({
   actions,
   buddy,
@@ -216,12 +221,10 @@ function GoalStartFlow({
     state,
   });
 
-  const rail = showsRail({ atGoalLimit, hasMaterial: material.attached.length > 0, state }) ? (
-    <OnboardingHowItWorks done={state.kind === "draft" ? 1 : 0} hasAccount={canAttach} />
-  ) : null;
+  const hasRail = showsRail({ atGoalLimit, hasMaterial: material.attached.length > 0, state });
 
   return (
-    <OnboardingRailProvider rail={rail}>
+    <OnboardingRailProvider rail={hasRail && <StartRail hasAccount={canAttach} state={state} />}>
       <OnboardingFrame bar={bar} notice={state.kind === "entry" && entryNotice}>
         {state.kind === "entry" && (
           <GoalStartEntry

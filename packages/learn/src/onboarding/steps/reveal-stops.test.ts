@@ -50,7 +50,7 @@ describe(keepShownStops, () => {
       nextKey: second.key,
     });
 
-    expect(moved).toMatchObject({ nextKey: second.key, block: { stops: [firstDone, second] } });
+    expect(moved).toMatchObject({ block: { stops: [firstDone, second] }, nextKey: second.key });
 
     const gone = keepShownStops(shown, { ...full, nextKey: null });
 

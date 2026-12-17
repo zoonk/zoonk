@@ -4,13 +4,7 @@ import { exampleMindMapsCommand } from "./example-mind-maps.ts";
 import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
 import { commandUsage } from "./help.ts";
 import { type LessonActivitiesCommand, lessonActivitiesCommand } from "./lesson-activities.ts";
-import {
-  type Note,
-  proposalNote,
-  revertNote,
-  sampleOpeningsNote,
-  withdrawalNote,
-} from "./notes.ts";
+import { type Note, proposalNote, revertNote, withdrawalNote } from "./notes.ts";
 import { type OutputShape } from "./output.ts";
 import {
   countCommand,
@@ -19,6 +13,7 @@ import {
   parseWhereOptions,
   parseWholeNumber,
 } from "./query-options.ts";
+import { sampleOpeningsCommand } from "./sample-openings.ts";
 
 export type ApiRequest =
   | { method: "GET"; path: string }
@@ -53,19 +48,6 @@ function get(path: string, shape?: OutputShape): RequestCommand {
 
 function post(path: string, body: Record<string, unknown>, shape?: OutputShape): RequestCommand {
   return { name: "request", request: { body, method: "POST", path }, shape };
-}
-
-function sampleOpenings(lessonIds: string[], { apply }: Options): Command {
-  if (apply !== true && lessonIds.length > 0) {
-    throw usageError(
-      "Lesson ids go with --apply, to write the ones the preview lists: pnpm zoonk staff write-sample-openings --apply <lessonId>...",
-    );
-  }
-
-  return {
-    ...post("/staff/sample-openings", { apply: apply === true, lessonIds }),
-    note: sampleOpeningsNote,
-  };
 }
 
 function languagePlanSizeRepair(args: string[], { apply, graph }: Options): Command {
@@ -129,7 +111,10 @@ const COMMANDS = new Map<string, CommandSpec>([
     "staff repair-language-plan-sizes",
     { arguments: "any", build: languagePlanSizeRepair, options: ["apply", "graph"] },
   ],
-  ["staff write-sample-openings", { arguments: "any", build: sampleOpenings, options: ["apply"] }],
+  [
+    "staff write-sample-openings",
+    { arguments: "any", build: sampleOpeningsCommand, options: ["apply"] },
+  ],
   [
     "staff lesson-activities",
     { arguments: "any", build: lessonActivitiesCommand, options: ["ids-file", "out", "resume"] },
