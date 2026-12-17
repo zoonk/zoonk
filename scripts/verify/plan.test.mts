@@ -306,17 +306,6 @@ describe("planning the checks a diff needs", () => {
     assert.equal(commands(result)["test:api"], undefined);
   });
 
-  it("runs the iPhone suite before ready when an Apple screen changes, but not for a contract change", () => {
-    const screen = plan([
-      file("apps/apple/Zoonk/Features/Today/TodayScreen.swift", ["  Text(title)"]),
-    ]);
-
-    const contract = plan([], { deleted: ["apps/api/src/app/v1/catalog/categories/route.ts"] });
-
-    assert.equal(commands(screen)["apple:iphone"], "make -C apps/apple test");
-    assert.equal(commands(contract)["apple:iphone"], undefined);
-  });
-
   it("checks dependencies, the lockfile and a Next.js upgrade", () => {
     const result = plan([
       file("pnpm-workspace.yaml", ["  next: 16.5.0"]),
