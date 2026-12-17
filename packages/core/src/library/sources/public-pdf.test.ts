@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { toDocumentParts } from "@zoonk/ai/tasks/research/research-documents";
 import { prisma } from "@zoonk/db";
-import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { Response as PageResponse, fetch } from "undici";
 import { assert, describe, expect, it, vi } from "vitest";
@@ -201,6 +201,10 @@ describe("public PDF readings", () => {
 
     const [kept, downloaded] = await Promise.all([older(), older()]);
 
+    const exam = await examBlueprintFixture({
+      edition: { annexHashes: { [downloaded.id]: contentHash, [kept.id]: contentHash } },
+    });
+
     keepPrivateBlobsInMemory({
       [`public-sources/${kept.id}/${contentHash}`]: { bytes, contentType: PDF_CONTENT_TYPE },
     });
@@ -216,6 +220,14 @@ describe("public PDF readings", () => {
     ]);
 
     expect(documents[0]?.file?.data).toStrictEqual(new Uint8Array(bytes));
+
+    const { edition } = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: exam.id } });
+
+    expect(documents[0]?.contentHash).not.toBe(contentHash);
+
+    expect(edition).toStrictEqual({
+      annexHashes: { [downloaded.id]: contentHash, [kept.id]: documents[0]?.contentHash },
+    });
   });
 
   it("keeps an older all-scan file's text when only its page breaks match a download", async () => {

@@ -124,4 +124,10 @@ export async function keepExamReading({
     SET edition = jsonb_set(edition, '{setAside,sourceHash}', to_jsonb(${contentHash}::text))
     WHERE source_id = ${sourceId}::uuid AND edition #>> '{setAside,sourceHash}' = ${previousHash}
   `;
+
+  await tx.$executeRaw`
+    UPDATE exam_blueprints
+    SET edition = jsonb_set(edition, ARRAY['annexHashes', ${sourceId}::text], to_jsonb(${contentHash}::text))
+    WHERE edition #>> ARRAY['annexHashes', ${sourceId}::text] = ${previousHash}
+  `;
 }

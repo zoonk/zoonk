@@ -13,12 +13,14 @@ function format(kind: Format["kind"], description: string): Format {
 }
 
 function content({
+  annexHashes = { "annex-1": "annex-hash-1" },
   conditions = null,
   dates = [],
   formats = [],
   oneDatePerCandidate,
   sourceHash = "hash-1",
 }: {
+  annexHashes?: Record<string, string>;
   conditions?: Mock | null;
   dates?: string[];
   formats?: Format[];
@@ -27,6 +29,7 @@ function content({
 }) {
   return {
     edition: {
+      annexHashes,
       check: null,
       citations: [],
       dates: dates.map((date) => ({
@@ -106,6 +109,10 @@ function sheet(awards?: number[]): Sheet {
   };
 }
 
+function convention(text: string) {
+  return { citation: { ...CITATION, passage: text }, text };
+}
+
 function writtenTask(id: string, task: Partial<Task> = {}): Task {
   return { count: 1, description: `Task ${id}`, officialIdentifier: id, ...task };
 }
@@ -125,6 +132,15 @@ const PAPER: Mock["sections"] = [
     ],
   },
 ];
+
+function unitsRule(text: string): Sheet["criteria"][number] {
+  return { citation: CITATION, id: "units", points: 3, text };
+}
+
+function unitsPaper(criteria: Sheet["criteria"]): Mock {
+  const grading = { ...sheet(), criteria };
+  return mock([PAPER[0]!, { ...PAPER[1]!, tasks: [writtenTask("21", { grading })] }]);
+}
 
 describe(keepStoredFacts, () => {
   it("fills what a re-read of the same notice missed part by part and task by task, keeping what it confirmed", () => {
@@ -167,6 +183,52 @@ describe(keepStoredFacts, () => {
       writtenTask("23", { grading: sheet([0, 1, 2]), key: "written-23", points: 2 }),
       writtenTask("24", { grading: sheet(), key: "written-24", points: 3 }),
     ]);
+  });
+
+  it("gives a re-read's unnumbered task the stored tasks of its points and subjects, as many as it counts", () => {
+    const tasks = [
+      writtenTask("21", { grading: sheet(), key: "written-21", points: 3 }),
+      writtenTask("22", { grading: sheet(), key: "written-22", points: 2, subjects: ["Optics"] }),
+      writtenTask("23", { grading: sheet(), key: "written-23", points: 2, subjects: ["Heat"] }),
+      writtenTask("24", { grading: sheet(), key: "written-24", points: 3 }),
+    ];
+
+    const pair = {
+      count: 2,
+      description: "Calculation tasks",
+      grading: sheet([0, 1, 2]),
+      points: 2,
+      subjects: ["Heat", "Optics"],
+    };
+
+    const keptWith = (group: Task, storedTasks = tasks) =>
+      keepStoredFacts({
+        isCited: () => true,
+        read: content({
+          conditions: mock([
+            PAPER[0]!,
+            { ...PAPER[1]!, tasks: [writtenTask("21", { grading: sheet([0, 1, 2, 3]) }), group] },
+          ]),
+        }),
+        stored: content({ conditions: mock([PAPER[0]!, { ...PAPER[1]!, tasks: storedTasks }]) }),
+      }).structure.mock?.sections[1]?.tasks;
+
+    const graded = writtenTask("21", {
+      grading: sheet([0, 1, 2, 3]),
+      key: "written-21",
+      points: 3,
+    });
+
+    const levels = (task: Task) => ({ ...task, grading: sheet([0, 1, 2]) });
+
+    expect(keptWith(pair)).toStrictEqual([graded, levels(tasks[1]!), levels(tasks[2]!), tasks[3]]);
+
+    expect(keptWith({ ...pair, count: 3 })).toStrictEqual([graded, ...tasks.slice(1)]);
+    expect(keptWith({ ...pair, subjects: ["Optics"] })).toStrictEqual([graded, ...tasks.slice(1)]);
+
+    const unscored = [...tasks.slice(0, 3), { ...tasks[3]!, points: undefined }];
+
+    expect(keptWith(pair, unscored)).toStrictEqual([graded, ...unscored.slice(1)]);
   });
 
   it("pairs parts only by kind, name and day in the same place, so reordered parts keep their own grading", () => {
@@ -236,6 +298,34 @@ describe(keepStoredFacts, () => {
     expect(task?.grading).toStrictEqual(full);
   });
 
+  it("keeps a re-read's confirmed levels and the conventions both readings of the same notice confirmed", () => {
+    const rules = [
+      "Units count.",
+      "Steps count.",
+      "Ratios count.",
+      "Signs count.",
+      "Graphs count.",
+    ];
+
+    const [units, ...others] = rules.map((text) => convention(text));
+    const shared = others.map((rule) => ({ ...rule, citation: CITATION }));
+
+    const grading = (conventions: Sheet["conventions"], awards?: number[]) =>
+      writtenTask("21", { grading: { ...sheet(awards), conventions }, points: 3 });
+
+    const kept = keepStoredFacts({
+      isCited: () => true,
+      read: content({
+        conditions: mock([PAPER[0]!, { ...PAPER[1]!, tasks: [grading([units!], [0, 1, 2, 3])] }]),
+      }),
+      stored: content({
+        conditions: mock([PAPER[0]!, { ...PAPER[1]!, tasks: [grading([...shared, units!])] }]),
+      }),
+    }).structure.mock?.sections[1]?.tasks?.[0]?.grading;
+
+    expect(kept).toStrictEqual({ ...sheet([0, 1, 2, 3]), conventions: [units, ...shared] });
+  });
+
   it("keeps an adaptive exam adaptive when a re-read of the same notice didn't confirm it", () => {
     const stored = content({ conditions: { ...mock(PAPER), adaptive: true } });
     const read = content({ conditions: mock([{ ...PAPER[0]!, minutes: null }, PAPER[1]!]) });
@@ -273,6 +363,45 @@ describe(keepStoredFacts, () => {
     expect(
       keepStoredFacts({ isCited: () => true, read, stored }).structure.mock?.sections[0]?.minutes,
     ).toBe(240);
+  });
+
+  it("takes the grading as read when a document read beside an unchanged notice changed", () => {
+    const stored = content({
+      conditions: unitsPaper([unitsRule("Units are optional."), sheet().criteria[0]!]),
+    });
+
+    const criteria = (annexHashes: Record<string, string>) => {
+      const read = content({
+        annexHashes,
+        conditions: unitsPaper([unitsRule("Units are required.")]),
+      });
+
+      const kept = keepStoredFacts({ isCited: () => false, read, stored });
+      const task = kept.structure.mock?.sections[1]?.tasks?.[0];
+      return task?.grading?.criteria.map(({ text }) => text);
+    };
+
+    expect(criteria({ "annex-1": "annex-hash-1" })).toStrictEqual([
+      "Units are optional.",
+      "Solution",
+    ]);
+
+    expect(criteria({ "annex-1": "annex-hash-2" })).toStrictEqual(["Units are required."]);
+    expect(criteria({ "annex-2": "annex-hash-1" })).toStrictEqual(["Units are required."]);
+
+    expect(criteria({ "annex-1": "annex-hash-1", "annex-2": "annex-hash-2" })).toStrictEqual([
+      "Units are required.",
+    ]);
+  });
+
+  it("takes nothing unchecked from a reading whose documents are unknown", () => {
+    const stored = content({ conditions: unitsPaper([unitsRule("Units are optional.")]) });
+    const read = content({ conditions: unitsPaper([unitsRule("Units are required.")]) });
+    const unknown = { ...stored, edition: { ...stored.edition, annexHashes: undefined } };
+
+    expect(
+      keepStoredFacts({ isCited: () => false, read, stored: unknown }).structure.mock,
+    ).toStrictEqual(read.structure.mock);
   });
 
   it("keeps the stored mock whole when a re-read of the same notice confirmed less of it", () => {

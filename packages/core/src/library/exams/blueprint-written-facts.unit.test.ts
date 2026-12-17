@@ -314,6 +314,25 @@ describe("citing a written task's scoring sheet", () => {
     );
   });
 
+  it.each([
+    ["the points right after it", "Full answer, which includes: … 2", true],
+    ["points its row doesn't give", "Full answer, which includes: … 3", false],
+  ])(
+    "names a long level by its opening words only when its passage skips to %s",
+    (_case, passage, byOpening) => {
+      const level = { ...award({ passage, points: 2 }), text: LISTED_SOLUTION };
+      const [criterion] = sheet().criteria;
+      assert(criterion);
+      const said = statements(sheet({ criteria: [{ ...criterion, awards: [level] }] }));
+
+      expect(said.get("criteria.0.awards.0")).toContain(
+        byOpening
+          ? 'the level that begins "Full answer, which includes:"'
+          : `the level "${LISTED_SOLUTION}"`,
+      );
+    },
+  );
+
   it("checks a level by its full text when its passage's heading sits above another row that opens the same way", () => {
     const level = {
       ...award({

@@ -1,125 +1,12 @@
 import { type BlueprintContent, type Citation, type ExamStructure } from "./blueprint-contract";
 import { keepOmittedDays } from "./blueprint-diff";
+import { fillGaps, saysMore } from "./reading-merge";
+import { keepStoredTasks } from "./stored-tasks";
 
+type Hashes = Record<string, string>;
 type KindedItem = { citation: Citation; kind?: string };
 type Mock = NonNullable<ExamStructure["mock"]>;
 type MockSection = Mock["sections"][number];
-type MockTask = NonNullable<MockSection["tasks"]>[number];
-
-const NON_FACT_KEYS = new Set(["citation", "citations", "key", "scores"]);
-
-export function countFacts(value: unknown): number {
-  if (Array.isArray(value)) {
-    return value.reduce<number>((sum, item) => sum + countFacts(item), 0);
-  }
-
-  if (value && typeof value === "object") {
-    return Object.entries(value)
-      .filter(([key]) => !NON_FACT_KEYS.has(key))
-      .reduce((sum, [, item]) => sum + countFacts(item), 0);
-  }
-
-  return value === null || value === undefined || value === "" ? 0 : 1;
-}
-
-/** A part that can't be paired across two readings comes whole from the one that confirmed more of it. */
-function saysMore<T>({ read, stored }: { read: T; stored: T }): T {
-  return countFacts(stored) > countFacts(read) ? stored : read;
-}
-
-function isGap(value: unknown): boolean {
-  return (
-    value === null ||
-    value === undefined ||
-    value === "" ||
-    (Array.isArray(value) && value.length === 0)
-  );
-}
-
-/** The reading's own values, with what it left out taken from the other reading of the same notice. */
-function fillGaps<T extends object>({ read, stored }: { read: T; stored: T }): T {
-  const own = new Map(Object.entries(read));
-
-  const gaps = Object.entries(stored).filter(
-    ([key, value]) => !isGap(value) && isGap(own.get(key)),
-  );
-
-  return gaps.length > 0 ? { ...read, ...Object.fromEntries(gaps) } : read;
-}
-
-function toIdentifiers(tasks: MockTask[]): string[] | null {
-  const ids = tasks.map((task) => task.officialIdentifier);
-  return ids.every((id) => id !== undefined) && new Set(ids).size === ids.length ? ids : null;
-}
-
-function toMaxima(grading: MockTask["grading"]): number[] {
-  return (grading?.criteria ?? []).map((criterion) => criterion.points ?? 0);
-}
-
-/** Whether every criterion maximum of `read` has its own match among `stored`'s. */
-function isAmongMaxima({ read, stored }: { read: number[]; stored: number[] }): boolean {
-  const left = [...stored];
-
-  return read.every((points) => {
-    const index = left.indexOf(points);
-    return index !== -1 && left.splice(index, 1).length > 0;
-  });
-}
-
-/**
- * A sheet whose criteria give other maxima is a correction. One whose maxima are all among the
- * stored sheet's read the same scale and the check dropped the rest, so the richer of the two stays.
- */
-function keepStoredGrading({
-  read,
-  stored,
-}: {
-  read: MockTask["grading"];
-  stored: MockTask["grading"];
-}) {
-  if (!read?.criteria.length || !stored) {
-    return read?.criteria.length ? read : (stored ?? read);
-  }
-
-  return isAmongMaxima({ read: toMaxima(read), stored: toMaxima(stored) })
-    ? saysMore({ read, stored })
-    : read;
-}
-
-function keepStoredTask({ read, stored }: { read: MockTask; stored: MockTask }): MockTask {
-  const grading = keepStoredGrading({ read: read.grading, stored: stored.grading });
-
-  return { ...fillGaps({ read, stored }), ...(grading && { grading }) };
-}
-
-/**
- * Tasks pair by their official identifiers, when one reading's are among the other's: a task the
- * check dropped from one reading keeps its place, its key and its grading from the other.
- */
-function keepStoredTasks({ read = [], stored = [] }: { read?: MockTask[]; stored?: MockTask[] }) {
-  const [readIds, storedIds] = [toIdentifiers(read), toIdentifiers(stored)];
-
-  if (!readIds || !storedIds) {
-    return saysMore({ read, stored });
-  }
-
-  const order = readIds.length >= storedIds.length ? readIds : storedIds;
-  const other = order === readIds ? storedIds : readIds;
-
-  if (!other.every((id) => order.includes(id))) {
-    return saysMore({ read, stored });
-  }
-
-  return order.flatMap((id) => {
-    const [readTask, storedTask] = [read[readIds.indexOf(id)], stored[storedIds.indexOf(id)]];
-
-    if (readTask && storedTask) {
-      return [keepStoredTask({ read: readTask, stored: storedTask })];
-    }
-
-    return readTask ?? storedTask ?? [];
-  });
-}
 
 function isSameLayout({ read, stored }: { read: MockSection[]; stored: MockSection[] }): boolean {
   return (
@@ -205,6 +92,15 @@ function keepLeftOutKinds<T extends KindedItem>({
   return [...kinds].flatMap((kind) => readKinds.get(kind) ?? keptKinds.get(kind) ?? []);
 }
 
+function hasSameAnnexes({ read, stored }: { read?: Hashes; stored?: Hashes }): boolean {
+  if (!read || !stored) {
+    return false;
+  }
+
+  const ids = Object.keys(read);
+  return ids.length === Object.keys(stored).length && ids.every((id) => read[id] === stored[id]);
+}
+
 export function isSameNotice({
   read,
   stored,
@@ -212,8 +108,13 @@ export function isSameNotice({
   read: BlueprintContent;
   stored: BlueprintContent;
 }): boolean {
-  const { sourceHash } = read.edition;
-  return sourceHash !== null && sourceHash === stored.edition.sourceHash;
+  const { annexHashes, sourceHash } = read.edition;
+
+  return (
+    sourceHash !== null &&
+    sourceHash === stored.edition.sourceHash &&
+    hasSameAnnexes({ read: annexHashes, stored: stored.edition.annexHashes })
+  );
 }
 
 function keepFromSameNotice({

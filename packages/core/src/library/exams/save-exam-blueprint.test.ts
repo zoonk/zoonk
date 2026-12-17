@@ -74,6 +74,7 @@ function content({
 
   return {
     edition: {
+      annexHashes: {},
       check: null,
       citations: [],
       dates: [

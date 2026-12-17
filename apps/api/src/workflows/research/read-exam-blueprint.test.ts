@@ -172,7 +172,7 @@ async function storedExam({ extraction = reading("Discipline"), notice = NOTICE 
   const documents = [{ sourceId: source.id, text: notice }];
   const facts = listBlueprintFacts({ documents, extraction });
 
-  const content = toBlueprintContent({
+  const read = toBlueprintContent({
     documents,
     extraction,
     facts,
@@ -180,6 +180,8 @@ async function storedExam({ extraction = reading("Discipline"), notice = NOTICE 
     sourceHash: source.contentHash,
     supportedIds: facts.map((fact) => fact.id),
   });
+
+  const content = { ...read, edition: { ...read.edition, annexHashes: {} } };
 
   const identity = {
     board: null,
