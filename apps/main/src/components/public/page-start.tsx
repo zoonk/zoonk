@@ -165,6 +165,18 @@ export function PageStartMark({ repeat = false }: { repeat?: boolean }) {
   return <span hidden ref={ref} />;
 }
 
+/**
+ * For a page whose own start comes only at its end, such as a shared certificate: a start already
+ * behind the header, so the header's and the phone's copies show until the page's own is in view.
+ */
+export function PageStartPassed() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none fixed top-0 left-0 size-px">
+      <PageStartMark />
+    </span>
+  );
+}
+
 /** A second start link in the page takes the fill only while the goal box is out of view. */
 export function RepeatedStartLink({
   children,

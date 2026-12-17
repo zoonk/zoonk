@@ -2,6 +2,7 @@ import { CourseClosing } from "@/components/catalog-site/course-bar";
 import { CertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
+import { PageStartPassed } from "@/components/public/page-start";
 import { PublicPage } from "@/components/public/public-page";
 import { SiteClosing } from "@/components/public/site-closing";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
@@ -106,10 +107,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-async function CertificateBody({ params }: Props) {
-  const { code } = await params;
-  const read = await readCertificate(code);
+type CertificateRead = Awaited<ReturnType<typeof readCertificate>>;
 
+function CertificateBody({ read }: { read: CertificateRead }) {
   if (!read) {
     return <CertificateNotFound />;
   }
@@ -162,16 +162,7 @@ function CertificateSkeleton() {
  * Anyone but the owner, often a stranger who opened a shared link, ends on the site's ink band:
  * the certified course's own box while it's public, otherwise the goal box.
  */
-async function CertificateClosing({ params }: Props) {
-  const { code } = await params;
-  const read = await readCertificate(code);
-
-  if (read?.owner) {
-    return null;
-  }
-
-  const facts = read?.facts;
-
+async function CertificateClosing({ facts }: { facts?: CertificateFacts }) {
   const [t, course, goals] = await Promise.all([
     getExtracted("marketing"),
     facts?.courseId ? getPublicLibraryCourse({ courseId: facts.courseId }) : null,
@@ -179,7 +170,9 @@ async function CertificateClosing({ params }: Props) {
   ]);
 
   if (course) {
-    return <CourseClosing course={course} mood="proud" question={t("Start at your level.")} />;
+    return (
+      <CourseClosing floating course={course} mood="proud" question={t("Start at your level.")} />
+    );
   }
 
   return (
@@ -192,26 +185,49 @@ async function CertificateClosing({ params }: Props) {
   );
 }
 
-export default function CertificatePage(props: Props) {
+/**
+ * The body and its closing arrive together, so a short page (an unknown code) doesn't push its
+ * footer down when the closing streams in after it.
+ */
+async function CertificateDocument({ params }: Props) {
+  const { code } = await params;
+  const read = await readCertificate(code);
+  const sells = !read?.owner;
+
   return (
     <PublicPage
       className="flex flex-col"
       closing={
-        <ClientMessagesProvider scope="goal">
-          <Suspense>
-            <CertificateClosing {...props} />
-          </Suspense>
-        </ClientMessagesProvider>
+        sells && (
+          <ClientMessagesProvider scope="goal">
+            <CertificateClosing facts={read?.facts} />
+          </ClientMessagesProvider>
+        )
       }
-      ownStart
+      ownStart={sells}
     >
+      {sells && <PageStartPassed />}
       <ClientMessagesProvider scope="learn">
         <MainLearnProvider>
-          <Suspense fallback={<CertificateSkeleton />}>
-            <CertificateBody {...props} />
-          </Suspense>
+          <CertificateBody read={read} />
         </MainLearnProvider>
       </ClientMessagesProvider>
     </PublicPage>
+  );
+}
+
+export default function CertificatePage(props: Props) {
+  return (
+    <Suspense
+      fallback={
+        <PublicPage className="flex flex-col" ownStart>
+          <ClientMessagesProvider scope="learn">
+            <CertificateSkeleton />
+          </ClientMessagesProvider>
+        </PublicPage>
+      }
+    >
+      <CertificateDocument {...props} />
+    </Suspense>
   );
 }
