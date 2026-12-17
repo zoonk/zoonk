@@ -118,7 +118,9 @@ export async function loadPlanDayContext({
   // A mock the learner dated comes first, beside the block or without one.
   const stops = [
     ...(next?.datedMock ? [next.datedMock] : []),
-    ...(next?.status === "study" ? [...next.block.stops, ...(next.review ? [next.review] : [])] : []),
+    ...(next?.status === "study"
+      ? [...next.block.stops, ...(next.review ? [next.review] : [])]
+      : []),
   ];
 
   const lessons = await loadLessonFacts({ goal, graph: facts?.graph ?? null, stops });

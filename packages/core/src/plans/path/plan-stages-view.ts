@@ -79,9 +79,11 @@ function toChapter({
   stage: PathStageRows<PathItem>;
 }): PlanChapter[] {
   const lessons = blocks.flatMap((block) => block.lessons.filter((item) => isPathLesson(item)));
+
   const closers = blocks.flatMap(({ closer }) =>
     closer && isCloser(closer) && !hidden.has(closer.key) ? [closer] : [],
   );
+
   const [first] = lessons;
 
   if (!first) {

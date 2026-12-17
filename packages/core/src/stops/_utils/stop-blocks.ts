@@ -9,10 +9,10 @@ import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 import { getSkippedSkillIds } from "../../sessions/_utils/review-skills";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import {
-  getBlockPracticeQuestions,
   TOPIC_TEST_QUESTIONS,
   buildBlockPractice,
   buildTopicTest,
+  getBlockPracticeQuestions,
   loadLessonSkillIds,
 } from "./block-practice";
 import { loadBlockTitle } from "./block-title";

@@ -1,8 +1,8 @@
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { type AnytimeMockSetup } from "../../exams/mocks/_utils/anytime-mock-setup";
-import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { oweMockPaper } from "../../exams/mocks/_utils/mock-supply-request";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { isReviewOff } from "../../plans/path/study-choices";
 import {
   StudyBlockStartUnchangedError,
@@ -14,8 +14,8 @@ import {
 } from "../../sessions/_utils/study-session-access";
 import { isCallCheckpoint, readBlockPayload } from "../../sessions/block-payload";
 import { type MissionDocument } from "../../sessions/missions/catalog";
-import { appendBlock, ensureDayRecord } from "./day-record";
 import { withTurn } from "./dated-mocks";
+import { appendBlock, ensureDayRecord } from "./day-record";
 import { type PathFacts, countStudied, loadPathFacts } from "./path-facts";
 import { type StopBlockPlan } from "./stop-block-plan";
 import { findStopTarget } from "./stop-target";

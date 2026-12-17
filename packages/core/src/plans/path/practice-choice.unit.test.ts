@@ -72,6 +72,7 @@ describe(listHiddenPractices, () => {
 describe(passHiddenPractices, () => {
   it("passes over a hidden practice so the next stop is the block's next lesson", () => {
     const items = passHiddenPractices({ hidden: new Set(["practice:a1"]), items: STAGE });
+
     expect(items.find((item) => item.status === "todo")?.key).toBe("b1");
   });
 });

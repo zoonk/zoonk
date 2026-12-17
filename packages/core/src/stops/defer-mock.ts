@@ -55,6 +55,7 @@ async function movePaper(
     data: { inputVersion: { increment: 1 }, settings },
     where: { id: facts.planId },
   });
+
   await owePreparation(tx, { facts: { ...facts, settings }, goal, now });
 
   return { status: "moved" as const };

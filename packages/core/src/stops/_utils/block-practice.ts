@@ -9,6 +9,7 @@ import { practicesShortAnswers } from "../../library/exams/short-answers";
 import { getGoalField } from "../../library/items/item-field";
 import { getSkillAreaShares } from "../../plans/_utils/exam-subject-shares";
 import { type PathItem } from "../../plans/path/path-items";
+import { readPracticeAmount } from "../../plans/path/study-choices";
 import { loadExamFacts } from "../../sessions/_utils/exam-structure";
 import { loadPracticeItems } from "../../sessions/_utils/load-practice";
 import { getReviewHorizon, loadReviewCapsules } from "../../sessions/_utils/load-review-capsules";
@@ -17,7 +18,6 @@ import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
 import { PRACTICE_MINUTES_PER_QUESTION, toMinutes } from "../../sessions/block-minutes";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { QUESTION_CAP, takeWholeGroups } from "../../sessions/question-cap";
-import { readPracticeAmount } from "../../plans/path/study-choices";
 import { type PathFacts, type ReadBlueprint } from "./path-facts";
 
 const BLOCK_PRACTICE_QUESTIONS = 6;

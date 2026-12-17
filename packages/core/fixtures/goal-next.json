@@ -96,10 +96,7 @@
       "title": "How shares work"
     },
     "exam": null,
-    "following": {
-      "lessons": 3,
-      "title": "Picking dividend payers"
-    },
+    "following": { "lessons": 3, "title": "Picking dividend payers" },
     "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
     "returning": null,
     "review": null,
@@ -214,10 +211,7 @@
       "title": "How shares work"
     },
     "exam": null,
-    "following": {
-      "lessons": 3,
-      "title": "Picking dividend payers"
-    },
+    "following": { "lessons": 3, "title": "Picking dividend payers" },
     "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
     "returning": null,
     "review": {
@@ -354,10 +348,7 @@
       "title": "How shares work"
     },
     "exam": null,
-    "following": {
-      "lessons": 3,
-      "title": "Picking dividend payers"
-    },
+    "following": { "lessons": 3, "title": "Picking dividend payers" },
     "nextKey": "review:2026-12-10",
     "returning": null,
     "review": {
@@ -494,10 +485,7 @@
       "title": "How shares work"
     },
     "exam": null,
-    "following": {
-      "lessons": 3,
-      "title": "Picking dividend payers"
-    },
+    "following": { "lessons": 3, "title": "Picking dividend payers" },
     "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
     "returning": null,
     "review": null,
@@ -630,10 +618,7 @@
       "title": "How shares work"
     },
     "exam": null,
-    "following": {
-      "lessons": 3,
-      "title": "Picking dividend payers"
-    },
+    "following": { "lessons": 3, "title": "Picking dividend payers" },
     "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
     "returning": null,
     "review": null,
@@ -796,15 +781,8 @@
       "subject": null,
       "title": null
     },
-    "exam": {
-      "daysLeft": 23,
-      "estimated": false,
-      "name": "CGU"
-    },
-    "following": {
-      "lessons": 3,
-      "title": "Internal control"
-    },
+    "exam": { "daysLeft": 23, "estimated": false, "name": "CGU" },
+    "following": { "lessons": 3, "title": "Internal control" },
     "nextKey": "mock:15",
     "returning": null,
     "review": null,
@@ -853,10 +831,7 @@
       "title": null
     },
     "exam": null,
-    "following": {
-      "lessons": 3,
-      "title": "Internal control"
-    },
+    "following": { "lessons": 3, "title": "Internal control" },
     "nextKey": "test:15",
     "returning": null,
     "review": null,
@@ -1217,10 +1192,7 @@
       "title": "How shares work"
     },
     "exam": null,
-    "following": {
-      "lessons": 3,
-      "title": "Picking dividend payers"
-    },
+    "following": { "lessons": 3, "title": "Picking dividend payers" },
     "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
     "returning": {
       "answeredShare": 0,
@@ -1355,15 +1327,8 @@
       "subject": null,
       "title": "How shares work"
     },
-    "exam": {
-      "daysLeft": 23,
-      "estimated": false,
-      "name": "CGU"
-    },
-    "following": {
-      "lessons": 3,
-      "title": "Picking dividend payers"
-    },
+    "exam": { "daysLeft": 23, "estimated": false, "name": "CGU" },
+    "following": { "lessons": 3, "title": "Picking dividend payers" },
     "nextKey": "datedMock:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5601",
     "returning": null,
     "review": null,
@@ -1400,19 +1365,11 @@
       "summary": null,
       "title": null,
       "wait": null,
-      "paper": {
-        "canDefer": true,
-        "day": 1,
-        "requested": false
-      }
+      "paper": { "canDefer": true, "day": 1, "requested": false }
     }
   },
   "dated-mock-finished": {
-    "exam": {
-      "daysLeft": 23,
-      "estimated": false,
-      "name": "CGU"
-    },
+    "exam": { "daysLeft": 23, "estimated": false, "name": "CGU" },
     "fights": [],
     "offer": null,
     "returning": null,
@@ -1438,19 +1395,11 @@
       "summary": null,
       "title": null,
       "wait": null,
-      "paper": {
-        "canDefer": true,
-        "day": 1,
-        "requested": false
-      }
+      "paper": { "canDefer": true, "day": 1, "requested": false }
     }
   },
   "dated-mock-preparing": {
-    "exam": {
-      "daysLeft": 23,
-      "estimated": false,
-      "name": "CGU"
-    },
+    "exam": { "daysLeft": 23, "estimated": false, "name": "CGU" },
     "stage": {
       "end": {
         "kind": "trickster",
@@ -1485,11 +1434,7 @@
       "summary": null,
       "title": null,
       "wait": null,
-      "paper": {
-        "canDefer": true,
-        "day": 1,
-        "requested": false
-      }
+      "paper": { "canDefer": true, "day": 1, "requested": false }
     }
   }
 }

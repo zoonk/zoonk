@@ -238,6 +238,7 @@ describe(getGoalNext, () => {
 
     await expect(getGoalNext({ goalId: goal.id })).resolves.toStrictEqual({
       next: {
+        datedMock: null,
         exam: null,
         stage: { end: expect.any(Object), lessonsDone: 0, lessonsTotal: 2, number: 1 },
         status: "preparing",
@@ -260,7 +261,14 @@ describe(getGoalNext, () => {
     expect(counts.writes).toBe(0);
 
     expect(counts.result).toStrictEqual({
-      next: { exam: null, fights: [], offer: null, returning: null, status: "finished" },
+      next: {
+        datedMock: null,
+        exam: null,
+        fights: [],
+        offer: null,
+        returning: null,
+        status: "finished",
+      },
       status: "ready",
     });
   });

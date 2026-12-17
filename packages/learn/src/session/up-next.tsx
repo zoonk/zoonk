@@ -34,7 +34,7 @@ function useSetAside({ next, stopKey }: { next: GoalNext; stopKey: string }): Ta
   const t = useExtracted();
   const dated = next.datedMock?.key === stopKey ? next.datedMock : null;
   const block = next.status === "study" && !dated ? next : null;
-  const rows = block ? getSetRows(block) : dated ? [dated] : [];
+  const rows = block ? getSetRows(block) : [dated].filter((stop) => stop !== null);
   const title = block?.block.title ?? null;
 
   return {

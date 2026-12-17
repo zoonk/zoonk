@@ -67,7 +67,7 @@ async function examGoal({ days, targetDate }: { days: 1 | 2; targetDate: string 
     }),
   ]);
 
-  const firstBlock = fixture.items.filter((item) => item.kind !== "lesson").at(0)?.position ?? 0;
+  const firstBlock = fixture.items.find((item) => item.kind !== "lesson")?.position ?? 0;
 
   await settleItems({
     ids: fixture.items.filter((item) => item.position <= firstBlock).map((item) => item.id),

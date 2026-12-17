@@ -49,8 +49,11 @@ function isUnderWay(target: Exclude<Startable, { kind: "review" }>): boolean {
       return target.longTask.active !== null;
     case "turn":
       return Boolean(target.turn.blockId);
-    default:
+    case "path":
+    case "returning":
       return target.active !== null;
+    default:
+      return target satisfies never;
   }
 }
 

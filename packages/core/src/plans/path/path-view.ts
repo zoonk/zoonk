@@ -43,12 +43,12 @@ import { getBaseChoices } from "../path/plan-bases";
 import { addDays, toIsoDate } from "../path/plan-date";
 import { type PlanPathView } from "../plan-path-view-contract";
 import { loadSavedPathBases, loadStartedItemIds } from "./load-path-inputs";
-import { listHiddenPractices, passHiddenPractices } from "./practice-choice";
 import { loadSkippedEntries } from "./load-skipped-entries";
 import { readPathChangeViews } from "./path-change-view";
 import { loadPlanPathData } from "./path-items";
 import { isPathFinished, isPathLesson } from "./path-stages";
 import { toPlanStages } from "./plan-stages-view";
+import { listHiddenPractices, passHiddenPractices } from "./practice-choice";
 
 async function readExamDate(
   context: PlanContext,
@@ -165,17 +165,17 @@ export async function buildPathView({
 
   const [{ bases: projectedBases, graph, items: saved }, calls, blueprint, started] =
     await Promise.all([
-    loadPlanPathData({ context, now }),
-    hasUnitCalls({
-      goalKind: goal.kind,
-      readSubscription: readActiveSubscription,
-      userId: goal.userId,
-    }),
-    goal.examBlueprintId
-      ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
-      : null,
-    loadStartedItemIds(prisma, goal.id),
-  ]);
+      loadPlanPathData({ context, now }),
+      hasUnitCalls({
+        goalKind: goal.kind,
+        readSubscription: readActiveSubscription,
+        userId: goal.userId,
+      }),
+      goal.examBlueprintId
+        ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
+        : null,
+      loadStartedItemIds(prisma, goal.id),
+    ]);
 
   const hidden = listHiddenPractices({
     items: saved,
