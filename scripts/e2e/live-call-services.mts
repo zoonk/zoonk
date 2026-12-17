@@ -3,7 +3,6 @@ import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { applyCommandExit, runForegroundCommand } from "../dev/process.mts";
-import { sendToGitHubWhenBusy, waitForTurn } from "../dev/queue.mts";
 import { claimServicePort } from "../dev/service-port.mts";
 import { startLiveCallApi } from "./live-call-api.mts";
 import { startLiveCallTestProvider } from "./live-call-provider-bridge.mts";
@@ -24,14 +23,6 @@ const DETERMINISTIC_PAIR_ATTEMPTS = 16;
 if (process.env.CODEX_SANDBOX && process.env.CODEX_SANDBOX !== "none") {
   throw new Error("Refusing Main E2E startup under the restricted sandbox.");
 }
-
-if (playwrightArgs.length === 0) {
-  sendToGitHubWhenBusy("ci.yml");
-}
-
-const turn = await waitForTurn();
-// The build and Playwright's own queued step start inside this turn instead of waiting behind it.
-Object.assign(process.env, turn?.environment);
 
 const bridge = await startLiveCallTestProvider();
 process.env.LIVE_CALL_TEST_PROVIDER_URL = bridge.url;

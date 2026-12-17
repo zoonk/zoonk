@@ -1,8 +1,17 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { homedir, totalmem } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { isJsonObject } from "../../packages/utils/src/json.ts";
 import { isProcessRunning } from "../../packages/utils/src/process.ts";
 import { applyCommandExit, getPnpmCommand, runForegroundCommand } from "./process.mts";
 
@@ -63,31 +72,15 @@ function getPosition({ path, ticket }: { path: string; ticket: string }): number
   return getLiveTickets().indexOf(ticket);
 }
 
-/**
- * A whole suite that GitHub's `workflow` also runs stops when every turn is taken and says how to
- * run it there: waiting for a turn on a busy machine usually takes longer than GitHub's whole run.
- * With a turn free, it runs here, which is faster.
- */
-export function sendToGitHubWhenBusy(workflow: string): void {
-  if (process.env.CI || process.env.ZOONK_QUEUE_TICKET) {
-    return;
-  }
-
-  mkdirSync(directory, { recursive: true });
-  const jobs = getLiveTickets().length;
-
-  if (jobs < queueSlots) {
-    return;
-  }
-
+function stopForGitHub({ ahead, workflow }: { ahead: number; workflow: string }): never {
   const branch =
     spawnSync("git", ["branch", "--show-current"], { encoding: "utf8" }).stdout?.trim() ||
     "<branch>";
 
   process.stderr.write(
     [
-      `The machine is busy (${jobs} jobs running or waiting, ${queueSlots} run at once), so this whole suite runs on GitHub instead.`,
-      `Commit and push: a pull request's checks run it. Without a pull request, push and run \`gh workflow run ${workflow} --ref ${branch}\`, then follow it with \`gh run list --branch ${branch}\`.`,
+      `The machine is busy (${ahead} jobs ahead, ${queueSlots} run at once), so this whole suite runs on GitHub instead.`,
+      `Commit, push and run \`gh workflow run ${workflow} --ref ${branch}\`, then follow it with \`gh run list --branch ${branch}\`.`,
       "A narrowed run (a file, a filter, a task list) still runs here.",
       "",
     ].join("\n"),
@@ -102,8 +95,13 @@ export function sendToGitHubWhenBusy(workflow: string): void {
  * and returns nothing when there's no turn to take (CI, or already inside a queued job). Pass the
  * turn's `environment` to the job's processes, so a queued step inside it starts at once instead of
  * waiting behind it. The turn lasts until `release` or until this process exits.
+ *
+ * A whole suite that GitHub's `github` workflow also runs doesn't wait: on a busy machine, waiting
+ * for a turn usually takes longer than GitHub's whole run, so it stops and says how to run it there.
  */
-export async function waitForTurn(): Promise<QueueTurn | undefined> {
+export async function waitForTurn({ github }: { github?: string } = {}): Promise<
+  QueueTurn | undefined
+> {
   if (process.env.CI || process.env.ZOONK_QUEUE_TICKET) {
     return undefined;
   }
@@ -125,6 +123,11 @@ export async function waitForTurn(): Promise<QueueTurn | undefined> {
   process.once("exit", release);
   const started = performance.now();
   let ahead = getPosition({ path, ticket });
+
+  if (github && ahead >= queueSlots) {
+    release();
+    stopForGitHub({ ahead, workflow: github });
+  }
 
   if (ahead >= queueSlots) {
     process.stderr.write(`Waiting for a turn: ${ahead} jobs ahead, ${queueSlots} run at once.\n`);
@@ -152,31 +155,36 @@ function getQueuedCommandDirectory(environment: NodeJS.ProcessEnv, cwd: string):
     : cwd;
 }
 
-/** `--github <workflow>` marks the queued command as a whole suite that workflow also runs. */
-function readQueueArguments(argv: string[]): {
-  args: string[];
-  command?: string;
-  workflow?: string;
-} {
-  const [first, workflow, ...rest] = argv;
+/** Whether pnpm appended arguments to the script that started this, such as a file to test. */
+function isNarrowed(): boolean {
+  const {
+    npm_lifecycle_event: event,
+    npm_lifecycle_script: script,
+    npm_package_json: manifest,
+  } = process.env;
 
-  if (first === "--github" && workflow) {
-    const [command, ...args] = rest;
-    return { args, command, workflow };
+  if (!event || !manifest) {
+    return false;
   }
 
-  const [command, ...args] = argv;
-  return { args, command };
+  const parsed: unknown = JSON.parse(readFileSync(manifest, "utf8"));
+  const declared = isJsonObject(parsed) && isJsonObject(parsed.scripts) && parsed.scripts[event];
+  return typeof declared === "string" && script !== declared;
 }
 
 async function runQueue(): Promise<void> {
-  const { args, command, workflow } = readQueueArguments(process.argv.slice(2));
+  // `--github <workflow>` marks a whole suite that workflow also runs; with no command, it only
+  // checks before a script's own steps.
+  const argv = process.argv.slice(2);
+  const marked = argv[0] === "--github";
+  const [command, ...args] = marked ? argv.slice(2) : argv;
+  const github = marked && !isNarrowed() ? argv[1] : undefined;
 
-  if (workflow) {
-    sendToGitHubWhenBusy(workflow);
+  if (!command && marked && !github) {
+    return;
   }
 
-  const turn = await waitForTurn();
+  const turn = await waitForTurn({ github });
 
   if (command) {
     const pnpm = getPnpmCommand(process.env);

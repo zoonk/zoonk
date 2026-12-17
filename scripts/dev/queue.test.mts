@@ -4,6 +4,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   realpathSync,
   rmSync,
   utimesSync,
@@ -146,34 +147,56 @@ describe("pnpm dev:queue", { timeout: SPAWNING_TEST_TIMEOUT_MS }, () => {
     expect(readEvents(log)).toContain("start 0");
   });
 
-  it("sends a whole suite to GitHub when every turn is taken, and runs it here when one is free", () => {
+  it("sends a whole suite to GitHub when every turn is taken, and runs a narrowed or uncrowded one here", () => {
     const directory = createDirectory();
     const queue = join(directory, "queue");
+    const manifest = join(directory, "package.json");
+    const declared = "node scripts/dev/queue.mts --github ci.yml turbo test";
     mkdirSync(queue);
     writeTicket({ directory: queue, pid: process.pid });
-    const { CI: _ci, ZOONK_QUEUE_TICKET: _ticket, ...environment } = process.env;
+    writeFileSync(manifest, JSON.stringify({ scripts: { test: declared } }));
 
-    const runSuite = (slots: number) =>
+    const {
+      CI: _ci,
+      ZOONK_QUEUE_TICKET: _ticket,
+      npm_lifecycle_event: _event,
+      npm_lifecycle_script: _script,
+      npm_package_json: _manifest,
+      ...environment
+    } = process.env;
+
+    const runSuite = ({ script = declared, slots = 1 }: { script?: string; slots?: number }) =>
       spawnSync(
         process.execPath,
         [QUEUE_SCRIPT, "--github", "ci.yml", "node", "--eval", "console.log('ran')"],
         {
           cwd: directory,
           encoding: "utf8",
-          env: { ...environment, ZOONK_QUEUE_DIR: queue, ZOONK_QUEUE_SLOTS: String(slots) },
+          env: {
+            ...environment,
+            ZOONK_QUEUE_DIR: queue,
+            ZOONK_QUEUE_SLOTS: String(slots),
+            npm_lifecycle_event: "test",
+            npm_lifecycle_script: script,
+            npm_package_json: manifest,
+          },
+          timeout: WAITING_CHECK_MS,
         },
       );
 
-    const busy = runSuite(1);
+    const busy = runSuite({});
 
     expect(busy.status).toBe(75);
     expect(busy.stdout).toBe("");
     expect(busy.stderr).toContain("gh workflow run ci.yml --ref <branch>");
+    expect(readdirSync(queue)).toHaveLength(1);
 
-    const free = runSuite(2);
+    expect(runSuite({ slots: 2 }).stdout.trim()).toBe("ran");
 
-    expect(free.status).toBe(0);
-    expect(free.stdout.trim()).toBe("ran");
+    const narrowed = runSuite({ script: `${declared} --filter api` });
+
+    expect(narrowed.status).toBeNull();
+    expect(narrowed.stderr).toContain("Waiting for a turn");
   });
 
   it("runs a queued step inside a queued job from its own folder", () => {
