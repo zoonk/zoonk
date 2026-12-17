@@ -3132,21 +3132,6 @@ msgid "Back to chapter"
 msgstr "Wróć do rozdziału"
 
 #: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "WjqxOk"
-msgid "What’s next"
-msgstr "Co dalej"
-
-#: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "Tezxsy"
-msgid "Your plan is ready"
-msgstr "Twój plan jest gotowy"
-
-#: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "PBFmO0"
-msgid "Building your plan"
-msgstr "Układamy twój plan"
-
-#: src/lesson/completion/lesson-completion-plan.tsx
 msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "Zobacz plan"

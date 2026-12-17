@@ -24,7 +24,7 @@ import {
   useLessonPlayer,
   useLessonPlayerConfig,
 } from "../lesson-player-context";
-import { LessonCompletionPlan, SeePlanAction, SeePlanLink } from "./lesson-completion-plan";
+import { SeePlanAction, SeePlanLink } from "./lesson-completion-plan";
 
 function useNextLessonHref(): string | null {
   const { routes } = useLessonPlayerConfig();
@@ -105,8 +105,8 @@ function EndBar({
 }
 
 /**
- * What a lesson outside the day's session offers once its story is told (the plan it opened, a
- * level check, a host's own), as the story's last screen.
+ * What a lesson outside the day's session offers once its story is told (a level check, a host's
+ * own), as the story's last screen.
  */
 function LessonEnd({
   children,
@@ -135,13 +135,9 @@ function LessonEnd({
 
 type PlanReveal = ComponentProps<typeof SeePlanAction>["reveal"];
 
-/**
- * A plan ready by now is the reward itself, one press away from the story's last screen: only one
- * still being built gets a screen of its own.
- */
+/** The plan is one press away from the story's last screen, which its own page shows ready or being built. */
 function getPlanEnd(reveal: PlanReveal | null) {
   return {
-    building: reveal && !reveal.planReady ? reveal : null,
     lastAction: reveal ? <SeePlanLink reveal={reveal} /> : <NextLessonLink />,
     secondAction: reveal ? null : <ChapterLink />,
   };
@@ -194,7 +190,7 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
   );
 
   const plan = getPlanEnd(planReveal);
-  const hasEnd = Boolean(plan.building || offer || details || slots.completionActions);
+  const hasEnd = Boolean(offer || details || slots.completionActions);
 
   return (
     <Story
@@ -207,7 +203,6 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
         hasEnd
           ? (story) => (
               <LessonEnd {...props} planReveal={planReveal} story={story}>
-                {plan.building && <LessonCompletionPlan reveal={plan.building} />}
                 {offer}
                 {details}
               </LessonEnd>
