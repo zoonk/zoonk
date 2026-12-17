@@ -405,7 +405,7 @@ internal fun WhereItFits(fit: LessonFit) {
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(course.title, style = MaterialTheme.typography.titleMedium)
+                        Text(course.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
                         Text(
                             pluralStringResource(
                                 R.plurals.player_course_size,
