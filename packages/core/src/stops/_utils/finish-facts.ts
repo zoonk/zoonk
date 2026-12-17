@@ -205,19 +205,20 @@ async function toEndBeats({
   blockOver,
   duel,
   ended,
+  ends,
   outcome,
   stageOver,
-  wasTodo,
-}: Pick<FinishedStop, "outcome" | "wasTodo"> & {
+}: Pick<FinishedStop, "outcome"> & {
   blockOver: boolean;
   duel: boolean;
   ended: Ended;
+  ends: boolean;
   stageOver: boolean;
 }): Promise<Pick<FinishFacts, "completes" | "finishedBlock" | "finishedGoalId" | "stageWon">> {
   const { facts, goal, item } = ended;
   const won = stageOver ? await toWonStage(ended) : null;
   const kind = toStopKind({ facts, item });
-  const goalOver = wasTodo && outcome !== "lost" && isPathFinished(facts.items);
+  const goalOver = ends && outcome !== "lost" && isPathFinished(facts.items);
 
   return {
     completes: duel ? won : null,
@@ -270,7 +271,9 @@ export async function settleFinishedStop(
   const { facts, item, place } = ended;
   const { block, stage } = place;
   const blockOver = wasTodo && listBlockItems(block).every((row) => row.status !== "todo");
-  const stageOver = wasTodo && stage.complete && stage.number !== null && outcome === "done";
+  // A lost or put-off fight left the path's to-do list without telling what it ended; its win does.
+  const ends = wasTodo || (duel && outcome === "done");
+  const stageOver = ends && stage.complete && stage.number !== null && outcome === "done";
 
   if (blockOver) {
     await oweBlockEnd({ ...ended, now });
@@ -280,7 +283,7 @@ export async function settleFinishedStop(
   const added = Number(item.kind === "lesson" && outcome === "done");
 
   return {
-    ...(await toEndBeats({ blockOver, duel, ended, outcome, stageOver, wasTodo })),
+    ...(await toEndBeats({ blockOver, duel, ended, ends, outcome, stageOver })),
     stage: view && { ...view, before: view.lessonsDone - added },
   };
 }

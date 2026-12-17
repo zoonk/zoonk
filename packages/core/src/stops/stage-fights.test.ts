@@ -134,7 +134,12 @@ describe("a stage's fight", () => {
     const won = await play({ goalId: goal.id, right: true, stopKey });
 
     expect(won.payload.checkpoint).toMatchObject({ rematch: true });
-    expect(won.completion.story?.beats[0]).toMatchObject({ completes: null, outcome: "won" });
+
+    expect(won.completion.story?.beats[0]).toMatchObject({
+      completes: { lessonsDone: 9, next: { number: 2 }, number: 1 },
+      outcome: "won",
+    });
+
     expect(won.block.brainPower).toBeGreaterThanOrEqual(BRAIN_POWER_BONUS.stageFight);
     await expect(readStatus(fight.id)).resolves.toStrictEqual({ status: "done" });
 
