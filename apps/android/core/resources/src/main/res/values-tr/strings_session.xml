@@ -25,7 +25,6 @@
   "session_next_writing_note": "0cfdf86b2b0c06edc13ca84cb60c9043bc03e7800a6ff7bb679e3bce1ba1bfb0",
   "session_opening_slow": "aa37c18d87444b6d187057ed23d13daddf917d98b2b45364680e2aeaa09f1cb2",
   "session_opening_very_slow": "cee7800de1e4d8ac3da786bbcfbe4406d4d91bfeed7dbdfee9d35a957a8f2c74",
-  "session_review_intro_early": "8f3d55b25ea88d9950dde0d752edbdcf27df5ca97c044e2a1a5f2ab010813b40",
   "session_review_intro_forget": "b6a1bacaf8f43a073210d35f72c01f132e0c2401e288aa23e08ec3029f900a4d",
   "session_review_intro_forget_title": "3a8efdbec903124e15cc08bfa779a98e4cb8f5b7a50e16e6f70cf49c5c39253e",
   "session_review_intro_short": "4717042b4effca9f88923053e6e926be21bcad2b87b5bb605e7762ab77e1d85a",
@@ -86,7 +85,6 @@
     <string name="session_review_intro_spacing">Doğru cevapladıkça tekrarlar arasındaki süre günlerden haftalara, sonra aylara uzar. Yanlış cevaplarsan daha erken karşına çıkar.</string>
     <string name="session_review_intro_short_title">Her zaman kısa</string>
     <string name="session_review_intro_short">Aradan günler geçse bile en fazla 10 soru.</string>
-    <string name="session_review_intro_early">Öğrendiklerini unutmaman için daha önce çalıştığın konulardan sorular.</string>
     <string name="session_next_writing_note">Dersin genellikle birkaç dakika içinde hazır olur.</string>
     <string name="session_next_lesson_ready">Dersin hazır.</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->

@@ -25,7 +25,6 @@
   "session_next_writing_note": "cda931043d91b8dcafc6f7cb44cb849c5d626a194b83755e166c154eb68881e4",
   "session_opening_slow": "6061836f7e7b4108249b9b59bb760cff69dacd5ef39f880686d7453defdd3df4",
   "session_opening_very_slow": "f24984e66e269aa831b5459d35f8c78181aae1c6c419bad3638a61d4f7b2d4d6",
-  "session_review_intro_early": "6f24e6ffac8006ef098628caba153aa54df5bdbcadef55edb0c608781e8ec540",
   "session_review_intro_forget": "3e103f570bc016b14083bd88827749de047a05f2af13b6075020534c52fd5493",
   "session_review_intro_forget_title": "a6f6f55c14c7550d70a058a3b67c6a2129e88ea21e8770b83d4098b19006ff20",
   "session_review_intro_short": "3a4292cf93d36afdcfcf172017d05aadf082aebfa429c96a5ab9d4bd6b503a22",
@@ -84,7 +83,6 @@
     <string name="session_review_intro_spacing">正解すると、次に出てくるまでの間隔が数日、数週間、数か月と延びていきます。間違えると、もっと早く出てきます。</string>
     <string name="session_review_intro_short_title">いつも短く</string>
     <string name="session_review_intro_short">何日か休んだ後でも、問題は最大10問です。</string>
-    <string name="session_review_intro_early">以前学んだ内容を忘れないように、問題で復習します。</string>
     <string name="session_next_writing_note">レッスンは通常、数分でできあがります。</string>
     <string name="session_next_lesson_ready">レッスンの準備ができました。</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->

@@ -25,7 +25,6 @@
   "session_next_writing_note": "d170425a73e412cbbaaceae866f4ec84a869ba0b79bd57e4e8341644e2d06330",
   "session_opening_slow": "f9c63825fe3afdc0bf79b4929071f4b66028789e744f0b3fd5ea67fd0375f611",
   "session_opening_very_slow": "9d7957f65fa7f240b56c440ee15e9712735992b667a2d3313ee35a0945f273a8",
-  "session_review_intro_early": "3c7023588090de610380f634fba84a11bf1a5043fbf1f4df3f5f8c66027f3b94",
   "session_review_intro_forget": "de35bdc21b1340ea3c909cd2153e8a7e4e2232ff0ebec27eba5d2cdbbea29a1b",
   "session_review_intro_forget_title": "8a5a900009f4c377a2873bb2984b8daa96ae719fe95c97469369001a246098e8",
   "session_review_intro_short": "6a247762a7b9cb278ba974faa27c40347f97ecfaf06104e720da69866d3fb5bd",
@@ -86,7 +85,6 @@
     <string name="session_review_intro_spacing">Antwortest du richtig, kommt der Inhalt nach Tagen, dann nach Wochen, dann nach Monaten wieder dran. Bei einer falschen Antwort kommt er früher wieder.</string>
     <string name="session_review_intro_short_title">Immer kurz</string>
     <string name="session_review_intro_short">Höchstens zehn Fragen, auch nach einer Lernpause.</string>
-    <string name="session_review_intro_early">Fragen zu dem, was du schon gelernt hast, damit du es behältst.</string>
     <string name="session_next_writing_note">Deine Lektion ist meist in wenigen Minuten fertig.</string>
     <string name="session_next_lesson_ready">Deine Lektion ist bereit.</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->

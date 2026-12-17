@@ -25,7 +25,6 @@
   "session_next_writing_note": "d046a7d8e6dddb10e49a778dcb21b712866cb3f291fd07122b1ede624c910b21",
   "session_opening_slow": "4b6f50356710d35c756a2a9ce21d829ff9330da21f1cc01b9d011c83b67c0a40",
   "session_opening_very_slow": "178b8fc0d7dd8e6fcf5b215fe2859fde1bd29e7b9d355cc6b4f336b2df5886e0",
-  "session_review_intro_early": "d7197de686c741c27a6c96fc356885870daf40275870b0a23c8e89dd75ecd826",
   "session_review_intro_forget": "8d9097c9fb0c1c6ad556d5e6af8a55d820e1c5603a877db8b6d69d279e194141",
   "session_review_intro_forget_title": "21d97b2bfe23ff82b90f5406578e767d96450bec6d3912111999e8f7856e5812",
   "session_review_intro_short": "a14243683318fdf4aae6b4fab5f0507df8649078bf46846c1a44bb7fc7e8bd23",
@@ -90,7 +89,6 @@
     <string name="session_review_intro_spacing">Po poprawnej odpowiedzi zagadnienie wraca po kilku dniach, potem po kilku tygodniach, a w końcu po kilku miesiącach. Po pomyłce wraca szybciej.</string>
     <string name="session_review_intro_short_title">Zawsze krótko</string>
     <string name="session_review_intro_short">Maksymalnie 10 pytań, nawet po kilku dniach przerwy.</string>
-    <string name="session_review_intro_early">Pytania z poznanego wcześniej materiału, żeby lepiej go zapamiętać.</string>
     <string name="session_next_writing_note">Zwykle przygotowujemy lekcję w kilka minut.</string>
     <string name="session_next_lesson_ready">Twoja lekcja jest gotowa.</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->
