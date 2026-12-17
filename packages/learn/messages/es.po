@@ -5175,6 +5175,7 @@ msgstr "Enfrentar al Tramposo"
 #: src/journey/preparation/written-projection.tsx
 #: src/language/exam-speaking/exam-speaking-labels.ts
 #: src/mock/mock-result-points.tsx
+#: src/syllabus/subject-written-score.tsx
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "st8F-L"
 msgid "{range} of {max}"
@@ -12804,11 +12805,6 @@ msgid "{total, plural, one {{done, number} of # topic studied} other {{done, num
 msgstr "{total, plural, one {{done, number} de # tema estudiado} other {{done, number} de # temas estudiados}}"
 
 #: src/syllabus/subject-written-score.tsx
-msgctxt "mRY4x0"
-msgid "Latest answer"
-msgstr "Respuesta más reciente"
-
-#: src/syllabus/subject-written-score.tsx
 #: src/writing/writing-points-header.tsx
 msgctxt "Jq3FDz"
 msgid "Content"
@@ -12830,23 +12826,17 @@ msgctxt "VXgrSB"
 msgid "{count, plural, one {# error} other {# errors}}"
 msgstr "{count, plural, one {# error} other {# errores}}"
 
+#. A past written answer graded by level: how many of its criteria were fully met, out of all of them.
 #: src/syllabus/subject-written-score.tsx
-msgctxt "AFTxeG"
-msgid "{count, plural, one {# line} other {# lines}}"
-msgstr "{count, plural, one {# línea} other {# líneas}}"
+msgctxt "U2EXlG"
+msgid "{total, plural, one {{complete} of # criterion complete} other {{complete} of # criteria complete}}"
+msgstr "{total, plural, one {{complete} de # criterio cumplido} many {{complete} de # criterios cumplidos} other {{complete} de # criterios cumplidos}}"
 
+#. A past written answer graded by level, at the end of its row: how many of its criteria were fully met, out of all of them.
 #: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-closing-rows.tsx
-msgctxt "gPyDLV"
-msgid "{count, plural, one {about # line} other {about # lines}}"
-msgstr "{count, plural, one {aproximadamente # línea} other {aproximadamente # líneas}}"
-
-#: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-closing-rows.tsx
-#: src/writing/writing-editor.tsx
-msgctxt "sKcJTn"
-msgid "about {used} of {lines} lines"
-msgstr "aproximadamente {used} de {lines} líneas"
+msgctxt "LIC5id"
+msgid "{total, plural, one {{complete} of # criterion} other {{complete} of # criteria}}"
+msgstr "{total, plural, one {{complete} de # criterio cumplido} other {{complete} de # criterios cumplidos}}"
 
 #: src/syllabus/subject-written-score.tsx
 #: src/writing/writing-points-header.tsx
@@ -12859,17 +12849,6 @@ msgstr "Primer borrador"
 msgctxt "gpLNCB"
 msgid "After feedback"
 msgstr "Después de los comentarios"
-
-#. A past written answer graded by level: how many of its criteria were fully met, out of all of them.
-#: src/syllabus/subject-written-score.tsx
-msgctxt "U2EXlG"
-msgid "{total, plural, one {{complete} of # criterion complete} other {{complete} of # criteria complete}}"
-msgstr "{total, plural, one {{complete} de # criterio cumplido} many {{complete} de # criterios cumplidos} other {{complete} de # criterios cumplidos}}"
-
-#: src/syllabus/subject-written-score.tsx
-msgctxt "a0Vmlb"
-msgid "{count, plural, one {# version} other {# versions}}"
-msgstr "{count, plural, one {# versión} other {# versiones}}"
 
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "Dsi9ji"
@@ -13274,6 +13253,17 @@ msgstr "Elegir {groups}"
 msgctxt "kgOBET"
 msgid "Question"
 msgstr "Pregunta"
+
+#: src/writing/writing-closing-rows.tsx
+msgctxt "gPyDLV"
+msgid "{count, plural, one {about # line} other {about # lines}}"
+msgstr "{count, plural, one {aproximadamente # línea} other {aproximadamente # líneas}}"
+
+#: src/writing/writing-closing-rows.tsx
+#: src/writing/writing-editor.tsx
+msgctxt "sKcJTn"
+msgid "about {used} of {lines} lines"
+msgstr "aproximadamente {used} de {lines} líneas"
 
 #: src/writing/writing-closing-rows.tsx
 msgctxt "HMhKqo"

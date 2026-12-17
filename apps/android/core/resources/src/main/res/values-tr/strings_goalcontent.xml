@@ -75,15 +75,12 @@
   "goalcontent_topics_studied_spoken": "781aec5282569999cc170e2a1462dbfcda19fae542e7e32e10f50119ed75407c",
   "goalcontent_written_answers": "0c842e17d45aae36b133400f62cf174edc1c98bc6fb2dbd513f4cdb7b7973da7",
   "goalcontent_written_estimated": "f219875b5d28b979e508c3202c53bb3ef88c313173582edb1e5fbf89c4955656",
-  "goalcontent_written_last_answer": "b1960a416bd973269f8b2d9469d8c604917bf42f6b143e57b6c16d939d4cc261",
   "goalcontent_written_levels": "942eeb852f8a4023fc4ebeae0c6f50031c5cc0c5594fc679741e951a5be1e6b2",
-  "goalcontent_written_lines": "4f03147258860b93ab9f7ee7069d9bd66a495a21b51fb3785ee2d95805aa273b",
   "goalcontent_written_minimum": "0bb57d0bc5aeb3e5c0038502a13c5264fddc81eda1ec11677b9509ae53e9b437",
   "goalcontent_written_minimum_of": "2ef8776c872e11fc66d4821cb65c855bad16385bfd5956d932970659e533b8a9",
   "goalcontent_written_minimum_share": "670913866da9343703fe409fba854fa39174bee6e93bd7a6b232e23db5ad7b0f",
   "goalcontent_written_presentation": "4deaad1ced21f621d8b9f8f4c20ff0d1a611fbfde759ca8e71e0566b0b67ff53",
-  "goalcontent_written_progress": "013968d9f1ca3bb47734512700ec242069e6794799aef65a31ff41edaa5bbb03",
-  "goalcontent_written_versions": "28c64a7af1bf48f001e3f5426678c90f180350984f4d7c4200286a01e791e228"
+  "goalcontent_written_progress": "013968d9f1ca3bb47734512700ec242069e6794799aef65a31ff41edaa5bbb03"
 }
 -->
 <resources>
@@ -247,16 +244,6 @@
     <string name="goalcontent_written_levels">Cevapların düzeylerine göre değerlendiriliyor. Bu test için henüz puan tahmini yapılamıyor.</string>
     <string name="goalcontent_written_minimum_share">Geçmek için gereken minimum puan oranı: %1$s</string>
     <string name="goalcontent_written_progress">İlerlemen</string>
-    <string name="goalcontent_written_last_answer">Son cevap</string>
     <string name="goalcontent_written_presentation">Sunum ve yapı</string>
     <string name="goalcontent_written_answers">Cevapların</string>
-    <plurals name="goalcontent_written_lines">
-        <item quantity="one">%d satır</item>
-        <item quantity="other">%d satır</item>
-    </plurals>
-    <!-- How many times the learner wrote a written answer, its first draft and rewrites. -->
-    <plurals name="goalcontent_written_versions">
-        <item quantity="one">%d sürüm</item>
-        <item quantity="other">%d sürüm</item>
-    </plurals>
 </resources>

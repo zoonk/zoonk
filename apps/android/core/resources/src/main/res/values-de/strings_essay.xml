@@ -24,6 +24,7 @@
   "essay_correction": "cd756d9372902d9ec5e79b5442bda3a227e2284b983fa1f7ad5e9d3bdab2f3b1",
   "essay_corrections": "f8465b999c461ebf4d1ebfd7cd54e330ddd0f475f0945f939b1521182b21c3fc",
   "essay_criteria_complete": "0d7eb2425a9eec81be8e79d95734f02e63adb4b93b8e5950c80a62bcf9217c25",
+  "essay_criteria_of": "63d79c7501fc62b5dfe592f0bddcbdee03ce72b751603201341f83f10fa46789",
   "essay_depends_on_choice": "cdbeddf860c8e293097d8cbc2e07731678880864879b1a49b4969cbde95fb47a",
   "essay_error_mark": "9e1175bfa2f35945a9834c8b3987d3485a67233d1ba072fe7990d91c8287ea6a",
   "essay_errors": "06c961afa6c4333ad6b1f9a8310e9119bcef15902a95959e0ce27a3cc02050c7",
@@ -274,6 +275,11 @@
     <plurals name="essay_criteria_complete">
         <item quantity="one">%1$s von %2$d Kriterium erfüllt</item>
         <item quantity="other">%1$s von %2$d Kriterien erfüllt</item>
+    </plurals>
+    <!-- A past written answer graded by level, at the end of its row: how many of its criteria were fully met, out of all of them. -->
+    <plurals name="essay_criteria_of">
+        <item quantity="one">%1$s von %2$d Kriterium</item>
+        <item quantity="other">%1$s von %2$d Kriterien</item>
     </plurals>
     <!-- A criterion of a written answer fully met. -->
     <string name="essay_level_complete">Vollständig</string>

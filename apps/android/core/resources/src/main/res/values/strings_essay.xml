@@ -154,6 +154,11 @@
         <item quantity="one">%1$s of %2$d criterion complete</item>
         <item quantity="other">%1$s of %2$d criteria complete</item>
     </plurals>
+    <!-- A past written answer graded by level, at the end of its row: how many of its criteria were fully met, out of all of them. -->
+    <plurals name="essay_criteria_of">
+        <item quantity="one">%1$s of %2$d criterion</item>
+        <item quantity="other">%1$s of %2$d criteria</item>
+    </plurals>
     <!-- A criterion of a written answer fully met. -->
     <string name="essay_level_complete">Complete</string>
     <!-- A criterion of a written answer mostly met. -->

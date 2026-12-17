@@ -684,14 +684,7 @@ describe("written mock sittings", () => {
           subjects: [
             {
               answers: [
-                {
-                  estimatedLines: 167,
-                  range: null,
-                  taskKey: "short",
-                  title: "Topic for short",
-                  unit: "answer",
-                  versions: 1,
-                },
+                { range: null, taskKey: "short", title: "Topic for short", unit: "answer" },
               ],
               minutes: 210,
               points: { standing: "unmeasured" },

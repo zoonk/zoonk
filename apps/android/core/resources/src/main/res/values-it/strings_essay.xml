@@ -23,7 +23,8 @@
   "essay_continue": "6bb85717c2bb251f5c0805890757ec5e8478f48d01a6a09973e5cee5d961c746",
   "essay_correction": "02fc181d1391c40eb9cf0605c43d3a258756928fd2958d2e2ff16b101b045d66",
   "essay_corrections": "6539ad891c861c4bd4603462d85b6dfe329f7d3d02a617a604724c17ce7aed37",
-  "essay_criteria_complete": "d1898cb0cb0eaf8ffba6d658caff1bbc84b274307447e0943b462e97e5ae0c01",
+  "essay_criteria_complete": "5331abfa3dc43d033719344389349e663c679d5c4830890257386ffa5d02e110",
+  "essay_criteria_of": "b65db3d862387d6ed34c329b1b028f11438173e97c4072562254c5790ee3db0b",
   "essay_depends_on_choice": "6378b71f7b68253de0dd4682a0f86a7eda9d2a9c858b723accf8143097eb4a57",
   "essay_error_mark": "f6b559583cc46776c0b1c1cdb67c44d1ab72b92b7c1a72462c608336f6576002",
   "essay_errors": "dbd4b6dc71be468c3824f73d100e7657d95d6f46cc24e504b2e5cc787d91af8d",
@@ -281,9 +282,15 @@
     <string name="essay_zero_identification_title">Elimina tutto ciò che può identificarti</string>
     <!-- A past written answer graded by level: how many of its criteria were fully met, out of all of them. -->
     <plurals name="essay_criteria_complete">
-        <item quantity="one">%1$s criterio completato su %2$d</item>
-        <item quantity="many">%1$s criteri completati su %2$d</item>
-        <item quantity="other">%1$s criteri completati su %2$d</item>
+        <item quantity="one">%1$s su %2$d criterio completato</item>
+        <item quantity="many">%1$s su %2$d criteri completati</item>
+        <item quantity="other">%1$s su %2$d criteri completati</item>
+    </plurals>
+    <!-- A past written answer graded by level, at the end of its row: how many of its criteria were fully met, out of all of them. -->
+    <plurals name="essay_criteria_of">
+        <item quantity="one">%1$s su %2$d criterio</item>
+        <item quantity="many">%1$s su %2$d criteri</item>
+        <item quantity="other">%1$s su %2$d criteri</item>
     </plurals>
     <!-- A criterion of a written answer fully met. -->
     <string name="essay_level_complete">Completo</string>

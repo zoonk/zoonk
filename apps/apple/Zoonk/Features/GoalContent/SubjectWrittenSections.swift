@@ -13,7 +13,7 @@ struct SubjectWrittenSections: View {
     case .levels:
       SubjectWrittenLevels(points: written.points)
     }
-    SubjectWrittenTrend(samples: Array(written.trend.suffix(4)))
+    SubjectWrittenTrend(samples: written.trend)
     SubjectWrittenAnswers(answers: written.answers)
   }
 }
@@ -109,49 +109,40 @@ private func minimumShare(_ minimum: PointsMinimum, max: Double) -> Double? {
   minimum.unit == .percent ? minimum.value / 100 : max > 0 ? minimum.value / max : nil
 }
 
-/// One small bar per answer, oldest first, the latest in full color.
+/// How each measure moved over the latest answers that assessed it, so a question without it leaves
+/// no gap or blank.
 private struct SubjectWrittenTrend: View {
   let samples: [GoalPlan.WrittenPractice.Subject.Sample]
 
   var body: some View {
-    if let latest = samples.last {
+    if !samples.isEmpty {
       Section {
         row(
           Text("Content", tableName: "Essay"),
-          values: samples.map(\.contentShare), last: share(latest.contentShare))
+          values: samples.map(\.contentShare), last: WritingLabels.share)
         row(
           Text(
             "Presentation and structure", tableName: "Plan"),
-          values: samples.map(\.presentationShare), last: share(latest.presentationShare))
+          values: samples.map(\.presentationShare), last: WritingLabels.share)
         row(
           Text("Language errors", tableName: "Essay"),
           values: samples.map { Double($0.errors) },
-          last: WritingLabels.errors(latest.errors))
+          last: { WritingLabels.errors(Int($0)) })
       } header: {
-        SectionTitle(
-          Text("Your progress", tableName: "Plan", comment: "How written answers move")
-        ) {
-          Text(
-            "Latest answer", tableName: "Plan",
-            comment: "The numbers beside each trend are for the latest graded answer"
-          )
-          .typeStyle(.data)
-        }
+        SectionTitle(Text("Your progress", tableName: "Plan", comment: "How written answers move"))
       }
     }
   }
 
-  private func share(_ value: Double?) -> String {
-    value.map(WritingLabels.share) ?? ""
-  }
-
   @ViewBuilder
-  private func row(_ label: Text, values: [Double?], last: String) -> some View {
-    if values.contains(where: { $0 != nil }) {
+  private func row(_ label: Text, values: [Double?], last: (Double) -> String) -> some View {
+    let assessed = Array(values.compactMap(\.self).suffix(4))
+
+    if let latest = assessed.last {
       LabeledContent {
         HStack(spacing: 12) {
-          TrendBars(values: values)
-          Text(verbatim: last)
+          TrendBars(values: assessed)
+          Text(verbatim: last(latest))
             .typeStyle(.data)
             .foregroundStyle(Color(.foreground))
             .frame(minWidth: 56, alignment: .trailing)
@@ -163,8 +154,9 @@ private struct SubjectWrittenTrend: View {
   }
 }
 
+/// One small bar per answer, oldest first, the latest in full color, each against the highest.
 private struct TrendBars: View {
-  let values: [Double?]
+  let values: [Double]
   @ScaledMetric(relativeTo: .footnote) private var height = 20.0
 
   var body: some View {
@@ -174,11 +166,7 @@ private struct TrendBars: View {
       HStack(alignment: .bottom, spacing: 2) {
         ForEach(Array(shares.enumerated()), id: \.offset) { index, share in
           RoundedRectangle(cornerRadius: 2, style: .continuous)
-            .fill(
-              values[index] == nil
-                ? Color.surface3
-                : index == shares.count - 1 ? Color.success : Color.success.opacity(0.4)
-            )
+            .fill(index == shares.count - 1 ? Color.success : Color.success.opacity(0.4))
             .frame(width: 6, height: height * share)
         }
       }
@@ -188,11 +176,11 @@ private struct TrendBars: View {
   }
 }
 
-func writtenTrendBarShares(_ values: [Double?]) -> [Double] {
+func writtenTrendBarShares(_ values: [Double]) -> [Double] {
   guard values.count >= 2 else { return [] }
 
-  let peak = max(1, values.compactMap(\.self).max() ?? 0)
-  return values.map { max(0.2, ($0 ?? 0) / peak) }
+  let peak = max(1, values.max() ?? 0)
+  return values.map { max(0.2, $0 / peak) }
 }
 
 private struct SubjectWrittenAnswers: View {
@@ -209,18 +197,13 @@ private struct SubjectWrittenAnswers: View {
           } label: {
             ListRow(
               Text(answer.title),
-              description: criteriaResult(answer).map { result in
-                Text(result.shown).accessibilityLabel(result.said)
-              },
               descriptionFacts: facts(answer)
             ) {
               EmptyView()
             } trailing: {
-              if let result = pointsResult(answer) {
+              if let result = result(answer) {
                 Text(verbatim: result.shown)
                   .accessibilityLabel(result.said)
-                  .typeStyle(.data)
-                  .foregroundStyle(Color(.foreground))
               }
             }
             .disclosureChevron()
@@ -235,79 +218,64 @@ private struct SubjectWrittenAnswers: View {
     }
   }
 
-  /// The server's count of the lines sent, against the question's limit when it has one.
-  private func lineFact(_ answer: GoalPlan.WrittenPractice.Subject.Answer) -> String? {
-    switch (answer.estimatedLines, answer.lines) {
-    case (nil, nil):
-      nil
-    case (nil, let limit?):
-      String(localized: "\(limit) lines", table: "Plan", comment: "A written question's line limit")
-    case (let used?, nil):
-      String(
-        localized: "about \(used) lines", table: "Essay",
-        comment: "An answer's estimated handwritten lines")
-    case (let used?, let limit?):
-      String(
-        localized: "about \(used) of \(limit) lines", table: "Essay")
-    }
-  }
-
   private typealias Answer = GoalPlan.WrittenPractice.Subject.Answer
 
-  private func pointsResult(_ answer: Answer) -> (shown: String, said: String)? {
-    guard let range = answer.range else { return nil }
+  /// "16–19 of 30" or "2 of 3 criteria", and its latest rewrite's when both were graded alike.
+  private func result(_ answer: Answer) -> (shown: String, said: String)? {
+    if let range = answer.range, let max = answer.max {
+      let of = { WritingLabels.of($0, max: max) }
 
-    return versions(
-      first: WritingLabels.range(range, decimals: answer.decimals, headline: true),
-      after: answer.latestRewrite.flatMap { rewrite in
-        rewrite.range.map {
-          WritingLabels.range($0, decimals: rewrite.decimals, headline: true)
-        }
-      })
-  }
+      return versions(
+        first: WritingLabels.range(range, decimals: answer.decimals, headline: true),
+        after: answer.latestRewrite.flatMap { rewrite in
+          rewrite.range.map {
+            WritingLabels.range($0, decimals: rewrite.decimals, headline: true)
+          }
+        },
+        shown: of, said: of)
+    }
 
-  /// A levels answer's result, on its own line: as a trailing value it would squeeze the title.
-  private func criteriaResult(_ answer: Answer) -> (shown: String, said: String)? {
-    guard let criteria = answer.criteria, answer.range == nil else { return nil }
+    guard let criteria = answer.criteria else { return nil }
 
     return versions(
       first: String(criteria.complete),
-      after: answer.latestRewrite?.criteria.map { String($0.complete) }
-    ) { complete in
-      String(
-        localized: "\(complete) of \(criteria.total) criteria complete",
-        table: "Plan",
-        comment:
-          "A past written answer graded by level: how many of its criteria were fully met, out of all of them."
-      )
-    }
+      after: answer.latestRewrite?.criteria.map { String($0.complete) },
+      shown: { complete in
+        String(
+          localized: "\(complete) of \(criteria.total) criteria",
+          table: "Plan",
+          comment:
+            "A past written answer graded by level, at the end of its row: how many of its criteria were fully met, out of all of them."
+        )
+      },
+      said: { complete in
+        String(
+          localized: "\(complete) of \(criteria.total) criteria complete",
+          table: "Plan",
+          comment:
+            "A past written answer graded by level: how many of its criteria were fully met, out of all of them."
+        )
+      })
   }
 
-  /// "2 → 21": the first draft, then its latest rewrite. VoiceOver hears which is which.
+  /// "2 → 21 of 30": the first draft, then its latest rewrite. VoiceOver hears which is which.
   private func versions(
-    first: String, after: String?, format: (String) -> String = { $0 }
+    first: String, after: String?, shown: (String) -> String, said: (String) -> String
   ) -> (shown: String, said: String) {
-    guard let after else { return (format(first), format(first)) }
+    guard let after else { return (shown(first), said(first)) }
 
     let firstDraft = String(localized: "First draft", table: "Essay")
     let afterFeedback = String(localized: "After feedback", table: "Essay")
     return (
-      format("\(first) → \(after)"),
-      "\(firstDraft): \(format(first)). \(afterFeedback): \(format(after))"
+      shown("\(first) → \(after)"),
+      "\(firstDraft): \(said(first)). \(afterFeedback): \(said(after))"
     )
   }
 
-  private func facts(_ answer: GoalPlan.WrittenPractice.Subject.Answer) -> [String] {
+  private func facts(_ answer: Answer) -> [String] {
     [
       answer.unit == .drill ? WritingLabels.taskTitle(unit: .drill, task: nil, fallback: nil) : nil,
-      lineFact(answer),
-      answer.versions > 1
-        ? String(
-          localized: "\(answer.versions) versions", table: "Plan",
-          comment: "How many times an answer was written")
-        : nil,
       PlanDate.text(answer.date, today: PlanDate.today()),
     ].compactMap(\.self)
   }
-
 }

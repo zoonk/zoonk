@@ -24,6 +24,7 @@
   "essay_correction": "7d7dc1c9fa597e7ad55efc8a016bb95b76c9faa8b46f6810dc53890a0292ebee",
   "essay_corrections": "1119a465054def1b3bcf17f620b7182fb7c326d072686f3f7cc2d346cfc55f7c",
   "essay_criteria_complete": "729aec5dd2ec710354781feaed711863d23f0dec22273717f37440ff99aad76a",
+  "essay_criteria_of": "db8941cb511413cef8c905b0fa91bad727812f186b71ffe7206f33a6ce852a26",
   "essay_depends_on_choice": "84c300d375921846b94dfe8dc99c2a07cf446ecc747bfe0d53cc9c38f9ce1708",
   "essay_error_mark": "1467216d04e911516a0749fc27589caff60c294972f8276c0a21a1779e4e65b5",
   "essay_errors": "db2b3d5b913c84be1f72a9bcaadddc21fb5df17dd3bad151424a936d14005ba1",
@@ -274,6 +275,11 @@
     <plurals name="essay_criteria_complete">
         <item quantity="one">%1$s / %2$d ölçüt tamamlandı</item>
         <item quantity="other">%1$s / %2$d ölçüt tamamlandı</item>
+    </plurals>
+    <!-- A past written answer graded by level, at the end of its row: how many of its criteria were fully met, out of all of them. -->
+    <plurals name="essay_criteria_of">
+        <item quantity="one">%1$s / %2$d ölçüt karşılandı</item>
+        <item quantity="other">%1$s / %2$d ölçüt karşılandı</item>
     </plurals>
     <!-- A criterion of a written answer fully met. -->
     <string name="essay_level_complete">Tamamlandı</string>

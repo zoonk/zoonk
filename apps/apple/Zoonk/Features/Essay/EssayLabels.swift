@@ -88,9 +88,13 @@ enum WritingLabels {
   static func range(
     _ range: WritingRange, of max: Double, decimals: Int? = nil, headline: Bool = false
   ) -> String {
+    of(self.range(range, decimals: decimals, headline: headline), max: max)
+  }
+
+  /// Points already written out, of a question's total: "16–19 of 30", "2 → 21 of 30".
+  static func of(_ points: String, max: Double) -> String {
     String(
-      localized:
-        "\(self.range(range, decimals: decimals, headline: headline)) of \(partPoints(max))",
+      localized: "\(points) of \(partPoints(max))",
       table: "Essay", comment: "A range of points of a question's total, like '16–19 of 30'")
   }
 
