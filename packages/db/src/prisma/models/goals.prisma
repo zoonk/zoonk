@@ -53,31 +53,6 @@ enum GoalAudienceChoice {
   practitioner
 }
 
-enum GoalSetKind {
-  lessons
-  mock
-  essay
-  test
-}
-
-enum GoalSetStopKind {
-  lesson
-  practice
-  trickster
-  phaseEvent @map("phase_event")
-  mock
-  essay
-  test
-}
-
-/// `known`: a test or a placement found the learner knows the lesson, so it was never served.
-enum GoalSetStopStatus {
-  todo
-  done
-  skipped
-  known
-}
-
 model Goal {
   /// The audience the goal's curriculum is built for. Null is general.
   audience                   ContentAudience?
@@ -192,8 +167,6 @@ model Plan {
   id                   String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
   goalId               String          @unique @map("goal_id") @db.Uuid
   goal                 Goal            @relation(fields: [goalId], references: [id], onDelete: Cascade)
-  /// Unused.
-  phases               Json            @default("[]") @ignore
   graph                Json            @default("{}")
   settings             Json            @default("{}")
   version              Int             @default(1)
@@ -239,47 +212,6 @@ model Plan {
   @@map("plans")
 }
 
-/// Unused.
-model GoalSet {
-  id         String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  goalId     String      @map("goal_id") @db.Uuid
-  kind       GoalSetKind @default(lessons)
-  number     Int
-  title      String?
-  chapterId  String?     @map("chapter_id") @db.Uuid
-  skillId    String?     @map("skill_id") @db.Uuid
-  phase      Int         @db.SmallInt
-  openedAt   DateTime    @default(now()) @map("opened_at")
-  finishedAt DateTime?   @map("finished_at")
-
-  @@unique([goalId, kind, number], name: "goalKindNumber")
-  @@unique([goalId], map: "goal_sets_one_open", where: raw("finished_at IS NULL"))
-  @@map("goal_sets")
-  @@ignore
-}
-
-/// Unused.
-model GoalSetStop {
-  id            String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  setId         String            @map("set_id") @db.Uuid
-  position      Int               @db.SmallInt
-  kind          GoalSetStopKind
-  status        GoalSetStopStatus @default(todo)
-  key           String
-  planItemId    String?           @map("plan_item_id") @db.Uuid
-  lessonId      String?           @map("lesson_id") @db.Uuid
-  titleSnapshot String?           @map("title_snapshot")
-  minutes       Int?              @db.SmallInt
-  blockId       String?           @unique @map("block_id") @db.Uuid
-  brainPower    Int               @default(0) @map("brain_power")
-  finishedAt    DateTime?         @map("finished_at")
-
-  @@unique([setId, position], name: "setPosition")
-  @@unique([setId, key], name: "setKey")
-  @@map("goal_set_stops")
-  @@ignore
-}
-
 /// A learner's ask to write a topic's lessons ahead of the plan. The topic reads as being written
 /// while the ask is fresh and no chapter teaches it yet; the outline run it started deletes it when
 /// that run ends.
@@ -298,8 +230,6 @@ model PlanItem {
   planId        String         @map("plan_id") @db.Uuid
   plan          Plan           @relation(fields: [planId], references: [id], onDelete: Cascade)
   position      Int
-  /// Unused.
-  phase         Int            @default(0) @ignore @db.SmallInt
   /// The stage's id in its plan, which never changes and is never given to another stage; its number
   /// on screen is its place among the stages that hold a lesson. Null outside a stage.
   stage         Int?           @db.SmallInt
