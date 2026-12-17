@@ -9515,6 +9515,7 @@ msgctxt "UcBsGX"
 msgid "Your plan so far"
 msgstr "Twój plan na tym etapie"
 
+#: src/onboarding/question-wait-lessons.tsx
 #: src/onboarding/question-wait.tsx
 #: src/onboarding/steps/plan-wait.tsx
 #: src/today/today-preparing.tsx
