@@ -6,7 +6,6 @@ import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
 import { EnterLink } from "../_components/enter-button";
 import { Page } from "../_components/page";
-import { StatusRegion } from "../_components/status-region";
 import { usePressGuard } from "../_utils/use-press-guard";
 import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
 import { useRefreshUntilShown } from "../generation/use-refresh-until-shown";
@@ -14,6 +13,7 @@ import { SetupStrip } from "../onboarding/steps/setup-strip";
 import { NO_PLAN, getSetupWait } from "../onboarding/steps/setup-wait";
 import { getRunStop } from "../onboarding/steps/wait-run";
 import { SampleLessons } from "../sample-lessons/sample-lessons";
+import { LessonOneReadyStatus } from "../wait/wait-strip";
 import { TodayPageHeader } from "./today-at-rest";
 
 export function TodayPreparing({
@@ -47,9 +47,7 @@ export function TodayPreparing({
       <TodayPageHeader title={t("Today")} />
 
       <section className="max-w-column flex w-full flex-col gap-8">
-        <StatusRegion className="sr-only">
-          {isReady && opened !== wait.kind && t("Lesson 1 is ready")}
-        </StatusRegion>
+        <LessonOneReadyStatus ready={isReady} />
         <SetupStrip
           arrives={opened !== wait.kind}
           goalKind={goalKind}

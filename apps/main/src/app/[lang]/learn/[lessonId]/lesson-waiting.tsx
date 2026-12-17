@@ -24,7 +24,13 @@ import { useSampleLessons } from "@zoonk/learn/sample-lessons/sample-lessons";
 import { type NextStopLesson } from "@zoonk/learn/session/next-stop-screen";
 import { useLessonReadiness } from "@zoonk/learn/session/use-lesson-readiness";
 import { WaitLessons } from "@zoonk/learn/wait/wait-lessons";
-import { ReadyStrip, StoppedStrip, WaitStrip, useRunWait } from "@zoonk/learn/wait/wait-strip";
+import {
+  LessonOneReadyStatus,
+  ReadyStrip,
+  StoppedStrip,
+  WaitStrip,
+  useRunWait,
+} from "@zoonk/learn/wait/wait-strip";
 import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -80,9 +86,12 @@ function FirstLessonWait({
         )
       }
       lead={
-        <WaitLessons strip={ready ? <ReadyStrip arrives title={frame.lesson.title} /> : strip}>
-          {null}
-        </WaitLessons>
+        <>
+          <LessonOneReadyStatus ready={ready} />
+          <WaitLessons strip={ready ? <ReadyStrip arrives title={frame.lesson.title} /> : strip}>
+            {null}
+          </WaitLessons>
+        </>
       }
     >
       {null}

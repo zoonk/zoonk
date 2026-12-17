@@ -9,6 +9,7 @@ import {
   DrawerTrigger,
 } from "@zoonk/ui/components/drawer";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
@@ -17,6 +18,7 @@ import { useExtracted } from "next-intl";
 import { type ReactNode, useEffect, useState } from "react";
 import { ProgressRing } from "../_components/progress-ring";
 import { SheetHeader } from "../_components/sheet-header";
+import { StatusRegion } from "../_components/status-region";
 import { SURFACE_CLASS } from "../_components/surface";
 import { useFormatDuration } from "../_utils/time-format";
 import { type PressGuard } from "../_utils/use-press-guard";
@@ -164,6 +166,18 @@ export function ReadyMark({ arrives = false }: { arrives?: boolean }) {
         <PlayIcon className="size-full" />
       </BusyIcon>
     </span>
+  );
+}
+
+/** Says lesson 1 is ready to a screen reader, once, when it got ready while this wait was open. */
+export function LessonOneReadyStatus({ ready }: { ready: boolean }) {
+  const t = useExtracted();
+  const openedReady = useFirstValue(ready);
+
+  return (
+    <StatusRegion className="sr-only">
+      {ready && !openedReady && t("Lesson 1 is ready")}
+    </StatusRegion>
   );
 }
 

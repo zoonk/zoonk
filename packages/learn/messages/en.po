@@ -9533,13 +9533,6 @@ msgstr "Your plan so far"
 #: src/onboarding/question-wait.tsx
 #: src/onboarding/steps/plan-wait.tsx
 #: src/today/today-preparing.tsx
-msgctxt "yvlf-l"
-msgid "Lesson 1 is ready"
-msgstr "Lesson 1 is ready"
-
-#: src/onboarding/question-wait.tsx
-#: src/onboarding/steps/plan-wait.tsx
-#: src/today/today-preparing.tsx
 msgctxt "z2snrT"
 msgid "Start lesson 1"
 msgstr "Start lesson 1"
@@ -9788,6 +9781,12 @@ msgstr "Your test is ready"
 msgctxt "fVhI44"
 msgid "Getting lesson 1 ready"
 msgstr "Getting lesson 1 ready"
+
+#: src/onboarding/steps/plan-wait.tsx
+#: src/wait/wait-strip.tsx
+msgctxt "yvlf-l"
+msgid "Lesson 1 is ready"
+msgstr "Lesson 1 is ready"
 
 #: src/onboarding/steps/plan-wait.tsx
 #: src/onboarding/steps/reveal-body.tsx
