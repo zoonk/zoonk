@@ -301,7 +301,7 @@ export function VerdictBarSave({ save }: { save: VerdictSave }) {
  * The bar's heaviest line is the right answer, or with `missing` the point a part-right answer
  * left out. Only Explain can take over after three lines, and a fix always stays whole.
  * A check under "Not quite" would read as "you were right", so only the verdict has a mark.
- * A sentence the learner wrote, built or said shows where it went wrong (`AnswerDiffStruck`, `AnswerDiffFix`).
+ * A sentence the learner wrote, built or said shows where it went wrong (`AnswerDiffParts`).
  */
 export function VerdictBarAnswer({
   children,

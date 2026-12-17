@@ -3,48 +3,58 @@ import { Fragment } from "react";
 
 export type AnswerDiffPart = { kind: "right" | "same" | "wrong"; text: string };
 
-export function AnswerDiffStruck({ className, ...props }: React.ComponentProps<"del">) {
-  return (
-    <del className={cn("text-destructive-text font-medium line-through", className)} {...props} />
-  );
+function AnswerDiffStruck(props: React.ComponentProps<"del">) {
+  return <del className="text-destructive-text font-medium line-through" {...props} />;
 }
 
-export function AnswerDiffFix({ className, ...props }: React.ComponentProps<"ins">) {
+function AnswerDiffFix(props: React.ComponentProps<"ins">) {
   return (
     <ins
-      className={cn(
-        "bg-success/15 text-success-text rounded-sm box-decoration-clone px-1 no-underline",
-        className,
-      )}
+      className="bg-success/15 text-success-text rounded-sm box-decoration-clone px-1 no-underline"
       {...props}
     />
   );
 }
 
+/** Longer than this, a pair wraps inside like the sentence it's in. */
+const SHORT_PAIR = 32;
+
+/** What was wrong, then what belongs there: a short pair moves to the next line whole. */
+export function AnswerDiffPair({ right, wrong }: { right: string; wrong: string }) {
+  const short = wrong.length + right.length <= SHORT_PAIR;
+
+  return (
+    <span className={cn(short && "inline-block max-w-full")}>
+      <AnswerDiffStruck>{wrong}</AnswerDiffStruck> <AnswerDiffFix>{right}</AnswerDiffFix>
+    </span>
+  );
+}
+
 export function AnswerDiffParts({ parts }: { parts: readonly AnswerDiffPart[] }) {
   return parts.map((part, index) => {
-    const next = parts[index + 1];
-    const gap = next && next.kind !== "same" && part.kind !== "same" ? " " : null;
     const key = `${index}-${part.kind}`;
+    const next = parts[index + 1];
+    const previous = parts[index - 1];
 
-    if (part.kind === "wrong") {
-      return (
-        <Fragment key={key}>
-          <AnswerDiffStruck>{part.text}</AnswerDiffStruck>
-          {gap}
-        </Fragment>
-      );
+    if (part.kind === "same") {
+      return <Fragment key={key}>{part.text}</Fragment>;
     }
 
     if (part.kind === "right") {
-      return (
-        <Fragment key={key}>
-          <AnswerDiffFix>{part.text}</AnswerDiffFix>
-          {gap}
-        </Fragment>
+      return previous?.kind === "wrong" ? null : (
+        <AnswerDiffFix key={key}>{part.text}</AnswerDiffFix>
       );
     }
 
-    return <Fragment key={key}>{part.text}</Fragment>;
+    return (
+      <Fragment key={key}>
+        {previous?.kind === "right" && " "}
+        {next?.kind === "right" ? (
+          <AnswerDiffPair right={next.text} wrong={part.text} />
+        ) : (
+          <AnswerDiffStruck>{part.text}</AnswerDiffStruck>
+        )}
+      </Fragment>
+    );
   });
 }
