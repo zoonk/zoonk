@@ -12,11 +12,13 @@ function hits(rule: string) {
 }
 
 describe("alignment rules for controls and text", () => {
-  it("excludes the composer's addon and a checkbox from full-height controls", () => {
+  it("excludes the composer's addon, a checkbox and an avatar from full-height controls", () => {
     document.body.innerHTML = `<div data-slot="input-group" data-box="16,0,358,44">
       <textarea data-box="16,0,310,44"></textarea><div data-slot="input-group-addon" data-box="326,0,48,44">
       <button data-slot="composer-send" data-box="330,7,30,30">Send</button></div></div>
-      <div data-box="16,60,358,44"><input type="checkbox" data-box="16,75,13,13"><button data-box="37,60,120,44">Remember me</button></div>`;
+      <div data-box="16,60,358,44"><input type="checkbox" data-box="16,75,13,13"><button data-box="37,60,120,44">Remember me</button></div>
+      <div data-box="298,120,82,44"><button aria-label="User menu" data-box="298,128,28,28"><span data-slot="avatar" data-box="298,128,28,28">P</span></button>
+      <button aria-label="Menu" data-box="336,120,44,44"></button></div>`;
 
     assert.deepEqual(hits("one-height"), []);
   });

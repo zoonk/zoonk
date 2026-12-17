@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
 import { type PAGE_RULES } from "./alignment-capture.mts";
 import { type Relation } from "./alignment-table.mts";
 
@@ -31,25 +32,27 @@ const PUBLIC_SIZES = [
   "wide keys",
 ];
 
-/** A tool's own page opens on the tool's box, whose button is filled, and closes on the goal box. */
-const TOOL_PAGES = [
-  { scenario: "/features/mind-maps", words: "Make my map" },
-  { scenario: "/features/short-lessons", words: "Explain it" },
-];
+/**
+ * A tool's own page opens on the tool's box, whose button is filled, and closes on the goal box, in
+ * every language. A dialog or a sheet over it is held to one.
+ */
+const TOOL_PAGES = ["/features/mind-maps", "/features/short-lessons"];
 
 export const EXCEPTIONS: AlignmentException[] = [
-  ...TOOL_PAGES.flatMap(({ scenario, words }) =>
-    PUBLIC_SIZES.map((configuration) => ({
-      configuration,
-      grantedBy: "user" as const,
-      maxMeasured: 2,
-      piece: "action",
-      reason:
-        'A tool page fills the tool\'s own button in its box and "Build my plan" in the closing band, a screen apart',
-      relation: "one-filled" as const,
-      scenario,
-      words,
-    })),
+  ...TOOL_PAGES.flatMap((scenario) =>
+    PUBLIC_SIZES.flatMap((size) =>
+      SUPPORTED_LOCALES.map((locale) => ({
+        configuration: locale === DEFAULT_LOCALE ? size : `${size} ${locale}`,
+        grantedBy: "user" as const,
+        maxMeasured: 2,
+        piece: "action",
+        reason:
+          'A tool page fills the tool\'s own button in its box and "Build my plan" in the closing band, a screen apart',
+        relation: "one-filled" as const,
+        scenario,
+        words: "on page",
+      })),
+    ),
   ),
   {
     configuration: "laptop keys",

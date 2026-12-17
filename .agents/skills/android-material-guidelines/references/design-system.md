@@ -88,7 +88,7 @@ Main's radii (`--radius`), generated into `ZoonkRadius` beside the palette (`sm`
 
 ### Testing on a foldable
 
-- **The emulator:** the `Pixel_Fold` AVD is a Pixel 10 Pro Fold: an inner display of 2076×2152 px at 390 dpi (852×883 dp, an expanded window, the fold at 426 dp) and an outer one of 1080×2364 px. Boot and share it by the [emulator rules](../../../../apps/android/AGENTS.md#emulators-and-builds).
+- **The emulator:** the `Pixel_Fold` AVD is a Pixel 10 Pro Fold: an inner display of 2076×2152 px at 390 dpi (852×883 dp, an expanded window, the fold at 426 dp) and an outer one of 1080×2364 px. Boot and share it by the [emulator rules](../../../../apps/android/setup.md#emulators-and-builds).
 - **Poses:** `adb -s <serial> emu posture 3` opens it flat, `2` half opens it (a book in portrait, a tabletop once rotated) and `1` closes it to the outer display; `adb -s <serial> emu sensor set hinge-angle0 <degrees>` sets an angle. Rotate with `adb -s <serial> shell settings put system accelerometer_rotation 0`, then `user_rotation 1` (and `0` back).
 - **Staying awake:** folding locks the device unless apps continue on fold (`adb -s <serial> shell settings put system fold_lock_behavior_setting stay_awake_on_fold_key`); a test AVD without a screen lock also needs `adb -s <serial> shell locksettings set-disabled true`, or folding lands on the lock screen.
 - **Screenshots:** with two displays, name one: `adb -s <serial> exec-out screencap -p -d <display id> > screen.png`, the ids from `adb -s <serial> shell dumpsys SurfaceFlinger --display-id` (the inner display first, the outer one second).

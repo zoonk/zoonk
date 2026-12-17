@@ -16,6 +16,7 @@ import { PageDeckProvider } from "@zoonk/learn/wait/wait-deck";
 import { useSyncExternalStore } from "react";
 import { retryGenerationAction } from "../onboarding-actions";
 import { WEB_ONBOARDING_ACTIONS, useWebOnboardingRoutes } from "../onboarding-client-actions";
+import { REVIEW_PARAM } from "../start-params";
 import { useOnboardingNavigation } from "../use-onboarding-navigation";
 
 function subscribeToHistory(change: () => void) {
@@ -27,7 +28,7 @@ function previousCard() {
   const { navigation } = globalThis as Partial<Pick<Window, "navigation">>;
   const index = navigation?.currentEntry?.index ?? 0;
   const url = navigation?.entries()[index - 1]?.url;
-  return url ? (new URL(url).searchParams.get("review")?.split(",")[0] ?? null) : null;
+  return url ? (new URL(url).searchParams.get(REVIEW_PARAM)?.split(",")[0] ?? null) : null;
 }
 
 export function StepsClient({

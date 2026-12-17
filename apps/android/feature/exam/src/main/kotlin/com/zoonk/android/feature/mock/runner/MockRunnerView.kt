@@ -202,17 +202,21 @@ internal fun MockRunnerView(
                     }
                 }
             }
-            Box(
-                Modifier
-                    .weight(1f)
-                    .fillMaxSize()
-                    .barNoteViewport(noteRoom)
-                    .verticalScroll(answerScroll),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                Column(Modifier.taskColumn()) {
-                    RunnerProgress(run, pace, titled = !beside, onQuestionTimeUp = viewModel::timeOutQuestion)
-                    Column(Modifier.padding(vertical = if (split) 8.dp else 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            // The progress stays under the bar while the answer scrolls, as a written answer's count does.
+            Column(Modifier.weight(1f).fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                RunnerProgress(run, pace, onQuestionTimeUp = viewModel::timeOutQuestion, Modifier.taskColumn())
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxSize()
+                        .barNoteViewport(noteRoom)
+                        .verticalScroll(answerScroll),
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    Column(
+                        Modifier.taskColumn().padding(vertical = if (split) 8.dp else 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(24.dp),
+                    ) {
                         key(question.question.set?.id) { MockRecording(viewModel, run, question, audio) }
                         key(question.itemId) {
                             CompositionLocalProvider(LocalPickKeys provides picks) { MockQuestionCard(viewModel, run, question, split) }
@@ -334,8 +338,8 @@ private fun runnerKey(
 private fun RunnerProgress(
     run: MockRun,
     pace: State<MockPaceReading?>,
-    titled: Boolean,
     onQuestionTimeUp: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val question = run.question ?: return
     val counts = run.counts
@@ -344,8 +348,8 @@ private fun RunnerProgress(
 
     val progressLabel = stringResource(R.string.mock_progress_label)
 
-    Column(Modifier.fillMaxWidth()) {
-        // The scroll clips what's drawn above the pane, so the pace mark's top needs this room.
+    Column(modifier.fillMaxWidth()) {
+        // The pane clips what's drawn above it, so the pace mark's top needs this room.
         Box(Modifier.fillMaxWidth().padding(top = 4.dp)) {
             LinearProgressIndicator(
                 progress = { if (counts.total > 0) counts.answered / counts.total.toFloat() else 0f },
@@ -371,12 +375,7 @@ private fun RunnerProgress(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val meta = MaterialTheme.typography.labelMedium.withTabularFigures()
-            Text(
-                listOfNotNull(mockTitle(run.view.number).takeIf { titled }, question.question.area).factsLine(),
-                Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = meta,
-            )
+            Box(Modifier.weight(1f)) { if (question.essay) MockEssayCount(run, question) }
             run.moves.itemSeconds?.let { key(question.itemId) { ItemCountdown(it, onTimeUp = onQuestionTimeUp) } }
             if (place != null) {
                 Text(

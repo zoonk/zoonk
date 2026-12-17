@@ -40,6 +40,7 @@ struct ZoonkList<Content: View>: View {
       if isInSheet { height = 0 }
     }
     .environment(\.defaultMinListRowHeight, 44)
+    .ignoresStaleKeyboard()
     .pageColumn()
     .headsPage()
   }

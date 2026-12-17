@@ -6,7 +6,8 @@ import UIKit.UIGestureRecognizerSubclass
 /// say what pressed it: a press with no touch just before came from a keyboard or an assistive
 /// input. A SwiftUI gesture beside a bar's buttons never hears their touches.
 struct TouchDownRecorder: UIViewRepresentable {
-  let touched: () -> Void
+  /// When the touch began, which a busy phone can deliver much later.
+  let touched: (ContinuousClock.Instant) -> Void
 
   func makeUIView(context: Context) -> RecorderView {
     RecorderView()
@@ -17,9 +18,11 @@ struct TouchDownRecorder: UIViewRepresentable {
   }
 
   final class RecorderView: UIView {
-    var touched: () -> Void = {}
+    var touched: (ContinuousClock.Instant) -> Void = { _ in }
 
-    private lazy var recognizer = TouchDownRecognizer { [weak self] in self?.touched() }
+    private lazy var recognizer = TouchDownRecognizer { [weak self] beganAt in
+      self?.touched(beganAt)
+    }
 
     override func didMoveToWindow() {
       super.didMoveToWindow()
@@ -34,9 +37,9 @@ struct TouchDownRecorder: UIViewRepresentable {
 }
 
 private final class TouchDownRecognizer: UIGestureRecognizer, UIGestureRecognizerDelegate {
-  private let onTouch: () -> Void
+  private let onTouch: (ContinuousClock.Instant) -> Void
 
-  init(onTouch: @escaping () -> Void) {
+  init(onTouch: @escaping (ContinuousClock.Instant) -> Void) {
     self.onTouch = onTouch
     super.init(target: nil, action: nil)
     cancelsTouchesInView = false
@@ -46,7 +49,10 @@ private final class TouchDownRecognizer: UIGestureRecognizer, UIGestureRecognize
   }
 
   override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
-    onTouch()
+    if let touch = touches.first {
+      onTouch(.now - .seconds(ProcessInfo.processInfo.systemUptime - touch.timestamp))
+    }
+
     state = .failed
   }
 

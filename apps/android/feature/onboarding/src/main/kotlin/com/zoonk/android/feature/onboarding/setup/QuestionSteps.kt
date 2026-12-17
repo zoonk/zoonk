@@ -52,7 +52,6 @@ import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.feature.onboarding.CheckList
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
-import com.zoonk.android.feature.onboarding.start.OnboardingHeading
 import com.zoonk.android.feature.plan.ExamOptionChecks
 import com.zoonk.android.feature.plan.ExamPickLimit
 import com.zoonk.android.feature.plan.UnavailableChoice
@@ -64,7 +63,6 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DateLeaf
 import com.zoonk.android.ui.components.DateLeafSize
 import com.zoonk.android.ui.components.DatePickerDialog
-import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
@@ -200,18 +198,6 @@ private fun PlanStartNotice() {
             ),
         description = stringResource(R.string.onboarding_plan_answers_saved),
     )
-}
-
-@Composable
-internal fun StepHeading(
-    title: String,
-    description: String? = null,
-    subject: String? = null,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        subject?.let { Eyebrow(it) }
-        OnboardingHeading(title, description)
-    }
 }
 
 @Composable

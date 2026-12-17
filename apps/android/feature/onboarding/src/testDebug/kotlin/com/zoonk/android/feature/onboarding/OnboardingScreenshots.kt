@@ -3,7 +3,9 @@ package com.zoonk.android.feature.onboarding
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Surface
@@ -28,7 +30,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -60,18 +61,14 @@ import com.zoonk.android.feature.catalog.CHAPTER_ONE
 import com.zoonk.android.feature.catalog.COURSE
 import com.zoonk.android.feature.catalog.CatalogStore
 import com.zoonk.android.feature.catalog.FakeCatalogApi
-import com.zoonk.android.feature.onboarding.MaterialKind
-import com.zoonk.android.feature.onboarding.PastedMaterial
-import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.course.CourseStartScreen
-import com.zoonk.android.feature.onboarding.noAllowance
-import com.zoonk.android.feature.onboarding.placementAttemptOf
 import com.zoonk.android.feature.onboarding.setup.GoalSetupScreen
 import com.zoonk.android.feature.onboarding.setup.LocalSetupBuddy
 import com.zoonk.android.feature.onboarding.setup.LocalSetupSpeech
 import com.zoonk.android.feature.onboarding.setup.PlanRevealStep
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.feature.onboarding.start.AttachFailure
+import com.zoonk.android.feature.onboarding.start.DeclinedGoalPage
 import com.zoonk.android.feature.onboarding.start.MaterialAnswer
 import com.zoonk.android.feature.onboarding.start.MaterialIntent
 import com.zoonk.android.feature.onboarding.start.StartGoalScreen
@@ -82,12 +79,9 @@ import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.planlink.PlanLinkRoom
 import com.zoonk.android.feature.planlink.PlanLinkScreen
-import com.zoonk.android.feature.research.SourceChangeNotice
-import com.zoonk.android.feature.research.UploadRequestNotice
 import com.zoonk.android.feature.session.FakeGoalStopApi
 import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.goalNext
-import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.feature.today.FakeTodayApi
 import com.zoonk.android.feature.today.TodayStore
 import com.zoonk.android.navigation.AppRoute
@@ -95,8 +89,8 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.Limit
-import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.format.languageName
+import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.testing.appLocale
 import com.zoonk.android.ui.testing.appString
@@ -116,7 +110,6 @@ import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
 import com.zoonk.api.models.ProfileQuestionViewSaved
 import com.zoonk.api.models.SourceReadStatus
-import com.zoonk.api.models.TodayUploadRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -138,7 +131,6 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.util.ReflectionHelpers
 import java.io.File
 import java.time.Instant
-import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
@@ -871,64 +863,6 @@ class OnboardingScreenshots {
 
     /** The ask back on Today after nothing could be read in the upload that answered it. */
     @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun uploadAskUnreadable() = captureUploadAskUnreadable("phone-screen")
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-    fun uploadAskUnreadableDark() = captureUploadAskUnreadable("phone-dark", dark = true)
-
-    @Test
-    @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
-    fun uploadAskUnreadableAtTwiceTheFontSize() {
-        RuntimeEnvironment.setFontScale(2f)
-        captureUploadAskUnreadable("phone-font200")
-    }
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun uploadAskUnreadableLine() = captureUploadAskUnreadable("line-phone-screen", layout = SuggestionLayout.Line)
-
-    private fun captureUploadAskUnreadable(
-        name: String,
-        dark: Boolean = false,
-        layout: SuggestionLayout = SuggestionLayout.Panel,
-    ) {
-        compose.setContent {
-            ZoonkTheme(darkTheme = dark) { Surface { ResearchNotices(layout, uploadAskOf(unreadable = "IMG_2041.jpg")) } }
-        }
-        compose.waitForIdle()
-        write("research-upload-unreadable-$name", compose.onRoot().captureRender().asAndroidBitmap())
-    }
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun uploadAskOpen() {
-        compose.setContent { ZoonkTheme { Surface { ResearchNotices(SuggestionLayout.Panel) } } }
-        compose.waitForIdle()
-        write("research-upload-open-phone-screen", compose.onRoot().captureRender(scenario = "upload-ask").asAndroidBitmap())
-    }
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun uploadAskAtLimit() {
-        compose.setContent { ZoonkTheme { Surface { ResearchNotices(SuggestionLayout.Panel, allowance = uploadAllowance(0)) } } }
-        compose.waitForIdle()
-        write("research-upload-capped-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
-    }
-
-    /** The ask's box holding a pasted notice: the chip takes the words' place. */
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun uploadAskWithPaste() {
-        compose.setContent { ZoonkTheme { Surface { ResearchNotices(SuggestionLayout.Panel) } } }
-        compose.waitForIdle()
-        compose.onAllNodes(hasSetTextAction()).onFirst().performTextInput(SYLLABUS)
-        compose.waitForIdle()
-        write("research-upload-paste-phone-screen", compose.onRoot().captureRender(scenario = "upload-ask-paste").asAndroidBitmap())
-    }
-
-    @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun levelTestWaitingDarkMoreContrast() = captureLevelTestWaiting("phone-dark-more-contrast", dark = true, moreContrast = true)
 
@@ -1400,8 +1334,12 @@ class OnboardingScreenshots {
                 "course-start-goals-at-once" to { CourseStart(AppRoute.CourseStart(COURSE), AT_THE_LIMIT) },
                 "course-start-monthly-goals" to { CourseStart(AppRoute.CourseStart(COURSE, chapterId = CHAPTER_ONE), MONTHLY_GOALS_USED) },
                 "material-notices" to { MaterialNotices() },
-                "research-notices" to { ResearchNotices(SuggestionLayout.Panel) },
-                "research-notices-line" to { ResearchNotices(SuggestionLayout.Line) },
+                // As a declined question's explanation frames it.
+                "declined" to {
+                    TaskScaffold(onClose = {}, lonePage = true) { padding ->
+                        Box(Modifier.fillMaxSize().padding(padding)) { DeclinedGoalPage("how do I pick a lock?") {} }
+                    }
+                },
                 "level-test-intro" to { LevelTest(FakeOnboardingApi(), targetLanguage = "ja", native = "pt") },
                 "level-test-reading" to
                     { LevelTest(FakeOnboardingApi().apply { levelTest = levelTestOf(answered = 3, attemptId = ATTEMPT) }) },
@@ -1477,28 +1415,6 @@ class OnboardingScreenshots {
                 rememberAppNavigator(),
                 room = room,
             )
-        }
-
-        @Composable
-        private fun ResearchNotices(
-            layout: SuggestionLayout,
-            request: TodayUploadRequest = uploadAskOf(),
-            allowance: AllowanceResponse? = null,
-        ) {
-            val store = rememberStore(FakeOnboardingApi())
-            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                UploadRequestNotice(
-                    UUID.fromString(GOAL_ID),
-                    request,
-                    store,
-                    visit = 0,
-                    layout = layout,
-                    allowance = allowance,
-                    onCreateAccount = {},
-                    onSubscribe = {},
-                )
-                SourceChangeNotice("The 2027 notice moves the exam to March 14 and adds Statistics to what it covers.", layout)
-            }
         }
 
         /** A refused upload and a refused question about attached material: the shared dated notice, and a day's cap. */
@@ -1579,17 +1495,6 @@ class OnboardingScreenshots {
                 rememberAppNavigator(),
             )
         }
-
-        /** A free learner with [left] of three uploads left today. */
-        private fun uploadAllowance(left: Int): AllowanceResponse =
-            ApiJson.decodeFromString(
-                """
-                {"tier":"free","activeGoals":{"limit":1,"used":0},"examPrep":{"includesMockExams":false},"generatedLessons":null,
-                  "resets":{"day":"2026-10-29T00:00:00Z"},
-                  "items":[{"kind":"upload","dailyLimit":3,"fairUseDailyLimit":null,"remaining":$left,"totalLimit":null,
-                    "usedToday":${3 - left},"usedTotal":${3 - left},"availableAt":null,"rollingLimit":null,"usedLast30Days":${3 - left}}]}
-                """.trimIndent(),
-            )
 
         @Composable
         private fun Placement(api: FakeOnboardingApi) {

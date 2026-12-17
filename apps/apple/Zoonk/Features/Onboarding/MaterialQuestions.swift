@@ -112,6 +112,7 @@ struct MaterialQuestionsView: View {
       .keepsOffFold()
       .background(.bar)
     }
+    .ignoresStaleKeyboard()
     .onAppear {
       if !askedFirst, let firstQuestion {
         askedFirst = true

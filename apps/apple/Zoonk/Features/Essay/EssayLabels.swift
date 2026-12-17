@@ -268,51 +268,58 @@ enum WritingLabels {
     return facts
   }
 
-  /// "about 23 of 30 lines" ("0 of 30 lines" while empty), or the words written where the question has no line limit.
-  static func lineCount(_ text: String, writing: WritingPrompt) -> (words: String, isOver: Bool) {
-    guard let limit = writing.lines else {
+  /// "about 23 of 30 lines" ("0 of 30 lines" while empty) and its share of the limit, or the words
+  /// written where the question has no line limit.
+  static func lineCount(_ text: String, writing: WritingPrompt?) -> WritingCount {
+    guard let writing, let limit = writing.lines else {
       let words = WordCount.count(text)
-      return (
-        String(localized: "\(words) words", table: "Essay", comment: "An answer's word count"),
-        false
-      )
+      return WritingCount(
+        words: String(
+          localized: "\(words) words", table: "Essay", comment: "An answer's word count"),
+        isOver: false, share: nil)
     }
 
     if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-      return (String(localized: "0 of \(limit) lines", table: "Essay"), false)
+      return WritingCount(
+        words: String(localized: "0 of \(limit) lines", table: "Essay"), isOver: false, share: 0)
     }
 
     let count = WritingLines.count(
       text, charactersPerLine: writing.charactersPerLine,
       maxCharactersPerLine: writing.maxCharactersPerLine, limit: limit)
     let used = count.estimatedLines
+    let share = Double(used) / Double(limit)
 
     if count.ignoredFrom != nil {
-      return (
-        String(
+      return WritingCount(
+        words: String(
           localized: "about \(used) of \(limit) lines · the end won’t be read",
           table: "Essay",
           comment:
             "The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end."
         ),
-        true
-      )
+        isOver: true, share: share)
     }
 
     return used > limit
-      ? (
-        String(
+      ? WritingCount(
+        words: String(
           localized: "about \(used) of \(limit) lines · may not fit on paper",
           table: "Essay",
           comment:
             "The approximate line count of a written answer past its limit at a typical handwriting size; it's still graded in full, since small handwriting could fit it."
         ),
-        true
-      )
-      : (
-        String(
-          localized: "about \(used) of \(limit) lines", table: "Essay"),
-        false
-      )
+        isOver: true, share: share)
+      : WritingCount(
+        words: String(localized: "about \(used) of \(limit) lines", table: "Essay"),
+        isOver: false, share: share)
   }
+}
+
+/// An answer's length as it's written: its words, whether it's past the limit, and its share of
+/// the limit (nil without one).
+struct WritingCount {
+  let words: String
+  let isOver: Bool
+  let share: Double?
 }

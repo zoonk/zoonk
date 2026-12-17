@@ -5,9 +5,11 @@ struct ShellToolbar: ViewModifier {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
   @Environment(\.stacksContent) private var isStacked
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   @Environment(\.isToolbarVertical) private var isToolbarVertical
   @Environment(\.tabBarPlacement) private var tabBarPlacement
+  @Environment(\.topTabsWidth) private var topTabsWidth
   @State private var barWidth: CGFloat?
   @State private var hasScreenOptions = false
   @State private var goalRequest = VisitRequest<GoalSwitcher.Outcome>()
@@ -15,12 +17,11 @@ struct ShellToolbar: ViewModifier {
   /// chevron (34), the gap the bar leaves before its next item (12), the level, the spacer (20) and
   /// the account (52). Less, and the bar sends the level and the account to its overflow menu. The
   /// level is "Level 12" (95) in words and "12" (58) as a number, each beside its 22-point belt.
-  @ScaledMetric(relativeTo: .body) private var besideName: CGFloat = 256
-  @ScaledMetric(relativeTo: .body) private var besideNameByNumber: CGFloat = 219
-  private let tabsInBar: CGFloat = 470
-  private let besideNameByTabs: CGFloat = 60
-  @ScaledMetric(relativeTo: .body) private var barEndWithLevelInWords: CGFloat = 196
-  @ScaledMetric(relativeTo: .body) private var shortestName: CGFloat = 96
+  private var besideName: CGFloat { scaled(256) }
+  private var besideNameByNumber: CGFloat { scaled(219) }
+  private let besideNameByTabs: CGFloat = 70
+  private var barEndWithLevelInWords: CGFloat { scaled(196) }
+  private var shortestName: CGFloat { scaled(96) }
 
   let isShown: Bool
 
@@ -41,6 +42,13 @@ struct ShellToolbar: ViewModifier {
     }
   }
 
+  /// With the text size, up to where the bar stops growing its items.
+  private func scaled(_ points: CGFloat) -> CGFloat {
+    let size = UIContentSizeCategory(min(dynamicTypeSize, .xxLarge))
+    return UIFontMetrics(forTextStyle: .body).scaledValue(
+      for: points, compatibleWith: UITraitCollection(preferredContentSizeCategory: size))
+  }
+
   private func measured(_ content: Content) -> some View {
     content
       .toolbar(removing: learner.summary.value == nil ? nil : .title)
@@ -57,7 +65,7 @@ struct ShellToolbar: ViewModifier {
     }
 
     if tabBarPlacement == .topBar {
-      return max(1, (barWidth - tabsInBar) / 2 - besideNameByTabs)
+      return max(1, (barWidth - topTabsWidth) / 2 - besideNameByTabs)
     }
 
     return max(shortestName, barWidth - (isLevelInWords ? besideName : besideNameByNumber))
@@ -70,7 +78,7 @@ struct ShellToolbar: ViewModifier {
 
     if tabBarPlacement == .topBar {
       guard let barWidth else { return false }
-      return (barWidth - tabsInBar) / 2 >= barEndWithLevelInWords
+      return (barWidth - topTabsWidth) / 2 >= barEndWithLevelInWords
     }
 
     guard horizontalSizeClass == .compact else {
@@ -158,6 +166,9 @@ private struct LevelButton: View {
       router.open(.statistics())
     } label: {
       LevelLabel(belt: belt, level: level.level, inWords: inWords)
+        // Set again here, the type follows the text size the bar limits its items to, not the
+        // window's, which would draw the level over the iPad's tabs.
+        .typeStyle(.body)
     }
     .accessibilityLabel(
       Text(
@@ -226,11 +237,9 @@ struct GoalSwitcher: View {
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(SettingsStore.self) private var settings
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.legibilityWeight) private var legibility
   @Environment(\.displayScale) private var displayScale
   @Environment(\.colorScheme) private var colorScheme
   @ScaledMetric(relativeTo: .subheadline) private var markWidth: CGFloat = 18
-  @Environment(\.tabBarPlacement) private var tabBarPlacement
   @State private var pendingGoalId: String?
   /// Switching to a goal or starting one, held by the screen above the bar's items, which a resize
   /// draws again.
@@ -294,6 +303,7 @@ struct GoalSwitcher: View {
 
   var body: some View {
     menu
+      .menuSwitches()
       .loads(
         !isGuest && summary.waitingGoals.contains(where: \.locked) ? [settings.allowance] : [],
         refreshable: false
@@ -345,14 +355,12 @@ struct GoalSwitcher: View {
             ForEach(followed, id: \.id) { goal in
               Toggle(isOn: isShown(goal)) {
                 Text(goal.displayName)
-                menuMark(goal.displayName, flag: goal.languageFlag)
+                goalMark(goal.displayName, flag: goal.languageFlag)
 
                 if let line = goalLine(goal) {
                   Text(verbatim: line)
                 }
               }
-              // A menu's own checkmark row; the app's switch style draws these dimmed.
-              .toggleStyle(.automatic)
             }
 
             ForEach(summary.waitingGoals) { goal in
@@ -360,7 +368,7 @@ struct GoalSwitcher: View {
                 start(goal)
               } label: {
                 Text(goal.displayName)
-                menuMark(goal.displayName, flag: goal.languageFlag)
+                goalMark(goal.displayName, flag: goal.languageFlag)
 
                 if goal.locked && isGuest {
                   Text(
@@ -436,21 +444,29 @@ struct GoalSwitcher: View {
           }
         }
       } label: {
+        // A crowded bar lists this button in its "•••" menu by the label's first text and image, so
+        // the mark is an image and the name is whole even where the bar cuts it short.
         if isCompact {
-          if let goal = shownGoal {
-            GoalMark(title: goal.displayName, flag: goal.languageFlag.flatMap(flagEmoji))
-          } else {
-            Image(systemName: "target")
+          Label {
+            triggerTitle
+          } icon: {
+            if let goal = shownGoal {
+              goalMark(goal.displayName, flag: goal.languageFlag)
+            } else {
+              Image(systemName: "target")
+            }
           }
+          .labelStyle(.iconOnly)
         } else {
           HStack(spacing: 4) {
             if let goal = shownGoal {
-              GoalMark(title: goal.displayName, flag: goal.languageFlag.flatMap(flagEmoji))
+              goalMark(goal.displayName, flag: goal.languageFlag)
             }
 
-            visibleTitle
-              .lineLimit(1)
-              .frame(maxWidth: nameWidth)
+            WidthCap(cap: nameWidth) {
+              triggerTitle
+                .lineLimit(1)
+            }
 
             Image(systemName: "chevron.down")
               .imageScale(.small)
@@ -471,32 +487,14 @@ struct GoalSwitcher: View {
     }
   }
 
-  private func menuMark(_ title: String, flag: String?) -> Image? {
+  /// Drawn into an image, the only picture a menu row takes.
+  private func goalMark(_ title: String, flag: String?) -> Image? {
     let renderer = ImageRenderer(
       content: GoalMark(title: title, flag: flag.flatMap(flagEmoji))
-        .environment(\.colorScheme, colorScheme))
+        .environment(\.colorScheme, colorScheme)
+        .environment(\.dynamicTypeSize, dynamicTypeSize))
     renderer.scale = displayScale
     return renderer.uiImage.map { Image(uiImage: $0.withRenderingMode(.alwaysOriginal)) }
-  }
-
-  private var visibleTitle: Text {
-    guard tabBarPlacement == .topBar, let name = shownGoal?.displayName else { return triggerTitle }
-
-    // The toolbar can move a Menu to overflow using its label's ideal width, before SwiftUI
-    // offers it the constrained width.
-    let font = TypeStyle.body.weight(.semibold).uiFont(
-      dynamicTypeSize: dynamicTypeSize, legibility: legibility)
-    let attributes: [NSAttributedString.Key: Any] = [.font: font]
-    var title = name[...]
-    var fitting = name
-    while !title.isEmpty,
-      (fitting as NSString).size(withAttributes: attributes).width > nameWidth
-    {
-      title = title.dropLast()
-      fitting = String(title).trimmingCharacters(in: .whitespaces) + "…"
-    }
-
-    return Text(verbatim: fitting)
   }
 
   private var triggerTitle: Text {
@@ -584,6 +582,25 @@ struct GoalSwitcher: View {
           }
         }
       })
+  }
+}
+
+/// Offers its view no more than `cap`, its ideal width included: a toolbar moves a button whose ideal
+/// width doesn't fit to its overflow menu instead of cutting it short.
+private struct WidthCap: Layout {
+  let cap: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let width = min(proposal.width ?? cap, cap)
+    return subviews.first?.sizeThatFits(ProposedViewSize(width: width, height: proposal.height))
+      ?? .zero
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    subviews.first?.place(
+      at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
   }
 }
 

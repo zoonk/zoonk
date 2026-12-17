@@ -138,22 +138,32 @@ describe(listBlueprintFacts, () => {
     expect(total?.found).toBe(true);
   });
 
-  it("counts an objective part's questions apart from the written tasks timed with it", () => {
+  it("counts an objective part's questions apart from the written tasks timed with it, naming each part by its place in the paper", () => {
     const extraction = blueprintExtraction();
     type Section = NonNullable<typeof extraction.mock>["sections"][number];
     const objective: Section = { ...extraction.mock!.sections[0]!, name: "Paper", questions: 20 };
     const written: Section = { ...objective, kind: "written", questions: null };
 
-    const questions = (sections: Section[]) =>
+    const statement = (sections: Section[], id: string) =>
       listBlueprintFacts({
         documents: DOCUMENTS,
         extraction: { ...extraction, mock: { ...extraction.mock!, sections } },
-      }).find((fact) => fact.id === "mock.sections.0.questions")?.statement;
+      }).find((fact) => fact.id === id)?.statement;
 
-    expect(questions([objective])).toBe('Timed part of the exam "Paper" has 20 questions');
+    expect(statement([objective], "mock.sections.0.questions")).toBe(
+      'Timed part of the exam "Paper" has 20 questions',
+    );
 
-    expect(questions([objective, written])).toBe(
-      'Timed part of the exam "Paper" has 20 questions, not counting its written tasks (essays, worked solutions and other long answers)',
+    expect(statement([objective, written], "mock.sections.0.questions")).toBe(
+      'Timed part 1 of 2 of the exam "Paper" has 20 questions, not counting its written tasks (essays, worked solutions and other long answers)',
+    );
+
+    expect(statement([objective, written], "mock.sections.1")).toBe(
+      'Timed part 2 of 2 of the exam "Paper"',
+    );
+
+    expect(statement([objective, written], "mock.sections.0.minutes")).toBe(
+      `Timed part of the exam "Paper" lasts ${objective.minutes} minutes`,
     );
   });
 

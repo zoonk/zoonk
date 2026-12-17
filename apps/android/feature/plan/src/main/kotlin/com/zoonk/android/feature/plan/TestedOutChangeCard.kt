@@ -18,10 +18,6 @@ import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.api.models.PlanChange
 
 @Composable
-fun restoredLessonsLine(lessons: Int): String =
-    stringResource(if (lessons == 1) R.string.testout_lessons_back_one else R.string.testout_lessons_back_other)
-
-@Composable
 fun TestedOutChangeCard(
     change: PlanChange,
     undone: Boolean,

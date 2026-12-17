@@ -20,7 +20,7 @@ const OVER_BUDGET_UNTIL_SPLIT: Record<string, number> = {
   ".agents/skills/zoonk-design/references/color.md": 14_000,
   ".agents/skills/zoonk-design/references/craft.md": 58_000,
   ".agents/skills/zoonk-design/references/foldables.md": 14_000,
-  "apps/android/AGENTS.md": 26_000,
+  "apps/android/AGENTS.md": 25_000,
   "apps/apple/AGENTS.md": 22_000,
 };
 
