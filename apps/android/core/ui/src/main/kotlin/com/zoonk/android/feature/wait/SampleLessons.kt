@@ -15,6 +15,7 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.catalog.GoalSampleLessonsKey
 import com.zoonk.android.feature.catalog.SampleLessonStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -47,15 +48,15 @@ fun rememberSampleLessons(store: SampleLessonStore): List<SampleLesson> {
     return state.value.orEmpty()
 }
 
-/** In a goal's wait, its own course is left out: the learner's own lesson 1 is coming. */
-fun List<SampleLesson>.except(
-    courseId: String?,
-    targetLanguage: String?,
-): List<SampleLesson> =
-    filterNot {
-        (courseId != null && it.course.id.toString() == courseId) ||
-            (targetLanguage != null && it.course.targetLanguage == targetLanguage)
-    }
+/** The lessons to try while [goalId] waits, as the server lists them: its own course is left out there. */
+@Composable
+fun rememberGoalSampleLessons(
+    store: SampleLessonStore,
+    goalId: String,
+): List<SampleLesson> {
+    val state by store.goalLessons[GoalSampleLessonsKey(goalId, currentLocale().language)].collectShown()
+    return state.value.orEmpty()
+}
 
 private val SampleLesson.Kind.icon: Int
     get() =
@@ -109,8 +110,8 @@ fun SampleLessons(
 }
 
 /**
- * Main's `listFirstLessonSampleLessons`: lessons to try only while the goal's own lesson 1 ([lessonId]) is written, its
- * own course left out. A tried one counts for that goal, and its end leads back.
+ * Main's `listFirstLessonSampleLessons`: lessons to try only while the goal's own lesson 1 ([lessonId]) is written. A
+ * tried one counts for that goal, and its end leads back.
  */
 @Composable
 fun rememberFirstLessonTries(
@@ -119,7 +120,6 @@ fun rememberFirstLessonTries(
     lessonId: String?,
     open: (AppRoute) -> Unit,
 ): TryLessons? {
-    val sample = rememberSampleLessons(app.sampleLessons)
     val setup =
         goalId?.let {
             app.onboarding.onboardings[it]
@@ -128,7 +128,7 @@ fun rememberFirstLessonTries(
         }
     if (goalId == null || lessonId == null || setup?.firstLesson?.id?.toString() != lessonId) return null
     return TryLessons(
-        sample.except(setup.goal.primaryCourseId?.toString(), setup.goal.targetLanguage),
+        rememberGoalSampleLessons(app.sampleLessons, goalId),
         play = { open(AppRoute.Lesson(it.lesson.id.toString(), tried = AppRoute.Lesson.Tried(goalId))) },
     )
 }

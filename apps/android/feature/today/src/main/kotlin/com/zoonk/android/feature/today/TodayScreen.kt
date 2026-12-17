@@ -75,12 +75,11 @@ import com.zoonk.android.feature.wait.SampleLessons
 import com.zoonk.android.feature.wait.SetupStrip
 import com.zoonk.android.feature.wait.SetupWait
 import com.zoonk.android.feature.wait.TryLessons
-import com.zoonk.android.feature.wait.except
 import com.zoonk.android.feature.wait.pressGuard
 import com.zoonk.android.feature.wait.rememberEntryTries
 import com.zoonk.android.feature.wait.rememberFollowedLessonOne
+import com.zoonk.android.feature.wait.rememberGoalSampleLessons
 import com.zoonk.android.feature.wait.rememberPressGuard
-import com.zoonk.android.feature.wait.rememberSampleLessons
 import com.zoonk.android.feature.wait.setupWait
 import com.zoonk.android.navigation.AccountUnavailable
 import com.zoonk.android.navigation.AppNavigator
@@ -672,7 +671,7 @@ private fun TodayPreparing(
     val start = { lessonId: String -> navigator.open(AppRoute.Lesson(lessonId)) }
     val lessons =
         TryLessons(
-            rememberSampleLessons(app.sampleLessons).except(onboarding.goal.primaryCourseId?.toString(), onboarding.goal.targetLanguage),
+            rememberGoalSampleLessons(app.sampleLessons, goalId),
             play = { navigator.open(AppRoute.Lesson(it.lesson.id.toString(), tried = AppRoute.Lesson.Tried(goalId))) },
         )
     TodayPage(

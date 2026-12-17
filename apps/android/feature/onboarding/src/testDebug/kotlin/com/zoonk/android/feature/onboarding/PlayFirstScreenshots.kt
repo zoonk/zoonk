@@ -23,6 +23,8 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.SignInResult
+import com.zoonk.android.feature.catalog.FakeSampleLessonApi
+import com.zoonk.android.feature.catalog.SampleLessonStore
 import com.zoonk.android.feature.catalog.sampleLessons
 import com.zoonk.android.feature.onboarding.setup.GoalSetupScreen
 import com.zoonk.android.feature.onboarding.setup.PlacementWaiting
@@ -278,7 +280,13 @@ class PlayFirstScreenshots {
                 remember { PlanStore(plans, cache) },
                 isGuest = false,
                 rememberAppNavigator(),
-                sampleLessons = if (lessons) sampleLessons() else emptyList(),
+                sampleLessons =
+                    remember {
+                        SampleLessonStore(
+                            FakeSampleLessonApi(goalLessons = if (lessons) sampleLessons() else emptyList()),
+                            cache,
+                        )
+                    },
             )
         }
 

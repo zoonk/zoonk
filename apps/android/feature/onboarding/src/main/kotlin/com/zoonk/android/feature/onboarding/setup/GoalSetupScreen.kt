@@ -49,6 +49,7 @@ import com.zoonk.android.data.TrackOnboardingQuestion
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.ActivityAnnouncement
+import com.zoonk.android.feature.catalog.SampleLessonStore
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.focustest.FocusTestFlow
 import com.zoonk.android.feature.onboarding.LocalOnboardingAnnounce
@@ -70,10 +71,9 @@ import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.wait.LessonOne
 import com.zoonk.android.feature.wait.SetupWait
 import com.zoonk.android.feature.wait.TryLessons
-import com.zoonk.android.feature.wait.except
+import com.zoonk.android.feature.wait.rememberGoalSampleLessons
 import com.zoonk.android.feature.wait.rememberLessonOne
 import com.zoonk.android.feature.wait.rememberPressGuard
-import com.zoonk.android.feature.wait.rememberSampleLessons
 import com.zoonk.android.feature.wait.setupWait
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -138,7 +138,7 @@ fun GoalSetupScreen(
             app.plans,
             isGuest = signedIn?.isGuest == true,
             navigator,
-            sampleLessons = rememberSampleLessons(app.sampleLessons),
+            sampleLessons = app.sampleLessons,
             prepareToday = { app.today.today.refresh() },
             stops = app.goalStops,
             onReportPlacement = placementReport::open,
@@ -155,7 +155,7 @@ fun GoalSetupScreen(
     plans: PlanStore,
     isGuest: Boolean,
     navigator: AppNavigator,
-    sampleLessons: List<SampleLesson> = emptyList(),
+    sampleLessons: SampleLessonStore? = null,
     prepareToday: suspend () -> Unit = {},
     stops: GoalStopStore? = null,
     onReportPlacement: () -> Unit = {},
@@ -178,6 +178,7 @@ fun GoalSetupScreen(
     val view = (state as? LoadState.Loaded)?.value
     val onRetryRun = vm.follower::retry.takeIf { run.failure == GenerationFailure.Connection || vm.follower.canRestart }
     val lessonOne = rememberLessonOne(store.onboarding(vm.goalId, vm.tailor), view, run, onRetryRun)
+    val lessonsToTry = sampleLessons?.let { rememberGoalSampleLessons(it, vm.goalId) }.orEmpty()
     val step = vm.flow.current
     val inQuestions = step != null && step != PathOnboardingStep.PLAN
     val showsLessons = vm.showsLessons && inQuestions && step != PathOnboardingStep.PLACEMENT
@@ -309,7 +310,7 @@ fun GoalSetupScreen(
                                     announce,
                                     run,
                                     lessonOne,
-                                    sampleLessons,
+                                    lessonsToTry,
                                     showsLessons,
                                     onReportPlacement,
                                     onReportLevelTest,
@@ -373,7 +374,7 @@ private fun ColumnScope.SetupStep(
     val startLesson = { lessonId: String -> navigator.open(AppRoute.Lesson(lessonId)) }
     val lessons =
         TryLessons(
-            sampleLessons.except(view.goal.primaryCourseId?.toString(), view.goal.targetLanguage),
+            sampleLessons,
             play = { navigator.open(AppRoute.Lesson(it.lesson.id.toString(), tried = AppRoute.Lesson.Tried(goalId))) },
         )
     // A learner who passed a ready lesson 1 to tailor the plan first has chosen already, so their questions don't offer it again.

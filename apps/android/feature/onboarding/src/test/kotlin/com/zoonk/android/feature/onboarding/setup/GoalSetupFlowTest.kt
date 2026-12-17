@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -43,6 +44,10 @@ import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.SignInResult
+import com.zoonk.android.feature.catalog.FakeSampleLessonApi
+import com.zoonk.android.feature.catalog.GoalSampleLessonsKey
+import com.zoonk.android.feature.catalog.SampleLessonStore
+import com.zoonk.android.feature.catalog.sampleLessons
 import com.zoonk.android.feature.onboarding.EXAM_GOAL_ID
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
@@ -55,6 +60,7 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appLocale
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.Generation
@@ -97,6 +103,8 @@ class GoalSetupFlowTest {
     @get:Rule
     val folder = TemporaryFolder()
 
+    private val lessonApi = FakeSampleLessonApi(goalLessons = emptyList())
+
     private val ana = AuthenticatedSession("ana", "token-a", "local-a")
     private val session = FakeSession(ana)
     private val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
@@ -121,6 +129,7 @@ class GoalSetupFlowTest {
     ) {
         val store = OnboardingStore(api, cache, session) { SignInResult.SignedIn }
         val plans = PlanStore(planApi, cache)
+        val lessons = SampleLessonStore(lessonApi, cache)
         val setContent: (@Composable () -> Unit) -> Unit = restoration?.let { it::setContent } ?: rule::setContent
         setContent {
             ZoonkTheme {
@@ -129,7 +138,14 @@ class GoalSetupFlowTest {
                         screen,
                     ) {
                         navigator = rememberAppNavigator()
-                        GoalSetupScreen(AppRoute.GoalSetup(GOAL_ID, tailor = tailor), store, plans, isGuest = false, navigator)
+                        GoalSetupScreen(
+                            AppRoute.GoalSetup(GOAL_ID, tailor = tailor),
+                            store,
+                            plans,
+                            isGuest = false,
+                            navigator,
+                            sampleLessons = lessons,
+                        )
                     }
                 }
             }
@@ -668,6 +684,27 @@ class GoalSetupFlowTest {
 
         rule.waitUntil(5_000) { rule.onAllNodesWithText(appString(R.string.onboarding_level_title)).fetchSemanticsNodes().isEmpty() }
         rule.onNodeWithText(appString(R.string.wait_plan_ready)).assertIsDisplayed()
+    }
+
+    @Test
+    fun aWaitOffersTheLessonsTheServerListsForItsGoal() {
+        val lesson = "7a0c5e1f-4b2d-4e8a-9c3f-1d2e3f4a5b6c"
+        val ownCourse = sampleLessons().last()
+        lessonApi.goalLessons = sampleLessons() - ownCourse
+        api.setup = {
+            setupView(
+                listOf("level", "plan"),
+                planReady = false,
+                firstLesson = """{"id":"$lesson","minutes":3,"status":"writing","title":"The empire divides"}""",
+            )
+        }
+        show()
+        rule.onNodeWithText(appString(R.string.wait_try_lesson)).performClick()
+
+        rule.onNodeWithText("Serbian").assertIsDisplayed()
+        rule.onNodeWithText("English Listening").assertIsDisplayed()
+        rule.onAllNodesWithText(ownCourse.course.title).assertCountEquals(0)
+        assertEquals(listOf(GoalSampleLessonsKey(GOAL_ID, appLocale().language)), lessonApi.askedGoals.distinct())
     }
 
     private companion object {
