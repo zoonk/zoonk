@@ -74,13 +74,15 @@ struct PlacementWaitScreen: View {
       extraNote: holding == nil
         ? Self.skipNote(skip.note, failed: skip.failed && !skip.isBusy) : nil
     ) {
-      if let failure {
-        StoppedStrip(failure: failure, isActing: isActing || skip.isBusy) { onRetry(failure) }
-      } else if holding != nil {
-        ReadyStrip(title: Text(Self.questionsReady), arrives: true)
-      } else {
-        WaitStrip(label: title, seconds: GenerationWait.usualSeconds(run.kind)) {
-          shown.shownShare(at: $0)
+      WaitPanel {
+        if let failure {
+          StoppedStrip(failure: failure, isActing: isActing || skip.isBusy) { onRetry(failure) }
+        } else if holding != nil {
+          ReadyStrip(title: Text(Self.questionsReady), arrives: true)
+        } else {
+          WaitStrip(label: title, seconds: GenerationWait.usualSeconds(run.kind)) {
+            shown.shownShare(at: $0)
+          }
         }
       }
     } progress: {
@@ -94,7 +96,7 @@ struct PlacementWaitScreen: View {
       .listRowSeparator(.hidden)
     } extra: {
       if holding == nil {
-        BusyButton(isBusy: skip.isBusy, icon: .skip, action: skip.action) {
+        BusyButton(isBusy: skip.isBusy, action: skip.action) {
           skip.label
         }
         .buttonStyle(.outline)

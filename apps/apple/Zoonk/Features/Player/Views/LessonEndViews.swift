@@ -895,7 +895,10 @@ private struct LessonGuestEndingView: View {
       }
     } label: {
       Text(
-        "This is part of", tableName: "Player")
+        "This is part of", tableName: "Player"
+      )
+      .typeStyle(.note)
+      .foregroundStyle(.mutedForeground)
     }
   }
 }
@@ -1000,13 +1003,17 @@ struct FirstLessonWaitView: View {
       stepsTitle: Text(Self.writing),
       ready: holding.map { WaitReady(label: Text(kind.start), action: $0.moveOn) }
     ) {
-      if holding != nil {
-        ReadyStrip(title: Text(verbatim: outline.title), arrives: true)
-      } else if writing == .failed {
-        StoppedStrip(failure: .generation, retry: write)
-      } else {
-        WaitStrip(label: Text(Self.writing), seconds: GenerationWait.usualSeconds(progress.kind)) {
-          progress.shownShare(at: $0)
+      WaitPanel {
+        if holding != nil {
+          ReadyStrip(title: Text(verbatim: outline.title), arrives: true)
+        } else if writing == .failed {
+          StoppedStrip(failure: .generation, retry: write)
+        } else {
+          WaitStrip(
+            label: Text(Self.writing), seconds: GenerationWait.usualSeconds(progress.kind)
+          ) {
+            progress.shownShare(at: $0)
+          }
         }
       }
     } progress: {
