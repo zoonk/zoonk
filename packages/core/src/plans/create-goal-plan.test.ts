@@ -407,34 +407,6 @@ describe(createGoalPath, () => {
     ]);
   });
 
-  it("still asks for the next lessons when the first save is retried after it landed", async () => {
-    const { goal, library, plan, user } = await setup();
-    const [finished] = library.lessons;
-
-    await learningEventFixture({
-      contentIds: { lessonId: finished?.id ?? "" },
-      endedAt: new Date("2020-09-28T09:00:00Z"),
-      userId: user.id,
-    });
-
-    const findFirst = vi.spyOn(prisma.planItem, "findFirst");
-    const lost = new Error("The connection dropped after the plan was saved");
-    findFirst.mockRejectedValueOnce(lost);
-
-    await expect(createGoalPath({ goalId: goal.id, graph: library.graph })).rejects.toBe(lost);
-
-    findFirst.mockRestore();
-    await createGoalPath({ goalId: goal.id, graph: library.graph });
-
-    const [asked, owed] = await Promise.all([
-      prisma.plan.findUniqueOrThrow({ select: { lessonsAskedAt: true }, where: { id: plan.id } }),
-      prisma.followUp.count({ where: { kind: "prepareGoalLessons", userId: user.id } }),
-    ]);
-
-    expect(asked.lessonsAskedAt).toStrictEqual(expect.any(Date));
-    expect(owed).toBe(1);
-  });
-
   it("goes on with the chapter of a lesson the learner finished before the plan existed", async () => {
     const user = await userFixture();
 

@@ -960,10 +960,16 @@ describe(completeLibraryLesson, () => {
     { asks: true, status: "active" },
     { asks: false, status: "paused" },
   ] as const)(
-    "asks for a $status goal's next lessons when its lesson 1 ends before any set opened: $asks",
+    "asks for a $status goal's next lessons when its lesson 1 ends on its own: $asks",
     async ({ asks, status }) => {
       const setup = await setupPlayableLesson({ steps: ["explanation"] });
-      const goal = await goalFixture({ status, timezone: TIME_ZONE, userId: setup.user.id });
+
+      const goal = await goalFixture({
+        openingLessonId: setup.lesson.id,
+        status,
+        timezone: TIME_ZONE,
+        userId: setup.user.id,
+      });
 
       const plan = await planFixture({
         goalId: goal.id,
