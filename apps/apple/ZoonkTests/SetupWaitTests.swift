@@ -51,4 +51,22 @@ final class SetupWaitTests: XCTestCase {
     XCTAssertEqual(wait(lesson(.stopped)), .plan(.building))
     XCTAssertEqual(wait(lesson(.stopped), plan: ready, stop: .generation), .planReady)
   }
+
+  /// Main's finding: with the plan built and lesson 1 still written, three lost reads left the strip
+  /// saying "Writing lesson 1" with no Reconnect, on the questions and on the plan's own wait.
+  func testLessonOnesLostReadsReachTheWaitOnceThePlanIsBuilt() {
+    let writing = lesson(.writing)
+    let lost = FollowedRun(
+      wait: GenerationWait(kind: .curriculum), failure: .connection, isRestarting: false,
+      retry: {})
+    let streamLost = SetupWait.planStop(lost, planBuilt: true, firstLesson: lesson(.done))
+
+    XCTAssertEqual(wait(writing, plan: ready, stop: .connection), .stopped(.connection))
+    XCTAssertEqual(
+      SetupWait.planStop(lost, planBuilt: true, firstLesson: writing), .connection)
+    XCTAssertNil(streamLost, "a built plan's wait has nothing to reconnect once lesson 1 is over")
+    XCTAssertEqual(
+      wait(lesson(.ready), plan: ready, stop: .connection), .lessonReady(lesson(.ready)))
+    XCTAssertEqual(wait(writing, plan: ready, stop: .generation), .lesson(.writing))
+  }
 }
