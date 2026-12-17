@@ -47,8 +47,13 @@ struct ScrollingTextField: UIViewRepresentable {
     field.tintColor = UIColor(resource: .foreground)
     field.returnKeyType = returnKey
     field.isScrollEnabled = growsFrom == nil
-    // Read-only refuses each change instead of turning editing off, which would drop the focus.
-    field.isEditable = context.environment.isEnabled
+    // Read-only refuses each change instead of turning editing off, which would drop the focus. A
+    // focused field turns editing off after this update, since that drops the focus too.
+    let isEnabled = context.environment.isEnabled
+    coordinator.isEnabled = isEnabled
+    if isEnabled || !field.isFirstResponder {
+      field.isEditable = isEnabled
+    }
     field.isReadOnly = isReadOnly
     field.onPaste = paste.map { _ in
       { [weak coordinator, weak field] pasted, range in
@@ -79,7 +84,13 @@ struct ScrollingTextField: UIViewRepresentable {
     // focus the field in between, so it reads what's wanted by then. Turning editing off above drops
     // the focus where SwiftUI ignores the change, so it's told here, or the field would take the
     // focus back once enabled.
-    if isFocused != field.isFirstResponder {
+    if !isEnabled, field.isEditable {
+      Task { @MainActor in
+        guard !coordinator.isEnabled else { return }
+        field.isEditable = false
+        coordinator.parent.isFocused = false
+      }
+    } else if isFocused != field.isFirstResponder {
       Task { @MainActor in
         if !field.isEditable {
           coordinator.parent.isFocused = false
@@ -146,6 +157,7 @@ struct ScrollingTextField: UIViewRepresentable {
     var attributes: [NSAttributedString.Key: Any] = [:]
     var shownLook: Look?
     var isUpdating = false
+    var isEnabled = true
     /// The field's last caret as reported to the binding.
     var reported: NSRange?
     /// Between a change's start and its text being reported: its caret is reported after it.
