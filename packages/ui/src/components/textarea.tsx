@@ -55,7 +55,10 @@ function caretLine(field: HTMLTextAreaElement) {
     width: `${field.clientWidth - px(style.paddingLeft) - px(style.paddingRight)}px`,
   });
 
-  copy.textContent = field.value.slice(0, field.selectionEnd);
+  const moving =
+    field.selectionDirection === "backward" ? field.selectionStart : field.selectionEnd;
+
+  copy.textContent = field.value.slice(0, moving);
   caret.textContent = "\u200B";
   copy.append(caret);
   document.body.append(copy);
@@ -107,7 +110,7 @@ export function useTextareaScroll(ref: RefObject<HTMLTextAreaElement | null>) {
       if (field.matches(":focus")) {
         if (field.selectionStart === field.value.length) {
           field.scrollTop = field.scrollHeight;
-        } else {
+        } else if (field.scrollHeight > field.clientHeight) {
           keepCaretInSight(field);
         }
       }
