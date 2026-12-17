@@ -410,13 +410,17 @@ test.describe("Onboarding from a typed goal", () => {
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
     // No test is offered while its questions can't be asked yet: setup goes on.
-    await expect(page.getByRole("heading", { name: "Getting lesson 1 ready" })).toBeVisible();
+    await expect(page.getByText("Getting lesson 1 ready")).toBeVisible();
 
     await mapGoalSkills({ goalId: created.id });
     // No question writer runs here: these stand in for what it writes, questions a guess rarely passes.
     await addOrderQuestions(created.id);
 
-    await expect(planReveal(page)).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
+    await pressArrived(page.getByRole("button", { exact: true, name: "See plan" }), {
+      timeout: NEXT_CHECK_TIMEOUT_MS,
+    });
+
+    await expect(planReveal(page)).toBeVisible();
 
     // The test's questions exist now, so a refresh offers it before the plan; a first lesson goes on.
     await page.reload();
@@ -558,7 +562,7 @@ test("a learner who starts another goal from Today lands on it, never on the goa
   await page.getByRole("button", { exact: true, name: "More" }).click();
   await page.getByRole("menuitem", { name: "Skip all" }).click();
 
-  await expect(page.getByRole("heading", { name: "Getting lesson 1 ready" })).toBeVisible();
+  await expect(page.getByText("Getting lesson 1 ready")).toBeVisible();
 
   await mapGoalSkills({ goalId: created.id });
 

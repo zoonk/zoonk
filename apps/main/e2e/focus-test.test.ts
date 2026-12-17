@@ -309,7 +309,7 @@ test("a start that doesn't go through once the questions are written offers Try 
 
   await page.goto(`/start/${goal.id}`);
 
-  await expect(page.getByRole("heading", { name: "Getting your test ready" })).toBeVisible();
+  await expect(page.getByText("Getting your test ready")).toBeVisible();
 
   const refused = await refuseStartAfterWait({
     goalId: goal.id,
@@ -365,8 +365,10 @@ test("a skip that doesn't save says so on the wait for questions, and the same b
   await skip.click();
 
   // The skip saved, so onboarding goes on to the plan, whose setup run is the one that failed.
+  await expect(skip).toBeHidden();
+
   await expect(
-    page.getByRole("heading", { level: 1, name: "Building your plan stopped" }),
+    page.getByRole("alert").filter({ hasText: "Something went wrong on our side" }),
   ).toBeVisible();
 
   await expect(page.getByRole("button", { exact: true, name: "Try again" })).toBeVisible();

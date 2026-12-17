@@ -119,12 +119,12 @@ test.describe("Waiting for a test the learner asked for", () => {
 
     await page.goto(`/start/${goal.id}`);
 
-    await expect(page.getByRole("heading", { name: "Getting your test ready" })).toBeVisible();
+    await expect(page.getByText("Getting your test ready")).toBeVisible();
     await expect(page.getByRole("button", { exact: true, name: "Skip" })).toBeVisible();
 
     await page.reload();
 
-    await expect(page.getByRole("heading", { name: "Getting your test ready" })).toBeVisible();
+    await expect(page.getByText("Getting your test ready")).toBeVisible();
 
     await mapGoalSkills({ goalId: goal.id });
     await addOrderQuestions(goal.id);
@@ -167,7 +167,7 @@ test.describe("When a wait can't go on", () => {
     await stopRuns({ entityId: goal.id, page });
     await page.goto(`/start/${goal.id}`);
 
-    const failed = page.getByRole("heading", { name: "Building your plan stopped" });
+    const failed = page.getByRole("alert").filter({ hasText: "Something went wrong on our side" });
 
     await expect(failed).toBeVisible();
     await expect(planReveal(page)).toBeHidden();

@@ -229,7 +229,7 @@ test("a plan that gets ready waits for the learner to open it", async ({
   await prisma.plan.create({ data: { goalId: goal.id } });
   await page.goto(`/start/${goal.id}`);
 
-  await expect(page.getByRole("heading", { name: "Getting lesson 1 ready" })).toBeVisible();
+  await expect(page.getByText("Getting lesson 1 ready")).toBeVisible();
 
   await mapGoalSkills({ goalId: goal.id });
 

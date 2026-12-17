@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { holdScripts } from "@zoonk/e2e/hydration";
+import { pressArrived } from "./arrived-action";
 import { expect, test } from "./fixtures";
 import { followRun } from "./generation-run";
 import {
@@ -209,7 +210,7 @@ test.describe("Placement and the plan", () => {
   });
 });
 
-test("an exam plan waits on the reveal while its notice is read, then shows on its own", async ({
+test("an exam plan waits on the reveal while its notice is read, then for the learner to open it", async ({
   noProgressUser,
   userWithoutProgress: page,
 }) => {
@@ -238,9 +239,9 @@ test("an exam plan waits on the reveal while its notice is read, then shows on i
   await runResponse.finished();
   await page.clock.runFor(1);
 
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Reading the exam’s official documents" }),
-  ).toBeVisible();
+  const reading = page.getByText("Reading the exam’s official documents");
+
+  await expect(reading).toBeVisible();
 
   await expect(page.getByRole("button", { exact: true, name: "Start" })).toHaveCount(0);
 
@@ -253,11 +254,11 @@ test("an exam plan waits on the reveal while its notice is read, then shows on i
   await afterLongWait;
   await page.clock.runFor(1);
 
-  await expect(
-    page.getByRole("heading", { name: "Reading the exam’s official documents" }),
-  ).toBeVisible();
+  await expect(reading).toBeVisible();
 
   await prisma.plan.update({ data: { noticeWaitUntil: null }, where: { goalId: goal.id } });
+
+  await pressArrived(page.getByRole("button", { exact: true, name: "See plan" }));
 
   await expect(planReveal(page)).toBeVisible();
 });
