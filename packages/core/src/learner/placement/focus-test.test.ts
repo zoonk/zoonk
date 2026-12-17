@@ -681,6 +681,43 @@ describe("an exam goal's Focus test", () => {
     });
   });
 
+  it("counts an answer whose topic a re-plan dropped, so the sitting still ends at its count", async () => {
+    const { goal, plan, user } = await examTestGoalFixture({
+      subjects: [{ name: "Biologia", questions: 10, skills: 4 }],
+    });
+
+    const first = await startSitting(goal.id);
+    await answerTimes({ goalId: goal.id, placement: first, times: 2 });
+
+    const { skillId: dropped } = await prisma.attempt.findFirstOrThrow({
+      orderBy: { answeredAt: "asc" },
+      where: { userId: user.id },
+    });
+
+    const graph = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const { skills, ...rest } = graph.graph as { skills: { skillId: string }[] };
+
+    await prisma.$transaction([
+      prisma.planItem.deleteMany({ where: { planId: plan.id, skillId: dropped } }),
+      prisma.plan.update({
+        data: { graph: { ...rest, skills: skills.filter((skill) => skill.skillId !== dropped) } },
+        where: { id: plan.id },
+      }),
+    ]);
+
+    const replanned = await read(goal.id);
+
+    expect(replanned).toMatchObject({ focusTest: { sitting: { answered: 2, questions: 4 } } });
+
+    const last = await answerTimes({ goalId: goal.id, placement: replanned, times: 2 });
+
+    expect(last).toMatchObject({
+      focusTest: { sitting: { answered: 4 } },
+      next: null,
+      status: "done",
+    });
+  });
+
   it("skips for now without starting the test", async () => {
     const { goal, user } = await examTestGoalFixture({ subjects: THREE_SUBJECTS });
     const completion = await finish(goal.id);
