@@ -362,7 +362,9 @@ private fun FirstSetRows(
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(if (untouched) R.string.onboarding_reveal_start_here else R.string.plan_up_next))
-        StopRows(stops, first.stop.key, Modifier.bleed(LIST_ITEM_INSET)) { stop, isNext, divider ->
+        // The line already shows the ones done, such as a first lesson finished before the plan.
+        val ahead = stops.filter { it.status != StopStatus.Done && it.status != StopStatus.Known }
+        StopRows(ahead, first.stop.key, Modifier.bleed(LIST_ITEM_INSET)) { stop, isNext, divider ->
             StopRow(
                 if (isNext) stop.copy(summary = null) else stop,
                 isNext,
