@@ -183,7 +183,7 @@ export function SpeakingPracticeScreen({
         <LearnPageBar back={{ href: backHref }} listed="learner" root title={t("Speaking")} />
         <Page>
           <PageTitle>{t("Speaking")}</PageTitle>
-          {!call.paused && call.limit && <CallLimitReason limit={call.limit} />}
+          {!call.paused && call.limit && <CallLimitReason limit={call.limit} untitled />}
           {paper ? (
             <SpeakingPaperSection
               title={t("Speaking exam")}
