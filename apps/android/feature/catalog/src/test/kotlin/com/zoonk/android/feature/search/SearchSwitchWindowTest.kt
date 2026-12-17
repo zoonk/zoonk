@@ -169,7 +169,7 @@ internal object SearchSwitchWindow {
 class SearchSwitchTestActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) SearchSwitchWindow.switching?.let { viewModelStore.put("search-goal-switch", it) }
+        if (savedInstanceState == null) SearchSwitchWindow.switching?.let { viewModelStore.put("search-goal-switch:page", it) }
     }
 
     fun compose() {

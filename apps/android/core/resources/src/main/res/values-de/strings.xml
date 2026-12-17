@@ -61,6 +61,7 @@
   "navigation_mistakes": "da691f07e02cf61d491b6e2103b32de83d1bf3e4026629cb0893eb6e767ea23f",
   "navigation_mock_exam": "7da800b1d80215d9ec8e1da5f0bc84859d16563f43c802d63a090fbbe0a1c7eb",
   "navigation_plan": "342492bbf77aa3d8a9963619e4a8ea559140bde0df0e42404cadaff71b917b17",
+  "navigation_search": "37073714554ee73904c33273edcbdd704c6f69ed48bb01b50c7fbb7ac880c029",
   "navigation_speaking": "addbd281ce8bffc0f23acacec5e6ab25db3b99829a42c88534c09aea619a0e5e",
   "navigation_statistics": "e8fb592ed33cc1f4c97a05321cc8f0a7711ed5e501b155c173d6702c8684c3c9",
   "navigation_study": "8b3752f2d808233863b8e0797833bad85e2c9d653c47232cfe7b060895bfc381",
@@ -93,6 +94,8 @@
     <string name="navigation_today">Heute</string>
     <string name="navigation_plan">Plan</string>
     <string name="navigation_buddy">Buddy</string>
+    <!-- The item at the end of the bottom bar, after the tabs, that opens search. -->
+    <string name="navigation_search">Suchen</string>
     <string name="navigation_study">Lernen</string>
     <string name="navigation_mistakes">Fehlerheft</string>
     <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->

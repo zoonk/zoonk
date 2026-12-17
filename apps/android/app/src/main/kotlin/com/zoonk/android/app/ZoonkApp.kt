@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DrawerDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -99,10 +98,9 @@ import com.zoonk.android.feature.buddy.buddyTabMissions
 import com.zoonk.android.feature.country.LocalCountryCatalog
 import com.zoonk.android.feature.feedback.rememberSendFeedback
 import com.zoonk.android.feature.maps.LocalBaseMaps
+import com.zoonk.android.feature.search.DrawerSearchBar
 import com.zoonk.android.feature.search.LocalAppSearch
 import com.zoonk.android.feature.search.SearchHost
-import com.zoonk.android.feature.search.TabSearchBar
-import com.zoonk.android.feature.search.rememberTabSearchScroll
 import com.zoonk.android.feature.stats.LevelButton
 import com.zoonk.android.feature.story.LocalStoryHost
 import com.zoonk.android.navigation.AppNavigator
@@ -218,6 +216,7 @@ fun ZoonkApp(
                 navigator,
                 entryProvider,
                 sendFeedback::open,
+                drawerSearch = { modifier -> DrawerSearchBar(app, navigator, modifier) },
                 summary = summary.value.takeIf { signedIn },
                 listsLearnerPlaces = listsLearnerPlaces,
                 snackbarHostState = snackbars,
@@ -226,8 +225,7 @@ fun ZoonkApp(
     }
 }
 
-/** The tab roots' app bar: the goal switcher, level, account menu and search, which live above the tabs. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** The tab roots' app bar: the goal switcher, level and account menu, which live above the tabs. */
 @Composable
 fun rememberTabRootBar(
     app: AppContainer,
@@ -240,8 +238,6 @@ fun rememberTabRootBar(
                 LevelButton(app, navigator)
                 AccountMenu(app, navigator)
             },
-            search = { modifier -> TabSearchBar(app, navigator, modifier) },
-            searchScroll = { rememberTabSearchScroll() },
         )
     }
 
@@ -274,6 +270,7 @@ fun AppShell(
     entryProvider: (NavKey) -> NavEntry<NavKey>,
     onSendFeedback: () -> Unit,
     modifier: Modifier = Modifier,
+    drawerSearch: @Composable (Modifier) -> Unit = {},
     summary: LearnerSummary? = null,
     listsLearnerPlaces: Boolean = true,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
@@ -302,7 +299,9 @@ fun AppShell(
     ) {
         Surface(modifier = modifier.layoutAppFrame()) {
             NavigationSuiteScaffoldLayout(
-                navigationSuite = { AppNavigationSuite(navigator, navigationSuiteType, summary, listsLearnerPlaces, onSendFeedback) },
+                navigationSuite = {
+                    AppNavigationSuite(navigator, navigationSuiteType, summary, listsLearnerPlaces, drawerSearch, onSendFeedback)
+                },
                 navigationSuiteType = navigationSuiteType,
             ) {
                 var contentBottom by remember { mutableFloatStateOf(0f) }
@@ -493,17 +492,23 @@ private fun navigationSuiteInsets(navigationSuiteType: NavigationSuiteType): Win
         else -> WindowInsets(0)
     }
 
-/** As main's sidebar does, the drawer marks a Study place's page with the place, not its tab. */
+/**
+ * As main's sidebar does, the drawer marks a Study place's page with the place, not its tab, and
+ * starts with search. The bar and the rail end with search, as main's tab bar does: it opens search
+ * and is never the current tab.
+ */
 @Composable
 private fun AppNavigationSuite(
     navigator: AppNavigator,
     navigationSuiteType: NavigationSuiteType,
     summary: LearnerSummary?,
     listsLearnerPlaces: Boolean,
+    drawerSearch: @Composable (Modifier) -> Unit,
     onSendFeedback: () -> Unit,
 ) {
     val route = navigator.currentRoute
     val missions = buddyTabMissions(summary?.missions)
+    val search = LocalAppSearch.current
 
     when (navigationSuiteType) {
         NavigationSuiteType.NavigationBar -> {
@@ -516,7 +521,16 @@ private fun AppNavigationSuite(
                         onClick = { navigator.select(tab) },
                         icon = { TabIcon(tab, isSelected, summary) },
                         modifier = Modifier.missionsState(tab, missions),
-                        label = { Text(tab.title(summary)) },
+                        label = { WholeWordsText(tab.title(summary), LocalTextStyle.current) },
+                    )
+                }
+
+                if (search != null) {
+                    NavigationBarItem(
+                        selected = false,
+                        onClick = search::open,
+                        icon = { NavigationIcon(R.drawable.ic_search) },
+                        label = { WholeWordsText(stringResource(R.string.navigation_search), LocalTextStyle.current) },
                     )
                 }
             }
@@ -532,7 +546,16 @@ private fun AppNavigationSuite(
                         onClick = { navigator.select(tab) },
                         icon = { TabIcon(tab, isSelected, summary) },
                         modifier = Modifier.missionsState(tab, missions),
-                        label = { Text(tab.title(summary)) },
+                        label = { WholeWordsText(tab.title(summary), LocalTextStyle.current) },
+                    )
+                }
+
+                if (search != null) {
+                    NavigationRailItem(
+                        selected = false,
+                        onClick = search::open,
+                        icon = { NavigationIcon(R.drawable.ic_search) },
+                        label = { WholeWordsText(stringResource(R.string.navigation_search), LocalTextStyle.current) },
                     )
                 }
             }
@@ -543,6 +566,8 @@ private fun AppNavigationSuite(
             val isShowingOwnPage = shownPlace != null || route.isOutsideTabs
 
             PermanentDrawerSheet {
+                drawerSearch(Modifier.padding(NavigationDrawerItemDefaults.ItemPadding).padding(top = 12.dp))
+
                 Column(
                     modifier =
                         Modifier

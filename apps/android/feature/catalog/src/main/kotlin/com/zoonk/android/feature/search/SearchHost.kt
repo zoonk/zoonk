@@ -34,18 +34,18 @@ import com.zoonk.android.navigation.AppNavigator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-/** Search for the whole frame: the tab root's bar while one shows, search over the page elsewhere. */
+/** Search for the whole frame: the drawer's box while it shows, search over the page elsewhere. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Stable
 class AppSearch internal constructor(
     private val scope: CoroutineScope,
     private val overPage: SearchBarState,
 ) {
-    internal var tabBar: SearchBarState? by mutableStateOf(null)
+    internal var docked: SearchBarState? by mutableStateOf(null)
 
-    /** Main's ⌘K. */
+    /** Main's ⌘K, and the Search item at the end of the bottom bar and the rail. */
     fun open() {
-        scope.launch { (tabBar ?: overPage).animateToExpanded() }
+        scope.launch { (docked ?: overPage).animateToExpanded() }
     }
 }
 
@@ -54,8 +54,8 @@ val LocalAppSearch = staticCompositionLocalOf<AppSearch?> { null }
 
 /**
  * Lets a learner search from any page, as main's palette opens everywhere for anyone signed in:
- * Ctrl+K on a hardware keyboard, when no focused field took it, opens [AppSearch]. Pages without
- * the tab roots' bar get search full screen over them.
+ * Ctrl+K on a hardware keyboard, when no focused field took it, opens [AppSearch]. Where the
+ * drawer doesn't show its box, search opens full screen over the page.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,14 +72,14 @@ fun SearchHost(
     CompositionLocalProvider(LocalAppSearch provides search.takeIf { signedIn }) { content() }
 
     if (signedIn) {
-        SearchPanel(app, navigator, overPage, docked = false) { HeightOnlyBar(overPage) }
+        SearchPanel(app, navigator, overPage, docked = false, owner = "page") { HeightOnlyBar(overPage) }
         OpenWithCtrlK(search)
     }
 }
 
 /**
  * Material sizes the full-screen search's field to its collapsed bar's height, a fixed 56dp without
- * one, which cuts larger text. A page has no bar, so this one, unseen above the window and disabled,
+ * one, which cuts larger text. Search over the page has no bar, so this one, unseen above the window and disabled,
  * gives the field the height its text needs.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -124,7 +124,7 @@ private fun OpenWithCtrlK(search: AppSearch) {
     }
 }
 
-/** Main's "Search or ask…" in the catalog bar's account menu, as a top app bar action where there's no search bar. */
+/** Main's "Search or ask…" in the catalog bar's account menu, as a top app bar action on pages outside the tabs. */
 @Composable
 fun SearchAction() {
     val search = LocalAppSearch.current ?: return

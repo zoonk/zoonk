@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -23,7 +24,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
-import androidx.compose.material3.SearchBarScrollBehavior
 import androidx.compose.material3.SearchBarState
 import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Text
@@ -52,7 +52,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.MutationResult
@@ -87,7 +86,7 @@ import com.zoonk.android.ui.scaffold.HoldUntilFoldsRead
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.spreadFold
-import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.ExamMockSummary
 import kotlinx.coroutines.CoroutineScope
@@ -97,61 +96,38 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 /**
- * Main's command palette (DECISIONS #4): a Material `SearchBar` under the tab roots' top app bar,
- * docked where the window has the room and full screen elsewhere. Ctrl+K opens it while it shows;
- * [SearchHost] opens search elsewhere.
+ * Main's "Search or ask…" box at the top of its sidebar: on a window wide enough for the drawer, a
+ * Material `SearchBar` heads it, and its results open docked under it. Ctrl+K opens it while it
+ * shows; elsewhere search opens full screen ([SearchHost]).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TabSearchBar(
+fun DrawerSearchBar(
     app: AppContainer,
     navigator: AppNavigator,
     modifier: Modifier = Modifier,
 ) {
+    val host = LocalAppSearch.current ?: return
     val state = rememberSearchBarState()
-    val docked = isSearchDocked()
-    val host = LocalAppSearch.current
 
     DisposableEffect(host, state) {
-        host?.tabBar = state
-        onDispose { if (host?.tabBar === state) host.tabBar = null }
+        host.docked = state
+        onDispose { if (host.docked === state) host.docked = null }
     }
 
-    SearchPanel(app, navigator, state, docked) { inputField ->
-        // Docked results open at the bar's width, so a wide window's bar keeps Material's docked width.
-        val width = Modifier.fillMaxWidth()
-        BeforeFold { beforeFold ->
-            SearchBar(
-                state = state,
-                inputField = inputField,
-                shape =
-                    androidx.compose.foundation.shape
-                        .RoundedCornerShape(com.zoonk.android.ui.theme.ZoonkRadius.xl),
-                modifier = modifier.then(beforeFold).then(width).padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-            )
-        }
+    SearchPanel(app, navigator, state, docked = true, owner = "drawer") { inputField ->
+        SearchBar(
+            state = state,
+            inputField = inputField,
+            shape = RoundedCornerShape(ZoonkRadius.xl),
+            modifier = modifier.fillMaxWidth(),
+        )
     }
-}
-
-/** Phones' bar scrolls away with the page and back on the way up (Material's enter-always); a docked bar stays. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun rememberTabSearchScroll(): SearchBarScrollBehavior? {
-    val behavior = SearchBarDefaults.enterAlwaysSearchBarScrollBehavior()
-    return behavior.takeUnless { isSearchDocked() }
-}
-
-/** A landscape phone is wide but short: the keyboard would cover a docked panel. */
-@Composable
-private fun isSearchDocked(): Boolean {
-    val sizeClass = windowAdaptiveInfo().windowSizeClass
-    return sizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) &&
-        sizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
 }
 
 /**
  * Search itself: the field, what it finds and what a result does. [collapsed] draws the bar it
- * opens from, if any; without one it opens full screen. What the app already has filters as the
+ * opens from, if any; without one it opens full screen. [owner] names whose search it is. What the app already has filters as the
  * learner types; only the catalog is searched on the server.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -161,12 +137,14 @@ internal fun SearchPanel(
     navigator: AppNavigator,
     state: SearchBarState,
     docked: Boolean,
+    owner: String,
     collapsed: @Composable (inputField: @Composable () -> Unit) -> Unit = {},
 ) {
     val text = rememberTextFieldState()
     val scope = rememberCoroutineScope()
-    val switching = viewModel(key = "search-goal-switch") { SearchGoalSwitch(app.scope, app::switchGoal) }
-    val search = viewModel { SearchViewModel(app.goalStops) }
+    // The drawer's search and the one over the page both live with the activity, so each keeps its own requests.
+    val switching = viewModel(key = "search-goal-switch:$owner") { SearchGoalSwitch(app.scope, app::switchGoal) }
+    val search = viewModel(key = "search:$owner") { SearchViewModel(app.goalStops) }
     val expanded = state.currentValue == SearchBarValue.Expanded
     val sendFeedback = rememberSendFeedback(app, "command-palette")
 
@@ -485,7 +463,6 @@ private val FACE_SIZE = 24.dp
 
 private const val QUERY_SETTLE_MS = 250L
 private const val MIN_SERVER_QUERY = 2
-private val DOCKED_WIDTH = 560.dp
 
 /** Material's field sets its back arrow and clear button 4dp inside the edges the results' marks and dividers keep. */
 private val FIELD_ICON_PULL = 4.dp
