@@ -204,6 +204,7 @@ fun GoalSetupScreen(
     val fresh by store.onboarding(vm.goalId, vm.tailor).freshState.collectAsStateWithLifecycle()
     val begins = vm.flow.current != null || fresh is LoadState.Loaded || fresh is LoadState.Failed
     view?.takeIf { begins }?.let { LaunchedEffect(it.goal.id) { vm.begin(it) } }
+    view?.let { LaunchedEffect(it.steps) { vm.read(it) } }
     if (view?.goal?.kind == PathGoal.Kind.EXPLAIN) {
         LaunchedEffect(view.goal.id) {
             navigator.closeSection()

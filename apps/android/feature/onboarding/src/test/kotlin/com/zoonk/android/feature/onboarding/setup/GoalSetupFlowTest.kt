@@ -37,6 +37,7 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
@@ -588,5 +589,21 @@ class GoalSetupFlowTest {
             5_000,
         ) { rule.onAllNodesWithText(appString(R.string.onboarding_start_lesson_one)).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("The empire divides").assertExists()
+    }
+
+    @Test
+    fun comingBackFromLessonOneOpensThePlanNotTheQuestionKeptBeforeIt() {
+        var current = setupView(listOf("level", "plan"))
+        api.setup = { current }
+        show()
+        rule.onNodeWithText(appString(R.string.onboarding_level_title)).assertIsDisplayed()
+
+        // Lesson 1, opened over the wait, ends on "See plan": the server lists the plan alone now.
+        val done = """{"id":"7a0c5e1f-4b2d-4e8a-9c3f-1d2e3f4a5b6c","minutes":3,"status":"done","title":"The empire divides"}"""
+        current = setupView(listOf("plan"), firstLesson = done)
+        rule.runOnIdle { cache.invalidate(setOf(DataDomain.Goals)) }
+
+        rule.waitUntil(5_000) { rule.onAllNodesWithText(appString(R.string.onboarding_level_title)).fetchSemanticsNodes().isEmpty() }
+        rule.onNodeWithText(appString(R.string.wait_plan_ready)).assertIsDisplayed()
     }
 }

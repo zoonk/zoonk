@@ -195,6 +195,11 @@ internal class GoalSetupViewModel(
         send()
     }
 
+    /** A fresh read of the setup, such as on coming back from lesson 1: a question it no longer lists isn't kept. */
+    fun read(view: PathOnboarding) {
+        if (view.goal.id.toString() == flow.goalId) update(flow.read(view.steps))
+    }
+
     /**
      * The words of each answer on its way, removed once the server has them unless the learner went Back and typed
      * newer ones.
