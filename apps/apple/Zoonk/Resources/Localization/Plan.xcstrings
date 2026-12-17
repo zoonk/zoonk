@@ -32025,124 +32025,6 @@
         }
       }
     },
-    "Mock exams at the usual pace?" : {
-      "comment" : "Asks to go back to mock exams coming up as often as usual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Probeprüfungen im üblichen Rhythmus?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Simulacros al ritmo habitual?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Des examens blancs au rythme habituel ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simulazioni alla frequenza abituale?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "いつものペースで模試を受けますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "평소 속도로 모의고사를 볼까요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Egzaminy próbne w zwykłym tempie?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simulados no ritmo de sempre?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deneme sınavları normal sıklıkta mı olsun?"
-          }
-        }
-      }
-    },
-    "Mock exams at the usual pace." : {
-      "comment" : "Says mock exams come up as often as usual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Probeprüfungen im üblichen Rhythmus."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simulacros al ritmo habitual."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Des examens blancs au rythme habituel."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simulazioni alla frequenza abituale."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "いつものペースで模試を受けます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "평소 속도로 모의고사를 봐요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Egzaminy próbne w zwykłym tempie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simulados no ritmo de sempre."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deneme sınavları normal sıklıkta."
-          }
-        }
-      }
-    },
     "No full mock exam: %@?" : {
       "comment" : "Asks whether to take out the full mock exams the learner had planned for these days; the argument lists days that start with the weekday, like \"Thursday, December 17 and Friday, December 18\"; keep the colon, so no preposition has to agree with each day",
       "localizations" : {
@@ -33631,6 +33513,12 @@
           }
         }
       }
+    },
+    "Mock exams as usual?" : {
+      "comment" : "Asks to go back to mock exams coming up as often as usual"
+    },
+    "Mock exams as usual." : {
+      "comment" : "Says mock exams come up as often as usual"
     }
   },
   "version" : "1.0"

@@ -285,7 +285,7 @@ enum PlanChangeWords {
         )
       default:
         return String(
-          localized: "Mock exams at the usual pace?", table: "Plan",
+          localized: "Mock exams as usual?", table: "Plan",
           comment: "Asks to go back to mock exams coming up as often as usual")
       }
     case "addMockTurns":
@@ -641,7 +641,7 @@ enum PlanChangeWords {
       )
     default:
       String(
-        localized: "Mock exams at the usual pace.", table: "Plan",
+        localized: "Mock exams as usual.", table: "Plan",
         comment: "Says mock exams come up as often as usual")
     }
   }
