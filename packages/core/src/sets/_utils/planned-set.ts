@@ -171,7 +171,11 @@ function planChallengesLeft({
     : null;
 }
 
-function cutNextLessons({
+/**
+ * The next set's lessons in its order. A lesson 1 finished before any set opens the first set, so
+ * its chapter's next lessons come first.
+ */
+export function cutNextLessons({
   finishedFirstKey,
   items,
   prerequisites,
