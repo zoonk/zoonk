@@ -12,7 +12,7 @@ import { StatusMark } from "../_components/status-mark";
 import { useLessonCount } from "../plan/use-bases-texts";
 import { type PathStageView } from "./path-stages";
 
-/** A stage's mark, a fold's check or the goal's flag share this column; a row with none keeps it. */
+/** A stage's mark, a fold's check or the goal's flag share this column; a row with none in a list of marked rows keeps it. */
 export const STAGE_MARK_CLASS = "flex w-6 shrink-0 items-center justify-center self-center";
 
 /**
@@ -24,7 +24,8 @@ export const STAGE_ROWS_CLASS = "ps-(--row-indent) [--row-indent:--spacing(9)]";
 /**
  * A stage with no lessons given, such as where a test starts the learner, shows no count; one with no
  * state of its own to show (a shared plan nobody has walked, or over the lesson a test starts the
- * learner on, whose row shows it) shows no mark, and its name keeps the label edge.
+ * learner on, whose row shows it) shows no mark, and its name starts on the column's edge with its
+ * rows one level under it (`nested-rows`).
  */
 type ListedStage = Pick<PathStageView, "number"> &
   Partial<Pick<PathStageView, "lessonsDone" | "lessonsTotal" | "state">>;
@@ -98,9 +99,11 @@ export function PathStageRowContent({ stage }: { stage: ListedStage }) {
 
   return (
     <>
-      <span className={STAGE_MARK_CLASS} data-slot="list-row-leading">
-        {stage.state && <StatusMark status={STAGE_MARKS[stage.state]} />}
-      </span>
+      {stage.state && (
+        <span className={STAGE_MARK_CLASS} data-slot="list-row-leading">
+          <StatusMark status={STAGE_MARKS[stage.state]} />
+        </span>
+      )}
       <ListRowBody>
         <ListRowContent>
           <ListRowTitle className={cn(stage.state === "done" && "text-muted-foreground")}>

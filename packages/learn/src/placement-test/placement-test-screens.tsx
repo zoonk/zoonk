@@ -13,7 +13,7 @@ import {
 } from "../_components/list-group";
 import { StatusMark } from "../_components/status-mark";
 import { TaskMeta } from "../_components/task-meta";
-import { PathStageRowContent, STAGE_ROWS_CLASS, usePathStageName } from "../journey/path-stage-row";
+import { PathStageRowContent, usePathStageName } from "../journey/path-stage-row";
 import { OnboardingDescription } from "../onboarding/onboarding-frame";
 import { TestOutcome } from "../onboarding/test-outcome";
 import { useSkippedLessonsSentences } from "../plan/use-skipped-lessons-sentences";
@@ -83,7 +83,7 @@ export function UpNextLesson({ stage = null, title }: { stage?: number | null; t
         <ListRow>
           <PathStageRowContent stage={{ number: stage }} />
         </ListRow>
-        <div className={`border-t ${STAGE_ROWS_CLASS}`}>
+        <div className="nested-rows border-t">
           <ListGroup>
             <NextLessonRow title={title} />
           </ListGroup>

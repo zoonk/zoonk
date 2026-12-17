@@ -83,7 +83,12 @@ function FoldItem({
     <li>
       <Collapsible>
         <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS} data-slot="path-fold-row">
-          <span aria-hidden="true" className={STAGE_MARK_CLASS}>
+          {/* Open, its stages carry their own checks, so the fold's would count one more; its label
+              stays where it was. */}
+          <span
+            aria-hidden="true"
+            className={`${STAGE_MARK_CLASS} [[data-panel-open]>&]:invisible`}
+          >
             {mark}
           </span>
           <ListRowBody>

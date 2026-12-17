@@ -20,7 +20,7 @@ import {
   ROW_FOLD_CLASS,
 } from "../_components/list-group";
 import { StatusMark } from "../_components/status-mark";
-import { PathStageRowContent, STAGE_MARK_CLASS, STAGE_ROWS_CLASS } from "../journey/path-stage-row";
+import { PathStageRowContent } from "../journey/path-stage-row";
 import { type PathStageRow, listPathStageRows } from "../journey/path-stages";
 import { useLessonCount } from "./use-bases-texts";
 
@@ -56,7 +56,7 @@ function SharedStageItem({ open, stage }: { open: boolean; stage: SharedStage })
         </CollapsibleTrigger>
 
         <CollapsibleContent className={ROW_FOLD_CLASS}>
-          <ListGroup as="ol" className={`border-t ${STAGE_ROWS_CLASS}`}>
+          <ListGroup as="ol" className="nested-rows border-t">
             {stage.topics.map((topic, index) => (
               <SharedTopicRow
                 // oxlint-disable-next-line react/no-array-index-key -- A shared plan's topics are fixed; their order is their identity.
@@ -82,7 +82,6 @@ function SharedRow({ row }: { row: PathStageRow<SharedStage> }) {
     <li>
       <Collapsible>
         <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS}>
-          <span aria-hidden="true" className={STAGE_MARK_CLASS} />
           <ListRowBody>
             <ListRowContent>
               <ListRowTitle className="text-muted-foreground">
