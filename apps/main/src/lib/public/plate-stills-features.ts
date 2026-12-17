@@ -115,7 +115,7 @@ export const FEATURE_PLATES = {
   tutorPractice: plate("tutor-practice", SCENE),
   writingArguments: plate("writing-arguments", SCENE),
   writingHeroResult: plate("writing-result", PAIR, {
-    through: "[data-slot=writing-result] > div:first-child",
+    through: "[data-slot=writing-result] > [data-slot=step-card]",
   }),
   writingHeroStructure: plate("writing-structure", PAIR),
   writingPlan: plate("plan-essay", SCENE),
