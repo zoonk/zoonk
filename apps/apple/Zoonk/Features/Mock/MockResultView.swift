@@ -5,6 +5,7 @@ import SwiftUI
 private struct MockResultChoices {
   var showsDetails = false
   var opened: Set<String> = []
+  var openedByEssay: [MockEssay.ID: Set<String>] = [:]
   var plan = MockPlanAnswers()
   /// The question to review at the top of its list where the learner last left it, nil at the
   /// list's start: either layout opens the list there.
@@ -172,7 +173,8 @@ struct MockResultView: View {
         ) {
           ZoonkList {
             MockEssaySections(
-              run: run, essay: essay, goalId: view.goalId, opened: $choices.opened)
+              run: run, essay: essay, goalId: view.goalId,
+              opened: openedRows(of: essay))
           }
           .questionOptions(
             essay.grade == nil ? nil : .written(itemId: essay.itemId, screen: .mockResult))
@@ -232,6 +234,14 @@ struct MockResultView: View {
 
   private var gradesEssays: Bool {
     run.essayGrading == .grading && view.essays.contains { $0.status == .pending }
+  }
+
+  private func openedRows(of essay: MockEssay) -> Binding<Set<String>> {
+    Binding {
+      choices.openedByEssay[essay.id] ?? []
+    } set: {
+      choices.openedByEssay[essay.id] = $0
+    }
   }
 
   private var showsScore: Bool {

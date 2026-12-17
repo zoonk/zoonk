@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// What the learner already knows, folded: the question and their text. Then where past answers are
-/// (main's `WritingClosingRows`).
 struct WritingClosingSection: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
@@ -15,9 +13,8 @@ struct WritingClosingSection: View {
   let isFresh: Bool
   @Binding var opened: Set<String>
 
-  /// A mock folds each of its answers on its own.
-  private var questionRow: String { "question-\(prompt.taskKey)" }
-  private var textRow: String { "text-\(prompt.taskKey)" }
+  private let questionRow = "question"
+  private let textRow = "text"
 
   var body: some View {
     Section {
@@ -92,7 +89,6 @@ struct WritingClosingSection: View {
   }
 }
 
-/// A written question in one block: its support text, then what to write.
 struct WritingQuestionText: View {
   let question: WritingQuestion
 
