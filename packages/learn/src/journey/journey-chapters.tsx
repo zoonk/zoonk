@@ -7,12 +7,11 @@ import {
   CollapsibleTrigger,
   FoldChevron,
 } from "@zoonk/ui/components/collapsible";
-import { Trickster } from "@zoonk/ui/components/trickster";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { ChapterMark } from "../_components/chapter-mark";
 import { CHIP_CLASS } from "../_components/chip";
-import { KindIcon } from "../_components/kind-tile";
+import { CloserRowContent } from "../_components/closer-row";
 import {
   CURRENT_ROW_CLASS,
   LIST_ROW_INTERACTIVE_CLASS,
@@ -26,8 +25,6 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
-import { DoneMark, SkippedMark } from "../_components/status-mark";
-import { useStopTitle } from "../_components/stop-copy";
 import { usePlanScreen } from "../plan/plan-context";
 import { useLessonCount } from "../plan/use-bases-texts";
 import { FarTopicSheet } from "../topic-outline/far-topic-sheet";
@@ -191,55 +188,6 @@ function getClosersState(closers: readonly Pick<PathCloser, "state">[]): CloserS
   return closers.every((closer) => closer.state !== "todo") ? "skipped" : "todo";
 }
 
-function CloserMark({ kind, state }: Pick<PathCloser, "kind" | "state">) {
-  if (state === "done") {
-    return <DoneMark />;
-  }
-
-  if (state === "skipped") {
-    return <SkippedMark />;
-  }
-
-  if (kind === "trickster") {
-    return <Trickster className="size-4" view="face" />;
-  }
-
-  return <KindIcon kind={kind === "call" ? "conversation" : "practice"} />;
-}
-
-function useCloserState() {
-  const t = useExtracted();
-
-  return (state: CloserState): string => {
-    if (state === "done") {
-      return t(", done");
-    }
-
-    return state === "skipped" ? t(", skipped") : "";
-  };
-}
-
-function CloserContent({ kind, state }: Pick<PathCloser, "kind" | "state">) {
-  const stopTitle = useStopTitle();
-  const stateText = useCloserState()(state);
-
-  return (
-    <>
-      <ListRowLeading>
-        <CloserMark kind={kind} state={state} />
-      </ListRowLeading>
-      <ListRowBody>
-        <ListRowContent>
-          <ListRowTitle className={cn(state === "done" && "text-muted-foreground")}>
-            {stopTitle({ kind, number: null, title: null })}
-            {stateText && <span className="sr-only">{stateText}</span>}
-          </ListRowTitle>
-        </ListRowContent>
-      </ListRowBody>
-    </>
-  );
-}
-
 /** What closes the chapter's blocks in this stage; a unit's call has its own row, which says who the learner talks to. */
 function getOwnClosers(chapter: PathChapterView): readonly PathCloser[] {
   return chapter.unitCall
@@ -257,7 +205,7 @@ function ClosersRow({ closers }: { closers: readonly PathCloser[] }) {
 
   return (
     <ListRow>
-      <CloserContent kind={first.kind} state={getClosersState(closers)} />
+      <CloserRowContent kind={first.kind} state={getClosersState(closers)} />
     </ListRow>
   );
 }
@@ -267,14 +215,14 @@ function StageEndRow({ end, links }: { end: PathStageEnd; links: JourneyPathLink
   if (end.kind === "trickster" && end.planItemId) {
     return (
       <ListRowLink end={false} href={links.challenge(end.planItemId)}>
-        <CloserContent kind={end.kind} state={end.state} />
+        <CloserRowContent kind={end.kind} state={end.state} />
       </ListRowLink>
     );
   }
 
   return (
     <ListRow>
-      <CloserContent kind={end.kind} state={end.state} />
+      <CloserRowContent kind={end.kind} state={end.state} />
     </ListRow>
   );
 }
