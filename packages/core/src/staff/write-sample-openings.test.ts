@@ -147,7 +147,7 @@ describe(writeSampleOpenings, () => {
   });
 
   it("writes again an opening whose writer ended, and leaves a live or unread one alone", async () => {
-    const shelf = "zu";
+    const shelf = "ve";
 
     const portuguese = await followedCourse({
       goals: 2,
