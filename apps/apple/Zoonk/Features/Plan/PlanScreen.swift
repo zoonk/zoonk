@@ -137,7 +137,7 @@ private struct PlanSetupLeft: View {
           if let test = setup.value?.returningTest {
             testLeft(test)
           } else if setup.value != nil {
-            PlanBuildingView(goal: goal) { await setup.refresh() }
+            PlanBuildingView(goal: goal, inSetup: true) { await setup.refresh() }
           } else {
             PageLoading()
           }
