@@ -76,12 +76,12 @@
 - “Preparation”: “Przygotowanie”
 - “the Trickster”: “Spryciarz”
 - “Broken” / “Held” (shield): “Rozbita” / “Wytrzymała”
-- “Phase challenge”: “Wyzwanie etapu”
+- “Stage” (the plan’s numbered part, “Stage 2”): “etap” (“Etap 2”)
 - “Mock exam”, including speaking mocks: “egzamin próbny”
 - “Logbook”: “Dziennik nauki”
 - “Fading” (needs review): “Do powtórki”
-- “Overview” (course level and a plan's first phase): “Przegląd”
-- “Beginner” / “Intermediate” / “Advanced” (course levels and plan phases): “Początkujący” / “Średnio zaawansowany” / “Zaawansowany”
+- “Overview” (a course level): “Przegląd”
+- “Beginner” / “Intermediate” / “Advanced” (course levels): “Początkujący” / “Średnio zaawansowany” / “Zaawansowany”
 - “Quick lesson”: “Szybka lekcja”
 - “Focus test”: “Test priorytetów”
 - “Weekly summary”: “Podsumowanie tygodnia”

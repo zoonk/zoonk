@@ -30,6 +30,7 @@
     <string name="today_next_lessons">Your next lessons</string>
     <!-- Beside Start on a mock exam, an essay or a long test: goes on without it. -->
     <string name="today_skip">Skip</string>
+    <!-- A button beside Start on a unit's call: starts the unit's practice in the call's place. -->
     <string name="today_practice_instead">Practice instead</string>
     <string name="today_get_lessons">Get lessons</string>
     <string name="today_open_failed">We couldn’t open the next step. Try again.</string>

@@ -179,7 +179,9 @@ struct UpNextActions: View {
       BusyButton(isBusy: instead.isBusy, action: instead.start) {
         Text(
           "Practice instead", tableName: "Session",
-          comment: "Up next, beside Start on a call: starts a practice in the call's place")
+          comment:
+            "A button beside Start on a unit's call: starts the unit's practice in the call's place."
+        )
       }
       .buttonStyle(.outline)
       .disabled(isStarting || isWaiting)

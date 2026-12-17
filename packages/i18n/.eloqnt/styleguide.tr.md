@@ -9,7 +9,7 @@
 
 ## Placeholders
 
-- Options the learner picks to answer a question or name a goal speak in the learner's voice or as a noun phrase: “Sıfırdan başlıyorum”, “İşimde kullanmak”. Legends, statuses, phase names and palette labels are nouns or passive: “Çalışıldı”, “Eksikleri tamamlama”, “Grup”.
+- Options the learner picks to answer a question or name a goal speak in the learner's voice or as a noun phrase: “Sıfırdan başlıyorum”, “İşimde kullanmak”. Legends, statuses and palette labels are nouns or passive: “Çalışıldı”, “Eksikleri tamamlama”, “Grup”.
 - Compact “X of Y” counters read “# / {total}”, the same in every plural form.
 - Use the typographic apostrophe: “Zoonk’a”.
 - Never attach a suffix to a name, title or date placeholder, since its vowel harmony is unknown. Rephrase so a noun or postposition carries it: “{buddy} ile”, “{date} tarihinde”.
@@ -78,13 +78,13 @@
 - “Preparation”: “Hazırlık”
 - “the Trickster”: “Hilebaz”
 - “Broken” / “Held” (shield): “Kırıldı” / “Dayandı”
-- “Phase challenge”: “Aşama meydan okuması”
+- “Stage” (the plan’s numbered part, “Stage 2”): “aşama” (“2. aşama”)
 - “Mock exam”, including speaking mocks: “deneme sınavı”, never just “deneme”, which is a try
 - The placement test, whatever the English calls it (“level test”, “placement”, an exam's “diagnostic”): “seviye tespit testi”, never “seviye belirleme” or a bare “seviye testi”
 - “Logbook”: “Çalışma günlüğü”
 - “Fading” (needs review): “Tekrar edilecek”
-- “Overview” (course level and a plan's first phase): “Genel bakış”
-- “Beginner” / “Intermediate” / “Advanced” (course levels and plan phases): “Başlangıç” / “Orta seviye” / “İleri seviye”
+- “Overview” (a course level): “Genel bakış”
+- “Beginner” / “Intermediate” / “Advanced” (course levels): “Başlangıç” / “Orta seviye” / “İleri seviye”
 - “Quick lesson”: “Hızlı ders”
 - “Focus test”: “Odak testi”
 - “Weekly summary”: “Haftalık özet”
