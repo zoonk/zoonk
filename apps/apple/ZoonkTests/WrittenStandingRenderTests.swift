@@ -212,7 +212,7 @@ final class WrittenStandingRenderTests: XCTestCase {
         "gradesLeft":6,"pacing":{"minutes":70,"source":"estimated"},"question":"Write it.",\
         "sessionId":"01a1fac7-1f46-7548-a88d-e54152b01cad","status":"active","writing":\(Self.prompt)}
         """)
-      let writer = EssayWriter(store: store, view: essay, admissionId: nil)
+      let writer = EssayWriter(store: store, view: essay, admissionId: nil, defaults: ownDefaults())
       writer.write(String(repeating: line, count: lines * 87 / line.count))
       try await write(
         NavigationStack { WritingEditorPage(writer: writer, essay: essay, onSend: {}) },

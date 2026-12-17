@@ -317,11 +317,7 @@ final class WritingResultDecodingTests: XCTestCase {
 final class WritingDraftTests: XCTestCase {
   private let blockId = "01a1fac7-1f8c-7827-b3b7-6f5f50afc190"
   private static let admission = "00000000-0000-4000-8000-0000000000a1"
-
-  override func tearDown() {
-    KeptWriting.clear(blockId)
-    super.tearDown()
-  }
+  private lazy var defaults = ownDefaults()
 
   func testAnEditBelongsToItsAdmissionAndWinsOnlyOverTheRevisionItWasTypedOn() {
     let saved = WritingDraft(admissionId: "a1", revision: 2, text: "Saved elsewhere.")
@@ -375,7 +371,8 @@ final class WritingDraftTests: XCTestCase {
 
   func testAFirstDraftKeptHereNeverGoesOverARewriteStartedElsewhere() async {
     KeptWriting.keep(
-      .init(admissionId: Self.admission, base: 9, text: "The first answer."), blockId: blockId)
+      .init(admissionId: Self.admission, base: 9, text: "The first answer."), blockId: blockId,
+      in: defaults)
     let server = WritingServer(draft: .init(revision: 0, text: ""))
     let api = ExamAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: server))
     let store = ExamStore(api: api, cache: AppCache(session: .preview(account: .writingTest)))
@@ -385,7 +382,7 @@ final class WritingDraftTests: XCTestCase {
         .replacingOccurrences(
           of: #"{"blockId""#,
           with: #"{"admissionId":"00000000-0000-4000-8000-0000000000a2","blockId""#))
-    let writer = EssayWriter(store: store, view: view, admissionId: nil)
+    let writer = EssayWriter(store: store, view: view, admissionId: nil, defaults: defaults)
 
     await writer.flush()
 
@@ -406,7 +403,7 @@ final class WritingDraftTests: XCTestCase {
     XCTAssertEqual(saves.map(\.revision), [1], "Nothing goes over the other draft unasked")
     XCTAssertEqual(writer.conflict?.text, "Saved on the phone.")
     XCTAssertEqual(writer.text, "My edit, typed offline.")
-    XCTAssertEqual(KeptWriting.read(blockId)?.text, "My edit, typed offline.")
+    XCTAssertEqual(KeptWriting.read(blockId, in: defaults)?.text, "My edit, typed offline.")
     XCTAssertFalse(writer.canSend)
 
     await writer.keepThisOne()
@@ -416,7 +413,7 @@ final class WritingDraftTests: XCTestCase {
     let stored = await server.draft
     XCTAssertEqual(stored.text, "My edit, typed offline.")
     XCTAssertNil(writer.conflict)
-    XCTAssertNil(KeptWriting.read(blockId), "Saved, so nothing is left to recover")
+    XCTAssertNil(KeptWriting.read(blockId, in: defaults), "Saved, so nothing is left to recover")
   }
 
   func testUsingTheOtherDraftReplacesTheTextHere() async {
@@ -432,7 +429,7 @@ final class WritingDraftTests: XCTestCase {
     XCTAssertNil(writer.conflict)
     let saves = await server.saves
     XCTAssertEqual(saves.count, 1, "The other draft is already saved")
-    XCTAssertNil(KeptWriting.read(blockId))
+    XCTAssertNil(KeptWriting.read(blockId, in: defaults))
   }
 
   func testASavesAnswerNeverErasesNewerTyping() async {
@@ -447,7 +444,7 @@ final class WritingDraftTests: XCTestCase {
     _ = await saving.value
 
     XCTAssertEqual(writer.text, "first plus a new paragraph")
-    let kept = KeptWriting.read(blockId)
+    let kept = KeptWriting.read(blockId, in: defaults)
     XCTAssertEqual(kept?.admissionId, Self.admission)
     XCTAssertEqual(kept?.base, 2)
     XCTAssertEqual(kept?.text, "first plus a new paragraph")
@@ -469,7 +466,7 @@ final class WritingDraftTests: XCTestCase {
     await server.releaseSaves()
     _ = await saving.value
 
-    XCTAssertEqual(KeptWriting.read(blockId)?.text, "Unsaved in the second window")
+    XCTAssertEqual(KeptWriting.read(blockId, in: defaults)?.text, "Unsaved in the second window")
   }
 
   func testItsOwnSaveThatLandedWithItsAnswerLostIsBuiltOn() async {
@@ -531,7 +528,7 @@ final class WritingDraftTests: XCTestCase {
 
     XCTAssertEqual(writer.latest?.text, "A", "The grade is the first text's")
     XCTAssertEqual(writer.editsAfterGrading, "A, improved")
-    XCTAssertEqual(KeptWriting.read(blockId)?.text, "A, improved")
+    XCTAssertEqual(KeptWriting.read(blockId, in: defaults)?.text, "A, improved")
 
     await writer.rewrite()
     XCTAssertEqual(writer.text, "A, improved", "The rewrite starts from the edits")
@@ -547,14 +544,14 @@ final class WritingDraftTests: XCTestCase {
     XCTAssertEqual(first.status, .failed)
     first.write("A, improved")
     await first.flush()
-    XCTAssertEqual(KeptWriting.read(blockId)?.text, "A, improved")
+    XCTAssertEqual(KeptWriting.read(blockId, in: defaults)?.text, "A, improved")
 
     // The reopened screen starts from the cached draft and the edits kept on this device.
     let reopened = makeWriter(server, draftRevision: 2, draftText: "A")
     XCTAssertEqual(reopened.text, "A, improved")
     await server.failReadAfterNextGrade()
     await reopened.send()
-    XCTAssertEqual(KeptWriting.read(blockId)?.text, "A, improved")
+    XCTAssertEqual(KeptWriting.read(blockId, in: defaults)?.text, "A, improved")
     XCTAssertEqual(reopened.status, .failed)
     XCTAssertNil(reopened.latest)
 
@@ -566,7 +563,7 @@ final class WritingDraftTests: XCTestCase {
     XCTAssertEqual(reopened.mode, .result)
     XCTAssertEqual(reopened.latest?.text, "A")
     XCTAssertEqual(reopened.editsAfterGrading, "A, improved")
-    XCTAssertEqual(KeptWriting.read(blockId)?.text, "A, improved")
+    XCTAssertEqual(KeptWriting.read(blockId, in: defaults)?.text, "A, improved")
 
     await reopened.rewrite()
     XCTAssertEqual(reopened.text, "A, improved")
@@ -587,13 +584,14 @@ final class WritingDraftTests: XCTestCase {
     await first.flush()
     let savesAfterLeaving = await server.saves.count
     XCTAssertEqual(savesAfterLeaving, savesBeforeLeaving)
-    XCTAssertEqual(KeptWriting.read(blockId)?.afterGrading, true)
+    XCTAssertEqual(KeptWriting.read(blockId, in: defaults)?.afterGrading, true)
 
     // The app is killed: the next launch reads the block again and has only this device's copy.
     let store = Self.store(server)
     let essay = store.essay(blockId: blockId)
     await essay.refresh()
-    let reopened = EssayWriter(store: store, view: essay.value!, admissionId: nil)
+    let reopened = EssayWriter(
+      store: store, view: essay.value!, admissionId: nil, defaults: defaults)
 
     XCTAssertEqual(reopened.mode, .result)
     XCTAssertEqual(reopened.latest?.text, "A")
@@ -608,12 +606,13 @@ final class WritingDraftTests: XCTestCase {
     let store = Self.store(server)
     let essay = store.essay(blockId: blockId)
     await essay.refresh()
-    let writer = EssayWriter(store: store, view: essay.value!, admissionId: nil)
+    let writer = EssayWriter(store: store, view: essay.value!, admissionId: nil, defaults: defaults)
 
     writer.write("Saved later.")
     await writer.flush()
 
-    let reopened = EssayWriter(store: store, view: essay.value!, admissionId: nil)
+    let reopened = EssayWriter(
+      store: store, view: essay.value!, admissionId: nil, defaults: defaults)
     XCTAssertEqual(reopened.text, "Saved later.")
     XCTAssertEqual(essay.value?.draft?.revision, 2)
   }
@@ -632,7 +631,7 @@ final class WritingDraftTests: XCTestCase {
     XCTAssertEqual(
       writer.latest?.attemptId, "3674d948-e89d-8489-851c-fd3687fcb325",
       "The saved answer a rewrite starts from is read back")
-    XCTAssertNil(KeptWriting.read(blockId), "What was sent leaves this device")
+    XCTAssertNil(KeptWriting.read(blockId, in: defaults), "What was sent leaves this device")
   }
 
   private func makeWriter(_ server: WritingServer, draftRevision: Int, draftText: String)
@@ -645,7 +644,8 @@ final class WritingDraftTests: XCTestCase {
         draft:
           #"{"admissionId":"\#(Self.admission)","revision":\#(draftRevision),"text":"\#(draftText)"}"#,
         drafts: "[]"))
-    return EssayWriter(store: Self.store(server), view: view, admissionId: nil)
+    return EssayWriter(
+      store: Self.store(server), view: view, admissionId: nil, defaults: defaults)
   }
 
   private static func store(_ server: WritingServer) -> ExamStore {

@@ -189,7 +189,8 @@ final class MockSettlingTests: XCTestCase {
   ) async throws -> (MockRun, UIWindow) {
     let dependencies = AppDependencies.hosted(transport: transport)
     let run = MockRun(
-      store: dependencies.examStore, blockId: SettlingTransport.blockId, pace: Self.pace)
+      store: dependencies.examStore, blockId: SettlingTransport.blockId, defaults: ownDefaults(),
+      pace: Self.pace)
     await run.mock.load()
     let window = try show(
       SettlingResult(run: run, presented: presented)
@@ -208,7 +209,8 @@ final class MockSettlingTests: XCTestCase {
         clients: APIClientFactory(
           baseURL: URL(string: "https://api.zoonk.test")!, transport: transport)),
       cache: AppCache(session: .preview(account: .settlingFixture)))
-    let run = MockRun(store: store, blockId: SettlingTransport.blockId, pace: Self.pace)
+    let run = MockRun(
+      store: store, blockId: SettlingTransport.blockId, defaults: ownDefaults(), pace: Self.pace)
     await run.mock.load()
     run.adopt(try XCTUnwrap(run.view))
     return run
