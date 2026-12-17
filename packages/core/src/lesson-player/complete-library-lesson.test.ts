@@ -571,6 +571,7 @@ describe(completeLibraryLesson, () => {
     const { lesson, user } = await setupPlayableLesson({
       steps: ["hook", "explanation", "summary"],
     });
+
     const opens = { openingLessonId: lesson.id, planRevealedAt: null, userId: user.id };
     const first = await goalFixture({ ...opens, displayName: "First" });
 
