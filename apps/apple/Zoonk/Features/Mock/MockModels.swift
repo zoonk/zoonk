@@ -367,6 +367,7 @@ struct MockEssay: Hashable, Decodable, Sendable, Identifiable {
   }
 
   var area: String?
+  var context: String?
   var grade: WritingResult?
   var grading: Bool?
   var itemId: String

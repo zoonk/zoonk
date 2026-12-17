@@ -84,7 +84,10 @@ final class ExamStore {
     }
 
     let api = api
-    let attempt: Resource<WritingAttempt> = cache.resource(audience: .signedIn) { session in
+    // A rewrite graded since is the answer to rewrite next.
+    let attempt: Resource<WritingAttempt> = cache.resource(
+      audience: .signedIn, domains: [.learnerModel]
+    ) { session in
       guard let session else { return nil }
       return try await api.writingAttempt(token: session.bearerToken, attemptId: id)
     }
@@ -101,6 +104,24 @@ final class ExamStore {
       try await api.startWriting(
         token: token, blockId: blockId, previousAttemptId: previousAttemptId)
     }
+  }
+
+  /// A past answer's rewrite, with its text saved as the draft. One already begun keeps its own:
+  /// the save finds it and changes nothing.
+  func rewrite(_ answer: WritingAttempt, blockId: String) async -> WritingStart {
+    guard
+      case .done(let start) = await startWriting(
+        blockId: blockId, previousAttemptId: answer.attemptId)
+    else { return .failed }
+
+    guard case .ready(let admissionId) = start else { return start }
+
+    let saved = await saveWritingDraft(
+      blockId: blockId, draft: .init(admissionId: admissionId, revision: 0, text: answer.text))
+    essay(blockId: blockId).invalidate()
+
+    guard case .done = saved else { return .failed }
+    return start
   }
 
   /// "Write" on a page: the learner's own block for a written task, then its start, as one tap.

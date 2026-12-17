@@ -94,6 +94,24 @@ enum WritingLabels {
       table: "Essay", comment: "A range of points of a question's total, like '16–19 of 30'")
   }
 
+  /// A grader's example after its label, without the label it may start with itself.
+  static func example(_ example: String) -> String {
+    let labeled = { (example: String) in
+      String(
+        localized: "For example: \(example)", table: "Essay", comment: "A rewrite example")
+    }
+    let marks = CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: ",:，：、"))
+    let label = labeled("").trimmingCharacters(in: marks)
+
+    guard !label.isEmpty,
+      let repeated = example.range(of: label, options: [.anchored, .caseInsensitive]),
+      let next = example[repeated.upperBound...].first, !next.isLetter
+    else { return labeled(example) }
+
+    return labeled(
+      String(example[repeated.upperBound...].drop { $0.unicodeScalars.allSatisfy(marks.contains) }))
+  }
+
   /// A count of language errors, which is often none.
   static func errors(_ count: Int) -> String {
     count == 0

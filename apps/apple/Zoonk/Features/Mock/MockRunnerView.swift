@@ -53,6 +53,11 @@ struct MockRunnerView: View {
         .accessibilityLabel(Text("Answer sheet", tableName: "Mock"))
       }
     }
+    .questionOptions(
+      run.question.flatMap {
+        $0.format == .essay ? .written(itemId: $0.itemId, screen: .mockQuestion) : nil
+      }
+    )
     .deadline(current.deadline, run: run)
     .task(id: current.section) {
       while !Task.isCancelled {
@@ -210,7 +215,9 @@ struct MockRunnerView: View {
     .buttonStyle(.mainAction)
     .controlSize(.large)
     .disabled(run.busy != .submit && (run.pending || !run.moves.canAdvance))
-    .keyboardShortcut(isLastQuestion ? nil : .defaultAction)
+    // In a written answer's field Return is a new line, so it never moves on from one.
+    .keyboardShortcut(
+      isLastQuestion || run.question?.format == .essay ? nil : .defaultAction)
   }
 
   private var handInTitle: Text {
@@ -357,16 +364,8 @@ private struct MockEssayPrompt: View {
           .typeStyle(.section)
           .accessibilityAddTraits(.isHeader)
 
-        if let context = question.context, !context.isEmpty {
-          SectionTitle(
-            Text("Support text", tableName: "Essay"))
-          QuotedPassage(context, isItalic: false)
-        }
-
-        SectionTitle(
-          Text("What to write", tableName: "Essay"))
-        LessonTextBlocks(question.question)
-          .typeStyle(.reading)
+        WritingQuestionText(
+          question: WritingQuestion(context: question.context, text: question.question))
       } else {
         ItemSupportView(context: question.context, image: nil, visual: nil)
         QuestionTitle(text: question.question)

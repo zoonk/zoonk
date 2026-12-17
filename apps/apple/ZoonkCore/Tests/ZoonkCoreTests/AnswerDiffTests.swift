@@ -35,6 +35,18 @@ final class AnswerDiffTests: XCTestCase {
     XCTAssertNil(AnswerDiff.diff(answer: "Boa noite", correct: "Quero dois pães, por favor."))
   }
 
+  func testALanguageCorrectionMarksOnlyTheWordsThatChangeACommaOrACapitalIncluded() {
+    XCTAssertEqual(
+      AnswerDiff.correct("muitas familias, sem rede", to: "muitas famílias, sem rede"),
+      [same("muitas "), wrong("familias"), right("famílias"), same(", sem rede")])
+    XCTAssertEqual(
+      AnswerDiff.correct("Além disso há", to: "Além disso, há"),
+      [same("Além "), wrong("disso"), right("disso,"), same(" há")])
+    XCTAssertEqual(
+      AnswerDiff.correct("no brasil", to: "no Brasil"),
+      [same("no "), wrong("brasil"), right("Brasil")])
+  }
+
   func testCorrectionsArePlacedInTheLearnersOwnSentence() {
     XCTAssertEqual(
       AnswerDiff.place(

@@ -259,9 +259,11 @@ private struct SubjectWrittenAnswers: View {
     guard let range = answer.range else { return nil }
 
     return versions(
-      first: WritingLabels.range(range, decimals: answer.decimals),
+      first: WritingLabels.range(range, decimals: answer.decimals, headline: true),
       after: answer.latestRewrite.flatMap { rewrite in
-        rewrite.range.map { WritingLabels.range($0, decimals: rewrite.decimals) }
+        rewrite.range.map {
+          WritingLabels.range($0, decimals: rewrite.decimals, headline: true)
+        }
       })
   }
 

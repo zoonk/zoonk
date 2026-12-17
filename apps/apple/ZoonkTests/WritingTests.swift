@@ -88,7 +88,7 @@ final class WritingLinesTests: XCTestCase {
     XCTAssertEqual(pieces.map(\.ignored), [false])
     XCTAssertFalse(
       WritingMarks.attributed(
-        grade: grade, lines: 30, text: "e\u{301}🙂 short", noteFont: .body, numberFont: .body
+        grade: grade, lines: 30, text: "e\u{301}🙂 short", noteFont: .body
       ).characters.isEmpty)
   }
 
@@ -160,7 +160,7 @@ final class WritingResultDecodingTests: XCTestCase {
     XCTAssertEqual(
       WritingNextStep(grade: grade, text: "The Court matters."),
       .criterion(
-        title: "Powers of the Court", text: "Name at least two powers.",
+        id: "a2", title: "Powers of the Court", text: "Name at least two powers.",
         quote: "The Court matters.", example: nil))
   }
 
@@ -178,7 +178,8 @@ final class WritingResultDecodingTests: XCTestCase {
     XCTAssertNil(grade.points)
     XCTAssertEqual(grade.zeroReason, "An essay with any identification gets zero.")
     XCTAssertEqual(
-      WritingNextStep(grade: grade, text: ""), .zero(text: "", zeroKind: .identification))
+      WritingNextStep(grade: grade, text: ""),
+      .zero(text: "", zeroKind: .identification, example: nil))
   }
 
   func testAZeroedAnswerIsNeverToldItsDone() throws {
@@ -189,7 +190,7 @@ final class WritingResultDecodingTests: XCTestCase {
 
     XCTAssertEqual(
       WritingNextStep(grade: grade, text: ""),
-      .zero(text: "Name at least two powers.", zeroKind: .offTopic))
+      .zero(text: "Name at least two powers.", zeroKind: .offTopic, example: nil))
   }
 
   func testNothingLeftOnlyWhenEveryCriterionIsCompleteAndEveryLineIsRead() throws {
@@ -210,7 +211,7 @@ final class WritingResultDecodingTests: XCTestCase {
         grade: try decode(
           WritingResult.self, WritingLinesTests.levels(ignoredFrom: nil, errors: "[]")),
         text: ""),
-      .criterion(title: "Content", text: "Clear.", quote: nil, example: nil))
+      .criterion(id: "c1", title: "Content", text: "Clear.", quote: nil, example: nil))
   }
 
   func testAHeadlineRangeRoundsOutwardSoItNeverClaimsMoreThanItsParts() {

@@ -132,7 +132,7 @@
       }
     },
     "%@ of %@" : {
-      "comment" : "A criterion's points, like '7.1 of 9.5'\nA range of points of a question's total, like '16–19 of 30'",
+      "comment" : "A range of points of a question's total, like '16–19 of 30'",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1767,65 +1767,6 @@
         }
       }
     },
-    "Comments" : {
-      "comment" : "The criteria comments sheet",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kommentare"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comentarios"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commentaires"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commenti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コメント"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "평가 의견"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Komentarze"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comentários"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yorumlar"
-          }
-        }
-      }
-    },
     "Complete" : {
       "comment" : "A criterion of a written answer fully met.",
       "localizations" : {
@@ -1997,180 +1938,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Devam et"
-          }
-        }
-      }
-    },
-    "Criteria" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kriterien"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Criterios"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Critères"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Criteri"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "採点基準"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "채점 기준"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kryteria"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Critérios"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ölçütler"
-          }
-        }
-      }
-    },
-    "Criteria and points from the exam notice." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kriterien und Punkte aus der Prüfungsbeschreibung."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Criterios y puntajes del aviso del examen."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Critères et points indiqués dans l’avis d’examen."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Criteri e punteggi dal bando d’esame."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "採点基準と配点は試験要項に記載されています。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시험 공고에 나온 채점 기준과 배점이에요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kryteria i punktacja z oficjalnego ogłoszenia."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Critérios e pontuação do edital da prova."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sınav ilanındaki ölçütler ve puanlar."
-          }
-        }
-      }
-    },
-    "Criteria and points from the exam notice. The answer key is ours, for practice." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kriterien und Punkte aus der Prüfungsbeschreibung. Den Lösungsschlüssel haben wir zum Üben erstellt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Criterios y puntajes del aviso del examen. La clave de respuestas es nuestra y sirve para practicar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Critères et points indiqués dans l’avis d’examen. Nous avons préparé le corrigé pour t’entraîner."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Criteri e punteggi dal bando d’esame. La griglia di valutazione è nostra, per esercitarti."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "採点基準と配点は試験要項に記載されています。解答例は練習用にこちらで用意しています。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시험 공고에 나온 채점 기준과 배점이에요. 답안 기준은 연습용으로 저희가 만들었어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kryteria i punktacja z oficjalnego ogłoszenia. Klucz odpowiedzi przygotowaliśmy do ćwiczeń."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Critérios e pontuação do edital da prova. O gabarito é nosso, para você praticar."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sınav ilanındaki ölçütler ve puanlar. Cevap anahtarı bize ait, pratik yapman için hazırlandı."
           }
         }
       }
@@ -2872,64 +2639,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeniden yazımı değerlendir"
-          }
-        }
-      }
-    },
-    "Graded by level. A points estimate isn’t available for this answer yet." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nach Level bewertet. Für diese Antwort gibt es noch keine Punktschätzung."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calificada por nivel. Aún no hay una estimación del puntaje para esta respuesta."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Évaluation par niveau. Aucune estimation en points n’est encore disponible pour cette réponse."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Valutazione per livello. Per questa risposta non è ancora disponibile una stima del punteggio."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "レベル別に評価されています。この回答のポイントはまだ推定できません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "등급으로 채점했어요. 이 답변의 점수 예상치는 아직 제공되지 않아요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oceniono według poziomów. Szacunkowa liczba punktów za tę odpowiedź nie jest jeszcze dostępna."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avaliado por nível. Ainda não há estimativa de pontuação disponível para esta resposta."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Düzeye göre değerlendirildi. Bu cevap için henüz puan tahmini yapılamıyor."
           }
         }
       }
@@ -3745,65 +3454,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bugünlük değerlendirme sınırına ulaştın"
-          }
-        }
-      }
-    },
-    "not counted" : {
-      "comment" : "Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "nicht gewertet"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "no cuenta"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "non pris en compte"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "non conteggiati"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スコアに含まれません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "점수에 반영되지 않음"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "nie wlicza się do wyniku"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "não contabilizados"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puana dahil değil"
           }
         }
       }
@@ -4682,64 +4332,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geliştirmen gereken yerleri yeniden yaz"
-          }
-        }
-      }
-    },
-    "See comments" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kommentare ansehen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ver comentarios"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voir les commentaires"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leggi i commenti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コメントを見る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "평가 의견 보기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zobacz komentarze"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ver comentários"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yorumları gör"
           }
         }
       }
@@ -7148,73 +6740,8 @@
         }
       }
     },
-    "You wrote “%@” (%@)" : {
-      "comment" : "Under a correction: what the learner wrote, then the kind of error, like \"grammar\".",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast „%1$@“ geschrieben (%2$@)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "You wrote “%1$@” (%2$@)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribiste “%1$@” (%2$@)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu as écrit « %1$@ » (%2$@)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hai scritto “%1$@” (%2$@)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%1$@」と書いています（%2$@）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "작성한 내용: “%1$@” (%2$@)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wpisano „%1$@” (%2$@)"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você escreveu “%1$@” (%2$@)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” yazdın (%2$@)"
-          }
-        }
-      }
-    },
     "Your answer" : {
-      "comment" : "Over a written answer's score\nThe box for a written answer",
+      "comment" : "The box for a written answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7616,6 +7143,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İlk taslak"
+          }
+        }
+      }
+    },
+    ", language error" : {
+      "comment" : "Read by screen readers right after a word of the learner's own text that has a language error."
+    },
+    "Corrections" : {
+      "comment" : "The heading over the language errors of a written answer, each shown with its correction."
+    },
+    "For full marks" : {
+      "comment" : "Read by screen readers before what a full answer does for one item of a written question."
+    },
+    "This feedback is saved here. Write again any time." : {
+      "comment" : "Under \"Your answers\", the row at the end of a written answer's result that opens the page with past answers."
+    },
+    "You wrote “%@”. Correct: “%@”" : {
+      "comment" : "Read by screen readers for one correction of a written answer: what the learner wrote, then the corrected passage.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You wrote “%1$@”. Correct: “%2$@”"
           }
         }
       }

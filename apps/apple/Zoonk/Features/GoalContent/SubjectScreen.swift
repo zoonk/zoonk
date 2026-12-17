@@ -9,7 +9,7 @@ struct SubjectScreen: View {
   var body: some View {
     if let goal = learner.summary.value?.shownGoal {
       let syllabus = plans.syllabus(goalId: goal.id)
-      let subject = syllabus.value?.subjects.first { $0.key == subjectKey }
+      let subject = syllabus.value?.subject(named: subjectKey)
 
       Group {
         if let view = syllabus.value, let subject {

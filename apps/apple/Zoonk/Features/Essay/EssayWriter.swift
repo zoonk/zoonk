@@ -38,6 +38,8 @@ final class EssayWriter {
   private(set) var failures = 0
   private(set) var slow = false
   private(set) var isRewriting = false
+  /// A guest's rewrite past the free grading: it waits for an account.
+  private(set) var needsAccount = false
   /// The block's saved grades, newest first.
   private(set) var answers: [WritingAnswer]
   private(set) var text: String
@@ -411,6 +413,9 @@ final class EssayWriter {
       mode = .write
     case .done(.limitReached):
       mode = .refused
+    case .done(.signUpRequired):
+      failures = 0
+      needsAccount = true
     case .done, .failed, .obsolete:
       failures += 1
     }

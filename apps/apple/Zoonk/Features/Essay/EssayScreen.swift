@@ -191,6 +191,8 @@ private struct EssayContent: View {
   @Environment(ExamStore.self) private var store
   @Environment(AppRouter.self) private var router
   @Environment(StudySessionStore.self) private var sessions
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(PlanStore.self) private var plans
   @Environment(\.dismiss) private var dismiss
   @State private var writer: EssayWriter
   @State private var finishing = VisitRequest<Finish>()
@@ -198,6 +200,7 @@ private struct EssayContent: View {
   @State private var finishFailures = 0
   @State private var sheet: Sheet?
   @State private var showsSaveReport = false
+  @State private var openedRows: Set<String> = []
   /// A close whose save didn't get through asks first: the text is kept on this device.
   @State private var asksToLeave = false
 
@@ -222,8 +225,9 @@ private struct EssayContent: View {
 
   var body: some View {
     content
-      .studySkipOptions(
-        writer.answers.isEmpty && writer.status != .grading
+      .questionOptions(
+        reported.map { .written(itemId: essay.itemId, screen: $0) },
+        skip: writer.answers.isEmpty && writer.status != .grading
           ? .task(blockID: essay.blockId) : nil,
         beforeSkip: { await writer.flush() }
       )
@@ -306,6 +310,15 @@ private struct EssayContent: View {
       }
   }
 
+  private var reported: FeedbackContext.WrittenScreen? {
+    switch writer.mode {
+    case .question: .question
+    case .write: .answer
+    case .result: writer.latest == nil ? .question : .result
+    case .refused: nil
+    }
+  }
+
   @ViewBuilder
   private var content: some View {
     switch writer.mode {
@@ -371,18 +384,20 @@ private struct EssayContent: View {
   }
 
   private func resultPage(_ answer: WritingAnswer) -> some View {
-    ZoonkList {
+    let syllabus = learner.summary.value?.shownGoal.map { plans.syllabus(goalId: $0.id) }
+
+    return ZoonkList {
       WritingResultSections(
         grade: answer.grade, prompt: essay.writing, text: answer.text,
-        firstDraft: writer.answers.count > 1 ? writer.answers.last?.grade : nil)
+        question: WritingQuestion(context: essay.context, text: essay.question),
+        firstDraft: writer.answers.count > 1 ? writer.answers.last?.grade : nil,
+        answersSubject: syllabus?.value?.subject(named: essay.writing.taskKey)?.key,
+        opened: $openedRows)
     }
     .bottomBar(note: resultNote) {
       if essay.isClosed {
         todayButton
-      } else if WritingNextStep(grade: answer.grade, text: answer.text) == .done,
-        writer.editsAfterGrading == nil
-      {
-        // Nothing left to rewrite: the one way on.
+      } else if onlyContinues(from: answer) {
         BusyButton(isBusy: finishing.isRunning) {
           finish()
         } label: {
@@ -392,25 +407,34 @@ private struct EssayContent: View {
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
       } else {
-        Button {
+        BusyButton(isBusy: finishing.isRunning) {
           finish()
         } label: {
-          Text("Skip", tableName: "Essay", comment: "Goes on without rewriting")
+          writer.editsAfterGrading == nil
+            ? Text("Continue", tableName: "Essay")
+            : Text("Skip", tableName: "Essay", comment: "Goes on without rewriting")
         }
         .buttonStyle(.outline)
-        .disabled(finishing.isRunning || writer.isRewriting)
+        .disabled(writer.isRewriting)
 
-        BusyButton(isBusy: writer.isRewriting) {
+        RewriteButton(isBusy: writer.isRewriting, needsAccount: writer.needsAccount) {
           Task { await writer.rewrite() }
-        } label: {
-          Text("Rewrite", tableName: "Essay", comment: "Rewrites the answer")
         }
-        .buttonStyle(.mainAction)
-        .keyboardShortcut(.defaultAction)
         .disabled(finishing.isRunning)
       }
     }
     .lonePage()
+    .loads([syllabus].compactMap { $0 }, refreshable: false)
+  }
+
+  /// A whole answer is an hour's work, so its rewrite waits for another day (the answer's own page
+  /// offers it) unless there was too little to grade. Edits this device still holds keep the bar
+  /// that brings them back.
+  private func onlyContinues(from answer: WritingAnswer) -> Bool {
+    guard writer.editsAfterGrading == nil else { return false }
+
+    let step = WritingNextStep(grade: answer.grade, text: answer.text)
+    return step == .done || (essay.writing.unit == .answer && step != .short)
   }
 
   private var todayButton: some View {
@@ -425,6 +449,8 @@ private struct EssayContent: View {
 
   private var resultNote: BarNote? {
     guard finishFailures > 0 || writer.failures > 0, !finishing.isRunning else {
+      if writer.needsAccount { return .rewriteNeedsAccount }
+
       return writer.editsAfterGrading == nil
         ? nil
         : BarNote(

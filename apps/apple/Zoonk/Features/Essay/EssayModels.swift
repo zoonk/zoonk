@@ -106,15 +106,37 @@ struct WritingResult: Hashable, Decodable, Sendable {
 
   struct Criterion: Hashable, Decodable, Sendable, Identifiable {
     var comment: String
+    var example: String?
     var id: String
+    /// What the answer key splits the criterion into, in its order.
+    var items: [Item]?
     var level: Level
+    /// The exam's rule that lowered this criterion.
+    var limit: String?
     var name: String
     var quote: String?
+  }
+
+  struct Item: Hashable, Decodable, Sendable {
+    struct Points: Hashable, Decodable, Sendable {
+      var decimals: Int
+      var earned: Double
+      var max: Double
+    }
+
+    var description: String
+    var level: Level
+    /// The step of credit the answer reached; nil for an item earned whole or not at all.
+    var met: String?
+    /// What a full answer does; nil at the top.
+    var next: String?
+    var points: Points?
   }
 
   /// `start` is in UTF-16 code units into the text as sent.
   struct LanguageError: Hashable, Decodable, Sendable {
     var correction: String
+    /// Empty when the error has no name in the learner's language.
     var kind: String
     var quote: String
     var start: Int
@@ -184,10 +206,12 @@ struct WritingResult: Hashable, Decodable, Sendable {
   var zeroReason: String?
   /// Which rule zeroed it; older answers leave it out.
   var zeroKind: ZeroKind?
+  /// The passage of the answer the rule was found in.
+  var zeroQuote: String?
 
   private enum CodingKeys: String, CodingKey {
     case content, criteria, decimals, deduction, errors, estimatedLines, ignoredFrom, kind, max,
-      nextStep, progress, rows, total, zeroKind, zeroReason
+      nextStep, progress, rows, total, zeroKind, zeroQuote, zeroReason
   }
 
   init(from decoder: any Decoder) throws {
@@ -198,6 +222,7 @@ struct WritingResult: Hashable, Decodable, Sendable {
     ignoredFrom = try container.decodeIfPresent(Int.self, forKey: .ignoredFrom)
     nextStep = try container.decodeIfPresent(NextStep.self, forKey: .nextStep)
     progress = try container.decodeIfPresent(Progress.self, forKey: .progress)
+    zeroQuote = try container.decodeIfPresent(String.self, forKey: .zeroQuote)
     zeroReason = try container.decodeIfPresent(String.self, forKey: .zeroReason)
     // A kind this version doesn't know still zeroes the answer; its step falls back to the rule.
     zeroKind = (try? container.decodeIfPresent(ZeroKind.self, forKey: .zeroKind)) ?? nil
@@ -228,21 +253,21 @@ enum WritingNextStep: Equatable {
   case done
   case limit
   case short
-  /// `text` is the server's, used only when `zeroKind` is unknown.
-  case zero(text: String, zeroKind: WritingResult.ZeroKind?)
-  case criterion(title: String?, text: String, quote: String?, example: String?)
+  case zero(text: String, zeroKind: WritingResult.ZeroKind?, example: String?)
+  case criterion(id: String?, title: String?, text: String, quote: String?, example: String?)
 
   init(grade: WritingResult, text: String) {
     let step = grade.nextStep
 
     if step?.kind == .zero || grade.zeroReason != nil {
-      self = .zero(text: step?.text ?? "", zeroKind: grade.zeroKind)
+      self = .zero(text: step?.text ?? "", zeroKind: grade.zeroKind, example: step?.example)
     } else if step?.kind == .short {
       self = .short
     } else if step?.kind == .limit || (grade.ignoredFrom != nil && grade.isComplete) {
       self = .limit
     } else if let step {
       self = .criterion(
+        id: step.criterionId,
         title: step.title ?? grade.criteria.first { $0.id == step.criterionId }?.name,
         text: step.text,
         quote: step.quote.flatMap { text.contains($0) ? $0 : nil },
@@ -253,17 +278,23 @@ enum WritingNextStep: Equatable {
       // Graded before the grader always named one: the first criterion still short of complete.
       let criterion = grade.criteria.first { $0.level != .complete }
       self = .criterion(
-        title: criterion?.name, text: criterion?.comment ?? "", quote: nil, example: nil)
+        id: criterion?.id, title: criterion?.name, text: criterion?.comment ?? "", quote: nil,
+        example: nil)
     }
   }
 
   /// The passage to underline in the text.
   var quote: String? {
-    if case .criterion(_, _, let quote, _) = self { quote } else { nil }
+    if case .criterion(_, _, _, let quote, _) = self { quote } else { nil }
   }
 }
 
 extension WritingResult {
+  /// An exam whose one criterion only sums up the question's items: the items are what it marks.
+  var isUmbrella: Bool {
+    criteria.count == 1 && criteria[0].items?.isEmpty == false
+  }
+
   /// With points, full marks on every row; with levels, every criterion complete.
   var isComplete: Bool {
     guard let points else {
@@ -286,10 +317,23 @@ struct WritingAnswer: Hashable, Decodable, Sendable {
 /// A past answer from the written part's page.
 struct WritingAttempt: Hashable, Decodable, Sendable {
   var attemptId: String
+  /// The block a rewrite starts from, while this is its latest graded answer.
+  var blockId: String?
+  var context: String?
   var grade: WritingResult
+  var itemId: String
+  /// Nil when the question no longer exists.
+  var question: String?
   var submittedAt: Date
   var text: String
   var writing: WritingPrompt
+  var writingTask: WritingTaskName?
+}
+
+/// What an answer was asked, as its result folds it.
+struct WritingQuestion: Hashable, Sendable {
+  var context: String?
+  var text: String
 }
 
 /// Drafts are latest first.
@@ -308,6 +352,7 @@ struct EssayView: Hashable, Decodable, Sendable {
   var draft: WritingDraft?
   var drafts: [WritingAnswer]
   var gradesLeft: Int
+  var itemId: String
   var pacing: WritingPacing
   var question: String
   var sessionId: String

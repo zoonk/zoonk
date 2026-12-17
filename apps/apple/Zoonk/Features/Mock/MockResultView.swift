@@ -102,6 +102,8 @@ private struct MockScoreStep<Score: View, Review: View>: View {
 
 struct MockResultView: View {
   @Environment(AppRouter.self) private var router
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(PlanStore.self) private var plans
   @Environment(\.dismiss) private var dismiss
   @State private var choices = MockResultChoices()
   let run: MockRun
@@ -137,9 +139,19 @@ struct MockResultView: View {
         }
       }
       .sheet(isPresented: $choices.showsDetails) { details }
+      .loads([syllabus].compactMap { $0 }, refreshable: false)
     } wayOn: {
       storyActions
     }
+  }
+
+  /// The plan whose page lists the written answers, when it's this mock's goal on screen.
+  private var syllabus: Resource<GoalSyllabus>? {
+    guard !view.essays.isEmpty, let goalId = view.goalId,
+      learner.summary.value?.shownGoal?.id == goalId
+    else { return nil }
+
+    return plans.syllabus(goalId: goalId)
   }
 
   /// Main's `getResultSteps`: the score with what supports it, each essay, the speaking paper, then
@@ -164,13 +176,20 @@ struct MockResultView: View {
       let pending = essay.status == .pending && run.essayGrading != .grading
       steps.append(
         ResultStep(
-          id: "essay-\(essay.itemId)",
+          id: "essay-\(essay.itemId)", layout: .page,
           skipLabel: pending
             ? LocalizedStringResource("Skip", table: "Essay", comment: "Goes on without rewriting")
             : nil,
           finalAction: pending ? AnyView(skipActions) : nil
         ) {
-          MockEssaySections(run: run, essay: essay)
+          ZoonkList {
+            MockEssaySections(
+              run: run, essay: essay,
+              answersSubject: syllabus?.value?.subject(named: essay.writing.taskKey)?.key,
+              opened: $choices.opened)
+          }
+          .questionOptions(
+            essay.grade == nil ? nil : .written(itemId: essay.itemId, screen: .mockResult))
         })
     }
 
@@ -287,19 +306,6 @@ struct MockResultView: View {
       }
 
       MockNotesSection(view: view)
-    }
-  }
-
-  /// Each part's result.
-  @ViewBuilder
-  private var partSections: some View {
-    ForEach(view.essays) { essay in
-      MockEssaySections(
-        run: run, essay: essay)
-    }
-
-    if let speaking = view.speaking {
-      MockSpeakingSection(paper: speaking, open: openTask)
     }
   }
 
@@ -1182,25 +1188,40 @@ private struct MockEssaySections: View {
 
   let run: MockRun
   let essay: MockEssay
+  let answersSubject: String?
+  @Binding var opened: Set<String>
 
   var body: some View {
-    Section {
-      VStack(alignment: .leading, spacing: 6) {
-        // The question's topic names it; its whole prompt was on the question's own page.
-        Text(essay.writing.title)
-          .typeStyle(.rowTitle)
+    let place = MockLabels.writtenPlace(essay.writing, area: essay.area)
+
+    if let grade = essay.grade {
+      Section {
         if essay.unsure {
           FactSegments(facts: [.unsure])
             .typeStyle(.note)
         }
-        status
+      } header: {
+        SectionTitle(Text(verbatim: [place, essay.writing.title].joinedFacts()))
       }
-    } header: {
-      SectionTitle(Text(verbatim: MockLabels.writtenPlace(essay.writing, area: essay.area)))
-    }
 
-    if let grade = essay.grade {
-      WritingResultSections(grade: grade, prompt: essay.writing, text: essay.text ?? "")
+      WritingResultSections(
+        grade: grade, prompt: essay.writing, text: essay.text ?? "",
+        question: WritingQuestion(context: essay.context, text: essay.question),
+        answersSubject: answersSubject, opened: $opened)
+    } else {
+      Section {
+        VStack(alignment: .leading, spacing: 6) {
+          Text(essay.writing.title)
+            .typeStyle(.rowTitle)
+          if essay.unsure {
+            FactSegments(facts: [.unsure])
+              .typeStyle(.note)
+          }
+          status
+        }
+      } header: {
+        SectionTitle(Text(verbatim: place))
+      }
     }
   }
 

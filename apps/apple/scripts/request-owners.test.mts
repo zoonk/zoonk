@@ -31,6 +31,8 @@ const OWNERS: Record<string, string> = {
     "The course, chapter and lesson pages' goal switch, attached to the view that holds their PaneSplit.",
   "Features/Essay/EssayScreen.swift: closing, finishing":
     "A written task's screen has no split; closing it is leaving the task.",
+  "Features/Essay/WritingAnswerScreen.swift: rewriting":
+    "A past answer's screen has no split; leaving it drops a rewrite that hasn't opened.",
   "Features/Essay/WritingStartView.swift: asking":
     "The written question's wait has no split; closing it ends following the run, which goes on.",
   "Features/Exam/ExamScreen.swift: dateChange, resultSave":

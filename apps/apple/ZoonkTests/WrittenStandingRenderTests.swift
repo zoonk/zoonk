@@ -160,13 +160,15 @@ final class WrittenStandingRenderTests: XCTestCase {
         try await write(
           ZoonkList {
             WritingResultSections(
-              grade: latest, prompt: question, text: "Transparency matters.", firstDraft: first)
+              grade: latest, prompt: question, text: "Transparency matters.", firstDraft: first,
+              opened: .constant([]))
           },
           height: 850, to: folder.appending(path: "ios-rewrite.png"))
       }
       try await write(
         ZoonkList {
-          WritingResultSections(grade: grade, prompt: cguPrompt, text: "Transparency matters.")
+          WritingResultSections(
+            grade: grade, prompt: cguPrompt, text: "Transparency matters.", opened: .constant([]))
         },
         height: 900, to: folder.appending(path: "ios-result-\(name).png"))
     }
@@ -181,7 +183,10 @@ final class WrittenStandingRenderTests: XCTestCase {
       """)
     let prompt = try decode(WritingPrompt.self, Self.prompt)
     try await write(
-      ZoonkList { WritingResultSections(grade: levels, prompt: prompt, text: "Cities grow.") },
+      ZoonkList {
+        WritingResultSections(
+          grade: levels, prompt: prompt, text: "Cities grow.", opened: .constant([]))
+      },
       height: 1100, to: folder.appending(path: "ios-result-levels.png"))
 
     let zeroed = try decode(
@@ -198,7 +203,8 @@ final class WrittenStandingRenderTests: XCTestCase {
     try await write(
       ZoonkList {
         WritingResultSections(
-          grade: zeroed, prompt: prompt, text: "Cities grow.\nSigned by Maria Silva")
+          grade: zeroed, prompt: prompt, text: "Cities grow.\nSigned by Maria Silva",
+          opened: .constant([]))
       },
       height: 844, to: folder.appending(path: "ios-result-levels-zero.png"),
       measuredAs: "written-result-levels-zero")
@@ -227,7 +233,7 @@ final class WrittenStandingRenderTests: XCTestCase {
       WritingResult.self,
       WritingLinesTests.levels(ignoredFrom: past, errors: "[]"))
     try await write(
-      ZoonkList { WritingMarkedTextSection(grade: cut, lines: prompt.lines, text: text) },
+      ZoonkList { WritingMarkedText(grade: cut, lines: prompt.lines, text: text) },
       height: 1600, to: folder.appending(path: "ios-result-not-read.png"))
   }
 

@@ -1,38 +1,54 @@
 import SwiftUI
 
-/// A graded written answer: with a scale, the range, its parts and the passage to rewrite; without
-/// one, no total, the one change that helps most and a level per criterion. Then the text as sent,
-/// its errors marked and listed (main's `WritingResultView`).
+/// A graded written answer, read top to bottom as a tutor would give it: the score, the one change
+/// that helps most, what each thing the board marks got and why, the language corrections, then the
+/// question and the text, folded (main's `WritingResultView`).
 struct WritingResultSections: View {
   let grade: WritingResult
   let prompt: WritingPrompt
   let text: String
+  var question: WritingQuestion?
   var firstDraft: WritingResult?
+  /// The plan's page that lists this answer with the others.
+  var answersSubject: String?
+  /// Right after grading, when the learner hasn't seen yet where the answer stays.
+  var isFresh = true
+  /// The folded rows the learner opened, kept above what a resize draws again.
+  @Binding var opened: Set<String>
 
   var body: some View {
+    let step = WritingNextStep(grade: grade, text: text)
+
     if let points = grade.points {
-      WritingPointsSection(
-        points: points, zeroReason: grade.zeroReason, errors: grade.errors.count,
-        lines: grade.estimatedLines, prompt: prompt, text: text, firstDraft: firstDraft)
+      WritingPointsSection(points: points, grade: grade, prompt: prompt, firstDraft: firstDraft)
     } else if let zeroReason = grade.zeroReason {
-      WritingZeroSection(reason: zeroReason, firstDraft: firstDraft)
+      WritingZeroSection(reason: zeroReason, quote: grade.zeroQuote, firstDraft: firstDraft)
     }
 
     WritingProgressSection(grade: grade)
-    WritingNextStepSection(step: WritingNextStep(grade: grade, text: text), lines: prompt.lines)
-    WritingCriteriaSection(grade: grade, prompt: prompt)
-    WritingMarkedTextSection(grade: grade, lines: prompt.lines, text: text)
+    WritingNextStepSection(step: step, lines: prompt.lines)
+    WritingCriteriaSection(grade: grade, step: step)
+    WritingCorrectionsSection(errors: grade.errors)
+    WritingClosingSection(
+      grade: grade, prompt: prompt, text: text, question: question, answersSubject: answersSubject,
+      isFresh: isFresh, opened: $opened)
   }
 }
 
-/// The exam's rule that gives the answer a zero, in the notice's words, under its score in the
-/// same row, as the next step's text reads (main's `ZeroRule`).
+/// The rule that gives the answer a zero, in the notice's words, then the passage it was found in
+/// (main's `ZeroRule`).
 private struct WritingZeroRule: View {
   let reason: String
+  let quote: String?
 
   var body: some View {
     Text(reason)
       .typeStyle(.reading)
+
+    if let quote {
+      QuotedPassage(quote, style: .reading)
+        .foregroundStyle(.mutedForeground)
+    }
   }
 }
 
@@ -57,7 +73,6 @@ private struct WritingScoreHeading: View {
         .accessibilityElement(children: .combine)
       }
     } else {
-      Chip(Text("Your answer", tableName: "Essay", comment: "Over a written answer's score"))
       VStack(alignment: .leading, spacing: 2) {
         readout
         Text("Estimated score", tableName: "Essay")
@@ -73,6 +88,7 @@ private struct WritingScoreHeading: View {
 /// the notice's words. With no scale, the zero stands alone (main's `ZeroHeader`).
 private struct WritingZeroSection: View {
   let reason: String
+  let quote: String?
   let firstDraft: WritingResult?
 
   var body: some View {
@@ -80,7 +96,7 @@ private struct WritingZeroSection: View {
       VStack(alignment: .leading, spacing: 12) {
         WritingScoreHeading(
           readout: PointsReadout(range: WritingRange(high: 0, low: 0)), firstDraft: firstDraft)
-        WritingZeroRule(reason: reason)
+        WritingZeroRule(reason: reason, quote: quote)
       }
       .padding(.vertical, 4)
     }
@@ -91,12 +107,8 @@ private struct WritingZeroSection: View {
 /// contradict it.
 private struct WritingPointsSection: View {
   let points: WritingResult.Points
-  let zeroReason: String?
-  let errors: Int
-  /// The server's count; older results leave it to this device.
-  let lines: Int?
+  let grade: WritingResult
   let prompt: WritingPrompt
-  let text: String
   let firstDraft: WritingResult?
 
   var body: some View {
@@ -125,13 +137,13 @@ private struct WritingPointsSection: View {
           }
         }
 
-        if let zeroReason {
-          WritingZeroRule(reason: zeroReason)
+        if let zeroReason = grade.zeroReason {
+          WritingZeroRule(reason: zeroReason, quote: grade.zeroQuote)
         }
       }
       .padding(.vertical, 4)
 
-      if zeroReason == nil {
+      if grade.zeroReason == nil, points.deduction.high > 0 {
         LabeledContent {
           Text(verbatim: WritingLabels.range(points.content, decimals: points.decimals))
             .typeStyle(.data)
@@ -145,33 +157,10 @@ private struct WritingPointsSection: View {
             .typeStyle(.data)
             .foregroundStyle(Color(.foreground))
         } label: {
-          VStack(alignment: .leading, spacing: 2) {
-            Text("Language errors", tableName: "Essay")
-            FactSegments([errorCount, lineCount])
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-          }
+          Text("Language errors", tableName: "Essay")
         }
       }
     }
-  }
-
-  private var errorCount: String { WritingLabels.errors(errors) }
-
-  /// The lines sent, against the question's limit when it has one.
-  private var lineCount: String {
-    let lines =
-      self.lines
-      ?? WritingLines.estimate(text, charactersPerLine: prompt.charactersPerLine)
-
-    guard let limit = prompt.lines else {
-      return String(
-        localized: "about \(lines) lines", table: "Essay",
-        comment: "An answer's estimated handwritten lines")
-    }
-
-    return String(
-      localized: "about \(lines) of \(limit) lines", table: "Essay")
   }
 
 }
@@ -218,7 +207,7 @@ private struct WritingProgressSection: View {
     // A zeroed answer's one step is the rule it broke, not a criterion still short.
     let isZeroed = grade.zeroReason != nil || grade.nextStep?.kind == .zero
 
-    if !isZeroed, !fixed.isEmpty || !persists.isEmpty {
+    if !isZeroed, !grade.isUmbrella, !fixed.isEmpty || !persists.isEmpty {
       Section {
         if !fixed.isEmpty {
           FactSegments(facts: [
@@ -260,16 +249,17 @@ private struct WritingNextStepSection: View {
             text: String(
               localized: "This answer is too short to grade. Add more and send it again.",
               table: "Essay"))
-        case .zero(let text, let zeroKind):
+        case .zero(let text, let zeroKind, let example):
           if let zeroKind {
-            card(title: Self.zeroTitle(zeroKind))
+            card(
+              title: Self.zeroTitle(zeroKind), text: text.isEmpty ? nil : text, example: example)
           } else {
             card(
               title: String(localized: "Answer the question asked", table: "Essay"),
               text: text.isEmpty
                 ? String(localized: "Rewrite it following the rule above.", table: "Essay") : text)
           }
-        case .criterion(let title, let text, let quote, let example):
+        case .criterion(_, let title, let text, let quote, let example):
           card(
             title: title
               ?? String(
@@ -293,7 +283,7 @@ private struct WritingNextStepSection: View {
 
     VStack(alignment: .leading, spacing: 20) {
       if let quote {
-        QuotedPassage(quote, accent: .warning)
+        QuotedPassage(quote, accent: .warning, style: .reading)
       }
 
       if let text {
@@ -302,7 +292,7 @@ private struct WritingNextStepSection: View {
       }
 
       if let example {
-        Text("For example: \(example)", tableName: "Essay", comment: "A rewrite example")
+        Text(WritingLabels.example(example))
           .typeStyle(.body)
           .foregroundStyle(.mutedForeground)
       }
@@ -323,8 +313,8 @@ private struct WritingNextStepSection: View {
         localized: "Graders stop at the line limit, so the rest isn’t read.", table: "Essay")
   }
 
-  /// A zeroed answer's step, by the rule it broke: the notice's rule shows above it, so the step is
-  /// the one action, with no line restating it (main's `useZeroStepCopy`).
+  /// A zeroed answer's step, by the rule it broke: the one action, since the notice's rule shows
+  /// above it (main's `useZeroStepTitle`).
   private static func zeroTitle(_ kind: WritingResult.ZeroKind) -> String {
     switch kind {
     case .blank:
@@ -355,204 +345,26 @@ private struct WritingNextStepSection: View {
 struct QuotedPassage: View {
   let text: String
   let accent: Color
-  var isItalic = true
+  let isItalic: Bool
+  let style: TypeStyle
 
-  init(_ text: String, accent: Color = .border, isItalic: Bool = true) {
+  init(
+    _ text: String, accent: Color = .border, isItalic: Bool = true, style: TypeStyle = .body
+  ) {
     self.text = text
     self.accent = accent
     self.isItalic = isItalic
+    self.style = style
   }
 
   var body: some View {
     Text(text)
       .italic(isItalic)
-      .typeStyle(.body)
+      .typeStyle(style)
       .padding(.leading, 12)
       .overlay(alignment: .leading) {
         Rectangle().fill(accent).frame(width: 2)
       }
-  }
-}
-
-private struct WritingCriteriaSection: View {
-  let grade: WritingResult
-  let prompt: WritingPrompt
-  @State private var showsComments = false
-
-  var body: some View {
-    Section {
-      ForEach(grade.criteria) { criterion in
-        row(criterion)
-      }
-
-      Button {
-        showsComments = true
-      } label: {
-        Text("See comments", tableName: "Essay")
-      }
-      .buttonStyle(.outline)
-      .controlSize(.small)
-      .listRowSeparator(.hidden)
-      .sheet(isPresented: $showsComments) {
-        DetailsSheet(
-          title: Text("Comments", tableName: "Essay", comment: "The criteria comments sheet")
-        ) {
-          ForEach(grade.criteria) { criterion in
-            VStack(alignment: .leading, spacing: 6) {
-              Text(criterion.name)
-                .typeStyle(.rowTitle)
-              if let quote = criterion.quote {
-                QuotedPassage(quote)
-                  .foregroundStyle(.mutedForeground)
-              }
-              Text(criterion.comment)
-                .typeStyle(.reading)
-            }
-          }
-        }
-      }
-    } header: {
-      SectionTitle(Text("Criteria", tableName: "Essay")) {
-        if isZeroed {
-          Text(
-            "not counted", tableName: "Essay",
-            comment:
-              "Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score."
-          )
-        }
-      }
-    } footer: {
-      if let footer {
-        SectionFooter { Text(footer) }
-      }
-    }
-  }
-
-  /// The name wraps; the meter and its value end every row at one place, the value as wide as the
-  /// widest, so the meters line up (main's `WritingCriteria`).
-  private func row(_ criterion: WritingResult.Criterion) -> some View {
-    let points = grade.points?.rows.first { $0.id == criterion.id }
-
-    return AccessibilityStack(alignment: .center, spacing: 12, stackedSpacing: 6) {
-      Text(criterion.name)
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-      HStack(spacing: 10) {
-        if let points {
-          RowMeter(
-            range: points.range ?? .init(high: points.earned, low: points.earned), max: points.max,
-            muted: isZeroed
-          )
-          .frame(width: 64)
-          valueColumn(score(points), widest: grade.points?.rows.map(score) ?? [])
-            .typeStyle(.data)
-            .foregroundStyle(isZeroed ? Color.mutedForeground : Color(.foreground))
-        } else {
-          LevelCells(level: criterion.level, muted: isZeroed)
-          valueColumn(
-            WritingLabels.level(criterion.level),
-            widest: [.complete, .strong, .partial, .missing].map(WritingLabels.level)
-          )
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-        }
-      }
-      .fixedSize()
-    }
-    .accessibilityElement(children: .combine)
-  }
-
-  /// One value, trailing in a column as wide as the widest of its kind.
-  private func valueColumn(_ value: String, widest: [String]) -> some View {
-    ZStack(alignment: .trailing) {
-      ForEach(Array(Set(widest)), id: \.self) { Text($0).hidden().accessibilityHidden(true) }
-      Text(value)
-    }
-  }
-
-  private func score(_ row: WritingResult.Row) -> String {
-    String(
-      localized:
-        "\(WritingLabels.range(row.range ?? .init(high: row.earned, low: row.earned), decimals: decimals(row))) of \(WritingLabels.partPoints(row.max))",
-      table: "Essay", comment: "A criterion's points, like '7.1 of 9.5'")
-  }
-
-  private func decimals(_ row: WritingResult.Row) -> Int? {
-    row.decimals ?? grade.points?.decimals
-  }
-
-  /// A zeroed answer's criteria don't count, so they draw gray (main's `WritingCriteria`).
-  private var isZeroed: Bool {
-    grade.zeroReason != nil
-  }
-
-  private var footer: String? {
-    if grade.points == nil, prompt.criteria.allSatisfy({ $0.points == nil }) {
-      return nil
-    }
-
-    guard grade.points != nil else {
-      let turnedBack = grade.nextStep?.kind == .short || grade.nextStep?.kind == .zero
-
-      if turnedBack {
-        return nil
-      }
-
-      return String(
-        localized: "Graded by level. A points estimate isn’t available for this answer yet.",
-        table: "Essay")
-    }
-
-    return prompt.keySource == .notice
-      ? String(
-        localized: "Criteria and points from the exam notice.", table: "Essay")
-      : String(
-        localized:
-          "Criteria and points from the exam notice. The answer key is ours, for practice.",
-        table: "Essay")
-  }
-}
-
-/// A criterion's points in ink: what's surely earned, then what may be, then the rest. Gray on a
-/// zeroed answer, where they don't count.
-private struct RowMeter: View {
-  let range: WritingRange
-  let max: Double
-  let muted: Bool
-
-  var body: some View {
-    let low = Swift.max(0, Swift.min(1, range.low / max))
-    let high = Swift.max(low, Swift.min(1, range.high / max))
-    let ink = muted ? Color.mutedForeground.opacity(0.5) : Color(.foreground)
-
-    MeterParts(
-      parts: [
-        low > 0 ? .init(weight: low, fill: .color(ink)) : nil,
-        high > low ? .init(weight: high - low, fill: .color(ink.opacity(muted ? 0.4 : 0.3))) : nil,
-        high < 1 ? .init(weight: 1 - high, fill: .track) : nil,
-      ].compactMap { $0 }
-    )
-    .accessibilityHidden(true)
-  }
-}
-
-/// Four cells, filled by how fully a criterion is met; gray on a zeroed answer.
-private struct LevelCells: View {
-  let level: WritingResult.Level
-  let muted: Bool
-
-  var body: some View {
-    HStack(spacing: 2) {
-      ForEach(0..<4, id: \.self) { index in
-        RoundedRectangle(cornerRadius: 2, style: .continuous)
-          .fill(
-            index < WritingLabels.cells(level)
-              ? (muted ? Color.mutedForeground.opacity(0.5) : Color.success) : Color.surface3
-          )
-          .frame(width: 8, height: 8)
-      }
-    }
-    .accessibilityHidden(true)
   }
 }
 
