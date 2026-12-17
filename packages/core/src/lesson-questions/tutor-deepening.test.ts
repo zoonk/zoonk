@@ -273,9 +273,13 @@ describe("deepening the topic in a lesson thread", () => {
       await asking({
         goalId: goal.id,
         request: `Quero mais aulas sobre ${TITLE}`,
-        requests: [{ kind: "addTopics", words: `Mais aulas sobre ${TITLE}` }],
+        requests: [{ kind: "deepenTopic", words: `Mais aulas sobre ${TITLE}` }],
         threadId: otherThread.id,
       }),
+    );
+
+    expect(interpretPlanEdit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: "addTopics" }),
     );
 
     expect(otherCard.status).toBe("proposed");

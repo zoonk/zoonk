@@ -225,7 +225,17 @@ export async function resolvePlanRequests({
       return { request, resolved: { reason: "unresolved" } };
     }
 
-    const words = await resolveWords({ context, lesson, open, request: { ...request, kind } });
+    // Outside a lesson there's no lesson to deepen: the words name a topic, and a topic the plan
+    // already teaches comes back as more lessons on it.
+    const readAs = kind === "deepenTopic" && !lesson ? "addTopics" : kind;
+
+    const words = await resolveWords({
+      context,
+      lesson,
+      open,
+      request: { ...request, kind: readAs },
+    });
+
     const [operation] = words.operations;
     return { request, resolved: operation ? { operation } : { reason: "unresolved" }, words };
   };
