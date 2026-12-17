@@ -394,6 +394,7 @@ private struct TodaySetupWait: View {
       guard run.ended || run.isStopped, writing, scenePhase == .active else { return }
       await onboarding.followFirstLesson(goalID: view.goal.id)
     }
+    .confirmsFirstLesson(run, read: view)
   }
 
   /// A press made before "Start lesson 1" could be seen was meant for what was there.

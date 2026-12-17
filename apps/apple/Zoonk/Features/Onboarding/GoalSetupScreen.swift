@@ -448,6 +448,7 @@ private struct GoalSteps: View {
       else { return }
       await onboarding.followFirstLesson(goalID: view.goal.id, tailor: tailor)
     }
+    .confirmsFirstLesson(run, read: view, tailor: tailor)
     .loadsSampleLessons()
     .navigationBarBackButtonHidden()
     // The dashes or a test's progress take the title's place; without either, no title shows.

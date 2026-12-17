@@ -104,7 +104,8 @@ struct GenerationWait: Equatable, Sendable {
   }
 
   /// What the onboarding read says of lesson 1 outranks the stream, which replays its old steps after
-  /// a reconnect: a lesson either side calls ready is ready, and one the read calls done is done.
+  /// a reconnect: for the lesson the read names, either side calling it ready makes it ready, and
+  /// the read calling it done makes it done. `confirmsFirstLesson` reads again when they differ.
   func firstLesson(read: FirstLesson?, readGenerationID: String? = nil, generationID: String? = nil)
     -> FirstLesson?
   {
@@ -116,8 +117,16 @@ struct GenerationWait: Equatable, Sendable {
       return read
     }
 
-    guard let read, read.id == live.id else {
-      return live
+    // The goal's saved opening is lesson 1: an answer can clear or replace what the run picked, so
+    // a lesson the read doesn't name is never offered, only shown as on its way.
+    guard let read else {
+      var unconfirmed = live
+      unconfirmed.isReady = false
+      return unconfirmed
+    }
+
+    guard read.id == live.id else {
+      return read
     }
 
     var merged = live
@@ -1134,5 +1143,42 @@ enum GenerationClock {
   /// Main's `formatClock`: whole seconds rounded up, as "0:18" or "1:02:05".
   static func text(_ seconds: TimeInterval) -> String {
     PlanDate.clock(seconds: Int(max(0, seconds.rounded(.up))))
+  }
+}
+
+extension View {
+  /// The run names lesson 1 as it picks it, but an answer can clear or replace the goal's opening
+  /// since: each time the run says something of a lesson the read doesn't name, the goal is read
+  /// again, and until it names that lesson it's never offered.
+  func confirmsFirstLesson(_ run: FollowedRun, read: GoalOnboarding, tailor: Bool = false)
+    -> some View
+  {
+    modifier(ConfirmsFirstLesson(run: run, read: read, tailor: tailor))
+  }
+}
+
+private struct ConfirmsFirstLesson: ViewModifier {
+  let run: FollowedRun
+  let read: GoalOnboarding
+  let tailor: Bool
+
+  @Environment(OnboardingStore.self) private var onboarding
+
+  private struct Unnamed: Equatable {
+    let id: String
+    let isReady: Bool
+  }
+
+  func body(content: Content) -> some View {
+    let live = run.wait.firstLesson
+    let unnamed = live.flatMap { lesson in
+      lesson.id == read.firstLesson?.value1.id
+        ? nil : Unnamed(id: lesson.id, isReady: lesson.isReady)
+    }
+
+    content.task(id: unnamed) {
+      guard unnamed != nil else { return }
+      await onboarding.onboarding(goalID: read.goal.id, tailor: tailor).refresh()
+    }
   }
 }

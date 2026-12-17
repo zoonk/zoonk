@@ -148,6 +148,26 @@ final class GenerationWaitTests: XCTestCase {
     XCTAssertEqual(wait.firstLesson(read: done)?.isDone, true)
   }
 
+  func testOffersOnlyTheLessonTheGoalStillOpensOn() {
+    var wait = GenerationWait(kind: .curriculum)
+    wait.apply(
+      GenerationEvent(
+        lessonID: "beginner", lessonTitle: "Hello and thank you", status: "started",
+        step: "writeFirstLesson"))
+    wait.apply(GenerationEvent(lessonID: "beginner", status: "completed", step: "firstLessonReady"))
+
+    // "I know it well" cleared the beginner opening: until the read names it, it's never offered.
+    let cleared = wait.firstLesson(read: nil)
+    XCTAssertEqual(cleared?.id, "beginner")
+    XCTAssertEqual(cleared?.isReady, false)
+
+    // The answer replaced it: the goal's own lesson 1 is the read's, written or not.
+    let replaced = GenerationWait.FirstLesson(
+      .init(id: "advanced", minutes: 4, status: .writing, title: "At the market"))
+    XCTAssertEqual(wait.firstLesson(read: replaced)?.id, "advanced")
+    XCTAssertEqual(wait.firstLesson(read: replaced)?.isReady, false)
+  }
+
   func testIgnoresStepsItDoesntKnow() {
     let fresh = GenerationWait(kind: .curriculum)
     var wait = fresh
