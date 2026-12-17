@@ -3,7 +3,6 @@ import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { redirect } from "@/i18n/navigation";
 import { getTestGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
-import { getGoalSubject } from "@zoonk/learn/onboarding/goal-subject";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
 import { FocusTestSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
 import { type Metadata } from "next";
@@ -58,7 +57,7 @@ async function PlacementTestContent() {
         goalId={goal.id}
         initial={initial}
         offer={test.offer}
-        subject={getGoalSubject(goal, locale)}
+        subject={goal.displayName}
       />
     </OnboardingPage>
   );
