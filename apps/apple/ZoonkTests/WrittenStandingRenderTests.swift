@@ -240,7 +240,8 @@ final class WrittenStandingRenderTests: XCTestCase {
   private func write(
     _ view: some View, height: Double, to file: URL, measuredAs shot: String? = nil
   ) async throws {
-    let window = try show(view.zoonkStyles())
+    let window = try show(
+      view.environment(AppRouter()).appDependencies(.hosted()).zoonkStyles())
     window.frame = CGRect(x: 0, y: 0, width: 390, height: height)
     try await waitForLayout(in: window)
     try await Task.sleep(for: .milliseconds(600))
