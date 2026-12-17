@@ -110,6 +110,7 @@ export async function getWritingAttempt(attemptId: string) {
     attemptId,
     ...(blockId && { blockId }),
     context: asked?.context ?? null,
+    goalId: attempt.mockExam?.goalId ?? attempt.studySession?.goalId ?? null,
     grade: answer.grade,
     itemId,
     question: asked?.question ?? null,
@@ -119,7 +120,5 @@ export async function getWritingAttempt(attemptId: string) {
     ...(answer.writingTask && { writingTask: answer.writingTask }),
   });
 
-  const goalId = attempt.mockExam?.goalId ?? attempt.studySession?.goalId ?? null;
-
-  return { attempt: result, goalId, status: "ready" } as const;
+  return { attempt: result, status: "ready" } as const;
 }

@@ -13,7 +13,7 @@ import { countWritingExtrasLeft } from "./writing-admission";
 import { readWritingPrompt } from "./writing-contract";
 
 export type EssayViewResult =
-  | { essay: EssayView; goalId: string | null; status: "ready" }
+  | { essay: EssayView; status: "ready" }
   | { status: "notFound" }
   | { status: "unauthorized" };
 
@@ -62,6 +62,7 @@ export async function getEssay({
       context: content.context,
       draft: admissionId && writing?.draft && !submitted ? { ...writing.draft, admissionId } : null,
       drafts,
+      goalId: goal?.id ?? null,
       gradesLeft,
       itemId: item.id,
       pacing: { minutes: block.estimatedMinutes ?? 1, source: writingPacing ?? "practice" },
@@ -71,7 +72,6 @@ export async function getEssay({
       writing: readWritingPrompt(content.writing),
       ...(writingTask && { writingTask }),
     },
-    goalId: goal?.id ?? null,
     status: "ready",
   };
 }

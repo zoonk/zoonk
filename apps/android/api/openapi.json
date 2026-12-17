@@ -36796,6 +36796,13 @@
               "additionalProperties": false
             }
           },
+          "goalId": {
+            "nullable": true,
+            "description": "The goal this was written for; null when the goal no longer exists",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "gradesLeft": {
             "type": "integer",
             "minimum": 0,
@@ -36843,6 +36850,7 @@
           "context",
           "draft",
           "drafts",
+          "goalId",
           "gradesLeft",
           "itemId",
           "pacing",
@@ -63347,6 +63355,13 @@
             "description": "The question's support text, when it has one",
             "type": "string"
           },
+          "goalId": {
+            "nullable": true,
+            "description": "The goal this was written for; null when the goal no longer exists",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "itemId": {
             "type": "string",
             "format": "uuid",
@@ -63379,6 +63394,7 @@
           "text",
           "attemptId",
           "context",
+          "goalId",
           "itemId",
           "question",
           "submittedAt",

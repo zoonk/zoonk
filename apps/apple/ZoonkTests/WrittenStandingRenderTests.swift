@@ -215,7 +215,7 @@ final class WrittenStandingRenderTests: XCTestCase {
         EssayView.self,
         """
         {"blockId":"00000000-0000-4000-8000-0000000000b1","context":null,"drafts":[],"draft":null,\
-        "gradesLeft":6,"itemId":"00000000-0000-4000-8000-0000000000e1","pacing":{"minutes":70,"source":"estimated"},"question":"Write it.",\
+        "goalId":null,"gradesLeft":6,"itemId":"00000000-0000-4000-8000-0000000000e1","pacing":{"minutes":70,"source":"estimated"},"question":"Write it.",\
         "sessionId":"01a1fac7-1f46-7548-a88d-e54152b01cad","status":"active","writing":\(Self.prompt)}
         """)
       let writer = EssayWriter(store: store, view: essay, admissionId: nil)

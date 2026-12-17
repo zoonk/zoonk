@@ -35,8 +35,8 @@ async function AnswerContent({ params }: Props) {
     return <TaskNotFound />;
   }
 
-  const { attempt, goalId } = result;
-  const answersHref = getAnswersHref({ currentGoalId, goalId, writing: attempt.writing });
+  const { attempt } = result;
+  const answersHref = getAnswersHref({ currentGoalId, ...attempt });
 
   return (
     <MainLearnProvider>

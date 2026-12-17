@@ -103,8 +103,8 @@ async function EssayContent({ params }: Pick<Props, "params">) {
     return <TaskNotFound />;
   }
 
-  const { essay, goalId } = result;
-  const answersHref = getAnswersHref({ currentGoalId, goalId, writing: essay.writing });
+  const { essay } = result;
+  const answersHref = getAnswersHref({ currentGoalId, ...essay });
 
   return (
     <MainLearnProvider>

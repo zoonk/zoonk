@@ -1,4 +1,4 @@
-import { type EssayView } from "@zoonk/core/exams/essays/essay-contract";
+import { type EssayView, writingGoalIdSchema } from "@zoonk/core/exams/essays/essay-contract";
 import {
   writingDraftSchema,
   writingPacingSchema,
@@ -25,6 +25,7 @@ export const essayViewResponseSchema = z
         writingTask: writingTaskSchema.optional(),
       }),
     ),
+    goalId: writingGoalIdSchema,
     gradesLeft: z
       .number()
       .int()

@@ -243,7 +243,12 @@ describe("CGU written exam preparation", () => {
     }
 
     await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
-      essay: { admissionId: started.admissionId, draft: null, writingTask: shortTask },
+      essay: {
+        admissionId: started.admissionId,
+        draft: null,
+        goalId: goal.id,
+        writingTask: shortTask,
+      },
       status: "ready",
     });
 
@@ -393,6 +398,7 @@ describe("CGU written exam preparation", () => {
     await expect(getWritingAttempt(first.id)).resolves.toMatchObject({
       attempt: {
         blockId: block.id,
+        goalId: goal.id,
         grade: { estimatedLines: 22 },
         question: expect.any(String),
         writing: { partMinimum: { max: 100, minimum: { unit: "points", value: 50 } } },

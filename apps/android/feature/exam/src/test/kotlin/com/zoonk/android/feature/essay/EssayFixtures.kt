@@ -134,7 +134,7 @@ internal fun essay(
     return ApiJson.decodeFromString(
         Essay.serializer(),
         """{"admissionId":"$ADMISSION","blockId":"$ESSAY_BLOCK","sessionId":"$ESSAY_SESSION","context":$context,"draft":$saved,
-        "drafts":[${drafts.joinToString(",")}],"gradesLeft":3,"pacing":{"minutes":70,"source":"estimated"},
+        "drafts":[${drafts.joinToString(",")}],"goalId":null,"gradesLeft":3,"pacing":{"minutes":70,"source":"estimated"},
         "question":"Explain the difference between internal and external control of public administration, and the role of the TCU.",
         "itemId":"00000000-0000-4000-8000-0000000000e1","status":"$status","writing":$WRITING}""",
     )
