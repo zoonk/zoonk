@@ -121,7 +121,6 @@ async function writePlanItems(
         completedAt: isDone ? daysFrom(scope.now, day) : null,
         kind: entry.lesson ? ("lesson" as const) : item.kind,
         lessons: null,
-        phase: item.phase,
         planId,
         position,
         skillId: null,
@@ -242,7 +241,6 @@ export async function writeGoal(scope: LearnerScope, goal: SeedGoal): Promise<st
   const planData = {
     goalId,
     graph: buildPlanGraph(scope, goal),
-    phases: [],
     settings: {
       examChoices: (goal.plan.examChoices ?? []).map((choice) => ({
         group: choice.group.in(learner.language),

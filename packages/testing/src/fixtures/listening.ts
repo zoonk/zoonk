@@ -99,7 +99,6 @@ export async function listeningExamFixture() {
   const blueprint = await listeningBlueprintFixture({ name: `Listening Exam ${unique}` });
 
   const graph = {
-    phases: [{ milestone: "Exam ready", name: "Base" }],
     skills: [
       { area: "Listening", skill: listeningDetail },
       { area: "Reading", skill: reading },

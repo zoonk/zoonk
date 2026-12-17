@@ -1,12 +1,18 @@
 import { type Prisma } from "../../../generated/prisma/client";
-import { localizeText } from "../_utils/localize";
 import { type SeedCourse } from "../library/types";
 import { type SeedGoal, type SeedGraphSkill, type SeedPlanItem } from "./types";
 import { type LearnerScope } from "./write-goal";
 
 type CourseLesson = { chapter: string | null; key: string; skills: readonly string[] };
 
-type GoalSkill = { key: string; lesson: string; lessons: number; round: number };
+type GoalSkill = {
+  key: string;
+  lesson: string;
+  lessons: number;
+  /** The Library holds every lesson it has. */
+  outlined: boolean;
+  round: number;
+};
 
 export function listCourseLessons(course: SeedCourse): CourseLesson[] {
   return [
@@ -46,7 +52,8 @@ function listGoalSkills(goal: SeedGoal): GoalSkill[] {
         key,
         lesson: lessonKey,
         lessons: sizes[key] ?? lessons.filter((lesson) => lesson.skills.includes(key)).length,
-        round: item.phase,
+        outlined: sizes[key] === undefined,
+        round: item.round,
       }));
     }),
   );
@@ -72,19 +79,13 @@ function toGraphSkills(scope: LearnerScope, graph: readonly SeedGraphSkill[]) {
 }
 
 export function buildPlanGraph(scope: LearnerScope, goal: SeedGoal): Prisma.InputJsonObject {
-  const { learner, lookup } = scope;
-
-  const phases = goal.plan.phases.map(({ milestone, name }) => ({
-    milestone: milestone === undefined ? null : localizeText(milestone, learner.language),
-    name: localizeText(name, learner.language),
-  }));
+  const { lookup } = scope;
 
   if (goal.plan.graph) {
-    return { phases, skills: toGraphSkills(scope, goal.plan.graph) };
+    return { skills: toGraphSkills(scope, goal.plan.graph) };
   }
 
   return {
-    phases,
     skills: listGoalSkills(goal).map((skill) => {
       const lesson = lookup.lesson(skill.lesson);
       const chapter = lesson.chapterKey ? lookup.chapter(lesson.chapterKey) : null;
@@ -93,6 +94,7 @@ export function buildPlanGraph(scope: LearnerScope, goal: SeedGoal): Prisma.Inpu
         area: chapter?.area ?? lookup.courseTitle,
         lessons: skill.lessons,
         name: lookup.skillName(skill.key),
+        ...(skill.outlined && { outlined: true }),
         ...(chapter?.writtenTest && { outcome: true }),
         round: skill.round,
         skillId: lookup.skill(skill.key),

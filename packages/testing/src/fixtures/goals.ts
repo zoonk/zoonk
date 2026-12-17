@@ -1,4 +1,11 @@
-import { type Goal, type Plan, type PlanChange, type PlanItem, prisma } from "@zoonk/db";
+import {
+  type Goal,
+  type GoalKind,
+  type Plan,
+  type PlanChange,
+  type PlanItem,
+  prisma,
+} from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -49,7 +56,7 @@ export function daysAfterLearnerToday({ days, timeZone }: { days: number; timeZo
   return new Date(getDateInTimeZone({ date: new Date(), timeZone }).getTime() + days * MS_PER_DAY);
 }
 
-type PlanAttrs = FixtureAttrs<Plan, "graph" | "phases" | "settings"> & Pick<Plan, "goalId">;
+type PlanAttrs = FixtureAttrs<Plan, "graph" | "settings"> & Pick<Plan, "goalId">;
 
 type PlanItemAttrs = Omit<Parameters<typeof planItemFixture>[0], "planId">;
 
@@ -77,8 +84,7 @@ export async function planFixture({ items, ...attrs }: PlanAttrs & { items?: Pla
   const plan = await prisma.plan.create({
     data: {
       // A fixture's items are the path as saved; a plan from before paths passes `inputsKey: null`.
-      inputsKey: "path:fixture",
-      phases: [{ name: "Test phase", summary: "Test phase summary" }],
+      inputsKey: "stages:fixture",
       ...attrs,
     },
   });
@@ -105,17 +111,11 @@ export async function planItemFixture(
     attrs.position ?? (await prisma.planItem.count({ where: { planId: attrs.planId } }));
 
   return prisma.planItem.create({
-    data: { kind: "lesson", phase: 0, titleSnapshot: "Test plan item", ...attrs, position },
+    data: { kind: "lesson", stage: 1, titleSnapshot: "Test plan item", ...attrs, position },
   });
 }
 
 const LEARN_KINDS = new Set<string>(["chapter", "lesson"]);
-
-type StoredPhase = { kind?: string; name?: string; startDate?: string | null };
-
-function isStoredPhase(value: unknown): value is StoredPhase {
-  return typeof value === "object" && value !== null;
-}
 
 export function plannedSkills(
   skills: readonly { id: string; lessons?: number; name: string; round?: number }[],
@@ -133,14 +133,12 @@ export function plannedSkills(
 function graphFromItems({
   graph,
   items,
-  phases,
 }: {
   graph: Record<string, unknown>;
-  items: { phase: number; skill: { id: string; name: string } | null }[];
-  phases: readonly StoredPhase[];
+  items: { skill: { id: string; name: string } | null; stage: number | null }[];
 }) {
   const taught = Map.groupBy(
-    items.flatMap((item) => (item.skill ? [{ ...item.skill, round: item.phase }] : [])),
+    items.flatMap((item) => (item.skill ? [{ ...item.skill, round: (item.stage ?? 1) - 1 }] : [])),
     (skill) => skill.id,
   );
 
@@ -159,79 +157,74 @@ function graphFromItems({
     return item ? { ...skill, round: item.round } : skill;
   });
 
-  const phaseCount = Math.max(phases.length, ...items.map((item) => item.phase + 1));
-
-  const named = Array.from({ length: phaseCount }, (_, index) => ({
-    milestone: null,
-    name: phases[index]?.name || `Phase ${index + 1}`,
-  }));
-
-  const graphPhases = Array.isArray(graph.phases) && graph.phases.length > 0 ? graph.phases : named;
-  return { ...graph, phases: graphPhases, skills: [...skills, ...plannedSkills(added)] };
+  return { ...graph, skills: [...skills, ...plannedSkills(added)] };
 }
 
-function datePhases({ timeZone, value }: { timeZone: string; value: unknown }) {
-  const phases = Array.isArray(value) ? value.filter((phase) => isStoredPhase(phase)) : [];
-  const startDate = toIsoDay(daysAfterLearnerToday({ days: 0, timeZone }));
+type LaidOutItem = Pick<
+  PlanItem,
+  "chapterId" | "facts" | "id" | "kind" | "lessonId" | "position" | "skillId" | "stage"
+>;
 
-  if (phases.some((phase) => phase.startDate)) {
-    return phases;
-  }
+const UNIT_CALL_MINUTES = 3;
 
-  const [first = { name: "Test phase" }, ...rest] = phases;
-  return [{ ...first, startDate }, ...rest];
+function toCloser({ goalKind, lessons }: { goalKind: GoalKind; lessons: readonly LaidOutItem[] }) {
+  const [first] = lessons;
+  const firstLessonKey = first?.lessonId ? `lesson:${first.lessonId}` : `skill:${first?.skillId}#0`;
+
+  return goalKind === "language"
+    ? {
+        chapterId: first?.chapterId ?? null,
+        facts: { firstLessonKey, unitCall: { minutes: UNIT_CALL_MINUTES } },
+        kind: "checkpoint" as const,
+        titleSnapshot: "",
+      }
+    : { facts: { firstLessonKey }, kind: "boss" as const, titleSnapshot: "" };
 }
 
-function placeChallenges({
-  items,
-  open,
-}: {
-  items: readonly { id: string; phase: number; position: number }[];
-  open: readonly number[];
-}) {
-  const closing = new Map(
-    open.map((phase) => [items.findLast((item) => item.phase <= phase)?.id, phase]),
+function placeClosers({ goalKind, items }: { goalKind: GoalKind; items: readonly LaidOutItem[] }) {
+  const stages = Map.groupBy(
+    items.filter((item) => item.stage !== null),
+    (item) => item.stage,
   );
 
-  const placed = items.map((item, index) => {
-    const shift = items.slice(0, index).filter((earlier) => closing.has(earlier.id)).length;
-    return { ...item, position: item.position + shift };
-  });
+  const closing = new Map(
+    [...stages].flatMap(([stage, rows]) => {
+      const last = rows.at(-1);
+      const open = goalKind !== "explain" && rows.every((item) => LEARN_KINDS.has(item.kind));
+      return open && last ? [[last.id, { ...toCloser({ goalKind, lessons: rows }), stage }]] : [];
+    }),
+  );
+
+  const placed = items.map((item, index) => ({
+    ...item,
+    position:
+      item.position + items.slice(0, index).filter((earlier) => closing.has(earlier.id)).length,
+  }));
 
   return {
-    bosses: placed.flatMap((item) => {
-      const phase = closing.get(item.id);
-      return phase === undefined ? [] : [{ phase, position: item.position + 1 }];
+    closers: placed.flatMap((item) => {
+      const closer = closing.get(item.id);
+      return closer ? [{ ...closer, position: item.position + 1 }] : [];
     }),
     moved: placed.filter((item, index) => item.position !== items[index]?.position),
   };
 }
 
-/**
- * A read re-plans a plan the planner didn't lay out, so call this once the test's items are final.
- */
+/** Closes each stage that has nothing at its end, once the test's items are final. */
 export async function layOutPlanFixture(planId: string) {
   const plan = await prisma.plan.findUniqueOrThrow({
     include: {
-      goal: { select: { timezone: true } },
+      goal: { select: { kind: true } },
       items: { include: { skill: true }, orderBy: { position: "asc" } },
     },
     where: { id: planId },
   });
 
-  const phases = datePhases({ timeZone: plan.goal.timezone ?? "UTC", value: plan.phases });
-
   const lessons = plan.items.filter(
     (item) => LEARN_KINDS.has(item.kind) && item.status !== "skipped",
   );
 
-  const closed = new Set(plan.items.flatMap((item) => (item.kind === "boss" ? [item.phase] : [])));
-
-  const open = [...new Set(lessons.map((item) => item.phase))].filter(
-    (phase) => !closed.has(phase) && phases[phase]?.kind !== "afterExam",
-  );
-
-  const { bosses, moved } = placeChallenges({ items: plan.items, open });
+  const { closers, moved } = placeClosers({ goalKind: plan.goal.kind, items: plan.items });
   const graph = isJsonObject(plan.graph) ? plan.graph : {};
 
   // Positions are unique in a plan, so moved items step aside before taking their new place.
@@ -249,18 +242,17 @@ export async function layOutPlanFixture(planId: string) {
     );
 
     return tx.plan.update({
-      data: { graph: graphFromItems({ graph, items: lessons, phases }), phases },
+      data: {
+        graph: graphFromItems({ graph, items: lessons }),
+        lastStage: Math.max(0, ...plan.items.map((item) => item.stage ?? 0)),
+      },
       where: { id: planId },
     });
   });
 
-  const added = await Promise.all(
-    bosses.map((boss) =>
-      planItemFixture({ ...boss, kind: "boss", planId, titleSnapshot: "Test challenge" }),
-    ),
-  );
+  const added = await Promise.all(closers.map((closer) => planItemFixture({ ...closer, planId })));
 
-  return { bosses: added, plan: laidOut };
+  return { closers: added, plan: laidOut };
 }
 
 const UNDOABLE_KINDS = new Set(["edited", "testedOut"]);
@@ -286,12 +278,11 @@ async function snapshotPlan(planId: string) {
       lessonId: item.lessonId,
       lessons: item.lessons,
       minutes: item.minutes,
-      phase: item.phase,
       skillId: item.skillId,
+      stage: item.stage,
       status: item.status,
       titleSnapshot: item.titleSnapshot,
     })),
-    phases: plan.phases,
     sourceSkillIds: plan.sourceSkillIds,
     state: {
       goal: { targetDate: toIsoDay(plan.goal.targetDate) },
