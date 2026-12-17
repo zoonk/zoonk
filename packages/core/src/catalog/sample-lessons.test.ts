@@ -13,6 +13,15 @@ function firstLessonId({ chapters }: OpeningCourse) {
 }
 
 describe(listSampleLessons, () => {
+  it.each(["en", "pt"])(
+    "has a lesson of each kind to offer on a seeded database in %s",
+    async (language) => {
+      const lessons = await listSampleLessons({ language });
+
+      expect(lessons.map(({ kind }) => kind)).toStrictEqual(["language", "exam", "learn"]);
+    },
+  );
+
   it("offers one written first lesson per kind, from the courses most goals followed lately", async () => {
     const language = "zu";
     const user = await userFixture();
