@@ -54980,6 +54980,13 @@
                 "minimum": 0,
                 "maximum": 9007199254740991
               },
+              "stages": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PlanLinkStage"
+                },
+                "description": "The plan's topics cut into numbered stages as a new plan's path is cut, the first stage first. A topic longer than a stage spans several"
+              },
               "subject": {
                 "nullable": true,
                 "description": "The public course or exam, for the page's title and preview",
@@ -55016,6 +55023,7 @@
               "language",
               "lessons",
               "skillCount",
+              "stages",
               "subject",
               "targetLanguage",
               "topics"
@@ -55040,6 +55048,27 @@
         "required": [
           "outline",
           "owner"
+        ]
+      },
+      "PlanLinkStage": {
+        "type": "object",
+        "properties": {
+          "lessons": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanLinkTopic"
+            },
+            "description": "Its topics in the order it teaches them"
+          }
+        },
+        "required": [
+          "lessons",
+          "topics"
         ]
       },
       "PlanLinkTopic": {

@@ -7,7 +7,8 @@ import { orderStageChapters } from "./order-stage-chapters";
 
 const BLOCKS_PER_STAGE = 3;
 
-function cutLevel<Item extends ChapterLesson>(items: Slice<Item>[]): CutPathStage<Item>[] {
+/** Lessons of one course level, in path order, cut into blocks and the blocks into stages. */
+export function cutLevel<Item extends ChapterLesson>(items: Slice<Item>[]): CutPathStage<Item>[] {
   const stages = chunk(lessonBlocks(items), BLOCKS_PER_STAGE);
   const tail = stages.pop();
   const previous = stages.at(-1);

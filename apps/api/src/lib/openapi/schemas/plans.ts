@@ -143,6 +143,19 @@ export const planResponseSchema = z
   })
   .meta({ id: "Plan" });
 
+const planLinkTopicSchema = z
+  .object({
+    lessons: z
+      .int()
+      .nonnegative()
+      .meta({
+        description:
+          "Its lessons by the skill graph. A lesson can teach several topics, so they need not add up to the course total",
+      }),
+    name: z.string(),
+  })
+  .meta({ id: "PlanLinkTopic" });
+
 export const planLinkResponseSchema = z
   .object({
     outline: z.object({
@@ -160,26 +173,28 @@ export const planLinkResponseSchema = z
           "Lessons in the published course, or the plan's public skill estimates when there is no course outline",
         ),
       skillCount: z.int().min(0),
+      stages: z
+        .array(
+          z
+            .object({
+              lessons: z.int().nonnegative(),
+              topics: z
+                .array(planLinkTopicSchema)
+                .meta({ description: "Its topics in the order it teaches them" }),
+            })
+            .meta({ id: "PlanLinkStage" }),
+        )
+        .meta({
+          description:
+            "The plan's topics cut into numbered stages as a new plan's path is cut, the first stage first. A topic longer than a stage spans several",
+        }),
       subject: z
         .object({ description: z.string().nullable(), title: z.string() })
         .nullable()
         .meta({ description: "The public course or exam, for the page's title and preview" }),
       targetLanguage: z.string().nullable(),
       topics: z
-        .array(
-          z
-            .object({
-              lessons: z
-                .int()
-                .nonnegative()
-                .meta({
-                  description:
-                    "Its lessons by the skill graph. A lesson can teach several topics, so they need not add up to the course total",
-                }),
-              name: z.string(),
-            })
-            .meta({ id: "PlanLinkTopic" }),
-        )
+        .array(planLinkTopicSchema)
         .meta({ description: "What the plan teaches, in the order it teaches it" }),
     }),
     owner: z
