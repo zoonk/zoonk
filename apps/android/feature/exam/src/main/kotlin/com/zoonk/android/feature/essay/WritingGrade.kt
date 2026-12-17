@@ -29,7 +29,10 @@ data class WritingGrade(
     val zeroReason: String? = null,
     /** Which rule zeroed it; older answers leave it out. */
     val zeroKind: WritingZeroKind? = null,
+    val zeroQuote: String? = null,
 ) {
+    val onlyItems get() = !criteria.singleOrNull()?.items.isNullOrEmpty()
+
     fun criterionName(id: String): String = criteria.firstOrNull { it.id == id }?.name ?: id
 }
 
@@ -55,9 +58,11 @@ sealed interface NextStep {
     data class Zero(
         val text: String,
         val zeroKind: WritingZeroKind?,
+        val example: String? = null,
     ) : NextStep
 
     data class Criterion(
+        val id: String?,
         val title: String?,
         val text: String,
         val quote: String?,
@@ -87,7 +92,7 @@ val WritingGrade.turnedBack: Boolean
 fun WritingGrade.nextStep(text: String): NextStep {
     val step = nextStep
     if (zeroed) {
-        return NextStep.Zero(step?.text.orEmpty(), zeroKind)
+        return NextStep.Zero(step?.text.orEmpty(), zeroKind, step?.example)
     }
     if (step?.kind == WritingResultOutputLevelsNextStep.Kind.SHORT) return NextStep.Short
     if (step?.kind == WritingResultOutputLevelsNextStep.Kind.LIMIT || (ignoredFrom != null && isComplete())) return NextStep.Limit
@@ -95,9 +100,10 @@ fun WritingGrade.nextStep(text: String): NextStep {
         if (isComplete()) return NextStep.Done
         // Answers graded before the grader always named a step: the first criterion short of complete.
         val criterion = criteria.firstOrNull { it.level != WritingResultOutputLevelsCriteriaInner.Level.COMPLETE }
-        return NextStep.Criterion(criterion?.name, criterion?.comment.orEmpty(), quote = null, example = null)
+        return NextStep.Criterion(criterion?.id, criterion?.name, criterion?.comment.orEmpty(), quote = null, example = null)
     }
     return NextStep.Criterion(
+        id = step.criterionId,
         title = step.title ?: criteria.firstOrNull { it.id == step.criterionId }?.name,
         text = step.text,
         quote = step.quote?.takeIf { it.isNotEmpty() && text.contains(it) },
@@ -122,6 +128,7 @@ fun WritingResultOutput.toGrade(): WritingGrade? =
                 estimatedLines = value.estimatedLines?.toInt(),
                 zeroReason = value.zeroReason,
                 zeroKind = value.zeroKind,
+                zeroQuote = value.zeroQuote,
             )
         }
 
@@ -143,6 +150,7 @@ fun WritingResultOutput.toGrade(): WritingGrade? =
                 value.estimatedLines?.toInt(),
                 value.zeroReason,
                 value.zeroKind,
+                value.zeroQuote,
             )
         }
     }

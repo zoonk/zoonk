@@ -30,6 +30,9 @@ import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.audio.SoundCue
+import com.zoonk.android.feature.essay.answersAction
+import com.zoonk.android.feature.essay.writingReport
+import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.mock.runner.EssayGrading
 import com.zoonk.android.feature.mock.runner.MockRun
@@ -215,7 +218,14 @@ internal fun MockResult(
                                         step.id,
                                         part.beside,
                                         skippable = step.essay.status == MockEssay.Status.PENDING && grading != EssayGrading.Grading,
-                                    ) { EssayStepContent(step, grading, viewModel::gradeEssays) }
+                                    ) {
+                                        EssayStepContent(
+                                            step,
+                                            grading,
+                                            viewModel::gradeEssays,
+                                            view.goalId?.let { answersAction(app, navigator, step.essay.writing, it) },
+                                        )
+                                    }
                                 }
                             }
 
@@ -342,6 +352,9 @@ internal fun MockResult(
                         actions = {
                             if (result != null && hasDetails(view, result, about)) {
                                 TextButton(onClick = { detailsOpen = true }) { Text(stringResource(R.string.mock_result_details)) }
+                            }
+                            essays.firstOrNull { it.id == current?.id && it.essay.grade != null }?.let {
+                                ReportProblemMenu(writingReport(app, "mock-result", it.essay.itemId))
                             }
                         },
                         bottomBar = actions.takeUnless { nextAfterFold },

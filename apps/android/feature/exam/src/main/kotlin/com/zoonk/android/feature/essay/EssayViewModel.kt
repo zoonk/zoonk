@@ -44,12 +44,12 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
-private val Essay.closed get() = status == Essay.Status.COMPLETED || status == Essay.Status.SKIPPED
-
 /** Read the question, write, read the grade, or the day's extra grades are used for a rewrite. */
 enum class WritingMode { Question, Write, Result, Refused }
 
 enum class WritingSend { Idle, Pending, Failed, SignUpRequired }
+
+enum class RewriteIssue { Failed, SignUpRequired }
 
 @Immutable
 data class EssayUi(
@@ -69,12 +69,11 @@ data class EssayUi(
     val unsent: String? = null,
     /** A rewrite's start is out. */
     val rewriting: Boolean = false,
-    val rewriteFailed: Boolean = false,
+    val rewriteIssue: RewriteIssue? = null,
     val finishing: Boolean = false,
     val finishFailures: Int = 0,
     /** The block is done, so only going on is left. */
     val finished: Boolean = false,
-    /** The essay's latest read says it was completed or skipped. */
     val readClosed: Boolean = false,
     /** The learner moved between screens, so TalkBack follows where they went. */
     val switched: Boolean = false,
@@ -161,7 +160,7 @@ class EssayViewModel(
             open()
             return
         }
-        mutableUi.update { it.copy(results = essay.drafts, readClosed = essay.closed) }
+        mutableUi.update { it.copy(results = essay.drafts, readClosed = essay.writingClosed) }
     }
 
     /** From the question: the field, with what was kept. */
@@ -257,7 +256,7 @@ class EssayViewModel(
         val ui = mutableUi.value
         val latest = ui.latest ?: return
         if (ui.rewriting || ui.finished || ui.closed) return
-        mutableUi.update { it.copy(rewriting = true, rewriteFailed = false) }
+        mutableUi.update { it.copy(rewriting = true, rewriteIssue = null) }
 
         viewModelScope.launch {
             val started = store.start(blockId, latest.attemptId)
@@ -276,8 +275,13 @@ class EssayViewModel(
                     mutableUi.update { it.copy(rewriting = false, mode = WritingMode.Refused, switched = true) }
                 }
 
+                WritingStartAnswer.SignUpRequired -> {
+                    mutableUi.update { it.copy(rewriting = false, rewriteIssue = RewriteIssue.SignUpRequired) }
+                }
+
                 else -> {
-                    mutableUi.update { it.copy(rewriting = false, rewriteFailed = started !is MutationResult.Obsolete) }
+                    val issue = if (started is MutationResult.Obsolete) null else RewriteIssue.Failed
+                    mutableUi.update { it.copy(rewriting = false, rewriteIssue = issue) }
                 }
             }
         }
@@ -341,9 +345,10 @@ class EssayViewModel(
             val unsent =
                 recovery
                     ?.takeIf {
-                        it.replayed && !essay.closed && it.admissionId == admission?.toString() && draft == null && results.isNotEmpty()
+                        it.replayed && !essay.writingClosed && it.admissionId == admission?.toString() && draft == null &&
+                            results.isNotEmpty()
                     }?.text
-            val start = chooseDraft(recovery?.takeUnless { essay.closed || it.replayed }, draft, admission?.toString())
+            val start = chooseDraft(recovery?.takeUnless { essay.writingClosed || it.replayed }, draft, admission?.toString())
             if (start is DraftStart.Kept) revision = start.base
             if (start !is DraftStart.Saved) writingMs = recovery?.writingMs ?: 0
             // A kept copy that's the saved draft, or another admission's, is gone, so it's never offered again; one
@@ -358,7 +363,7 @@ class EssayViewModel(
                     unsent = unsent,
                     conflict = (start as? DraftStart.Conflict)?.saved,
                     mode = if (graded) WritingMode.Result else WritingMode.Question,
-                    readClosed = essay.closed,
+                    readClosed = essay.writingClosed,
                 )
             }
             if (start is DraftStart.Kept) scope.launch { saveLatest() }

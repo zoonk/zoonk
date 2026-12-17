@@ -349,6 +349,8 @@ suspend fun EssayApi.startRoute(
 private const val SIGN_UP_REQUIRED = "SIGN_UP_REQUIRED"
 private const val CONFLICT = 409
 
+val Essay.writingClosed get() = status == Essay.Status.SKIPPED || (status == Essay.Status.COMPLETED && draft == null)
+
 class EssayStore(
     private val api: EssayApi,
     private val cache: AppCache,
@@ -376,6 +378,24 @@ class EssayStore(
                 api.startAnswer(session, blockId, previousAttemptId)
             }.also { if (it is MutationResult.Done) dayChanged(blockId) }
 
+    suspend fun rewrite(
+        answer: WritingAttempt,
+        blockId: UUID,
+    ): MutationResult<WritingStartAnswer> {
+        var opened: Essay? = null
+        return cache.request(
+            invalidating = READ_DOMAINS,
+            replacing = { listOfNotNull(opened?.let { essays[blockId].replacing(it) }) },
+        ) { session ->
+            val start = api.startAnswer(session, blockId, answer.attemptId)
+            if (start is WritingStartAnswer.Ready) {
+                api.saveDraft(session, blockId, SaveWritingDraft(start.admissionId, 0, answer.text))
+                opened = api.essay(session, blockId, timeZone())
+            }
+            start
+        }
+    }
+
     suspend fun saveDraft(
         blockId: UUID,
         draft: SaveWritingDraft,
@@ -396,7 +416,7 @@ class EssayStore(
                         val currentDraft = current.draft
                         val changedAdmission = current.admissionId != saved.admissionId && current.admissionId != before?.admissionId
                         val newerDraft = currentDraft?.admissionId == saved.admissionId && currentDraft.revision >= saved.revision
-                        if (current.status != Essay.Status.ACTIVE || changedAdmission || current.drafts != before?.drafts || newerDraft) {
+                        if (current.writingClosed || changedAdmission || current.drafts != before?.drafts || newerDraft) {
                             emptyList()
                         } else {
                             listOf(essay.replacing(current.copy(admissionId = saved.admissionId, draft = saved)))
@@ -424,7 +444,7 @@ class EssayStore(
     ): MutationResult<WritingResultOutput> =
         cache.save {
             cache
-                .mutate(shows = ShownFailure.AnswersNotSent) { session ->
+                .mutate(invalidating = setOf(DataDomain.Goals), shows = ShownFailure.AnswersNotSent) { session ->
                     api.submit(session, blockId, EssaySubmissionInput(admissionId, durationMs, text, timeZone()))
                 }.also {
                     if (it is MutationResult.Done) {

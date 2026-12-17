@@ -39,8 +39,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
@@ -50,10 +52,19 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.LiveGenerationSource
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.TrackShown
+import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
+import com.zoonk.android.feature.feedback.FeedbackSheet
+import com.zoonk.android.feature.feedback.FeedbackTarget
+import com.zoonk.android.feature.feedback.ReportProblemItem
+import com.zoonk.android.feature.feedback.ReportProblemMenu
+import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
+import com.zoonk.android.feature.plan.planGoal
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.RunColumn
@@ -108,6 +119,7 @@ import com.zoonk.android.ui.components.writingAreaColors
 import com.zoonk.android.ui.components.writingAreaFocusRing
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.scaffold.ResultScreen
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.pageTitle
@@ -116,9 +128,12 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.Essay
 import com.zoonk.api.models.EssayDraftsInner
+import com.zoonk.api.models.FeedbackSubmissionContext
+import com.zoonk.api.models.WritingAttempt
 import com.zoonk.api.models.WritingPromptOutput
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 import java.util.UUID
 import kotlin.time.Duration.Companion.minutes
@@ -504,15 +519,26 @@ private fun EssayLoaded(
         }
 
         (ui.mode == WritingMode.Result || ui.closed) && latest != null -> {
-            WritingResultScreen(essay, ui, latest, finishing, ui.finishFailures, viewModel, navigator, saveReport::open)
+            WritingResultScreen(
+                essay,
+                ui,
+                latest,
+                finishing,
+                ui.finishFailures,
+                viewModel,
+                navigator,
+                writingReport(app, "writing-result", essay.itemId),
+                answersAction(app, navigator, essay.writing),
+                saveReport::open,
+            )
         }
 
         ui.mode == WritingMode.Write -> {
-            WriteScreen(essay, ui, viewModel, navigator, skip)
+            WriteScreen(essay, ui, viewModel, navigator, skip, writingReport(app, "writing-answer", essay.itemId))
         }
 
         else -> {
-            WritingQuestionScreen(essay, ui, viewModel, navigator, skip)
+            WritingQuestionScreen(essay, ui, viewModel, navigator, skip, writingReport(app, "writing-question", essay.itemId))
         }
     }
 }
@@ -524,10 +550,12 @@ internal fun WritingQuestionScreen(
     viewModel: EssayViewModel,
     navigator: AppNavigator,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
+    report: FeedbackSheet? = null,
 ) {
     TaskScaffold(
         onClose = navigator::closeTask,
-        actions = { TaskBlockMenu(blockSkip) },
+        lonePage = true,
+        actions = { WritingMenu(blockSkip, report) },
         title = { LessonTitle(writingLabel(essay.writing)) },
         bottomBar = {
             TaskActionBar {
@@ -554,6 +582,7 @@ internal fun WriteScreen(
     viewModel: EssayViewModel,
     navigator: AppNavigator,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
+    report: FeedbackSheet? = null,
 ) {
     var questionOpen by rememberSaveable { mutableStateOf(false) }
     val field = remember { FocusRequester() }
@@ -589,7 +618,7 @@ internal fun WriteScreen(
             if (!taskAsideBeside()) {
                 TextButton(onClick = { questionOpen = true }) { Text(stringResource(R.string.essay_question)) }
             }
-            if (ui.send != WritingSend.Pending) TaskBlockMenu(blockSkip)
+            if (ui.send != WritingSend.Pending) WritingMenu(blockSkip, report)
         },
         aside =
             TaskAside(title = essay.writing.title) {
@@ -800,73 +829,68 @@ internal fun WritingResultScreen(
     finishFailures: Int,
     viewModel: EssayViewModel,
     navigator: AppNavigator,
+    report: FeedbackSheet? = null,
+    onAnswers: (() -> Unit)? = null,
     onReportSaveFailure: () -> Unit,
 ) {
     val heading = remember { FocusRequester() }
     val moveFocus = rememberMoveFocus()
     val grade = remember(latest.grade) { latest.grade.toGrade() }
     // Changes the grade isn't for still have a rewrite to go to.
-    val done = remember(grade, latest.text) { grade?.nextStep(latest.text) == NextStep.Done } && ui.unsent == null
+    val step = remember(grade, latest.text) { grade?.nextStep(latest.text) }
+    val done =
+        ui.unsent == null && (step == NextStep.Done || (essay.writing.unit == WritingPromptOutput.Unit.ANSWER && step != NextStep.Short))
 
     LaunchedEffect(latest) { if (ui.switched) moveFocus(heading) }
 
-    TaskScaffold(
-        onClose = navigator::closeTask,
-        title = { LessonTitle(writingLabel(essay.writing)) },
-        bottomBar = {
-            TaskActionBar {
-                if (ui.unsent != null && !ui.closed) {
-                    Text(
-                        stringResource(R.string.essay_graded_earlier_version),
-                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                if (ui.rewriteFailed && !ui.rewriting) {
-                    Text(
-                        stringResource(R.string.essay_finish_failed),
-                        Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                if (finishFailures > 0 && !finishing) {
-                    SaveErrorText(
-                        failures = finishFailures,
-                        firstFailureMessage = stringResource(R.string.essay_finish_failed),
-                        liveRegion = LiveRegionMode.Assertive,
-                        onReport = onReportSaveFailure,
-                    )
-                }
-                TaskActions { width ->
-                    if (ui.closed) {
-                        Button(onClick = { navigator.showRoot(AppTab.Today) }, modifier = width) {
-                            Text(stringResource(R.string.essay_back_to_today))
-                        }
-                    } else if (done || grade == null) {
-                        // Nothing left to work on: no rewrite to offer, so the bar's one action goes on.
-                        Button(onClick = viewModel::finish, modifier = width, busy = finishing) {
-                            Text(stringResource(R.string.essay_continue))
-                        }
-                    } else {
-                        OutlinedButton(
-                            busy = finishing,
-                            onClick = viewModel::finish,
-                            leadingIcon = { ButtonIcon(R.drawable.ic_skip_next) },
-                        ) {
-                            Text(stringResource(R.string.essay_skip_rewrite))
-                        }
-                        Button(onClick = viewModel::rewrite, modifier = width, busy = ui.rewriting, enabled = !ui.finished) {
-                            Text(stringResource(R.string.essay_rewrite))
+    ResultScreen {
+        TaskScaffold(
+            onClose = navigator::closeTask,
+            title = { LessonTitle(writingLabel(essay.writing)) },
+            actions = { report?.let { ReportProblemMenu(it) } },
+            bottomBar = {
+                TaskActionBar {
+                    if (finishFailures > 0 && !finishing) {
+                        SaveErrorText(
+                            failures = finishFailures,
+                            firstFailureMessage = stringResource(R.string.essay_finish_failed),
+                            liveRegion = LiveRegionMode.Assertive,
+                            onReport = onReportSaveFailure,
+                        )
+                    } else if (ui.rewriteIssue != null) {
+                        RewriteNote(ui.rewriteIssue)
+                    } else if (ui.unsent != null && !ui.closed) {
+                        Text(
+                            stringResource(R.string.essay_graded_earlier_version),
+                            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                    TaskActions { width ->
+                        if (ui.closed) {
+                            Button(onClick = { navigator.showRoot(AppTab.Today) }, modifier = width) {
+                                Text(stringResource(R.string.essay_back_to_today))
+                            }
+                        } else if (done || grade == null) {
+                            Button(onClick = viewModel::finish, modifier = width, busy = finishing) {
+                                Text(stringResource(R.string.essay_continue))
+                            }
+                        } else {
+                            OutlinedButton(
+                                busy = finishing,
+                                onClick = viewModel::finish,
+                                leadingIcon = if (ui.unsent != null) ({ ButtonIcon(R.drawable.ic_skip_next) }) else null,
+                            ) {
+                                Text(stringResource(if (ui.unsent != null) R.string.essay_skip_rewrite else R.string.essay_continue))
+                            }
+                            RewriteButton(ui.rewriteIssue, navigator, width, ui.rewriting, !ui.finished, viewModel::rewrite)
                         }
                     }
                 }
-            }
-        },
-    ) { padding ->
-        CompositionLocalProvider(LocalStepHeading provides heading) {
-            RunColumn(Modifier.padding(padding)) {
+            },
+        ) { padding ->
+            CompositionLocalProvider(LocalStepHeading provides heading) {
                 if (grade != null) {
                     val firstDraft =
                         ui.results
@@ -874,7 +898,16 @@ internal fun WritingResultScreen(
                             ?.last()
                             ?.grade
                             ?.toGrade()
-                    WritingResultView(grade, essay.writing, latest.text, firstDraft = firstDraft)
+                    WritingResultView(
+                        grade,
+                        essay.writing,
+                        latest.text,
+                        essay.context,
+                        essay.question,
+                        onAnswers,
+                        page = Modifier.padding(padding),
+                        firstDraft = firstDraft,
+                    )
                 }
             }
         }
@@ -991,11 +1024,7 @@ fun WritingAnswerScreen(
     val loaded by app.essays.attempts[attemptId].collectShown()
     when (val read = loaded) {
         is LoadState.Loaded -> {
-            val answer = read.value
-            val grade = remember(answer.grade) { answer.grade.toGrade() }
-            RunPage(onClose = navigator::closeTask, title = { LessonTitle(answer.writing.title) }) {
-                if (grade != null) WritingResultView(grade, answer.writing, answer.text)
-            }
+            WritingAnswer(read.value, app, navigator)
         }
 
         is LoadState.Failed -> {
@@ -1014,3 +1043,165 @@ fun WritingAnswerScreen(
 
 private val FIELD_MIN_HEIGHT = 160.dp
 private val SLOW_GRADING = 30.seconds
+
+@Composable
+internal fun writingReport(
+    app: AppContainer,
+    screen: String,
+    itemId: UUID,
+): FeedbackSheet = rememberReportProblem(app, FeedbackTarget(screen, FeedbackSubmissionContext.ContentKind.ITEM, itemId))
+
+@Composable
+private fun WritingMenu(
+    skip: StudyBlockSkipAction,
+    report: FeedbackSheet?,
+) {
+    if (report == null) {
+        TaskBlockMenu(skip)
+    } else {
+        TaskBlockMenu(skip, label = stringResource(R.string.essay_question_options)) { close -> ReportProblemItem(report, close) }
+    }
+}
+
+@Composable
+internal fun answersAction(
+    app: AppContainer,
+    navigator: AppNavigator,
+    writing: WritingPromptOutput,
+    goalId: UUID? = null,
+): (() -> Unit)? {
+    val summary by app.learnerSummary.summary.collectShown()
+    val goal = summary.value?.planGoal ?: return null
+    if (goalId != null && goal.id != goalId) return null
+    val syllabus by app.plans.syllabus[goal.id].collectShown()
+    val page = syllabus.value ?: return null
+    val parts = page.writtenPractice?.subjects ?: return null
+    val subject =
+        page.subjects.firstOrNull { subject ->
+            val part = parts.firstOrNull { it.points.name == subject.writtenPart }?.points ?: return@firstOrNull false
+            part.name == writing.part || part.tasks.any { it.key == writing.taskKey }
+        } ?: return null
+    return { navigator.open(AppRoute.Subject(subject.key)) }
+}
+
+@Composable
+private fun RewriteNote(issue: RewriteIssue) {
+    val failed = issue == RewriteIssue.Failed
+    Text(
+        stringResource(if (failed) R.string.essay_finish_failed else R.string.limit_sign_up_required),
+        Modifier.semantics { liveRegion = if (failed) LiveRegionMode.Assertive else LiveRegionMode.Polite },
+        color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}
+
+@Composable
+private fun RewriteButton(
+    issue: RewriteIssue?,
+    navigator: AppNavigator,
+    modifier: Modifier,
+    busy: Boolean,
+    enabled: Boolean = true,
+    onRewrite: () -> Unit,
+) {
+    if (issue == RewriteIssue.SignUpRequired) {
+        Button(onClick = { navigator.open(AppRoute.Login) }, modifier = modifier) {
+            Text(stringResource(R.string.limit_create_account))
+        }
+    } else {
+        Button(onClick = onRewrite, modifier = modifier, busy = busy, enabled = enabled) {
+            Text(stringResource(R.string.essay_rewrite))
+        }
+    }
+}
+
+private class RewriteViewModel : ViewModel() {
+    val visit = Visit()
+    val leaving = visit.outcome<AppRoute.Essay>()
+    val refused = visit.outcome<WritingStartAnswer.LimitReached>()
+    val issue = visit.outcome<RewriteIssue>()
+    var busy by mutableStateOf(false)
+        private set
+
+    fun rewrite(
+        store: EssayStore,
+        answer: WritingAttempt,
+        blockId: UUID,
+    ) {
+        if (busy) return
+        val started = visit.number
+        busy = true
+        issue.clear()
+        viewModelScope.launch {
+            val result = store.rewrite(answer, blockId)
+            when (val start = (result as? MutationResult.Done)?.value) {
+                is WritingStartAnswer.Ready -> leaving.send(started, AppRoute.Essay(blockId.toString()))
+                is WritingStartAnswer.LimitReached -> refused.send(started, start)
+                WritingStartAnswer.SignUpRequired -> issue.send(started, RewriteIssue.SignUpRequired)
+                else -> if (result !is MutationResult.Obsolete) issue.send(started, RewriteIssue.Failed)
+            }
+            busy = false
+        }
+    }
+}
+
+@Composable
+private fun WritingAnswer(
+    answer: WritingAttempt,
+    app: AppContainer,
+    navigator: AppNavigator,
+) {
+    val rewrite = viewModel(key = "rewrite:${answer.attemptId}:${app.sessions.current?.localId}") { RewriteViewModel() }
+    VisitOf(rewrite.visit)
+    ActOn(rewrite.leaving, navigator::leaveTaskFor)
+    val writing = answer.writing
+    val block = answer.blockId
+    val grade = remember(answer.grade) { answer.grade.toGrade() }
+    rewrite.refused.value?.let { limit ->
+        WritingRefused(
+            writingTaskTitle(
+                writing.unit == WritingPromptOutput.Unit.DRILL,
+                answer.writingTask?.toName(),
+                writing.title,
+                writing.lines?.toInt(),
+            ) to 0,
+            false,
+            rewrite.refused::clear,
+            navigator::closeTask,
+            limit.returnsOn.toJavaLocalDate(),
+        )
+        return
+    }
+    ResultScreen {
+        TaskScaffold(
+            onClose = navigator::closeTask,
+            title = { LessonTitle(writing.title.ifBlank { writingLabel(writing) }) },
+            actions = { ReportProblemMenu(writingReport(app, "writing-result", answer.itemId)) },
+            bottomBar =
+                block?.let {
+                    @Composable {
+                        TaskActionBar {
+                            val issue = rewrite.issue.value
+                            if (issue != null) RewriteNote(issue)
+                            TaskActions { width ->
+                                RewriteButton(issue, navigator, width, rewrite.busy) { rewrite.rewrite(app.essays, answer, block) }
+                            }
+                        }
+                    }
+                },
+        ) { padding ->
+            if (grade != null) {
+                WritingResultView(
+                    grade,
+                    writing,
+                    answer.text,
+                    answer.context,
+                    answer.question,
+                    answersAction(app, navigator, writing),
+                    page = Modifier.padding(padding),
+                    reopened = true,
+                )
+            }
+        }
+    }
+}

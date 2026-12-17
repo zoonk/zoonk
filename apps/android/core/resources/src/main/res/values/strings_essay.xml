@@ -156,7 +156,6 @@
         <item quantity="one">%1$s of %2$d criterion complete</item>
         <item quantity="other">%1$s of %2$d criteria complete</item>
     </plurals>
-    <string name="essay_criteria">Criteria</string>
     <!-- A criterion of a written answer fully met. -->
     <string name="essay_level_complete">Complete</string>
     <!-- A criterion of a written answer mostly met. -->
@@ -165,18 +164,15 @@
     <string name="essay_level_partial">Partial</string>
     <!-- A criterion of a written answer not met. -->
     <string name="essay_level_missing">Missing</string>
-    <string name="essay_criteria_from_notice">Criteria and points from the exam notice.</string>
-    <string name="essay_criteria_from_notice_practice_key">Criteria and points from the exam notice. The answer key is ours, for practice.</string>
-    <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->
-    <string name="essay_criteria_not_counted">not counted</string>
-    <string name="essay_graded_by_level_why">Graded by level. A points estimate isn’t available for this answer yet.</string>
-    <string name="essay_see_comments">See comments</string>
-    <string name="essay_comments">Comments</string>
     <string name="essay_your_text">Your text</string>
     <string name="essay_past_line">Past line %1$d: graders stop reading here</string>
     <string name="essay_past_limit">Past the limit: graders stop reading here</string>
-    <!-- Under a correction: what the learner wrote, then the kind of error, like "grammar". -->
-    <string name="essay_you_wrote">You wrote “%1$s” (%2$s)</string>
+    <string name="essay_corrections">Corrections</string>
+    <string name="essay_correction">You wrote “%1$s”. Correct: “%2$s”</string>
+    <string name="essay_error_mark">, language error</string>
+    <string name="essay_for_full_marks">For full marks:</string>
+    <string name="essay_answers_hint">This feedback is saved here. Write again any time.</string>
+    <string name="essay_question_options">Question options</string>
     <!-- On a written task the learner skipped, opened again from a link. -->
     <string name="essay_skipped">You skipped this task.</string>
     <!-- [button] Leaves a finished written task for Today. -->

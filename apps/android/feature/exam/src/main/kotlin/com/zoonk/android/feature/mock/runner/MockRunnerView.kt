@@ -62,6 +62,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.app.AppContainer
+import com.zoonk.android.feature.essay.writingReport
+import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.mock.mockQuestionPlace
 import com.zoonk.android.feature.mock.mockSectionTitle
 import com.zoonk.android.feature.mock.mockTitle
@@ -102,6 +105,7 @@ import com.zoonk.api.models.MockExamCurrent
 import com.zoonk.api.models.MockExamSectionsInner
 import com.zoonk.api.models.WritingPromptOutput
 import kotlinx.coroutines.launch
+import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -109,6 +113,7 @@ import kotlin.time.Instant
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MockRunnerView(
+    app: AppContainer,
     viewModel: MockRunnerViewModel,
     run: MockRun,
     current: MockExamCurrent,
@@ -152,6 +157,9 @@ internal fun MockRunnerView(
                 ) {
                     Text(stringResource(R.string.mock_sheet))
                 }
+            }
+            if (question.essay) {
+                ReportProblemMenu(writingReport(app, "mock-question", UUID.fromString(question.itemId)))
             }
         },
         bottomBar = { RunnerActions(viewModel, run, tip, onUnsure = toggleUnsure, onHandIn = handIn) },
@@ -306,7 +314,7 @@ private fun runnerKey(
         }
 
         Key.Enter, Key.NumPadEnter -> {
-            if (last || run.pending || !run.moves.canAdvance) return false
+            if (run.question?.essay == true || last || run.pending || !run.moves.canAdvance) return false
             viewModel.go(run.position + 1)
             true
         }

@@ -52,6 +52,7 @@ internal fun EssayStepContent(
     step: EssayStep,
     grading: EssayGrading,
     onGrade: () -> Unit,
+    onAnswers: (() -> Unit)?,
 ) {
     val essay = step.essay
     val grade = remember(essay.grade) { essay.grade?.toGrade() }
@@ -62,6 +63,9 @@ internal fun EssayStepContent(
             grade,
             writing,
             essay.text.orEmpty(),
+            essay.context,
+            essay.question,
+            onAnswers,
             eyebrow = factsLine(place, writing.title),
             note = if (essay.unsure) ({ EssayUnsure() }) else null,
         )

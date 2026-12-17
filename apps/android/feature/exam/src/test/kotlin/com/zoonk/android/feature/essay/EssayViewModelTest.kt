@@ -680,6 +680,23 @@ class EssayViewModelTest {
         }
 
     @Test
+    fun anUnfinishedRewriteOnACompletedBlockKeepsEditsAcrossVisits() =
+        runTest(dispatcher) {
+            val read = essay(graded = listOf(LEVELS_RESULT), draft = ANSWER_TEXT, draftRevision = 1, status = "completed")
+            val device = Device(this, FakeEssayApi(read))
+            val first = with(device) { open() }
+            assertTrue(first.ui.value.canSend)
+            val revised = "$ANSWER_TEXT\nCongress reviews the accounts."
+            type(first, revised)
+            first.onStop()
+            advanceUntilIdle()
+
+            val returned = with(device) { open() }
+            assertEquals(revised, returned.ui.value.text)
+            assertTrue(returned.ui.value.canSend)
+        }
+
+    @Test
     fun anAdmittedRewriteStartsFromTheGradedText() =
         runTest(dispatcher) {
             val api = FakeEssayApi(essay(graded = listOf(LEVELS_RESULT)))
