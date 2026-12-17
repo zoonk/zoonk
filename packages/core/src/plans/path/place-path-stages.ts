@@ -64,9 +64,19 @@ function findAnchor({
   return before && placed.get(before.key);
 }
 
+/** Of the closers from before stages that land on one end, the one still owed decides it. */
+function settleLanded(landed: readonly PathItem[]): PathItem | undefined {
+  return (
+    landed.find((item) => item.status === "todo") ??
+    landed.find((item) => item.status === "skipped") ??
+    landed.at(-1)
+  );
+}
+
 /**
  * Where each closer from before stages went: a fight to the end of the stage that holds the last
- * lesson before it, a call to its unit's end. Two that land on one closer leave it to the later one.
+ * lesson before it, a call to its unit's end. Two fights that land on one stage leave it won only
+ * when both were.
  */
 function placeOldClosers({
   blocks,
@@ -74,31 +84,36 @@ function placeOldClosers({
 }: {
   blocks: readonly CutBlock[];
   saved: readonly PathItem[];
-}): ReadonlyMap<string, PathItem> {
+}): Map<string, PathItem> {
   const placed = new Map(blocks.flatMap((block) => block.items.map((item) => [item.key, block])));
 
+  const landed = saved.flatMap((item, index) => {
+    const anchor = isUnplaced(item) ? findAnchor({ index, placed, saved }) : undefined;
+    const unit = anchor?.items[0] && chapterKey(anchor.items[0]);
+
+    const end = blocks.findLast(({ closer, items, stage }) =>
+      closer?.kind === "boss"
+        ? anchor && stage === anchor.stage
+        : closer?.kind === "checkpoint" && items[0] && chapterKey(items[0]) === unit,
+    )?.closer;
+
+    const studiedPast = saved
+      .slice(index)
+      .some((later) => !isCloser(later) && isWorkFinished(later.status));
+
+    // A unit studied past its call long ago isn't asked for again.
+    const status =
+      end?.kind === "checkpoint" && item.status === "todo" && studiedPast
+        ? end.status
+        : item.status;
+
+    return end ? [{ item: { ...item, status }, key: end.key }] : [];
+  });
+
   return new Map(
-    saved.flatMap((item, index) => {
-      const anchor = isUnplaced(item) ? findAnchor({ index, placed, saved }) : undefined;
-      const unit = anchor?.items[0] && chapterKey(anchor.items[0]);
-
-      const end = blocks.findLast(({ closer, items, stage }) =>
-        closer?.kind === "boss"
-          ? anchor && stage === anchor.stage
-          : closer?.kind === "checkpoint" && items[0] && chapterKey(items[0]) === unit,
-      )?.closer;
-
-      const studiedPast = saved
-        .slice(index)
-        .some((later) => !isCloser(later) && isWorkFinished(later.status));
-
-      // A unit studied past its call long ago isn't asked for again.
-      const status =
-        end?.kind === "checkpoint" && item.status === "todo" && studiedPast
-          ? end.status
-          : item.status;
-
-      return end ? [[end.key, { ...item, status }] as const] : [];
+    [...Map.groupBy(landed, ({ key }) => key)].flatMap(([key, own]) => {
+      const item = settleLanded(own.map((row) => row.item));
+      return item ? [[key, item] as const] : [];
     }),
   );
 }
