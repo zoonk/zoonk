@@ -74,7 +74,7 @@ async function finishTo(page: Page, arrived: Locator) {
   await pressThrough(page, () => storyOnward(page).click({ timeout: 1000 }), arrived);
 }
 
-test("lesson 1 getting ready behind a question keeps the answer picked, and either way on works", async ({
+test("lesson 1 getting ready behind a question keeps the answer picked, and answering goes on", async ({
   noProgressUser,
   userWithoutProgress: page,
 }) => {
@@ -99,9 +99,12 @@ test("lesson 1 getting ready behind a question keeps the answer picked, and eith
 
   // Made for the question's own buttons, so it doesn't open the lesson however late it lands.
   await start.evaluate(deliverTap, { afterMs: 500, tap });
-  await pressArrived(page.getByRole("button", { name: "Answer first" }));
+  await expect(page).toHaveURL((url) => url.pathname === `/start/${goal.id}`);
 
+  // Touching the question gives the bar back to it, with the answer still picked.
+  await basics.click();
   await expect(basics).toBeChecked();
+  await expect(start).toBeHidden();
 
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 

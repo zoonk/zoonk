@@ -7,26 +7,16 @@ import { type ReactNode, createContext, use } from "react";
 import { EnterLink } from "../_components/enter-button";
 import { usePressGuard } from "../_utils/use-press-guard";
 import { type GenerationRun } from "../generation/generation-run";
-import { LearnLink } from "../learn-link";
 import { useSampleLessons } from "../sample-lessons/sample-lessons";
 import { WaitLessons } from "../wait/wait-lessons";
 import { LessonOneReadyStatus, TryLessonRow } from "../wait/wait-strip";
-import {
-  ONBOARDING_ACTION_LINK_CLASS,
-  OnboardingActions,
-  OnboardingColumn,
-  OnboardingPrimaryButton,
-  OnboardingSecondaryButton,
-} from "./onboarding-frame";
+import { OnboardingActions, OnboardingColumn } from "./onboarding-frame";
 import { SetupStrip } from "./steps/setup-strip";
 import { type SetupWait } from "./steps/setup-wait";
 
 export type QuestionWait = {
-  /** The learner chose to go on with the questions, so Start waits on the strip. */
-  answersFirst: boolean;
   goalKind: GoalPathView["kind"];
   lessonHref: (lessonId: string) => string;
-  onAnswerFirst: () => void;
   onTry: () => void;
   run: GenerationRun | null;
   /** The learner came to answer the questions, so answering is the main action. */
@@ -35,6 +25,28 @@ export type QuestionWait = {
 };
 
 const QuestionWaitContext = createContext<QuestionWait | null>(null);
+
+/** Tells the question's bar the learner started answering it: its own actions come back. */
+const QuestionTouchContext = createContext<() => void>(() => undefined);
+
+export function QuestionTouchProvider({
+  children,
+  onTouch,
+}: {
+  children: ReactNode;
+  onTouch: () => void;
+}) {
+  return <QuestionTouchContext value={onTouch}>{children}</QuestionTouchContext>;
+}
+
+export function useQuestionTouch(): () => void {
+  return use(QuestionTouchContext);
+}
+
+/** What the wait shows now: a touch counts for the bar only while it still shows the same. */
+export function useQuestionWaitKind(): SetupWait["kind"] | null {
+  return use(QuestionWaitContext)?.wait.kind ?? null;
+}
 
 export function QuestionWaitProvider({
   children,
@@ -73,51 +85,39 @@ function ShownStrip({ goalKind, lessonHref, onTry, run, wait }: QuestionWait) {
   );
 }
 
-function getStartHref(value: QuestionWait | null): string | null {
-  return value?.wait.kind === "lessonReady" && !value.answersFirst
+/** Lesson 1 ready over a question nobody touched: starting it is the bar's one action. */
+function getStartHref(value: QuestionWait | null, touched: boolean): string | null {
+  return value?.wait.kind === "lessonReady" && !value.tailor && !touched
     ? value.lessonHref(value.wait.lesson.id)
     : null;
 }
 
-export function QuestionWaitActions({ children }: { children: ReactNode }) {
+/**
+ * The question's own actions, or "Start lesson 1" alone once lesson 1 is ready, until the learner
+ * picks or types an answer here. The tailor path keeps the question's actions: the strip plays it.
+ */
+export function QuestionWaitActions({
+  children,
+  touched,
+}: {
+  children: ReactNode;
+  touched: boolean;
+}) {
   const t = useExtracted();
   const value = use(QuestionWaitContext);
-  const href = getStartHref(value);
+  const href = getStartHref(value, touched);
   const pressGuard = usePressGuard(href ?? "question", { arrives: href !== null });
-  const start = t("Start lesson 1");
-
-  const answer = t({
-    description:
-      "Button beside Start lesson 1: go on with the question on screen before opening the lesson.",
-    message: "Answer first",
-  });
 
   return (
     <div className="contents" {...pressGuard}>
-      {!value || !href ? (
-        children
-      ) : (
+      {href ? (
         <OnboardingActions>
-          {value.tailor ? (
-            <>
-              <LearnLink className={ONBOARDING_ACTION_LINK_CLASS.other} href={href} lessonWritten>
-                {start}
-              </LearnLink>
-              <OnboardingPrimaryButton onClick={value.onAnswerFirst}>
-                {answer}
-              </OnboardingPrimaryButton>
-            </>
-          ) : (
-            <>
-              <OnboardingSecondaryButton onClick={value.onAnswerFirst}>
-                {answer}
-              </OnboardingSecondaryButton>
-              <EnterLink href={href} lessonWritten>
-                {start}
-              </EnterLink>
-            </>
-          )}
+          <EnterLink href={href} lessonWritten>
+            {t("Start lesson 1")}
+          </EnterLink>
         </OnboardingActions>
+      ) : (
+        children
       )}
     </div>
   );
