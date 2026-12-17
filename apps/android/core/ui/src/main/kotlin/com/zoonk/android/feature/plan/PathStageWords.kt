@@ -14,15 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.PathStageEnd
 
 /** Main's `usePathStageText`: a stage and how far it is, the one sentence TalkBack hears for its name, count and bar. */
@@ -74,37 +71,32 @@ fun stagesName(
     return stringResource(R.string.plan_stages_range, formatNumber(first.toDouble(), locale), formatNumber(last.toDouble(), locale))
 }
 
-/**
- * Main's `NumberTile`: a stage's number on a small tile, in ink where the learner is and quiet everywhere else. Three digits
- * grow into the gap after it. The row's title says the number for TalkBack.
- */
+/** Main's `NumberTile`: the next stage's number on an ink tile, leading the card that names it; words beside it say it for TalkBack. */
 @Composable
 fun NumberTile(
     number: Long,
-    current: Boolean,
     modifier: Modifier = Modifier,
-    size: Dp = TILE,
-    radius: Dp = TILE_RADIUS,
-    style: TextStyle = MaterialTheme.zoonkType.data,
 ) {
     val colors = MaterialTheme.colorScheme
     Box(
         modifier
             .clearAndSetSemantics {}
-            .height(size)
-            .defaultMinSize(minWidth = size)
-            .background(if (current) colors.onSurface else colors.surfaceContainerHigh, RoundedCornerShape(radius))
+            .height(TILE)
+            .defaultMinSize(minWidth = TILE)
+            .background(colors.onSurface, RoundedCornerShape(10.dp))
             .padding(horizontal = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             formatNumber(number.toDouble(), currentLocale()),
-            color = if (current) colors.surface else colors.onSurfaceVariant,
-            style = style.copy(fontWeight = FontWeight.SemiBold).withTabularFigures(),
+            color = colors.surface,
+            style =
+                MaterialTheme.typography.titleSmall
+                    .copy(fontWeight = FontWeight.SemiBold)
+                    .withTabularFigures(),
             maxLines = 1,
         )
     }
 }
 
-private val TILE = 24.dp
-private val TILE_RADIUS = 6.dp
+private val TILE = 36.dp

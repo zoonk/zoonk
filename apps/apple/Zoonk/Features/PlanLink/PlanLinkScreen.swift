@@ -423,7 +423,7 @@ private struct SharedStage: View {
         }
       }
     } label: {
-      PathStageLabel(stage: stage)
+      PathStageLabel(stage: stage, showsMark: false)
     }
     .disclosureGroupStyle(.foldPath)
   }

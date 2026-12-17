@@ -13,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -29,7 +28,6 @@ import com.zoonk.android.ui.format.formatTotalDuration
 import com.zoonk.api.models.PlanLinkOutline
 import com.zoonk.api.models.PlanLinkStage
 import com.zoonk.api.models.PlanLinkTopic
-import com.zoonk.api.models.PlanPathStage
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -46,10 +44,18 @@ fun SharedPlanReadout(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.Bottom,
         ) {
-            Readout(pluralStringResource(R.plurals.plan_lesson_count, lessons, lessons), style = MaterialTheme.typography.displayMedium)
-            Readout(formatTotalDuration(outline.estimatedMinutes, currentLocale()), style = MaterialTheme.typography.headlineMedium)
+            // On one baseline, as main's two quantities end on one line.
+            Readout(
+                pluralStringResource(R.plurals.plan_lesson_count, lessons, lessons),
+                Modifier.alignByBaseline(),
+                style = MaterialTheme.typography.displayMedium,
+            )
+            Readout(
+                formatTotalDuration(outline.estimatedMinutes, currentLocale()),
+                Modifier.alignByBaseline(),
+                style = MaterialTheme.typography.headlineMedium,
+            )
         }
     }
 }
@@ -98,7 +104,7 @@ private fun SharedStageItem(
     Column {
         PathStageRowContent(
             number,
-            PlanPathStage.State.UPCOMING,
+            state = null,
             value = lessonCount(stage.lessons.toInt()),
             onClick = { open = !open },
             expanded = open,

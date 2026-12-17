@@ -51,14 +51,7 @@ function SharedStageItem({ open, stage }: { open: boolean; stage: SharedStage })
     <li>
       <Collapsible defaultOpen={open}>
         <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS}>
-          <PathStageRowContent
-            stage={{
-              lessonsDone: 0,
-              lessonsTotal: stage.lessons,
-              number: stage.number,
-              state: "upcoming",
-            }}
-          />
+          <PathStageRowContent stage={{ lessonsTotal: stage.lessons, number: stage.number }} />
           <FoldChevron />
         </CollapsibleTrigger>
 

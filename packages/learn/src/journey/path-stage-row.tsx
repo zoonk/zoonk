@@ -8,15 +8,11 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
-import { NumberTile } from "../_components/number-tile";
-import { DoneMark } from "../_components/status-mark";
+import { StatusMark } from "../_components/status-mark";
 import { useLessonCount } from "../plan/use-bases-texts";
 import { type PathStageView } from "./path-stages";
 
-/**
- * The stage's tile, a check or the goal's flag share this column, as wide as the tile; a tile of
- * three digits grows into the gap after it, never past the column's start.
- */
+/** A stage's mark, a fold's check or the goal's flag share this column; a row with none keeps it. */
 export const STAGE_MARK_CLASS = "flex w-6 shrink-0 items-center justify-center self-center";
 
 /**
@@ -25,9 +21,13 @@ export const STAGE_MARK_CLASS = "flex w-6 shrink-0 items-center justify-center s
  */
 export const STAGE_ROWS_CLASS = "ps-(--row-indent) [--row-indent:--spacing(9)]";
 
-/** A stage with no lessons given, such as where a test starts the learner, shows no count. */
-type ListedStage = Pick<PathStageView, "number" | "state"> &
-  Partial<Pick<PathStageView, "lessonsDone" | "lessonsTotal">>;
+/**
+ * A stage with no lessons given, such as where a test starts the learner, shows no count; one with no
+ * state of its own to show (a shared plan nobody has walked, or over the lesson a test starts the
+ * learner on, whose row shows it) shows no mark, and its name keeps the label edge.
+ */
+type ListedStage = Pick<PathStageView, "number"> &
+  Partial<Pick<PathStageView, "lessonsDone" | "lessonsTotal" | "state">>;
 
 export function usePathStageName() {
   const t = useExtracted();
@@ -85,31 +85,21 @@ function useStageState() {
   };
 }
 
+const STAGE_MARKS = { current: "next", done: "done", upcoming: "todo" } as const;
+
 /**
- * A stage's row: its number's tile, its name, and its lessons, as "5 of 12" where the learner is. A
- * finished stage leads with the check its fold of finished stages leads with, unless it's `numbered`
- * because it's listed under that fold, which already says so.
+ * A stage's row: where it stands as the mark a lesson's row has (done, where the learner is, ahead),
+ * its name, and its lessons, as "5 of 12" where the learner is.
  */
-export function PathStageRowContent({
-  numbered = false,
-  stage,
-}: {
-  numbered?: boolean;
-  stage: ListedStage;
-}) {
+export function PathStageRowContent({ stage }: { stage: ListedStage }) {
   const name = usePathStageName()(stage.number);
   const value = useStageValue()(stage);
   const state = useStageState()(stage);
-  const current = stage.state === "current";
-  const checked = stage.state === "done" && !numbered;
 
   return (
     <>
-      <span
-        className={cn(STAGE_MARK_CLASS, !checked && "justify-start")}
-        data-slot="list-row-leading"
-      >
-        {checked ? <DoneMark /> : <NumberTile current={current} value={stage.number} />}
+      <span className={STAGE_MARK_CLASS} data-slot="list-row-leading">
+        {stage.state && <StatusMark status={STAGE_MARKS[stage.state]} />}
       </span>
       <ListRowBody>
         <ListRowContent>

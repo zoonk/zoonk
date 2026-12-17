@@ -39,7 +39,6 @@
   "placementtest_test_out": "ef349d4c50bab3e2e0f28d164107ff9d0d7230fad2c167ecfb556e673210bf5d",
   "placementtest_test_out_description": "17fd82929e8a0475eb07056df598c6b88820a6b2fc64d28e54c8c719c8d4ecda",
   "placementtest_title": "80f15ec201be74178b4eaa64e921882565a10df4a5319cd1e5d350e8d4c71e7d",
-  "placementtest_up_next": "856782f9daf50162a2920703774dabc3cf2d6f3473ea9beb703bf61c7e640479",
   "placementtest_up_to_questions": "c531f0c07732071b2f7f0bf587c125cc0940c16afcfcde256c861f84f037adf6",
   "placementtest_upper_intermediate": "bc86bfbbcca7778f365571d8091803d6fe55536bee84a9eb34da2405a7e74d10",
   "placementtest_where_to_start": "43d3100d2a5bc6644a1a3b9e516de446f48ea717a237ca8def85641f997ec38a",
@@ -78,7 +77,6 @@
     <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
     <string name="placementtest_known_other">Você já sabia dessas aulas. Elas continuam na sua prática.</string>
     <string name="placementtest_retake_tomorrow">Você desfez isso hoje. Responda de novo amanhã para pular essas aulas.</string>
-    <string name="placementtest_up_next">A seguir</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">Concluir</string>
     <string name="placementtest_not_now">Agora não</string>

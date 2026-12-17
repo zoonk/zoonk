@@ -551,8 +551,8 @@ test.describe("Language practice in the plan", () => {
       page.getByRole("listitem").filter({ hasText: /^Listening.*Not tested yet/u }),
     ).toBeVisible();
 
-    // This goal's plan has no lesson yet, so the result names none.
-    await expect(page.getByText("Up next", { exact: true })).toBeHidden();
+    // This goal's plan has no lesson yet, so the result highlights none.
+    await expect(page.getByRole("main").locator("[data-highlighted]")).toBeHidden();
 
     await page.screenshot({ path: testInfo.outputPath("level-result-no-next-lesson.png") });
 
@@ -634,13 +634,12 @@ test.describe("Language practice in the plan", () => {
 
     await expect(page.getByRole("heading", { name: /^Start at [ABC][12]/u })).toBeVisible();
 
-    // The course result's row: the title, then "Up next", and no length, which this result doesn't have.
+    // The course result's row: the title alone, with no length, which this result doesn't have.
     await expect(
       page
         .getByRole("main")
-        .locator("div")
-        .filter({ hasText: new RegExp(`^${lessonTitle}Up next$`, "u") })
-        .first(),
+        .locator("[data-highlighted]")
+        .filter({ hasText: new RegExp(`^${lessonTitle}$`, "u") }),
     ).toBeVisible();
   });
 });

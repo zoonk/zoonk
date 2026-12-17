@@ -141,27 +141,19 @@ struct PathStageEndMark: View {
   }
 }
 
-/// Main's `NumberTile`: a stage's number on a small tile, filled in ink where the learner is.
+/// Main's `NumberTile`: the next stage's number on an ink tile, leading the card that names it.
 struct NumberTile: View {
   let number: Int
-  var isCurrent = false
-  /// A larger tile for a card that leads with the stage (36pt, the story's next stage).
-  var isLarge = false
 
   var body: some View {
-    let side: CGFloat = isLarge ? 36 : 24
-
     Text(number, format: .number)
-      .typeStyle(isLarge ? TypeStyle.body.monospaced().weight(.semibold) : .data.weight(.semibold))
+      .typeStyle(TypeStyle.body.monospaced().weight(.semibold))
       .lineLimit(1)
       .fixedSize()
       .padding(.horizontal, 4)
-      .frame(minWidth: side, minHeight: side)
-      .foregroundStyle(isCurrent ? Color(.systemBackground) : .mutedForeground)
-      .background(
-        isCurrent ? Color(.foreground) : Color.muted,
-        in: .rect(cornerRadius: isLarge ? 10 : 6, style: .continuous)
-      )
+      .frame(minWidth: 36, minHeight: 36)
+      .foregroundStyle(Color(.systemBackground))
+      .background(Color(.foreground), in: .rect(cornerRadius: 10, style: .continuous))
       .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
       .accessibilityHidden(true)
   }

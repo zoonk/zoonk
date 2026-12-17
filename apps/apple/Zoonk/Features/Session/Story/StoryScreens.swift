@@ -753,7 +753,7 @@ private struct NextPathStageCard: View {
 
   var body: some View {
     HStack(spacing: 12) {
-      NumberTile(number: next.number, isCurrent: true, isLarge: true)
+      NumberTile(number: next.number)
 
       Text(verbatim: next.title)
         .typeStyle(.sectionTitle)

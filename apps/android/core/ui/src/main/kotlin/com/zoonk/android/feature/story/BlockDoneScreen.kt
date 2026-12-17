@@ -125,7 +125,7 @@ private fun NextPathStageCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            NumberTile(next.number, current = true, size = 36.dp, radius = 10.dp, style = MaterialTheme.typography.titleSmall)
+            NumberTile(next.number)
             Text(
                 next.title,
                 Modifier.weight(1f).semantics { contentDescription = "$name, ${next.title}" },

@@ -111,7 +111,7 @@ private fun StageRowItem(
             PathStagesFold(stagesName(row.stages.first().number, row.stages.last().number), done = true) {
                 row.stages.forEachIndexed { index, stage ->
                     if (index > 0) ListDivider()
-                    StageItem(stage, links, numbered = true)
+                    StageItem(stage, links)
                 }
             }
         }
@@ -132,7 +132,6 @@ private fun StageRowItem(
 private fun StageItem(
     stage: PlanPathStage,
     links: PathListLinks?,
-    numbered: Boolean = false,
 ) {
     val current = stage.state == PlanPathStage.State.CURRENT
     // Keyed by whether it's the stage the learner is in, so one opened or shut by hand keeps it until the plan moves on.
@@ -147,7 +146,6 @@ private fun StageItem(
             lessonsDone = stage.lessonsDone,
             onClick = if (opens) ({ open = !open }) else null,
             expanded = open.takeIf { opens },
-            numbered = numbered,
         )
         if (opens && open) {
             ListDivider()
@@ -165,20 +163,21 @@ private fun stageValue(stage: PlanPathStage): String =
     }
 
 /**
- * Main's `PathStageRowContent`: a stage's number on its tile, its name, and its lessons as [value] ("5 of 12" where the
- * learner is). A finished stage leads with its fold's check, unless it's [numbered] because it's listed under that fold,
- * which already says so. The reveal, the placement result and a shared plan draw the same row.
+ * Main's `PathStageRowContent`: where a stage stands as the mark a lesson's row has (done, where the learner is, ahead),
+ * its name, and its lessons as [value] ("5 of 12" where the learner is). With no [state] of its own to show (a shared
+ * plan nobody has walked, or over the lesson a test starts the learner on, whose row shows it), it has no mark and its name
+ * keeps the label edge. The reveal, the placement result and a shared plan draw the
+ * same row.
  */
 @Composable
 fun PathStageRowContent(
     number: Long,
-    state: PlanPathStage.State,
+    state: PlanPathStage.State?,
     value: String?,
     modifier: Modifier = Modifier,
     lessonsDone: Long = 0,
     onClick: (() -> Unit)? = null,
     expanded: Boolean? = null,
-    numbered: Boolean = false,
 ) {
     val name = stageName(number)
     val spoken =
@@ -209,23 +208,32 @@ fun PathStageRowContent(
         expanded = expanded,
         leadingIsGlyph = false,
         leading = {
-            if (state == PlanPathStage.State.DONE && !numbered) {
-                MarkColumn { DoneMark() }
-            } else {
-                MarkColumn(Alignment.CenterStart) { NumberTile(number, current = state == PlanPathStage.State.CURRENT) }
+            MarkColumn {
+                when (state) {
+                    PlanPathStage.State.DONE -> {
+                        DoneMark()
+                    }
+
+                    PlanPathStage.State.CURRENT -> {
+                        StatusMark(MarkStatus.Next)
+                    }
+
+                    null -> {}
+
+                    else -> {
+                        StatusMark(MarkStatus.Todo)
+                    }
+                }
             }
         },
         meta = value?.let { { Text(it) } },
     )
 }
 
-/** The stage's tile, a check or the goal's flag share this column, as wide as the tile. */
+/** A stage's mark, a fold's check or the goal's flag share this column; a row with none keeps it. */
 @Composable
-private fun MarkColumn(
-    alignment: Alignment = Alignment.Center,
-    content: @Composable () -> Unit,
-) {
-    Box(Modifier.width(MARK_COLUMN), contentAlignment = alignment) { content() }
+private fun MarkColumn(content: @Composable () -> Unit) {
+    Box(Modifier.width(MARK_COLUMN), contentAlignment = Alignment.Center) { content() }
 }
 
 /** Main's fold row of stages: "Stages 1–3" behind a check, or the far stages behind their count. */

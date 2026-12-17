@@ -162,12 +162,12 @@ struct PathStageRows: View {
         PlanStageItem(context: context, stage: stage)
       case .finished(let stages):
         PathFoldRow(id: row.id, goalId: context?.goal.id) {
-          PathDoneMark()
+          PathMark(status: .done)
         } title: {
           Text(verbatim: PlanStage.names(stages))
         } content: {
           ForEach(stages) { stage in
-            PlanStageItem(context: context, stage: stage, numbered: true)
+            PlanStageItem(context: context, stage: stage)
           }
         }
       case .far(let stages):
@@ -275,7 +275,6 @@ private struct PlanStageItem: View {
 
   let context: PlanContext?
   let stage: PlanStage
-  var numbered = false
 
   @State private var localOpen: Bool?
 
@@ -300,40 +299,42 @@ private struct PlanStageItem: View {
 
   var body: some View {
     if stage.chapters.isEmpty {
-      PathStageLabel(stage: stage, numbered: numbered)
+      PathStageLabel(stage: stage)
     } else {
       DisclosureGroup(isExpanded: isOpen) {
         PlanStageChapters(context: context, stage: stage)
       } label: {
-        PathStageLabel(stage: stage, numbered: numbered)
+        PathStageLabel(stage: stage)
       }
       .disclosureGroupStyle(.foldPath)
     }
   }
 }
 
-struct PathDoneMark: View {
+/// Where a stage or a fold of finished stages stands, centered in the path's mark column, as main's.
+struct PathMark: View {
+  let status: StatusMark.Status
+
   var body: some View {
-    StatusMark(status: .done)
+    StatusMark(status: status)
       .frame(width: PathRowMetrics.mark)
   }
 }
 
-/// Main's `PathStageRowContent`: a stage's tile, its name, and its lessons, as "5 of 12" where the
-/// learner is. A finished stage leads with its fold's check, unless it's listed under that fold.
+/// Main's `PathStageRowContent`: where a stage stands as the mark a lesson's row has (done, where the
+/// learner is, ahead), its name, and its lessons, as "5 of 12" where the learner is.
 struct PathStageLabel: View {
   let stage: PlanStage
   /// Off where a stage's length isn't given, such as where a test starts the learner.
   var showsCount = true
-  /// On under a fold of finished stages, which already says they're done.
-  var numbered = false
+  /// Off where the stage has no state of its own to show: a shared plan nobody has walked, or over
+  /// the lesson a test starts the learner on, whose row shows it. Its name keeps the label edge.
+  var showsMark = true
 
   var body: some View {
     PathRowLayout {
-      if stage.state == .done && !numbered {
-        PathDoneMark()
-      } else {
-        NumberTile(number: stage.number, isCurrent: stage.state == .current)
+      if showsMark {
+        PathMark(status: mark)
       }
     } title: {
       Text(verbatim: stage.name)
@@ -349,6 +350,14 @@ struct PathStageLabel: View {
     }
     .accessibilityElement(children: .combine)
     .accessibilityValue(Text(verbatim: spokenState))
+  }
+
+  private var mark: StatusMark.Status {
+    switch stage.state {
+    case .current: .next
+    case .done: .done
+    case .upcoming: .todo
+    }
   }
 
   private var spokenState: String {

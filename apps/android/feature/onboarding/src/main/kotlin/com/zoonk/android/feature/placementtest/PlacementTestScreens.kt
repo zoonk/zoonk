@@ -69,12 +69,10 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.controlInk
-import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.theme.ZoonkRadius
-import com.zoonk.api.models.PlanPathStage
 
 /**
  * One way to start (main's `TestOfferCard`): a test with its kind's mark, the most it asks and its minutes as the
@@ -220,7 +218,7 @@ internal fun placementKnownLine(lessons: Int): String =
     stringResource(if (lessons == 1) R.string.placementtest_known_one else R.string.placementtest_known_other)
 
 /**
- * A result's next lesson, under "Up next", until an Undo puts the skipped lessons back; under its stage's row as the Plan
+ * A result's next lesson, until an Undo puts the skipped lessons back; under its stage's row as the Plan
  * shows it, once the plan has its stage.
  */
 @Composable
@@ -230,7 +228,7 @@ internal fun UpNext(
 ) {
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
         if (stage != null) {
-            PathStageRowContent(stage, PlanPathStage.State.CURRENT, value = null)
+            PathStageRowContent(stage, state = null, value = null)
             ListDivider()
         }
         ListRow(
@@ -238,7 +236,6 @@ internal fun UpNext(
             highlighted = true,
             indent = if (stage != null) ROWS_INDENT else 0.dp,
             leading = { StatusMark(MarkStatus.Next) },
-            supporting = listRowDescription(stringResource(R.string.placementtest_up_next)),
         )
     }
 }

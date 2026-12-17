@@ -8,7 +8,6 @@ import {
   ListGroup,
   ListRow,
   ListRowContent,
-  ListRowDescription,
   ListRowLeading,
   ListRowTitle,
 } from "../_components/list-group";
@@ -56,8 +55,6 @@ export function SkippedCaption({
 }
 
 function NextLessonRow({ title }: { title: string }) {
-  const t = useExtracted();
-
   return (
     <ListRow data-highlighted="">
       <ListRowLeading>
@@ -65,7 +62,6 @@ function NextLessonRow({ title }: { title: string }) {
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
-        <ListRowDescription>{t("Up next")}</ListRowDescription>
       </ListRowContent>
     </ListRow>
   );
@@ -85,7 +81,7 @@ export function UpNextLesson({ stage = null, title }: { stage?: number | null; t
     <ListGroup as="ol">
       <li>
         <ListRow>
-          <PathStageRowContent stage={{ number: stage, state: "current" }} />
+          <PathStageRowContent stage={{ number: stage }} />
         </ListRow>
         <div className={`border-t ${STAGE_ROWS_CLASS}`}>
           <ListGroup>

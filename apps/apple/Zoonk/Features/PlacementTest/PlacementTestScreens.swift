@@ -104,8 +104,8 @@ struct SkippedCaption<Picture: View>: View {
   }
 }
 
-/// The lesson the plan goes on with, as the highlighted "Up next" row, under its stage's row as the
-/// Plan shows it when the test names one. Both tests' results draw it.
+/// The lesson the plan goes on with, as the highlighted row, under its stage's row as the Plan shows
+/// it when the test names one. Both tests' results draw it.
 struct UpNextLessonRow: View {
   let lesson: PlacementTestResult.NextLesson
   var stage: Int?
@@ -118,7 +118,7 @@ struct UpNextLessonRow: View {
           stage: PlanStage(
             chapters: [], end: nil, lessonsDone: 0, lessonsTotal: 0, number: stage,
             state: .current),
-          showsCount: false)
+          showsCount: false, showsMark: false)
 
         row
           .padding(.leading, PathRowMetrics.indent)
@@ -130,7 +130,7 @@ struct UpNextLessonRow: View {
   }
 
   private var row: some View {
-    ListRow(Text(verbatim: lesson.title), description: Text(TestCopy.upNext)) {
+    ListRow(Text(verbatim: lesson.title)) {
       StatusMark(status: .next)
     }
     .currentRow()
