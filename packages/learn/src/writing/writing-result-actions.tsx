@@ -13,8 +13,8 @@ import { type RefusedRewrite, RewriteButton } from "./writing-rewrite";
 
 /**
  * The way on from a result. A whole answer is an hour's work, so its rewrite waits for another day
- * (the answer's own page offers it) unless there was too little to grade. Edits the device still
- * holds keep the bar that brings them back.
+ * (the answer's own page offers it) unless it got no grade to learn from: too short, or zeroed.
+ * Edits the device still holds keep the bar that brings them back.
  */
 export function ResultActions({
   closed,
@@ -38,7 +38,9 @@ export function ResultActions({
   unsent: boolean;
 }) {
   const t = useExtracted();
-  const onlyContinues = step === "done" || (unit === "answer" && step !== "short");
+  const ungraded = step === "short" || step === "zero";
+  const complete = step === "done" || step === "corrections";
+  const onlyContinues = complete || (unit === "answer" && !ungraded);
 
   if (closed) {
     return unsent ? (

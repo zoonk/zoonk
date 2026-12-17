@@ -6,6 +6,7 @@ import { type z } from "zod";
 import { TaskHeaderTitle } from "../_components/task-header";
 import { TaskActions } from "../_components/task-layout";
 import { TaskFrame } from "../shell/task-frame";
+import { getNextStep } from "./next-step";
 import { useDeviceDraft } from "./use-writing-draft";
 import { getUnsentEdit } from "./writing-draft-choice";
 import { WritingFeedbackMenu } from "./writing-feedback-menu";
@@ -39,6 +40,8 @@ export function WritingAnswerScreen({
   const { kept } = useDeviceDraft(answer.blockId);
 
   const unsent = getUnsentEdit({ admissionId: answer.admissionId, gradedText: answer.text, kept });
+  const step = getNextStep({ grade: answer.grade, text: answer.text });
+  const offered = step.kind === "done" && unsent === null ? undefined : rewrite;
 
   if (asked === "limitReached") {
     return (
@@ -71,9 +74,9 @@ export function WritingAnswerScreen({
     <TaskFrame
       exitHref={exitHref}
       footer={
-        rewrite && (
+        offered && (
           <TaskActions>
-            <RewriteButton busy={asking} onRewrite={() => void ask(rewrite)} refused={refused} />
+            <RewriteButton busy={asking} onRewrite={() => void ask(offered)} refused={refused} />
           </TaskActions>
         )
       }

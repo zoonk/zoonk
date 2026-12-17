@@ -50,9 +50,15 @@ const step = {
 };
 
 describe(getNextStep, () => {
-  it("is done only when every criterion is complete and every line is read", () => {
+  it("is done only when every criterion is complete, every line is read and nothing is left to correct", () => {
     expect(getNextStep({ grade: levels(), text: TEXT })).toStrictEqual({ kind: "done" });
     expect(getNextStep({ grade: points(), text: TEXT })).toStrictEqual({ kind: "done" });
+
+    const errors = [{ correction: "branches", kind: "agreement", quote: "branch", start: 38 }];
+
+    expect(getNextStep({ grade: points({ errors }), text: TEXT })).toStrictEqual({
+      kind: "corrections",
+    });
   });
 
   it("never calls a zeroed answer done, and names the rule it broke", () => {

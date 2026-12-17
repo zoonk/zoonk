@@ -25,7 +25,7 @@ function WritingNextStep({
   const zeroTitle = useZeroStepTitle();
   const hasScore = grade.kind === "points" || Boolean(grade.zeroReason);
 
-  if (step.kind === "done" && grade.errors.length > 0) {
+  if (step.kind === "corrections") {
     return hasScore ? null : (
       <StepTitle className="sr-only">{t("Every criterion is complete.")}</StepTitle>
     );
@@ -137,8 +137,8 @@ function WritingProgress({ grade }: { grade: WritingResult }) {
 
 /**
  * A graded written answer, read top to bottom as a tutor would give it: the score, the one change
- * that helps most, what each thing the board marks got and why, the language corrections, then the
- * question and the text, folded.
+ * that helps most, what each thing the board marks got and why, the language corrections (first when
+ * they're all that's left), then the question and the text, folded.
  */
 export function WritingResultView({
   answersHref,
@@ -164,6 +164,8 @@ export function WritingResultView({
   text: string;
 }) {
   const step = getNextStep({ grade, text });
+  const onlyCorrections = step.kind === "corrections";
+  const corrections = <WritingCorrections errors={grade.errors} />;
 
   return (
     <div className="flex flex-col gap-10" data-slot="writing-result">
@@ -183,8 +185,9 @@ export function WritingResultView({
       {/* A zeroed answer's one step is the rule it broke: no criterion to compare yet. */}
       {step.kind !== "zero" && <WritingProgress grade={grade} />}
       <WritingNextStep grade={grade} lines={prompt.lines} step={step} />
+      {onlyCorrections && corrections}
       <WritingCriteria grade={grade} step={step} />
-      <WritingCorrections errors={grade.errors} />
+      {!onlyCorrections && corrections}
       <WritingClosingRows
         answersHref={answersHref}
         grade={grade}
