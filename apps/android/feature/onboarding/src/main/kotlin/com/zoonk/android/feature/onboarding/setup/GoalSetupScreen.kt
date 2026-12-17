@@ -384,7 +384,7 @@ private fun ColumnScope.SetupStep(
     }
     val goalId = view.goal.id.toString()
     val firstLesson = lessonOne.lesson
-    val startLesson = { lessonId: String -> navigator.open(AppRoute.Lesson(lessonId)) }
+    val startLesson = { lessonId: String -> navigator.open(AppRoute.Lesson(lessonId, goalId = goalId)) }
     val lessons =
         TryLessons(
             sampleLessons,

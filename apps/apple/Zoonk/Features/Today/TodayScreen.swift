@@ -399,7 +399,7 @@ private struct TodaySetupWait: View {
       return
     }
 
-    router.open(.lesson(lessonId: lesson.id))
+    router.open(.lesson(lessonId: lesson.id, goalId: view.goal.id))
   }
 }
 

@@ -85,7 +85,7 @@ struct PlanStep: View {
   }
 
   private func startLesson(_ lesson: GenerationWait.FirstLesson) {
-    router.open(.lesson(lessonId: lesson.id))
+    router.open(.lesson(lessonId: lesson.id, goalId: view.goal.id))
   }
 }
 

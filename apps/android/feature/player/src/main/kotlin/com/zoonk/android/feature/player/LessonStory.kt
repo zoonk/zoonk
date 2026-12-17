@@ -157,7 +157,11 @@ private fun LessonEnd(
                         goal != null -> {
                             // Lesson 1 ready: Start opens it in this lesson's place, so Back returns to its wait.
                             Button(
-                                onClick = guard.guarded { readyLesson?.let { exits.replace(AppRoute.Lesson(it.id)) } ?: exits.close() },
+                                onClick =
+                                    guard.guarded {
+                                        readyLesson?.let { exits.replace(AppRoute.Lesson(it.id, goalId = goal.goalId)) }
+                                            ?: exits.close()
+                                    },
                                 modifier = main.pressGuard(guard),
                             ) {
                                 Text(stringResource(if (readyLesson != null) R.string.wait_start else R.string.steps_continue))

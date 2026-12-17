@@ -185,9 +185,7 @@ fun StartGoalScreen(
             when (val opens = created.opens) {
                 GoalOpens.Play -> {
                     created.firstLesson?.takeIf { it.status == OnboardingFirstLesson.Status.READY }?.let {
-                        AppRoute.Lesson(
-                            it.id.toString(),
-                        )
+                        AppRoute.Lesson(it.id.toString(), goalId = created.id)
                     }
                 }
 

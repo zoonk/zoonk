@@ -409,7 +409,7 @@ private struct GoalStartFlow: View {
 
     switch opens {
     case .lesson(let lessonID):
-      router.open(.lesson(lessonId: lessonID))
+      router.open(.lesson(lessonId: lessonID, goalId: goalID))
     case .sample(let lessonID):
       router.open(.lesson(lessonId: lessonID, tried: .wait(goalId: goalID)))
     case .wait, .tailor:

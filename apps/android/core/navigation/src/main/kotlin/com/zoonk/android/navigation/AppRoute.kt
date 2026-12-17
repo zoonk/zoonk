@@ -234,7 +234,8 @@ sealed interface AppRoute : NavKey {
     /**
      * `firstAnswer` is the option a visitor picked on the lesson's public page, checked as the first step.
      * `fromCatalog`: opened from a public catalog page, so a guest's lesson ends with "Build my plan"; opened
-     * anywhere else in the app, it ends as a learner's.
+     * anywhere else in the app, it ends as a learner's. [goalId]: a goal's lesson 1, opened from that goal's setup or
+     * Today's wait for it, so its start counts for that goal even when another is active.
      */
     @Serializable
     data class Lesson(
@@ -245,6 +246,7 @@ sealed interface AppRoute : NavKey {
         val blockId: String? = null,
         val stop: Stop? = null,
         val tried: Tried? = null,
+        val goalId: String? = null,
     ) : AppRoute {
         /**
          * A lesson to try, opened from a goal box ([goalId] null) or from the wait of the learner's goal [goalId]: it counts

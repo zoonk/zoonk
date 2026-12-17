@@ -68,6 +68,9 @@ final class LessonPlayerStore {
   private let fromCatalog: Bool
   /// A lesson to try, and where: it ends on that place's own ending.
   let tried: TriedLesson?
+  /// The goal whose place opened the lesson (its lesson 1, or one tried in its wait): it counts for
+  /// that goal.
+  private let startsForGoalID: String?
   private var firstAnswer: String?
   private(set) var screen = Screen.loading
   private(set) var writingProgress = GenerationWait(kind: .lesson).started
@@ -209,7 +212,8 @@ final class LessonPlayerStore {
 
   init(
     lessonId: String, studySessionId: String?, fromCatalog: Bool = false,
-    tried: TriedLesson? = nil, firstAnswer: String? = nil, activated: Bool = false,
+    tried: TriedLesson? = nil, startsForGoalID: String? = nil, firstAnswer: String? = nil,
+    activated: Bool = false,
     api: LessonPlayerAPI,
     cache: AppCache,
     preferences: Resource<LearningPreferences>,
@@ -236,6 +240,7 @@ final class LessonPlayerStore {
     self.opensElsewhere = opensElsewhere
     self.fromCatalog = fromCatalog
     self.tried = tried
+    self.startsForGoalID = startsForGoalID
     self.firstAnswer = firstAnswer
     self.activated = activated
     self.api = api
@@ -484,7 +489,7 @@ final class LessonPlayerStore {
       let studySessionId = self.studySessionId
       let restarted = await self.write { token in
         try await api.startLesson(
-          id: lessonId, studySessionId: studySessionId, runId: input.runId, goalID: tried?.goalID,
+          id: lessonId, studySessionId: studySessionId, runId: input.runId, goalID: startsForGoalID,
           token: token)
       }
 
@@ -620,7 +625,7 @@ final class LessonPlayerStore {
     let started = await write(invalidating: []) {
       token in
       try await api.startLesson(
-        id: lesson.id, studySessionId: studySessionId, goalID: tried?.goalID, token: token)
+        id: lesson.id, studySessionId: studySessionId, goalID: startsForGoalID, token: token)
     }
 
     let (_, challengeTeam) = await (sounds, team)
@@ -1452,7 +1457,7 @@ final class LessonPlayerStore {
       async let pictures: Void = lessonResource.refresh()
       let restarted = await write { token in
         try await api.startLesson(
-          id: lessonId, studySessionId: studySessionId, runId: runId, goalID: tried?.goalID,
+          id: lessonId, studySessionId: studySessionId, runId: runId, goalID: startsForGoalID,
           token: token)
       }
       await pictures

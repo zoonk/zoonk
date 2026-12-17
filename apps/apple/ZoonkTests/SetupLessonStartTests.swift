@@ -39,6 +39,23 @@ final class SetupLessonStartTests: XCTestCase {
 
     XCTAssertTrue(router.tasks.isEmpty, "A late answer must not open a lesson after setup closes")
   }
+
+  func testStartLessonOneCountsForTheSetupsGoal() async throws {
+    let router = AppRouter()
+    try await readsWhatVoiceOverReads()
+
+    let window = try show(
+      SetupHost(shown: Shown())
+        .appDependencies(.hosted(transport: HeldAnswer()))
+        .environment(router)
+        .zoonkStyles())
+
+    try await activate(String(localized: "Start lesson 1", table: "Onboarding"), in: window)
+
+    // Its start counts for this goal, whichever goal is active.
+    XCTAssertEqual(
+      router.tasks, [.lesson(lessonId: HeldAnswer.lessonID, goalId: HeldAnswer.goalID)])
+  }
 }
 
 @MainActor
@@ -62,6 +79,7 @@ private struct SetupHost: View {
 /// Setup on an About you question with lesson 1 ready; its answer waits for `release()`.
 private actor HeldAnswer: ClientTransport {
   static let goalID = "00000000-0000-4000-8000-000000000001"
+  static let lessonID = "00000000-0000-4000-8000-0000000000f1"
 
   private var held: TestContinuation<Void>?
   private(set) var finished = false

@@ -209,7 +209,7 @@ internal fun PlayingLesson(
                 lessonId = route.lessonId,
                 studySessionId = route.sessionId,
                 firstAnswer = route.firstAnswer,
-                triedForGoalId = route.tried?.goalId,
+                startsForGoalId = route.goalId ?: route.tried?.goalId,
                 tried = route.tried != null,
                 tapped = navigator.takeLessonTap(route),
                 openStop =

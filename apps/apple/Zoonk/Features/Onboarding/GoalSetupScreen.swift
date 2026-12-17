@@ -374,7 +374,7 @@ private struct GoalSteps: View {
       return
     }
 
-    router.open(.lesson(lessonId: lesson.id))
+    router.open(.lesson(lessonId: lesson.id, goalId: view.goal.id))
   }
 
   private func steps(_ run: FollowedRun) -> some View {
