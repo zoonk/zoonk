@@ -181,7 +181,8 @@ export function placePathStages({
       ...rows.map(({ courseLevel: _level, offset, round: _round, ...row }): PathItem => ({
         ...row,
         facts: offset === undefined ? row.facts : { ...row.facts, offset },
-        id: row.id ?? previous.get(row.key)?.id ?? null,
+        // A topic cut into slices is several rows, and only one of them is the row it was saved as.
+        id: previous.get(row.key)?.id ?? null,
         stage,
       })),
       ...(closer

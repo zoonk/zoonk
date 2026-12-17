@@ -83,4 +83,57 @@ describe("a path projected from a plan saved before stages", () => {
 
     await expect(refreshGoalPath({ goalId })).resolves.toStrictEqual({ status: "unchanged" });
   });
+
+  it("cuts a known topic's one row into blocks and keeps every lesson of it", async () => {
+    const { id: userId } = await userFixture();
+
+    const library = await planLibraryFixture({
+      skills: [{ lessons: 2 }, { lessons: 0, size: 10 }],
+    });
+
+    const { goal, plan } = await unplannedGoalFixture({ userId });
+    const goalId = goal.id;
+    const skillId = library.skills[1]?.id;
+
+    await createGoalPath({ goalId, graph: library.graph });
+    await prisma.planItem.deleteMany({ where: { planId: plan.id, skillId } });
+
+    const old = await prisma.planItem.create({
+      data: {
+        kind: "lesson",
+        lessons: 10,
+        planId: plan.id,
+        position: 999,
+        skillId,
+        status: "testedOut",
+        titleSnapshot: "",
+      },
+    });
+
+    await prisma.plan.update({ data: { inputsKey: "path:earlier" }, where: { id: plan.id } });
+
+    const readTopic = () =>
+      prisma.planItem.findMany({
+        orderBy: { position: "asc" },
+        select: { facts: true, id: true, lessons: true },
+        where: { planId: plan.id, skillId },
+      });
+
+    await refreshGoalPath({ goalId });
+
+    const topic = await readTopic();
+
+    expect(topic.map((item) => item.lessons)).toStrictEqual([4, 3, 3]);
+    expect(topic[0]?.id).toBe(old.id);
+
+    const [first] = library.lessons;
+
+    await prisma.lesson.update({
+      data: { setAsideAt: new Date("2020-09-29") },
+      where: { id: first?.id },
+    });
+
+    await expect(refreshGoalPath({ goalId })).resolves.toStrictEqual({ status: "refreshed" });
+    await expect(readTopic()).resolves.toStrictEqual(topic);
+  });
 });
