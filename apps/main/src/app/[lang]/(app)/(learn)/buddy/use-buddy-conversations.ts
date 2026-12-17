@@ -12,7 +12,7 @@ import {
 } from "@zoonk/learn/buddies/buddy-screen";
 import { safeAsync } from "@zoonk/utils/error";
 import { currentVisit, onNavigationStart } from "@zoonk/utils/page-visit";
-import { startTransition, useCallback, useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 
 type OlderConversations = Pick<BuddyConversations, "conversations" | "nextCursor">;
 
@@ -145,7 +145,7 @@ function useBlankConversation() {
     };
   }, []);
 
-  const noteConversation = useCallback(({ asking, id }: { asking: boolean; id: string }) => {
+  const noteConversation = ({ asking, id }: { asking: boolean; id: string }) => {
     const next = crypto.randomUUID();
 
     if (asking) {
@@ -155,7 +155,7 @@ function useBlankConversation() {
           : current,
       );
     }
-  }, []);
+  };
 
   const questionRejected = ({ conversationId }: { conversationId: string }) =>
     setState((current) =>

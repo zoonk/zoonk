@@ -19,7 +19,7 @@ import {
 } from "@zoonk/learn/buddies/buddy-screen";
 import { TutorConversation } from "@zoonk/player/questions/tutor-conversation";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { useBuddyPages } from "./buddy-pages";
 import { useBuddyConversations } from "./use-buddy-conversations";
 
@@ -111,13 +111,10 @@ export function BuddyClient({
       readAt,
     });
 
-  const reportConversation = useCallback(
-    (state: ConversationState) => {
-      setConversation(state);
-      noteConversation(state);
-    },
-    [noteConversation],
-  );
+  const reportConversation = (state: ConversationState) => {
+    setConversation(state);
+    noteConversation(state);
+  };
 
   useReportTabMissions({
     day: status.today && { goalId: status.today.goalId, localDate: status.today.localDate },
