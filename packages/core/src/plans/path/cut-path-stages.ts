@@ -27,12 +27,15 @@ export function cutLevel<Item extends ChapterLesson>(items: Slice<Item>[]): CutP
 
 /**
  * A closer is to do while a lesson it covers is, and never asked for when a test found them all
- * known. One first placed behind lessons already over is never sent back to.
+ * known. A practice first placed behind lessons already over is never sent back to. A fight is the
+ * stage's proof, so only a test passes it: behind studied lessons it's to do.
  */
 function closerStatus({
+  kind,
   lessons,
   saved,
 }: {
+  kind: Closer["kind"];
   lessons: readonly ChapterLesson[];
   saved?: Closer;
 }): Closer["status"] {
@@ -44,9 +47,11 @@ function closerStatus({
     return "todo";
   }
 
-  return lessons.some((lesson) => lesson.status === "done")
-    ? (saved?.status ?? "testedOut")
-    : "testedOut";
+  if (!lessons.some((lesson) => lesson.status === "done")) {
+    return "testedOut";
+  }
+
+  return kind === "boss" ? "todo" : (saved?.status ?? "testedOut");
 }
 
 /** Null where the learner skipped every lesson it covers and never started it. */
@@ -76,7 +81,7 @@ function closerFor({
     firstLessonKey,
     key: kind === "boss" ? `boss:${stage}` : `${kind}:${firstLessonKey}`,
     kind,
-    status: closerStatus({ lessons, saved }),
+    status: closerStatus({ kind, lessons, saved }),
   };
 }
 

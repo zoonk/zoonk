@@ -118,6 +118,63 @@ function placeOldClosers({
   );
 }
 
+/** The fight from before stages that covered each lesson: the first one saved after it. */
+function listCoveringFights(saved: readonly PathItem[]): Map<string, PathItem> {
+  const covering = new Map<string, PathItem>();
+  const waiting: string[] = [];
+
+  for (const item of saved) {
+    if (!isCloser(item)) {
+      waiting.push(item.key);
+    } else if (item.kind === "boss" && isUnplaced(item)) {
+      for (const key of waiting.splice(0)) {
+        covering.set(key, item);
+      }
+    }
+  }
+
+  return covering;
+}
+
+/**
+ * A stage cut from studied lessons that a fight from before stages covered, and that no old fight
+ * landed on, takes that fight's result: won when every fight covering it was, and otherwise put
+ * off, open to win, rather than sent back to.
+ */
+function coverNewFights({
+  blocks,
+  landed,
+  saved,
+}: {
+  blocks: readonly CutBlock[];
+  landed: ReadonlyMap<string, PathItem>;
+  saved: readonly PathItem[];
+}): [string, PathItem][] {
+  const covering = listCoveringFights(saved);
+
+  return [...Map.groupBy(blocks, (block) => block.stage)].flatMap(([, own]) => {
+    const end = own.at(-1)?.closer;
+    const lessons = own.flatMap((block) => block.items);
+    const fights = [...new Set(lessons.flatMap((lesson) => covering.get(lesson.key) ?? []))];
+    const last = fights.at(-1);
+
+    if (
+      !last ||
+      end?.kind !== "boss" ||
+      landed.has(end.key) ||
+      lessons.some((lesson) => lesson.status === "todo") ||
+      !lessons.some((lesson) => lesson.status === "done")
+    ) {
+      return [];
+    }
+
+    const won = fights.every((fight) => isWorkFinished(fight.status));
+    const status = won ? "done" : "skipped";
+
+    return [[end.key, { ...last, completedAt: won ? last.completedAt : null, id: null, status }]];
+  });
+}
+
 function toCloserItem({
   chapterId,
   closer,
@@ -187,7 +244,8 @@ export function placePathStages({
   });
 
   const previous = new Map(saved.map((item) => [item.key, item]));
-  const oldClosers = placeOldClosers({ blocks, saved });
+  const landed = placeOldClosers({ blocks, saved });
+  const oldClosers = new Map([...landed, ...coverNewFights({ blocks, landed, saved })]);
 
   const items = blocks.flatMap(({ closer, items: rows, stage }) => {
     const old = closer && oldClosers.get(closer.key);

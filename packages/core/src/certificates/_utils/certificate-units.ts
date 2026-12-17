@@ -79,8 +79,8 @@ function isHalfOfSkillsStudied({
 /**
  * Every lesson studied or known, at least half of its skills' lessons studied, and the fights of
  * their stages won, or left out by a test that found the stage known. A skipped lesson and a lost
- * fight aren't done. An exam's mocks and reviews rehearse the exam rather than teach, so they never
- * count.
+ * fight aren't done, and a stage whose fight isn't on the path has no result to count. An exam's
+ * mocks and reviews rehearse the exam rather than teach, so they never count.
  */
 function isUnitDone({
   fights,
@@ -91,9 +91,12 @@ function isUnitDone({
   halfStudied: boolean;
   learn: readonly CertifiableItem[];
 }): boolean {
+  const fought = new Set(fights.map((item) => item.stage));
+
   return (
     learn.length > 0 &&
     halfStudied &&
+    learn.every((item) => item.stage === null || fought.has(item.stage)) &&
     [...learn, ...fights].every((item) => isWorkFinished(item.status))
   );
 }

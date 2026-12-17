@@ -386,4 +386,41 @@ describe("fights a plan saved before stages", () => {
     await expect(readFights()).resolves.toStrictEqual(["todo"]);
     await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: "boss:1" });
   });
+
+  it("give a stage they covered their result: won, or put off rather than sent back to", async () => {
+    setClock();
+
+    const chapters = [
+      { lessons: 9, title: "Basics" },
+      { lessons: 9, title: "Methods" },
+    ];
+
+    const won = await foughtBeforeStages({
+      chapters,
+      done: 18,
+      fights: [{ after: 17, status: "done" }],
+    });
+
+    await refreshGoalPath({ goalId: won.goal.id });
+
+    await expect(won.readFights()).resolves.toStrictEqual(["done", "done"]);
+
+    await expect(getGoalNext({ goalId: won.goal.id })).resolves.toMatchObject({
+      next: { status: "finished" },
+    });
+
+    const owed = await foughtBeforeStages({
+      chapters,
+      done: 12,
+      fights: [{ after: 17, status: "todo" }],
+    });
+
+    await refreshGoalPath({ goalId: owed.goal.id });
+
+    await expect(owed.readFights()).resolves.toStrictEqual(["skipped", "todo"]);
+
+    await expect(readNext(owed.goal.id)).resolves.toMatchObject({
+      nextKey: `lesson:${pick(owed.lessons, 12).id}`,
+    });
+  });
 });

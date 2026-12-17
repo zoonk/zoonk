@@ -2,6 +2,7 @@ import { type PlanItem, type TransactionClient } from "@zoonk/db";
 import { after } from "next/server";
 import { awardCourseCertificates } from "../../certificates/_utils/award-course-certificate";
 import { awardLanguageLevelCertificates } from "../../certificates/_utils/award-language-certificates";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { trackLessonCanDos } from "../../language/units/can-do-events";
 
 type SettledItem = Pick<PlanItem, "id" | "kind" | "planId">;
@@ -78,10 +79,16 @@ export async function completeLessonPlanItems(
       AND c.status = 'applied' AND c.payload ? 'startedPastSkillIds' AND (c.payload->'planItemIds') ? i.id::text)
   `;
 
-  const owed = await tx.planItem.findMany({
-    select: { id: true },
-    where: { lessonId, plan: { goal: { userId } }, status: "todo" },
+  const open = await tx.planItem.findMany({
+    select: { id: true, plan: { select: { goalId: true } }, status: true },
+    where: { lessonId, plan: { goal: { userId } }, status: { in: ["todo", "skipped"] } },
   });
+
+  const owed = open.filter((item) => item.status === "todo");
+
+  const returned = new Set(
+    open.flatMap((item) => (item.status === "skipped" ? item.plan.goalId : [])),
+  );
 
   const checked = await tx.planItem.updateManyAndReturn({
     data: { completedAt: now, status: "done" },
@@ -99,6 +106,13 @@ export async function completeLessonPlanItems(
   if (checked.length === 0) {
     return { certificateCodes: [], languageGoals: [], planItemIds: [], wasTodoIds: [] };
   }
+
+  // A skipped lesson studied anyway puts its stage back on the path, and with it the stage's fight.
+  await oweFollowUps({
+    db: tx,
+    followUps: [...returned].map((goalId) => ({ input: { goalId }, kind: "refreshPath" })),
+    userId,
+  });
 
   const certificateCodes = await awardPlanCertificates(tx, checked);
 

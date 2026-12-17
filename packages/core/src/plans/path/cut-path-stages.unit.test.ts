@@ -228,7 +228,7 @@ describe(cutPathStages, () => {
     ]);
   });
 
-  it("keeps a started closer after skips and exempts a new one behind finished lessons", () => {
+  it("keeps a started closer after skips, and behind finished lessons exempts a new practice but owes a new fight", () => {
     const items = chapter("a", 8);
     const skipped = items.map((item) => ({ ...item, status: "skipped" as const }));
     const path = cut(items);
@@ -242,6 +242,12 @@ describe(cutPathStages, () => {
 
     expect(
       cut(items.map((item) => ({ ...item, status: "done" }))).blocks.map(
+        (block) => block.closer?.status,
+      ),
+    ).toStrictEqual(["testedOut", "todo"]);
+
+    expect(
+      cut(items.map((item) => ({ ...item, status: "testedOut" }))).blocks.map(
         (block) => block.closer?.status,
       ),
     ).toStrictEqual(["testedOut", "testedOut"]);

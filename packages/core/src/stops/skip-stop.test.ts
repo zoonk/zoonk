@@ -1,6 +1,8 @@
 import { prisma } from "@zoonk/db";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
+import { claimCourseCertificate } from "../certificates/claim-course-certificate";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
 import {
   PATH_NOW,
@@ -131,6 +133,44 @@ describe(skipStop, () => {
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
       block: { subject: "Law", title: "Law" },
+    });
+  });
+
+  it("owes a skipped stage's fight again once its lessons are studied from the Library", async () => {
+    setClock();
+
+    const { chapters, goal, lessons } = await pathGoalFixture({
+      chapters: [{ lessons: 2, title: "How shares work" }],
+    });
+
+    const course = await courseFixture({ isPublished: true, visibility: "public" });
+
+    await prisma.chapter.update({
+      data: { homeCourseId: course.id },
+      where: { id: pick(chapters, 0).chapter.id },
+    });
+
+    for (const lesson of lessons) {
+      // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
+      await skippedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` });
+    }
+
+    for (const { lesson, steps } of pick(chapters, 0).rows) {
+      // oxlint-disable-next-line no-await-in-loop -- The learner plays one lesson after the other.
+      await playLesson({ lessonId: lesson.id, steps });
+    }
+
+    await expect(claimCourseCertificate(goal.id)).resolves.toMatchObject({ status: "notFinished" });
+
+    await expect(
+      prisma.followUp.count({ where: { key: goal.id, kind: "refreshPath" } }),
+    ).resolves.toBe(1);
+
+    await refreshGoalPath({ goalId: goal.id });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({
+      nextKey: expect.stringMatching(/^boss:/u),
+      stage: { end: { kind: "trickster", state: "todo" }, lessonsDone: 2 },
     });
   });
 
