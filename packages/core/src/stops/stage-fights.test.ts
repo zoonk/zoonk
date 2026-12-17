@@ -1,6 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
+import { getCheckpoint } from "../checkpoints/get-checkpoint";
 import { changeGoalPath } from "../plans/change-goal-plan";
 import { readBlockPayload } from "../sessions/block-payload";
 import { BRAIN_POWER_BONUS } from "../sessions/brain-power";
@@ -69,6 +70,14 @@ async function play({
   return { block, completion, payload: readBlockPayload(block), stop };
 }
 
+/** A one-stage plan is over once its fight is lost, so this starts the fight by its key alone. */
+async function readStartedFight({ goalId, stopKey }: { goalId: string; stopKey: string }) {
+  const started = await startStop({ goalId, stopKey, timeZone: PATH_ZONE });
+  const opening = started.status === "started" ? started.opening : null;
+  const read = await getCheckpoint(opening?.kind === "checkpoint" ? opening.blockId : "");
+  return read.status === "ready" ? read.checkpoint : null;
+}
+
 function readStatus(id: string) {
   return prisma.planItem.findUniqueOrThrow({ select: { status: true }, where: { id } });
 }
@@ -125,13 +134,74 @@ describe("a stage's fight", () => {
     const won = await play({ goalId: goal.id, right: true, stopKey });
 
     expect(won.payload.checkpoint).toMatchObject({ rematch: true });
-    expect(won.completion.story?.beats[0]).toMatchObject({ completes: null, outcome: "won" });
+
+    expect(won.completion.story?.beats[0]).toMatchObject({
+      completes: { lessonsDone: 9, next: { number: 2 }, number: 1 },
+      outcome: "won",
+    });
+
     expect(won.block.brainPower).toBeGreaterThanOrEqual(BRAIN_POWER_BONUS.stageFight);
     await expect(readStatus(fight.id)).resolves.toStrictEqual({ status: "done" });
 
     await expect(
       startStop({ goalId: goal.id, stopKey, timeZone: PATH_ZONE }),
     ).resolves.toMatchObject({ status: "changed" });
+  });
+
+  it("counts only its own answers, not the stage's practice or the fight a rematch follows", async () => {
+    setClock();
+
+    const { goal, items } = await pathGoalFixture({
+      chapters: [{ lessons: 8, title: "How shares work" }],
+      ownQuestionsOnly: true,
+    });
+
+    const practice = pick(
+      items.filter(({ kind }) => kind === "practice"),
+      0,
+    );
+
+    const fight = pick(
+      items.filter(({ kind }) => kind === "boss"),
+      0,
+    );
+
+    const stopKey = `boss:${fight.stage}`;
+
+    await settleItems({
+      ids: items.flatMap(({ id, position }) => (position < practice.position ? [id] : [])),
+    });
+
+    const { nextKey } = await readNext(goal.id);
+    const { opening } = await startedStop({ goalId: goal.id, stopKey: nextKey ?? "" });
+
+    if (opening.kind !== "session" || !opening.blockId) {
+      throw new Error(`Expected the practice, got ${opening.kind}`);
+    }
+
+    await playBlock({ blockId: opening.blockId, right: false, sessionId: opening.sessionId });
+
+    await settleItems({
+      ids: items.flatMap(({ id, kind, position }) =>
+        kind === "lesson" && position > practice.position && position < fight.position ? [id] : [],
+      ),
+    });
+
+    const first = await readStartedFight({ goalId: goal.id, stopKey });
+
+    expect(first).toMatchObject({ answeredQuestions: [], rematch: false });
+    expect(first?.questions.every(({ answered }) => answered === null)).toBe(true);
+
+    await playBlock({
+      blockId: first?.blockId ?? "",
+      right: false,
+      sessionId: first?.sessionId ?? "",
+    });
+
+    const rematch = await readStartedFight({ goalId: goal.id, stopKey });
+
+    expect(rematch).toMatchObject({ answeredQuestions: [], rematch: true });
+    expect(rematch?.questions.every(({ answered }) => answered === null)).toBe(true);
   });
 
   it("can be put off and won early, before the stage's lessons are over", async () => {

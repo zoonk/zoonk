@@ -2376,11 +2376,6 @@ msgid "{count, plural, one {<strong>#</strong> lesson} other {<strong>#</strong>
 msgstr "{count, plural, other {레슨 <strong>#</strong>개}}"
 
 #: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "LjrQfO"
-msgid "{count, plural, one {<strong>#</strong> topic} other {<strong>#</strong> topics}}"
-msgstr ""
-
-#: src/app/[lang]/plan-link/[planId]/page.tsx
 msgctxt "A-ZnsR"
 msgid "A plan for {subject}"
 msgstr "{subject} 학습 계획"

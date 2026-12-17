@@ -73,7 +73,8 @@ export function SessionBlockClient({
             ? (props) => <LazySessionSayIt {...props} {...ids} refresh={() => router.refresh()} />
             : undefined
         }
-        title={stop && stopTitle(stop)}
+        // A practice is named by what it asks about, as on every platform.
+        title={stop && stop.kind !== "practice" ? stopTitle(stop) : null}
         tutor={questionTutor}
       />
     </TaskStudyBlockSkip>

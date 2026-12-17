@@ -43,7 +43,10 @@ async function readyToFinish(userId: string) {
     planFixture({ goalId: goal.id, graph: { skills: plannedSkills([skill]) } }),
   ]);
 
-  const planItem = await planItemFixture({ kind: "boss", planId: plan.id });
+  const [planItem, attempt] = await Promise.all([
+    planItemFixture({ kind: "boss", planId: plan.id }),
+    attemptFixture({ itemId: item.id, studySessionId: session.id, userId }),
+  ]);
 
   const planItemId = planItem.id;
 
@@ -58,6 +61,7 @@ async function readyToFinish(userId: string) {
           rematch: false,
           timeLimitMinutes: null,
         },
+        checkpointAnswers: [{ attemptId: attempt.id, itemId: item.id }],
         itemIds: [item.id],
         planItemId,
       }),
@@ -97,7 +101,6 @@ async function readyToFinish(userId: string) {
       sessionId: session.id,
       status: "completed",
     }),
-    attemptFixture({ itemId: item.id, studySessionId: session.id, userId }),
   ]);
 
   await prisma.learningEvent.update({ data: { endedAt: null }, where: { id: ledger.id } });

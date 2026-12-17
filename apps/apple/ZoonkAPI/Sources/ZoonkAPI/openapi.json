@@ -54993,11 +54993,10 @@
             "type": "object",
             "properties": {
               "estimatedMinutes": {
-                "nullable": true,
-                "description": "Total lesson minutes of the published course, or null without a course outline",
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 9007199254740991
+                "maximum": 9007199254740991,
+                "description": "About how long `lessons` take, at a lesson's usual length"
               },
               "goalKind": {
                 "type": "string",
@@ -55016,12 +55015,7 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991,
-                "description": "Lessons in the published course, or the plan's public skill estimates when there is no course outline"
-              },
-              "skillCount": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
+                "description": "Lessons in the plan a newcomer gets: the sum of `stages`' lessons"
               },
               "stages": {
                 "type": "array",
@@ -55051,13 +55045,6 @@
               "targetLanguage": {
                 "nullable": true,
                 "type": "string"
-              },
-              "topics": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/PlanLinkTopic"
-                },
-                "description": "What the plan teaches, in the order it teaches it"
               }
             },
             "required": [
@@ -55065,11 +55052,9 @@
               "goalKind",
               "language",
               "lessons",
-              "skillCount",
               "stages",
               "subject",
-              "targetLanguage",
-              "topics"
+              "targetLanguage"
             ]
           },
           "owner": {
@@ -55121,7 +55106,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Its lessons by the skill graph. A lesson can teach several topics, so they need not add up to the course total"
+            "description": "Its lessons in the plan a newcomer gets"
           },
           "name": {
             "type": "string"

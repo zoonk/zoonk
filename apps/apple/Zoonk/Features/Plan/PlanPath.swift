@@ -310,7 +310,7 @@ private struct PlanStageItem: View {
 /// learner is.
 struct PathStageLabel: View {
   let stage: PlanStage
-  /// Off where a stage's length isn't given, such as a shared course's own length.
+  /// Off where a stage's length isn't given, such as where a test starts the learner.
   var showsCount = true
 
   var body: some View {

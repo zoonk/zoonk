@@ -253,9 +253,11 @@ describe(choosePlanTools, () => {
       system: "windows",
     });
 
-    await expect(getPathLink(plan.id)).resolves.toMatchObject({
-      outline: { skillCount: library.graph.skills.length },
-    });
+    const link = await getPathLink(plan.id);
+
+    expect(
+      link.status === "ready" && link.outline.stages.flatMap(({ topics }) => topics),
+    ).toHaveLength(library.graph.skills.length);
 
     const have = await choosePlanTools({
       goalId: goal.id,

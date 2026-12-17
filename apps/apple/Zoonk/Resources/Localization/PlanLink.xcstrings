@@ -828,9 +828,6 @@
         }
       }
     },
-    "**%lld** topics" : {
-      "comment" : "How many topics a shared plan has, its number drawn large"
-    },
     "Shared plan" : {
       "comment" : "Over the title of a study plan someone else shared with the reader."
     },

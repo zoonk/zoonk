@@ -1,4 +1,13 @@
 import { type BlockPayload, getSavedQuestionIds } from "../../sessions/block-payload";
+import { isTricksterDuel } from "../../sessions/brain-power";
+
+/**
+ * A fight counts only the answers it recorded: its questions can be ones its stage's lessons,
+ * practice or an earlier fight already asked in the same session.
+ */
+export function countsOwnAnswersOnly(payload: BlockPayload): boolean {
+  return payload.checkpoint ? isTricksterDuel(payload.checkpoint) : false;
+}
 
 /** Deleted content clears an attempt's item relation; the block keeps which question it answered. */
 export function restoreCheckpointAnswers<T extends { id: string; itemId: string | null }>({
@@ -38,7 +47,7 @@ export function getSessionAttemptTarget(payload: BlockPayload, itemId: string) {
     return { id: itemId };
   }
 
-  if (payload.checkpoint?.weeklyActivity !== "trickster") {
+  if (!countsOwnAnswersOnly(payload)) {
     return { itemId };
   }
 
@@ -56,7 +65,5 @@ export function getAnswerTargets(payload: BlockPayload, itemIds: string[]) {
     },
   };
 
-  return payload.checkpoint?.weeklyActivity === "trickster"
-    ? [stored]
-    : [{ itemId: { in: itemIds } }, stored];
+  return countsOwnAnswersOnly(payload) ? [stored] : [{ itemId: { in: itemIds } }, stored];
 }

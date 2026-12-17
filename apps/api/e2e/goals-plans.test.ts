@@ -400,10 +400,7 @@ test.describe("Goals and plans API", () => {
       schema: planLinkResponseSchema,
     });
 
-    expect(outline).toMatchObject({
-      outline: { skillCount: 1, subject: { title: course.title } },
-      owner: null,
-    });
+    expect(outline).toMatchObject({ outline: { subject: { title: course.title } }, owner: null });
 
     expect(JSON.stringify(outline)).not.toContain(goal.id);
 

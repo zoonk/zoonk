@@ -12,6 +12,7 @@ import { countLessonProgress } from "../../plans/_utils/work-progress";
 import { type PathItem } from "../../plans/path/path-item";
 import { type PathBlock, listPathStages, toPathStage } from "../../plans/path/path-stages";
 import { type GoalAgenda, type GoalNext, type GoalStop } from "../goal-next-contract";
+import { findShownLesson, loadBlockTitle } from "./block-title";
 import { type CurrentBlock, findCurrentBlock, findFollowingBlock } from "./current-block";
 import { type PathFacts, type ReadBlueprint, type StopClient, loadPathFacts } from "./path-facts";
 import { loadReturningLesson } from "./returning-lesson";
@@ -27,32 +28,6 @@ export type NextContext = {
   readReviewPlan?: () => Promise<GoalPlan>;
   readBlueprint?: ReadBlueprint;
 };
-
-/** The lesson a block is named by: its first one the learner didn't skip. */
-function findShownLesson({ lessons }: PathBlock<PathItem>): PathItem | undefined {
-  return lessons.find((item) => item.status !== "skipped") ?? lessons[0];
-}
-
-/** A block is named by its chapter, or by its topic where lessons have no chapter yet. */
-async function loadBlockTitle({
-  block,
-  client,
-  facts,
-}: Pick<NextContext, "client" | "facts"> & { block: PathBlock<PathItem> }) {
-  const first = findShownLesson(block);
-
-  if (!first?.chapterId) {
-    const topic = facts.graph.skills.find((skill) => skill.skillId === first?.skillId);
-    return topic?.name ?? first?.title ?? null;
-  }
-
-  const chapter = await client.chapter.findUnique({
-    select: { title: true },
-    where: { id: first.chapterId },
-  });
-
-  return chapter?.title ?? null;
-}
 
 function getBlockSubject({
   block,

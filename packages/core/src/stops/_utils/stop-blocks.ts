@@ -4,6 +4,7 @@ import { getPassMark } from "../../checkpoints/checkpoint-rules";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { type PathItem } from "../../plans/path/path-item";
+import { type PathBlock } from "../../plans/path/path-stages";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 import { getSkippedSkillIds } from "../../sessions/_utils/review-skills";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
@@ -14,6 +15,7 @@ import {
   buildTopicTest,
   loadLessonSkillIds,
 } from "./block-practice";
+import { loadBlockTitle } from "./block-title";
 import { type CurrentLongTask } from "./current-block";
 import { buildDailyReview, getReviewMinutes, toReviewPayload } from "./daily-review";
 import { planEssay } from "./essay-block";
@@ -147,12 +149,20 @@ async function buildUnitPractice({
   return (await ask(getAskedLessonIds(lessons))) ?? (await ask(planned)) ?? (await ask(earlier));
 }
 
-/** Questions on `lessons` in place of what closes them; finishing it completes the stop. */
+/**
+ * Questions on `lessons` in place of what closes them, named by the block it closes; finishing it
+ * completes the stop.
+ */
 async function planPractice({
+  block,
   item,
   lessons,
   ...input
-}: StopInput & { item: PathItem; lessons: readonly PathItem[] }): Promise<StopBlockPlan> {
+}: StopInput & {
+  block: PathBlock<PathItem>;
+  item: PathItem;
+  lessons: readonly PathItem[];
+}): Promise<StopBlockPlan> {
   const { facts, goal, now, readBlueprint } = input;
 
   const skillIds =
@@ -160,10 +170,12 @@ async function planPractice({
       ? []
       : await loadAskedSkillIds({ facts, lessonIds: getAskedLessonIds(lessons) });
 
-  const practice =
+  const [practice, title] = await Promise.all([
     goal.kind === "language"
-      ? await buildUnitPractice({ ...input, lessons })
-      : await buildBlockPractice({ facts, goal, now, readBlueprint, skillIds });
+      ? buildUnitPractice({ ...input, lessons })
+      : buildBlockPractice({ facts, goal, now, readBlueprint, skillIds }),
+    loadBlockTitle({ block, client: prisma, facts }),
+  ]);
 
   return practice
     ? {
@@ -172,7 +184,7 @@ async function planPractice({
           estimatedMinutes: practice.estimatedMinutes,
           kind: "practice",
           lessonId: null,
-          payload: { ...practice.payload, ...stopFields(item) },
+          payload: { ...practice.payload, ...stopFields(item), title },
         },
         starts: true,
         status: "ready",
@@ -264,7 +276,7 @@ function planPathStop(input: StopInput & { stop: PathStop }): Promise<StopBlockP
 
   if (item.kind === "boss") {
     const fight = { ...input, item, lessons: stage.items.filter((row) => row.kind === "lesson") };
-    return input.asPractice ? planPractice(fight) : planFight(fight);
+    return input.asPractice ? planPractice({ ...fight, block }) : planFight(fight);
   }
 
   if (unitMode === "call") {
@@ -273,7 +285,7 @@ function planPathStop(input: StopInput & { stop: PathStop }): Promise<StopBlockP
 
   return item.kind === "lesson"
     ? planLesson(input)
-    : planPractice({ ...input, item, lessons: block.lessons });
+    : planPractice({ ...input, block, item, lessons: block.lessons });
 }
 
 /**

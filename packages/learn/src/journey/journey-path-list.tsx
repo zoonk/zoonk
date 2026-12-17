@@ -40,7 +40,6 @@ const FOLD_CONTENT_CLASS = "-mx-bleed px-bleed";
 function StageItem({ stage }: { stage: PathStageView }) {
   const current = stage.state === "current";
 
-  // A far stage comes without its chapters, so its row opens nothing.
   if (stage.chapters.length === 0) {
     return (
       <li data-state={stage.state}>

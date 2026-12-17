@@ -1,7 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { SETUP_SKILL_KEY_PREFIX } from "@zoonk/utils/identity-key";
-import { withOutlineTotals } from "../../courses/_utils/course-outline-totals";
 import { toLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { type PlanGraph } from "../path/plan-state";
 import { type PathLinkOutline } from "../plan-link-contract";
@@ -45,22 +44,6 @@ export async function loadLinkedPlan({
 }
 
 type LinkedPlan = NonNullable<Awaited<ReturnType<typeof loadLinkedPlan>>>;
-
-export async function getLinkedCourseSize(goal: LinkedPlan["goal"]) {
-  const course = goal.primaryCourse;
-
-  if (!course?.isPublished || course.visibility !== "public") {
-    return null;
-  }
-
-  // An exam can use a single subject as its primary course.
-  if (goal.examBlueprint?.visibility === "public" && course.format !== "exam") {
-    return null;
-  }
-
-  const [size] = await withOutlineTotals([course]);
-  return size;
-}
 
 export async function getLinkSubject(
   goal: LinkedPlan["goal"],
