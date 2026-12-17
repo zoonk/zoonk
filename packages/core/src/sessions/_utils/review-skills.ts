@@ -11,9 +11,7 @@ export function getSkippedSkillIds({
   const skipped = new Set(parsePlanSettings(settings).skippedAreas);
 
   return new Set(
-    graph.skills
-      .filter((skill) => skipped.has(getSkillArea({ graph, skill })))
-      .map((skill) => skill.skillId),
+    graph.skills.filter((skill) => skipped.has(getSkillArea(skill))).map((skill) => skill.skillId),
   );
 }
 

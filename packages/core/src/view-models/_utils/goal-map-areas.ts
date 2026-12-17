@@ -1,31 +1,24 @@
 import { isUuid } from "@zoonk/utils/uuid";
+import { getTopicAreaId } from "../../learner/_utils/goal-plan-projection";
 import { countSkillStates } from "../../learner/mastery-state";
 import { type ActiveLearnBlock, findUpNextItem } from "../../plans/_utils/up-next-item";
+import { isWorkFinished } from "../../plans/_utils/work-progress";
 import { type PathItem } from "../../plans/path/path-item";
-import {
-  getPathPhaseStates,
-  isPathLesson,
-  isPathLessonFinished,
-} from "../../plans/path/path-progress";
-import { type PlanPhase } from "../../plans/path/plan-state";
-import { type MapArea, type MapPhase, type MapSkill } from "../map/map-contract";
+import { isPathLesson } from "../../plans/path/path-stages";
+import { type MapArea, type MapSkill } from "../map/map-contract";
 
 export type MapItem = Pick<
   PathItem,
-  "chapterId" | "id" | "kind" | "lessonId" | "phase" | "status"
+  "chapterId" | "id" | "kind" | "lessonId" | "skillId" | "status"
 > & { skillIds: string[] };
 
-export type MapNode = { areaId: string; round: number; skill: MapSkill; title: string };
+export type MapNode = { areaId: string; skill: MapSkill; title: string };
 
 type AreaDetails = { courseId: string | null; title: string };
 
-function getPhaseAreaId(phase: number) {
-  return `phase:${phase}`;
-}
-
 function getItemArea({ item, nodes }: { item: MapItem; nodes: ReadonlyMap<string, MapNode> }) {
   const skillArea = item.skillIds.map((skillId) => nodes.get(skillId)?.areaId).find(Boolean);
-  return skillArea ?? item.chapterId ?? getPhaseAreaId(item.phase);
+  return skillArea ?? item.chapterId ?? getTopicAreaId(item.skillId ?? "");
 }
 
 function getAreaState({
@@ -42,27 +35,23 @@ function getAreaState({
   }
 
   const inArea = items.filter((item) => item.areaId === areaId);
-  const isDone = inArea.length > 0 && inArea.every((item) => isPathLessonFinished(item));
+  const isDone = inArea.length > 0 && inArea.every((item) => isWorkFinished(item.status));
 
   return isDone ? "done" : "upcoming";
 }
 
-/** Preserve chapters with no skills; use Plan phase states and the next lesson to locate the learner. */
+/** Keeps chapters with no skills; the next lesson locates the learner. */
 export function buildGoalMapAreas({
   areaDetails,
   items,
   nodes,
-  phases: planPhases,
-  phaseChallengesRequired,
   activeBlocks,
 }: {
   areaDetails: ReadonlyMap<string, AreaDetails>;
   items: readonly MapItem[];
   nodes: readonly MapNode[];
-  phases: readonly Pick<PlanPhase, "kind" | "name">[];
-  phaseChallengesRequired: boolean;
   activeBlocks: readonly ActiveLearnBlock[];
-}): { areas: MapArea[]; phases: MapPhase[]; upNextItemId: string | null } {
+}): { areas: MapArea[]; upNextItemId: string | null } {
   const nodesBySkill = new Map(nodes.map((node) => [node.skill.skillId, node]));
 
   const learnItems = items
@@ -73,27 +62,11 @@ export function buildGoalMapAreas({
     ...new Set([...learnItems.map((item) => item.areaId), ...nodes.map((node) => node.areaId)]),
   ];
 
-  const grouped = areaIds.map((areaId) => {
-    const skills = nodes.filter((node) => node.areaId === areaId);
-    const firstItem = learnItems.find((item) => item.areaId === areaId);
-
-    return { areaId, phase: firstItem?.phase ?? skills[0]?.round ?? 0, skills };
-  });
-
-  const phaseCount = Math.max(planPhases.length, ...grouped.map((area) => area.phase + 1));
-
-  // Skills whose phases are not listed yet still need a visible learn phase.
-  const phases = Array.from(
-    { length: phaseCount },
-    (_, index) => planPhases[index] ?? { kind: "learn" as const, name: "" },
-  );
-
-  const { states } = getPathPhaseStates({ items, phaseChallengesRequired, phases: phaseCount });
-
   const upNext = findUpNextItem({ activeBlocks, items: learnItems });
   const currentAreaId = upNext?.areaId ?? null;
 
-  const areas = grouped.map(({ areaId, phase, skills }): MapArea => {
+  const areas = areaIds.map((areaId): MapArea => {
+    const skills = nodes.filter((node) => node.areaId === areaId);
     const details = areaDetails.get(areaId);
 
     return {
@@ -102,23 +75,11 @@ export function buildGoalMapAreas({
       counts: countSkillStates(skills.map((node) => node.skill)),
       courseId: details?.courseId ?? null,
       current: areaId === currentAreaId,
-      phase,
       skills: skills.map((node) => node.skill),
       state: getAreaState({ areaId, currentAreaId, items: learnItems }),
-      title: details?.title || skills[0]?.title || phases[phase]?.name || "",
+      title: details?.title || skills[0]?.title || "",
     };
   });
 
-  return {
-    areas,
-    phases: phases.map((phase, index) => ({
-      counts: countSkillStates(
-        areas.filter((area) => area.phase === index).flatMap((area) => area.skills),
-      ),
-      index,
-      name: phase.name,
-      state: states[index] ?? "upcoming",
-    })),
-    upNextItemId: upNext?.id ?? null,
-  };
+  return { areas, upNextItemId: upNext?.id ?? null };
 }

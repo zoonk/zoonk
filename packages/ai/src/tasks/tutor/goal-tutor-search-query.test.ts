@@ -48,10 +48,10 @@ const SOFIA_PLAN = {
       skill: "Honorários",
     },
   ],
-  phase: null,
   privateContent: false,
   scope: { kind: "plan" },
   setup: null,
+  stage: null,
   today: {
     date: "2026-10-14",
     items: [

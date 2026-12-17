@@ -95,7 +95,6 @@ async function anytimeSetup({
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Basics" }],
       skills: skills.map((skill, index) => ({
         area: areaOf(index),
         lessons: 1,

@@ -29,7 +29,19 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null
+          "netScore": null,
+          "stage": {
+            "before": 3,
+            "end": {
+              "kind": "trickster",
+              "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5301",
+              "state": "todo",
+              "stopKey": "boss:2"
+            },
+            "lessonsDone": 4,
+            "lessonsTotal": 9,
+            "number": 2
+          }
         }
       ]
     }
@@ -64,7 +76,8 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null
+          "netScore": null,
+          "stage": null
         },
         {
           "id": "level:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a01",
@@ -107,7 +120,8 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null
+          "netScore": null,
+          "stage": null
         },
         {
           "id": "missions:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a02",
@@ -148,7 +162,8 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null
+          "netScore": null,
+          "stage": null
         },
         {
           "id": "milestone:707a332f-2ff3-441d-88e8-f010dbb2b657",
@@ -191,7 +206,8 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null
+          "netScore": null,
+          "stage": null
         },
         {
           "id": "certificate:STORYCERT",
@@ -252,12 +268,22 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null
+          "netScore": null,
+          "stage": null
         },
         {
-          "id": "chapter:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a05:676a46c1-7a4e-42da-9237-783839a55fff",
-          "kind": "chapter",
+          "brainPower": 55,
           "chapterId": "676a46c1-7a4e-42da-9237-783839a55fff",
+          "id": "block:chapter",
+          "kind": "block",
+          "lessonsDone": 3,
+          "nextKind": "lesson",
+          "stops": [
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "done" },
+            { "kind": "practice", "status": "done" }
+          ],
           "title": "Waves"
         }
       ]
@@ -301,7 +327,13 @@
           "correct": 7,
           "passMark": 7,
           "brainPower": 550,
-          "badgeId": "707a332f-2ff3-441d-88e8-f010dbb2b657"
+          "badgeId": "707a332f-2ff3-441d-88e8-f010dbb2b657",
+          "completes": {
+            "brainPower": 640,
+            "lessonsDone": 9,
+            "next": { "lessons": 8, "number": 3, "title": "Picking dividend payers" },
+            "number": 2
+          }
         }
       ]
     }
@@ -344,7 +376,8 @@
           "correct": 5,
           "passMark": 7,
           "brainPower": 24,
-          "badgeId": null
+          "badgeId": null,
+          "completes": null
         },
         {
           "id": "level:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a07",
@@ -387,7 +420,8 @@
           "brainPower": 0,
           "correct": 0,
           "total": 0,
-          "netScore": null
+          "netScore": null,
+          "stage": null
         }
       ]
     }
@@ -422,7 +456,8 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null
+          "netScore": null,
+          "stage": null
         },
         {
           "id": "milestone:707a332f-2ff3-441d-88e8-f010dbb2b657",
@@ -481,7 +516,8 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null
+          "netScore": null,
+          "stage": null
         }
       ]
     }
@@ -525,7 +561,8 @@
           "correct": 4,
           "passMark": 4,
           "brainPower": 320,
-          "badgeId": "707a332f-2ff3-441d-88e8-f010dbb2b657"
+          "badgeId": "707a332f-2ff3-441d-88e8-f010dbb2b657",
+          "completes": null
         },
         {
           "id": "milestone:744c56b7-16b7-47c4-a09b-83f0b892bc21",
@@ -577,7 +614,8 @@
           "correct": 2,
           "passMark": 4,
           "brainPower": 6,
-          "badgeId": null
+          "badgeId": null,
+          "completes": null
         },
         {
           "id": "milestone:744c56b7-16b7-47c4-a09b-83f0b892bc22",
@@ -610,7 +648,8 @@
           "mistakesFixed": 1,
           "netScore": null,
           "taskKind": "practice",
-          "total": 2
+          "total": 2,
+          "stage": null
         }
       ],
       "completionId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4aff",
@@ -637,7 +676,8 @@
           "mistakesFixed": 1,
           "netScore": null,
           "taskKind": "practice",
-          "total": 2
+          "total": 2,
+          "stage": null
         }
       ],
       "completionId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4aff",
@@ -674,7 +714,8 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null
+          "netScore": null,
+          "stage": null
         },
         {
           "kind": "week",
@@ -694,38 +735,14 @@
       ]
     },
     "goalNext": {
-      "exam": null,
-      "nextKey": "review:2026-12-10",
-      "review": {
-        "answeredShare": 0,
-        "big": false,
-        "blockId": null,
-        "canSkip": true,
-        "fullPaper": false,
-        "hold": null,
-        "key": "review:2026-12-10",
-        "kind": "review",
-        "lessonId": null,
-        "minutes": 3,
-        "number": null,
-        "planItemId": null,
-        "questions": 8,
-        "sessionId": null,
-        "status": "todo",
-        "summary": null,
-        "title": null,
-        "wait": null,
-        "afterKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102"
-      },
-      "set": {
-        "id": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5002",
+      "block": {
         "kind": "lessons",
         "stops": [
           {
             "answeredShare": 1,
-            "big": false,
             "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5301",
             "canSkip": false,
+            "closes": null,
             "fullPaper": false,
             "hold": null,
             "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
@@ -734,6 +751,7 @@
             "minutes": 5,
             "number": null,
             "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5201",
+            "practiceKey": null,
             "questions": null,
             "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
             "status": "done",
@@ -743,9 +761,9 @@
           },
           {
             "answeredShare": 1,
-            "big": false,
             "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5302",
             "canSkip": false,
+            "closes": null,
             "fullPaper": false,
             "hold": null,
             "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
@@ -754,6 +772,7 @@
             "minutes": 6,
             "number": null,
             "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5202",
+            "practiceKey": null,
             "questions": null,
             "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
             "status": "done",
@@ -763,9 +782,9 @@
           },
           {
             "answeredShare": 0,
-            "big": false,
             "blockId": null,
             "canSkip": true,
+            "closes": null,
             "fullPaper": false,
             "hold": null,
             "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
@@ -774,6 +793,7 @@
             "minutes": 5,
             "number": null,
             "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5203",
+            "practiceKey": null,
             "questions": null,
             "sessionId": null,
             "status": "todo",
@@ -783,18 +803,19 @@
           },
           {
             "answeredShare": 0,
-            "big": false,
             "blockId": null,
             "canSkip": true,
+            "closes": "block",
             "fullPaper": false,
             "hold": null,
-            "key": "practice",
+            "key": "practice:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
             "kind": "practice",
             "lessonId": null,
             "minutes": 4,
             "number": null,
-            "planItemId": null,
-            "questions": 6,
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5302",
+            "practiceKey": null,
+            "questions": null,
             "sessionId": null,
             "status": "todo",
             "summary": null,
@@ -802,10 +823,47 @@
             "wait": null
           }
         ],
+        "subject": null,
         "title": "How shares work"
       },
-      "status": "set",
-      "following": { "lessons": 3, "title": "Picking dividend payers" }
+      "exam": null,
+      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "nextKey": "review:2026-12-10",
+      "returning": null,
+      "review": {
+        "afterKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+        "answeredShare": 0,
+        "blockId": null,
+        "canSkip": true,
+        "closes": null,
+        "fullPaper": false,
+        "hold": null,
+        "key": "review:2026-12-10",
+        "kind": "review",
+        "lessonId": null,
+        "minutes": 3,
+        "number": null,
+        "planItemId": null,
+        "practiceKey": null,
+        "questions": 8,
+        "sessionId": null,
+        "status": "todo",
+        "summary": null,
+        "title": null,
+        "wait": null
+      },
+      "stage": {
+        "end": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5301",
+          "state": "todo",
+          "stopKey": "boss:2"
+        },
+        "lessonsDone": 2,
+        "lessonsTotal": 9,
+        "number": 2
+      },
+      "status": "study"
     }
   },
   "reminder-ask": {
@@ -838,7 +896,8 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null
+          "netScore": null,
+          "stage": null
         },
         {
           "kind": "week",
@@ -858,18 +917,14 @@
       ]
     },
     "goalNext": {
-      "exam": null,
-      "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
-      "review": null,
-      "set": {
-        "id": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500f",
+      "block": {
         "kind": "lessons",
         "stops": [
           {
             "answeredShare": 0,
-            "big": false,
             "blockId": null,
             "canSkip": true,
+            "closes": null,
             "fullPaper": false,
             "hold": null,
             "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
@@ -878,6 +933,7 @@
             "minutes": 5,
             "number": null,
             "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5201",
+            "practiceKey": null,
             "questions": null,
             "sessionId": null,
             "status": "todo",
@@ -887,9 +943,9 @@
           },
           {
             "answeredShare": 0,
-            "big": false,
             "blockId": null,
             "canSkip": true,
+            "closes": null,
             "fullPaper": false,
             "hold": null,
             "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
@@ -898,6 +954,7 @@
             "minutes": 6,
             "number": null,
             "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5202",
+            "practiceKey": null,
             "questions": null,
             "sessionId": null,
             "status": "todo",
@@ -907,9 +964,9 @@
           },
           {
             "answeredShare": 0,
-            "big": false,
             "blockId": null,
             "canSkip": true,
+            "closes": null,
             "fullPaper": false,
             "hold": null,
             "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
@@ -918,21 +975,59 @@
             "minutes": 5,
             "number": null,
             "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5203",
+            "practiceKey": null,
             "questions": null,
             "sessionId": null,
             "status": "todo",
             "summary": "A company that earns more than it can use well sends part of it to its owners.",
             "title": "Why companies pay dividends",
             "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "closes": "block",
+            "fullPaper": false,
+            "hold": null,
+            "key": "practice:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "kind": "practice",
+            "lessonId": null,
+            "minutes": null,
+            "number": null,
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5302",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "status": "todo",
+            "summary": null,
+            "title": null,
+            "wait": null
           }
         ],
+        "subject": null,
         "title": "How shares work"
       },
-      "status": "set",
-      "following": { "lessons": 3, "title": "Picking dividend payers" }
+      "exam": null,
+      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+      "returning": null,
+      "review": null,
+      "stage": {
+        "end": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5301",
+          "state": "todo",
+          "stopKey": "boss:2"
+        },
+        "lessonsDone": 0,
+        "lessonsTotal": 9,
+        "number": 2
+      },
+      "status": "study"
     }
   },
-  "set-done": {
+  "block-done": {
     "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a32",
     "brainPower": 30,
     "capsulesOpened": 0,
@@ -962,11 +1057,11 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null
+          "netScore": null,
+          "stage": null
         },
         {
-          "kind": "setDone",
-          "setId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5002",
+          "kind": "block",
           "title": "How shares work",
           "stops": [
             { "kind": "lesson", "status": "done" },
@@ -977,23 +1072,20 @@
           "lessonsDone": 3,
           "brainPower": 86,
           "nextKind": "lesson",
-          "id": "setDone:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a32"
+          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a32",
+          "chapterId": null
         }
       ]
     },
     "goalNext": {
-      "exam": null,
-      "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
-      "review": null,
-      "set": {
-        "id": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500f",
+      "block": {
         "kind": "lessons",
         "stops": [
           {
             "answeredShare": 0,
-            "big": false,
             "blockId": null,
             "canSkip": true,
+            "closes": null,
             "fullPaper": false,
             "hold": null,
             "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
@@ -1002,6 +1094,7 @@
             "minutes": 5,
             "number": null,
             "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5201",
+            "practiceKey": null,
             "questions": null,
             "sessionId": null,
             "status": "todo",
@@ -1011,9 +1104,9 @@
           },
           {
             "answeredShare": 0,
-            "big": false,
             "blockId": null,
             "canSkip": true,
+            "closes": null,
             "fullPaper": false,
             "hold": null,
             "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
@@ -1022,6 +1115,7 @@
             "minutes": 6,
             "number": null,
             "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5202",
+            "practiceKey": null,
             "questions": null,
             "sessionId": null,
             "status": "todo",
@@ -1031,9 +1125,9 @@
           },
           {
             "answeredShare": 0,
-            "big": false,
             "blockId": null,
             "canSkip": true,
+            "closes": null,
             "fullPaper": false,
             "hold": null,
             "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
@@ -1042,21 +1136,59 @@
             "minutes": 5,
             "number": null,
             "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5203",
+            "practiceKey": null,
             "questions": null,
             "sessionId": null,
             "status": "todo",
             "summary": "A company that earns more than it can use well sends part of it to its owners.",
             "title": "Why companies pay dividends",
             "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "closes": "block",
+            "fullPaper": false,
+            "hold": null,
+            "key": "practice:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "kind": "practice",
+            "lessonId": null,
+            "minutes": null,
+            "number": null,
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5302",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "status": "todo",
+            "summary": null,
+            "title": null,
+            "wait": null
           }
         ],
+        "subject": null,
         "title": "How shares work"
       },
-      "status": "set",
-      "following": { "lessons": 3, "title": "Picking dividend payers" }
+      "exam": null,
+      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+      "returning": null,
+      "review": null,
+      "stage": {
+        "end": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5301",
+          "state": "todo",
+          "stopKey": "boss:2"
+        },
+        "lessonsDone": 0,
+        "lessonsTotal": 9,
+        "number": 2
+      },
+      "status": "study"
     }
   },
-  "set-done-skipped-and-known": {
+  "block-done-skipped-and-known": {
     "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a33",
     "brainPower": 30,
     "capsulesOpened": 0,
@@ -1086,11 +1218,11 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null
+          "netScore": null,
+          "stage": null
         },
         {
-          "kind": "setDone",
-          "setId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5002",
+          "kind": "block",
           "title": "How shares work",
           "stops": [
             { "kind": "lesson", "status": "done" },
@@ -1101,11 +1233,27 @@
           "lessonsDone": 2,
           "brainPower": 60,
           "nextKind": "lesson",
-          "id": "setDone:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a33"
+          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a33",
+          "chapterId": null
         }
       ]
     },
-    "goalNext": { "status": "preparing", "writing": true }
+    "goalNext": {
+      "exam": null,
+      "stage": {
+        "end": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5301",
+          "state": "todo",
+          "stopKey": "boss:2"
+        },
+        "lessonsDone": 3,
+        "lessonsTotal": 9,
+        "number": 2
+      },
+      "status": "preparing",
+      "writing": true
+    }
   },
   "next-level": {
     "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a34",
@@ -1137,17 +1285,18 @@
           "brainPower": 30,
           "correct": 2,
           "total": 3,
-          "netScore": null
+          "netScore": null,
+          "stage": null
         },
         {
-          "kind": "setDone",
-          "setId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5002",
+          "kind": "block",
           "title": "How shares work",
           "stops": [{ "kind": "trickster", "status": "done" }],
           "lessonsDone": 0,
           "brainPower": 40,
           "nextKind": null,
-          "id": "setDone:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a34"
+          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a34",
+          "chapterId": null
         },
         {
           "kind": "nextLevel",
@@ -1169,6 +1318,8 @@
       ]
     },
     "goalNext": {
+      "exam": null,
+      "fights": [],
       "offer": {
         "field": {
           "brandSlug": "zoonk",
@@ -1182,7 +1333,64 @@
         "startedGoalId": null,
         "title": "Living on dividends"
       },
+      "returning": null,
       "status": "finished"
+    }
+  },
+  "stage-won-by-practice": {
+    "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a00",
+    "brainPower": 30,
+    "capsulesOpened": 0,
+    "ceremony": null,
+    "certificates": [],
+    "checkpoint": null,
+    "completedMissions": [],
+    "correct": 2,
+    "milestones": [],
+    "missions": [],
+    "netScore": null,
+    "reached": { "energy": null, "level": null },
+    "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
+    "held": null,
+    "topHyperdrive": 0,
+    "total": 3,
+    "finishedChapter": null,
+    "goalId": null,
+    "story": {
+      "version": 1,
+      "completionId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a00",
+      "beats": [
+        {
+          "id": "done:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a00",
+          "kind": "done",
+          "taskKind": "learn",
+          "brainPower": 30,
+          "correct": 2,
+          "total": 3,
+          "netScore": null,
+          "stage": {
+            "before": 3,
+            "end": {
+              "kind": "trickster",
+              "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5301",
+              "state": "todo",
+              "stopKey": "boss:2"
+            },
+            "lessonsDone": 4,
+            "lessonsTotal": 9,
+            "number": 2
+          }
+        },
+        {
+          "brainPower": 320,
+          "by": "practice",
+          "id": "stageWon:practice",
+          "kind": "stageWon",
+          "lessonsDone": 8,
+          "next": null,
+          "number": 6
+        }
+      ]
     }
   }
 }

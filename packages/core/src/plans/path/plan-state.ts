@@ -9,15 +9,6 @@ import { challengeTeamSchema } from "../../library/challenges/challenge-team";
 import { TOOL_CHOICES, TOOL_SYSTEMS } from "../plan-tools-contract";
 import { planDeepeningSchema } from "./deepening-settings";
 
-const PLAN_PHASE_KINDS = [
-  "learn",
-  "foundations",
-  "gaps",
-  "practice",
-  "finalStretch",
-  "afterExam",
-] as const;
-
 export const PRACTICE_BIASES = ["moreExplanation", "balanced", "morePractice"] as const;
 export const DIFFICULTY_BIASES = ["easier", "standard", "harder"] as const;
 export const AREA_STARTS = ["pastBasics", "basics"] as const;
@@ -30,11 +21,6 @@ export type PracticeBias = (typeof PRACTICE_BIASES)[number];
 export type DifficultyBias = (typeof DIFFICULTY_BIASES)[number];
 export type WrittenCadence = (typeof WRITTEN_CADENCES)[number];
 const isoDateSchema = z.iso.date();
-
-const graphPhaseSchema = z.object({
-  milestone: z.string().nullable().default(null),
-  name: z.string(),
-});
 
 /** A graph saved before `round` existed holds it as `phase`. */
 function withRound(skill: unknown): unknown {
@@ -97,7 +83,6 @@ export const planGraphSchema = z.object({
   editionCandidate: z.boolean().optional(),
   extraSkills: z.array(graphSkillSchema).optional(),
   optionSkills: z.array(optionSkillSchema).optional(),
-  phases: z.array(graphPhaseSchema).default([]),
   skills: z.array(graphSkillSchema).default([]),
 });
 
@@ -134,9 +119,6 @@ const planSettingsSchema = z.object({
     )
     .optional(),
   deepenings: z.array(planDeepeningSchema).optional(),
-  deferredMock: z
-    .object({ afterSet: z.int().positive(), day: z.int().positive().nullable() })
-    .optional(),
   difficultyBias: z.enum(DIFFICULTY_BIASES).default("standard"),
   examChoices: z.array(examChoicePickSchema).default([]),
   examSubjects: z.array(z.string()).default([]),
@@ -146,6 +128,8 @@ const planSettingsSchema = z.object({
   fullCourse: z.boolean().default(false),
   lessonRedos: z.array(lessonRedoSchema).optional(),
   mockReplan: z.object({ applied: z.boolean(), mockId: z.string() }).optional(),
+  /** A full mock put off until the stop `afterKey` names is over. */
+  movedMock: z.object({ afterKey: z.string(), day: z.int().positive().nullable() }).optional(),
   noticeDate: isoDateSchema.nullable().default(null),
   pastBasicsAreas: z.array(z.string()).default([]),
   practiceBias: z.enum(PRACTICE_BIASES).default("balanced"),
@@ -164,17 +148,10 @@ const planSettingsSchema = z.object({
   writtenSkillIds: z.array(z.string()).optional(),
 });
 
-const planPhaseSchema = z.object({
-  kind: z.enum(PLAN_PHASE_KINDS).default("learn"),
-  milestone: z.string().nullable().default(null),
-  name: z.string().default(""),
-});
-
 export type PlanGraph = z.infer<typeof planGraphSchema>;
 export type PlanGraphSkill = PlanGraph["skills"][number];
 export type PlanOptionSkill = NonNullable<PlanGraph["optionSkills"]>[number];
 export type PlanSettings = z.infer<typeof planSettingsSchema>;
-export type PlanPhase = z.infer<typeof planPhaseSchema>;
 export type LessonRedo = z.infer<typeof lessonRedoSchema>;
 export type FocusPart = z.infer<typeof focusPartSchema>;
 export type PlanToolChoice = z.infer<typeof toolChoiceSchema>;
@@ -282,7 +259,7 @@ function parseKeepingValid<T>({
 
 export function parsePlanGraph(value: unknown): PlanGraph {
   return parseKeepingValid({
-    fallback: { phases: [], skills: [] },
+    fallback: { skills: [] },
     name: "graph",
     schema: planGraphSchema,
     value,
@@ -294,15 +271,6 @@ export function parsePlanSettings(value: unknown): PlanSettings {
     fallback: planSettingsSchema.parse({}),
     name: "settings",
     schema: planSettingsSchema,
-    value,
-  });
-}
-
-export function parsePlanPhases(value: unknown): PlanPhase[] {
-  return parseKeepingValid({
-    fallback: [],
-    name: "phases",
-    schema: z.array(planPhaseSchema),
     value,
   });
 }

@@ -16,11 +16,11 @@ import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { getPathGoalPreparation } from "../../preparation/get-goal-preparation";
 import { SESSION_NOW, SESSION_TODAY } from "../../sessions/_test-utils/session-goal";
-import { expectSet } from "../../sets/_test-utils/play-stop";
-import { finishedSets } from "../../sets/_test-utils/set-goal";
-import { loadMockPaper } from "../../sets/_utils/long-task-size";
-import { getGoalNext } from "../../sets/get-goal-next";
-import { startStop } from "../../sets/start-stop";
+import { studiedLessonsFixture } from "../../stops/_test-utils/path-goal";
+import { readNext } from "../../stops/_test-utils/play-stop";
+import { loadMockPaper } from "../../stops/_utils/long-task-size";
+import { getGoalNext } from "../../stops/get-goal-next";
+import { startStop } from "../../stops/start-stop";
 import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
 import {
   calibrationFixture,
@@ -95,7 +95,6 @@ async function setup({ objectiveCount = 0, plus = true, shortOnly = false, struc
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Basics" }],
       skills: [
         {
           area: "Control",
@@ -1212,11 +1211,10 @@ describe("written mock sittings", () => {
 
   it("keeps a mixed day a full mock and counts its objective questions separately", async () => {
     const { goal } = await setup();
-    await finishedSets({ count: 5, goalId: goal.id });
-    const read = await getGoalNext({ goalId: goal.id, timeZone: "UTC" });
-    const { set } = expectSet(read.status === "ready" ? read.next : undefined);
+    await studiedLessonsFixture({ count: 15, goalId: goal.id });
+    const { block } = await readNext(goal.id);
 
-    expect(set.stops).toMatchObject([
+    expect(block.stops).toMatchObject([
       {
         kind: "mock",
         minutes: 510,
@@ -1229,12 +1227,10 @@ describe("written mock sittings", () => {
 
   it("resumes the planned paper after a different practice request", async () => {
     const { goal } = await setup({ shortOnly: true });
-    await finishedSets({ count: 5, goalId: goal.id });
+    await studiedLessonsFixture({ count: 15, goalId: goal.id });
     const input = { goalId: goal.id, timeZone: "UTC" };
-    const read = await getGoalNext(input);
-    const { set } = expectSet(read.status === "ready" ? read.next : undefined);
 
-    await expect(startStop({ ...input, setId: set.id, stopKey: "mock" })).resolves.toMatchObject({
+    await expect(startStop({ ...input, stopKey: "mock:15" })).resolves.toMatchObject({
       status: "writingNeeded",
     });
 
@@ -1251,16 +1247,14 @@ describe("written mock sittings", () => {
     });
 
     await expect(getGoalNext(input)).resolves.toMatchObject({
-      next: { set: { stops: [{ paper: { requested: true }, status: "todo" }] } },
+      next: { block: { stops: [{ paper: { requested: true }, status: "todo" }] } },
     });
   });
 
   it("keeps one request across starts and reloads while the written paper is being prepared", async () => {
     const { goal, user } = await setup({ shortOnly: true, structure: writtenOnly() });
-    await finishedSets({ count: 5, goalId: goal.id });
-    const read = await getGoalNext({ goalId: goal.id, timeZone: "UTC" });
-    const { set } = expectSet(read.status === "ready" ? read.next : undefined);
-    const input = { goalId: goal.id, setId: set.id, stopKey: "mock", timeZone: "UTC" };
+    await studiedLessonsFixture({ count: 15, goalId: goal.id });
+    const input = { goalId: goal.id, stopKey: "mock:15", timeZone: "UTC" };
 
     await expect(startStop(input)).resolves.toMatchObject({
       status: "writingNeeded",
@@ -1273,7 +1267,7 @@ describe("written mock sittings", () => {
     });
 
     await expect(getGoalNext({ goalId: goal.id, timeZone: "UTC" })).resolves.toMatchObject({
-      next: { set: { stops: [{ paper: { requested: true }, status: "todo" }] } },
+      next: { block: { stops: [{ paper: { requested: true }, status: "todo" }] } },
     });
 
     await expect(
@@ -1291,18 +1285,17 @@ describe("written mock sittings", () => {
     });
 
     await expect(getGoalNext({ goalId: goal.id, timeZone: "UTC" })).resolves.toMatchObject({
-      next: { set: { stops: [{ paper: { requested: false }, status: "todo" }] } },
+      next: { block: { stops: [{ paper: { requested: false }, status: "todo" }] } },
     });
   });
 
   it("admits a mock stop's essays after the day's extra writing is used", async () => {
     const { goal, user } = await setup({ structure: writtenOnly() });
 
-    await finishedSets({ count: 5, goalId: goal.id });
-    const read = await getGoalNext({ goalId: goal.id, timeZone: "UTC" });
-    const { set } = expectSet(read.status === "ready" ? read.next : undefined);
+    await studiedLessonsFixture({ count: 15, goalId: goal.id });
+    const { block } = await readNext(goal.id);
 
-    expect(set.stops).toMatchObject([
+    expect(block.stops).toMatchObject([
       {
         kind: "mock",
         minutes: 210,
@@ -1315,7 +1308,7 @@ describe("written mock sittings", () => {
     await useExtraWriting(user.id);
 
     await expect(
-      startStop({ goalId: goal.id, setId: set.id, stopKey: "mock", timeZone: "UTC" }),
+      startStop({ goalId: goal.id, stopKey: "mock:15", timeZone: "UTC" }),
     ).resolves.toMatchObject({ opening: { kind: "mock" }, status: "started" });
 
     const mock = await prisma.mockExam.findFirstOrThrow({ where: { goalId: goal.id } });

@@ -66,8 +66,8 @@ type PlanScopeItem = {
   /** On a goal that asks one narrow question: what the lesson settles in it. */
   goalConnection?: string;
   /**
-   * `lesson`, `practice` (questions on what the set taught), `trickster` (the Trickster's fight),
-   * `call` (a language goal's phase call), `mock`, `essay`, `test` (every topic, where the plan has
+   * `lesson`, `practice` (questions on the lessons it closes), `trickster` (the Trickster's fight
+   * that ends a stage), `call` (a language unit's call), `mock`, `essay`, `test` (every topic, where the plan has
    * no mocks) or `review` (the day's review).
    */
   kind: string;
@@ -107,8 +107,8 @@ export type ExamFactsContext = {
 };
 
 export type PlanScopeContext = {
-  /** The current phase's challenge while it's still ahead. `locked` when starting it needs Plus. */
-  challenges: { link: TutorLink | null; locked: boolean }[];
+  /** The current stage's fight or call while it's still ahead. */
+  challenges: { link: TutorLink | null }[];
   /** Null when the plan isn't built from a course. */
   course: CourseOutline | null;
   /** Null for other goals and exams without a stored notice. */
@@ -154,7 +154,7 @@ export type PlanScopeContext = {
    * on every topic.
    */
   mocksInPlan?: boolean;
-  phase: {
+  stage: {
     chapters: {
       lessonsDone: number;
       lessonsKnown?: number;
@@ -164,9 +164,7 @@ export type PlanScopeContext = {
     }[];
     chaptersDone: number;
     chaptersLater: number;
-    index: number;
-    kind: string;
-    name: string;
+    number: number;
   } | null;
   /**
    * Asked from a lesson of a goal that asks one narrow question: what that lesson settles in it.

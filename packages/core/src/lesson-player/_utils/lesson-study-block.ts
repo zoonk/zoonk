@@ -1,5 +1,5 @@
 import "server-only";
-import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
+import { AnyNull, type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { loadNextLevelOffer } from "../../goals/next-level-offer";
 import { awardMilestones } from "../../milestones/award-milestones";
@@ -36,6 +36,10 @@ export function isAskedRedoRun(run: Pick<LearningEvent, "contentIds">): boolean 
   return getString(run.contentIds, "askedRedoBlockId") !== null;
 }
 
+const STOP_BLOCK_WHERE = ["planItemId", "returning"].map((field) => ({
+  payload: { not: AnyNull, path: [field] },
+}));
+
 /** Caller must hold the learner's progress lock. */
 export async function lockRunBlock({
   lessonId,
@@ -68,7 +72,7 @@ export async function lockRunBlock({
       : await tx.studySessionBlock.findFirst({
           include,
           orderBy: { startedAt: "desc" },
-          where: { ...lesson, stop: { set: { finishedAt: null }, status: "todo" } },
+          where: { ...lesson, OR: STOP_BLOCK_WHERE },
         });
 
   const found =
@@ -80,11 +84,7 @@ export async function lockRunBlock({
         ...lesson,
         ...(askedRedoBlockId
           ? { id: askedRedoBlockId, payload: { equals: "asked", path: ["returning"] } }
-          : {
-              ...(studySessionId && { sessionId: studySessionId }),
-              ...owner,
-              ...(!bound && { stop: null }),
-            }),
+          : { ...(studySessionId && { sessionId: studySessionId }), ...owner }),
       },
     }));
 
@@ -276,7 +276,6 @@ export async function withStudyBlock({
     story:
       stored ??
       basicStory({
-        chapter: finishedChapter,
         completionId: runId,
         opening: doneBeat({
           brainPower: completion.brainPower,

@@ -27,11 +27,7 @@ const LONG = lessonsOf(
 
 describe(groupCompletedLessons, () => {
   it("counts each group, the one with the most lessons first, and keys every lesson", () => {
-    const grouped = groupCompletedLessons({
-      goalKind: "exam",
-      groups: { kind: "subjects", names },
-      lessons: LONG,
-    });
+    const grouped = groupCompletedLessons({ goalKind: "exam", groups: names, lessons: LONG });
 
     expect(grouped.filter).toStrictEqual({
       groups: [
@@ -54,11 +50,7 @@ describe(groupCompletedLessons, () => {
   it("uses the group a lesson's first skill in the plan belongs to", () => {
     const lessons = [{ skillIds: ["outside-the-plan", "history", "math-1"] }, ...LONG];
 
-    const grouped = groupCompletedLessons({
-      goalKind: "exam",
-      groups: { kind: "subjects", names },
-      lessons,
-    });
+    const grouped = groupCompletedLessons({ goalKind: "exam", groups: names, lessons });
 
     expect(grouped.keys[0]).toBe("history");
   });

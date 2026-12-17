@@ -87,7 +87,7 @@ async function switchGoalsMidAnswer() {
 
 async function goalWithEmptyPlan(userId: string) {
   const goal = await goalFixture({ title: "Get a UX job", userId });
-  await planFixture({ goalId: goal.id, graph: { phases: [], skills: [] } });
+  await planFixture({ goalId: goal.id, graph: { skills: [] } });
   return goal;
 }
 
@@ -216,7 +216,6 @@ describe("the buddy on a screen inside a goal", () => {
     await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [],
         skills: [
           { goalConnection: sentence, lessons: 1, name: skill.name, round: 0, skillId: skill.id },
         ],

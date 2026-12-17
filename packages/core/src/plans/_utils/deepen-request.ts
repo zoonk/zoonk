@@ -63,14 +63,13 @@ export async function getPlanEditLesson({
     return undefined;
   }
 
-  const graph = context.state.graph;
   const placed = context.items.find((item) => item.lessonId === lessonId);
   const skill = getDeepenSkill({ anchor, context, preferred: stepSkillId ?? placed?.skillId });
 
   return (
     skill && {
       anchor,
-      area: getSkillArea({ graph, skill }),
+      area: getSkillArea(skill),
       finished: placed?.status !== "todo" && (placed?.status === "done" || finished.has(anchor.id)),
       skill,
       stepTopic,
@@ -161,7 +160,7 @@ export async function matchPlannedTopic({
     if (anchor && skill) {
       return {
         anchor,
-        area: getSkillArea({ graph: context.state.graph, skill }),
+        area: getSkillArea(skill),
         finished: item.status === "done",
         skill,
         stepTopic: null,

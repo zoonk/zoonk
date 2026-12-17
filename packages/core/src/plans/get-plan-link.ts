@@ -9,14 +9,8 @@ import {
   keepPublicGraph,
   loadLinkedPlan,
 } from "./_utils/linked-plan";
-import { type PlanGraph, parsePlanGraph } from "./path/plan-state";
+import { parsePlanGraph } from "./path/plan-state";
 import { type PathLinkOutline } from "./plan-link-contract";
-
-function countLessons({ graph, round }: { graph: PlanGraph; round?: number }): number {
-  return graph.skills
-    .filter((skill) => round === undefined || skill.round === round)
-    .reduce((total, skill) => total + skill.lessons, 0);
-}
 
 /** Anyone with the link reads the subject and the plan's shape; `owner` is set only for its owner. */
 async function readLink(planId: string) {
@@ -45,15 +39,11 @@ async function readLink(planId: string) {
       estimatedMinutes: size?.estimatedMinutes ?? null,
       goalKind: plan.goal.kind,
       language: plan.goal.language,
-      lessons: size?.lessonCount ?? countLessons({ graph }),
-      phases: graph.phases.map((phase, index) => ({
-        lessons: countLessons({ graph, round: index }),
-        milestone: phase.milestone,
-        name: phase.name,
-      })),
+      lessons: size?.lessonCount ?? graph.skills.reduce((total, skill) => total + skill.lessons, 0),
       skillCount: graph.skills.length,
       subject,
       targetLanguage: plan.goal.targetLanguage,
+      topics: graph.skills.map(({ lessons, name }) => ({ lessons, name })),
     },
     owner: isOwner ? { goalId: plan.goal.id } : null,
     status: "ready" as const,

@@ -7,18 +7,18 @@ import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { LEARNING_DAY_WHERE } from "../../progress/progress-metrics";
-import { loadGoalNext } from "../../sets/_utils/load-goal-next";
-import { type GoalNext } from "../../sets/set-contract";
+import { loadGoalNext } from "../../stops/_utils/goal-agenda";
+import { type GoalNext } from "../../stops/goal-next-contract";
 import { type GoalWithNext } from "../reminder-message";
 
 const RECENT_STUDY_MS = 1_800_000;
 
 function toGoalWithNext({ goal, next }: { goal: Goal; next: GoalNext | null }): GoalWithNext[] {
-  if (next?.status !== "set") {
+  if (next?.status !== "study") {
     return [];
   }
 
-  const stops = [...next.set.stops, ...(next.review ? [next.review] : [])];
+  const stops = [...next.block.stops, ...(next.review ? [next.review] : [])];
   const stop = stops.find(({ key }) => key === next.nextKey);
 
   if (!stop) {

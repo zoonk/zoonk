@@ -24,9 +24,7 @@ export function planWritingScope({
   const keepsArea = keptWritingArea(skippedAreas);
 
   const keptSkills = new Set(
-    graph.skills
-      .filter((skill) => keepsArea(getSkillArea({ graph, skill })))
-      .map(({ skillId }) => skillId),
+    graph.skills.filter((skill) => keepsArea(getSkillArea(skill))).map(({ skillId }) => skillId),
   );
 
   function keepsTask(task: Task) {

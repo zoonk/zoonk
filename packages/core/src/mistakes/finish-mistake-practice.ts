@@ -13,7 +13,7 @@ import { finishStudyBlockFor } from "../sessions/finish-study-block";
 import { loadMissionMoment } from "../sessions/missions/mission-moment";
 import { settleLearnerMissions } from "../sessions/missions/settle-learner-missions";
 import { type ProgressCelebration } from "../sessions/progress-celebration";
-import { type GoalNext } from "../sets/set-contract";
+import { type GoalNext } from "../stops/goal-next-contract";
 import { getSession } from "../users/get-session";
 import { findPracticeMock, mockMistakeWhere } from "./_utils/mock-practice";
 import { findPracticeBlock, markUncheckedBlockMistakes } from "./_utils/practice-block";

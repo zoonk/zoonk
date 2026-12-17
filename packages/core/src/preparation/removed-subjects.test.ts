@@ -14,13 +14,13 @@ import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
 import { getPathGoalPreparation } from "./get-goal-preparation";
 
 describe("preparation after taking a subject out", () => {
-  it.each(["direct", "expanded", "merged", "phaseArea"])(
+  it.each(["direct", "expanded", "merged"])(
     "drops removed skills (%s) but keeps subjects still tested",
     async (source) => {
       const user = await userFixture();
 
       const { goal, plan, planItems, skills } = await learnerGoalFixture({
-        phases: [1, 1, 1, 1, 1],
+        rounds: [1, 1, 1, 1, 1],
         userId: user.id,
       });
 
@@ -42,10 +42,9 @@ describe("preparation after taking a subject out", () => {
         prisma.plan.update({
           data: {
             graph: {
-              phases: subjects.map((name) => ({ name })),
               skills: [
                 ...skills.map((skill, round) => ({
-                  area: source === "phaseArea" && round === 0 ? undefined : subjects[round],
+                  area: subjects[round],
                   lessons: 1,
                   name: skill.name,
                   round,

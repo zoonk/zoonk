@@ -21,7 +21,6 @@ async function saveExamGraph(placed: readonly { courseId: string; skillId: strin
       ...provenance,
       examBlueprintId: blueprint.id,
       graph: {
-        phases: [{ milestone: "Base", name: "Base" }],
         skills: placed.map(({ courseId, skillId }) => ({
           area: "Conhecimentos específicos",
           courseIds: [courseId],

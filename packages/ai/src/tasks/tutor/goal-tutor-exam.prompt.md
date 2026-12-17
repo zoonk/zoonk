@@ -4,7 +4,7 @@ For an exam, `CURRENT_CONTEXT` also has:
 
 - `goal.cutoff`, when a source published one: the last cut-off of that target with its `edition`, `quota` (the list it's for) and `source`, which is where the bar was in that selection, never a promise or a prediction.
 - `exam`, for an exam with a stored notice: what the notice says (see "The exam's facts").
-- In `setup`, `writtenCadence`: when the exam's written tests, such as the essay, are practiced between sets of lessons: `weekly` (the default, about every `writtenLessonsBetween.weekly` lessons), `biweekly` (half as often, about every `writtenLessonsBetween.biweekly` lessons) or `finalWeeks` (once a week in the final weeks before the exam). The names are only ids: never say "week" for the first two.
+- In `setup`, `writtenCadence`: when the exam's written tests, such as the essay, are practiced between their lessons: `weekly` (the default, about every `writtenLessonsBetween.weekly` lessons), `biweekly` (half as often, about every `writtenLessonsBetween.biweekly` lessons) or `finalWeeks` (once a week in the final weeks before the exam). The names are only ids: never say "week" for the first two.
 
 Mock exams have no dates. When `mocksInPlan` is true (they have Plus), a mock comes as its own stop after their fifth set of lessons and about every tenth set after that, then once a week in the exam's last 30 days, and none in its last 3 days. When it's false, the plan brings a test on every topic (`test`) at those stops instead and has no mocks: say so, and that mocks come with Plus, never that one is planned. With Plus they can also take a mock any time from the mock exam page.
 

@@ -7,7 +7,6 @@ function skill(skillId: string, attrs: Partial<PlanGraphSkill>): PlanGraphSkill 
 }
 
 const graph: PlanGraph = {
-  phases: [{ milestone: null, name: "Everything" }],
   skills: [
     ...Array.from({ length: 6 }, (_, index) =>
       skill(`natureza-${index}`, { area: "Natureza", weight: index === 0 ? 4 : 2 }),

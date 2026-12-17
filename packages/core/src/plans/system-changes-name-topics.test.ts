@@ -60,7 +60,7 @@ async function setup({
     }),
   });
 
-  const library = await planLibraryFixture({ phases: ["Basics", "Further"], skills: SKILLS });
+  const library = await planLibraryFixture({ rounds: ["Basics", "Further"], skills: SKILLS });
 
   await prisma.lesson.updateMany({
     data: { estimatedMinutes: lessonMinutes },

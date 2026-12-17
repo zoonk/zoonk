@@ -30,7 +30,6 @@ const provenance = { generatedAt: new Date(), model: "test", promptVersion: "tes
 
 function toPlanGraph(placed: readonly { course: Course; lessons?: number; skill: Skill }[]) {
   return {
-    phases: [{ milestone: "Base", name: "Base" }],
     skills: placed.map(({ course, lessons = 4, skill }) => ({
       area: "Direito Constitucional",
       courseIds: [course.id],

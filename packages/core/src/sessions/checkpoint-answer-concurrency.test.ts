@@ -41,14 +41,7 @@ async function setup(kind: "checkpoint" | "practice" = "checkpoint") {
     payload: toBlockPayload({
       checkpoint:
         kind === "checkpoint"
-          ? {
-              kind: "boss",
-              mock: false,
-              passMark: 1,
-              phase: 0,
-              rematch: false,
-              timeLimitMinutes: null,
-            }
+          ? { kind: "boss", mock: false, passMark: 1, rematch: false, timeLimitMinutes: null }
           : null,
       itemIds: [item.id],
     }),

@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { owePlanStartLessons } from "../follow-ups/owe-goal-lessons";
 import { isPlanReady } from "./_utils/apply-plan-change";
 import { listChangeTopics } from "./_utils/living-plan-change";
 import { parsePlanChangePayload, toPlanChangePayload } from "./_utils/plan-change-payload";
@@ -7,14 +8,12 @@ import { loadPlanAtToken } from "./_utils/plan-token";
 import { countLessons } from "./_utils/stand-in-lessons";
 import { commitPath } from "./path/commit-path";
 import { computePath } from "./path/compute-path";
-import { type OnPathLessonStates } from "./path/open-lesson-states";
 import { withPlanRetry } from "./plan-conflict";
 
 export async function announceTestedOutItems({
   extraWrites,
   goalId,
   now,
-  onLessonStates,
   planItemIds,
   testedOutAt,
   timeZone,
@@ -26,7 +25,6 @@ export async function announceTestedOutItems({
   ) => Promise<unknown>;
   goalId: string;
   now: Date;
-  onLessonStates?: OnPathLessonStates;
   planItemIds: readonly string[];
   /** A resumed submission only announces item transitions it still owns. */
   testedOutAt?: Date;
@@ -97,7 +95,7 @@ export async function announceTestedOutItems({
       },
       computed,
       context,
-      onLessonStates,
+      extraWrites: (tx) => owePlanStartLessons({ db: tx, goalId, userId: context.goal.userId }),
     });
 
     return { changeId, lessonsSkipped, planVersion };

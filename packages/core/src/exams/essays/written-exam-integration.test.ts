@@ -61,7 +61,6 @@ async function setup(structure = CGU) {
   });
 
   const graph = {
-    phases: [{ milestone: null, name: "Basics" }],
     skills: [
       {
         area: "Writing",

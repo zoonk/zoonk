@@ -32,7 +32,7 @@ const tutorLinkSchema = z
   .nullable();
 
 const planScopeSnapshotSchema = z.object({
-  challenges: z.array(z.object({ link: tutorLinkSchema, locked: z.boolean() })),
+  challenges: z.array(z.object({ link: tutorLinkSchema })),
   course: courseOutlineSchema.nullable(),
   exam: z
     .object({
@@ -88,16 +88,6 @@ const planScopeSnapshotSchema = z.object({
     }),
   ),
   mocksInPlan: z.boolean().optional(),
-  phase: z
-    .object({
-      chapters: z.array(chapterSnapshotSchema),
-      chaptersDone: z.number().int(),
-      chaptersLater: z.number().int(),
-      index: z.number(),
-      kind: z.string(),
-      name: z.string(),
-    })
-    .nullable(),
   // Missing privacy marks must default to private.
   privateContent: z.boolean().default(true),
   scope: z.object({ kind: z.literal("plan") }),
@@ -122,6 +112,15 @@ const planScopeSnapshotSchema = z.object({
       writtenLessonsBetween: z.object({ biweekly: z.number(), weekly: z.number() }).optional(),
     })
     .nullable(),
+  stage: z
+    .object({
+      chapters: z.array(chapterSnapshotSchema),
+      chaptersDone: z.number().int(),
+      chaptersLater: z.number().int(),
+      number: z.number().int(),
+    })
+    .nullable()
+    .default(null),
   today: z
     .object({
       date: z.string(),

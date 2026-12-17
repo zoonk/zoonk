@@ -98,7 +98,6 @@ async function addTestedOutStandIns({
       completedAt: testOut.completedAt,
       kind: "lesson" as const,
       lessons: standIns.get(skill.skillId) ?? null,
-      phase: skill.round,
       planId: plan.id,
       position: lastPosition + 1 + index,
       skillId: skill.skillId,
@@ -143,10 +142,6 @@ export async function pathSeededGoal({ goalId, now }: { goalId: string; now: Dat
   await saveSeededPath({ goalId, now });
 }
 
-/**
- * Lays the seeded goal's path out from what it holds now. Once its sets are written, this saves
- * the path as the learner's next start would, around the set they're in.
- */
 export async function saveSeededPath({ goalId, now }: { goalId: string; now: Date }) {
   const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
   const context = await loadPlanContext({ goal, now });

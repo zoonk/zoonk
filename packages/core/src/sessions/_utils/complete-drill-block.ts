@@ -5,7 +5,7 @@ import { oweBlockCompletion } from "../settle-owed-session-day";
 import { type StoryFacts } from "../story-facts";
 import { pausedBlockTiming } from "./block-timing";
 
-/** `brainPower` is what the drill's run credited, kept on the block for its set's total. */
+/** `brainPower` is what the drill's run credited, kept on the block. */
 export async function completeDrillBlock(
   tx: TransactionClient,
   {

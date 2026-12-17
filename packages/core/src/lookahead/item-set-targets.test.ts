@@ -52,10 +52,6 @@ async function examGoal() {
   await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [
-        { milestone: null, name: "Foundations" },
-        { milestone: null, name: "Exam practice" },
-      ],
       skills: skills.map((skill, index) => ({
         area: layout[index]?.area ?? null,
         lessons: 1,

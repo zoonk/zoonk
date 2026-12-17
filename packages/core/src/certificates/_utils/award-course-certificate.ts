@@ -7,8 +7,9 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { countLessons } from "../../plans/_utils/stand-in-lessons";
 import { getWorkProgress, isWorkFinished } from "../../plans/_utils/work-progress";
-import { LEARN_KINDS, PHASE_WORK_KINDS } from "../../plans/path/plan-item-rules";
-import { parsePlanPhases } from "../../plans/path/plan-state";
+import { getAreasOf } from "../../plans/path/graph-areas";
+import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
+import { parsePlanGraph } from "../../plans/path/plan-state";
 import { type CourseCertificateDetails } from "../certificate-contract";
 import { createCertificateCode } from "./certificate-code";
 import { COURSE_GOALS, type CertificateUnit } from "./certificate-units";
@@ -78,11 +79,8 @@ function listTopics({
     return unit.chapterIds.flatMap((id) => chapters.get(id)?.title ?? []);
   }
 
-  const phases = new Set(unit.items.map((item) => item.phase));
-
-  return parsePlanPhases(plan.phases).flatMap((phase, index) =>
-    phases.has(index) ? phase.name : [],
-  );
+  const skillIds = new Set(unit.items.flatMap((item) => item.skillId ?? []));
+  return [...getAreasOf({ graph: parsePlanGraph(plan.graph), skillIds })].filter(Boolean);
 }
 
 function buildDetails({
@@ -176,106 +174,89 @@ export function loadCertificatePlan(
 }
 
 /**
- * The plans where a closed phase holds a level the learner doesn't hold yet, which a lesson from
- * another phase may still finish: a teaching item in that level's chapter, or a chapterless stand-in
- * while any level is unheld. The units decide whether one did.
+ * Of these plans, the ones a certificate may be due in: every lesson of the plan, or of a course
+ * level the learner doesn't hold yet, is studied or known. A tested-out skill without a chapter may
+ * count in any level. The units decide whether one is due, so a plan where none can be is skipped
+ * before its scope is read.
  */
-async function findPlansWithUnheldClosedLevels(
+async function listPlansWithUnitsOver(
   tx: TransactionClient,
-  closed: readonly { phase: number; planId: string }[],
+  planIds: readonly string[],
 ): Promise<string[]> {
-  if (closed.length === 0) {
-    return [];
-  }
-
   const rows = await tx.$queryRaw<{ planId: string }[]>`
-    SELECT DISTINCT item.plan_id AS "planId"
-    FROM unnest(
-      ${closed.map((row) => row.planId)}::uuid[],
-      ${closed.map((row) => row.phase)}::int[]
-    ) AS closed_phase(plan_id, phase)
-    JOIN plan_items item ON item.plan_id = closed_phase.plan_id AND item.phase = closed_phase.phase
-    JOIN plans plan ON plan.id = item.plan_id
-    JOIN goals goal ON goal.id = plan.goal_id
-    JOIN courses course ON course.id = goal.primary_course_id
-    LEFT JOIN library_lessons lesson ON lesson.id = item.lesson_id
-    LEFT JOIN course_chapters at_level
-      ON at_level.course_id = course.id
-      AND at_level.chapter_id = COALESCE(item.chapter_id, lesson.home_chapter_id)
-    WHERE item.kind::text = ANY(${[...LEARN_KINDS]}::text[])
-      AND goal.kind::text = ANY(${[...COURSE_GOALS]}::text[])
-      AND course.format = 'core' AND course.visibility = 'public'
-      AND EXISTS (
-        SELECT 1 FROM unnest(${Object.values(COURSE_LEVELS)}::text[]) AS levels(level)
-        WHERE (
-            at_level.level::text = levels.level
-            OR (item.lesson_id IS NULL AND item.chapter_id IS NULL)
-          )
-          AND NOT EXISTS (
-            SELECT 1 FROM certificates
-            WHERE user_id = goal.user_id AND kind = 'course'
-              AND key = course.id::text || ':' || levels.level
-          )
+    WITH lessons AS (
+      SELECT item.plan_id, goal.user_id, course.id AS course_id, at_level.level::text AS level,
+        item.status IN ('done', 'tested_out') AS over,
+        item.lesson_id IS NULL AND item.chapter_id IS NULL AS stand_in
+      FROM plan_items item
+      JOIN plans plan ON plan.id = item.plan_id
+      JOIN goals goal ON goal.id = plan.goal_id
+      LEFT JOIN courses course
+        ON course.id = goal.primary_course_id
+        AND course.format = 'core' AND course.visibility = 'public'
+      LEFT JOIN library_lessons lesson ON lesson.id = item.lesson_id
+      LEFT JOIN course_chapters at_level
+        ON at_level.course_id = course.id
+        AND at_level.chapter_id = COALESCE(item.chapter_id, lesson.home_chapter_id)
+      WHERE item.plan_id = ANY(${[...planIds]}::uuid[])
+        AND item.kind::text = ANY(${[...LEARN_KINDS]}::text[])
+        AND goal.kind::text = ANY(${[...COURSE_GOALS]}::text[])
+    )
+    SELECT plan_id AS "planId" FROM lessons GROUP BY plan_id HAVING bool_and(over)
+    UNION
+    SELECT plan_id FROM lessons WHERE level IS NOT NULL
+    GROUP BY plan_id, user_id, course_id, level
+    HAVING bool_and(over) AND NOT EXISTS (
+      SELECT 1 FROM certificates held
+      WHERE held.user_id = lessons.user_id AND held.kind = 'course'
+        AND held.key = lessons.course_id::text || ':' || lessons.level
+    )
+    UNION
+    SELECT known.plan_id
+    FROM lessons known
+    CROSS JOIN unnest(${Object.values(COURSE_LEVELS)}::text[]) AS levels(level)
+    WHERE known.stand_in AND known.over AND known.course_id IS NOT NULL
+      AND NOT EXISTS (
+        SELECT 1 FROM lessons left_at
+        WHERE left_at.plan_id = known.plan_id AND left_at.level = levels.level AND NOT left_at.over
+      )
+      AND NOT EXISTS (
+        SELECT 1 FROM certificates held
+        WHERE held.user_id = known.user_id AND held.kind = 'course'
+          AND held.key = known.course_id::text || ':' || levels.level
       )`;
 
   return rows.map((row) => row.planId);
 }
 
-/**
- * A unit finishes with its own phase's last work, or with a lesson from another phase once one of
- * its phases closed, so a plan where neither can happen is skipped before its scope is read.
- */
 export async function awardCourseCertificates(
   tx: TransactionClient,
   {
     attributableIds = [],
     finished,
   }: {
-    finished: readonly Pick<PlanItem, "kind" | "phase" | "planId">[];
+    finished: readonly Pick<PlanItem, "kind" | "planId">[];
     attributableIds?: readonly string[];
   },
 ): Promise<string[]> {
-  const work = finished.filter((item) => PHASE_WORK_KINDS.has(item.kind));
-
-  if (work.length === 0) {
-    return [];
-  }
-
-  const progress = await tx.planItem.groupBy({
-    by: ["planId", "phase", "status"],
-    where: {
-      kind: { in: [...PHASE_WORK_KINDS] },
-      planId: { in: [...new Set(work.map((item) => item.planId))] },
-    },
-  });
-
-  const left = new Set(
-    progress.flatMap((row) => (row.status === "todo" ? `${row.planId}:${row.phase}` : [])),
-  );
-
-  const closed = progress.filter((row) => !left.has(`${row.planId}:${row.phase}`));
-  const isClosed = (item: (typeof work)[number]) => !left.has(`${item.planId}:${item.phase}`);
-  const finishing = new Set(work.flatMap((item) => (isClosed(item) ? item.planId : [])));
-
-  const crossing = new Set(
-    work.flatMap((item) =>
-      item.kind === "lesson" && !finishing.has(item.planId) ? item.planId : [],
+  const planIds = new Set(
+    finished.flatMap((item) =>
+      LEARN_KINDS.has(item.kind) || item.kind === "boss" ? [item.planId] : [],
     ),
   );
 
-  const later = await findPlansWithUnheldClosedLevels(
-    tx,
-    closed.filter((row) => crossing.has(row.planId)),
-  );
+  if (planIds.size === 0) {
+    return [];
+  }
 
   const codes: string[] = [];
   const attributable = new Set(attributableIds);
 
-  for (const planId of new Set([...finishing, ...later])) {
+  for (const planId of await listPlansWithUnitsOver(tx, [...planIds])) {
     // oxlint-disable-next-line no-await-in-loop -- An interactive transaction uses one Postgres connection.
     const plan = await loadCertificatePlan(tx, { id: planId });
 
-    if (plan && COURSE_GOALS.has(plan.goal.kind)) {
+    if (plan) {
       // oxlint-disable-next-line no-await-in-loop -- An interactive transaction uses one Postgres connection.
       const { certificateCodes } = await writeFinishedUnits(tx, { goal: plan.goal, plan });
 

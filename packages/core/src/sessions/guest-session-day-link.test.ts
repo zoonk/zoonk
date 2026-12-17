@@ -22,10 +22,9 @@ import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import * as milestoneAwards from "../milestones/award-milestones";
 import * as blockCompletion from "./_utils/block-completion";
 import { toBlockPayload } from "./block-payload";
-import { BRAIN_POWER_BONUS } from "./brain-power";
 import { finishStudyBlock } from "./finish-study-block";
 
-async function readyToFinish(userId: string, kind: "boss" | "weekly" = "weekly") {
+async function readyToFinish(userId: string) {
   const [skill, goal] = await Promise.all([skillFixture(), goalFixture({ userId })]);
 
   const [session, item, plan] = await Promise.all([
@@ -44,10 +43,7 @@ async function readyToFinish(userId: string, kind: "boss" | "weekly" = "weekly")
     planFixture({ goalId: goal.id, graph: { skills: plannedSkills([skill]) } }),
   ]);
 
-  const planItem = await planItemFixture({
-    kind: kind === "boss" ? "boss" : "checkpoint",
-    planId: plan.id,
-  });
+  const planItem = await planItemFixture({ kind: "boss", planId: plan.id });
 
   const planItemId = planItem.id;
 
@@ -56,10 +52,9 @@ async function readyToFinish(userId: string, kind: "boss" | "weekly" = "weekly")
       kind: "checkpoint",
       payload: toBlockPayload({
         checkpoint: {
-          kind,
+          kind: "boss",
           mock: false,
           passMark: 1,
-          phase: null,
           rematch: false,
           timeLimitMinutes: null,
         },
@@ -137,7 +132,7 @@ describe("block completion during guest linking", () => {
       signInAsGuest(),
     ]);
 
-    const { block, ledger, session } = await readyToFinish(guest.guestId);
+    const { block, ledger, planItemId, session } = await readyToFinish(guest.guestId);
     mockGuestSession(guest.guestId);
 
     const finish = () =>
@@ -230,7 +225,7 @@ describe("block completion during guest linking", () => {
 
     await expect(
       prisma.milestone.findMany({ where: { userId: account.userId } }),
-    ).resolves.toStrictEqual([]);
+    ).resolves.toMatchObject([{ key: `trapHunter:${planItemId}`, kind: "badge" }]);
 
     await expect(
       prisma.studySession.findUniqueOrThrow({ where: { id: session.id } }),
@@ -277,88 +272,83 @@ describe("block completion during guest linking", () => {
     const milestones = await prisma.milestone.findMany({ where: { userId: account.userId } });
 
     expect(milestones.map((row) => `${row.kind}:${row.key}`).toSorted()).toStrictEqual([
-      "glasses:aviator",
+      `badge:trapHunter:${planItemId}`,
+      "glasses:star",
     ]);
 
     expect(milestones.every((row) => row.shownAt === null)).toBe(true);
   });
 
-  it.each(["boss"] as const)(
-    "recovers an interrupted %s milestone stage from the original rewards after later progress",
-    async (kind) => {
-      const guest = await signInAsGuest();
-      const { block, planItemId, session } = await readyToFinish(guest.guestId, kind);
-      mockGuestSession(guest.guestId);
+  it("recovers an interrupted fight's milestones from the original rewards after later progress", async () => {
+    const guest = await signInAsGuest();
+    const { block, planItemId, session } = await readyToFinish(guest.guestId);
+    mockGuestSession(guest.guestId);
 
-      await prisma.userProgress.update({
-        data: {
-          totalBrainPower:
-            kind === "boss" ? 7400n : BigInt(7475 - BRAIN_POWER_BONUS.weeklyChallenge - 2),
-        },
-        where: { userId: guest.guestId },
-      });
+    await prisma.userProgress.update({
+      data: { totalBrainPower: 7400n },
+      where: { userId: guest.guestId },
+    });
 
-      const finish = () =>
-        finishStudyBlock({ blockId: block.id, input: { timeZone: "UTC" }, sessionId: session.id });
+    const finish = () =>
+      finishStudyBlock({ blockId: block.id, input: { timeZone: "UTC" }, sessionId: session.id });
 
-      const failedAward = vi
-        .spyOn(milestoneAwards, "awardMilestones")
-        .mockRejectedValueOnce(new Error("Milestone write interrupted"));
+    const failedAward = vi
+      .spyOn(milestoneAwards, "awardMilestones")
+      .mockRejectedValueOnce(new Error("Milestone write interrupted"));
 
-      try {
-        await expect(finish()).rejects.toThrow("Milestone write interrupted");
-      } finally {
-        failedAward.mockRestore();
-      }
+    try {
+      await expect(finish()).rejects.toThrow("Milestone write interrupted");
+    } finally {
+      failedAward.mockRestore();
+    }
 
-      const paidBlock = await prisma.studySessionBlock.findUniqueOrThrow({
-        where: { id: block.id },
-      });
+    const paidBlock = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
 
-      // Later learning must not replace the reward interval whose milestone write failed.
-      const later = await prisma.userProgress.update({
-        data: { totalBrainPower: { increment: 10_000 } },
-        where: { userId: guest.guestId },
-      });
+    // Later learning must not replace the reward interval whose milestone write failed.
+    const later = await prisma.userProgress.update({
+      data: { totalBrainPower: { increment: 10_000 } },
+      where: { userId: guest.guestId },
+    });
 
-      const retried = await finish();
-      const again = await finish();
-      const milestones = await prisma.milestone.findMany({ where: { userId: guest.guestId } });
+    const retried = await finish();
+    const again = await finish();
+    const milestones = await prisma.milestone.findMany({ where: { userId: guest.guestId } });
 
-      const expected =
-        kind === "boss"
-          ? [`badge:trapHunter:${planItemId}`, "belt:orange", "buddyStage:young", "glasses:star"]
-          : ["belt:orange", "buddyStage:young", "glasses:aviator"];
+    const expected = [
+      `badge:trapHunter:${planItemId}`,
+      "belt:orange",
+      "buddyStage:young",
+      "glasses:star",
+    ];
 
-      expect(milestones.map((row) => `${row.kind}:${row.key}`).toSorted()).toStrictEqual(
-        expected.toSorted(),
-      );
+    expect(milestones.map((row) => `${row.kind}:${row.key}`).toSorted()).toStrictEqual(
+      expected.toSorted(),
+    );
 
-      expect(retried).toMatchObject({
-        completion: { blockId: block.id, brainPower: paidBlock.brainPower },
-        status: "ready",
-      });
+    expect(retried).toMatchObject({
+      completion: { blockId: block.id, brainPower: paidBlock.brainPower },
+      status: "ready",
+    });
 
-      expect(
-        retried.status === "ready"
-          ? retried.completion.milestones.map((row) => `${row.kind}:${row.key}`).toSorted()
-          : [],
-      ).toStrictEqual(expected.filter((key) => !key.startsWith("badge:")).toSorted());
+    expect(
+      retried.status === "ready"
+        ? retried.completion.milestones.map((row) => `${row.kind}:${row.key}`).toSorted()
+        : [],
+    ).toStrictEqual(expected.filter((key) => !key.startsWith("badge:")).toSorted());
 
-      expect(again).toMatchObject({ completion: { milestones: [] }, status: "ready" });
+    expect(again).toMatchObject({ completion: { milestones: [] }, status: "ready" });
 
-      await expect(
-        prisma.userProgress.findUniqueOrThrow({ where: { userId: guest.guestId } }),
-      ).resolves.toStrictEqual(later);
+    await expect(
+      prisma.userProgress.findUniqueOrThrow({ where: { userId: guest.guestId } }),
+    ).resolves.toStrictEqual(later);
 
-      const saved = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+    const saved = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
 
-      expect(saved).toMatchObject(paidBlock);
-      expect(saved.payload).toMatchObject({ story: { completionId: block.id, version: 1 } });
+    expect(saved).toMatchObject(paidBlock);
+    expect(saved.payload).toMatchObject({ story: { completionId: block.id, version: 1 } });
 
-      expect(again.status === "ready" && again.completion.story).toStrictEqual(
-        retried.status === "ready" && retried.completion.story,
-      );
-    },
-  );
+    expect(again.status === "ready" && again.completion.story).toStrictEqual(
+      retried.status === "ready" && retried.completion.story,
+    );
+  });
 });

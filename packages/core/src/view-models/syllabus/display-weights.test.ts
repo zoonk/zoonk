@@ -82,7 +82,6 @@ describe("complete displayed exam weights", () => {
     await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ name: "Subjects" }],
         skills: skills.map((skill, index) => ({
           area: names[index],
           lessons: 2,

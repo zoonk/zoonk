@@ -20,7 +20,7 @@ async function setup(details: Record<string, unknown>) {
   const user = await userFixture();
 
   const library = await planLibraryFixture({
-    phases: ["First connections", "Everyday independence", "Taking part"],
+    rounds: ["First connections", "Everyday independence", "Taking part"],
     skills: [
       { lessons: 2, level: "beginner", round: 0 },
       { lessons: 0, level: "beginner", round: 0, size: 4 },

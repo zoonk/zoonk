@@ -20,7 +20,7 @@ export function isAreaOperation(operation: PlanOperation): operation is AreaOper
 }
 
 function getAreas(state: PlanState): Set<string> {
-  return new Set(state.graph.skills.map((skill) => getSkillArea({ graph: state.graph, skill })));
+  return new Set(state.graph.skills.map((skill) => getSkillArea(skill)));
 }
 
 function without(list: readonly string[], areas: readonly string[]): string[] {
@@ -40,9 +40,7 @@ function toFocusParts({
     return state.settings.focusParts.filter((part) => areas.includes(part.area));
   }
 
-  const areaOf = new Map(
-    state.graph.skills.map((skill) => [skill.skillId, getSkillArea({ graph: state.graph, skill })]),
-  );
+  const areaOf = new Map(state.graph.skills.map((skill) => [skill.skillId, getSkillArea(skill)]));
 
   const named = parts.flatMap((part) => {
     const skillIds = [...new Set(part.skillIds)].filter((id) => areaOf.get(id) === part.area);

@@ -53,7 +53,7 @@ function addSkills({
         ...(added.courseId && { courseIds: [added.courseId] }),
         lessons: added.lessons,
         name: added.name,
-        round: added.phase ?? anchor?.round ?? 0,
+        round: added.round ?? anchor?.round ?? 0,
         skillId: added.skillId,
         topics: [],
         weight: anchor?.weight ?? null,

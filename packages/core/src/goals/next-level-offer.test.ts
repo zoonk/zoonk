@@ -7,7 +7,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getGoalPath } from "../plans/get-goal-plan";
-import { getGoalNext } from "../sets/get-goal-next";
+import { getGoalNext } from "../stops/get-goal-next";
 import { courseGoalFixture } from "../view-models/_test-utils/course-goal";
 import { continueGoalAtNextLevel } from "./continue-goal-at-next-level";
 import { loadNextLevelOffer } from "./next-level-offer";
@@ -19,7 +19,7 @@ async function finishedGoal() {
   const user = await userFixture();
   const fixture = await courseGoalFixture({ statuses: [...FINISHED], userId: user.id });
 
-  await prisma.plan.update({ data: { inputsKey: "path:saved" }, where: { id: fixture.plan.id } });
+  await prisma.plan.update({ data: { inputsKey: "stages:saved" }, where: { id: fixture.plan.id } });
 
   mockSession(user.id);
 

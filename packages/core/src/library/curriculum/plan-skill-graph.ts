@@ -123,11 +123,14 @@ export async function buildPlanSkillGraph({
       })),
       estimatedHours: toHours(required),
       ...(extraSkills.length > 0 && { extraSkills }),
-      phases: planGraph.phases.map((phase, index) => ({
-        estimatedHours: toHours(required.filter((skill) => skill.round === index)),
-        milestone: phase.milestone ?? "",
-        title: phase.name,
-      })),
+      phases: Array.from(
+        { length: Math.max(0, ...required.map((skill) => skill.round + 1)) },
+        (_, index) => ({
+          estimatedHours: toHours(required.filter((skill) => skill.round === index)),
+          milestone: "",
+          title: "",
+        }),
+      ),
       skills,
     },
     idsByKey: Object.fromEntries(

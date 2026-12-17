@@ -44,7 +44,6 @@ describe(listPlanOutlineNeeds, () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "One" }],
         skills: [notes, written, basics, advanced].map((skill) => ({
           area: null,
           courseIds: [courseOf.get(skill.id) ?? ""],
@@ -123,7 +122,6 @@ describe(listPlanOutlineNeeds, () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "One" }],
         skills: [
           {
             area: "Inglês",
@@ -181,7 +179,6 @@ describe(listPlanOutlineNeeds, () => {
             weight: 2,
           },
         ],
-        phases: [{ milestone: null, name: "One" }],
         skills: [
           {
             area: "Ética Profissional",
@@ -264,7 +261,6 @@ describe(listTaughtStandInSkills, () => {
     ]);
 
     const graph = {
-      phases: [{ milestone: null, name: "One" }],
       skills: [partly, alongside, fresh].map((skill) => ({
         area: null,
         courseIds: [skill.id === fresh.id ? other.id : course.id],

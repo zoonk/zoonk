@@ -45,10 +45,6 @@ describe(toGoalPlanGraph, () => {
     });
 
     expect(result).toStrictEqual({
-      phases: [
-        { milestone: "Solve equations", name: "Foundations" },
-        { milestone: "Predict motion", name: "Mechanics" },
-      ],
       skills: [
         {
           area: "Math foundations",

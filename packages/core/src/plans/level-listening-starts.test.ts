@@ -23,7 +23,7 @@ async function settledLearner(
 
   const [library, blueprint] = await Promise.all([
     planLibraryFixture({
-      phases: ["Basics", "Deeper"],
+      rounds: ["Basics", "Deeper"],
       skills: [
         { area: "Listening", lessons: 2, round: 0 },
         { area: "Listening", lessons: 2, round: 0 },
@@ -150,7 +150,7 @@ async function placedLearner({
 
   const [library, blueprint] = await Promise.all([
     planLibraryFixture({
-      phases: ["Basics", "Deeper"],
+      rounds: ["Basics", "Deeper"],
       skills: [
         { area: "Listening", lessons: 2, level: listeningLevel, round: 0 },
         { area: "Listening", lessons: 2, level: listeningLevel, round: 0 },

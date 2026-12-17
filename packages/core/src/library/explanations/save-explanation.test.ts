@@ -306,7 +306,6 @@ describe(linkExplanationToGoal, () => {
       goalId: goal.id,
       relatedQuestions: marketExplanation().goFurther.relatedQuestions,
       skill: { id: skill.id, name: skill.name },
-      title: "What “the market is up 2%” means",
     });
 
     await expect(
@@ -318,7 +317,6 @@ describe(linkExplanationToGoal, () => {
       goalId: goal.id,
       relatedQuestions: ["A new follow-up"],
       skill: { id: skill.id, name: skill.name },
-      title: "What “the market is up 2%” means",
     });
 
     await linkExplanationToGoal({
@@ -326,7 +324,6 @@ describe(linkExplanationToGoal, () => {
       goalId: goal.id,
       relatedQuestions: marketExplanation().goFurther.relatedQuestions,
       skill: { id: skill.id, name: skill.name },
-      title: "What “the market is up 2%” means",
     });
 
     await expect(loadExplainGoal(goal.id)).resolves.toMatchObject({ answered: true });
@@ -373,7 +370,6 @@ describe(linkGoFurtherCourse, () => {
       goalId: goal.id,
       relatedQuestions: marketExplanation().goFurther.relatedQuestions,
       skill: { id: skill.id, name: skill.name },
-      title: "What “the market is up 2%” means",
     });
 
     mockSession(user.id);
@@ -419,7 +415,6 @@ describe(findExplanationGoFurther, () => {
       goalId: goal.id,
       relatedQuestions: marketExplanation().goFurther.relatedQuestions,
       skill: { id: skill.id, name: skill.name },
-      title: "What “the market is up 2%” means",
     });
 
     await linkGoFurtherCourse({ courseId: course.id, goalId: goal.id, lessonId: saved.lessonId });

@@ -1650,7 +1650,6 @@ async function graphRepairCase(): Promise<WriterCase> {
   ]);
 
   const graph = {
-    phases: [{ milestone: "Ler e calcular", name: "Base" }],
     skills: [
       { area: LANGUAGES, skill: reading },
       { area: MATH, skill: math },
@@ -1726,7 +1725,7 @@ async function graphResetCase(): Promise<WriterCase> {
     data: {
       examBlueprintId: blueprint.id,
       generatedAt: new Date(),
-      graph: { phases: [], skills: [] },
+      graph: { skills: [] },
       language: blueprint.language,
       model: "test/fixture",
       promptVersion: "test",
@@ -1779,7 +1778,6 @@ async function sharedGraphCase(): Promise<WriterCase> {
     write: () =>
       saveExamSkillGraph({
         graph: {
-          phases: [{ milestone: "Explain the basics", name: "Foundations" }],
           skills: [
             {
               area: "Immunology",
@@ -2341,7 +2339,6 @@ async function graphFixCase(): Promise<WriterCase> {
   const plan = await examPlan(blueprint.id);
 
   const graph = {
-    phases: [{ milestone: null, name: "Learn" }],
     skills: [
       { area: null, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null },
     ],
@@ -2596,7 +2593,6 @@ describe(recordChoiceOptions, () => {
     await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Foundations" }],
         skills: [
           {
             area: MATH_SUBJECT,
@@ -2608,7 +2604,6 @@ describe(recordChoiceOptions, () => {
           },
         ],
       },
-      phases: [{ name: "Foundations" }],
       settings: { pace: { factor: 1, source: "typical" } },
     });
 

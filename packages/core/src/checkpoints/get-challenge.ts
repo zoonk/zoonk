@@ -1,21 +1,22 @@
 import { type StudySessionBlock } from "@zoonk/db";
 import "server-only";
+import { countChallengeWins } from "../milestones/_utils/challenge-wins";
 import { listAvailableGlasses } from "../milestones/_utils/owned-glasses";
-import { parsePlanPhases } from "../plans/path/plan-state";
+import { readPathItem } from "../plans/path/build-path";
+import { listPathStages } from "../plans/path/path-stages";
 import { readBlockPayload } from "../sessions/block-payload";
-import { type CheckpointKind, type WeeklyActivity, isTricksterDuel } from "../sessions/brain-power";
+import { type CheckpointKind } from "../sessions/brain-power";
 import { type StudySessionTimeZoneInput } from "../sessions/contract";
 import { countBlockRecordings } from "./_utils/boss-recordings";
 import { loadChallengeCall } from "./_utils/challenge-call";
-import { readBossOffer } from "./_utils/challenge-offer";
 import { loadChallengeSize } from "./_utils/challenge-size";
 import { loadChallengeTopics } from "./_utils/challenge-topics";
 import { getAskablePassMark } from "./_utils/checkpoint-outcome";
 import { loadResultReinforcement } from "./_utils/checkpoint-reinforcement";
-import { isFinalBoss } from "./_utils/load-boss";
+import { loadFightPreview } from "./_utils/fight-preview";
 import { type OwnedChallenge, findOwnedChallenge, isChallengeCall } from "./_utils/owned-challenge";
-import { isPathChallenge, loadPathChallenge } from "./_utils/path-challenge";
-import { type ChallengeCall, type ChallengeView } from "./challenge-contract";
+import { getChallengeKey, loadPathChallenge } from "./_utils/path-challenge";
+import { type ChallengeView } from "./challenge-contract";
 import { getCheckpointReward } from "./checkpoint-reward";
 import { getPassMark } from "./checkpoint-rules";
 
@@ -24,42 +25,13 @@ export type ChallengeResult =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-function getKind(challenge: OwnedChallenge): CheckpointKind {
-  return isFinalBoss({ boss: challenge.item, items: challenge.items }) ? "finalBoss" : "boss";
-}
-
-function findPhase(challenge: OwnedChallenge, weeklyActivity?: WeeklyActivity) {
-  if (weeklyActivity === "trickster" || weeklyActivity === "conversation") {
-    return null;
-  }
-
-  const phases = parsePlanPhases(challenge.plan.phases);
-  const phase = phases[challenge.item.phase];
-
-  return phase ? { index: challenge.item.phase, name: phase.name } : null;
-}
-
 function getChallengePassMark({
   block,
-  call,
-  kind,
   size,
-  weeklyActivity,
 }: {
   block: Pick<StudySessionBlock, "payload"> | null;
-  call: ChallengeCall | null;
-  kind: CheckpointKind;
   size: { questions: number | null };
-  weeklyActivity?: WeeklyActivity;
 }): number | null {
-  if (!isTricksterDuel({ kind, weeklyActivity })) {
-    return null;
-  }
-
-  if (call) {
-    return call.goals === null ? null : getPassMark(call.goals.length);
-  }
-
   const { questions } = size;
 
   if (questions === null) {
@@ -70,18 +42,45 @@ function getChallengePassMark({
   return payload?.checkpoint ? getAskablePassMark({ payload, questions }) : getPassMark(questions);
 }
 
-function loadRecordings({
-  block,
-  challenge,
-}: {
-  block: Pick<StudySessionBlock, "payload"> | null;
-  challenge: OwnedChallenge;
-}) {
-  if (block) {
-    return countBlockRecordings(readBlockPayload(block).itemIds);
+function findStage({ challenge, key }: { challenge: OwnedChallenge; key: string }) {
+  const stages = listPathStages(challenge.items.flatMap((row) => readPathItem(row) ?? []));
+  const stage = stages.find((row) => row.end?.key === key);
+
+  return { isLast: stage !== undefined && stage === stages.at(-1), number: stage?.number ?? null };
+}
+
+function getKind({ isCall, isLast }: { isCall: boolean; isLast: boolean }): CheckpointKind {
+  if (isCall) {
+    return "weekly";
   }
 
-  return readBossOffer(challenge)?.kind === "recording" ? null : 0;
+  return isLast ? "finalBoss" : "boss";
+}
+
+async function loadReward({
+  isCall,
+  kind,
+  userId,
+}: {
+  isCall: boolean;
+  kind: CheckpointKind;
+  userId: string;
+}) {
+  const [owned, wins] = await Promise.all([
+    listAvailableGlasses(userId),
+    countChallengeWins(userId),
+  ]);
+
+  return getCheckpointReward({
+    kind,
+    owned,
+    ...(isCall && { weeklyActivity: "conversation" }),
+    wins,
+  });
+}
+
+function toResultView(result: ChallengeView["result"]): ChallengeView["result"] {
+  return result && { correct: result.correct, passed: result.passed, total: result.total };
 }
 
 export async function getChallenge({
@@ -100,11 +99,16 @@ export async function getChallenge({
   const { challenge } = owned;
   const { goal, item, userId } = challenge;
 
-  if (!isPathChallenge(challenge)) {
+  const key = getChallengeKey(challenge);
+
+  if (!key) {
     return { status: "notFound" };
   }
 
-  const kind = getKind(challenge);
+  const isCall = isChallengeCall(challenge);
+
+  const stage = findStage({ challenge, key });
+  const kind = getKind({ isCall, isLast: stage.isLast });
 
   const {
     activeBlock,
@@ -117,28 +121,29 @@ export async function getChallenge({
   const blockId =
     activeBlock?.id ?? (questionBlock?.status === "completed" ? questionBlock.id : null);
 
-  const weeklyActivity = questionBlock
-    ? readBlockPayload(questionBlock).checkpoint?.weeklyActivity
-    : undefined;
+  const call = await loadChallengeCall({
+    blockId,
+    call: isCall,
+    challenge,
+    checkpoint: questionBlock ? readBlockPayload(questionBlock).checkpoint : null,
+  });
 
-  const isCall = isChallengeCall(challenge);
+  const preview = questionBlock ? null : await loadFightPreview(challenge);
+  const asked = questionBlock ? readBlockPayload(questionBlock) : preview;
 
-  const [size, glasses, recordings, topics, call] = await Promise.all([
-    loadChallengeSize({ block: questionBlock, call: isCall, challenge }),
-    listAvailableGlasses(userId),
-    loadRecordings({ block: questionBlock, challenge }),
-    loadChallengeTopics({ block: questionBlock, call: isCall, challenge }),
-    loadChallengeCall({
-      blockId,
-      call: isCall,
-      challenge,
-      checkpoint: questionBlock ? readBlockPayload(questionBlock).checkpoint : null,
+  const [size, reward, recordings, topics, reinforcement] = await Promise.all([
+    loadChallengeSize({
+      block: questionBlock,
+      callMinutes: isCall ? (call?.minutes ?? 0) : null,
+      preview,
     }),
+    loadReward({ isCall, kind, userId }),
+    countBlockRecordings(asked?.itemIds ?? []),
+    loadChallengeTopics({ block: questionBlock, call: isCall, challenge, preview }),
+    loadResultReinforcement({ result: lastResult, userId }),
   ]);
 
-  const reinforcement = await loadResultReinforcement({ result: lastResult, userId });
-
-  const rematch = Boolean(lastResult && !lastResult.passed && item.status === "todo");
+  const rematch = Boolean(lastResult && !lastResult.passed && status !== "done");
 
   return {
     challenge: {
@@ -149,21 +154,18 @@ export async function getChallenge({
       kind,
       locked: plusRequired,
       minutes: size.minutes,
-      passMark: getChallengePassMark({ block: questionBlock, call, kind, size, weeklyActivity }),
-      phase: findPhase(challenge, weeklyActivity),
+      passMark: isCall ? null : getChallengePassMark({ block: questionBlock, size }),
       planItemId: item.id,
       questions: size.questions,
       recordings,
       reinforcementLessons: reinforcement.length,
       rematch,
-      result: lastResult
-        ? { correct: lastResult.correct, passed: lastResult.passed, total: lastResult.total }
-        : null,
-      reward: getCheckpointReward({ kind, owned: glasses, weeklyActivity }),
+      result: toResultView(lastResult),
+      reward,
+      stage: stage.number,
       status,
       title: item.titleSnapshot,
       topics,
-      ...(weeklyActivity && { weeklyActivity }),
     },
     status: "ready",
   };

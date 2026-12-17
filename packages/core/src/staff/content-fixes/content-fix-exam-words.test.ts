@@ -35,7 +35,6 @@ async function wordedExam() {
         topics: ["Vectors"],
       },
     ],
-    phases: [{ milestone: null, name: "Basics" }],
     skills: [
       {
         area: "Algebra",

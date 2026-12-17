@@ -33,7 +33,7 @@ async function reachedChallenge() {
   await prisma.planItem.updateMany({ data: { status: "done" }, where: { planId: plan.id } });
 
   const [item, session] = await Promise.all([
-    planItemFixture({ kind: "boss", phase: 1, planId: plan.id, position: 10 }),
+    planItemFixture({ kind: "boss", planId: plan.id, position: 10, stage: 2 }),
     studySessionFixture({ goalId: goal.id, userId: user.id }),
     prisma.languageSkillLevel.create({
       data: { language: "en", score: 4, skill: "speaking", startScore: 4, userId: user.id },
@@ -60,7 +60,6 @@ async function reachedChallenge() {
         kind: "boss",
         mock: false,
         passMark: 0,
-        phase: 1,
         rematch: false,
         timeLimitMinutes: null,
       },
@@ -159,13 +158,6 @@ describe("Plus challenge call quota", () => {
       conversation: { locked: true, result: expect.any(Object), status: "completed" },
       status: "ready",
     });
-
-    await expect(getChallenge({ input: {}, planItemId: item.id })).resolves.toMatchObject({
-      challenge: { locked: true, status: "plusRequired" },
-      status: "ready",
-    });
-
-    await prisma.planItem.update({ data: { status: "done" }, where: { id: item.id } });
 
     await expect(getChallenge({ input: {}, planItemId: item.id })).resolves.toMatchObject({
       challenge: { locked: false, status: "done" },

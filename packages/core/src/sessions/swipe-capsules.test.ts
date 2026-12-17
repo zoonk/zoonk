@@ -9,6 +9,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { dailyReviewFixture } from "./_test-utils/block-questions";
 import {
   NET_SCORED_EXAM_STRUCTURE,
   SESSION_NOW,
@@ -16,7 +17,6 @@ import {
   sessionGoalFixture,
   statementContent,
 } from "./_test-utils/session-goal";
-import { dailyReviewFixture } from "./_test-utils/set-question-block";
 import { answerStudyQuestion } from "./answer-study-question";
 import { finishStudyBlock } from "./finish-study-block";
 import { getStudyBlock } from "./get-study-block";
@@ -39,7 +39,7 @@ describe("swipe capsules", () => {
     ]);
 
     const { goal, planItems, skills } = await sessionGoalFixture({
-      challengesDone: true,
+      fightsDone: true,
       goal: { examBlueprintId: blueprint.id, kind: "exam" },
       itemsPerSkill: 0,
       lessons: 1,

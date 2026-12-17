@@ -8,7 +8,6 @@ function positionsOf(ids: readonly string[]): number[] {
 
 function graphOf(skills: { area: string | null; id: string; round: number }[]): PlanGraph {
   return {
-    phases: [],
     skills: skills.map((skill) => ({
       area: skill.area,
       lessons: 1,

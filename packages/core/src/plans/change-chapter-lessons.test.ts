@@ -10,8 +10,8 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { findOpenSet, pick, setGoalFixture } from "../sets/_test-utils/set-goal";
-import { ensureOpenSetFor } from "../sets/ensure-open-set-for";
+import { pathGoalFixture, pick } from "../stops/_test-utils/path-goal";
+import { readNext } from "../stops/_test-utils/play-stop";
 import { getLanguageUnitView } from "../view-models/language/get-language-unit-view";
 import { getPathChapterView } from "../view-models/map/get-path-chapter-view";
 import { changeChapterLessons } from "./change-chapter-lessons";
@@ -20,7 +20,7 @@ import { refreshGoalPath } from "./refresh-goal-path";
 
 describe(changeChapterLessons, () => {
   it("keeps the chosen lessons through a plan edit and takes only those out of Today on undo", async () => {
-    const { chapters, goal, plan, lessons } = await setGoalFixture({
+    const { chapters, goal, plan, lessons } = await pathGoalFixture({
       chapters: [
         { lessons: 1, title: "Shares" },
         { lessons: 1, title: "Bonds" },
@@ -64,14 +64,12 @@ describe(changeChapterLessons, () => {
       }),
     ).resolves.toMatchObject({ status: "applied" });
 
-    await ensureOpenSetFor({ goalId: goal.id, userId: goal.userId });
-
     async function stops() {
-      const open = await findOpenSet(goal.id);
-      return open?.stops.map((stop) => stop.lessonId);
+      const { block } = await readNext(goal.id);
+      return block.stops.map((stop) => stop.key);
     }
 
-    await expect(stops()).resolves.toContain(extra.id);
+    await expect(stops()).resolves.toContain(`lesson:${extra.id}`);
 
     const after = await getPathChapterView(target);
     const undo = after.status === "ready" ? after.chapter.lessonChange : null;
@@ -80,7 +78,7 @@ describe(changeChapterLessons, () => {
 
     await changeChapterLessons({ ...target, quote: undo?.quote ?? "" });
 
-    await expect(stops()).resolves.not.toContain(extra.id);
+    await expect(stops()).resolves.not.toContain(`lesson:${extra.id}`);
 
     const removed = await saved();
 
@@ -170,7 +168,7 @@ describe(changeChapterLessons, () => {
   });
 
   it("keeps Undo when the course refresh also finds the chosen lesson and keeps it out after undo", async () => {
-    const { chapters, goal, plan, skills } = await setGoalFixture({
+    const { chapters, goal, plan, skills } = await pathGoalFixture({
       chapters: [{ lessons: 1, title: "Shares" }],
     });
 

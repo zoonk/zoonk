@@ -3,31 +3,57 @@ import { after } from "next/server";
 import { awardCourseCertificates } from "../../certificates/_utils/award-course-certificate";
 import { awardLanguageLevelCertificates } from "../../certificates/_utils/award-language-certificates";
 import { trackLessonCanDos } from "../../language/units/can-do-events";
-import { skipSettledLessonBlocks } from "./skip-tested-out-blocks";
 
-async function awardPlanCertificates(
-  tx: TransactionClient,
-  finished: readonly Pick<PlanItem, "id" | "kind" | "phase" | "planId">[],
-) {
+type SettledItem = Pick<PlanItem, "id" | "kind" | "planId">;
+
+async function awardPlanCertificates(tx: TransactionClient, finished: readonly SettledItem[]) {
   const input = { attributableIds: finished.map(({ id }) => id), finished };
   const language = await awardLanguageLevelCertificates(tx, input);
   const course = await awardCourseCertificates(tx, input);
   return [...language, ...course];
 }
 
-/** Only owned todo items change; tested-out and completed items keep their status and date. */
+/**
+ * Finishes what closes a block, one passed over or lost before included. Only owned items change; a
+ * finished one, and one a test covered, keep their status and date. `wasTodo` is whether it was
+ * still owed.
+ */
 export async function completePlanItem(
   tx: TransactionClient,
   { now, planItemId, userId }: { now: Date; planItemId: string; userId: string },
 ) {
-  const checked = await tx.planItem.updateManyAndReturn({
+  const item = await tx.planItem.findFirst({
+    select: { id: true, kind: true, planId: true, status: true },
+    where: { id: planItemId, plan: { goal: { userId } }, status: { in: ["todo", "skipped"] } },
+  });
+
+  if (!item) {
+    return { certificateCodes: [], completed: false, wasTodo: false };
+  }
+
+  await tx.planItem.update({
     data: { completedAt: now, status: "done" },
-    select: { id: true, kind: true, lessonId: true, phase: true, planId: true },
+    where: { id: planItemId },
+  });
+
+  return {
+    certificateCodes: await awardPlanCertificates(tx, [item]),
+    completed: true,
+    wasTodo: item.status === "todo",
+  };
+}
+
+/** A lost fight no longer holds the path: it stays open to win. Whether it was still owed. */
+export async function passOverPlanItem(
+  tx: TransactionClient,
+  { planItemId, userId }: { planItemId: string; userId: string },
+): Promise<boolean> {
+  const { count } = await tx.planItem.updateMany({
+    data: { status: "skipped" },
     where: { id: planItemId, plan: { goal: { userId } }, status: "todo" },
   });
 
-  const certificateCodes = await awardPlanCertificates(tx, checked);
-  return { certificateCodes, completed: checked.length > 0 };
+  return count > 0;
 }
 
 export type CheckedLanguageGoal = { id: string };
@@ -36,9 +62,11 @@ export type CompletedLessonItems = {
   certificateCodes: string[];
   languageGoals: CheckedLanguageGoal[];
   planItemIds: string[];
+  /** Of these, the ones the learner's paths still owed. */
+  wasTodoIds: string[];
 };
 
-/** Completes all owned plan occurrences of the lesson, set-aside ones included, since the learner studied it; scheduleLessonCanDos must run after commit for returned language goals. */
+/** Completes all owned plan occurrences of the lesson, skipped ones included, since the learner studied it; scheduleLessonCanDos must run after commit for returned language goals. */
 export async function completeLessonPlanItems(
   tx: TransactionClient,
   { lessonId, now, userId }: { lessonId: string; now: Date; userId: string },
@@ -50,9 +78,14 @@ export async function completeLessonPlanItems(
       AND c.status = 'applied' AND c.payload ? 'startedPastSkillIds' AND (c.payload->'planItemIds') ? i.id::text)
   `;
 
+  const owed = await tx.planItem.findMany({
+    select: { id: true },
+    where: { lessonId, plan: { goal: { userId } }, status: "todo" },
+  });
+
   const checked = await tx.planItem.updateManyAndReturn({
     data: { completedAt: now, status: "done" },
-    select: { id: true, kind: true, lessonId: true, phase: true, planId: true },
+    select: { id: true, kind: true, planId: true },
     where: {
       OR: [
         { status: { in: ["todo", "skipped"] } },
@@ -63,10 +96,8 @@ export async function completeLessonPlanItems(
     },
   });
 
-  await skipSettledLessonBlocks(tx, { lessonIds: [lessonId], userId });
-
   if (checked.length === 0) {
-    return { certificateCodes: [], languageGoals: [], planItemIds: [] };
+    return { certificateCodes: [], languageGoals: [], planItemIds: [], wasTodoIds: [] };
   }
 
   const certificateCodes = await awardPlanCertificates(tx, checked);
@@ -76,7 +107,12 @@ export async function completeLessonPlanItems(
     where: { kind: "language", plan: { id: { in: checked.map((item) => item.planId) } } },
   });
 
-  return { certificateCodes, languageGoals, planItemIds: checked.map((item) => item.id) };
+  return {
+    certificateCodes,
+    languageGoals,
+    planItemIds: checked.map((item) => item.id),
+    wasTodoIds: owed.map((item) => item.id),
+  };
 }
 
 /** Call after the completion transaction commits so the checks see its plan items. */

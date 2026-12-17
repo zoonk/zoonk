@@ -38,7 +38,7 @@ describe(listCurrentUserSkills, () => {
 
   it("hides another learner's goal", async () => {
     const [owner, other] = await Promise.all([userFixture(), userFixture()]);
-    const { goal } = await learnerGoalFixture({ itemsPerSkill: 0, phases: [1], userId: owner.id });
+    const { goal } = await learnerGoalFixture({ itemsPerSkill: 0, rounds: [1], userId: owner.id });
     mockSession(other.id);
 
     await expect(listCurrentUserSkills({ goalId: goal.id })).resolves.toStrictEqual({
@@ -51,7 +51,7 @@ describe(listCurrentUserSkills, () => {
 
     const { chapters, goal, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [2, 1],
+      rounds: [2, 1],
       userId: user.id,
     });
 
@@ -100,7 +100,7 @@ describe(listCurrentUserSkills, () => {
 
     const { goal, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [3],
+      rounds: [3],
       userId: user.id,
     });
 

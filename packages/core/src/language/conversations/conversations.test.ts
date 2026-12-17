@@ -4,7 +4,6 @@ import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversati
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
 import { createLiveCallSession } from "@zoonk/ai/tasks/language/live-call-session";
 import { prisma } from "@zoonk/db";
-import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import {
@@ -29,6 +28,7 @@ import {
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
 import { getDailySpendBudgetMicros, getEstimatedCostMicros } from "../../entitlements/limits";
+import { pick } from "../../stops/_test-utils/path-goal";
 import { writeTestCall } from "./_test-utils/write-test-call";
 import { checkLanguageConversationObjectives } from "./check-language-conversation-objectives";
 import { completeLanguageConversation } from "./complete-language-conversation";
@@ -1074,31 +1074,28 @@ describe("language conversations", () => {
   });
 
   it("plays a language goal's checkpoint as the unit's call and closes it when won", async () => {
-    const { goal, plan, user } = await languageGoalFixture();
+    const { checkpoints, goal, renting, user } = await languageGoalFixture();
+    const closer = pick(checkpoints, 1);
 
     await prisma.subscription.create({
       data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
     });
 
     mockSession(user.id);
-
-    const [boss, session] = await Promise.all([
-      planItemFixture({ kind: "boss", phase: 1, planId: plan.id, position: 10 }),
-      studySessionFixture({ goalId: goal.id, userId: user.id }),
-    ]);
+    const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
 
     const block = await studySessionBlockFixture({
       kind: "checkpoint",
       payload: {
         checkpoint: {
+          chapterId: renting.id,
           kind: "boss",
           mock: false,
           passMark: 0,
-          phase: 1,
           rematch: false,
           timeLimitMinutes: null,
         },
-        planItemId: boss.id,
+        planItemId: closer.id,
       },
       sessionId: session.id,
     });
@@ -1128,7 +1125,7 @@ describe("language conversations", () => {
 
     const [savedBlock, item, event] = await Promise.all([
       prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-      prisma.planItem.findUniqueOrThrow({ where: { id: boss.id } }),
+      prisma.planItem.findUniqueOrThrow({ where: { id: closer.id } }),
       prisma.learningEvent.findFirstOrThrow({ where: { kind: "checkpoint", userId: user.id } }),
     ]);
 

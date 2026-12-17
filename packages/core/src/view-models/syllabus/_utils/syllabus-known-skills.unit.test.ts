@@ -7,7 +7,6 @@ describe(getPastBasicsSkillIds, () => {
 
     const pastBasics = getPastBasicsSkillIds({
       graph: {
-        phases: [{ milestone: null, name: "Beginner" }],
         skills: [
           { ...skill, pastLevel: true, skillId: "greetings" },
           { ...skill, pastLevel: true, skillId: "started" },

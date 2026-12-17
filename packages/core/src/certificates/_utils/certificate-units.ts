@@ -1,8 +1,7 @@
 import { type CourseLevel, type Goal, type PlanItem } from "@zoonk/db";
 import { CourseLevel as COURSE_LEVELS } from "@zoonk/db/enums";
 import { type PlanScope, isHalfStudied, measureStudied } from "../../plans/_utils/half-studied";
-import { areLessonsFinished, isTodo } from "../../plans/_utils/plan-end";
-import { getWorkProgress } from "../../plans/_utils/work-progress";
+import { getWorkProgress, isWorkFinished } from "../../plans/_utils/work-progress";
 import { LEARN_KINDS, isStandIn } from "../../plans/path/plan-item-rules";
 
 const LEVEL_ORDER = Object.values(COURSE_LEVELS);
@@ -11,7 +10,7 @@ export const COURSE_GOALS: ReadonlySet<Goal["kind"]> = new Set(["learn", "exam"]
 
 export type CertifiableItem = Pick<
   PlanItem,
-  "completedAt" | "kind" | "lessonId" | "lessons" | "minutes" | "phase" | "skillId" | "status"
+  "completedAt" | "kind" | "lessonId" | "lessons" | "minutes" | "skillId" | "stage" | "status"
 > & {
   /** The chapter a learn item counts in: its own, or its lesson's home chapter. */
   chapterId: string | null;
@@ -36,7 +35,6 @@ export type CertificateUnit = {
   chapterIds: string[];
   courseLevel: CourseLevel | null;
   finished: boolean;
-  /** Its learn items and the challenges of their phases. */
   items: CertifiableItem[];
   key: string;
 };
@@ -79,21 +77,24 @@ function isHalfOfSkillsStudied({
 }
 
 /**
- * Every lesson studied or tested out, at least half of its skills' lessons studied, and every
- * challenge of their phases won. An exam's mocks and reviews rehearse the exam rather than teach, so
- * they never count.
+ * Every lesson studied or known, at least half of its skills' lessons studied, and the fights of
+ * their stages won, or left out by a test that found the stage known. A skipped lesson and a lost
+ * fight aren't done. An exam's mocks and reviews rehearse the exam rather than teach, so they never
+ * count.
  */
 function isUnitDone({
-  challenges,
+  fights,
   halfStudied,
   learn,
 }: {
-  challenges: readonly CertifiableItem[];
+  fights: readonly CertifiableItem[];
   halfStudied: boolean;
   learn: readonly CertifiableItem[];
 }): boolean {
   return (
-    areLessonsFinished({ items: learn }) && halfStudied && !challenges.some((item) => isTodo(item))
+    learn.length > 0 &&
+    halfStudied &&
+    [...learn, ...fights].every((item) => isWorkFinished(item.status))
   );
 }
 
@@ -156,7 +157,7 @@ export function listCertificateUnits({
   }
 
   const learn = items.filter((item) => LEARN_KINDS.has(item.kind));
-  const challenges = items.filter((item) => item.kind === "boss");
+  const fights = items.filter((item) => item.kind === "boss");
 
   const levelUnits = levelCourseId
     ? LEVEL_ORDER.flatMap((level) => {
@@ -166,14 +167,14 @@ export function listCertificateUnits({
           return [];
         }
 
-        const phaseIndexes = new Set(unitLearn.map((item) => item.phase));
-        const unitChallenges = challenges.filter((item) => phaseIndexes.has(item.phase));
+        const stages = new Set(unitLearn.map((item) => item.stage));
+        const unitFights = fights.filter((item) => stages.has(item.stage));
         const chapterIds = listChapterIds(unitLearn);
 
         const finished =
           holdsWholeLevel({ chapterIds, level, levelChapters, planCreatedAt }) &&
           isUnitDone({
-            challenges: unitChallenges,
+            fights: unitFights,
             halfStudied: isHalfOfSkillsStudied({
               learn,
               scope,
@@ -191,7 +192,7 @@ export function listCertificateUnits({
             chapterIds,
             courseLevel: level,
             finished,
-            items: [...unitLearn, ...unitChallenges],
+            items: [...unitLearn, ...unitFights],
             key: getCourseLevelKey({ courseId: levelCourseId, level }),
           },
         ];
@@ -208,7 +209,7 @@ export function listCertificateUnits({
     finished:
       learn.some((item) => isStudied(item) && (!item.level || !covered.has(item.level))) &&
       isUnitDone({
-        challenges,
+        fights,
         halfStudied: isHalfOfSkillsStudied({
           learn,
           scope,
@@ -216,7 +217,7 @@ export function listCertificateUnits({
         }),
         learn,
       }),
-    items: [...learn, ...challenges],
+    items: [...learn, ...fights],
     key: goal.id,
   };
 

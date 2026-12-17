@@ -246,9 +246,9 @@ describe(getChapterView, () => {
       planItemFixture({
         chapterId: chapter.id,
         lessonId: lesson.id,
-        phase: 1,
         planId: plan.id,
         position: 4,
+        stage: 2,
         titleSnapshot: lesson.title,
       }),
     ]);
@@ -273,9 +273,9 @@ describe(getChapterView, () => {
     await planItemFixture({
       chapterId: chapters[0]?.id ?? null,
       kind: "chapter",
-      phase: 0,
       planId: plan.id,
       position: 0,
+      stage: 1,
     });
 
     await studied({ skillId: skills[0]?.id ?? "", userId: user.id });
@@ -328,8 +328,8 @@ describe(getChapterView, () => {
       prisma.plan.update({
         data: {
           graph: {
-            phases: [{ name: "Removed" }, { name: "Kept" }],
             skills: skills.map((skill, index) => ({
+              area: index < 2 ? "Removed" : "Kept",
               lessons: 1,
               name: skill.name,
               round: Math.floor(index / 2),

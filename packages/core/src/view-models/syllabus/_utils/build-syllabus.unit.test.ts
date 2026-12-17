@@ -17,7 +17,6 @@ function lesson(
     id: crypto.randomUUID(),
     kind: "lesson",
     lessonId: `lesson-${attrs.skillId}-${attrs.chapterId}`,
-    phase: 0,
     status: "todo",
     titleSnapshot: "A lesson",
     ...attrs,

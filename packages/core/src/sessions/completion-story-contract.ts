@@ -4,8 +4,10 @@ import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { ownedCertificateFactsSchema } from "../certificates/certificate-contract";
+import { nextLevelOfferSchema } from "../goals/next-level-offer-contract";
 import { brainPowerRewardSchema } from "../milestones/milestone-reward";
-import { nextLevelOfferSchema, stopKindSchema } from "../sets/set-contract";
+import { pathStageSchema } from "../plans/path-stage-contract";
+import { stopKindSchema } from "../stops/goal-next-contract";
 import { missionSchema } from "./mission-contract";
 import { MISSION_KINDS } from "./missions/catalog";
 
@@ -17,6 +19,22 @@ const award = beat.extend({
   shownAt: z.iso.datetime().nullable().optional(),
 });
 
+const stageWonFields = {
+  brainPower: count.meta({ description: "Brain Power the stage's stops earned, added up" }),
+  lessonsDone: count.meta({ description: "Lessons studied in it, without the known ones" }),
+  next: z
+    .object({
+      lessons: z.int().positive(),
+      number: z.int().positive(),
+      title: z.string().meta({ description: "The first chapter or topic still to study in it" }),
+    })
+    .nullable()
+    .meta({ description: "The stage that follows; null after the last one" }),
+  number: z.int().positive(),
+};
+
+const wonStageSchema = z.object(stageWonFields).meta({ id: "StudyStoryWonStage" });
+
 export const doneBeatSchema = beat.extend({
   brainPower: count,
   correct: count,
@@ -24,6 +42,15 @@ export const doneBeatSchema = beat.extend({
   marks: z.array(z.enum(["right", "wrong", "partial", "skipped"])).optional(),
   mistakesFixed: count.optional(),
   netScore: z.int().nullable(),
+  stage: pathStageSchema
+    .extend({ before: count.meta({ description: "`lessonsDone` before this activity" }) })
+    .meta({ id: "StudyStoryStage" })
+    .nullable()
+    .default(null)
+    .meta({
+      description:
+        "The stage the activity belongs to, as it stands after it. Null for a replay and for one opened outside a goal's path",
+    }),
   taskKind: z.enum(StudyBlockKind),
   total: count,
 });
@@ -32,6 +59,12 @@ export const duelOutcomeBeatSchema = beat.extend({
   answered: count,
   badgeId: uuidSchema().nullable(),
   brainPower: count,
+  completes: wonStageSchema
+    .nullable()
+    .default(null)
+    .meta({
+      description: "The stage this win completed; null for a loss and for one already over",
+    }),
   correct: count,
   kind: z.literal("duelOutcome"),
   outcome: z.enum(["won", "lost"]),
@@ -39,27 +72,69 @@ export const duelOutcomeBeatSchema = beat.extend({
   wins: count.optional(),
 });
 
-export const chapterBeatSchema = beat.extend({
-  chapterId: uuidSchema(),
-  kind: z.literal("chapter"),
-  lessons: count.optional(),
-  title: z.string(),
-});
-
-export const setDoneBeatSchema = beat.extend({
-  brainPower: count.meta({ description: "Brain Power the set's stops earned, added up" }),
-  kind: z.literal("setDone"),
+export const blockBeatSchema = beat.extend({
+  brainPower: count.meta({ description: "Brain Power the block's stops earned, added up" }),
+  chapterId: uuidSchema()
+    .nullable()
+    .meta({
+      description:
+        "The chapter the block finished, whose mind map is ready; null while it has lessons left",
+    }),
+  kind: z.literal("block"),
   lessonsDone: count.meta({ description: "Lessons studied in it, without the known ones" }),
   nextKind: stopKindSchema
     .nullable()
-    .meta({ description: "The kind of the stop that comes next; null when none is ready" }),
-  setId: uuidSchema(),
+    .meta({ description: "The kind of the stop that comes next; null when nothing is left" }),
   stops: z.array(
     z
       .object({ kind: stopKindSchema, status: z.enum(["done", "skipped", "known"]) })
-      .meta({ id: "StudyStorySetStop" }),
+      .meta({ id: "StudyStoryStop" }),
   ),
-  title: z.string().nullable().meta({ description: "The set's `title`" }),
+  title: z.string().nullable().meta({ description: "The chapter or topic it taught" }),
+});
+
+export const stageWonBeatSchema = beat.extend({
+  ...stageWonFields,
+  by: z
+    .enum(["call", "practice", "lesson"])
+    .meta({ description: "What completed it; a fight's win says it on its own beat" }),
+  kind: z.literal("stageWon"),
+});
+
+export const weekBeatSchema = beat.extend({
+  days: z
+    .array(
+      z
+        .object({
+          date: z.iso.date(),
+          studied: z
+            .boolean()
+            .meta({
+              description: "Whether the learner finished an activity that day, in any goal",
+            }),
+        })
+        .meta({ id: "StudyStoryWeekDay" }),
+    )
+    .length(DAYS_PER_WEEK)
+    .meta({ description: "The learner-local week that holds `today`, Monday first" }),
+  kind: z.literal("week"),
+  reminder: z
+    .object({
+      channel: z.enum(["email", "push"]),
+      time: z
+        .string()
+        .meta({
+          description:
+            'The local time the activity was finished, such as "19:15", rounded to a quarter hour',
+        }),
+      timeZone: z.string().meta({ description: "The IANA zone `time` is in" }),
+    })
+    .nullable()
+    .meta({
+      description:
+        "The daily reminder this learner can be asked about: no channel is on and none was ever offered. `POST /me/study-reminder/offer` marks it offered. Null otherwise",
+    }),
+  today: z.iso.date().meta({ description: "The day the activity was finished on" }),
 });
 
 export const storyBeatSchema = z
@@ -99,43 +174,9 @@ export const storyBeatSchema = z
       code: z.string(),
       kind: z.literal("certificate"),
     }),
-    chapterBeatSchema,
-    beat.extend({
-      days: z
-        .array(
-          z
-            .object({
-              date: z.iso.date(),
-              studied: z
-                .boolean()
-                .meta({
-                  description: "Whether the learner finished an activity that day, in any goal",
-                }),
-            })
-            .meta({ id: "StudyStoryWeekDay" }),
-        )
-        .length(DAYS_PER_WEEK)
-        .meta({ description: "The learner-local week that holds `today`, Monday first" }),
-      kind: z.literal("week"),
-      reminder: z
-        .object({
-          channel: z.enum(["email", "push"]),
-          time: z
-            .string()
-            .meta({
-              description:
-                'The local time the activity was finished, such as "19:15", rounded to a quarter hour',
-            }),
-          timeZone: z.string().meta({ description: "The IANA zone `time` is in" }),
-        })
-        .nullable()
-        .meta({
-          description:
-            "The daily reminder this learner can be asked about: no channel is on and none was ever offered. `POST /me/study-reminder/offer` marks it offered. Null otherwise",
-        }),
-      today: z.iso.date().meta({ description: "The day the activity was finished on" }),
-    }),
-    setDoneBeatSchema,
+    weekBeatSchema,
+    blockBeatSchema,
+    stageWonBeatSchema,
     beat.extend({ kind: z.literal("nextLevel"), offer: nextLevelOfferSchema }),
   ])
   .meta({ id: "StudyStoryBeat" });

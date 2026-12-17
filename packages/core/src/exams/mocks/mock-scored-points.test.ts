@@ -131,7 +131,6 @@ async function setup(examStructure: object = structure({ p2Points: 2 })) {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Basics" }],
       skills: skills.map((skill, index) => ({
         area: AREAS[index]?.name ?? "",
         lessons: 1,

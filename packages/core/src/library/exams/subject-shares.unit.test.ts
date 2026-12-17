@@ -63,7 +63,6 @@ function readShares(structure: ExamStructure) {
   const areas = structure.subjects.map(({ name }) => name);
 
   const graph = {
-    phases: [{ milestone: null, name: "Everything" }],
     skills: areas.map((area) => ({
       area,
       lessons: 1,

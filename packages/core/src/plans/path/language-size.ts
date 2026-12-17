@@ -178,25 +178,6 @@ function resize({
   };
 }
 
-/** A graph written before every band had situations shows its empty bands as later phases. */
-function listUnwrittenBands({
-  aim,
-  bandOf,
-  graph,
-  start,
-}: {
-  aim: number;
-  bandOf: (skill: PlanGraphSkill) => CourseLevel;
-  graph: PlanGraph;
-  start: number;
-}): CourseLevel[] {
-  const written = new Set(graph.skills.map((skill) => bandOf(skill)));
-
-  return BAND_ORDER.filter(
-    (band) => !written.has(band) && getStudiedHours({ aim, band, start }) > 0,
-  );
-}
-
 function markPastLevel({ covered, graph }: { covered: ReadonlySet<string>; graph: PlanGraph }) {
   return {
     ...graph,
@@ -270,26 +251,9 @@ export function sizeLanguageGraph({
     graph: studied ? resize({ aim, bandOf, graph, leftOut, settledSkillIds, start }) : graph,
   });
 
-  const missing = studied ? listUnwrittenBands({ aim, bandOf, graph, start }) : [];
-
-  const skills = sized.skills.filter((skill) => !leftOut.has(skill.skillId));
-  const lastRound = Math.max(-1, ...skills.map((skill) => skill.round));
-  const phases = leftOut.size > 0 ? sized.phases.slice(0, lastRound + 1) : sized.phases;
-
   return {
     graph: sized,
-    planned: {
-      ...sized,
-      phases: [
-        ...phases,
-        ...missing.map((band) => ({
-          later: true as const,
-          milestone: null,
-          name: CEFR_LEVELS.filter((level) => AIM_BANDS[level] === band).join("–"),
-        })),
-      ],
-      skills,
-    },
+    planned: { ...sized, skills: sized.skills.filter((skill) => !leftOut.has(skill.skillId)) },
   };
 }
 

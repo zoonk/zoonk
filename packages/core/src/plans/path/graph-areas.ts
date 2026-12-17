@@ -1,8 +1,8 @@
 import { type PlanGraph, type PlanGraphSkill, type PlanSettings } from "./plan-state";
 import { type QueueUnit } from "./plan-units";
 
-export function getSkillArea({ graph, skill }: { graph: PlanGraph; skill: PlanGraphSkill }) {
-  return skill.area ?? graph.phases[skill.round]?.name ?? "";
+export function getSkillArea(skill: Pick<PlanGraphSkill, "area">): string {
+  return skill.area ?? "";
 }
 
 export function getAreasOf({
@@ -13,16 +13,14 @@ export function getAreasOf({
   skillIds: ReadonlySet<string>;
 }): Set<string> {
   return new Set(
-    graph.skills
-      .filter((skill) => skillIds.has(skill.skillId))
-      .map((skill) => getSkillArea({ graph, skill })),
+    graph.skills.filter((skill) => skillIds.has(skill.skillId)).map((skill) => getSkillArea(skill)),
   );
 }
 
 export function getWrittenTestAreas(graph: PlanGraph): Set<string> {
   const byArea = Map.groupBy(
     graph.skills.filter((skill) => !skill.extra),
-    (skill) => getSkillArea({ graph, skill }),
+    (skill) => getSkillArea(skill),
   );
 
   return new Set(
@@ -41,7 +39,7 @@ export function keepWrittenTestsIn({
 }): QueueUnit[] {
   const firsts = new Set(
     [...getWrittenTestAreas(graph)].flatMap((area) => {
-      const first = units.find((unit) => unit.kind === "lesson" && unit.area === area);
+      const first = units.find((unit) => unit.area === area);
       return first ? [first] : [];
     }),
   );
@@ -56,7 +54,7 @@ export function getFoundationSkillIds({
   graph: PlanGraph;
   prerequisites: ReadonlyMap<string, readonly string[]>;
 }): Set<string> {
-  const byArea = Map.groupBy(graph.skills, (skill) => getSkillArea({ graph, skill }));
+  const byArea = Map.groupBy(graph.skills, (skill) => getSkillArea(skill));
 
   return new Set(
     [...byArea.values()].flatMap((skills) => {
@@ -90,9 +88,7 @@ function getAreaFoundationIds({
 
   return new Set(
     graph.skills
-      .filter(
-        (skill) => foundations.has(skill.skillId) && areas.has(getSkillArea({ graph, skill })),
-      )
+      .filter((skill) => foundations.has(skill.skillId) && areas.has(getSkillArea(skill)))
       .map((skill) => skill.skillId),
   );
 }
@@ -143,7 +139,7 @@ export function listPassedOver({
   });
 
   return graph.skills.flatMap((skill): PassedOver[] => {
-    const area = getSkillArea({ graph, skill });
+    const area = getSkillArea(skill);
 
     if (skipped.has(skill.skillId)) {
       return [{ area, choice: "skip", skillId: skill.skillId }];

@@ -20,13 +20,13 @@ import { pickItemInBlock } from "../_test-utils/shown-choice";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
 import { mistakeListInputSchema } from "../mistakes/contract";
 import { listCurrentUserMistakes } from "../mistakes/list-current-user-mistakes";
+import { blockPracticeFixture } from "./_test-utils/block-questions";
 import {
   SESSION_NOW,
   daysAgo,
   dueSkillFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
-import { setPracticeFixture } from "./_test-utils/set-question-block";
 import { loadPracticeItems } from "./_utils/load-practice";
 import { answerStudyQuestion } from "./answer-study-question";
 import { readBlockPayload } from "./block-payload";
@@ -38,7 +38,7 @@ async function passageFixture() {
   const user = await userFixture();
 
   const { goal, planItems, skills } = await sessionGoalFixture({
-    challengesDone: true,
+    fightsDone: true,
     itemsPerSkill: 0,
     lessons: 1,
     userId: user.id,
@@ -77,7 +77,7 @@ async function passageFixture() {
 async function loadPracticeBlock({ goalId, userId }: { goalId: string; userId: string }) {
   mockSession(userId);
 
-  return setPracticeFixture(goalId);
+  return blockPracticeFixture(goalId);
 }
 
 describe("question sets in practice", () => {
@@ -207,7 +207,7 @@ describe("question sets in practice", () => {
     const user = await userFixture();
 
     const { goal, skills } = await sessionGoalFixture({
-      challengesDone: true,
+      fightsDone: true,
       itemsPerSkill: 0,
       lessons: 1,
       userId: user.id,
@@ -285,7 +285,7 @@ describe("question sets in practice", () => {
       const user = await userFixture();
 
       const { goal, skills } = await sessionGoalFixture({
-        challengesDone: true,
+        fightsDone: true,
         itemsPerSkill: 0,
         lessons: 1,
         userId: user.id,
@@ -311,7 +311,6 @@ describe("question sets in practice", () => {
             kind: "boss",
             mock: false,
             passMark: 2,
-            phase: 0,
             rematch: false,
             timeLimitMinutes: null,
           },

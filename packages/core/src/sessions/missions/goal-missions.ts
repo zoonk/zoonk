@@ -10,7 +10,7 @@ import { getActivityDay } from "../../learner/_utils/activity-day";
 import { getLearnerTier } from "../../lookahead/learner-lookahead";
 import { type PathItem, loadPathItems } from "../../plans/path/path-items";
 import { type loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
-import { type GoalAgenda } from "../../sets/set-contract";
+import { type GoalAgenda } from "../../stops/goal-next-contract";
 import { type Mission } from "../missions";
 import { hasMissionAllowance } from "./candidate-allowance";
 import {

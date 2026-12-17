@@ -138,8 +138,8 @@ export function listPracticeUnits({
 }
 
 /**
- * A set's closing practice: `practice`, then what was answered in the last day while there's room,
- * so a set whose lessons hold the only questions still has one. A group longer than the room, such
+ * A block's closing practice: `practice`, then what was answered in the last day while there's room,
+ * so a block whose lessons hold the only questions still has one. A group longer than the room, such
  * as a ten-question recording, is asked when nothing else fits.
  */
 export function takeClosingPractice({

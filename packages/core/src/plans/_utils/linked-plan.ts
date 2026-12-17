@@ -97,9 +97,7 @@ export async function keepPublicGraph(graph: PlanGraph): Promise<PlanGraph> {
   const isPublic = (skill: PlanGraph["skills"][number]) => publicIds.has(skill.skillId);
   const skills = graph.skills.filter((skill) => isPublic(skill) && !skill.extra);
 
-  const kept = graph.phases.flatMap((phase, index) =>
-    skills.some((skill) => skill.round === index) ? [index] : [],
-  );
+  const kept = [...new Set(skills.map((skill) => skill.round))].toSorted((a, b) => a - b);
 
   const extraSkills = graph.extraSkills
     ?.filter((skill) => isPublic(skill))
@@ -107,7 +105,6 @@ export async function keepPublicGraph(graph: PlanGraph): Promise<PlanGraph> {
 
   return {
     ...(extraSkills?.length && { extraSkills }),
-    phases: kept.flatMap((index) => graph.phases[index] ?? []),
     // A sentence on why a skill is needed answers the owner's question, not the recipient's.
     skills: skills.map((skill) => ({
       ...skill,

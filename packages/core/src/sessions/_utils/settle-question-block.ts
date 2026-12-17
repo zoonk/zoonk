@@ -3,10 +3,10 @@ import { type Milestone, type TransactionClient } from "@zoonk/db";
 import { type CheckpointOutcome } from "../../checkpoints/_utils/checkpoint-outcome";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { trackAwardedMilestones } from "../../milestones/award-milestones";
-import { loadFinishFacts } from "../../sets/_utils/finish-facts";
 import { getAnswerTimeMs } from "../../stats/_utils/settle-answered-activity";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { type ProgressChange } from "../../stats/credit-activity";
+import { settleFinishedStop } from "../../stops/_utils/finish-facts";
 import { type BlockPayload, readBlockPayload } from "../block-payload";
 import { type BlockOutcome, getOutcomeBonus, isTricksterDuel } from "../brain-power";
 import { type MissionCompletionSource } from "../missions/settle-missions";
@@ -14,7 +14,7 @@ import { oweBlockCompletion } from "../settle-owed-session-day";
 import { getCreditedBlockSeconds, pausedBlockTiming } from "./block-timing";
 import { creditQuestionBlock } from "./credit-question-block";
 import { getNetScore, getNetScoredItemIds } from "./net-score";
-import { completePlanItem } from "./plan-items";
+import { completePlanItem, passOverPlanItem } from "./plan-items";
 import {
   type PreparedBlock,
   type SettleInput,
@@ -85,13 +85,79 @@ async function settleQuestionPlanItem(
     return null;
   }
 
-  const item = { planItemId, userId };
-
   if (checkpoint && isTricksterDuel(checkpoint) && !checkpoint.passed) {
-    return null;
+    const wasTodo = await passOverPlanItem(tx, { planItemId, userId });
+    return { certificateCodes: [], completed: false, outcome: "lost" as const, wasTodo };
   }
 
-  return completePlanItem(tx, { ...item, now });
+  const settled = await completePlanItem(tx, { now, planItemId, userId });
+  return { ...settled, outcome: "done" as const };
+}
+
+async function settleQuestionStop(
+  tx: TransactionClient,
+  {
+    duel,
+    now,
+    planItem,
+    planItemId,
+  }: {
+    duel: boolean;
+    now: Date;
+    planItem: Awaited<ReturnType<typeof settleQuestionPlanItem>>;
+    planItemId: string | null;
+  },
+) {
+  return planItemId && planItem && (planItem.completed || planItem.outcome === "lost")
+    ? settleFinishedStop(tx, {
+        duel,
+        itemId: planItemId,
+        now,
+        outcome: planItem.outcome,
+        wasTodo: planItem.wasTodo,
+      })
+    : null;
+}
+
+async function getBlockNetScore(
+  tx: TransactionClient,
+  {
+    block,
+    own,
+    session,
+    userId,
+  }: Pick<SettleInput, "block" | "session" | "userId"> & { own: PreparedBlock["own"] },
+) {
+  const netItemIds = new Set(getNetScoredItemIds([block]));
+
+  return netItemIds.size > 0
+    ? getNetScore({
+        db: tx,
+        itemIds: own.flatMap(({ itemId }) => (itemId && netItemIds.has(itemId) ? [itemId] : [])),
+        sessionId: session.id,
+        userId,
+      })
+    : null;
+}
+
+type QuestionStoryOpening = Awaited<ReturnType<typeof settleQuestionStoryOpening>>["opening"];
+
+function toFinishStory({
+  finish,
+  opening,
+}: {
+  finish: Awaited<ReturnType<typeof settleQuestionStop>>;
+  opening: QuestionStoryOpening;
+}) {
+  return {
+    ...(finish?.finishedBlock && { finishedBlock: finish.finishedBlock }),
+    ...(finish?.finishedGoalId && { finishedGoalId: finish.finishedGoalId }),
+    opening:
+      opening.kind === "done"
+        ? { ...opening, stage: finish?.stage ?? null }
+        : { ...opening, completes: finish?.completes ?? null },
+    ...(finish?.stageWon && { stageWon: finish.stageWon }),
+  };
 }
 
 async function settleLockedQuestionBlock(
@@ -131,7 +197,8 @@ async function settleLockedQuestionBlock(
 
   await oweBlockCompletion(tx, { block, source, timeZone, userId });
 
-  const won = checkpoint !== null && isTricksterDuel(checkpoint) && checkpoint.passed;
+  const duel = checkpoint !== null && isTricksterDuel(checkpoint);
+  const won = duel && checkpoint.passed;
   const unrewardedWin = won && payload.planItemId !== null && !planItem?.completed;
   const rewardedCheckpoint = unrewardedWin ? null : checkpoint;
 
@@ -163,29 +230,18 @@ async function settleLockedQuestionBlock(
 
   const { progress } = credit;
 
-  // Saved before the finished set is read, whose total sums its blocks' rewards.
+  // Saved before the finished block and stage are read, whose totals sum their stops' rewards.
   await tx.studySessionBlock.update({
     data: { brainPower: credit.brainPower },
     where: { id: block.id },
   });
 
-  const finishFacts = await loadFinishFacts(tx, {
-    blockId: block.id,
-    since: lock.completedAt,
-    userId,
+  const finish = await settleQuestionStop(tx, {
+    duel,
+    now: lock.completedAt,
+    planItem,
+    planItemId: payload.planItemId,
   });
-
-  const netItemIds = new Set(getNetScoredItemIds([block]));
-
-  const netScore =
-    netItemIds.size > 0
-      ? await getNetScore({
-          db: tx,
-          itemIds: own.flatMap(({ itemId }) => (itemId && netItemIds.has(itemId) ? [itemId] : [])),
-          sessionId: session.id,
-          userId,
-        })
-      : null;
 
   const { badge, opening } = await settleQuestionStoryOpening(tx, {
     block,
@@ -193,7 +249,7 @@ async function settleLockedQuestionBlock(
     checkpoint: rewardedCheckpoint,
     completedAt: lock.completedAt,
     correct,
-    netScore,
+    netScore: await getBlockNetScore(tx, { block, own, session, userId }),
     total: own.length,
     userId,
   });
@@ -206,9 +262,8 @@ async function settleLockedQuestionBlock(
       brainPower: progress.brainPower,
       certificateCodes: planItem?.certificateCodes ?? [],
       energy: progress.energy,
-      ...finishFacts,
       glasses,
-      opening,
+      ...toFinishStory({ finish, opening }),
     },
     timing,
   };

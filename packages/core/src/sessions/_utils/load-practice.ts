@@ -106,7 +106,7 @@ function orderPracticeSkills({
 }
 
 /**
- * Never repeats an answer from the last day, unless `closesSet`; review days prioritize unseen
+ * Never repeats an answer from the last day, unless `closesBlock`; review days prioritize unseen
  * questions and repeat only misses.
  */
 export async function loadPracticeItems({
@@ -119,7 +119,7 @@ export async function loadPracticeItems({
   focusSkillIds = new Set(),
   excludeItemIds,
   field,
-  closesSet = false,
+  closesBlock = false,
   listeningSkillIds = new Set(),
   maxMinutes,
   now,
@@ -146,10 +146,10 @@ export async function loadPracticeItems({
   /** The goal's field (work and career goals): its questions come first, other fields' never. */
   field: string | null;
   /**
-   * A set's closing practice, which its lessons' own questions are enough for: ones answered in the
+   * A block's closing practice, which its lessons' own questions are enough for: ones answered in the
    * last day take the room the others leave, and a group too long for the room is asked alone.
    */
-  closesSet?: boolean;
+  closesBlock?: boolean;
   /** Text passages cannot substitute for listening; use voiced recordings or wait. */
   listeningSkillIds?: ReadonlySet<string>;
   maxMinutes: number;
@@ -217,7 +217,9 @@ export async function loadPracticeItems({
     tx,
     () => loadLastAnswers({ itemIds, tx, userId }),
     () =>
-      repeatOnlyMissed || closesSet ? loadRightAnswers({ itemIds, tx, userId }) : new Set<string>(),
+      repeatOnlyMissed || closesBlock
+        ? loadRightAnswers({ itemIds, tx, userId })
+        : new Set<string>(),
   );
 
   const canAsk = (itemId: string) =>
@@ -287,7 +289,7 @@ export async function loadPracticeItems({
     units,
   });
 
-  return closesSet
+  return closesBlock
     ? takeClosingPractice({ answeredRight, bank, canAsk, isRecent, practice, room, sets })
     : takePracticeQuestions({ practice, room });
 }

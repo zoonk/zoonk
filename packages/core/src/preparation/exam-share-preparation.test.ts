@@ -48,10 +48,7 @@ describe(getPathGoalPreparation, () => {
       weight: 1,
     }));
 
-    const plan = await planFixture({
-      goalId: goal.id,
-      graph: { phases: [{ name: "Foundations" }], skills: graphSkills },
-    });
+    const plan = await planFixture({ goalId: goal.id, graph: { skills: graphSkills } });
 
     const studiedAt = new Date(Date.now() - 60_000);
 

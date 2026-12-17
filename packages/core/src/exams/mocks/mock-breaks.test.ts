@@ -80,7 +80,6 @@ async function breakSetup() {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Basics" }],
       skills: skills.map((skill, index) => ({
         area: AREAS[index] ?? "",
         lessons: 1,

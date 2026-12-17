@@ -15,12 +15,11 @@ import { commitPath } from "./path/commit-path";
 import { computePath } from "./path/compute-path";
 import { followNoticeGraph } from "./path/follow-notice-graph";
 import { listListeningPastBasicsAreas } from "./path/listening-starts";
-import { isPathLesson } from "./path/path-progress";
+import { isPathLesson, listPathStages } from "./path/path-stages";
 import { toIsoDate } from "./path/plan-date";
 import { type PlanGraph, planGraphSchema } from "./path/plan-state";
 import { withPlanRetry } from "./plan-conflict";
 import { listPlanSetupTasks } from "./plan-setup";
-import { refreshGoalPath } from "./refresh-goal-path";
 
 type Provenance = { generatedAt: Date; model: string; promptVersion: string; runId: string };
 
@@ -182,15 +181,6 @@ async function planFromGraph({
  * the caller to try again later. Applies none of a new plan's setup: it returns the tasks still owed,
  * also when the plan was already built, for the goal's run to apply.
  */
-async function hasEarlierFinish(goalId: string): Promise<boolean> {
-  const finished = await prisma.planItem.findFirst({
-    select: { id: true },
-    where: { kind: "lesson", plan: { goalId }, status: "done" },
-  });
-
-  return finished !== null;
-}
-
 export async function createGoalPath({
   droppedNoticeSkillIds = [],
   followUp,
@@ -254,11 +244,6 @@ export async function createGoalPath({
 
   const final = built.computed;
 
-  if (built.status === "created" && built.isFirst && (await hasEarlierFinish(goalId))) {
-    // Saving marks lessons finished before the plan existed; the path then goes on with their chapter.
-    await refreshGoalPath({ goalId });
-  }
-
   if (built.status === "created" && built.isFirst) {
     await trackPlanCreated({
       fromPlanLink: fromPlanLink !== undefined,
@@ -266,8 +251,8 @@ export async function createGoalPath({
       lessons: final.built.items
         .filter(isPathLesson)
         .reduce((total, item) => total + (item.lessons ?? 1), 0),
-      phases: final.built.phases.length,
       platform,
+      stages: listPathStages(final.built.items).filter((stage) => stage.number !== null).length,
     });
   }
 

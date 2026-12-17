@@ -110,7 +110,6 @@ async function setup() {
   await createGoalPath({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Trabalho" }],
       skills: [
         {
           area: "Inglês",
@@ -161,7 +160,6 @@ async function learnSetup(skills: { lessons: number; outlined: number }[]) {
   await createGoalPath({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Foundations" }],
       skills: skills.map((spec, index) => ({
         area: "Quantum physics",
         courseIds: [course.id],
@@ -246,9 +244,11 @@ describe("skill extensions", () => {
     const items = await planItems(plan.id);
     const standIns = items.filter((item) => item.kind === "lesson" && !item.lessonId);
 
-    expect(standIns.map((item) => item.skillId)).toStrictEqual(skills.map((skill) => skill.id));
+    const standInIds = [...new Set(standIns.map((item) => item.skillId))];
 
-    const soon = standIns.slice(0, 2).map((item) => item.skillId);
+    expect(standInIds).toStrictEqual(skills.map((skill) => skill.id));
+
+    const soon = standInIds.slice(0, 2);
 
     const requests = await listSkillExtensions({
       goalId: goal.id,
@@ -305,7 +305,6 @@ describe("skill extensions", () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Entrevista" }],
         skills: skills.map((skill) => ({
           area: "Inglês",
           courseIds: [course.id],
@@ -321,11 +320,10 @@ describe("skill extensions", () => {
     const items = await planItems(plan.id);
 
     expect(
-      items
-        .filter((item) => item.kind === "lesson" && !item.lessonId)
-        .map((item) => item.skillId ?? "")
-        .toSorted((a, b) => a.localeCompare(b)),
-    ).toStrictEqual(skills.map((skill) => skill.id).toSorted((a, b) => a.localeCompare(b)));
+      new Set(
+        items.flatMap((item) => (item.kind === "lesson" && !item.lessonId ? item.skillId : [])),
+      ),
+    ).toStrictEqual(new Set(skills.map((skill) => skill.id)));
 
     const requests = await listSkillExtensions({
       goalId: goal.id,
@@ -539,9 +537,9 @@ describe("skill extensions", () => {
 
     expect(lessons.filter((item) => item.lessonId)).toHaveLength(OUTLINED_LESSONS + 4);
 
-    expect(lessons.filter((item) => !item.lessonId).map((item) => item.skillId)).toStrictEqual([
-      skill.id,
-    ]);
+    expect(new Set(lessons.flatMap((item) => (item.lessonId ? [] : item.skillId)))).toStrictEqual(
+      new Set([skill.id]),
+    );
   });
 
   it("puts the next chapter in the stand-in's place this week, before the rest of the skill", async () => {
@@ -562,11 +560,12 @@ describe("skill extensions", () => {
 
     const items = await planItems(plan.id);
 
-    expect(items.map((item) => item.titleSnapshot)).toStrictEqual([
+    expect([
+      ...new Set(items.flatMap((item) => (item.kind === "lesson" ? item.titleSnapshot : []))),
+    ]).toStrictEqual([
       ...[1, 2, 3, 4, 5].map((index) => `Candidaturas e entrevistas ${index}`),
       ...[1, 2, 3, 4].map((index) => `Entrevistas com perguntas situacionais ${index}`),
       skill.name,
-      "Trabalho",
     ]);
   });
 });

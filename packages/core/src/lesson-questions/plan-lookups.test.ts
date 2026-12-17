@@ -16,13 +16,13 @@ const NOW = new Date("2020-09-28T12:00:00Z");
 
 async function plannedLearner({
   active = true,
-  phases = ["Basics"],
-}: { active?: boolean; phases?: string[] } = {}) {
+  rounds = ["Basics"],
+}: { active?: boolean; rounds?: string[] } = {}) {
   const user = await userFixture();
 
   const library = await planLibraryFixture({
-    phases,
-    skills: phases.map((_, round) => ({ area: "Physics", lessons: 4, round })),
+    rounds,
+    skills: rounds.map((_, round) => ({ area: "Physics", lessons: 12, round })),
   });
 
   const { goal } = await unplannedGoalFixture({ timezone: "UTC", userId: user.id });
@@ -80,11 +80,9 @@ describe("the plan the buddy looks up", () => {
     vi.useRealTimers();
   });
 
-  it("lists every phase challenge still ahead, linked whatever goal is open, and no other learner's", async () => {
-    const phases = ["Basics", "Projects"];
-
+  it("lists every stage's challenge still ahead, linked whatever goal is open, and no other learner's", async () => {
     const [{ goal, plan, user }, other] = await Promise.all([
-      plannedLearner({ active: false, phases }),
+      plannedLearner({ active: false, rounds: ["Basics", "Projects"] }),
       plannedLearner(),
     ]);
 
@@ -99,8 +97,7 @@ describe("the plan the buddy looks up", () => {
     expect(found).toStrictEqual({
       challenges: bosses.map((boss, index) => ({
         link: { kind: "challenge", planItemId: boss.id },
-        locked: false,
-        phase: { index, kind: "learn", name: phases[index] },
+        stage: index + 1,
       })),
       done: { challenges: 0, mocks: 0 },
       status: "found",

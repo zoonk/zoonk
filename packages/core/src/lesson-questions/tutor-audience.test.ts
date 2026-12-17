@@ -72,7 +72,7 @@ async function learnerWithGoal({
     userId: user.id,
   });
 
-  const plan = await planFixture({ goalId: goal.id, graph: { phases: [], skills: [] } });
+  const plan = await planFixture({ goalId: goal.id, graph: { skills: [] } });
 
   return { goal, plan, user };
 }

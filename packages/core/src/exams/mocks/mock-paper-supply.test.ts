@@ -85,7 +85,6 @@ async function paperSetup() {
   await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Phase" }],
       skills: skills.map((skill, index) => ({
         area: AREAS[index],
         lessons: 1,

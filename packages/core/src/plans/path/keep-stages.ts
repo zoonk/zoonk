@@ -1,11 +1,11 @@
-import { type Closer, type SavedStop } from "./chapter-in-hand";
 import { type ChapterLesson, chapterKey } from "./chapter-turns";
 import { type Slice, lessonBlocks, runsOf } from "./lesson-blocks";
+import { type Closer, type SavedStop } from "./opening-chapters";
 import { orderGroups } from "./order-stage-chapters";
 
 export type LessonBlock<Item> = { items: Slice<Item>[]; saved?: Closer };
 
-export type Stage<Item> = { id: number | null; blocks: LessonBlock<Item>[] };
+export type CutPathStage<Item> = { id: number | null; blocks: LessonBlock<Item>[] };
 
 function savedBlocks(stops: readonly SavedStop[]) {
   const blocks: LessonBlock<ChapterLesson>[] = [];
@@ -142,11 +142,13 @@ export function keepStages<Item extends ChapterLesson>({
   items,
   saved,
   prerequisites,
+  studiedSkillIds,
 }: {
   fixed: ReadonlySet<number>;
   items: Slice<Item>[];
   saved: readonly SavedStop[];
   prerequisites: ReadonlyMap<string, readonly string[]>;
+  studiedSkillIds?: ReadonlySet<string>;
 }) {
   const places = savedPlaces({ fixed, items, saved });
   const arranged = arrange(items, places);
@@ -166,6 +168,7 @@ export function keepStages<Item extends ChapterLesson>({
     items: arranged,
     order: { kind: "learn" },
     prerequisites,
+    studiedSkillIds,
   });
 
   return collectSections({ ordered, places });
@@ -181,7 +184,7 @@ function collectSections<Item extends ChapterLesson>({
   const stageOf = (item: Item) => places.get(item.key)?.stage ?? null;
   const blockOf = (item: Item) => places.get(item.key)?.block;
   const last = new Map(ordered.map((item, index) => [stageOf(item), index]));
-  const sections: { items: Slice<Item>[]; stage: Stage<Item> | null }[] = [];
+  const sections: { items: Slice<Item>[]; stage: CutPathStage<Item> | null }[] = [];
 
   for (let start = 0; start < ordered.length;) {
     const first = ordered[start];

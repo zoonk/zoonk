@@ -7,8 +7,8 @@ import { createGoalPath } from "../create-goal-plan";
 import { refreshGoalPath } from "../refresh-goal-path";
 import { readPathItems } from "./path-items";
 
-describe("a path projected from an existing dated plan", () => {
-  it("projects work left aside or dropped for time without writing", async () => {
+describe("a path projected from a plan saved before stages", () => {
+  it("holds what the plan dropped, never a withdrawn lesson, without writing", async () => {
     const { id: userId } = await userFixture();
     const library = await planLibraryFixture({ skills: [{ lessons: 4 }] });
     const { goal } = await unplannedGoalFixture({ userId });
@@ -26,21 +26,17 @@ describe("a path projected from an existing dated plan", () => {
       where: { goalId },
     });
 
-    const [setAside, withdrawn, dropped] = plan.items.slice(-3);
+    const [withdrawn, dropped] = plan.items.slice(-2);
 
-    if (!setAside?.lessonId || !withdrawn?.lessonId || !dropped?.lessonId) {
+    if (!withdrawn?.lessonId || !dropped?.lessonId) {
       throw new Error("The dated seed plan needs two unstudied lessons.");
     }
 
-    const oldKey = "dated-layout";
+    const oldKey = "path:earlier";
     const oldDate = new Date("2020-09-29");
 
     await prisma.$transaction([
       prisma.plan.update({ data: { inputsKey: oldKey }, where: { id: plan.id } }),
-      prisma.planItem.updateMany({
-        data: { status: "skipped" },
-        where: { id: { in: [setAside.id, withdrawn.id] } },
-      }),
       prisma.lesson.update({ data: { setAsideAt: oldDate }, where: { id: withdrawn.lessonId } }),
       prisma.planItem.delete({ where: { id: dropped.id } }),
     ]);
@@ -60,7 +56,6 @@ describe("a path projected from an existing dated plan", () => {
     );
 
     expect(writes).toBe(0);
-    expect(projection).toContainEqual(expect.objectContaining({ id: setAside.id, status: "todo" }));
 
     expect(projection).toContainEqual(
       expect.objectContaining({ id: null, lessonId: dropped.lessonId }),
@@ -81,10 +76,9 @@ describe("a path projected from an existing dated plan", () => {
       where: { goalId },
     });
 
-    expect(saved.inputsKey).toMatch(/^path:/u);
+    expect(saved.inputsKey).toMatch(/^stages:/u);
     expect(saved.changes[0]?.status).toBe("replaced");
 
-    expect(saved.items.find(({ id }) => id === setAside.id)?.status).toBe("todo");
     expect(saved.items.some(({ lessonId }) => lessonId === dropped.lessonId)).toBe(true);
 
     await expect(refreshGoalPath({ goalId })).resolves.toStrictEqual({ status: "unchanged" });

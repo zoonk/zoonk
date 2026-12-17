@@ -92,7 +92,6 @@ async function aimedGoal({
   await createGoalPath({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "First" }],
       skills: skills.map((skill) => ({
         area: "English",
         courseIds: [courseId],

@@ -22,7 +22,7 @@ export function getPlanTopics({
   return new Map(
     graph.skills.map((skill) => [
       skill.skillId,
-      { area: language ?? getSkillArea({ graph, skill }), name: skill.name },
+      { area: language ?? getSkillArea(skill), name: skill.name },
     ]),
   );
 }

@@ -810,7 +810,6 @@ describe(replanGoalsWaitingOnSkills, () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Phase" }],
         skills: [
           {
             area: "Physics",
@@ -904,7 +903,6 @@ describe(replanGoalsWaitingOnSkills, () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Phase" }],
         skills: [
           {
             area: "Physics",
@@ -963,7 +961,6 @@ describe(replanGoalsWaitingOnSkills, () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Phase" }],
         skills: [
           { area: null, lessons: 4, name: skill.name, round: 0, skillId: skill.id, weight: null },
         ],

@@ -146,7 +146,6 @@ describe.each([true, false])("background re-plan bursts (guest: %s)", (isAnonymo
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Basics" }],
         skills: skills.map((skill) => ({
           area: null,
           lessons: 3,

@@ -73,7 +73,6 @@ async function sharedCourse({
       });
 
       const graph = {
-        phases: [{ milestone: null, name: "Exam subjects" }],
         skills: [...bands.map((band) => band.skill), ...(incomplete ? [missing] : [])].map(
           (skill) => ({
             area: course.title,

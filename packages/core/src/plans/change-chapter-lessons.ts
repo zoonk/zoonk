@@ -4,29 +4,31 @@ import { trackPlanEdited } from "../analytics/track-plan-edited";
 import { oweGoalLessons } from "../follow-ups/owe-goal-lessons";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { findReleaseChapter } from "../library/products/learner-releases";
-import { replacePreparedSet } from "../sets/_utils/open-set";
-import { settleOpenSet } from "../sets/_utils/settle-stop";
 import { chapterSelection } from "./_utils/chapter-selection";
+import { findLessonFinishes } from "./_utils/lesson-finishes";
 import { findOwnedPlan } from "./_utils/owned-plan";
 import { type PlanContext } from "./_utils/plan-context";
 import { writePlanMetadata } from "./_utils/plan-metadata-write";
 import { revalidatePlanTags } from "./_utils/replan";
-import { type BuiltPathItem } from "./path/build-path";
+import { readPathItem } from "./path/build-path";
 import { pathInputsKey } from "./path/compute-path";
 import { type LessonSubject, subjectsBySkill } from "./path/lesson-subject";
-import { getItemKey } from "./path/path-item";
+import { type PathItem } from "./path/path-item";
 import { getLessonKey } from "./path/plan-units";
 import { savePathItems } from "./path/save-path-items";
 import { unlessPlanConflict } from "./plan-conflict";
+import { refreshGoalPath } from "./refresh-goal-path";
 
 function insertLessons({
   chapterId,
+  finishes,
   items,
   lessons,
   subject,
 }: {
   chapterId: string;
-  items: BuiltPathItem[];
+  finishes: ReadonlyMap<string, Date>;
+  items: PathItem[];
   lessons: readonly { id: string; title: string }[];
   subject: LessonSubject | undefined;
 }) {
@@ -37,20 +39,20 @@ function insertLessons({
       ? items.findLastIndex((item) => item.kind === "lesson" || item.kind === "chapter")
       : own;
 
-  const phase = items[index]?.phase ?? 0;
+  const stage = items[index]?.stage ?? null;
 
-  const additions = lessons.map((lesson): BuiltPathItem => ({
+  const additions = lessons.map((lesson): PathItem => ({
     chapterId,
-    completedAt: null,
+    completedAt: finishes.get(lesson.id) ?? null,
     facts: subject ? { subject } : null,
     id: null,
     key: getLessonKey(lesson.id),
     kind: "lesson",
     lessonId: lesson.id,
     lessons: null,
-    phase,
     skillId: null,
-    status: "todo",
+    stage,
+    status: finishes.has(lesson.id) ? "done" : "todo",
     title: lesson.title,
   }));
 
@@ -116,21 +118,7 @@ async function editLessons({
 
   const selected = new Set(selection.lessonIds);
 
-  const path = context.items.map((item): BuiltPathItem => ({
-    chapterId: item.chapterId,
-    completedAt: item.completedAt,
-    facts: item.facts ?? null,
-    id: item.id,
-    key: getItemKey(item),
-    kind: item.kind,
-    lessonId: item.lessonId,
-    lessons: item.lessons ?? null,
-    phase: item.phase,
-    skillId: item.skillId,
-    status: item.status,
-    title: item.titleSnapshot,
-  }));
-
+  const path = context.items.flatMap((item) => readPathItem(item) ?? []);
   const undo = selection.change.kind === "undo";
 
   const courseSkill = release
@@ -142,6 +130,7 @@ async function editLessons({
     ? path.filter((item) => !item.lessonId || !selected.has(item.lessonId))
     : insertLessons({
         chapterId,
+        finishes: await findLessonFinishes({ lessonIds: selection.lessonIds, planId: plan.id, tx }),
         items: path,
         lessons: lessons.filter((lesson) => selected.has(lesson.id)),
         subject: courseSkill ? subjectsBySkill(graph).get(courseSkill.skillId) : undefined,
@@ -167,31 +156,8 @@ async function editLessons({
     where: { id: plan.id },
   });
 
-  await savePathItems({ context, items, openKeys: [], tx });
-  const now = new Date();
-  const goalId = goal.id;
-
-  if (!(await replacePreparedSet(tx, { goalId, now }))) {
-    if (undo) {
-      await tx.goalSetStop.updateMany({
-        data: { finishedAt: now, status: "skipped" },
-        where: {
-          blockId: null,
-          planItemId: {
-            in: path.flatMap((item) =>
-              item.id && item.lessonId && selected.has(item.lessonId) ? [item.id] : [],
-            ),
-          },
-          set: { finishedAt: null, goalId },
-          status: { in: ["todo", "known"] },
-        },
-      });
-
-      await settleOpenSet(tx, { goalId, now });
-    }
-
-    await oweGoalLessons({ db: tx, goalId, userId: goal.userId });
-  }
+  await savePathItems({ context, items, tx });
+  await oweGoalLessons({ db: tx, goalId: goal.id, userId: goal.userId });
 
   return selection.change.kind;
 }
@@ -216,6 +182,11 @@ export async function changeChapterLessons({
   const result = await unlessPlanConflict(() =>
     writePlanMetadata({ context, write: (tx) => editLessons({ chapterId, context, quote, tx }) }),
   );
+
+  if (result === "add" || result === "undo") {
+    // Cuts the blocks and stages again around the lessons that came or went.
+    await refreshGoalPath({ goalId, keepsOpenUndo: true, onConflict: "yield" });
+  }
 
   revalidatePlanTags(context.goal.userId);
 

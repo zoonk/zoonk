@@ -19,7 +19,6 @@ import { parsePlanGraph } from "./path/plan-state";
 
 function graph(skillId: string, courseIds?: string[]) {
   return {
-    phases: [{ name: "Reading" }],
     skills: [{ area: "Reading", courseIds, lessons: 1, name: "Reading", round: 0, skillId }],
   };
 }

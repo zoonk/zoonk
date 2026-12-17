@@ -66,15 +66,13 @@ describe("language units", () => {
   });
 
   it("follow the plan's order", async () => {
-    const { goal, items, user } = await languageGoalFixture();
+    const { checkpoints, goal, items, user } = await languageGoalFixture();
     mockSession(user.id);
 
     await Promise.all(
-      items
-        .slice(0, 2)
-        .map((item, index) =>
-          prisma.planItem.update({ data: { position: 10 + index }, where: { id: item.id } }),
-        ),
+      [...items.slice(0, 2), ...checkpoints.slice(0, 1)].map((item, index) =>
+        prisma.planItem.update({ data: { position: 10 + index }, where: { id: item.id } }),
+      ),
     );
 
     const units = await getLanguageUnitsView({ goalId: goal.id });

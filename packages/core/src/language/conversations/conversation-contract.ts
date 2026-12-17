@@ -11,6 +11,7 @@ import {
   examTaskSnapshotSchema,
   examTaskViewSchema,
 } from "../exam-speaking/speaking-contract";
+import { callEndingSchema } from "./_utils/call-ending";
 import { isWebRtcAudioOffer } from "./_utils/webrtc-offer";
 import { callFeedbackSchema, speakingMockFeedbackSchema } from "./call-feedback-contract";
 import { conversationTurnsSchema } from "./conversation-turn-contract";
@@ -155,7 +156,7 @@ export const languageConversationViewSchema = z
       .nullable()
       .meta({
         description:
-          "The plan challenge a `checkpoint` call is: a phase's (`boss`), the last phase's (`finalBoss`) or a legacy weekly call (`weekly`). Finishing a legacy weekly call completes its challenge. Null for other calls",
+          "What a `checkpoint` call is: a language unit's call (`weekly`, a name kept from older clients), or one an older plan ended its parts with (`boss`, `finalBoss`). Finishing it ends its stop. Null for other calls",
       }),
     character: z.object({ name: z.string(), place: z.string(), role: z.string() }),
     exam: speakingMockExamSchema
@@ -219,7 +220,11 @@ export const languageConversationViewSchema = z
 export type LanguageConversationView = z.infer<typeof languageConversationViewSchema>;
 
 export const completedLanguageConversationSchema = languageConversationViewSchema
-  .extend({ ...progressCelebrationShape, missionMoment: missionMomentSchema.nullable() })
+  .extend({
+    ...progressCelebrationShape,
+    ...callEndingSchema.shape,
+    missionMoment: missionMomentSchema.nullable(),
+  })
   .meta({ id: "CompletedLanguageConversation" });
 
 export type CompletedLanguageConversation = z.infer<typeof completedLanguageConversationSchema>;

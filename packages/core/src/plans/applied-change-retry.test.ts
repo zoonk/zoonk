@@ -28,7 +28,7 @@ async function setup({ refresh = true }: { refresh?: boolean } = {}) {
   const user = await userFixture();
 
   const library = await planLibraryFixture({
-    phases: ["Basics", "Projects"],
+    rounds: ["Basics", "Projects"],
     skills: [
       { lessons: 4, round: 0 },
       { lessons: 0, round: 0, size: 10 },
@@ -89,7 +89,7 @@ function markAfterPlanWrite(planId: string) {
 
 function readPlan(planId: string) {
   return prisma.plan.findUniqueOrThrow({
-    select: { graph: true, phases: true, settings: true },
+    select: { graph: true, settings: true },
     where: { id: planId },
   });
 }

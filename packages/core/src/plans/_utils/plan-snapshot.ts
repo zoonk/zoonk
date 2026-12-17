@@ -12,18 +12,18 @@ import {
 } from "../path/plan-state";
 import { toStoredGraph } from "../path/stored-graph";
 import { type ContextPlanItem, type PlanContext } from "./plan-context";
-import { readSelectedItemFacts, selectedItemFactsSchema } from "./selected-item-contract";
+import { planItemFactsSchema, readPlanItemFacts } from "./plan-item-facts";
 
 const snapshotItemSchema = z.object({
   chapterId: z.string().nullable(),
   completedAt: z.iso.datetime().nullable(),
-  facts: selectedItemFactsSchema.nullable(),
+  facts: planItemFactsSchema.nullable(),
   id: z.string(),
   kind: z.enum(PlanItemKind),
   lessonId: z.string().nullable(),
   lessons: z.int().nullable(),
-  phase: z.int(),
   skillId: z.string().nullable(),
+  stage: z.int().nullable().default(null),
   status: z.enum(PlanItemStatus),
   titleSnapshot: z.string(),
 });
@@ -50,13 +50,13 @@ function toPlanSnapshot(context: PlanContext) {
     items: context.items.map((item) => ({
       chapterId: item.chapterId,
       completedAt: item.completedAt?.toISOString() ?? null,
-      facts: readSelectedItemFacts(item.facts),
+      facts: readPlanItemFacts(item.facts),
       id: item.id,
       kind: item.kind,
       lessonId: item.lessonId,
       lessons: item.lessons ?? null,
-      phase: item.phase,
       skillId: item.skillId,
+      stage: item.stage,
       status: item.status,
       titleSnapshot: item.titleSnapshot,
     })),

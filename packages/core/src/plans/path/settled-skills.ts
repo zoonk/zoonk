@@ -12,7 +12,13 @@ export function getSettledSkillIds({
 }): Set<string> {
   const taughtBy = new Map(lessons.map((lesson) => [lesson.lessonId, lesson]));
 
-  return new Set(
+  const left = new Set(
+    items.flatMap((item) =>
+      item.kind === "lesson" && item.skillId && item.status === "todo" ? [item.skillId] : [],
+    ),
+  );
+
+  const known = new Set(
     items.flatMap((item) => {
       if (item.kind !== "lesson" || !item.skillId || missedSkillIds.has(item.skillId)) {
         return [];
@@ -33,6 +39,8 @@ export function getSettledSkillIds({
         : lesson.skillIds;
     }),
   );
+
+  return known.difference(left);
 }
 
 /** Situations the learner finished a lesson in. */

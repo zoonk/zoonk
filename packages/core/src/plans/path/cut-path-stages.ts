@@ -1,13 +1,13 @@
 import { chunk } from "@zoonk/utils/chunk";
-import { type Closer, type SavedStop, findChapterInHand } from "./chapter-in-hand";
 import { type ChapterLesson, type ChapterOrder, chapterKey } from "./chapter-turns";
-import { type LessonBlock, type Stage, keepStages } from "./keep-stages";
+import { type CutPathStage, type LessonBlock, keepStages } from "./keep-stages";
 import { type Slice, lessonBlocks, runsOf } from "./lesson-blocks";
+import { type Closer, type SavedStop, listOpeningChapters } from "./opening-chapters";
 import { orderStageChapters } from "./order-stage-chapters";
 
 const BLOCKS_PER_STAGE = 3;
 
-function cutLevel<Item extends ChapterLesson>(items: Slice<Item>[]): Stage<Item>[] {
+function cutLevel<Item extends ChapterLesson>(items: Slice<Item>[]): CutPathStage<Item>[] {
   const stages = chunk(lessonBlocks(items), BLOCKS_PER_STAGE);
   const tail = stages.pop();
   const previous = stages.at(-1);
@@ -24,36 +24,58 @@ function cutLevel<Item extends ChapterLesson>(items: Slice<Item>[]): Stage<Item>
   }));
 }
 
+/**
+ * A closer is to do while a lesson it covers is, and never asked for when a test found them all
+ * known. One first placed behind lessons already over is never sent back to.
+ */
+function closerStatus({
+  lessons,
+  saved,
+}: {
+  lessons: readonly ChapterLesson[];
+  saved?: Closer;
+}): Closer["status"] {
+  if (saved && (saved.started || saved.status === "done" || saved.status === "skipped")) {
+    return saved.status;
+  }
+
+  if (lessons.some((lesson) => lesson.status === "todo")) {
+    return "todo";
+  }
+
+  return lessons.some((lesson) => lesson.status === "done")
+    ? (saved?.status ?? "testedOut")
+    : "testedOut";
+}
+
+/** Null where the learner skipped every lesson it covers and never started it. */
 function closerFor({
   block,
   kind,
+  lessons,
   stage,
 }: {
   block: LessonBlock<ChapterLesson>;
   kind: Closer["kind"];
+  lessons: readonly ChapterLesson[];
   stage: number;
 }): Closer | null {
-  const saved = block.saved;
   const first = block.items[0];
+  const saved = block.saved?.kind === kind ? block.saved : undefined;
+  const keep = saved && (saved.started || saved.status !== "todo");
 
-  if (
-    !first ||
-    (block.items.every((item) => item.status === "skipped") &&
-      !saved?.started &&
-      (!saved || saved.status === "todo"))
-  ) {
+  if (!first || (lessons.every((lesson) => lesson.status === "skipped") && !keep)) {
     return null;
   }
 
-  const previous = saved?.kind === kind ? saved : undefined;
-  const keep = previous && (previous.started || previous.status !== "todo");
-  const firstLessonKey = keep ? previous.firstLessonKey : first.key;
-  const key = kind === "boss" ? `boss:${stage}` : `${kind}:${firstLessonKey}`;
+  const firstLessonKey = keep ? saved.firstLessonKey : first.key;
 
-  const status =
-    previous?.status ?? (block.items.some((item) => item.status === "todo") ? "todo" : "testedOut");
-
-  return { firstLessonKey, key, kind, status };
+  return {
+    firstLessonKey,
+    key: kind === "boss" ? `boss:${stage}` : `${kind}:${firstLessonKey}`,
+    kind,
+    status: closerStatus({ lessons, saved }),
+  };
 }
 
 type PathBlock<Item> = {
@@ -63,7 +85,7 @@ type PathBlock<Item> = {
   closer: Closer | null;
 };
 
-function lastBlocks<Item extends ChapterLesson>(stages: Stage<Item>[]) {
+function lastBlocks<Item extends ChapterLesson>(stages: CutPathStage<Item>[]) {
   const last = new Map<string, LessonBlock<Item>>();
 
   for (const { blocks } of stages) {
@@ -85,6 +107,7 @@ type StageInput<Item> = {
   prerequisites: ReadonlyMap<string, readonly string[]>;
   order: ChapterOrder;
   maxStage?: number;
+  studiedSkillIds?: ReadonlySet<string>;
 };
 
 function buildStages<Item extends ChapterLesson>({
@@ -92,16 +115,18 @@ function buildStages<Item extends ChapterLesson>({
   order,
   prerequisites,
   saved,
+  studiedSkillIds,
 }: StageInput<Item>) {
   const fixed = new Set(
     saved.flatMap((stop) =>
-      stop.stage !== null && (stop.started || stop.status !== "todo") ? [stop.stage] : [],
+      stop.stage !== null && (stop.started || stop.status === "done" || stop.status === "skipped")
+        ? [stop.stage]
+        : [],
     ),
   );
 
-  const next = saved.find((stop) => stop.status === "todo");
-  const inHand = fixed.has(next?.stage ?? -1) ? null : findChapterInHand(saved);
-  const ordered = orderStageChapters({ inHand, items, order, prerequisites });
+  const opening = listOpeningChapters({ items, kept: fixed, saved });
+  const ordered = orderStageChapters({ items, opening, order, prerequisites, studiedSkillIds });
   const levels = (rows: readonly Item[]) => runsOf(rows, (item) => item.courseLevel);
 
   if (fixed.size === 0) {
@@ -109,7 +134,7 @@ function buildStages<Item extends ChapterLesson>({
   }
 
   const sliced = levels(ordered).flatMap((level) => lessonBlocks(level).flat());
-  const sections = keepStages({ fixed, items: sliced, prerequisites, saved });
+  const sections = keepStages({ fixed, items: sliced, prerequisites, saved, studiedSkillIds });
 
   return sections.flatMap(
     ({ items: rows, stage }) => stage ?? levels(rows).flatMap((level) => cutLevel(level)),
@@ -122,6 +147,7 @@ export function cutPathStages<Item extends ChapterLesson>({
   prerequisites,
   order,
   maxStage = 0,
+  studiedSkillIds,
 }: StageInput<Item>): { blocks: PathBlock<Item>[]; maxStage: number } {
   const highest = Math.max(maxStage, ...saved.map((item) => item.stage ?? 0));
 
@@ -132,7 +158,7 @@ export function cutPathStages<Item extends ChapterLesson>({
     return { blocks, maxStage: highest };
   }
 
-  const stages = buildStages({ items, order, prerequisites, saved });
+  const stages = buildStages({ items, order, prerequisites, saved, studiedSkillIds });
   const previous = new Map(saved.map((stop) => [stop.key, stop.stage]));
   const taken = new Set(stages.map((stage) => stage.id));
   const last = lastBlocks(stages);
@@ -150,7 +176,8 @@ export function cutPathStages<Item extends ChapterLesson>({
       const fight = order.kind !== "language" && block === blocks.at(-1);
       const unitCloser = order.kind === "language" && unitEnd ? "checkpoint" : "practice";
       const kind = fight ? "boss" : unitCloser;
-      const closer = closerFor({ block, kind, stage });
+      const lessons = fight ? blocks.flatMap((own) => own.items) : block.items;
+      const closer = closerFor({ block, kind, lessons, stage });
       result.blocks.push({ closer, items: block.items, number: index + 1, stage });
     }
   }

@@ -1,0 +1,130 @@
+import { prisma } from "@zoonk/db";
+import { describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../_test-utils/frozen-clock";
+import { refreshGoalPath } from "../plans/refresh-goal-path";
+import {
+  PATH_NOW,
+  PATH_ZONE,
+  listItems,
+  pathGoalFixture,
+  pick,
+  settleItems,
+} from "./_test-utils/path-goal";
+import { readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
+import { skipStop } from "./skip-stop";
+
+function setClock() {
+  freezeClock();
+  vi.setSystemTime(PATH_NOW);
+}
+
+describe(skipStop, () => {
+  it("takes a lesson out of the plan for good, through a rebuild too", async () => {
+    setClock();
+    const { goal, items, lessons } = await pathGoalFixture();
+    const result = await skippedStop({ goalId: goal.id, stopKey: `lesson:${lessons[0]?.id}` });
+
+    expect(result).toMatchObject({
+      next: { nextKey: `lesson:${lessons[1]?.id}`, stage: { lessonsDone: 0, lessonsTotal: 8 } },
+      story: null,
+    });
+
+    await refreshGoalPath({ goalId: goal.id });
+
+    const next = await readNext(goal.id);
+
+    expect(next).toMatchObject({ nextKey: `lesson:${lessons[1]?.id}`, stage: { lessonsTotal: 8 } });
+
+    expect(next.block.stops.map(({ lessonId }) => lessonId)).not.toContain(lessons[0]?.id);
+
+    await expect(
+      prisma.planItem.findUniqueOrThrow({ where: { id: items[0]?.id } }),
+    ).resolves.toMatchObject({ status: "skipped" });
+  });
+
+  it("ends a block skipped whole with no practice to ask and no story to tell", async () => {
+    setClock();
+    const { goal, lessons, plan } = await pathGoalFixture();
+
+    for (const lesson of lessons.slice(0, 3)) {
+      // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
+      await expect(
+        skippedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` }),
+      ).resolves.toMatchObject({ story: null });
+    }
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({
+      nextKey: `lesson:${lessons[3]?.id}`,
+      stage: { lessonsTotal: 6 },
+    });
+
+    const readRows = async () => {
+      const rows = await listItems(plan.id);
+      return rows.map(({ id, kind, status }) => [id, kind, status]);
+    };
+
+    const before = await readRows();
+
+    expect(before.filter(([, kind]) => kind === "practice")).toHaveLength(1);
+
+    await refreshGoalPath({ goalId: goal.id });
+
+    await expect(readRows()).resolves.toStrictEqual(before);
+  });
+
+  it("passes over a practice, whose block then says what was studied in it", async () => {
+    setClock();
+    const { goal, items, lessons } = await pathGoalFixture();
+
+    await settleItems({ ids: items.slice(0, 3).map(({ id }) => id) });
+
+    const stopKey = `practice:lesson:${lessons[0]?.id}`;
+
+    await expect(skippedStop({ goalId: goal.id, stopKey })).resolves.toMatchObject({
+      next: { nextKey: `lesson:${lessons[3]?.id}` },
+      story: { beats: [{ kind: "block", lessonsDone: 3, title: "How shares work" }] },
+    });
+
+    await refreshGoalPath({ goalId: goal.id });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: `lesson:${lessons[3]?.id}` });
+  });
+
+  it("passes over a lesson that's under way with its stop, once however often it's sent", async () => {
+    setClock();
+    const { goal, lessons } = await pathGoalFixture();
+    const stopKey = `lesson:${lessons[0]?.id}`;
+    const { opening } = await startedStop({ goalId: goal.id, stopKey });
+    const skip = () => skipStop({ goalId: goal.id, stopKey, timeZone: PATH_ZONE });
+    const results = await Promise.all([skip(), skip()]);
+
+    expect(results.map((result) => result.status).toSorted()).toStrictEqual(["changed", "skipped"]);
+
+    await expect(skip()).resolves.toMatchObject({
+      next: { nextKey: `lesson:${lessons[1]?.id}` },
+      status: "changed",
+    });
+
+    await expect(
+      prisma.studySessionBlock.findUniqueOrThrow({
+        where: { id: opening.kind === "lesson" ? opening.blockId : "" },
+      }),
+    ).resolves.toMatchObject({ status: "skipped" });
+  });
+
+  it("finishes a goal whose last stop it passes over, with the fight still open to win", async () => {
+    setClock();
+
+    const { goal, items } = await pathGoalFixture({ chapters: [{ lessons: 1, title: "One" }] });
+    const fight = pick(items, 1);
+
+    await settleItems({ ids: [pick(items, 0).id] });
+
+    await expect(
+      skippedStop({ goalId: goal.id, stopKey: `boss:${fight.stage}` }),
+    ).resolves.toMatchObject({
+      next: { fights: [{ planItemId: fight.id }], status: "finished" },
+      story: { beats: [{ kind: "block", nextKind: null }] },
+    });
+  });
+});

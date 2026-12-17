@@ -37,15 +37,11 @@ export type QueueUnit = {
   coreOnly?: boolean;
   depth?: boolean;
   focused?: boolean;
-  inProgress?: boolean;
   key: string;
-  kind: "boss" | "lesson";
   lessonId: string | null;
   lessons?: number;
   minutes: number;
   outcome?: boolean;
-  /** Past its skill's core like `depth`, but kept whole and in place for the chapter in progress. */
-  pastCore?: boolean;
   round: number;
   reduced?: boolean;
   /** A chapter's lessons that each teach the same skills, split into runs by skill: taught in order. */
@@ -68,10 +64,6 @@ export function getSkillKey(skillId: string) {
   return `skill:${skillId}`;
 }
 
-export function getBossKey(phase: number) {
-  return `boss:${phase}`;
-}
-
 function toLessonUnit({
   lesson,
   skill,
@@ -85,7 +77,6 @@ function toLessonUnit({
     area: teaches.area,
     chapterId: lesson.chapterId,
     key: getLessonKey(lesson.lessonId),
-    kind: "lesson",
     lessonId: lesson.lessonId,
     minutes: lesson.minutes,
     ...(teaches.focused ? { focused: true } : {}),
@@ -105,7 +96,6 @@ function toPlaceholderUnit({ lessons, skill }: { lessons: number; skill: UnitSki
     area: skill.area,
     chapterId: null,
     key: getSkillKey(skill.skillId),
-    kind: "lesson",
     lessonId: null,
     lessons,
     minutes: lessons * DEFAULT_LESSON_MINUTES,

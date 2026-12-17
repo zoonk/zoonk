@@ -27,7 +27,7 @@ async function setup(subjectIsDiscipline = false) {
   ]);
 
   const library = await planLibraryFixture({
-    phases: ["Basics", "Advanced"],
+    rounds: ["Basics", "Advanced"],
     skills: [{ lessons: 2 }, { lessons: 1, round: 1 }],
   });
 
@@ -46,7 +46,6 @@ async function setup(subjectIsDiscipline = false) {
   });
 
   const graph = {
-    phases: [...library.graph.phases, { milestone: null, name: "Acme review" }],
     skills: [
       // What a skill settles in the owner's question isn't the visitor's question.
       ...library.graph.skills.map((skill) => ({
@@ -82,10 +81,6 @@ describe("plan links", () => {
       outline: {
         goalKind: "learn",
         language: "en",
-        phases: [
-          { milestone: "Can do Basics", name: "Basics" },
-          { milestone: "Can do Advanced", name: "Advanced" },
-        ],
         skillCount: 2,
         subject: { description: "How markets set prices", title: "How the stock market works" },
         targetLanguage: null,
@@ -282,13 +277,7 @@ describe("plan links", () => {
 
     await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
 
-    await createGoalPath({
-      goalId: goal.id,
-      graph: {
-        phases: [{ milestone: null, name: "Trading Costs" }],
-        skills: plannedSkills([skill]),
-      },
-    });
+    await createGoalPath({ goalId: goal.id, graph: { skills: plannedSkills([skill]) } });
 
     const input = { audience: "general", timeZone: "UTC" } as const;
     mockSession(owner.id);
@@ -370,30 +359,23 @@ describe("plan links", () => {
       visibility: "private",
     });
 
-    await Promise.all([
-      prisma.goal.update({
-        data: { examBlueprintId: exam.id, kind: "exam", primaryCourseId: null },
-        where: { id: goal.id },
-      }),
-      prisma.plan.update({
-        data: { phases: [{ kind: "foundations" }, { kind: "gaps" }, { kind: "finalStretch" }] },
-        where: { id: plan.id },
-      }),
-    ]);
+    await prisma.goal.update({
+      data: { examBlueprintId: exam.id, kind: "exam", primaryCourseId: null },
+      where: { id: goal.id },
+    });
 
     const visitor = await userFixture();
     mockSession(visitor.id);
 
     const link = await getPathLink(plan.id);
 
-    // The link shows the curriculum's phases, never the owner's calendar stretches before the exam.
     expect(link).toMatchObject({
       outline: { estimatedMinutes: null, goalKind: "exam", lessons: 3, subject: null },
     });
 
-    expect(link.status === "ready" && link.outline.phases).toStrictEqual([
-      { lessons: 2, milestone: "Can do Basics", name: "Basics" },
-      { lessons: 1, milestone: "Can do Advanced", name: "Advanced" },
+    expect(link.status === "ready" && link.outline.topics).toMatchObject([
+      { lessons: 2 },
+      { lessons: 1 },
     ]);
 
     expect(JSON.stringify(link)).not.toContain("Acme");

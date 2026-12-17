@@ -154,7 +154,6 @@ describe(getPlanChangedSince, () => {
       await planFixture({
         goalId: goal.id,
         graph: {
-          phases: [{ name: "Basics" }],
           skills: [
             {
               courseIds: kind === "secondary" ? [crypto.randomUUID(), course.id] : [],

@@ -48,10 +48,6 @@ async function jeeGoal() {
   await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [
-        { milestone: null, name: "Foundations" },
-        { milestone: null, name: "Exam practice" },
-      ],
       skills: skills.map((skill, index) => ({
         area: null,
         lessons: 1,
@@ -91,10 +87,6 @@ describe(pickExamFormatSkills, () => {
       prisma.plan.update({
         data: {
           graph: {
-            phases: [
-              { milestone: null, name: "Chemistry" },
-              { milestone: null, name: "Physics" },
-            ],
             skills: skills.map((skill, index) => ({
               area: index < 4 ? "Chemistry" : "Physics",
               lessons: 1,
@@ -139,7 +131,6 @@ describe(pickExamFormatSkills, () => {
       prisma.plan.update({
         data: {
           graph: {
-            phases: [{ milestone: null, name: "Basics" }],
             skills: skills
               .slice(0, 4)
               .map((skill, index) => ({
@@ -193,7 +184,6 @@ describe(pickExamFormatSkills, () => {
       prisma.plan.update({
         data: {
           graph: {
-            phases: [{ milestone: null, name: "Basics" }],
             skills: skills
               .slice(0, 2)
               .map((skill, index) => ({

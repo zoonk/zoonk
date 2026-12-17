@@ -61,7 +61,6 @@ export function pinPlanGraphToCourse({
   const skills = getExamCourseSkills({ course, examGraph: graph });
 
   const roundIndexes = [...new Set(skills.map((skill) => skill.round))].toSorted((a, b) => a - b);
-  const phases = roundIndexes.map((index) => graph.phases[index] ?? { milestone: null, name: "" });
 
   const pinned = skills
     .filter(
@@ -120,10 +119,9 @@ export function pinPlanGraphToCourse({
     ...(graph.extraSkills && {
       extraSkills: graph.extraSkills.map((skill) => ({
         ...skill,
-        round: Math.max(0, phases.length - 1),
+        round: Math.max(0, roundIndexes.length - 1),
       })),
     }),
-    phases: phases.map((phase) => ({ milestone: phase.milestone ?? "", name: phase.name })),
     skills: withOutline,
   };
 }

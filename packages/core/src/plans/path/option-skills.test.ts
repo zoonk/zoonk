@@ -17,10 +17,6 @@ function skill(skillId: string, area: string, round = 0) {
 }
 
 const GRAPH: PlanGraph = {
-  phases: [
-    { milestone: null, name: "Bases" },
-    { milestone: null, name: "Práctica" },
-  ],
   skills: [
     skill("reading", "Lengua Castellana"),
     skill("en-1", ENGLISH),
@@ -62,7 +58,7 @@ describe(setAsideOptionSkills, () => {
 });
 
 describe(joinOptionSkills, () => {
-  it("brings a skill whose anchor left the graph back at the end of its phase", () => {
+  it("brings a skill whose anchor left the graph back at the end of its round", () => {
     const graph: PlanGraph = {
       ...GRAPH,
       optionSkills: [{ ...skill("fr-1", FRENCH), after: "gone" }],
@@ -140,10 +136,7 @@ describe(chooseExamOptionSkills, () => {
 
     const picks = { examChoices: [], examSubjects: ["Physics"] };
 
-    const graph = {
-      phases: GRAPH.phases,
-      skills: [...translations.values()].map((name) => skill(name, name)),
-    };
+    const graph = { skills: [...translations.values()].map((name) => skill(name, name)) };
 
     const chosen = await chooseExamOptionSkills({ goal, graph, picks });
 
@@ -186,7 +179,6 @@ describe(chooseExamOptionSkills, () => {
     });
 
     const full: PlanGraph = {
-      phases: GRAPH.phases,
       skills: [
         { ...skill("french-reading", french), topics: [reading] },
         { ...skill("french-writing", "Writing"), outcome: true, subject: french },

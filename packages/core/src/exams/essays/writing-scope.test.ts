@@ -111,7 +111,7 @@ async function learnerFixture({
 
   await planFixture({
     goalId: goal.id,
-    graph: { phases: [], skills: [] },
+    graph: { skills: [] },
     settings: specialty ? { examChoices: [{ group: SPECIALTY, subjects: [specialty] }] } : {},
   });
 

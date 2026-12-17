@@ -3,7 +3,6 @@ import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { clearChangedTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { keepSummaryCurrent } from "../../learner/placement/_utils/test-sitting";
-import { writeOpenLessonStates } from "../../sets/_utils/open-lesson-states";
 import { markPlanWrite } from "../_utils/mark-plan-write";
 import {
   UNDOABLE_KINDS,
@@ -19,8 +18,7 @@ import { keepGoalConnections } from "../goal-connections";
 import { PlanConflictError } from "../plan-conflict";
 import { applyStartsToNewLessons } from "./apply-starts-to-new-lessons";
 import { type ComputedPath } from "./compute-path";
-import { loadPathSet } from "./load-path-inputs";
-import { type OnPathLessonStates, readOpenPathLessonStates } from "./open-lesson-states";
+import { loadStartedItemIds } from "./load-path-inputs";
 import { isPathOperation, isPathProposal } from "./path-operations";
 import { savePathItems } from "./save-path-items";
 import { toStoredGraph } from "./stored-graph";
@@ -132,7 +130,7 @@ async function writePathMetadata({
       ...(owesNew && { connectionsCheckedAt: null }),
       graph: toStoredGraph(graph),
       inputsKey: computed.inputsKey,
-      phases: built.phases,
+      lastStage: built.lastStage,
       settings: state.settings,
       sourceSkillIds,
       version: { increment: 1 },
@@ -169,7 +167,6 @@ export async function commitPath({
   context,
   extraWrites,
   keepsOpenUndo = false,
-  onLessonStates,
   revalidate = true,
 }: {
   afterChange?: (tx: TransactionClient, changeId: string) => Promise<unknown>;
@@ -178,24 +175,18 @@ export async function commitPath({
   context: PlanContext;
   extraWrites?: (tx: TransactionClient) => Promise<unknown>;
   keepsOpenUndo?: boolean | "testOut";
-  onLessonStates?: OnPathLessonStates;
   revalidate?: boolean;
 }): Promise<string | null> {
   const changeId = await prisma.$transaction(async (tx) => {
     const plan = await markPlanWrite(tx, context.plan);
-    const pathSet = await loadPathSet(tx, context, computed.state);
+    const started = await loadStartedItemIds(tx, context.goal.id);
 
-    if (!isDeepStrictEqual(pathSet, computed.pathSet)) {
+    if (!isDeepStrictEqual(started, computed.startedItemIds)) {
       throw new PlanConflictError();
     }
 
-    if (pathSet.replaceId) {
-      await tx.goalSet.delete({ where: { id: pathSet.replaceId } });
-    }
-
-    const held = pathSet.keys;
     await writePathMetadata({ computed, context: { ...context, plan }, tx });
-    await savePathItems({ context, items: computed.built.items, openKeys: held, tx });
+    await savePathItems({ context, items: computed.built.items, tx });
     await maintainChanges({ context, keepsOpenUndo, tx });
 
     if (context.goal.kind === "learn") {
@@ -203,12 +194,6 @@ export async function commitPath({
     }
 
     await extraWrites?.(tx);
-
-    if (held.length > 0) {
-      const goalId = context.goal.id;
-      const write = onLessonStates ?? writeOpenLessonStates;
-      await write(tx, { goalId, lessons: await readOpenPathLessonStates(tx, goalId) });
-    }
 
     if (!change) {
       return null;

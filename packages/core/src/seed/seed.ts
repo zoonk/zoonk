@@ -7,7 +7,7 @@ import {
   writeSeedPersonaCopy,
 } from "@zoonk/db/prisma/seed";
 import { buildSeededPast } from "./build-seeded-past";
-import { buildSeededSets } from "./build-seeded-sets";
+import { buildSeededToday } from "./build-seeded-today";
 import { createSeededOnboardingGoal } from "./create-seeded-onboarding-goal";
 import { createSeededUnwrittenLesson } from "./create-seeded-unwritten-lesson";
 import { openSeededMockStop } from "./open-seeded-mock-stop";
@@ -29,13 +29,15 @@ function isMockState(state: ScenarioState | undefined): state is MockState {
 type SeededCopy = {
   email: string;
   goalId: string;
-  opening?: { id: string; kind: "call-result" | "lesson-writing" | "plan-building" | MockState };
+  opening?: {
+    id: string;
+    kind: "call-result" | "lesson-writing" | "mock-answered" | "mock-in-progress" | "plan-building";
+  };
   userId: string;
 };
 
 type GoalState = Exclude<ScenarioState, MockState | "lesson-writing">;
 
-/** The states that change the goal or the learner and no day or set. */
 async function applyGoalState({
   copy,
   state,
@@ -65,7 +67,6 @@ async function applyGoalState({
   return copy;
 }
 
-/** A learner on a path: its lessons in order, its history as sets, and today's record by its open set. */
 async function pathSeededLearner({
   goalId,
   now,
@@ -84,13 +85,9 @@ async function pathSeededLearner({
   await pathSeededGoal({ goalId, now });
   await buildSeededPast({ goalId, past });
 
-  await buildSeededSets({
-    goalId,
-    mockNext: isMockState(state),
-    now,
-    past,
-    today: state === "lesson-writing" ? null : today,
-  });
+  if (today && state !== "lesson-writing" && !isMockState(state)) {
+    await buildSeededToday({ goalId, today });
+  }
 
   await saveSeededPath({ goalId, now });
 

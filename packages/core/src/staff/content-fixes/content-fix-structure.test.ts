@@ -338,7 +338,6 @@ describe("shared plan graphs", () => {
     const skill = await skillFixture();
 
     const graph = {
-      phases: [{ milestone: null, name: "Learn" }],
       skills: [
         {
           area: null,

@@ -38,7 +38,6 @@ async function farPlan({ beginner = 2, isAnonymous = false } = {}) {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "One" }],
       skills: all.map((skill) => ({
         area: null,
         courseIds: [course.id],

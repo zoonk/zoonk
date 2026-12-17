@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getCrossedMilestones, getEarnedGlasses } from "./milestone-rules";
 
-const counts = {
-  bigChallenges: 0,
-  bossesWon: 1,
-  capsulesOpened: 38,
-  daysStudied: 7,
-  finalBossesWon: 0,
-};
+const counts = { capsulesOpened: 38, daysStudied: 7, finalStages: 0, stages: 1 };
 
 describe(getEarnedGlasses, () => {
   it("awards glasses by fixed milestones, never at random", () => {

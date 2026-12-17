@@ -14,7 +14,7 @@ export async function getPathBasesAdvice(
     return owned;
   }
 
-  const ready = owned.context.phases.length > 0 && isPlanReady(owned.context);
+  const ready = isPlanReady(owned.context);
 
   return { advice: { ready, recommended: ready ? "essential" : null }, status: "ready" };
 }

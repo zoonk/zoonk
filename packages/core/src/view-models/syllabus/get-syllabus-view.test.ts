@@ -136,14 +136,13 @@ async function signedInExamLearner({
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ name: "Fundamentos" }],
       skills: [
         graphSkill(orthography, "Língua Portuguesa", portugueseCourse.id, "Ortografia"),
         graphSkill(cohesion, "Língua Portuguesa", portugueseCourse.id, "Coesão textual"),
         graphSkill(principles, "Direito Constitucional", lawCourse.id, "Princípios fundamentais"),
       ],
     },
-    inputsKey: "path:fixture",
+    inputsKey: "stages:fixture",
   });
 
   await Promise.all([
@@ -234,8 +233,8 @@ describe(getPathSyllabusView, () => {
 
     const plan = await planFixture({
       goalId: goal.id,
-      graph: { phases: [{ name: group }], skills },
-      inputsKey: "path:fixture",
+      graph: { skills },
+      inputsKey: "stages:fixture",
     });
 
     mockSession(user.id);
@@ -277,12 +276,11 @@ describe(getPathSyllabusView, () => {
     await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ name: "Practice" }],
         skills: [
           { area: "Writing", lessons: 1, name: writing.name, round: 0, skillId: writing.id },
         ],
       },
-      inputsKey: "path:fixture",
+      inputsKey: "stages:fixture",
     });
 
     mockSession(user.id);
@@ -344,8 +342,8 @@ describe(getPathSyllabusView, () => {
 
     await planFixture({
       goalId: goal.id,
-      graph: { phases: [{ name: "Basics" }], skills: [oneLessonSkill(algebra, "Algebra")] },
-      inputsKey: "path:fixture",
+      graph: { skills: [oneLessonSkill(algebra, "Algebra")] },
+      inputsKey: "stages:fixture",
     });
 
     mockSession(user.id);
@@ -507,7 +505,6 @@ describe(getPathSyllabusView, () => {
     await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ name: "Biochemistry" }],
         skills: skills.map((skill, index) => ({
           area: headings[index],
           lessons: 2,
@@ -516,7 +513,7 @@ describe(getPathSyllabusView, () => {
           skillId: skill.id,
         })),
       },
-      inputsKey: "path:fixture",
+      inputsKey: "stages:fixture",
     });
 
     mockSession(user.id);
@@ -562,7 +559,6 @@ describe(getPathSyllabusView, () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ name: "Célula" }],
         skills: [membrane, osmosis].map((skill) => ({
           area: skill.name,
           lessons: 1,
@@ -571,7 +567,7 @@ describe(getPathSyllabusView, () => {
           skillId: skill.id,
         })),
       },
-      inputsKey: "path:fixture",
+      inputsKey: "stages:fixture",
     });
 
     await Promise.all([
@@ -930,14 +926,13 @@ describe(getPathSyllabusView, () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ name: "Fundamentos" }],
         skills: [
           oneLessonSkill(first, "Como a bolsa funciona"),
           oneLessonSkill(second, "Como a bolsa funciona"),
           oneLessonSkill(third, "Investir"),
         ],
       },
-      inputsKey: "path:fixture",
+      inputsKey: "stages:fixture",
     });
 
     const [ahead] = await Promise.all([

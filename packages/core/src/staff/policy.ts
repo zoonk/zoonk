@@ -46,7 +46,6 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   ExamBlueprint: ["identityKey"],
   ExamCourseWeights: ["targetKey"],
   FollowUp: ["key"],
-  GoalSetStop: ["key"],
   Item: ["sourceHash"],
   LanguageSkillGraph: ["promptKey"],
   LearnerMindMap: ["clientKey", "inputHash"],

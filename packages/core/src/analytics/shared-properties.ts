@@ -5,7 +5,7 @@ export type SharedEventProperties = {
   goal_kind: AnalyticsGoalKind | null;
   is_guest: boolean;
   locale: string | null;
-  plan_phase: number | null;
+  plan_stage: number | null;
   platform: AnalyticsPlatform | null;
 };
 
@@ -15,7 +15,7 @@ export function buildSharedEventProperties({
   locale,
   platform,
 }: {
-  goal?: { kind: AnalyticsGoalKind; phase: number | null } | null;
+  goal?: { kind: AnalyticsGoalKind; stage: number | null } | null;
   isGuest: boolean;
   locale: string | null;
   platform: AnalyticsPlatform | null;
@@ -24,7 +24,7 @@ export function buildSharedEventProperties({
     goal_kind: goal?.kind ?? null,
     is_guest: isGuest,
     locale,
-    plan_phase: goal?.phase ?? null,
+    plan_stage: goal?.stage ?? null,
     platform,
   };
 }

@@ -1,4 +1,4 @@
-import { LESSONS_BETWEEN_ESSAYS } from "../../sets/_utils/due-long-task";
+import { LESSONS_BETWEEN_ESSAYS } from "../../stops/_utils/due-long-task";
 import { type PathOperation } from "../path/path-operations";
 
 const CADENCES = {

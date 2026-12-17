@@ -23,16 +23,22 @@ async function examGoalFixture() {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Phase 1" }],
       skills: [
-        { area: null, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null },
+        {
+          area: "Reading",
+          lessons: 1,
+          name: skill.name,
+          round: 0,
+          skillId: skill.id,
+          weight: null,
+        },
       ],
     },
   });
 
   const [general] = await Promise.all([
     itemFixture({ content: choiceItemContent("A bus timetable?"), skillId: skill.id }),
-    planItemFixture({ phase: 0, planId: plan.id, position: 0, skillId: skill.id }),
+    planItemFixture({ planId: plan.id, position: 0, skillId: skill.id, stage: 1 }),
   ]);
 
   mockSession(user.id);
@@ -83,7 +89,6 @@ describe("placement questions for an exam goal", () => {
       prisma.plan.update({
         data: {
           graph: {
-            phases: [{ milestone: null, name: "Basics" }],
             skills: [
               graphSkill("Redação Oficial", objective),
               { ...graphSkill(writtenArea, written), outcome: true },
@@ -234,7 +239,6 @@ describe("placement questions for an exam goal", () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Phase 1" }],
         skills: [graphSkill("Direito Civil", civil), graphSkill("Ética Profissional", ethics)],
       },
       placementPreparedAt: new Date(),
@@ -243,8 +247,8 @@ describe("placement questions for an exam goal", () => {
     const [ethicsItem] = await Promise.all([
       examItemFixture({ blueprintId: blueprint.id, skillId: ethics.id }),
       examItemFixture({ blueprintId: blueprint.id, skillId: civil.id }),
-      planItemFixture({ phase: 0, planId: plan.id, position: 0, skillId: civil.id }),
-      planItemFixture({ phase: 0, planId: plan.id, position: 1, skillId: ethics.id }),
+      planItemFixture({ planId: plan.id, position: 0, skillId: civil.id, stage: 1 }),
+      planItemFixture({ planId: plan.id, position: 1, skillId: ethics.id, stage: 1 }),
     ]);
 
     mockSession(user.id);

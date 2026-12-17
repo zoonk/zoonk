@@ -65,10 +65,10 @@ async function setup() {
   const tools = { python: `Python ${word}`, spreadsheet: `Spreadsheet ${word} (Sheets or Excel)` };
 
   const library = await planLibraryFixture({
-    phases: ["Basics", "Practice"],
+    rounds: ["Basics", "Practice"],
     skills: [
-      { lessons: 2, round: 0 },
-      { lessons: 2, round: 1 },
+      { lessons: 12, round: 0 },
+      { lessons: 12, round: 1 },
     ],
   });
 
@@ -122,7 +122,7 @@ describe(choosePlanTools, () => {
     vi.useRealTimers();
   });
 
-  it("lists only the plan's tools, one per tool: this phase's first, later phases' after", async () => {
+  it("lists only the plan's tools, one per tool: this stage's first, later stages' after", async () => {
     const { goal, tools } = await setup();
 
     await expect(loadTools(goal.id)).resolves.toStrictEqual([

@@ -23,18 +23,18 @@ type SkillSpec = {
 
 export async function planLibraryFixture({
   chapterPerSkill = false,
-  phases = ["Basics"],
+  rounds = ["Basics"],
   skills,
 }: {
   /** Groups each skill's lessons in a chapter of its own instead of one chapter per round. */
   chapterPerSkill?: boolean;
-  phases?: string[];
+  rounds?: string[];
   skills: SkillSpec[];
 }) {
   // Plans teach a title once, so two libraries in one test need lesson titles of their own.
   const [libraryId] = crypto.randomUUID().split("-");
 
-  const chapterNames = chapterPerSkill ? skills.map((_, index) => `Skill ${index + 1}`) : phases;
+  const chapterNames = chapterPerSkill ? skills.map((_, index) => `Skill ${index + 1}`) : rounds;
 
   const chapters = await Promise.all(
     chapterNames.map((name, index) =>
@@ -87,7 +87,6 @@ export async function planLibraryFixture({
   );
 
   const graph: PlanGraph = {
-    phases: phases.map((name) => ({ milestone: `Can do ${name}`, name })),
     skills: skills.map((spec, index) => ({
       area: spec.area ?? null,
       lessons: spec.size ?? Math.max(1, spec.lessons),
@@ -106,7 +105,7 @@ export async function unplannedGoalFixture({
   ...attrs
 }: Parameters<typeof goalFixture>[0] & { settings?: object }) {
   const goal = await goalFixture(attrs);
-  const plan = await planFixture({ goalId: goal.id, phases: [], settings });
+  const plan = await planFixture({ goalId: goal.id, settings });
 
   return { goal, plan };
 }

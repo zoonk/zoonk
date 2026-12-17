@@ -59,7 +59,7 @@ describe("diagnostic recall of notebook originals", () => {
 
     const { chapters, goal, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [1],
+      rounds: [1],
       userId: user.id,
     });
 

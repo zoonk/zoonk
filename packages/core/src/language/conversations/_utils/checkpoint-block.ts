@@ -19,39 +19,17 @@ async function findLearnerUnit({ goal, units }: { goal: Goal; units: LanguageUni
 export async function findCheckpointUnit({
   chapterId,
   goal,
-  planItemId,
 }: {
-  chapterId?: string;
+  chapterId?: string | null;
   goal: Goal;
-  planItemId: string | null;
 }): Promise<LanguageUnit | null> {
-  const units = await loadLanguageUnits({ frozenChapterId: chapterId, id: goal.id });
+  const units = await loadLanguageUnits({ frozenChapterId: chapterId ?? undefined, id: goal.id });
 
   if (chapterId) {
     return units.find((unit) => unit.chapterId === chapterId) ?? null;
   }
 
-  const item = planItemId ? await prisma.planItem.findUnique({ where: { id: planItemId } }) : null;
-
-  if (item?.kind !== "boss") {
-    return findLearnerUnit({ goal, units });
-  }
-
-  const phaseItems = await prisma.planItem.findMany({
-    select: { chapterId: true, lessonId: true },
-    where: { phase: item.phase, planId: item.planId },
-  });
-
-  const lessonIds = new Set(phaseItems.flatMap((row) => row.lessonId ?? []));
-  const chapterIds = new Set(phaseItems.flatMap((row) => row.chapterId ?? []));
-
-  const planned = units.filter(
-    (unit) =>
-      chapterIds.has(unit.chapterId) ||
-      unit.lessons.some((lesson) => lessonIds.has(lesson.lessonId)),
-  );
-
-  return planned.at(-1) ?? findLearnerUnit({ goal, units });
+  return findLearnerUnit({ goal, units });
 }
 
 export async function findLanguageCheckpointBlock({
@@ -83,7 +61,6 @@ export async function findLanguageCheckpointBlock({
   const unit = await findCheckpointUnit({
     chapterId: payload.checkpoint?.unitCall?.chapterId ?? payload.checkpoint?.chapterId,
     goal,
-    planItemId: payload.planItemId,
   });
 
   return unit ? { block, goal, status: "ready", unit } : { status: "notLanguage" };

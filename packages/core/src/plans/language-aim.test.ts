@@ -17,7 +17,7 @@ async function setup(details: Record<string, unknown>, settings: Record<string, 
   const user = await userFixture();
 
   const library = await planLibraryFixture({
-    phases: ["Basics"],
+    rounds: ["Basics"],
     skills: [
       { area: "Italiano", lessons: 0, level: "beginner", size: 4 },
       { area: "Italiano", lessons: 0, level: "beginner", size: 4 },

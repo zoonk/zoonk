@@ -4,7 +4,6 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { type SavedItemFacts } from "../plans/_utils/selected-item-contract";
 import {
   SESSION_NOW,
   checkpointItemFixture,
@@ -16,9 +15,7 @@ import { startChallenge } from "./start-challenge";
 
 vi.mock("../sessions/session-builder", { spy: true });
 
-async function dueBossFixture(
-  bossFor?: (skillIds: string[]) => NonNullable<SavedItemFacts["boss"]>,
-) {
+async function dueFightFixture() {
   const user = await userFixture();
 
   const { goal, plan, planItems, skills } = await sessionGoalFixture({
@@ -28,25 +25,12 @@ async function dueBossFixture(
 
   await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
 
-  await prisma.planItem.updateMany({
-    data: { completedAt: SESSION_NOW, status: "done" },
-    where: { id: { in: planItems.map((item) => item.id) } },
-  });
-
-  const item = await checkpointItemFixture({ kind: "boss", planId: plan.id, position: 3 });
-
-  if (bossFor) {
-    const boss = bossFor(skills.map((skill) => skill.id));
-
-    const facts: SavedItemFacts = { boss };
-
-    await prisma.planItem.update({ data: { facts }, where: { id: item.id } });
-  }
+  const fight = await checkpointItemFixture({ kind: "boss", planId: plan.id, position: 3 });
 
   await layOutPlanFixture(plan.id);
   mockSession(user.id);
 
-  return { boss: item, goal, plan, skills, user };
+  return { fight, plan, planItems, skills };
 }
 
 async function readIntro(planItemId: string) {
@@ -67,7 +51,7 @@ describe("a challenge intro is a read", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it("previews only the later phase topics Start asks once reached", async () => {
+  it("previews only the topics of its own stage that Start asks", async () => {
     const user = await userFixture();
 
     const { goal, plan, planItems, skills } = await sessionGoalFixture({
@@ -83,22 +67,22 @@ describe("a challenge intro is a read", () => {
     });
 
     await prisma.planItem.updateMany({
-      data: { phase: 1 },
+      data: { stage: 2 },
       where: { id: { in: [planItems[1]!.id, planItems[2]!.id] } },
     });
 
     const boss = await checkpointItemFixture({
       kind: "boss",
-      phase: 1,
       planId: plan.id,
       position: 3,
+      stage: 2,
     });
 
-    const { bosses } = await layOutPlanFixture(plan.id);
+    const { closers } = await layOutPlanFixture(plan.id);
 
     await prisma.planItem.updateMany({
       data: { completedAt: SESSION_NOW, status: "done" },
-      where: { id: { in: bosses.map((earlier) => earlier.id) } },
+      where: { id: { in: closers.map((earlier) => earlier.id) } },
     });
 
     mockSession(user.id);
@@ -129,27 +113,12 @@ describe("a challenge intro is a read", () => {
     });
   });
 
-  it("previews unskipped teaching before an unreached challenge without expanding a reached offer", async () => {
-    const { boss, plan, skills } = await dueBossFixture(() => ({
-      kind: "text",
-      minutes: 0,
-      questions: 0,
-      testedKeys: [],
-      testedSkillIds: [],
-      waiting: true,
-    }));
+  it("leaves out the topic of a lesson the learner skipped", async () => {
+    const { fight, planItems, skills } = await dueFightFixture();
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: null, status: "todo" },
-      where: { kind: "lesson", planId: plan.id },
-    });
+    await prisma.planItem.update({ data: { status: "skipped" }, where: { id: planItems[1]!.id } });
 
-    await prisma.planItem.updateMany({
-      data: { status: "skipped" },
-      where: { kind: "lesson", planId: plan.id, skillId: skills[1]!.id },
-    });
-
-    const challenge = await readIntro(boss.id);
+    const challenge = await readIntro(fight.id);
 
     expect(challenge.topics.map((topic) => topic.name)).toStrictEqual([
       skills[0]!.name,

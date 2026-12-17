@@ -1,10 +1,8 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
-import { isPhaseFinished } from "../../plans/_utils/phase-states";
-import { parsePlanPhases } from "../../plans/path/plan-state";
+import { loadPathItems } from "../../plans/path/path-items";
+import { listPathStages } from "../../plans/path/path-stages";
 
-/** A phase finishes only when all work is completed, not set aside. */
-export async function loadPhasesFinished({
+export async function loadStagesCompleted({
   from,
   goalId,
   to,
@@ -12,27 +10,13 @@ export async function loadPhasesFinished({
   from: Date;
   goalId: string;
   to: Date;
-}): Promise<{ name: string; phase: number }[]> {
-  const plan = await prisma.plan.findUnique({
-    include: { items: { select: { completedAt: true, kind: true, phase: true, status: true } } },
-    where: { goalId },
-  });
+}): Promise<number[]> {
+  const items = await loadPathItems({ goalId });
 
-  if (!plan) {
-    return [];
-  }
+  return listPathStages(items ?? []).flatMap(({ complete, items: rows, number }) => {
+    const lastDone = Math.max(...rows.map((item) => item.completedAt?.getTime() ?? 0));
+    const inside = lastDone >= from.getTime() && lastDone < to.getTime();
 
-  const names = parsePlanPhases(plan.phases);
-  const phases = [...new Set(plan.items.map((item) => item.phase))].toSorted((a, b) => a - b);
-
-  return phases.flatMap((phase) => {
-    const items = plan.items.filter((item) => item.phase === phase);
-    const lastDone = Math.max(...items.map((item) => item.completedAt?.getTime() ?? 0));
-
-    const finished = items.every((item) => item.status !== "todo") && isPhaseFinished(items);
-
-    return finished && lastDone >= from.getTime() && lastDone < to.getTime()
-      ? [{ name: names[phase]?.name ?? "", phase }]
-      : [];
+    return complete && inside && number !== null ? [number] : [];
   });
 }

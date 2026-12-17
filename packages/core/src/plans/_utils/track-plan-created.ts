@@ -11,14 +11,14 @@ export async function trackPlanCreated({
   fromPlanLink,
   goal,
   lessons,
-  phases,
   platform,
+  stages,
 }: {
   fromPlanLink: boolean;
   goal: Pick<Goal, "id" | "kind" | "userId">;
   lessons?: number;
-  phases: number;
   platform?: AnalyticsPlatform | null;
+  stages: number;
 }): Promise<void> {
   if (goal.kind === "explain") {
     return;
@@ -32,7 +32,7 @@ export async function trackPlanCreated({
           from_plan_link: fromPlanLink,
           goal_id: goal.id,
           ...(lessons === undefined ? {} : { lessons }),
-          phases,
+          stages,
         },
       },
     ],

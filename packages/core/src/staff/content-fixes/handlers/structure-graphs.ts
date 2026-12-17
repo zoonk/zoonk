@@ -111,16 +111,18 @@ function graphShapeProblem(graph: PlanGraph): string | undefined {
     return "The graph needs unique skills and at least one skill.";
   }
 
+  const rounds = new Set(skills.map((skill) => skill.round));
+
   if (
     skills.some(
       (skill) =>
         skill.lessons > MAX_GRAPH_LESSONS ||
-        skill.round >= graph.phases.length ||
+        skill.round >= rounds.size ||
         (skill.weight !== null &&
           (!Number.isInteger(skill.weight) || skill.weight < 1 || skill.weight > MAX_GRAPH_WEIGHT)),
     )
   ) {
-    return "A graph skill needs a usable lesson count, a round in range and weight null or 1–5.";
+    return "A graph skill needs a usable lesson count, rounds that count up from the first with none left out, and weight null or 1–5.";
   }
 
   const plannedIds = new Set(

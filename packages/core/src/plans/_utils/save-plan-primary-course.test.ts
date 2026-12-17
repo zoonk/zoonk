@@ -6,7 +6,7 @@ import { warmUpFixture } from "@zoonk/testing/fixtures/warm-ups";
 import { describe, expect, it } from "vitest";
 import { savePlanPrimaryCourse } from "./save-plan-primary-course";
 
-const graph = { phases: [], skills: [] };
+const graph = { skills: [] };
 
 async function startedGoal() {
   const [user, course, next, deck] = await Promise.all([

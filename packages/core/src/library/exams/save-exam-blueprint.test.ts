@@ -265,7 +265,6 @@ describe(saveExamBlueprint, () => {
 
       const plan = await planFixture({
         goalId: goal.id,
-        phases: [],
         settings: { examChoices: [{ group: "Língua estrangeira", subjects: ["Inglês"] }] },
       });
 
@@ -280,7 +279,6 @@ describe(saveExamBlueprint, () => {
 
       const translated = await planFixture({
         goalId: english.id,
-        phases: [],
         settings: { examChoices: [{ group: "Foreign language", subjects: ["English"] }] },
       });
 

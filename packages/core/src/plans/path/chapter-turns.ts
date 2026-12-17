@@ -35,24 +35,23 @@ export function chapterKey(item: Pick<ChapterLesson, "chapterId" | "skillId" | "
 type Turn = { area: string; extra: boolean; focused: boolean; size: number; weight: number };
 
 function examTurn({ graph, skills }: Exam) {
-  const areas = Map.groupBy(graph.skills, (skill) => getSkillArea({ graph, skill }));
+  const areas = Map.groupBy(graph.skills, (skill) => getSkillArea(skill));
   const weights = new Map([...areas].map(([area, own]) => [area, averageWeight(own)]));
   const ranked = new Map(skills.map((skill) => [skill.skillId, skill]));
 
-  const bySkill = new Map(
-    graph.skills.map((skill) => [skill.skillId, getSkillArea({ graph, skill })]),
-  );
+  const bySkill = new Map(graph.skills.map((skill) => [skill.skillId, getSkillArea(skill)]));
 
   return (items: readonly ChapterLesson[]): Turn => {
     const id = items[0]?.skillId ?? "";
     const skill = ranked.get(id);
     const area = skill?.area ?? bySkill.get(id) ?? "";
+    const { known, total } = countLessonProgress(items);
 
     return {
       area,
       extra: Boolean(skill?.beyondNotice && !skill.focused),
       focused: skill?.focused ?? false,
-      size: countLessonProgress(items).total,
+      size: total - known,
       weight: (weights.get(area) ?? 1) * getSteerFactor(skill ?? {}),
     };
   };
@@ -95,13 +94,8 @@ export function chapterTurns(order: ChapterOrder) {
     const areas = Map.groupBy(available, (choice) => choice.area);
     const openingTurn = credit.size === 0;
 
-    for (const area of areas.keys()) {
-      if (!credit.has(area)) {
-        credit.set(area, 0);
-      }
-    }
-
-    const heads = [...credit.keys()].flatMap((area) => areas.get(area)?.slice(0, 1) ?? []);
+    const turns = new Set([...credit.keys(), ...areas.keys()]);
+    const heads = [...turns].flatMap((area) => areas.get(area)?.slice(0, 1) ?? []);
     const total = heads.reduce((sum, head) => sum + head.weight, 0);
     const forecast = heads.reduce((sum, head) => sum + head.size, 0) / heads.length;
     const share = (entry: Turn) => (total > 0 ? entry.weight / total : 0);
@@ -112,7 +106,8 @@ export function chapterTurns(order: ChapterOrder) {
       choices.find((choice) => choice.items === first) ??
       (openingTurn ? opening : heads.reduce((best, head) => (due(head) > due(best) ? head : best)));
 
-    if (chosen && total > 0) {
+    // A chapter the learner knew before starting it takes no subject's turn.
+    if (chosen && chosen.size > 0 && total > 0) {
       for (const head of heads) {
         credit.set(head.area, (credit.get(head.area) ?? 0) + chosen.size * share(head));
       }

@@ -97,7 +97,6 @@ async function builtGoal({
   await prisma.goal.update({ data: { primaryCourseId: course.id }, where: { id: inputs.goal.id } });
 
   const graph = {
-    phases: [{ milestone: "Explain the basics", name: "Foundations" }],
     skills: skills.map((skill) => ({
       area: "Immunology",
       courseIds: [course.id],
@@ -311,10 +310,6 @@ async function storedExamGraph() {
         weight: 1,
       },
     ],
-    phases: [
-      { milestone: "Resolver funções", name: "Fundamentos" },
-      { milestone: null, name: "Prática" },
-    ],
     skills: [
       {
         area: "Matemática",
@@ -394,10 +389,6 @@ describe("reusing an exam's graph for a learner who started its course", () => {
     expect(reused?.courseIdsByKey).toStrictEqual({ [examCourse.id]: examCourse.id });
 
     expect(reused ? toGoalPlanGraph(reused) : null).toStrictEqual({
-      phases: [
-        { milestone: "Resolver funções", name: "Fundamentos" },
-        { milestone: "", name: "Prática" },
-      ],
       skills: [
         {
           area: "Matemática",
@@ -481,7 +472,6 @@ describe("reusing an exam's graph for a learner who started its course", () => {
     });
 
     const graph = {
-      phases: [{ milestone: null, name: "Fundamentos" }],
       skills: [examSkill(declared, []), examSkill(noticed, ["Funções"]), examSkill(unknown)],
     };
 
@@ -588,7 +578,6 @@ describe("reusing an exam's graph for a learner who started its course", () => {
     await saveExamSkillGraph({
       ...started,
       graph: {
-        phases: [{ milestone: null, name: "Fundamentos" }],
         skills: [
           {
             area: null,
@@ -661,10 +650,6 @@ async function examOfTwoCourses() {
     optionSkills: [
       { ...examGraphSkill(option, { area: "Inglês", courseIds: [wholeCourse.id] }), after: own.id },
     ],
-    phases: [
-      { milestone: null, name: "Fundamentos" },
-      { milestone: null, name: "Matemática" },
-    ],
     skills: [
       examGraphSkill(own, { area: "Linguagens", courseIds: [wholeCourse.id] }),
       examGraphSkill(uncoursed, { area: "Ciências Humanas" }),
@@ -710,8 +695,6 @@ describe("the part of an exam's graph a started course plans", () => {
       option.id,
       uncoursed.id,
     ]);
-
-    expect(planned?.phases.map((phase) => phase.name)).toStrictEqual(["Fundamentos"]);
 
     const examGraph = parsePlanGraph(graph);
 
@@ -781,10 +764,6 @@ describe("the part of an exam's graph a started course plans", () => {
           after: reading.id,
         },
       ],
-      phases: [
-        { milestone: null, name: "Fundamentos" },
-        { milestone: null, name: "Aprofundamento" },
-      ],
       skills: [
         examGraphSkill(reading, { area: "Linguagens", courseIds: [languages.id] }),
         examGraphSkill(algebra, { area: "Matemática", courseIds: [math.id], round: 1 }),
@@ -816,11 +795,6 @@ describe("the part of an exam's graph a started course plans", () => {
       reading.id,
       option.id,
       algebra.id,
-    ]);
-
-    expect(planned?.phases.map((phase) => phase.name)).toStrictEqual([
-      "Fundamentos",
-      "Aprofundamento",
     ]);
 
     expect(planned?.skills.every((skill) => skill.courseIds?.[0] === enem.id)).toBe(true);
@@ -859,7 +833,6 @@ describe("the part of an exam's graph a started course plans", () => {
         examBlueprintId: blueprint.id,
         generatedAt: new Date(),
         graph: {
-          phases: [{ milestone: null, name: "Fundamentos" }],
           skills: [examGraphSkill(reading, { area: "Linguagens", courseIds: [languages.id] })],
         },
         language: blueprint.language,
@@ -1020,7 +993,6 @@ async function claimedGraph(
   await prisma.goal.update({ data: { primaryCourseId: course.id }, where: { id: inputs.goal.id } });
 
   const graph = {
-    phases: [{ milestone: "Conversar no dia a dia", name: "Primeiras conversas" }],
     skills: skills.map((skill) => ({
       area: "Italiano",
       courseIds: [course.id],

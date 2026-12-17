@@ -26,7 +26,7 @@ async function setup(status: "active" | "paused" = "active") {
   const user = await userFixture();
 
   const library = await planLibraryFixture({
-    phases: ["Basics", "Next steps"],
+    rounds: ["Basics", "Next steps"],
     skills: [
       { area: "Math", lessons: 6 },
       { area: "Math", lessons: 6, round: 1 },

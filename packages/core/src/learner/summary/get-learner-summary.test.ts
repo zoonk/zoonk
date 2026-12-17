@@ -24,8 +24,8 @@ import { mockAccountSession } from "../../_test-utils/mock-session";
 import { getActiveGoalPractice } from "../../goals/get-active-goal-settings";
 import { mistakeListInputSchema } from "../../mistakes/contract";
 import { listCurrentUserMistakes } from "../../mistakes/list-current-user-mistakes";
-import { startedStop } from "../../sets/_test-utils/play-stop";
-import { SET_NOW, setGoalFixture } from "../../sets/_test-utils/set-goal";
+import { PATH_NOW, pathGoalFixture } from "../../stops/_test-utils/path-goal";
+import { startedStop } from "../../stops/_test-utils/play-stop";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
 import { getLearnerSummary } from "./get-learner-summary";
 
@@ -102,9 +102,9 @@ describe(getLearnerSummary, () => {
     });
   });
 
-  it("names the active goal's next stop and the set that starting it opens", async () => {
-    vi.setSystemTime(SET_NOW);
-    const { goal, lessons, user } = await setGoalFixture();
+  it("names the active goal's next stop, the same once it's started", async () => {
+    vi.setSystemTime(PATH_NOW);
+    const { goal, lessons, user } = await pathGoalFixture();
     signIn(user);
 
     const stopKey = `lesson:${lessons[0]?.id}`;
@@ -115,17 +115,12 @@ describe(getLearnerSummary, () => {
       kind: "lesson",
       minutes: null,
       number: null,
-      setId: expect.any(String),
       title: lessons[0]?.title,
     });
 
-    const { next } = await startedStop({ goalId: goal.id, stopKey });
+    await startedStop({ goalId: goal.id, stopKey });
 
-    expect(next.set.id).toBe(before?.next?.setId);
-
-    await expect(getLearnerSummary()).resolves.toMatchObject({
-      next: { key: stopKey, setId: next.set.id },
-    });
+    await expect(getLearnerSummary()).resolves.toMatchObject({ next: before?.next });
   });
 
   it("reads a guest's tier and identity without writing", async () => {
@@ -242,7 +237,6 @@ describe(getLearnerSummary, () => {
     await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Phase" }],
         skills: [
           {
             area: null,
@@ -373,7 +367,7 @@ const LOCAL_MIDNIGHT = new Date("2026-03-10T03:00:00.000Z");
 
 async function learnerWithPlannedGoal() {
   const user = await userFixture();
-  const fixture = await learnerGoalFixture({ phases: [2], userId: user.id });
+  const fixture = await learnerGoalFixture({ rounds: [2], userId: user.id });
 
   await Promise.all([
     prisma.goal.update({ data: { timezone: "America/Sao_Paulo" }, where: { id: fixture.goal.id } }),

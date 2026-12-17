@@ -77,7 +77,6 @@ async function formatsSetup(bank: Bank) {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Basics" }],
       skills: skills.map((skill) => ({
         area: PAPER,
         lessons: 1,
@@ -298,7 +297,6 @@ describe("a mock in the exam's own mix of formats", () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Basics" }],
         skills: [words, ratios].map((skill, index) => ({
           area: sections[index] ?? null,
           lessons: 1,

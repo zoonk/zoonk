@@ -2,11 +2,6 @@ import { describe, expect, it } from "vitest";
 import { parsePlanGraph } from "./plan-state";
 import { toStoredGraph } from "./stored-graph";
 
-const PHASES = [
-  { milestone: null, name: "Basics" },
-  { milestone: null, name: "Going deeper" },
-];
-
 function skill(skillId: string, place: { phase?: number; round?: number }) {
   return { area: "Physics", lessons: 2, name: skillId, skillId, weight: null, ...place };
 }
@@ -15,15 +10,18 @@ function graphOf(place: (round: number) => { phase?: number; round?: number }) {
   return {
     extraSkills: [skill("extra", place(1))],
     optionSkills: [{ ...skill("option", place(1)), after: "first" }],
-    phases: PHASES,
     skills: [skill("first", place(0)), skill("later", place(1))],
   };
 }
 
 describe(parsePlanGraph, () => {
-  it("reads a graph saved with only a phase like one saved with both", () => {
+  it("reads a graph an earlier release saved with phases like one saved with rounds", () => {
     const before = parsePlanGraph(graphOf((phase) => ({ phase })));
-    const after = parsePlanGraph(graphOf((round) => ({ phase: round, round })));
+
+    const after = parsePlanGraph({
+      ...graphOf((round) => ({ phase: round, round })),
+      phases: [{ milestone: null, name: "Basics" }],
+    });
 
     expect(before).toStrictEqual(after);
     expect(after).toStrictEqual(graphOf((round) => ({ round })));

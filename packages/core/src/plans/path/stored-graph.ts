@@ -18,19 +18,3 @@ export function toStoredGraph(graph: PlanGraph) {
     skills: skills.map((skill) => toStoredSkill(skill)),
   };
 }
-
-function toKeyedSkill({ round, ...skill }: PlanGraphSkill) {
-  return { ...skill, phase: round };
-}
-
-/** Saved inputs keys hashed the round as `phase`; another name would rewrite every plan once. */
-export function toKeyedGraph(graph: PlanGraph) {
-  const { extraSkills, optionSkills, skills } = graph;
-
-  return {
-    ...graph,
-    ...(extraSkills && { extraSkills: extraSkills.map((skill) => toKeyedSkill(skill)) }),
-    ...(optionSkills && { optionSkills: optionSkills.map((skill) => toKeyedSkill(skill)) }),
-    skills: skills.map((skill) => toKeyedSkill(skill)),
-  };
-}

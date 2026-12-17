@@ -15,7 +15,7 @@ describe(finishGoalPlacement, () => {
 
     const { goal, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [2],
+      rounds: [2],
       userId: user.id,
     });
 

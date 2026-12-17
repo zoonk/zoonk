@@ -76,7 +76,6 @@ async function speakingSetup() {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Base" }],
       skills: [
         {
           area: "Lectura",

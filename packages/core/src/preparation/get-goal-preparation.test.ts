@@ -31,9 +31,9 @@ function mockClock(now = NOW) {
   });
 }
 
-async function setup(phases = [2, 2]) {
+async function setup(rounds = [2, 2]) {
   const user = await userFixture();
-  const fixture = await learnerGoalFixture({ itemsPerSkill: 3, phases, userId: user.id });
+  const fixture = await learnerGoalFixture({ itemsPerSkill: 3, rounds, userId: user.id });
   mockSession(user.id);
   mockClock();
 
@@ -331,7 +331,6 @@ describe(getPathGoalPreparation, () => {
     await prisma.plan.update({
       data: {
         graph: {
-          phases: [{ name: "Phase 1" }, { name: "Phase 2" }],
           skills: [...skills, leftOut].map((skill, index) => ({
             lessons: 3,
             name: skill.name,
@@ -533,7 +532,6 @@ describe(getPathGoalPreparation, () => {
     await prisma.plan.update({
       data: {
         graph: {
-          phases: [{ name: "Phase 1" }, { name: "Phase 2" }],
           skills: [...skills, leftOut].map((skill, index) => ({
             lessons: 3,
             name: skill.name,
@@ -554,7 +552,7 @@ describe(getPathGoalPreparation, () => {
       totalSkills: 5,
     });
 
-    await planItemFixture({ phase: 1, planId: plan.id, position: 10, skillId: leftOut.id });
+    await planItemFixture({ planId: plan.id, position: 10, skillId: leftOut.id, stage: 2 });
 
     const after = await getPathGoalPreparation(goal.id);
 

@@ -20,7 +20,7 @@ import { toStudiedMinutes } from "../progress/studied-minutes";
 import { getSession } from "../users/get-session";
 import { type BuddyDiet, loadBuddyDiet } from "./_utils/buddy-diet";
 import { countChallengeWinsBefore } from "./_utils/challenge-wins";
-import { loadPhasesFinished } from "./_utils/recap-goal";
+import { loadStagesCompleted } from "./_utils/recap-goal";
 import { type WeeklyRecapInput } from "./contract";
 import {
   type Turnaround,
@@ -45,7 +45,7 @@ type WeeklyRecap = {
   lastWeek: WeekNumbers;
   nextFocus: { title: string } | null;
   buddyAte: BuddyDiet;
-  phasesFinished: { name: string; phase: number }[];
+  stagesCompleted: number[];
   /** The recap is ready on Sunday; before that the week is still being written. */
   ready: boolean;
   turnaround: (Turnaround & { name: string; reason: TurnaroundReason; state: MasteryState }) | null;
@@ -219,7 +219,7 @@ export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRec
   const from = getStartOfLocalDay({ localDate: weekStart, timeZone });
   const to = getStartOfLocalDay({ localDate: new Date(weekEnd.getTime() + MS_PER_DAY), timeZone });
 
-  const [weeks, turnaround, badges, challengeWins, buddyAte, phasesFinished, nextFocus] =
+  const [weeks, turnaround, badges, challengeWins, buddyAte, stagesCompleted, nextFocus] =
     await Promise.all([
       loadWeeks({ today, userId, weekStart }),
       loadTurnaround({ userId, weekStart }),
@@ -229,7 +229,7 @@ export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRec
       }),
       countChallengeWinsBefore(userId, to),
       loadBuddyDiet({ from, to, userId }),
-      goal ? loadPhasesFinished({ from, goalId: goal.id, to }) : [],
+      goal ? loadStagesCompleted({ from, goalId: goal.id, to }) : [],
       loadNextFocus(goal),
     ]);
 
@@ -240,8 +240,8 @@ export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRec
       buddyAte,
       challengeWins,
       nextFocus,
-      phasesFinished,
       ready: today.getTime() >= weekEnd.getTime(),
+      stagesCompleted,
       turnaround,
       weekEnd,
       weekStart,

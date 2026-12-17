@@ -61,7 +61,6 @@ describe("a plan worked out while the learner changes what it's planned from", (
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Phase" }],
         skills: [
           {
             area: "Physics",

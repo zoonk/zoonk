@@ -58,7 +58,7 @@ async function listNextChapters({ area, goalId }: { area: string | null; goalId:
   const areaSkillIds = area
     ? new Set(
         graph.skills
-          .filter((skill) => sameArea(getSkillArea({ graph, skill }), area))
+          .filter((skill) => sameArea(getSkillArea(skill), area))
           .map((skill) => skill.skillId),
       )
     : null;

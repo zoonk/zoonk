@@ -171,8 +171,8 @@ describe("lesson writer plan marks", () => {
       );
 
       await expect(
-        prisma.planItem.findUniqueOrThrow({ where: { id: context.item.id } }),
-      ).resolves.toMatchObject({ status: writer === "holdback" ? "skipped" : context.item.status });
+        prisma.planItem.findUnique({ where: { id: context.item.id } }),
+      ).resolves.toStrictEqual(writer === "holdback" ? null : context.item);
 
       await expect(
         prisma.studySessionBlock.findUniqueOrThrow({ where: { id: context.block.id } }),

@@ -71,7 +71,6 @@ async function reachedCheckpointFixture({ speaking }: { speaking: number }) {
         kind: "boss",
         mock: false,
         passMark: 0,
-        phase: 1,
         rematch: false,
         timeLimitMinutes: null,
       },
@@ -447,10 +446,10 @@ describe("a language checkpoint's challenge intro", () => {
         targetLanguage: "en",
         title: RENTING_SCENARIO.title,
       },
-      passMark: 3,
+      passMark: null,
       questions: 0,
       recordings: 0,
-      status: "upcoming",
+      status: "ready",
       topics: [],
     });
 
@@ -479,7 +478,7 @@ describe("a language checkpoint's challenge intro", () => {
         targetLanguage: "en",
         title: RENTING_SCENARIO.title,
       },
-      passMark: 3,
+      passMark: null,
     });
   });
 

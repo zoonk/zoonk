@@ -1,0 +1,258 @@
+import { prisma } from "@zoonk/db";
+import { describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../_test-utils/frozen-clock";
+import { settleConversation } from "../language/conversations/_utils/settle-conversation";
+import { refreshGoalPath } from "../plans/refresh-goal-path";
+import { readBlockPayload } from "../sessions/block-payload";
+import { PATH_NOW, PATH_ZONE, pathGoalFixture, pick, settleItems } from "./_test-utils/path-goal";
+import { readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
+import { getGoalNext } from "./get-goal-next";
+import { startStop } from "./start-stop";
+
+function setClock() {
+  freezeClock();
+  vi.setSystemTime(PATH_NOW);
+}
+
+function subscribe(userId: string) {
+  return prisma.subscription.create({
+    data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
+  });
+}
+
+async function studiedUnit({ plus, units = 2 }: { plus: boolean; units?: number }) {
+  const fixture = await pathGoalFixture({
+    chapters: ["At the café", "At the station"]
+      .slice(0, units)
+      .map((title) => ({ lessons: 2, title })),
+    goal: { kind: "language", targetLanguage: "es" },
+  });
+
+  const { items, user } = fixture;
+  const subscription = plus ? await subscribe(user.id) : null;
+  const unit = pick(fixture.chapters, 0).chapter;
+  const [first, second] = items;
+  const closer = pick(items, 2);
+
+  await Promise.all([
+    settleItems({ ids: [first?.id ?? "", second?.id ?? ""] }),
+    prisma.userProgress.create({ data: { userId: user.id } }),
+  ]);
+
+  return {
+    ...fixture,
+    callKey: `checkpoint:lesson:${first?.lessonId}`,
+    closer,
+    practiceKey: `practice:lesson:${first?.lessonId}`,
+    subscription,
+    unit,
+  };
+}
+
+async function finishCall({
+  blockId,
+  chapterId,
+  goalId,
+  met,
+  userId,
+}: {
+  blockId: string | null;
+  chapterId: string;
+  goalId: string;
+  met: string[];
+  userId: string;
+}) {
+  const reviewRunId = `wrun_${crypto.randomUUID()}`;
+
+  const row = await prisma.languageConversation.create({
+    data: {
+      chapterId,
+      goalId,
+      kind: blockId ? "checkpoint" : "practice",
+      language: "en",
+      level: "A2",
+      minutes: 1,
+      reviewRunId,
+      scenario: {},
+      startedAt: PATH_NOW,
+      studyBlockId: blockId,
+      targetLanguage: "es",
+      titleSnapshot: "At the café",
+      userId,
+    },
+    include: { chapter: { select: { id: true, title: true } } },
+  });
+
+  await settleConversation({
+    checkpointKind: "weekly",
+    feedback: null,
+    objectives: 2,
+    objectivesMet: met,
+    reviewRunId,
+    row,
+    speakingEvidence: null,
+    spokenSeconds: 60,
+    timeZone: PATH_ZONE,
+    usedHelp: false,
+    userId,
+  });
+
+  return prisma.learningEvent.findFirstOrThrow({
+    where: { contentIds: { equals: row.id, path: ["conversationId"] } },
+  });
+}
+
+describe("what closes a language unit", () => {
+  it("is a practice for a learner without Plus, and a call with that practice beside it for one with it", async () => {
+    setClock();
+    const { callKey, closer, goal, practiceKey, user } = await studiedUnit({ plus: false });
+    const free = await readNext(goal.id);
+
+    expect(free.nextKey).toBe(practiceKey);
+
+    expect(free.block.stops.at(-1)).toMatchObject({
+      kind: "practice",
+      planItemId: closer.id,
+      practiceKey: null,
+    });
+
+    await subscribe(user.id);
+
+    const plus = await readNext(goal.id);
+
+    expect(plus.nextKey).toBe(callKey);
+
+    expect(plus.block.stops.at(-1)).toMatchObject({
+      kind: "call",
+      planItemId: closer.id,
+      practiceKey,
+    });
+  });
+
+  it("never opens a call from a practice tapped before Plus began", async () => {
+    setClock();
+    const { closer, goal, practiceKey, user } = await studiedUnit({ plus: false });
+
+    await subscribe(user.id);
+
+    const started = await startStop({ goalId: goal.id, stopKey: practiceKey, timeZone: PATH_ZONE });
+
+    expect(started.status).not.toBe("started");
+
+    await expect(
+      prisma.studySessionBlock.count({
+        where: { payload: { equals: closer.id, path: ["planItemId"] } },
+      }),
+    ).resolves.toBe(0);
+  });
+
+  it("opens the call on its own screen once, and asks for Plus when it lapsed before it began", async () => {
+    setClock();
+    const { callKey, closer, goal, subscription, unit } = await studiedUnit({ plus: true });
+    const start = () => startStop({ goalId: goal.id, stopKey: callKey, timeZone: PATH_ZONE });
+    const [first] = await Promise.all([start(), start()]);
+
+    const block = await prisma.studySessionBlock.findFirstOrThrow({
+      where: { session: { goalId: goal.id } },
+    });
+
+    expect(first).toMatchObject({
+      opening: { blockId: block.id, kind: "checkpoint" },
+      status: "started",
+      stop: { blockId: block.id, kind: "call", planItemId: closer.id, status: "todo" },
+    });
+
+    expect(block).toMatchObject({ startedAt: null, status: "active" });
+
+    expect(readBlockPayload(block)).toMatchObject({
+      checkpoint: { call: true, kind: "weekly", unitCall: { chapterId: unit.id } },
+      planItemId: closer.id,
+    });
+
+    await expect(
+      prisma.studySessionBlock.count({ where: { session: { goalId: goal.id } } }),
+    ).resolves.toBe(1);
+
+    await prisma.subscription.delete({ where: { id: subscription?.id } });
+
+    await expect(start()).resolves.toStrictEqual({ status: "plusRequired" });
+  });
+
+  it("is over once its call is finished, won or not, and stays over without Plus", async () => {
+    setClock();
+    const { callKey, closer, goal, subscription, unit, user } = await studiedUnit({ plus: true });
+    const { opening } = await startedStop({ goalId: goal.id, stopKey: callKey });
+
+    const event = await finishCall({
+      blockId: opening.kind === "checkpoint" ? opening.blockId : null,
+      chapterId: unit.id,
+      goalId: goal.id,
+      met: [],
+      userId: user.id,
+    });
+
+    expect(event.contentIds).toMatchObject({
+      ending: {
+        finishedBlock: {
+          chapterId: unit.id,
+          lessonsDone: 2,
+          stops: [{ kind: "lesson" }, { kind: "lesson" }, { kind: "call", status: "done" }],
+        },
+        stageWon: null,
+      },
+    });
+
+    await prisma.subscription.delete({ where: { id: subscription?.id } });
+    await refreshGoalPath({ goalId: goal.id });
+
+    await expect(
+      prisma.planItem.findUniqueOrThrow({ where: { id: closer.id } }),
+    ).resolves.toMatchObject({ status: "done" });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ block: { title: "At the station" } });
+  });
+
+  it("is over once the learner talks about its unit in a call of their own, which can finish the goal", async () => {
+    setClock();
+
+    const { callKey, goal, unit, user } = await studiedUnit({ plus: true, units: 1 });
+
+    const event = await finishCall({
+      blockId: null,
+      chapterId: unit.id,
+      goalId: goal.id,
+      met: ["Ordered a coffee"],
+      userId: user.id,
+    });
+
+    expect(event.contentIds).toMatchObject({
+      ending: {
+        finishedBlock: null,
+        stageWon: { by: "call", lessonsDone: 2, next: null, number: 1 },
+      },
+    });
+
+    await expect(getGoalNext({ goalId: goal.id })).resolves.toMatchObject({
+      next: { fights: [], status: "finished" },
+    });
+
+    await expect(
+      startStop({ goalId: goal.id, stopKey: callKey, timeZone: PATH_ZONE }),
+    ).resolves.toMatchObject({ status: "changed" });
+  });
+
+  it("can be passed over, the call under way included", async () => {
+    setClock();
+    const { callKey, goal } = await studiedUnit({ plus: true, units: 1 });
+
+    await startedStop({ goalId: goal.id, stopKey: callKey });
+
+    await expect(skippedStop({ goalId: goal.id, stopKey: callKey })).resolves.toMatchObject({
+      next: { status: "finished" },
+    });
+
+    await expect(
+      prisma.studySessionBlock.findFirstOrThrow({ where: { session: { goalId: goal.id } } }),
+    ).resolves.toMatchObject({ status: "skipped" });
+  });
+});

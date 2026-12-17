@@ -70,11 +70,7 @@ export async function pickItemSetTargets({
   const areas = Map.groupBy(firstSkills, (skill) => {
     const row = rows.find((candidate) => candidate.id === skill.skillId);
 
-    return JSON.stringify([
-      getSkillArea({ graph, skill }),
-      row?.audience ?? null,
-      row?.country ?? null,
-    ]);
+    return JSON.stringify([getSkillArea(skill), row?.audience ?? null, row?.country ?? null]);
   });
 
   const targets = [...areas.values()]

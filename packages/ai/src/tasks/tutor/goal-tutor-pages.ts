@@ -80,7 +80,7 @@ const PAGE_USES: Record<GoalTutorPage, string> = {
     "choosing a mock exam of their exam to take now: the full exam or one subject. For a mock before the plan brings one.",
   patterns:
     "when they perform best over the past 90 days. For their study habits and the best time to study.",
-  plan: "their plan for the goal: its path of phases and how far they are, the challenges ahead, what's left, and every setting they can change (focus, an exam's date and writing practice, how lessons feel). For anything about their plan.",
+  plan: "their plan for the goal: its stages and how far they are, the fights ahead, what's left, and every setting they can change (focus, an exam's date and writing practice, how lessons feel). For anything about their plan.",
   profile: "their profile: their name, username and account.",
   pronunciation:
     "the words they mispronounced in the language they're learning, to say again with a native recording. For their pronunciation.",

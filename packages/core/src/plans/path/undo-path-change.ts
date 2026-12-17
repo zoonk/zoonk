@@ -7,18 +7,16 @@ import { forgetAssumedSkills, loadPlanItemSkillIds } from "../../learner/_utils/
 import { findOldTestFocus, keepTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { readFocusTestRecord } from "../../learner/placement/focus-test-state";
 import { FOCUS_TEST_SOURCE } from "../../plans/plan-change-sources";
-import { replacePreparedSet } from "../../sets/_utils/open-set";
+import { findLessonFinishes } from "../_utils/lesson-finishes";
 import { parsePlanChangePayload, toPlanChangePayload } from "../_utils/plan-change-payload";
 import { type ContextPlanItem, type PlanContext } from "../_utils/plan-context";
 import { type PlanSnapshot } from "../_utils/plan-snapshot";
 import { canRestore, loadPlanSnapshot } from "../_utils/restore-plan";
-import { findLessonFinishes } from "../_utils/save-plan-items";
 import { undoTestOutResult } from "../_utils/undo-test-out-result";
 import { toUndone } from "../_utils/undone-change-state";
 import { PlanConflictError } from "../plan-conflict";
 import { commitPath } from "./commit-path";
 import { computePath } from "./compute-path";
-import { type OnPathLessonStates } from "./open-lesson-states";
 import { isPathProposal } from "./path-operations";
 
 function restorePathStatuses({
@@ -36,7 +34,7 @@ function restorePathStatuses({
   const restored = new Map(
     context.items.map((item) => {
       const prior = item.status === "done" ? undefined : saved.get(item.id);
-      return [item.id, prior ? { ...prior, phase: item.phase, position: item.position } : item];
+      return [item.id, prior ? { ...prior, position: item.position, stage: item.stage } : item];
     }),
   );
 
@@ -87,11 +85,9 @@ async function restoreTestedOutItems({
 export async function undoPathChange({
   change,
   context,
-  onLessonStates,
 }: {
   change: PlanChange;
   context: PlanContext;
-  onLessonStates?: OnPathLessonStates;
 }) {
   const snapshot = await loadPlanSnapshot(change.id);
 
@@ -141,18 +137,6 @@ export async function undoPathChange({
         throw new PlanConflictError();
       }
 
-      const first = computed.built.items.find(
-        (item) => item.kind === "lesson" && item.status === "todo",
-      );
-
-      if (testedOut && first?.id && payload.planItemIds.includes(first.id)) {
-        await replacePreparedSet(tx, {
-          goalId: context.goal.id,
-          now: new Date(),
-          restoredKey: first.key,
-        });
-      }
-
       if (skillIds.length > 0) {
         await forgetAssumedSkills({ skillIds, tx, userId: context.goal.userId });
       }
@@ -181,7 +165,6 @@ export async function undoPathChange({
 
       await oweGoalLessons({ db: tx, goalId: context.goal.id, userId: context.goal.userId });
     },
-    onLessonStates,
   });
 
   if (undoneTest.context) {

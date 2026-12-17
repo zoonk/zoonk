@@ -1,7 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
-import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -10,6 +9,7 @@ import { listCurrentUserGoalPaths } from "../../goals/list-current-user-goals";
 import { updatePathGoal } from "../../goals/update-goal";
 import { learnerGoalFixture } from "../../learner/_test-utils/learner-goal";
 import { getLearnerSummary } from "../../learner/summary/get-learner-summary";
+import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { getToday } from "../today/get-today";
 import { getPlanTabPathView } from "./get-plan-view";
 
@@ -18,8 +18,8 @@ describe(getPlanTabPathView, () => {
     const user = await userFixture();
 
     const [paused, active] = await Promise.all([
-      learnerGoalFixture({ phases: [1], userId: user.id }),
-      learnerGoalFixture({ phases: [1], userId: user.id }),
+      learnerGoalFixture({ rounds: [1], userId: user.id }),
+      learnerGoalFixture({ rounds: [1], userId: user.id }),
     ]);
 
     await prisma.goal.update({ data: { status: "paused" }, where: { id: paused.goal.id } });
@@ -45,7 +45,7 @@ describe(getPlanTabPathView, () => {
   it("keeps a paused goal reachable from Today, Plan and the switcher after archive", async () => {
     const user = await userFixture();
     mockAccountSession({ user });
-    const { goal } = await learnerGoalFixture({ phases: [1], userId: user.id });
+    const { goal } = await learnerGoalFixture({ rounds: [1], userId: user.id });
     const current = await goalFixture({ userId: user.id });
     await learningProfileFixture({ activeGoalId: current.id, userId: user.id });
     await updatePathGoal({ goalId: goal.id, input: { status: "paused" } });
@@ -82,7 +82,7 @@ describe(getPlanTabPathView, () => {
 
   it("opens the plan and marks the goal ready once its path questions are answered", async () => {
     const user = await userFixture();
-    const { goal } = await learnerGoalFixture({ phases: [1], userId: user.id });
+    const { goal } = await learnerGoalFixture({ rounds: [1], userId: user.id });
 
     await prisma.goal.update({
       data: {
@@ -110,9 +110,7 @@ describe(getPlanTabPathView, () => {
     const user = await userFixture();
     const goal = await goalFixture({ details: { placementDeclined: true }, userId: user.id });
 
-    const [fractions, vectors, settled, waiting] = await Promise.all([
-      libraryChapterFixture({ title: "Fractions" }),
-      libraryChapterFixture({ title: "Vectors" }),
+    const [settled, waiting] = await Promise.all([
       skillFixture({ name: "Read a fraction as a division" }),
       skillFixture({ name: "Add vectors" }),
     ]);
@@ -120,67 +118,51 @@ describe(getPlanTabPathView, () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "The math physics uses" }],
         skills: [settled, waiting].map((skill) => ({
           area: "Quantum physics",
-          lessons: 20,
+          lessons: 4,
           name: skill.name,
           round: 0,
           skillId: skill.id,
         })),
       },
-      phases: [{ name: "The math physics uses" }],
+      inputsKey: null,
     });
 
     await Promise.all([
       planItemFixture({
-        chapterId: fractions.id,
         planId: plan.id,
         position: 0,
-        status: "testedOut",
-      }),
-      planItemFixture({
-        planId: plan.id,
-        position: 1,
         skillId: settled.id,
         status: "testedOut",
         titleSnapshot: settled.name,
       }),
-      planItemFixture({ chapterId: vectors.id, planId: plan.id, position: 2 }),
       planItemFixture({
         planId: plan.id,
-        position: 3,
+        position: 1,
         skillId: waiting.id,
         titleSnapshot: waiting.name,
       }),
       learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
     ]);
 
+    await refreshGoalPath({ goalId: goal.id });
     mockSession(user.id);
 
     await expect(getPlanTabPathView()).resolves.toMatchObject({
       status: "ready",
       view: {
         plan: {
-          phases: [
+          stages: [
             {
               chapters: [
-                { skills: [], state: "done", testedOut: true, title: "Fractions", writing: false },
                 {
                   skills: ["Read a fraction as a division"],
                   state: "done",
-                  testedOut: true,
                   title: "Read a fraction as a division",
                   writing: false,
                 },
-                { skills: [], state: "current", testedOut: false, title: "Vectors", writing: true },
-                {
-                  skills: [],
-                  state: "upcoming",
-                  testedOut: false,
-                  title: "Add vectors",
-                  writing: true,
-                },
+                { skills: [], state: "current", title: "Add vectors", writing: true },
               ],
             },
           ],
@@ -191,7 +173,7 @@ describe(getPlanTabPathView, () => {
 
   it("says when there's no goal, no session or someone else's goal", async () => {
     const [user, other] = await Promise.all([userFixture(), userFixture()]);
-    const { goal } = await learnerGoalFixture({ phases: [1], userId: other.id });
+    const { goal } = await learnerGoalFixture({ rounds: [1], userId: other.id });
 
     mockSession(user.id);
 

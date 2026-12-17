@@ -41,6 +41,7 @@ import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { restorePathLessons } from "../learner/_utils/restore-path-lessons";
 import { testOutKnownPlanItems } from "../learner/_utils/test-out-known-plan-items";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { finishFightsFixture } from "../plans/_test-utils/finish-fights";
 import { changeGoalPath } from "../plans/change-goal-plan";
 import { type PlanGraphSkill, parsePlanGraph } from "../plans/path/plan-state";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
@@ -880,6 +881,7 @@ describe("a level's size, each written lesson counted once", () => {
       await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 0 });
       await refreshGoalPath({ goalId: fixture.goal.id });
       await testOutSkill(fixture, 0);
+      await finishFightsFixture(fixture.plan.id);
 
       await expect(isCertified(fixture, course)).resolves.toBe(earned);
     },
@@ -979,27 +981,6 @@ describe("a level's size, each written lesson counted once", () => {
       await expect(isCertified(fixture, course)).resolves.toBe(true);
     },
   );
-
-  it("leaves out lessons held back for good", async () => {
-    const fixture = await italianPlan({
-      items: [
-        { skill: 0 },
-        ...Array.from({ length: 5 }, () => ({ skill: 0, status: "skipped" as const })),
-      ],
-      skills: [{ lessons: 6, level: "A1" }],
-    });
-
-    await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 0 });
-
-    await prisma.lesson.updateMany({
-      data: { setAsideAt: new Date() },
-      where: { id: { in: fixture.plan.items.slice(1).flatMap((item) => item.lessonId ?? []) } },
-    });
-
-    await finishLesson(fixture, 0);
-
-    await expect(listLevelKeys(fixture.user.id)).resolves.toStrictEqual(["it:A1"]);
-  });
 
   it.each([{ earned: false, studied: 2 }])(
     "measures six written lessons, not a tested-out stand-in a re-plan rewrote ($studied studied)",

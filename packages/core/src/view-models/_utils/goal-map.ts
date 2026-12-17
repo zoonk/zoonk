@@ -1,19 +1,16 @@
 import { type Goal, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import "server-only";
-import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-challenge-access";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { readGoalPlan } from "../../learner/_utils/read-goal-plan";
 import { toSkillStatus } from "../../learner/_utils/skill-status";
 import { readActiveLearnBlocks } from "../../learner/facts/active-learn-blocks";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
-import { readActiveSubscription } from "../../learner/facts/subscription";
 import { type ActiveLearnBlock } from "../../plans/_utils/up-next-item";
 import { readPathItems } from "../../plans/path/path-items";
-import { isPathFinished } from "../../plans/path/path-progress";
-import { parsePlanPhases } from "../../plans/path/plan-state";
-import { type MapArea, type MapPhase } from "../map/map-contract";
+import { isPathFinished } from "../../plans/path/path-stages";
+import { type MapArea } from "../map/map-contract";
 import { type MapItem, type MapNode, buildGoalMapAreas } from "./goal-map-areas";
 
 export type GoalMap = {
@@ -24,7 +21,6 @@ export type GoalMap = {
   plan: GoalPlan;
   items: MapItem[];
   savedPlan: SavedPlan | null;
-  phases: MapPhase[];
   /** Lessons the learner started and hasn't finished, latest first. */
   activeBlocks: ActiveLearnBlock[];
   /** Shared next-item identity across screens. */
@@ -88,7 +84,7 @@ export async function loadGoalMap({
 
   const skillIds = graph.skills.map((skill) => skill.id);
 
-  // Areas without a chapter are phases ("phase:0"), which aren't ids a chapter query accepts.
+  // A topic without a chapter is its own area, whose id a chapter query doesn't accept.
   const chapterIds = [
     ...new Set([
       ...(path ?? []).flatMap((item) => item.chapterId ?? []),
@@ -121,7 +117,6 @@ export async function loadGoalMap({
     return [
       {
         areaId: skill.areaId,
-        round: skill.round,
         skill: {
           description: text.description,
           fading: status.fading,
@@ -141,20 +136,7 @@ export async function loadGoalMap({
     skillIds: (item.id ? itemSkills.get(item.id) : null) ?? (item.skillId ? [item.skillId] : []),
   }));
 
-  const phaseChallengesRequired = await arePhaseChallengesRequired({
-    goalKind: goal.kind,
-    readSubscription: readActiveSubscription,
-    userId: goal.userId,
-  });
-
-  const built = buildGoalMapAreas({
-    activeBlocks,
-    areaDetails,
-    items,
-    nodes,
-    phaseChallengesRequired,
-    phases: parsePlanPhases(saved?.phases),
-  });
+  const built = buildGoalMapAreas({ activeBlocks, areaDetails, items, nodes });
 
   const courseIds = built.areas.flatMap((area) => {
     const details = areaDetails.get(area.areaId);
@@ -165,7 +147,7 @@ export async function loadGoalMap({
     ...built,
     activeBlocks,
     courseIds: [...new Set(courseIds)],
-    finished: isPathFinished({ items, phaseChallengesRequired }),
+    finished: isPathFinished(items),
     items,
     plan: graph,
     savedPlan: saved,

@@ -9,7 +9,6 @@ import {
   type OwnLevel,
   chooseNextPlacementSkill,
   getAreaStarts,
-  getPhaseStarts,
   isPlacementSettled,
 } from "./placement-steps";
 
@@ -94,7 +93,7 @@ function place(evidence: PlacementEvidence[], skills = CHAIN) {
 
   const statuses = readSkillStatuses({ answers: evidence, evidence, skills });
 
-  return { beliefs, phases: getPhaseStarts({ skills, statuses }), statuses };
+  return { beliefs, statuses };
 }
 
 describe(getPlacementBeliefs, () => {
@@ -274,35 +273,6 @@ describe(getPlacementBeliefs, () => {
 
     expect(getSkillPlacementStatus(missed.get("law-intermediate"))).toBe("unknown");
     expect(getSkillPlacementStatus(missed.get("law-cases"))).toBe("unsure");
-  });
-});
-
-describe(getPhaseStarts, () => {
-  it("settles every phase at its beginning after the first skill is unknown", () => {
-    const { phases } = place([answer("a", "dontKnow")]);
-
-    expect(phases).toStrictEqual([
-      { confident: true, phase: 0, startSkillId: "a" },
-      { confident: true, phase: 1, startSkillId: "d" },
-    ]);
-  });
-
-  it("stops when every phase has a confident start, not after a set count", () => {
-    const evidence = ["a", "b", "c", "d"].flatMap((skillId) => [
-      { ...answer(skillId, "correct"), itemId: `${skillId}-quick` },
-      ...[1, 2, 3].map((index) => ({
-        ...answer(skillId, "correct", "order"),
-        content: { steps: ["A", "B", "C", "D"] },
-        itemId: `${skillId}-order-${index}`,
-      })),
-    ]);
-
-    const { phases } = place([...evidence, answer("e", "wrong")]);
-
-    expect(phases).toStrictEqual([
-      { confident: true, phase: 0, startSkillId: null },
-      { confident: true, phase: 1, startSkillId: "e" },
-    ]);
   });
 });
 
@@ -493,7 +463,6 @@ describe("placement across an exam's areas", () => {
       { area: "History", confident: false, startSkillId: "h1" },
     ]);
 
-    expect(mathOnly.phases).toStrictEqual([{ confident: false, phase: 0, startSkillId: "m1" }]);
     expect(isPlacementSettled({ skills: EXAM, statuses: mathOnly.statuses })).toBe(false);
 
     const both = place([answer("m1", "dontKnow"), answer("h1", "dontKnow")], EXAM);

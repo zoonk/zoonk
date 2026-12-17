@@ -117,7 +117,7 @@ export const contentOperationSchemas = [
         .enum(WRITTEN_CADENCES)
         .meta({
           description:
-            "When an exam's written tests (an essay, a discursive test) come up between lesson sets: weekly (the default), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam, which needs a date). `WrittenPractice.lessonsBetween` has the counts",
+            "When an exam's written tests (an essay, a discursive test) come up between blocks of lessons: weekly (the default), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam, which needs a date). `WrittenPractice.lessonsBetween` has the counts",
         }),
       kind: z.literal("setWrittenCadence"),
     })
@@ -176,14 +176,14 @@ const addSkillsOperationSchema = z.object({
   skills: z.array(
     z.object({
       area: z.string().nullable().default(null),
-      /** Null puts it at the start of the plan's first phase. */
+      /** Null puts it at the start of the plan. */
       beforeSkillId: z.string().nullable().default(null),
       /** The course that teaches it, when it isn't the goal's own. */
       courseId: z.string().optional(),
       lessons: z.int().min(1),
       name: z.string(),
-      /** The graph phase it joins, when it isn't the one of the skill it goes before. */
-      phase: z.int().min(0).optional(),
+      /** The study round it joins, when it isn't the one of the skill it goes before. */
+      round: z.int().min(0).optional(),
       skillId: z.string(),
     }),
   ),

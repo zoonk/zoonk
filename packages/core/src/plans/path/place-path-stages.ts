@@ -1,0 +1,202 @@
+import { isWorkFinished } from "../_utils/work-progress";
+import { type ChapterLesson, type ChapterOrder, chapterKey } from "./chapter-turns";
+import { cutPathStages } from "./cut-path-stages";
+import { type Closer, type SavedStop } from "./opening-chapters";
+import { type CloserKind, type PathItem, isCloser } from "./path-item";
+import { isStandIn } from "./plan-item-rules";
+
+export type BuiltLesson = PathItem & Pick<ChapterLesson, "courseLevel" | "round">;
+
+type CutLesson = BuiltLesson & { offset?: number };
+type CutBlock = ReturnType<typeof cutPathStages<CutLesson>>["blocks"][number];
+
+function toCutLesson(lesson: BuiltLesson): CutLesson {
+  return isStandIn(lesson)
+    ? { ...lesson, lessons: lesson.lessons ?? 1, offset: lesson.facts?.offset }
+    : { ...lesson, lessons: null };
+}
+
+/** A closer from before stages: it's matched to its new place by the lesson it came after. */
+function isUnplaced(item: PathItem): boolean {
+  return isCloser(item) && !item.facts?.firstLessonKey;
+}
+
+function toSavedStops({
+  courseLevels,
+  roundOf,
+  saved,
+  startedItemIds,
+}: {
+  courseLevels: boolean;
+  roundOf: (item: PathItem) => number;
+  saved: readonly PathItem[];
+  startedItemIds: ReadonlySet<string>;
+}): SavedStop[] {
+  return saved.flatMap((item): SavedStop[] => {
+    const started = item.id !== null && startedItemIds.has(item.id);
+    const { key, stage, status } = item;
+
+    if (isCloser(item)) {
+      const firstLessonKey = item.facts?.firstLessonKey;
+
+      return firstLessonKey
+        ? [{ firstLessonKey, key, kind: item.kind, stage, started, status }]
+        : [];
+    }
+
+    const round = roundOf(item);
+    const lesson = toCutLesson({ ...item, round, ...(courseLevels && { courseLevel: round }) });
+
+    return [{ ...lesson, kind: "lesson", started }];
+  });
+}
+
+function findAnchor({
+  index,
+  placed,
+  saved,
+}: {
+  index: number;
+  placed: ReadonlyMap<string, CutBlock>;
+  saved: readonly PathItem[];
+}): CutBlock | undefined {
+  const before = saved.slice(0, index).findLast((item) => !isCloser(item) && placed.has(item.key));
+  return before && placed.get(before.key);
+}
+
+/**
+ * Where each closer from before stages went: a fight to the end of the stage that holds the last
+ * lesson before it, a call to its unit's end. Two that land on one closer leave it to the later one.
+ */
+function placeOldClosers({
+  blocks,
+  saved,
+}: {
+  blocks: readonly CutBlock[];
+  saved: readonly PathItem[];
+}): ReadonlyMap<string, PathItem> {
+  const placed = new Map(blocks.flatMap((block) => block.items.map((item) => [item.key, block])));
+
+  return new Map(
+    saved.flatMap((item, index) => {
+      const anchor = isUnplaced(item) ? findAnchor({ index, placed, saved }) : undefined;
+      const unit = anchor?.items[0] && chapterKey(anchor.items[0]);
+
+      const end = blocks.findLast(({ closer, items, stage }) =>
+        closer?.kind === "boss"
+          ? anchor && stage === anchor.stage
+          : closer?.kind === "checkpoint" && items[0] && chapterKey(items[0]) === unit,
+      )?.closer;
+
+      const studiedPast = saved
+        .slice(index)
+        .some((later) => !isCloser(later) && isWorkFinished(later.status));
+
+      // A unit studied past its call long ago isn't asked for again.
+      const status =
+        end?.kind === "checkpoint" && item.status === "todo" && studiedPast
+          ? end.status
+          : item.status;
+
+      return end ? [[end.key, { ...item, status }] as const] : [];
+    }),
+  );
+}
+
+function toCloserItem({
+  chapterId,
+  closer,
+  previous,
+  stage,
+  unitCallMinutes,
+}: {
+  chapterId: string | null;
+  closer: Closer;
+  previous: PathItem | undefined;
+  stage: number | null;
+  unitCallMinutes: number | undefined;
+}): PathItem {
+  const { firstLessonKey, key } = closer;
+  const kind: CloserKind = closer.kind;
+
+  return {
+    chapterId: kind === "checkpoint" ? chapterId : null,
+    completedAt: previous?.completedAt ?? null,
+    facts: {
+      firstLessonKey,
+      ...(kind === "checkpoint" &&
+        unitCallMinutes && { unitCall: previous?.facts?.unitCall ?? { minutes: unitCallMinutes } }),
+    },
+    id: previous?.id ?? null,
+    key,
+    kind,
+    lessonId: null,
+    lessons: null,
+    skillId: null,
+    stage,
+    status: closer.status,
+    title: "",
+  };
+}
+
+export function placePathStages({
+  lastStage = 0,
+  lessons,
+  order,
+  prerequisites,
+  roundOf,
+  saved,
+  startedItemIds = new Set(),
+  studiedSkillIds,
+  unitCallMinutes,
+}: {
+  lastStage?: number;
+  lessons: readonly BuiltLesson[];
+  order: ChapterOrder;
+  prerequisites: ReadonlyMap<string, readonly string[]>;
+  roundOf: (item: PathItem) => number;
+  saved: readonly PathItem[];
+  startedItemIds?: ReadonlySet<string>;
+  studiedSkillIds?: ReadonlySet<string>;
+  unitCallMinutes?: number;
+}): { items: PathItem[]; lastStage: number } {
+  const courseLevels = lessons.some((lesson) => lesson.courseLevel !== undefined);
+
+  const { blocks, maxStage } = cutPathStages({
+    items: lessons.map((lesson) => toCutLesson(lesson)),
+    maxStage: lastStage,
+    order,
+    prerequisites,
+    saved: toSavedStops({ courseLevels, roundOf, saved, startedItemIds }),
+    studiedSkillIds,
+  });
+
+  const previous = new Map(saved.map((item) => [item.key, item]));
+  const oldClosers = placeOldClosers({ blocks, saved });
+
+  const items = blocks.flatMap(({ closer, items: rows, stage }) => {
+    const old = closer && oldClosers.get(closer.key);
+
+    return [
+      ...rows.map(({ courseLevel: _level, offset, round: _round, ...row }): PathItem => ({
+        ...row,
+        facts: offset === undefined ? row.facts : { ...row.facts, offset },
+        id: row.id ?? previous.get(row.key)?.id ?? null,
+        stage,
+      })),
+      ...(closer
+        ? [
+            toCloserItem({
+              chapterId: rows[0]?.chapterId ?? null,
+              closer: old ? { ...closer, status: old.status } : closer,
+              previous: old ?? previous.get(closer.key),
+              stage,
+              unitCallMinutes,
+            }),
+          ]
+        : []),
+    ];
+  });
+
+  return { items, lastStage: maxStage };
+}

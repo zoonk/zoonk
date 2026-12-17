@@ -16,7 +16,6 @@ const SITUATIONS: [lessons: number, band: CourseLevel][] = [
 ];
 
 const GRAPH: PlanGraph = {
-  phases: [{ milestone: null, name: "Getting by" }],
   skills: SITUATIONS.map(([lessons], index) => ({
     area: "Romanian",
     lessons,
@@ -89,16 +88,6 @@ describe(sizeLanguageGraph, () => {
 
     expect(lessonsOf(raised.planned)).toStrictEqual({ s4: 280, s5: 300, s6: 320 });
     expect(raised.graph.skills.every((skill) => skill.graphLessons === undefined)).toBe(true);
-  });
-
-  it("shows a band the graph has no situations in as a later phase", () => {
-    const { planned } = size({
-      aim: "C1",
-      graph: { ...GRAPH, skills: GRAPH.skills.slice(0, 6) },
-      level: "none",
-    });
-
-    expect(planned.phases.at(-1)).toMatchObject({ later: true, name: "C1–C2" });
   });
 });
 

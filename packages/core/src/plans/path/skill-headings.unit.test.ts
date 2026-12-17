@@ -20,7 +20,6 @@ describe(listSkillHeadings, () => {
   it("names the notice heading most of each skill's topics fall under", () => {
     const headings = listSkillHeadings({
       graph: {
-        phases: [{ milestone: null, name: "Base" }],
         skills: [
           skill("republic", { topics: ["Primeira República", "Era Vargas"] }),
           skill("maps", { topics: ["Cartografia", "Primeira República", "Clima"] }),
@@ -41,10 +40,7 @@ describe(listSkillHeadings, () => {
 
   it("names none when the subject has a single heading", () => {
     const headings = listSkillHeadings({
-      graph: {
-        phases: [{ milestone: null, name: "Base" }],
-        skills: [skill("republic", { topics: ["Primeira República"] })],
-      },
+      graph: { skills: [skill("republic", { topics: ["Primeira República"] })] },
       structure: { subjects: [{ ...subject, topicGroups: subject.topicGroups.slice(0, 1) }] },
     });
 

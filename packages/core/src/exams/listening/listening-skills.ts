@@ -15,15 +15,13 @@ import { type ListeningExam, toListeningExam } from "./listening-exam";
 export type ListeningSkill = { description: string; name: string; skillId: string };
 
 function isInListeningArea({
-  graph,
   sectionNames,
   skill,
 }: {
-  graph: PlanGraph;
   sectionNames: readonly string[];
   skill: PlanGraphSkill;
 }): boolean {
-  const area = getSkillArea({ graph, skill });
+  const area = getSkillArea(skill);
   return sectionNames.some((sectionName) => namesMatch(area, sectionName));
 }
 
@@ -42,7 +40,7 @@ export function getListeningSkillIds({
 
   return new Set(
     graph.skills
-      .filter((skill) => isInListeningArea({ graph, sectionNames, skill }))
+      .filter((skill) => isInListeningArea({ sectionNames, skill }))
       .map((skill) => skill.skillId),
   );
 }
@@ -116,7 +114,7 @@ export async function loadListeningSkills({
   const graph = parsePlanGraph(stored?.graph);
 
   const skillIds = graph.skills
-    .filter((skill) => isInListeningArea({ graph, sectionNames: [sectionName], skill }))
+    .filter((skill) => isInListeningArea({ sectionNames: [sectionName], skill }))
     .map((skill) => skill.skillId);
 
   if (skillIds.length === 0) {

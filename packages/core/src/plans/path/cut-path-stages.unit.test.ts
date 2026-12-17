@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { type SavedStop } from "./chapter-in-hand";
 import { type ChapterLesson, type ChapterOrder } from "./chapter-turns";
 import { cutPathStages } from "./cut-path-stages";
+import { type SavedStop } from "./opening-chapters";
 
 function chapter(id: string, size: number, round = 0): ChapterLesson[] {
   return Array.from({ length: size }, (_, index) => ({

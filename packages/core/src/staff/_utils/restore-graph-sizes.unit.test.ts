@@ -17,7 +17,6 @@ const BANDS = new Map<string, CourseLevel>([
 describe(restoreGraphSizes, () => {
   it("puts stretched situations back at their graph's sizes, by its band's ratio when it doesn't list one", () => {
     const stretched: PlanGraph = {
-      phases: [],
       skills: [
         situation("greet", 50),
         situation("introduce", 60),
@@ -41,7 +40,6 @@ describe(restoreGraphSizes, () => {
 
   it("finds nothing to restore in a plan its sizing shrank to the learner's hours", () => {
     const shrunk: PlanGraph = {
-      phases: [],
       skills: [situation("greet", 4, { graphLessons: 10 }), situation("introduce", 12)],
     };
 
@@ -58,10 +56,7 @@ describe(restoreGraphSizes, () => {
   });
 
   it("never grows a situation its graph doesn't list", () => {
-    const healthy: PlanGraph = {
-      phases: [],
-      skills: [situation("greet", 4), situation("introduce", 10)],
-    };
+    const healthy: PlanGraph = { skills: [situation("greet", 4), situation("introduce", 10)] };
 
     expect(
       restoreGraphSizes({ bands: BANDS, graph: healthy, sizes: new Map([["greet", 8]]) })?.skills,

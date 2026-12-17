@@ -110,7 +110,7 @@ export function pickPlacementItemSkillIds({
   const weak = new Set(focusAreas);
 
   const claimed = (skill: PlanGraphSkill) =>
-    foundations.has(skill.skillId) && known.has(getSkillArea({ graph, skill }));
+    foundations.has(skill.skillId) && known.has(getSkillArea(skill));
 
   const perGroup = everySkill ? graph.skills.length : SKILLS_PER_GROUP;
   const areas = [...Map.groupBy(graph.skills, (skill) => skill.area).values()];
@@ -124,7 +124,7 @@ export function pickPlacementItemSkillIds({
         perGroup,
         skills,
         start,
-        weak: skills.some((skill) => weak.has(getSkillArea({ graph, skill }))),
+        weak: skills.some((skill) => weak.has(getSkillArea(skill))),
       }),
     )
     .toSorted(comparePicks)

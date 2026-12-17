@@ -67,12 +67,11 @@ export function getPastBasicsSkillIds({
   const foundations = getFoundationSkillIds({ graph, prerequisites });
   const taught = new Set(items.flatMap((item) => (item.skillId ? [item.skillId] : [])));
   const pastAreas = new Set(settings.pastBasicsAreas);
-  const areaOf = (skill: PlanGraph["skills"][number]) => getSkillArea({ graph, skill });
 
   const isTaughtIn = ({ area, basics }: { area: string; basics: boolean }) =>
     graph.skills.some(
       (skill) =>
-        areaOf(skill) === area &&
+        getSkillArea(skill) === area &&
         foundations.has(skill.skillId) === basics &&
         taught.has(skill.skillId),
     );
@@ -80,7 +79,7 @@ export function getPastBasicsSkillIds({
   const harder = settings.difficultyBias === "harder";
 
   const goingOn = new Set(
-    [...new Set(graph.skills.map((skill) => areaOf(skill)))].filter(
+    [...new Set(graph.skills.map((skill) => getSkillArea(skill)))].filter(
       (area) =>
         harder && isTaughtIn({ area, basics: false }) && !isTaughtIn({ area, basics: true }),
     ),
@@ -89,7 +88,7 @@ export function getPastBasicsSkillIds({
   const isPastBasics = (skill: PlanGraph["skills"][number]) =>
     skill.pastLevel === true ||
     (foundations.has(skill.skillId) &&
-      (pastAreas.has(areaOf(skill)) || goingOn.has(areaOf(skill))));
+      (pastAreas.has(getSkillArea(skill)) || goingOn.has(getSkillArea(skill))));
 
   return new Set(
     graph.skills

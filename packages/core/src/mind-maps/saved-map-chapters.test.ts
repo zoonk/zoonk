@@ -73,7 +73,6 @@ async function examScheduledOutOfOrder() {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ name: "Fundamentos" }],
       skills: [
         graphSkill(spelling, "Língua Portuguesa"),
         graphSkill(law, "Direito Constitucional"),
@@ -271,9 +270,9 @@ describe("mind maps read from the saved plan", () => {
       chapterLessonFixture({ chapterId: beginner.id, lessonId: lesson.id, position: 0 }),
       planItemFixture({
         lessonId: lesson.id,
-        phase: 0,
         planId: plan.id,
         position: 4,
+        stage: 1,
         status: "done",
         titleSnapshot: lesson.title,
       }),
@@ -322,9 +321,9 @@ describe("mind maps read from the saved plan", () => {
         chapterLessonFixture({ chapterId: beginner.id, lessonId: lesson.id, position: 0 }),
         planItemFixture({
           lessonId: lesson.id,
-          phase: 0,
           planId: plan.id,
           position: 4,
+          stage: 1,
           status: "done",
           titleSnapshot: lesson.title,
         }),

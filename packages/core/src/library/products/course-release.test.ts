@@ -95,7 +95,6 @@ async function follow(courseId: string, how: "primary" | "graph" = "primary") {
   await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ name: "Basics" }],
       skills: [{ courseIds: [courseId], lessons: 1, name: "Export", round: 0, skillId: "s1" }],
     },
   });

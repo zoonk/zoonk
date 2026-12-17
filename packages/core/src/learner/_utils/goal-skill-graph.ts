@@ -4,14 +4,15 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
 import { getFoundationSkillIds, getSkillArea } from "../../plans/path/graph-areas";
-import { parsePlanGraph, parsePlanPhases, parsePlanSettings } from "../../plans/path/plan-state";
+import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
+import { type PlanGraph, parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 import { type PlacementSkill } from "../placement/placement-graph";
 import {
   type ItemSkillRows,
   type SkillEntry,
   expandItems,
   firstPerSkill,
-  getPhaseAreaId,
+  getTopicAreaId,
   listRemovedSkillIds,
   toGraphEntries,
   unique,
@@ -80,20 +81,20 @@ function toMemberEntries({
 export async function loadAreaTitles({
   entries,
   from,
+  graph,
   items,
-  phases,
 }: {
   entries: readonly SkillEntry[];
   from: LibrarySource;
+  graph: PlanGraph;
   items: readonly PlanItemRow[];
-  phases: unknown;
 }): Promise<Map<string, string>> {
   const chapterIds = unique(entries.map((entry) => entry.areaId)).filter((id) => isUuid(id));
   const chapters = await readChapterTitles(chapterIds, from);
 
-  const phaseTitles = parsePlanPhases(phases).map((phase, index): [string, string] => [
-    getPhaseAreaId(index),
-    phase.name,
+  const topics = graph.skills.map((skill): [string, string] => [
+    getTopicAreaId(skill.skillId),
+    skill.name,
   ]);
 
   const snapshots = items
@@ -101,7 +102,7 @@ export async function loadAreaTitles({
     .map((item): [string, string] => [item.chapterId ?? "", item.titleSnapshot]);
 
   return new Map([
-    ...phaseTitles,
+    ...topics,
     ...snapshots,
     ...chapters.map((chapter): [string, string] => [chapter.id, chapter.title]),
   ]);
@@ -124,9 +125,7 @@ function toLeftOutEntries({
     const skill = parsed.skills[index];
 
     return (
-      skill !== undefined &&
-      !plannedIds.has(entry.skillId) &&
-      !skipped.has(getSkillArea({ graph: parsed, skill }))
+      skill !== undefined && !plannedIds.has(entry.skillId) && !skipped.has(getSkillArea(skill))
     );
   });
 }
@@ -150,11 +149,14 @@ function getLibrarySource({ sharedLibrary, tx = prisma }: PlanRead): LibrarySour
 
 async function loadPlanEntryRows(input: PlanRead) {
   const { goalId, source, withLeftOut, tx = prisma } = input;
-  const plan = source ?? (await loadSavedGoalPlanSource(goalId, tx));
+  const saved = source ?? (await loadSavedGoalPlanSource(goalId, tx));
 
-  if (!plan) {
+  if (!saved) {
     return null;
   }
+
+  // A unit's closer names its chapter and teaches nothing.
+  const plan = { ...saved, items: saved.items.filter((item) => LEARN_KINDS.has(item.kind)) };
 
   const itemSkills = await loadItemSkills(plan.items, getLibrarySource(input));
 
@@ -222,14 +224,15 @@ async function loadPlan(input: PlanRead): Promise<GoalPlan> {
   const { allEntries, entries, membersOf, plan, survivorOf } = loaded;
   const skillIds = entries.map((entry) => entry.skillId);
 
+  const graph = parsePlanGraph(plan.graph);
+
   const [titles, edges, bands] = await readDatabaseFacts(
     from === "shared" ? prisma : from,
-    () => loadAreaTitles({ entries, from, items: plan.items, phases: plan.phases }),
+    () => loadAreaTitles({ entries, from, graph, items: plan.items }),
     () => readSkillEdges(skillIds, from),
     () => readSkillLevels(skillIds, from),
   );
 
-  const graph = parsePlanGraph(plan.graph);
   const names = new Map(graph.skills.map((skill) => [skill.skillId, skill.name]));
 
   // A planned skill merged since keeps the answers and mistakes recorded on it with its survivor.

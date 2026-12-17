@@ -21,7 +21,7 @@ function exam(items: ChapterLesson[]): ChapterOrder {
     weight: null,
   }));
 
-  return { graph: { phases: [], skills }, kind: "exam", skills };
+  return { graph: { skills }, kind: "exam", skills };
 }
 
 function runs(items: ChapterLesson[]) {

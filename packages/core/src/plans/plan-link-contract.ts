@@ -20,7 +20,7 @@ export type PathLinkOutline = {
   goalKind: GoalKind;
   language: string;
   lessons: number;
-  phases: { lessons: number; milestone: string | null; name: string }[];
   skillCount: number;
   targetLanguage: string | null;
+  topics: { lessons: number; name: string }[];
 };

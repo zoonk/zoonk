@@ -79,7 +79,6 @@ async function examSetup({
   await prisma.plan.update({
     data: {
       graph: {
-        phases: [{ name: "Basics" }],
         skills: [
           {
             area: "Math",

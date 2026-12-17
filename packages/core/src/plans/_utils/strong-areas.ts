@@ -17,9 +17,7 @@ export async function loadStrongAreas({
   lessons: readonly PlannerLesson[];
   userId: string;
 }): Promise<Set<string>> {
-  const areaOf = new Map(
-    graph.skills.map((skill) => [skill.skillId, getSkillArea({ graph, skill })]),
-  );
+  const areaOf = new Map(graph.skills.map((skill) => [skill.skillId, getSkillArea(skill)]));
 
   const lessonArea = new Map(
     lessons.flatMap((lesson) => {

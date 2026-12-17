@@ -13,7 +13,7 @@ import { type PlanContext } from "./plan-context";
 
 function getAreas(context: PlanContext): string[] {
   const { graph } = context.state;
-  return [...new Set(graph.skills.map((skill) => getSkillArea({ graph, skill })))];
+  return [...new Set(graph.skills.map((skill) => getSkillArea(skill)))];
 }
 
 /** So "more history" can name the skills of its heading in an area that also holds geography. */
@@ -50,7 +50,7 @@ export function toPlanEditInput({
 
   const openProposal = open &&
     openSkill && {
-      area: getSkillArea({ graph: state.graph, skill: openSkill }),
+      area: getSkillArea(openSkill),
       objective: open.operation.objective,
       status: open.status,
     };
@@ -75,7 +75,7 @@ export function toPlanEditInput({
       const subject = headings.get(skill.skillId);
 
       return {
-        area: getSkillArea({ graph: state.graph, skill }),
+        area: getSkillArea(skill),
         name: skill.name,
         skillId: skill.skillId,
         ...(subject && { subject }),

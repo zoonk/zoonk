@@ -55,7 +55,6 @@ describe("naming a goal from its resolved course edition", () => {
     await createGoalPath({
       goalId,
       graph: {
-        phases: [{ milestone: null, name: "Introdução" }],
         skills: [
           {
             area: null,

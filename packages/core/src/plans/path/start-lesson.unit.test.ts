@@ -10,15 +10,15 @@ const WRITTEN = "S1-0";
 function shortExam({
   focusAreas = [],
   kind = "learn",
-  phases = [0, 0, 0, 0],
+  rounds = [0, 0, 0, 0],
   prerequisites = new Map(),
   startLessonId = null,
   withoutFirst = false,
 }: {
   focusAreas?: string[];
   kind?: "exam" | "learn";
-  /** Each skill's phase, in `SKILL_LESSONS` order. */
-  phases?: number[];
+  /** Each skill's round, in `SKILL_LESSONS` order. */
+  rounds?: number[];
   prerequisites?: ReadonlyMap<string, readonly string[]>;
   startLessonId?: string | null;
   /** The graph as it was before S0 joined it. */
@@ -28,7 +28,7 @@ function shortExam({
     ...SKILL_LESSONS.map((lessons, index) => ({
       area: "Life",
       lessons,
-      round: phases[index] ?? 0,
+      round: rounds[index] ?? 0,
       skillId: `S${index}`,
     })).filter((skill) => !withoutFirst || skill.skillId !== "S0"),
     ...focusAreas.map((area) => ({ area, lessons: 15, round: 0, skillId: `${area}-skill` })),
@@ -36,13 +36,7 @@ function shortExam({
 
   return {
     goal: { kind },
-    graph: {
-      phases: [
-        { milestone: null, name: "Basics" },
-        { milestone: null, name: "Exam" },
-      ],
-      skills,
-    },
+    graph: { skills },
     items: [],
     lessons: skills.flatMap((skill) =>
       Array.from({ length: skill.lessons }, (_, index) => ({
@@ -84,8 +78,8 @@ describe("the lesson written to open the plan", () => {
     expect(lessons.slice(0, 4)).toStrictEqual(["S0-0", "S0-1", "S0-2", "S0-3"]);
   });
 
-  it("never jumps an earlier phase", () => {
-    const lessons = listLessons(shortExam({ phases: [0, 0, 1, 1], startLessonId: "S2-0" }));
+  it("never jumps an earlier round", () => {
+    const lessons = listLessons(shortExam({ rounds: [0, 0, 1, 1], startLessonId: "S2-0" }));
 
     expect(lessons[0]).toBe("S0-0");
   });

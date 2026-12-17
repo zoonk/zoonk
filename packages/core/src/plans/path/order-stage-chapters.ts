@@ -1,3 +1,4 @@
+import { isWorkFinished } from "../_utils/work-progress";
 import { type ChapterLesson, type ChapterOrder, chapterKey, chapterTurns } from "./chapter-turns";
 import { listBuiltOnSkills } from "./skill-order";
 
@@ -39,14 +40,45 @@ function cycleRun<Item extends ChapterLesson>({
   throw new Error("Chapter order conflicts with lesson prerequisites");
 }
 
-function prerequisitesFirst<Item extends ChapterLesson>({
-  items,
-  prerequisites,
-}: {
+type OrderInput<Item> = {
   items: readonly Item[];
   prerequisites: Prerequisites;
-}) {
-  const lessons = Map.groupBy(items, (item) => item.skillId);
+  studiedSkillIds?: ReadonlySet<string>;
+};
+
+/**
+ * What a lesson comes after: the lessons of the topics it builds on. A chapter the learner has
+ * begun never waits for the rest of a topic they have studied, nor for lessons nobody has written
+ * yet unless the topic has none at all.
+ */
+function listNeeds<Item extends ChapterLesson>({
+  items,
+  prerequisites,
+  studiedSkillIds,
+}: OrderInput<Item>) {
+  const bySkill = Map.groupBy(items, (item) => item.skillId);
+
+  const begun = new Set(
+    items.flatMap((item) => (isWorkFinished(item.status) ? [chapterKey(item)] : [])),
+  );
+
+  const written = new Set(items.flatMap((item) => (item.lessons === null ? item.skillId : [])));
+
+  const isRest = ({ lessons, skillId }: Item) =>
+    skillId !== null &&
+    (Boolean(studiedSkillIds?.has(skillId)) || (lessons !== null && written.has(skillId)));
+
+  return (item: Item): Item[] => {
+    const before = (prerequisites.get(item.skillId ?? "") ?? []).flatMap(
+      (id) => bySkill.get(id) ?? [],
+    );
+
+    return begun.has(chapterKey(item)) ? before.filter((other) => !isRest(other)) : before;
+  };
+}
+
+function prerequisitesFirst<Item extends ChapterLesson>(input: OrderInput<Item>) {
+  const needs = listNeeds(input);
   const ordered = new Set<Item>();
 
   function place(item: Item) {
@@ -54,16 +86,14 @@ function prerequisitesFirst<Item extends ChapterLesson>({
       return;
     }
 
-    for (const id of prerequisites.get(item.skillId ?? "") ?? []) {
-      for (const before of lessons.get(id) ?? []) {
-        place(before);
-      }
+    for (const before of needs(item)) {
+      place(before);
     }
 
     ordered.add(item);
   }
 
-  for (const item of items) {
+  for (const item of input.items) {
     place(item);
   }
 
@@ -71,48 +101,42 @@ function prerequisitesFirst<Item extends ChapterLesson>({
 }
 
 export function orderGroups<Item extends ChapterLesson>({
-  items,
-  prerequisites,
-  order,
-  inHand,
   group,
-}: {
-  items: readonly Item[];
-  prerequisites: Prerequisites;
-  order: ChapterOrder;
-  inHand?: string | null;
+  opening = [],
+  order,
+  ...input
+}: OrderInput<Item> & {
   group: (item: Item) => string;
+  opening?: readonly string[];
+  order: ChapterOrder;
 }): Item[] {
-  const pending = Map.groupBy(prerequisitesFirst({ items, prerequisites }), (item: Item) =>
-    group(item),
-  );
+  const pending = Map.groupBy(prerequisitesFirst(input), (item: Item) => group(item));
 
-  const preferred = inHand && items.find((item) => chapterKey(item) === inHand);
-  const bySkill = Map.groupBy(items, (item) => item.skillId);
   const placed = new Set<Item>();
+  const opened = new Set<string>();
   const takeTurn = chapterTurns(order);
-  const required = new Map<Item, Item[]>();
+  const needsOf = listNeeds(input);
 
-  for (const item of items) {
-    const before = (prerequisites.get(item.skillId ?? "") ?? []).flatMap(
-      (id) => bySkill.get(id) ?? [],
-    );
-
-    required.set(
+  const required = new Map(
+    input.items.map((item) => [
       item,
-      before.filter((other) => group(other) !== group(item)),
-    );
-  }
+      needsOf(item).filter((other) => group(other) !== group(item)),
+    ]),
+  );
 
   const needs = (item: Item) => (required.get(item) ?? []).filter((other) => !placed.has(other));
   const ready = (item: Item) => required.get(item)?.every((other) => placed.has(other));
 
   while (pending.size > 0) {
     const whole = [...pending.values()].filter((chapter) => chapter.every((item) => ready(item)));
+    const open = new Set(whole.flatMap(([first]) => (first ? [chapterKey(first)] : [])));
 
     const run =
       whole.length > 0
-        ? takeTurn({ preferred: preferred && !placed.has(preferred) ? inHand : null, ready: whole })
+        ? takeTurn({
+            preferred: opening.find((key) => open.has(key) && !opened.has(key)),
+            ready: whole,
+          })
         : cycleRun({ group, needs, pending });
 
     const first = run?.[0];
@@ -130,6 +154,8 @@ export function orderGroups<Item extends ChapterLesson>({
       pending.delete(key);
     }
 
+    opened.add(chapterKey(first));
+
     for (const item of run) {
       placed.add(item);
     }
@@ -140,14 +166,12 @@ export function orderGroups<Item extends ChapterLesson>({
 
 export function orderStageChapters<Item extends ChapterLesson>({
   items,
-  prerequisites,
+  opening = [],
   order,
-  inHand,
-}: {
-  items: readonly Item[];
-  prerequisites: Prerequisites;
+  ...input
+}: OrderInput<Item> & {
+  opening?: readonly { key: string; round: number }[];
   order: ChapterOrder;
-  inHand?: { key: string; round: number } | null;
 }): Item[] {
   const rounds = Map.groupBy(items, (item) => item.round);
 
@@ -155,13 +179,13 @@ export function orderStageChapters<Item extends ChapterLesson>({
     .toSorted(([a], [b]) => a - b)
     .flatMap(([round, lessons]) =>
       orderGroups({
+        ...input,
         group: (item) => `${item.courseLevel ?? ""}:${chapterKey(item)}`,
-        inHand: inHand?.round === round ? inHand.key : null,
         items: lessons,
+        opening: opening.flatMap((chapter) => (chapter.round === round ? [chapter.key] : [])),
         order,
-        prerequisites,
       }),
     );
 
-  return prerequisitesFirst({ items: path, prerequisites });
+  return prerequisitesFirst({ ...input, items: path });
 }

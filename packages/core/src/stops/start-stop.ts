@@ -1,0 +1,312 @@
+import "server-only";
+import { type Goal, prisma } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
+import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
+import { getAllowanceCacheTag, getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
+import { FIGHT_QUESTIONS } from "../checkpoints/checkpoint-rules";
+import { canWriteStopQuestions } from "../checkpoints/stop-questions";
+import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
+import { mockPaperKey, oweMockPaper } from "../exams/mocks/_utils/mock-supply-request";
+import { studyGoalAt } from "../learner/_utils/goal-time-zone";
+import { findOwnedGoal } from "../learner/_utils/owned-goal";
+import { refreshGoalPath } from "../plans/refresh-goal-path";
+import { StudyBlockStartUnchangedError } from "../sessions/_utils/start-block-transaction";
+import { type StartStudyBlockResult } from "../sessions/start-study-block";
+import { answerChanged, answerStarted } from "./_utils/answer-start";
+import { loadNewDayMissions } from "./_utils/day-record";
+import { buildGoalNext } from "./_utils/goal-agenda";
+import {
+  type PathFacts,
+  type ReadBlueprint,
+  loadPathFacts,
+  startBlueprint,
+} from "./_utils/path-facts";
+import { requestStopWriting } from "./_utils/request-stop-writing";
+import { savePathFor } from "./_utils/save-path";
+import { type StopStart, startDailyReview, startPathStop } from "./_utils/start-on-path";
+import { type StopBlockPlan } from "./_utils/stop-block-plan";
+import { planReviewBlock, planStopBlock } from "./_utils/stop-blocks";
+import { type StopTarget, findStopTarget } from "./_utils/stop-target";
+import { writeMockStop } from "./_utils/write-mock-stop";
+import { changedStop, writeStop } from "./_utils/write-stop";
+import { type StartStopInput, type StartStopResult } from "./stop-action-contract";
+
+type Attempt = { afterWriting: boolean; asPractice?: boolean; goal: Goal; input: StartStopInput };
+
+type Startable = Exclude<StopTarget, { kind: "changed" }>;
+
+type Refusal = Exclude<StartStudyBlockResult, { status: "ready" }>;
+
+function getActiveBlock(target: Exclude<Startable, { kind: "review" }>) {
+  return target.kind === "longTask" ? target.longTask.active : target.active;
+}
+
+/** A stop that already has its block goes on with it, so nothing is built for it again. */
+async function planTarget({
+  attempt: { afterWriting, asPractice },
+  facts,
+  goal,
+  now,
+  readBlueprint,
+  target,
+}: {
+  attempt: Pick<Attempt, "afterWriting" | "asPractice">;
+  facts: PathFacts;
+  goal: Goal;
+  now: Date;
+  readBlueprint: ReadBlueprint;
+  target: Startable;
+}): Promise<StopBlockPlan | "resume"> {
+  const input = { afterWriting, asPractice, facts, goal, now, readBlueprint };
+
+  if (target.kind !== "review") {
+    return getActiveBlock(target) ? "resume" : planStopBlock({ ...input, target });
+  }
+
+  const next = await buildGoalNext({ client: prisma, ...input });
+  const review = next.status === "study" ? next.review : null;
+
+  if (review?.status === "active") {
+    return "resume";
+  }
+
+  return review?.status === "todo" ? planReviewBlock(input) : { status: "gone" };
+}
+
+/**
+ * A fight that found too few questions asks for the missing ones once. When there's nothing to
+ * write, it starts with the ones there are. With still too few, it opens as a practice where no one
+ * can write more, and else stays due for another try: only the learner's own skip passes over it.
+ */
+async function answerQuestionsNeeded({
+  attempt,
+  plan,
+  target,
+}: {
+  attempt: Attempt;
+  plan: StopBlockPlan | "resume";
+  target: Startable;
+}): Promise<StartStopResult> {
+  if (plan === "resume" || plan.status !== "ready" || attempt.asPractice) {
+    return { status: "questionsNeeded" };
+  }
+
+  const { skillIds } = plan.block.payload;
+
+  if (attempt.afterWriting) {
+    return (await canWriteStopQuestions({ goal: attempt.goal, skillIds }))
+      ? { status: "questionsNeeded" }
+      : startOwnedStop({ ...attempt, asPractice: true });
+  }
+
+  const requested = await requestStopWriting({
+    attempt,
+    questions: FIGHT_QUESTIONS,
+    skillIds,
+    target,
+  });
+
+  return requested ?? startOwnedStop({ ...attempt, afterWriting: true });
+}
+
+async function answerRefusal({
+  attempt,
+  facts,
+  plan,
+  refusal,
+  target,
+}: {
+  attempt: Attempt;
+  facts: PathFacts;
+  plan: StopBlockPlan | "resume";
+  refusal: Refusal;
+  target: Startable;
+}): Promise<StartStopResult> {
+  const { goal } = attempt;
+
+  switch (refusal.status) {
+    case "lessonRefused":
+    case "needsChoice":
+    case "plusRequired":
+    case "signUpRequired":
+    case "unauthorized":
+      return refusal;
+    case "questionsNeeded":
+      return answerQuestionsNeeded({ attempt, plan, target });
+    case "preparing": {
+      const result = await writeMockStop(
+        { facts, goal, input: attempt.input },
+        async (tx, current) => {
+          await oweMockPaper({ goal: current.goal, paper: refusal.paper, planned: true, tx });
+          return { status: "requested" as const };
+        },
+      );
+
+      if (result.status === "stale") {
+        return changedStop(attempt.input);
+      }
+
+      revalidateCacheTags([getGoalsCacheTag(goal.userId)]);
+
+      return {
+        status: "writingNeeded",
+        writing: { goalId: goal.id, kind: "mock", paper: mockPaperKey(refusal.paper) },
+      };
+    }
+
+    case "blockFinished":
+    case "notFound":
+      return answerChanged({ goal });
+    default:
+      return refusal satisfies never;
+  }
+}
+
+/** What a start answers before it writes anything, when the stop can't start as planned; null when it can. */
+async function answerUnready({
+  attempt,
+  facts,
+  plan,
+  target,
+}: {
+  attempt: Attempt;
+  facts: PathFacts;
+  plan: StopBlockPlan | "resume";
+  target: Startable;
+}): Promise<StartStopResult | null> {
+  const { goal } = attempt;
+
+  if (plan === "resume") {
+    return null;
+  }
+
+  if (plan.status === "lessonNotWritten") {
+    return { status: "writingNeeded", writing: { kind: "lesson", lessonId: plan.lessonId } };
+  }
+
+  if (plan.status === "essayNotWritten") {
+    return { status: "writingNeeded", writing: { input: plan.input, kind: "essay" } };
+  }
+
+  if (plan.status === "questionsNotWritten") {
+    const { questions, skillIds } = plan;
+
+    const writing = await requestStopWriting({ attempt, questions, skillIds, target });
+    return writing ?? { status: "questionsNeeded" };
+  }
+
+  if (plan.status === "gone") {
+    // A lesson withdrawn with its row still on the path leaves it as the path is built again.
+    if (target.kind === "path") {
+      await refreshGoalPath({ goalId: goal.id });
+    }
+
+    return answerChanged({ goal });
+  }
+
+  return !plan.starts && !facts.subscribed ? { status: "plusRequired" } : null;
+}
+
+async function loadSavedFacts(
+  input: Pick<Parameters<typeof loadPathFacts>[0], "goal" | "now" | "readBlueprint" | "timeZone">,
+): Promise<PathFacts | null> {
+  const facts = await loadPathFacts(input);
+
+  return facts && (await savePathFor({ facts, goalId: input.goal.id }))
+    ? loadPathFacts(input)
+    : facts;
+}
+
+async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
+  const { afterWriting, input } = attempt;
+  const { stopKey, timeZone } = input;
+  const now = new Date();
+  const goal = await studyGoalAt({ goal: attempt.goal, now, timeZone });
+  const readBlueprint = startBlueprint(goal);
+  const facts = await loadSavedFacts({ goal, now, readBlueprint, timeZone });
+
+  if (!facts) {
+    return { status: "notFound" };
+  }
+
+  const target = findStopTarget({ facts, stopKey });
+
+  if (target.kind === "changed") {
+    return answerChanged({ goal });
+  }
+
+  const owned = { ...attempt, goal };
+  const plan = await planTarget({ attempt, facts, goal, now, readBlueprint, target });
+  const unready = await answerUnready({ attempt: owned, facts, plan, target });
+
+  if (unready) {
+    return unready;
+  }
+
+  const mockSetup =
+    target.kind === "longTask" && target.longTask.task.kind === "mock"
+      ? await loadAnytimeMockSetup({ goal, wording: "store" })
+      : undefined;
+
+  const start: StopStart = {
+    afterWriting,
+    goal,
+    missions: await loadNewDayMissions({ facts, goal, now, readBlueprint }),
+    mockSetup,
+    now,
+    plan: plan !== "resume" && plan.status === "ready" ? plan : null,
+    stopKey,
+    timeZone,
+  };
+
+  const { data: outcome, error } = await safeAsync(() =>
+    writeStop({ facts, goal, timeZone }, (tx) =>
+      target.kind === "review" ? startDailyReview(tx, start) : startPathStop(tx, start),
+    ),
+  );
+
+  if (error instanceof StudyBlockStartUnchangedError) {
+    const refusal = error.result;
+
+    return refusal.status === "ready"
+      ? answerChanged({ goal })
+      : answerRefusal({ attempt: owned, facts, plan, refusal, target });
+  }
+
+  if (error) {
+    throw error;
+  }
+
+  if (outcome.status === "stale") {
+    return changedStop(input);
+  }
+
+  revalidateCacheTags([
+    getGoalsCacheTag(goal.userId),
+    getAllowanceCacheTag(goal.userId),
+    getLearnerModelCacheTag(goal.userId),
+  ]);
+
+  if (outcome.status === "changed") {
+    return answerChanged({ goal });
+  }
+
+  return answerStarted({ goal, input, readBlueprint, started: outcome });
+}
+
+/**
+ * Starts any stop on the signed-in learner's path that isn't over, or goes on with it. On
+ * `writingNeeded`, the caller gets that content written, then sends the same start again: nothing
+ * was created, claimed or counted.
+ */
+export async function startStop(input: StartStopInput): Promise<StartStopResult> {
+  const owned = await findOwnedGoal(input.goalId);
+
+  if (owned.status !== "ready") {
+    return owned;
+  }
+
+  return owned.goal.status === "active"
+    ? startOwnedStop({ afterWriting: input.afterWriting ?? false, goal: owned.goal, input })
+    : { status: "goalNotActive" };
+}

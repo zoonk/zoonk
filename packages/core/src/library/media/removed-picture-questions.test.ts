@@ -136,7 +136,6 @@ describe("a question whose picture is removed after a failed check", () => {
           kind: "boss",
           mock: false,
           passMark: 1,
-          phase: 0,
           rematch: false,
           timeLimitMinutes: null,
         },
@@ -350,7 +349,7 @@ describe("a question whose picture is removed after a failed check", () => {
     const user = await userFixture();
 
     const [{ chapters, goal, skills }, asset] = await Promise.all([
-      learnerGoalFixture({ itemsPerSkill: 0, phases: [4, 2], userId: user.id }),
+      learnerGoalFixture({ itemsPerSkill: 0, rounds: [4, 2], userId: user.id }),
       mediaAssetFixture(),
     ]);
 

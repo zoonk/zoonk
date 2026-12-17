@@ -33,7 +33,6 @@ describe(loadGoalCurriculumInputs, () => {
     await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Phase" }],
         skills: [
           { ...skill, courseIds: [course.id], name: "Find partial derivatives", skillId: "a" },
           { ...skill, courseIds: [course.id], name: "Evaluate double integrals", skillId: "b" },

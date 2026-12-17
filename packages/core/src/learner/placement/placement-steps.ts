@@ -12,8 +12,6 @@ type PlacementGroup = { skills: readonly PlacementSkill[]; statuses: SkillStatus
 /** A null startSkillId means every skill in this part is known. */
 type PlacementStart = { confident: boolean; startSkillId: string | null };
 
-export type PhaseStart = PlacementStart & { phase: number };
-
 export type AreaStart = PlacementStart & { area: string | null };
 
 export type OwnLevel = "advanced" | "basic" | "intermediate" | "none";
@@ -33,12 +31,6 @@ function groupBy<TKey>(
   keyOf: (skill: PlacementSkill) => TKey,
 ): PlacementSkill[][] {
   return [...Map.groupBy(skills, keyOf).values()];
-}
-
-function groupByRound(skills: readonly PlacementSkill[]): PlacementSkill[][] {
-  return groupBy(skills, (skill) => skill.round).toSorted(
-    (a, b) => (a[0]?.round ?? 0) - (b[0]?.round ?? 0),
-  );
 }
 
 function groupByArea(skills: readonly PlacementSkill[]): PlacementSkill[][] {
@@ -72,13 +64,6 @@ function getSettledStart({ skills, statuses }: PlacementGroup): PlacementStart {
   };
 }
 
-export function getPhaseStarts({ skills, statuses }: PlacementGroup): PhaseStart[] {
-  return groupByRound(buildSkillGraph(skills).ordered).map((roundSkills) => ({
-    ...getSettledStart({ skills: roundSkills, statuses }),
-    phase: roundSkills[0]?.round ?? 0,
-  }));
-}
-
 /** Preserves the order in which the plan reaches each area. */
 export function getAreaStarts({ skills, statuses }: PlacementGroup): AreaStart[] {
   return groupByArea(buildSkillGraph(skills).ordered).map((areaSkills) => ({
@@ -104,14 +89,6 @@ export function isPlacementSettled({
   return answeredOnly
     ? getUndecidedSkills({ answeredOnly, skills, statuses }).length === 0
     : getSettledStart({ skills, statuses }).confident;
-}
-
-export function getScratchPhaseStarts(skills: readonly PlacementSkill[]): PhaseStart[] {
-  return groupByRound(buildSkillGraph(skills).ordered).map((roundSkills) => ({
-    confident: true,
-    phase: roundSkills[0]?.round ?? 0,
-    startSkillId: roundSkills[0]?.id ?? null,
-  }));
 }
 
 export function getScratchAreaStarts(skills: readonly PlacementSkill[]): AreaStart[] {

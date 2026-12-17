@@ -39,7 +39,7 @@ describe(getFieldPathMapView, () => {
     await expect(getFieldPathMapView()).resolves.toStrictEqual({ status: "noGoal" });
   });
 
-  it("draws every skill by chapter and phase with its state, links and where the learner is", async () => {
+  it("draws every skill by chapter with its state, links and where the learner is", async () => {
     const { chapters, course, skills, user } = await signedInCourseGoal({
       statuses: ["done", "done", "todo", "todo"],
     });
@@ -57,11 +57,9 @@ describe(getFieldPathMapView, () => {
     const result = await getFieldPathMapView();
     const map = result.status === "ready" ? result.map : null;
 
-    expect(
-      map?.areas.map((area) => [area.chapterId, area.phase, area.state, area.current]),
-    ).toStrictEqual([
-      [chapters[0]?.id, 0, "done", false],
-      [chapters[1]?.id, 1, "current", true],
+    expect(map?.areas.map((area) => [area.chapterId, area.state, area.current])).toStrictEqual([
+      [chapters[0]?.id, "done", false],
+      [chapters[1]?.id, "current", true],
     ]);
 
     expect(map?.areas[0]?.skills.map((skill) => [skill.name, skill.state])).toStrictEqual([
@@ -73,13 +71,6 @@ describe(getFieldPathMapView, () => {
       description: "Nucleus in one sentence",
       prerequisiteIds: [skills[0]?.id],
     });
-
-    expect(map?.phases.map((phase) => [phase.name, phase.state, phase.counts.total])).toStrictEqual(
-      [
-        ["The very small", "done", 2],
-        ["The atom", "current", 2],
-      ],
-    );
 
     expect(map?.counts).toMatchObject({ mastered: 1, total: 4 });
     expect(map?.courses).toStrictEqual([{ courseId: course.id, title: "Quantum physics" }]);

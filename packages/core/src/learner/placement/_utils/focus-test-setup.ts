@@ -24,7 +24,6 @@ import { type TestSkillAnswers } from "./placement-evidence";
 type TestGoal = Goal & { examBlueprint: LearnerExamBlueprint | null };
 
 export type TestSetup = {
-  /** Each graph skill's plan area, which a skill with no area of its own takes from its phase. */
   areaOf: ReadonlyMap<string, string>;
   colorFor: ExamAreaColor;
   goal: TestGoal;

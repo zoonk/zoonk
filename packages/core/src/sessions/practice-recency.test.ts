@@ -5,13 +5,13 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { blockPracticeFixture } from "./_test-utils/block-questions";
 import {
   SESSION_NOW,
   daysAgo,
   dueSkillFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
-import { setPracticeFixture } from "./_test-utils/set-question-block";
 import { loadPracticeItems } from "./_utils/load-practice";
 import { readBlockPayload } from "./block-payload";
 
@@ -29,7 +29,7 @@ describe("today's practice", () => {
     const user = await userFixture();
 
     const { goal, planItems, skills } = await sessionGoalFixture({
-      challengesDone: true,
+      fightsDone: true,
       itemsPerSkill: 0,
       lessons: 1,
       userId: user.id,
@@ -94,7 +94,7 @@ describe("today's practice", () => {
     expect(practice.map((item) => item.itemId)).toStrictEqual(rested);
 
     // Misses come back first, then what was answered longest ago.
-    const closing = await setPracticeFixture(goal.id);
+    const closing = await blockPracticeFixture(goal.id);
 
     expect(readBlockPayload(closing).itemIds).toStrictEqual([
       ...rested,

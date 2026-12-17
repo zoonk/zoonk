@@ -25,7 +25,7 @@ export type UnitGoal = Pick<
   | "userId"
 >;
 
-export type UnitPlan = Pick<Plan, "createdAt" | "graph" | "phases" | "settings"> & {
+export type UnitPlan = Pick<Plan, "createdAt" | "graph" | "settings"> & {
   items: readonly Pick<
     PlanItem,
     | "chapterId"
@@ -35,8 +35,8 @@ export type UnitPlan = Pick<Plan, "createdAt" | "graph" | "phases" | "settings">
     | "lessonId"
     | "lessons"
     | "minutes"
-    | "phase"
     | "skillId"
+    | "stage"
     | "status"
   >[];
 };
@@ -54,12 +54,11 @@ export const UNIT_PLAN_SELECT = {
       lessonId: true,
       lessons: true,
       minutes: true,
-      phase: true,
       skillId: true,
+      stage: true,
       status: true,
     },
   },
-  phases: true,
   settings: true,
 } as const;
 

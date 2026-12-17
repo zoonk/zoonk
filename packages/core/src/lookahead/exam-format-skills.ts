@@ -112,9 +112,7 @@ export async function pickExamFormatSkills({
 
   const ranked = rankedSkills.map((skill) => skill.skillId);
 
-  const areas = new Map(
-    rankedSkills.map((skill) => [skill.skillId, getSkillArea({ graph, skill })]),
-  );
+  const areas = new Map(rankedSkills.map((skill) => [skill.skillId, getSkillArea(skill)]));
 
   const rows = await prisma.skill.findMany({
     select: {

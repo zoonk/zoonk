@@ -1,14 +1,16 @@
 import "server-only";
 import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
 import { finishLessonChapters, toFinishedChapterIds } from "../../mind-maps/finished-chapters";
-import { type StoryFacts, basicStory, doneBeat } from "../../sessions/story-facts";
+import { type StoryFacts, doneBeat } from "../../sessions/story-facts";
 import { type ProgressChange } from "../../stats/credit-activity";
 import { mergeLearningEventContentIds } from "../../stats/record-learning-event";
+import { type FinishFacts } from "../../stops/_utils/finish-facts";
 
 export async function recordLessonStoryFacts(
   tx: TransactionClient,
   {
     block,
+    finish,
     goalId,
     planItemIds,
     userId,
@@ -17,6 +19,7 @@ export async function recordLessonStoryFacts(
     runId,
   }: {
     block: Pick<StudySessionBlock, "id" | "sessionId"> | null;
+    finish: FinishFacts | null;
     goalId: string | null;
     planItemIds: string[];
     userId: string;
@@ -49,11 +52,15 @@ export async function recordLessonStoryFacts(
   const facts: StoryFacts = {
     brainPower: earned.brainPower,
     certificateCodes: earned.certificateCodes,
-    chapter: basicStory({ chapter, completionId, opening }).beats.find(
-      (beat) => beat.kind === "chapter",
-    ),
     energy,
-    opening: { ...opening, mistakesFixed: earned.mistakesFixed },
+    ...(finish?.finishedBlock && { finishedBlock: finish.finishedBlock }),
+    ...(finish?.finishedGoalId && { finishedGoalId: finish.finishedGoalId }),
+    opening: {
+      ...opening,
+      mistakesFixed: earned.mistakesFixed,
+      stage: block ? (finish?.stage ?? null) : null,
+    },
+    ...(finish?.stageWon && { stageWon: finish.stageWon }),
   };
 
   await mergeLearningEventContentIds(tx, runId, {

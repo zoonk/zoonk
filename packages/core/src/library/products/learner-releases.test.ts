@@ -105,7 +105,7 @@ describe("a product course the learner already started", () => {
       throw new Error("Missing plan");
     }
 
-    expect(after.plan.phases).toStrictEqual(before.plan.phases);
+    expect(after.plan.stages).toStrictEqual(before.plan.stages);
 
     await expect(getChapterView({ chapterId, goalId })).resolves.toMatchObject({
       chapter: {
@@ -219,7 +219,6 @@ describe("a product course the learner already started", () => {
       prisma.plan.update({
         data: {
           graph: {
-            phases: [{ name: "Basics" }],
             skills: skills.map((skill, index) => ({
               area: index === 0 ? "Foundations" : "Charts",
               courseIds: index === 0 ? [] : [crypto.randomUUID(), courseId],

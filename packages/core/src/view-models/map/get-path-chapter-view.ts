@@ -3,7 +3,6 @@ import { type Goal, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { getUserProgressCacheTag, getUserSubscriptionCacheTag } from "../../cache/tags";
-import { arePhaseChallengesRequired } from "../../checkpoints/_utils/phase-challenge-access";
 import {
   getGoalContentLanguage,
   inLearnerScript,
@@ -14,20 +13,15 @@ import { readGoalPlan } from "../../learner/_utils/read-goal-plan";
 import { toSkillStatus } from "../../learner/_utils/skill-status";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
-import { readActiveSubscription } from "../../learner/facts/subscription";
 import { countSkillStates } from "../../learner/mastery-state";
 import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";
 import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
 import { countChapterMistakes } from "../../mistakes/mistake-availability";
 import { chapterSelection } from "../../plans/_utils/chapter-selection";
+import { isWorkFinished } from "../../plans/_utils/work-progress";
 import { NO_CONNECTIONS, readGoalConnections } from "../../plans/goal-connections";
 import { type PathItem, readPathItems } from "../../plans/path/path-items";
-import {
-  getPathPhaseStates,
-  isPathLesson,
-  isPathLessonFinished,
-} from "../../plans/path/path-progress";
-import { parsePlanPhases } from "../../plans/path/plan-state";
+import { isPathLesson } from "../../plans/path/path-stages";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
 import { buildChapterLessons, buildChapterSummaries } from "../chapter/_utils/chapter-lessons";
 import { loadChapterContent } from "../chapter/_utils/load-chapter-content";
@@ -101,12 +95,10 @@ function locateChapter({
   chapterId,
   items,
   plan,
-  phase,
 }: {
   chapterId: string;
   items: PathItem[];
   plan: GoalPlan;
-  phase: number | null;
 }) {
   const inChapter = items.filter((item) => item.chapterId === chapterId);
   const itemSkills = new Set(inChapter.flatMap((item) => item.skillId ?? []));
@@ -122,8 +114,8 @@ function locateChapter({
     return null;
   }
 
-  const done = inChapter.length > 0 && inChapter.every((item) => isPathLessonFinished(item));
-  const next = items.find((item) => item.phase === phase && item.status === "todo");
+  const done = inChapter.length > 0 && inChapter.every((item) => isWorkFinished(item.status));
+  const next = items.find((item) => item.status === "todo");
   const pendingState = next?.chapterId === chapterId ? ("current" as const) : ("upcoming" as const);
 
   return {
@@ -155,27 +147,16 @@ export async function getPathChapterView({
 
   const { goal } = resolved;
 
-  const [path, plan, now, saved, phaseChallengesRequired] = await Promise.all([
+  const [path, plan, now, saved] = await Promise.all([
     readPathItems(goal.userId, goal.id),
     readGoalPlan(goal.id),
     getRequestInstant(),
     readSavedPlan(goal.userId, goal.id),
-    arePhaseChallengesRequired({
-      goalKind: goal.kind,
-      readSubscription: readActiveSubscription,
-      userId: goal.userId,
-    }),
   ]);
 
   const items = (path ?? []).filter((item) => isPathLesson(item));
 
-  const { current } = getPathPhaseStates({
-    items: path ?? [],
-    phaseChallengesRequired,
-    phases: parsePlanPhases(saved?.phases).length,
-  });
-
-  const planned = locateChapter({ chapterId, items, phase: current, plan });
+  const planned = locateChapter({ chapterId, items, plan });
   const location = planned ?? (await releaseChapterLocation({ chapterId, goal, saved }));
 
   if (!location) {

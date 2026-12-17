@@ -23,7 +23,6 @@ function skill(skillId: string, area: string | null, weight: number | null) {
 }
 
 const graph: PlanGraph = {
-  phases: [],
   skills: [
     skill("genetica", NATUREZA, 3),
     skill("brasil-colonia", HUMANAS, 3),
