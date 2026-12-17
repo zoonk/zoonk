@@ -269,12 +269,14 @@ private struct GoalStartFlow: View {
             }
           }
           .onboardingColumn()
-          .environment(\.onboardingAside, page == .draft && !offersExplanation ? .howItWorks : nil)
+          .environment(
+            \.onboardingAside, page == .draft && !offersExplanation ? .howItWorks(done: 1) : nil
+          )
           // As on main, a page over the box has one way out: Back.
           .barName(title)
         }
       }
-      .environment(\.onboardingAside, composer.items.isEmpty ? .howItWorks : nil)
+      .environment(\.onboardingAside, composer.items.isEmpty ? .howItWorks(done: 0) : nil)
       // Today's box sent the words with the tap that opened this screen.
       .task {
         if onboarding.takeSentGoal() != nil, case .sending(let goal) = draft {
