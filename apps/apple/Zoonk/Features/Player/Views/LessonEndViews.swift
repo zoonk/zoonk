@@ -808,7 +808,7 @@ private struct TriedInWaitAction: View {
         Button {
           if let readyAt, Date.now.timeIntervalSince(readyAt) < 0.4 { return }
           router.dismissTask()
-          router.open(.lesson(lessonId: ready.id))
+          router.open(.lesson(lessonId: ready.id, goalId: goalID))
         } label: {
           Text(
             "Start", tableName: "Player", comment: "[start-button] Opens the learner's own lesson 1"
