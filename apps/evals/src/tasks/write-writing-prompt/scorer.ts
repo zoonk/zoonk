@@ -69,6 +69,25 @@ function checkTitle({
     : [];
 }
 
+/** A drill on a lined sheet gives its own line limit, within the task's; elsewhere none. */
+function checkDrillLines({
+  input,
+  output,
+}: {
+  input: WriteWritingPromptInput;
+  output: WritingPromptOutput;
+}) {
+  const limit = input.unit === "drill" ? input.task.lines : null;
+
+  if (limit === null) {
+    return output.lines === null ? [] : [`lines is ${output.lines}, but this task takes none.`];
+  }
+
+  return output.lines !== null && output.lines <= limit
+    ? []
+    : [`A drill needs lines from 1 to the task's ${limit}, not ${output.lines}.`];
+}
+
 function checkValidator({
   input,
   output,
@@ -97,7 +116,7 @@ function checkValidator({
   }
 }
 
-const CHECKS = [checkPoints, checkTitle];
+const CHECKS = [checkDrillLines, checkPoints, checkTitle];
 
 export const checkWriteWritingPrompt: TaskCodeChecks = ({ output, testCase }) => {
   const input = testCase.userInput as WriteWritingPromptInput;
