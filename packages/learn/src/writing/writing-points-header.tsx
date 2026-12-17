@@ -56,7 +56,7 @@ function ScoreHeader({
 
   if (first || firstDraft?.zeroReason) {
     return (
-      <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
+      <div className="flex flex-wrap items-end gap-x-8 gap-y-6">
         <StepHeader>
           <Eyebrow>{t("First draft")}</Eyebrow>
           <PointsReadout
