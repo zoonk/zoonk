@@ -69,7 +69,6 @@
     <string name="plan_done_suffix">, done</string>
     <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
     <string name="plan_in_progress_suffix">, in progress</string>
-    <string name="plan_up_next_suffix">, up next</string>
 
     <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->
     <string name="plan_stage_number">Stage %1$d</string>
@@ -109,11 +108,6 @@
         <item quantity="other">%d more chapters</item>
     </plurals>
     <string name="plan_show_fewer_chapters">Show fewer chapters</string>
-    <plurals name="plan_more_units">
-        <item quantity="one">%d more unit</item>
-        <item quantity="other">%d more units</item>
-    </plurals>
-    <string name="plan_show_fewer_units">Show fewer units</string>
     <!-- [completed-count] %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
     <plurals name="plan_lessons_of">
         <item quantity="one">%1$d of %2$d lesson</item>

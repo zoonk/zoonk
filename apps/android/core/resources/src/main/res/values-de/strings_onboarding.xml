@@ -204,7 +204,6 @@
   "onboarding_reveal_save_note": "2b16a3406c13023d7ca87dcdcaf6f0f7b44dee2e9ad2dd43f09d7e0d2981ad67",
   "onboarding_reveal_start": "e01c296b9342072041cb0d7d7a42897e219255689a35345149bf1e7d62039088",
   "onboarding_reveal_start_here": "a3d2b0dbcc6d1172b803bd98c58208d54b372143cf460ee7801b89024c2f6eb8",
-  "onboarding_reveal_subjects": "206a8e0487fb1562cf3a4801679da3bdb7da467a783f1d03b2a65419540089e0",
   "onboarding_rewrite_hint": "a3fe9be57bafcfc1c5cba66f6076eca4f8d2844dc04aae64c5184028700ac451",
   "onboarding_role_now_placeholder": "dd169c67ed27a9b64f0f4530d1d42c0666d361cefc8e17aaa3b4215c70d44748",
   "onboarding_role_placeholder": "7b457d044827bcc782cd46792ce7c1088bf5877fc5ce48cb79df9baeeaa2a8f4",
@@ -704,11 +703,6 @@
     <string name="onboarding_reveal_start_here">Hier starten</string>
     <!-- Read aloud for the line of a plan's first lessons while they're being picked. -->
     <string name="onboarding_reveal_getting_ready">Wir bereiten alles vor…</string>
-    <!-- Beside "Your path" on a plan's first screen: how many subjects an exam's plan holds. -->
-    <plurals name="onboarding_reveal_subjects">
-        <item quantity="one">%d Fach</item>
-        <item quantity="other">%d Fächer</item>
-    </plurals>
     <!-- Asks the learner to confirm the exam's day -->
     <string name="onboarding_exam_date_confirm">Ist das dein Prüfungstermin?</string>
     <!-- Asks the learner to confirm the days of an exam held over several days -->
@@ -723,4 +717,5 @@
     <string name="onboarding_exam_date_label">Prüfungstermin</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">Ich weiß es noch nicht</string>
+    <!-- Beside "Your path" on a plan just made: how many numbered parts it holds, such as "12 stages". -->
 </resources>

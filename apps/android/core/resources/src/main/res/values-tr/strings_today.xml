@@ -47,7 +47,6 @@
   "today_step_being_written": "afd6dc53b6998cf96a740c087161b8f68f481507184d9eae7be33a393a4e93cf",
   "today_step_counts_toward_mission": "3beb7fb4a12891722b345290ebe86bb83b2d0280869b7fbd44e2b9ef85ac7742",
   "today_step_done": "4ed8a68cbf5bf611ad4dbf7bbd4891cbdfe6d42b35336971e27c7db2e66a6bfd",
-  "today_step_locked": "3a064deb32672aa6e3ee0917a5446c6659d93730188ca33bdbdf4ac9b9e88014",
   "today_step_more_options": "b45a31b73fa32f947de117b5dc8150cc8738006f472568eef8d68ad85fcf0acf",
   "today_step_next": "41d79c5b2df6d48efa87ee184ce03ea6a337e986f5d7fa1988131e6b0b851196",
   "today_step_open_failed": "4d5fe4d15c9217c14a52daf245cc509d3181bb57d313be1059a21993b7c9b3e8",
@@ -56,7 +55,6 @@
   "today_title": "4571ac57ebfc1a4c491a45f4e655f05def10147594e8fbf5114c34f2abf3304a",
   "today_undo": "fcde3175d0767e57480ca8463800a357f7d37b3ca2660098219373c5924566e4",
   "today_unfinished_setup": "1b4c6f556b6e734665139f36a868e4084877f462a4dac176d0bfc3c738f0f0f3",
-  "today_view_test": "ab18b58181b3dad5093458606dd811cd525b661644599c7a00765ad4b8031d18",
   "today_week_day": "e18e70f33a0cc3948dfce01692711b5ff6ffbebf9bf5fdca5280b28613582f5c",
   "today_week_gain": "12f55205ffc8ffa240f77a9e5f505b9cdf4a079315b1baa25b37dd0e382922f0",
   "today_week_loss": "9942d6f6d50b2368c5e35337a77333066c8fccc5cde183b334a1a190a40071e1",
@@ -83,8 +81,6 @@
     <string name="today_step_next">Sonraki adım</string>
     <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="today_step_skipped">Atlandı</string>
-    <!-- What TalkBack hears after a block's title on Today when the learner can't start it yet. -->
-    <string name="today_step_locked">Daha fazla ücretsiz ders yeniden açılana kadar kilitli</string>
     <string name="today_step_counts_toward_mission">Bir görevde ilerleme sağlar</string>
     <string name="today_step_being_written">Hazırlıyoruz…</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
@@ -164,5 +160,7 @@
         <item quantity="one">%1$d soru kaldı</item>
         <item quantity="other">%1$d soru kaldı</item>
     </plurals>
-    <string name="today_view_test">Deneme sınavını gör</string>
+    <!-- TalkBack's state for a lesson the learner studied before, offered on Today to study again. -->
+    <!-- Beside "This week" over the week's rings: how many days the learner studied, such as "3 days". -->
+    <!-- A short notice after the learner skipped a lesson, beside an Undo button. -->
 </resources>

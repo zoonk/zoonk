@@ -47,7 +47,6 @@
   "today_step_being_written": "67bd90f0891a9796820f7115ad8fec57500eb442b5212dad5170ff32dafbd4ce",
   "today_step_counts_toward_mission": "a32838f2d664c000be337e1ccb60734251400089e94f53741bd6029057f930ed",
   "today_step_done": "67b8fac8216a63bc53a40ba1561cc6d590301f0334e3555cafeb33ab501ecada",
-  "today_step_locked": "2c714768ab6a33a94a7028ff14955b9a80965292f66b5292e172b6c7b7518420",
   "today_step_more_options": "1f351f000fb0ff75c0a6ce47d56eb402612f151a84e64d078160a51ca2f573ff",
   "today_step_next": "5f6aeb6fbb1fcf504b870f7010bcfcc113cfb8f20fc9a0c3e183eb42b4b93627",
   "today_step_open_failed": "1224112f89df9a8d099cc9b66b14bfc7849a803d3458b417cda292604429f39a",
@@ -56,7 +55,6 @@
   "today_title": "d8f7aac5bb2369a2f312cf6fc6cf5520e028200c66c6af1a9de23d173abe6487",
   "today_undo": "63e71378700e3c60337ae425af5bade128e57ea74c1389f0e5c742a634a5335f",
   "today_unfinished_setup": "81ad110ddadd0783ae9be203d48bd23162e2c60703ff9a81198b37e3e2e59628",
-  "today_view_test": "ad76e9657bf054554914dffd58e636fb6545031c4c32c2bb641f9e328bee6044",
   "today_week_day": "07cb4580fddb251554ac06653adad6e06a1338f0b3df4c31280f7266f1639a26",
   "today_week_gain": "e3ab6946e663942bc78f3e4202712aed0ddfa5a1ca9a628c9f3044f4eb55892b",
   "today_week_loss": "336e198be5a659d8563c938fd21c270e4782fba1b7a9c2685c209345cd987bd6",
@@ -87,8 +85,6 @@
     <string name="today_step_next">Następny krok</string>
     <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="today_step_skipped">Pominięte</string>
-    <!-- What TalkBack hears after a block's title on Today when the learner can't start it yet. -->
-    <string name="today_step_locked">Zablokowane do czasu powrotu bezpłatnych lekcji</string>
     <string name="today_step_counts_toward_mission">Liczy się do misji</string>
     <string name="today_step_being_written">Przygotowujemy…</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
@@ -172,5 +168,7 @@
         <item quantity="many">%1$d pytań pozostało</item>
         <item quantity="other">%1$d pytania pozostało</item>
     </plurals>
-    <string name="today_view_test">Zobacz test</string>
+    <!-- TalkBack's state for a lesson the learner studied before, offered on Today to study again. -->
+    <!-- Beside "This week" over the week's rings: how many days the learner studied, such as "3 days". -->
+    <!-- A short notice after the learner skipped a lesson, beside an Undo button. -->
 </resources>
