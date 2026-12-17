@@ -147,6 +147,8 @@ private struct WritingPointsSection: View {
         }
       }
       .padding(.vertical, 4)
+      // The breakdown's rows meet the score with no line, as on main: only the rows are split.
+      .listRowSeparator(.hidden, edges: .bottom)
 
       if grade.zeroReason == nil, points.deduction.high > 0 {
         scoreRow(
