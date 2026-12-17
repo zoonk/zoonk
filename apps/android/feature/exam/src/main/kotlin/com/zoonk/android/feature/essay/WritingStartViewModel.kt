@@ -19,10 +19,8 @@ import java.util.UUID
 sealed interface WritingStartState {
     data object Available : WritingStartState
 
-    /** [drill]: the run writes a short exercise after a lesson, so its wait says so. */
     data class Writing(
         val generationId: String,
-        val drill: Boolean = false,
     ) : WritingStartState
 
     data object Failed : WritingStartState
@@ -49,7 +47,6 @@ sealed interface WritingStartState {
 class WritingStartViewModel(
     private val blockId: UUID,
     initial: WritingBefore?,
-    private val drill: Boolean,
     private val store: EssayStore,
     source: GenerationSource,
 ) : ViewModel() {
@@ -57,7 +54,7 @@ class WritingStartViewModel(
         MutableStateFlow(
             when (initial) {
                 null -> WritingStartState.Available
-                is WritingBefore.Writing -> WritingStartState.Writing(initial.generationId, drill)
+                is WritingBefore.Writing -> WritingStartState.Writing(initial.generationId)
                 WritingBefore.Failed -> WritingStartState.Failed
                 WritingBefore.SignUpRequired -> WritingStartState.SignUpRequired
                 WritingBefore.Removed -> WritingStartState.Removed
@@ -109,7 +106,7 @@ class WritingStartViewModel(
         mutableAsking.value = false
         when (answer) {
             is WritingStartAnswer.Writing -> {
-                mutableState.value = WritingStartState.Writing(answer.generationId, answer.drill || drill)
+                mutableState.value = WritingStartState.Writing(answer.generationId)
                 follow(answer.generationId)
             }
 

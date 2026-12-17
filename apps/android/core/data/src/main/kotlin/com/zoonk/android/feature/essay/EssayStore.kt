@@ -28,7 +28,6 @@ import com.zoonk.api.models.WritingResultOutput
 import com.zoonk.api.models.WritingStart
 import com.zoonk.api.models.WritingStartInput
 import com.zoonk.api.models.WritingStartLimitReachedTask
-import com.zoonk.api.models.WritingStartWriting
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerializationException
 import retrofit2.Response
@@ -40,10 +39,8 @@ sealed interface WritingStartAnswer {
         val admissionId: UUID,
     ) : WritingStartAnswer
 
-    /** [drill]: the run writes a short exercise, not a whole answer's question. */
     data class Writing(
         val generationId: String,
-        val drill: Boolean = false,
     ) : WritingStartAnswer
 
     /** [task] is what's left for tomorrow, when the refusal names it. */
@@ -64,7 +61,6 @@ data class RefusedTask(
     val description: String,
     val minutes: Int,
     val lines: Int? = null,
-    val drill: Boolean = false,
     /** Which question of the written test it is, when the server says. */
     val name: WritingTaskName? = null,
 )
@@ -237,7 +233,7 @@ private fun WritingStart.toAnswer(): WritingStartAnswer =
         }
 
         is WritingStart.WritingStartWritingValue -> {
-            WritingStartAnswer.Writing(value.runId, drill = value.unit == WritingStartWriting.Unit.DRILL)
+            WritingStartAnswer.Writing(value.runId)
         }
 
         is WritingStart.WritingStartLimitReachedValue -> {
@@ -248,7 +244,6 @@ private fun WritingStart.toAnswer(): WritingStartAnswer =
                         it.description,
                         it.minutes.toInt(),
                         it.lines?.toInt(),
-                        drill = it.unit == WritingStartLimitReachedTask.Unit.DRILL,
                         name = it.name(),
                     )
                 },
@@ -342,7 +337,6 @@ suspend fun EssayApi.startRoute(
         taskNumber = task?.name?.number,
         taskTotal = task?.name?.total,
         taskDistinctLines = task?.name?.distinctLines == true,
-        drill = (answer as? WritingStartAnswer.Writing)?.drill ?: task?.drill ?: false,
     )
 }
 
