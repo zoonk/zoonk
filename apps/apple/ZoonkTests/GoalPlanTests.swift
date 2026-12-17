@@ -17,7 +17,7 @@ final class GoalPlanTests: XCTestCase {
   /// and a plan without them still reads.
   func testAUnitCallAndTheFocusReadFromThePlan() throws {
     let chapter = """
-      { "cells": null, "chapterId": "unit", "far": false, "key": "unit", "lessonsDone": 4,
+      { "cells": null, "chapterId": "unit", "closers": [], "far": false, "key": "unit", "lessonsDone": 4,
         "lessonsTotal": 4, "skillId": null, "skills": [], "state": "done",
         "title": "Ordering food", "writing": false,
         "unitCall": { "minutes": 2, "state": "todo", "planItemId": null,
@@ -129,7 +129,7 @@ func goalPlanFixture(
       "examDocument": "notice", "goalId": "goal", "keepsStudying": \(keepsStudying),
       "next": null, "notice": null,
       "numbers": { "known": \(known), "studied": \(studied), "total": \(total) },
-      "pendingRedos": [], "stages": [\(stages.joined(separator: ","))], "planId": "\(planId)",
+      "pendingRedos": [], "skipped": { "lessons": 0, "rows": [] }, "stages": [\(stages.joined(separator: ","))], "planId": "\(planId)",
       "ready": true, "state": \(state.map { "\"\($0)\"" } ?? "null"),
       "steering": {
         "difficultyBias": "standard", "lessonsStudied": \(studied), "practiceBias": "balanced",

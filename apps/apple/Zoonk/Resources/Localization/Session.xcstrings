@@ -9063,6 +9063,90 @@
     },
     "Stage %lld complete" : {
       "comment" : "The learner finished one of the numbered parts of their plan, each about ten lessons long."
+    },
+    "%lld lessons left" : {
+      "comment" : "After a finished lesson: how many lessons are left in this part of the plan.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld lesson left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld lessons left"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld lessons to the call" : {
+      "comment" : "After a finished lesson: how many lessons are left before the voice call that ends this part of the plan.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld lesson to the call"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld lessons to the call"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld lessons to the Trickster" : {
+      "comment" : "After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld lesson to the Trickster"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld lessons to the Trickster"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Later" : {
+      "comment" : "Button beside “Rematch” after a quiz duel the learner didn't win: puts the rematch off and goes on."
+    },
+    "We couldn’t get this ready" : {
+      "comment" : "A practice, a test or a fight whose questions couldn't be written, offered again with Try again"
+    },
+    "Writing your challenge" : {
+      "comment" : "Up next, while a challenge's questions are being written"
+    },
+    "Writing your practice" : {
+      "comment" : "Up next, while a practice's questions are being written"
+    },
+    "Writing your test" : {
+      "comment" : "Up next, while a test's questions are being written"
     }
   },
   "version" : "1.0"

@@ -184,7 +184,7 @@ final class TodayStoreTests: XCTestCase {
     store.today.beginViewing()
     defer { store.today.endViewing() }
     await api.holdNextTodayRead()
-    _ = await store.skip(request)
+    _ = await store.skip(request, kind: stop.kind)
     await api.waitForHeldTodayRead()
 
     let skipped = await api.skipped
@@ -224,7 +224,7 @@ final class TodayStoreTests: XCTestCase {
     let api = StudyAPIStub(today: .goal(view), prepared: .preparing(writing: true))
     let store = TodayStore(api: api, cache: signedInCache())
     await store.today.load()
-    XCTAssertEqual(view.next, .preparing(writing: false))
+    XCTAssertFalse(view.next.isWriting)
 
     _ = await store.prepareNext(goalID: view.goal.id)
 

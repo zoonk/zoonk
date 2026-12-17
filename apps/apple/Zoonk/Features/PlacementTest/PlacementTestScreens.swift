@@ -44,7 +44,7 @@ struct PlacementTestResultView: View {
       isSaving: isSaving, failed: failed, onContinue: onDone
     ) {
       if let nextLesson = end.nextLesson, end.course != nil, !restored {
-        UpNextLessonRow(lesson: nextLesson)
+        UpNextLessonRow(lesson: nextLesson, stage: end.stage)
       }
 
       if let onRetake {
@@ -104,18 +104,35 @@ struct SkippedCaption<Picture: View>: View {
   }
 }
 
-/// The lesson the plan goes on with, as the highlighted "Up next" row. Both tests' results draw it.
+/// The lesson the plan goes on with, as the highlighted "Up next" row, under its stage's row as the
+/// Plan shows it when the test names one. Both tests' results draw it.
 struct UpNextLessonRow: View {
   let lesson: PlacementTestResult.NextLesson
+  var stage: Int?
 
   var body: some View {
     // A group of its own, as Main's `UpNextLesson` is, never sharing one with what's around it.
     Section {
-      ListRow(Text(verbatim: lesson.title), description: Text(TestCopy.upNext)) {
-        StatusMark(status: .next)
+      if let stage {
+        PathStageLabel(
+          stage: PlanStage(
+            chapters: [], end: nil, lessonsDone: 0, lessonsTotal: 0, number: stage,
+            state: .current),
+          showsCount: false)
+
+        row
+          .padding(.leading, PathRowMetrics.indent)
+      } else {
+        row
       }
-      .currentRow()
     }
+  }
+
+  private var row: some View {
+    ListRow(Text(verbatim: lesson.title), description: Text(TestCopy.upNext)) {
+      StatusMark(status: .next)
+    }
+    .currentRow()
   }
 }
 

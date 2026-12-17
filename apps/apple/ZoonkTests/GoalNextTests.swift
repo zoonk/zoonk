@@ -96,7 +96,9 @@ final class GoalNextTests: XCTestCase {
     let nexts = try goalNexts()
 
     XCTAssertEqual(nexts["finished"], .finished(FinishedNext()))
-    XCTAssertEqual(nexts["preparing-writing"], .preparing(writing: true))
+    // Lessons on their way keep the stage they're in over the wait.
+    XCTAssertEqual(nexts["preparing-writing"]?.isWriting, true)
+    XCTAssertEqual(nexts["preparing-writing"]?.stage?.number, 2)
 
     func offer(_ name: String) -> NextLevelOffer? {
       if case .finished(let next, _) = nexts[name] { next.offer } else { nil }

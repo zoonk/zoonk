@@ -62,6 +62,10 @@
 
     private static let practice = stop("practice", kind: "practice", questions: 6)
 
+    static let stage = PathStage(
+      end: PathStageEnd(kind: .trickster, planItemId: nil, state: .todo), lessonsDone: 5,
+      lessonsTotal: 12, number: 4)
+
     static let firstBlock = lessons([owning("todo"), price("todo"), dividends("todo")], next: "a")
 
     static let midBlock = lessons(
@@ -177,7 +181,7 @@
         PageHeader(Text(verbatim: "Today"))
 
         Section {
-          SetMeter(next: next)
+          PathStageBar(stage: DebugGoalNext.stage)
             .listRowSeparator(.hidden)
           DebugSetList(next: next)
         } header: {
@@ -215,8 +219,6 @@
 
     private func section(_ id: String, _ title: String, _ next: StudyNext) -> some View {
       Section {
-        SetMeter(next: next)
-          .listRowSeparator(.hidden)
         DebugSetList(next: next)
       } header: {
         SectionTitle(Text(verbatim: title))

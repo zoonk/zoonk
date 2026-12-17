@@ -11,9 +11,11 @@ struct StopsLine: View {
       case known
       case skipped
       case later
+      /// The stop a finished line runs on to: a ring around its kind's mark, with a halo.
+      case onto
       case flag
 
-      var isOver: Bool { self != .later }
+      var isOver: Bool { self != .later && self != .onto }
     }
 
     let mark: Mark
@@ -44,6 +46,8 @@ struct StopsLine: View {
   var size = Size.regular
   /// The line fades on past its last stop: more comes after.
   var runsOn = false
+  /// A finished line comes in from the column's edge and runs out to the other.
+  var through = false
   /// Says the same to VoiceOver ("2 of 5 done").
   let label: Text
   var arrives = false
@@ -89,6 +93,13 @@ struct StopsLine: View {
 
   private func line(markSize: CGFloat) -> some View {
     HStack(spacing: 0) {
+      if through {
+        Rectangle()
+          .fill(.success)
+          .frame(minWidth: 12, maxWidth: .infinity)
+          .frame(height: 2)
+      }
+
       ForEach(Array(stops.enumerated()), id: \.offset) { index, stop in
         Color.clear
           .frame(minWidth: isDense ? 12 : markSize + 4, maxWidth: .infinity)
@@ -109,8 +120,11 @@ struct StopsLine: View {
                   } else if isDense {
                     dot(stop)
                   } else {
-                    SmallStop(stop: stop, size: stop.mark.isOver ? markSize : 28)
-                      .environment(\.celebrates, arrives && celebrates && index + 1 == arrival)
+                    SmallStop(
+                      stop: stop,
+                      size: stop.mark.isOver ? markSize : stop.mark == .onto ? 44 : 28
+                    )
+                    .environment(\.celebrates, arrives && celebrates && index + 1 == arrival)
                   }
                 }
                 .background(.background, in: .circle)
@@ -119,6 +133,13 @@ struct StopsLine: View {
             }
           }
           .zIndex(Double(stops.count - index))
+      }
+
+      if through {
+        Rectangle()
+          .fill(.surface3)
+          .frame(minWidth: 12, maxWidth: .infinity)
+          .frame(height: 2)
       }
 
       if runsOn {
@@ -135,7 +156,8 @@ struct StopsLine: View {
 
   private func track(to index: Int) -> some View {
     let from = stops[index - 1]
-    let leadsOn = from.mark == .flag || (index != next && stops[index].mark == .later)
+    let leadsOn =
+      from.mark == .flag || (index != next && [.later, .onto].contains(stops[index].mark))
 
     return Rectangle()
       .fill(.surface3)
@@ -191,6 +213,16 @@ private struct SmallStop: View {
       glyph
         .foregroundStyle(Color.successText)
         .background(Color.success.opacity(0.15), in: .circle)
+    } else if stop.mark == .onto {
+      glyph
+        .foregroundStyle(Color(.foreground))
+        .background(.background, in: .circle)
+        .overlay {
+          Circle().strokeBorder(Color.success, lineWidth: 2)
+        }
+        .background {
+          Circle().fill(Color.success.opacity(0.2)).padding(-4)
+        }
     } else {
       glyph
         .foregroundStyle(.mutedForeground)
@@ -207,7 +239,7 @@ private struct SmallStop: View {
     case .done, .known: "checkmark"
     case .skipped: nil
     case .flag: "flag.fill"
-    case .later: stop.kind.systemImage
+    case .later, .onto: stop.kind.systemImage
     }
   }
 }

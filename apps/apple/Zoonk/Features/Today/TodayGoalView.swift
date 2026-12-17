@@ -41,6 +41,7 @@ struct TodayGoalView: View {
   @State private var insightAnswer = VisitRequest<InsightAnswer>()
   @State private var uploadComposer = MaterialComposer(capacity: 1)
   @State private var rereadForLessonsAt: Date?
+  @State private var undoSkip = VisitRequest<Bool>()
 
   private var failed: Tap? { tapTask.outcome }
 
@@ -60,7 +61,7 @@ struct TodayGoalView: View {
         }
         notice
         UnfinishedGoalSection()
-        status
+        status(isBeside: isBeside)
         TodayPracticeSection(goalID: view.goal.id, language: language, mockIsNext: mockIsNext)
       }
       .bottomBar(note: isBeside ? nil : barNote) {
@@ -143,6 +144,7 @@ struct TodayGoalView: View {
       rebuildRetry.leave()
       insightAnswer.leave()
       uploadDismissal.leave()
+      undoSkip.leave()
     }
     // Files on their way keep going under a lesson.
     .onDisappear { uploadComposer.leave() }
@@ -159,6 +161,10 @@ struct TodayGoalView: View {
 
   @ViewBuilder
   private var next: some View {
+    if let stage = view.next.stage, stage.lessonsTotal > 0 {
+      TodayPathStageSection(stage: stage, share: lessonShare)
+    }
+
     switch view.next {
     case .study(let next):
       TodaySetSection(
@@ -175,10 +181,20 @@ struct TodayGoalView: View {
     }
   }
 
-  private var status: some View {
+  /// How far the learner got in the lesson that comes next.
+  private var lessonShare: Double {
+    guard case .study(let next) = view.next, let stop = next.next, stop.kind == .lesson else {
+      return 0
+    }
+
+    return stop.answeredShare
+  }
+
+  private func status(isBeside: Bool) -> some View {
     TodayStatusSection(
       view: view, disclosures: $disclosures, busy: busy, failed: failed,
-      uploadDismissed: uploadDismissal.outcome == true, openMission: openMission
+      uploadDismissed: uploadDismissal.outcome == true, isBeside: isBeside,
+      openMission: openMission
     ) {
       if noticeIsRow, let rebuild = view.rebuild {
         TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)
@@ -211,7 +227,7 @@ struct TodayGoalView: View {
     case .keepGoing, .prepare, .skip:
       return BarNote(SuggestionSaveError.message)
     case .mission, .stop, nil:
-      return nil
+      return SkipUndo.note(today: store, plans: plans, undo: undoSkip)
     }
   }
 
@@ -397,7 +413,7 @@ struct TodayGoalView: View {
     let request = StopPlace(stop, goalID: view.goal.id)
     busy = .skip
     tapTask.run {
-      let result = await store.skip(request)
+      let result = await store.skip(request, kind: stop.kind)
       busy = nil
       guard !Task.isCancelled else { return nil }
 

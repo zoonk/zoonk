@@ -28,8 +28,11 @@ extension GoalStop {
       comment: "[practice-count] The number of practice or challenge questions outside an exam.")
   }
 
+  /// The tile's one line, as main's `useStopLine`: how many questions, then what it's about.
   var tileLine: String? {
-    kind == .mock || kind == .test ? nil : summary ?? questionCount
+    guard kind != .mock, kind != .test else { return nil }
+    let facts = [questionCount, summary].compactMap(\.self)
+    return facts.isEmpty ? nil : facts.joinedFacts()
   }
 
   fileprivate var facts: [String] {
@@ -111,7 +114,6 @@ private struct StopMark: View {
 
 private struct StopValue: View {
   let stop: GoalStop
-  let isLocked: Bool
   let mission: Bool
   let isBusy: Bool
 
@@ -123,10 +125,7 @@ private struct StopValue: View {
           .foregroundStyle(.brain)
           .accessibilityRepresentation { EmptyView() }
       }
-      if isLocked {
-        Image(systemName: "lock")
-          .typeStyle(.note)
-      } else if let minutes = stop.minutes {
+      if let minutes = stop.minutes {
         Text(studyDuration(minutes: minutes))
           .typeStyle(.data)
       } else if !mission && isBusy {
@@ -166,7 +165,7 @@ private struct StopFailure: View {
 }
 
 extension GoalStop {
-  fileprivate func spoken(isLocked: Bool, mission: Bool) -> String {
+  fileprivate func spoken(mission: Bool) -> String {
     let state: String? =
       switch status {
       case .done:
@@ -180,13 +179,7 @@ extension GoalStop {
         String(
           localized: ", skipped", table: "Today", comment: "Said after a skipped block's title")
       case .active, .later, .todo:
-        if isLocked {
-          String(
-            localized: ", locked until more free lessons come back", table: "Today",
-            comment:
-              "Said after the title of a lesson the learner can't start until more free lessons come back"
-          )
-        } else if wait == .writing {
+        if wait == .writing {
           String(
             localized: ", getting ready", table: "Session",
             comment: "Said after the title of a lesson that is being made ready")
@@ -195,7 +188,7 @@ extension GoalStop {
         }
       }
 
-    let duration = isOver || isLocked ? nil : minutes.map { studyDuration(minutes: $0) }
+    let duration = isOver ? nil : minutes.map { studyDuration(minutes: $0) }
 
     let note =
       mission
@@ -212,16 +205,13 @@ extension GoalStop {
 /// button where it opens something.
 struct StopRow: View {
   let stop: GoalStop
-  /// The learner can't start it until more free lessons come back.
-  var isLocked = false
   var mission = false
   var isBusy = false
   var failed = false
 
   var body: some View {
     RowLayout(
-      valuePart: isLocked
-        ? .glyphs : stop.minutes.map { .text(Text(studyDuration(minutes: $0))) } ?? .inferred
+      valuePart: stop.minutes.map { .text(Text(studyDuration(minutes: $0))) } ?? .inferred
     ) {
       StopMark(stop: stop)
     } words: {
@@ -230,19 +220,19 @@ struct StopRow: View {
       title
         .layoutPart(.label, text: title)
         .typeStyle(.rowTitle)
-        .foregroundStyle(stop.isOver || isLocked ? Color.mutedForeground : Color(.foreground))
+        .foregroundStyle(stop.isOver ? Color.mutedForeground : Color(.foreground))
 
       if failed {
         StopFailure()
           .layoutPart(.note)
       }
     } value: {
-      if !stop.isOver && (mission || isLocked || stop.minutes != nil || isBusy) {
-        StopValue(stop: stop, isLocked: isLocked, mission: mission, isBusy: isBusy)
+      if !stop.isOver && (mission || stop.minutes != nil || isBusy) {
+        StopValue(stop: stop, mission: mission, isBusy: isBusy)
       }
     }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text(verbatim: stop.spoken(isLocked: isLocked, mission: mission)))
+    .accessibilityLabel(Text(verbatim: stop.spoken(mission: mission)))
   }
 }
 
@@ -250,7 +240,6 @@ struct StopRow: View {
 /// what it teaches, or a long task's facts as chips.
 struct StopTile: View {
   let stop: GoalStop
-  var isLocked = false
   var mission = false
   var isBusy = false
   var failed = false
@@ -264,11 +253,11 @@ struct StopTile: View {
 
   private let style = TypeStyle.rowTitle.weight(.semibold)
 
-  private var hasValue: Bool { mission || isLocked || stop.minutes != nil || isBusy }
+  private var hasValue: Bool { mission || stop.minutes != nil || isBusy }
 
   var body: some View {
     let capHeight = style.uiFont(dynamicTypeSize, legibility: legibility).capHeight
-    let value = StopValue(stop: stop, isLocked: isLocked, mission: mission, isBusy: isBusy)
+    let value = StopValue(stop: stop, mission: mission, isBusy: isBusy)
 
     VStack(alignment: .leading, spacing: 8) {
       HStack(alignment: .firstTextBaseline, spacing: MarkColumnMetrics.gap) {
@@ -282,7 +271,7 @@ struct StopTile: View {
             .layoutPart(.label, text: Text(verbatim: stop.displayTitle))
             .typeStyle(style)
             .wholeWords(stop.displayTitle, in: style)
-            .foregroundStyle(isLocked ? Color.mutedForeground : Color(.foreground))
+            .foregroundStyle(Color(.foreground))
             .frame(maxWidth: .infinity, alignment: .leading)
 
           if !isStacked && hasValue {
@@ -310,7 +299,7 @@ struct StopTile: View {
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
       Text(
-        verbatim: ([stop.spoken(isLocked: isLocked, mission: mission)] + stop.facts).joinedFacts())
+        verbatim: ([stop.spoken(mission: mission)] + stop.facts).joinedFacts())
     )
     .accessibilityHint(Text(verbatim: showsSummary ? stop.tileLine ?? "" : ""))
     .accessibilityValue(
@@ -318,7 +307,7 @@ struct StopTile: View {
   }
 
   private var valuePart: RowValuePart {
-    isLocked ? .glyphs : stop.minutes.map { .text(Text(studyDuration(minutes: $0))) } ?? .inferred
+    stop.minutes.map { .text(Text(studyDuration(minutes: $0))) } ?? .inferred
   }
 
   /// Under the line, from where the title starts: the minutes once content stacks, then the one

@@ -12,11 +12,13 @@ struct FoldDisclosureGroupStyle: DisclosureGroupStyle {
   /// The fold is a list of its own under the rows above it, its row and what it opens one entry
   /// in it: no hairline joins its row to the rows above or to its own.
   var startsList = false
+  /// What it opens starts this far in, its hairlines from there, under a full-width hairline.
+  var indent: CGFloat?
 
   func makeBody(configuration: Configuration) -> some View {
     Fold(
       configuration: configuration, opensUnderLabel: opensUnderLabel, opensOnRail: opensOnRail,
-      startsList: startsList)
+      startsList: startsList, fixedIndent: indent)
   }
 }
 
@@ -33,6 +35,10 @@ extension DisclosureGroupStyle where Self == FoldDisclosureGroupStyle {
   /// main's lessons outside the plan fold under the plan's: what it opens starts its marks where the
   /// row's words start.
   static var foldUnderLabelStartingList: Self { Self(opensUnderLabel: true, startsList: true) }
+
+  /// Main's path: a stage's rows sit under its title, past the stage's tile, so their marks line
+  /// up with the stage's name.
+  static var foldPath: Self { Self(indent: 36) }
 }
 
 private struct Fold: View {
@@ -40,6 +46,7 @@ private struct Fold: View {
   let opensUnderLabel: Bool
   let opensOnRail: Bool
   let startsList: Bool
+  let fixedIndent: CGFloat?
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.rowIndent) private var rowIndent
@@ -49,6 +56,10 @@ private struct Fold: View {
   @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
 
   private var contentIndent: CGFloat {
+    if let fixedIndent {
+      return fixedIndent
+    }
+
     if opensOnRail {
       return 0
     }

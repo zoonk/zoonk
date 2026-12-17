@@ -86,6 +86,14 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
     let offer = offer
 
     content
+      .environment(
+        \.studySkip,
+        offer.map { offer in
+          StudySkipAction(isRunning: action.isRunning) {
+            skip(offer.request, kind: offer.stop.kind)
+          }
+        }
+      )
       .disabled(action.isRunning)
       .safeAreaInset(edge: .top, spacing: 0) {
         if case .failed = action.outcome {
@@ -141,7 +149,7 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
       if let beforeSkip, !(await beforeSkip()) { return nil }
       guard !Task.isCancelled else { return nil }
 
-      let result = await today.skip(request)
+      let result = await today.skip(request, kind: kind)
       if case .obsolete = result { return nil }
       return result
     } then: { result in
@@ -161,6 +169,17 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
       }
     }
   }
+}
+
+/// The skip a screen's menu offers, for a screen that also offers it in its bar, as Up next does once
+/// a stop couldn't be written.
+struct StudySkipAction {
+  let isRunning: Bool
+  let run: () -> Void
+}
+
+extension EnvironmentValues {
+  @Entry var studySkip: StudySkipAction?
 }
 
 extension GoalStop.Kind {
