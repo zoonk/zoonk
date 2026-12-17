@@ -38,7 +38,6 @@ const COMMON = {
   tablet: 768,
 };
 
-/** The widths a size's resize pass reads, its own among them. */
 export function widthsOf(viewport: ViewportName): number[] {
   const { before, from } = WIDTHS[viewport];
   const own = VIEWPORTS[viewport].viewport?.width ?? from;

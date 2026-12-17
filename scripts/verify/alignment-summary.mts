@@ -98,10 +98,8 @@ function instanceText(items: AlignmentFinding[], listed = LISTED) {
   return `${details.length > 0 ? `: ${details.slice(0, listed).join("; ")}${more}` : ""}${range.replace(/ \]$/u, "]")}${holder ? `; ${holder}` : ""}`;
 }
 
-/** Past this many widths, a place says how many and where they start and end. */
 const WIDTHS_LISTED = 6;
 
-/** The widths a resize pass saw a fault at, beside the size it has a capture of. */
 function widthsText(items: AlignmentFinding[]) {
   const widths = [...new Set(items.flatMap((item) => item.width ?? []))].toSorted(
     (one, other) => one - other,
