@@ -24,11 +24,11 @@ function lineQuestion(line: string) {
 
 const EXTRA_TEXT_QUESTION = {
   criteria: {
-    false: "Every word in the picture is part of MAP_TEXT.",
-    true: "The picture has a word that isn't part of MAP_TEXT.",
+    false: "Every word in the picture stands for a word of MAP_TEXT, even when it is misspelled.",
+    true: "The picture has a word or label that stands for no word of MAP_TEXT at all.",
   },
   instructions:
-    "Learners study a hand-drawn mind map. MAP_TEXT lists the text it was meant to show. Ignore single letters, numbers and bullet marks on the small sketches.",
+    "Learners study a hand-drawn mind map. MAP_TEXT lists the text it was meant to show. This question is only about added text: a misspelled or garbled word of MAP_TEXT doesn't count, since other questions check spelling. Ignore single letters, numbers and bullet marks on the small sketches.",
   type: "boolean",
 } as const;
 

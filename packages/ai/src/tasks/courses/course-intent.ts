@@ -1,7 +1,18 @@
 import "server-only";
+import { Output, generateText } from "ai";
+import { z } from "zod";
 import { classify } from "../../evaluate/classify";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
+import { runTaskGeneration } from "../../provenance/run-task-generation";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import systemPrompt from "./course-intent.prompt.md";
+
+/**
+ * Only the eval runs this generation route, to measure generation models against the decision
+ * model production asks (`EVALUATION_MODEL` below).
+ */
+const generationModel = "openai/gpt-6-luna";
+const generationFallbackModels = ["google/gemini-3.5-flash-lite"] as const;
 
 /**
  * Production reads only `unsafe`. On 188 cases × 3 runs (17 Dec 2026), Jev 1.16.0 and Luna, which
@@ -14,16 +25,56 @@ import systemPrompt from "./course-intent.prompt.md";
 const EVALUATION_MODEL = "typesafe-ai/jev-1.16.0";
 const FALLBACK_EVALUATION_MODEL = "openai/gpt-6-luna";
 
-export type CourseIntent = "unsafe" | "exam" | "question" | "learn" | "ambiguous";
+const courseIntentSchema = z.enum(["unsafe", "exam", "question", "learn", "ambiguous"]);
 
-export type CourseIntentSchema = { intent: CourseIntent };
+const schema = z.object({ intent: courseIntentSchema });
+
+export type CourseIntent = z.infer<typeof courseIntentSchema>;
+export type CourseIntentSchema = z.infer<typeof schema>;
 
 export type CourseIntentParams = {
   prompt: string;
   model?: string;
   useFallback?: boolean;
+  reasoning?: Reasoning;
   analytics?: AiGenerationContext;
 };
+
+export async function generateCourseIntent({
+  analytics,
+  model = generationModel,
+  prompt,
+  reasoning,
+  useFallback = true,
+}: CourseIntentParams) {
+  const userPrompt = `
+    USER_INPUT: ${prompt}
+  `;
+
+  const providerOptions = buildProviderOptions({
+    fallbackModels: generationFallbackModels,
+    model,
+    serviceTier: taskServiceTier("course-intent"),
+    useFallback,
+  });
+
+  const { provenance, result } = await runTaskGeneration({
+    analytics,
+    generate: () =>
+      generateText({
+        instructions: systemPrompt,
+        model,
+        output: Output.object({ schema }),
+        prompt: userPrompt,
+        providerOptions,
+        reasoning,
+      }),
+    systemPrompt,
+    task: "course-intent",
+  });
+
+  return { data: result.output, provenance, systemPrompt, usage: result.usage, userPrompt };
+}
 
 export const courseIntentClassifier = {
   instructions: systemPrompt,
