@@ -378,6 +378,19 @@ extension View {
 
 }
 
+/// The room a bar's note takes over the page's end, for a page whose last content must stay clear
+/// of a note that stays.
+struct BarNoteRoom: View {
+  let note: BarNote
+
+  var body: some View {
+    note.barNoteLines(isWide: false)
+      .barNoteBackdrop()
+      .hidden()
+      .accessibilityHidden(true)
+  }
+}
+
 enum WideBar {
   static let mainActionMinWidth: CGFloat = 160
 }

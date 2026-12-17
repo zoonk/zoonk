@@ -61,17 +61,22 @@ struct WritingAnswerScreen: View {
   }
 
   private func page(_ answer: WritingAttempt) -> some View {
+    let note = answer.blockId.flatMap { _ in note(answer) }
     let result = ZoonkList {
       WritingResultSections(
         grade: answer.grade, prompt: answer.writing, text: answer.text,
         question: answer.question.map { WritingQuestion(context: answer.context, text: $0) },
         goalId: answer.goalId, isFresh: false, opened: $openedRows)
+
+      if let note {
+        BarNoteRoom(note: note)
+      }
     }
     .questionOptions(.written(itemId: answer.itemId, screen: .result))
 
     return Group {
       if let blockId = answer.blockId {
-        result.bottomBar(note: note(answer)) { action(answer, blockId: blockId) }
+        result.bottomBar(note: note) { action(answer, blockId: blockId) }
       } else {
         result
       }
