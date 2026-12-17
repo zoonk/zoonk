@@ -4,7 +4,6 @@ import SwiftUI
 /// visitor becomes a guest when they send.
 struct GoalStartEntry: View {
   enum Part {
-    /// The box, its material, "Build my plan" and the lessons to try.
     case whole
     /// All but the lessons to try, which face it on a spread.
     case form
@@ -313,7 +312,7 @@ struct GoalEntrySections: View {
       MaterialBox(
         words: $words, composer: composer,
         lead: composer?.items.isEmpty == false ? nil : label,
-        prompt: Text(example ?? placeholder), label: label,
+        prompt: Text(example ?? Self.placeholder), label: label,
         isReadOnly: composer?.isSending ?? false,
         carries: composer == nil
           ? { router.carriesPaste($0, words: words, onboarding: onboarding) } : nil,
@@ -373,7 +372,8 @@ struct GoalEntrySections: View {
       words, composer: composer, learner: learner, onboarding: onboarding, send: onSubmit)
   }
 
-  private var placeholder: LocalizedStringResource {
+  /// The empty goal box's example, as a local learner would put it.
+  static var placeholder: LocalizedStringResource {
     let language = LocalExample.language
 
     return switch LocalExample.exam {

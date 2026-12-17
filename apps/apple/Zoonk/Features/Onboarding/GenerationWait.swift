@@ -104,7 +104,8 @@ struct GenerationWait: Equatable, Sendable {
   }
 
   /// What the onboarding read says of lesson 1 outranks the stream, which replays its old steps after
-  /// a reconnect: a lesson either side calls ready is ready, and one the read calls done is done.
+  /// a reconnect: for the lesson the read names, either side calling it ready makes it ready, and
+  /// the read calling it done makes it done. `FirstLessonPoll` reads again when they differ.
   func firstLesson(read: FirstLesson?, readGenerationID: String? = nil, generationID: String? = nil)
     -> FirstLesson?
   {
@@ -116,12 +117,15 @@ struct GenerationWait: Equatable, Sendable {
       return read
     }
 
+    // The goal's saved opening is lesson 1: an answer can clear or replace what the run picked, so
+    // a lesson the read doesn't name is never offered.
     guard let read, read.id == live.id else {
-      return live
+      return read
     }
 
     var merged = live
-    merged.minutes = live.minutes ?? read.minutes
+    // The stream says the minutes planned for lesson 1; the read says the written lesson's own.
+    merged.minutes = read.minutes ?? live.minutes
     merged.isReady = live.isReady || read.isReady || live.isDone || read.isDone
     merged.isDone = live.isDone || read.isDone
     merged.isStopped = !merged.isReady && read.isStopped
@@ -1133,5 +1137,73 @@ enum GenerationClock {
   /// Main's `formatClock`: whole seconds rounded up, as "0:18" or "1:02:05".
   static func text(_ seconds: TimeInterval) -> String {
     PlanDate.clock(seconds: Int(max(0, seconds.rounded(.up))))
+  }
+}
+
+/// Main's `useFirstLesson`: lesson 1 is the goal's read, and the run says what changed since for that
+/// lesson. A lesson the run names that the read doesn't is read again, once for each thing the run
+/// says of it; once the run is over, the goal is read until lesson 1 is ready. Reads that keep
+/// failing show the wait as a lost connection, whose Reconnect reads again without starting the run
+/// over.
+struct FirstLessonPoll<Content: View>: View {
+  let run: FollowedRun
+  let read: GoalOnboarding
+  var tailor = false
+  @ViewBuilder let content: (FollowedRun) -> Content
+
+  @Environment(OnboardingStore.self) private var onboarding
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var round = 0
+  @State private var stoppedRound: Int?
+  @State private var readFor: String?
+
+  private struct Poll: Equatable {
+    let round: Int
+    let unread: String?
+    let waits: Bool
+  }
+
+  var body: some View {
+    let unread = run.wait.firstLesson.flatMap { lesson in
+      lesson.id == read.firstLesson?.value1.id ? nil : "\(lesson.id):\(lesson.isReady)"
+    }
+    let waits = (run.ended || run.isStopped) && Self.isWriting(firstLesson(read))
+    let poll =
+      scenePhase == .active && stoppedRound != round
+        && ((unread != nil && unread != readFor) || waits)
+      ? Poll(round: round, unread: unread, waits: waits) : nil
+
+    content(stoppedRound == round ? lost : run)
+      .task(id: poll) {
+        guard let poll else { return }
+
+        let followed = await onboarding.followFirstLesson(goalID: read.goal.id, tailor: tailor) {
+          !poll.waits || !Self.isWriting(firstLesson($0))
+        }
+
+        guard !Task.isCancelled else { return }
+
+        readFor = poll.unread
+        if !followed {
+          stoppedRound = poll.round
+        }
+      }
+  }
+
+  private var lost: FollowedRun {
+    FollowedRun(
+      id: run.id, ended: run.ended, wait: run.wait, failure: .connection, isRestarting: false,
+      retry: { round += 1 })
+  }
+
+  private func firstLesson(_ read: GoalOnboarding?) -> GenerationWait.FirstLesson? {
+    run.wait.firstLesson(
+      read: read?.firstLesson.map { GenerationWait.FirstLesson($0.value1) },
+      readGenerationID: read?.generationId, generationID: run.id)
+  }
+
+  /// Missing or still being written.
+  private static func isWriting(_ lesson: GenerationWait.FirstLesson?) -> Bool {
+    lesson.map { FirstLessonStatus($0) == .writing } ?? true
   }
 }

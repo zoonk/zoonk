@@ -49,6 +49,7 @@ final class GoalSetupFlowTests: XCTestCase {
     XCTAssertEqual(progress(), SetupProgress(step: 1, total: 3))
     let now = ContinuousClock.now
     flow.touched(at: now)
+    flow.pressedBar()
     flow.nextFollowUp(at: now)
     XCTAssertEqual(progress(), SetupProgress(step: 2, total: 3))
     flow.touched(at: now + .milliseconds(50))
@@ -364,6 +365,7 @@ final class GoalSetupFlowTests: XCTestCase {
     let steps: [Step] = [.purpose, .level]
     let flow = flow(steps, server: server)
     flow.touched()
+    flow.pressedBar()
     flow.answer(
       ["question": "purpose", "purpose": "work"], for: .purpose, steps: steps, waits: true)
     try await waitForTestCondition("The answer never went out") { server.isHolding }
@@ -389,6 +391,7 @@ final class GoalSetupFlowTests: XCTestCase {
     let touched = ContinuousClock.now
 
     flow.touched(at: touched)
+    flow.pressedBar()
     flow.answer(
       level, for: flow.answers.current, steps: steps, waits: false, at: touched + .milliseconds(80))
     let shown = flow.shownByTouchAt
@@ -406,6 +409,32 @@ final class GoalSetupFlowTests: XCTestCase {
       skip, for: flow.answers.current, steps: steps, waits: false, at: touched + .seconds(5))
 
     XCTAssertNil(flow.shownByTouchAt, "A screen left by the keyboard guards nothing")
+  }
+
+  func testATapAfterBackOrAKeyboardsReturnIsNeverTakenForASecondTouch() {
+    let server = HeldAnswers()
+    let steps: [Step] = [.level, .studies, .watch]
+    let flow = flow(steps, server: server)
+    let tapped = ContinuousClock.now
+
+    flow.touched(at: tapped)
+    flow.pressedBar()
+    flow.answer(level, for: .level, steps: steps, waits: false, at: tapped)
+    XCTAssertEqual(flow.answers.current, .studies)
+
+    flow.touched(at: tapped + .milliseconds(100))
+    flow.back(followUpCount: 0) { _ in true }
+    XCTAssertEqual(flow.answers.current, .level)
+    flow.touched(at: tapped + .milliseconds(250))
+    XCTAssertFalse(
+      flow.ignoresBarPress(at: tapped + .milliseconds(250)), "Continue right after Back counts")
+
+    // A Return on the keyboard moved it on, the last touch having been on the field.
+    flow.touched(at: tapped + .seconds(1))
+    flow.answer(level, for: .level, steps: steps, waits: false, at: tapped + .seconds(2))
+    XCTAssertEqual(flow.answers.current, .studies)
+    flow.touched(at: tapped + .seconds(2) + .milliseconds(100))
+    XCTAssertFalse(flow.ignoresBarPress(at: tapped + .seconds(2) + .milliseconds(100)))
   }
 }
 

@@ -79,6 +79,9 @@ final class GoalSetupFlow {
   /// The last touch not yet spent by a press: a busy phone can receive it long after it began.
   @ObservationIgnored private var touch:
     (beganAt: ContinuousClock.Instant, receivedAt: ContinuousClock.Instant)?
+  /// When the touch a press on setup's bar came from began: only a screen that touch moved on is
+  /// guarded, never one a keyboard's Return moved on after a touch on a field.
+  @ObservationIgnored private var barTouchBeganAt: ContinuousClock.Instant?
   @ObservationIgnored private var waitingTouch: Int?
   /// Start over drops the answers not sent, and a reply still on its way changes nothing.
   @ObservationIgnored private var round = 0
@@ -130,10 +133,22 @@ final class GoalSetupFlow {
     touch = (beganAt, receivedAt ?? beganAt)
   }
 
-  /// Whether a touch made this press. It's spent either way, so a key pressed next isn't taken for it.
+  /// A press on setup's bar went through: a second touch of its tap may land on what it opens.
+  func pressedBar() {
+    barTouchBeganAt = touch?.beganAt
+  }
+
+  /// Whether a touch on the bar made this press. It's spent either way, so a key pressed next isn't
+  /// taken for it.
   private func takeTouch(at now: ContinuousClock.Instant) -> Bool {
-    defer { touch = nil }
-    return SecondTap.isTouchPress(receivedAt: touch?.receivedAt, at: now)
+    defer {
+      touch = nil
+      barTouchBeganAt = nil
+    }
+    guard let touch, SecondTap.isTouchPress(receivedAt: touch.receivedAt, at: now) else {
+      return false
+    }
+    return barTouchBeganAt == touch.beganAt
   }
 
   /// A press on the bar that's the second touch of a tap that just moved the screen on.
@@ -343,8 +358,8 @@ final class GoalSetupFlow {
 }
 
 /// Two quick touches on Continue answer one screen and press the same place on the next. Only a
-/// touch that began right after a touch moved the screen on is ignored, however late a busy phone
-/// delivers it; a keyboard, Switch Control or VoiceOver press always counts.
+/// touch that began right after a touch on the bar moved the screen on is ignored, however late a
+/// busy phone delivers it; Back, a keyboard, Switch Control or VoiceOver press always counts.
 enum SecondTap {
   static let window = Duration.milliseconds(400)
   /// A press longer than this after its touch arrived came from somewhere else, such as a keyboard.

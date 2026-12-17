@@ -7,7 +7,6 @@ struct WaitReady {
   let action: () -> Void
 }
 
-/// Shows the work's steps behind a wait's strip.
 struct WaitSteps {
   let show: () -> Void
 }
@@ -28,7 +27,6 @@ struct WaitScreen<Strip: View, Progress: View, Extra: View>: View {
   let tried: TriedLesson
   /// False where lesson 1 is all there is to show: the wait's own progress has the column.
   var showsLessons = true
-  /// Names the steps' sheet.
   let stepsTitle: Text
   var ready: WaitReady?
   var extraNote: BarNote?

@@ -256,19 +256,33 @@ final class OnboardingStore {
     return resource
   }
 
-  /// Main's `useFirstLesson`: once the run's stream is over, the goal is read every few seconds
-  /// until its lesson 1 is more than being written.
-  func followFirstLesson(goalID: String, tailor: Bool = false) async {
+  /// Main's `useFirstLesson` poll: reads the goal now and every few seconds until `isDone` says so.
+  /// False once three reads in a row failed or ten minutes passed: the wait shows a lost connection,
+  /// and its Reconnect polls again without starting the run over.
+  func followFirstLesson(
+    goalID: String, tailor: Bool = false, every interval: Duration = .seconds(3),
+    until isDone: (GoalOnboarding?) -> Bool
+  ) async -> Bool {
     let resource = onboarding(goalID: goalID, tailor: tailor)
+    let startedAt = ContinuousClock.now
+    var failures = 0
 
     while !Task.isCancelled {
-      do { try await Task.sleep(for: .seconds(3)) } catch { return }
       await resource.refresh()
+      failures = resource.lastReadFailed ? failures + 1 : 0
 
-      if let status = resource.value?.firstLesson?.value1.status, status != .writing {
-        return
+      if failures >= 3 || ContinuousClock.now - startedAt >= .seconds(600) {
+        return false
       }
+
+      if failures == 0, isDone(resource.value) {
+        return true
+      }
+
+      do { try await Task.sleep(for: interval) } catch { return true }
     }
+
+    return true
   }
 
   /// About you answers also change memory and what the learner model reads.

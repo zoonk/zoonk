@@ -39,7 +39,8 @@ struct RevealFirstSet: Equatable {
 }
 
 /// Main's `FirstSetRows`: the set's lessons, the one Start opens as the highlighted tile, which
-/// does what the bar's Start does. "Start here" before any of them is done, "Up next" after.
+/// does what the bar's Start does. "Start here" before any of them is done, "Up next" after. The
+/// line over it already shows the ones done, such as a lesson 1 finished before the plan.
 struct RevealFirstSetSection: View {
   let first: RevealFirstSet
   let isBusy: Bool
@@ -49,7 +50,7 @@ struct RevealFirstSetSection: View {
     let isUntouched = first.next.set.stops.first?.key == first.stop.key
 
     Section {
-      ForEach(first.next.set.stops) { stop in
+      ForEach(first.next.set.stops.filter { $0.status != .done && $0.status != .known }) { stop in
         if stop.key == first.stop.key {
           Button(action: start) {
             StopTile(stop: stop, isBusy: isBusy, showsSummary: false)

@@ -162,7 +162,6 @@ private struct GoalSteps: View {
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(SampleLessonsStore.self) private var sampleLessons
-  @Environment(\.scenePhase) private var scenePhase
   @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
   @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
   @State private var flow: GoalSetupFlow
@@ -180,7 +179,6 @@ private struct GoalSteps: View {
   @State private var testTop: TestTop?
   /// The learner chose to go on with the questions, so Start waits on the strip.
   @State private var answersFirst = false
-  /// The lessons to try in the question's place.
   @State private var showsLessons = false
   @State private var showsSteps = false
   /// When "Start lesson 1" came in by itself, so a press made before it showed starts nothing.
@@ -303,13 +301,16 @@ private struct GoalSteps: View {
         try await onboarding.writeGoal(goalID: goalID)
       },
       readResult: { [onboarding, goalID = view.goal.id, tailor] in
-        await onboarding.onboarding(goalID: goalID, tailor: tailor).refresh()
-        return true
+        let read = onboarding.onboarding(goalID: goalID, tailor: tailor)
+        await read.refresh()
+        return !read.lastReadFailed
       },
       onRunEnd: { [onboarding, goalID = view.goal.id, tailor] in
         Task { await onboarding.onboarding(goalID: goalID, tailor: tailor).refresh() }
       },
-      content: { run in steps(run) }
+      content: { run in
+        FirstLessonPoll(run: run, read: view, tailor: tailor) { steps($0) }
+      }
     )
   }
 
@@ -392,6 +393,7 @@ private struct GoalSteps: View {
         SetupLessonStart(
           tailor: tailor, start: { startLesson(lesson) },
           answerFirst: {
+            flow.pressedBar()
             flow.changedBar()
             answersFirst = true
           })
@@ -405,9 +407,11 @@ private struct GoalSteps: View {
     // VoiceOver and Switch Control press for the learner: their presses always count.
     .environment(
       \.setupBarTouches,
-      SetupBarTouches { [flow] now in
-        !voiceOver && !switchControl && flow.ignoresBarPress(at: now)
-      }
+      SetupBarTouches(
+        ignoresPress: { [flow] now in
+          !voiceOver && !switchControl && flow.ignoresBarPress(at: now)
+        },
+        pressed: { [flow] in flow.pressedBar() })
     )
     .background(TouchDownRecorder { [flow] beganAt in flow.touched(at: beganAt, receivedAt: .now) })
     .id(step)
@@ -435,18 +439,6 @@ private struct GoalSteps: View {
     }
     .onChange(of: readyLesson != nil) { _, isReady in
       readyArrivedAt = isReady && !openedReady ? .now : nil
-    }
-    .task(
-      id: FirstLessonFollow(
-        run: run.id,
-        active: (run.ended || run.isStopped)
-          && (firstLesson.map { FirstLessonStatus($0) == .writing } ?? true)
-          && scenePhase == .active)
-    ) {
-      guard run.ended || run.isStopped, scenePhase == .active,
-        firstLesson.map({ FirstLessonStatus($0) == .writing }) ?? true
-      else { return }
-      await onboarding.followFirstLesson(goalID: view.goal.id, tailor: tailor)
     }
     .loadsSampleLessons()
     .navigationBarBackButtonHidden()
@@ -741,11 +733,6 @@ private struct ProfileStepModel {
   let question: ProfileQuestionView
   let draft: ProfileDraft
   let context: ProfileScreenContext
-}
-
-private struct FirstLessonFollow: Equatable {
-  let run: String?
-  let active: Bool
 }
 
 private struct StepScreen: View {

@@ -124,15 +124,17 @@ final class GenerationWaitTests: XCTestCase {
   func testLessonOneIsReadyOnceTheRunOrTheReadSaysSo() {
     var wait = GenerationWait(kind: .curriculum)
     let writing = GenerationEvent(
-      lessonID: "lesson", lessonTitle: "Why birds sing at dawn", status: "started",
-      step: "writeFirstLesson")
+      lessonID: "lesson", lessonTitle: "Why birds sing at dawn", lessonMinutes: 3,
+      status: "started", step: "writeFirstLesson")
 
     wait.apply(writing)
     XCTAssertEqual(wait.firstLesson?.isReady, false)
 
     let ready = GenerationWait.FirstLesson(
-      id: "lesson", title: "Why birds sing at dawn", isReady: true)
+      id: "lesson", title: "Why birds sing at dawn", minutes: 2, isReady: true)
     XCTAssertEqual(wait.firstLesson(read: ready)?.isReady, true)
+    // The stream names the minutes planned; the written lesson's own are the read's.
+    XCTAssertEqual(wait.firstLesson(read: ready)?.minutes, 2)
 
     wait.apply(GenerationEvent(lessonID: "lesson", status: "completed", step: "firstLessonReady"))
     // A reconnection replays the lesson being picked after it was ready.
@@ -144,6 +146,24 @@ final class GenerationWaitTests: XCTestCase {
     var done = ready
     done.isDone = true
     XCTAssertEqual(wait.firstLesson(read: done)?.isDone, true)
+  }
+
+  func testOffersOnlyTheLessonTheGoalStillOpensOn() {
+    var wait = GenerationWait(kind: .curriculum)
+    wait.apply(
+      GenerationEvent(
+        lessonID: "beginner", lessonTitle: "Hello and thank you", status: "started",
+        step: "writeFirstLesson"))
+    wait.apply(GenerationEvent(lessonID: "beginner", status: "completed", step: "firstLessonReady"))
+
+    // "I know it well" cleared the beginner opening: until the read names it, it's never offered.
+    XCTAssertNil(wait.firstLesson(read: nil))
+
+    // The answer replaced it: the goal's own lesson 1 is the read's, written or not.
+    let replaced = GenerationWait.FirstLesson(
+      .init(id: "advanced", minutes: 4, status: .writing, title: "At the market"))
+    XCTAssertEqual(wait.firstLesson(read: replaced)?.id, "advanced")
+    XCTAssertEqual(wait.firstLesson(read: replaced)?.isReady, false)
   }
 
   func testIgnoresStepsItDoesntKnow() {

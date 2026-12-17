@@ -257,7 +257,7 @@ private struct TodayPreparing: View {
           restart: { [onboarding, goalID] in try await onboarding.writeGoal(goalID: goalID) },
           readResult: readUntilShown
         ) { run in
-          TodaySetupWait(view: view, run: run)
+          FirstLessonPoll(run: run, read: view) { TodaySetupWait(view: view, run: $0) }
         }
       } else if case .failed = setup.state {
         GoalLoadFailure { await setup.refresh() }
@@ -335,15 +335,8 @@ private struct TodaySetupWait: View {
   let run: FollowedRun
 
   @Environment(AppRouter.self) private var router
-  @Environment(OnboardingStore.self) private var onboarding
-  @Environment(\.scenePhase) private var scenePhase
   @State private var openedReady: Bool?
   @State private var arrivedAt: Date?
-
-  private struct Follow: Equatable {
-    let run: String?
-    let active: Bool
-  }
 
   var body: some View {
     let firstLesson = run.wait.firstLesson(
@@ -353,7 +346,6 @@ private struct TodaySetupWait: View {
     let ready: GenerationWait.FirstLesson? =
       if case .lessonReady(let lesson) = wait { lesson } else { nil }
     let opened = openedReady ?? (ready != nil)
-    let writing = firstLesson.map { FirstLessonStatus($0) == .writing } ?? true
 
     ZoonkList {
       Section {
@@ -386,13 +378,6 @@ private struct TodaySetupWait: View {
       guard isReady, openedReady == false else { return }
       arrivedAt = .now
       announcePolitely(String(localized: QuestionWaitStrip.lessonReady))
-    }
-    .task(
-      id: Follow(
-        run: run.id, active: (run.ended || run.isStopped) && writing && scenePhase == .active)
-    ) {
-      guard run.ended || run.isStopped, writing, scenePhase == .active else { return }
-      await onboarding.followFirstLesson(goalID: view.goal.id)
     }
   }
 
