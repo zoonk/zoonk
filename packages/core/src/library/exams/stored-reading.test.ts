@@ -173,6 +173,46 @@ describe("a reading saved over a stored one", () => {
     ]);
   });
 
+  it("reads a changed annex beside an unchanged notice as a change, without the stored reading's facts", async () => {
+    const [notice, annex] = await Promise.all([
+      sourceFixture({ language: "pl" }),
+      sourceFixture({ language: "pl" }),
+    ]);
+
+    const reading = (annexHash: string) => {
+      const content = stored({ sourceHash: notice.contentHash, sourceId: notice.id });
+
+      return {
+        ...content,
+        edition: {
+          ...content.edition,
+          annexHashes: { [annex.id]: annexHash },
+          sourceIds: [notice.id, annex.id],
+        },
+      };
+    };
+
+    const [same, changed] = await Promise.all([
+      saveTwice({
+        first: reading(annex.contentHash),
+        second: thinner(reading(annex.contentHash)),
+        sourceId: notice.id,
+      }),
+      saveTwice({
+        first: reading(annex.contentHash),
+        second: thinner(reading("changed-annex")),
+        sourceId: notice.id,
+      }),
+    ]);
+
+    expect(same.preview).toBeNull();
+    expect(same.structure.mock?.sections[0]?.minutes).toBe(60);
+
+    expect(changed.preview?.map((change) => change.field)).toContain("formats");
+    expect(changed.structure.mock?.sections[0]?.minutes).toBeNull();
+    expect(changed.structure.formats.map((format) => format.kind)).toStrictEqual(["other", "oral"]);
+  });
+
   it("keeps a format a changed notice's reading left out only while the documents still quote it", async () => {
     const [before, quoting, silent] = await Promise.all([
       sourceFixture({ language: "pl" }),

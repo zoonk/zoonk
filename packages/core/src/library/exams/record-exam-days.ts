@@ -176,11 +176,13 @@ function toFound({
 function applyFinding({
   checkedAt,
   edition,
+  sourceHash,
   sourceId,
   stated,
 }: {
   checkedAt: string;
   edition: ExamEdition;
+  sourceHash: string | null;
   sourceId: string | null;
   stated: StatedExamDays | null;
 }): { change: ExamDaysChange; edition: ExamEdition } {
@@ -230,12 +232,26 @@ function applyFinding({
     return { change: null, edition: checked };
   }
 
-  const sourceIds = [...new Set([...(edition.sourceIds ?? []), sourceId])];
+  const isRead = edition.sourceIds?.includes(sourceId);
+  const sourceIds = isRead ? edition.sourceIds : [...(edition.sourceIds ?? []), sourceId];
+
+  // The next reading reads this document too, so it's one of the stored reading's documents.
+  const annexHashes =
+    isRead || !sourceHash
+      ? edition.annexHashes
+      : { ...edition.annexHashes, [sourceId]: sourceHash };
+
   const dates = withExamDays({ days: stated.days, edition });
 
   return {
     change: "days",
-    edition: { ...checked, dates, oneDatePerCandidate: stated.oneDatePerCandidate, sourceIds },
+    edition: {
+      ...checked,
+      annexHashes,
+      dates,
+      oneDatePerCandidate: stated.oneDatePerCandidate,
+      sourceIds,
+    },
   };
 }
 
@@ -246,10 +262,10 @@ async function readOfficialText({
 }: {
   examBlueprintId: string;
   sourceId: string;
-}): Promise<string | null> {
+}): Promise<{ contentHash: string; text: string | null } | null> {
   const [source, blueprint] = await Promise.all([
     prisma.source.findUnique({
-      select: { extractedText: true, url: true },
+      select: { contentHash: true, extractedText: true, url: true },
       where: { id: sourceId },
     }),
     prisma.examBlueprint.findUnique({
@@ -271,7 +287,9 @@ async function readOfficialText({
     ...read.map((item) => item.url),
   ];
 
-  return source && isOfficialHost({ knownUrls, url: source.url }) ? source.extractedText : null;
+  return source && isOfficialHost({ knownUrls, url: source.url })
+    ? { contentHash: source.contentHash, text: source.extractedText }
+    : null;
 }
 
 /**
@@ -291,10 +309,12 @@ export async function recordExamDays({
 }): Promise<ExamDaysChange> {
   const now = new Date();
 
-  const text =
+  const official =
     sourceId && finding.status !== "unknown"
       ? await readOfficialText({ examBlueprintId, sourceId })
       : null;
+
+  const text = official?.text ?? null;
 
   const change = await writePlanInputs(async (tx) => {
     await lockPlanBlueprintWrite(tx, examBlueprintId);
@@ -311,7 +331,13 @@ export async function recordExamDays({
         ? null
         : toStatedExamDays({ edition, finding, language: blueprint.language, now, sourceId, text });
 
-    const applied = applyFinding({ checkedAt: now.toISOString(), edition, sourceId, stated });
+    const applied = applyFinding({
+      checkedAt: now.toISOString(),
+      edition,
+      sourceHash: official?.contentHash ?? null,
+      sourceId,
+      stated,
+    });
 
     await tx.examBlueprint.update({
       data: {

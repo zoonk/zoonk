@@ -1,6 +1,7 @@
 import { type BlueprintContent, type Citation, type ExamStructure } from "./blueprint-contract";
 import { keepOmittedDays } from "./blueprint-diff";
 
+type Hashes = Record<string, string>;
 type KindedItem = { citation: Citation; kind?: string };
 type Mock = NonNullable<ExamStructure["mock"]>;
 type MockSection = Mock["sections"][number];
@@ -205,6 +206,12 @@ function keepLeftOutKinds<T extends KindedItem>({
   return [...kinds].flatMap((kind) => readKinds.get(kind) ?? keptKinds.get(kind) ?? []);
 }
 
+function hasSameAnnexes({ read = {}, stored = {} }: { read?: Hashes; stored?: Hashes }): boolean {
+  const ids = Object.keys(read);
+  return ids.length === Object.keys(stored).length && ids.every((id) => read[id] === stored[id]);
+}
+
+/** Two readings of one notice: the notice and every document read beside it are unchanged. */
 export function isSameNotice({
   read,
   stored,
@@ -212,8 +219,13 @@ export function isSameNotice({
   read: BlueprintContent;
   stored: BlueprintContent;
 }): boolean {
-  const { sourceHash } = read.edition;
-  return sourceHash !== null && sourceHash === stored.edition.sourceHash;
+  const { annexHashes, sourceHash } = read.edition;
+
+  return (
+    sourceHash !== null &&
+    sourceHash === stored.edition.sourceHash &&
+    hasSameAnnexes({ read: annexHashes, stored: stored.edition.annexHashes })
+  );
 }
 
 function keepFromSameNotice({

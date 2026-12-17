@@ -229,6 +229,7 @@ describe(recordExamDays, () => {
     ]);
 
     expect(confirmed.edition.sourceIds).toContain(order.id);
+    expect(confirmed.edition.annexHashes?.[order.id]).toBe(order.contentHash);
 
     await expect(
       recordExamDays({

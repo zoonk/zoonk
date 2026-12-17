@@ -273,6 +273,8 @@ export const examDateSchema = z.object({
 });
 
 export const examEditionSchema = z.object({
+  /** Each document read beside the notice, by id, with its content hash when it was read. */
+  annexHashes: z.record(z.string(), z.string()).optional(),
   check: readingCheckSchema.nullable(),
   citations: z.array(citationSchema),
   dates: z.array(examDateSchema),
