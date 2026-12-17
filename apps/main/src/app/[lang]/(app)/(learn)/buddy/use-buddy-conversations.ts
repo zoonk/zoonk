@@ -119,35 +119,14 @@ function useNamedConversation({
 }
 
 /**
- * `/buddy` opens the conversation the learner asked in today, as the server read it or as asked
- * here since (`readAt` tells which is newer), and a blank one otherwise, as `/buddy/new` always
- * does. A blank one's id is made here: its first question creates it under that id.
+ * A blank one's id is retired the moment its first question is sent. That conversation stays open
+ * on the page that sent it until the learner goes elsewhere, however late its save and the router's
+ * take on its address come, and it's the newest one until a question saves.
  */
-export function useBuddyConversations({
-  goalId,
-  isOfAnotherGoal,
-  read,
-  readAt,
-}: {
-  goalId: string;
-  isOfAnotherGoal: (conversationId: string) => boolean;
-  /** Null for a guest, who can't ask and so has none. */
-  read: BuddyConversations | null;
-  readAt: number;
-}) {
-  const pathname = usePathname();
-  const router = useRouter();
+function useBlankConversation(sending: string | null) {
   const [blankId, setBlankId] = useState(() => crypto.randomUUID());
-  // A blank one sent from this page stays open here until the learner goes elsewhere, however late
-  // the router catches up with its address.
   const [sent, setSent] = useState<string | null>(null);
-  const [older, setOlder] = useState<OlderConversations | null>(null);
-  const [asked, setAsked] = useState<readonly BuddyConversation[]>([]);
-  const [request, setRequest] = useState<"busy" | "failed" | "idle">("idle");
-
-  const [removed, setRemoved] = useState<ReadonlySet<string>>(() => new Set());
-  const listRevision = useRef(0);
-  const named = useNamedConversation({ isOfAnotherGoal, pathname, removed });
+  const [unsaved, setUnsaved] = useState<string | null>(null);
   const startAnother = () => setBlankId(crypto.randomUUID());
 
   useEffect(() => {
@@ -158,10 +137,50 @@ export function useBuddyConversations({
     };
   }, []);
 
+  if (sending !== null && sending === blankId) {
+    setSent(blankId);
+    setUnsaved(blankId);
+    startAnother();
+  }
+
+  return { blankId, noteSaved: () => setUnsaved(null), sent, startAnother, unsaved };
+}
+
+/**
+ * `/buddy` opens the conversation the learner asked in today, as the server read it or as asked
+ * here since (`readAt` tells which is newer), and a blank one otherwise, as `/buddy/new` always
+ * does. A blank one's id is made here: its first question creates it under that id.
+ */
+export function useBuddyConversations({
+  goalId,
+  isOfAnotherGoal,
+  read,
+  readAt,
+  sending,
+}: {
+  goalId: string;
+  isOfAnotherGoal: (conversationId: string) => boolean;
+  /** Null for a guest, who can't ask and so has none. */
+  read: BuddyConversations | null;
+  readAt: number;
+  /** The open conversation while a question of it is on its way. */
+  sending: string | null;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { blankId, noteSaved, sent, startAnother, unsaved } = useBlankConversation(sending);
+  const [older, setOlder] = useState<OlderConversations | null>(null);
+  const [asked, setAsked] = useState<readonly BuddyConversation[]>([]);
+  const [request, setRequest] = useState<"busy" | "failed" | "idle">("idle");
+
+  const [removed, setRemoved] = useState<ReadonlySet<string>>(() => new Set());
+  const listRevision = useRef(0);
+  const named = useNamedConversation({ isOfAnotherGoal, pathname, removed });
+
   const latest = asked[0];
   const askedSinceRead = latest && Date.parse(latest.lastAskedAt) > readAt;
-  const currentId = askedSinceRead ? latest.id : (read?.currentId ?? null);
-  const openId = named ?? sent ?? (pathname === NEW_CONVERSATION ? null : currentId);
+  const currentId = unsaved ?? (askedSinceRead ? latest.id : (read?.currentId ?? null));
+  const openId = sent ?? named ?? (pathname === NEW_CONVERSATION ? null : currentId);
 
   const open =
     openId && !removed.has(openId) ? { blank: false, id: openId } : { blank: true, id: blankId };
@@ -172,9 +191,11 @@ export function useBuddyConversations({
     );
 
   const questionSaved = ({ conversationId, question }: SavedQuestion) => {
+    noteSaved();
+
     // A conversation older than the pages read has a title this visit never saw: the list read again
     // brings its row.
-    if (conversationId !== blankId && !isListed(conversationId)) {
+    if (conversationId !== unsaved && conversationId !== sent && !isListed(conversationId)) {
       router.refresh();
       return;
     }
@@ -192,16 +213,7 @@ export function useBuddyConversations({
       ].toSorted(newestFirst),
     );
 
-    if (conversationId !== blankId) {
-      return;
-    }
-
-    startAnother();
-
-    // A blank one the learner already left, for another conversation or another tab, has no page to
-    // rename.
-    if (BLANK_PAGE.test(globalThis.location.pathname)) {
-      setSent(conversationId);
+    if (conversationId === sent && BLANK_PAGE.test(globalThis.location.pathname)) {
       nameConversationInUrl(conversationId);
     }
   };

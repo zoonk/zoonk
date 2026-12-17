@@ -107,6 +107,7 @@ export function BuddyClient({
     isOfAnotherGoal: pages.isOfAnotherGoal,
     read: conversations,
     readAt,
+    sending: conversation?.busy ? conversation.id : null,
   });
 
   useReportTabMissions({

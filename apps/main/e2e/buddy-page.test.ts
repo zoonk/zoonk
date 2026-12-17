@@ -369,7 +369,7 @@ test.describe("Buddy tab", () => {
     });
   });
 
-  test("a question that saves while the learner is on Today, its reply reaching Buddy after they return, leaves the next new conversation blank", async ({
+  test("a question still on its way when the learner leaves for Today and comes back leaves the next new conversation blank", async ({
     browser,
   }) => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
@@ -379,8 +379,8 @@ test.describe("Buddy tab", () => {
       });
 
       const { promise: sent, resolve: arrived } = Promise.withResolvers<null>();
-      const { promise: left, resolve: leave } = Promise.withResolvers<null>();
-      const { promise: back, resolve: comeBack } = Promise.withResolvers<null>();
+      const { promise: saved, resolve: save } = Promise.withResolvers<null>();
+      const { promise: replied, resolve: reply } = Promise.withResolvers<null>();
       let holdNext = true;
 
       await page.route("**/v1/goals/*/buddy/conversations/*/questions", async (route) => {
@@ -391,9 +391,9 @@ test.describe("Buddy tab", () => {
 
         holdNext = false;
         arrived(null);
-        await left;
+        await saved;
         const response = await route.fetch();
-        await back;
+        await replied;
         await route.fulfill({ response });
       });
 
@@ -407,6 +407,7 @@ test.describe("Buddy tab", () => {
       const conversation = page.getByRole("region", { name: "Conversation with Otto" });
       const composer = conversation.getByRole("textbox", { name: "Message Otto" });
       const tabs = page.getByRole("navigation", { name: "Learning tabs" });
+      const list = page.getByRole("complementary", { name: "Conversations" });
 
       await expectHydrated(composer);
       await composer.fill("Why is light a wave?");
@@ -417,24 +418,23 @@ test.describe("Buddy tab", () => {
 
       await expect(page).toHaveURL(/\/today$/u);
 
-      leave(null);
+      save(null);
 
       await expect.poll(countConversations).toBe(1);
 
       await tabs.getByRole("link", { name: /Otto/u }).click();
 
       await expect(page).toHaveURL(/\/buddy$/u);
+      await expect(conversation.getByText("Why is light a wave?")).toBeVisible();
 
-      comeBack(null);
+      await list.getByRole("link", { name: "New conversation" }).click();
 
-      await expect(conversation.getByText("Light spreads like a wave.")).toBeVisible();
-      await expect(page).toHaveURL(/\/buddy\/[0-9a-f-]{36}$/u);
+      await expect(page).toHaveURL(/\/buddy\/new$/u);
+      await expect(conversation.getByRole("article")).toHaveCount(0);
 
-      await page
-        .getByRole("complementary", { name: "Conversations" })
-        .getByRole("link", { name: "New conversation" })
-        .click();
+      reply(null);
 
+      await expect(list.getByRole("link", { name: /^Why is light a wave\?/u })).toBeVisible();
       await expect(page).toHaveURL(/\/buddy\/new$/u);
       await expect(conversation.getByText("Why is light a wave?")).toBeHidden();
       await expect(conversation.getByRole("article")).toHaveCount(0);
@@ -444,6 +444,10 @@ test.describe("Buddy tab", () => {
 
       await expect(conversation.getByText("Through measurement.")).toBeVisible();
       await expect.poll(countConversations).toBe(2);
+
+      await list.getByRole("link", { name: /^Why is light a wave\?/u }).click();
+
+      await expect(conversation.getByText("Light spreads like a wave.")).toBeVisible();
     });
   });
 
