@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
@@ -125,6 +126,12 @@ class StoryReminderTest {
             assertOnNextScreen(true)
             assertEquals(emptyList<String>(), reminders.turnedOnAt)
             assertEquals(1, reminders.claims)
+
+            // Answered, the week no longer asks: back on it, it's the week and Continue.
+            compose.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+            compose.waitForIdle()
+            compose.onAllNodesWithText(appString(R.string.story_reminder_title)).assertCountEquals(0)
+            compose.onAllNodesWithText(appString(R.string.ceremony_not_now)).assertCountEquals(0)
         }
     }
 

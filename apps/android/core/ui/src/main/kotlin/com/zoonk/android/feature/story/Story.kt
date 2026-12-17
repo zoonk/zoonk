@@ -271,11 +271,16 @@ fun Story(
 
         val isLast = position == last && !hasEnd
         val taken = accepted[beat.id] == true
+        // As on main, any answer ends the ask: "Not now" shows the week, and going back shows Continue.
         val ask =
             key(beat.id) {
                 val reminder = (beat as? StoryBeat.Week)?.reminder
                 val reminders = host.reminders
-                if (live && !taken && reminder != null && reminders != null) rememberReminderAsk(reminder, reminders) else null
+                if (live && beat.id !in accepted && reminder != null && reminders != null) {
+                    rememberReminderAsk(reminder, reminders)
+                } else {
+                    null
+                }
             }
         val choice = ask?.choice ?: key(beat.id) { beatChoice(beat, host, wearsGlasses = learnerBuddy != null) }?.takeUnless { taken }
 
