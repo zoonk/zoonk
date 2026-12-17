@@ -1499,10 +1499,14 @@
   letter-spacing: -0.015em;
   text-wrap: balance;
 
+  /* Japanese breaks by phrase, and balanced lines split the label's. */
+  &:lang(ja) {
+    text-wrap: pretty;
+  }
+
   & span {
     font-weight: 600;
     margin-right: 6px;
-    white-space: nowrap;
   }
 }
 
