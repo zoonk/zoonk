@@ -4,11 +4,11 @@
   "essay_about_lines": "00a705deb1e741b1806b0030d753ce389dad79e0d54efa939e17e7b59aa88294",
   "essay_about_time": "3f7cdbdd8aa1edb7154b46607f7872801816cca4468a11e4c1eb4918390295f2",
   "essay_after_feedback": "fc69c7a558ac3ac2904f5e429c4f10f4c2ccfcd6ea6b9bef5eef11c8f5e30ced",
+  "essay_answers_hint": "c46d23bac22a691018ac56b6aca177916324290a5bd6759e43dc956c90ab3c89",
   "essay_back_on": "ae0cb61e43b4c75f2f55421f211a7305f69831f7c00f2f025c2e40c81479d9e2",
   "essay_back_to_today": "b3b0eb33e2dd4632361c8470472fc970779938f9d86d8cc531f49748d98795e3",
   "essay_back_tomorrow": "e29d29439e9dcdafa20f43a96f21cb553dc95db488a84bd8d996c677611685c0",
   "essay_choose_groups": "72128a29c40fed06efd21780102d9dbbfa380e5b57167439d1a4d5aa46db7929",
-  "essay_comments": "ef5a861138bc1c3867d6147fb1a15eaaa6b1dc65e8232cbaec6e66f0c2dd28f1",
   "essay_conflict_body": "68a652dd8fb48f492e70c194b7c051ee733a4bc6db810dab3a24295f68eb5699",
   "essay_conflict_empty": "8820c363994b4cdafbfc314e8f16f2c3f5b2cc76cc8f0acebd45ef294f333b30",
   "essay_conflict_here": "e17a9ac1bf2952efb17bec887dc3a6e2770245bbfe3d48b80b535f42ee49e61c",
@@ -18,25 +18,24 @@
   "essay_conflict_use_other": "7e83cb47f0cf75e5c8bbb9ad9d428dd257bdf7220acfc5a170ad090c858dad25",
   "essay_content": "8263be9403f100530ef8cd02696cd953099ec8fbf6c0431d1e830623df1df7e2",
   "essay_continue": "e8daef277a2c623dfbe515043de060a8e6d57e2e505865afd1f1c51c445d7edb",
-  "essay_criteria": "b91073e0bbb64ceed3455febd76574e1cdd591b123a03b003df3c2a64eb55baa",
+  "essay_correction": "0d9bab657d2171545897db27ea11f1bc6453cfaeb92ae89627d91d14d564c282",
+  "essay_corrections": "86f0d8219cd3cab2be0aa70a59dcaf15a77405922313f609740380e859239657",
   "essay_criteria_complete": "5e6466eb9171bda29884715f9e9b60d6df57bce7d56999ad0bf1b89ac834c900",
-  "essay_criteria_from_notice": "e89844db733bfc401851843e34075facf669442dfde6733e8bc4d399d448f0ef",
-  "essay_criteria_from_notice_practice_key": "d868e06310b11bd78836af969ec10a46bfe8db585159b8b81e00c9d56fd2ddd4",
-  "essay_criteria_not_counted": "4124da7e96b4150a420c8ba1fa543463df2cf6fadd5dfa1984c730575213214e",
   "essay_depends_on_choice": "db08c708229b06843d25caa6da1d19f9eae84291dec0486703bb6da36fbd0306",
+  "essay_error_mark": "b899040ada0dc53588f12b4544bbb64fc5040bc62b95e5f314058a95f36f61a9",
   "essay_errors": "90e9359c206a39813d57947a027930b3b958f1dc8626b55f535e3dbfa673f933",
   "essay_estimated_score": "d14fe6ff10d9dca5ab0d738412977314bef1ba9c9c311145f2ca1df056cf1261",
   "essay_exercise_failed": "f6c8a91896c8b00b5e5fc3588ec6f988a6742e0a43ae5724f02ecb33897f0b7f",
   "essay_finish_failed": "94f74c6206b360bcf27709dfa5e848694ab00d4a2187ba6ae00d9210ccfb3e1f",
   "essay_first_draft": "638eb207b1354a68723be2a711defa71514434864ba8bcec52486a40b700948d",
   "essay_for_example": "7f24901ffaf4b6765b46a1b7ffe983b02de2f08913852eb457bce63831c150c3",
+  "essay_for_full_marks": "29b342d1f73aaa5cb5d16751d9138b059a4d435b36a0368e8edeaf64f6b28e2e",
   "essay_from_notice": "ecdb7b798ba08e90b6bc09794d50aa378822768006477d667735bdfa3acd1d68",
   "essay_from_notice_practice_key": "03a4dff036632f0c2fed3043779771d2b14fefa89bf48059f425918713d95ebd",
   "essay_full_marks": "112c522d90ff97a9071f396617a2e0bc2aa283237391a5016925d802cf289249",
   "essay_grade_answer": "3c30215393fd17874c98bc2add2937f6d200a9c681b7c1ab4dc986c377d70d25",
   "essay_grade_rewrite": "ae26ebedb86cf94aff5faa9c84fdc8769cb7a4ccea0a968c986523f8738e7c0c",
   "essay_graded_by_level": "0991ca701ffbf70de77467dc404c2f76e68975ca21d01cc1e7a327141b6b858c",
-  "essay_graded_by_level_why": "a2f1a33960c6c34db6de75b9c253da6e314b3b70b4839899822852e0b7402c72",
   "essay_graded_earlier_version": "4810bf0e37d283ff7a263411331592c89617f8f55ae7bd5c685c8ab7e2a6b9ea",
   "essay_grading": "fa64b5a0685a04c38fe86a2d8f62b6bc70e432b84e5803b476197de486e71c85",
   "essay_grading_criteria": "04bb422276d0be85e422b99f4d55eac6c9d3f3ba9c345cdbb70c943c129123af",
@@ -75,13 +74,13 @@
   "essay_question": "440643ca4b298269d485f9227384cdc99b5a0058abc24c90011d3f91003033cb",
   "essay_question_failed": "0eeb251b1a6d2b2168edb284ba4aa7e2a7b841fdac6579737b6196248883fcd4",
   "essay_question_number": "5f5cc0f9cef8cc6659111581361841dcf869363754bf23a874e7097388f9e13b",
+  "essay_question_options": "ddc68a346aaa5d967e884f76c48bc5d47e116cd353257e0235e2434eb8c01f4f",
   "essay_range": "2735c22bae5f43df9d952439254f13d76890a02cb88b7825e33c6732d108af9a",
   "essay_removed": "6dbaa1ddf7f8811e757b476dbbd64cf9560f2b8cdf862f8d1f6a59b5193ac01e",
   "essay_removed_detail": "34174a66230d73efbd0b19ed88278449055442e3104d4c9100cba51ce8aa6aa6",
   "essay_rewrite": "d92a26c1e802d6c40dd60d20b7a75a0d098d887c205a1b1759a4ae1ac79af133",
   "essay_rewrite_label": "a57f6fe58a17b126eb2e14bfbc572e2e378e807ac4b6fd0b4fdef4844fb22692",
   "essay_score_of": "08499b6e9f0a2c1c89ca684e34578b01f4ebe20bd5cd930dfd2c9e73bb4652cf",
-  "essay_see_comments": "8d95e16ecebd3f71f0aa76d19a2452d6ec139bec2d9b2df99b23158e5b6f5dd9",
   "essay_send_failed": "c1d407b7d41b148d3338d677ebbb45ebfa3b561a9eac05d976506636ee5d4eea",
   "essay_short_exercise": "6301cf2f6db2a1b2a332397d0273b41b85e4b376aef9a17a43926b6d71ea965e",
   "essay_short_text": "0e857b37d2475ca14fc6076620f753d83d66ccaf8e14811e6eff851f608b36c8",
@@ -111,7 +110,6 @@
   "essay_writing_question": "2e9fc5371ccc75414b8ec9b9b4c46dc4f908bf934a65cd109a88b7d96e825c4b",
   "essay_writing_question_detail": "d58a7effc430b58f16ca7fb78bbe486809201ae589d3dda4aa8d9528594ccbdf",
   "essay_written_answer": "d94f50563297769ad37570d532ba54bc1c43125f3b584230e3f064a5d67e880b",
-  "essay_you_wrote": "1545f0f64af1927dc4b773a397e83d6bd3f88a000914cfe751e71add3042d5bc",
   "essay_your_answer": "f194a0610576106b62d662d76f277f98f1549d388cf4f8ebd3333314bd26d055",
   "essay_your_text": "11731898b946902393937f83a704bfb635fa47e458de335ff688f94203398bd9",
   "essay_zero_blank_title": "fbb9ad2fbc74de05512c2c4fb782e781d7e43e61ed14bfe70de7547ffc99c0ee",
@@ -291,7 +289,6 @@
         <item quantity="many">%1$s de %2$d critérios cumpridos</item>
         <item quantity="other">%1$s de %2$d critérios cumpridos</item>
     </plurals>
-    <string name="essay_criteria">Critérios</string>
     <!-- A criterion of a written answer fully met. -->
     <string name="essay_level_complete">Completo</string>
     <!-- A criterion of a written answer mostly met. -->
@@ -300,18 +297,15 @@
     <string name="essay_level_partial">Parcial</string>
     <!-- A criterion of a written answer not met. -->
     <string name="essay_level_missing">Não atendido</string>
-    <string name="essay_criteria_from_notice">Critérios e pontuação do edital da prova.</string>
-    <string name="essay_criteria_from_notice_practice_key">Critérios e pontuação do edital da prova. O gabarito é nosso, para você praticar.</string>
-    <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->
-    <string name="essay_criteria_not_counted">não contabilizados</string>
-    <string name="essay_graded_by_level_why">Avaliado por nível. Ainda não há estimativa de pontuação disponível para esta resposta.</string>
-    <string name="essay_see_comments">Ver comentários</string>
-    <string name="essay_comments">Comentários</string>
     <string name="essay_your_text">Seu texto</string>
     <string name="essay_past_line">Depois da linha %1$d: os corretores param de ler aqui</string>
     <string name="essay_past_limit">Depois do limite: os corretores param de ler aqui</string>
-    <!-- Under a correction: what the learner wrote, then the kind of error, like "grammar". -->
-    <string name="essay_you_wrote">Você escreveu “%1$s” (%2$s)</string>
+    <string name="essay_corrections">Correções</string>
+    <string name="essay_correction">Você escreveu “%1$s”. Correção: “%2$s”</string>
+    <string name="essay_error_mark">, erro de idioma</string>
+    <string name="essay_for_full_marks">Para obter a pontuação máxima</string>
+    <string name="essay_answers_hint">Esse feedback fica salvo aqui. Escreva de novo quando quiser.</string>
+    <string name="essay_question_options">Opções da questão</string>
     <!-- On a written task the learner skipped, opened again from a link. -->
     <string name="essay_skipped">Você pulou esta tarefa.</string>
     <!-- [button] Leaves a finished written task for Today. -->

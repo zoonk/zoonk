@@ -36,7 +36,7 @@ msgstr "Sua resposta e a resposta certa"
 #: src/onboarding/steps/question-steps.tsx
 #: src/questions/numeric-answer-field.tsx
 #: src/questions/typed-answer-field.tsx
-#: src/writing/writing-points-header.tsx
+#: src/writing/writing-criteria.tsx
 #: src/writing/writing-write-screen.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"
@@ -327,6 +327,7 @@ msgstr "{days, plural, one {Falta cerca de # dia} other {Faltam cerca de # dias}
 #: src/syllabus/subject-write-bar.tsx
 #: src/today/today-action.tsx
 #: src/writing/writing-refused.tsx
+#: src/writing/writing-result-actions.tsx
 #: src/writing/writing-screen.tsx
 #: src/writing/writing-start.tsx
 msgctxt "acrOoz"
@@ -496,6 +497,7 @@ msgstr "Praticar"
 
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
+#: src/writing/writing-rewrite.tsx
 #: src/writing/writing-start.tsx
 msgctxt "8vWw5H"
 msgid "This needs a free account"
@@ -2646,6 +2648,7 @@ msgstr "{correct, plural, =0 {# de {total} objetivos} other {# de {total} objeti
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-result-essays.tsx
 #: src/onboarding/steps/placement-screens.tsx
+#: src/writing/writing-rewrite.tsx
 msgctxt "WWsHJW"
 msgid "That didn’t go through. Try again in a moment."
 msgstr "Não deu certo. Tente de novo daqui a pouco."
@@ -2858,6 +2861,7 @@ msgstr "Desafio concluído"
 #: src/mock/mock-review.tsx
 #: src/questions/choice-questions-run.tsx
 #: src/session/question-block/question-block.tsx
+#: src/writing/writing-feedback-menu.tsx
 msgctxt "xOcdty"
 msgid "Question options"
 msgstr "Opções da questão"
@@ -4124,7 +4128,7 @@ msgstr "Uma resposta errada desconta {share} do valor de uma certa"
 #: src/placement-test/placement-test-flow.tsx
 #: src/placement-test/placement-test-screens.tsx
 #: src/plan/plan-change-applied.tsx
-#: src/writing/writing-screen.tsx
+#: src/writing/writing-result-actions.tsx
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "Concluir"
@@ -9005,7 +9009,7 @@ msgstr "Adicionado ao seu material: {title}"
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/understood-material-row.ts
 #: src/research/request-material-box.tsx
-#: src/writing/writing-text.tsx
+#: src/writing/writing-closing-rows.tsx
 msgctxt "Uby0eW"
 msgid "Your text"
 msgstr "Seu texto"
@@ -9928,7 +9932,7 @@ msgid "Which exam?"
 msgstr "Qual prova?"
 
 #: src/onboarding/steps/reason-step.tsx
-#: src/writing/writing-next-step.tsx
+#: src/writing/writing-labels.ts
 msgctxt "HiVJjN"
 msgid "For example: {example}"
 msgstr "Por exemplo: {example}"
@@ -10245,6 +10249,7 @@ msgstr "Você começa aqui"
 
 #: src/placement-test/test-offer.tsx
 #: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-closing-rows.tsx
 msgctxt "5m07cc"
 msgid "Your answers"
 msgstr "Suas respostas"
@@ -12815,14 +12820,11 @@ msgstr "Apresentação e estrutura"
 
 #: src/syllabus/subject-written-score.tsx
 #: src/writing/writing-points-header.tsx
-#: src/writing/writing-text.tsx
 msgctxt "a7of83"
 msgid "Language errors"
 msgstr "Erros de linguagem"
 
 #: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-points-header.tsx
-#: src/writing/writing-text.tsx
 msgctxt "VXgrSB"
 msgid "{count, plural, one {# error} other {# errors}}"
 msgstr "{count, plural, one {# erro} other {# erros}}"
@@ -12833,14 +12835,14 @@ msgid "{count, plural, one {# line} other {# lines}}"
 msgstr "{count, plural, one {# linha} other {# linhas}}"
 
 #: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-points-header.tsx
+#: src/writing/writing-closing-rows.tsx
 msgctxt "gPyDLV"
 msgid "{count, plural, one {about # line} other {about # lines}}"
 msgstr "{count, plural, one {cerca de # linha} other {cerca de # linhas}}"
 
 #: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-closing-rows.tsx
 #: src/writing/writing-editor.tsx
-#: src/writing/writing-points-header.tsx
 msgctxt "sKcJTn"
 msgid "about {used} of {lines} lines"
 msgstr "cerca de {used} de {lines} linhas"
@@ -13265,6 +13267,18 @@ msgctxt "i9q-8z"
 msgid "Choose {groups}"
 msgstr "Escolher {groups}"
 
+#. [writing-prompt] The essay prompt.
+#: src/writing/writing-closing-rows.tsx
+#: src/writing/writing-write-screen.tsx
+msgctxt "kgOBET"
+msgid "Question"
+msgstr "Questão"
+
+#: src/writing/writing-closing-rows.tsx
+msgctxt "HMhKqo"
+msgid "This feedback is saved here. Write again any time."
+msgstr "Esse feedback fica salvo aqui. Escreva de novo quando quiser."
+
 #: src/writing/writing-conflict-dialog.tsx
 msgctxt "7O580c"
 msgid "This answer changed on another device"
@@ -13302,51 +13316,28 @@ msgctxt "qigA3g"
 msgid "Keep this one"
 msgstr "Manter esta versão"
 
-#: src/writing/writing-criteria.tsx
-msgctxt "nw1-I3"
-msgid "Graded by level. A points estimate isn’t available for this answer yet."
-msgstr "Avaliado por nível. Ainda não há estimativa de pontuação disponível para esta resposta."
+#. The heading over the language errors of a written answer, each shown with its correction.
+#: src/writing/writing-corrections.tsx
+msgctxt "vthFhQ"
+msgid "Corrections"
+msgstr "Correções"
+
+#. Read by screen readers for one correction of a written answer: what the learner wrote, then the corrected passage.
+#: src/writing/writing-corrections.tsx
+msgctxt "fDUDFU"
+msgid "You wrote “{quote}”. Correct: “{correction}”"
+msgstr "Você escreveu “{quote}”. Correção: “{correction}”"
 
 #: src/writing/writing-criteria.tsx
-msgctxt "JrF1rx"
-msgid "Criteria and points from the exam notice."
-msgstr "Critérios e pontuação do edital da prova."
+msgctxt "1w1sUa"
+msgid "For full marks"
+msgstr "Para obter a pontuação máxima"
 
 #: src/writing/writing-criteria.tsx
-msgctxt "dMVJUV"
-msgid "Criteria and points from the exam notice. The answer key is ours, for practice."
-msgstr "Critérios e pontuação do edital da prova. O gabarito é nosso, para você praticar."
-
-#: src/writing/writing-criteria.tsx
-msgctxt "LLXwbj"
-msgid "{score} of {max}"
-msgstr "{score} de {max}"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "xZdNA0"
-msgid "Criteria"
-msgstr "Critérios"
-
-#. Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score.
-#: src/writing/writing-criteria.tsx
-msgctxt "xJqhPm"
-msgid "not counted"
-msgstr "não contabilizados"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "H9233U"
-msgid "Score by criterion"
-msgstr "Pontuação por critério"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "vtwv7b"
-msgid "See comments"
-msgstr "Ver comentários"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "wCgTu5"
-msgid "Comments"
-msgstr "Comentários"
+#: src/writing/writing-question.tsx
+msgctxt "gsRERV"
+msgid "Grading criteria"
+msgstr "Critérios de correção"
 
 #: src/writing/writing-editor.tsx
 msgctxt "a2NxUG"
@@ -13458,6 +13449,7 @@ msgid "Nothing left to work on"
 msgstr "Nada mais para melhorar"
 
 #: src/writing/writing-next-step.tsx
+#: src/writing/writing-result.tsx
 msgctxt "xpK1rU"
 msgid "Every criterion is complete."
 msgstr "Todos os critérios foram atendidos."
@@ -13496,11 +13488,6 @@ msgstr "Como os {points} pontos são distribuídos"
 msgctxt "GHkFy1"
 msgid "What the answer is judged on"
 msgstr "O que é avaliado na resposta"
-
-#: src/writing/writing-question.tsx
-msgctxt "gsRERV"
-msgid "Grading criteria"
-msgstr "Critérios de correção"
 
 #: src/writing/writing-question.tsx
 msgctxt "guQrMp"
@@ -13588,15 +13575,20 @@ msgctxt "8Fj-Q0"
 msgid "Still to work on: {criteria}"
 msgstr "Ainda falta trabalhar em: {criteria}"
 
-#: src/writing/writing-screen.tsx
+#: src/writing/writing-rewrite.tsx
 msgctxt "scAuEr"
 msgid "Rewrite"
 msgstr "Reescrever"
 
-#: src/writing/writing-screen.tsx
+#: src/writing/writing-rewrite.tsx
 msgctxt "xaWNqy"
 msgid "This grade is for the version you sent first. Your changes are kept for your rewrite."
 msgstr "Esta pontuação é da primeira versão que você enviou. Suas alterações foram mantidas para você reescrever."
+
+#: src/writing/writing-scored-name.tsx
+msgctxt "LLXwbj"
+msgid "{score} of {max}"
+msgstr "{score} de {max}"
 
 #: src/writing/writing-start.tsx
 msgctxt "G5pOId"
@@ -13662,18 +13654,6 @@ msgstr "Depois do limite: os corretores param de ler aqui"
 msgctxt "agrPL7"
 msgid ", language error"
 msgstr ", erro de idioma"
-
-#. Under a correction: what the learner wrote, then the kind of error, like "grammar".
-#: src/writing/writing-text.tsx
-msgctxt "9GNJHe"
-msgid "You wrote “{quote}” ({kind})"
-msgstr "Você escreveu “{quote}” ({kind})"
-
-#. [writing-prompt] The essay prompt.
-#: src/writing/writing-write-screen.tsx
-msgctxt "kgOBET"
-msgid "Question"
-msgstr "Questão"
 
 #: src/writing/writing-write-screen.tsx
 msgctxt "xNSBn4"

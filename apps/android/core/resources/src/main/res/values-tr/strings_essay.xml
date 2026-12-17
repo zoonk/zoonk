@@ -4,11 +4,11 @@
   "essay_about_lines": "8edec77f5f39ea75b1ef978232aa23a63fba4b0c926a5d0404d77ae615fe6ca3",
   "essay_about_time": "4d5640138d24ea2644e9008e2e0eb51322e2479a724d1025fd3656bfc8216375",
   "essay_after_feedback": "63db73daa8a77034b8be60b3a9be238349bc2f8f8cf8508167775af72a9b1643",
+  "essay_answers_hint": "2eaa36c3059c6a3decc70bcedbf62f8970a7e88b9e86ed5622762c43296e5fcf",
   "essay_back_on": "8a42f07b12c5ea59c1aadf3b6220c94bf2dac32879f4b268161b21a856f511c0",
   "essay_back_to_today": "05f5e7bdec9461e9f938b1353d2e978f2fe18411197f2c935193e53546bc5295",
   "essay_back_tomorrow": "a9ffec964e4d5d0b797aca4098f424cf93e98fc69d9440423e9f7340645106d2",
   "essay_choose_groups": "27e0cd1603d412c3a5ff7f817535c10558e62df268955b63cddb27e8a30307a0",
-  "essay_comments": "1394af1e5f1737669eddc1ab456a70f42aeb36e830fb434b07f23a0d186c8520",
   "essay_conflict_body": "7b6bd51fb8542e87c2f02f0f0acf6d08f594f0613220907ae1d156054e8de799",
   "essay_conflict_empty": "92f3f9ef51944d62b0a3e99734fd5d2137c1022d5aa976c45068f635e7592246",
   "essay_conflict_here": "b2b4f253beb25c83ed92dd1dc61a8064a151dc67599d729656a1cf12d8f42e12",
@@ -18,25 +18,24 @@
   "essay_conflict_use_other": "65d6d14e46f069f7eda9c5abb1bd647987539736ce8412e6fe20743cb4c62cbd",
   "essay_content": "055be29bcb468580aafa60eed4f5f90b848d0b21f9d60cd823142112f7fc5bc9",
   "essay_continue": "6a76dcccde5ac512f7a307ec89816de0459c5d57798ac9ca30714c76a995f6fb",
-  "essay_criteria": "3fdd0ed672219a39a6535443cc48396ff325ad49fce5f6b4493c859baee941fd",
+  "essay_correction": "7d7dc1c9fa597e7ad55efc8a016bb95b76c9faa8b46f6810dc53890a0292ebee",
+  "essay_corrections": "1119a465054def1b3bcf17f620b7182fb7c326d072686f3f7cc2d346cfc55f7c",
   "essay_criteria_complete": "729aec5dd2ec710354781feaed711863d23f0dec22273717f37440ff99aad76a",
-  "essay_criteria_from_notice": "7621a90b8a38c93a2175f71d67de27591d54de7079dd2a565faa33e1fe446996",
-  "essay_criteria_from_notice_practice_key": "cfbda53f0a502cd11b6c516e8904619cf339395766370dd514e5b25c1aba7ac9",
-  "essay_criteria_not_counted": "cb6b3b6463e7dfde46b18e00478a7028eb004b778fbeab69548e856d850e980c",
   "essay_depends_on_choice": "84c300d375921846b94dfe8dc99c2a07cf446ecc747bfe0d53cc9c38f9ce1708",
+  "essay_error_mark": "1467216d04e911516a0749fc27589caff60c294972f8276c0a21a1779e4e65b5",
   "essay_errors": "db2b3d5b913c84be1f72a9bcaadddc21fb5df17dd3bad151424a936d14005ba1",
   "essay_estimated_score": "df6e8ffac3e4cff9fed23a3f5521571ab390623ff8079b1866fa0a27a0ff59c4",
   "essay_exercise_failed": "c3d08f5b4fe6bd2fcb2bd8a08b300e0323dd566b7f4797a7da74fa5a1b57fa63",
   "essay_finish_failed": "7be4228f06e11ef8a3e65351c1233ba3830fa02d739b3f506c6fc6b367a2632c",
   "essay_first_draft": "3d2b41a378cf595bb841a04a125ee88461c1b52a873f4f668cee55b4516e41d4",
   "essay_for_example": "b3007d40b9b8f212c6b5be304a780696bb16afa60ae61b3d1e05b7727957ef2c",
+  "essay_for_full_marks": "a6315014dc4ac0397ca528a947db191d81844d0acfd4d044db8596462959eda0",
   "essay_from_notice": "d91830f5dc57ba4133cfd1012444b7a86b15443c1c05b2edb0ed3783645f79ce",
   "essay_from_notice_practice_key": "7e8b81964258810e72f712886e5e37249d47ad2309e0a970f38f614ba2110858",
   "essay_full_marks": "588e53ad5f8444a52ca9161c8a1bc2f6e042e47c82ec95535b08468d50693270",
   "essay_grade_answer": "e13d441d3383db54aa20b29006a2cdfd54d4d2bff3e8e747523c9a528d707507",
   "essay_grade_rewrite": "6af0b6c5238938d5c34b441204efbd0f958ec7f04b28145248529f7735bcdd3c",
   "essay_graded_by_level": "ef22855ac2c6769ac635a987a33380487114cda238a3d813795aa29d1434b405",
-  "essay_graded_by_level_why": "f55eb66a1c2e6c1239fcd81d00eaad068ae103aa4ca26f198520ec2fe8af1425",
   "essay_graded_earlier_version": "85db086b5117ca9f5b8d8c69a007389f0121875fa41e64398aca4836bfbda124",
   "essay_grading": "2a5008f10aec6ddec33e511d64b993df83f63f44e7faf1c29096c5cad024acff",
   "essay_grading_criteria": "07b828e51872254c103965d36c92cc26123ab98e244bae32e3e708b97886e790",
@@ -75,13 +74,13 @@
   "essay_question": "c40b83ce9aac596431fc408e907c7d8e46d21446c5b54750d35e80e5cb2ef04d",
   "essay_question_failed": "121bdaa834010c7abe934c839b0af5adf253cee9fb996e57edcde9c414eff13b",
   "essay_question_number": "d2a8dd6c81285cdcab3c955baf00f13ab30f85c9f54cd17859e331bfe97d7b18",
+  "essay_question_options": "c770d4b4b0a623188b48cf6d1290462d9a92cecaa631dd2c3f44b7d58aabf554",
   "essay_range": "e405aae6d0e4072c923e2c667c490efbadb845eaa9fac3f3658778ffbf9d4409",
   "essay_removed": "cd7c82272cda97d7452f84f62eddd7d74263996f1046cdd9945ad660b6217152",
   "essay_removed_detail": "19231109f0237f2d913dce8931b592154a64b91adf7c525111d3863ea8f79202",
   "essay_rewrite": "111ad1d3e5c6f4bec49e56c1c51c1839203444bf4e3ed840cff21058b010bb05",
   "essay_rewrite_label": "ff673351308f9a35eb87f9c66e6556f27e9cbee058719c874dea5618955e2b4e",
   "essay_score_of": "10e1a7291d55820f75166b665966d983fbce501d1078d94ebcd6f28536c9b0b0",
-  "essay_see_comments": "21b1a1d0e3ef9265d2f00f5331234d78e983549ffdb94fc037bf3a8d393aad70",
   "essay_send_failed": "7e202ed03ca4d22083692b8169c1769c7e64445d2bace7d7ce52fb155cf6d9c8",
   "essay_short_exercise": "29e5157a52bd62f2879e664ea0d616eaf469823076699493c3c7fad34e41e5d9",
   "essay_short_text": "291deee197099c721350af8a263c39f589ce9d24540cd144503a2d71234893cb",
@@ -111,7 +110,6 @@
   "essay_writing_question": "bc7212147765f40d23730500fdb5eb56280c94385a667ac116a436ae885d2299",
   "essay_writing_question_detail": "7430e7c8fbecd4fe2d7489b4b7fa1df04a16741ab86141ce712f2a480e61933f",
   "essay_written_answer": "eef3f21c595c19161cc004eebd930e456706da138f87cad11b587588080dd2f8",
-  "essay_you_wrote": "a3a69f95ece8ad4fc11f489c81e51a62bd93b51a206c8374c4af98ace63e3708",
   "essay_your_answer": "e186183a2b983253026ecfcc29923515a92a825f9a57eca5b904db3378f9926c",
   "essay_your_text": "1532e26279ab1e47fd3f346ab6a65db6c7dc9b2a2c69cf880a6d42ecd4caa4b0",
   "essay_zero_blank_title": "c166fd3e34741ad062c9e796d6fa41cf1123380bb63df4a6ed5e31df33bfe837",
@@ -281,7 +279,6 @@
         <item quantity="one">%1$s / %2$d ölçüt tamamlandı</item>
         <item quantity="other">%1$s / %2$d ölçüt tamamlandı</item>
     </plurals>
-    <string name="essay_criteria">Ölçütler</string>
     <!-- A criterion of a written answer fully met. -->
     <string name="essay_level_complete">Tamamlandı</string>
     <!-- A criterion of a written answer mostly met. -->
@@ -290,18 +287,15 @@
     <string name="essay_level_partial">Kısmen</string>
     <!-- A criterion of a written answer not met. -->
     <string name="essay_level_missing">Eksik</string>
-    <string name="essay_criteria_from_notice">Sınav ilanındaki ölçütler ve puanlar.</string>
-    <string name="essay_criteria_from_notice_practice_key">Sınav ilanındaki ölçütler ve puanlar. Cevap anahtarı bize ait, pratik yapman için hazırlandı.</string>
-    <!-- Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score. -->
-    <string name="essay_criteria_not_counted">Puana dahil değil</string>
-    <string name="essay_graded_by_level_why">Düzeye göre değerlendirildi. Bu cevap için henüz puan tahmini yapılamıyor.</string>
-    <string name="essay_see_comments">Yorumları gör</string>
-    <string name="essay_comments">Yorumlar</string>
     <string name="essay_your_text">Metnin</string>
     <string name="essay_past_line">%1$d satır geçildikten sonra değerlendirenler okumayı bırakır</string>
     <string name="essay_past_limit">Sınırdan sonrası: değerlendirenler okumayı bırakır</string>
-    <!-- Under a correction: what the learner wrote, then the kind of error, like "grammar". -->
-    <string name="essay_you_wrote">“%1$s” yazdın (%2$s)</string>
+    <string name="essay_corrections">Düzeltmeler</string>
+    <string name="essay_correction">“%1$s” yazdın. Doğrusu: “%2$s”</string>
+    <string name="essay_error_mark">, dil hatası</string>
+    <string name="essay_for_full_marks">Tam puan için</string>
+    <string name="essay_answers_hint">Bu geri bildirim burada kayıtlı. İstediğin zaman yeniden yazabilirsin.</string>
+    <string name="essay_question_options">Soru seçenekleri</string>
     <!-- On a written task the learner skipped, opened again from a link. -->
     <string name="essay_skipped">Bu görevi atladın.</string>
     <!-- [button] Leaves a finished written task for Today. -->

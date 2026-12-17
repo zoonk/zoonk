@@ -36,7 +36,7 @@ msgstr "回答と正解"
 #: src/onboarding/steps/question-steps.tsx
 #: src/questions/numeric-answer-field.tsx
 #: src/questions/typed-answer-field.tsx
-#: src/writing/writing-points-header.tsx
+#: src/writing/writing-criteria.tsx
 #: src/writing/writing-write-screen.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"
@@ -327,6 +327,7 @@ msgstr "{days, plural, other {あと約#日}}"
 #: src/syllabus/subject-write-bar.tsx
 #: src/today/today-action.tsx
 #: src/writing/writing-refused.tsx
+#: src/writing/writing-result-actions.tsx
 #: src/writing/writing-screen.tsx
 #: src/writing/writing-start.tsx
 msgctxt "acrOoz"
@@ -496,6 +497,7 @@ msgstr "練習する"
 
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
+#: src/writing/writing-rewrite.tsx
 #: src/writing/writing-start.tsx
 msgctxt "8vWw5H"
 msgid "This needs a free account"
@@ -2646,6 +2648,7 @@ msgstr "{correct, plural, =0 {達成した目標は#個（全{total}個）} othe
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-result-essays.tsx
 #: src/onboarding/steps/placement-screens.tsx
+#: src/writing/writing-rewrite.tsx
 msgctxt "WWsHJW"
 msgid "That didn’t go through. Try again in a moment."
 msgstr "うまくいきませんでした。少し待ってからもう一度試してください。"
@@ -2858,6 +2861,7 @@ msgstr "チャレンジ完了"
 #: src/mock/mock-review.tsx
 #: src/questions/choice-questions-run.tsx
 #: src/session/question-block/question-block.tsx
+#: src/writing/writing-feedback-menu.tsx
 msgctxt "xOcdty"
 msgid "Question options"
 msgstr "問題のメニュー"
@@ -4124,7 +4128,7 @@ msgstr "1問間違えると、正解1問分のスコアの{share}が引かれま
 #: src/placement-test/placement-test-flow.tsx
 #: src/placement-test/placement-test-screens.tsx
 #: src/plan/plan-change-applied.tsx
-#: src/writing/writing-screen.tsx
+#: src/writing/writing-result-actions.tsx
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "完了"
@@ -9005,7 +9009,7 @@ msgstr "資料に追加しました：{title}"
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/understood-material-row.ts
 #: src/research/request-material-box.tsx
-#: src/writing/writing-text.tsx
+#: src/writing/writing-closing-rows.tsx
 msgctxt "Uby0eW"
 msgid "Your text"
 msgstr "テキスト"
@@ -9928,7 +9932,7 @@ msgid "Which exam?"
 msgstr "どの試験ですか？"
 
 #: src/onboarding/steps/reason-step.tsx
-#: src/writing/writing-next-step.tsx
+#: src/writing/writing-labels.ts
 msgctxt "HiVJjN"
 msgid "For example: {example}"
 msgstr "例：{example}"
@@ -10245,6 +10249,7 @@ msgstr "ここからスタート"
 
 #: src/placement-test/test-offer.tsx
 #: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-closing-rows.tsx
 msgctxt "5m07cc"
 msgid "Your answers"
 msgstr "解答一覧"
@@ -12815,14 +12820,11 @@ msgstr "表現と構成"
 
 #: src/syllabus/subject-written-score.tsx
 #: src/writing/writing-points-header.tsx
-#: src/writing/writing-text.tsx
 msgctxt "a7of83"
 msgid "Language errors"
 msgstr "言語の誤り"
 
 #: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-points-header.tsx
-#: src/writing/writing-text.tsx
 msgctxt "VXgrSB"
 msgid "{count, plural, one {# error} other {# errors}}"
 msgstr "{count, plural, other {#件の誤り}}"
@@ -12833,14 +12835,14 @@ msgid "{count, plural, one {# line} other {# lines}}"
 msgstr "{count, plural, other {#行}}"
 
 #: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-points-header.tsx
+#: src/writing/writing-closing-rows.tsx
 msgctxt "gPyDLV"
 msgid "{count, plural, one {about # line} other {about # lines}}"
 msgstr "{count, plural, other {約#行}}"
 
 #: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-closing-rows.tsx
 #: src/writing/writing-editor.tsx
-#: src/writing/writing-points-header.tsx
 msgctxt "sKcJTn"
 msgid "about {used} of {lines} lines"
 msgstr "全{lines}行のうち約{used}行"
@@ -13265,6 +13267,18 @@ msgctxt "i9q-8z"
 msgid "Choose {groups}"
 msgstr "{groups}を選ぶ"
 
+#. [writing-prompt] The essay prompt.
+#: src/writing/writing-closing-rows.tsx
+#: src/writing/writing-write-screen.tsx
+msgctxt "kgOBET"
+msgid "Question"
+msgstr "問題"
+
+#: src/writing/writing-closing-rows.tsx
+msgctxt "HMhKqo"
+msgid "This feedback is saved here. Write again any time."
+msgstr "フィードバックはここに保存されます。いつでももう一度書けます。"
+
 #: src/writing/writing-conflict-dialog.tsx
 msgctxt "7O580c"
 msgid "This answer changed on another device"
@@ -13302,51 +13316,28 @@ msgctxt "qigA3g"
 msgid "Keep this one"
 msgstr "この内容を残す"
 
-#: src/writing/writing-criteria.tsx
-msgctxt "nw1-I3"
-msgid "Graded by level. A points estimate isn’t available for this answer yet."
-msgstr "レベル別に評価されています。この回答のポイントはまだ推定できません。"
+#. The heading over the language errors of a written answer, each shown with its correction.
+#: src/writing/writing-corrections.tsx
+msgctxt "vthFhQ"
+msgid "Corrections"
+msgstr "添削"
+
+#. Read by screen readers for one correction of a written answer: what the learner wrote, then the corrected passage.
+#: src/writing/writing-corrections.tsx
+msgctxt "fDUDFU"
+msgid "You wrote “{quote}”. Correct: “{correction}”"
+msgstr "「{quote}」と書きました。正しくは「{correction}」です"
 
 #: src/writing/writing-criteria.tsx
-msgctxt "JrF1rx"
-msgid "Criteria and points from the exam notice."
-msgstr "採点基準と配点は試験要項に記載されています。"
+msgctxt "1w1sUa"
+msgid "For full marks"
+msgstr "満点を取るには"
 
 #: src/writing/writing-criteria.tsx
-msgctxt "dMVJUV"
-msgid "Criteria and points from the exam notice. The answer key is ours, for practice."
-msgstr "採点基準と配点は試験要項に記載されています。解答例は練習用にこちらで用意しています。"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "LLXwbj"
-msgid "{score} of {max}"
-msgstr "{score}/{max}"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "xZdNA0"
-msgid "Criteria"
+#: src/writing/writing-question.tsx
+msgctxt "gsRERV"
+msgid "Grading criteria"
 msgstr "採点基準"
-
-#. Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score.
-#: src/writing/writing-criteria.tsx
-msgctxt "xJqhPm"
-msgid "not counted"
-msgstr "スコアに含まれません"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "H9233U"
-msgid "Score by criterion"
-msgstr "評価項目ごとのスコア"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "vtwv7b"
-msgid "See comments"
-msgstr "コメントを見る"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "wCgTu5"
-msgid "Comments"
-msgstr "コメント"
 
 #: src/writing/writing-editor.tsx
 msgctxt "a2NxUG"
@@ -13458,6 +13449,7 @@ msgid "Nothing left to work on"
 msgstr "直すところはありません"
 
 #: src/writing/writing-next-step.tsx
+#: src/writing/writing-result.tsx
 msgctxt "xpK1rU"
 msgid "Every criterion is complete."
 msgstr "すべての基準を満たしています。"
@@ -13496,11 +13488,6 @@ msgstr "{points}点の配点内訳"
 msgctxt "GHkFy1"
 msgid "What the answer is judged on"
 msgstr "答案の評価基準"
-
-#: src/writing/writing-question.tsx
-msgctxt "gsRERV"
-msgid "Grading criteria"
-msgstr "採点基準"
 
 #: src/writing/writing-question.tsx
 msgctxt "guQrMp"
@@ -13588,15 +13575,20 @@ msgctxt "8Fj-Q0"
 msgid "Still to work on: {criteria}"
 msgstr "引き続き取り組む項目：{criteria}"
 
-#: src/writing/writing-screen.tsx
+#: src/writing/writing-rewrite.tsx
 msgctxt "scAuEr"
 msgid "Rewrite"
 msgstr "書き直す"
 
-#: src/writing/writing-screen.tsx
+#: src/writing/writing-rewrite.tsx
 msgctxt "xaWNqy"
 msgid "This grade is for the version you sent first. Your changes are kept for your rewrite."
 msgstr "この採点結果は最初に送信した答案に対するものです。書き直し用に変更内容は保存されています。"
+
+#: src/writing/writing-scored-name.tsx
+msgctxt "LLXwbj"
+msgid "{score} of {max}"
+msgstr "{score}/{max}"
 
 #: src/writing/writing-start.tsx
 msgctxt "G5pOId"
@@ -13662,18 +13654,6 @@ msgstr "上限を超えた部分は採点者は読みません"
 msgctxt "agrPL7"
 msgid ", language error"
 msgstr "、言語の誤り"
-
-#. Under a correction: what the learner wrote, then the kind of error, like "grammar".
-#: src/writing/writing-text.tsx
-msgctxt "9GNJHe"
-msgid "You wrote “{quote}” ({kind})"
-msgstr "「{quote}」と書いています（{kind}）"
-
-#. [writing-prompt] The essay prompt.
-#: src/writing/writing-write-screen.tsx
-msgctxt "kgOBET"
-msgid "Question"
-msgstr "問題"
 
 #: src/writing/writing-write-screen.tsx
 msgctxt "xNSBn4"

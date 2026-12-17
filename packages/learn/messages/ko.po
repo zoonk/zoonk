@@ -36,7 +36,7 @@ msgstr "내 답과 정답"
 #: src/onboarding/steps/question-steps.tsx
 #: src/questions/numeric-answer-field.tsx
 #: src/questions/typed-answer-field.tsx
-#: src/writing/writing-points-header.tsx
+#: src/writing/writing-criteria.tsx
 #: src/writing/writing-write-screen.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"
@@ -327,6 +327,7 @@ msgstr "{days, plural, other {약 #일 남았어요}}"
 #: src/syllabus/subject-write-bar.tsx
 #: src/today/today-action.tsx
 #: src/writing/writing-refused.tsx
+#: src/writing/writing-result-actions.tsx
 #: src/writing/writing-screen.tsx
 #: src/writing/writing-start.tsx
 msgctxt "acrOoz"
@@ -496,6 +497,7 @@ msgstr "연습하기"
 
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
+#: src/writing/writing-rewrite.tsx
 #: src/writing/writing-start.tsx
 msgctxt "8vWw5H"
 msgid "This needs a free account"
@@ -2646,6 +2648,7 @@ msgstr "{correct, plural, =0 {달성한 목표 #개 (전체 {total}개)} other {
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-result-essays.tsx
 #: src/onboarding/steps/placement-screens.tsx
+#: src/writing/writing-rewrite.tsx
 msgctxt "WWsHJW"
 msgid "That didn’t go through. Try again in a moment."
 msgstr "처리하지 못했어요. 잠시 후에 다시 시도해 보세요."
@@ -2858,6 +2861,7 @@ msgstr "챌린지 완료"
 #: src/mock/mock-review.tsx
 #: src/questions/choice-questions-run.tsx
 #: src/session/question-block/question-block.tsx
+#: src/writing/writing-feedback-menu.tsx
 msgctxt "xOcdty"
 msgid "Question options"
 msgstr "문제 옵션"
@@ -4124,7 +4128,7 @@ msgstr "오답 하나당 정답 점수의 {share}만큼 감점돼요"
 #: src/placement-test/placement-test-flow.tsx
 #: src/placement-test/placement-test-screens.tsx
 #: src/plan/plan-change-applied.tsx
-#: src/writing/writing-screen.tsx
+#: src/writing/writing-result-actions.tsx
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "완료"
@@ -9005,7 +9009,7 @@ msgstr "자료에 추가했어요: {title}"
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/understood-material-row.ts
 #: src/research/request-material-box.tsx
-#: src/writing/writing-text.tsx
+#: src/writing/writing-closing-rows.tsx
 msgctxt "Uby0eW"
 msgid "Your text"
 msgstr "내 글"
@@ -9928,7 +9932,7 @@ msgid "Which exam?"
 msgstr "어떤 시험인가요?"
 
 #: src/onboarding/steps/reason-step.tsx
-#: src/writing/writing-next-step.tsx
+#: src/writing/writing-labels.ts
 msgctxt "HiVJjN"
 msgid "For example: {example}"
 msgstr "예: {example}"
@@ -10245,6 +10249,7 @@ msgstr "여기서 시작해요"
 
 #: src/placement-test/test-offer.tsx
 #: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-closing-rows.tsx
 msgctxt "5m07cc"
 msgid "Your answers"
 msgstr "내 답변"
@@ -12815,14 +12820,11 @@ msgstr "표현 및 구성"
 
 #: src/syllabus/subject-written-score.tsx
 #: src/writing/writing-points-header.tsx
-#: src/writing/writing-text.tsx
 msgctxt "a7of83"
 msgid "Language errors"
 msgstr "언어 오류"
 
 #: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-points-header.tsx
-#: src/writing/writing-text.tsx
 msgctxt "VXgrSB"
 msgid "{count, plural, one {# error} other {# errors}}"
 msgstr "{count, plural, other {오류 #개}}"
@@ -12833,14 +12835,14 @@ msgid "{count, plural, one {# line} other {# lines}}"
 msgstr "{count, plural, other {#줄}}"
 
 #: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-points-header.tsx
+#: src/writing/writing-closing-rows.tsx
 msgctxt "gPyDLV"
 msgid "{count, plural, one {about # line} other {about # lines}}"
 msgstr "{count, plural, other {약 #줄}}"
 
 #: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-closing-rows.tsx
 #: src/writing/writing-editor.tsx
-#: src/writing/writing-points-header.tsx
 msgctxt "sKcJTn"
 msgid "about {used} of {lines} lines"
 msgstr "전체 {lines}줄 중 약 {used}줄"
@@ -13265,6 +13267,18 @@ msgctxt "i9q-8z"
 msgid "Choose {groups}"
 msgstr "{groups} 선택"
 
+#. [writing-prompt] The essay prompt.
+#: src/writing/writing-closing-rows.tsx
+#: src/writing/writing-write-screen.tsx
+msgctxt "kgOBET"
+msgid "Question"
+msgstr "문제"
+
+#: src/writing/writing-closing-rows.tsx
+msgctxt "HMhKqo"
+msgid "This feedback is saved here. Write again any time."
+msgstr "이 피드백은 여기에 저장돼요. 언제든 다시 작성해 보세요."
+
 #: src/writing/writing-conflict-dialog.tsx
 msgctxt "7O580c"
 msgid "This answer changed on another device"
@@ -13302,51 +13316,28 @@ msgctxt "qigA3g"
 msgid "Keep this one"
 msgstr "이 버전 유지"
 
-#: src/writing/writing-criteria.tsx
-msgctxt "nw1-I3"
-msgid "Graded by level. A points estimate isn’t available for this answer yet."
-msgstr "등급으로 채점했어요. 이 답변의 점수 예상치는 아직 제공되지 않아요."
+#. The heading over the language errors of a written answer, each shown with its correction.
+#: src/writing/writing-corrections.tsx
+msgctxt "vthFhQ"
+msgid "Corrections"
+msgstr "교정"
+
+#. Read by screen readers for one correction of a written answer: what the learner wrote, then the corrected passage.
+#: src/writing/writing-corrections.tsx
+msgctxt "fDUDFU"
+msgid "You wrote “{quote}”. Correct: “{correction}”"
+msgstr "작성한 내용: “{quote}”. 수정: “{correction}”"
 
 #: src/writing/writing-criteria.tsx
-msgctxt "JrF1rx"
-msgid "Criteria and points from the exam notice."
-msgstr "시험 공고에 나온 채점 기준과 배점이에요."
+msgctxt "1w1sUa"
+msgid "For full marks"
+msgstr "만점을 받으려면"
 
 #: src/writing/writing-criteria.tsx
-msgctxt "dMVJUV"
-msgid "Criteria and points from the exam notice. The answer key is ours, for practice."
-msgstr "시험 공고에 나온 채점 기준과 배점이에요. 답안 기준은 연습용으로 저희가 만들었어요."
-
-#: src/writing/writing-criteria.tsx
-msgctxt "LLXwbj"
-msgid "{score} of {max}"
-msgstr "{score}/{max}"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "xZdNA0"
-msgid "Criteria"
+#: src/writing/writing-question.tsx
+msgctxt "gsRERV"
+msgid "Grading criteria"
 msgstr "채점 기준"
-
-#. Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score.
-#: src/writing/writing-criteria.tsx
-msgctxt "xJqhPm"
-msgid "not counted"
-msgstr "점수에 반영되지 않음"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "H9233U"
-msgid "Score by criterion"
-msgstr "평가 기준별 점수"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "vtwv7b"
-msgid "See comments"
-msgstr "평가 의견 보기"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "wCgTu5"
-msgid "Comments"
-msgstr "평가 의견"
 
 #: src/writing/writing-editor.tsx
 msgctxt "a2NxUG"
@@ -13458,6 +13449,7 @@ msgid "Nothing left to work on"
 msgstr "더 다듬을 부분이 없어요"
 
 #: src/writing/writing-next-step.tsx
+#: src/writing/writing-result.tsx
 msgctxt "xpK1rU"
 msgid "Every criterion is complete."
 msgstr "모든 기준을 충족했어요."
@@ -13496,11 +13488,6 @@ msgstr "{points}점 배점 기준"
 msgctxt "GHkFy1"
 msgid "What the answer is judged on"
 msgstr "답안을 평가하는 기준"
-
-#: src/writing/writing-question.tsx
-msgctxt "gsRERV"
-msgid "Grading criteria"
-msgstr "채점 기준"
 
 #: src/writing/writing-question.tsx
 msgctxt "guQrMp"
@@ -13588,15 +13575,20 @@ msgctxt "8Fj-Q0"
 msgid "Still to work on: {criteria}"
 msgstr "아직 고칠 점: {criteria}"
 
-#: src/writing/writing-screen.tsx
+#: src/writing/writing-rewrite.tsx
 msgctxt "scAuEr"
 msgid "Rewrite"
 msgstr "고쳐 쓰기"
 
-#: src/writing/writing-screen.tsx
+#: src/writing/writing-rewrite.tsx
 msgctxt "xaWNqy"
 msgid "This grade is for the version you sent first. Your changes are kept for your rewrite."
 msgstr "이 점수는 처음 제출한 답안에 대한 점수예요. 수정한 내용은 다시 작성할 답안에 남아 있어요."
+
+#: src/writing/writing-scored-name.tsx
+msgctxt "LLXwbj"
+msgid "{score} of {max}"
+msgstr "{score}/{max}"
 
 #: src/writing/writing-start.tsx
 msgctxt "G5pOId"
@@ -13662,18 +13654,6 @@ msgstr "분량 제한 이후: 여기부터 채점자가 읽지 않아요"
 msgctxt "agrPL7"
 msgid ", language error"
 msgstr ", 언어 오류"
-
-#. Under a correction: what the learner wrote, then the kind of error, like "grammar".
-#: src/writing/writing-text.tsx
-msgctxt "9GNJHe"
-msgid "You wrote “{quote}” ({kind})"
-msgstr "작성한 내용: “{quote}” ({kind})"
-
-#. [writing-prompt] The essay prompt.
-#: src/writing/writing-write-screen.tsx
-msgctxt "kgOBET"
-msgid "Question"
-msgstr "문제"
 
 #: src/writing/writing-write-screen.tsx
 msgctxt "xNSBn4"

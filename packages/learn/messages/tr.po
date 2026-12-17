@@ -36,7 +36,7 @@ msgstr "Cevabın ve doğru cevap"
 #: src/onboarding/steps/question-steps.tsx
 #: src/questions/numeric-answer-field.tsx
 #: src/questions/typed-answer-field.tsx
-#: src/writing/writing-points-header.tsx
+#: src/writing/writing-criteria.tsx
 #: src/writing/writing-write-screen.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"
@@ -327,6 +327,7 @@ msgstr "{days, plural, other {Yaklaşık # gün kaldı}}"
 #: src/syllabus/subject-write-bar.tsx
 #: src/today/today-action.tsx
 #: src/writing/writing-refused.tsx
+#: src/writing/writing-result-actions.tsx
 #: src/writing/writing-screen.tsx
 #: src/writing/writing-start.tsx
 msgctxt "acrOoz"
@@ -496,6 +497,7 @@ msgstr "Pratik yap"
 
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
+#: src/writing/writing-rewrite.tsx
 #: src/writing/writing-start.tsx
 msgctxt "8vWw5H"
 msgid "This needs a free account"
@@ -2646,6 +2648,7 @@ msgstr "{correct, plural, =0 {# / {total} hedef} other {# / {total} hedef}}"
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-result-essays.tsx
 #: src/onboarding/steps/placement-screens.tsx
+#: src/writing/writing-rewrite.tsx
 msgctxt "WWsHJW"
 msgid "That didn’t go through. Try again in a moment."
 msgstr "İşlem tamamlanamadı. Birazdan tekrar dene."
@@ -2858,6 +2861,7 @@ msgstr "Meydan okuma tamamlandı"
 #: src/mock/mock-review.tsx
 #: src/questions/choice-questions-run.tsx
 #: src/session/question-block/question-block.tsx
+#: src/writing/writing-feedback-menu.tsx
 msgctxt "xOcdty"
 msgid "Question options"
 msgstr "Soru seçenekleri"
@@ -4124,7 +4128,7 @@ msgstr "Bir yanlış cevap, bir doğru cevabın puanını {share} oranında azal
 #: src/placement-test/placement-test-flow.tsx
 #: src/placement-test/placement-test-screens.tsx
 #: src/plan/plan-change-applied.tsx
-#: src/writing/writing-screen.tsx
+#: src/writing/writing-result-actions.tsx
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "Tamam"
@@ -9005,7 +9009,7 @@ msgstr "Materyallerine eklendi: {title}"
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/understood-material-row.ts
 #: src/research/request-material-box.tsx
-#: src/writing/writing-text.tsx
+#: src/writing/writing-closing-rows.tsx
 msgctxt "Uby0eW"
 msgid "Your text"
 msgstr "Metnin"
@@ -9928,7 +9932,7 @@ msgid "Which exam?"
 msgstr "Hangi sınav?"
 
 #: src/onboarding/steps/reason-step.tsx
-#: src/writing/writing-next-step.tsx
+#: src/writing/writing-labels.ts
 msgctxt "HiVJjN"
 msgid "For example: {example}"
 msgstr "Örneğin: {example}"
@@ -10245,6 +10249,7 @@ msgstr "Buradan başlıyorsun"
 
 #: src/placement-test/test-offer.tsx
 #: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-closing-rows.tsx
 msgctxt "5m07cc"
 msgid "Your answers"
 msgstr "Cevapların"
@@ -12815,14 +12820,11 @@ msgstr "Sunum ve yapı"
 
 #: src/syllabus/subject-written-score.tsx
 #: src/writing/writing-points-header.tsx
-#: src/writing/writing-text.tsx
 msgctxt "a7of83"
 msgid "Language errors"
 msgstr "Dil hataları"
 
 #: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-points-header.tsx
-#: src/writing/writing-text.tsx
 msgctxt "VXgrSB"
 msgid "{count, plural, one {# error} other {# errors}}"
 msgstr "{count, plural, one {# hata} other {# hata}}"
@@ -12833,14 +12835,14 @@ msgid "{count, plural, one {# line} other {# lines}}"
 msgstr "{count, plural, one {# satır} other {# satır}}"
 
 #: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-points-header.tsx
+#: src/writing/writing-closing-rows.tsx
 msgctxt "gPyDLV"
 msgid "{count, plural, one {about # line} other {about # lines}}"
 msgstr "{count, plural, one {yaklaşık # satır} other {yaklaşık # satır}}"
 
 #: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-closing-rows.tsx
 #: src/writing/writing-editor.tsx
-#: src/writing/writing-points-header.tsx
 msgctxt "sKcJTn"
 msgid "about {used} of {lines} lines"
 msgstr "{lines} satırın yaklaşık {used} kadarı"
@@ -13265,6 +13267,18 @@ msgctxt "i9q-8z"
 msgid "Choose {groups}"
 msgstr "{groups} seç"
 
+#. [writing-prompt] The essay prompt.
+#: src/writing/writing-closing-rows.tsx
+#: src/writing/writing-write-screen.tsx
+msgctxt "kgOBET"
+msgid "Question"
+msgstr "Soru"
+
+#: src/writing/writing-closing-rows.tsx
+msgctxt "HMhKqo"
+msgid "This feedback is saved here. Write again any time."
+msgstr "Bu geri bildirim burada kayıtlı. İstediğin zaman yeniden yazabilirsin."
+
 #: src/writing/writing-conflict-dialog.tsx
 msgctxt "7O580c"
 msgid "This answer changed on another device"
@@ -13302,51 +13316,28 @@ msgctxt "qigA3g"
 msgid "Keep this one"
 msgstr "Bu sürümü koru"
 
-#: src/writing/writing-criteria.tsx
-msgctxt "nw1-I3"
-msgid "Graded by level. A points estimate isn’t available for this answer yet."
-msgstr "Düzeye göre değerlendirildi. Bu cevap için henüz puan tahmini yapılamıyor."
+#. The heading over the language errors of a written answer, each shown with its correction.
+#: src/writing/writing-corrections.tsx
+msgctxt "vthFhQ"
+msgid "Corrections"
+msgstr "Düzeltmeler"
+
+#. Read by screen readers for one correction of a written answer: what the learner wrote, then the corrected passage.
+#: src/writing/writing-corrections.tsx
+msgctxt "fDUDFU"
+msgid "You wrote “{quote}”. Correct: “{correction}”"
+msgstr "“{quote}” yazdın. Doğrusu: “{correction}”"
 
 #: src/writing/writing-criteria.tsx
-msgctxt "JrF1rx"
-msgid "Criteria and points from the exam notice."
-msgstr "Sınav ilanındaki ölçütler ve puanlar."
+msgctxt "1w1sUa"
+msgid "For full marks"
+msgstr "Tam puan için"
 
 #: src/writing/writing-criteria.tsx
-msgctxt "dMVJUV"
-msgid "Criteria and points from the exam notice. The answer key is ours, for practice."
-msgstr "Sınav ilanındaki ölçütler ve puanlar. Cevap anahtarı bize ait, pratik yapman için hazırlandı."
-
-#: src/writing/writing-criteria.tsx
-msgctxt "LLXwbj"
-msgid "{score} of {max}"
-msgstr "{score} / {max}"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "xZdNA0"
-msgid "Criteria"
-msgstr "Ölçütler"
-
-#. Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score.
-#: src/writing/writing-criteria.tsx
-msgctxt "xJqhPm"
-msgid "not counted"
-msgstr "Puana dahil değil"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "H9233U"
-msgid "Score by criterion"
-msgstr "Ölçütlere göre puanlar"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "vtwv7b"
-msgid "See comments"
-msgstr "Yorumları gör"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "wCgTu5"
-msgid "Comments"
-msgstr "Yorumlar"
+#: src/writing/writing-question.tsx
+msgctxt "gsRERV"
+msgid "Grading criteria"
+msgstr "Değerlendirme ölçütleri"
 
 #: src/writing/writing-editor.tsx
 msgctxt "a2NxUG"
@@ -13458,6 +13449,7 @@ msgid "Nothing left to work on"
 msgstr "Geliştirilecek bir şey kalmadı"
 
 #: src/writing/writing-next-step.tsx
+#: src/writing/writing-result.tsx
 msgctxt "xpK1rU"
 msgid "Every criterion is complete."
 msgstr "Tüm ölçütler tamamlandı."
@@ -13496,11 +13488,6 @@ msgstr "{points} puanın dağılımı"
 msgctxt "GHkFy1"
 msgid "What the answer is judged on"
 msgstr "Cevap neye göre değerlendiriliyor"
-
-#: src/writing/writing-question.tsx
-msgctxt "gsRERV"
-msgid "Grading criteria"
-msgstr "Değerlendirme ölçütleri"
 
 #: src/writing/writing-question.tsx
 msgctxt "guQrMp"
@@ -13588,15 +13575,20 @@ msgctxt "8Fj-Q0"
 msgid "Still to work on: {criteria}"
 msgstr "Üzerinde çalışılacaklar: {criteria}"
 
-#: src/writing/writing-screen.tsx
+#: src/writing/writing-rewrite.tsx
 msgctxt "scAuEr"
 msgid "Rewrite"
 msgstr "Yeniden yaz"
 
-#: src/writing/writing-screen.tsx
+#: src/writing/writing-rewrite.tsx
 msgctxt "xaWNqy"
 msgid "This grade is for the version you sent first. Your changes are kept for your rewrite."
 msgstr "Bu puan, ilk gönderdiğin sürüm için. Yeniden yazman için yaptığın değişiklikler saklandı."
+
+#: src/writing/writing-scored-name.tsx
+msgctxt "LLXwbj"
+msgid "{score} of {max}"
+msgstr "{score} / {max}"
 
 #: src/writing/writing-start.tsx
 msgctxt "G5pOId"
@@ -13662,18 +13654,6 @@ msgstr "Sınırdan sonrası: değerlendirenler okumayı bırakır"
 msgctxt "agrPL7"
 msgid ", language error"
 msgstr ", dil hatası"
-
-#. Under a correction: what the learner wrote, then the kind of error, like "grammar".
-#: src/writing/writing-text.tsx
-msgctxt "9GNJHe"
-msgid "You wrote “{quote}” ({kind})"
-msgstr "“{quote}” yazdın ({kind})"
-
-#. [writing-prompt] The essay prompt.
-#: src/writing/writing-write-screen.tsx
-msgctxt "kgOBET"
-msgid "Question"
-msgstr "Soru"
 
 #: src/writing/writing-write-screen.tsx
 msgctxt "xNSBn4"
