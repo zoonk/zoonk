@@ -827,8 +827,6 @@ msgid "This course is in {courseLanguage}. Your lessons will be in {language}."
 msgstr "This course is in {courseLanguage}. Your lessons will be in {language}."
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
-#: src/app/[lang]/(home)/page.tsx
-#: src/components/catalog-site/catalog-index.tsx
 #: src/components/public/start-free-note.tsx
 msgctxt "npIkqE"
 msgid "Start free, no account needed."
@@ -4848,16 +4846,6 @@ msgstr "Thanks. We’re reading it now, and your plan will update in a few minut
 msgctxt "p4N05H"
 msgid "Upload"
 msgstr "Upload"
-
-#: src/components/marketing/feature-page.tsx
-#: src/components/marketing/feature-tree.tsx
-#: src/components/marketing/solution-page.tsx
-#: src/components/marketing/solutions-index.tsx
-#: src/components/pricing/studio-plans.tsx
-#: src/components/public/site-closing.tsx
-msgctxt "marketing.npIkqE"
-msgid "Start free, no account needed."
-msgstr "Start free, no account needed."
 
 #: src/components/marketing/feature-page.tsx
 msgctxt "marketing.RiVjCF"

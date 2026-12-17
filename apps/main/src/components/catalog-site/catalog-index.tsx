@@ -6,6 +6,7 @@ import { GoalForm } from "@/components/public/goal-form";
 import { JsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { SiteClosing } from "@/components/public/site-closing";
+import { StartFreeNote } from "@/components/public/start-free-note";
 import { getAppLocale } from "@/i18n/locale";
 import { Link, getPathname } from "@/i18n/navigation";
 import { getCategories, getCategoryTitles } from "@/lib/categories/category";
@@ -283,12 +284,12 @@ export async function CatalogIndexPage({ category }: { category?: CourseCategory
             active={0}
             label={t("Example courses")}
             nodes={nodes}
-            note={t("Start free, no account needed.")}
+            note={<StartFreeNote />}
             noteId={GOAL_NOTE_ID}
           />
         ) : (
           <p className="st-note st-chero-note" id={GOAL_NOTE_ID}>
-            {t("Start free, no account needed.")}
+            <StartFreeNote />
           </p>
         )}
       </CatalogHero>

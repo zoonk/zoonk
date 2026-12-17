@@ -77,7 +77,7 @@ export function GoalExampleLink({
  * Without scripts it's a plain GET form that only fills onboarding's box: reading a goal always
  * starts from a press. A narrow bar stacks, its words wrapping under the prefix. The button is
  * pressable at rest: pressed with nothing typed, it puts the cursor in the box. `noteId` names the
- * line under the bar ("Start free, no account needed."), wherever the page draws it.
+ * line under the bar (`StartFreeNote`), wherever the page draws it.
  */
 export function GoalForm({
   action,
