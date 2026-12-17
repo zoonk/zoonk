@@ -12,18 +12,11 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "./list-group";
-import { TITLE_ROW_CLASS } from "./title-row";
 
 export type RowChoice<Value extends string> = {
   description?: string;
-  /** Something drawn under the title, such as a size to compare the choices by. */
-  figure?: React.ReactNode;
   label: string;
   mark?: string;
-  /** Small marks after the label on its line, such as what the choice covers. */
-  marks?: React.ReactNode;
-  /** Why the choice can't be taken now, under its description. */
-  note?: string;
   trailing?: React.ReactNode;
   value: Value;
 };
@@ -31,13 +24,8 @@ export type RowChoice<Value extends string> = {
 function ChoiceTitle({ choice, markRoom }: { choice: RowChoice<string>; markRoom?: string }) {
   if (!markRoom) {
     return (
-      <ListRowTitle
-        className={cn(
-          (choice.mark || choice.marks) && "flex flex-wrap items-center gap-x-2 gap-y-1",
-        )}
-      >
-        {choice.marks ? <span className="min-w-0">{choice.label}</span> : choice.label}
-        {choice.marks}
+      <ListRowTitle className={cn(choice.mark && "flex flex-wrap items-center gap-x-2 gap-y-1")}>
+        {choice.label}
         {choice.mark && <Badge variant="outline">{choice.mark}</Badge>}
       </ListRowTitle>
     );
@@ -50,24 +38,6 @@ function ChoiceTitle({ choice, markRoom }: { choice: RowChoice<string>; markRoom
         <Badge variant="outline">{choice.mark ?? markRoom}</Badge>
       </span>
     </ListRowTitle>
-  );
-}
-
-function ChoiceHeading({ choice, markRoom }: { choice: RowChoice<string>; markRoom?: string }) {
-  const title = <ChoiceTitle choice={choice} markRoom={markRoom} />;
-
-  if (!choice.figure) {
-    return title;
-  }
-
-  return (
-    <span className="flex items-center gap-3">
-      <span className={cn(TITLE_ROW_CLASS, "min-w-0 flex-1")}>
-        {title}
-        {choice.trailing && <ListRowTrailing>{choice.trailing}</ListRowTrailing>}
-      </span>
-      <RadioGroupItem value={choice.value} />
-    </span>
   );
 }
 
@@ -118,22 +88,17 @@ export function ChoiceRows<Value extends string>({
           <ListRowBody
             className={cn(
               stackOnPhone && "max-sm:gap-y-px max-sm:*:first:max-w-none max-sm:*:first:basis-full",
-              choice.figure && "*:first:max-w-none *:first:basis-full",
             )}
           >
             <ListRowContent>
-              <ChoiceHeading choice={choice} markRoom={markRoom} />
-              {choice.figure}
+              <ChoiceTitle choice={choice} markRoom={markRoom} />
               {choice.description && <ListRowDescription>{choice.description}</ListRowDescription>}
-              {choice.note && <ListRowDescription>{choice.note}</ListRowDescription>}
             </ListRowContent>
 
-            {!choice.figure && choice.trailing && (
-              <ListRowTrailing>{choice.trailing}</ListRowTrailing>
-            )}
+            {choice.trailing && <ListRowTrailing>{choice.trailing}</ListRowTrailing>}
           </ListRowBody>
 
-          {!choice.figure && <RadioGroupItem className="self-center" value={choice.value} />}
+          <RadioGroupItem className="self-center" value={choice.value} />
         </RadioGroupOption>
       ))}
     </RadioGroup>

@@ -86,7 +86,7 @@ class UpNextViewModel(
         private set
 
     /** What a tap's answer says comes next, in place of what the screen opened with. */
-    var came by mutableStateOf<GoalNextView.OnSet?>(null)
+    var came by mutableStateOf<GoalNextView?>(null)
         private set
 
     private val source =
@@ -178,8 +178,7 @@ class UpNextViewModel(
 
     /** Draws what came back, with no words; with nothing to start, Today has what there is. */
     fun show(next: GoalNextView?) {
-        val set = next as? GoalNextView.OnSet
-        if (set?.next == null) route.send(visit.number, AppRoute.Today) else came = set
+        if (next?.next == null) route.send(visit.number, AppRoute.Today) else came = next
     }
 
     fun waitForLesson(stopKey: String) {

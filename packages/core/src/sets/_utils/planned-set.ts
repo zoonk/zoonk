@@ -1,6 +1,10 @@
 import { type GoalSet, type GoalSetStop } from "@zoonk/db";
 import { type PathItem } from "../../plans/path/path-items";
-import { type WrittenCadence } from "../../plans/path/plan-state";
+import {
+  type MockCadence,
+  type PracticeAmount,
+  type WrittenCadence,
+} from "../../plans/path/plan-state";
 import { getClosingStop } from "./closing-stop";
 import { cutSet, isLearnItem } from "./cut-set";
 import { type LongTask, NO_MOCK_DAYS, getDueLongTask } from "./due-long-task";
@@ -60,7 +64,7 @@ function countLessonSets(sets: SetHistory): number {
 }
 
 /** How many sets of lessons the learner studied, up to the one numbered `through`. */
-function countStudiedSets(sets: SetHistory, through = Infinity): number {
+export function countStudiedSets(sets: SetHistory, through = Infinity): number {
   return sets.filter((set) => set.kind === "lessons" && set.studied && set.number <= through)
     .length;
 }
@@ -71,7 +75,15 @@ export type LongTaskFacts = {
   /** Null for a goal that practises no written answer. */
   essayCadence: WrittenCadence | null;
   deferredAfter?: number;
+  /**
+   * The learner dated a mock of their own: until it's taken or skipped, no automatic mock, essay or
+   * test comes before it.
+   */
+  heldForTurn: boolean;
+  mockCadence: MockCadence;
   mocksAllowed: boolean;
+  /** Sittings of the mocks the learner dated, which count as mocks the goal had. */
+  turnSittings: readonly { afterSets: number; openedAt: Date }[];
   /** The instant the learner's current calendar week began, Monday first. */
   weekStart: Date;
 };
@@ -96,6 +108,28 @@ function getHistory({
   };
 }
 
+function withTurnSittings({
+  history,
+  sittings,
+  weekStart,
+}: {
+  history: ReturnType<typeof getHistory>;
+  sittings: LongTaskFacts["turnSittings"];
+  weekStart: Date;
+}): ReturnType<typeof getHistory> {
+  const last = Math.max(
+    history.lastAfterSets ?? -1,
+    ...sittings.map((sitting) => sitting.afterSets),
+  );
+
+  return {
+    lastAfterSets: last === -1 ? null : last,
+    openedThisWeek:
+      history.openedThisWeek ||
+      sittings.some((sitting) => sitting.openedAt.getTime() >= weekStart.getTime()),
+  };
+}
+
 /** A long task comes only between two sets of lessons, never first and never two in a row. */
 export function getLongTask({
   facts,
@@ -106,13 +140,14 @@ export function getLongTask({
 }): LongTask | null {
   const last = sets.toSorted((a, b) => a.openedAt.getTime() - b.openedAt.getTime()).at(-1);
 
-  if (!facts || last?.kind !== "lessons") {
+  if (!facts || last?.kind !== "lessons" || facts.heldForTurn) {
     return null;
   }
 
   if (
     facts.deferredAfter === last.number &&
     facts.mocksAllowed &&
+    facts.mockCadence !== "off" &&
     (facts.daysToExam === null || facts.daysToExam > NO_MOCK_DAYS)
   ) {
     return "mock";
@@ -129,7 +164,12 @@ export function getLongTask({
     essayCadence: facts.essayCadence,
     essays: getHistory({ kinds: ["essay"], sets, weekStart }),
     finishedLessonSets: countStudiedSets(sets),
-    mocks: getHistory({ kinds: ["mock", "test"], sets, weekStart }),
+    mockCadence: facts.mockCadence,
+    mocks: withTurnSittings({
+      history: getHistory({ kinds: ["mock", "test"], sets, weekStart }),
+      sittings: facts.turnSittings,
+      weekStart,
+    }),
     mocksAllowed: facts.mocksAllowed,
   });
 }
@@ -208,6 +248,7 @@ export function planNextSet({
   items,
   longTask,
   phaseChallengesRequired,
+  practice,
   prerequisites,
   sets,
 }: {
@@ -216,6 +257,8 @@ export function planNextSet({
   /** Null for a goal that has no long tasks. */
   longTask: LongTaskFacts | null;
   phaseChallengesRequired: boolean;
+  /** The practice that closes sets, as the learner's choice holds today. */
+  practice: PracticeAmount;
   prerequisites?: ReadonlyMap<string, readonly string[]>;
   sets: SetHistory;
 }): SetPlan {
@@ -255,6 +298,7 @@ export function planNextSet({
     items,
     number,
     phaseChallengesRequired,
+    practice,
     studiedSets: countStudiedSets(sets),
   });
 

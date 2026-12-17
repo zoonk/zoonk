@@ -151,6 +151,15 @@ class UpNextWaitScreenshots {
     fun compactStop() = captureStop("compact")
 
     @Test
+    @Config(qualifiers = "w390dp-h844dp-xhdpi")
+    fun datedMock() {
+        val harness = UpNextHarness()
+        compose.setContent { ZoonkTheme { harness.Screen(UpNextHarness.shown("dated-mock-preparing")) } }
+        compose.waitForIdle()
+        write("up-next-dated-mock")
+    }
+
+    @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun compactStopAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)

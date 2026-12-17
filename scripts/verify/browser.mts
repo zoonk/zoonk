@@ -23,6 +23,7 @@ import {
 import { type LoadMeasurement } from "./checks.mts";
 import { neutralTextOnly } from "./contrast.mts";
 import { isBlockedFrameProbe } from "./frame-console.mts";
+import { watchNetwork } from "./network-quiet.mts";
 import { installPageHelpers } from "./page-helpers.mts";
 import { installProbe, readProbe } from "./probe.mts";
 import { type RequestRecord } from "./requests.mts";
@@ -56,19 +57,12 @@ const SANDBOXED_FRAME = 'iframe[sandbox]:not([sandbox~="allow-scripts"])';
 function recordTraffic(page: Page, actions: Map<string, string>) {
   const traffic = {
     console: [] as LoadMeasurement["console"],
-    inFlight: 0,
-    lastRequestAt: Date.now(),
+    network: watchNetwork(page),
     pageErrors: [] as string[],
     requests: [] as RequestRecord[],
   };
 
   const records = new Map<object, RequestRecord>();
-
-  function settle(request: object, update: Partial<RequestRecord>) {
-    traffic.inFlight -= 1;
-    traffic.lastRequestAt = Date.now();
-    Object.assign(records.get(request) ?? {}, update);
-  }
 
   page.on("request", (request) => {
     const headers = request.headers();
@@ -84,19 +78,17 @@ function recordTraffic(page: Page, actions: Map<string, string>) {
 
     records.set(request, record);
     traffic.requests.push(record);
-    traffic.inFlight += 1;
-    traffic.lastRequestAt = Date.now();
   });
 
   page.on("response", (response) => {
     Object.assign(records.get(response.request()) ?? {}, { status: response.status() });
   });
 
-  page.on("requestfinished", (request) => settle(request, {}));
-
-  page.on("requestfailed", (request) =>
-    settle(request, { failure: request.failure()?.errorText ?? "failed" }),
-  );
+  page.on("requestfailed", (request) => {
+    Object.assign(records.get(request) ?? {}, {
+      failure: request.failure()?.errorText ?? "failed",
+    });
+  });
 
   page.on("console", (message) => {
     const type = message.type();
@@ -125,9 +117,8 @@ export async function waitForQuiet(page: Page, traffic: Traffic): Promise<boolea
     // oxlint-disable-next-line no-await-in-loop -- Polls the page until it's quiet.
     const probe = await page.evaluate(readProbe);
     const domQuiet = probe ? probe.now - probe.lastMutationAt >= QUIET_MS : true;
-    const networkQuiet = traffic.inFlight <= 0 && Date.now() - traffic.lastRequestAt >= QUIET_MS;
 
-    if (domQuiet && networkQuiet) {
+    if (domQuiet && traffic.network.quietFor(QUIET_MS)) {
       return true;
     }
 

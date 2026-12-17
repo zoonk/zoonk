@@ -196,8 +196,11 @@ struct UpNextScreen: View {
             move(stop, day: paper.day)
           } label: {
             Text(
-              "Move after the next set of lessons", tableName: "Session",
-              comment: "Moves this mock exam so the learner can do the next lessons first.")
+              LocalizedStringResource(
+                "putOffMock", defaultValue: "Later", table: "Session",
+                comment:
+                  "[button] Puts off the mock exam that comes next: it comes back later in the learner's plan."
+              ))
           }
           .buttonStyle(.outline)
           .disabled(starting.isRunning)

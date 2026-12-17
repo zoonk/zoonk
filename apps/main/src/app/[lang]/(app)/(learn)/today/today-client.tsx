@@ -35,6 +35,7 @@ import { type StopOpen } from "@zoonk/learn/_components/stop-row";
 import { SpeakingPracticeRow } from "@zoonk/learn/language/exam-speaking/speaking-practice-row";
 import { PronunciationNotice } from "@zoonk/learn/language/today/language-today-section";
 import { MockEntryRow } from "@zoonk/learn/mock/mock-entry";
+import { findShownStop } from "@zoonk/learn/session/set-stops";
 import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
 import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
 import { currentVisit } from "@zoonk/utils/page-visit";
@@ -186,12 +187,9 @@ export function TodayClient({
     openStop: (request) => {
       const { setId, stopKey } = request;
 
-      const stop =
-        next.status === "set" && next.set.id === setId
-          ? next.set.stops.find((item) => item.key === stopKey)
-          : null;
+      const shown = findShownStop(next, ({ key }) => key === stopKey);
 
-      if (stop && opensUpNext(stop)) {
+      if (shown?.setId === setId && opensUpNext(shown.stop)) {
         router.push(getSessionHref({ goalId, limit: null, stopKey }));
         return Promise.resolve(true);
       }
@@ -270,11 +268,7 @@ export function TodayClient({
         mockEntry={data.mocks && <MockEntryRow hrefs={MOCK_ENTRY_HREFS} view={data.mocks} />}
         notices={toHostNotices({ ...uploadAnswer, data, goalId })}
         readAt={readAt}
-        speakingEntry={
-          places?.speaking && (
-            <SpeakingPracticeRow href="/speaking" seconds={places.callSecondsLeft} />
-          )
-        }
+        speakingEntry={places?.speaking && <SpeakingPracticeRow href="/speaking" />}
         today={today}
         unfinishedGoal={unfinishedGoal}
       />

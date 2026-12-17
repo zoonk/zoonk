@@ -6,6 +6,7 @@ import { TASK_WAITS } from "@zoonk/ai/task-waits";
 import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
 import { listMindMapTexts } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { compareMindMapText } from "@zoonk/ai/tasks/mind-maps/mind-map-text";
+import { type MindMapDecisionOutput, checkMindMapByDecision } from "./decision";
 import {
   type MindMapCheckExpected,
   type MindMapCheckInput,
@@ -21,6 +22,9 @@ const MAX_SCORE = 10;
 const MIN_SCORE = 1;
 const POINTS_PER_MISSED_ERROR = 2;
 const POINTS_PER_FALSE_ALARM = 1;
+
+/** Production shows a picture with up to two wrong words (`MAX_UNKNOWN_WORDS` in mind-map-text). */
+const MAX_SLIPS = 2;
 
 function normalize(word: string): string {
   return word.normalize("NFC").toLocaleLowerCase();
@@ -108,6 +112,89 @@ function toLabel({
   return missing.length + unknown.length === 0 ? "clean" : "slips";
 }
 
+function hasWord({ line, word }: { line: string; word: string }): boolean {
+  return new RegExp(`(?<![\\p{L}\\p{M}])${escapeRegExp(word)}(?![\\p{L}\\p{M}])`, "iu").test(line);
+}
+
+/**
+ * A decision model names lines, not words: an error counts as caught when a line holding its right
+ * word is flagged, an extra word when it says the picture has text beyond the map's. Each flagged
+ * line stands for one wrong word in production's call.
+ */
+function scoreDecision({
+  errors,
+  input,
+  output,
+  unsure,
+}: {
+  errors: readonly PictureError[];
+  input: MindMapCheckInput;
+  output: MindMapDecisionOutput;
+  unsure: readonly string[];
+}) {
+  const perfect = readPerfectly({ errors, input });
+  const lines = listMindMapTexts(input);
+
+  const linesOf = (error: PictureError) =>
+    lines.filter(
+      (line) =>
+        hasWord({ line, word: error.right }) && (!error.within || line.includes(error.within)),
+    );
+
+  const isCaught = (error: PictureError) =>
+    error.right
+      ? linesOf(error).some((line) => output.flaggedLines.includes(line))
+      : output.extraText;
+
+  const caught = errors.filter((error) => isCaught(error));
+  const errorLines = new Set(errors.flatMap((error) => (error.right ? linesOf(error) : [])));
+
+  const isUnsure = (line: string) =>
+    line
+      .split(/\s+/u)
+      .some((word) => unsure.some((shown) => isSameMisspelling({ read: word, shown })));
+
+  const falseLines = output.flaggedLines.filter((line) => !errorLines.has(line) && !isUnsure(line));
+  const falseExtra = output.extraText && !errors.some((error) => !error.right);
+  const mistakes = output.flaggedLines.length + (output.extraText ? 1 : 0);
+  const missed = errors.length - caught.length;
+  const falseAlarms = falseLines.length + (falseExtra ? 1 : 0);
+
+  let predicted = "clean";
+
+  if (mistakes > MAX_SLIPS) {
+    predicted = "fail";
+  } else if (mistakes > 0) {
+    predicted = "slips";
+  }
+
+  const conclusion = [
+    `Caught ${caught.length} of ${errors.length} picture errors.`,
+    missed > 0 &&
+      `Missed: ${errors
+        .filter((error) => !caught.includes(error))
+        .map((error) => `'${error.shown || error.right}'`)
+        .join(", ")}.`,
+    falseLines.length > 0 &&
+      `Flagged right lines: ${falseLines.map((line) => `'${line}'`).join(", ")}.`,
+    falseExtra && "Called extra text where there is none.",
+    `Expected ${toLabel(perfect)}; got ${predicted}.`,
+  ]
+    .filter((line) => typeof line === "string")
+    .join(" ");
+
+  return {
+    ...createFixedScore({
+      conclusion,
+      score: Math.max(
+        MIN_SCORE,
+        MAX_SCORE - POINTS_PER_MISSED_ERROR * missed - POINTS_PER_FALSE_ALARM * falseAlarms,
+      ),
+    }),
+    classification: { expected: toLabel(perfect), predicted },
+  };
+}
+
 const scoreMindMapCheck: TaskScorer<MindMapCheckExpected> = ({ output, testCase }) => {
   if (!testCase.expected) {
     throw new Error(`Test case ${testCase.id} has no expected picture errors.`);
@@ -115,7 +202,13 @@ const scoreMindMapCheck: TaskScorer<MindMapCheckExpected> = ({ output, testCase 
 
   const input = testCase.userInput as MindMapCheckInput;
   const { errors, unsure = [] } = testCase.expected;
-  const verdict = JSON.parse(output) as MindMapCheckOutput;
+  const parsed = JSON.parse(output) as MindMapCheckOutput | MindMapDecisionOutput;
+
+  if ("flaggedLines" in parsed) {
+    return scoreDecision({ errors, input, output: parsed, unsure });
+  }
+
+  const verdict = parsed;
   const perfect = readPerfectly({ errors, input });
 
   const misspelled = errors.filter((error) => error.shown);
@@ -197,9 +290,14 @@ async function generate({
   };
 }
 
-export const mindMapCheckTask: Task<MindMapCheckInput, MindMapCheckOutput, MindMapCheckExpected> = {
+export const mindMapCheckTask: Task<
+  MindMapCheckInput,
+  MindMapCheckOutput | MindMapDecisionOutput,
+  MindMapCheckExpected
+> = {
   description:
     "Read a drawn mind map back word for word so code can find misspelled, extra and missing words: code-scored against what each picture really letters",
+  evaluate: checkMindMapByDecision,
   generate,
   id: TASK_ID,
   name: "Mind map check",

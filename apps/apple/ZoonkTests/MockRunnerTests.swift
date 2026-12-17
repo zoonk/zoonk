@@ -336,11 +336,7 @@ final class MockRunKeptAnswersTests: XCTestCase {
   private static let itemTwo = "22222222-2222-4222-8222-222222222222"
   private static let itemThree = "55555555-5555-4555-8555-555555555555"
 
-  private lazy var defaults: UserDefaults = {
-    let suite = "MockRunKeptAnswersTests.\(UUID().uuidString)"
-    addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: suite) }
-    return UserDefaults(suiteName: suite)!
-  }()
+  private lazy var defaults = ownDefaults()
 
   private var unsent: UnsentMockDrafts {
     UnsentMockDrafts(blockId: Self.blockId, defaults: defaults)
@@ -764,7 +760,7 @@ private actor MockTransport: ClientTransport {
       [{"area":null,"context":null,"grade":null,"grading":true,"itemId":"\(itemIds[0])",
         "question":"Write about cities.","status":"pending","text":"Cities grow.","unsure":false,
         "writing":{"charactersPerLine":87,"keySource":"practiceKey","lines":30,"maxCharactersPerLine":160,
-        "minimumWords":1,"points":null,"taskKey":"essay","title":"Cities and transport","unit":"answer",
+        "minimumWords":1,"points":null,"taskKey":"essay","title":"Cities and transport",
         "criteria":[{"id":"c1","name":"Argument","points":null}]}}]
       """
       : "[]"

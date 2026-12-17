@@ -158,7 +158,8 @@
         "title": "How shares work"
       },
       "status": "set",
-      "following": { "lessons": 3, "title": "Picking dividend payers" }
+      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "datedMock": null
     },
     "notice": null,
     "profileQuestion": null,
@@ -272,7 +273,8 @@
         "title": "How shares work"
       },
       "status": "set",
-      "following": { "lessons": 3, "title": "Picking dividend payers" }
+      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "datedMock": null
     },
     "notice": null,
     "profileQuestion": null,
@@ -355,7 +357,8 @@
         "title": null
       },
       "status": "set",
-      "following": { "lessons": 3, "title": "Internal control" }
+      "following": { "lessons": 3, "title": "Internal control" },
+      "datedMock": null
     },
     "notice": null,
     "profileQuestion": null,
@@ -393,7 +396,7 @@
     "insight": null,
     "lessonStatus": {},
     "missions": [],
-    "next": { "status": "preparing", "writing": false },
+    "next": { "status": "preparing", "writing": false, "datedMock": null },
     "notice": null,
     "profileQuestion": null,
     "progress": { "lessons": { "done": 12, "total": 48 }, "measure": "lessons", "value": 0.25 },
@@ -444,7 +447,8 @@
         "startedGoalId": null,
         "title": "Living on dividends"
       },
-      "status": "finished"
+      "status": "finished",
+      "datedMock": null
     },
     "notice": null,
     "profileQuestion": null,

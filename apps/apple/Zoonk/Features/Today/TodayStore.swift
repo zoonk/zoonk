@@ -157,7 +157,7 @@ final class TodayStore {
   }
 
   func startNext() async -> MutationResult<StudyDestination> {
-    guard let view, case .set(let next) = view.next, let stop = next.next else {
+    guard let view, let next = view.next.open, let stop = next.next else {
       return .done(.today)
     }
 
@@ -212,7 +212,7 @@ final class TodayStore {
   }
 
   func stop(blockID: String) -> (stop: GoalStop, request: StopRequest)? {
-    guard let view, case .set(let next) = view.next,
+    guard let view, let next = view.next.shown,
       let stop = next.stops.first(where: { $0.blockId == blockID })
     else {
       return nil
@@ -281,7 +281,9 @@ final class TodayStore {
           guard !Task.isCancelled, owner == cache.session.authenticatedSession,
             today.revision == revision, let view, view.goal.id == goalID, view.next.isWriting
           else { return }
-          show(.preparing(writing: false, exam: view.next.exam), goalID: goalID)
+          show(
+            .preparing(writing: false, exam: view.next.exam, datedMock: view.next.datedMock),
+            goalID: goalID)
           return
         }
       }

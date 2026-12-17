@@ -116,8 +116,11 @@ export async function loadPlanDayContext({
   const next = facts && (await buildGoalNext({ client: prisma, facts, goal, now }));
   const checkpoint = plan.phases.find((phase) => phase.state === "current")?.checkpoint;
 
-  const stops =
-    next?.status === "set" ? [...next.set.stops, ...(next.review ? [next.review] : [])] : [];
+  // A mock the learner dated comes first, with a set or without one.
+  const stops = [
+    ...(next?.datedMock ? [next.datedMock] : []),
+    ...(next?.status === "set" ? [...next.set.stops, ...(next.review ? [next.review] : [])] : []),
+  ];
 
   const lessons = await loadLessonFacts({ goal, graph: facts?.graph ?? null, stops });
 
@@ -133,7 +136,7 @@ export async function loadPlanDayContext({
           ]
         : [],
     today:
-      next?.status === "set"
+      stops.length > 0
         ? {
             date: toIsoDate(getActivityDay({ finishedAt: now, goal })),
             items: stops.map((stop) => toPlanStop({ lessons, scope, stop })),

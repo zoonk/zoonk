@@ -1,6 +1,6 @@
 # Craft
 
-How a Zoonk screen is drawn, as rules with a number. The [taste bar](../SKILL.md#the-taste-bar) has the short form; this file has each rule, how to check it and how it usually gets broken. Rule ids (E1, H4…) are stable: findings and measured leads name them. A name in code type at the end of a Check line is a check that holds the rule; [measuring pages](../../verify/references/pages.md#what-it-judges) says what each one tests and what it leaves to the reader, and its [alignment](../../verify/references/pages.md#alignment) section the relationships (`end-edge`, `line`…) it measures in the declared shared pieces.
+How a Zoonk screen is drawn, as rules with a number. The [taste bar](../SKILL.md#the-taste-bar) has the short form; this file has each rule, how to check it and how it usually gets broken. Rule ids (E1, H4…) are stable: findings and measured leads name them. A name in code type at the end of a Check line is a check that holds the rule; [measuring pages](../../verify/references/pages.md#what-it-judges) says what each one tests and what it leaves to the reader, and its [alignment](../../verify/references/alignment.md) section the relationships (`end-edge`, `line`…) it measures in the declared shared pieces.
 
 The design system is the reference. A fault is one of two kinds:
 
@@ -84,7 +84,7 @@ A page's top is `PageTop` (in the app's frame the layout draws `PageTopBar` and 
 
 A column is start-aligned. Centering is for a screen built that way (login, a story's stage, a wait) and a title over a task's centered column.
 
-In one column (a phone, a tablet), text that wraps starts on the edge: centered lines are ragged on both sides, so the eye hunts for each line's start. Only a laptop's hero centers; a single line, a button's label, a dialog's text, a narrow form and a tile beside another may.
+In one column, a sentence that wraps starts on the edge: centered lines are ragged on both sides, so the eye hunts for each line's start. Only a laptop's hero centers; a single line, a button's label, a dialog's text, a narrow form, a tile beside another and a title in the app may.
 
 - **Check.** In a start-aligned column, a block narrower than the column with equal space on both sides is a finding. `centered-lines` fails the rest under 1024px.
 - **Usual break.** A quiet action centered under left-aligned answer options. A phone's hero centered because the laptop's is.
@@ -330,7 +330,7 @@ A screen that changes height or moves a neighbor when data, a picture or a font 
 
 A loading placeholder draws only what it can place: the page's own words (its title, section labels) for real, and each part whose position and size don't depend on the learner's data, stopping at the first part that does. A placeholder whose rows then jump is worse than a shorter one.
 
-- **Check.** Between two state screenshots nothing else moves (`X3 a state change moves nothing`, from a walk that types, picks, opens, hovers and presses, and from any shift while the page loads). A placeholder paired with its page in the [scenarios](../../verify/references/pages.md#scenarios) fails when anything it draws moves or leaves once the page arrives. States the walk can't reach without submitting (saving, a check that calls the server, a busy button, a lesson's result) stay with the craft read: put their screenshots side by side.
+- **Check.** Between two state screenshots nothing else moves (`X3 a state change moves nothing`, from a walk that types, picks, opens, hovers and presses, and from any shift while the page loads). A placeholder paired with its page in the [scenarios](../../verify/references/alignment.md#scenarios) fails when anything it draws moves or leaves once the page arrives. States the walk can't reach without submitting (saving, a check that calls the server, a busy button, a lesson's result) stay with the craft read: put their screenshots side by side.
 - **Usual break.** A heavier weight or a thicker border on the selected item. A hint that appears and pushes the form down. A spinner larger than the icon it replaces. A picture with no reserved size.
 
 ## Behavior

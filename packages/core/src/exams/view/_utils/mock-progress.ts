@@ -29,7 +29,13 @@ function toPercent({ part, whole }: { part: number; whole: number }): number {
   return whole > 0 ? Math.round((part / whole) * PERCENT) : 0;
 }
 
-function getMockPercent(result: MockResult): number {
+export function getMockPercent(result: {
+  correct: number;
+  net: { net: number } | null;
+  points?: { asked: number; earned: number } | null;
+  scoring: MockResult["scoring"];
+  total: number;
+}): number {
   if (result.points) {
     return toPercent({ part: result.points.earned, whole: result.points.asked });
   }

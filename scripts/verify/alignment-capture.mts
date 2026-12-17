@@ -172,6 +172,12 @@ export type Capture = {
    * its one action in the same words by rule, so the same words count once wherever they go.
    */
   marketing?: boolean;
+  /**
+   * A public page (Main's `PublicPage`, the blog): its headline starts on the edge in one column,
+   * where an app screen's title may center. Main says so by what it drew, since the catalog's
+   * missing page is an app screen at a catalog address.
+   */
+  publicPage?: boolean;
   elements: CaptureElement[];
 };
 
@@ -195,6 +201,8 @@ export type AlignmentFinding = {
   exception?: string;
   /** The capture file it came from, when one run reads several (a folder that keeps an earlier run). */
   source?: string;
+  /** The window's width, when a resize pass read it there (`alignment-widths.mts`). */
+  width?: number;
 };
 
 export const LOCALE_PREFIX = new RegExp(
@@ -227,6 +235,8 @@ export type AlignmentFile = {
   required?: string[];
   /** Leads the platform found itself (inferred groups, empty room, cut off, the state walk). */
   discovery?: AlignmentFinding[];
+  /** What a resize pass found at the widths between sizes, whose captures it doesn't keep. */
+  resized?: AlignmentFinding[];
   findings?: AlignmentFinding[];
   summary?: Summary;
 };

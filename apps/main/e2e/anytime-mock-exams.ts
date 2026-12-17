@@ -101,7 +101,6 @@ export function writtenEssayContent(skillId: string) {
       points: null,
       taskKey: "essay",
       title: "Controle externo",
-      unit: "answer",
     },
   };
 }

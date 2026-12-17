@@ -26,12 +26,7 @@ import { admitWriting } from "./writing-admission";
 import { writtenAnswerSchema } from "./writing-contract";
 import { findWritingPrompts } from "./writing-supply";
 
-const TASK = {
-  minutes: 105,
-  taskKey: "notice-1",
-  title: "Explain the evidence",
-  unit: "answer" as const,
-};
+const TASK = { minutes: 105, taskKey: "notice-1", title: "Explain the evidence" };
 
 const LOCAL_DATE = new Date("2026-11-20");
 const CRITERION = { id: "evidence", name: "Evidence", points: null };
@@ -101,7 +96,6 @@ async function setup(localDate = LOCAL_DATE) {
           points: null,
           taskKey: TASK.taskKey,
           title: TASK.title,
-          unit: TASK.unit,
         },
       },
       examBlueprintId: blueprint.id,
@@ -186,7 +180,7 @@ describe("writing receipts and drafts", () => {
 
     expect(visibility.status === "ready" && visibility.essay.writing).not.toHaveProperty("aspects");
 
-    const request = { count: 1, taskKey: TASK.taskKey, unit: TASK.unit };
+    const request = { count: 1, taskKey: TASK.taskKey };
 
     await expect(
       findWritingPrompts({ goalId: goal.id, requests: [request], tx: prisma, userId: user.id }),
@@ -279,7 +273,7 @@ describe("writing receipts and drafts", () => {
       startWriting({ blockId: block.id, previousAttemptId: rewritten.id }),
     ).resolves.toMatchObject({ status: "ready" });
 
-    await expect(rewrite()).resolves.toStrictEqual({ status: "invalidRewrite", unit: "answer" });
+    await expect(rewrite()).resolves.toStrictEqual({ status: "invalidRewrite" });
 
     await expect(
       prisma.writingAdmission.count({ where: { extra: true, userId: user.id } }),

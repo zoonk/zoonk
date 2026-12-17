@@ -19,12 +19,12 @@ class GoalNextCompatibilityTest {
                 is GoalNext.GoalNextSetValue -> {
                     val keys =
                         next.value.set.stops
-                            .map { it.key } + listOfNotNull(next.value.review?.key)
+                            .map { it.key } + listOfNotNull(next.value.review?.key, next.value.datedMock?.key)
                     assertTrue(name, next.value.nextKey in keys)
                 }
 
                 is GoalNext.GoalNextPreparingValue -> {
-                    assertTrue(name, name.startsWith("preparing"))
+                    assertTrue(name, name.startsWith("preparing") || name == "dated-mock-preparing")
                 }
 
                 is GoalNext.GoalNextFinishedValue -> {

@@ -1,21 +1,25 @@
+import { CourseClosing } from "@/components/catalog-site/course-bar";
 import { CertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
+import { PageStartPassed } from "@/components/public/page-start";
 import { PublicPage } from "@/components/public/public-page";
-import { StartFreeNote } from "@/components/public/start-free-note";
+import { SiteClosing } from "@/components/public/site-closing";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
-import { getCourseStartHref } from "@/lib/public/public-hrefs";
+import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import {
   type CertificateFacts,
   normalizeCertificateCode,
 } from "@zoonk/core/certificates/certificate-contract";
 import { getPublicCertificate } from "@zoonk/core/certificates/get-public-certificate";
 import { listCurrentUserCertificates } from "@zoonk/core/certificates/list-certificates";
+import { getPublicLibraryCourse } from "@zoonk/core/library/courses/get-library-course";
 import { SubscribeMainAction } from "@zoonk/learn/_components/subscribe-gate";
 import { CertificateGate, CertificateVerified } from "@zoonk/learn/certificates/certificate-page";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { PageTop } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { cn } from "@zoonk/ui/lib/utils";
 import {
   getCertificateLinks,
   getCertificateName,
@@ -29,6 +33,7 @@ import { CertificateNotFound } from "./certificate-not-found";
 import { CERTIFICATE_TOP_CLASS } from "./certificate-top";
 import { CertificateView } from "./certificate-view";
 import "@/components/public/public-site.css";
+import "@/components/public/public-catalog.css";
 import "./certificate-print.css";
 
 type Props = PageProps<"/[lang]/c/[code]">;
@@ -102,10 +107,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-async function CertificateBody({ params }: Props) {
-  const { code } = await params;
-  const read = await readCertificate(code);
+type CertificateRead = Awaited<ReturnType<typeof readCertificate>>;
 
+function CertificateBody({ read }: { read: CertificateRead }) {
   if (!read) {
     return <CertificateNotFound />;
   }
@@ -119,7 +123,7 @@ async function CertificateBody({ params }: Props) {
         <div className={CERTIFICATE_TOP_CLASS}>
           <CertificateGate facts={facts} href="/certificates" />
         </div>
-        <BottomBar className={PUBLIC_CONTAINER_CLASS}>
+        <BottomBar className={cn(PUBLIC_CONTAINER_CLASS, "lg:max-w-[1280px]")}>
           <SubscribeMainAction />
         </BottomBar>
       </section>
@@ -129,13 +133,7 @@ async function CertificateBody({ params }: Props) {
   return (
     <>
       {read.owner && <CertificateClaimArrival destination={getCertificatePath(facts.code)} />}
-      <CertificateView
-        facts={facts}
-        links={getLinks(facts)}
-        owner={read.owner}
-        startHref={facts.courseId ? getCourseStartHref({ courseId: facts.courseId }) : null}
-        startNote={<StartFreeNote />}
-      />
+      <CertificateView facts={facts} links={getLinks(facts)} owner={read.owner} />
     </>
   );
 }
@@ -160,16 +158,69 @@ function CertificateSkeleton() {
   );
 }
 
+/**
+ * Anyone but the owner, often a stranger who opened a shared link, ends on the site's ink band:
+ * the certified course's own box while it's public, otherwise the goal box.
+ */
+async function CertificateClosing({ facts }: { facts?: CertificateFacts }) {
+  const [t, course, goals] = await Promise.all([
+    getExtracted("marketing"),
+    facts?.courseId ? getPublicLibraryCourse({ courseId: facts.courseId }) : null,
+    getExampleGoals(),
+  ]);
+
+  if (course) {
+    return (
+      <CourseClosing floating course={course} mood="proud" question={t("Start at your level.")} />
+    );
+  }
+
+  return (
+    <SiteClosing
+      example={
+        facts?.kind === "languageLevel" ? goals["language-learning"] : goals["learn-anything"]
+      }
+      mood={facts ? "proud" : "think"}
+    />
+  );
+}
+
+/**
+ * The body and its closing arrive together, so a short page (an unknown code) doesn't push its
+ * footer down when the closing streams in after it.
+ */
+async function CertificateDocument({ params }: Props) {
+  const { code } = await params;
+  const read = await readCertificate(code);
+  const sells = !read?.owner;
+
+  return (
+    <PublicPage
+      className="flex flex-col"
+      closing={sells && <CertificateClosing facts={read?.facts} />}
+      ownStart={sells}
+    >
+      {sells && <PageStartPassed />}
+      <MainLearnProvider>
+        <CertificateBody read={read} />
+      </MainLearnProvider>
+    </PublicPage>
+  );
+}
+
+/** Its client parts, the closing's included, share the app's catalogs, as the course pages do. */
 export default function CertificatePage(props: Props) {
   return (
-    <PublicPage className="flex flex-col">
-      <ClientMessagesProvider scope="learn">
-        <MainLearnProvider>
-          <Suspense fallback={<CertificateSkeleton />}>
-            <CertificateBody {...props} />
-          </Suspense>
-        </MainLearnProvider>
-      </ClientMessagesProvider>
-    </PublicPage>
+    <ClientMessagesProvider scope="learn">
+      <Suspense
+        fallback={
+          <PublicPage className="flex flex-col" ownStart>
+            <CertificateSkeleton />
+          </PublicPage>
+        }
+      >
+        <CertificateDocument {...props} />
+      </Suspense>
+    </ClientMessagesProvider>
   );
 }

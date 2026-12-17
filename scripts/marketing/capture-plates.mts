@@ -1,15 +1,10 @@
 /**
  * The plates' captures (`PLATES`): each screen at its plate's width, whole or cut to the part the
- * plate shows, and the example mind maps' paper lifted to true white.
+ * plate shows.
  */
-import { readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
-import sharp from "sharp";
-import { z } from "zod";
 import { PLATES, getPlateCrop } from "../../apps/main/src/lib/public/plate-stills.ts";
 import {
-  MAIN,
   MAX_HEIGHT,
   type Size,
   type Theme,
@@ -18,14 +13,6 @@ import {
   save,
 } from "./still-capture.mts";
 import { clearBelow, clearMarks, measureLines, measureMarks } from "./still-crops.mts";
-
-const picturesSchema = z.record(
-  z.string(),
-  z.record(
-    z.string(),
-    z.object({ height: z.number(), url: z.string(), width: z.number() }).nullable(),
-  ),
-);
 
 /** Room kept around a plate's part and under its `through` element, the screen's own margin. */
 const PART_MARGIN = 16;
@@ -183,43 +170,4 @@ export function plateJobs(screens: ReadonlySet<string> | null) {
   }
 
   return [...jobs.values()];
-}
-
-/** White at 255: the map drawings come back on a paper of 254, which shows against the page. */
-const PAPER = 255;
-
-/**
- * Lifts each example mind map's paper to true white, so it disappears into a white page and lies
- * flat on its sheet in dark. A map already on white is left as it is.
- */
-export async function whitenMindMaps() {
-  const pictures = picturesSchema.parse(
-    JSON.parse(
-      await readFile(join(MAIN, "src/lib/public/examples/mind-maps/pictures.json"), "utf8"),
-    ),
-  );
-
-  const files = Object.values(pictures).flatMap((maps) =>
-    Object.values(maps).flatMap((picture) => (picture ? [join(MAIN, "public", picture.url)] : [])),
-  );
-
-  await Promise.all(
-    files.map(async (file) => {
-      const source = await readFile(file);
-
-      const { data } = await sharp(source)
-        .extract({ height: 1, left: 0, top: 0, width: 1 })
-        .raw()
-        .toBuffer({ resolveWithObject: true });
-
-      if (data[0] !== undefined && data[0] < PAPER) {
-        const lifted = await sharp(source)
-          .linear(PAPER / data[0], 0)
-          .webp({ quality: 85 })
-          .toBuffer();
-
-        await writeFile(file, lifted);
-      }
-    }),
-  );
 }

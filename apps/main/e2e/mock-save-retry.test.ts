@@ -33,7 +33,7 @@ test.describe("Mock answers on a bad connection", () => {
 
     await page.goto("/mock/new");
     const subjects = page.getByRole("radiogroup", { name: "One subject" });
-    await subjects.getByText("Mathematics", { exact: true }).click();
+    await subjects.getByRole("radio", { name: /^Mathematics/u }).click();
 
     await expect(subjects.getByRole("radio", { name: /^Mathematics/u })).toBeChecked();
 
@@ -88,7 +88,7 @@ test.describe("Mock answers on a bad connection", () => {
 
     await page.goto("/mock/new");
     const subjects = page.getByRole("radiogroup", { name: "One subject" });
-    await subjects.getByText("Mathematics", { exact: true }).click();
+    await subjects.getByRole("radio", { name: /^Mathematics/u }).click();
 
     await expect(subjects.getByRole("radio", { name: /^Mathematics/u })).toBeChecked();
 

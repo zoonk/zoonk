@@ -724,6 +724,8 @@
   line-height: 1.0714;
   letter-spacing: -0.042em;
   font-weight: 600;
+  /* A section's heading has no highlighted phrase to keep whole, so its lines are balanced. */
+  text-wrap: balance;
 
   @media (width < 64rem) {
     font-size: 34px;
@@ -759,10 +761,9 @@
     color: var(--st-ink);
   }
 
-  /* The first sentence gets its own line at laptop width. */
-  & b:first-child::after {
-    content: "\A";
-    white-space: pre;
+  /* The first sentence gets its own line at laptop width, as a block: Chromium balances no line of a paragraph with a forced break. */
+  & b:first-child {
+    display: block;
   }
 
   @media (width < 64rem) {
@@ -770,8 +771,8 @@
     line-height: 35px;
     letter-spacing: -0.03em;
 
-    & b:first-child::after {
-      content: none;
+    & b:first-child {
+      display: inline;
     }
   }
 }
@@ -2193,7 +2194,8 @@
   }
 }
 
-.st-band[data-bare] .st-foot {
+/* A closing can render nothing, such as a certificate page for its owner. */
+.st-band:not(:has(> .st-close)) .st-foot {
   border-top: 0;
 }
 
@@ -2362,20 +2364,23 @@
   }
 }
 
+/* Where the words would need a third line beside the button, the button takes a row of its own under them. */
 .st-door-box {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  height: 56px;
-  padding: 0 6px 0 14px;
+  min-height: 56px;
+  padding: 6px;
   border-radius: 14px;
   box-shadow: inset 0 0 0 1px var(--st-line);
 }
 
 /* A long language's line takes a second line inside the box instead of losing its example. */
 .st-door-say {
-  flex: 1;
+  flex: 999 1 13em;
   min-width: 0;
+  padding-inline-start: 8px;
   font-size: 14px;
   line-height: 18px;
   letter-spacing: -0.012em;
@@ -2396,7 +2401,9 @@
 
 .st-door-go {
   display: flex;
+  flex: 1 0 auto;
   align-items: center;
+  justify-content: center;
   height: 44px;
   padding: 0 12px;
   border-radius: 10px;

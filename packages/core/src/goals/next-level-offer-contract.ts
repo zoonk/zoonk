@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { LANGUAGE_AIMS } from "../language/aims/language-aims";
-import { nextLevelOfferSchema } from "../sets/set-contract";
+import { nextLevelOfferSchema } from "../sets/next-level-offer-schema";
 
 const [courseLevel, higherAim, relatedCourses] = nextLevelOfferSchema.options;
 

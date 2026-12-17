@@ -3,18 +3,14 @@
 import { MicIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
-  ListRowBody,
   ListRowContent,
   ListRowIcon,
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
-  ListRowTrailing,
 } from "../../_components/list-group";
-import { useCallTimeLeft } from "../conversation/use-call-duration";
 
-export function SpeakingPracticeRow({ href, seconds }: { href: string; seconds?: number }) {
-  const time = useCallTimeLeft(seconds);
+export function SpeakingPracticeRow({ href }: { href: string }) {
   const t = useExtracted();
 
   return (
@@ -24,12 +20,9 @@ export function SpeakingPracticeRow({ href, seconds }: { href: string; seconds?:
           <MicIcon />
         </ListRowIcon>
       </ListRowLeading>
-      <ListRowBody>
-        <ListRowContent>
-          <ListRowTitle>{t("Speaking")}</ListRowTitle>
-        </ListRowContent>
-        {time && <ListRowTrailing className="font-sans">{time}</ListRowTrailing>}
-      </ListRowBody>
+      <ListRowContent>
+        <ListRowTitle>{t("Speaking")}</ListRowTitle>
+      </ListRowContent>
     </ListRowLink>
   );
 }

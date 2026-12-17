@@ -62,7 +62,7 @@ export async function startWritingFromBrowser({
   }
 
   return parsed.data.status === "writing"
-    ? { generationId: parsed.data.runId, status: "writing", unit: parsed.data.unit }
+    ? { generationId: parsed.data.runId, status: "writing" }
     : parsed.data;
 }
 

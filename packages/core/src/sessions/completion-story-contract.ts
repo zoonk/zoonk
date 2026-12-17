@@ -5,7 +5,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { ownedCertificateFactsSchema } from "../certificates/certificate-contract";
 import { brainPowerRewardSchema } from "../milestones/milestone-reward";
-import { nextLevelOfferSchema, stopKindSchema } from "../sets/set-contract";
+import { nextLevelOfferSchema } from "../sets/next-level-offer-schema";
+import { stopKindSchema } from "../sets/set-contract";
 import { missionSchema } from "./mission-contract";
 import { MISSION_KINDS } from "./missions/catalog";
 

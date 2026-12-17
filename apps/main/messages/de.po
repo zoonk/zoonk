@@ -852,7 +852,7 @@ msgctxt "settingsPrivacy"
 msgid "Privacy"
 msgstr "Datenschutz"
 
-#. Study reminders are off: the value beside the Reminders row in Settings
+#. [setting] Study reminders are off: the value beside the Reminders row in Settings
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 msgctxt "remindersOff"
 msgid "Off"
@@ -1454,7 +1454,7 @@ msgctxt "activityLegend.Xsvev8"
 msgid "Activity from less to more"
 msgstr "Von wenig bis viel Aktivität"
 
-#. The light end of a heatmap's legend: less activity.
+#. [activity-legend] The light end of a heatmap's legend: less activity.
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 msgctxt "activityLegend.mFYgAX"
 msgid "Less"
@@ -1736,6 +1736,7 @@ msgstr "{minutes, plural, one {Nach dieser Minute} other {Nach diesen # Minuten}
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/app/[lang]/c/[code]/page.tsx
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.qBLsIO"
 msgid "Start at your level."
@@ -6110,8 +6111,8 @@ msgctxt "marketing.UnGsyI"
 msgid "It comes back on another day."
 msgstr "Sie kommt an einem anderen Tag wieder."
 
-#. The word beside an idea's number: when a missed question returns.
-#. The word beside an idea's number: testing out of part of a plan later on.
+#. [idea-label] The word beside an idea's number: when a missed question returns.
+#. [idea-label] The word beside an idea's number: testing out of part of a plan later on.
 #: src/components/marketing/pages/mistake-review.tsx
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.uQDRsY"
@@ -7593,7 +7594,7 @@ msgstr "Eine falsch beantwortete Frage kommt an einem anderen Tag wieder und ble
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.L2QgN7"
 msgid "<line>Your exam has a date.</line> <line>Now it has <em>a plan.</em></line>"
-msgstr "<line>Der Prüfungstermin steht.</line> <line>Jetzt steht auch <em>der Plan.</em></line>"
+msgstr "<line>Die Prüfung hat ein Datum.</line> <line>Jetzt hat sie <em>einen Plan.</em></line>"
 
 #. The Exam prep page's statement. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
 #: src/components/marketing/solutions/exam-prep.tsx

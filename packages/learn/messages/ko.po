@@ -1145,6 +1145,7 @@ msgstr "새 레슨"
 
 #. [noun] Names the practice kind of study step.
 #: src/_components/stop-copy.ts
+#: src/plan/study-rows.tsx
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.KV-O0y"
 msgid "Practice"
@@ -1152,6 +1153,7 @@ msgstr "연습"
 
 #. [noun] Title or type label for a review activity.
 #: src/_components/stop-copy.ts
+#: src/plan/study-rows.tsx
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.R-J5ox"
 msgid "Review"
@@ -2390,26 +2392,6 @@ msgctxt "8Rm1i0"
 msgid "Can do"
 msgstr "할 수 있는 일"
 
-#: src/certificates/certificate-meaning.tsx
-msgctxt "NnlD8J"
-msgid "Learn {course} on Zoonk"
-msgstr "Zoonk에서 {course} 배우기"
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "1h_6la"
-msgid "Learn {language} on Zoonk"
-msgstr "Zoonk에서 {language} 배우기"
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "vEuXWH"
-msgid "A plan of short lessons, starting from what you already know."
-msgstr "이미 아는 것부터 시작하는 짧은 레슨 계획이에요."
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "VJA_YD"
-msgid "Start this course"
-msgstr "이 코스 시작하기"
-
 #: src/certificates/certificate-name.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
@@ -3377,6 +3359,22 @@ msgctxt "0Azlrb"
 msgid "Manage"
 msgstr "관리"
 
+#: src/conversation/tutor-mock-rows.tsx
+#: src/journey/plan-sections.tsx
+#: src/mock/mock-frame.tsx
+#: src/session/use-block-copy.ts
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "모의고사"
+
+#: src/conversation/tutor-mock-rows.tsx
+#: src/exam/exam-format-section.tsx
+#: src/exam/exam-hero.tsx
+#: src/plan/notice-day.tsx
+msgctxt "Yym2vP"
+msgid "Day {number, number}"
+msgstr "{number, number}일 차"
+
 #. [action] Button to begin a practice activity the buddy offers.
 #: src/conversation/tutor-offer-card.tsx
 msgctxt "offers.KV-O0y"
@@ -3644,13 +3642,6 @@ msgstr "{count, number}일간의 시험"
 msgctxt "viNhrP"
 msgid "{time} long"
 msgstr "{time} 소요"
-
-#: src/exam/exam-format-section.tsx
-#: src/exam/exam-hero.tsx
-#: src/plan/notice-day.tsx
-msgctxt "Yym2vP"
-msgid "Day {number, number}"
-msgstr "{number, number}일 차"
 
 #: src/exam/exam-format-section.tsx
 msgctxt "QGnOZU"
@@ -3965,6 +3956,7 @@ msgstr "시험 메뉴"
 #: src/exam/mock-columns.tsx
 #: src/journey/preparation/use-preparation-parts.ts
 #: src/mock/mock-chooser.tsx
+#: src/plan/study-rows.tsx
 msgctxt "zP4GPk"
 msgid "Mock exams"
 msgstr "모의고사"
@@ -4963,13 +4955,6 @@ msgid "More"
 msgstr "더 보기"
 
 #: src/journey/plan-sections.tsx
-#: src/mock/mock-frame.tsx
-#: src/session/use-block-copy.ts
-msgctxt "6ppMud"
-msgid "Mock exam"
-msgstr "모의고사"
-
-#: src/journey/plan-sections.tsx
 #: src/lessons/lessons-row.tsx
 #: src/lessons/lessons-screen.tsx
 #: src/topic-outline/far-topic-sheet.tsx
@@ -5910,7 +5895,6 @@ msgid "Call goals and phrases"
 msgstr "대화 목표와 표현"
 
 #: src/language/conversation/conversation-live.tsx
-#: src/language/conversation/use-call-duration.ts
 msgctxt "HmaKic"
 msgid "{time} left"
 msgstr "남은 시간: {time}"
@@ -6420,16 +6404,6 @@ msgid "Official format"
 msgstr "공식 시험 형식"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "kA3HZf"
-msgid "{time} left today"
-msgstr "오늘 남은 시간: {time}"
-
-#: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "Aa2HFQ"
-msgid "{time} left this month"
-msgstr "이번 달 남은 시간: {time}"
-
-#: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "ujkMRA"
 msgid "Call now"
 msgstr "지금 대화"
@@ -6487,6 +6461,7 @@ msgid "Rated on {criteria}."
 msgstr "{criteria} 기준으로 평가해요."
 
 #: src/language/exam-speaking/speaking-task-row.tsx
+#: src/mock/mock-option-tiles.tsx
 msgctxt "h0uuWx"
 msgid "Last result"
 msgstr "최근 결과"
@@ -8078,11 +8053,6 @@ msgstr "모의고사를 시작하지 못했어요. 다시 시도해 보세요."
 msgctxt "t9hafN"
 msgid "Keep studying"
 msgstr "계속 공부하기"
-
-#: src/mock/mock-chooser.tsx
-msgctxt "aDMxKM"
-msgid "{count, plural, other {Your exam has # tests}}"
-msgstr "{count, plural, other {시험에 테스트가 #개 있어요}}"
 
 #: src/mock/mock-chooser.tsx
 msgctxt "fxqPQZ"
@@ -10696,6 +10666,42 @@ msgctxt "yz1Dho"
 msgid "Apps and tools"
 msgstr "앱과 도구"
 
+#. [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams.
+#: src/plan/study-rows.tsx
+msgctxt "OvzONl"
+msgid "Off"
+msgstr "꺼짐"
+
+#. [setting] The choice that keeps practice or mock exams as often as the plan normally has them.
+#: src/plan/study-rows.tsx
+msgctxt "1lorY8"
+msgid "Usual"
+msgstr "평소대로"
+
+#. [setting] How much practice the plan has: less than usual.
+#: src/plan/study-rows.tsx
+msgctxt "mFYgAX"
+msgid "Less"
+msgstr "적게"
+
+#. [setting] How much practice the plan has: more than usual.
+#: src/plan/study-rows.tsx
+msgctxt "practiceAmountMore"
+msgid "More"
+msgstr "많이"
+
+#. [setting] The choice that keeps the daily review in the plan.
+#: src/plan/study-rows.tsx
+msgctxt "Zh-5A6"
+msgid "On"
+msgstr "켜기"
+
+#. [setting] How often mock exams come in the plan: one each week.
+#: src/plan/study-rows.tsx
+msgctxt "_clOBU"
+msgid "Weekly"
+msgstr "매주"
+
 #: src/plan/tested-out-change-card.tsx
 msgctxt "cTvbeT"
 msgid "Plan updated"
@@ -10742,13 +10748,6 @@ msgstr "그 날짜는 공식 시험일인 {date} 이후예요."
 msgctxt "VDuR1W"
 msgid "The official exam date is {date}."
 msgstr "공식 시험일은 {date}이에요."
-
-#. [noun] Names the practice phase of the plan.
-#: src/plan/use-operation-names.ts
-#: src/plan/use-phase-name.ts
-msgctxt "planPhases.KV-O0y"
-msgid "Practice"
-msgstr "연습"
 
 #. Asks whether to add topics to the learner's plan. {topics} lists their names, which are often actions themselves, such as “Memorize An-Nahl”, so they stay after the colon rather than inside the sentence.
 #: src/plan/use-operation-question.ts
@@ -10805,16 +10804,6 @@ msgstr "시험 후에도 계속 공부할까요?"
 msgctxt "Q_ZMVF"
 msgid "End your plan at the exam?"
 msgstr "시험일에 계획을 끝낼까요?"
-
-#: src/plan/use-operation-question.ts
-msgctxt "9Lad6A"
-msgid "More practice?"
-msgstr "연습을 늘릴까요?"
-
-#: src/plan/use-operation-question.ts
-msgctxt "bq8SzH"
-msgid "More explanation?"
-msgstr "설명을 늘릴까요?"
 
 #: src/plan/use-operation-question.ts
 msgctxt "1O6Vbq"
@@ -10985,16 +10974,6 @@ msgid "{activities} back in your lessons."
 msgstr "{activities} 활동이 레슨에 다시 포함돼요."
 
 #: src/plan/use-operation-statement.ts
-msgctxt "izrQV6"
-msgid "More practice from now on."
-msgstr "이제부터 연습을 더 많이 해요."
-
-#: src/plan/use-operation-statement.ts
-msgctxt "Uk3JNb"
-msgid "More explanation from now on."
-msgstr "이제부터 설명을 더 많이 해요."
-
-#: src/plan/use-operation-statement.ts
 msgctxt "0Ar6uy"
 msgid "You now study up to {level}."
 msgstr "이제 {level}까지 공부해요."
@@ -11039,6 +11018,12 @@ msgctxt "planPhases.PFt14a"
 msgid "Fill the gaps"
 msgstr "부족한 부분 채우기"
 
+#. [noun] Names the practice phase of the plan.
+#: src/plan/use-phase-name.ts
+msgctxt "planPhases.KV-O0y"
+msgid "Practice"
+msgstr "연습"
+
 #: src/plan/use-relearn-sentence.ts
 msgctxt "U1dGge"
 msgid "{count, plural, one {{topics} is back in your plan: you missed a question on it.} other {{topics} are back in your plan: you missed questions on them.}}"
@@ -11060,6 +11045,172 @@ msgstr "{count, plural, =1 {이미 알고 있는 레슨이에요. 계속 복습�
 msgctxt "psTUYu"
 msgid "{count, plural, =0 {No lessons skipped} one {# lesson skipped} other {# lessons skipped}}"
 msgstr "{count, plural, =0 {건너뛴 레슨 없음} other {건너뛴 레슨 #개}}"
+
+#: src/plan/use-study-words.ts
+msgctxt "6nDCJa"
+msgid "Take practice out of your plan until {date}?"
+msgstr "{date}까지 계획에서 연습을 빼 둘까요?"
+
+#: src/plan/use-study-words.ts
+msgctxt "ordsXN"
+msgid "No practice after your lessons until {date}."
+msgstr "{date}까지 레슨 후 연습이 없어요."
+
+#: src/plan/use-study-words.ts
+msgctxt "-8bOjX"
+msgid "Practice half as often until {date}?"
+msgstr "{date}까지 연습 횟수를 절반으로 줄일까요?"
+
+#: src/plan/use-study-words.ts
+msgctxt "BLGGpR"
+msgid "Practice half as often until {date}."
+msgstr "{date}까지 연습 횟수를 절반으로 줄여요."
+
+#: src/plan/use-study-words.ts
+msgctxt "gGlwYH"
+msgid "Longer practice after your lessons until {date}?"
+msgstr "{date}까지 레슨 후 연습을 더 길게 할까요?"
+
+#: src/plan/use-study-words.ts
+msgctxt "yH9ZSp"
+msgid "Longer practice after your lessons until {date}."
+msgstr "{date}까지 레슨 후 연습을 더 길게 해요."
+
+#: src/plan/use-study-words.ts
+msgctxt "leSuth"
+msgid "Back to the usual practice until {date}?"
+msgstr "{date}까지 평소대로 연습할까요?"
+
+#: src/plan/use-study-words.ts
+msgctxt "efH0Va"
+msgid "The usual practice after your lessons until {date}."
+msgstr "{date}까지 레슨 후 평소대로 연습해요."
+
+#: src/plan/use-study-words.ts
+msgctxt "ulkDBb"
+msgid "Practice half as often?"
+msgstr "연습 횟수를 절반으로 줄일까요?"
+
+#: src/plan/use-study-words.ts
+msgctxt "0yg_67"
+msgid "Practice half as often."
+msgstr "연습 횟수를 절반으로 줄여요."
+
+#: src/plan/use-study-words.ts
+msgctxt "BBfDz7"
+msgid "Longer practice after your lessons?"
+msgstr "레슨 후 연습을 더 길게 할까요?"
+
+#: src/plan/use-study-words.ts
+msgctxt "nIqAPs"
+msgid "Longer practice after your lessons."
+msgstr "레슨 후 연습을 더 길게 해요."
+
+#: src/plan/use-study-words.ts
+msgctxt "ky4NbQ"
+msgid "Take practice out of your plan?"
+msgstr "계획에서 연습을 빼 둘까요?"
+
+#: src/plan/use-study-words.ts
+msgctxt "hPk43d"
+msgid "No practice after your lessons."
+msgstr "레슨 후 연습이 없어요."
+
+#: src/plan/use-study-words.ts
+msgctxt "YfJu6U"
+msgid "Back to the usual practice?"
+msgstr "평소대로 연습할까요?"
+
+#: src/plan/use-study-words.ts
+msgctxt "L4mste"
+msgid "The usual practice after your lessons."
+msgstr "레슨 후 평소대로 연습해요."
+
+#: src/plan/use-study-words.ts
+msgctxt "SsWY_5"
+msgid "Bring back your daily review?"
+msgstr "매일 복습을 다시 시작할까요?"
+
+#: src/plan/use-study-words.ts
+msgctxt "Z-4fNG"
+msgid "Your daily review is back."
+msgstr "매일 복습이 다시 시작돼요."
+
+#: src/plan/use-study-words.ts
+msgctxt "5tMpsb"
+msgid "Pause your daily review?"
+msgstr "매일 복습을 일시 중지할까요?"
+
+#: src/plan/use-study-words.ts
+msgctxt "9q1M0c"
+msgid "Your daily review is paused."
+msgstr "매일 복습이 일시 중지돼요."
+
+#: src/plan/use-study-words.ts
+msgctxt "xyZ9-b"
+msgid "Pause your daily review until {date}?"
+msgstr "{date}까지 매일 복습을 일시 중지할까요?"
+
+#: src/plan/use-study-words.ts
+msgctxt "XZenPr"
+msgid "Your daily review is paused until {date}."
+msgstr "{date}까지 매일 복습이 일시 중지돼요."
+
+#. Asks whether to stop adding mock exams to the plan automatically. The learner can still take one whenever they ask for it.
+#: src/plan/use-study-words.ts
+msgctxt "HIiaBA"
+msgid "No mock exams on their own?"
+msgstr "모의고사가 자동으로 추가되지 않게 할까요?"
+
+#. The plan no longer adds mock exams automatically. The learner can still take one whenever they ask for it.
+#: src/plan/use-study-words.ts
+msgctxt "3TzzZI"
+msgid "No mock exams on their own."
+msgstr "모의고사가 자동으로 추가되지 않아요."
+
+#: src/plan/use-study-words.ts
+msgctxt "FLbSHj"
+msgid "Mock exams at the usual pace?"
+msgstr "평소 속도로 모의고사를 볼까요?"
+
+#: src/plan/use-study-words.ts
+msgctxt "0Cloze"
+msgid "Mock exams at the usual pace."
+msgstr "평소 속도로 모의고사를 봐요."
+
+#: src/plan/use-study-words.ts
+msgctxt "lOdpQw"
+msgid "A mock exam every week?"
+msgstr "매주 모의고사를 볼까요?"
+
+#: src/plan/use-study-words.ts
+msgctxt "-yLK1k"
+msgid "A mock exam every week."
+msgstr "매주 모의고사를 봐요."
+
+#. Asks whether to add a full mock exam on each of these days. {dates} lists days that start with the weekday, such as “Thursday, December 17 and Friday, December 18”. Keep the colon, so no preposition has to agree with each day.
+#: src/plan/use-study-words.ts
+msgctxt "NoK4fN"
+msgid "Full mock exam: {dates}?"
+msgstr "전체 모의고사: {dates}?"
+
+#. A full mock exam now comes on each of these days. {dates} lists days that start with the weekday, such as “Thursday, December 17 and Friday, December 18”. Keep the colon, so no preposition has to agree with each day.
+#: src/plan/use-study-words.ts
+msgctxt "DfS4lH"
+msgid "Full mock exam: {dates}."
+msgstr "전체 모의고사: {dates}."
+
+#. Asks whether to take out the full mock exams the learner had planned for these days. {dates} lists days that start with the weekday, such as “Thursday, December 17 and Friday, December 18”. Keep the colon, so no preposition has to agree with each day.
+#: src/plan/use-study-words.ts
+msgctxt "yIyVDX"
+msgid "No full mock exam: {dates}?"
+msgstr "전체 모의고사 없음: {dates}?"
+
+#. The full mock exams the learner had planned for these days are no longer in the plan. {dates} lists days that start with the weekday, such as “Thursday, December 17 and Friday, December 18”. Keep the colon, so no preposition has to agree with each day.
+#: src/plan/use-study-words.ts
+msgctxt "xTWVZl"
+msgid "No full mock exam: {dates}."
+msgstr "전체 모의고사 없음: {dates}."
 
 #: src/plan/use-system-change-sentence.ts
 msgctxt "qd8BIn"
@@ -12004,10 +12155,11 @@ msgctxt "uPG65F"
 msgid "Saving your progress…"
 msgstr "진도를 저장하고 있어요…"
 
+#. [button] Puts off the mock exam that comes next: it comes back later in the learner's plan.
 #: src/session/next-stop-screen.tsx
-msgctxt "PWWvmc"
-msgid "Move after the next set of lessons"
-msgstr "다음 레슨 묶음 뒤로 옮기기"
+msgctxt "putOffMock"
+msgid "Later"
+msgstr "나중에"
 
 #: src/session/next-stop-words.tsx
 msgctxt "IP60sy"
@@ -13347,12 +13499,6 @@ msgctxt "F6UFzM"
 msgid "This answer is {count} characters too long. Shorten it to save and grade it."
 msgstr "답변이 글자 수 제한보다 {count}자 많아요. 저장하고 채점하려면 줄여 주세요."
 
-#. A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer.
-#: src/writing/writing-header.ts
-msgctxt "k2IfPK"
-msgid "Short writing exercise"
-msgstr "짧은 글쓰기 연습"
-
 #. A whole answer of an exam's written test, named by its line limit, such as 30 lines.
 #: src/writing/writing-header.ts
 msgctxt "Ys6nu8"
@@ -13372,7 +13518,6 @@ msgid "Write the question"
 msgstr "문제 쓰기"
 
 #: src/writing/writing-header.ts
-#: src/writing/writing-start.tsx
 msgctxt "Jo0iJd"
 msgid "Writing practice"
 msgstr "쓰기 연습"
@@ -13581,21 +13726,6 @@ msgid "This question is no longer on your exam"
 msgstr "이 문제는 더 이상 시험에 나오지 않아요"
 
 #: src/writing/writing-start.tsx
-msgctxt "9ScfUD"
-msgid "A short exercise on what you just learned. It opens here when it’s ready."
-msgstr "방금 배운 내용을 짧게 연습해요. 준비되면 여기에 표시돼요."
-
-#: src/writing/writing-start.tsx
-msgctxt "P2iN4r"
-msgid "We couldn’t write your exercise"
-msgstr "연습 문제를 만들지 못했어요"
-
-#: src/writing/writing-start.tsx
-msgctxt "CzL4pW"
-msgid "Writing your exercise…"
-msgstr "연습 문제를 만들고 있어요…"
-
-#: src/writing/writing-start.tsx
 msgctxt "B2rCCp"
 msgid "A new question like the ones on your exam. It opens here when it’s ready."
 msgstr "시험에 나오는 문제와 비슷한 새 문제예요. 준비되면 여기에 표시돼요."
@@ -13609,11 +13739,6 @@ msgstr "문제를 만들지 못했어요"
 msgctxt "xj8ORz"
 msgid "Writing your question…"
 msgstr "문제를 만들고 있어요…"
-
-#: src/writing/writing-start.tsx
-msgctxt "lECQ5R"
-msgid "With one, we write your exercise and grade what you write."
-msgstr "계정이 있으면 연습 문제를 만들고, 작성한 답변을 채점해요."
 
 #: src/writing/writing-start.tsx
 msgctxt "KyaG5d"

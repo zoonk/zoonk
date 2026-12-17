@@ -3,6 +3,7 @@ import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema
 import { TEST_CASES as DRAWN_CASES } from "../mind-map-image/test-cases";
 import { LETTER_MARK_CASES } from "./letter-mark-cases";
 import { PLANTED_CASES } from "./planted-cases";
+import { SITE_CASES } from "./site-cases";
 
 export type MindMapCheckInput = {
   imageFile: string;
@@ -121,4 +122,9 @@ const DRAWN: CheckCase[] = [
   }),
 ];
 
-export const TEST_CASES: CheckCase[] = [...DRAWN, ...PLANTED_CASES, ...LETTER_MARK_CASES];
+export const TEST_CASES: CheckCase[] = [
+  ...DRAWN,
+  ...PLANTED_CASES,
+  ...LETTER_MARK_CASES,
+  ...SITE_CASES,
+];

@@ -11,7 +11,9 @@ function advisedPlan(planId: string) {
     steering: {
       difficultyBias: "standard" as const,
       lessonsStudied: 0,
-      practiceBias: "balanced" as const,
+      mocks: null,
+      practice: { amount: "usual" as const, until: null },
+      review: { off: false, until: null },
       skippedActivities: [],
     },
   };

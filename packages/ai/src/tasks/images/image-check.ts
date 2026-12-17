@@ -35,6 +35,8 @@ const schema = z.object({
 
 export type ImageCheckVerdict = z.infer<typeof schema> & { passed: boolean };
 
+export const IMAGE_CHECK_INSTRUCTIONS: string = systemPrompt;
+
 type ImageCheckInput = {
   alt?: string | null;
   image: { data: Uint8Array; mediaType: string };
@@ -59,6 +61,18 @@ function formatLabels({ language, scene }: Pick<ImageCheckInput, "language" | "s
   return `${labels} (in ${getLanguageName({ targetLanguage: language, userLanguage: "en" })})`;
 }
 
+export function describeImageCheckInput({
+  alt,
+  language,
+  scene,
+}: Pick<ImageCheckInput, "alt" | "language" | "scene">): string {
+  return [
+    `SCENE: ${describeImageScene(scene)}`,
+    `ALT: ${alt || "none"}`,
+    `LABELS: ${formatLabels({ language, scene })}`,
+  ].join("\n");
+}
+
 /**
  * Pictures are shown as soon as they're drawn and checked after: a failed one is planned and drawn
  * again once, and a redraw that fails too is taken out of use, except on a lesson's opening scene.
@@ -74,11 +88,7 @@ export async function checkLessonImage({
   serviceTier,
   useFallback = true,
 }: ImageCheckParams) {
-  const userPrompt = [
-    `SCENE: ${describeImageScene(scene)}`,
-    `ALT: ${alt || "none"}`,
-    `LABELS: ${formatLabels({ language, scene })}`,
-  ].join("\n");
+  const userPrompt = describeImageCheckInput({ alt, language, scene });
 
   const providerOptions = buildProviderOptions({
     fallbackModels,

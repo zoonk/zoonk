@@ -13,8 +13,9 @@ import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { StudyBlockStartUnchangedError } from "../sessions/_utils/start-block-transaction";
 import { type StartStudyBlockResult } from "../sessions/start-study-block";
+import { oweDatedPaper } from "./_utils/dated-mock-paper";
 import { loadNewDayMissions } from "./_utils/day-record";
-import { buildGoalNext, loadGoalNext } from "./_utils/load-goal-next";
+import { buildGoalNext } from "./_utils/load-goal-next";
 import {
   type ReadSetBlueprint,
   type SetFacts,
@@ -22,14 +23,19 @@ import {
   startBlueprint,
 } from "./_utils/set-facts";
 import {
-  type StartedBlock,
   type StopStart,
   passOverStop,
   startDailyReview,
+  startDatedMock,
   startSetStop,
 } from "./_utils/start-in-set";
-import { type StopBlockPlan, planReviewBlock, planStopBlock } from "./_utils/stop-blocks";
-import { getStopOpening } from "./_utils/stop-opening";
+import {
+  type StopBlockPlan,
+  planMockBlock,
+  planReviewBlock,
+  planStopBlock,
+} from "./_utils/stop-blocks";
+import { answerChanged, answerStarted } from "./_utils/stop-start-answers";
 import { type StopTarget, findStopTarget } from "./_utils/stop-target";
 import { writeMockStop } from "./_utils/write-mock-stop";
 import { changedStop, writeStop } from "./_utils/write-stop";
@@ -38,44 +44,6 @@ import { type StartStopInput, type StartStopResult } from "./stop-action-contrac
 type Attempt = { afterWriting: boolean; goal: Goal; input: StartStopInput };
 
 type Refusal = Exclude<StartStudyBlockResult, { status: "ready" }>;
-
-async function answerChanged({ goal }: Pick<Attempt, "goal">): Promise<StartStopResult> {
-  const next = await loadGoalNext({ goal, now: new Date() });
-  return next ? { next, status: "changed" } : { status: "notFound" };
-}
-
-async function answerStarted({
-  goal,
-  input,
-  readBlueprint,
-  started,
-}: Pick<Attempt, "goal" | "input"> & {
-  readBlueprint: ReadSetBlueprint;
-  started: StartedBlock;
-}): Promise<StartStopResult> {
-  const [next, block] = await Promise.all([
-    loadGoalNext({ goal, now: new Date(), readBlueprint, timeZone: input.timeZone }),
-    prisma.studySessionBlock.findUnique({ where: { id: started.blockId } }),
-  ]);
-
-  const stop =
-    next?.status === "set"
-      ? [...next.set.stops, ...(next.review ? [next.review] : [])].find(
-          (shown) => shown.key === input.stopKey,
-        )
-      : undefined;
-
-  if (!next || !block || !stop) {
-    return next ? { next, status: "changed" } : { status: "notFound" };
-  }
-
-  return {
-    next,
-    opening: getStopOpening({ block, sessionId: started.sessionId }),
-    status: "started",
-    stop,
-  };
-}
 
 /** A stop that already has its block goes on with it, so nothing is built for it again. */
 async function planTarget({
@@ -93,6 +61,12 @@ async function planTarget({
   readBlueprint: ReadSetBlueprint;
   target: Exclude<StopTarget, { kind: "changed" }>;
 }): Promise<StopBlockPlan | "resume" | "changed"> {
+  if (target.kind === "turn") {
+    return target.turn.blockId
+      ? "resume"
+      : planMockBlock({ day: target.turn.day, facts, goal, readBlueprint });
+  }
+
   if (target.kind === "stop") {
     return target.stop.saved?.blockId
       ? "resume"
@@ -200,6 +174,10 @@ async function answerRefusal({
     case "questionsNeeded":
       return answerQuestionsNeeded({ attempt, facts, plan, target });
     case "preparing": {
+      if (target.kind === "turn") {
+        return oweDatedPaper({ attempt, facts, paper: refusal.paper, turnId: target.turn.id });
+      }
+
       const result = await writeMockStop(
         { facts, goal, input: attempt.input },
         async (tx, current) => {
@@ -289,7 +267,7 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
   }
 
   const mockSetup =
-    target.kind === "stop" && target.stop.kind === "mock"
+    target.kind === "turn" || (target.kind === "stop" && target.stop.kind === "mock")
       ? await loadAnytimeMockSetup({ goal, wording: "store" })
       : undefined;
 
@@ -307,9 +285,13 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
   };
 
   const { data: outcome, error } = await safeAsync(() =>
-    writeStop({ facts, goal, timeZone }, (tx) =>
-      target.kind === "review" ? startDailyReview(tx, start) : startSetStop(tx, start),
-    ),
+    writeStop({ facts, goal, timeZone }, (tx) => {
+      if (target.kind === "turn") {
+        return startDatedMock(tx, start);
+      }
+
+      return target.kind === "review" ? startDailyReview(tx, start) : startSetStop(tx, start);
+    }),
   );
 
   if (error instanceof StudyBlockStartUnchangedError) {

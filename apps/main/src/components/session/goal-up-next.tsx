@@ -9,9 +9,9 @@ import { deferMockAction } from "@/lib/session/stop-actions";
 import { answerHere, stayingHere } from "@/lib/session/tap-answer";
 import { useSkipStop, useStartStop } from "@/lib/session/use-stop-taps";
 import { useOpenSession } from "@/lib/session/use-study-navigation";
-import { type GoalNext, type GoalStop } from "@zoonk/core/sets/set-contract";
+import { type GoalNext } from "@zoonk/core/sets/set-contract";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
-import { type GoalNextSet, findSetStop } from "@zoonk/learn/session/set-stops";
+import { type ShownStop, getUpNext } from "@zoonk/learn/session/set-stops";
 import { UpNext } from "@zoonk/learn/session/up-next";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -19,7 +19,7 @@ import { type ComponentProps, useState } from "react";
 
 const EXIT_HREF = "/today";
 
-type Came = { from: GoalNextSet; next: GoalNextSet; stop: GoalStop };
+type Came = { from: GoalNext; next: GoalNext; shown: ShownStop };
 
 /** What a tap's answer brought is drawn at once, until the screen reads the goal again. */
 function useCameBack({
@@ -28,7 +28,7 @@ function useCameBack({
   rereads,
 }: {
   goalId: string;
-  next: GoalNextSet;
+  next: GoalNext;
   rereads: boolean;
 }) {
   const router = useRouter();
@@ -36,17 +36,16 @@ function useCameBack({
   const [came, setCame] = useState<Came | null>(null);
 
   const onNext = (answer: GoalNext) => {
-    const stop =
-      answer.status === "set" ? findSetStop(answer, ({ key }) => key === answer.nextKey) : null;
+    const shown = getUpNext(answer);
 
-    if (answer.status !== "set" || !stop) {
+    if (!shown) {
       router.push(EXIT_HREF);
       return;
     }
 
-    setCame({ from: next, next: answer, stop });
+    setCame({ from: next, next: answer, shown });
 
-    if (rereads || stop.wait) {
+    if (rereads || shown.stop.wait) {
       openSession({ goalId, limit: null });
     }
   };
@@ -55,11 +54,14 @@ function useCameBack({
 }
 
 /** Another stop the learner can take while this one's lesson is written, or past the free lessons. */
-function getAlternative({ review }: GoalNextSet, stop: GoalStop): GoalStop | null {
-  return review &&
+function getAlternative(next: GoalNext, { stop }: ShownStop): ShownStop | null {
+  const review = next.status === "set" ? next.review : null;
+
+  return next.status === "set" &&
+    review &&
     review.key !== stop.key &&
     (review.status === "todo" || review.status === "active")
-    ? review
+    ? { setId: next.set.id, stop: review }
     : null;
 }
 
@@ -124,14 +126,14 @@ export function GoalUpNext({
   goalId,
   next: read,
   rereads = false,
-  stop: opened,
+  shown: opened,
   wait = null,
   ...facts
 }: Facts & {
   goalId: string;
-  next: GoalNextSet;
+  next: GoalNext;
   rereads?: boolean;
-  stop: GoalStop;
+  shown: ShownStop;
   /** What a stop that isn't a lesson waits for. */
   wait?: StopWait | null;
 }) {
@@ -139,7 +141,8 @@ export function GoalUpNext({
   const saveFailed = useChangeSaveFailed();
   const { came, onNext } = useCameBack({ goalId, next: read, rereads });
   const next = came?.next ?? read;
-  const stop = came?.stop ?? opened;
+  const shown = came?.shown ?? opened;
+  const { stop } = shown;
   const currentWait = came ? null : wait;
 
   const { ended, writing } = useStopWriting({
@@ -152,15 +155,16 @@ export function GoalUpNext({
   const { extra, hosted, story } = facts;
 
   // What was read about the stop the screen opened with says nothing about the one that came back.
-  const shown = came ? { extra, hosted, story } : facts;
-  const availability = shown.availability ?? stop.hold;
-  const setId = next.set.id;
+  const current = came ? { extra, hosted, story } : facts;
+  const availability = current.availability ?? stop.hold;
 
   return (
     <UpNext
-      {...shown}
+      {...current}
       actions={{
-        defer: async (day) => {
+        defer: async ({ setId, stop: deferred }) => {
+          const day = deferred.paper?.day ?? null;
+
           const result = await answerHere(
             noteAppWrite(deferMockAction({ day, goalId, setId, timeZone: getLocalTimeZone() })),
             stayingHere(),
@@ -180,7 +184,7 @@ export function GoalUpNext({
         readLesson: readLessonReadiness,
         refresh: () => router.refresh(),
         skip: async (skipped) => {
-          const { data: saved } = await safeAsync(() => skipStop({ goalId, setId, stop: skipped }));
+          const { data: saved } = await safeAsync(() => skipStop({ goalId, ...skipped }));
 
           if (!saved) {
             saveFailed();
@@ -188,13 +192,13 @@ export function GoalUpNext({
         },
         start: (started) =>
           startStop(
-            { goalId, setId, stopKey: started.key },
-            { afterWriting: (ended && started.key === stop.key) || undefined },
+            { goalId, setId: started.setId, stopKey: started.stop.key },
+            { afterWriting: (ended && started.stop.key === stop.key) || undefined },
           ),
       }}
       alternative={
-        (shown.lesson && shown.lesson !== "ready") || availability || writing || stop.wait
-          ? getAlternative(next, stop)
+        (current.lesson && current.lesson !== "ready") || availability || writing || stop.wait
+          ? getAlternative(next, shown)
           : null
       }
       availability={availability}
@@ -202,7 +206,7 @@ export function GoalUpNext({
       goalId={goalId}
       key={stop.key}
       next={next}
-      stop={stop}
+      shown={shown}
       writing={writing}
     />
   );

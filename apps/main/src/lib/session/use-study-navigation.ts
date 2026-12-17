@@ -9,6 +9,7 @@ import { LESSON_GENERATION_PARAM } from "@/lib/lessons/lesson-writing-href";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/block-opening-contract";
 import { type GoalNext } from "@zoonk/core/sets/set-contract";
 import { type LessonLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { getUpNext } from "@zoonk/learn/session/set-stops";
 import { useCallback } from "react";
 import { LESSON_LIMIT_PARAM, toLessonLimitParam } from "./lesson-limit-param";
 import { SESSION_BLOCK_PARAM } from "./session-block-param";
@@ -191,7 +192,7 @@ export function useContinueStudy() {
       const next = moment?.goalNext;
 
       router.push(
-        moment?.goalId && next?.status === "set" && next.nextKey
+        moment?.goalId && next && getUpNext(next)
           ? getSessionHref({ goalId: moment.goalId, limit: null })
           : "/today",
       );

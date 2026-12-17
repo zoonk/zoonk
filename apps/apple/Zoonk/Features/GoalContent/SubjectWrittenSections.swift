@@ -298,7 +298,6 @@ private struct SubjectWrittenAnswers: View {
 
   private func facts(_ answer: GoalPlan.WrittenPractice.Subject.Answer) -> [String] {
     [
-      answer.unit == .drill ? WritingLabels.taskTitle(unit: .drill, task: nil, fallback: nil) : nil,
       lineFact(answer),
       answer.versions > 1
         ? String(

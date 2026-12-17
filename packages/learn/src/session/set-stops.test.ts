@@ -7,6 +7,7 @@ import {
   getSetLine,
   getSetMeterParts,
   getSetRows,
+  getUpNext,
 } from "./set-stops";
 
 function read(name: keyof typeof fixtures): GoalNextSet {
@@ -17,6 +18,16 @@ function read(name: keyof typeof fixtures): GoalNextSet {
   }
 
   return next;
+}
+
+function readDated(name: "dated-mock" | "dated-mock-finished" | "dated-mock-preparing") {
+  const next = goalNextSchema.parse(fixtures[name]);
+
+  if (!next.datedMock) {
+    throw new Error(`${name} has no dated mock`);
+  }
+
+  return { mock: next.datedMock, next };
 }
 
 function withSkippedLast(next: GoalNextSet): GoalNextSet {
@@ -102,6 +113,28 @@ describe(getSetRows, () => {
   });
 });
 
+describe(getUpNext, () => {
+  it.each(["dated-mock", "dated-mock-preparing", "dated-mock-finished"] as const)(
+    "starts the mock the learner dated with its own id in %s",
+    (name) => {
+      const { mock, next } = readDated(name);
+
+      expect(getUpNext(next)).toStrictEqual({ setId: mock.turnId, stop: mock });
+    },
+  );
+
+  it("starts a set's stop with the set's id while a dated mock waits beside it", () => {
+    const { nextKey } = read("mid-set-review-later");
+    const next = { ...read("dated-mock"), nextKey };
+
+    expect(getUpNext(next)?.setId).toBe(next.set.id);
+  });
+
+  it("has nothing next while lessons are prepared and no mock is due", () => {
+    expect(getUpNext(goalNextSchema.parse(fixtures.preparing))).toBeNull();
+  });
+});
+
 describe(getSetLine, () => {
   it("draws the review only while it's the stop the screen is about", () => {
     expect(drawLine(read("review-next"))).toStrictEqual([
@@ -118,6 +151,19 @@ describe(getSetLine, () => {
       ["lesson", "later"],
       ["practice", "later"],
     ]);
+  });
+
+  it("draws a dated mock first, and only while it's the stop the screen is about", () => {
+    const { next } = readDated("dated-mock");
+
+    expect(getSetLine({ next }).map(({ kind, state }) => [kind, state])[0]).toStrictEqual([
+      "mock",
+      "next",
+    ]);
+
+    expect(
+      getSetLine({ next, stopKey: read("mid-set-review-later").nextKey }).map(({ kind }) => kind),
+    ).not.toContain("mock");
   });
 
   it("keeps a skipped stop on the line", () => {

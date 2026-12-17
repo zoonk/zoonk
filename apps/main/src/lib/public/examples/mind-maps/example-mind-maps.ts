@@ -5,6 +5,10 @@ import pictures from "./pictures.json";
 
 export type ExampleMindMapId = "atom" | "percent";
 
+/**
+ * `url` carries the picture's content hash as `?v=`: the image optimizer keeps a picture for 30 days
+ * under its URL, so a redrawn file at the same path needs a new one (`next.config.ts` allows it).
+ */
 type Picture = { height: number; url: string; width: number };
 
 /**
@@ -30,6 +34,14 @@ export function getExampleMindMap({
     })),
   };
 
-  const picture: Picture | null = pictures[locale][id];
-  return { outline, picture };
+  const picture = pictures[locale][id];
+
+  return {
+    outline,
+    picture: picture && {
+      height: picture.height,
+      url: `${picture.url}?v=${picture.version}`,
+      width: picture.width,
+    },
+  };
 }

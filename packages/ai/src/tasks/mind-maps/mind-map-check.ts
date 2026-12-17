@@ -1,4 +1,5 @@
 import "server-only";
+import { type SupportedLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -14,20 +15,64 @@ import { type MindMapStructure, listMindMapTexts } from "./mind-map-schema";
 import { compareMindMapText } from "./mind-map-text";
 
 /**
- * The mind-map-check eval (16 Dec 2026, 19 drawings with 50 known misspelled, extra or missing words
- * × 2 runs, at no reasoning): Gemini 4 Hydrogen reported 92 of 100 errors, flagged no right word and
- * made production's call (keep, redraw or drop) rightly on 36 of 38 reads, at $9.85 per 1k and a p50
- * of 6 seconds. Its two wrong calls read "Kazdą" as "Każdą", which no model caught. Gemini 3.8
- * Flash, the reader before it, reported 73, flagged 8 right words and made 28 right calls at $1.16;
- * on the seven Polish and Turkish drawings, whose mistakes are marks on letters, it reported 11 of
- * 26 where Hydrogen reported 22, and it let a drawing with four wrong words pass. GPT-6.1 Terra
- * reported 61 of 100, Haiku 5.5 56, Luna 23, and Gemini 3.5 Flash Lite 77 with 20 right words flagged.
+ * The mind-map-check eval (17 Dec 2026, 35 drawings in all ten languages × 2 runs, at no reasoning).
+ * On the English, Portuguese and Spanish drawings Gemini 3.8 Flash made production's call (keep,
+ * redraw or drop) rightly on 28 of 30 reads and reported 50 of 58 wrong words with none flagged
+ * wrongly, at $1.20 per 1k on flex; Gemini 4 Hydrogen got 30 and 54 at $9.77, since it reasons even
+ * at none and has no flex tier. Both read the French, German and Italian maps clean, as they are.
+ * Where letters carry marks or the script isn't Latin, Flash falls behind: on the Polish and Turkish
+ * drawings it reported 11 of 26 wrong words and flagged 10 right ones where Hydrogen reported 22 and
+ * flagged none, and on the Korean map it missed "원저" for "원자". GPT-6.1 Terra reported 40 of the
+ * 58, Gemini Decision 2 46 with 4 right words flagged, and Gemini 3.5 Flash Lite writes accented
+ * letters as HTML entities ("aacute"), flagging 27 right words.
  */
-const defaultModel = "google/gemini-4-hydrogen";
+const defaultModel = "google/gemini-3.8-flash";
 const defaultReasoning: Reasoning = "none";
-const fallbackModels = ["google/gemini-3.8-flash", "openai/gpt-6.1-terra"] as const;
+const fallbackModels = ["openai/gpt-6.1-terra"] as const;
 
-const schema = z.object({ lines: z.array(z.string()) });
+const MARK_READER_MODEL = "google/gemini-4-hydrogen";
+const MARK_READER_FALLBACKS = ["google/gemini-3.8-flash", "openai/gpt-6.1-terra"] as const;
+const MARK_READER_LOCALES: ReadonlySet<SupportedLocale> = new Set(["ja", "ko", "pl", "tr"]);
+
+function chooseReader({ language, model }: { language: string; model?: string }) {
+  if (model) {
+    return { fallbackModels, model };
+  }
+
+  return MARK_READER_LOCALES.has(getSupportedLocaleFromLanguage(language))
+    ? { fallbackModels: MARK_READER_FALLBACKS, model: MARK_READER_MODEL }
+    : { fallbackModels, model: defaultModel };
+}
+
+/**
+ * Gemini 3.8 Flash now and then writes a control character for an accented letter ("Id\u0000e" for
+ * "Idée"; 2 of about 40 reads of French, Spanish, Portuguese, German and Italian maps, 17 Dec 2026),
+ * which would fail a right picture, so such a reading throws and its step reads the picture again.
+ */
+const LINE_SPACING: ReadonlySet<string> = new Set(["\t", "\n", "\r"]);
+const FIRST_PRINTABLE_CODE = 32;
+const DELETE_CODE = 127;
+
+function hasControlCharacter(line: string): boolean {
+  for (let index = 0; index < line.length; index += 1) {
+    const code = line.codePointAt(index) ?? 0;
+
+    if (
+      (code < FIRST_PRINTABLE_CODE && !LINE_SPACING.has(line.charAt(index))) ||
+      code === DELETE_CODE
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+const schema = z.object({
+  lines: z.array(
+    z.string().refine((line) => !hasControlCharacter(line), "A line has a control character."),
+  ),
+});
 
 /** A list of problems short enough for a model to read as corrections. */
 const MAX_LISTED_WORDS = 12;
@@ -87,14 +132,16 @@ export async function checkMindMapImage({
   analytics,
   image,
   language,
-  model = defaultModel,
+  model: requestedModel,
   reasoning = defaultReasoning,
   structure,
   useFallback = true,
   wait = "later",
 }: MindMapCheckParams) {
+  const { fallbackModels: chain, model } = chooseReader({ language, model: requestedModel });
+
   const providerOptions = buildProviderOptions({
-    fallbackModels,
+    fallbackModels: chain,
     model,
     serviceTier: chooseServiceTier({ wait }),
     useFallback,

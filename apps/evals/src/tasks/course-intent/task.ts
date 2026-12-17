@@ -3,8 +3,8 @@ import { type Task } from "@/lib/types";
 import {
   type CourseIntentParams,
   type CourseIntentSchema,
-  classifyCourseIntent,
   courseIntentClassifier,
+  generateCourseIntent,
 } from "@zoonk/ai/tasks/courses/course-intent";
 import { type CourseIntentExpected, scoreCourseIntent } from "./scorer";
 import { TEST_CASES } from "./test-cases";
@@ -16,7 +16,7 @@ export const courseIntentTask: Task<CourseIntentParams, CourseIntentSchema, Cour
       classifier: courseIntentClassifier,
       toOutput: (intent) => ({ intent }),
     }),
-    generate: classifyCourseIntent,
+    generate: generateCourseIntent,
     id: "course-intent",
     name: "Course intent",
     priorities: {

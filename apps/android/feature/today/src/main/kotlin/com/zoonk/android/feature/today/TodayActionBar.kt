@@ -43,21 +43,18 @@ internal sealed interface TodayMainAction {
 }
 
 internal val TodayModel.action: TodayMainAction?
-    get() =
-        when (val next = read.next) {
-            is GoalNextView.Finished -> {
-                next.offer?.takeUnless { it is NextLevel.Related }?.let(TodayMainAction::KeepGoing)
-            }
-
-            else -> {
-                when {
-                    examOver == null -> null
-                    examOver -> TodayMainAction.ExamOver
-                    next is GoalNextView.Preparing -> TodayMainAction.Prepare.takeUnless { preparing }
-                    else -> set?.next?.takeUnless { it.hold?.hasWayOn == false }?.let(TodayMainAction::Start)
-                }
-            }
+    get() {
+        val next = read.next
+        if (next is GoalNextView.Finished && next.datedMock == null) {
+            return next.offer?.takeUnless { it is NextLevel.Related }?.let(TodayMainAction::KeepGoing)
         }
+        return when {
+            examOver == null -> null
+            examOver -> TodayMainAction.ExamOver
+            next is GoalNextView.Preparing && next.datedMock == null -> TodayMainAction.Prepare.takeUnless { preparing }
+            else -> next.next?.takeUnless { it.hold?.hasWayOn == false }?.let(TodayMainAction::Start)
+        }
+    }
 
 /** Pinned to the bottom at every width; what it waits for or why it failed shows over the bar. */
 @Composable

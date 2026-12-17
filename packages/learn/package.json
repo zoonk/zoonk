@@ -176,7 +176,6 @@
     "./language/conversation/conversation-result": "./src/language/conversation/conversation-result.tsx",
     "./language/conversation/conversation-screen": "./src/language/conversation/conversation-screen.tsx",
     "./language/conversation/speaking-mock-result": "./src/language/conversation/speaking-mock-result.tsx",
-    "./language/conversation/use-call-duration": "./src/language/conversation/use-call-duration.ts",
     "./language/conversation/use-call-leave": "./src/language/conversation/use-call-leave.ts",
     "./language/exam-speaking/speaking-practice-row": "./src/language/exam-speaking/speaking-practice-row.tsx",
     "./language/exam-speaking/speaking-practice-screen": "./src/language/exam-speaking/speaking-practice-screen.tsx",

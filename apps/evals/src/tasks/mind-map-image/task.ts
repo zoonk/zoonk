@@ -22,7 +22,7 @@ const POINTS_PER_WRONG_WORD = 2;
 
 const layoutCriterion = {
   expectations:
-    "Every part of the structure is on the map where it belongs: the title in the center, the central idea, each numbered branch with its sentence, bullets and a small sketch, the comparison when there is one and the summary line. Lines join the branches to the center, and nothing overlaps or is cut off. Notice a missing, repeated or cut-off part, branches out of order, and a sketch that shows something other than what its branch says. A missing part is a hole in what the learner reviews.",
+    "Every part of the structure is on the map where it belongs: the title in the center, the central idea, each numbered branch with its sentence, bullets and a small sketch, the comparison when there is one and the summary line. The numbered branches run clockwise from the top right, down the right side and up the left, the way a mind map is read. Lines join the branches to the center, nothing overlaps or is cut off, and a blank strip under the summary leaves room for the brand's mark. Notice a missing, repeated or cut-off part, branches that don't run clockwise from the top right, and a sketch that shows something other than what its branch says. A missing part is a hole in what the learner reviews.",
   id: "layout",
   label: "Every part, clearly laid out",
 } satisfies Criterion;

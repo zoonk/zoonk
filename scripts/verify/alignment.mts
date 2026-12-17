@@ -358,7 +358,7 @@ export function evaluateFile(file: AlignmentFile): {
     ...shown.flatMap((capture) => evaluateCapture(capture)),
     ...pairLeads(shown),
     ...scenarios.findings,
-    ...(file.discovery ?? []),
+    ...[file.resized, file.discovery].flatMap((found) => found ?? []),
   ]);
 
   return { findings, summary: summarize(findings, scenarios.missing) };

@@ -190,8 +190,8 @@ fun TodayGoalPage(
                 canStart = { idle() && viewModel.pending == null },
                 start = { stop, tap -> if (idle()) viewModel.start(model, stop, tap) },
                 skip = { stop ->
-                    model.set?.let { next ->
-                        if (idle() && viewModel.pending == null) skips.skip(next.ref(model.goalId, stop), stop.kind, StopSkipSurface.Today)
+                    if (idle() && viewModel.pending == null) {
+                        skips.skip(read.next.ref(model.goalId, stop), stop.kind, StopSkipSurface.Today)
                     }
                 },
                 openMission = { opens ->

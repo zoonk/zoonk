@@ -67,7 +67,7 @@ async function rankWritingTasks({
   }
 
   const independent = await loadWrittenSamples({
-    scope: { examBlueprintId, firstDraft: true, wholeAnswers: true },
+    scope: { examBlueprintId, firstDraft: true },
     userId,
   });
 
@@ -79,7 +79,6 @@ async function rankWritingTasks({
     pacing: task.minutes ? ("estimated" as const) : ("practice" as const),
     taskKey: task.key,
     title: task.description,
-    unit: "answer" as const,
   }));
 
   return ranked.toSorted(
