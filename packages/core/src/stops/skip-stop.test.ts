@@ -10,7 +10,7 @@ import {
   pick,
   settleItems,
 } from "./_test-utils/path-goal";
-import { readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
+import { playLesson, readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
 import { skipStop } from "./skip-stop";
 
 function setClock() {
@@ -70,6 +70,50 @@ describe(skipStop, () => {
     await refreshGoalPath({ goalId: goal.id });
 
     await expect(readRows()).resolves.toStrictEqual(before);
+  });
+
+  it("keeps the next unit's practice when a whole language unit is skipped", async () => {
+    setClock();
+
+    const { chapters, goal, lessons } = await pathGoalFixture({
+      chapters: [
+        { lessons: 2, title: "Café" },
+        { lessons: 2, title: "Train" },
+      ],
+      goal: { kind: "language", targetLanguage: "es" },
+    });
+
+    for (const lesson of lessons.slice(0, 2)) {
+      // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
+      await skippedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` });
+    }
+
+    const train = await readNext(goal.id);
+
+    expect(train.block.stops.map((stop) => stop.kind)).toStrictEqual([
+      "lesson",
+      "lesson",
+      "practice",
+    ]);
+
+    const playOnPath = async ({ lesson, steps }: (typeof chapters)[number]["rows"][number]) => {
+      const { opening } = await startedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` });
+      const sessionId = opening.kind === "lesson" ? opening.sessionId : undefined;
+      await playLesson({ lessonId: lesson.id, sessionId, steps });
+    };
+
+    for (const row of pick(chapters, 1).rows) {
+      // oxlint-disable-next-line no-await-in-loop -- The learner plays one lesson after the other.
+      await playOnPath(row);
+    }
+
+    const practiceKey = train.block.stops.at(-1)?.key;
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: practiceKey });
+
+    await refreshGoalPath({ goalId: goal.id });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: practiceKey });
   });
 
   it("passes over a practice, whose block then says what was studied in it", async () => {

@@ -137,7 +137,10 @@ async function skipReview(
   return { status: "skipped" };
 }
 
-/** Closing stops whose every lesson is skipped now, which a rebuilt path wouldn't hold either. */
+/**
+ * Closing stops whose every lesson is skipped now, which a rebuilt path wouldn't hold either: the
+ * block's own closer, and the stage's fight, which covers the whole stage.
+ */
 function listEmptyClosers({
   facts,
   target: { block, item, stage },
@@ -146,8 +149,9 @@ function listEmptyClosers({
   target: PathTarget;
 }): string[] {
   const started = new Set(facts.active.flatMap(({ payload }) => payload.planItemId ?? []));
+  const fight = stage.end?.kind === "boss" ? stage.end : null;
 
-  return [block.closer, stage.end].flatMap((closer) => {
+  return [...new Set([block.closer, fight])].flatMap((closer) => {
     const covered = closer?.kind === "boss" ? stage.items : block.lessons;
 
     const empty = covered.every(
