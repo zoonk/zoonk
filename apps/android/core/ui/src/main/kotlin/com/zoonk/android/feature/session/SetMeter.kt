@@ -12,21 +12,21 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 
 /**
- * One equal part per stop of the set: filled once done or known, a ring that fills as the next one is answered, the track for
- * the rest. A skipped stop has no part, so skipping never leaves a gap, and a set of one stop has no meter.
+ * One equal part per stop of the block: filled once done or known, a ring that fills as the next one is answered, the track for
+ * the rest. A skipped stop has no part, so skipping never leaves a gap, and a block of one stop has no meter.
  */
 @Composable
 fun SetMeter(
-    set: GoalSetView,
+    block: StudyBlock,
     nextKey: String?,
     modifier: Modifier = Modifier,
 ) {
-    val stops = set.stops.filter { it.status != StopStatus.Skipped }
+    val stops = block.stops.filter { it.status != StopStatus.Skipped }
     if (stops.size < 2) return
 
     val ahead = studyTrackColor()
     val done = MaterialTheme.colorScheme.tertiary
-    // The set's own place: while the day's Review comes next, the stop that follows it.
+    // The block's own place: while the day's Review comes next, the stop that follows it.
     val open = stops.filter { it.isOpen }
     val lesson = open.firstOrNull { it.kind == StopKind.Lesson && it.hold == null }
     val place = (stops.firstOrNull { it.key == nextKey } ?: lesson ?: open.firstOrNull())?.key
@@ -57,5 +57,3 @@ fun setProgressWords(stops: List<StopStatus>): String {
         formatNumber(counted.size.toDouble(), locale),
     )
 }
-
-private val SetStop.isOpen: Boolean get() = status == StopStatus.Active || status == StopStatus.Todo

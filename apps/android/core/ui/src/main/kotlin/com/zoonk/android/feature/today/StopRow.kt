@@ -26,8 +26,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.session.SetFollowing
-import com.zoonk.android.feature.session.SetStop
+import com.zoonk.android.feature.session.FollowingBlock
+import com.zoonk.android.feature.session.PathStop
 import com.zoonk.android.feature.session.StepOpenFailed
 import com.zoonk.android.feature.session.StopMark
 import com.zoonk.android.feature.session.StopStatus
@@ -54,11 +54,11 @@ import com.zoonk.android.ui.theme.zoonkType
  */
 @Composable
 fun StopRows(
-    stops: List<SetStop>,
+    stops: List<PathStop>,
     nextKey: String?,
     modifier: Modifier = Modifier,
-    following: SetFollowing? = null,
-    row: @Composable (stop: SetStop, isNext: Boolean, divider: Boolean) -> Unit = { stop, isNext, divider ->
+    following: FollowingBlock? = null,
+    row: @Composable (stop: PathStop, isNext: Boolean, divider: Boolean) -> Unit = { stop, isNext, divider ->
         StopRow(stop, isNext, divider = divider)
     },
 ) {
@@ -78,7 +78,7 @@ fun StopRows(
  */
 @Composable
 fun StopRow(
-    stop: SetStop,
+    stop: PathStop,
     isNext: Boolean,
     modifier: Modifier = Modifier,
     onOpen: (() -> Unit)? = null,
@@ -146,7 +146,7 @@ fun StopRow(
 /** What comes after the set, as its last quiet row. */
 @Composable
 fun FollowingRow(
-    following: SetFollowing,
+    following: FollowingBlock,
     modifier: Modifier = Modifier,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -170,7 +170,7 @@ fun FollowingRow(
 
 @Composable
 private fun StopValue(
-    stop: SetStop,
+    stop: PathStop,
     locked: Boolean,
     mission: Boolean,
 ) {
@@ -199,7 +199,7 @@ private fun StopMinutes(minutes: Int) {
 
 /** A long task's real size, shown before Start. */
 @Composable
-private fun stopFacts(stop: SetStop): List<String> {
+private fun stopFacts(stop: PathStop): List<String> {
     if (!stop.kind.isLong) return emptyList()
     return listOfNotNull(
         stopQuestionCount(stop) ?: stop.summary,
@@ -216,7 +216,7 @@ private fun StopFacts(facts: List<String>) {
 
 @Composable
 private fun stopState(
-    stop: SetStop,
+    stop: PathStop,
     tile: Boolean,
     writing: Boolean,
     locked: Boolean,

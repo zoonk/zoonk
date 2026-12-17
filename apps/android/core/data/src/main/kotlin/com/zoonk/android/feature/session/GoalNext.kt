@@ -4,9 +4,8 @@ import androidx.compose.runtime.Immutable
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.reached
 import com.zoonk.api.models.GoalNext
-import com.zoonk.api.models.GoalNextSet
+import com.zoonk.api.models.GoalNextStudy
 import com.zoonk.api.models.GoalReviewStop
-import com.zoonk.api.models.GoalSet
 import com.zoonk.api.models.GoalStop
 import com.zoonk.api.models.GoalStopKind
 import com.zoonk.api.models.GoalStopPaper
@@ -19,9 +18,9 @@ enum class StopKind { Lesson, Practice, Trickster, Call, Mock, Essay, Test, Revi
 
 enum class StopStatus { Later, Todo, Active, Done, Skipped, Known }
 
-/** One stop of a set, or the day's Review. */
+/** One stop of a goal's path, or the day's Review. */
 @Immutable
-data class SetStop(
+data class PathStop(
     val key: String,
     val kind: StopKind,
     val status: StopStatus,
@@ -32,8 +31,6 @@ data class SetStop(
     val questions: Int? = null,
     val number: Int? = null,
     val answeredShare: Float = 0f,
-    /** The Trickster's fight that ends a phase. */
-    val big: Boolean = false,
     /** A mock with the exam's real paper and clock. */
     val fullPaper: Boolean = false,
     val paper: GoalStopPaper? = null,
@@ -50,21 +47,22 @@ data class SetStop(
 
     val isOver: Boolean
         get() = status == StopStatus.Done || status == StopStatus.Skipped || status == StopStatus.Known
+
+    val isOpen: Boolean get() = status == StopStatus.Todo || status == StopStatus.Active
+
+    /** A skipped stop is still the learner's to take. */
+    val canStart: Boolean get() = isOpen || status == StopStatus.Skipped
 }
 
-enum class SetKind { Lessons, Mock, Essay, Test }
-
+/** Up to four lessons of one chapter and the stop that closes them, or one long task. */
 @Immutable
-data class GoalSetView(
-    /** The same before and after starting or skipping one of its stops opens it. */
-    val id: UUID,
-    val kind: SetKind,
+data class StudyBlock(
     val title: String?,
-    val stops: List<SetStop>,
+    val stops: List<PathStop>,
 )
 
 @Immutable
-data class SetFollowing(
+data class FollowingBlock(
     val title: String,
     val lessons: Int,
 )
@@ -109,25 +107,29 @@ sealed interface GoalNextView {
     /** The goal's exam in its last 30 days, in every state; null outside them. */
     val exam: ExamSoon?
 
-    data class OnSet(
-        val set: GoalSetView,
+    /** Every stop the learner can take now, in the order they're listed. */
+    val rows: List<PathStop> get() = emptyList()
+
+    data class Study(
+        val block: StudyBlock,
         val nextKey: String?,
-        val review: SetStop?,
-        /** The set's stop the Review comes after; null when it comes before them all. */
+        /** A lesson that came back, offered beside the block and never counted in it. */
+        val returning: PathStop?,
+        val review: PathStop?,
+        /** The block's stop the Review comes after; null when it comes before them all. */
         val reviewAfterKey: String?,
-        val following: SetFollowing?,
+        val following: FollowingBlock?,
         override val exam: ExamSoon?,
     ) : GoalNextView {
-        /** The set's stops with the day's Review in its place among them. */
-        val rows: List<SetStop> =
-            if (review == null) {
-                set.stops
-            } else {
-                val at = set.stops.indexOfFirst { it.key == reviewAfterKey } + 1
-                set.stops.take(at) + review + set.stops.drop(at)
+        /** The block's stops with the day's Review in its place among them, then the lesson that came back. */
+        override val rows: List<PathStop> =
+            buildList {
+                addAll(block.stops)
+                review?.let { add(block.stops.indexOfFirst { stop -> stop.key == reviewAfterKey } + 1, it) }
+                returning?.let(::add)
             }
 
-        val next: SetStop? = rows.firstOrNull { it.key == nextKey }
+        val next: PathStop? = rows.firstOrNull { it.key == nextKey }
     }
 
     data class Preparing(
@@ -135,8 +137,10 @@ sealed interface GoalNextView {
         override val exam: ExamSoon? = null,
     ) : GoalNextView
 
+    /** [rows] holds a lesson the learner asked to go over again, then the Trickster's fights still to win. */
     data class Finished(
         val offer: NextLevel?,
+        override val rows: List<PathStop> = emptyList(),
         override val exam: ExamSoon? = null,
     ) : GoalNextView
 }
@@ -144,7 +148,7 @@ sealed interface GoalNextView {
 /** Null for a status this app doesn't know. */
 fun GoalNext.toView(): GoalNextView? =
     when (this) {
-        is GoalNext.GoalNextSetValue -> {
+        is GoalNext.GoalNextStudyValue -> {
             value.toView()
         }
 
@@ -153,7 +157,11 @@ fun GoalNext.toView(): GoalNextView? =
         }
 
         is GoalNext.GoalNextFinishedValue -> {
-            GoalNextView.Finished(value.offer?.toNextLevel(), value.exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) })
+            GoalNextView.Finished(
+                offer = value.offer?.toNextLevel(),
+                rows = (listOfNotNull(value.returning) + value.fights).mapNotNull { it.toPathStop() },
+                exam = value.exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) },
+            )
         }
 
         is GoalNext.GoalNextUnknownValue -> {
@@ -161,26 +169,16 @@ fun GoalNext.toView(): GoalNextView? =
         }
     }
 
-private fun GoalNextSet.toView(): GoalNextView.OnSet? {
-    val kind = setKind(set.kind) ?: return null
-    return GoalNextView.OnSet(
-        set = GoalSetView(set.id, kind, set.title, set.stops.mapNotNull { it.toSetStop() }),
+private fun GoalNextStudy.toView(): GoalNextView.Study =
+    GoalNextView.Study(
+        block = StudyBlock(block.title, block.stops.mapNotNull { it.toPathStop() }),
         nextKey = nextKey,
-        review = review?.toSetStop(),
+        returning = returning?.toPathStop(),
+        review = review?.toPathStop(),
         reviewAfterKey = review?.afterKey,
-        following = following?.let { SetFollowing(it.title, it.lessons.toInt()) },
+        following = following?.let { FollowingBlock(it.title, it.lessons.toInt()) },
         exam = exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) },
     )
-}
-
-private fun setKind(kind: GoalSet.Kind): SetKind? =
-    when (kind) {
-        GoalSet.Kind.LESSONS -> SetKind.Lessons
-        GoalSet.Kind.MOCK -> SetKind.Mock
-        GoalSet.Kind.ESSAY -> SetKind.Essay
-        GoalSet.Kind.TEST -> SetKind.Test
-        GoalSet.Kind.UNKNOWN_DEFAULT_OPEN_API -> null
-    }
 
 fun GoalStopKind.toStopKind(): StopKind? =
     when (this) {
@@ -197,8 +195,8 @@ fun GoalStopKind.toStopKind(): StopKind? =
 
 fun stopStatus(value: String): StopStatus? = StopStatus.entries.firstOrNull { it.name.equals(value, ignoreCase = true) }
 
-fun GoalStop.toSetStop(): SetStop? {
-    return SetStop(
+fun GoalStop.toPathStop(): PathStop? {
+    return PathStop(
         key = key,
         kind = kind.toStopKind() ?: return null,
         status = stopStatus(status.value) ?: return null,
@@ -208,7 +206,6 @@ fun GoalStop.toSetStop(): SetStop? {
         questions = questions?.toInt(),
         number = number?.toInt(),
         answeredShare = answeredShare.toFloat(),
-        big = big,
         fullPaper = fullPaper,
         paper = paper,
         canSkip = canSkip,
@@ -221,8 +218,8 @@ fun GoalStop.toSetStop(): SetStop? {
     )
 }
 
-private fun GoalReviewStop.toSetStop(): SetStop? {
-    return SetStop(
+private fun GoalReviewStop.toPathStop(): PathStop? {
+    return PathStop(
         key = key,
         kind = kind.toStopKind() ?: return null,
         status = stopStatus(status.value) ?: return null,

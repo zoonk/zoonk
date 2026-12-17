@@ -58,7 +58,6 @@
   "plan_cadence_lessons": "de2e3b694d8eeb3025cf1e21af999469d7236d838df1b528e0bd326efae8a71d",
   "plan_cadence_lessons_recommended": "bbe0533d0d4e91eeb5a21bd72516e1e84cacf0155995a4983d8c70eb273113b5",
   "plan_cancel": "57ec8a24e096ed0acb636b4c05d8e93a3d2e4867b7e4e70a889fd8e7225237d9",
-  "plan_challenge_won": "01e32640058e84195373ef3b9a697d990c622592d12637106d8b4b8249761588",
   "plan_change_activities_back": "56d45511b0ebba4bbda055b032f36f1b8ca34a8353e7da005588f4f6f613ee17",
   "plan_change_activities_left_out": "3f2d456dc3317ef7237872cc296f5c7886e2b5d562916c750cd033a819288da6",
   "plan_change_after_official_date": "b03d79aa6de4d9bcc302bf9e2c39053d13c559daa1ce3064f1fa5bd35e47a493",
@@ -175,7 +174,6 @@
   "plan_full_course_switch": "a3a827a7496044525df043b081ebee1dfaf2b82e0793f1cae076118c797e8943",
   "plan_full_mocks": "89cd78177f652e24318c224a1d5b675ba671a90009bc8c39d8ef28b0716970dc",
   "plan_goal_limit_reached": "e81f2e9bc739b434e660be97e4ab431fd3e0c4ee2467c2384ddaef47e31206b8",
-  "plan_going_deeper": "c6676339e3672f28169c69eeacc170db63d3e8ebf0115415c2c81d71034c6a19",
   "plan_how_calculated": "52dda316d532d2637c3ffa7178ede2c9e78de7e3a38cabdbec76980dcbb75c6b",
   "plan_in_progress_suffix": "01cf73945050f7f142b7b4f5551b70657b54f9e9e56ec9d360a1131cf8d0a13f",
   "plan_keep_studying": "92981b39491ef5320d97f9d110c6f5f05a77389626abda9207090300a4662580",
@@ -219,10 +217,7 @@
   "plan_outside_skipped_module": "82eb9fab20d4eec80928e6ae015e21e123c1dbfe41ec4963fae7baec754065f4",
   "plan_pause_goal": "d0ab51703dcbe851e6a1d392a1650cdd1b15010f3a72077431e4bfdc6bc7b858",
   "plan_paused": "85522a63f9095039ec8f9799632defa2f28a8f5816f7da2c734337df8c74cbff",
-  "plan_phase_foundations": "b2576a6b87e74a7becee1b570b8dd340dbc80dd04fc704513d494a6c9ef20d86",
-  "plan_phase_gaps": "911f615a093e2b810c35a9d1ffb9ca3e744148bc62a0908c0d67229ad2193b54",
-  "plan_phase_number": "aa7d8bceebbe725201e92228a8c09cb655cd674c36c3009feb0221801c5db805",
-  "plan_phase_practice": "5c705ea416b0acefb6692391a8bb4b4c6bc3f6003b0dd8555597a2dc42ad7ad1",
+  "plan_practice": "5c705ea416b0acefb6692391a8bb4b4c6bc3f6003b0dd8555597a2dc42ad7ad1",
   "plan_prerequisites": "45d24ae9ef8c86f56c610c3bac2c8b6518f6086baad5b60d966dd74cd5b5192e",
   "plan_prerequisites_description": "8721e427cde64dedadf65f93beddbc9f528393c3e81038417a8a87cc284d767a",
   "plan_readout_done": "3c896159d86dd565486b09fe91947a01eede9d9d46f306a059f04f0b34de1c2b",
@@ -381,11 +376,8 @@
     <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
     <string name="plan_in_progress_suffix">, devam ediyor</string>
     <string name="plan_up_next_suffix">, sıradaki</string>
-    <string name="plan_phase_number">%1$d. aşama</string>
-    <string name="plan_phase_foundations">Temeller</string>
-    <string name="plan_phase_gaps">Eksikleri tamamlama</string>
-    <!-- [noun] Name of a practice section, phase, block, or study step. -->
-    <string name="plan_phase_practice">Alıştırma</string>
+    <!-- [noun] Name of a practice section, block, or study step. -->
+    <string name="plan_practice">Alıştırma</string>
     <string name="plan_your_path">Yol haritan</string>
     <string name="plan_lessons_to_redo">Tekrar edilecek dersler</string>
     <plurals name="plan_lessons_done_of">
@@ -405,7 +397,6 @@
     <string name="plan_more_lessons">Daha fazla ders</string>
     <string name="plan_lessons_on_the_way">Dersleri hazırlıyoruz</string>
     <string name="plan_skipped_known">Atlandı · zaten biliyordun</string>
-    <string name="plan_going_deeper">Önceki bir konunun devamı</string>
     <plurals name="plan_far_lessons">
         <item quantity="one">%d ders</item>
         <item quantity="other">%d ders</item>
@@ -425,8 +416,6 @@
         <item quantity="other">%d ünite daha</item>
     </plurals>
     <string name="plan_show_fewer_units">Daha az ünite göster</string>
-    <!-- Status beside a phase challenge the learner has won. -->
-    <string name="plan_challenge_won">Kazanıldı</string>
     <!-- [completed-count] %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
     <plurals name="plan_lessons_of">
         <item quantity="one">%1$d / %2$d ders</item>
@@ -808,4 +797,5 @@
     <string name="plan_end_of_unit">Bu ünitenin sonunda</string>
     <string name="plan_end_of_plan">Planının sonunda</string>
     <string name="plan_lessons_added">Planına eklendi</string>
+    <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->
 </resources>

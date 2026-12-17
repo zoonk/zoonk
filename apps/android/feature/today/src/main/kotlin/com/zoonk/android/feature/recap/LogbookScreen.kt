@@ -43,6 +43,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.plan.stageName
 import com.zoonk.android.feature.today.StudiedDay
 import com.zoonk.android.feature.today.WeekDayRing
 import com.zoonk.android.navigation.AppNavigator
@@ -222,7 +223,7 @@ private fun WeekSummary(
         )
         val line =
             when {
-                studied -> recap.phasesFinished.firstOrNull()?.let { phaseFinishedLine(it.name) }
+                studied -> recap.stagesCompleted.lastOrNull()?.let { stringResource(R.string.recap_stage_finished, stageName(it)) }
                 recap.ready -> stringResource(R.string.recap_fresh_week)
                 else -> null
             }
@@ -230,16 +231,6 @@ private fun WeekSummary(
     }
     if (studied) WeekReadouts(recap)
 }
-
-@Composable
-private fun phaseFinishedLine(name: String): String =
-    if (name.lastOrNull() in sentenceEnds) {
-        stringResource(R.string.recap_phase_finished_punctuated, name)
-    } else {
-        stringResource(R.string.recap_phase_finished, name)
-    }
-
-private val sentenceEnds = setOf('.', '!', '?', '…')
 
 /** Main's `WeekReadouts`: the week's time and questions large, a gain over the week before under one of them. */
 @OptIn(ExperimentalLayoutApi::class)

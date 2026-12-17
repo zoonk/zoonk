@@ -13,16 +13,15 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.plan.FoldedNames
-import com.zoonk.android.feature.plan.phaseRowName
-import com.zoonk.android.feature.plan.walkedPhases
+import com.zoonk.android.feature.plan.stageName
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.api.models.PathPhase
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.PathSyllabusSubject
 import com.zoonk.api.models.Plan
+import com.zoonk.api.models.PlanPathStage
 
 val PathSyllabus.revealSubjects: List<PathSyllabusSubject>
     get() =
@@ -32,7 +31,7 @@ val PathSyllabus.revealSubjects: List<PathSyllabusSubject>
             emptyList()
         }
 
-val PathPhase.revealChapters: List<String>
+val PlanPathStage.revealChapters: List<String>
     get() = chapters.mapNotNull { it.title.takeIf(String::isNotEmpty) }
 
 @Composable
@@ -56,9 +55,9 @@ fun RevealStructure(
                 )
             }
         } else {
-            plan.walkedPhases.filter { it.revealChapters.isNotEmpty() }.forEachIndexed { index, phase ->
+            plan.stages.filter { it.revealChapters.isNotEmpty() }.forEachIndexed { index, stage ->
                 if (index > 0) ListDivider()
-                RevealPart(phase.index.toString(), phaseRowName(phase), phase.revealChapters, topics = false, open = index == 0)
+                RevealPart(stage.number.toString(), stageName(stage.number), stage.revealChapters, topics = false, open = index == 0)
             }
         }
     }

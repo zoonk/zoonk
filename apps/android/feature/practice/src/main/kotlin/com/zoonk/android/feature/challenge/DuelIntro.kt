@@ -41,12 +41,12 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.Challenge
 
-/** Main's `isTricksterDuel` for an intro: a phase's fight or the week's, never a call. */
+/** Main's `isTricksterDuel` for an intro: a stage's fight or the week's, never a call. */
 internal val Challenge.isDuel: Boolean
     get() = call == null && (kind != Challenge.Kind.WEEKLY || weeklyActivity == Challenge.WeeklyActivity.TRICKSTER)
 
 /**
- * Main's `DuelIntro`: a weekly bout and a phase's fight are one screen, told apart by the plates and the prize. He stands as
+ * Main's `DuelIntro`: a weekly bout and a stage's fight are one screen, told apart by the plates and the prize. He stands as
  * the last fight left him, and his theme plays once ([onTheme]) for a fight the learner can start.
  */
 @Composable

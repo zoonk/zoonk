@@ -50,12 +50,12 @@ import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathChapter
-import com.zoonk.api.models.PathPhase
-import com.zoonk.api.models.PathPhaseCheckpoint
+import com.zoonk.api.models.PathStageEnd
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanCourse
+import com.zoonk.api.models.PlanPathStage
 
-/** Main's `PathSection`: the plan as one path, its phases with their chapters and challenges, and the goal as its flag. */
+/** Main's `PathSection`: the plan as one path, its stages with their chapters and what ends them, and the goal as its flag. */
 @Composable
 internal fun PathSection(
     page: PlanPageState,
@@ -69,8 +69,8 @@ internal fun PathSection(
             ?.toNextLevel()
             ?.courses
             .orEmpty()
-    val phases = page.plan.walkedPhases
-    val place = findPlacePhase(phases)
+    val stages = page.plan.stages
+    val place = findPlaceStage(stages)
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.plan_your_path))
@@ -78,8 +78,8 @@ internal fun PathSection(
         alphabet?.invoke()
 
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
-            phases.forEachIndexed { position, phase ->
-                PhaseItem(page, phase, links, phaseRail(phase, place), RailEdge.Start.takeIf { position == 0 })
+            stages.forEachIndexed { position, stage ->
+                StageItem(page, stage, links, stageRail(stage, place), RailEdge.Start.takeIf { position == 0 })
             }
             FinishItem(page, if (page.plan.state == Plan.State.FINISHED) RailState.Walked else RailState.Ahead)
             if (course != null && offered.none { it.courseId == course.courseId }) {
@@ -120,71 +120,50 @@ internal fun PendingRedoSection(page: PlanPageState) {
     }
 }
 
-/**
- * Main's `PhaseItem`: a phase that is one chapter opens that chapter, its challenge after it while the learner is in
- * it; any other phase folds open on its chapters, the one the learner is in open from the start.
- */
+/** Main's `StageItem`: a stage folds open on its chapters, the one the learner is in open from the start. */
 @Composable
-private fun PhaseItem(
+private fun StageItem(
     page: PlanPageState,
-    phase: PathPhase,
+    stage: PlanPathStage,
     links: PlanLinks,
     rail: RailState,
     edge: RailEdge?,
 ) {
-    val name = phaseName(phase)
-    val own = phase.ownChapter(name)
-    val current = phase.state == PathPhase.State.CURRENT
-
-    if (own != null) {
-        val chapterId = own.chapterId.toString()
-        val isNext = own.state == PathChapter.State.CURRENT
-        val checkpoint = phase.checkpoint?.takeIf { current }
-        Column {
-            PhaseRow(
-                phase,
-                onClick = { links.chapter(chapterId) },
-                highlighted = isNext,
-                nextChapter = own.takeIf { isNext },
-                rail = if (rail == RailState.Place && !isNext) RailState.Walked else rail,
-                edge = edge,
-            )
-            checkpoint?.let { CheckpointRow(page, it, links, phaseRail = rail) }
-        }
-        return
-    }
-
-    // Keyed by whether it's the phase the learner is in, so one opened or shut by hand keeps it until the plan moves on.
-    var expanded by rememberSaveable(phase.index, current) { mutableStateOf(current) }
+    val current = stage.state == PlanPathStage.State.CURRENT
+    // Keyed by whether it's the stage the learner is in, so one opened or shut by hand keeps it until the plan moves on.
+    var expanded by rememberSaveable(stage.number, current) { mutableStateOf(current) }
 
     Column {
-        PhaseRow(
-            phase,
+        StageRow(
+            stage,
             onClick = { expanded = !expanded },
             expanded = expanded,
-            byPlace = phase.isNamedLikeAChapter(name) && phase.state != PathPhase.State.CURRENT,
             rail = if (rail == RailState.Place) RailState.Walked else rail,
             edge = edge,
         )
-        if (expanded) PhaseChapters(page, phase, links, rail = rail)
+        if (expanded) StageChapters(page, stage, links, rail = rail)
     }
 }
 
-/** A phase's row on the path: its mark and what the learner can do by its end, else its name. */
+/** A stage's row on the path: its mark and its number. */
 @Composable
-internal fun PhaseRow(
-    phase: PathPhase,
+internal fun StageRow(
+    stage: PlanPathStage,
     onClick: (() -> Unit)? = null,
-    highlighted: Boolean = false,
     expanded: Boolean? = null,
-    byPlace: Boolean = false,
-    nextChapter: PathChapter? = null,
     rail: RailState? = null,
     edge: RailEdge? = null,
 ) {
-    val name = phaseRowName(phase, byPlace)
-    val state = if (nextChapter != null) stringResource(R.string.plan_up_next_suffix) else phaseStateWords(phase)
-    val color = if (phase.state == PathPhase.State.DONE) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+    val name = stageName(stage.number)
+    val state = stageStateWords(stage)
+    val color =
+        if (stage.state ==
+            PlanPathStage.State.DONE
+        ) {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        }
 
     ListRow(
         modifier = Modifier.rail(rail, edge, gap = railNode() / 2),
@@ -197,16 +176,20 @@ internal fun PhaseRow(
             )
         },
         onClick = onClick,
-        highlighted = highlighted,
         expanded = expanded,
-        leading = {
-            if (nextChapter != null) ChapterMark(nextChapter, isNext = true) else PhaseNode(phase.progress)
-        },
-        meta = nextChapter?.cells?.let { cells -> { ChapterCells(cells) } },
-        // Main's PathRowBody gives its titles 9rem. Scale the base size before multiplying because Android scales text nonlinearly.
-        headlineBasis = with(LocalDensity.current) { 16.sp.toDp() * 9 },
+        leading = { PlanStageNode(stage.progress) },
     )
 }
+
+/** What TalkBack hears after a stage's name: the learner's place, or its mark ([progress]). */
+@Composable
+private fun stageStateWords(stage: PlanPathStage): String =
+    when {
+        stage.state == PlanPathStage.State.CURRENT -> stringResource(R.string.plan_you_are_here_suffix)
+        stage.progress == PlanStageProgress.Finished -> stringResource(R.string.plan_done_suffix)
+        stage.progress == PlanStageProgress.Started -> stringResource(R.string.plan_in_progress_suffix)
+        else -> ""
+    }
 
 /** Main's `ChapterCells`: the chapter the learner is in, as its lessons done, like 1/4. */
 @Composable
@@ -297,16 +280,16 @@ internal fun ChapterMark(
     }
 }
 
-/** Main's `JourneyChapters`: a phase's chapters around the learner's place, the rest behind a fold, and its challenge at the end. */
+/** Main's `JourneyChapters`: a stage's chapters around the learner's place, the rest behind a fold, and what ends it. */
 @Composable
-internal fun PhaseChapters(
+internal fun StageChapters(
     page: PlanPageState,
-    phase: PathPhase,
+    stage: PlanPathStage,
     links: PlanLinks,
     rail: RailState? = null,
 ) {
     var showAll by rememberSaveable { mutableStateOf(false) }
-    val rows = phase.chapters
+    val rows = stage.chapters
     val window = chapterWindow(rows.map { it.state })
     val hidden = rows.size - (window.last - window.first + 1).coerceAtLeast(0)
     val shown = if (showAll) rows else rows.slice(window)
@@ -330,7 +313,8 @@ internal fun PhaseChapters(
                 rail = rail.under(),
             ) { showAll = !showAll }
         }
-        phase.checkpoint?.let { CheckpointRow(page, it, links, phaseRail = rail) }
+        // A unit's call is the row under its unit already.
+        stage.end?.takeIf { it.kind != PathStageEnd.Kind.CALL }?.let { StageEndRow(stage, it, links, stageRail = rail) }
     }
 }
 
@@ -378,13 +362,11 @@ internal fun ChapterRow(
     }
 }
 
-/** A chapter on the rail that its mark needn't say anything about: next, part done, skipped or deeper. */
-private fun PathChapter.onRailNode(isNext: Boolean): Boolean =
-    !isNext && state != PathChapter.State.DONE && !deeper && lessonsDone == 0L && !isSkipped
+/** A chapter on the rail that its mark needn't say anything about: next, part done or skipped. */
+private fun PathChapter.onRailNode(isNext: Boolean): Boolean = !isNext && state != PathChapter.State.DONE && lessonsDone == 0L && !isSkipped
 
 /**
- * Main's `ChapterRowMark`: what a chapter's row says by its mark: more on an earlier topic (the review mark), and on the
- * rail ([node]) a dot for a chapter still ahead, lessons being written included, which TalkBack hears.
+ * Main's `ChapterRowMark`: what a chapter's row says by its mark, and on the rail ([node]) a dot for a chapter still ahead, lessons being written included, which TalkBack hears.
  */
 @Composable
 private fun ChapterRowMark(
@@ -395,17 +377,6 @@ private fun ChapterRowMark(
     val words = chapterLine(chapter)
     val spoken = Modifier.clearAndSetSemantics { words?.let { contentDescription = it } }
     when {
-        chapter.deeper && !isNext && chapter.state != PathChapter.State.DONE -> {
-            Box(Modifier.size(rowMarkSize()).then(spoken), contentAlignment = Alignment.Center) {
-                Icon(
-                    painterResource(R.drawable.ic_replay),
-                    contentDescription = null,
-                    modifier = Modifier.size(railNode()),
-                    tint = MaterialTheme.zoonk.kindReview,
-                )
-            }
-        }
-
         node -> {
             Box(if (words != null) spoken else Modifier) { ChapterNode() }
         }
@@ -416,48 +387,27 @@ private fun ChapterRowMark(
     }
 }
 
-/** Main's `PhaseCheckpointMark`: what ends a phase, a call for a language and the Trickster's face otherwise, wherever the plan shows it. */
+/** Main's `StageEndRow`: what ends a stage, the learner's place once the stage's lessons are done. */
 @Composable
-internal fun PhaseCheckpointMark(
-    page: PlanPageState,
-    modifier: Modifier,
-) {
-    if (page.goal.kind == LearnerSummaryGoal.Kind.LANGUAGE) {
-        KindMark(LearnKind.Conversation, modifier)
-    } else {
-        Trickster(modifier, face = true)
-    }
-}
-
-/** A phase's challenge by its one name: the Trickster, or a language plan's call. */
-@Composable
-internal fun challengeName(page: PlanPageState): String =
-    stringResource(if (page.goal.kind == LearnerSummaryGoal.Kind.LANGUAGE) R.string.session_block_call else R.string.checkpoint_trickster)
-
-/**
- * Main's `CheckpointRow`: the challenge that ends a phase, "Won" once it is. It's the learner's place once the phase's
- * lessons are done, and starts from here.
- */
-@Composable
-internal fun CheckpointRow(
-    page: PlanPageState,
-    checkpoint: PathPhaseCheckpoint,
+internal fun StageEndRow(
+    stage: PlanPathStage,
+    end: PathStageEnd,
     links: PlanLinks,
-    phaseRail: RailState?,
+    stageRail: RailState?,
 ) {
-    val done = checkpoint.state == PathPhaseCheckpoint.State.DONE
-    val locked = checkpoint.locked && !done
-    val isPlace = phaseRail == RailState.Place && checkpoint.startable == true && !locked
-    val rail =
+    val done = end.state == PathStageEnd.State.DONE
+    val isPlace =
+        stageRail == RailState.Place && end.state == PathStageEnd.State.TODO && stage.lessonsDone == stage.lessonsTotal
+    val rail = if (stageRail == RailState.Place && !isPlace) RailState.Ahead else stageRail
+    val planItemId = end.planItemId?.toString()
+    val trickster = end.kind == PathStageEnd.Kind.TRICKSTER
+    val name = stringResource(if (trickster) R.string.checkpoint_trickster else R.string.story_kind_practice)
+    val spoken =
         when {
-            phaseRail == null -> null
-            done -> RailState.Walked
-            phaseRail == RailState.Place && !isPlace -> RailState.Ahead
-            else -> phaseRail
+            isPlace -> name + stringResource(R.string.plan_up_next_suffix)
+            done -> name + stringResource(R.string.plan_done_suffix)
+            else -> name
         }
-    val planItemId = checkpoint.planItemId?.toString()
-    val name = challengeName(page)
-    val spoken = if (isPlace) name + stringResource(R.string.plan_up_next_suffix) else name
 
     ListRow(
         modifier = Modifier.rail(rail),
@@ -470,23 +420,14 @@ internal fun CheckpointRow(
                 color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             )
         },
-        onClick = planItemId?.let { { links.challenge(it) } },
-        leading = { PhaseCheckpointMark(page, Modifier.size(rowMarkSize())) },
-        meta = if (done) ({ TrailingText(stringResource(R.string.plan_challenge_won)) }) else null,
-        trailing =
-            if (locked) {
-                (
-                    {
-                        Icon(
-                            painterResource(R.drawable.ic_lock),
-                            contentDescription = stringResource(R.string.conversation_challenge_gate_title),
-                            Modifier.size(16.dp),
-                        )
-                    }
-                )
-            } else {
-                null
-            },
+        onClick = planItemId?.takeIf { trickster }?.let { { links.challenge(it) } },
+        leading = {
+            when {
+                done -> StatusMark(MarkStatus.Done)
+                trickster -> Trickster(Modifier.size(rowMarkSize()), face = true)
+                else -> KindMark(LearnKind.Practice, Modifier.size(rowMarkSize()))
+            }
+        },
     )
 }
 

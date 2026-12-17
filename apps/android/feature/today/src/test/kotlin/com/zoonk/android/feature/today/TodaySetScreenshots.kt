@@ -69,17 +69,17 @@ class TodaySetScreenshots {
 
     private val states: List<Pair<String, State>> =
         listOf(
-            "first-set" to State("first-day"),
-            "mid-set" to State("mid-set"),
-            "review-next" to State("mid-set", next = "review-next"),
-            "under-way" to State("mid-set", next = "lesson-under-way"),
-            "lesson-held" to State("mid-set", next = "lesson-held"),
-            "being-written" to State("mid-set", next = "lesson-being-written"),
+            "first-block" to State("first-day"),
+            "mid-block" to State("mid-block"),
+            "review-next" to State("mid-block", next = "review-next"),
+            "under-way" to State("mid-block", next = "lesson-under-way"),
+            "lesson-held" to State("mid-block", next = "lesson-held"),
+            "being-written" to State("mid-block", next = "lesson-being-written"),
             "long-task" to State("mock-next"),
             "test" to State("mock-next", next = "test-next"),
             "exam-last-30-days" to State("mock-next", next = "review-next", exam = true),
-            "exam-eve" to State("mock-next", next = "first-set", eve = true),
-            "exam-over" to State("mock-next", next = "first-set", examOver = true),
+            "exam-eve" to State("mock-next", next = "first-block", eve = true),
+            "exam-over" to State("mock-next", next = "first-block", examOver = true),
             "preparing" to State("preparing", missions = true),
             "preparing-writing" to State("preparing", next = "preparing-writing", missions = true),
             "finished-level" to State("finished", next = "finished-level"),
@@ -101,7 +101,7 @@ class TodaySetScreenshots {
             val overrides =
                 listOfNotNull(
                     next?.let { name -> "next" to goalNextJson(name).let { if (exam) withExam(it) else it } },
-                    ("missions" to todayJson("mid-set").getValue("missions")).takeIf { missions },
+                    ("missions" to todayJson("mid-block").getValue("missions")).takeIf { missions },
                     ("exam" to fixture("exam-moment", "stage" to "dayBefore", "examName" to "CGU")).takeIf { eve },
                     ("notice" to "exam").takeIf { eve },
                 )
@@ -138,7 +138,7 @@ class TodaySetScreenshots {
     @Test
     @Config(qualifiers = "w390dp-h844dp-xhdpi")
     fun sheets() {
-        show { state("mid-set") }
+        show { state("mid-block") }
         compose.onNodeWithText(appPlural(R.plurals.story_days_this_week, 3, 3)).tapForRender()
         compose.waitForIdle()
         write("week-sheet-phone", dialog = true)
@@ -147,7 +147,7 @@ class TodaySetScreenshots {
     @Test
     @Config(qualifiers = "w390dp-h844dp-xhdpi")
     fun missions() {
-        show { state("mid-set") }
+        show { state("mid-block") }
         compose.onNodeWithText(appString(R.string.today_missions_row)).tapForRender()
         compose.waitForIdle()
         write("missions-sheet-phone", dialog = true)

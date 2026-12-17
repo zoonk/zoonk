@@ -119,9 +119,9 @@ class SetStoryScreenshots {
             listOf(
                 "week" to { StoryAt("first-lesson-of-the-day") },
                 "week-ask" to { StoryAt("reminder-ask", reminders = FakeReminders().store(CoroutineScope(Dispatchers.Main))) },
-                "set-done" to { StoryAt("set-done") },
-                "set-done-skipped-and-known" to { StoryAt("set-done-skipped-and-known") },
-                "set-done-challenge" to { StoryAt("next-level", back = 1) },
+                "block-done" to { StoryAt("block-done") },
+                "block-done-skipped-and-known" to { StoryAt("block-done-skipped-and-known") },
+                "block-done-one" to { StoryAt("next-level", back = 1) },
                 "missions" to { StoryAt("all-missions") },
                 "missions-of-the-day" to { StoryAt("all-missions", patch = "missions" to DAY_MISSIONS) },
                 "next-level" to { StoryAt("next-level") },
@@ -129,12 +129,13 @@ class SetStoryScreenshots {
                 "next-level-related" to { OfferStage("finished-related") },
                 "up-next" to { UpNextStage("lesson-under-way") },
                 "up-next-review" to { UpNextStage("review-next") },
-                "rows" to { Rows("mid-set-review-later") },
+                "rows" to { Rows("mid-block-review-later") },
                 "rows-known" to { Rows("lesson-under-way") },
-                "rows-first-set" to { Rows("first-set") },
+                "rows-first-block" to { Rows("first-block") },
                 "rows-mock" to { Rows("mock-next") },
                 "rows-test" to { Rows("test-next") },
-                "rows-challenges" to { Rows("challenges-left") },
+                "rows-returning" to { Rows("returning-lesson") },
+                "stage-won" to { StoryAt("stage-won-by-practice") },
             )
         val shown = mutableIntStateOf(0)
         compose.setContent { ZoonkTheme { key(shown.intValue) { screens[shown.intValue].second() } } }
@@ -186,18 +187,18 @@ private fun OfferStage(name: String) {
 
 @Composable
 private fun UpNextStage(name: String) {
-    Page { Stage(align = StageAlign.Start) { UpNextStop(goalNext(name) as GoalNextView.OnSet) } }
+    Page { Stage(align = StageAlign.Start) { UpNextStop(goalNext(name) as GoalNextView.Study) } }
 }
 
 @Composable
 private fun Rows(name: String) {
-    val next = goalNext(name) as GoalNextView.OnSet
+    val next = goalNext(name) as GoalNextView.Study
     val monday = LocalDate(2026, 12, 7)
     val week = StudiedWeek(List(7) { StudiedDay(monday.plus(DatePeriod(days = it)), it in setOf(0, 1, 3)) }, LocalDate(2026, 12, 11))
     Page {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            next.set.title?.let { SectionHeader(it) }
-            SetMeter(next.set, next.nextKey)
+            next.block.title?.let { SectionHeader(it) }
+            SetMeter(next.block, next.nextKey)
             StopRows(next.rows, next.nextKey, Modifier.bleed(LIST_ITEM_INSET), next.following)
             Column(Modifier.padding(top = 16.dp)) {
                 MissionsRow(done = 1, total = 3, buddy = BuddyLook(), modifier = Modifier.bleed(LIST_ITEM_INSET)) {}

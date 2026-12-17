@@ -122,7 +122,7 @@ fun noticeDayText(
 }
 
 @Composable
-private fun balancedPractice() = factsLine(stringResource(R.string.plan_phase_practice), stringResource(R.string.plan_focus_balanced))
+private fun balancedPractice() = factsLine(stringResource(R.string.plan_practice), stringResource(R.string.plan_focus_balanced))
 
 /** Main's `useOperationQuestion`: a change nobody applied yet is a question; null when the operation has none of its own. */
 @Composable

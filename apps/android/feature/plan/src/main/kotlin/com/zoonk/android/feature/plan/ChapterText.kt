@@ -19,8 +19,7 @@ internal fun chapterTitle(chapter: PathChapter): String =
 internal fun chapterLine(chapter: PathChapter): String? =
     when {
         chapter.writing && chapter.far -> farTopicLine(chapter.lessonsTotal.toInt())
-        chapter.testedOut && chapter.skills.isEmpty() -> stringResource(R.string.plan_skipped_known)
-        chapter.deeper -> stringResource(R.string.plan_going_deeper)
+        chapter.isSkipped && chapter.skills.isEmpty() -> stringResource(R.string.plan_skipped_known)
         else -> null
     }
 

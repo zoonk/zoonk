@@ -12,42 +12,42 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.api.models.PathChapter
-import com.zoonk.api.models.PathPhase
+import com.zoonk.api.models.PlanPathStage
 
 /**
- * Main's `findPlacePhase`: the phase that holds the learner's place, the one they're in or the one with the next chapter
- * when that comes first, so a next chapter in a later phase never draws the phase still being worked through as done.
+ * Main's `findPlaceStage`: the stage that holds the learner's place, the one they're in or the one with the next chapter
+ * when that comes first, so a next chapter in a later stage never draws the stage still being worked through as done.
  */
-internal fun findPlacePhase(phases: List<PathPhase>): Long? =
+internal fun findPlaceStage(stages: List<PlanPathStage>): Long? =
     listOfNotNull(
-        phases.firstOrNull { phase -> phase.chapters.any { it.state == PathChapter.State.CURRENT } }?.index,
-        phases.firstOrNull { it.state == PathPhase.State.CURRENT }?.index,
+        stages.firstOrNull { stage -> stage.chapters.any { it.state == PathChapter.State.CURRENT } }?.number,
+        stages.firstOrNull { it.state == PlanPathStage.State.CURRENT }?.number,
     ).minOrNull()
 
-/** Main's `usePhaseRail`: where a phase sits against the learner's [place] ([findPlacePhase]). */
-internal fun phaseRail(
-    phase: PathPhase,
+/** Main's `usePathStageRail`: where a stage sits against the learner's [place] ([findPlaceStage]). */
+internal fun stageRail(
+    stage: PlanPathStage,
     place: Long?,
 ): RailState =
     when {
-        phase.state == PathPhase.State.DONE || (place != null && phase.index < place) -> RailState.Walked
-        phase.index == place -> RailState.Place
+        stage.state == PlanPathStage.State.DONE || (place != null && stage.number < place) -> RailState.Walked
+        stage.number == place -> RailState.Place
         else -> RailState.Ahead
     }
 
-/** Main's `getChapterRail`: inside the place's phase, a done chapter is walked and the next one is the place. */
+/** Main's `getChapterRail`: inside the place's stage, a done chapter is walked and the next one is the place. */
 internal fun chapterRail(
-    phaseRail: RailState?,
+    stageRail: RailState?,
     state: PathChapter.State,
 ): RailState? =
     when {
-        phaseRail != RailState.Place -> phaseRail
+        stageRail != RailState.Place -> stageRail
         state == PathChapter.State.DONE -> RailState.Walked
         state == PathChapter.State.CURRENT -> RailState.Place
         else -> RailState.Ahead
     }
 
-/** A row under a phase's own rows (a fold, the challenge): walked behind the place, ahead from it. */
+/** A row under a stage's own rows (a fold, its end): walked behind the place, ahead from it. */
 internal fun RailState?.under(): RailState? = if (this == RailState.Walked) RailState.Walked else this?.let { RailState.Ahead }
 
 @Composable

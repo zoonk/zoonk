@@ -107,7 +107,7 @@ private fun isOpen(
     blockId: UUID,
     app: AppContainer,
 ): Boolean {
-    val next = goalNext(goalId, app).value as? GoalNextView.OnSet
+    val next = goalNext(goalId, app).value as? GoalNextView.Study
     return next?.rows?.any { it.blockId == blockId && it.status == StopStatus.Active && it.kind in QUESTION_KINDS } == true
 }
 
@@ -158,7 +158,7 @@ private fun SessionStory(
         onClose = navigator::closeTask,
         navigate = navigator::open,
         goalId = goalId,
-        ending = if ((goal as? GoalNextView.OnSet)?.next != null) next else null,
+        ending = if ((goal as? GoalNextView.Study)?.next != null) next else null,
         onDone = { navigator.leaveTaskFor(AppRoute.Today) },
     )
 }
@@ -192,10 +192,10 @@ private fun NextStop(
 
     when {
         read is LoadState.Loaded -> {
-            val next = read.value as? GoalNextView.OnSet
-            val named = next?.rows?.firstOrNull { it.key == route.stopKey && !it.isOver && it.status != StopStatus.Later }
+            val next = read.value as? GoalNextView.Study
+            val named = next?.rows?.firstOrNull { it.key == route.stopKey && it.canStart }
             val stop = named ?: next?.next
-            // Only the set we opened on can predate Search. A skip's answer already says what follows.
+            // Only the block we opened on can predate Search. A skip's answer already says what follows.
             val source = if (day == null) app.goalStops.next[goalId] else app.today.today
             val opening = rememberSaveable(route, source) { source.revision }
             if (source.revision == opening && named == null && (route.stopKey != null || stop == null)) {

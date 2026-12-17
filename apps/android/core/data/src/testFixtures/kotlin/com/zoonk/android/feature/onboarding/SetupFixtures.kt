@@ -9,7 +9,6 @@ import com.zoonk.api.models.PlacementAttempt
 import com.zoonk.api.models.PlacementCompletion
 import com.zoonk.api.models.PlacementResult
 import com.zoonk.api.models.PlacementResultCourse
-import com.zoonk.api.models.PlacementResultCourseChaptersInner
 import com.zoonk.api.models.PlacementResultNextLesson
 import com.zoonk.api.models.Plan
 import java.time.LocalDate
@@ -50,14 +49,14 @@ fun placementOf(
     ApiJson.decodeFromString(
         """
         {"answered":$answered,"areas":[],"complete":$complete,
-         "knownSkillIds":[],"needsItems":[],"next":${next ?: "null"},"phases":[],"started":$started,"status":"$status",
+         "knownSkillIds":[],"needsItems":[],"next":${next ?: "null"},"started":$started,"status":"$status",
          "trueFalseLabels":"trueFalse","focusTest":${focusTest ?: "null"}}
         """.trimIndent(),
     )
 
 fun completionOf(focusTest: String? = null): PlacementCompletion =
     ApiJson.decodeFromString(
-        """{"areas":[],"complete":true,"knownSkillIds":[],"lessonsSkipped":0,"phases":[],"testedOutPlanItemIds":[],"focusTest":${focusTest ?: "null"}}""",
+        """{"areas":[],"complete":true,"knownSkillIds":[],"lessonsSkipped":0,"testedOutPlanItemIds":[],"focusTest":${focusTest ?: "null"}}""",
     )
 
 /** The subjects of a fictional public-service exam, in its notice's order, before its written Essay. */
@@ -139,35 +138,25 @@ fun placementAttemptOf(
     )
 
 /**
- * A course test's result: where it starts the learner, the course's line in plan order (4 of 9 lessons started past,
- * the start in the third chapter) and the lesson that's next. [course] null is a result from before the plan existed.
+ * A course test's result: where it starts the learner, the course's bar (4 of 9 lessons started past) and the lesson that's next. [course] null is a result from before the plan existed.
  */
 fun placementResultOf(
     lessonsSkipped: Long = 4,
     chapter: String? = "Why prices move",
     course: PlacementResultCourse? =
-        PlacementResultCourse(
-            lessons = 9,
-            chapters =
-                listOf(
-                    PlacementResultCourseChaptersInner(done = 0, lessons = 2, skipped = 2, start = false),
-                    PlacementResultCourseChaptersInner(done = 0, lessons = 2, skipped = 2, start = false),
-                    PlacementResultCourseChaptersInner(done = 0, lessons = 2, skipped = 0, start = true),
-                    PlacementResultCourseChaptersInner(done = 0, lessons = 3, skipped = 0, start = false),
-                ),
-        ),
+        PlacementResultCourse(done = 0, lessons = 9, skipped = 4),
     changeId: java.util.UUID? = java.util.UUID.fromString("5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b"),
 ) = PlacementResult(
     attemptId = java.util.UUID.fromString("0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d"),
     finishedAt = kotlin.time.Instant.parse("2026-11-27T10:00:00Z"),
     lessonsSkipped = lessonsSkipped,
-    chapter = chapter,
     course = course,
+    stage = 1,
     nextLesson =
         PlacementResultNextLesson(
             id = java.util.UUID.fromString("6f7a8b9c-0d1e-4f2a-8b3c-4d5e6f7a8b9c"),
             title = "News, results and expectations",
-            chapter = "Reading company news",
+            chapter = chapter,
         ),
     changeId = changeId,
 )
@@ -204,35 +193,23 @@ fun focusTestOf(
      "sitting":${sitting ?: "null"},"offer":${offer ?: "null"},"checkpoint":${checkpoint ?: "null"}}
     """.trimIndent()
 
-fun phaseOf(
-    index: Int,
-    kind: String,
+fun stageOf(
+    number: Int,
     state: String,
     chapters: String = "[]",
-    name: String? = null,
-    milestone: String? = null,
-) = """
-    {"chapters":$chapters,"checkpoint":null,"index":$index,"kind":"$kind","lessonShare":0.333333,
-     "lessonsDone":0,"lessonsTotal":12,"name":${ApiJson.encodeToString(name)},
-     "milestone":${ApiJson.encodeToString(milestone)},"state":"$state"}
-    """.trimIndent()
+) = """{"chapters":$chapters,"end":null,"lessonsDone":0,"lessonsTotal":12,"number":$number,"state":"$state"}"""
 
 fun chapterOf(title: String) =
     """
-    {"cells":null,"chapterId":null,"deeper":false,"far":false,"lessonsDone":0,"lessonsTotal":4,"skillId":null,
-     "skills":[],"state":"upcoming","testedOut":false,"title":"$title","unitCall":null,"writing":false}
+    {"cells":null,"chapterId":null,"closers":[],"far":false,"key":"$title","lessonsDone":0,"lessonsTotal":4,"skillId":null,
+     "skills":[],"state":"upcoming","subject":null,"title":"$title","unitCall":null,"writing":false}
     """.trimIndent()
 
-private fun examPhases(): List<String> =
-    listOf(
-        phaseOf(0, "foundations", "current"),
-        phaseOf(1, "gaps", "upcoming"),
-        phaseOf(2, "practice", "upcoming"),
-    )
+private fun examStages(): List<String> = listOf(stageOf(1, "current"), stageOf(2, "upcoming"), stageOf(3, "upcoming"))
 
 fun planOf(
     ready: Boolean = true,
-    phases: List<String> = examPhases(),
+    stages: List<String> = examStages(),
     targetDate: LocalDate? = LocalDate.now().plusDays(53),
     notice: String? = null,
     examChoices: String = "[]",
@@ -244,10 +221,12 @@ fun planOf(
     return ApiJson.decodeFromString(
         """
         {"access":{"mocksRequirePlus":false},"areas":[],"changes":[],"bases":null,
-         "examChoices":$examChoices,"examDocument":"notice","goalId":"$GOAL_ID","phases":[${phases.joinToString(",")}],
+         "examChoices":$examChoices,"examDocument":"notice","goalId":"$GOAL_ID","skipped":{"lessons":0,"rows":[]},"stages":[${stages.joinToString(
+            ",",
+        )}],
          "planId":"$PLAN_ID","ready":$ready${notice?.let { ""","notice":"$it"""" }.orEmpty()},
-         "currentPhase":${0.takeIf { ready }},"challengesLeft":0,"keepsStudying":false,"next":null,"pendingRedos":[],"examDate":$examDate,
-         "state":null,"numbers":{"known":0,"studied":0,"total":${12 * phases.size}},
+         "keepsStudying":false,"next":null,"pendingRedos":[],"examDate":$examDate,
+         "state":null,"numbers":{"known":0,"studied":0,"total":${12 * stages.size}},
          "steering":{"difficultyBias":"standard","lessonsStudied":0,"practiceBias":"balanced","skippedActivities":[]},
          "languageAim":null,"tools":[]}
         """.trimIndent(),
@@ -346,18 +325,14 @@ fun specialtyChoice(subject: String? = null) =
       "subjects":[${subject?.let { "\"$it\"" }.orEmpty()}],"take":1,"required":false}]
     """.trimIndent()
 
-/** A Statistics plan in three phases of three chapters each, its first phase current. */
+/** A Statistics plan in three stages of three chapters each, its first stage current. */
 fun learnPlanOf(): Plan =
     planOf(
         targetDate = null,
-        phases =
-            listOf(
-                "Descriptive statistics" to "Summarize data with averages and spread",
-                "Probability" to "Reason about chance and outcomes",
-                "Inference" to "Draw conclusions from samples",
-            ).mapIndexed { index, (name, milestone) ->
+        stages =
+            listOf("Descriptive statistics", "Probability", "Inference").mapIndexed { index, name ->
                 val chapters = listOf("Averages", "Spread", "Charts").joinToString(",", "[", "]") { chapterOf("$name: $it") }
-                phaseOf(index, "learn", if (index == 0) "current" else "upcoming", chapters, name, milestone)
+                stageOf(index + 1, if (index == 0) "current" else "upcoming", chapters)
             },
     )
 

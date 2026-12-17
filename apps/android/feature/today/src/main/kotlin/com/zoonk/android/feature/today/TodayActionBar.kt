@@ -13,7 +13,7 @@ import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.LessonLimitAction
 import com.zoonk.android.feature.session.NextLevel
 import com.zoonk.android.feature.session.OpeningWaitLine
-import com.zoonk.android.feature.session.SetStop
+import com.zoonk.android.feature.session.PathStop
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.WaitState
 import com.zoonk.android.feature.session.isLong
@@ -30,7 +30,7 @@ import com.zoonk.android.ui.scaffold.BottomBar
 /** The page's one action; nothing to do leaves the page without a bar. */
 internal sealed interface TodayMainAction {
     data class Start(
-        val stop: SetStop,
+        val stop: PathStop,
     ) : TodayMainAction
 
     data class KeepGoing(
@@ -54,7 +54,7 @@ internal val TodayModel.action: TodayMainAction?
                     examOver == null -> null
                     examOver -> TodayMainAction.ExamOver
                     next is GoalNextView.Preparing -> TodayMainAction.Prepare.takeUnless { preparing }
-                    else -> set?.next?.takeUnless { it.hold?.hasWayOn == false }?.let(TodayMainAction::Start)
+                    else -> study?.next?.takeUnless { it.hold?.hasWayOn == false }?.let(TodayMainAction::Start)
                 }
             }
         }
@@ -130,7 +130,7 @@ private fun failure(tap: TodayTap?): Int? =
 /** One press starts the next stop or goes on with it, and a long task is as fine to skip as to start. */
 @Composable
 private fun StartActions(
-    stop: SetStop,
+    stop: PathStop,
     viewModel: TodayViewModel,
     skipping: Boolean,
     actions: TodayActions,

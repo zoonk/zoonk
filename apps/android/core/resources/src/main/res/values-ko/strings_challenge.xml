@@ -13,7 +13,6 @@
   "challenge_call_to_win": "745f9bc31c9ab6143d84e3673fb356e551bd5922d42ec09d76a10915635eb6ea",
   "challenge_continue": "04c8ecb517b8af4543060ede133a168dbb0e38a17e1151392f93ec26749eb2bb",
   "challenge_mock_gate": "2eff569650928353cf683c5c154d05c59515250afade6d9f886a61d2fdc8ef45",
-  "challenge_opens_after_lessons": "691ef1647e1c5e91b5571a95483e18c57d3b2c66e97114c3ac6f901e21944c2d",
   "challenge_prize": "ac56a9f65c1ada5cd0ce55feed897ed5d1f1ea2c6176c18930f4b165675944d6",
   "challenge_questions": "7b02144f59588febc3ff5dd3993030c8eaa954a35d5412cefd09b231ba376469",
   "challenge_see_result": "2bbc8b02ff733fc35f1267a0ae3048eceb83d0df15ed7b908a734ffe8f0bcce1",
@@ -86,5 +85,4 @@
     <string name="challenge_start_slow">아직 시작을 준비하고 있어요. 평소보다 오래 걸리고 있어요.</string>
     <string name="challenge_continue">계속하기</string>
     <string name="challenge_see_result">결과 보기</string>
-    <string name="challenge_opens_after_lessons">앞에 있는 레슨을 마치면 열려요</string>
 </resources>

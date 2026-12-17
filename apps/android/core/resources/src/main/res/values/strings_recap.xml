@@ -13,9 +13,8 @@
         <item quantity="one">%1$s question</item>
         <item quantity="other">%1$s questions</item>
     </plurals>
-    <!-- %1$s is the name of a part of the learner's plan they finished this week, such as "Foundations". -->
-    <string name="recap_phase_finished">You finished %1$s.</string>
-    <string name="recap_phase_finished_punctuated">You finished %1$s</string>
+    <!-- %1$s is the name of a part of the learner's plan they finished this week, such as "Stage 4". -->
+    <string name="recap_stage_finished">You finished %1$s.</string>
     <!-- %1$s is the learner's first name. -->
     <string name="recap_what_a_week_name">What a week, %1$s!</string>
     <string name="recap_what_a_week">What a week!</string>

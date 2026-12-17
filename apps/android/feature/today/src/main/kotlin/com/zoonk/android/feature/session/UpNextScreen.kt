@@ -84,8 +84,8 @@ import java.util.UUID
 /** The stop Up next shows and what the reads and the tap that opened it say about it. */
 internal class ShownStop(
     val goalId: UUID,
-    val next: GoalNextView.OnSet,
-    val stop: SetStop,
+    val next: GoalNextView.Study,
+    val stop: PathStop,
     /** Where the stop's lesson stands, as the goal's read has it; null when it doesn't say. */
     val lessonStatus: String? = null,
     /** The lesson cap holding the stop. */
@@ -120,7 +120,7 @@ internal fun LessonLimitAction(
 private enum class StopLesson { Ready, Writing, Failed }
 
 /**
- * Up next: the set as a line of stops with the next one large, its kind and minutes, its title and one sentence, and one Start.
+ * Up next: the block as a line of stops with the next one large, its kind and minutes, its title and one sentence, and one Start.
  * The wait for a stop being written, a write that failed and a cap that holds the lesson are the same screen, shown before any
  * tap. A lesson written while the learner waited is offered, never opened: they may be reading, or guessing. It ends a task's
  * story ([story]) and stands on its own.
@@ -215,13 +215,13 @@ internal fun UpNextScreen(
         }
         LaunchedEffect(wait) { wait?.let { viewModel.followStop(it, goalId, shown.generationId) } }
 
-        fun start(target: SetStop) {
+        fun start(target: PathStop) {
             if (target.kind == StopKind.Review) reviewStarts.note(goalId)
-            viewModel.start(shown.next.ref(goalId, target), afterWriting = target.key == stop.key && wait != null)
+            viewModel.start(target.ref(goalId), afterWriting = target.key == stop.key && wait != null)
         }
 
         val skip =
-            StudyBlockSkipAction(busy, stop.kind.skipNoun) { skips.skip(shown.next.ref(goalId, stop), stop.kind, StopSkipSurface.NextStop) }
+            StudyBlockSkipAction(busy, stop.kind.skipNoun) { skips.skip(stop.ref(goalId), stop.kind, StopSkipSurface.NextStop) }
 
         TaskScaffold(
             onClose = { if (quiz.showingProgress && quiz.hasQuiz) quiz.back() else onClose() },
@@ -316,7 +316,7 @@ internal fun UpNextScreen(
                     }
                     stop.paper?.takeIf { it.canDefer }?.let { paper ->
                         OutlinedButton(
-                            onClick = { viewModel.deferMock(shown.next.ref(goalId, stop), paper.day) },
+                            onClick = { viewModel.deferMock(stop.ref(goalId), paper.day) },
                             enabled = !busy,
                             busy = viewModel.moving,
                             modifier = Modifier.padding(top = 16.dp),
@@ -426,7 +426,7 @@ private fun NotWritten(
 /** What's still free to do while the cap holds the next lesson. */
 @Composable
 private fun FreeStop(
-    stop: SetStop,
+    stop: PathStop,
     onStart: () -> Unit,
 ) {
     ListRow(

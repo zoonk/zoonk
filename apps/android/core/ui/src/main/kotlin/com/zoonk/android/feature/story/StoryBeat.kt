@@ -12,6 +12,7 @@ import com.zoonk.android.feature.today.StudiedWeek
 import com.zoonk.android.ui.characters.BuddyGlasses
 import com.zoonk.android.ui.components.AnswerMark
 import com.zoonk.android.ui.components.Belt
+import com.zoonk.api.models.CompletedLanguageConversation
 import com.zoonk.api.models.FinishedChapter
 import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.MistakePracticeFeedbackReachedLevel
@@ -21,10 +22,12 @@ import com.zoonk.api.models.StudyCompletionStory
 import com.zoonk.api.models.StudyMission
 import com.zoonk.api.models.StudyMissionMoment
 import com.zoonk.api.models.StudyStoryBeat
+import com.zoonk.api.models.StudyStoryBeatBlock
 import com.zoonk.api.models.StudyStoryBeatDone
 import com.zoonk.api.models.StudyStoryBeatDuelOutcome
 import com.zoonk.api.models.StudyStoryBeatMilestone
-import com.zoonk.api.models.StudyStoryBeatSetDone
+import com.zoonk.api.models.StudyStoryBeatStageWon
+import com.zoonk.api.models.StudyStoryStop
 import com.zoonk.api.models.StudyWeekBeat
 import java.util.UUID
 import kotlin.time.Instant
@@ -100,11 +103,11 @@ sealed interface StoryBeat {
         val code: String get() = facts.code
     }
 
+    /** The chapter a result finished, where the result carries no story of its block. */
     data class Chapter(
         override val id: String,
         val chapterId: UUID,
         val title: String,
-        val lessons: Int?,
     ) : StoryBeat
 
     /** The day's first finished activity closes its ring. */
@@ -114,14 +117,25 @@ sealed interface StoryBeat {
         val reminder: StoryReminder? = null,
     ) : StoryBeat
 
-    data class SetDone(
+    /** A finished block of the goal's path. */
+    data class Block(
         override val id: String,
-        /** Null for a long task, and for a phase with no name. */
+        /** Null for a long task. */
         val title: String?,
-        val stops: List<SetDoneStop>,
+        /** The chapter the block finished; null while it has lessons left. */
+        val chapterId: UUID?,
+        val stops: List<StoryBlockStop>,
         val lessonsDone: Int,
         val brainPower: Long,
         val nextKind: StopKind?,
+    ) : StoryBeat
+
+    /** A stage of the plan completed without a fight, whose win has its own screen. */
+    data class StageWon(
+        override val id: String,
+        val number: Long,
+        val lessonsDone: Int,
+        val brainPower: Long,
     ) : StoryBeat
 
     data class NextLevel(
@@ -138,7 +152,7 @@ data class StoryReminder(
 )
 
 @Immutable
-data class SetDoneStop(
+data class StoryBlockStop(
     val kind: StopKind,
     val status: StopStatus,
 )
@@ -157,7 +171,8 @@ val StoryBeat.screen: String
             is StoryBeat.Certificate -> "certificate"
             is StoryBeat.Chapter -> "chapter"
             is StoryBeat.Week -> "week"
-            is StoryBeat.SetDone -> "setDone"
+            is StoryBeat.Block -> "block"
+            is StoryBeat.StageWon -> "stageWon"
             is StoryBeat.NextLevel -> "nextLevel"
         }
 
@@ -166,7 +181,7 @@ val StoryBeat.sound: SoundCue
         when (this) {
             is StoryBeat.Done -> SoundCue.Done
             is StoryBeat.DuelOutcome -> if (won) SoundCue.Shatter else SoundCue.Encore
-            is StoryBeat.Level, is StoryBeat.Chapter, is StoryBeat.SetDone, is StoryBeat.NextLevel -> SoundCue.Level
+            is StoryBeat.Level, is StoryBeat.Chapter, is StoryBeat.Block, is StoryBeat.StageWon, is StoryBeat.NextLevel -> SoundCue.Level
             is StoryBeat.Energy, is StoryBeat.Missions, is StoryBeat.Week -> SoundCue.Mission
             is StoryBeat.Milestone, is StoryBeat.Certificate -> SoundCue.Fanfare
         }
@@ -223,10 +238,6 @@ private fun StudyStoryBeat.toBeat(): StoryBeat? =
             StoryBeat.Certificate(value.id, value.certificate, value.shownAt)
         }
 
-        is StudyStoryBeat.StudyStoryBeatChapterValue -> {
-            StoryBeat.Chapter(value.id, value.chapterId, value.title, value.lessons?.toInt())
-        }
-
         is StudyStoryBeat.StudyStoryBeatWeekValue -> {
             StoryBeat.Week(
                 value.id,
@@ -235,7 +246,11 @@ private fun StudyStoryBeat.toBeat(): StoryBeat? =
             )
         }
 
-        is StudyStoryBeat.StudyStoryBeatSetDoneValue -> {
+        is StudyStoryBeat.StudyStoryBeatBlockValue -> {
+            value.toBeat()
+        }
+
+        is StudyStoryBeat.StudyStoryBeatStageWonValue -> {
             value.toBeat()
         }
 
@@ -248,20 +263,38 @@ private fun StudyStoryBeat.toBeat(): StoryBeat? =
         }
     }
 
-private fun StudyStoryBeatSetDone.toBeat(): StoryBeat.SetDone =
-    StoryBeat.SetDone(
+private fun StudyStoryStop.toBlockStop(): StoryBlockStop? {
+    return StoryBlockStop(kind.toStopKind() ?: return null, stopStatus(status.value) ?: return null)
+}
+
+private fun StudyStoryBeatBlock.toBeat(): StoryBeat.Block =
+    StoryBeat.Block(
         id = id,
         title = title,
-        stops =
-            stops.mapNotNull { stop ->
-                val kind = stop.kind.toStopKind()
-                val status = stopStatus(stop.status.value)
-                if (kind == null || status == null) null else SetDoneStop(kind, status)
-            },
+        chapterId = chapterId,
+        stops = stops.mapNotNull { it.toBlockStop() },
         lessonsDone = lessonsDone.toInt(),
         brainPower = brainPower,
         nextKind = nextKind?.toStopKind(),
     )
+
+private fun StudyStoryBeatStageWon.toBeat() = StoryBeat.StageWon(id, number, lessonsDone.toInt(), brainPower)
+
+/** The block or the stage a call completed, the last screen of what it earned. */
+fun CompletedLanguageConversation.ending(): StoryBeat? {
+    stageWon?.let { return StoryBeat.StageWon(it.id, it.number, it.lessonsDone.toInt(), it.brainPower) }
+    return finishedBlock?.let { block ->
+        StoryBeat.Block(
+            id = block.id,
+            title = block.title,
+            chapterId = block.chapterId,
+            stops = block.stops.mapNotNull { it.toBlockStop() },
+            lessonsDone = block.lessonsDone.toInt(),
+            brainPower = block.brainPower,
+            nextKind = block.nextKind?.toStopKind(),
+        )
+    }
+}
 
 private fun StudyStoryBeatDone.toBeat(): StoryBeat.Done? {
     val task =
@@ -329,6 +362,8 @@ class Earned(
     val energy: Long? = null,
     val missions: StoryBeat.Missions? = null,
     val week: StudyWeekBeat? = null,
+    /** The block or the stage a call completed. */
+    val ending: StoryBeat? = null,
 )
 
 fun earnedMissions(
@@ -361,7 +396,8 @@ private fun Earned.awardBeats(): List<StoryBeat> =
             }
         }
         certificates.forEach { add(StoryBeat.Certificate("certificate:${it.code}", it, it.shownAt)) }
-        finishedChapter?.let { add(StoryBeat.Chapter("chapter:$id:${it.chapterId}", it.chapterId, it.title, null)) }
+        finishedChapter?.let { add(StoryBeat.Chapter("chapter:$id:${it.chapterId}", it.chapterId, it.title)) }
+        ending?.let(::add)
     }
 
 fun earnedBeats(earned: Earned): List<StoryBeat> = shownBeats(earned.awardBeats())

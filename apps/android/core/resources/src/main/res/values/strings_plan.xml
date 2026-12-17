@@ -71,11 +71,10 @@
     <string name="plan_in_progress_suffix">, in progress</string>
     <string name="plan_up_next_suffix">, up next</string>
 
-    <string name="plan_phase_number">Phase %1$d</string>
-    <string name="plan_phase_foundations">Foundations</string>
-    <string name="plan_phase_gaps">Fill the gaps</string>
-    <!-- [noun] Name of a practice section, phase, block, or study step. -->
-    <string name="plan_phase_practice">Practice</string>
+    <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->
+    <string name="plan_stage_number">Stage %1$d</string>
+    <!-- [noun] Name of a practice section, block, or study step. -->
+    <string name="plan_practice">Practice</string>
 
     <string name="plan_your_path">Your path</string>
     <string name="plan_lessons_to_redo">Lessons to redo</string>
@@ -96,7 +95,6 @@
     <string name="plan_more_lessons">More lessons</string>
     <string name="plan_lessons_on_the_way">Lessons on the way</string>
     <string name="plan_skipped_known">Skipped · you already know it</string>
-    <string name="plan_going_deeper">More on an earlier topic</string>
     <plurals name="plan_far_lessons">
         <item quantity="one">%d lesson</item>
         <item quantity="other">%d lessons</item>
@@ -116,8 +114,6 @@
         <item quantity="other">%d more units</item>
     </plurals>
     <string name="plan_show_fewer_units">Show fewer units</string>
-    <!-- Status beside a phase challenge the learner has won. -->
-    <string name="plan_challenge_won">Won</string>
     <!-- [completed-count] %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
     <plurals name="plan_lessons_of">
         <item quantity="one">%1$d of %2$d lesson</item>

@@ -24,7 +24,6 @@ import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.session.SetMeter
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopStatus
-import com.zoonk.android.feature.session.canStart
 import com.zoonk.android.feature.session.ref
 import com.zoonk.android.feature.story.NextLevelOffer
 import com.zoonk.android.navigation.AppRoute
@@ -35,7 +34,7 @@ import com.zoonk.android.ui.components.PageStage
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StopsLine
 
-/** What the page is about: the set to study, the wait for the next one, or the way on from a finished goal. */
+/** What the page is about: the block to study, the wait for the next one, or the way on from a finished goal. */
 internal fun LazyListScope.todayNext(
     model: TodayModel,
     viewModel: TodayViewModel,
@@ -52,16 +51,17 @@ internal fun LazyListScope.todayNext(
                 NextLevelOffer(offer, underTitle = true) { actions.navigate(AppRoute.CatalogCourse(it.courseId.toString())) }
             }
         }
+        item(key = "stops", contentType = "stops") { TodayStops(model, next, viewModel, actions) }
         return
     }
 
     when (next) {
-        is GoalNextView.OnSet -> {
-            next.set.title?.let { title ->
+        is GoalNextView.Study -> {
+            next.block.title?.let { title ->
                 item(key = "set", contentType = "set") {
                     Column(Modifier.pageItem().padding(top = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         SectionHeader(title)
-                        Box(Modifier.heightIn(min = 6.dp)) { SetMeter(next.set, next.nextKey) }
+                        Box(Modifier.heightIn(min = 6.dp)) { SetMeter(next.block, next.nextKey) }
                     }
                 }
             }
@@ -81,6 +81,7 @@ internal fun LazyListScope.todayNext(
                     modifier = Modifier.pageItem().padding(top = 20.dp),
                 )
             }
+            item(key = "stops", contentType = "stops") { TodayStops(model, next, viewModel, actions) }
         }
     }
 }
@@ -88,26 +89,29 @@ internal fun LazyListScope.todayNext(
 @Composable
 private fun TodayStops(
     model: TodayModel,
-    next: GoalNextView.OnSet,
+    next: GoalNextView,
     viewModel: TodayViewModel,
     actions: TodayActions,
 ) {
+    if (next.rows.isEmpty()) return
+
+    val study = next as? GoalNextView.Study
     StopRows(
         next.rows,
-        next.nextKey,
-        Modifier.pageRow().padding(top = if (next.set.title == null) 24.dp else 12.dp),
-        next.following,
+        study?.nextKey,
+        Modifier.pageRow().padding(top = if (study?.block?.title == null) 24.dp else 12.dp),
+        study?.following,
     ) { stop, isNext, divider ->
         val replay = stop.lessonId?.takeIf { stop.kind == StopKind.Lesson && stop.status == StopStatus.Done }
         val tap = TodayTap.Stop(stop.key)
-        val target = MissionOpens.Stop(next.ref(model.goalId, stop))
+        val target = MissionOpens.Stop(stop.ref(model.goalId))
         StopRow(
             stop,
             isNext,
             onOpen =
                 when {
                     replay != null -> ({ actions.navigate(AppRoute.Lesson(replay.toString())) })
-                    next.canStart(stop) -> ({ actions.start(stop, tap) })
+                    stop.canStart -> ({ actions.start(stop, tap) })
                     else -> null
                 },
             waiting = replay == null && !actions.canStart() && viewModel.pending != tap,

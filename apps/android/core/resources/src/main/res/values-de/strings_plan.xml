@@ -58,7 +58,6 @@
   "plan_cadence_lessons": "95048863df51ddaec3d7db2852879afd4951df8bdeb12571c84d8c7041d1fa2b",
   "plan_cadence_lessons_recommended": "c50c07d54683178a9205051dfd00e34c1c63d889bdeb6bc29f78732184a55097",
   "plan_cancel": "4a6066629d56c6438adde1b5b43ee6d3524e9b7ac82b536bd5970ab3eb09a70a",
-  "plan_challenge_won": "8c5790dc42fc8970a5d979cd6552f58523228a1cf96fb88372bd8673d846d843",
   "plan_change_activities_back": "536886a70e8c6bcc18ac2abb7de2a76bdf959166fb93d3b413ae2d90a2d74b12",
   "plan_change_activities_left_out": "532aed42f86edaee74b008175152c1a4d0359dfd28cbbfa6849c6b9461429301",
   "plan_change_after_official_date": "46b417bd8301856c8a100c04962caa20881560823047572e6f3b4b59f23bb9d0",
@@ -175,7 +174,6 @@
   "plan_full_course_switch": "a25a110e457098c8c0c91e32a83956deed1da213850ae35603dc49066d861841",
   "plan_full_mocks": "0c2b98b77d51b44b60c2bad0042f81d25505ef647d718cc84392fd690820cf37",
   "plan_goal_limit_reached": "e0d0987f60aa85b9ee421e5eb5bbdcfc6b4652f16599b064ac6951b63f1e44a9",
-  "plan_going_deeper": "fea689e4d7bfde9c769d43469297ec6852a449c7904b82a9e18ea74a798d9f24",
   "plan_how_calculated": "47f80b00c635a97bd14e2adbb09f6fe03443c7063c74884136d1bea6f71a9847",
   "plan_in_progress_suffix": "fb226d8a713fe89c6861741d8ac9a279b8727f9655e8f785eebb7db30ec20feb",
   "plan_keep_studying": "9ada847af1875e7b362a18294cd07ef0c4e36c5486b80281ea65723d7f92fdd2",
@@ -219,10 +217,7 @@
   "plan_outside_skipped_module": "bc50213ca0fed5296909c857c6ce95bde24e6b16ec68239b676687e554790390",
   "plan_pause_goal": "8d065d9941b7ed0db6f863712f2e0da89771bd6dad449f1344bc9e189fa226bb",
   "plan_paused": "626fc5b9f7a390bc398ea891002431c5498bd2a915cb4133b5d6fcdb0903f60a",
-  "plan_phase_foundations": "c09de809004b81ad9ddae1ee7985e8d22d8f0632ba841b8627e71e94c21ad99c",
-  "plan_phase_gaps": "0f0449a4597bebe4ddab398185d8f1a1c21eb92ef3625a617012a86b411caa0e",
-  "plan_phase_number": "efbfa99861441c5ef34027c6ce3853e975353c6b72737d538e5fc02fa8388dd5",
-  "plan_phase_practice": "ef2b3cc7dff0de85843f0e41c1b43311fd05cd5a37aef458c6403471a7d7c007",
+  "plan_practice": "ef2b3cc7dff0de85843f0e41c1b43311fd05cd5a37aef458c6403471a7d7c007",
   "plan_prerequisites": "57792c042355caf1359814a80b3f924c7b4da1fa00eacb3aaf98073a2cb20723",
   "plan_prerequisites_description": "89fd7b9f1ee1207a7e1b55b7ec2dffb0bb7ddba8deefd9812f9d1857be1a79e5",
   "plan_readout_done": "f544d27c4b8be5c55dcf5dbcd9e330f1016660fec4d71ddcedb063507adc1116",
@@ -381,11 +376,8 @@
     <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
     <string name="plan_in_progress_suffix">, in Arbeit</string>
     <string name="plan_up_next_suffix">, als Nächstes</string>
-    <string name="plan_phase_number">Phase %1$d</string>
-    <string name="plan_phase_foundations">Grundlagen</string>
-    <string name="plan_phase_gaps">Lücken schließen</string>
-    <!-- [noun] Name of a practice section, phase, block, or study step. -->
-    <string name="plan_phase_practice">Übung</string>
+    <!-- [noun] Name of a practice section, block, or study step. -->
+    <string name="plan_practice">Übung</string>
     <string name="plan_your_path">Dein Weg</string>
     <string name="plan_lessons_to_redo">Zu wiederholende Lektionen</string>
     <plurals name="plan_lessons_done_of">
@@ -405,7 +397,6 @@
     <string name="plan_more_lessons">Weitere Lektionen</string>
     <string name="plan_lessons_on_the_way">Lektionen folgen</string>
     <string name="plan_skipped_known">Übersprungen · das kennst du schon</string>
-    <string name="plan_going_deeper">Mehr zu einem früheren Thema</string>
     <plurals name="plan_far_lessons">
         <item quantity="one">%d Lektion</item>
         <item quantity="other">%d Lektionen</item>
@@ -425,8 +416,6 @@
         <item quantity="other">%d weitere Einheiten</item>
     </plurals>
     <string name="plan_show_fewer_units">Weniger Einheiten anzeigen</string>
-    <!-- Status beside a phase challenge the learner has won. -->
-    <string name="plan_challenge_won">Gewonnen</string>
     <!-- [completed-count] %1$d is the lessons done, %2$d all the lessons, such as "3 of 15 lessons". -->
     <plurals name="plan_lessons_of">
         <item quantity="one">%1$d von %2$d Lektion</item>
@@ -808,4 +797,5 @@
     <string name="plan_end_of_unit">Am Ende dieser Einheit</string>
     <string name="plan_end_of_plan">Am Ende deines Plans</string>
     <string name="plan_lessons_added">In deinem Plan</string>
+    <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->
 </resources>

@@ -29,7 +29,7 @@ class FakeGoalStopApi : GoalStopApi {
     var start: () -> GoalStopStart = { started(opening("session", "blockId" to BLOCK.toString(), "sessionId" to SESSION.toString())) }
     var skip: () -> GoalStopSkip = { skipped(goalNextJson("review-next")) }
     var prepare: () -> GoalNext = { goalNext("preparing-writing") }
-    var next: () -> GoalNext = { goalNext("first-set") }
+    var next: () -> GoalNext = { goalNext("first-block") }
     var story: () -> StudyCompletionStory = { throw ApiException(ApiError.NotFound) }
 
     override suspend fun next(
@@ -103,9 +103,7 @@ class FakeGoalStopApi : GoalStopApi {
                         "next" to next,
                         "stop" to
                             (
-                                next.getValue(
-                                    "set",
-                                ) as JsonObject
+                                next.getValue("block") as JsonObject
                             ).getValue("stops").let { (it as kotlinx.serialization.json.JsonArray).first() },
                     ),
                 ),

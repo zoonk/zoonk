@@ -13,7 +13,6 @@
   "challenge_call_to_win": "32b146b6f456c5648b7eaed0f31947f06ac59a751789716e7e44e08f3de28818",
   "challenge_continue": "985e1fea9e8bacefacb4416291980ae13770ca19a2f7c4b9aadae0b3c9a6f4c6",
   "challenge_mock_gate": "58f42c9dfa6fb8a8111b261790be21497f4839b15e337355b920ee0efb60e25d",
-  "challenge_opens_after_lessons": "bbbb16a4deb738d6f0b2cc59680af733f42d3f0234f95d119d1db0b9ee3e7ef7",
   "challenge_prize": "f2310295adcdfc7cfb2ea5daeafa4ce06bdafd877b438b8943b4a970f57c6819",
   "challenge_questions": "dc35a3d6a24b496d8de9ea4f4bbbf11d00d6f722bbf785f8159c2fac1f1cc543",
   "challenge_see_result": "0918de4e575de3e79d113019dbb8c745fb7ea55a217beae610c1dc93dea5bd49",
@@ -96,5 +95,4 @@
     <string name="challenge_start_slow">Le démarrage est toujours en cours. Cela prend plus de temps que d’habitude.</string>
     <string name="challenge_continue">Continuer</string>
     <string name="challenge_see_result">Voir le résultat</string>
-    <string name="challenge_opens_after_lessons">Se débloque quand tu as terminé les leçons précédentes</string>
 </resources>

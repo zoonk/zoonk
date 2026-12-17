@@ -30,7 +30,7 @@ val StopKind.learnKind: LearnKind
             StopKind.Review -> LearnKind.Review
         }
 
-val SetStop.lineStop: LineStop get() = lineStop(kind, status)
+val PathStop.lineStop: LineStop get() = lineStop(kind, status)
 
 internal fun lineStop(
     kind: StopKind,
@@ -63,7 +63,7 @@ fun stopKindName(kind: StopKind): String =
     )
 
 @Composable
-fun stopTitle(stop: SetStop): String = stopTitle(stop.kind, stop.title, stop.number)
+fun stopTitle(stop: PathStop): String = stopTitle(stop.kind, stop.title, stop.number)
 
 /** A stop's own title, or the name Today's row gives a stop that has none (Review, Practice, the Trickster, a mock). */
 @Composable
@@ -83,14 +83,14 @@ val StopKind.isLong: Boolean get() = this == StopKind.Mock || this == StopKind.E
 
 /** A stop's one quiet line: what a lesson teaches, or how many questions the others ask. */
 @Composable
-fun stopLine(stop: SetStop): String? =
+fun stopLine(stop: PathStop): String? =
     listOfNotNull(
         stopQuestionCount(stop),
         stop.summary?.takeUnless(::isBlankWords),
     ).factsLine().ifBlank { null }
 
 @Composable
-fun StopMark(stop: SetStop) {
+fun StopMark(stop: PathStop) {
     when {
         stop.status == StopStatus.Done || stop.status == StopStatus.Known -> DoneMark()
         stop.status == StopStatus.Skipped -> StatusMark(MarkStatus.SkippedBlock)
@@ -113,7 +113,7 @@ val StopKind.skipNoun: SkipNoun
         }
 
 @Composable
-fun stopQuestionCount(stop: SetStop): String? {
+fun stopQuestionCount(stop: PathStop): String? {
     val count = stop.questions ?: return null
     val id = if (stop.kind == StopKind.Mock) R.plurals.exam_questions else R.plurals.session_block_questions
     return pluralStringResource(id, count, count)

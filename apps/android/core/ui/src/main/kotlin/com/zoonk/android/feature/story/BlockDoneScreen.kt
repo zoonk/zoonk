@@ -1,11 +1,13 @@
 package com.zoonk.android.feature.story
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.session.learnKind
@@ -24,9 +26,12 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.withTabularFigures
 
-/** The finished set as a line of checks running on to what follows it. Only what was earned gets a readout. */
+/** The finished block as a line of checks running on to what follows it. Only what was earned gets a readout. */
 @Composable
-internal fun SetDoneScreen(beat: StoryBeat.SetDone) {
+internal fun BlockDoneScreen(
+    beat: StoryBeat.Block,
+    map: (@Composable () -> Unit)?,
+) {
     val following = beat.nextKind?.let { LineStop(it.learnKind) }
     StageObject {
         Box(Modifier.padding(bottom = if (stageIsShort()) 0.dp else 16.dp)) {
@@ -45,15 +50,37 @@ internal fun SetDoneScreen(beat: StoryBeat.SetDone) {
             .orEmpty(),
     )
 
-    val readouts = listOf(beat.lessonsDone > 0, beat.brainPower > 0).count { it }
+    PathReadouts(beat.lessonsDone, beat.brainPower)
+    map?.let {
+        Box(Modifier.padding(top = 16.dp).fillMaxWidth()) { it() }
+    }
+}
+
+/** A stage of the plan completed, with what its lessons earned. */
+@Composable
+internal fun StageWonScreen(
+    beat: StoryBeat.StageWon,
+    arrives: Boolean,
+) {
+    StageObject { ChapterLine(beat.lessonsDone.takeIf { it > 0 }, arrives) }
+    StageTitle(stringResource(R.string.story_stage_complete, beat.number))
+    PathReadouts(beat.lessonsDone, beat.brainPower)
+}
+
+@Composable
+private fun PathReadouts(
+    lessonsDone: Int,
+    brainPower: Long,
+) {
+    val readouts = listOf(lessonsDone > 0, brainPower > 0).count { it }
     if (readouts == 0) return
     StageReadouts(readouts) {
-        if (beat.lessonsDone > 0) {
-            StageReadout(pluralStringResource(R.plurals.story_lessons_done, beat.lessonsDone)) {
-                Text(formatNumber(beat.lessonsDone.toDouble(), currentLocale()), style = stageFigure().withTabularFigures())
+        if (lessonsDone > 0) {
+            StageReadout(pluralStringResource(R.plurals.story_lessons_done, lessonsDone)) {
+                Text(formatNumber(lessonsDone.toDouble(), currentLocale()), style = stageFigure().withTabularFigures())
             }
         }
-        if (beat.brainPower > 0) StageBrainPower(beat.brainPower)
+        if (brainPower > 0) StageBrainPower(brainPower)
     }
 }
 

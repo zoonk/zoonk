@@ -116,7 +116,7 @@ class StoryOpening(
 @Immutable
 class UpNextStory(
     val goalId: UUID,
-    val next: GoalNextView.OnSet,
+    val next: GoalNextView.Study,
     val end: StoryEnd,
     /** What the finished task offers beside what's next, such as a chapter's test. */
     val extra: (@Composable () -> Unit)?,
@@ -352,8 +352,18 @@ fun Story(
                                     WeekScreen(beat, ask, reminded = taken)
                                 }
 
-                                is StoryBeat.SetDone -> {
-                                    SetDoneScreen(beat)
+                                is StoryBeat.Block -> {
+                                    val chapter = beat.chapterId?.let { StoryBeat.Chapter(beat.id, it, beat.title.orEmpty()) }
+                                    BlockDoneScreen(
+                                        beat,
+                                        (goalId ?: next?.goalId)?.let { goal ->
+                                            host.chapterMap?.let { map -> chapter?.let { { map(goal, it) } } }
+                                        },
+                                    )
+                                }
+
+                                is StoryBeat.StageWon -> {
+                                    StageWonScreen(beat, arrives)
                                 }
 
                                 is StoryBeat.NextLevel -> {

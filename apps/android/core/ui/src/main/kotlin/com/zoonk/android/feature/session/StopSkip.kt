@@ -42,7 +42,7 @@ enum class StopSkipSurface(
     Task("task"),
 }
 
-/** What a skip left: what comes next, or the story of the set it ended. */
+/** What a skip left: what comes next, or the story of the block it ended. */
 data class SkippedStop(
     val next: GoalNextView?,
     val story: AppRoute?,
@@ -116,7 +116,7 @@ fun StopSkipVisit(
     ActOn(model.failed) { snackbars.show(R.string.today_save_failed) }
 }
 
-/** A task's own way to skip its stop, the open set's one [select] finds: back to Today, or to the story of the set it ended. */
+/** A task's own way to skip its stop, the one [select] finds: back to Today, or to the story of the block it ended. */
 @Composable
 fun studyBlockSkip(
     app: AppContainer,
@@ -124,7 +124,7 @@ fun studyBlockSkip(
     modelKey: String = "study-block-skip",
     prepare: suspend () -> Boolean = { true },
     canSkip: Boolean = true,
-    select: (SetStop) -> Boolean,
+    select: (PathStop) -> Boolean,
 ): StudyBlockSkipAction {
     val model = viewModel(key = modelKey) { StopSkipViewModel(app, prepare) }
     StopSkipVisit(model, app.snackbars)
@@ -140,10 +140,9 @@ fun studyBlockSkip(
 
     val today by app.today.today.collectShown()
     val read = today.value as? TodayRead.Day
-    val next = read?.next as? GoalNextView.OnSet
-    val stop = next?.rows?.firstOrNull { it.canSkip && select(it) }
+    val stop = read?.next?.rows?.firstOrNull { it.canSkip && select(it) }
     if (!canSkip || stop == null) return StudyBlockSkipAction(busy = model.busy)
-    val ref = next.ref(read.today.goal.id, stop)
+    val ref = stop.ref(read.today.goal.id)
     return StudyBlockSkipAction(model.busy, stop.kind.skipNoun) { model.skip(ref, stop.kind, StopSkipSurface.Task) }
 }
 
@@ -172,7 +171,7 @@ enum class SkipNoun(
 @Composable
 fun TaskBlockMenu(
     action: StudyBlockSkipAction,
-    stop: SetStop? = null,
+    stop: PathStop? = null,
     label: String? = null,
     other: (@Composable (close: () -> Unit) -> Unit)? = null,
 ) {

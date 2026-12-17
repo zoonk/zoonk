@@ -44,10 +44,9 @@ import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.WhileShown
-import com.zoonk.android.feature.plan.walkedPhases
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.GoalStopStore
-import com.zoonk.android.feature.session.SetStop
+import com.zoonk.android.feature.session.PathStop
 import com.zoonk.android.feature.session.StopRef
 import com.zoonk.android.feature.session.StopStart
 import com.zoonk.android.feature.session.StopStatus
@@ -202,8 +201,8 @@ internal fun leadToRevealed(
 
 /** The first set with the stop Start opens. */
 class FirstSet(
-    val next: GoalNextView.OnSet,
-    val stop: SetStop,
+    val next: GoalNextView.Study,
+    val stop: PathStop,
 )
 
 /** What a reveal shows, read once for its page: the plan, its first set, and what Start does. */
@@ -211,7 +210,7 @@ class RevealShown(
     val plan: Plan,
     val goal: PathGoal,
     val syllabus: PathSyllabus?,
-    /** The path waits for the syllabus, so it never shows the phases and then swaps to subjects. */
+    /** The path waits for the syllabus, so it never shows the stages and then swaps to subjects. */
     val syllabusRead: Boolean,
     val first: FirstSet?,
     /** The first lessons are still being picked. */
@@ -225,9 +224,9 @@ class RevealShown(
 
 /** Main's `getFirstSet`: the first set with the stop Start opens; null while its lessons are being chosen. */
 internal fun firstSet(next: GoalNextView?): FirstSet? {
-    val set = next as? GoalNextView.OnSet ?: return null
-    val stop = set.set.stops.firstOrNull { it.key == set.nextKey } ?: return null
-    return FirstSet(set, stop)
+    val study = next as? GoalNextView.Study ?: return null
+    val stop = study.block.stops.firstOrNull { it.key == study.nextKey } ?: return null
+    return FirstSet(study, stop)
 }
 
 @Composable
@@ -260,7 +259,7 @@ fun rememberRevealShown(
         starting = reveal.starting || reading,
         failure = reveal.failed,
         isGuest = isGuest,
-        onStart = { reveal.start(goal.id.toString(), first?.let { it.next.ref(goal.id, it.stop) }) },
+        onStart = { reveal.start(goal.id.toString(), first?.let { it.stop.ref(goal.id) }) },
         onCreateAccount = { navigator.open(AppRoute.Login) },
     )
 }
@@ -321,7 +320,7 @@ fun ColumnScope.RevealContent(
 
 @Composable
 private fun FirstSetLine(first: FirstSet) {
-    val stops = first.next.set.stops
+    val stops = first.next.block.stops
     StopsLine(
         stops = stops.map { it.lineStop },
         next = stops.indexOf(first.stop),
@@ -351,7 +350,7 @@ private fun FirstSetRows(
     busy: Boolean,
     onStart: () -> Unit,
 ) {
-    val stops = first.next.set.stops
+    val stops = first.next.block.stops
     val untouched = stops.firstOrNull()?.key == first.stop.key
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -398,7 +397,7 @@ private fun pathCount(shown: RevealShown): String? {
     if (subjects > 0) {
         return pluralStringResource(R.plurals.onboarding_reveal_subjects, subjects, subjects)
     }
-    val chapters = shown.plan.walkedPhases.sumOf { it.revealChapters.size }
+    val chapters = shown.plan.stages.sumOf { it.revealChapters.size }
     return chapters.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.onboarding_course_chapters, it, it) }
 }
 

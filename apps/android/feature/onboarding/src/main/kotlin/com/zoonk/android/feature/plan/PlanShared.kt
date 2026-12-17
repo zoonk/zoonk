@@ -29,9 +29,8 @@ import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.listRowWordsStart
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatTotalDuration
-import com.zoonk.api.models.PathPhase
 import com.zoonk.api.models.PlanLinkOutline
-import com.zoonk.api.models.PlanLinkOutlinePhasesInner
+import com.zoonk.api.models.PlanLinkTopic
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -42,7 +41,7 @@ fun SharedPlanReadout(
     if (outline.estimatedMinutes == 0L) return
 
     val lessons = outline.lessons.toInt()
-    val count = outline.phases.size
+    val count = outline.topics.size
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(
@@ -54,72 +53,48 @@ fun SharedPlanReadout(
             Readout(pluralStringResource(R.plurals.plan_lesson_count, lessons, lessons), style = MaterialTheme.typography.displayMedium)
             val duration = outline.estimatedMinutes?.let { formatTotalDuration(it, currentLocale()) }
             Readout(
-                duration ?: pluralStringResource(R.plurals.planlink_phases, count, count),
+                duration ?: pluralStringResource(R.plurals.goalcontent_topic_count, count, count),
                 style = MaterialTheme.typography.headlineMedium,
             )
         }
-        MeterParts(
-            outline.phases.map { MeterPart(MeterPart.Fill.Track, weight = it.lessons.coerceAtLeast(1).toFloat()) },
-            height = 8.dp,
-        )
     }
 }
 
-/** Main's `SharedPlanPath`: a shared plan's phases on the rail, each one's milestone behind its chevron. Nobody has walked it yet. */
+/** Main's `SharedPlanPath`: a shared plan's topics on the rail, in the order they're studied. Nobody has walked it yet. */
 @Composable
 fun SharedPlanPath(
     outline: PlanLinkOutline,
     modifier: Modifier = Modifier,
 ) {
-    val phases = outline.phases
-    val alignChevron = phases.any { it.milestone != null }
+    val topics = outline.topics
 
     Column(modifier) {
-        phases.forEachIndexed { index, phase ->
+        topics.forEachIndexed { index, topic ->
             val edge =
                 when (index) {
                     0 -> RailEdge.Start
-                    phases.lastIndex -> RailEdge.End
+                    topics.lastIndex -> RailEdge.End
                     else -> null
                 }
-            SharedPhaseRow(index, phase, edge, alignChevron, showLessonCounts = outline.estimatedMinutes == null)
+            SharedTopicRow(topic, edge, showLessonCounts = outline.estimatedMinutes == null)
         }
     }
 }
 
 @Composable
-private fun SharedPhaseRow(
-    index: Int,
-    phase: PlanLinkOutlinePhasesInner,
+private fun SharedTopicRow(
+    topic: PlanLinkTopic,
     edge: RailEdge?,
-    alignChevron: Boolean,
     showLessonCounts: Boolean,
 ) {
-    val lessons = phase.lessons.toInt()
-    val name = phase.name.ifEmpty { phaseKindName(PathPhase.Kind.LEARN, index + 1) }
-    val milestone = phase.milestone
-    var open by rememberSaveable { mutableStateOf(false) }
+    val lessons = topic.lessons.toInt()
 
     ListRow(
         modifier = Modifier.rail(RailState.Ahead, edge, gap = railNode() / 2),
-        chevronSpace = alignChevron,
-        headline = { Text(name, fontWeight = FontWeight.SemiBold) },
-        onClick = milestone?.let { { open = !open } },
-        expanded = if (milestone != null) open else null,
-        leading = { PhaseNode(PhaseProgress.NotStarted) },
+        headline = { Text(topic.name, fontWeight = FontWeight.SemiBold) },
+        leading = { PlanStageNode(PlanStageProgress.NotStarted) },
         meta = if (showLessonCounts) ({ Text(pluralStringResource(R.plurals.plan_lesson_count, lessons, lessons)) }) else null,
         // Main's PathRowBody gives its titles 9rem. Scale the base size before multiplying because Android scales text nonlinearly.
         headlineBasis = with(LocalDensity.current) { 16.sp.toDp() * 9 },
     )
-    if (open && milestone != null) {
-        Text(
-            milestone,
-            Modifier
-                .fillMaxWidth()
-                .railLine(if (edge == RailEdge.End) null else RailState.Ahead)
-                .padding(start = listRowWordsStart(), end = LIST_ITEM_INSET, top = 6.dp, bottom = 6.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
 }

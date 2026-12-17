@@ -9,7 +9,7 @@ import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.session.StopRef
 import com.zoonk.android.feature.session.TODAY_GOAL
-import com.zoonk.android.feature.session.onSet
+import com.zoonk.android.feature.session.studyNext
 import com.zoonk.android.feature.session.todayResponse
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.Today
@@ -46,10 +46,10 @@ class TodayStoreTest {
     @Test
     fun everyScenarioCoreSendsReadsWithItsMissionsAndWeek() =
         runTest {
-            val read = read(api { todayResponse("mid-set") }, ana, "UTC") as TodayRead.Day
-            assertEquals(onSet("mid-set-review-later").rows.map { it.key }, (read.next as GoalNextView.OnSet).rows.map { it.key })
+            val read = read(api { todayResponse("mid-block") }, ana, "UTC") as TodayRead.Day
+            assertEquals(studyNext("mid-block-review-later").rows.map { it.key }, (read.next as GoalNextView.Study).rows.map { it.key })
             assertEquals(listOf(false, true, false), read.missions.map { it.done })
-            val lesson = StopRef(TODAY_GOAL, (read.next as GoalNextView.OnSet).set.id, (read.next as GoalNextView.OnSet).nextKey!!)
+            val lesson = StopRef(TODAY_GOAL, (read.next as GoalNextView.Study).nextKey!!)
             assertEquals(MissionOpens.Stop(lesson), read.missions.first().opens)
             assertEquals(3L, read.week.daysStudied)
 
@@ -63,7 +63,7 @@ class TodayStoreTest {
         runTest(UnconfinedTestDispatcher()) {
             val evening = Instant.parse("2026-12-10T22:00:00Z").toEpochMilliseconds()
             val midnight = Instant.parse("2026-12-11T03:00:00Z").toEpochMilliseconds()
-            val api = FakeTodayApi(listOf(todayResponse("mid-set").copy(dayEndsAt = midnight)))
+            val api = FakeTodayApi(listOf(todayResponse("mid-block").copy(dayEndsAt = midnight)))
             val store =
                 TodayStore(api, AppCache(FakeSession(ana), backgroundScope), backgroundScope, { "UTC" }, now = {
                     evening +
@@ -117,7 +117,7 @@ class TodayStoreTest {
     @Test
     fun aPollReadsTheDayAgainOnlyWhenItChangedSinceAMinuteBeforeTheLastRead() =
         runTest {
-            val api = FakeTodayApi(listOf(todayResponse("mid-set")))
+            val api = FakeTodayApi(listOf(todayResponse("mid-block")))
             val store = TodayStore(api, AppCache(FakeSession(ana), backgroundScope), backgroundScope, { "UTC" }, now = { READ_AT })
             store.today.refresh()
             store.refreshIfChanged()
@@ -134,7 +134,7 @@ class TodayStoreTest {
     @Test
     fun aReadOutsideThePollStillCountsAsReadingTheDayAgain() =
         runTest {
-            val api = FakeTodayApi(listOf(todayResponse("mid-set")))
+            val api = FakeTodayApi(listOf(todayResponse("mid-block")))
             val store = TodayStore(api, AppCache(FakeSession(ana), backgroundScope), backgroundScope, { "UTC" }, now = { READ_AT })
             store.today.refresh()
             store.refreshIfChanged()
@@ -150,7 +150,7 @@ class TodayStoreTest {
         runTest {
             val lesson = UUID.fromString("5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d21")
             val shown = setOf(lesson)
-            val api = FakeTodayApi(listOf(todayResponse("mid-set")))
+            val api = FakeTodayApi(listOf(todayResponse("mid-block")))
             val store = TodayStore(api, AppCache(FakeSession(ana), backgroundScope), backgroundScope, { "UTC" }, now = { READ_AT })
             store.today.refresh()
 

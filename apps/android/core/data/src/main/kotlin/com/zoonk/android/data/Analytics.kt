@@ -159,7 +159,7 @@ private fun viewer(
                         "goal_kind" to analytics.goal?.kind?.value,
                         "is_guest" to summary.identity.isAnonymous,
                         "locale" to language,
-                        "plan_phase" to analytics.goal?.phase,
+                        "plan_stage" to analytics.goal?.stage,
                         "platform" to "android",
                     ),
             ),

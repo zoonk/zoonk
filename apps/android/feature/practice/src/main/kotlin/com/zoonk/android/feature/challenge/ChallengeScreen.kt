@@ -604,10 +604,6 @@ private fun ChallengeFooter(
             SeeResult(challenge, actions)
         }
 
-        Challenge.Status.UPCOMING -> {
-            StatusLine(R.drawable.ic_lock, stringResource(R.string.challenge_opens_after_lessons))
-        }
-
         Challenge.Status.PLUS_REQUIRED -> {
             StartActions(ui, actions) { gated = true }
         }
@@ -633,7 +629,7 @@ private fun StartActions(
     }
     when {
         ui.problem == StartProblem.Failed -> ErrorLine(stringResource(R.string.challenge_start_failed))
-        ui.slow -> StatusLine(null, stringResource(R.string.challenge_start_slow))
+        ui.slow -> StatusLine(stringResource(R.string.challenge_start_slow))
     }
     TaskActions { width ->
         Button(
@@ -683,23 +679,11 @@ private fun ErrorLine(text: String) {
 
 /** Where it stands, read out when it changes. */
 @Composable
-private fun StatusLine(
-    @DrawableRes icon: Int?,
-    text: String,
-) {
-    Row(
+private fun StatusLine(text: String) {
+    Text(
+        text,
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        icon?.let {
-            Icon(
-                painterResource(it),
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-    }
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }

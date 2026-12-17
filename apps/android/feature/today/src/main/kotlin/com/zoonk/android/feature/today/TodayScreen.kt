@@ -253,7 +253,7 @@ private fun TodayRead(
                                 callSecondsLeft = summary.value?.places?.callSecondsLeft,
                                 lessons = summary.value?.places?.lessons == true,
                                 readyMistakes = summary.value?.places?.readyMistakes ?: 0,
-                                mockIsNext = (read.next as? GoalNextView.OnSet)?.next?.kind == StopKind.Mock,
+                                mockIsNext = (read.next as? GoalNextView.Study)?.next?.kind == StopKind.Mock,
                                 navigate = navigator::open,
                             )
                         },

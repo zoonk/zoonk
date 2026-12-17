@@ -105,4 +105,5 @@
     <string name="story_next_level_related">Cursos relacionados</string>
     <!-- Goes on with the finished subject at its next level. -->
     <string name="story_next_level_keep_going">Continuar</string>
+    <!-- The learner finished one of the numbered parts of their plan, each about ten lessons long. -->
 </resources>

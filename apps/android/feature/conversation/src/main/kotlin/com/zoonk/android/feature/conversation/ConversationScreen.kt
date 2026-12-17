@@ -40,6 +40,7 @@ import com.zoonk.android.feature.livecall.LiveConversationCalls
 import com.zoonk.android.feature.story.Earned
 import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.earnedBeats
+import com.zoonk.android.feature.story.ending
 import com.zoonk.android.feature.story.storyMissions
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
@@ -304,6 +305,7 @@ private fun Conversation(
                                 energy = done.reached.energy,
                                 missions = done.missionMoment?.storyMissions(id),
                                 week = done.week,
+                                ending = done.ending(),
                             ),
                         )
                     }.orEmpty()

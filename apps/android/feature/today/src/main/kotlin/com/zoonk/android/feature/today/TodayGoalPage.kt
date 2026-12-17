@@ -41,12 +41,11 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.MissionOpens
-import com.zoonk.android.feature.session.SetStop
+import com.zoonk.android.feature.session.PathStop
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopSkipSurface
 import com.zoonk.android.feature.session.StopSkipViewModel
 import com.zoonk.android.feature.session.StopSkipVisit
-import com.zoonk.android.feature.session.canStart
 import com.zoonk.android.feature.session.page
 import com.zoonk.android.feature.session.ref
 import com.zoonk.android.feature.subscription.shownAllowance
@@ -81,7 +80,7 @@ internal class TodayModel(
 ) {
     val today = read.today
     val goalId: UUID = today.goal.id
-    val set = read.next as? GoalNextView.OnSet
+    val study = read.next as? GoalNextView.Study
 
     /** The next lessons are being made ready now. */
     val preparing = (read.next as? GoalNextView.Preparing)?.writing == true && !waitEnded
@@ -89,28 +88,20 @@ internal class TodayModel(
     /** The free lessons left, from three left; null for a learner with no cap to plan around. */
     val allowance = today.allowance.shownAllowance(AllowanceItem.Kind.LESSON_START)
 
-    fun isLocked(stop: SetStop): Boolean = stop.hold != null
+    fun isLocked(stop: PathStop): Boolean = stop.hold != null
 
-    fun writtenLesson(stop: SetStop): String? {
+    fun writtenLesson(stop: PathStop): String? {
         val id = stop.lessonId?.toString() ?: return null
         return id.takeIf {
-            stop.kind == StopKind.Lesson && set?.canStart(stop) == true && !isLocked(stop) && !stop.writing &&
+            stop.kind == StopKind.Lesson && stop.canStart && !isLocked(stop) && !stop.writing &&
                 today.lessonStatus[id] == LessonGenerationStatus.READY
         }
     }
 
-    val writtenLessons =
-        set
-            ?.set
-            ?.stops
-            .orEmpty()
-            .mapNotNull(::writtenLesson)
+    val writtenLessons = read.next.rows.mapNotNull(::writtenLesson)
 
     val lessonsBeingWritten: Set<UUID> =
-        set
-            ?.set
-            ?.stops
-            .orEmpty()
+        read.next.rows
             .filter { it.writing && !it.isOver }
             .mapNotNull { it.lessonId }
             .toSet()
@@ -119,8 +110,8 @@ internal class TodayModel(
 /** Where Today's taps lead; none does anything while a goal switch is on its way. */
 internal class TodayActions(
     val canStart: () -> Boolean,
-    val start: (SetStop, TodayTap) -> Unit,
-    val skip: (SetStop) -> Unit,
+    val start: (PathStop, TodayTap) -> Unit,
+    val skip: (PathStop) -> Unit,
     val openMission: (MissionOpens) -> Unit,
     val prepare: () -> Unit,
     val navigate: (AppRoute) -> Unit,
@@ -175,7 +166,7 @@ fun TodayGoalPage(
     // In the app's snackbars, since the save it reports can end after a recreated window took this one's place.
     ActOn(viewModel.examOverFailure) { snackbars.show(R.string.today_save_failed) }
     StopSkipVisit(skips, snackbars)
-    // A skip that ended the set tells its story; any other already shows what's next.
+    // A skip that ended the block tells its story; any other already shows what's next.
     ActOn(skips.skipped) { left -> left.story?.let(navigator::open) }
     TrackShown(AnalyticsEvent.TodayViewed)
     // Here rather than in the notice, which a lazy list or a layout change can compose again within one visit.
@@ -190,9 +181,7 @@ fun TodayGoalPage(
                 canStart = { idle() && viewModel.pending == null },
                 start = { stop, tap -> if (idle()) viewModel.start(model, stop, tap) },
                 skip = { stop ->
-                    model.set?.let { next ->
-                        if (idle() && viewModel.pending == null) skips.skip(next.ref(model.goalId, stop), stop.kind, StopSkipSurface.Today)
-                    }
+                    if (idle() && viewModel.pending == null) skips.skip(stop.ref(model.goalId), stop.kind, StopSkipSurface.Today)
                 },
                 openMission = { opens ->
                     if (opens is MissionOpens.Stop) {

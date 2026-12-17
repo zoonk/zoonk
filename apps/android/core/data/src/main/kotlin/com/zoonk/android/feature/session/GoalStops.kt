@@ -31,28 +31,14 @@ import com.zoonk.api.models.StudyBlockOpening
 import com.zoonk.api.models.StudyCompletionStory
 import java.util.UUID
 
-/** A stop as a request names it: with the set the screen read it in. */
+/** A stop as a request names it. */
 @Immutable
 data class StopRef(
     val goalId: UUID,
-    val setId: UUID,
     val key: String,
 )
 
-fun GoalNextView.OnSet.ref(
-    goalId: UUID,
-    stop: SetStop,
-) = StopRef(goalId, set.id, stop.key)
-
-/** A set's closing stop asks about its lessons, so it opens once they're over, and the Review after the day's first lesson. */
-fun GoalNextView.OnSet.canStart(stop: SetStop): Boolean =
-    when {
-        stop.isOver || stop.status == StopStatus.Later -> false
-        stop.status == StopStatus.Active || stop.kind !in CLOSING_KINDS -> true
-        else -> set.stops.none { it.kind == StopKind.Lesson && !it.isOver }
-    }
-
-private val CLOSING_KINDS = setOf(StopKind.Practice, StopKind.Trickster, StopKind.Call)
+fun PathStop.ref(goalId: UUID) = StopRef(goalId, key)
 
 /** Where a finished task goes on when Up next isn't its last screen: the goal's next stop, or Today with nothing next yet. */
 fun afterTask(
@@ -60,14 +46,14 @@ fun afterTask(
     next: GoalNextView?,
 ): AppRoute =
     if (goalId != null &&
-        (next as? GoalNextView.OnSet)?.next != null
+        (next as? GoalNextView.Study)?.next != null
     ) {
         AppRoute.Session(goalId = goalId.toString())
     } else {
         AppRoute.Today
     }
 
-/** The writes a tap on a goal's set makes. Starting a stop, and asking for what's next, can start AI work. */
+/** The writes a tap on a goal's stops makes. Starting a stop, and asking for what's next, can start AI work. */
 interface GoalStopApi {
     suspend fun next(
         session: AuthenticatedSession,
@@ -123,31 +109,31 @@ class LiveGoalStopApi(
         session: AuthenticatedSession,
         goalId: UUID,
         timeZone: String,
-    ) = perform { api.clients(session).goalSets.getGoalNext(goalId, timeZone) }
+    ) = perform { api.clients(session).goalPath.getGoalNext(goalId, timeZone) }
 
     override suspend fun start(
         session: AuthenticatedSession,
         goalId: UUID,
         body: GoalStopStartInput,
-    ) = perform { api.clients(session).goalSets.startGoalStop(goalId, body) }
+    ) = perform { api.clients(session).goalPath.startGoalStop(goalId, body) }
 
     override suspend fun deferMock(
         session: AuthenticatedSession,
         goalId: UUID,
         body: GoalMockDeferralInput,
-    ) = perform { api.clients(session).goalSets.deferGoalMock(goalId, body) }
+    ) = perform { api.clients(session).goalPath.deferGoalMock(goalId, body) }
 
     override suspend fun skip(
         session: AuthenticatedSession,
         goalId: UUID,
         body: GoalStopSkipInput,
-    ) = perform { api.clients(session).goalSets.skipGoalStop(goalId, body) }
+    ) = perform { api.clients(session).goalPath.skipGoalStop(goalId, body) }
 
     override suspend fun prepare(
         session: AuthenticatedSession,
         goalId: UUID,
         timeZone: String,
-    ) = perform { api.clients(session).goalSets.prepareGoalNext(goalId, GoalNextPreparationInput(timeZone)) }
+    ) = perform { api.clients(session).goalPath.prepareGoalNext(goalId, GoalNextPreparationInput(timeZone)) }
 
     override suspend fun blockStory(
         session: AuthenticatedSession,
@@ -222,7 +208,7 @@ class GoalStopStore(
             cache.request(invalidating = STARTING) { session ->
                 refusals -= stop.goalId to stop.key
                 try {
-                    val body = GoalStopStartInput(stop.setId, stop.key, timeZone(), afterWriting.takeIf { it })
+                    val body = GoalStopStartInput(stop.key, timeZone(), afterWriting.takeIf { it })
                     when (val answer = api.start(session, stop.goalId, body)) {
                         is GoalStopStart.GoalStopStartedValue -> opened(session, answer.value.opening)
                         is GoalStopStart.GoalStopChangedValue -> StopStart.Changed(answer.value.next.toView())
@@ -239,7 +225,7 @@ class GoalStopStore(
     }
 
     /**
-     * A block a buddy answer links, as main's session finds it: the stop of the goal's open set that holds it, started.
+     * A block a buddy answer links, as main's session finds it: the goal's stop that holds it, started.
      * Null once no stop holds it, so the link has closed.
      */
     suspend fun startBlock(
@@ -248,9 +234,11 @@ class GoalStopStore(
     ): MutationResult<AppRoute?> {
         val read = next[goalId]
         read.refresh()
-        val set = read.state.value.value as? GoalNextView.OnSet ?: return MutationResult.Done(null)
-        val stop = set.rows.firstOrNull { it.blockId == blockId } ?: return MutationResult.Done(null)
-        return when (val started = start(set.ref(goalId, stop))) {
+        val stop =
+            read.state.value.value
+                ?.rows
+                ?.firstOrNull { it.blockId == blockId } ?: return MutationResult.Done(null)
+        return when (val started = start(stop.ref(goalId))) {
             is MutationResult.Done -> MutationResult.Done((started.value as? StopStart.Open)?.route)
             is MutationResult.Failed -> started
             MutationResult.Obsolete -> MutationResult.Obsolete
@@ -268,7 +256,7 @@ class GoalStopStore(
                         .deferMock(
                             session,
                             stop.goalId,
-                            GoalMockDeferralInput(day = day, setId = stop.setId, timeZone = timeZone()),
+                            GoalMockDeferralInput(stopKey = stop.key, day = day, timeZone = timeZone()),
                         ).toView()
                 }
             (result as? MutationResult.Done)?.let { show(stop.goalId, it.value) }
@@ -279,7 +267,7 @@ class GoalStopStore(
         cache.save {
             val result =
                 cache.mutate(invalidating = SKIPPING) { session ->
-                    when (val answer = api.skip(session, stop.goalId, GoalStopSkipInput(stop.setId, stop.key, timeZone()))) {
+                    when (val answer = api.skip(session, stop.goalId, GoalStopSkipInput(stop.key, timeZone()))) {
                         is GoalStopSkip.GoalStopSkippedValue -> StopSkip(true, answer.value.next.toView(), answer.value.story)
                         is GoalStopSkip.GoalStopChangedValue -> StopSkip(false, answer.value.next.toView(), null)
                         is GoalStopSkip.GoalStopSkipUnknownValue -> StopSkip(false, null, null)
@@ -296,7 +284,7 @@ class GoalStopStore(
         return result
     }
 
-    /** Hands a finished set's story to Up next, which tells it once. It's never saved: after a restart, what's next shows alone. */
+    /** Hands a finished block's story to Up next, which tells it once. It's never saved: after a restart, what's next shows alone. */
     fun tell(
         goalId: UUID,
         story: StudyCompletionStory,

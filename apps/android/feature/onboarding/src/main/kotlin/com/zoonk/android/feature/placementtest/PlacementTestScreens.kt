@@ -44,8 +44,8 @@ import com.zoonk.android.feature.onboarding.start.OnboardingActions
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
 import com.zoonk.android.feature.onboarding.start.OnboardingSubject
 import com.zoonk.android.feature.plan.lessonsSkippedLine
-import com.zoonk.android.feature.plan.phaseKindName
 import com.zoonk.android.feature.plan.restoredLessonsLine
+import com.zoonk.android.feature.plan.stageName
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
@@ -71,7 +71,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.theme.ZoonkRadius
-import com.zoonk.api.models.PathPhase
 
 /**
  * One way to start (main's `TestOfferCard`): a test with its kind's mark, the most it asks and its minutes as the
@@ -235,34 +234,16 @@ internal fun UpNext(title: String) {
 @Composable
 private fun passedFill(): Color = MaterialTheme.colorScheme.tertiary
 
-/**
- * The course as one line (main's `CourseLine`): its chapters in plan order, each as wide as its lessons, the lessons
- * behind the learner (started past or already studied) filled and a ring on the chapter the learner starts in. With several areas the skipped chapters need not
- * be one run, and the start can sit before chapters with skipped lessons; each chapter draws its own share.
- */
+/** The course as one bar (main's `CourseLine`), filled as far as its lessons are behind the learner, started past or studied. */
 @Composable
 private fun CourseLine(course: PlacementTestPhase.Course) {
-    val passed = passedFill()
-    MeterParts(
-        course.chapters.map { chapter ->
-            val share = if (chapter.lessons > 0) (chapter.done + chapter.skipped).toFloat() / chapter.lessons else 0f
-            MeterPart(
-                fill =
-                    when {
-                        chapter.start -> MeterPart.Fill.Place(share)
-                        share > 0f -> MeterPart.Fill.Solid(passed, share)
-                        else -> MeterPart.Fill.Track
-                    },
-                weight = chapter.lessons.toFloat(),
-            )
-        },
-    )
+    val share = if (course.lessons > 0) (course.done + course.skipped).toFloat() / course.lessons else 0f
+    MeterParts(listOf(MeterPart(MeterPart.Fill.Solid(passedFill(), share))))
 }
 
 /**
- * Main's `PlacementResult`: where the course's test starts the learner. The name of the Plan's stop that holds the next
- * lesson is the title under "You start here", over the course's line (one segment per stop, as the Plan shows them),
- * how much of it was skipped and the lesson that's next. A result that exists before the plan does has no line to draw
+ * Main's `PlacementResult`: where the course's test starts the learner. The chapter of the next lesson, or
+ * its stage while that has no name yet, is the title under "You start here", over the course's bar, how much of it was skipped and the lesson that's next. A result that exists before the plan does has no line to draw
  * and says only where they start. A sentence shows only for what the picture can't: lessons Undo put back, or skips
  * held until tomorrow. A saved result opened again from the plan offers a new test ([onRetake]) while one can start.
  */
@@ -279,13 +260,7 @@ internal fun ColumnScope.PlacementResult(
 ) {
     val restored = undo?.restoredLessons
     val undone = restored != null
-    // A stop saved without a name (older plans) is called what the Plan calls it.
-    val start =
-        result.course
-            ?.chapters
-            ?.indexOfFirst { it.start }
-            ?.takeIf { it >= 0 }
-    val place = (result.chapter ?: start?.let { phaseKindName(PathPhase.Kind.LEARN, it + 1) }).takeUnless { undone }
+    val place = (result.chapter ?: result.stage?.let { stageName(it) }).takeUnless { undone }
     val course = result.course.takeUnless { undone }
     SetupContent {
         // Where the learner starts, with its line and what was skipped, reads as one group; the next lesson is a step apart.

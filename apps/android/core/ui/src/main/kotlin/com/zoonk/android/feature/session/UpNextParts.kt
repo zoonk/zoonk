@@ -14,22 +14,23 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 
 /**
- * Up next on a goal's set: its stops as a line with the next one large, then what the next one is. The day's Review joins the
- * line only while it's the next. It draws on a start-aligned `Stage`; [content] follows the title and its line, which the
+ * Up next on a goal's block: its stops as a line with the next one large, then what the next one is. A stop from outside the
+ * block joins the line only while it's the next. It draws on a start-aligned `Stage`; [content] follows the title and its line, which the
  * stop gives unless [title] or [line] says something else, and gives none while it isn't ready.
  */
 @Composable
 fun UpNextStop(
-    next: GoalNextView.OnSet,
+    next: GoalNextView.Study,
     state: NextStopState = NextStopState.Ready,
-    stop: SetStop? = next.next,
+    stop: PathStop? = next.next,
     title: String? = null,
     line: String? = null,
     content: (@Composable () -> Unit)? = null,
 ) {
     if (stop == null) return
-    val stops = if (stop.kind == StopKind.Review) next.rows else next.set.stops
-    val progress = setProgressWords(next.set.stops.map { it.status })
+    val inBlock = next.block.stops.map { it.key }
+    val stops = next.rows.filter { it.key == stop.key || it.key in inBlock }
+    val progress = setProgressWords(next.block.stops.map { it.status })
     val kind = kindName(stop.kind.learnKind)
     val label = if (state == NextStopState.Locked || kind == stopTitle(stop)) progress else "$progress · $kind"
     StageObject {

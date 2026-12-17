@@ -344,7 +344,7 @@ class BuddyScreenshots {
                  "stage":"baby",
                  "thisWeek":{"fixes":0,"newIdeas":3,"reviews":1},
                  "today":{"goalId":"$GOAL","localDate":"2026-10-29","missions":[
-                   {"done":1,"kind":"somethingNew","status":"todo","total":2,"opens":{"kind":"stop","goalId":"$GOAL","setId":"$BLOCK","stopKey":"lesson:$BLOCK"}},
+                   {"done":1,"kind":"somethingNew","status":"todo","total":2,"opens":{"kind":"stop","goalId":"$GOAL","stopKey":"lesson:$BLOCK"}},
                    {"done":0,"kind":"askBuddy","status":"todo","total":1,"opens":{"kind":"buddy"}}]}}
                 """.trimIndent(),
             )

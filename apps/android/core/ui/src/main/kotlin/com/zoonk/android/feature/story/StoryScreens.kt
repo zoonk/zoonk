@@ -418,7 +418,7 @@ internal fun ColumnScope.ChapterScreen(
     arrives: Boolean,
     map: (@Composable () -> Unit)?,
 ) {
-    StageObject { ChapterLine(beat.lessons, arrives) }
+    StageObject { ChapterLine(lessons = null, arrives) }
     StageTitle(stringResource(R.string.mindmaps_chapter_finished))
     StageText(beat.title)
     map?.let {
@@ -427,7 +427,7 @@ internal fun ColumnScope.ChapterScreen(
 }
 
 @Composable
-private fun ChapterLine(
+internal fun ChapterLine(
     lessons: Int?,
     arrives: Boolean,
 ) {
