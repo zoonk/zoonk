@@ -618,6 +618,8 @@ function holdPressesBeforeReady({
 
       for (const control of document.querySelectorAll<HTMLElement>(enterControl)) {
         if (!enterBound.has(control) && control.getClientRects().length > 0) {
+          // The click can hydrate the control at once, and React then hears this same key.
+          event.preventDefault();
           control.click();
         }
       }

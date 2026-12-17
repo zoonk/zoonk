@@ -694,13 +694,19 @@ describe("the keeper of presses made before React owns a control", () => {
 
     const enter = (init: KeyboardEventInit = {}) =>
       page.document.body.dispatchEvent(
-        new page.KeyboardEvent("keydown", { bubbles: true, key: "Enter", ...init }),
+        new page.KeyboardEvent("keydown", {
+          bubbles: true,
+          cancelable: true,
+          key: "Enter",
+          ...init,
+        }),
       );
 
     const start = find("button");
     Object.assign(start, { getClientRects: () => [new page.DOMRect()] });
 
-    enter();
+    expect(enter()).toBe(false);
+
     enter({ repeat: true });
 
     expect(start.dataset.held).toBe("");
@@ -715,7 +721,8 @@ describe("the keeper of presses made before React owns a control", () => {
 
     frame(2);
     page.zoonkHeldPresses?.bindEnter(start);
-    enter();
+
+    expect(enter()).toBe(true);
 
     expect(reached).toHaveLength(1);
     expect("held" in start.dataset).toBe(false);
