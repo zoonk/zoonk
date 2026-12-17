@@ -72,6 +72,7 @@ import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.StepTitle
+import com.zoonk.android.ui.components.TagBesideOrUnder
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.diffCorrection
 import com.zoonk.android.ui.components.listRowDescription
@@ -266,14 +267,11 @@ private fun PartRow(
     name: String,
     value: String,
 ) {
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        Text(value, style = MaterialTheme.zoonkType.data)
-    }
+    TagBesideOrUnder(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {},
+        content = { Text(name, style = MaterialTheme.typography.bodyMedium) },
+        tag = { Text(value, style = MaterialTheme.zoonkType.data) },
+    )
 }
 
 /** What a rewrite changed, by criterion: only after a second version, and never a zeroed one's, which no criterion explains. */
@@ -688,27 +686,34 @@ private fun WritingCorrections(
         grade.errors.forEachIndexed { index, error ->
             if (index > 0) HorizontalDivider()
             val description = stringResource(R.string.essay_correction, error.quote, error.correction)
-            BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-                val stack = LocalDensity.current.fontScale > 1.3f
-                val kindWidth = if (stack) maxWidth else maxWidth * 0.4f
-                FlowRow(
-                    Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    maxItemsInEachRow = if (stack) 1 else 2,
-                ) {
-                    AnswerDiffText(
-                        corrections[index],
-                        Modifier.weight(1f).clearAndSetSemantics { contentDescription = description },
-                        style = MaterialTheme.typography.bodyMedium,
+            val row = Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {}
+            val words: @Composable (Modifier) -> Unit = { modifier ->
+                AnswerDiffText(
+                    corrections[index],
+                    modifier.clearAndSetSemantics { contentDescription = description },
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            val kind: @Composable (Modifier) -> Unit = { modifier ->
+                if (error.kind.isNotBlank()) {
+                    Text(
+                        error.kind,
+                        modifier,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
                     )
-                    if (error.kind.isNotBlank()) {
-                        Text(
-                            error.kind,
-                            Modifier.sizeIn(maxWidth = kindWidth),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
+                }
+            }
+            if (LocalDensity.current.fontScale > 1.3f) {
+                Column(row, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    words(Modifier)
+                    kind(Modifier)
+                }
+            } else {
+                BoxWithConstraints(row) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        words(Modifier.weight(1f))
+                        kind(Modifier.sizeIn(maxWidth = this@BoxWithConstraints.maxWidth * 0.4f))
                     }
                 }
             }
