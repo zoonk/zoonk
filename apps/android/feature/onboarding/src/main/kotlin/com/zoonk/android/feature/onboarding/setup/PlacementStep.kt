@@ -148,7 +148,6 @@ internal fun ColumnScope.PlacementWaiting(
             }
         }
     SetupContent {
-        Announce(stringResource(R.string.onboarding_placement_ready).takeIf { ready && !readyOnOpen })
         WaitLessons(strip, subject = null, lessons = LocalSetupWait.current.lessons) {
             OnboardingHeading(title)
             if (!ready) {
@@ -162,8 +161,10 @@ internal fun ColumnScope.PlacementWaiting(
             )
         PageActions(note = note) {
             if (ready) {
-                Button(onClick = guard.guarded(onStart), modifier = Modifier.fillMaxWidth().pressGuard(guard)) {
-                    Text(stringResource(R.string.wait_start))
+                Announced(stringResource(R.string.onboarding_placement_ready).takeIf { !readyOnOpen }) {
+                    Button(onClick = guard.guarded(onStart), modifier = Modifier.fillMaxWidth().pressGuard(guard)) {
+                        Text(stringResource(R.string.wait_start))
+                    }
                 }
             } else {
                 OutlinedButton(busy = pending, onClick = onSkip, modifier = Modifier.fillMaxWidth()) {

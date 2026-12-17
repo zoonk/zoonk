@@ -693,8 +693,11 @@ private fun TodayPreparing(
             },
     ) {
         TodayPageHeader(stringResource(R.string.today_title))
-        ActivityAnnouncement(if (ready != null && opened != wait.key) stringResource(R.string.wait_lesson_one_ready) else "")
-        SetupStrip(wait, onboarding.goal.kind, GenerationRun(), arrives = opened != wait.key, onStartLesson = start)
+        // Over the strip, so the announcement takes no place in the page's spaced column.
+        Box {
+            SetupStrip(wait, onboarding.goal.kind, GenerationRun(), arrives = opened != wait.key, onStartLesson = start)
+            ActivityAnnouncement(if (ready != null && opened != wait.key) stringResource(R.string.wait_lesson_one_ready) else "")
+        }
         if (ready == null) SampleLessons(lessons.lessons, lessons.play)
     }
 }

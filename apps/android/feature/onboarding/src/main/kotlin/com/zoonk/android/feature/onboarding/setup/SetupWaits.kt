@@ -64,10 +64,19 @@ internal fun waitNote(
         }
     }
 
-/** Says what arrived, once, without moving focus. */
+/**
+ * Says what arrived, once, without moving focus, over [content]: the announcement takes no place of its own, which in a
+ * spaced column would push what follows down by a gap.
+ */
 @Composable
-internal fun Announce(words: String?) {
-    ActivityAnnouncement(words.orEmpty())
+internal fun Announced(
+    words: String?,
+    content: @Composable () -> Unit,
+) {
+    Box {
+        content()
+        ActivityAnnouncement(words.orEmpty())
+    }
 }
 
 /**
@@ -97,9 +106,10 @@ internal fun QuestionWaitStrip() {
     val ready = value.wait is SetupWait.LessonReady
     // The row keeps its place when lesson 1 becomes ready, so the question under it never moves.
     val openedReady = remember { ready }
-    Announce(stringResource(R.string.wait_lesson_one_ready).takeIf { ready && !openedReady })
-    SetupStrip(value.wait, value.goalKind, value.run, arrives = !openedReady, onStartLesson = value.onStartLesson) {
-        if (value.offersLessons && !openedReady) TryLessonRow(value.onTry)
+    Announced(stringResource(R.string.wait_lesson_one_ready).takeIf { ready && !openedReady }) {
+        SetupStrip(value.wait, value.goalKind, value.run, arrives = !openedReady, onStartLesson = value.onStartLesson) {
+            if (value.offersLessons && !openedReady) TryLessonRow(value.onTry)
+        }
     }
 }
 
@@ -186,28 +196,29 @@ internal fun ColumnScope.PlanWait(
             onStartLesson = context.onStartLesson,
         )
     }
+    val arrived =
+        when {
+            wait.key == opened -> null
+            wait is SetupWait.LessonReady -> stringResource(R.string.wait_lesson_one_ready)
+            wait == SetupWait.PlanReady -> stringResource(R.string.wait_plan_ready)
+            else -> null
+        }
     SetupContent {
-        Announce(
-            when {
-                wait.key == opened -> null
-                wait is SetupWait.LessonReady -> stringResource(R.string.wait_lesson_one_ready)
-                wait == SetupWait.PlanReady -> stringResource(R.string.wait_plan_ready)
-                else -> null
-            },
-        )
         val own: @Composable ColumnScope.() -> Unit = { OwnProgress(wait, run, reading, subject, strip, onRetry) }
         if (opened == "lessonReady") own() else WaitLessons(strip, subject, context.lessons, own)
         if (ready) {
             PageActions {
                 val lesson = (wait as? SetupWait.LessonReady)?.lesson
-                Button(
-                    onClick =
-                        guard.guarded {
-                            if (lesson != null) context.onStartLesson?.invoke(lesson.id) else onSeePlan()
-                        },
-                    modifier = Modifier.fillMaxWidth().pressGuard(guard),
-                ) {
-                    Text(stringResource(if (lesson != null) R.string.onboarding_start_lesson_one else R.string.onboarding_see_plan))
+                Announced(arrived) {
+                    Button(
+                        onClick =
+                            guard.guarded {
+                                if (lesson != null) context.onStartLesson?.invoke(lesson.id) else onSeePlan()
+                            },
+                        modifier = Modifier.fillMaxWidth().pressGuard(guard),
+                    ) {
+                        Text(stringResource(if (lesson != null) R.string.onboarding_start_lesson_one else R.string.onboarding_see_plan))
+                    }
                 }
             }
         }
