@@ -33,6 +33,7 @@ struct WritingCriteriaSection: View {
                 .padding(.top, grade.isUmbrella ? 12 : 0)
             }
           }
+          .layoutBlock(.readout)
           // A list offers a row less than its wrapped lines need, which cuts them short.
           .fixedSize(horizontal: false, vertical: true)
           .rowInsets(.all, 16)

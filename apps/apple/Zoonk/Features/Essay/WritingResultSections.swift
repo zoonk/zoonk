@@ -91,7 +91,9 @@ private struct WritingZeroSection: View {
     Section {
       VStack(alignment: .leading, spacing: 12) {
         WritingScoreHeading(
-          readout: PointsReadout(range: WritingRange(high: 0, low: 0)), firstDraft: firstDraft)
+          readout: PointsReadout(range: WritingRange(high: 0, low: 0)), firstDraft: firstDraft
+        )
+        .layoutBlock(.readout)
         WritingZeroRule(reason: reason, quote: quote)
       }
       .padding(.vertical, 4)
@@ -112,7 +114,9 @@ private struct WritingPointsSection: View {
       VStack(alignment: .leading, spacing: 12) {
         WritingScoreHeading(
           readout: PointsReadout(range: points.total, max: points.max, decimals: points.decimals),
-          firstDraft: firstDraft)
+          firstDraft: firstDraft
+        )
+        .layoutBlock(.readout)
 
         VStack(alignment: .leading, spacing: 6) {
           let part = prompt.partMinimum
@@ -140,25 +144,28 @@ private struct WritingPointsSection: View {
       .padding(.vertical, 4)
 
       if grade.zeroReason == nil, points.deduction.high > 0 {
-        LabeledContent {
-          Text(verbatim: WritingLabels.range(points.content, decimals: points.decimals))
-            .typeStyle(.data)
-            .foregroundStyle(Color(.foreground))
-        } label: {
-          Text("Content", tableName: "Essay")
-        }
-
-        LabeledContent {
-          Text(verbatim: WritingLabels.deduction(points.deduction))
-            .typeStyle(.data)
-            .foregroundStyle(Color(.foreground))
-        } label: {
-          Text("Language errors", tableName: "Essay")
-        }
+        scoreRow(
+          Text("Content", tableName: "Essay"),
+          value: WritingLabels.range(points.content, decimals: points.decimals))
+        scoreRow(
+          Text("Language errors", tableName: "Essay"),
+          value: WritingLabels.deduction(points.deduction))
       }
     }
   }
 
+  private func scoreRow(_ label: Text, value: String) -> some View {
+    LabeledContent {
+      Text(verbatim: value)
+        .layoutPart(.value)
+        .typeStyle(.data)
+        .foregroundStyle(Color(.foreground))
+    } label: {
+      label
+        .layoutPart(.label, text: label)
+    }
+    .layoutRow(.listGroup)
+  }
 }
 
 /// A range of points on its scale: what's surely earned, then what may be, then the rest. With

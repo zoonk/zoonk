@@ -40,6 +40,7 @@ struct WritingCorrectionsSection: View {
           .fixedSize(horizontal: error.kind.count <= 20, vertical: false)
       }
     }
+    .layoutBlock(.readout)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(spoken(error))
   }
