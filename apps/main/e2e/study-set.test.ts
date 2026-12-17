@@ -106,11 +106,28 @@ test.describe("A block of lessons", () => {
 
     expect(itemIds.length).toBeGreaterThan(0);
 
-    await Promise.all(
-      itemIds.map((itemId) =>
-        attemptFixture({ itemId, studySessionId: block.sessionId, userId: user.id }),
-      ),
+    const answers = await Promise.all(
+      itemIds.map(async (itemId) => {
+        const attempt = await attemptFixture({
+          itemId,
+          studySessionId: block.sessionId,
+          userId: user.id,
+        });
+
+        return { attemptId: attempt.id, itemId };
+      }),
     );
+
+    // A block's closing practice counts only the answers it recorded.
+    await prisma.studySessionBlock.update({
+      data: {
+        payload: {
+          ...(isJsonObject(block.payload) ? block.payload : {}),
+          checkpointAnswers: answers,
+        },
+      },
+      where: { id: block.id },
+    });
 
     await page.reload();
     const finish = page.getByRole("button", { exact: true, name: "Finish" });
