@@ -30,7 +30,8 @@ final class RevealStopsTests: XCTestCase {
 
     return .set(
       NextSet(
-        exam: set.exam, following: set.following, nextKey: set.nextKey, review: set.review,
+        datedMock: set.datedMock, exam: set.exam, following: set.following, nextKey: set.nextKey,
+        review: set.review,
         set: GoalSet(
           id: set.set.id, kind: set.set.kind, stops: Array(set.set.stops.prefix(count)),
           title: set.set.title)))
