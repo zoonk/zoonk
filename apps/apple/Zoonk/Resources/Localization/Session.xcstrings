@@ -9006,6 +9006,9 @@
     },
     "Writing your question" : {
       "comment" : "The wait while an essay's question is written"
+    },
+    "Keep going with a free account. Everything you learned comes with you." : {
+      "comment" : "On a guest's next lesson once their lessons without an account are used, over Create a free account"
     }
   },
   "version" : "1.0"

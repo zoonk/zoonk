@@ -5035,65 +5035,6 @@
         }
       }
     },
-    "No more lessons without an account" : {
-      "comment" : "A guest took the lessons they can try without an account",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für weitere Lektionen brauchst du ein Konto"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay más lecciones sin una cuenta"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il te faut un compte pour d’autres leçons"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per altre lezioni serve un account"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アカウントなしで受けられるレッスンはここまでです"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "레슨을 더 하려면 계정이 필요해요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Do kolejnych lekcji potrzebujesz konta"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mais aulas só com uma conta"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daha fazla ders için hesap gerekiyor"
-          }
-        }
-      }
-    },
     "No more material today" : {
       "localizations" : {
         "de" : {
@@ -10924,6 +10865,9 @@
           }
         }
       }
+    },
+    "Keep going with a free account" : {
+      "comment" : "A guest took the lessons they can try without an account; an account lets them go on"
     }
   },
   "version" : "1.0"

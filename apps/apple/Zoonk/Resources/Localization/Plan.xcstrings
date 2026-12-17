@@ -19658,65 +19658,6 @@
         }
       }
     },
-    "Nothing is planned until you resume it." : {
-      "comment" : "Explains a paused goal",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bis du dein Ziel fortsetzt, ist nichts geplant."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay nada programado hasta que lo reanudes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien n’est prévu tant que tu ne reprends pas cet objectif."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non ci sono attività in programma finché non riprendi l’obiettivo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "再開するまで、学習の予定は入りません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 시작할 때까지는 학습 일정이 잡히지 않아요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dopóki nie wznowisz celu, nic nie planujemy."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nada está planejado até você retomar o objetivo."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Devam edene kadar hiçbir şey planlanmaz."
-          }
-        }
-      }
-    },
     "Nothing to practice in this chapter yet." : {
       "comment" : "Says the chapter has nothing to practice",
       "localizations" : {
@@ -25762,65 +25703,6 @@
         }
       }
     },
-    "This goal is paused" : {
-      "comment" : "Title of the Plan's notice for a paused goal",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieses Ziel ist pausiert"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este objetivo está en pausa"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cet objectif est en pause"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo obiettivo è in pausa"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この目標は一時停止中です"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 목표는 일시 중지됐어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ten cel jest wstrzymany"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este objetivo está pausado"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu hedef duraklatıldı"
-          }
-        }
-      }
-    },
     "This module isn’t in your plan" : {
       "comment" : "Shown for a module the learner's plan doesn't have. A module is a part of a plan that isn't for an exam.",
       "localizations" : {
@@ -31505,6 +31387,9 @@
     },
     "Learn to read it" : {
       "comment" : "Under an alphabet's or script's name, such as Hangul: opens its lessons."
+    },
+    "Your lessons show here once your plan is ready." : {
+      "comment" : "On the Plan of a goal still in setup, under the goal's name"
     }
   },
   "version" : "1.0"
