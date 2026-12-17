@@ -15,9 +15,7 @@ struct GenerationWait: Equatable, Sendable {
     case levelTestBank
     case lesson
     case challenge
-    /// A challenge stop's questions on what the learner studied.
     case challengeQuestions
-    /// An essay stop's question.
     case writingPrompt
     /// The run writing the paper of a mock the learner waits to start.
     case mockPaper

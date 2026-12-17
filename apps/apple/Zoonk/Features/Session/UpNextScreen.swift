@@ -22,7 +22,6 @@ struct UpNextScreen: View {
   @State private var waits = 0
   @State private var lessonRead: LessonRead?
   @State private var lessonKind = GenerationWait.Kind.lesson
-  /// The run writing the stop, as its steps report.
   @State private var writingSteps: StopSteps?
   @State private var ended: String?
   @State private var waitedFor: String?
