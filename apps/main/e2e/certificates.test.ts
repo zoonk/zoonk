@@ -133,7 +133,9 @@ test.describe("Course certificates", () => {
       await expect(visitorPage.getByRole("button", { name: "Share" })).toBeHidden();
 
       await expect(
-        visitorPage.getByRole("link", { exact: true, name: "Start course" }),
+        visitorPage
+          .getByRole("region", { name: "Start at your level." })
+          .getByRole("link", { exact: true, name: "Start course" }),
       ).toHaveAttribute("href", new RegExp(`/start/course/${course.id}`, "u"));
     } finally {
       await visitor.close();
