@@ -6474,6 +6474,7 @@ msgid "Rated on {criteria}."
 msgstr "A avaliação considera {criteria}."
 
 #: src/language/exam-speaking/speaking-task-row.tsx
+#: src/mock/mock-option-tiles.tsx
 msgctxt "h0uuWx"
 msgid "Last result"
 msgstr "Último resultado"
@@ -8065,11 +8066,6 @@ msgstr "A gente não conseguiu começar o simulado. Tente de novo."
 msgctxt "t9hafN"
 msgid "Keep studying"
 msgstr "Continuar estudando"
-
-#: src/mock/mock-chooser.tsx
-msgctxt "aDMxKM"
-msgid "{count, plural, other {Your exam has # tests}}"
-msgstr "{count, plural, other {Sua prova tem # provas}}"
 
 #: src/mock/mock-chooser.tsx
 msgctxt "fxqPQZ"

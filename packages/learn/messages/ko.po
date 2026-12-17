@@ -6474,6 +6474,7 @@ msgid "Rated on {criteria}."
 msgstr "{criteria} 기준으로 평가해요."
 
 #: src/language/exam-speaking/speaking-task-row.tsx
+#: src/mock/mock-option-tiles.tsx
 msgctxt "h0uuWx"
 msgid "Last result"
 msgstr "최근 결과"
@@ -8065,11 +8066,6 @@ msgstr "모의고사를 시작하지 못했어요. 다시 시도해 보세요."
 msgctxt "t9hafN"
 msgid "Keep studying"
 msgstr "계속 공부하기"
-
-#: src/mock/mock-chooser.tsx
-msgctxt "aDMxKM"
-msgid "{count, plural, other {Your exam has # tests}}"
-msgstr "{count, plural, other {시험에 테스트가 #개 있어요}}"
 
 #: src/mock/mock-chooser.tsx
 msgctxt "fxqPQZ"

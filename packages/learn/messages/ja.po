@@ -6474,6 +6474,7 @@ msgid "Rated on {criteria}."
 msgstr "{criteria}を基準に評価します。"
 
 #: src/language/exam-speaking/speaking-task-row.tsx
+#: src/mock/mock-option-tiles.tsx
 msgctxt "h0uuWx"
 msgid "Last result"
 msgstr "前回の結果"
@@ -8065,11 +8066,6 @@ msgstr "模試を始められませんでした。もう一度試してくださ
 msgctxt "t9hafN"
 msgid "Keep studying"
 msgstr "学習を続ける"
-
-#: src/mock/mock-chooser.tsx
-msgctxt "aDMxKM"
-msgid "{count, plural, other {Your exam has # tests}}"
-msgstr "{count, plural, other {試験は#件あります}}"
 
 #: src/mock/mock-chooser.tsx
 msgctxt "fxqPQZ"

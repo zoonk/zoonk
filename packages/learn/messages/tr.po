@@ -6474,6 +6474,7 @@ msgid "Rated on {criteria}."
 msgstr "{criteria} ölçütlerine göre değerlendirilir."
 
 #: src/language/exam-speaking/speaking-task-row.tsx
+#: src/mock/mock-option-tiles.tsx
 msgctxt "h0uuWx"
 msgid "Last result"
 msgstr "Son sonuç"
@@ -8065,11 +8066,6 @@ msgstr "Deneme sınavını başlatamadık. Tekrar dene."
 msgctxt "t9hafN"
 msgid "Keep studying"
 msgstr "Çalışmaya devam et"
-
-#: src/mock/mock-chooser.tsx
-msgctxt "aDMxKM"
-msgid "{count, plural, other {Your exam has # tests}}"
-msgstr "{count, plural, other {Sınavında # test var}}"
 
 #: src/mock/mock-chooser.tsx
 msgctxt "fxqPQZ"

@@ -8,7 +8,7 @@ import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 
 /** A written task that waits for an exam choice says which, on the row it limits. */
-export function useChoiceLine() {
+function useChoiceLine() {
   const t = useExtracted();
   const format = useFormatter();
 

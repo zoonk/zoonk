@@ -78,11 +78,6 @@ fun gradingReturnsLine(
         stringResource(R.string.essay_back_on, formatDate(returnsOn, currentLocale(), today = today))
     }
 
-/** A written task that waits for an exam choice says which, on the row it limits. */
-@Composable
-fun choiceLine(choiceGroups: List<String>): String =
-    stringResource(R.string.essay_depends_on_choice, formatList(choiceGroups, currentLocale()))
-
 @Composable
 fun choiceAction(choiceGroups: List<String>): String =
     stringResource(R.string.essay_choose_groups, formatList(choiceGroups, currentLocale()))
