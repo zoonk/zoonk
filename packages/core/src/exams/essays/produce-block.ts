@@ -24,7 +24,7 @@ export function toProduceBlock(produce: PlannedProduce): ProduceBlock {
     payload: toBlockPayload({
       skillIds: [],
       title: produce.title,
-      writing: { admissionId: null, draft: null, taskKey: produce.taskKey },
+      writing: { admissionId: null, draft: null, taskKey: produce.taskKey, unit: "answer" },
       writingPacing: produce.pacing ?? "practice",
       writingPlacement: produce.placement,
     }),

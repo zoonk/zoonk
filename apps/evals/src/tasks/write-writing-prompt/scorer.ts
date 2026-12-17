@@ -75,12 +75,7 @@ function checkValidator({
   output: WritingPromptOutput;
 }) {
   try {
-    promptContent({
-      data: output,
-      input: { count: 1, goalId: "eval", taskKey: input.task.key, userId: "eval" },
-      skills: input.skills,
-      task: input.task,
-    });
+    promptContent({ data: output, skills: input.skills, task: input.task });
 
     return [];
   } catch (error) {

@@ -169,7 +169,6 @@ export async function draftOwnPrompts({
           sampleOutline: essay.content.sampleOutline,
           title: task.description,
         },
-        input: { count, goalId: goal.id, taskKey, userId: goal.userId },
         partMinimum: getWrittenPartMinimum({ structure, taskKey }),
         placement: pool.placement,
         skills: [{ id: skillId, name: task.description }],

@@ -81,14 +81,12 @@ export function keyAspects({
 
 export function promptContent({
   data,
-  input,
   partMinimum,
   skills,
   task,
   placement,
 }: {
   data: WritingPromptOutput;
-  input: WritingSupplyInput;
   partMinimum?: WritingPrompt["partMinimum"];
   placement?: { chosenSubjects?: string[]; subject?: string };
   skills: { id: string; name: string }[];
@@ -129,6 +127,7 @@ export function promptContent({
     ...placement,
     taskKey: task.key,
     title: data.title,
+    unit: "answer",
   });
 
   return {
@@ -244,7 +243,6 @@ export async function writeWritingItem({
 
   const content = promptContent({
     data,
-    input,
     partMinimum: getWrittenPartMinimum({ structure, taskKey: task.key }),
     placement: pool.placement,
     skills,
