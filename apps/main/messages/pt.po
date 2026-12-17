@@ -4364,7 +4364,7 @@ msgstr "Repetindo com loops"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.G0gD28"
 msgid "sell my crafts online"
-msgstr "vender minhas peças artesanais pela internet"
+msgstr "vender meu artesanato pela internet"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts

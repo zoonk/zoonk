@@ -4262,7 +4262,7 @@ msgstr "Birinden tekrarlamasını istemek"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.a5S1Aa"
 msgid "get by in {language} on a trip"
-msgstr "seyahatte {language} ile idare etmek"
+msgstr "bir seyahatte {language} ile idare etmek"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -4364,7 +4364,7 @@ msgstr "Döngülerle tekrar"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.G0gD28"
 msgid "sell my crafts online"
-msgstr "el işi ürünlerimi internetten satmak"
+msgstr "el yapımı ürünlerimi internetten satmak"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -7635,7 +7635,7 @@ msgstr "Bir sonraki adımını Zoonk’a anlat; örneğin ilk müşterilerini bu
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.w9tjMH"
 msgid "bring more people to my hair salon"
-msgstr "kuaförüme daha fazla müşteri çekmek"
+msgstr "kuaför salonuma daha fazla müşteri çekmek"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.KqOnck"
@@ -7781,7 +7781,7 @@ msgstr "Zoonk’a neden dil öğrendiğini anlat. Yaşayacağın durumlara göre
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.btjA5T"
 msgid "speak {language} with my in-laws"
-msgstr "kayınvalidemle kayınpederimle {language} konuşmak"
+msgstr "kayınvalidemle ve kayınpederimle {language} konuşmak"
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.MBAYUB"

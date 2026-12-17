@@ -4118,7 +4118,7 @@ msgstr "何が先になくなるか"
 #: src/components/demo/demo-plans-more-story.ts
 msgctxt "marketing.apr8tj"
 msgid "write a better history essay"
-msgstr "歴史の小論文をもっと上手に書く"
+msgstr "歴史の小論文をもっとうまく書く"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-more-story.ts
@@ -4262,7 +4262,7 @@ msgstr "相手に繰り返してもらう"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.a5S1Aa"
 msgid "get by in {language} on a trip"
-msgstr "旅行先で{language}に困らない"
+msgstr "旅行で{language}を使って何とか過ごす"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -4364,7 +4364,7 @@ msgstr "ループで繰り返す"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.G0gD28"
 msgid "sell my crafts online"
-msgstr "手作りの作品をオンラインで販売する"
+msgstr "手作り品をオンラインで販売する"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -4400,7 +4400,7 @@ msgstr "送料を含めた価格設定"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.kqySfW"
 msgid "manage my restaurant’s money"
-msgstr "自分のレストランの資金を管理する"
+msgstr "レストランのお金の管理を学ぶ"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -7635,7 +7635,7 @@ msgstr "次の一歩をZoonkに伝えましょう。初めてのお客さんを�
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.w9tjMH"
 msgid "bring more people to my hair salon"
-msgstr "ヘアサロンにもっとお客さんを呼ぶ"
+msgstr "美容室にもっとお客さんを呼ぶ"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.KqOnck"

@@ -2468,7 +2468,7 @@ msgstr "어떤 목표를 이루고 싶나요?"
 #: src/app/[lang]/share-card/route.tsx
 msgctxt "SBEyRG"
 msgid "learn to draw portraits"
-msgstr "인물화 그리는 법 배우기"
+msgstr "인물화를 그리는 법 배우기"
 
 #: src/app/[lang]/study-reminders/unsubscribe/page.tsx
 msgctxt "QacXkK"
@@ -4082,7 +4082,7 @@ msgstr "해가 없을 때"
 #: src/components/demo/demo-plans-more-story.ts
 msgctxt "marketing.H3iJyU"
 msgid "pass my chemistry test"
-msgstr "화학 시험에 합격하기"
+msgstr "화학 시험 통과하기"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-more-story.ts
@@ -4118,7 +4118,7 @@ msgstr "먼저 소진되는 것은 무엇일까"
 #: src/components/demo/demo-plans-more-story.ts
 msgctxt "marketing.apr8tj"
 msgid "write a better history essay"
-msgstr "역사 에세이를 더 잘 쓰기"
+msgstr "역사 에세이 더 잘 쓰기"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-more-story.ts
@@ -4226,7 +4226,7 @@ msgstr "박자 세기"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.XxPTei"
 msgid "speak {language} in work meetings"
-msgstr "직장 회의에서 {language}로 말하기"
+msgstr "업무 회의에서 {language}로 말하기"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -4262,7 +4262,7 @@ msgstr "다시 말해 달라고 하기"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.a5S1Aa"
 msgid "get by in {language} on a trip"
-msgstr "여행 중 {language}로 의사소통하기"
+msgstr "여행에서 {language}로 필요한 말 하기"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -4364,7 +4364,7 @@ msgstr "반복문으로 반복하기"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.G0gD28"
 msgid "sell my crafts online"
-msgstr "내 수공예품 온라인으로 판매하기"
+msgstr "수공예품 온라인으로 판매하기"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -4400,7 +4400,7 @@ msgstr "배송비를 고려한 가격 책정"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.kqySfW"
 msgid "manage my restaurant’s money"
-msgstr "내 식당 자금 관리하기"
+msgstr "식당 자금 관리하기"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -7290,7 +7290,7 @@ msgstr "궁금한 내용을 Zoonk에 알려 주세요. 몇 분이면 끝나는 �
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.SBEyRG"
 msgid "learn to draw portraits"
-msgstr "인물화 그리는 법 배우기"
+msgstr "인물화를 그리는 법 배우기"
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.EByJAi"
@@ -7553,7 +7553,7 @@ msgstr "Zoonk에 시험을 알려 주세요. 시험에 나오는 내용을 학�
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.gtMw8l"
 msgid "get a 7 on the IELTS"
-msgstr "IELTS에서 7점 받기"
+msgstr "IELTS 밴드 점수 7 받기"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.dIQtyS"
@@ -7635,7 +7635,7 @@ msgstr "첫 고객을 찾거나 더 많은 사람에게 알리는 일처럼, 다
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.w9tjMH"
 msgid "bring more people to my hair salon"
-msgstr "내 미용실에 더 많은 고객 유치하기"
+msgstr "미용실에 더 많은 손님을 모으기"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.KqOnck"
@@ -7781,7 +7781,7 @@ msgstr "Zoonk에 언어를 배우는 이유를 알려 주세요. 앞으로 마�
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.btjA5T"
 msgid "speak {language} with my in-laws"
-msgstr "배우자의 가족과 {language}로 말하기"
+msgstr "배우자의 부모님과 {language}로 말하기"
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.MBAYUB"
@@ -7887,7 +7887,7 @@ msgstr "수업 자료 슬라이드, 노트 또는 강의 계획서를 올리면 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.4vwhUC"
 msgid "keep up with my calculus class"
-msgstr "내 미적분 수업 진도 따라가기"
+msgstr "미적분학 수업 진도 따라가기"
 
 #. An idea's label on the School and college page.
 #: src/components/marketing/solutions/school-and-college.tsx

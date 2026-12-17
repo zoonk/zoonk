@@ -4226,7 +4226,7 @@ msgstr "Den Takt zählen"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.XxPTei"
 msgid "speak {language} in work meetings"
-msgstr "{language} in beruflichen Besprechungen sprechen"
+msgstr "bei beruflichen Besprechungen {language} sprechen"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -4262,7 +4262,7 @@ msgstr "Jemanden bitten, etwas zu wiederholen"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.a5S1Aa"
 msgid "get by in {language} on a trip"
-msgstr "mich auf einer Reise auf {language} verständigen können"
+msgstr "auf einer Reise mit {language} zurechtkommen"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -4364,7 +4364,7 @@ msgstr "Mit Schleifen wiederholen"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.G0gD28"
 msgid "sell my crafts online"
-msgstr "meine Handarbeiten online verkaufen"
+msgstr "mein Kunsthandwerk online verkaufen"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -7553,7 +7553,7 @@ msgstr "Sag Zoonk, welche Prüfung du machst. Zoonk nimmt alle Prüfungsinhalte 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.gtMw8l"
 msgid "get a 7 on the IELTS"
-msgstr "im IELTS eine 7 erreichen"
+msgstr "im IELTS Band 7 erreichen"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.dIQtyS"
@@ -7635,7 +7635,7 @@ msgstr "Sag Zoonk, was dein nächster Schritt ist, zum Beispiel deine ersten Kun
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.w9tjMH"
 msgid "bring more people to my hair salon"
-msgstr "mehr Kundschaft in meinen Friseursalon bringen"
+msgstr "mehr Menschen in meinen Friseursalon bringen"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.KqOnck"

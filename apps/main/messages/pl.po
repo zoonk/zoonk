@@ -4082,7 +4082,7 @@ msgstr "Gdy nie ma rozwiązania"
 #: src/components/demo/demo-plans-more-story.ts
 msgctxt "marketing.H3iJyU"
 msgid "pass my chemistry test"
-msgstr "zdać test z chemii"
+msgstr "zdać test z chemii"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-more-story.ts
@@ -4118,7 +4118,7 @@ msgstr "Co zużyje się najpierw"
 #: src/components/demo/demo-plans-more-story.ts
 msgctxt "marketing.apr8tj"
 msgid "write a better history essay"
-msgstr "napisać lepsze wypracowanie z historii"
+msgstr "napisać lepsze wypracowanie z historii"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-more-story.ts
@@ -4226,7 +4226,7 @@ msgstr "Liczenie miar"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.XxPTei"
 msgid "speak {language} in work meetings"
-msgstr "mówić w języku: {language} na spotkaniach w pracy"
+msgstr "mówić w języku: {language} na spotkaniach w pracy"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -4262,7 +4262,7 @@ msgstr "Prośba o powtórzenie"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.a5S1Aa"
 msgid "get by in {language} on a trip"
-msgstr "poradzić sobie w podróży, znając {language}"
+msgstr "poradzić sobie w podróży, znając {language}"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -4292,7 +4292,7 @@ msgstr "Zameldowanie w hotelu"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.KmY-Oy"
 msgid "become a UX designer"
-msgstr "zostać projektantem UX"
+msgstr "zająć się projektowaniem UX"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -4328,7 +4328,7 @@ msgstr "Pisanie podsumowania badań"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.Cqm_zv"
 msgid "become a software developer"
-msgstr "zostać programistą"
+msgstr "zająć się programowaniem"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -4364,7 +4364,7 @@ msgstr "Powtarzanie za pomocą pętli"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.G0gD28"
 msgid "sell my crafts online"
-msgstr "sprzedawać rękodzieło w internecie"
+msgstr "sprzedawać rękodzieło w internecie"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -4400,7 +4400,7 @@ msgstr "Ustalanie cen z uwzględnieniem wysyłki"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.kqySfW"
 msgid "manage my restaurant’s money"
-msgstr "zarządzać finansami mojej restauracji"
+msgstr "zarządzać finansami swojej restauracji"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -7553,7 +7553,7 @@ msgstr "Powiedz Zoonkowi, jaki egzamin zdajesz. Ułoży plan nauki obejmujący c
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.gtMw8l"
 msgid "get a 7 on the IELTS"
-msgstr "uzyskać wynik 7 w IELTS"
+msgstr "uzyskać wynik 7 w IELTS"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.dIQtyS"
@@ -7781,7 +7781,7 @@ msgstr "Powiedz Zoonkowi, dlaczego uczysz się języka. Ułożymy plan dopasowan
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.btjA5T"
 msgid "speak {language} with my in-laws"
-msgstr "rozmawiać z teściami w języku: {language}"
+msgstr "rozmawiać z teściami w języku: {language}"
 
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.MBAYUB"
@@ -7887,7 +7887,7 @@ msgstr "Prześlij slajdy z zajęć, notatki lub sylabus, a Zoonk ułoży na ic
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.4vwhUC"
 msgid "keep up with my calculus class"
-msgstr "nadążać za zajęciami z analizy matematycznej"
+msgstr "nadążać za zajęciami z analizy matematycznej"
 
 #. An idea's label on the School and college page.
 #: src/components/marketing/solutions/school-and-college.tsx

@@ -4190,7 +4190,7 @@ msgstr "Por qué hay escasez"
 #: src/components/demo/demo-plans-more-story.ts
 msgctxt "marketing.nzTGCw"
 msgid "learn to read music"
-msgstr "aprender a leer partituras"
+msgstr "aprender a leer música"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-more-story.ts
@@ -4262,7 +4262,7 @@ msgstr "Pedirle a alguien que repita"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.a5S1Aa"
 msgid "get by in {language} on a trip"
-msgstr "darme a entender en {language} durante un viaje"
+msgstr "defenderme en {language} durante un viaje"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -4364,7 +4364,7 @@ msgstr "Repetir con ciclos"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.G0gD28"
 msgid "sell my crafts online"
-msgstr "vender mis manualidades por internet"
+msgstr "vender mis artesanías por internet"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -7420,7 +7420,7 @@ msgstr "Cuéntale a Zoonk qué trabajo quieres. Prepara un plan con lo que neces
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.uRA1-p"
 msgid "become a project manager"
-msgstr "trabajar como gerente de proyectos"
+msgstr "ser gerente de proyectos"
 
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.n6nd5t"
@@ -7553,7 +7553,7 @@ msgstr "Cuéntale a Zoonk cuál es tu examen. Incluye todo lo que abarca en un p
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.gtMw8l"
 msgid "get a 7 on the IELTS"
-msgstr "obtener un puntaje de 7 en el IELTS"
+msgstr "obtener una banda de 7 en el IELTS"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.dIQtyS"
@@ -7635,7 +7635,7 @@ msgstr "Cuéntale a Zoonk cuál es tu siguiente paso, como conseguir tus primero
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.w9tjMH"
 msgid "bring more people to my hair salon"
-msgstr "atraer más clientes a mi salón de belleza"
+msgstr "atraer a más clientes a mi salón de belleza"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.KqOnck"

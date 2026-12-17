@@ -4328,7 +4328,7 @@ msgstr "Scrivere una sintesi della ricerca"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.Cqm_zv"
 msgid "become a software developer"
-msgstr "intraprendere una carriera nello sviluppo software"
+msgstr "lavorare nello sviluppo software"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -4364,7 +4364,7 @@ msgstr "Ripetere con i cicli"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.G0gD28"
 msgid "sell my crafts online"
-msgstr "vendere online i miei lavori artigianali"
+msgstr "vendere online i miei prodotti artigianali"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -4400,7 +4400,7 @@ msgstr "Definire i prezzi includendo la spedizione"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.kqySfW"
 msgid "manage my restaurant’s money"
-msgstr "gestire le finanze del mio ristorante"
+msgstr "gestire i soldi del mio ristorante"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -7635,7 +7635,7 @@ msgstr "Dì a Zoonk qual è il tuo prossimo passo, come trovare i primi clienti 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.w9tjMH"
 msgid "bring more people to my hair salon"
-msgstr "attirare più clienti nel mio salone da parrucchiere"
+msgstr "attirare più clienti nel mio salone"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.KqOnck"
@@ -7887,7 +7887,7 @@ msgstr "Carica le slide delle lezioni, gli appunti o il programma: Zoonk crea un
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.4vwhUC"
 msgid "keep up with my calculus class"
-msgstr "stare al passo con il programma di analisi matematica"
+msgstr "stare al passo con il mio corso di analisi"
 
 #. An idea's label on the School and college page.
 #: src/components/marketing/solutions/school-and-college.tsx

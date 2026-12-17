@@ -4118,7 +4118,7 @@ msgstr "Quel réactif s’épuise en premier"
 #: src/components/demo/demo-plans-more-story.ts
 msgctxt "marketing.apr8tj"
 msgid "write a better history essay"
-msgstr "améliorer ma rédaction en histoire"
+msgstr "mieux réussir ma rédaction d’histoire"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-more-story.ts
@@ -4262,7 +4262,7 @@ msgstr "Demander à quelqu’un de répéter"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.a5S1Aa"
 msgid "get by in {language} on a trip"
-msgstr "me débrouiller en {language} pendant un voyage"
+msgstr "me débrouiller en {language} en voyage"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -4400,7 +4400,7 @@ msgstr "Fixer les prix avec les frais de livraison"
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.kqySfW"
 msgid "manage my restaurant’s money"
-msgstr "gérer les finances de mon restaurant"
+msgstr "gérer l’argent de mon restaurant"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
@@ -7635,7 +7635,7 @@ msgstr "Dis à Zoonk quelle est ta prochaine étape, comme trouver tes premiers 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.w9tjMH"
 msgid "bring more people to my hair salon"
-msgstr "attirer plus de monde dans mon salon de coiffure"
+msgstr "attirer plus de clients dans mon salon de coiffure"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.KqOnck"
@@ -7887,7 +7887,7 @@ msgstr "Importe tes diapos de cours, tes notes ou le programme de ton cours, et 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.4vwhUC"
 msgid "keep up with my calculus class"
-msgstr "suivre le rythme de mon cours d’analyse"
+msgstr "suivre mon cours d’analyse"
 
 #. An idea's label on the School and college page.
 #: src/components/marketing/solutions/school-and-college.tsx
