@@ -916,6 +916,7 @@
     "./staff/staff-write-hold": "./src/staff/staff-write-hold.ts",
     "./staff/user-account-writes": "./src/staff/user-account-writes.ts",
     "./staff/users": "./src/staff/users.ts",
+    "./staff/write-sample-openings": "./src/staff/write-sample-openings.ts",
     "./subscriptions/apple-contract": "./src/subscriptions/apple-contract.ts",
     "./subscriptions/apple-store-error": "./src/subscriptions/apple-store-error.ts",
     "./subscriptions/check-google-play-renewal": "./src/subscriptions/check-google-play-renewal.ts",
