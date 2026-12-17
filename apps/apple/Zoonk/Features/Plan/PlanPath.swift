@@ -185,8 +185,10 @@ struct PathStageRows: View {
   }
 }
 
-/// A row of the path: its mark in a column as wide as a stage's tile, then its title and value.
+/// A row of the path: its mark in a column as wide as a stage's tile, then its title and value. In a
+/// list with no marks (`marksColumn` off), its title starts on the column's edge.
 struct PathRowLayout<Mark: View, Title: View, Value: View>: View {
+  var marksColumn = true
   @ViewBuilder let mark: Mark
   @ViewBuilder let title: Title
   @ViewBuilder var value: Value
@@ -195,9 +197,11 @@ struct PathRowLayout<Mark: View, Title: View, Value: View>: View {
     HStack(spacing: PathRowMetrics.gap) {
       // Held in a stack so a row with no mark, such as the far stages' fold, keeps the column, and
       // kept at the column's size so a large text size never draws it over the title.
-      ZStack(alignment: .leading) { mark }
-        .font(.system(size: 16))
-        .frame(width: PathRowMetrics.mark, alignment: .leading)
+      if marksColumn {
+        ZStack(alignment: .leading) { mark }
+          .font(.system(size: 16))
+          .frame(width: PathRowMetrics.mark, alignment: .leading)
+      }
 
       // Stacked at accessibility sizes, so a count never breaks "Stage 1" across lines.
       AccessibilityStack(spacing: PathRowMetrics.gap, stackedSpacing: 4) {
@@ -217,8 +221,10 @@ struct PathRowLayout<Mark: View, Title: View, Value: View>: View {
 }
 
 extension PathRowLayout where Value == EmptyView {
-  init(@ViewBuilder mark: () -> Mark, @ViewBuilder title: () -> Title) {
-    self.init(mark: mark, title: title) { EmptyView() }
+  init(
+    marksColumn: Bool = true, @ViewBuilder mark: () -> Mark, @ViewBuilder title: () -> Title
+  ) {
+    self.init(marksColumn: marksColumn, mark: mark, title: title) { EmptyView() }
   }
 }
 
@@ -226,8 +232,9 @@ enum PathRowMetrics {
   /// The stage's tile, a check or the goal's flag share this column, as wide as the tile.
   static let mark: CGFloat = 24
   static let gap: CGFloat = 12
-  /// A stage's rows sit under its title, so their marks line up with the stage's name.
-  static let indent: CGFloat = mark + gap
+  /// Main's `nested-rows`: under a stage with no mark, whose name starts on the column's edge, its
+  /// rows sit one level in, their marks where a row's words start.
+  static let nestedIndent: CGFloat = MarkColumnMetrics.width + MarkColumnMetrics.gap
 }
 
 /// A fold of stages: a run finished, or the far ones behind their count.
@@ -257,7 +264,11 @@ private struct PathFoldRow<Mark: View, Title: View, Content: View>: View {
       content
     } label: {
       PathRowLayout {
+        // Open, a finished run's stages carry their own checks, so the fold's would count one more;
+        // its label stays where it was.
         mark
+          .opacity(isOpen.wrappedValue ? 0 : 1)
+          .accessibilityHidden(isOpen.wrappedValue)
       } title: {
         title
           .foregroundStyle(.mutedForeground)
@@ -327,11 +338,12 @@ struct PathStageLabel: View {
   /// Off where a stage's length isn't given, such as where a test starts the learner.
   var showsCount = true
   /// Off where the stage has no state of its own to show: a shared plan nobody has walked, or over
-  /// the lesson a test starts the learner on, whose row shows it. Its name keeps the label edge.
+  /// the lesson a test starts the learner on, whose row shows it. Its name starts on the column's
+  /// edge, its rows one level under it (`foldNested`).
   var showsMark = true
 
   var body: some View {
-    PathRowLayout {
+    PathRowLayout(marksColumn: showsMark) {
       if showsMark {
         PathMark(status: mark)
       }

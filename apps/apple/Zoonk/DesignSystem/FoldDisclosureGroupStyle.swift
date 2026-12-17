@@ -39,6 +39,9 @@ extension DisclosureGroupStyle where Self == FoldDisclosureGroupStyle {
   /// Main's path: a stage's rows sit under its title, past the stage's tile, so their marks line
   /// up with the stage's name.
   static var foldPath: Self { Self(indent: 36) }
+
+  /// Main's `nested-rows` under a stage with no mark: its rows sit one level in from its name.
+  static var foldNested: Self { Self(indent: MarkColumnMetrics.width + MarkColumnMetrics.gap) }
 }
 
 private struct Fold: View {
@@ -95,15 +98,32 @@ private struct Fold: View {
     .modifier(RowSeparators(hidden: startsList || hidesRowSeparators ? .all : []))
 
     if configuration.isExpanded {
-      let separatorStart = opensUnderLabel ? contentIndent : 0
-
-      // A style's content gets the system's style back, so a fold inside one keeps this one.
-      configuration.content
+      // A style's content gets the system's style back, so a fold inside one keeps this one. Set
+      // before its rows are split, which keep the environment they were made in.
+      let content = configuration.content
         .disclosureGroupStyle(.fold)
-        .padding(.leading, contentIndent)
-        .alignmentGuide(.rowSeparatorStart) { $0[explicit: .rowSeparatorStart] ?? separatorStart }
         .environment(\.rowIndent, rowIndent + contentIndent)
-        .layoutNest()
+
+      if fixedIndent != nil {
+        // Its rows' hairlines start at the indent, and the last one's spans the column, closing
+        // the fold as main's does.
+        Group(subviews: content) { rows in
+          ForEach(rows) { row in
+            opened(row, separatorStart: row.id == rows.last?.id ? 0 : contentIndent)
+          }
+        }
+      } else {
+        opened(content, separatorStart: opensUnderLabel ? contentIndent : 0)
+      }
     }
+  }
+
+  /// What it opens, moved in to its indent, each row's hairline from `separatorStart` unless the
+  /// row sets its own.
+  private func opened(_ content: some View, separatorStart: CGFloat) -> some View {
+    content
+      .padding(.leading, contentIndent)
+      .alignmentGuide(.rowSeparatorStart) { $0[explicit: .rowSeparatorStart] ?? separatorStart }
+      .layoutNest()
   }
 }
