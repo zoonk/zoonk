@@ -8,11 +8,11 @@ import { EnterLink } from "../_components/enter-button";
 import { Page } from "../_components/page";
 import { StatusRegion } from "../_components/status-region";
 import { usePressGuard } from "../_utils/use-press-guard";
-import { type GenerationRun } from "../generation/generation-run";
+import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
 import { useRefreshUntilShown } from "../generation/use-refresh-until-shown";
 import { SetupStrip } from "../onboarding/steps/setup-strip";
 import { NO_PLAN, getSetupWait } from "../onboarding/steps/setup-wait";
-import { getFirstLesson, getRunStop } from "../onboarding/steps/wait-run";
+import { getRunStop } from "../onboarding/steps/wait-run";
 import { SampleLessons } from "../sample-lessons/sample-lessons";
 import { TodayPageHeader } from "./today-at-rest";
 
@@ -25,8 +25,7 @@ export function TodayPreparing({
   run,
 }: {
   banner?: React.ReactNode;
-  /** As the page read it; the run says what changed since. */
-  firstLesson: Parameters<typeof getFirstLesson>[0]["read"];
+  firstLesson: GenerationFirstLesson | null;
   goalKind: GoalPathView["kind"];
   lessonHref: (lessonId: string) => string;
   onRefresh: () => void;
@@ -36,12 +35,7 @@ export function TodayPreparing({
 
   useRefreshUntilShown({ refresh: onRefresh, status: run.status });
 
-  const wait = getSetupWait({
-    firstLesson: getFirstLesson({ read: firstLesson, run }),
-    plan: NO_PLAN,
-    stop: getRunStop(run),
-    tailor: false,
-  });
+  const wait = getSetupWait({ firstLesson, plan: NO_PLAN, stop: getRunStop(run), tailor: false });
 
   const opened = useFirstValue(wait.kind);
   const pressGuard = usePressGuard(wait.kind, { arrives: true });

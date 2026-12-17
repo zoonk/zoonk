@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type Locator } from "@playwright/test";
+import { type Locator, type Response } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -129,6 +129,126 @@ test("lesson 1 can start while the rest of the plan has stopped", async ({
   await page.getByRole("link", { exact: true, name: "Start lesson 1" }).click();
 
   await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
+});
+
+function isRead(response: Response) {
+  return response.request().method() === "POST" && "next-action" in response.request().headers();
+}
+
+test("a lesson the run wrote before an answer moved lesson 1 is never offered", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const { events, finishLesson, goal } = await createWaitingGoal({
+    page,
+    userId: noProgressUser.id,
+  });
+
+  // The run wrote the beginner lesson, then "I know it well" took it off the goal.
+  await finishLesson();
+  await prisma.goal.update({ data: { openingLessonId: null }, where: { id: goal.id } });
+
+  const read = page.waitForResponse(isRead);
+  await page.goto(`/start/${goal.id}`);
+  await read;
+
+  const start = page.getByRole("link", { exact: true, name: "Start lesson 1" });
+
+  await expect(page.getByRole("button", { name: /^Getting lesson 1 ready/u })).toBeVisible();
+  await expect(start).toHaveCount(0);
+
+  const { lesson: advanced } = await playableLessonFixture({
+    lesson: { title: "Arguing about birdsong" },
+    steps: ["check"],
+  });
+
+  await prisma.goal.update({ data: { openingLessonId: advanced.id }, where: { id: goal.id } });
+
+  events.push(
+    {
+      lessonId: advanced.id,
+      lessonMinutes: advanced.estimatedMinutes,
+      lessonTitle: advanced.title,
+      status: "started",
+      step: "writeFirstLesson",
+    },
+    { lessonId: advanced.id, status: "completed", step: "firstLessonReady" },
+  );
+
+  await pressArrived(start, { timeout: NEXT_CHECK_TIMEOUT_MS });
+
+  await expect(page).toHaveURL((url) => url.pathname === `/learn/${advanced.id}`);
+});
+
+test("lesson 1 that got ready while its reads failed is offered after Reconnect", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const { events, finishLesson, goal, lesson } = await createWaitingGoal({
+    page,
+    userId: noProgressUser.id,
+  });
+
+  // The run ended without saying lesson 1 is ready, so only reading the goal can tell.
+  events.push(
+    { status: "completed", step: "createPlan" },
+    { status: "completed", step: "goalReady" },
+  );
+
+  let failedReads = 0;
+
+  await page.route(`**/start/${goal.id}`, async (route) => {
+    const request = route.request();
+
+    if (request.method() === "POST" && failedReads < 3) {
+      failedReads += 1;
+      await route.abort();
+      return;
+    }
+
+    await route.continue();
+  });
+
+  await page.goto(`/start/${goal.id}`);
+
+  const reconnect = page.getByRole("button", { exact: true, name: "Reconnect" });
+
+  await expect(reconnect).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
+
+  await finishLesson();
+  await reconnect.click();
+
+  await pressArrived(page.getByRole("link", { exact: true, name: "Start lesson 1" }));
+
+  await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
+});
+
+test("Continue right after Back goes on, since Back is no tap on the question's bar", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const { goal } = await createWaitingGoal({ page, userId: noProgressUser.id });
+
+  await page.goto(`/start/${goal.id}`);
+  await page.getByRole("radio", { name: /^The basics/u }).click();
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+  const purpose = page.getByRole("heading", { name: "What do you want from it?" });
+
+  await expect(purpose).toBeVisible();
+
+  await page
+    .getByRole("button", { name: /^Back/u })
+    .first()
+    .evaluate(deliverTap, { afterMs: 0, tap: await page.evaluateHandle(createTap) });
+
+  await expect(page.getByRole("radio", { name: /^The basics/u })).toBeChecked();
+
+  await page
+    .getByRole("button", { exact: true, name: "Continue" })
+    .evaluate(deliverTap, { afterMs: 0, tap: await page.evaluateHandle(createTap) });
+
+  await expect(purpose).toBeVisible();
 });
 
 test("finishing lesson 1 leads to the plan with no question before it, and Tailor my plan asks what's left", async ({

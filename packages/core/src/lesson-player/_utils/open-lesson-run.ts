@@ -40,13 +40,18 @@ type RunSource = {
   userId: string;
 };
 
-/** `chosen` is false for a lesson opened from no goal, which counts for the active one. */
+/**
+ * A lesson opened from no goal counts for the active one. `chosen` is false then, unless the lesson
+ * is that goal's lesson 1: opening it is the goal's start, even when the learner tried it before.
+ */
 async function findRunGoal({
   goalId,
+  lessonId,
   studySessionId,
   userId,
 }: {
   goalId?: string;
+  lessonId: string;
   studySessionId: string | null;
   userId: string;
 }): Promise<{ chosen: boolean; goalId: string | null }> {
@@ -62,9 +67,20 @@ async function findRunGoal({
 
   const chosen = session?.goalId ?? opened?.id;
 
-  return chosen
-    ? { chosen: true, goalId: chosen }
-    : { chosen: false, goalId: await findActiveGoalId(userId) };
+  if (chosen) {
+    return { chosen: true, goalId: chosen };
+  }
+
+  const activeGoalId = await findActiveGoalId(userId);
+
+  const opens =
+    activeGoalId &&
+    (await prisma.goal.findFirst({
+      select: { id: true },
+      where: { id: activeGoalId, openingLessonId: lessonId },
+    }));
+
+  return { chosen: Boolean(opens), goalId: activeGoalId };
 }
 
 /**
@@ -135,7 +151,7 @@ async function openRun({
   userId,
 }: RunSource & { claim: StartClaim }): Promise<OpenedRun | RefusedStart> {
   const [{ chosen, goalId }, existing] = await Promise.all([
-    findRunGoal({ goalId: openedFrom, studySessionId, userId }),
+    findRunGoal({ goalId: openedFrom, lessonId: lesson.id, studySessionId, userId }),
     findResumableRun(prisma, { askedRedoBlockId, lessonId: lesson.id, now, userId }),
   ]);
 

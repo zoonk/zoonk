@@ -25,6 +25,7 @@ import {
 } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
 import { trackServerEvent } from "../analytics/server";
+import { readGoalOpening } from "../goals/read-goal-opening";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
 import { readBlockPayload } from "../sessions/block-payload";
 import { startStudyBlock } from "../sessions/start-study-block";
@@ -111,6 +112,37 @@ describe(startLibraryLesson, () => {
     expect(first.goalId).toBe(active.id);
     expect(resumed).toMatchObject({ goalId: waiting.id, id: first.id });
     await expect(startFrom()).resolves.toMatchObject({ goalId: waiting.id, id: first.id });
+  });
+
+  it("counts a lesson tried before its goal existed once the goal opens it as lesson 1, keeping the run", async () => {
+    const { lesson, user } = await setupPlayableLesson();
+    const tried = await start(lesson.id);
+    const triedId = tried.status === "started" ? tried.run.runId : "";
+    const triedRun = await prisma.learningEvent.findUniqueOrThrow({ where: { id: triedId } });
+
+    const goal = await goalFixture({
+      openingLessonId: lesson.id,
+      planRevealedAt: null,
+      userId: user.id,
+    });
+
+    await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
+
+    await expect(readGoalOpening(goal)).resolves.toMatchObject({ started: false });
+
+    const opened = await start(lesson.id);
+    const openedId = opened.status === "started" ? opened.run.runId : "";
+
+    const [run, usage] = await Promise.all([
+      prisma.learningEvent.findUniqueOrThrow({ where: { id: openedId } }),
+      prisma.usageRecord.count({
+        where: { kind: "lessonStart", targetId: lesson.id, userId: user.id },
+      }),
+    ]);
+
+    expect(run).toMatchObject({ goalId: goal.id, id: triedId, startedAt: triedRun.startedAt });
+    expect(usage).toBe(1);
+    await expect(readGoalOpening(goal)).resolves.toMatchObject({ started: true });
   });
 
   it("resumes one run across concurrent starts and counts the lesson once", async () => {

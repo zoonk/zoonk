@@ -20,12 +20,14 @@ import { GenerationSteps } from "@zoonk/learn/generation/generation-steps";
 import { GenerationWait, useGenerationProgress } from "@zoonk/learn/generation/generation-wait";
 import { useReportStopped } from "@zoonk/learn/generation/use-report-stopped";
 import { useVisibleWait } from "@zoonk/learn/generation/use-visible-wait";
+import { getRunStartedAt } from "@zoonk/learn/onboarding/steps/setup-wait";
 import { useSampleLessons } from "@zoonk/learn/sample-lessons/sample-lessons";
 import { type NextStopLesson } from "@zoonk/learn/session/next-stop-screen";
 import { useLessonReadiness } from "@zoonk/learn/session/use-lesson-readiness";
 import { WaitLessons } from "@zoonk/learn/wait/wait-lessons";
-import { ReadyStrip, StoppedStrip, WaitStrip, getMinutesLeft } from "@zoonk/learn/wait/wait-strip";
+import { ReadyStrip, StoppedStrip, WaitStrip, useMinutesLeft } from "@zoonk/learn/wait/wait-strip";
 import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type ReadyAlternative, ReadyLesson } from "./lesson-ready-alternative";
@@ -56,6 +58,9 @@ function FirstLessonWait({
   const t = useExtracted();
   const since = useMountTime().getTime();
   const value = useGenerationProgress({ kind, run, since });
+  const seconds = getGenerationSeconds(kind);
+  const endsAt = (getRunStartedAt(run) ?? since) + seconds * MS_PER_SECOND;
+  const minutes = useMinutesLeft({ endsAt, seconds, value });
   const pressGuard = usePressGuard(String(ready), { arrives: true });
 
   const strip =
@@ -64,7 +69,7 @@ function FirstLessonWait({
     ) : (
       <WaitStrip
         label={t("Writing lesson 1")}
-        minutes={getMinutesLeft({ seconds: getGenerationSeconds(kind), value })}
+        minutes={minutes}
         steps={<GenerationSteps kind={kind} run={run} />}
         value={value}
       />

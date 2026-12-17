@@ -35,9 +35,9 @@ export function isPlanMade(run: GenerationRun | null): boolean {
 export type WaitStop = { failure: GenerationFailure; retry?: () => void };
 
 /**
- * The run says what changed since the page read the goal, and the read is what a reconnect starts
- * from, so a lesson either calls ready is ready, and one the read calls done stays done when the
- * stream replays its `firstLessonReady`.
+ * The read names lesson 1: a level answered since the run wrote one can take it off the goal. The
+ * run says what changed since for that lesson, so a lesson either calls ready is ready, and one the
+ * read calls done stays done when the stream replays its `firstLessonReady`.
  */
 export function getFirstLesson({
   read,
@@ -55,12 +55,8 @@ export function getFirstLesson({
 
   const live = run?.firstLesson;
 
-  if (!live) {
+  if (!live || !saved || saved.id !== live.id) {
     return saved;
-  }
-
-  if (!saved || saved.id !== live.id) {
-    return live;
   }
 
   if (saved.status === "done" || saved.status === "ready") {
@@ -72,6 +68,18 @@ export function getFirstLesson({
   }
 
   return saved;
+}
+
+/** The run named a lesson the read didn't, so the goal is read again before anything is offered. */
+export function getUnreadLesson({
+  read,
+  run,
+}: {
+  read: OnboardingFirstLesson | null;
+  run: GenerationRun | null;
+}): string | null {
+  const live = run?.firstLesson;
+  return live && live.id !== read?.id ? `${live.id}:${live.status}` : null;
 }
 
 /**

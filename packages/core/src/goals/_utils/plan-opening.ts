@@ -17,7 +17,13 @@ export async function settlePlanOpening(
   }
 
   const goal = await tx.goal.findUniqueOrThrow({
-    select: { createdAt: true, openingLessonId: true, planRevealedAt: true, userId: true },
+    select: {
+      createdAt: true,
+      id: true,
+      openingLessonId: true,
+      planRevealedAt: true,
+      userId: true,
+    },
     where: { id },
   });
 

@@ -2,6 +2,7 @@
 
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent } from "react";
 import { StatusRegion } from "../../_components/status-region";
@@ -12,7 +13,7 @@ import { type GenerationRun } from "../../generation/generation-run";
 import { GenerationSteps } from "../../generation/generation-steps";
 import { GenerationWait, useGenerationProgress } from "../../generation/generation-wait";
 import { WaitLessons } from "../../wait/wait-lessons";
-import { ReadyStrip, StoppedStrip, WaitStrip, getMinutesLeft } from "../../wait/wait-strip";
+import { ReadyStrip, StoppedStrip, WaitStrip, useMinutesLeft } from "../../wait/wait-strip";
 import { useOnboardingWait } from "../onboarding-clock";
 import {
   OnboardingActions,
@@ -23,6 +24,7 @@ import {
   OnboardingSecondaryButton,
   OnboardingTitle,
 } from "../onboarding-frame";
+import { getRunStartedAt } from "./setup-wait";
 import { WAITING_RUN, getWaitRun } from "./wait-run";
 
 type PlacementWaitKind = Extract<GenerationKind, "placement" | "placementQuestions">;
@@ -46,6 +48,9 @@ function TestStrip({ arrives, kind, ready, run }: TestWait) {
   const t = useExtracted();
   const since = useMountTime().getTime();
   const value = useGenerationProgress({ kind, run, since });
+  const seconds = getGenerationSeconds(kind);
+  const endsAt = (getRunStartedAt(run) ?? since) + seconds * MS_PER_SECOND;
+  const minutes = useMinutesLeft({ endsAt, seconds, value });
 
   if (ready) {
     return <ReadyStrip arrives={arrives} title={t("Your test is ready")} />;
@@ -58,7 +63,7 @@ function TestStrip({ arrives, kind, ready, run }: TestWait) {
   return (
     <WaitStrip
       label={t("Getting your test ready")}
-      minutes={getMinutesLeft({ seconds: getGenerationSeconds(kind), value })}
+      minutes={minutes}
       steps={<GenerationSteps kind={kind} run={run} />}
       value={value}
     />

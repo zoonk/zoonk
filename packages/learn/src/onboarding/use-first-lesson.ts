@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { usePoll } from "../_utils/use-poll";
 import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
 import { type OnboardingActions } from "./onboarding-actions";
-import { getFirstLesson, isRunStopped } from "./steps/wait-run";
+import { getFirstLesson, getUnreadLesson, getWaitRun, isRunStopped } from "./steps/wait-run";
 
 export type FirstLessonRead = {
   firstLesson: OnboardingFirstLesson | null;
@@ -13,7 +13,12 @@ export type FirstLessonRead = {
   goalId: string;
 };
 
-/** The run's stream says when lesson 1 is ready; once it's over, the goal is asked until it is. */
+/**
+ * The goal says which lesson is lesson 1, and the run's stream when it's ready. A lesson the stream
+ * names that the goal didn't is read again, and once the stream is over the goal is asked until
+ * lesson 1 is ready. Reads that keep failing stop `run` as a lost connection, so its Reconnect reads
+ * again without starting the run over.
+ */
 export function useFirstLesson({
   generation,
   onRead,
@@ -23,7 +28,7 @@ export function useFirstLesson({
   generation: GenerationRun | null;
   onRead: (read: FirstLessonRead) => void;
   read: FirstLessonRead;
-}): GenerationFirstLesson | null {
+}): { firstLesson: GenerationFirstLesson | null; run: GenerationRun | null } {
   const { generationId, goalId } = read;
 
   const firstLesson = getFirstLesson({
@@ -32,6 +37,8 @@ export function useFirstLesson({
     run: generation,
   });
 
+  const unread = getUnreadLesson({ read: read.firstLesson, run: generation });
+  const [readFor, setReadFor] = useState<string | null>(null);
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -46,18 +53,21 @@ export function useFirstLesson({
   const streamOver =
     generation?.ended || generation?.status === "ready" || isRunStopped(generation);
 
-  usePoll({
-    active: visible && streamOver && (!firstLesson || firstLesson.status === "writing"),
+  const waits = streamOver && (!firstLesson || firstLesson.status === "writing");
+
+  const poll = usePoll({
+    active: visible && ((unread !== null && unread !== readFor) || waits),
     intervalMs: 3000,
-    key: `${goalId}:${followed}`,
+    key: `${goalId}:${followed}:${unread}`,
     onPoll: async (signal) => {
       const next = await readFirstLesson(goalId);
 
       if (!signal.aborted) {
+        setReadFor(unread);
         onRead({ firstLesson: next, generationId: followed, goalId });
       }
     },
   });
 
-  return firstLesson;
+  return { firstLesson, run: generation && getWaitRun({ poll, run: generation }) };
 }

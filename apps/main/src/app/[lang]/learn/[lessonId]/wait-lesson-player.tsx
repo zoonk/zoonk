@@ -37,15 +37,15 @@ function OwnLesson({
 }) {
   const [read, setRead] = useState<FirstLessonRead>(goal);
 
-  const run = useWorkflowRun({
+  const generation = useWorkflowRun({
     generationId: goal.generationId,
     kind: "placement",
     readGenerationId: () => readGoalGenerationId(goal.goalId),
     restart: () => retryGenerationAction(goal.goalId),
   });
 
-  const firstLesson = useFirstLesson({
-    generation: run,
+  const { firstLesson, run } = useFirstLesson({
+    generation,
     onRead: setRead,
     read,
     readFirstLesson: readFirstLessonAction,

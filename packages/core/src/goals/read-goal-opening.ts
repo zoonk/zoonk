@@ -27,7 +27,7 @@ function getOpeningStatus({
 
 /** Internal: authorize the goal first. */
 export async function readGoalOpening(
-  goal: Pick<Goal, "createdAt" | "openingLessonId" | "userId">,
+  goal: Pick<Goal, "createdAt" | "id" | "openingLessonId" | "userId">,
 ): Promise<{ firstLesson: OnboardingFirstLesson | null; started: boolean }> {
   const { openingLessonId: lessonId, userId } = goal;
 

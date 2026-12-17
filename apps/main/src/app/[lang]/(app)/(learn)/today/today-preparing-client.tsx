@@ -1,30 +1,35 @@
 "use client";
 
+import { readFirstLessonAction } from "@/app/[lang]/(app)/(onboarding)/start/first-lesson-action";
 import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
 import { TryLessons } from "@/components/learn/try-lessons";
 import { useRouter } from "@/i18n/navigation";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { type SampleLesson } from "@zoonk/core/catalog/sample-lesson-contract";
+import { type FirstLessonRead, useFirstLesson } from "@zoonk/learn/onboarding/use-first-lesson";
 import { TodayPreparing } from "@zoonk/learn/today/today-preparing";
-import { type ComponentProps } from "react";
+import { type ComponentProps, useState } from "react";
 
 /**
  * "Try again" starts the run only on the learner's tap. Its own module, so the wait's code loads only
  * for a goal being prepared.
  */
 export function TodayPreparingClient({
+  firstLesson,
   goalId,
   sampleLessons,
   ...preparing
-}: Pick<ComponentProps<typeof TodayPreparing>, "banner" | "firstLesson" | "goalKind"> & {
+}: Pick<ComponentProps<typeof TodayPreparing>, "banner" | "goalKind"> & {
+  firstLesson: FirstLessonRead["firstLesson"];
   goalId: string;
   sampleLessons: SampleLesson[];
 }) {
   const router = useRouter();
   const refresh = () => router.refresh();
+  const [read, setRead] = useState<FirstLessonRead>({ firstLesson, generationId: null, goalId });
 
-  const run = useWorkflowRun({
+  const generation = useWorkflowRun({
     generationId: null,
     kind: "firstLesson",
     onReady: refresh,
@@ -32,13 +37,21 @@ export function TodayPreparingClient({
     restart: () => retryGenerationAction(goalId),
   });
 
+  const lesson = useFirstLesson({
+    generation,
+    onRead: setRead,
+    read,
+    readFirstLesson: readFirstLessonAction,
+  });
+
   return (
     <TryLessons lessons={sampleLessons} origin={{ goalId }}>
       <TodayPreparing
         {...preparing}
+        firstLesson={lesson.firstLesson}
         lessonHref={(lessonId) => `/learn/${lessonId}`}
         onRefresh={refresh}
-        run={run}
+        run={lesson.run ?? generation}
       />
     </TryLessons>
   );

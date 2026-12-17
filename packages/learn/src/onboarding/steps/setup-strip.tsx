@@ -16,12 +16,13 @@ import {
   ReadyStrip,
   StoppedStrip,
   WaitStrip,
-  getMinutesLeft,
+  useMinutesLeft,
 } from "../../wait/wait-strip";
 import {
   NOTICE_SECONDS,
   NoticeWords,
   type PlanNotice,
+  READING_SECONDS,
   useNoticeProgress,
   useNoticeTitle,
 } from "./notice-reading";
@@ -48,14 +49,17 @@ function LessonStrip({
   const opened = useMountTime().getTime();
   const noticeTitle = useNoticeTitle(false);
   const seconds = getLessonOneSeconds(goalKind);
+  const since = getRunStartedAt(run) ?? opened;
 
   const value = useAnimatedProgress({
     active: true,
     estimatedMs: seconds * MS_PER_SECOND,
     progress: 0,
-    since: getRunStartedAt(run) ?? opened,
+    since,
     target: 100,
   });
+
+  const minutes = useMinutesLeft({ endsAt: since + seconds * MS_PER_SECOND, seconds, value });
 
   const label = {
     notice: noticeTitle,
@@ -66,7 +70,7 @@ function LessonStrip({
   return (
     <WaitStrip
       label={label}
-      minutes={getMinutesLeft({ seconds, value })}
+      minutes={minutes}
       steps={<GenerationSteps kind="curriculum" run={run ?? WAITING_RUN} />}
       value={value}
     >
@@ -79,11 +83,14 @@ function PlanStrip({ children, run }: StripProps) {
   const t = useExtracted();
   const since = useMountTime().getTime();
   const value = useGenerationProgress({ kind: "curriculum", run: run ?? WAITING_RUN, since });
+  const seconds = getGenerationSeconds("curriculum");
+  const endsAt = (getRunStartedAt(run) ?? since) + seconds * MS_PER_SECOND;
+  const minutes = useMinutesLeft({ endsAt, seconds, value });
 
   return (
     <WaitStrip
       label={t("Building your plan")}
-      minutes={getMinutesLeft({ seconds: getGenerationSeconds("curriculum"), value })}
+      minutes={minutes}
       steps={<GenerationSteps kind="curriculum" run={run ?? WAITING_RUN} />}
       value={value}
     >
@@ -96,14 +103,11 @@ function NoticeStrip({ children, notice }: { children?: ReactNode; notice: PlanN
   const since = useMountTime().getTime();
   const label = useNoticeTitle(notice.lastNotice);
   const value = useNoticeProgress(since);
+  const endsAt = since + READING_SECONDS * MS_PER_SECOND;
+  const minutes = useMinutesLeft({ endsAt, seconds: NOTICE_SECONDS, value });
 
   return (
-    <WaitStrip
-      label={label}
-      minutes={getMinutesLeft({ seconds: NOTICE_SECONDS, value })}
-      steps={<NoticeWords {...notice} />}
-      value={value}
-    >
+    <WaitStrip label={label} minutes={minutes} steps={<NoticeWords {...notice} />} value={value}>
       {children}
     </WaitStrip>
   );
