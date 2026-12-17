@@ -69,11 +69,12 @@ export function ResultActions({
   return (
     <>
       {unsent ? (
-        <EssaySkipButton finishing={finishing} />
+        <EssaySkipButton disabled={rewriting} finishing={finishing} />
       ) : (
         <Button
           busy={finishing.pending}
           className="shrink-0"
+          disabled={rewriting}
           onClick={() => void finishing.finish()}
           size="xl"
           variant="outline"
@@ -81,7 +82,12 @@ export function ResultActions({
           {t("Continue")}
         </Button>
       )}
-      <RewriteButton busy={rewriting} onRewrite={onRewrite} refused={refused} />
+      <RewriteButton
+        busy={rewriting}
+        disabled={finishing.pending}
+        onRewrite={onRewrite}
+        refused={refused}
+      />
     </>
   );
 }

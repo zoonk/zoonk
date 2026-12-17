@@ -8,10 +8,12 @@ export type RefusedRewrite = "failed" | "signUpRequired";
 
 export function RewriteButton({
   busy,
+  disabled = false,
   onRewrite,
   refused,
 }: {
   busy: boolean;
+  disabled?: boolean;
   onRewrite: () => void;
   refused: RefusedRewrite | null;
 }) {
@@ -20,7 +22,7 @@ export function RewriteButton({
   return refused === "signUpRequired" ? (
     <SignUpMainLink />
   ) : (
-    <TaskMainButton busy={busy} onClick={onRewrite}>
+    <TaskMainButton busy={busy} disabled={disabled} onClick={onRewrite}>
       {t("Rewrite")}
     </TaskMainButton>
   );
