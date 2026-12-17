@@ -130,20 +130,30 @@ function useMockDateWords() {
 
   return {
     added: (days: string[]): Words => ({
-      question: t("Full mock exam on {dates}?", { dates: list(days) }),
-      statement: t("Full mock exam on {dates}.", { dates: list(days) }),
-    }),
-    removed: (days: string[]): Words => ({
       question: t({
         description:
-          "Asks whether to take out the full mock exams the learner had planned for these days. {dates} lists days, such as “Friday, December 18”.",
-        message: "No full mock exam on {dates}?",
+          "Asks whether to add a full mock exam on each of these days. {dates} lists days that start with the weekday, such as “Thursday, December 17 and Friday, December 18”. Keep the colon, so no preposition has to agree with each day.",
+        message: "Full mock exam: {dates}?",
         values: { dates: list(days) },
       }),
       statement: t({
         description:
-          "The full mock exams the learner had planned for these days are no longer in the plan. {dates} lists days, such as “Friday, December 18”.",
-        message: "No full mock exam on {dates}.",
+          "A full mock exam now comes on each of these days. {dates} lists days that start with the weekday, such as “Thursday, December 17 and Friday, December 18”. Keep the colon, so no preposition has to agree with each day.",
+        message: "Full mock exam: {dates}.",
+        values: { dates: list(days) },
+      }),
+    }),
+    removed: (days: string[]): Words => ({
+      question: t({
+        description:
+          "Asks whether to take out the full mock exams the learner had planned for these days. {dates} lists days that start with the weekday, such as “Thursday, December 17 and Friday, December 18”. Keep the colon, so no preposition has to agree with each day.",
+        message: "No full mock exam: {dates}?",
+        values: { dates: list(days) },
+      }),
+      statement: t({
+        description:
+          "The full mock exams the learner had planned for these days are no longer in the plan. {dates} lists days that start with the weekday, such as “Thursday, December 17 and Friday, December 18”. Keep the colon, so no preposition has to agree with each day.",
+        message: "No full mock exam: {dates}.",
         values: { dates: list(days) },
       }),
     }),

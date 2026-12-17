@@ -32,7 +32,7 @@
   "plan_ask_later": "e709f70e44797cf6cdf9023d394d071700a8ff06b00836717b10ed28706fd78f",
   "plan_ask_lessons_everyone": "a9e0f2373c7aebb0d999f357b8cd4515a2b291aad393971ab809f80c0ceb5368",
   "plan_ask_lessons_professionals": "a059ddc8abeb5ab5213f2e64e215f8f2681464ab597a48e94efc88220c6ef0f6",
-  "plan_ask_mock_dates": "9e83a7fb8037d4819bac1afd3d658309c922e66632e20f5c5ce2e2e7edab69f1",
+  "plan_ask_mock_dates": "5e18e539a62248d5ff4e0f56d5ee2a80a5c9cf2422f7da0e9c77c108889a760f",
   "plan_ask_mock_off": "bf70d1591e4ae4335369332e862ef9da6e1dc76755c25089d884df1a0adeea06",
   "plan_ask_mock_usual": "18caa3721d5b0b253aca4ffe1adf22ccbdf73f09caa5a2d57022f12dccff1f80",
   "plan_ask_mock_weekly": "f4df6f334fb53d52d08fe3ec7c35b3b3490c11c43c5c0b673745d9d527ae2007",
@@ -47,7 +47,7 @@
   "plan_ask_prerequisites": "de563ab4bf172dad7f610bfc032895402898f52691235755bc08ee7258cbb53f",
   "plan_ask_remove_extras": "755203de21b367106224230a89061156353853058226cfa21a9fafe2197cfd4b",
   "plan_ask_remove_focus": "1b7f85f456c96c9633028996577e8bb1405dd1236ec59cc32df5db1f2f65a795",
-  "plan_ask_remove_mock_dates": "33666d044e9b64c212de338651b8b6774d0309c0c3a03fed7ac8dd8b370fd81c",
+  "plan_ask_remove_mock_dates": "f76ff6af065b8b58de10804df15b66fc20b53a9b5173df4144d349ac76c31927",
   "plan_ask_restore_activities": "943eb5c3dca24dd1230393cc93e0ba442ef9775faf0a1ee5db8c57d22d39cbac",
   "plan_ask_restore_areas": "975bb5319c7f3525aa1ea2b2775d58c338cc42bc4c1e59d80fb1b8a531e5bac4",
   "plan_ask_review_off": "ac8a93917a3eb3bcc596f7a2f23c3e5f4c677c7614ff3fe8334edb63ba651b1d",
@@ -104,7 +104,7 @@
   "plan_change_lessons_everyone": "1aeaaac59e4dfc2e07eb23eee15c34b56dafa2050990182212919e7c917eefd7",
   "plan_change_lessons_professionals": "5e764b7d6186a48583ed079b83032a24820da660d71a3bee541ea0acbfd34173",
   "plan_change_likely_date": "cac73eccb0889e656e1a1c666678c96875800d5901a3f6e0877d82e11ab6505e",
-  "plan_change_mock_dates": "30b61af2a3f39f7f00c676e09f4d11da064f0b6dd0878b34a0f7ffb82affb984",
+  "plan_change_mock_dates": "c1b590a418a0cf7c04317a4db19b9f0d4cec07ab29162772a1c4a8dead46ec26",
   "plan_change_mock_off": "231a56cf398f19df373f6b4c0c2a320aefbc377c7c29866a0b4801199c40877b",
   "plan_change_mock_usual": "2b6e94413c1998d0544cbf0893d24bbd5c189e128b4391e1ad73c233b59f3ea2",
   "plan_change_mock_weekly": "9206e982bfd1694e7611d780ab2532211ff82bc0fc550ac545e801b7a2dc4fdc",
@@ -123,7 +123,7 @@
   "plan_change_practice_usual": "427cb03f286be841f62eab9bccf5977aa643fd843eca0600ccdda715453a7232",
   "plan_change_practice_usual_until": "c07c50e1c5963e61ee6f734677389def6ecf9b873d34a1cf3fbcf08807b65ad2",
   "plan_change_relearn_topics": "91a8ca38bd4fb4b558e6ef98a32ace74c37f8b06f3e3dcfc4cd2b50fda26dbe3",
-  "plan_change_remove_mock_dates": "a4cd5746972ebd5be337edd2df1ab7b1081a41e8248825222a2d0769c612ffc3",
+  "plan_change_remove_mock_dates": "c5892986641fe809fd756793572dd92e92f01eff2b078d483f3c44a78db2f27d",
   "plan_change_review_off": "8348b5f3211be3d744dd9ed0e7528cddf2ae854e9f0badf86b3576ec8075d4c7",
   "plan_change_review_off_until": "98851aef0ba67379fcac8c1ca12c03bf5631cdecd06107bb83667285cf203971",
   "plan_change_review_on": "236187e489dab7ea660ca14cf2fbf26a66b3a40d5da5775ef5b023ede2cd8b8f",
@@ -577,9 +577,10 @@
     <string name="plan_change_mock_weekly">Her hafta bir deneme sınavı.</string>
     <string name="plan_change_mock_off">Deneme sınavları kendiliğinden eklenmiyor.</string>
     <string name="plan_change_mock_usual">Deneme sınavları normal sıklıkta.</string>
-    <string name="plan_change_mock_dates">%1$s tarihlerinde tam deneme sınavı.</string>
-    <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days, such as "Friday, December 18". -->
-    <string name="plan_change_remove_mock_dates">%1$s için planlanan tam deneme sınavları plandan çıkarıldı.</string>
+    <!-- A full mock exam now comes on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_change_mock_dates">Tam kapsamlı deneme sınavı: %1$s.</string>
+    <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_change_remove_mock_dates">Tam kapsamlı deneme sınavı yok: %1$s.</string>
     <!-- "The basics" are the simple parts of topics the learner already does well, not the plan's prerequisites. -->
     <string name="plan_change_harder">Bundan sonra dersler daha zor.</string>
     <string name="plan_change_easier">Bundan sonra dersler daha kolay.</string>
@@ -801,9 +802,10 @@
     <string name="plan_ask_mock_weekly">Her hafta bir deneme sınavı olsun mu?</string>
     <string name="plan_ask_mock_off">Deneme sınavları kendiliğinden eklenmesin mi?</string>
     <string name="plan_ask_mock_usual">Deneme sınavları normal sıklıkta mı olsun?</string>
-    <string name="plan_ask_mock_dates">%1$s tarihlerinde tam deneme sınavı olsun mu?</string>
-    <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days, such as "Friday, December 18". -->
-    <string name="plan_ask_remove_mock_dates">%1$s için planlanan tam deneme sınavlarını kaldıralım mı?</string>
+    <!-- Asks whether to add a full mock exam on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_ask_mock_dates">Tam kapsamlı deneme sınavı: %1$s?</string>
+    <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_ask_remove_mock_dates">Tam kapsamlı deneme sınavı yok: %1$s?</string>
     <string name="plan_ask_harder">Dersler daha zor olsun mu?</string>
     <string name="plan_ask_easier">Dersler daha kolay olsun mu?</string>
     <string name="plan_ask_usual_difficulty">Her zamanki zorluk düzeyine dönelim mi?</string>

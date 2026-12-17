@@ -290,15 +290,15 @@ enum PlanChangeWords {
       }
     case "addMockTurns":
       return String(
-        localized: "Full mock exam on \(mockDates(operation))?", table: "Plan",
+        localized: "Full mock exam: \(mockDates(operation))?", table: "Plan",
         comment:
-          "Asks to add a full mock exam on each of these days; the argument lists days like \"Friday, December 18\""
+          "Asks to add a full mock exam on each of these days; the argument lists days that start with the weekday, like \"Thursday, December 17 and Friday, December 18\"; keep the colon, so no preposition has to agree with each day"
       )
     case "removeMockTurns":
       return String(
-        localized: "No full mock exam on \(mockDates(operation))?", table: "Plan",
+        localized: "No full mock exam: \(mockDates(operation))?", table: "Plan",
         comment:
-          "Asks whether to take out the full mock exams the learner had planned for these days; the argument lists days like \"Friday, December 18\""
+          "Asks whether to take out the full mock exams the learner had planned for these days; the argument lists days that start with the weekday, like \"Thursday, December 17 and Friday, December 18\"; keep the colon, so no preposition has to agree with each day"
       )
     default:
       return nil
@@ -511,15 +511,15 @@ enum PlanChangeWords {
       return mockCadenceStatement(operation)
     case "addMockTurns":
       return String(
-        localized: "Full mock exam on \(mockDates(operation)).", table: "Plan",
+        localized: "Full mock exam: \(mockDates(operation)).", table: "Plan",
         comment:
-          "Says a full mock exam comes on each of these days; the argument lists days like \"Friday, December 18\""
+          "Says a full mock exam comes on each of these days; the argument lists days that start with the weekday, like \"Thursday, December 17 and Friday, December 18\"; keep the colon, so no preposition has to agree with each day"
       )
     case "removeMockTurns":
       return String(
-        localized: "No full mock exam on \(mockDates(operation)).", table: "Plan",
+        localized: "No full mock exam: \(mockDates(operation)).", table: "Plan",
         comment:
-          "Says the full mock exams the learner had planned for these days are no longer in the plan; the argument lists days like \"Friday, December 18\""
+          "Says the full mock exams the learner had planned for these days are no longer in the plan; the argument lists days that start with the weekday, like \"Thursday, December 17 and Friday, December 18\"; keep the colon, so no preposition has to agree with each day"
       )
     case "setDifficultyBias":
       switch operation.bias {

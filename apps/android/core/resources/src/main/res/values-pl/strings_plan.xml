@@ -32,7 +32,7 @@
   "plan_ask_later": "07d3dcd3983598d4fea98efd5b233bd143839797a45e12d4cc47ef75f31ca275",
   "plan_ask_lessons_everyone": "dacc07a9af19a14c11d7cf2269c527ad6a094614d8aace89bf9b7749110042d2",
   "plan_ask_lessons_professionals": "f5db67c1c974aaf3f2494a9b95ed6a12628fc2e3f2692e0bbb981f08fe89b7de",
-  "plan_ask_mock_dates": "8c85cab0b5c8d2cfd5af1bf6b80cd0d65561e10322b04418a78679d7625cf45d",
+  "plan_ask_mock_dates": "aade41c615a8a12b89974e48a95cd2bad783c367fb7dc8a2450a4a0acb84e0d3",
   "plan_ask_mock_off": "daddbf7f87aea037053e41a3700d77ea0a00cdaf782765d22bbc873922e70d59",
   "plan_ask_mock_usual": "5e337e462d067b8df9ef8bbc58abec5732695ac9f96ee86dfb6c063abff88840",
   "plan_ask_mock_weekly": "7ede2584513456e7eae34b9f745acdc454c7cee4d52d29b195d0b74052c4a54a",
@@ -47,7 +47,7 @@
   "plan_ask_prerequisites": "6a4d5105be9372392e3945136f1811f17ccf474f7990ad0df1a9a4fade6ee9ab",
   "plan_ask_remove_extras": "bf55f5df4f43d2b97cc7b2ce85dad347d0e52f6166ebcfed92a996aff7ffa06b",
   "plan_ask_remove_focus": "31b58eed90eb5b96850daaa0fab0f6e62400224fcbe2e9ef3150b79576858a24",
-  "plan_ask_remove_mock_dates": "46bb14d299b0893edeb1578a3cb73949af4f69ed82bab04126199660c1a72e79",
+  "plan_ask_remove_mock_dates": "a2fade04857bdceeaf24a9091cfd10772b1bb83222af762f52f781d833a5359e",
   "plan_ask_restore_activities": "87760ca4c1d77867d3ac6b1c0807b5df3314a6687882021341a501621f641adc",
   "plan_ask_restore_areas": "232ec0a50b27800425710cca6f82e55618cebfe13348db572c7e1f1177219430",
   "plan_ask_review_off": "5907fae1439a22f1d4b728aa8d14a8cdecb39827fb945f9f7ca82b0bbbc07ed6",
@@ -104,7 +104,7 @@
   "plan_change_lessons_everyone": "54cd3b686629de5caad9d38749d6fb6960ef5d98d98a024092a393481e0597dd",
   "plan_change_lessons_professionals": "79a544283d95d0649c476c8fa6a551ae8b00e194de611fd4939e57f98c77db14",
   "plan_change_likely_date": "9b3922683c26663e8c409de6bc6d611afe56c80610929a4cd436c683cd5a37c8",
-  "plan_change_mock_dates": "02f85380664e56fd4f9e3083cebdac058c00520ded62362f0034b6b4c4f43c7a",
+  "plan_change_mock_dates": "152fe2ed4beca332d12424168d71840d697b1f9662b27859d80a02b7e2c70147",
   "plan_change_mock_off": "313bf2c986f7b0a82fb3f8e0e4526ac928d8283c23b7a72427ec84e2b450c334",
   "plan_change_mock_usual": "21c6e0541a1fb4fb14e76ff326fbf128a603e80242c873d9311f5c90f829e1fe",
   "plan_change_mock_weekly": "4f4ede74dcd0107dd19d84f4fe4d4ad9f1abb8959132ea3a69ddfa39857fd4d1",
@@ -123,7 +123,7 @@
   "plan_change_practice_usual": "d2cfed9261b71fcae41ac5ed5b335ec84c346183b2094e1c54e35dd5988d09bd",
   "plan_change_practice_usual_until": "aa01b12602e5ee1bc06d927d8d85fe33f07a7e1e0a2fe7bc59de4b160322d778",
   "plan_change_relearn_topics": "65df34b200c2318d17913c8731d407fe9d9f6e6d51cde68d728bbad43c456c55",
-  "plan_change_remove_mock_dates": "dfdb3619acdb424e0b45610e42c897071f558cc06c2620fc2d5630b6f17e05e2",
+  "plan_change_remove_mock_dates": "cc0565fcaff30434b7e3a89ebdef0306b8c980f62aba0543111fa15740c1d176",
   "plan_change_review_off": "de23b5a38b52075279726b0d6fb1e40cffdf4d7987b28d5afca7ed4abed51164",
   "plan_change_review_off_until": "9549c78348c4ece27e4617e67fd613743a56e39261a38a9a4d8305a9ebaca212",
   "plan_change_review_on": "68c2b464325a9d18b6e02bab53b972a3711d63fa4e0045f49d0961bffe8f3d77",
@@ -609,9 +609,10 @@
     <string name="plan_change_mock_weekly">Jeden egzamin próbny co tydzień.</string>
     <string name="plan_change_mock_off">Egzaminy próbne nie są już dodawane automatycznie.</string>
     <string name="plan_change_mock_usual">Egzaminy próbne w zwykłym tempie.</string>
-    <string name="plan_change_mock_dates">Pełny egzamin próbny: %1$s.</string>
-    <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days, such as "Friday, December 18". -->
-    <string name="plan_change_remove_mock_dates">W dniach %1$s nie ma już w planie pełnego egzaminu próbnego.</string>
+    <!-- A full mock exam now comes on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_change_mock_dates">Dodano pełny egzamin próbny: %1$s.</string>
+    <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_change_remove_mock_dates">Usunięto pełny egzamin próbny: %1$s.</string>
     <!-- "The basics" are the simple parts of topics the learner already does well, not the plan's prerequisites. -->
     <string name="plan_change_harder">Od teraz lekcje są trudniejsze.</string>
     <string name="plan_change_easier">Od teraz łatwiejsze lekcje.</string>
@@ -857,9 +858,10 @@
     <string name="plan_ask_mock_weekly">Jeden egzamin próbny co tydzień?</string>
     <string name="plan_ask_mock_off">Bez automatycznie dodawanych egzaminów próbnych?</string>
     <string name="plan_ask_mock_usual">Egzaminy próbne w zwykłym tempie?</string>
-    <string name="plan_ask_mock_dates">Pełny egzamin próbny: %1$s?</string>
-    <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days, such as "Friday, December 18". -->
-    <string name="plan_ask_remove_mock_dates">Usunąć pełny egzamin próbny z planu na dni %1$s?</string>
+    <!-- Asks whether to add a full mock exam on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_ask_mock_dates">Dodać pełny egzamin próbny: %1$s?</string>
+    <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_ask_remove_mock_dates">Usunąć pełny egzamin próbny: %1$s?</string>
     <string name="plan_ask_harder">Trudniejsze lekcje?</string>
     <string name="plan_ask_easier">Łatwiejsze lekcje?</string>
     <string name="plan_ask_usual_difficulty">Wrócić do zwykłego poziomu trudności?</string>

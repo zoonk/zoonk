@@ -239,9 +239,10 @@
     <string name="plan_change_mock_weekly">A mock exam every week.</string>
     <string name="plan_change_mock_off">No mock exams on their own.</string>
     <string name="plan_change_mock_usual">Mock exams at the usual pace.</string>
-    <string name="plan_change_mock_dates">Full mock exam on %1$s.</string>
-    <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days, such as "Friday, December 18". -->
-    <string name="plan_change_remove_mock_dates">No full mock exam on %1$s.</string>
+    <!-- A full mock exam now comes on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_change_mock_dates">Full mock exam: %1$s.</string>
+    <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_change_remove_mock_dates">No full mock exam: %1$s.</string>
     <!-- "The basics" are the simple parts of topics the learner already does well, not the plan's prerequisites. -->
     <string name="plan_change_harder">Harder lessons from now on.</string>
     <string name="plan_change_easier">Easier lessons from now on.</string>
@@ -469,9 +470,10 @@
     <string name="plan_ask_mock_weekly">A mock exam every week?</string>
     <string name="plan_ask_mock_off">No mock exams on their own?</string>
     <string name="plan_ask_mock_usual">Mock exams at the usual pace?</string>
-    <string name="plan_ask_mock_dates">Full mock exam on %1$s?</string>
-    <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days, such as "Friday, December 18". -->
-    <string name="plan_ask_remove_mock_dates">No full mock exam on %1$s?</string>
+    <!-- Asks whether to add a full mock exam on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_ask_mock_dates">Full mock exam: %1$s?</string>
+    <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_ask_remove_mock_dates">No full mock exam: %1$s?</string>
     <string name="plan_ask_harder">Harder lessons?</string>
     <string name="plan_ask_easier">Easier lessons?</string>
     <string name="plan_ask_usual_difficulty">Back to the usual difficulty?</string>

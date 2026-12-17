@@ -15354,120 +15354,120 @@
         }
       }
     },
-    "Full mock exam on %@?" : {
-      "comment" : "Asks to add a full mock exam on each of these days; the argument lists days like \"Friday, December 18\"",
+    "Full mock exam: %@?" : {
+      "comment" : "Asks to add a full mock exam on each of these days; the argument lists days that start with the weekday, like \"Thursday, December 17 and Friday, December 18\"; keep the colon, so no preposition has to agree with each day",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Komplette Probeprüfung am %@?"
+            "value" : "Vollständige Probeprüfung: %@?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Simulacro de examen completo en %@?"
+            "value" : "¿Agregar simulacro completo: %@?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un examen blanc complet prévu pour %@ ?"
+            "value" : "Examen blanc complet : %@ ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simulazione completa il %@?"
+            "value" : "Simulazione completa: %@?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@に本番形式の模試を受けますか？"
+            "value" : "総合模試：%@に追加しますか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@에 전체 모의고사를 볼까요?"
+            "value" : "전체 모의고사: %@?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pełny egzamin próbny: %@?"
+            "value" : "Dodać pełny egzamin próbny: %@?"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simulado completo em %@?"
+            "value" : "Simulado completo: %@?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ tarihlerinde tam deneme sınavı olsun mu?"
+            "value" : "Tam kapsamlı deneme sınavı: %@?"
           }
         }
       }
     },
-    "Full mock exam on %@." : {
-      "comment" : "Says a full mock exam comes on each of these days; the argument lists days like \"Friday, December 18\"",
+    "Full mock exam: %@." : {
+      "comment" : "Says a full mock exam comes on each of these days; the argument lists days that start with the weekday, like \"Thursday, December 17 and Friday, December 18\"; keep the colon, so no preposition has to agree with each day",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Komplette Probeprüfung am %@."
+            "value" : "Vollständige Probeprüfung: %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simulacro de examen completo en %@."
+            "value" : "Simulacro completo: %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un examen blanc complet prévu pour %@."
+            "value" : "Examen blanc complet : %@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simulazione completa il %@."
+            "value" : "Simulazione completa: %@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@に本番形式の模試を受けます。"
+            "value" : "総合模試：%@に追加されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@에 전체 모의고사를 봐요."
+            "value" : "전체 모의고사: %@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pełny egzamin próbny: %@."
+            "value" : "Dodano pełny egzamin próbny: %@."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simulado completo em %@."
+            "value" : "Simulado completo: %@."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ tarihlerinde tam deneme sınavı."
+            "value" : "Tam kapsamlı deneme sınavı: %@."
           }
         }
       }
@@ -19777,120 +19777,120 @@
         }
       }
     },
-    "No full mock exam on %@?" : {
-      "comment" : "Asks whether to take out the full mock exams the learner had planned for these days; the argument lists days like \"Friday, December 18\"",
+    "No full mock exam: %@?" : {
+      "comment" : "Asks whether to take out the full mock exams the learner had planned for these days; the argument lists days that start with the weekday, like \"Thursday, December 17 and Friday, December 18\"; keep the colon, so no preposition has to agree with each day",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine vollständigen Probeprüfungen an %@?"
+            "value" : "Keine vollständige Probeprüfung: %@?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Quitamos los simulacros completos de %@?"
+            "value" : "¿Quitar simulacro completo: %@?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas d’examen blanc complet les %@ ?"
+            "value" : "Pas d’examen blanc complet : %@ ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessuna simulazione completa nelle date %@?"
+            "value" : "Nessuna simulazione completa: %@?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@のフル模試を学習計画から削除しますか？"
+            "value" : "総合模試：%@から削除しますか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@에 전체 모의고사를 계획에서 뺄까요?"
+            "value" : "전체 모의고사 없음: %@?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usunąć pełny egzamin próbny z planu na dni %@?"
+            "value" : "Usunąć pełny egzamin próbny: %@?"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remover os simulados completos de %@?"
+            "value" : "Sem simulado completo: %@?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ için planlanan tam deneme sınavlarını kaldıralım mı?"
+            "value" : "Tam kapsamlı deneme sınavı yok: %@?"
           }
         }
       }
     },
-    "No full mock exam on %@." : {
-      "comment" : "Says the full mock exams the learner had planned for these days are no longer in the plan; the argument lists days like \"Friday, December 18\"",
+    "No full mock exam: %@." : {
+      "comment" : "Says the full mock exams the learner had planned for these days are no longer in the plan; the argument lists days that start with the weekday, like \"Thursday, December 17 and Friday, December 18\"; keep the colon, so no preposition has to agree with each day",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine vollständigen Probeprüfungen an %@."
+            "value" : "Keine vollständige Probeprüfung: %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ya no habrá simulacros completos en %@."
+            "value" : "Se quitó el simulacro completo: %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas d’examen blanc complet les %@."
+            "value" : "Pas d’examen blanc complet : %@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessuna simulazione completa nelle date %@."
+            "value" : "Nessuna simulazione completa: %@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@のフル模試は学習計画から削除されました。"
+            "value" : "総合模試：%@から削除されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@에는 전체 모의고사가 없어요."
+            "value" : "전체 모의고사 없음: %@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W dniach %@ nie ma już w planie pełnego egzaminu próbnego."
+            "value" : "Usunięto pełny egzamin próbny: %@."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não haverá simulado completo em %@."
+            "value" : "Sem simulado completo: %@."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ için planlanan tam deneme sınavları plandan çıkarıldı."
+            "value" : "Tam kapsamlı deneme sınavı yok: %@."
           }
         }
       }

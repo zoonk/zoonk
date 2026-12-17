@@ -11207,27 +11207,29 @@ msgctxt "-yLK1k"
 msgid "A mock exam every week."
 msgstr "A mock exam every week."
 
+#. Asks whether to add a full mock exam on each of these days. {dates} lists days that start with the weekday, such as “Thursday, December 17 and Friday, December 18”. Keep the colon, so no preposition has to agree with each day.
 #: src/plan/use-study-words.ts
-msgctxt "ODGa8F"
-msgid "Full mock exam on {dates}?"
-msgstr "Full mock exam on {dates}?"
+msgctxt "NoK4fN"
+msgid "Full mock exam: {dates}?"
+msgstr "Full mock exam: {dates}?"
 
+#. A full mock exam now comes on each of these days. {dates} lists days that start with the weekday, such as “Thursday, December 17 and Friday, December 18”. Keep the colon, so no preposition has to agree with each day.
 #: src/plan/use-study-words.ts
-msgctxt "y60-NK"
-msgid "Full mock exam on {dates}."
-msgstr "Full mock exam on {dates}."
+msgctxt "DfS4lH"
+msgid "Full mock exam: {dates}."
+msgstr "Full mock exam: {dates}."
 
-#. Asks whether to take out the full mock exams the learner had planned for these days. {dates} lists days, such as “Friday, December 18”.
+#. Asks whether to take out the full mock exams the learner had planned for these days. {dates} lists days that start with the weekday, such as “Thursday, December 17 and Friday, December 18”. Keep the colon, so no preposition has to agree with each day.
 #: src/plan/use-study-words.ts
-msgctxt "9cZfX1"
-msgid "No full mock exam on {dates}?"
-msgstr "No full mock exam on {dates}?"
+msgctxt "yIyVDX"
+msgid "No full mock exam: {dates}?"
+msgstr "No full mock exam: {dates}?"
 
-#. The full mock exams the learner had planned for these days are no longer in the plan. {dates} lists days, such as “Friday, December 18”.
+#. The full mock exams the learner had planned for these days are no longer in the plan. {dates} lists days that start with the weekday, such as “Thursday, December 17 and Friday, December 18”. Keep the colon, so no preposition has to agree with each day.
 #: src/plan/use-study-words.ts
-msgctxt "lWpBgO"
-msgid "No full mock exam on {dates}."
-msgstr "No full mock exam on {dates}."
+msgctxt "xTWVZl"
+msgid "No full mock exam: {dates}."
+msgstr "No full mock exam: {dates}."
 
 #: src/plan/use-system-change-sentence.ts
 msgctxt "qd8BIn"

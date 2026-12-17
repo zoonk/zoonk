@@ -32,7 +32,7 @@
   "plan_ask_later": "778dcba7ff8ffe31f5fcc7f2b947466f0cfe961f66646a106a0865bcec2b47ae",
   "plan_ask_lessons_everyone": "e5e8fc4f92708c7b87fdda0313371e65996ff10993cfc46617e8cde1e79068a7",
   "plan_ask_lessons_professionals": "9acc613c0fe7e9a01268700700d8ba9173444c6ff639797e4a7ce2ef9e8dc66e",
-  "plan_ask_mock_dates": "7c8cc350090685721e03e7b7cfdc83edcf4124a8b4f26d84951107395bbe866c",
+  "plan_ask_mock_dates": "25bdf63da5dbe240d8cd4fb99e389b067387dae6c9fdb432fc68470ad2f7c4e2",
   "plan_ask_mock_off": "c864a76bdc9c192d588b645439fb735e4f91370062e5a1e094d7f31ad14f307a",
   "plan_ask_mock_usual": "9b06e2eac714d7c23b322d8cb991b642deb5f174cd44fea363374825895c51e4",
   "plan_ask_mock_weekly": "ab67af023e1e4d0eb75dcb099969fb0e4df501a442862e116f2f9af46fb1c0dc",
@@ -47,7 +47,7 @@
   "plan_ask_prerequisites": "3ea9f6511461dfb7509d7fd697816f3e9c89a01a589d709fb66d0d433c76d823",
   "plan_ask_remove_extras": "8340f09bcda226db42fb5ade9faadc951eebd2580f20ddb5e468d818c8627cb6",
   "plan_ask_remove_focus": "9f023c7e5fc9d1053da7e22b6bee13fdd22952c86cea70774890f527a05a8555",
-  "plan_ask_remove_mock_dates": "0318f30ddf35130fc79f8b287a2b4619599d4e35e2bf3148f628f6e1e33c8dc2",
+  "plan_ask_remove_mock_dates": "78d221146f9883874f66f60dfb43d4754ffe5d185857ef94f777d06cff35757a",
   "plan_ask_restore_activities": "3159c9711fab46c50c6f4e59f426929d0937c55a73708ee44309b47797de4f07",
   "plan_ask_restore_areas": "770f2eabf2ead0bf684a7c88fd82d2404c8a17ec217886d131ddbf46136ffafc",
   "plan_ask_review_off": "908493b22561e4637dc1513c83add65a99e1346d8ab04ebdd0cd63411fe2a23d",
@@ -104,7 +104,7 @@
   "plan_change_lessons_everyone": "f10c7fff068d07b65152efc54b18f70f46dcfe96d59e030c6be9528b094c40c9",
   "plan_change_lessons_professionals": "ef5b1b87397ba093dea0149224152f5287316362860a52064243671e55a7921f",
   "plan_change_likely_date": "2f80d923fd80e1ba7ae0b6a54dbcb177a102410c05f2d84f7837c4911cff17ce",
-  "plan_change_mock_dates": "716a4e571e4b01ebf21417068aaf7baabad4bbea5458d95767f543f7364a96d3",
+  "plan_change_mock_dates": "ff5f291ea47a9f27e36094a6ba79504de2637d3a47841b5cc7e8e778c545e284",
   "plan_change_mock_off": "2ac0b52070c4ac3733127f71c224b5f71b8c90ceb7337eb7ae3bba8a8e7499a0",
   "plan_change_mock_usual": "77006208831afeae8a76ae247dbd2d475a71f07cf89340ebe0d5dd83bfdf3449",
   "plan_change_mock_weekly": "5eb594b769351d91a556cb16e7aecedad79ee6eefc458b3f77318b6511cfc9d5",
@@ -123,7 +123,7 @@
   "plan_change_practice_usual": "6e771bf6e3c52a26479a633335b7b8145da570cae72785cae31e5972ee47a5b8",
   "plan_change_practice_usual_until": "390867de3e7403147fcfbf9f33d2047ffa5adecc3cae97898daca1232015eae8",
   "plan_change_relearn_topics": "78bd90a4cb85f25f7a5b0f628989125869ea66626e7de8296bcc1c317d073ac9",
-  "plan_change_remove_mock_dates": "97fd98edaa82235f6690bcddd1cc30fd1881d1365274b47f46b0cb5b539bdc08",
+  "plan_change_remove_mock_dates": "b17ea3e6fcc1de946ed7702621c2c7d95dcde918123c881382c937b74dc048f1",
   "plan_change_review_off": "594a564f2b03e4481a47aae63bc1e7b6775cf0b585516020e7936cd3c3215f04",
   "plan_change_review_off_until": "3fe6e2bc18f7f299a0f831d3b03a546564944ea784df69045f928f9fd78e6e38",
   "plan_change_review_on": "f911eb7c18e6f99e7264b00a5feb5e66cce748ba3532a537bdb4eb84290e632c",
@@ -561,9 +561,10 @@
     <string name="plan_change_mock_weekly">毎週模試を1回受けます。</string>
     <string name="plan_change_mock_off">模試は自動で追加されません。</string>
     <string name="plan_change_mock_usual">いつものペースで模試を受けます。</string>
-    <string name="plan_change_mock_dates">%1$sに本番形式の模試を受けます。</string>
-    <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days, such as "Friday, December 18". -->
-    <string name="plan_change_remove_mock_dates">%1$sのフル模試は学習計画から削除されました。</string>
+    <!-- A full mock exam now comes on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_change_mock_dates">総合模試：%1$sに追加されます。</string>
+    <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_change_remove_mock_dates">総合模試：%1$sから削除されます。</string>
     <!-- "The basics" are the simple parts of topics the learner already does well, not the plan's prerequisites. -->
     <string name="plan_change_harder">これからは、より難しいレッスンになります。</string>
     <string name="plan_change_easier">これからは、よりやさしいレッスンになります。</string>
@@ -773,9 +774,10 @@
     <string name="plan_ask_mock_weekly">毎週模試を1回受けますか？</string>
     <string name="plan_ask_mock_off">模試を自動で追加しない設定にしますか？</string>
     <string name="plan_ask_mock_usual">いつものペースで模試を受けますか？</string>
-    <string name="plan_ask_mock_dates">%1$sに本番形式の模試を受けますか？</string>
-    <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days, such as "Friday, December 18". -->
-    <string name="plan_ask_remove_mock_dates">%1$sのフル模試を学習計画から削除しますか？</string>
+    <!-- Asks whether to add a full mock exam on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_ask_mock_dates">総合模試：%1$sに追加しますか？</string>
+    <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_ask_remove_mock_dates">総合模試：%1$sから削除しますか？</string>
     <string name="plan_ask_harder">もっと難しいレッスンにしますか？</string>
     <string name="plan_ask_easier">もっとやさしいレッスンにしますか？</string>
     <string name="plan_ask_usual_difficulty">いつもの難易度に戻しますか？</string>
