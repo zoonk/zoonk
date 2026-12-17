@@ -129,6 +129,8 @@ export type CaptureElement = {
   align?: "center" | "end" | "justify" | "start";
   /** A text's: a title, facts line, label or button, which never leaves one word alone. */
   textRole?: "button" | "facts" | "label" | "title";
+  /** A text's: on a story's stage, a screen built centered, so its lines center when they wrap. */
+  stage?: true;
   /** A cut's (what a box clips): how far its content passes the box, across and down. */
   overflow?: [number, number];
 };

@@ -55,6 +55,7 @@ const OPTIONAL = z
     role: z.enum(["date", "words"]),
     source: z.enum(["piece", "picture", "stack"]),
     stacked: z.boolean(),
+    stage: z.literal(true),
     surface: z.string(),
     target: z.string(),
     text: z.string(),
