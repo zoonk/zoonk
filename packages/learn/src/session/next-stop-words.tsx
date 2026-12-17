@@ -11,7 +11,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
-import { StageKicker, StageTitle } from "../_components/stage";
+import { StageTitle } from "../_components/stage";
 import { StatusRegion } from "../_components/status-region";
 import { useFormatDuration } from "../_utils/time-format";
 import { type useNextStopStart } from "./next-stop-bar";
@@ -38,15 +38,26 @@ function FreeStep({ start, step }: { start: StartAction; step: NextStopAlternati
   );
 }
 
-function StopDuration({ minutes }: Pick<NextStopView, "minutes">) {
-  const formatDuration = useFormatDuration();
+/** Everything under the title, at the column's width: its words centered, its rows and cards not. */
+const UNDER_TITLE_CLASS =
+  "row-start-5 mt-3 flex w-full flex-col gap-6 self-start lg:mt-4 *:not-[p]:text-start";
 
-  return minutes ? <StageKicker detail={formatDuration(minutes)} /> : null;
+function StopFacts({ facts }: Pick<NextStopView, "facts">) {
+  return (
+    facts && (
+      <p
+        className="text-muted-foreground font-mono text-xs tabular-nums not-first:-mt-3 first:mt-5 lg:text-sm"
+        data-slot="next-stop-facts"
+      >
+        {facts}
+      </p>
+    )
+  );
 }
 
 /**
  * A cap that holds the next lesson, in the next stop's words: what ran out and what stays free.
- * Minutes show over the title only once the lesson opens again: held, they'd belong to
+ * Its size shows only once the lesson opens again: held, it would belong to
  * a lesson the screen doesn't offer.
  */
 export function LockedWords({
@@ -64,10 +75,10 @@ export function LockedWords({
 
   return (
     <>
-      {words.opened && <StopDuration minutes={stop.minutes} />}
       <StageTitle>{words.title}</StageTitle>
-      <div className="row-start-5 mt-3 flex flex-col gap-6 lg:mt-4" data-slot="next-stop-limit">
+      <div className={UNDER_TITLE_CLASS} data-slot="next-stop-limit">
         {words.line && <p className="text-muted-foreground text-base leading-6">{words.line}</p>}
+        {words.opened && <StopFacts facts={stop.facts} />}
         {alternative && <FreeStep start={start} step={alternative} />}
       </div>
     </>
@@ -77,8 +88,7 @@ export function LockedWords({
 const LINE_CLASS = "text-muted-foreground text-base leading-6 lg:text-xl";
 
 /**
- * The next stop in words: its duration, its title, and under it the one sentence a ready
- * stop has, or `children` (the wait, a write that failed, a lesson that wasn't written).
+ * The next stop in words: its title, and under it the one sentence or the size a ready stop has, or `children` (the wait, a write that failed, a lesson that wasn't written).
  */
 export function StopWords({
   children,
@@ -99,17 +109,20 @@ export function StopWords({
 
   return (
     <>
-      <StopDuration minutes={stop.minutes} />
       <StageTitle>{stop.title}</StageTitle>
 
-      <div className="row-start-5 mt-3 flex flex-col gap-6 lg:mt-4">
+      <div className={UNDER_TITLE_CLASS}>
         {(isReady || stop.kind === "mock") && stop.line && (
           <p className={LINE_CLASS}>{stop.line}</p>
         )}
 
+        {(isReady || stop.kind === "mock") && <StopFacts facts={stop.facts} />}
+
         {failed && (
           <p className={LINE_CLASS} role="status">
-            {t("We couldn’t get this lesson ready")}
+            {stop.lessonId
+              ? t("We couldn’t get this lesson ready")
+              : t("We couldn’t get this ready")}
           </p>
         )}
 

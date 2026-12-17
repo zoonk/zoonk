@@ -6,6 +6,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { FastForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { createContext, use, useTransition } from "react";
+import { QuestionSecondAction } from "../_components/question-actions";
 import { TaskHeaderMenu } from "../_components/task-header";
 
 type SkipStudyBlock = (beforeSkip?: () => Promise<boolean>) => Promise<void>;
@@ -90,6 +91,29 @@ export function StudyBlockSkipItem({
       <FastForwardIcon aria-hidden="true" />
       {skipLabels[noun]}
     </DropdownMenuItem>
+  );
+}
+
+/** Skip beside a stop's "Try again": one that couldn't be written holds nobody up. */
+export function SkipAction({
+  disabled = false,
+  skip,
+}: {
+  disabled?: boolean;
+  skip: () => Promise<void>;
+}) {
+  const t = useExtracted();
+  const [pending, startTransition] = useTransition();
+
+  return (
+    <QuestionSecondAction
+      busy={pending}
+      disabled={disabled}
+      focusableWhenDisabled
+      onClick={() => startTransition(skip)}
+    >
+      {t("Skip")}
+    </QuestionSecondAction>
   );
 }
 

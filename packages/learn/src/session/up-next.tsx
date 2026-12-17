@@ -1,16 +1,16 @@
 "use client";
 
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
+import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
-import { useLiveLimit } from "../_components/help-limit-notice";
-import { useSetProgressText } from "../_components/set-meter";
-import { useStopLine, useStopTitle } from "../_components/stop-copy";
+import { useQuestionCount, useStopTitle } from "../_components/stop-copy";
 import { StopRow, StopRows } from "../_components/stop-row";
+import { useFormatDuration } from "../_utils/time-format";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { type NextStopFacts, NextStopScreen } from "./next-stop-screen";
 import { ReviewIntro, noteReviewStart, useNewToReviewsLine } from "./review-intro";
 import { type LessonReadiness } from "./session-types";
-import { type GoalNextStudy, getSetLine, getSetRows, getStopKind } from "./set-stops";
+import { type GoalNextStudy, getSetRows, getStopKind } from "./set-stops";
 import { StopSkipMenu } from "./study-block-skip-menu";
 
 export type UpNextActions = {
@@ -29,19 +29,12 @@ type DefaultedFact = "generationId" | "lesson" | "notWritten";
 /** The block beside Up next from a laptop up: every stop as a row, the one shown highlighted. */
 function useSetAside({ next, stopKey }: { next: GoalNextStudy; stopKey: string }): TaskFrameAside {
   const t = useExtracted();
-  const cap = next.block.stops.find((stop) => stop.hold)?.hold?.limit;
-  const limited = useLiveLimit(cap ?? null);
 
   return {
     children: (
       <StopRows>
         {getSetRows(next).map((stop) => (
-          <StopRow
-            current={stop.key === stopKey ? "row" : undefined}
-            key={stop.key}
-            locked={Boolean(limited && stop.hold)}
-            stop={stop}
-          />
+          <StopRow current={stop.key === stopKey ? "row" : undefined} key={stop.key} stop={stop} />
         ))}
       </StopRows>
     ),
@@ -70,9 +63,35 @@ function useAlternativeAction() {
   };
 }
 
+/** How long a stop takes and how many questions it asks, once they're known. */
+function useStopFacts() {
+  const formatDuration = useFormatDuration();
+  const questionCount = useQuestionCount();
+
+  return function stopFacts({ kind, minutes, questions }: GoalStop): string | null {
+    return (
+      [minutes && formatDuration(minutes), questions && questionCount(questions, kind)]
+        .filter(Boolean)
+        .join(FACT_SEPARATOR) || null
+    );
+  };
+}
+
+/** A practice goes by what it's on, which its mark can't say; any other stop by its own name. */
+function getShownTitle({
+  next: { block },
+  stop,
+  title,
+}: {
+  next: GoalNextStudy;
+  stop: GoalStop;
+  title: string;
+}): string {
+  return (stop.kind === "practice" && block.title) || title;
+}
+
 /**
- * What comes next in a goal: the block as a line of stops with the next one large, its minutes,
- * its title and one sentence, and one Start. It's the last screen of the story after a task
+ * What comes next in a goal: the stop's mark, its title, its size or one sentence, and one Start. It's the last screen of the story after a task
  * (`story`), and the session's screen on its own. `stop` is the one shown: what's next, or another
  * the learner picked.
  */
@@ -96,8 +115,7 @@ export function UpNext({
   }) {
   const { goalId } = facts;
   const title = useStopTitle();
-  const stopLine = useStopLine();
-  const progressText = useSetProgressText();
+  const stopFacts = useStopFacts();
   const alternativeAction = useAlternativeAction();
   const newToReviews = useNewToReviewsLine(goalId);
   const aside = useSetAside({ next, stopKey: stop.key });
@@ -127,11 +145,6 @@ export function UpNext({
       aside={aside}
       generationId={generationId}
       lesson={lesson}
-      line={{
-        label: progressText(next.block.stops),
-        onward: next.following !== null,
-        stops: getSetLine({ next, stopKey: stop.key }),
-      }}
       menu={<StopSkipMenu onSkip={actions.skip} stop={stop} title={title(stop)} />}
       notWritten={notWritten}
       writing={writing}
@@ -141,14 +154,16 @@ export function UpNext({
           stop.paper?.canDefer && actions.defer
             ? actions.defer.bind(null, stop.paper.day)
             : undefined,
+        facts: stopFacts(stop),
         id: stop.key,
         kind: getStopKind(stop),
         lessonId: stop.lessonId,
-        line: (isReview ? newToReviews : null) ?? stopLine(stop),
+        line: isReview ? newToReviews : stop.summary,
         minutes: stop.minutes,
+        skip: stop.canSkip && actions.skip ? actions.skip.bind(null, stop) : undefined,
         start: () => start(stop),
         started: stop.status === "active",
-        title: title(stop),
+        title: getShownTitle({ next, stop, title: title(stop) }),
       }}
     />
   );

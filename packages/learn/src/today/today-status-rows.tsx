@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@zoonk/ui/lib/utils";
 import { LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { EnterLink } from "../_components/enter-button";
@@ -8,12 +9,16 @@ import { AllowanceCells } from "../_components/limit-row";
 import { useComesBackDay, useLimitLabels } from "../_components/limit-row-words";
 import { ListGroup, ListRowIcon } from "../_components/list-group";
 import { SheetRow } from "../_components/sheet-row";
-import { WeekDaysRow } from "../_components/week-days-row";
+import { WeekDaysRow, WeekDaysSection } from "../_components/week-days-row";
 import { useLearnRoutes } from "../learn-context";
 import { MissionsRow } from "../missions/missions-row";
+import { MissionsSection } from "../missions/missions-section";
 import { getLessonAllowance } from "./today-cap";
 import { useTodayScreen } from "./today-context";
 import { TodayWeekSheet } from "./today-week-sheet";
+
+const STATUS_LIST_CLASS =
+  "empty:hidden [[data-slot=today-notice]:has([data-slot=suggestion-row])+&]:border-t";
 
 function useLessonsLeftWords() {
   const t = useExtracted();
@@ -65,25 +70,34 @@ function TodayLimitRow() {
 }
 
 /**
- * Where the learner stands, as rows: the limit on free lessons, the missions, the week. Today's
- * notice leads them, and joins their list when it's a row.
+ * Where the learner stands: the limit on free lessons, the missions, the week. Rows that open a
+ * sheet while the page is one column; beside the page, the missions and the week are drawn in full.
+ * Today's notice leads them, and joins their list when it's a row.
  */
 export function TodayStatusRows({ notice }: { notice: React.ReactNode }) {
   const { actions, buddy, today } = useTodayScreen();
+  const { days, today: localDate } = today.week;
+  const missions = { buddy, links: actions.missionLinks, missions: today.missions };
 
   return (
-    <div className="flex flex-col gap-7 has-data-[slot=suggestion-row]:gap-0">
+    <div className="flex flex-col gap-7 has-data-[slot=suggestion-row]:gap-0 min-[72rem]:gap-9 min-[72rem]:has-data-[slot=suggestion-row]:gap-9">
       {notice}
-      <ListGroup
-        className="empty:hidden [[data-slot=today-notice]:has([data-slot=suggestion-row])+&]:border-t"
-        data-slot="today-status"
-      >
+      <ListGroup className={cn(STATUS_LIST_CLASS, "min-[72rem]:hidden")} data-slot="today-status">
         <TodayLimitRow />
-        <MissionsRow buddy={buddy} links={actions.missionLinks} missions={today.missions} />
-        <WeekDaysRow days={today.week.days} today={today.week.today}>
+        <MissionsRow {...missions} />
+        <WeekDaysRow days={days} today={localDate}>
           <TodayWeekSheet />
         </WeekDaysRow>
       </ListGroup>
+      <div className="flex flex-col gap-9 max-[72rem]:hidden" data-slot="today-status-full">
+        <ListGroup className="empty:hidden">
+          <TodayLimitRow />
+        </ListGroup>
+        <MissionsSection {...missions} />
+        <WeekDaysSection days={days} today={localDate}>
+          <TodayWeekSheet />
+        </WeekDaysSection>
+      </div>
     </div>
   );
 }

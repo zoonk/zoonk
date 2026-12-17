@@ -34,7 +34,7 @@ const DUEL_LOST: DuelShowdownFacts = {
   brainPower: 0,
   correct: 3,
   outcome: "lost",
-  rematch: { href: "/kit", title: "Rematch" },
+  rematch: { href: "/kit", later: "/kit", title: "Rematch" },
 };
 
 export function getStoryShots(arrives: boolean): Record<string, StageShot> {

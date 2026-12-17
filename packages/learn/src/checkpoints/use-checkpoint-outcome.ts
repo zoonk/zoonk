@@ -30,11 +30,11 @@ export function useRematch(): DuelRematch | null {
   const { checkpoint, hrefs } = useCheckpointScreen();
 
   if (checkpoint.retry === "passed") {
-    return { href: null, title: t("You won the rematch") };
+    return { href: null, later: hrefs.continue, title: t("You won the rematch") };
   }
 
   return checkpoint.planItemId && checkpoint.kind !== "weekly"
-    ? { href: hrefs.challenge(checkpoint.planItemId), title: t("Rematch") }
+    ? { href: hrefs.challenge(checkpoint.planItemId), later: hrefs.continue, title: t("Rematch") }
     : null;
 }
 

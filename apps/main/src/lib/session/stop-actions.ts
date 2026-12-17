@@ -28,6 +28,7 @@ import { z } from "zod";
 
 const ACCEPTED = 202;
 const EXAM_CHOICE_REQUIRED = "EXAM_CHOICE_REQUIRED";
+const QUESTIONS_NEEDED = "QUESTIONS_NEEDED";
 
 const goalIdSchema = z.object({ goalId: uuidSchema() });
 
@@ -43,7 +44,7 @@ export type StopStartOutcome =
   | { limit: LessonLimit; status: "refused" }
   | { next: GoalNext; opening: StudyBlockOpening; status: "started" }
   | { next: GoalNext; status: "changed" }
-  | { status: "failed" | "needsChoice" | "plusRequired" | "setAside" };
+  | { status: "failed" | "needsChoice" | "plusRequired" | "questionsNeeded" | "setAside" };
 
 type Response = Awaited<ReturnType<typeof postAsLearner>>;
 
@@ -60,6 +61,10 @@ function readRefusal({ json, status }: Response): StopStartOutcome {
 
   if (code === EXAM_CHOICE_REQUIRED) {
     return { status: "needsChoice" };
+  }
+
+  if (code === QUESTIONS_NEEDED) {
+    return { status: "questionsNeeded" };
   }
 
   const limit = status === null ? null : readRefusedLimit({ body: json, status });

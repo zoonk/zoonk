@@ -25,6 +25,7 @@ import { TodayHeading } from "./today-heading";
 import { TODAY_ASIDE_CLASS, TODAY_MAIN_CLASS } from "./today-layout";
 import { TodayNextWait } from "./today-next-wait";
 import { TodayNotice } from "./today-notice";
+import { TodayPathStage } from "./today-path-stage";
 import { TodayPractice } from "./today-practice";
 import { TodaySet } from "./today-set";
 import { TodayStatusRows } from "./today-status-rows";
@@ -107,6 +108,9 @@ function TodayMain() {
   return (
     <section aria-label={t("Your next lessons")} className={TODAY_MAIN_CLASS}>
       <TodayHeading />
+      {next.stage && next.stage.lessonsTotal > 0 && (
+        <TodayPathStage className="mt-7" next={next} stage={next.stage} />
+      )}
       {next.status === "study" ? (
         <TodaySet className="mt-7" next={next} />
       ) : (

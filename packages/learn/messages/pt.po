@@ -691,6 +691,7 @@ msgstr "No seu plano"
 #: src/session/failed-moment.tsx
 #: src/session/next-stop-bar.tsx
 #: src/speech/speech-parts.tsx
+#: src/today/today-action.tsx
 #: src/topic-outline/far-topic-sheet.tsx
 #: src/writing/writing-start.tsx
 msgctxt "FazwRl"
@@ -977,6 +978,12 @@ msgctxt "ZzIKNp"
 msgid "Questions per subject in the latest exam, as counted by <link>{publisher}</link>."
 msgstr "Questões por matéria na prova mais recente, segundo a contagem de <link>{publisher}</link>."
 
+#. Read aloud after a lesson's title: the learner studied it before, and it's offered to study again.
+#: src/_components/returning-row.tsx
+msgctxt "SS1caN"
+msgid ", to study again"
+msgstr ""
+
 #: src/_components/save-error.tsx
 #: src/feedback/feedback-form-dialog.tsx
 #: src/feedback/report-problem-item.tsx
@@ -1004,12 +1011,6 @@ msgstr "Ainda não salvas"
 msgctxt "Ia5dVP"
 msgid "That didn’t save. Try again."
 msgstr "Não deu para salvar. Tente de novo."
-
-#. [session-progress] Read aloud for a meter or a line of study steps: how many of them are done, such as “1 of 4 done”.
-#: src/_components/set-meter.tsx
-msgctxt "m9CrfE"
-msgid "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}"
-msgstr "{done, plural, =0 {# de {total, number} concluídos} one {# de {total, number} concluído} other {# de {total, number} concluídos}}"
 
 #: src/_components/sheet-header.tsx
 #: src/_components/suggestion.tsx
@@ -1133,6 +1134,7 @@ msgstr "Voltar"
 #: src/onboarding/steps/step-form.tsx
 #: src/plan/plan-bases-choices.tsx
 #: src/session/story/result-story.tsx
+#: src/session/study-block-skip-menu.tsx
 #: src/today/today-action.tsx
 msgctxt "_4tOwT"
 msgid "Skip"
@@ -1228,11 +1230,6 @@ msgid ", skipped"
 msgstr ", pulado"
 
 #: src/_components/stop-row.tsx
-msgctxt "3ojf5v"
-msgid ", locked until more free lessons come back"
-msgstr ", bloqueado até as aulas grátis voltarem"
-
-#: src/_components/stop-row.tsx
 msgctxt "PFPoFb"
 msgid ", counts toward a mission"
 msgstr ", conta para uma missão"
@@ -1251,6 +1248,7 @@ msgstr "Depois: {title}"
 
 #: src/_components/stop-row.tsx
 #: src/questions/test-out-aside.tsx
+#: src/session/story/story-stage-won.tsx
 #: src/syllabus/subject-aside.tsx
 #: src/topic-outline/use-far-topic-line.ts
 msgctxt "n7xPkB"
@@ -1371,6 +1369,36 @@ msgctxt "BwID7H"
 msgid "{entry}, matched with {other}"
 msgstr "{entry}, em par com {other}"
 
+#. Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: its number and how many of its lessons are done.
+#: src/_components/use-path-stage-text.ts
+msgctxt "OuUTML"
+msgid "{total, plural, one {Stage {number, number}, {done, number} of # lesson} other {Stage {number, number}, {done, number} of # lessons}}"
+msgstr ""
+
+#. After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan.
+#: src/_components/use-path-stage-text.ts
+msgctxt "rzJH1j"
+msgid "{count, plural, one {# lesson to the Trickster} other {# lessons to the Trickster}}"
+msgstr ""
+
+#. After a finished lesson: how many lessons are left before the voice call that ends this part of the plan.
+#: src/_components/use-path-stage-text.ts
+msgctxt "f2412s"
+msgid "{count, plural, one {# lesson to the call} other {# lessons to the call}}"
+msgstr ""
+
+#. After a finished lesson: how many lessons are left in this part of the plan.
+#: src/_components/use-path-stage-text.ts
+msgctxt "FvhRwo"
+msgid "{count, plural, one {# lesson left} other {# lessons left}}"
+msgstr ""
+
+#. [session-progress] Read aloud for a line of study steps: how many of them are done, such as “1 of 4 done”.
+#: src/_components/use-set-progress-text.ts
+msgctxt "m9CrfE"
+msgid "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}"
+msgstr "{done, plural, =0 {# de {total, number} concluídos} one {# de {total, number} concluído} other {# de {total, number} concluídos}}"
+
 #. [answer-verdict] Verdict on an answer that is almost right.
 #: src/_components/verdict-bar.tsx
 msgctxt "answerAlmostThere"
@@ -1472,6 +1500,11 @@ msgctxt "VDHoAZ"
 msgid "{count, plural, one {# day this week} other {# days this week}}"
 msgstr "{count, plural, one {# dia nesta semana} other {# dias nesta semana}}"
 
+#: src/_components/week-days-row.tsx
+msgctxt "xcWsw2"
+msgid "{count, plural, one {# day} other {# days}}"
+msgstr ""
+
 #: src/_components/week-row.tsx
 msgctxt "PEfhwo"
 msgid "{day}: {status}"
@@ -1509,9 +1542,11 @@ msgid "Zoom in"
 msgstr "Ampliar"
 
 #. Beside “Missions”: how many of today's missions are done, such as “1 of 3”.
+#. Beside “Stage 4”: how many of its lessons the learner has done, such as “5 of 12”.
 #: src/_utils/count-of.ts
 #: src/journey/preparation/use-preparation-parts.ts
 #: src/missions/missions-row.tsx
+#: src/today/today-path-stage.tsx
 msgctxt "dVwB3J"
 msgid "{done, number} of {total, number}"
 msgstr "{done, number} de {total, number}"
@@ -2900,7 +2935,6 @@ msgid "{count, plural, =0 {No questions left} one {# question left} other {# que
 msgstr "{count, plural, =0 {Nenhuma pergunta restante} one {# pergunta restante} other {# perguntas restantes}}"
 
 #: src/checkpoints/duel-aside.tsx
-#: src/checkpoints/duel-showdown.tsx
 msgctxt "qqqXC2"
 msgid "{count, plural, one {# right to win} other {# right to win}}"
 msgstr "{count, plural, one {# acerto para vencer} other {# acertos para vencer}}"
@@ -2923,17 +2957,22 @@ msgctxt "qUJTsT"
 msgid "Blocked"
 msgstr "Bloqueado"
 
-#. The title after a quiz duel the learner didn't win: what they got right, said as something earned.
 #: src/checkpoints/duel-showdown.tsx
-msgctxt "KM8RgK"
-msgid "{count, plural, one {# right answer} other {# right answers}}"
-msgstr "{count, plural, one {# resposta certa} many {# respostas certas} other {# respostas certas}}"
+msgctxt "Q9A7TT"
+msgid "The Trickster won this one"
+msgstr ""
 
+#. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 #: src/checkpoints/duel-showdown.tsx
-#: src/language/conversation/call-stars-step.tsx
-msgctxt "1VpodI"
-msgid "Not this time"
-msgstr "Não foi dessa vez"
+msgctxt "G-9kWR"
+msgid "{count, plural, one {right} other {right}}"
+msgstr ""
+
+#. Under a number, beside how many the learner got right: how many right answers win the quiz duel, such as “5” over “to win”.
+#: src/checkpoints/duel-showdown.tsx
+msgctxt "FyLryS"
+msgid "to win"
+msgstr ""
 
 #: src/checkpoints/trickster-shield.tsx
 msgctxt "tricksterShield.3pwNz8"
@@ -4588,6 +4627,7 @@ msgstr "Criando a aula"
 
 #: src/generation/lesson-generation-copy.ts
 #: src/generation/use-generation-copy.ts
+#: src/session/next-stop-steps.tsx
 msgctxt "VLjmPG"
 msgid "Writing your challenge"
 msgstr "Criando seu desafio"
@@ -5771,6 +5811,11 @@ msgstr "Conquistada"
 msgctxt "JHhDJd"
 msgid "Not earned"
 msgstr "Não conquistada"
+
+#: src/language/conversation/call-stars-step.tsx
+msgctxt "1VpodI"
+msgid "Not this time"
+msgstr "Não foi dessa vez"
 
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "3ekog5"
@@ -7753,6 +7798,7 @@ msgid "{done, number} of {total, number} missions done"
 msgstr "{done, number} de {total, number} missões concluídas"
 
 #: src/missions/missions-row.tsx
+#: src/missions/missions-section.tsx
 msgctxt "6Fd8_d"
 msgid "Missions"
 msgstr "Missões"
@@ -9794,6 +9840,7 @@ msgid "Let’s start with your lessons"
 msgstr "Vamos começar com suas aulas"
 
 #: src/onboarding/steps/placement-waiting.tsx
+#: src/session/next-stop-steps.tsx
 msgctxt "hzXWla"
 msgid "Your test is ready"
 msgstr "Seu teste está pronto"
@@ -11956,6 +12003,21 @@ msgid "Move after the next set of lessons"
 msgstr "Mover para depois do próximo bloco de aulas"
 
 #: src/session/next-stop-steps.tsx
+msgctxt "48X-PR"
+msgid "Writing your practice"
+msgstr ""
+
+#: src/session/next-stop-steps.tsx
+msgctxt "mT4qbr"
+msgid "Your practice is ready"
+msgstr ""
+
+#: src/session/next-stop-steps.tsx
+msgctxt "c8Gg2P"
+msgid "Writing your test"
+msgstr ""
+
+#: src/session/next-stop-steps.tsx
 #: src/wait/lesson-wait-status.tsx
 msgctxt "KPgx8T"
 msgid "Your challenge is ready"
@@ -11981,6 +12043,11 @@ msgstr "Sua questão está pronta"
 msgctxt "x0ieQd"
 msgid "We couldn’t get this lesson ready"
 msgstr "A gente não conseguiu preparar esta aula"
+
+#: src/session/next-stop-words.tsx
+msgctxt "PtCXOS"
+msgid "We couldn’t get this ready"
+msgstr ""
 
 #: src/session/next-stop-words.tsx
 msgctxt "z-nS8k"
@@ -12104,6 +12171,12 @@ msgstr "No máximo 10 perguntas, mesmo depois de alguns dias sem estudar."
 msgctxt "vYXN85"
 msgid "Always short"
 msgstr "Sempre curtas"
+
+#. Button beside “Rematch” after a quiz duel the learner didn't win: puts the rematch off and goes on.
+#: src/session/story/story-bar.tsx
+msgctxt "uQDRsY"
+msgid "Later"
+msgstr ""
 
 #: src/session/story/story-certificate.tsx
 msgctxt "e63c09"
@@ -12923,11 +12996,6 @@ msgstr "{count, plural, one {# aula sobre o que você já sabe} other {# aulas s
 msgctxt "jrDQIZ"
 msgid "{total, plural, one {{done, number} of # lesson} other {{done, number} of # lessons}}"
 msgstr "{total, plural, =0 {{done, number} de # aulas} one {{done, number} de # aula} other {{done, number} de # aulas}}"
-
-#: src/today/today-action.tsx
-msgctxt "A-KOLP"
-msgid "View test"
-msgstr "Ver simulado"
 
 #. Button that asks for the next lessons to be made ready.
 #: src/today/today-action.tsx

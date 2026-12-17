@@ -11,13 +11,21 @@ const SEGMENT_STATE_CLASS: Record<DaySegmentState, string> = {
   done: "bg-success",
 };
 
-/** `share` is 0 to 1. Server components draw it too (the public pages' example). */
+/** The track of a step ahead, dark enough to count the steps left. */
+export const AHEAD_STEP_CLASS = "bg-foreground/20 contrast-more:bg-foreground/50";
+
+/**
+ * `share` is 0 to 1, and `arrives` fills it in once. Server components draw it too (the public
+ * pages' example).
+ */
 export function DaySegment({
+  arrives = false,
   className,
   share = 0,
   state,
   weight = 1,
 }: {
+  arrives?: boolean;
   className?: string;
   share?: number;
   state: DaySegmentState;
@@ -31,7 +39,10 @@ export function DaySegment({
     >
       {share > 0 && (
         <span
-          className="bg-success absolute inset-y-0 left-0"
+          className={cn(
+            "bg-success absolute inset-y-0 inset-s-0",
+            arrives && "animate-fill origin-left rtl:origin-right",
+          )}
           style={{ width: `${share * PERCENT}%` }}
         />
       )}
@@ -68,9 +79,7 @@ export function DayMeter({
     >
       {parts.map((part) => (
         <DaySegment
-          className={
-            part.state === "ahead" ? "bg-foreground/20 contrast-more:bg-foreground/50" : undefined
-          }
+          className={part.state === "ahead" ? AHEAD_STEP_CLASS : undefined}
           key={part.id}
           share={part.share}
           state={part.state}

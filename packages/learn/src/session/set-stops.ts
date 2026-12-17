@@ -1,7 +1,6 @@
 import { type GoalNext, type GoalStop, type StopKind } from "@zoonk/core/stops/goal-next-contract";
 import { type LearnKind } from "../_components/kind-tile";
 import { type LineStop } from "../_components/stops-line";
-import { type DayMeterPart } from "../today/day-segments";
 
 /** What's next in a goal while it has a block to study. */
 export type GoalNextStudy = Extract<GoalNext, { status: "study" }>;
@@ -21,20 +20,6 @@ export function getStopKind({ kind }: Pick<GoalStop, "kind">): LearnKind {
   return KIND_BY_STOP[kind];
 }
 
-type SetPlace = Pick<GoalNextStudy, "block" | "nextKey">;
-
-function isOpen({ status }: GoalStop): boolean {
-  return status === "active" || status === "todo";
-}
-
-/** The block's own place: while the day's review comes next, the stop that follows it. */
-function getPlaceKey({ block, nextKey }: SetPlace): string | null {
-  const next = block.stops.find((stop) => stop.key === nextKey);
-  const open = block.stops.filter(isOpen);
-  const lesson = open.find((stop) => stop.kind === "lesson" && !stop.hold);
-  return (next ?? lesson ?? open[0])?.key ?? null;
-}
-
 type StopStatus = Pick<GoalStop, "status">;
 
 function isCounted({ status }: StopStatus): boolean {
@@ -51,36 +36,23 @@ export function countSetStops(stops: readonly StopStatus[]): { done: number; tot
   return { done: counted.filter((stop) => isDone(stop)).length, total: counted.length };
 }
 
-export function getSetMeterParts(next: SetPlace): DayMeterPart[] {
-  const placeKey = getPlaceKey(next);
-
-  return next.block.stops
-    .filter((stop) => isCounted(stop))
-    .map((stop): DayMeterPart => {
-      if (isDone(stop)) {
-        return { id: stop.key, state: "done" };
-      }
-
-      return stop.key === placeKey
-        ? { id: stop.key, share: stop.answeredShare, state: "current" }
-        : { id: stop.key, state: "ahead" };
-    });
-}
-
 type SetRows = Pick<GoalNextStudy, "block" | "returning" | "review">;
 
-/** The block's stops with the day's review where it comes, then the lesson that came back. */
-export function getSetRows({ block, returning, review }: SetRows): GoalStop[] {
+/** The block's stops with the day's review where it comes. A lesson that came back is offered beside them. */
+export function getSetRows({ block, review }: Pick<SetRows, "block" | "review">): GoalStop[] {
   const after = block.stops.findIndex((stop) => stop.key === review?.afterKey);
-  const stops = review ? block.stops.toSpliced(after + 1, 0, review) : block.stops;
-  return returning ? [...stops, returning] : stops;
+  return review ? block.stops.toSpliced(after + 1, 0, review) : block.stops;
+}
+
+function listSetStops(next: SetRows): GoalStop[] {
+  return next.returning ? [next.returning, ...getSetRows(next)] : getSetRows(next);
 }
 
 /** Every stop the learner can take now: a finished goal keeps a lesson to redo and fights to win. */
 export function getNextStops(next: GoalNext): GoalStop[] {
   switch (next.status) {
     case "study":
-      return getSetRows(next);
+      return listSetStops(next);
     case "finished":
       return [...(next.returning ? [next.returning] : []), ...next.fights];
     case "preparing":
@@ -92,7 +64,11 @@ export function getNextStops(next: GoalNext): GoalStop[] {
 
 /** One of the block's stops, the day's review or the lesson that came back. */
 export function findSetStop(next: SetRows, matches: (stop: GoalStop) => boolean): GoalStop | null {
-  return getSetRows(next).find((stop) => matches(stop)) ?? null;
+  return listSetStops(next).find((stop) => matches(stop)) ?? null;
+}
+
+function isOpen({ status }: GoalStop): boolean {
+  return status === "active" || status === "todo";
 }
 
 /** A skipped stop is still the learner's to take. */
@@ -116,7 +92,7 @@ export function getSetLine({
 }): LineStop[] {
   const inBlock = new Set(next.block.stops.map((stop) => stop.key));
 
-  return getSetRows(next)
+  return listSetStops(next)
     .filter((stop) => stop.key === stopKey || inBlock.has(stop.key))
     .map((stop) => ({
       kind: getStopKind(stop),

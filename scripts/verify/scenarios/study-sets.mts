@@ -16,7 +16,7 @@ const FINISH_LESSON: Step[] = [
   { click: "Start" },
   { wait: "A cloud, not a little ball" },
   { click: "Continue" },
-  { wait: "Lesson complete" },
+  { wait: "Stage 1" },
 ];
 
 export const STUDY_SET_SCENARIOS: Scenario[] = [
@@ -56,7 +56,10 @@ export const STUDY_SET_SCENARIOS: Scenario[] = [
   },
   {
     anchors: [PINNED_ACTION],
-    evidence: [`${CURRENT_STOP} :text-is("Review")`, "[data-slot=today-set] [data-slot=day-meter]"],
+    evidence: [
+      `${CURRENT_STOP} :text-is("Review")`,
+      "[data-slot=today-path-stage] [data-slot=path-stage-bar]",
+    ],
     id: "today.review",
     prerequisites: { persona: { flags: ["--locale", "en"], name: "pedro" } },
     proof: "Start",
@@ -70,7 +73,7 @@ export const STUDY_SET_SCENARIOS: Scenario[] = [
     evidence: [
       '[data-slot=bottom-bar] :text-is("Skip")',
       `${CURRENT_STOP} :text-is("The real paper")`,
-      "[data-slot=today-set]:not(:has([data-slot=day-meter])) [data-slot=following-set]",
+      "[data-slot=today-set]:not(:has([data-slot=following-set]))",
     ],
     id: "today.mock",
     prerequisites: { persona: { flags: ["--locale", "en"], name: "ana" }, state: "mock-ready" },

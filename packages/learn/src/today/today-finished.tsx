@@ -13,21 +13,16 @@ import { TodayStatusLine, TodayStatusSentence } from "./today-status-line";
 
 type FinishedNext = Extract<GoalNext, { status: "finished" }>;
 
-/** A lesson the learner asked to go over again, then the fights still to win. */
+/** A lesson the learner asked to go over again, then the fights still to win, each free to start. */
 function StopsLeft({ next }: { next: FinishedNext }) {
   const { actions } = useTodayScreen();
-  const stops = getNextStops(next);
+  const stops = getNextStops(next).map((stop) => ({ ...stop, status: "todo" as const }));
 
   return (
     stops.length > 0 && (
       <StopRows className="mt-7">
         {stops.map((stop) => (
-          <StopRow
-            key={stop.key}
-            locked={stop.hold !== null}
-            open={stop.hold ? undefined : actions.open(stop)}
-            stop={stop}
-          />
+          <StopRow key={stop.key} open={actions.open(stop)} stop={stop} />
         ))}
       </StopRows>
     )

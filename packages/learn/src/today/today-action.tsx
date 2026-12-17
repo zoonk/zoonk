@@ -18,12 +18,8 @@ import { TodayBar } from "./today-bar";
 import { useTodayScreen } from "./today-context";
 import { TodayExamOver } from "./today-exam-over";
 
-function useStartLabel({ kind, status }: GoalStop): string {
+function useStartLabel({ status }: GoalStop): string {
   const t = useExtracted();
-
-  if (kind === "mock" && status === "todo") {
-    return t("View test");
-  }
 
   return status === "active"
     ? t("Continue")
@@ -52,7 +48,10 @@ function SkipButton({ disabled, skip }: { disabled: boolean; skip: SessionAction
 
 type SessionAction = ReturnType<typeof useSessionAction>;
 
-/** The next stop's bar: one press starts it or goes on with it, and a long task can be skipped here. */
+/**
+ * The next stop's bar: one press starts it or goes on with it. A long task can be skipped here, and
+ * so can any stop that wouldn't start, so nothing holds the learner up.
+ */
 function StartStop({ stop }: { stop: GoalStop }) {
   const t = useExtracted();
   const { actions } = useTodayScreen();
@@ -81,7 +80,9 @@ function StartStop({ stop }: { stop: GoalStop }) {
 
   return (
     <TodayBar note={note}>
-      {stop.canSkip && isLongStop(stop) && <SkipButton disabled={start.isPending} skip={skip} />}
+      {stop.canSkip && (isLongStop(stop) || start.failed) && (
+        <SkipButton disabled={start.isPending} skip={skip} />
+      )}
 
       {"href" in open ? (
         <EnterLink
@@ -101,7 +102,7 @@ function StartStop({ stop }: { stop: GoalStop }) {
           onClick={start.run}
           ref={focus}
         >
-          {label}
+          {start.failed ? t("Try again") : label}
         </EnterButton>
       )}
     </TodayBar>

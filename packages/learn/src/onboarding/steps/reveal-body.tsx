@@ -7,10 +7,10 @@ import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useId, useRef, useState, useTransition } from "react";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../../_components/page";
-import { useSetProgressText } from "../../_components/set-meter";
 import { StepOpenFailed } from "../../_components/step-open-failed";
 import { StopRow, StopRows } from "../../_components/stop-row";
 import { type LineStop, StopsLine } from "../../_components/stops-line";
+import { useSetProgressText } from "../../_components/use-set-progress-text";
 import { type GoalNextStudy, getSetLine } from "../../session/set-stops";
 import { type OpenStop, type RevealedPlan } from "../onboarding-actions";
 import {

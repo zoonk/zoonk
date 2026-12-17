@@ -4,10 +4,8 @@ import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { Trickster } from "@zoonk/ui/components/trickster";
 import { cn } from "@zoonk/ui/lib/utils";
-import { safeAsync } from "@zoonk/utils/error";
-import { ListChecksIcon, Loader2Icon, LockIcon } from "lucide-react";
+import { ListChecksIcon, Loader2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
 import { useFormatDuration } from "../_utils/time-format";
 import { useStopFocus } from "../_utils/use-stop-focus";
 import { LearnLink } from "../learn-link";
@@ -18,6 +16,7 @@ import { DoneMark, SkippedMark, StatusMark } from "./status-mark";
 import { StepOpenFailed } from "./step-open-failed";
 import { isLongStop, useQuestionCount, useStopLine, useStopTitle } from "./stop-copy";
 import { TITLE_ROW_CLASS } from "./title-row";
+import { useStopStart } from "./use-stop-start";
 
 /** 44px inside the hairline under it, where the row's press area ends. */
 const ROW_CLASS = cn(
@@ -86,8 +85,8 @@ function StopMark({ className, stop }: { className?: string; stop: GoalStop }) {
 function useStatusText() {
   const t = useExtracted();
 
-  return ({ locked, stop }: { locked: boolean; stop: GoalStop }): string => {
-    switch (stop.status) {
+  return ({ status }: GoalStop): string => {
+    switch (status) {
       case "done":
         return t(", done");
       case "known":
@@ -101,9 +100,9 @@ function useStatusText() {
       case "active":
       case "later":
       case "todo":
-        return locked ? t(", locked until more free lessons come back") : "";
+        return "";
       default:
-        return stop.status satisfies never;
+        return status satisfies never;
     }
   };
 }
@@ -115,17 +114,7 @@ type OpenButtonProps = {
 };
 
 function OpenButton({ children, ref, start }: OpenButtonProps) {
-  const [pending, startTransition] = useTransition();
-  const [failed, setFailed] = useState(false);
-
-  const open = () => {
-    setFailed(false);
-
-    startTransition(async () => {
-      const { data: opened } = await safeAsync(start);
-      setFailed(!opened);
-    });
-  };
+  const { failed, open, pending } = useStopStart(start);
 
   return (
     <span className="flex min-w-0 flex-col">
@@ -166,25 +155,16 @@ function Open({ children, open }: { children: React.ReactNode; open: StopOpen })
   );
 }
 
-/** A long task's minutes, which a press on the row turns into its spinner; a lock where it can't start. */
-function StopValue({ locked, stop }: { locked: boolean; stop: GoalStop }) {
+/** A long task's minutes, which a press on the row turns into its spinner. */
+function StopValue({ stop }: { stop: GoalStop }) {
   const formatDuration = useFormatDuration();
-  const valueClass = cn(VALUE_CLASS, "h-5");
 
   if (isOver(stop)) {
     return null;
   }
 
-  if (locked) {
-    return (
-      <span className={valueClass}>
-        <LockIcon aria-hidden="true" className="size-4" data-slot="stop-lock" />
-      </span>
-    );
-  }
-
   return (
-    <span className={cn(valueClass, "relative", !stop.minutes && `w-3.5 ${BUSY_ONLY_CLASS}`)}>
+    <span className={cn(VALUE_CLASS, "relative h-5", !stop.minutes && `w-3.5 ${BUSY_ONLY_CLASS}`)}>
       {stop.minutes && (
         <span className="group-has-[[data-slot=stop-open][aria-busy=true]]/stop:invisible">
           {formatDuration(stop.minutes)}
@@ -198,9 +178,9 @@ function StopValue({ locked, stop }: { locked: boolean; stop: GoalStop }) {
   );
 }
 
-type StopDisplay = { isTile: boolean; locked: boolean; mission: boolean; stop: GoalStop };
+type StopDisplay = { isTile: boolean; mission: boolean; stop: GoalStop };
 
-function StopName({ isTile, locked, mission, stop }: StopDisplay) {
+function StopName({ isTile, mission, stop }: StopDisplay) {
   const t = useExtracted();
   const title = useStopTitle();
   const statusText = useStatusText();
@@ -210,11 +190,11 @@ function StopName({ isTile, locked, mission, stop }: StopDisplay) {
       className={cn(
         "text-sm leading-5 text-balance",
         isTile ? "font-semibold" : "font-medium",
-        (isOver(stop) || locked) && "text-muted-foreground",
+        isOver(stop) && "text-muted-foreground",
       )}
     >
       {title(stop)}
-      <span className="sr-only">{statusText({ locked, stop })}</span>
+      <span className="sr-only">{statusText(stop)}</span>
       {mission && <span className="sr-only">{t(", counts toward a mission")}</span>}
     </span>
   );
@@ -261,8 +241,6 @@ function TileDetail({ stop }: { stop: GoalStop }) {
 }
 
 type StopLineProps = {
-  /** A lesson past the free ones. */
-  locked?: boolean;
   mission?: boolean;
   /** Left out, the row can't be pressed. */
   open?: StopOpen;
@@ -272,13 +250,12 @@ type StopLineProps = {
 /** On the tile, whose title can wrap over its line, everything sits on the title's first line. */
 function StopLine({
   isTile,
-  locked = false,
   mission: countsTowardMission = false,
   open,
   stop,
 }: StopLineProps & { isTile: boolean }) {
   const mission = countsTowardMission && !isOver(stop);
-  const name = <StopName isTile={isTile} locked={locked} mission={mission} stop={stop} />;
+  const name = <StopName isTile={isTile} mission={mission} stop={stop} />;
 
   return (
     <>
@@ -289,7 +266,7 @@ function StopLine({
         {open ? <Open open={open}>{name}</Open> : name}
         <span className={mission ? "flex h-5 items-center gap-1.5" : "contents"}>
           {mission && <ListChecksIcon aria-hidden="true" className="text-brain size-3.5" />}
-          <StopValue locked={locked} stop={stop} />
+          <StopValue stop={stop} />
         </span>
       </span>
     </>

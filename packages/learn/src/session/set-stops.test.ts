@@ -1,13 +1,7 @@
 import fixtures from "@zoonk/core/fixtures/goal-next.json";
 import { goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
 import { describe, expect, it } from "vitest";
-import {
-  type GoalNextStudy,
-  countSetStops,
-  getSetLine,
-  getSetMeterParts,
-  getSetRows,
-} from "./set-stops";
+import { type GoalNextStudy, countSetStops, getSetLine, getSetRows } from "./set-stops";
 
 function read(name: keyof typeof fixtures): GoalNextStudy {
   const next = goalNextSchema.parse(fixtures[name]);
@@ -37,48 +31,10 @@ function drawLine(next: GoalNextStudy) {
   return getSetLine({ next }).map(({ kind, state }) => [kind, state]);
 }
 
-describe(getSetMeterParts, () => {
-  it("fills the stop under way as far as it's answered, and a known lesson whole", () => {
-    expect(
-      getSetMeterParts(read("lesson-under-way")).map(({ share, state }) => [state, share]),
-    ).toStrictEqual([
-      ["done", undefined],
-      ["done", undefined],
-      ["current", 0.5],
-      ["ahead", undefined],
-    ]);
-  });
-
-  it("keeps the block's place while the day's review comes next, and gives the review no part", () => {
-    expect(getSetMeterParts(read("review-next")).map(({ state }) => state)).toStrictEqual([
-      "done",
-      "done",
-      "current",
-      "ahead",
-    ]);
-  });
-
-  it("points past a held lesson to the one a learner can continue after Review", () => {
-    const next = read("lesson-held");
-    const review = read("review-next");
-    const [started, ...held] = next.block.stops;
-
-    if (!started) {
-      throw new Error("Expected a lesson already started");
-    }
-
-    const parts = getSetMeterParts({
-      block: { ...next.block, stops: [...held, started] },
-      nextKey: review.nextKey,
-    });
-
-    expect(parts.find((part) => part.state === "current")?.id).toBe(started.key);
-  });
-
-  it("leaves a skipped stop out of the meter and its count", () => {
+describe(countSetStops, () => {
+  it("leaves a skipped stop out of the count", () => {
     const next = withSkippedLast(read("review-next"));
 
-    expect(getSetMeterParts(next)).toHaveLength(3);
     expect(countSetStops(next.block.stops)).toStrictEqual({ done: 2, total: 3 });
   });
 });

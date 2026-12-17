@@ -88,8 +88,6 @@ export const KIT_PIECES = [
       { id: "last", label: "Last stop" },
       { id: "first", label: "First stop" },
       { id: "waiting", label: "Waiting" },
-      { id: "failed", label: "Failed" },
-      { id: "locked", label: "Locked" },
       { id: "marks", label: "Known and skipped" },
       { id: "onward", label: "A plan's first block" },
       { id: "many", label: "Many stops" },
@@ -169,7 +167,7 @@ export const KIT_PIECES = [
     title: "The bar's second choice",
   },
   {
-    file: "packages/learn/src/_components/set-meter.tsx",
+    file: "packages/learn/src/_components/path-stage-bar.tsx",
     id: "set",
     states: [
       { id: "mid", label: "Mid-block" },
@@ -178,15 +176,14 @@ export const KIT_PIECES = [
       { id: "active", label: "Under way" },
       { id: "writing", label: "Being written" },
       { id: "skipped", label: "One skipped" },
-      { id: "capped", label: "Free lessons used" },
       { id: "mock", label: "A mock next" },
       { id: "test", label: "A test next" },
       { id: "call", label: "Ends in a call" },
       { id: "returning", label: "A lesson came back" },
     ],
     summary:
-      "The learner's next few lessons: a meter with one part per stop, the next stop as the large tile, the rest as rows with their kind and minutes, and what comes after them. Then the missions and the week as rows.",
-    title: "A block",
+      "The learner's stage of the plan (its number, its count and a bar with a part per lesson, ending in what ends it), then their next few lessons: the next stop as the large tile, the rest as rows with their kind, and what comes after them. Then the missions and the week as rows.",
+    title: "A stage and its block",
   },
   {
     file: "packages/learn/src/_components/week-days-row.tsx",

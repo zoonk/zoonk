@@ -212,7 +212,7 @@ function NextLevelBeat({ arrives, beat }: { arrives: boolean; beat: Beat<"nextLe
 export type StoryScreenFacts = {
   buddy: LearnBuddy | null;
   goalId: string | null;
-  /** When a lost duel comes back, said under its showdown. */
+  /** Where a lost duel can be fought again. */
   rematch?: DuelRematch | null;
   testedOut: boolean;
 };
@@ -252,6 +252,7 @@ export function BeatScreen({
             answered: beat.answered,
             badge: beat.badgeId !== null,
             brainPower: beat.brainPower,
+            completes: beat.completes,
             correct: beat.correct,
             outcome: beat.outcome,
             passMark: beat.passMark,
@@ -284,7 +285,7 @@ export function BeatScreen({
     case "block":
       return <SetDoneScreen arrives={arrives} beat={beat} goalId={facts.goalId} />;
     case "stageWon":
-      return <StageWonScreen arrives={arrives} beat={beat} />;
+      return <StageWonScreen arrives={arrives} beat={beat} buddy={facts.buddy} />;
     case "nextLevel":
       return <NextLevelBeat arrives={arrives} beat={beat} />;
     default:

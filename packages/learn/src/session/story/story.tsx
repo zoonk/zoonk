@@ -73,11 +73,11 @@ export function Story({
   lastSecondAction,
   link,
   live,
+  menu,
   onDone,
   openingSound = true,
   renderEnd,
   renderOpening,
-  secondAction,
   track,
 }: {
   beats: readonly StoryBeat[];
@@ -96,6 +96,8 @@ export function Story({
   /** The host's own link where the story runs outside the app's frame (a lesson). */
   link?: StoryLink;
   live: boolean;
+  /** A screen's own menu at the header's end, such as a duel's answers. */
+  menu?: (beat: StoryBeat) => React.ReactNode;
   /** The last Continue of a story with no `renderEnd`. False only for a failure to show. */
   onDone?: () => Promise<boolean>;
   /** False where the task already played Done's sound as it finished. */
@@ -104,8 +106,6 @@ export function Story({
   renderEnd?: (end: StoryEnd) => React.ReactNode;
   /** The story's first screen where a result has a page of its own, which draws its own frame. */
   renderOpening?: (opening: StoryOpening) => React.ReactNode;
-  /** A screen's own second action beside Continue, such as a duel's review of its answers. */
-  secondAction?: (beat: StoryBeat) => React.ReactNode;
   track: TrackEvent;
 }) {
   const hasOpening = Boolean(renderOpening);
@@ -178,11 +178,12 @@ export function Story({
           onBack={() => go(index - 1)}
           onAnswer={(answer) => setAnswers((given) => ({ ...given, [beat.id]: answer }))}
           onNext={() => (index < last ? go(index + 1) : done.run())}
-          secondAction={secondAction?.(beat)}
+          rematch={beat.kind === "duelOutcome" ? facts.rematch : null}
         />
       }
       dots={dots}
       exitHref={exitHref}
+      headerEnd={menu?.(beat)}
       headless={headless}
       hosted={hosted}
       link={link}

@@ -26,7 +26,7 @@ import { answerMemoryInsightAction } from "@/lib/session/study-session-actions";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { useAcceptNextLevel } from "@/lib/session/use-accept-next-level";
 import { useMissionLinks } from "@/lib/session/use-mission-links";
-import { useStopTaps } from "@/lib/session/use-stop-taps";
+import { getFightId, useStopTaps } from "@/lib/session/use-stop-taps";
 import { getSessionHref } from "@/lib/session/use-study-navigation";
 import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
@@ -112,13 +112,20 @@ function useFocusTestSuggestionActions(goalId: string) {
   };
 }
 
+/** An ask for the next lessons answers without the stage, which is the one already on screen. */
+function keepStage({ next, read }: { next: GoalNext; read: GoalNext }): GoalNext {
+  return next.status === "preparing" && !next.stage && read.status !== "finished"
+    ? { ...next, stage: read.stage }
+    : next;
+}
+
 /** What a tap's answer brought is drawn at once, until Today reads itself again. */
 function useShownNext({ read, refresh }: { read: GoalNext; refresh: () => void }) {
   const [came, setCame] = useState<{ from: GoalNext; next: GoalNext } | null>(null);
 
   const onNext = useCallback(
     (next: GoalNext) => {
-      setCame({ from: read, next });
+      setCame({ from: read, next: keepStage({ next, read }) });
       refresh();
     },
     [read, refresh],
@@ -190,7 +197,7 @@ export function TodayClient({
         return Promise.resolve(true);
       }
 
-      return taps.startStop(request);
+      return taps.startStop({ ...request, fightId: stop ? getFightId(stop) : null });
     },
   });
 

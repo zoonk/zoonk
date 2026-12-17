@@ -34,13 +34,13 @@ export function SessionStory({
   hosted = false,
   lastActions,
   lastSecondAction,
+  menu,
   moment,
   offer,
   onContinue,
   openingSound = true,
   rematch,
   renderOpening,
-  secondAction,
   testedOut = false,
 }: {
   beats: readonly StoryBeat[];
@@ -50,6 +50,7 @@ export function SessionStory({
   /** The last screen's own way on, where the host leaves by a link instead of `onContinue`. */
   lastActions?: ReactNode;
   lastSecondAction?: ReactNode;
+  menu?: (beat: StoryBeat) => ReactNode;
   moment: StoryMoment;
   /** An offer to check the learner's level, after a run of easy lessons. */
   offer?: ReactNode;
@@ -58,7 +59,6 @@ export function SessionStory({
   rematch?: StoryScreenFacts["rematch"];
   /** The task's own result page, before what it earned. */
   renderOpening?: (opening: StoryOpening) => ReactNode;
-  secondAction?: (beat: StoryBeat) => ReactNode;
   testedOut?: boolean;
 }) {
   const host = useStoryHost();
@@ -95,11 +95,11 @@ export function SessionStory({
       lastSecondAction={lastSecondAction}
       lastDetail={renderEnd ? null : offer}
       live
+      menu={menu}
       onDone={onContinue && (() => onContinue(moment))}
       openingSound={openingSound}
       renderEnd={renderEnd}
       renderOpening={renderOpening}
-      secondAction={secondAction}
       track={track}
     />
   );

@@ -22,7 +22,12 @@ import { answerHere, openingHere, stayingHere } from "./tap-answer";
 import { SESSION_PATH, useGoToStudyDestination, useOpenSession } from "./use-study-navigation";
 import { useTellStory } from "./use-tell-story";
 
-type TappedStop = { goalId: string; stopKey: string };
+/** `fightId` is the plan item of a stop that is the Trickster's fight. */
+type TappedStop = { fightId?: string | null; goalId: string; stopKey: string };
+
+export function getFightId({ kind, planItemId }: GoalStop): string | null {
+  return kind === "trickster" ? planItemId : null;
+}
 
 const STOP_WAITS: Readonly<Partial<Record<StopWritingKind, StopWait>>> = {
   essay: "essay",
@@ -49,7 +54,7 @@ export function useStartStop({
 
   const apply = useCallback(
     (outcome: StopStartOutcome, tapped: TappedStop, here: () => Promise<boolean>) => {
-      const { goalId, stopKey } = tapped;
+      const { fightId, goalId, stopKey } = tapped;
 
       switch (outcome.status) {
         case "started":
@@ -58,6 +63,12 @@ export function useStartStop({
           onNext(outcome.next);
           return true;
         case "writing":
+          // His intro waits for his questions itself and opens the fight on its one Start.
+          if (fightId && outcome.kind === "questions") {
+            router.push(`/challenge/${fightId}`);
+            return true;
+          }
+
           openSession({
             generationId: outcome.generationId ?? undefined,
             goalId,
@@ -80,6 +91,7 @@ export function useStartStop({
           router.push(MOCK_ENTRY_HREFS.choose);
           return true;
         case "failed":
+        case "questionsNeeded":
           return false;
         default:
           return outcome satisfies never;
@@ -91,11 +103,28 @@ export function useStartStop({
   return useCallback(
     async (tapped: TappedStop, { afterWriting }: { afterWriting?: boolean } = {}) => {
       const here = openingHere(learner);
+      const { goalId, stopKey } = tapped;
 
-      const answered = await answerHere(
-        noteAppWrite(startStopAction({ ...tapped, afterWriting, timeZone: getLocalTimeZone() })),
-        here,
-      );
+      const send = (afterRun?: boolean) =>
+        answerHere(
+          noteAppWrite(
+            startStopAction({
+              afterWriting: afterRun,
+              goalId,
+              stopKey,
+              timeZone: getLocalTimeZone(),
+            }),
+          ),
+          here,
+        );
+
+      const first = await send(afterWriting);
+
+      // A run that wrote too little leaves nothing to start with, so the same press asks for another.
+      const answered =
+        afterWriting && typeof first !== "string" && first.answer.status === "questionsNeeded"
+          ? await send()
+          : first;
 
       return typeof answered === "string"
         ? answered === "left"
@@ -219,7 +248,8 @@ export function useStopTaps({
         return prepared.answer !== null;
       },
       skip: (stop: GoalStop) => skipStop({ goalId, stop }),
-      start: (stop: GoalStop) => startStop({ goalId, stopKey: stop.key }),
+      start: (stop: GoalStop) =>
+        startStop({ fightId: getFightId(stop), goalId, stopKey: stop.key }),
       startStop,
     }),
     [goalId, learner, onNext, skipStop, startStop],

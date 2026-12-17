@@ -11,6 +11,7 @@ import {
 } from "../../_components/question-actions";
 import { ChangeSaveError } from "../../_components/save-error";
 import { TaskActionBar } from "../../_components/task-layout";
+import { type DuelRematch } from "../../checkpoints/duel-showdown";
 import { LearnLink } from "../../learn-link";
 import { type ShownReminderAsk } from "../../reminders/reminder-offer";
 import { TaskMainLink } from "../../shell/task-frame";
@@ -77,6 +78,33 @@ function MainPlace({
   return lastActions ?? <QuestionMainAction action="continue" busy={busy} onPress={onNext} />;
 }
 
+/** "Later" goes on with the story, or leaves where the story ends on a link. */
+function PutOffRematch({
+  hasLinks,
+  href,
+  onNext,
+}: {
+  hasLinks: boolean;
+  href: string;
+  onNext: () => void;
+}) {
+  const t = useExtracted();
+
+  const later = t({
+    description:
+      "Button beside “Rematch” after a quiz duel the learner didn't win: puts the rematch off and goes on.",
+    message: "Later",
+  });
+
+  return hasLinks ? (
+    <LearnLink className={SECOND_LINK_CLASS} href={href}>
+      {later}
+    </LearnLink>
+  ) : (
+    <QuestionSecondAction onClick={onNext}>{later}</QuestionSecondAction>
+  );
+}
+
 /** An earned screen's bar: Back, the screen's own second action, then Continue or the story's last links. */
 export function BeatBar({
   answer,
@@ -92,7 +120,7 @@ export function BeatBar({
   onAnswer,
   onBack,
   onNext,
-  secondAction,
+  rematch,
 }: {
   /** What the learner already chose here: going back shows Continue, not the choice again. */
   answer?: boolean;
@@ -109,13 +137,15 @@ export function BeatBar({
   onAnswer?: (answer: boolean) => void;
   onBack: () => void;
   onNext: () => void;
-  secondAction: React.ReactNode;
+  /** A lost duel that can be fought again now: the bar offers it, or going on. */
+  rematch?: DuelRematch | null;
 }) {
   const t = useExtracted();
   const host = useStoryHost();
   // A story that ends on links has no Continue to run after the choice: the links take its place.
   const leave = lastActions ? ignore : onNext;
   const choice = useBeatChoice({ answer, ask, beat, onAnswer, onNext: leave });
+  const offered = rematch?.href ? { ...rematch, href: rematch.href } : null;
   const signUpHref = beat.kind === "week" && choice ? ask?.signUpHref : null;
 
   return (
@@ -130,7 +160,9 @@ export function BeatBar({
               </QuestionSecondAction>
             )}
 
-            {secondAction}
+            {offered && (
+              <PutOffRematch hasLinks={Boolean(lastActions)} href={offered.later} onNext={onNext} />
+            )}
 
             {beat.kind === "certificate" && host && (
               <Link
@@ -152,7 +184,9 @@ export function BeatBar({
         <MainPlace
           busy={busy}
           choice={choice}
-          lastActions={lastActions}
+          lastActions={
+            offered ? <TaskMainLink href={offered.href}>{offered.title}</TaskMainLink> : lastActions
+          }
           onNext={onNext}
           signUpHref={signUpHref}
         />

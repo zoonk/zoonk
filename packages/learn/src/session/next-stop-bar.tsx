@@ -14,6 +14,7 @@ import { useSlowWait } from "../_utils/use-slow-wait";
 import { WaitSlot, useWaitScreen } from "../wait/wait-screen";
 import { type NextStopAlternative, type NextStopView } from "./next-stop-screen";
 import { type StoryEnd } from "./story/story";
+import { SkipAction } from "./study-block-skip-menu";
 import { useSessionAction } from "./use-session-action";
 
 function useFocusWhenWritten(focus: boolean) {
@@ -118,7 +119,10 @@ function BarNote({
   );
 }
 
-/** What the bar's main place holds: the cap's way on, Start, or the wait's own step. */
+/**
+ * What the bar's main place holds: the cap's way on, Start, or the wait's own step. A wait with no
+ * step keeps Start in its place, disabled, so the screen holds still as the stop gets ready.
+ */
 function MainPlace({
   alternative,
   focus,
@@ -140,25 +144,25 @@ function MainPlace({
     return <LimitMainLink limit={limit} />;
   }
 
-  if (state !== "waiting") {
+  if (state === "waiting" && alternative) {
     return (
+      <EnterButton disabled={start.moving} busy={start.busy} enter="host" onClick={start.run}>
+        {alternative.action}
+      </EnterButton>
+    );
+  }
+
+  return (
+    quiz || (
       <StartButton
         busy={start.busy}
-        disabled={start.moving}
+        disabled={start.moving || state === "waiting"}
         failed={state === "failed"}
         focus={focus}
         onStart={start.run}
         started={started}
       />
-    );
-  }
-
-  return alternative ? (
-    <EnterButton disabled={start.moving} busy={start.busy} enter="host" onClick={start.run}>
-      {alternative.action}
-    </EnterButton>
-  ) : (
-    quiz
+    )
   );
 }
 
@@ -167,6 +171,7 @@ export function NextStopActionBar({
   alternative,
   limit,
   notWritten,
+  skip,
   start,
   started,
   state,
@@ -176,6 +181,7 @@ export function NextStopActionBar({
   alternative: NextStopAlternative | null;
   limit: LessonLimit | null;
   notWritten: LessonNotWritten | null;
+  skip?: () => Promise<void>;
   start: ReturnType<typeof useNextStopStart>;
   started: boolean;
   state: "failed" | "ready" | "waiting";
@@ -188,14 +194,15 @@ export function NextStopActionBar({
     <WaitSlot enterKey={!alternative} />
   );
 
+  const skips = state === "failed" && skip && !limit;
   const hasNote = start.failed || start.wait !== "none";
 
   return (
     <TaskActionBar note={hasNote && <BarNote startFailed={start.failed} wait={start.wait} />}>
       <QuestionActions
         back={story?.back && <QuestionBack onClick={story.back} />}
-        secondary={alternative && quiz}
-        stackSecondary
+        secondary={skips ? <SkipAction disabled={start.busy} skip={skip} /> : alternative && quiz}
+        stackSecondary={!skips}
       >
         <MainPlace
           alternative={alternative}

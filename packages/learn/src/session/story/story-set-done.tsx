@@ -2,11 +2,11 @@
 
 import { useExtracted, useFormatter } from "next-intl";
 import { Readout } from "../../_components/finish-readout";
-import { useSetProgressText } from "../../_components/set-meter";
 import { StageObject, StageReadouts, StageTitle } from "../../_components/stage";
 import { StageBrainPower } from "../../_components/stage-readouts";
 import { useStopTitle } from "../../_components/stop-copy";
 import { type LineStop, StopsLine } from "../../_components/stops-line";
+import { useSetProgressText } from "../../_components/use-set-progress-text";
 import { FinishedChapterMoment } from "../../mind-maps/finished-chapter-map";
 import { getStopKind } from "../set-stops";
 import { type StoryBeat } from "./story-beats";
@@ -16,7 +16,7 @@ type BlockBeat = Extract<StoryBeat, { kind: "block" }>;
 function getLine({ nextKind, stops }: BlockBeat): LineStop[] {
   const done = stops.map((stop): LineStop => ({ kind: getStopKind(stop), state: stop.status }));
 
-  return nextKind ? [...done, { kind: getStopKind({ kind: nextKind }), state: "later" }] : done;
+  return nextKind ? [...done, { kind: getStopKind({ kind: nextKind }), state: "onto" }] : done;
 }
 
 /** The block's name, else its one stop's: a long task is named by what the learner did. */
@@ -85,6 +85,7 @@ export function SetDoneScreen({
           className="mb-8 [@media(height<36em)]:mb-2"
           label={progressText(beat.stops)}
           stops={getLine(beat)}
+          through={beat.nextKind !== null}
         />
       </StageObject>
       <StageTitle>{title(beat)}</StageTitle>

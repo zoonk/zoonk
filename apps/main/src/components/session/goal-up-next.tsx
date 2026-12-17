@@ -7,7 +7,7 @@ import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
 import { type StopWait } from "@/lib/session/session-stop-param";
 import { deferMockAction } from "@/lib/session/stop-actions";
 import { answerHere, stayingHere } from "@/lib/session/tap-answer";
-import { useSkipStop, useStartStop } from "@/lib/session/use-stop-taps";
+import { getFightId, useSkipStop, useStartStop } from "@/lib/session/use-stop-taps";
 import { useOpenSession } from "@/lib/session/use-study-navigation";
 import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
@@ -63,42 +63,59 @@ function getAlternative({ review }: GoalNextStudy, stop: GoalStop): GoalStop | n
     : null;
 }
 
-/**
- * The run writing a mock's paper, a fight's questions or an essay's question, until it ends; then
- * Start takes what there is.
- */
-function useStopWriting({ goalId, wait }: { goalId: string; wait: StopWait | null }) {
-  const [ended, setEnded] = useState(false);
-  const end = () => setEnded(true);
+/** How the run a stop waits for ended; `written` also once nothing is writing it anymore. */
+type WritingEnd = "failed" | "written";
 
-  if (!wait || ended) {
-    return { ended, writing: null };
+/**
+ * The run writing a mock's paper, a stop's questions or an essay's question, until it ends. Start
+ * then takes what there is, and after a failure it's "Try again", which can start a new run.
+ */
+function useStopWriting({
+  generationId,
+  goalId,
+  wait,
+}: {
+  generationId: string | null;
+  goalId: string;
+  wait: StopWait | null;
+}) {
+  const [last, setLast] = useState<{ end: WritingEnd; run: string | null } | null>(null);
+  const end = last?.run === generationId ? last.end : null;
+
+  if (!wait || end) {
+    return { end, writing: null };
   }
 
+  const run = {
+    onReady: () => setLast({ end: "written", run: generationId }),
+    onStopped: () => setLast({ end: "failed", run: generationId }),
+  };
+
   if (wait === "questions") {
-    return { ended, writing: { kind: "challengeQuestions" as const, onEnded: end } };
+    return { end, writing: { kind: "challengeQuestions" as const, ...run } };
   }
 
   if (wait === "essay") {
-    return { ended, writing: { kind: "writingPrompt" as const, onEnded: end } };
+    return { end, writing: { kind: "writingPrompt" as const, ...run } };
   }
 
   return {
-    ended,
+    end,
     writing: {
       kind: "mockPaper" as const,
-      onEnded: end,
+      ...run,
       readRun: async () => {
-        const { generationId, namespace, status } = await readMockWriting({
-          goalId,
-          planned: true,
-        });
+        const {
+          generationId: paperRun,
+          namespace,
+          status,
+        } = await readMockWriting({ goalId, planned: true });
 
         if (status === "none") {
-          end();
+          run.onReady();
         }
 
-        return generationId && namespace ? { id: generationId, namespace } : null;
+        return paperRun && namespace ? { id: paperRun, namespace } : null;
       },
     },
   };
@@ -143,7 +160,8 @@ export function GoalUpNext({
   const stop = came?.stop ?? opened;
   const currentWait = came ? null : wait;
 
-  const { ended, writing } = useStopWriting({
+  const { end, writing } = useStopWriting({
+    generationId: facts.generationId ?? null,
     goalId,
     wait: stop.paper?.requested ? "mockPaper" : currentWait,
   });
@@ -159,6 +177,7 @@ export function GoalUpNext({
   return (
     <UpNext
       {...shown}
+      {...(end === "failed" && { lesson: "failed" as const })}
       actions={{
         defer: async (day) => {
           const result = await answerHere(
@@ -190,8 +209,8 @@ export function GoalUpNext({
         },
         start: (started) =>
           startStop(
-            { goalId, stopKey: started.key },
-            { afterWriting: (ended && started.key === stop.key) || undefined },
+            { fightId: getFightId(started), goalId, stopKey: started.key },
+            { afterWriting: (end !== null && started.key === stop.key) || undefined },
           ),
       }}
       alternative={

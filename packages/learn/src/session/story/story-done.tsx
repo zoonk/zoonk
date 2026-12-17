@@ -3,6 +3,7 @@
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { useExtracted, useFormatter } from "next-intl";
 import { Readout } from "../../_components/finish-readout";
+import { PathStageBar } from "../../_components/path-stage-bar";
 import { StageObject, StageReadouts, StageTitle } from "../../_components/stage";
 import {
   type AnswerMark,
@@ -10,8 +11,10 @@ import {
   FixedMarks,
   StageBrainPower,
 } from "../../_components/stage-readouts";
+import { useLessonsToStageEnd, usePathStageText } from "../../_components/use-path-stage-text";
 import { BuddyArt } from "../../buddies/buddy-art";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
+import { usePathStageName } from "../../journey/path-stage-row";
 import { type StoryBeat } from "./story-beats";
 
 type Beat<Kind extends StoryBeat["kind"]> = Extract<StoryBeat, { kind: Kind }>;
@@ -25,6 +28,7 @@ type DoneFacts = {
   marks?: Beat<"done">["marks"];
   mistakesFixed?: number;
   netScore: number | null;
+  stage: Beat<"done">["stage"];
   taskKind: Beat<"done">["taskKind"];
   total: number;
 };
@@ -118,17 +122,48 @@ function AnswersReadout({ arrives, facts }: { arrives: boolean; facts: DoneFacts
   );
 }
 
-export function DoneScreen({
+/** A lesson's part of its stage filling, and how far that leaves the stage's end. */
+function PathStageLessonDone({
   arrives,
-  buddy,
-  facts,
-  testedOut,
+  brainPower,
+  stage,
 }: {
+  arrives: boolean;
+  brainPower: number;
+  stage: NonNullable<DoneFacts["stage"]>;
+}) {
+  const t = useExtracted();
+  const name = usePathStageName();
+  const text = usePathStageText();
+  const lessonsToEnd = useLessonsToStageEnd();
+
+  return (
+    <>
+      <StageObject className="flex-col items-center justify-end gap-6 [@media(height<36em)]:gap-3">
+        <p className="text-muted-foreground text-sm lg:text-base">
+          <span aria-hidden="true">{name(stage.number)}</span>
+          <span className="sr-only">{text(stage)}</span>
+        </p>
+        <PathStageBar arrives={arrives} before={stage.before} size="story" stage={stage} />
+      </StageObject>
+      <StageTitle>
+        {stage.lessonsDone < stage.lessonsTotal ? lessonsToEnd(stage) : t("Lesson complete")}
+      </StageTitle>
+      <StageReadouts className="[--readout-size:1.5rem] lg:[--readout-size:2rem]">
+        {brainPower > 0 && <StageBrainPower arrives={arrives} points={brainPower} />}
+      </StageReadouts>
+    </>
+  );
+}
+
+type DoneScreenProps = {
   arrives: boolean;
   buddy: LearnBuddy | null;
   facts: DoneFacts;
   testedOut: boolean;
-}) {
+};
+
+function TaskDone({ arrives, buddy, facts, testedOut }: DoneScreenProps) {
   const title = useDoneTitle({ taskKind: facts.taskKind, testedOut });
 
   return (
@@ -148,5 +183,16 @@ export function DoneScreen({
         <AnswersReadout arrives={arrives} facts={facts} />
       </StageReadouts>
     </>
+  );
+}
+
+/** A lesson that moved its stage on shows the stage; any other task, what it was. */
+export function DoneScreen(props: DoneScreenProps) {
+  const { brainPower, stage } = props.facts;
+
+  return stage && stage.lessonsDone > stage.before && !props.testedOut ? (
+    <PathStageLessonDone arrives={props.arrives} brainPower={brainPower} stage={stage} />
+  ) : (
+    <TaskDone {...props} />
   );
 }
