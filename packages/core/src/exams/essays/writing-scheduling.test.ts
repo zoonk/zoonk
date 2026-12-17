@@ -124,6 +124,7 @@ describe("writing with an empty prompt bank", () => {
           context: null,
           criteria: [{ id: "answer", name: "Explain the cause", points: null }],
           keyPoints: ["Explain one cause"],
+          lines: null,
           question: "Explain what happened.",
           sampleOutline: "State the cause, then explain it.",
           title: "Explain what happened",

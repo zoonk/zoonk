@@ -50,8 +50,10 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.essay.MAX_WRITING_CHARACTERS
+import com.zoonk.android.feature.essay.WritingCount
 import com.zoonk.android.feature.essay.WritingLineCount
 import com.zoonk.android.feature.essay.WritingQuestionBody
+import com.zoonk.android.feature.essay.writingCount
 import com.zoonk.android.feature.player.language.countWords
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.ChoiceRows
@@ -137,7 +139,7 @@ private fun AnswerInput(
 
     when {
         question.essay -> {
-            EssayAnswer(viewModel, run, draft, question.writing)
+            EssayAnswer(viewModel, run, question, draft)
         }
 
         question.question.format == QuestionFormat.Numeric -> {
@@ -216,37 +218,48 @@ private fun WordAnswer(
     )
 }
 
+/** A written answer's count: its lines against the limit, or its words once it has some where the question has none. */
+@Composable
+internal fun mockEssayCount(
+    run: MockRun,
+    question: MockQuestion,
+): WritingCount? {
+    val text = (run.drafts[question.itemId]?.answer as? Answer.Text)?.text.orEmpty()
+    question.writing?.let { return writingCount(text, it) }
+    val words = countWords(text)
+    return if (words > 0) WritingCount(pluralStringResource(R.plurals.mock_words, words, words), over = false, share = null) else null
+}
+
+/** The count in the runner's pinned row, so it stays in view however long the answer grows. */
+@Composable
+internal fun MockEssayCount(
+    run: MockRun,
+    question: MockQuestion,
+) {
+    mockEssayCount(run, question)?.let { WritingLineCount(it, meter = false) }
+}
+
 @Composable
 private fun EssayAnswer(
     viewModel: MockRunnerViewModel,
     run: MockRun,
+    question: MockQuestion,
     draft: MockDraft?,
-    writing: WritingPromptOutput?,
 ) {
     val text = (draft?.answer as? Answer.Text)?.text.orEmpty()
     val field = rememberTextFieldState(text)
     field.ObserveEdits { viewModel.write(Answer.Text(it)) }
-    val words = countWords(field.text.toString())
+    val count = mockEssayCount(run, question)
+    val label = stringResource(R.string.questions_your_answer)
 
     OutlinedTextField(
         state = field,
         maxLength = MAX_WRITING_CHARACTERS,
-        modifier = Modifier.fillMaxWidth().heightIn(min = ESSAY_HEIGHT),
+        modifier = Modifier.fillMaxWidth().heightIn(min = ESSAY_HEIGHT).semantics { count?.let { stateDescription = it.line } },
         readOnly = run.pending,
         colors = writingAreaColors(),
         focusRing = writingAreaFocusRing(),
-        label = stringResource(R.string.questions_your_answer),
-        // The field's own line, so TalkBack reads the count with the field, not on every word.
-        supportingText = {
-            if (writing != null) {
-                WritingLineCount(field.text.toString(), writing)
-            } else {
-                Text(
-                    if (words > 0) pluralStringResource(R.plurals.mock_words, words, words) else "",
-                    style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-                )
-            }
-        },
+        label = label,
         lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = ESSAY_LINES),
     )
 }

@@ -72,13 +72,31 @@ function MockWordAnswer({ question }: { question: MockQuestion }) {
   );
 }
 
+/** The written answer's count sits in the runner's header, in view however long the answer grows. */
+function getEssayCountId(itemId: string): string {
+  return `mock-answer-count-${itemId}`;
+}
+
+/** The count of a written answer, for the runner's header to keep in view. */
+export function MockEssayCount({ question }: { question: MockQuestion }) {
+  const { runner } = useMockScreen();
+  const answer = runner.drafts[question.itemId]?.answer ?? null;
+  const text = answer && "text" in answer ? answer.text : "";
+  const id = getEssayCountId(question.itemId);
+
+  return question.writing ? (
+    <WritingLineCount id={id} meter={false} text={text} writing={question.writing} />
+  ) : (
+    <EssayWordCount id={id} words={countWords(text)} />
+  );
+}
+
 function EssayAnswer({ question }: { question: MockQuestion }) {
   const t = useExtracted();
   const textId = useId();
   const { runner } = useMockScreen();
   const answer = runner.drafts[question.itemId]?.answer ?? null;
   const text = answer && "text" in answer ? answer.text : "";
-  const words = countWords(text);
 
   return (
     <section className="flex flex-col gap-2">
@@ -87,18 +105,13 @@ function EssayAnswer({ question }: { question: MockQuestion }) {
       </label>
       <Textarea
         className={ESSAY_FIELD_CLASS}
-        aria-describedby={`${textId}-count`}
+        aria-describedby={getEssayCountId(question.itemId)}
         id={textId}
         maxLength={MAX_ESSAY_CHARACTERS}
         onChange={(event) => runner.write({ text: event.target.value })}
         readOnly={runner.pending}
         value={text}
       />
-      {question.writing ? (
-        <WritingLineCount id={`${textId}-count`} text={text} writing={question.writing} />
-      ) : (
-        <EssayWordCount id={`${textId}-count`} words={words} />
-      )}
     </section>
   );
 }

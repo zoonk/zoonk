@@ -107,6 +107,7 @@ function useModelFixtures(skillId: string) {
       context: null,
       criteria: [{ id: "case", name: "Application", points: 1 }],
       keyPoints: ["Identify the failed control"],
+      lines: null,
       question: "Explain how an audit report supports a recommendation.",
       sampleOutline: "State the recommendation, the finding and the evidence.",
       title: "Audit recommendations",

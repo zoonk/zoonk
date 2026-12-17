@@ -76,6 +76,7 @@ function useWriter() {
       context: null,
       criteria: [{ id: "case", name: "Application", points: 1 }],
       keyPoints: ["Apply the rule"],
+      lines: null,
       question: `A question on ${input.subject?.name ?? input.task.description}`,
       sampleOutline: "State the rule, then apply it.",
       title: `Question ${crypto.randomUUID()}`,

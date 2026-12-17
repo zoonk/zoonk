@@ -1220,6 +1220,7 @@ async function writingPromptCase(): Promise<WriterCase> {
       context: null,
       criteria: [{ id: "case", name: "Application", points: 1 }],
       keyPoints: ["Apply the rule"],
+      lines: null,
       question: "Explain how the rule applies.",
       sampleOutline: "Rule and analysis",
       title: "Applying the rule",
