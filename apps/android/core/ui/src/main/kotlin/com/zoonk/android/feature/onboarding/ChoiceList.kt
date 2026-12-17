@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -43,6 +44,9 @@ data class Choice<T>(
     val meta: String? = null,
 )
 
+/** Main's `useQuestionTouch`: a setup question hears that its own controls were used, so its bar gives back its actions. */
+val LocalQuestionTouch = compositionLocalOf<() -> Unit> { {} }
+
 /** Main's `OnboardingAnnouncer`: the setup reads this out above its steps, so the next step doesn't cut it off. */
 val LocalOnboardingAnnounce = staticCompositionLocalOf<(String) -> Unit> { {} }
 
@@ -64,9 +68,11 @@ fun <T> ChoiceList(
     afterChoice: @Composable (T) -> Unit = {},
 ) {
     val announce = LocalOnboardingAnnounce.current
+    val touch = LocalQuestionTouch.current
     val resources = LocalResources.current
     val choose = { choice: Choice<T> ->
         if (!readOnly) {
+            touch()
             onChange(choice.value)
             onPick?.let { pick ->
                 pick(choice.value)
@@ -135,6 +141,7 @@ fun <T> CheckList(
     canPick: ((T) -> Boolean)? = null,
     afterChoice: @Composable (T) -> Unit = {},
 ) {
+    val touch = LocalQuestionTouch.current
     val full = max != null && value.size >= max
 
     Column(
@@ -163,7 +170,10 @@ fun <T> CheckList(
                         indication = null,
                         enabled = open,
                         role = Role.Checkbox,
-                    ) { onToggle(choice.value) },
+                    ) {
+                        touch()
+                        onToggle(choice.value)
+                    },
                 supporting = listRowDescription(choice.description, dim(MaterialTheme.colorScheme.onSurfaceVariant)),
                 trailing = { Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.controlInk(), enabled = open) },
             )

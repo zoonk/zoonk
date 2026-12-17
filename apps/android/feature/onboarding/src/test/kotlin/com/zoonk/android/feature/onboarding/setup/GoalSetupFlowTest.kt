@@ -563,7 +563,7 @@ class GoalSetupFlowTest {
         rule.waitUntil(
             5_000,
         ) { rule.onAllNodesWithText(appString(R.string.onboarding_start_lesson_one)).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText(appString(R.string.wait_answer_first)).performClick()
+        // Picking an answer gives the question its own bar back.
         rule.mainClock.advanceTimeBy(1_000)
         // Compose stamps the injected touches on its own clock. Bring Android uptime to the same instant.
         ShadowSystemClock.advanceBy(rule.mainClock.currentTime - SystemClock.uptimeMillis(), TimeUnit.MILLISECONDS)

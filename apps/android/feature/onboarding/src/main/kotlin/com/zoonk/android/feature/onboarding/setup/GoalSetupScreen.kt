@@ -386,10 +386,8 @@ private fun ColumnScope.SetupStep(
                 wait,
                 view.goal.kind,
                 run,
-                answersFirst = vm.answersFirst,
                 tailor = vm.tailor,
                 offersLessons = lessons.lessons.isNotEmpty(),
-                onAnswerFirst = vm::answerFirst,
                 onTry = { vm.showLessons(true) },
                 onStartLesson = startLesson,
             )
