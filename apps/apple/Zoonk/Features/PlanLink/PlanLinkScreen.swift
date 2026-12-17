@@ -104,10 +104,8 @@ struct PlanLinkScreen: View {
             comment: "Over the title of a study plan someone else shared with the reader.")),
         supporting: describes ? outline.subject?.description.map { Text($0) } : nil)
 
-      if outline.estimatedMinutes != 0 {
-        PlanLinkReadout(
-          estimatedMinutes: outline.estimatedMinutes, lessons: outline.lessons,
-          topics: outline.topics.count)
+      if outline.lessons > 0 {
+        PlanLinkReadout(estimatedMinutes: outline.estimatedMinutes, lessons: outline.lessons)
       }
     }
   }
@@ -208,8 +206,7 @@ struct PlanLinkScreen: View {
 
   private func topicsSection(_ outline: Components.Schemas.PlanLink.OutlinePayload) -> some View {
     Section {
-      SharedPlanPath(
-        stages: outline.stages, showsLessonCounts: outline.estimatedMinutes == nil)
+      SharedPlanPath(stages: outline.stages)
     } header: {
       SectionTitle(
         Text(
@@ -273,21 +270,20 @@ struct PlanLinkScreen: View {
 }
 
 private struct PlanLinkReadout: View {
-  let estimatedMinutes: Int?
+  let estimatedMinutes: Int
   let lessons: Int
-  let topics: Int
 
   var body: some View {
     ViewThatFits(in: .horizontal) {
       HStack(alignment: .lastTextBaseline) {
         lessonCount
         Spacer(minLength: 16)
-        count
+        duration
       }
 
       VStack(alignment: .leading, spacing: 4) {
         lessonCount
-        count
+        duration
       }
     }
     .accessibilityElement(children: .combine)
@@ -302,18 +298,9 @@ private struct PlanLinkReadout: View {
       ))
   }
 
-  @ViewBuilder
-  private var count: some View {
-    if let estimatedMinutes {
-      BigQuantity(
-        catalogDurationText(minutes: estimatedMinutes), style: .pageTitle.monospacedDigit())
-    } else {
-      FigureLine(
-        AttributedString(
-          localized: "**\(topics)** topics", table: "PlanLink",
-          comment: "How many topics a shared plan has, its number drawn large"),
-        figure: .pageTitle.monospacedDigit())
-    }
+  private var duration: some View {
+    BigQuantity(
+      catalogDurationText(minutes: estimatedMinutes), style: .pageTitle.monospacedDigit())
   }
 }
 
@@ -384,8 +371,6 @@ private struct GoalSlots: View {
 /// open on its topics, as the Plan shows them every day. Nobody has walked it yet.
 private struct SharedPlanPath: View {
   let stages: [Components.Schemas.PlanLinkStage]
-  /// Off where the course gives its own length, so the page never shows two totals.
-  let showsLessonCounts: Bool
 
   var body: some View {
     let numbered = stages.enumerated().map { index, stage in
@@ -409,15 +394,13 @@ private struct SharedPlanPath: View {
   }
 
   private func item(_ stage: PlanStage) -> some View {
-    SharedStage(
-      stage: stage, topics: stages[stage.number - 1].topics, showsLessonCounts: showsLessonCounts)
+    SharedStage(stage: stage, topics: stages[stage.number - 1].topics)
   }
 }
 
 private struct SharedStage: View {
   let stage: PlanStage
   let topics: [Components.Schemas.PlanLinkTopic]
-  let showsLessonCounts: Bool
 
   @State private var isOpen: Bool?
 
@@ -433,13 +416,13 @@ private struct SharedStage: View {
         ListRow(Text(topic.name)) {
           StatusMark(status: .todo)
         } trailing: {
-          if showsLessonCounts, topic.lessons > 0 {
+          if topic.lessons > 0 {
             Text(verbatim: planLessonCount(topic.lessons))
           }
         }
       }
     } label: {
-      PathStageLabel(stage: stage, showsCount: showsLessonCounts)
+      PathStageLabel(stage: stage)
     }
     .disclosureGroupStyle(.foldPath)
   }

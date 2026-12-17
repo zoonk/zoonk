@@ -145,13 +145,7 @@ export const planResponseSchema = z
 
 const planLinkTopicSchema = z
   .object({
-    lessons: z
-      .int()
-      .nonnegative()
-      .meta({
-        description:
-          "Its lessons by the skill graph. A lesson can teach several topics, so they need not add up to the course total",
-      }),
+    lessons: z.int().nonnegative().meta({ description: "Its lessons in the plan a newcomer gets" }),
     name: z.string(),
   })
   .meta({ id: "PlanLinkTopic" });
@@ -162,17 +156,13 @@ export const planLinkResponseSchema = z
       estimatedMinutes: z
         .int()
         .nonnegative()
-        .nullable()
-        .describe("Total lesson minutes of the published course, or null without a course outline"),
+        .describe("About how long `lessons` take, at a lesson's usual length"),
       goalKind: z.enum(GoalKind),
       language: z.string(),
       lessons: z
         .int()
         .nonnegative()
-        .describe(
-          "Lessons in the published course, or the plan's public skill estimates when there is no course outline",
-        ),
-      skillCount: z.int().min(0),
+        .describe("Lessons in the plan a newcomer gets: the sum of `stages`' lessons"),
       stages: z
         .array(
           z
@@ -193,9 +183,6 @@ export const planLinkResponseSchema = z
         .nullable()
         .meta({ description: "The public course or exam, for the page's title and preview" }),
       targetLanguage: z.string().nullable(),
-      topics: z
-        .array(planLinkTopicSchema)
-        .meta({ description: "What the plan teaches, in the order it teaches it" }),
     }),
     owner: z
       .object({ goalId: uuidSchema() })

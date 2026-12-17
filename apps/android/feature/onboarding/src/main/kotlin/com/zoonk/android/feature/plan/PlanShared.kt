@@ -37,10 +37,9 @@ fun SharedPlanReadout(
     outline: PlanLinkOutline,
     modifier: Modifier = Modifier,
 ) {
-    if (outline.estimatedMinutes == 0L) return
+    if (outline.lessons == 0L) return
 
     val lessons = outline.lessons.toInt()
-    val count = outline.topics.size
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(
@@ -50,25 +49,20 @@ fun SharedPlanReadout(
             itemVerticalAlignment = Alignment.Bottom,
         ) {
             Readout(pluralStringResource(R.plurals.plan_lesson_count, lessons, lessons), style = MaterialTheme.typography.displayMedium)
-            val duration = outline.estimatedMinutes?.let { formatTotalDuration(it, currentLocale()) }
-            Readout(
-                duration ?: pluralStringResource(R.plurals.goalcontent_topic_count, count, count),
-                style = MaterialTheme.typography.headlineMedium,
-            )
+            Readout(formatTotalDuration(outline.estimatedMinutes, currentLocale()), style = MaterialTheme.typography.headlineMedium)
         }
     }
 }
 
 /**
  * Main's `SharedPlanPath`: a shared plan as the numbered stages a new plan starts with, the first open on its topics, as the
- * Plan shows them every day. Nobody has walked it yet. A course that gives its own length shows no stage counts.
+ * Plan shows them every day. Nobody has walked it yet.
  */
 @Composable
 fun SharedPlanPath(
     outline: PlanLinkOutline,
     modifier: Modifier = Modifier,
 ) {
-    val counts = outline.estimatedMinutes == null
     val numbered = outline.stages.mapIndexed { index, stage -> (index + 1L) to stage }
 
     Column(modifier) {
@@ -76,14 +70,14 @@ fun SharedPlanPath(
             if (index > 0) ListDivider()
             when (row) {
                 is PathStageRow.Stage -> {
-                    SharedStageItem(row.stage.first, row.stage.second, counts)
+                    SharedStageItem(row.stage.first, row.stage.second)
                 }
 
                 is PathStageRow.Far -> {
                     PathStagesFold(pluralStringResource(R.plurals.plan_more_stages, row.stages.size, row.stages.size), done = false) {
                         row.stages.forEachIndexed { farIndex, (number, stage) ->
                             if (farIndex > 0) ListDivider()
-                            SharedStageItem(number, stage, counts)
+                            SharedStageItem(number, stage)
                         }
                     }
                 }
@@ -99,14 +93,13 @@ fun SharedPlanPath(
 private fun SharedStageItem(
     number: Long,
     stage: PlanLinkStage,
-    counts: Boolean,
 ) {
     var open by rememberSaveable(number) { mutableStateOf(number == 1L) }
     Column {
         PathStageRowContent(
             number,
             PlanPathStage.State.UPCOMING,
-            value = if (counts) lessonCount(stage.lessons.toInt()) else null,
+            value = lessonCount(stage.lessons.toInt()),
             onClick = { open = !open },
             expanded = open,
         )
@@ -114,21 +107,18 @@ private fun SharedStageItem(
             ListDivider()
             stage.topics.forEachIndexed { index, topic ->
                 if (index > 0) ListDivider(Modifier.padding(start = ROWS_INDENT))
-                SharedTopicRow(topic, counts)
+                SharedTopicRow(topic)
             }
         }
     }
 }
 
 @Composable
-private fun SharedTopicRow(
-    topic: PlanLinkTopic,
-    counts: Boolean,
-) {
+private fun SharedTopicRow(topic: PlanLinkTopic) {
     ListRow(
         headline = { Text(topic.name, fontWeight = FontWeight.Normal) },
         indent = ROWS_INDENT,
         leading = { StatusMark(MarkStatus.Todo) },
-        meta = if (counts) ({ Text(lessonCount(topic.lessons.toInt())) }) else null,
+        meta = { Text(lessonCount(topic.lessons.toInt())) },
     )
 }

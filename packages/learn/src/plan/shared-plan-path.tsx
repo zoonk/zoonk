@@ -26,13 +26,7 @@ import { useLessonCount } from "./use-bases-texts";
 
 type SharedStage = PathLinkOutline["stages"][number] & { number: number; state: "upcoming" };
 
-function SharedTopicRow({
-  showLessonCounts,
-  topic,
-}: {
-  showLessonCounts: boolean;
-  topic: SharedStage["topics"][number];
-}) {
+function SharedTopicRow({ topic }: { topic: SharedStage["topics"][number] }) {
   const lessonCount = useLessonCount();
 
   return (
@@ -45,22 +39,14 @@ function SharedTopicRow({
           <ListRowContent>
             <ListRowTitle className="wrap-anywhere">{topic.name}</ListRowTitle>
           </ListRowContent>
-          {showLessonCounts && <ListRowTrailing>{lessonCount(topic.lessons)}</ListRowTrailing>}
+          <ListRowTrailing>{lessonCount(topic.lessons)}</ListRowTrailing>
         </ListRowBody>
       </ListRow>
     </li>
   );
 }
 
-function SharedStageItem({
-  open,
-  showLessonCounts,
-  stage,
-}: {
-  open: boolean;
-  showLessonCounts: boolean;
-  stage: SharedStage;
-}) {
+function SharedStageItem({ open, stage }: { open: boolean; stage: SharedStage }) {
   return (
     <li>
       <Collapsible defaultOpen={open}>
@@ -68,7 +54,7 @@ function SharedStageItem({
           <PathStageRowContent
             stage={{
               lessonsDone: 0,
-              lessonsTotal: showLessonCounts ? stage.lessons : undefined,
+              lessonsTotal: stage.lessons,
               number: stage.number,
               state: "upcoming",
             }}
@@ -82,7 +68,6 @@ function SharedStageItem({
               <SharedTopicRow
                 // oxlint-disable-next-line react/no-array-index-key -- A shared plan's topics are fixed; their order is their identity.
                 key={index}
-                showLessonCounts={showLessonCounts}
                 topic={topic}
               />
             ))}
@@ -93,23 +78,11 @@ function SharedStageItem({
   );
 }
 
-function SharedRow({
-  row,
-  showLessonCounts,
-}: {
-  row: PathStageRow<SharedStage>;
-  showLessonCounts: boolean;
-}) {
+function SharedRow({ row }: { row: PathStageRow<SharedStage> }) {
   const t = useExtracted();
 
   if (row.kind === "stage") {
-    return (
-      <SharedStageItem
-        open={row.stage.number === 1}
-        showLessonCounts={showLessonCounts}
-        stage={row.stage}
-      />
-    );
+    return <SharedStageItem open={row.stage.number === 1} stage={row.stage} />;
   }
 
   return (
@@ -132,12 +105,7 @@ function SharedRow({
         <CollapsibleContent className={ROW_FOLD_CLASS}>
           <ListGroup as="ol" className="border-t">
             {row.stages.map((stage) => (
-              <SharedStageItem
-                key={stage.number}
-                open={false}
-                showLessonCounts={showLessonCounts}
-                stage={stage}
-              />
+              <SharedStageItem key={stage.number} open={false} stage={stage} />
             ))}
           </ListGroup>
         </CollapsibleContent>
@@ -150,13 +118,7 @@ function SharedRow({
  * A shared plan as the numbered stages a new plan starts with, the first open on its topics, as the
  * Plan shows them every day. Nobody has walked it yet.
  */
-export function SharedPlanPath({
-  showLessonCounts,
-  stages,
-}: {
-  showLessonCounts: boolean;
-  stages: PathLinkOutline["stages"];
-}) {
+export function SharedPlanPath({ stages }: { stages: PathLinkOutline["stages"] }) {
   const t = useExtracted();
 
   const numbered = stages.map((stage, index): SharedStage => ({
@@ -171,7 +133,6 @@ export function SharedPlanPath({
         <SharedRow
           key={row.kind === "stage" ? row.stage.number : `far:${row.stages[0]?.number}`}
           row={row}
-          showLessonCounts={showLessonCounts}
         />
       ))}
     </ListGroup>

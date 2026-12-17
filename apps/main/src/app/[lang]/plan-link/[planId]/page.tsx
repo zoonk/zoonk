@@ -39,10 +39,6 @@ function strongLessons(chunks: React.ReactNode) {
   return <strong className="text-readout sm:text-readout-public">{chunks}</strong>;
 }
 
-function strongCount(chunks: React.ReactNode) {
-  return <strong className="text-readout text-3xl">{chunks}</strong>;
-}
-
 async function PlanReadout({ outline }: { outline: PathLinkOutline }) {
   const t = await getExtracted();
 
@@ -55,18 +51,9 @@ async function PlanReadout({ outline }: { outline: PathLinkOutline }) {
             { count: outline.lessons, strong: strongLessons },
           )}
         </p>
-        {outline.estimatedMinutes === null ? (
-          <p className={READOUT_CLASS}>
-            {t.rich(
-              "{count, plural, one {<strong>#</strong> topic} other {<strong>#</strong> topics}}",
-              { count: outline.topics.length, strong: strongCount },
-            )}
-          </p>
-        ) : (
-          <BigQuantity className="text-3xl">
-            {await getTotalDurationLabel(outline.estimatedMinutes)}
-          </BigQuantity>
-        )}
+        <BigQuantity className="text-3xl">
+          {await getTotalDurationLabel(outline.estimatedMinutes)}
+        </BigQuantity>
       </div>
     </div>
   );
@@ -155,7 +142,7 @@ async function PlanLinkBody({ params }: Props) {
             {title}
           </h1>
 
-          {outline.estimatedMinutes !== 0 && <PlanReadout outline={outline} />}
+          {outline.lessons > 0 && <PlanReadout outline={outline} />}
 
           {!heldGoals && outline.subject?.description && (
             <p className={HERO_LEAD_CLASS}>{outline.subject.description}</p>
@@ -213,10 +200,7 @@ async function PlanLinkBody({ params }: Props) {
           })}
         >
           <ClientMessagesProvider scope="learn">
-            <SharedPlanPath
-              showLessonCounts={outline.estimatedMinutes === null}
-              stages={outline.stages}
-            />
+            <SharedPlanPath stages={outline.stages} />
           </ClientMessagesProvider>
         </CatalogAsideBlock>
       </section>
