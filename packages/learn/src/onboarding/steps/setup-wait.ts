@@ -24,7 +24,9 @@ function isPlanDone({ readingNotice, ready }: PlanReadiness): boolean {
 
 /**
  * Lesson 1 comes first: it's written before the rest of the plan, and starting it is what the
- * learner is here for. One who asked to tailor the plan is here for the plan.
+ * learner is here for. One who asked to tailor the plan is here for the plan. What the learner can
+ * start wins over a stop; a screen still waiting, for the plan or for lesson 1 being written, shows
+ * the stop and its retry.
  */
 export function getSetupWait({
   firstLesson,
@@ -48,7 +50,7 @@ export function getSetupWait({
     return { kind: "lessonReady", lesson: firstLesson };
   }
 
-  if (stop && !planDone) {
+  if (stop) {
     return { ...stop, kind: "stopped" };
   }
 

@@ -730,63 +730,6 @@
         }
       }
     },
-    "/sample-lessons": {
-      "get": {
-        "description": "Up to three written lessons to play without a goal: the first lesson of the course most goals of each kind followed lately, in the app language. A kind with none gives its place to another. Playing one is an ordinary lesson start. The same for everyone.",
-        "operationId": "listSampleLessons",
-        "security": [],
-        "summary": "List lessons to try",
-        "tags": [
-          "Courses"
-        ],
-        "parameters": [
-          {
-            "in": "query",
-            "name": "language",
-            "schema": {
-              "type": "string",
-              "minLength": 2,
-              "description": "The app language",
-              "example": "en"
-            },
-            "required": true,
-            "description": "The app language"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The lessons, a language's first, then an exam's, then a course's",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SampleLessons"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/goals/{goalId}/sample-lessons": {
       "get": {
         "description": "The lessons to try while one of the learner's goals waits (its first lesson, its plan, an exam's notice, a test): `listSampleLessons` without the goal's own course, which is being written for it. That is the course its plan follows, the course its first lesson opens before the plan names one, and for a language goal any course in that language. When it was one of three, two are left.",
@@ -862,6 +805,63 @@
           },
           "404": {
             "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sample-lessons": {
+      "get": {
+        "description": "Up to three written lessons to play without a goal: the first lesson of the course most goals of each kind followed lately, in the app language. A kind with none gives its place to another. Playing one is an ordinary lesson start. The same for everyone.",
+        "operationId": "listSampleLessons",
+        "security": [],
+        "summary": "List lessons to try",
+        "tags": [
+          "Courses"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "description": "The app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The app language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The lessons, a language's first, then an exam's, then a course's",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleLessons"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
             "content": {
               "application/json": {
                 "schema": {

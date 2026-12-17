@@ -1,39 +1,31 @@
 import "server-only";
 import { DbNull, type Goal, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { NOT_A_CAPSULE, lessonRunsWhere } from "../../lesson-player/_utils/lesson-runs";
 import { getGoalStartLevel } from "../../library/curriculum/goal-course-level";
 import { goalOpeningSkillSchema } from "../../library/curriculum/opening-graph";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { readCourseStart } from "../course-start-details";
 import { type OpeningGoal, findOpening } from "../find-opening";
 
-/**
- * Once opened, no later plan replaces it. One tried before the goal existed counts only once the
- * goal opened it, which moved its run to the goal.
- */
-export async function isOpeningStarted(
-  client: TransactionClient,
-  {
-    createdAt,
-    id,
-    openingLessonId,
-    userId,
-  }: Pick<Goal, "createdAt" | "id" | "openingLessonId" | "userId">,
-): Promise<boolean> {
-  if (!openingLessonId) {
-    return false;
-  }
+/** Once opened, no later plan replaces it. */
+export function isOpeningStarted(goal: Pick<Goal, "openingStartedAt">): boolean {
+  return goal.openingStartedAt !== null;
+}
 
-  const run = await client.learningEvent.findFirst({
-    select: { id: true },
-    where: {
-      ...lessonRunsWhere({ lessonId: openingLessonId, userId }),
-      AND: [NOT_A_CAPSULE, { OR: [{ startedAt: { gte: createdAt } }, { goalId: id }] }],
-    },
+/**
+ * The learner opened the goal's lesson 1 for this goal, in that start's write. A lesson tried before
+ * the goal existed counts from the start that opens it again as the goal's lesson 1.
+ */
+export async function markOpeningStarted(
+  tx: TransactionClient,
+  { goalId, lessonId, now }: { goalId: string; lessonId: string; now: Date },
+): Promise<boolean> {
+  const { count } = await tx.goal.updateMany({
+    data: { openingStartedAt: now },
+    where: { id: goalId, openingLessonId: lessonId, openingStartedAt: null },
   });
 
-  return run !== null;
+  return count > 0;
 }
 
 export async function resolveReadyOpening(tx: TransactionClient, goal: OpeningGoal) {
@@ -57,7 +49,7 @@ export async function refreshReadyOpening(tx: TransactionClient, goalId: string)
   if (
     parsePlanGraph(goal.plan?.graph).skills.length > 0 ||
     goal.planRevealedAt ||
-    (await isOpeningStarted(tx, goal))
+    isOpeningStarted(goal)
   ) {
     return;
   }

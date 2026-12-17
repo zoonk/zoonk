@@ -72,7 +72,16 @@ async function getNewOpening({
   replacementOpening?: AudienceOpening;
   tx: TransactionClient;
 }) {
-  if (!(changesStart || replacementOpening) || (await isOpeningStarted(tx, goal))) {
+  if (!(changesStart || replacementOpening)) {
+    return {};
+  }
+
+  const current = await tx.goal.findUniqueOrThrow({
+    select: { openingStartedAt: true },
+    where: { id: goal.id },
+  });
+
+  if (isOpeningStarted(current)) {
     return {};
   }
 

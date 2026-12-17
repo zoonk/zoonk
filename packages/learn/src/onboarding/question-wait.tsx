@@ -5,13 +5,12 @@ import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
 import { type ReactNode, createContext, use } from "react";
 import { EnterLink } from "../_components/enter-button";
-import { StatusRegion } from "../_components/status-region";
 import { usePressGuard } from "../_utils/use-press-guard";
 import { type GenerationRun } from "../generation/generation-run";
 import { LearnLink } from "../learn-link";
 import { useSampleLessons } from "../sample-lessons/sample-lessons";
 import { WaitLessons } from "../wait/wait-lessons";
-import { TryLessonRow } from "../wait/wait-strip";
+import { LessonOneReadyStatus, TryLessonRow } from "../wait/wait-strip";
 import {
   ONBOARDING_ACTION_LINK_CLASS,
   OnboardingActions,
@@ -53,7 +52,6 @@ export function QuestionWaitStrip() {
 }
 
 function ShownStrip({ goalKind, lessonHref, onTry, run, wait }: QuestionWait) {
-  const t = useExtracted();
   const ready = wait.kind === "lessonReady";
   // The row keeps its place when lesson 1 becomes ready, so the question under it never moves.
   const openedReady = useFirstValue(ready);
@@ -61,9 +59,7 @@ function ShownStrip({ goalKind, lessonHref, onTry, run, wait }: QuestionWait) {
 
   return (
     <>
-      <StatusRegion className="sr-only">
-        {ready && !openedReady && t("Lesson 1 is ready")}
-      </StatusRegion>
+      <LessonOneReadyStatus ready={ready} />
       <SetupStrip
         arrives={!openedReady}
         goalKind={goalKind}

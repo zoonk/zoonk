@@ -9533,13 +9533,6 @@ msgstr "지금까지 정한 계획"
 #: src/onboarding/question-wait.tsx
 #: src/onboarding/steps/plan-wait.tsx
 #: src/today/today-preparing.tsx
-msgctxt "yvlf-l"
-msgid "Lesson 1 is ready"
-msgstr ""
-
-#: src/onboarding/question-wait.tsx
-#: src/onboarding/steps/plan-wait.tsx
-#: src/today/today-preparing.tsx
 msgctxt "z2snrT"
 msgid "Start lesson 1"
 msgstr "레슨 1 시작하기"
@@ -9787,6 +9780,12 @@ msgstr "테스트가 준비됐어요"
 #: src/onboarding/steps/setup-strip.tsx
 msgctxt "fVhI44"
 msgid "Getting lesson 1 ready"
+msgstr ""
+
+#: src/onboarding/steps/plan-wait.tsx
+#: src/wait/wait-strip.tsx
+msgctxt "yvlf-l"
+msgid "Lesson 1 is ready"
 msgstr ""
 
 #: src/onboarding/steps/plan-wait.tsx

@@ -64,7 +64,7 @@ export async function owePlanStartLessons({
 }
 
 /**
- * A set's finish asks for the lessons after it. A lesson of the plan done while the goal has no set
+ * A set's finish asks for the lessons after it. A lesson of the plan done while an active goal has no set
  * yet, such as lesson 1 played before the plan existed, finishes none, so the goal's next lessons
  * are asked for here, or its first set would wait for a tap on Today.
  */
@@ -78,7 +78,12 @@ export async function oweFirstSetLessons(
 
   const goals = await db.goal.findMany({
     select: { id: true, userId: true },
-    where: { kind: { not: "explain" }, plan: { id: { in: [...planIds] } }, sets: { none: {} } },
+    where: {
+      kind: { not: "explain" },
+      plan: { id: { in: [...planIds] } },
+      sets: { none: {} },
+      status: "active",
+    },
   });
 
   for (const goal of goals) {

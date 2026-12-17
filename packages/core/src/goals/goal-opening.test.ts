@@ -14,7 +14,6 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
 import { type GoalOpeningSkill } from "../library/curriculum/opening-graph";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
@@ -402,7 +401,11 @@ describe("a first lesson the plan doesn't hold", () => {
     };
 
     const [waiting, opened] = [await setup(), await setup()];
-    await lessonRunFixture({ lessonId: opened.lessonId, userId: user.id });
+
+    await prisma.goal.update({
+      data: { openingStartedAt: new Date() },
+      where: { id: opened.goalId },
+    });
 
     const replaced = await planOpening(waiting.goalId);
 

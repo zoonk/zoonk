@@ -40,6 +40,7 @@ import { QuestionWaitLessons, QuestionWaitProvider } from "./question-wait";
 import { StepsBarEnd } from "./start-over-menu";
 import { useProfileStepState } from "./steps/profile-step";
 import { useFollowUpPage } from "./steps/question-steps";
+import { getRunStop } from "./steps/wait-run";
 import { useAnswerQueue } from "./use-answer-queue";
 import { useFirstLesson } from "./use-first-lesson";
 import { useFocusTitleOnNewScreen } from "./use-focus-title";
@@ -230,6 +231,7 @@ export function StepsFlow({
             followUp={followUp.page}
             given={state.queue.given}
             initialTest={state.view === onboarding ? initialTest : null}
+            lessonStop={getRunStop(followed)}
             onAnswer={answer}
             onPlacementDone={(attemptId) => answer({ attemptId, question: "placement" })}
             onTailor={questionsLeft ? () => navigation.toTailor(state.view.goal.id) : undefined}

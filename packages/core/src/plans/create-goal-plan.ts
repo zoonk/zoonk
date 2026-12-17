@@ -171,11 +171,34 @@ async function planFromGraph({
     if (Object.keys(plan).length > 0) {
       await tx.plan.update({ data: plan, where: { id: context.plan.id } });
     }
+
+    if (isFirst && (await hasFinishedLesson(tx, context.plan.id))) {
+      await oweFirstSetLessons(tx, { planIds: [context.plan.id] });
+    }
   };
 
   await commitPath({ computed: layout.computed, context, extraWrites });
 
-  return { computed: layout.computed, goal, isFirst, status: "created" as const };
+  return {
+    computed: layout.computed,
+    goal,
+    isFirst,
+    planId: context.plan.id,
+    status: "created" as const,
+  };
+}
+
+/** Saving a first plan checks off the lessons the learner finished before it existed. */
+async function hasFinishedLesson(
+  db: TransactionClient | typeof prisma,
+  planId: string,
+): Promise<boolean> {
+  const finished = await db.planItem.findFirst({
+    select: { id: true },
+    where: { kind: "lesson", planId, status: "done" },
+  });
+
+  return finished !== null;
 }
 
 /**
@@ -183,14 +206,6 @@ async function planFromGraph({
  * the caller to try again later. Applies none of a new plan's setup: it returns the tasks still owed,
  * also when the plan was already built, for the goal's run to apply.
  */
-async function hasEarlierFinish(goalId: string): Promise<boolean> {
-  const finished = await prisma.planItem.findFirst({
-    select: { id: true },
-    where: { kind: "lesson", plan: { goalId }, status: "done" },
-  });
-
-  return finished !== null;
-}
 
 export async function createGoalPath({
   droppedNoticeSkillIds = [],
@@ -255,15 +270,13 @@ export async function createGoalPath({
 
   const final = built.computed;
 
-  if (built.status === "created" && built.isFirst && (await hasEarlierFinish(goalId))) {
-    // Saving marks lessons finished before the plan existed; the path then goes on with their chapter.
-    await refreshGoalPath({
-      extraWrites: async (tx) => {
-        const plan = await tx.plan.findUniqueOrThrow({ select: { id: true }, where: { goalId } });
-        await oweFirstSetLessons(tx, { planIds: [plan.id] });
-      },
-      goalId,
-    });
+  if (
+    built.status === "created" &&
+    built.isFirst &&
+    (await hasFinishedLesson(prisma, built.planId))
+  ) {
+    // The path then goes on with the finished lessons' chapter.
+    await refreshGoalPath({ goalId });
   }
 
   if (built.status === "created" && built.isFirst) {

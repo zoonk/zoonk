@@ -12,6 +12,7 @@ import { getSetupWait } from "./setup-wait";
 import { StepLoading } from "./step-parts";
 import {
   WAITING_RUN,
+  type WaitStop,
   getNoticeStop,
   getRunStop,
   getWaitRun,
@@ -94,6 +95,7 @@ export function PlanReveal({
   goal,
   initialPlan,
   lessonHref,
+  lessonStop = null,
   onTailor,
   openStop,
   run,
@@ -108,6 +110,8 @@ export function PlanReveal({
   goal: PlanRevealGoal;
   initialPlan: RevealedPlan | null;
   lessonHref: (lessonId: string) => string;
+  /** Lesson 1's reads stopped, so a lesson 1 still being written may be ready already. */
+  lessonStop?: WaitStop | null;
   onTailor?: () => void;
   openStop: OpenStop;
   run: GenerationRun | null;
@@ -158,7 +162,7 @@ export function PlanReveal({
   const wait = getSetupWait({
     firstLesson,
     plan: { readingNotice: plan?.notice === "reading", ready: plan?.ready ?? false },
-    stop: plan?.ready ? getNoticeStop({ poll, run }) : getRunStop(followed),
+    stop: (plan?.ready ? getNoticeStop({ poll, run }) : getRunStop(followed)) ?? lessonStop,
     tailor,
   });
 

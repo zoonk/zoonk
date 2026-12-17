@@ -27,7 +27,7 @@ function getOpeningStatus({
 
 /** Internal: authorize the goal first. */
 export async function readGoalOpening(
-  goal: Pick<Goal, "createdAt" | "id" | "openingLessonId" | "userId">,
+  goal: Pick<Goal, "openingLessonId" | "openingStartedAt" | "userId">,
 ): Promise<{ firstLesson: OnboardingFirstLesson | null; started: boolean }> {
   const { openingLessonId: lessonId, userId } = goal;
 
@@ -35,7 +35,7 @@ export async function readGoalOpening(
     return { firstLesson: null, started: false };
   }
 
-  const [lesson, finished, started] = await Promise.all([
+  const [lesson, finished] = await Promise.all([
     prisma.lesson.findUnique({
       select: {
         contentStatus: true,
@@ -49,7 +49,6 @@ export async function readGoalOpening(
       where: { id: lessonId },
     }),
     hasFinishedLesson({ lessonId, userId }),
-    isOpeningStarted(prisma, goal),
   ]);
 
   if (!lesson) {
@@ -67,6 +66,6 @@ export async function readGoalOpening(
       }),
       title: lesson.title,
     },
-    started: started || finished,
+    started: isOpeningStarted(goal) || finished,
   };
 }

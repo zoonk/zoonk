@@ -7,6 +7,7 @@ import { type ContentAnalytics } from "../_shared/content-analytics";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { repeatUntil } from "../_shared/repeat-until";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
+import { requestGuestLessonStep } from "../sessions/steps/preparation-decision-step";
 import { listGoalPreparationStep } from "../sessions/steps/session-preparation-steps";
 import { type LessonRun, reportPlanLesson } from "./first-lesson-progress";
 import {
@@ -40,7 +41,7 @@ async function waitForOpening(input: { goalId: string; userId: string }) {
   return preparation;
 }
 
-type LessonWriter = { analytics: ContentAnalytics; forExam: boolean };
+type LessonWriter = { analytics: ContentAnalytics; forExam: boolean; guestId: string | null };
 
 function toWriter({
   context,
@@ -49,7 +50,29 @@ function toWriter({
   context: { analytics: ContentAnalytics };
   inputs: GoalCurriculumInputs;
 }): LessonWriter {
-  return { analytics: context.analytics, forExam: inputs.goal.kind === "exam" };
+  return {
+    analytics: context.analytics,
+    forExam: inputs.goal.kind === "exam",
+    guestId: inputs.isGuest ? inputs.goal.userId : null,
+  };
+}
+
+/** A guest gets the one lesson they're about to start, as their session preparation does. */
+async function admitForWriter(writer: LessonWriter, lessonIds: string[]): Promise<string[]> {
+  const { guestId } = writer;
+  const [next] = lessonIds;
+
+  if (!guestId || !next) {
+    return guestId ? [] : lessonIds;
+  }
+
+  const admitted = await requestGuestLessonStep({
+    lessonId: next,
+    platform: writer.analytics.platform ?? null,
+    userId: guestId,
+  });
+
+  return admitted ? [next] : [];
 }
 
 async function writeLessons({
@@ -68,13 +91,18 @@ async function writeLessons({
       ? await retryPlanConflicts(createGoalGenerationManifestStep, { goalId, lessonIds })
       : null;
 
-  const admitted = planManifest?.targets.map((target) => target.lessonId) ?? [];
+  const admitted = await admitForWriter(
+    writer,
+    planManifest?.targets.map((target) => target.lessonId) ?? [],
+  );
+
+  const { analytics, forExam } = writer;
 
   return Promise.all(
     admitted.map(async (lessonId) => ({
       lessonId,
       run: await start(lessonContentWorkflow, [
-        { ...writer, lessonId, planGoalId: goalId, planManifest, wait },
+        { analytics, forExam, lessonId, planGoalId: goalId, planManifest, wait },
       ]),
     })),
   );
