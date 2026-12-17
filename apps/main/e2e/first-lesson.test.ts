@@ -308,6 +308,7 @@ test("lesson 1 that got ready while its reads failed is offered after Reconnect 
   });
 
   await page.goto(`/start/${goal.id}`);
+
   await expect.poll(() => planReads.size).toBeGreaterThan(0);
 
   streamOver = true;
@@ -322,6 +323,7 @@ test("lesson 1 that got ready while its reads failed is offered after Reconnect 
   const reconnect = page.getByRole("button", { exact: true, name: "Reconnect" });
 
   await expect(reconnect).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
+
   expect(failedReads).toBe(3);
 
   await finishLesson();
@@ -330,6 +332,40 @@ test("lesson 1 that got ready while its reads failed is offered after Reconnect 
   await pressArrived(page.getByRole("link", { exact: true, name: "Start lesson 1" }));
 
   await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
+});
+
+test("lesson 1's strip stops giving time when its estimate runs out, though the run's stream reconnects", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const { events, goal } = await createWaitingGoal({ page, userId: noProgressUser.id });
+  const [first] = events;
+
+  // A course's lesson 1 usually takes 2 minutes: this run began 110 s ago.
+  if (first) {
+    first.at = Date.now() - 110_000;
+  }
+
+  let connections = 0;
+
+  page.on("request", (request) => {
+    if (request.url().includes("/events")) {
+      connections += 1;
+    }
+  });
+
+  await page.goto(`/start/${goal.id}`);
+
+  const strip = page.locator('[data-slot="wait-strip"]').first();
+
+  await expect(strip.getByText("Writing lesson 1")).toBeVisible();
+  await expect(strip.getByText(/^about /u)).toBeVisible();
+
+  const opened = connections;
+
+  await expect(strip.getByText(/^about /u)).toBeHidden({ timeout: NEXT_CHECK_TIMEOUT_MS });
+
+  expect(connections).toBeGreaterThan(opened);
 });
 
 test("Continue right after Back goes on, since Back is no tap on the question's bar", async ({
