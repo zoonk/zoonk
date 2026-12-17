@@ -82,10 +82,7 @@ export const callPagePaths = {
       operationId: "listUnitCalls",
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        "200": jsonResponse(
-          unitCallsSchema,
-          "Available practice, saved situations and remaining call time",
-        ),
+        "200": jsonResponse(unitCallsSchema, "Available practice and saved situations"),
         ...readErrors,
       },
       summary: "List a language goal's current and studied unit calls",

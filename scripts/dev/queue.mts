@@ -1,7 +1,17 @@
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { homedir, totalmem } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { isJsonObject } from "../../packages/utils/src/json.ts";
 import { isProcessRunning } from "../../packages/utils/src/process.ts";
 import { applyCommandExit, getPnpmCommand, runForegroundCommand } from "./process.mts";
 
@@ -9,6 +19,8 @@ const HEARTBEAT_MS = 2000;
 // A running process whose ticket went this long without a heartbeat reused a finished job's PID.
 const ABANDONED_TICKET_MS = 600_000;
 const GIGABYTE = 1024 ** 3;
+// EX_TEMPFAIL: the job didn't run, and can run later or elsewhere.
+const BUSY_EXIT_CODE = 75;
 
 // A production build of the web apps peaks near 20 GB; more at once sends the Mac into swap.
 const GIGABYTES_PER_JOB = 20;
@@ -60,13 +72,36 @@ function getPosition({ path, ticket }: { path: string; ticket: string }): number
   return getLiveTickets().indexOf(ticket);
 }
 
+function stopForGitHub({ ahead, workflow }: { ahead: number; workflow: string }): never {
+  const branch =
+    spawnSync("git", ["branch", "--show-current"], { encoding: "utf8" }).stdout?.trim() ||
+    "<branch>";
+
+  process.stderr.write(
+    [
+      `The machine is busy (${ahead} jobs ahead, ${queueSlots} run at once), so this whole suite runs on GitHub instead.`,
+      `Commit, push and run \`gh workflow run ${workflow} --ref ${branch}\`, then follow it with \`gh run list --branch ${branch}\`.`,
+      "A narrowed run (a file, a filter, a task list) still runs here.",
+      "",
+    ].join("\n"),
+  );
+
+  // oxlint-disable-next-line unicorn/no-process-exit -- the suite stops before it starts anything.
+  process.exit(BUSY_EXIT_CODE);
+}
+
 /**
  * Waits until this process holds one of the first `slots` live tickets, first come first served,
  * and returns nothing when there's no turn to take (CI, or already inside a queued job). Pass the
  * turn's `environment` to the job's processes, so a queued step inside it starts at once instead of
  * waiting behind it. The turn lasts until `release` or until this process exits.
+ *
+ * A whole suite that GitHub's `github` workflow also runs doesn't wait: on a busy machine, waiting
+ * for a turn usually takes longer than GitHub's whole run, so it stops and says how to run it there.
  */
-export async function waitForTurn(): Promise<QueueTurn | undefined> {
+export async function waitForTurn({ github }: { github?: string } = {}): Promise<
+  QueueTurn | undefined
+> {
   if (process.env.CI || process.env.ZOONK_QUEUE_TICKET) {
     return undefined;
   }
@@ -88,6 +123,11 @@ export async function waitForTurn(): Promise<QueueTurn | undefined> {
   process.once("exit", release);
   const started = performance.now();
   let ahead = getPosition({ path, ticket });
+
+  if (github && ahead >= queueSlots) {
+    release();
+    stopForGitHub({ ahead, workflow: github });
+  }
 
   if (ahead >= queueSlots) {
     process.stderr.write(`Waiting for a turn: ${ahead} jobs ahead, ${queueSlots} run at once.\n`);
@@ -115,9 +155,36 @@ function getQueuedCommandDirectory(environment: NodeJS.ProcessEnv, cwd: string):
     : cwd;
 }
 
+/** Whether pnpm appended arguments to the script that started this, such as a file to test. */
+function isNarrowed(): boolean {
+  const {
+    npm_lifecycle_event: event,
+    npm_lifecycle_script: script,
+    npm_package_json: manifest,
+  } = process.env;
+
+  if (!event || !manifest) {
+    return false;
+  }
+
+  const parsed: unknown = JSON.parse(readFileSync(manifest, "utf8"));
+  const declared = isJsonObject(parsed) && isJsonObject(parsed.scripts) && parsed.scripts[event];
+  return typeof declared === "string" && script !== declared;
+}
+
 async function runQueue(): Promise<void> {
-  const [command, ...args] = process.argv.slice(2);
-  const turn = await waitForTurn();
+  // `--github <workflow>` marks a whole suite that workflow also runs; with no command, it only
+  // checks before a script's own steps.
+  const argv = process.argv.slice(2);
+  const marked = argv[0] === "--github";
+  const [command, ...args] = marked ? argv.slice(2) : argv;
+  const github = marked && !isNarrowed() ? argv[1] : undefined;
+
+  if (!command && marked && !github) {
+    return;
+  }
+
+  const turn = await waitForTurn({ github });
 
   if (command) {
     const pnpm = getPnpmCommand(process.env);

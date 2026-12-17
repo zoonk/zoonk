@@ -103,7 +103,6 @@ import com.zoonk.android.feature.search.LocalAppSearch
 import com.zoonk.android.feature.search.SearchHost
 import com.zoonk.android.feature.search.TabSearchBar
 import com.zoonk.android.feature.search.rememberTabSearchScroll
-import com.zoonk.android.feature.speaking.callTimeLeft
 import com.zoonk.android.feature.stats.LevelButton
 import com.zoonk.android.feature.story.LocalStoryHost
 import com.zoonk.android.navigation.AppNavigator
@@ -599,10 +598,6 @@ private fun DrawerLearnerPlaces(
                             currentLocale(),
                         )
                     }
-                }
-
-                StudyPlace.Speaking -> {
-                    summary?.places?.callSecondsLeft?.let { callTimeLeft(it) }
                 }
 
                 else -> {

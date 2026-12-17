@@ -12,8 +12,6 @@
   "speaking_last_near": "7c04a7b39e53eccfb3c32590b7b162d5cf2779f5a15ff4b3b0c540ed4da72621",
   "speaking_last_none": "52ee3b608368ef64e4b5d2bb4e3bedb5ca2455766c024ecb8fe18f4b810dab34",
   "speaking_last_result": "3abfc5f78e2b18cd248fee0c30c1075f6449f6a5936d1515e3db4e49bc8c83b0",
-  "speaking_left_month": "7e470f693e905a346d301f1de27bb469fded2c717054b45d6edf452e2f890539",
-  "speaking_left_today": "2e5d13d9473a1110f5988c81f5e941462ef05061073b2641b1c031c4887675fc",
   "speaking_mock_ielts": "9d23fafb55c8cf03770b2d720941ba42fb605dc1ce792f4e5bc7c0b395865f1f",
   "speaking_mock_start": "525430da900dfb7a6e0e937c9bb324363dea8a0457a55155648667b6d2588a1e",
   "speaking_mock_toefl": "4c39ead039681409d786b5a5db1e227195ca1605d22db006b9375df70bffe30c",
@@ -58,8 +56,6 @@
     <string name="speaking_now">지금 대화</string>
     <string name="speaking_earlier">이전 단원</string>
     <string name="speaking_your_calls">내 대화</string>
-    <string name="speaking_left_today">오늘 남은 시간: %1$s</string>
-    <string name="speaking_left_month">이번 달 남은 시간: %1$s</string>
     <string name="speaking_show_more">더 보기</string>
     <string name="speaking_choose">상황 선택하기</string>
     <string name="speaking_breakfast">아침 식사 주문하기</string>

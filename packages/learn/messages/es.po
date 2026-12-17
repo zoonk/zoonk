@@ -5918,7 +5918,6 @@ msgid "Call goals and phrases"
 msgstr "Objetivos y frases de la llamada"
 
 #: src/language/conversation/conversation-live.tsx
-#: src/language/conversation/use-call-duration.ts
 msgctxt "HmaKic"
 msgid "{time} left"
 msgstr "Te quedan {time}"
@@ -6426,16 +6425,6 @@ msgstr "Tu tarjeta"
 msgctxt "ki33-V"
 msgid "Official format"
 msgstr "Formato oficial"
-
-#: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "kA3HZf"
-msgid "{time} left today"
-msgstr "{time} disponibles hoy"
-
-#: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "Aa2HFQ"
-msgid "{time} left this month"
-msgstr "{time} disponibles este mes"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "ujkMRA"

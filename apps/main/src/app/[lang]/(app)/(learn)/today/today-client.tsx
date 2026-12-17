@@ -275,11 +275,7 @@ export function TodayClient({
         mockEntry={data.mocks && <MockEntryRow hrefs={MOCK_ENTRY_HREFS} view={data.mocks} />}
         notices={toHostNotices({ ...uploadAnswer, data, goalId })}
         readAt={readAt}
-        speakingEntry={
-          places?.speaking && (
-            <SpeakingPracticeRow href="/speaking" seconds={places.callSecondsLeft} />
-          )
-        }
+        speakingEntry={places?.speaking && <SpeakingPracticeRow href="/speaking" />}
         today={today}
         unfinishedGoal={unfinishedGoal}
       />

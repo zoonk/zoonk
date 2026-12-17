@@ -165,7 +165,6 @@ const learnerSummarySchema = z
     }),
     places: z
       .object({
-        callSecondsLeft: z.int().nonnegative().optional(),
         certificates: z
           .boolean()
           .meta({

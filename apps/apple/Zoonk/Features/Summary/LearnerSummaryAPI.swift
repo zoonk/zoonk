@@ -134,7 +134,6 @@ struct LearnerPlaces: Equatable, Sendable {
   let mindMaps: Bool
   let readyMistakes: Int
   let speaking: Bool
-  var callSecondsLeft: Int?
 }
 
 struct LearnerIdentity: Equatable, Sendable {
@@ -344,7 +343,7 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
       lessons: summary.places.lessons,
       mindMaps: summary.places.mindMaps,
       readyMistakes: summary.places.readyMistakes,
-      speaking: summary.places.speaking, callSecondsLeft: summary.places.callSecondsLeft),
+      speaking: summary.places.speaking),
     readAt: dateFromEpochMilliseconds(summary.readAt),
     tier: LearnerTier(rawValue: summary.tier.rawValue) ?? .free,
     timeZone: summary.timeZone,

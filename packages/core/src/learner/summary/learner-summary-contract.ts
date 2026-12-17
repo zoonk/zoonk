@@ -90,7 +90,6 @@ export type LearnerSummaryPlaces = {
   lessons: boolean;
   mindMaps: boolean;
   readyMistakes: number;
-  callSecondsLeft?: number;
   speaking: boolean;
 };
 

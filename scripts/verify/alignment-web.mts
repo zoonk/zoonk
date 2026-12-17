@@ -276,10 +276,13 @@ function discoveryOf(load: LoadReport): AlignmentFinding[] {
 /** A run's alignment: its loads' captures and leads, judged by the one evaluator. */
 export function alignmentOfLoads(
   loads: LoadReport[],
-): Required<Pick<AlignmentFile, "captures" | "discovery" | "findings">> & { summary: Summary } {
+): Required<Pick<AlignmentFile, "captures" | "discovery" | "findings" | "resized">> & {
+  summary: Summary;
+} {
   const file = {
     captures: loads.map((load) => load.alignment),
     discovery: loads.flatMap((load) => discoveryOf(load)),
+    resized: loads.flatMap((load) => load.widths),
   };
 
   return { ...file, ...evaluateFile(file) };

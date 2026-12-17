@@ -6,11 +6,12 @@ import instructions from "./question-generality.prompt.md";
 
 /**
  * At the 0.6 cutoff on 16 cases × 3 runs (11 Dec 2026), Decider Flash V1.3 and Jev got all 48 right
- * (EN 18/18, PT 30/30) at $0.0044 and $0.0281 per 1k decisions, and Microsoft Decision-1 all 47 it
- * answered at $0.0181. Decider V1.3 shared a personal answer 3 times, as both V1.2 Deciders had.
+ * (EN 18/18, PT 30/30) at $0.0044 and $0.0281 per 1k decisions. Decider V1.3 shared a personal
+ * answer 3 times, as both V1.2 Deciders had. On 17 Dec 2026, Jev 1.16.0 also got all 48 at $0.0141
+ * and a p50 of 0.26 s, where Microsoft Decision-1, the fallback before, got all 48 at $0.0181 and 0.42 s.
  */
 const EVALUATION_MODEL = "perplexity/pplx-decider-flash-v1.3";
-const FALLBACK_EVALUATION_MODEL = "microsoft/microsoft-decision-1";
+const FALLBACK_EVALUATION_MODEL = "typesafe-ai/jev-1.16.0";
 
 /**
  * Sharing a personal answer with strangers is worse than generating one more

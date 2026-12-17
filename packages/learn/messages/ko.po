@@ -5918,7 +5918,6 @@ msgid "Call goals and phrases"
 msgstr "대화 목표와 표현"
 
 #: src/language/conversation/conversation-live.tsx
-#: src/language/conversation/use-call-duration.ts
 msgctxt "HmaKic"
 msgid "{time} left"
 msgstr "남은 시간: {time}"
@@ -6426,16 +6425,6 @@ msgstr "내 카드"
 msgctxt "ki33-V"
 msgid "Official format"
 msgstr "공식 시험 형식"
-
-#: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "kA3HZf"
-msgid "{time} left today"
-msgstr "오늘 남은 시간: {time}"
-
-#: src/language/exam-speaking/speaking-practice-screen.tsx
-msgctxt "Aa2HFQ"
-msgid "{time} left this month"
-msgstr "이번 달 남은 시간: {time}"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "ujkMRA"

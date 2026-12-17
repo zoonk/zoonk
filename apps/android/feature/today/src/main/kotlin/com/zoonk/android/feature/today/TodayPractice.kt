@@ -37,7 +37,6 @@ internal fun TodayPractice(
     goalId: UUID,
     isExam: Boolean,
     speaking: Boolean,
-    callSecondsLeft: Long? = null,
     lessons: Boolean,
     readyMistakes: Long,
     mockIsNext: Boolean = false,
@@ -52,7 +51,7 @@ internal fun TodayPractice(
         } else {
             null
         }
-    TodayPracticeRows(readyMistakes, mocks, speaking, lessons, callSecondsLeft, navigate)
+    TodayPracticeRows(readyMistakes, mocks, speaking, lessons, navigate)
 }
 
 /** A null [readyMistakes] leaves the notebook out: without a goal it has nothing to show until a mistake is in it. */
@@ -62,7 +61,6 @@ fun TodayPracticeRows(
     mocks: MockOptions?,
     speaking: Boolean,
     lessons: Boolean,
-    callSecondsLeft: Long? = null,
     navigate: (AppRoute) -> Unit,
 ) {
     val mock = mocks?.takeIf { it.running != null || it.options.isNotEmpty() }
@@ -70,7 +68,7 @@ fun TodayPracticeRows(
     val rows =
         buildList<@Composable () -> Unit> {
             mock?.let { add { MockRow(it, navigate) } }
-            if (speaking) add { SpeakingRow(navigate, callSecondsLeft) }
+            if (speaking) add { SpeakingRow(navigate) }
             if (readyMistakes != null) add { MistakesRow(readyMistakes.toInt(), navigate) }
             if (lessons) {
                 add {
@@ -108,11 +106,8 @@ private fun MockRow(
 }
 
 @Composable
-private fun SpeakingRow(
-    navigate: (AppRoute) -> Unit,
-    seconds: Long?,
-) {
-    SpeakingPracticeRow(seconds = seconds, onOpen = { navigate(AppRoute.Speaking()) }, modifier = Modifier.bleed(LIST_ITEM_INSET))
+private fun SpeakingRow(navigate: (AppRoute) -> Unit) {
+    SpeakingPracticeRow(onOpen = { navigate(AppRoute.Speaking()) }, modifier = Modifier.bleed(LIST_ITEM_INSET))
 }
 
 @Composable

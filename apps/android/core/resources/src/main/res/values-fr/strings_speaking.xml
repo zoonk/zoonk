@@ -12,8 +12,6 @@
   "speaking_last_near": "00e60b14eb94409df58e2f497a20f63e5f3db5137af95691b1ed18fcd448dd01",
   "speaking_last_none": "1be025264db899c91f743acc8b6debfd106b1aa41a2c015c94c22170cad9b365",
   "speaking_last_result": "ce90ee45835890f8d93ab1c6d4fb31dc82df637637cf14684bb671a2ed7838cb",
-  "speaking_left_month": "6f31684a11a6a62dc432fcbe1cfca4cd34fd83f178734938598d7f34fd3f4c7d",
-  "speaking_left_today": "0e4c277408f0f4ace89dfd944d3b18d036af839d7f30f95cdb026279666b7b88",
   "speaking_mock_ielts": "fc40f56f762f6d468e7f775bc6a6556a3027f27a6be8fd195d3753df793ec8e8",
   "speaking_mock_start": "a663d6d258fbc9e59f7b153a62fa584529000510d6e1c1f31725fd38a514abb7",
   "speaking_mock_toefl": "2257efac20526eff40127fa89d2dfb7521057c7ecc58dca8d2f6d1112889f98b",
@@ -58,8 +56,6 @@
     <string name="speaking_now">Appeler maintenant</string>
     <string name="speaking_earlier">Unités précédentes</string>
     <string name="speaking_your_calls">Tes appels</string>
-    <string name="speaking_left_today">Il te reste %1$s aujourd’hui</string>
-    <string name="speaking_left_month">Il te reste %1$s ce mois-ci</string>
     <string name="speaking_show_more">Afficher plus</string>
     <string name="speaking_choose">Choisir une situation</string>
     <string name="speaking_breakfast">Commander le petit-déjeuner</string>

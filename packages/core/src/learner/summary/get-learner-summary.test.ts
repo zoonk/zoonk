@@ -94,12 +94,13 @@ describe(getLearnerSummary, () => {
     });
   });
 
-  it("offers speaking outside exam formats with the learner's remaining call seconds", async () => {
+  it("offers speaking outside exam formats without saying how much call time is left", async () => {
     await learnerWithGoal({ kind: "language", targetLanguage: "ja" });
 
-    await expect(getLearnerSummary()).resolves.toMatchObject({
-      places: { callSecondsLeft: 120, speaking: true },
-    });
+    const summary = await getLearnerSummary();
+
+    expect(summary?.places).toMatchObject({ speaking: true });
+    expect(summary?.places).not.toHaveProperty("callSecondsLeft");
   });
 
   it("names the active goal's next stop, the same once it's started", async () => {

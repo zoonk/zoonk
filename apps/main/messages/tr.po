@@ -8570,7 +8570,7 @@ msgstr "Çevrim içi {category} kursları"
 #: src/lib/categories/category.ts
 msgctxt "BBu_dn"
 msgid "Courses in {category}"
-msgstr "{category} alanında kurslar"
+msgstr "Kurslar: {category}"
 
 #. After “Topics covered” when the certificate lists only the first six topics.
 #: src/lib/certificates/certificate-fit.ts

@@ -34,10 +34,11 @@ export const BILLING_PERIODS = ["monthly", "yearly"] as const;
  * Not the tab piece: two joined outlined buttons, the chosen one on the pick's fill, so both plainly
  * press.
  */
-const BILLING_SWITCH_CLASS = "flex";
+/** Where a long language's yearly saving doesn't fit beside "Yearly", it drops under it inside the option. */
+const BILLING_SWITCH_CLASS = "flex max-w-full";
 
 const BILLING_OPTION_CLASS =
-  "text-compact border-input bg-background text-muted-foreground has-checked:bg-selected-tint has-checked:text-foreground has-focus-visible:ring-ring/50 hit-area not-has-checked:hover:bg-muted flex h-8 items-center gap-1.5 border px-3 font-medium whitespace-nowrap transition-colors first:rounded-l-lg last:-ml-px last:rounded-r-lg has-focus-visible:z-10 has-focus-visible:ring-[3px]";
+  "text-compact border-input bg-background text-muted-foreground has-checked:bg-selected-tint has-checked:text-foreground has-focus-visible:ring-ring/50 hit-area not-has-checked:hover:bg-muted flex min-h-8 flex-wrap items-center gap-x-1.5 border px-3 py-1 font-medium whitespace-nowrap transition-colors first:rounded-l-lg last:-ml-px last:rounded-r-lg has-focus-visible:z-10 has-focus-visible:ring-[3px]";
 
 export const DEFAULT_PERIOD = "monthly";
 const PLUS_PLAN_ID = "plus-plan";

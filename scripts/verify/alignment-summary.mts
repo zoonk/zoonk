@@ -98,6 +98,25 @@ function instanceText(items: AlignmentFinding[], listed = LISTED) {
   return `${details.length > 0 ? `: ${details.slice(0, listed).join("; ")}${more}` : ""}${range.replace(/ \]$/u, "]")}${holder ? `; ${holder}` : ""}`;
 }
 
+const WIDTHS_LISTED = 6;
+
+function widthsText(items: AlignmentFinding[]) {
+  const widths = [...new Set(items.flatMap((item) => item.width ?? []))].toSorted(
+    (one, other) => one - other,
+  );
+
+  if (widths.length === 0) {
+    return "";
+  }
+
+  const list =
+    widths.length > WIDTHS_LISTED
+      ? `${widths.length} widths from ${widths[0]} to ${widths.at(-1)} px`
+      : `${widths.join(", ")} px`;
+
+  return `${items.some((item) => item.width === undefined) ? " and" : ""} at ${list}`;
+}
+
 export function alignmentLines(findings: AlignmentFinding[]): string[] {
   return (["fail", "discovery", "not-measured", "not-measurable"] as const).flatMap((level) => {
     const faults = [
@@ -137,7 +156,7 @@ export function alignmentLines(findings: AlignmentFinding[]): string[] {
           // List every unmeasured relationship so the missing captures can be identified.
           ...[...places].map(
             ([place, here]) =>
-              `  - ${place}${instanceText(here, level === "not-measured" ? here.length : LISTED)}`,
+              `  - ${place}${widthsText(here)}${instanceText(here, level === "not-measured" ? here.length : LISTED)}`,
           ),
         ];
       }),

@@ -12,8 +12,6 @@
   "speaking_last_near": "5caf81e15f7e3068b3455c83c8bc6ab52cfca0eb984446ecec991128e8bec279",
   "speaking_last_none": "5ccc675e50ae92781cd1d46b67c67968f09a714132e7df77a49e53cbe89cdb01",
   "speaking_last_result": "67909215b57c7906339bc24eb41bd2a7dca94dc2012737e6bb7ff0e9d9ee90c9",
-  "speaking_left_month": "78ad8039559bb5da69258e0d52d8e279adce9fed226130583281ac8aa4d4bbeb",
-  "speaking_left_today": "3e72b8811f93330ac1b107e80d4986a849bf67cf1c81f59fca778da283ad70b1",
   "speaking_mock_ielts": "805fe3f9971fabb1814bb6c6541a16f119f7e8b8307112aaee0aa8663e2e2a3b",
   "speaking_mock_start": "3621859d30ef9c17b98f443d4054779711132efd1723e3a249596a964392d0b2",
   "speaking_mock_toefl": "b1fb548943ac10fbcffc0cd9b2d70c2900f2e423a2bdc238fe00b505bbae0ddf",
@@ -58,8 +56,6 @@
     <string name="speaking_now">今すぐ会話</string>
     <string name="speaking_earlier">前のユニット</string>
     <string name="speaking_your_calls">会話履歴</string>
-    <string name="speaking_left_today">今日の残り時間：%1$s</string>
-    <string name="speaking_left_month">今月の残り時間：%1$s</string>
     <string name="speaking_show_more">もっと見る</string>
     <string name="speaking_choose">状況を選ぶ</string>
     <string name="speaking_breakfast">朝食を注文する</string>
