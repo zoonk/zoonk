@@ -604,6 +604,55 @@ final class WritingDraftTests: XCTestCase {
     XCTAssertEqual(reopened.text, "A, improved", "Rewrite starts from the changed answer")
   }
 
+  func testARewriteFromThePlanOpensToWriteWhatTheLearnerHadLast() async throws {
+    for edited in [nil, "A, improved"] {
+      KeptWriting.clear(blockId)
+      let server = WritingServer(draft: .init(revision: 1, text: "Started."), losesFirstGrade: true)
+      let store = Self.store(server)
+      let essay = store.essay(blockId: blockId)
+      await essay.refresh()
+      let graded = EssayWriter(store: store, view: try XCTUnwrap(essay.value), admissionId: nil)
+
+      graded.write("A")
+      await graded.send()
+      if let edited { graded.write(edited) }
+      await graded.send()
+      XCTAssertEqual(graded.mode, .result)
+
+      let latest = try XCTUnwrap(graded.latest)
+      let view = try XCTUnwrap(essay.value)
+      let start = await store.rewrite(
+        WritingAttempt(
+          admissionId: Self.admission, attemptId: latest.attemptId, blockId: blockId,
+          grade: latest.grade, itemId: view.itemId,
+          submittedAt: latest.submittedAt, text: latest.text, writing: view.writing),
+        blockId: blockId)
+      XCTAssertNotEqual(start, .failed)
+
+      let rewrite = EssayWriter(store: store, view: try XCTUnwrap(essay.value), admissionId: nil)
+      XCTAssertEqual(rewrite.mode, .question, "Never the grade the learner just left")
+      XCTAssertEqual(rewrite.text, edited ?? "A")
+      XCTAssertNil(rewrite.conflict)
+    }
+  }
+
+  func testAClearedRewriteStillOpensToWrite() throws {
+    let view = try decode(
+      EssayView.self,
+      Self.essay(
+        blockId: blockId,
+        draft: #"{"admissionId":"\#(Self.admission)","revision":2,"text":""}"#,
+        drafts:
+          #"[{"attemptId":"a","submittedAt":"2026-11-20T12:00:00Z","text":"A","grade":\#(WritingLinesTests.levels(ignoredFrom: nil, errors: "[]"))}]"#
+      ))
+    let writer = EssayWriter(
+      store: Self.store(WritingServer(draft: .init(revision: 2, text: ""))), view: view,
+      admissionId: nil)
+
+    XCTAssertEqual(writer.mode, .question)
+    XCTAssertFalse(writer.canSend)
+  }
+
   func testOpeningTheBlockAgainStartsFromItsLastSave() async {
     let server = WritingServer(draft: .init(revision: 1, text: "Started."))
     let store = Self.store(server)

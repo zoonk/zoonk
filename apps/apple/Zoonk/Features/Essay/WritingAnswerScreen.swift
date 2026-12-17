@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// A past answer from the written part's page, read as its result was, and rewritten from here.
 struct WritingAnswerScreen: View {
   @Environment(ExamStore.self) private var store
   @Environment(AppRouter.self) private var router
@@ -72,7 +71,7 @@ struct WritingAnswerScreen: View {
 
     return Group {
       if let blockId = answer.blockId {
-        result.bottomBar(note: note) { action(answer, blockId: blockId) }
+        result.bottomBar(note: note(answer)) { action(answer, blockId: blockId) }
       } else {
         result
       }
@@ -96,7 +95,7 @@ struct WritingAnswerScreen: View {
     }
   }
 
-  private var note: BarNote? {
+  private func note(_ answer: WritingAttempt) -> BarNote? {
     switch rewriting.outcome {
     case .failed, .unavailable, .writing:
       BarNote(
@@ -106,7 +105,7 @@ struct WritingAnswerScreen: View {
     case .signUpRequired:
       .rewriteNeedsAccount
     case .limitReached, .ready, nil:
-      nil
+      KeptWriting.edits(after: answer) == nil ? nil : .editsKeptForRewrite
     }
   }
 }

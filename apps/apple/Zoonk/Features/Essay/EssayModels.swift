@@ -108,7 +108,6 @@ struct WritingResult: Hashable, Decodable, Sendable {
     var comment: String
     var example: String?
     var id: String
-    /// What the answer key splits the criterion into, in its order.
     var items: [Item]?
     var level: Level
     /// The exam's rule that lowered this criterion.
@@ -206,7 +205,6 @@ struct WritingResult: Hashable, Decodable, Sendable {
   var zeroReason: String?
   /// Which rule zeroed it; older answers leave it out.
   var zeroKind: ZeroKind?
-  /// The passage of the answer the rule was found in.
   var zeroQuote: String?
 
   private enum CodingKeys: String, CodingKey {
@@ -316,6 +314,7 @@ struct WritingAnswer: Hashable, Decodable, Sendable {
 
 /// A past answer from the written part's page.
 struct WritingAttempt: Hashable, Decodable, Sendable {
+  var admissionId: String
   var attemptId: String
   /// The block a rewrite starts from, while this is its latest graded answer.
   var blockId: String?
@@ -332,7 +331,6 @@ struct WritingAttempt: Hashable, Decodable, Sendable {
   var writingTask: WritingTaskName?
 }
 
-/// What an answer was asked, as its result folds it.
 struct WritingQuestion: Hashable, Sendable {
   var context: String?
   var text: String

@@ -38,7 +38,6 @@ final class EssayWriter {
   private(set) var failures = 0
   private(set) var slow = false
   private(set) var isRewriting = false
-  /// A guest's rewrite past the free grading: it waits for an account.
   private(set) var needsAccount = false
   /// The block's saved grades, newest first.
   private(set) var answers: [WritingAnswer]
@@ -54,7 +53,8 @@ final class EssayWriter {
 
   @ObservationIgnored private var admissionId: String?
   @ObservationIgnored private var revision: Int
-  @ObservationIgnored private var savedText: String
+  /// Nil when nothing is saved yet, so a rewrite emptied at once is still saved as a draft.
+  @ObservationIgnored private var savedText: String?
   @ObservationIgnored private var admissionGraded = false
   @ObservationIgnored private var keptByEditor: KeptWriting.Kept?
   /// A save sent over `revision` without an answer yet: it may have landed.
@@ -96,8 +96,8 @@ final class EssayWriter {
 
     keptByEditor = kept?.admissionId == admissionId || admissionId == nil ? kept : nil
     self.text = text
-    let hasDraft = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    mode = hasDraft || view.drafts.isEmpty ? .question : .result
+    // A cleared draft is still an answer being written.
+    mode = view.draft != nil || view.drafts.isEmpty ? .question : .result
   }
 
   var latest: WritingAnswer? { answers.first }
@@ -237,6 +237,7 @@ final class EssayWriter {
     // Opening the block again on this device starts from this draft, not the one read first.
     essay.update { view in
       var view = view
+      view.admissionId = saved.admissionId
       view.draft = saved
       return view
     }
@@ -277,11 +278,6 @@ final class EssayWriter {
       KeptWriting.clear(blockId)
     }
     keptByEditor = next
-  }
-
-  func discardKeptDraft() {
-    replaceKept(nil)
-    editsAfterGrading = nil
   }
 
   /// The admission its start issued; a block opened without one replays its start.
@@ -402,7 +398,7 @@ final class EssayWriter {
       admissionId = id
       admissionGraded = false
       revision = 0
-      savedText = ""
+      savedText = nil
       sending = nil
       conflict = nil
       writingTime = .zero
@@ -448,6 +444,16 @@ enum KeptWriting {
     case afterGrading(String)
   }
 
+  static func edits(after answer: WritingAttempt) -> String? {
+    guard
+      case .afterGrading(let edits) = recover(
+        answer.blockId.flatMap(read), saved: nil, admissionId: answer.admissionId,
+        graded: answer.text)
+    else { return nil }
+
+    return edits
+  }
+
   private static func key(_ blockId: String) -> String { "writing.\(blockId)" }
 
   static func read(_ blockId: String) -> Kept? {
@@ -475,7 +481,9 @@ enum KeptWriting {
 
     // The answer was graded since: what differs from it waits for the rewrite.
     if saved == nil, let graded {
-      return kept.text != graded && (kept.admissionId == admissionId || admissionId == nil)
+      let isBlank = kept.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      return !isBlank && kept.text != graded
+        && (kept.admissionId == admissionId || admissionId == nil)
         ? .afterGrading(kept.text) : .saved
     }
 

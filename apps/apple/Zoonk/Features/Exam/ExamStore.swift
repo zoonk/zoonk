@@ -106,8 +106,8 @@ final class ExamStore {
     }
   }
 
-  /// A past answer's rewrite, with its text saved as the draft. One already begun keeps its own:
-  /// the save finds it and changes nothing.
+  /// A past answer's rewrite, with its text saved as the draft, or what this device typed after it
+  /// was graded. One already begun keeps its own: the save finds it and changes nothing.
   func rewrite(_ answer: WritingAttempt, blockId: String) async -> WritingStart {
     guard
       case .done(let start) = await startWriting(
@@ -116,12 +116,27 @@ final class ExamStore {
 
     guard case .ready(let admissionId) = start else { return start }
 
+    let edits = KeptWriting.edits(after: answer)
     let saved = await saveWritingDraft(
-      blockId: blockId, draft: .init(admissionId: admissionId, revision: 0, text: answer.text))
-    essay(blockId: blockId).invalidate()
+      blockId: blockId,
+      draft: .init(admissionId: admissionId, revision: 0, text: edits ?? answer.text))
 
-    guard case .done = saved else { return .failed }
-    return start
+    guard case .done(let outcome) = saved else { return .failed }
+
+    if let edits {
+      switch outcome {
+      case .saved: KeptWriting.clear(blockId)
+      case .conflict:
+        KeptWriting.keep(.init(admissionId: admissionId, base: 0, text: edits), blockId: blockId)
+      case .closed: break
+      }
+    }
+
+    // The editor starts from the essay once: an older read would open the grade being rewritten.
+    let essay = essay(blockId: blockId)
+    essay.invalidate()
+    await essay.refresh()
+    return essay.freshValue == nil ? .failed : start
   }
 
   /// "Write" on a page: the learner's own block for a written task, then its start, as one tap.

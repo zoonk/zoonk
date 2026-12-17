@@ -337,7 +337,8 @@ private struct EssayContent: View {
             unit: essay.writing.unit, task: essay.writingTask, fallback: essay.writing.title)
             ?? essay.writing.title,
           minutes: essay.pacing.minutes),
-        isBusy: finishing.isRunning, onContinue: finish)
+        isBusy: finishing.isRunning,
+        onContinue: essay.isClosed ? { writer.mode = .result } : finish)
     }
   }
 
@@ -365,8 +366,10 @@ private struct EssayContent: View {
     }
     .bottomBar {
       // A finished task's answer can still be rewritten, from its own page.
-      if essay.isClosed, !writer.hasDraft {
+      if essay.isClosed, essay.draft == nil, !writer.hasDraft {
         todayButton
+          .buttonStyle(.mainAction)
+          .keyboardShortcut(.defaultAction)
       } else {
         Button {
           writer.mode = .write
@@ -392,7 +395,17 @@ private struct EssayContent: View {
     }
     .bottomBar(note: resultNote) {
       if essay.isClosed {
-        todayButton
+        if hasUnsentEdits {
+          todayButton
+            .buttonStyle(.outline)
+            .disabled(writer.isRewriting)
+
+          rewriteButton
+        } else {
+          todayButton
+            .buttonStyle(.mainAction)
+            .keyboardShortcut(.defaultAction)
+        }
       } else if onlyContinues(from: answer) {
         BusyButton(isBusy: finishing.isRunning) {
           finish()
@@ -406,27 +419,36 @@ private struct EssayContent: View {
         BusyButton(isBusy: finishing.isRunning) {
           finish()
         } label: {
-          writer.editsAfterGrading == nil
-            ? Text("Continue", tableName: "Essay")
-            : Text("Skip", tableName: "Essay", comment: "Goes on without rewriting")
+          hasUnsentEdits
+            ? Text("Skip", tableName: "Essay", comment: "Goes on without rewriting")
+            : Text("Continue", tableName: "Essay")
         }
         .buttonStyle(.outline)
         .disabled(writer.isRewriting)
 
-        RewriteButton(isBusy: writer.isRewriting, needsAccount: writer.needsAccount) {
-          Task { await writer.rewrite() }
-        }
-        .disabled(finishing.isRunning)
+        rewriteButton
+          .disabled(finishing.isRunning)
       }
     }
     .lonePage()
+  }
+
+  private var rewriteButton: some View {
+    RewriteButton(isBusy: writer.isRewriting, needsAccount: writer.needsAccount) {
+      Task { await writer.rewrite() }
+    }
+  }
+
+  /// A skipped task's answer can't be rewritten.
+  private var hasUnsentEdits: Bool {
+    writer.editsAfterGrading != nil && essay.status != .skipped
   }
 
   /// A whole answer is an hour's work, so its rewrite waits for another day (the answer's own page
   /// offers it) unless there was too little to grade. Edits this device still holds keep the bar
   /// that brings them back.
   private func onlyContinues(from answer: WritingAnswer) -> Bool {
-    guard writer.editsAfterGrading == nil else { return false }
+    guard !hasUnsentEdits else { return false }
 
     let step = WritingNextStep(grade: answer.grade, text: answer.text)
     return step == .done || (essay.writing.unit == .answer && step != .short)
@@ -438,20 +460,13 @@ private struct EssayContent: View {
     } label: {
       Text("Done", tableName: "Essay", comment: "[button] Leaves a finished written task for Today")
     }
-    .buttonStyle(.mainAction)
-    .keyboardShortcut(.defaultAction)
   }
 
   private var resultNote: BarNote? {
     guard finishFailures > 0 || writer.failures > 0, !finishing.isRunning else {
       if writer.needsAccount { return .rewriteNeedsAccount }
 
-      return writer.editsAfterGrading == nil
-        ? nil
-        : BarNote(
-          LocalizedStringResource(
-            "This grade is for the version you sent first. Your changes are kept for your rewrite.",
-            table: "Essay"), tone: .status)
+      return hasUnsentEdits ? .editsKeptForRewrite : nil
     }
 
     return BarNote(
@@ -477,7 +492,6 @@ private struct EssayContent: View {
 
       switch result {
       case .done(let completion):
-        writer.discardKeptDraft()
         return .finished(try? StudyJSON.recode(completion, as: BlockMoment.self))
       case .failed: return .failed
       case .obsolete: return nil

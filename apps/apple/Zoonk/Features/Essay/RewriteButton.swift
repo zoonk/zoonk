@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// A result's "Rewrite". A guest past the free grading is offered an account in its place, under a
-/// note that says why (`BarNote.rewriteNeedsAccount`).
 struct RewriteButton: View {
   let isBusy: Bool
   let needsAccount: Bool
@@ -27,5 +25,12 @@ struct RewriteButton: View {
 extension BarNote {
   static var rewriteNeedsAccount: BarNote {
     BarNote(HelpLimit.signUpRequired.sentence(), tone: .status)
+  }
+
+  static var editsKeptForRewrite: BarNote {
+    BarNote(
+      LocalizedStringResource(
+        "This grade is for the version you sent first. Your changes are kept for your rewrite.",
+        table: "Essay"), tone: .status)
   }
 }
