@@ -2,25 +2,21 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { type PathStageView, getPathStageMark } from "./path-stages";
+import {
+  ListRowBody,
+  ListRowContent,
+  ListRowTitle,
+  ListRowTrailing,
+} from "../_components/list-group";
+import { NumberTile } from "../_components/number-tile";
+import { useLessonCount } from "../plan/use-bases-texts";
+import { type PathStageView } from "./path-stages";
 
-function usePathStageState() {
-  const t = useExtracted();
+/** The stage's tile, a check or the goal's flag share this column, as wide as the tile. */
+export const STAGE_MARK_CLASS = "flex w-6 shrink-0 items-center justify-center self-center";
 
-  return (stage: Pick<PathStageView, "lessonsDone" | "state">): string => {
-    if (stage.state === "current") {
-      return t(", you are here");
-    }
-
-    const mark = getPathStageMark(stage);
-
-    if (mark === "finished") {
-      return t(", done");
-    }
-
-    return mark === "started" ? t(", in progress") : "";
-  };
-}
+/** A stage's rows sit under its title, so its marks line up with the stage's name. */
+export const STAGE_ROWS_CLASS = "ps-9";
 
 export function usePathStageName() {
   const t = useExtracted();
@@ -34,23 +30,85 @@ export function usePathStageName() {
     });
 }
 
-export function PathStageName({
+/** A run of finished stages under one row: "Stages 1–3", or one stage's name. */
+export function usePathStagesName() {
+  const t = useExtracted();
+  const stageName = usePathStageName();
+
+  return (stages: readonly Pick<PathStageView, "number">[]): string => {
+    const first = stages[0]?.number ?? 0;
+    const last = stages.at(-1)?.number ?? first;
+
+    return first === last
+      ? stageName(first)
+      : t({
+          description:
+            "Names a run of finished numbered parts of a learning plan, folded into one row, such as “Stages 1–3”.",
+          message: "Stages {first, number}–{last, number}",
+          values: { first, last },
+        });
+  };
+}
+
+function useStageValue() {
+  const t = useExtracted();
+  const lessonCount = useLessonCount();
+
+  return (stage: Pick<PathStageView, "lessonsDone" | "lessonsTotal" | "state">): string =>
+    stage.state === "current"
+      ? t("{done, number} of {total, number}", {
+          done: stage.lessonsDone,
+          total: stage.lessonsTotal,
+        })
+      : lessonCount(stage.lessonsTotal);
+}
+
+function useStageState() {
+  const t = useExtracted();
+
+  return (stage: Pick<PathStageView, "lessonsDone" | "lessonsTotal" | "state">): string => {
+    if (stage.state === "current") {
+      return t(", you are here");
+    }
+
+    if (stage.state === "done") {
+      return t(", done");
+    }
+
+    return stage.lessonsDone > 0 ? t(", in progress") : "";
+  };
+}
+
+/** A stage's row: its number's tile, its name, and its lessons, as "5 of 12" where the learner is. */
+export function PathStageRowContent({
   stage,
 }: {
-  stage: Pick<PathStageView, "lessonsDone" | "number" | "state">;
+  stage: Pick<PathStageView, "lessonsDone" | "lessonsTotal" | "number" | "state">;
 }) {
   const name = usePathStageName()(stage.number);
-  const state = usePathStageState()(stage);
+  const value = useStageValue()(stage);
+  const state = useStageState()(stage);
+  const current = stage.state === "current";
 
   return (
-    <span
-      className={cn(
-        "font-semibold tracking-[-0.01em]",
-        stage.state === "done" && "text-muted-foreground",
-      )}
-    >
-      {name}
-      {state && <span className="sr-only">{state}</span>}
-    </span>
+    <>
+      <span className={STAGE_MARK_CLASS} data-slot="list-row-leading">
+        <NumberTile current={current} value={stage.number} />
+      </span>
+      <ListRowBody>
+        <ListRowContent>
+          <ListRowTitle
+            className={cn(
+              current && "font-semibold",
+              stage.state === "done" && "text-muted-foreground",
+            )}
+          >
+            {name}
+            {state && <span className="sr-only">{state}</span>}
+          </ListRowTitle>
+        </ListRowContent>
+        <ListRowTrailing>{value}</ListRowTrailing>
+      </ListRowBody>
+    </>
   );
 }

@@ -313,11 +313,7 @@ async function JourneyContent() {
       language={language}
       lessons={activeGoal?.id === goal.id && activeGoal.lessons}
       outliningNext={outliningNext}
-      plan={
-        subjects
-          ? { ...plan, stages: plan.stages.map((stage) => ({ ...stage, chapters: [] })) }
-          : plan
-      }
+      plan={plan}
       readAt={readAt}
       preparation={getPreparation({ forExam: goal.kind === "exam", standing, syllabus })}
       shareHref={`/plan-link/${plan.planId}`}

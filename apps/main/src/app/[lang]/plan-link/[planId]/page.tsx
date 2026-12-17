@@ -215,7 +215,7 @@ async function PlanLinkBody({ params }: Props) {
           <ClientMessagesProvider scope="learn">
             <SharedPlanPath
               showLessonCounts={outline.estimatedMinutes === null}
-              topics={outline.topics}
+              stages={outline.stages}
             />
           </ClientMessagesProvider>
         </CatalogAsideBlock>

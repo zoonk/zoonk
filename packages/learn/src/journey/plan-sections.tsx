@@ -1,15 +1,7 @@
 "use client";
 
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
-import {
-  BookOpenIcon,
-  GraduationCapIcon,
-  HistoryIcon,
-  LibraryIcon,
-  NetworkIcon,
-  TimerIcon,
-} from "lucide-react";
+import { BookOpenIcon, GraduationCapIcon, HistoryIcon, NetworkIcon, TimerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
   ListGroup,
@@ -22,11 +14,9 @@ import {
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { QuietDisclosure } from "../_components/quiet-disclosure";
 import { type AlphabetLink, AlphabetRow } from "../language/units/alphabet-row";
-import { LearnLink } from "../learn-link";
 import { usePlanScreen } from "../plan/plan-context";
 import { type JourneyPathLinks } from "./journey-links";
 import { JourneyPathList } from "./journey-path-list";
-import { PATH_ROW_CLASS, PATH_ROW_LEADING_CLASS } from "./path-rows";
 
 type MoreLinks = Pick<JourneyPathLinks, "exam"> & {
   lessons: string | null;
@@ -34,72 +24,25 @@ type MoreLinks = Pick<JourneyPathLinks, "exam"> & {
   mocks: string | null;
 };
 
-function PathLinkRow({
-  children,
-  className,
-  href,
-  icon,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  href: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <LearnLink
-      className={cn(
-        PATH_ROW_CLASS,
-        "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
-        className,
-      )}
-      href={href}
-    >
-      <span aria-hidden="true" className={PATH_ROW_LEADING_CLASS}>
-        {icon}
-      </span>
-      <span className="min-w-0 flex-1">{children}</span>
-      <RowChevron />
-    </LearnLink>
-  );
-}
-
-function FullCourseRow({ href }: { href: string }) {
-  const t = useExtracted();
-
-  return (
-    <PathLinkRow className="min-h-12" href={href} icon={<LibraryIcon className="size-4" />}>
-      {t("See the full course")}
-    </PathLinkRow>
-  );
-}
-
+/** The plan's path. Its rows say what it is, so its title is for screen readers. */
 export function PathSection({
   alphabet,
-  courseHref,
   links,
 }: {
   alphabet: { link: AlphabetLink; onSkip: () => Promise<boolean> } | null;
-  courseHref: string | null;
   links: JourneyPathLinks;
 }) {
   const t = useExtracted();
 
   return (
     <PageSection aria-labelledby="journey-path-title">
-      <PageSectionHeader>
+      <PageSectionHeader className="sr-only">
         <PageSectionTitle id="journey-path-title">{t("Your path")}</PageSectionTitle>
       </PageSectionHeader>
 
       {alphabet && <AlphabetRow alphabet={alphabet.link} onSkip={alphabet.onSkip} />}
 
-      <div className="flex flex-col">
-        <JourneyPathList links={links} />
-        {courseHref && (
-          <div className="border-t">
-            <FullCourseRow href={courseHref} />
-          </div>
-        )}
-      </div>
+      <JourneyPathList links={links} />
     </PageSection>
   );
 }

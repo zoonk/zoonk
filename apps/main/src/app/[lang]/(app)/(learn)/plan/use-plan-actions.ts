@@ -5,6 +5,7 @@ import { getGoalBasesAdvice } from "@/lib/goals/goal-bases-advice";
 import { type PlanActions } from "@zoonk/learn/journey/journey-screen";
 import { currentVisit } from "@zoonk/utils/page-visit";
 import {
+  addBackToPlanAction,
   changePlanAction,
   chooseExamOptionAction,
   choosePlanToolsAction,
@@ -16,6 +17,7 @@ export function usePlanActions(goalId: string): PlanActions {
   const router = useRouter();
 
   return {
+    addBack: addBackToPlanAction.bind(null, goalId),
     adviseOnBases: () => getGoalBasesAdvice(goalId),
     change: changePlanAction.bind(null, goalId),
     chooseExamOption: chooseExamOptionAction.bind(null, goalId),

@@ -36,8 +36,8 @@ import { AdjustPlanButton, JourneyMenu } from "./journey-menu";
 import { PendingRedoSection } from "./path-rows";
 import { PlanHeader } from "./plan-header";
 import { MoreSection, PathSection, ProductCourses } from "./plan-sections";
+import { PlanSkipped } from "./plan-skipped";
 import { PlanSummary } from "./plan-summary";
-import { getOfferedCourses } from "./related-courses";
 import { ResumeGoalBar } from "./resume-goal-bar";
 import { type JourneyStanding } from "./standing-sheet";
 
@@ -125,10 +125,6 @@ function JourneyBody({
     (product) => product.courseId === plan.course?.courseId,
   )?.release;
 
-  const alreadyOffered = getOfferedCourses(plan.next).some(
-    (item) => item.courseId === plan.course?.courseId,
-  );
-
   const tests = (
     <>
       <PlanFocusTest />
@@ -185,19 +181,17 @@ function JourneyBody({
           <PendingRedoSection />
           <ProductCourses links={links} />
 
-          {syllabus ? (
+          {plan.stages.length > 0 && <PathSection alphabet={alphabet} links={links} />}
+
+          {syllabus && (
             <SyllabusSection
               choices={plan.examChoices}
               subjectHref={links.subject}
               syllabus={syllabus}
             />
-          ) : (
-            <PathSection
-              alphabet={alphabet}
-              courseHref={alreadyOffered ? null : courseHref}
-              links={links}
-            />
           )}
+
+          <PlanSkipped />
         </Page>
 
         {canAdjust && (
