@@ -728,6 +728,7 @@
     "./mind-maps/list-goal-mind-maps": "./src/mind-maps/list-goal-mind-maps.ts",
     "./mind-maps/map-run": "./src/mind-maps/map-run.ts",
     "./mind-maps/mind-map-contract": "./src/mind-maps/mind-map-contract.ts",
+    "./mind-maps/mind-map-picture": "./src/mind-maps/mind-map-picture.ts",
     "./mind-maps/mind-map-thumbnail": "./src/mind-maps/mind-map-thumbnail.ts",
     "./mind-maps/own-map-contract": "./src/mind-maps/own-map-contract.ts",
     "./mind-maps/own-mind-maps": "./src/mind-maps/own-mind-maps.ts",

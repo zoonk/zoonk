@@ -32,13 +32,13 @@ final class FocusTestPhaseTests: XCTestCase {
     let newer = try focusTest(sitting: sitting(answered: 0, id: "sitting-2"))
     XCTAssertFalse(phase(.asking, newer, next: question, opening: true).isAsking(asked))
     let sent = FocusSubmission(asked, answer: .dontKnow, durationMs: 1307)
-    sent.keep()
-    defer { sent.drop() }
-    XCTAssertEqual(FocusSubmission.restore(asked), sent)
+    let defaults = ownDefaults()
+    sent.keep(in: defaults)
+    XCTAssertEqual(FocusSubmission.restore(asked, in: defaults), sent)
     guard case .question(let fresh) = phase(.asking, newer, next: question, opening: true) else {
       return XCTFail("Expected the question again")
     }
-    XCTAssertNil(FocusSubmission.restore(fresh))
+    XCTAssertNil(FocusSubmission.restore(fresh, in: defaults))
   }
 
   func testALearnerWhoComesBackToASittingWithAnswersGoesOnAtItsNextQuestion() throws {

@@ -2,9 +2,9 @@
 /**
  * Captures the public pages' pictures of real product screens from Main's demo routes, in every
  * language and theme: each plate's capture at the plate's own size (`PLATES`) on a laptop, a
- * tablet and a phone, content only (the page draws the frame, the ring and the stage). It also
- * lifts the example mind maps' paper to true white. Run it against a production server started
- * with `ZOONK_NO_AI_SPEND=1 pnpm start main`; the demo routes call no model.
+ * tablet and a phone, content only (the page draws the frame, the ring and the stage). Run it
+ * against a production server started with `ZOONK_NO_AI_SPEND=1 pnpm start main`; the demo routes
+ * call no model.
  *
  * pnpm --filter main marketing:stills --base <Main's URL> [--screen <id>] [--locale <code>]
  */
@@ -16,7 +16,7 @@ import { chromium } from "@playwright/test";
 import { z } from "zod";
 import { getPlateCrop } from "../../apps/main/src/lib/public/plate-stills.ts";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
-import { capturePlate, plateJobs, whitenMindMaps } from "./capture-plates.mts";
+import { capturePlate, plateJobs } from "./capture-plates.mts";
 import { MAIN } from "./still-capture.mts";
 
 const STILLS = join(MAIN, "public/marketing/stills");
@@ -139,7 +139,6 @@ async function main() {
 
   await browser.close();
   await dropUnlisted(manifest, screens);
-  await whitenMindMaps();
 
   const sorted = Object.fromEntries(
     Object.entries(manifest)

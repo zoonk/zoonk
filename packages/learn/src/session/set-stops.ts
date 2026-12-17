@@ -62,27 +62,41 @@ export function getSetRows({ block, review }: Pick<SetRows, "block" | "review">)
   return review ? block.stops.toSpliced(after + 1, 0, review) : block.stops;
 }
 
-function listSetStops(next: SetRows): GoalStop[] {
-  return next.returning ? [next.returning, ...getSetRows(next)] : getSetRows(next);
+/** A mock the learner dated comes before the rest, with a block to study or without one. */
+function listSetStops(next: SetRows & Pick<GoalNext, "datedMock">): GoalStop[] {
+  return [
+    ...(next.datedMock ? [next.datedMock] : []),
+    ...(next.returning ? [next.returning] : []),
+    ...getSetRows(next),
+  ];
 }
 
 /** Every stop the learner can take now: a finished goal keeps a lesson to redo and fights to win. */
 export function getNextStops(next: GoalNext): GoalStop[] {
+  const dated = next.datedMock ? [next.datedMock] : [];
+
   switch (next.status) {
     case "study":
       return listSetStops(next);
     case "finished":
-      return [...(next.returning ? [next.returning] : []), ...next.fights];
+      return [...dated, ...(next.returning ? [next.returning] : []), ...next.fights];
     case "preparing":
-      return [];
+      return dated;
     default:
       return next satisfies never;
   }
 }
 
-/** One of the block's stops, the day's review or the lesson that came back. */
-export function findSetStop(next: SetRows, matches: (stop: GoalStop) => boolean): GoalStop | null {
-  return listSetStops(next).find((stop) => matches(stop)) ?? null;
+/** One of the stops the goal shows now: a dated mock, the block's, the day's review or a lesson that came back. */
+export function findSetStop(next: GoalNext, matches: (stop: GoalStop) => boolean): GoalStop | null {
+  return getNextStops(next).find((stop) => matches(stop)) ?? null;
+}
+
+/** The stop that comes next: without a block to study, only a dated mock can. */
+export function getUpNext(next: GoalNext): GoalStop | null {
+  return next.status === "study"
+    ? findSetStop(next, ({ key }) => key === next.nextKey)
+    : next.datedMock;
 }
 
 function isOpen({ status }: GoalStop): boolean {
@@ -100,7 +114,10 @@ function getLineState(stop: GoalStop): Exclude<LineStop["state"], "next"> {
     : "later";
 }
 
-/** The block as a line, the stop at `stopKey` large; one from outside the block joins only as that stop. */
+/**
+ * The block as a line, the stop at `stopKey` large. One from outside the block (the day's review, a
+ * dated mock, a lesson that came back) joins only as that stop.
+ */
 export function getSetLine({
   next,
   stopKey = next.nextKey,

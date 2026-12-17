@@ -18,7 +18,7 @@ export const writeWritingPromptTask: Task<WriteWritingPromptInput, WritingPrompt
   codeChecks: checkWriteWritingPrompt,
   criteria: WRITE_WRITING_PROMPT_CRITERIA,
   description:
-    "Write a shared practice question for one written task of an exam (or a drill on one skill), with its private keyed aspects: code checks (the production validator, aspect points adding up, unused title, ENEM competences), then a judge on board realism, key accuracy and skill fit",
+    "Write a shared practice question for one written task of an exam, with its private keyed aspects: code checks (the production validator, aspect points adding up, unused title, ENEM competences), then a judge on board realism, key accuracy and skill fit",
   generate: async ({ model, reasoning, useFallback, ...input }) => {
     const result = await writeWritingPrompt({
       input,

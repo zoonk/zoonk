@@ -1,6 +1,6 @@
 import "server-only";
 import { type Goal, type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { listPracticeWritingTasks } from "../../exams/essays/_utils/practice-writing-tasks";
 import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
@@ -14,8 +14,10 @@ import {
 import { hasSavedPath } from "../../plans/path/compute-path";
 import { type PathItem, loadPathItems } from "../../plans/path/path-items";
 import { getStartOfWeek } from "../../plans/path/plan-date";
+import { listHiddenPractices, passHiddenPractices } from "../../plans/path/practice-choice";
 import {
   type PlanGraph,
+  type MockCadence,
   type PlanSettings,
   type WrittenCadence,
   parsePlanGraph,
@@ -23,6 +25,7 @@ import {
 } from "../../plans/path/plan-state";
 import { longTaskSchema } from "../../sessions/block-identity";
 import { type BlockPayload, readBlockPayload } from "../../sessions/block-payload";
+import { type TurnState, isHeldForTurn, loadTurnStates } from "./dated-mocks";
 import { type LongTaskRecord, getDueLongTask } from "./due-long-task";
 
 export type StopClient = TransactionClient | typeof prisma;
@@ -36,7 +39,14 @@ type LongTaskFacts = {
   daysToExam: number | null;
   /** Null for a goal that practises no written answer. */
   essayCadence: WrittenCadence | null;
+  /**
+   * The learner dated a mock of their own: until it's taken or skipped, no mock, essay or test comes
+   * on its own before it.
+   */
+  heldForTurn: boolean;
+  mockCadence: MockCadence;
   mocksAllowed: boolean;
+  /** The plan's own long tasks and the sittings of the mocks the learner dated. */
   records: LongTaskRecord[];
 };
 
@@ -45,6 +55,8 @@ export type PathFacts = {
   /** The learner has live calls in this goal, so a language unit closes with one. */
   calls: boolean;
   graph: PlanGraph;
+  /** The block practices the learner's practice choice leaves out today, by key; `items` has them skipped. */
+  hiddenPractices: ReadonlySet<string>;
   items: PathItem[];
   /** Marks how the plan's path was saved; see `hasSavedPath`. */
   inputsKey: string | null;
@@ -57,6 +69,8 @@ export type PathFacts = {
   timeZone: string;
   /** The learner-local date, as a UTC-midnight label. */
   today: Date;
+  /** The mocks the learner dated, on an exam goal, with where each stands today. */
+  turns: TurnState[];
 };
 
 export type ReadBlueprint = () => Promise<LearnerExamBlueprint | null>;
@@ -130,6 +144,21 @@ async function loadLongTaskRecords({
   });
 }
 
+/** A dated mock's sitting counts among the goal's mocks, so the plan's own keep their distance. */
+function toTurnRecords({
+  turns,
+  weekStart,
+}: {
+  turns: readonly TurnState[];
+  weekStart: Date;
+}): LongTaskRecord[] {
+  return turns.flatMap(({ afterLessons, startedAt }) =>
+    afterLessons !== undefined && startedAt
+      ? [{ kind: "mock" as const, lessons: afterLessons, thisWeek: startedAt >= weekStart }]
+      : [],
+  );
+}
+
 async function loadLongTaskFacts({
   client,
   goal,
@@ -137,7 +166,9 @@ async function loadLongTaskFacts({
   readBlueprint,
   settings,
   subscribed,
+  timeZone,
   today,
+  turns,
 }: {
   client: StopClient;
   goal: Goal;
@@ -145,21 +176,30 @@ async function loadLongTaskFacts({
   readBlueprint?: ReadBlueprint;
   settings: PlanSettings;
   subscribed: boolean;
+  timeZone: string;
   today: Date;
+  turns: readonly TurnState[];
 }): Promise<LongTaskFacts | null> {
   if (goal.kind !== "exam") {
     return null;
   }
 
+  const weekStart = getStartOfWeek(today);
+  const records = await loadLongTaskRecords({ client, goalId: goal.id, weekStart });
+
   const facts = {
     daysToExam: getDaysToExam({ targetDate: goal.targetDate, today }),
     essayCadence: settings.writtenCadence,
+    heldForTurn: isHeldForTurn(turns),
+    mockCadence: settings.mocks.cadence,
     mocksAllowed: subscribed,
-    records: await loadLongTaskRecords({
-      client,
-      goalId: goal.id,
-      weekStart: getStartOfWeek(today),
-    }),
+    records: [
+      ...records,
+      ...toTurnRecords({
+        turns,
+        weekStart: getStartOfLocalDay({ localDate: weekStart, timeZone }),
+      }),
+    ],
   };
 
   // The exam's text is read only when an essay would come up now.
@@ -229,35 +269,51 @@ export async function loadPathFacts({
   const today = getDateInTimeZone({ date: now, timeZone });
   const settings = parsePlanSettings(plan.settings);
 
-  const [items, active, subscribed] = await Promise.all([
+  const [saved, active, subscribed, turns] = await Promise.all([
     known ? known.path : loadPathItems({ client, goalId: goal.id, saved: plan }),
     loadActiveBlocks({ client, goalId: goal.id }),
     known?.subscribed ??
       findActiveSubscriptionForUser({ client, now, userId: goal.userId }).then(
         (subscription) => subscription !== null,
       ),
+    goal.kind === "exam"
+      ? loadTurnStates({ client, settings, targetDate: goal.targetDate, today })
+      : [],
   ]);
+
+  const hiddenPractices = listHiddenPractices({
+    items: saved ?? [],
+    settings,
+    startedItemIds: new Set(active.flatMap(({ payload }) => payload.planItemId ?? [])),
+    today,
+  });
+
+  const items = passHiddenPractices({ hidden: hiddenPractices, items: saved ?? [] });
 
   return {
     active,
     calls: goal.kind === "language" && subscribed,
     graph: parsePlanGraph(plan.graph),
+    hiddenPractices,
     inputsKey: plan.inputsKey,
-    items: items ?? [],
+    items,
     lessonsAskedAt: plan.lessonsAskedAt,
     longTask: await loadLongTaskFacts({
       client,
       goal,
-      items: items ?? [],
+      items,
       readBlueprint,
       settings,
       subscribed,
+      timeZone,
       today,
+      turns,
     }),
     planId: plan.id,
     settings,
     subscribed,
     timeZone,
     today,
+    turns,
   };
 }

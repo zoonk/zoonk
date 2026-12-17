@@ -11,7 +11,10 @@
     "milestones": [],
     "missions": [],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,
@@ -58,7 +61,10 @@
     "milestones": [],
     "missions": [],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,
@@ -86,7 +92,11 @@
           "level": 2,
           "brainPower": 100
         },
-        { "id": "energy:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a01", "kind": "energy", "reached": 100 }
+        {
+          "id": "energy:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a01",
+          "kind": "energy",
+          "reached": 100
+        }
       ]
     }
   },
@@ -97,12 +107,24 @@
     "ceremony": null,
     "certificates": [],
     "checkpoint": null,
-    "completedMissions": ["practice"],
+    "completedMissions": [
+      "practice"
+    ],
     "correct": 2,
     "milestones": [],
-    "missions": [{ "kind": "practice", "done": 1, "total": 1, "status": "done" }],
+    "missions": [
+      {
+        "kind": "practice",
+        "done": 1,
+        "total": 1,
+        "status": "done"
+      }
+    ],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,
@@ -126,8 +148,17 @@
         {
           "id": "missions:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a02",
           "kind": "missions",
-          "completed": ["practice"],
-          "offered": [{ "kind": "practice", "done": 1, "total": 1, "status": "done" }]
+          "completed": [
+            "practice"
+          ],
+          "offered": [
+            {
+              "kind": "practice",
+              "done": 1,
+              "total": 1,
+              "status": "done"
+            }
+          ]
         }
       ]
     }
@@ -144,7 +175,10 @@
     "milestones": [],
     "missions": [],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,
@@ -188,7 +222,10 @@
     "milestones": [],
     "missions": [],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,
@@ -231,7 +268,9 @@
             "shownAt": null,
             "targetLanguage": null,
             "title": "Quantum physics from scratch",
-            "topics": ["Light and matter"]
+            "topics": [
+              "Light and matter"
+            ]
           },
           "shownAt": null
         }
@@ -250,7 +289,10 @@
     "milestones": [],
     "missions": [],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,
@@ -279,10 +321,22 @@
           "lessonsDone": 3,
           "nextKind": "lesson",
           "stops": [
-            { "kind": "lesson", "status": "done" },
-            { "kind": "lesson", "status": "done" },
-            { "kind": "lesson", "status": "done" },
-            { "kind": "practice", "status": "done" }
+            {
+              "kind": "lesson",
+              "status": "done"
+            },
+            {
+              "kind": "lesson",
+              "status": "done"
+            },
+            {
+              "kind": "lesson",
+              "status": "done"
+            },
+            {
+              "kind": "practice",
+              "status": "done"
+            }
           ],
           "title": "Waves"
         }
@@ -308,7 +362,10 @@
     "milestones": [],
     "missions": [],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,
@@ -331,7 +388,11 @@
           "completes": {
             "brainPower": 640,
             "lessonsDone": 9,
-            "next": { "lessons": 8, "number": 3, "title": "Picking dividend payers" },
+            "next": {
+              "lessons": 8,
+              "number": 3,
+              "title": "Picking dividend payers"
+            },
             "number": 2
           }
         }
@@ -357,7 +418,10 @@
     "milestones": [],
     "missions": [],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,
@@ -386,7 +450,11 @@
           "level": 1,
           "brainPower": 2514
         },
-        { "id": "energy:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a07", "kind": "energy", "reached": 80 }
+        {
+          "id": "energy:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a07",
+          "kind": "energy",
+          "reached": 80
+        }
       ]
     }
   },
@@ -402,7 +470,10 @@
     "milestones": [],
     "missions": [],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,
@@ -438,7 +509,10 @@
     "milestones": [],
     "missions": [],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,
@@ -483,7 +557,10 @@
     "milestones": [],
     "missions": [],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,
@@ -501,7 +578,10 @@
     "incorrectCount": 1,
     "isFirstCompletion": true,
     "planReveal": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "seconds": 200,
     "studyBlock": null,
     "totalBrainPower": 30,
@@ -542,7 +622,10 @@
     "milestones": [],
     "missions": [],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,
@@ -595,7 +678,10 @@
     "milestones": [],
     "missions": [],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,
@@ -635,7 +721,10 @@
     "correct": 1,
     "hasMorePractice": false,
     "missionMoment": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "seconds": 40,
     "total": 2,
     "story": {
@@ -663,7 +752,10 @@
     "correct": 1,
     "hasMorePractice": false,
     "missionMoment": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "seconds": 40,
     "total": 2,
     "story": {
@@ -696,7 +788,10 @@
     "milestones": [],
     "missions": [],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,
@@ -721,13 +816,34 @@
           "kind": "week",
           "today": "2026-09-30",
           "days": [
-            { "date": "2026-09-28", "studied": true },
-            { "date": "2026-09-29", "studied": false },
-            { "date": "2026-09-30", "studied": true },
-            { "date": "2026-10-01", "studied": false },
-            { "date": "2026-10-02", "studied": false },
-            { "date": "2026-10-03", "studied": false },
-            { "date": "2026-10-04", "studied": false }
+            {
+              "date": "2026-09-28",
+              "studied": true
+            },
+            {
+              "date": "2026-09-29",
+              "studied": false
+            },
+            {
+              "date": "2026-09-30",
+              "studied": true
+            },
+            {
+              "date": "2026-10-01",
+              "studied": false
+            },
+            {
+              "date": "2026-10-02",
+              "studied": false
+            },
+            {
+              "date": "2026-10-03",
+              "studied": false
+            },
+            {
+              "date": "2026-10-04",
+              "studied": false
+            }
           ],
           "reminder": null,
           "id": "week:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a30"
@@ -831,7 +947,10 @@
         "title": "How shares work"
       },
       "exam": null,
-      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "following": {
+        "lessons": 3,
+        "title": "Picking dividend payers"
+      },
       "nextKey": "review:2026-12-10",
       "returning": null,
       "review": {
@@ -868,7 +987,8 @@
         "lessonsTotal": 9,
         "number": 2
       },
-      "status": "study"
+      "status": "study",
+      "datedMock": null
     }
   },
   "reminder-ask": {
@@ -883,7 +1003,10 @@
     "milestones": [],
     "missions": [],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,
@@ -908,15 +1031,40 @@
           "kind": "week",
           "today": "2026-09-30",
           "days": [
-            { "date": "2026-09-28", "studied": false },
-            { "date": "2026-09-29", "studied": false },
-            { "date": "2026-09-30", "studied": true },
-            { "date": "2026-10-01", "studied": false },
-            { "date": "2026-10-02", "studied": false },
-            { "date": "2026-10-03", "studied": false },
-            { "date": "2026-10-04", "studied": false }
+            {
+              "date": "2026-09-28",
+              "studied": false
+            },
+            {
+              "date": "2026-09-29",
+              "studied": false
+            },
+            {
+              "date": "2026-09-30",
+              "studied": true
+            },
+            {
+              "date": "2026-10-01",
+              "studied": false
+            },
+            {
+              "date": "2026-10-02",
+              "studied": false
+            },
+            {
+              "date": "2026-10-03",
+              "studied": false
+            },
+            {
+              "date": "2026-10-04",
+              "studied": false
+            }
           ],
-          "reminder": { "channel": "email", "time": "19:15", "timeZone": "America/Sao_Paulo" },
+          "reminder": {
+            "channel": "email",
+            "time": "19:15",
+            "timeZone": "America/Sao_Paulo"
+          },
           "id": "week:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a31"
         }
       ]
@@ -1018,7 +1166,10 @@
         "title": "How shares work"
       },
       "exam": null,
-      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "following": {
+        "lessons": 3,
+        "title": "Picking dividend payers"
+      },
       "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
       "returning": null,
       "review": null,
@@ -1033,7 +1184,8 @@
         "lessonsTotal": 9,
         "number": 2
       },
-      "status": "study"
+      "status": "study",
+      "datedMock": null
     }
   },
   "block-done": {
@@ -1048,7 +1200,10 @@
     "milestones": [],
     "missions": [],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,
@@ -1073,10 +1228,22 @@
           "kind": "block",
           "title": "How shares work",
           "stops": [
-            { "kind": "lesson", "status": "done" },
-            { "kind": "lesson", "status": "done" },
-            { "kind": "lesson", "status": "done" },
-            { "kind": "practice", "status": "done" }
+            {
+              "kind": "lesson",
+              "status": "done"
+            },
+            {
+              "kind": "lesson",
+              "status": "done"
+            },
+            {
+              "kind": "lesson",
+              "status": "done"
+            },
+            {
+              "kind": "practice",
+              "status": "done"
+            }
           ],
           "lessonsDone": 3,
           "brainPower": 86,
@@ -1183,7 +1350,10 @@
         "title": "How shares work"
       },
       "exam": null,
-      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "following": {
+        "lessons": 3,
+        "title": "Picking dividend payers"
+      },
       "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
       "returning": null,
       "review": null,
@@ -1198,7 +1368,8 @@
         "lessonsTotal": 9,
         "number": 2
       },
-      "status": "study"
+      "status": "study",
+      "datedMock": null
     }
   },
   "block-done-skipped-and-known": {
@@ -1213,7 +1384,10 @@
     "milestones": [],
     "missions": [],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,
@@ -1238,10 +1412,22 @@
           "kind": "block",
           "title": "How shares work",
           "stops": [
-            { "kind": "lesson", "status": "done" },
-            { "kind": "lesson", "status": "known" },
-            { "kind": "lesson", "status": "done" },
-            { "kind": "practice", "status": "skipped" }
+            {
+              "kind": "lesson",
+              "status": "done"
+            },
+            {
+              "kind": "lesson",
+              "status": "known"
+            },
+            {
+              "kind": "lesson",
+              "status": "done"
+            },
+            {
+              "kind": "practice",
+              "status": "skipped"
+            }
           ],
           "lessonsDone": 2,
           "brainPower": 60,
@@ -1265,7 +1451,8 @@
         "number": 2
       },
       "status": "preparing",
-      "writing": true
+      "writing": true,
+      "datedMock": null
     }
   },
   "next-level": {
@@ -1280,7 +1467,10 @@
     "milestones": [],
     "missions": [],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,
@@ -1304,7 +1494,12 @@
         {
           "kind": "block",
           "title": "How shares work",
-          "stops": [{ "kind": "trickster", "status": "done" }],
+          "stops": [
+            {
+              "kind": "trickster",
+              "status": "done"
+            }
+          ],
           "lessonsDone": 0,
           "brainPower": 40,
           "nextKind": null,
@@ -1347,7 +1542,8 @@
         "title": "Living on dividends"
       },
       "returning": null,
-      "status": "finished"
+      "status": "finished",
+      "datedMock": null
     }
   },
   "stage-won-by-practice": {
@@ -1362,7 +1558,10 @@
     "milestones": [],
     "missions": [],
     "netScore": null,
-    "reached": { "energy": null, "level": null },
+    "reached": {
+      "energy": null,
+      "level": null
+    },
     "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
     "held": null,
     "topHyperdrive": 0,

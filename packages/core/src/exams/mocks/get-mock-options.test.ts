@@ -107,13 +107,13 @@ describe(getMockOptions, () => {
     const completed = Promise.withResolvers<null>();
 
     const restore = observeLatestMockReads((client) => {
-      const findFirst = client.mockExam.findFirst.bind(client.mockExam);
+      const findMany = client.mockExam.findMany.bind(client.mockExam);
       const count = client.mockExam.count.bind(client.mockExam);
 
-      const newest = vi.spyOn(client.mockExam, "findFirst").mockImplementation((async (
-        args: Parameters<typeof findFirst>[0],
+      const newest = vi.spyOn(client.mockExam, "findMany").mockImplementation((async (
+        args: Parameters<typeof findMany>[0],
       ) => {
-        const row = await findFirst(args);
+        const rows = await findMany(args);
 
         if (args?.where?.goalId === goal.id && args.where.status === HANDED_IN) {
           try {
@@ -132,8 +132,8 @@ describe(getMockOptions, () => {
           }
         }
 
-        return row;
-      }) as unknown as typeof findFirst);
+        return rows;
+      }) as unknown as typeof findMany);
 
       const numbering = vi.spyOn(client.mockExam, "count").mockImplementation((async (
         args: Parameters<typeof count>[0],

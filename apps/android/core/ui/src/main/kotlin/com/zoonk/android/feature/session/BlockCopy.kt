@@ -101,7 +101,6 @@ fun blockTitle(block: StudyBlock): String {
 
         block.kind == StudyBlock.Kind.PRODUCE -> {
             writingTaskTitle(
-                drill = block.writingUnit == StudyBlock.WritingUnit.DRILL,
                 task = block.writingTask?.toName(),
                 fallback = block.title,
             )

@@ -1,11 +1,11 @@
 "use client";
 
 import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
+import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
 import { preloadSounds } from "@zoonk/ui/lib/sounds";
 import { type BuddyGlasses } from "@zoonk/utils/buddy";
 import { type ReactNode, createContext, use, useEffect } from "react";
 import { type ReminderAskActions } from "../../reminders/reminder-offer";
-import { type GoalNextStudy } from "../set-stops";
 import { type StoryEnd } from "./story";
 import { type NextCourse, type NextLevel } from "./story-next-level";
 
@@ -34,7 +34,7 @@ export type StoryHost = {
     extra: ReactNode;
     goalId: string;
     hosted: boolean;
-    next: GoalNextStudy;
+    next: GoalNext;
     story: StoryEnd;
   }) => ReactNode;
   /** Whether the learner keeps Sounds on; haptics play either way. */

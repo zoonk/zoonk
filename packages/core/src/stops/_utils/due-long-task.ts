@@ -1,5 +1,5 @@
 import { FINAL_STRETCH_DAYS } from "../../exams/final-stretch/final-stretch-rules";
-import { type WrittenCadence } from "../../plans/path/plan-state";
+import { type MockCadence, type WrittenCadence } from "../../plans/path/plan-state";
 import { type LongTaskKind } from "../../sessions/block-identity";
 
 /** So close to the exam, a full paper would take the place of rest. */
@@ -42,14 +42,19 @@ function isFinalStretch(daysToExam: number | null): boolean {
 
 type DueInput = { daysToExam: number | null; records: readonly LongTaskRecord[]; studied: number };
 
-function isMockDue({ daysToExam, records, studied }: DueInput): boolean {
+function isMockDue({
+  cadence,
+  daysToExam,
+  records,
+  studied,
+}: DueInput & { cadence: MockCadence }): boolean {
   const mocks = records.filter((record) => record.kind !== "essay");
 
-  if (daysToExam !== null && daysToExam <= NO_MOCK_DAYS) {
+  if (cadence === "off" || (daysToExam !== null && daysToExam <= NO_MOCK_DAYS)) {
     return false;
   }
 
-  return isFinalStretch(daysToExam)
+  return cadence === "weekly" || isFinalStretch(daysToExam)
     ? !mocks.some((record) => record.thisWeek)
     : isPastMark({
         every: LESSONS_BETWEEN_MOCKS,
@@ -80,12 +85,14 @@ function isEssayDue({
 /**
  * The long task that comes before a goal's next block: the first mock after 15 studied lessons and
  * one every 30 after it, then once a calendar week in the exam's last 30 days, and never in its
- * last 3. Never before the first lesson and never two in a row: a mock wins a tie, and the essay it
- * took the place of comes after the next block.
+ * last 3. A learner can ask for one a week (`weekly`) or none (`off`). Never before the first lesson
+ * and never two in a row: a mock wins a tie, and the essay it took the place of comes after the next
+ * block.
  */
 export function getDueLongTask({
   daysToExam,
   essayCadence,
+  mockCadence,
   mocksAllowed,
   records,
   studied,
@@ -93,6 +100,7 @@ export function getDueLongTask({
   daysToExam: number | null;
   /** Null for a goal that practises no written answer. */
   essayCadence: WrittenCadence | null;
+  mockCadence: MockCadence;
   /** False for a learner whose plan has no mock exams: the all-topic test comes in their place. */
   mocksAllowed: boolean;
   records: readonly LongTaskRecord[];
@@ -103,7 +111,7 @@ export function getDueLongTask({
     return null;
   }
 
-  if (isMockDue({ daysToExam, records, studied })) {
+  if (isMockDue({ cadence: mockCadence, daysToExam, records, studied })) {
     return mocksAllowed ? "mock" : "test";
   }
 

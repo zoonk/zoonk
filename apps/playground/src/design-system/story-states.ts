@@ -37,6 +37,7 @@ export const STORY_STATES = [
   { id: "next-first", label: "Up next, a goal's first" },
   { id: "next-review", label: "Up next, the review" },
   { id: "next-active", label: "Up next, under way" },
+  { id: "next-dated-mock", label: "Up next, a dated mock" },
   { id: "next-test", label: "Up next, a test" },
   { id: "next-wait", label: "Up next, being written" },
   { id: "next-failed", label: "Up next, didn't write" },

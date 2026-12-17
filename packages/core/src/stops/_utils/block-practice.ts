@@ -17,9 +17,15 @@ import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
 import { PRACTICE_MINUTES_PER_QUESTION, toMinutes } from "../../sessions/block-minutes";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { QUESTION_CAP, takeWholeGroups } from "../../sessions/question-cap";
+import { readPracticeAmount } from "../../plans/path/study-choices";
 import { type PathFacts, type ReadBlueprint } from "./path-facts";
 
-export const BLOCK_PRACTICE_QUESTIONS = 6;
+const BLOCK_PRACTICE_QUESTIONS = 6;
+
+/** A block's practice asks about six questions, and as many as a practice holds with more practice. */
+export function getBlockPracticeQuestions(facts: Pick<PathFacts, "settings" | "today">): number {
+  return readPracticeAmount(facts) === "more" ? QUESTION_CAP : BLOCK_PRACTICE_QUESTIONS;
+}
 
 /** The all-topic test's length when the goal has fewer topics; with more, it asks one group on each. */
 export const TOPIC_TEST_QUESTIONS = 30;
@@ -98,7 +104,7 @@ async function loadQuestions({
 }
 
 /**
- * A block's practice: about six questions on what the block taught, opening with one capsule of a
+ * A block's practice: about six questions on what the block taught (ten with more practice), opening with one capsule of a
  * skill due for review when one is due. Questions not answered in the last day come first, and the
  * lessons' own, answered minutes ago, fill the room left. It holds ten questions at most, every
  * group whole, and is kept as built once its stop starts. Null when the skills have no question.
@@ -115,7 +121,7 @@ export async function buildBlockPractice({
     facts,
     goal,
     now,
-    questions: BLOCK_PRACTICE_QUESTIONS,
+    questions: getBlockPracticeQuestions(facts),
     readBlueprint,
     skillIds,
   });

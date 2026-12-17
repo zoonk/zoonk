@@ -42,9 +42,7 @@ export async function planEssay({
   const input: WritingSupplyInput = {
     count: 1,
     goalId: goal.id,
-    skillId: produce.unit === "drill" ? produce.skillId : undefined,
     taskKey: produce.taskKey,
-    unit: produce.unit,
     userId: goal.userId,
   };
 

@@ -7,7 +7,7 @@ import { getStructure } from "./anytime-mock-exams";
 import { expect, test } from "./fixtures";
 import { ANSWERED } from "./onboarding-fixtures";
 import { goOnTo, openAs, playStudyLesson, waitForLessonStart } from "./study-flow";
-import { CHAPTERS, createStudySet, findTodayStart, seedMockStop } from "./study-set";
+import { CHAPTERS, createStudySet, findTodayStart, seedDatedMock, seedMockStop } from "./study-set";
 
 const RETIRED_PLAN_WORDS = /\b(?:behind|missed|catch up|days ahead|rest day|minutes a day)\b/iu;
 
@@ -314,6 +314,48 @@ test("a mock is its own stop and skipping it opens the next lessons", async ({ b
       },
     }),
   ).resolves.toMatchObject({ startedAt: null, status: "skipped" });
+});
+
+test("a mock the learner dated comes before their lessons, and Later keeps it for tomorrow", async ({
+  browser,
+}) => {
+  const blueprint = await examBlueprintFixture({ structure: getStructure({ written: false }) });
+
+  const { goal, lesson, user } = await createStudySet({
+    goal: { examBlueprintId: blueprint.id, kind: "exam" },
+  });
+
+  await Promise.all([
+    seedDatedMock(goal.id),
+    prisma.subscription.create({
+      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    }),
+  ]);
+
+  const page = await openAs(browser, user);
+  await page.goto("/today");
+
+  await expect(page.getByRole("link", { name: lesson.title })).toBeVisible();
+
+  await page.getByRole("link", { name: "View test" }).click();
+  const upNext = page.locator('[data-slot="next-stop"]');
+
+  await expect(upNext).toContainText("Mock exam");
+
+  await page.getByRole("button", { exact: true, name: "Later" }).click();
+
+  await expect(upNext).toContainText(lesson.title);
+
+  await page.goto("/today");
+
+  await expect(page.getByRole("link", { name: lesson.title })).toBeVisible();
+  await expect(page.getByRole("link", { name: "View test" })).toBeHidden();
+
+  const tomorrow = new Date(Date.now() + MS_PER_DAY).toISOString().slice(0, "YYYY-MM-DD".length);
+
+  await expect(
+    prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+  ).resolves.toMatchObject({ settings: { mocks: { turns: [{ from: tomorrow }] } } });
 });
 
 test("Today opens the written day for a decision and moving it leaves the clock stopped", async ({

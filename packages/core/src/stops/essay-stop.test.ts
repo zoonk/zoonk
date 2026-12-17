@@ -156,7 +156,7 @@ describe("an essay between two blocks", () => {
       { canSkip: true, key: ESSAY_KEY, kind: "essay", minutes: written.minutes },
     ]);
 
-    const input = { count: 1, goalId: goal.id, taskKey: "short", unit: "answer", userId: user.id };
+    const input = { count: 1, goalId: goal.id, taskKey: "short", userId: user.id };
     const start = { goalId: goal.id, stopKey: ESSAY_KEY, timeZone: PATH_ZONE };
 
     await expect(startStop(start)).resolves.toMatchObject({
@@ -169,7 +169,7 @@ describe("an essay between two blocks", () => {
     ).resolves.toBe(0);
 
     writePrompt();
-    const prompt = await writingPromptRunFixture({ ...input, unit: "answer" });
+    const prompt = await writingPromptRunFixture(input);
     await prompt.write();
 
     const { opening, stop } = await startedStop(start);
@@ -184,7 +184,7 @@ describe("an essay between two blocks", () => {
       status: "active",
     });
 
-    expect(readBlockPayload(block).writing).toMatchObject({ taskKey: "short", unit: "answer" });
+    expect(readBlockPayload(block).writing).toMatchObject({ taskKey: "short" });
   });
 
   it("starts on a second try whose prompt still isn't written, so its own screen asks for it", async () => {

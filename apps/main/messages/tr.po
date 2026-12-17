@@ -873,7 +873,7 @@ msgctxt "settingsPrivacy"
 msgid "Privacy"
 msgstr "Gizlilik"
 
-#. Study reminders are off: the value beside the Reminders row in Settings
+#. [setting] Study reminders are off: the value beside the Reminders row in Settings
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 msgctxt "remindersOff"
 msgid "Off"
@@ -1475,7 +1475,7 @@ msgctxt "activityLegend.Xsvev8"
 msgid "Activity from less to more"
 msgstr "Etkinlik düzeyi: azdan çoğa"
 
-#. The light end of a heatmap's legend: less activity.
+#. [activity-legend] The light end of a heatmap's legend: less activity.
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 msgctxt "activityLegend.mFYgAX"
 msgid "Less"
@@ -1757,6 +1757,7 @@ msgstr "{minutes, plural, one {Bu dakikadan sonra} other {Bu # dakikadan sonra}}
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/app/[lang]/c/[code]/page.tsx
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.qBLsIO"
 msgid "Start at your level."
@@ -6113,8 +6114,8 @@ msgctxt "marketing.UnGsyI"
 msgid "It comes back on another day."
 msgstr "Başka bir gün yeniden karşına çıkar."
 
-#. The word beside an idea's number: when a missed question returns.
-#. The word beside an idea's number: testing out of part of a plan later on.
+#. [idea-label] The word beside an idea's number: when a missed question returns.
+#. [idea-label] The word beside an idea's number: testing out of part of a plan later on.
 #: src/components/marketing/pages/mistake-review.tsx
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.uQDRsY"

@@ -28,6 +28,7 @@ export const LESSON_STOP: GoalNextStudy["block"]["stops"][number] = {
 
 export const LESSON_NEXT: GoalNextStudy = {
   block: { kind: "lessons", stops: [LESSON_STOP], subject: null, title: "Plants" },
+  datedMock: null,
   exam: null,
   following: null,
   nextKey: LESSON_STOP.key,

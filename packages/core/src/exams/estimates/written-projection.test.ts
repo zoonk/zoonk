@@ -99,7 +99,6 @@ function sample({
       points,
       taskKey: key,
       title: "Topic",
-      unit: "answer",
     },
     studySessionId: "session",
   };

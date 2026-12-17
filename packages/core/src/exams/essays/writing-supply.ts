@@ -12,12 +12,7 @@ import { listPracticeWritingTasks } from "./_utils/practice-writing-tasks";
 import { getWritingScope, isSameWritingScope } from "./_utils/writing-scope";
 import { matchesWritingTaskBasis } from "./_utils/writing-task-basis";
 
-export type WritingRequest = {
-  count: number;
-  skillId?: string;
-  taskKey: string;
-  unit: "answer" | "drill";
-};
+export type WritingRequest = { count: number; taskKey: string };
 
 export async function findWritingPrompts({
   goal: ownedGoal,
@@ -41,15 +36,7 @@ export async function findWritingPrompts({
 
   for (const request of requests) {
     const matches = bank
-      .filter(
-        ({ id, writing }) =>
-          !used.has(id) &&
-          writing.taskKey === request.taskKey &&
-          writing.unit === request.unit &&
-          (request.unit === "answer" ||
-            (writing.assessedSkillIds.length === 1 &&
-              writing.assessedSkillIds[0] === request.skillId)),
-      )
+      .filter(({ id, writing }) => !used.has(id) && writing.taskKey === request.taskKey)
       .slice(0, request.count);
 
     for (const { id } of matches) {
@@ -146,11 +133,8 @@ export async function loadUnseenWritingPrompts({
     orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     select: { content: true, format: true, id: true },
     where: {
-      OR: requests?.map(({ taskKey, unit }) => ({
-        AND: [
-          { content: { equals: taskKey, path: ["writing", "taskKey"] } },
-          { content: { equals: unit, path: ["writing", "unit"] } },
-        ],
+      OR: requests?.map(({ taskKey }) => ({
+        content: { equals: taskKey, path: ["writing", "taskKey"] },
       })),
       attempts: { none: { userId } },
       examBlueprintId: blueprint.id,

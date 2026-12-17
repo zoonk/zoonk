@@ -130,8 +130,6 @@ export async function loadWritingSupply(input: WritingSupplyInput, expectedPoolT
     blueprint.id,
     goal.language,
     task.key,
-    input.unit,
-    input.unit === "drill" ? input.skillId : null,
     toChosenSubjects(scope.choices),
   ]);
 

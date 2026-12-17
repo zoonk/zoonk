@@ -38,7 +38,7 @@ private struct StudySkipButton: View {
     case .essay:
       Text(
         "Skip this writing", tableName: "Today",
-        comment: "A menu item that skips a writing exercise, or an exam's written answer.")
+        comment: "A menu item that skips a written answer to an exam-style question.")
     }
   }
 }

@@ -19,7 +19,9 @@
     },
     "missions": [
       {
-        "detail": { "title": "Where a price comes from" },
+        "detail": {
+          "title": "Where a price comes from"
+        },
         "done": 0,
         "kind": "somethingNew",
         "opens": {
@@ -30,9 +32,19 @@
         "status": "todo",
         "total": 1
       },
-      { "done": 1, "kind": "askBuddy", "opens": { "kind": "buddy" }, "status": "done", "total": 1 },
       {
-        "detail": { "count": 8 },
+        "done": 1,
+        "kind": "askBuddy",
+        "opens": {
+          "kind": "buddy"
+        },
+        "status": "done",
+        "total": 1
+      },
+      {
+        "detail": {
+          "count": 8
+        },
         "done": 0,
         "kind": "review",
         "opens": {
@@ -141,7 +153,10 @@
         "title": "How shares work"
       },
       "exam": null,
-      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "following": {
+        "lessons": 3,
+        "title": "Picking dividend payers"
+      },
       "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
       "returning": null,
       "review": {
@@ -178,23 +193,59 @@
         "lessonsTotal": 9,
         "number": 2
       },
-      "status": "study"
+      "status": "study",
+      "datedMock": null
     },
     "notice": null,
-    "progress": { "lessons": { "done": 12, "total": 48 }, "measure": "lessons", "value": 0.25 },
+    "progress": {
+      "lessons": {
+        "done": 12,
+        "total": 48
+      },
+      "measure": "lessons",
+      "value": 0.25
+    },
     "rebuild": null,
     "sourceChange": null,
     "uploadRequest": null,
     "userId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500a",
     "week": {
       "days": [
-        { "date": "2026-12-07", "seconds": 420, "studied": true },
-        { "date": "2026-12-08", "seconds": 420, "studied": true },
-        { "date": "2026-12-09", "seconds": 0, "studied": false },
-        { "date": "2026-12-10", "seconds": 420, "studied": true },
-        { "date": "2026-12-11", "seconds": 0, "studied": false },
-        { "date": "2026-12-12", "seconds": 0, "studied": false },
-        { "date": "2026-12-13", "seconds": 0, "studied": false }
+        {
+          "date": "2026-12-07",
+          "seconds": 420,
+          "studied": true
+        },
+        {
+          "date": "2026-12-08",
+          "seconds": 420,
+          "studied": true
+        },
+        {
+          "date": "2026-12-09",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-10",
+          "seconds": 420,
+          "studied": true
+        },
+        {
+          "date": "2026-12-11",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-12",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-13",
+          "seconds": 0,
+          "studied": false
+        }
       ],
       "daysStudied": 3,
       "today": "2026-12-10"
@@ -316,7 +367,10 @@
         "title": "How shares work"
       },
       "exam": null,
-      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "following": {
+        "lessons": 3,
+        "title": "Picking dividend payers"
+      },
       "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
       "returning": null,
       "review": null,
@@ -331,23 +385,59 @@
         "lessonsTotal": 9,
         "number": 2
       },
-      "status": "study"
+      "status": "study",
+      "datedMock": null
     },
     "notice": null,
-    "progress": { "lessons": { "done": 0, "total": 48 }, "measure": "lessons", "value": 0.0 },
+    "progress": {
+      "lessons": {
+        "done": 0,
+        "total": 48
+      },
+      "measure": "lessons",
+      "value": 0.0
+    },
     "rebuild": null,
     "sourceChange": null,
     "uploadRequest": null,
     "userId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500a",
     "week": {
       "days": [
-        { "date": "2026-12-07", "seconds": 0, "studied": false },
-        { "date": "2026-12-08", "seconds": 0, "studied": false },
-        { "date": "2026-12-09", "seconds": 0, "studied": false },
-        { "date": "2026-12-10", "seconds": 0, "studied": false },
-        { "date": "2026-12-11", "seconds": 0, "studied": false },
-        { "date": "2026-12-12", "seconds": 0, "studied": false },
-        { "date": "2026-12-13", "seconds": 0, "studied": false }
+        {
+          "date": "2026-12-07",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-08",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-09",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-10",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-11",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-12",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-13",
+          "seconds": 0,
+          "studied": false
+        }
       ],
       "daysStudied": 0,
       "today": "2026-12-10"
@@ -410,8 +500,15 @@
         "subject": null,
         "title": null
       },
-      "exam": { "daysLeft": 23, "estimated": false, "name": "CGU" },
-      "following": { "lessons": 3, "title": "Internal control" },
+      "exam": {
+        "daysLeft": 23,
+        "estimated": false,
+        "name": "CGU"
+      },
+      "following": {
+        "lessons": 3,
+        "title": "Internal control"
+      },
       "nextKey": "mock:15",
       "returning": null,
       "review": null,
@@ -426,23 +523,56 @@
         "lessonsTotal": 9,
         "number": 2
       },
-      "status": "study"
+      "status": "study",
+      "datedMock": null
     },
     "notice": null,
-    "progress": { "measure": "preparation", "value": 0.18, "weekGain": 0.02 },
+    "progress": {
+      "measure": "preparation",
+      "value": 0.18,
+      "weekGain": 0.02
+    },
     "rebuild": null,
     "sourceChange": null,
     "uploadRequest": null,
     "userId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500a",
     "week": {
       "days": [
-        { "date": "2026-12-07", "seconds": 420, "studied": true },
-        { "date": "2026-12-08", "seconds": 420, "studied": true },
-        { "date": "2026-12-09", "seconds": 0, "studied": false },
-        { "date": "2026-12-10", "seconds": 0, "studied": false },
-        { "date": "2026-12-11", "seconds": 0, "studied": false },
-        { "date": "2026-12-12", "seconds": 0, "studied": false },
-        { "date": "2026-12-13", "seconds": 0, "studied": false }
+        {
+          "date": "2026-12-07",
+          "seconds": 420,
+          "studied": true
+        },
+        {
+          "date": "2026-12-08",
+          "seconds": 420,
+          "studied": true
+        },
+        {
+          "date": "2026-12-09",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-10",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-11",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-12",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-13",
+          "seconds": 0,
+          "studied": false
+        }
       ],
       "daysStudied": 2,
       "today": "2026-12-10"
@@ -477,23 +607,59 @@
         "number": 2
       },
       "status": "preparing",
-      "writing": false
+      "writing": false,
+      "datedMock": null
     },
     "notice": null,
-    "progress": { "lessons": { "done": 12, "total": 48 }, "measure": "lessons", "value": 0.25 },
+    "progress": {
+      "lessons": {
+        "done": 12,
+        "total": 48
+      },
+      "measure": "lessons",
+      "value": 0.25
+    },
     "rebuild": null,
     "sourceChange": null,
     "uploadRequest": null,
     "userId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500a",
     "week": {
       "days": [
-        { "date": "2026-12-07", "seconds": 420, "studied": true },
-        { "date": "2026-12-08", "seconds": 420, "studied": true },
-        { "date": "2026-12-09", "seconds": 0, "studied": false },
-        { "date": "2026-12-10", "seconds": 0, "studied": false },
-        { "date": "2026-12-11", "seconds": 0, "studied": false },
-        { "date": "2026-12-12", "seconds": 0, "studied": false },
-        { "date": "2026-12-13", "seconds": 0, "studied": false }
+        {
+          "date": "2026-12-07",
+          "seconds": 420,
+          "studied": true
+        },
+        {
+          "date": "2026-12-08",
+          "seconds": 420,
+          "studied": true
+        },
+        {
+          "date": "2026-12-09",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-10",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-11",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-12",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-13",
+          "seconds": 0,
+          "studied": false
+        }
       ],
       "daysStudied": 2,
       "today": "2026-12-10"
@@ -531,23 +697,59 @@
         "title": "Living on dividends"
       },
       "returning": null,
-      "status": "finished"
+      "status": "finished",
+      "datedMock": null
     },
     "notice": null,
-    "progress": { "lessons": { "done": 48, "total": 48 }, "measure": "lessons", "value": 1.0 },
+    "progress": {
+      "lessons": {
+        "done": 48,
+        "total": 48
+      },
+      "measure": "lessons",
+      "value": 1.0
+    },
     "rebuild": null,
     "sourceChange": null,
     "uploadRequest": null,
     "userId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500a",
     "week": {
       "days": [
-        { "date": "2026-12-07", "seconds": 420, "studied": true },
-        { "date": "2026-12-08", "seconds": 420, "studied": true },
-        { "date": "2026-12-09", "seconds": 0, "studied": false },
-        { "date": "2026-12-10", "seconds": 0, "studied": false },
-        { "date": "2026-12-11", "seconds": 0, "studied": false },
-        { "date": "2026-12-12", "seconds": 0, "studied": false },
-        { "date": "2026-12-13", "seconds": 0, "studied": false }
+        {
+          "date": "2026-12-07",
+          "seconds": 420,
+          "studied": true
+        },
+        {
+          "date": "2026-12-08",
+          "seconds": 420,
+          "studied": true
+        },
+        {
+          "date": "2026-12-09",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-10",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-11",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-12",
+          "seconds": 0,
+          "studied": false
+        },
+        {
+          "date": "2026-12-13",
+          "seconds": 0,
+          "studied": false
+        }
       ],
       "daysStudied": 2,
       "today": "2026-12-10"

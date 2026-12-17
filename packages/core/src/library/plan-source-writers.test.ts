@@ -1201,7 +1201,6 @@ async function writingPromptCase(): Promise<WriterCase> {
     count: 1,
     goalId: goal.id,
     taskKey: "short",
-    unit: "answer",
     userId: goal.userId,
   });
 

@@ -102,27 +102,13 @@ enum WritingLabels {
         localized: "\(count) errors", table: "Essay", comment: "Language errors in an answer")
   }
 
-  /// The screen's header: what kind of writing this is. The topic is the page's own title.
-  static func header(_ unit: WritingPrompt.Unit?) -> String {
-    unit == .drill
-      ? String(localized: "Writing practice", table: "Essay")
-      : String(localized: "Written answer", table: "Essay")
-  }
+  /// The screen's header. The topic is the page's own title.
+  static var header: String { String(localized: "Written answer", table: "Essay") }
 
-  /// A writing task by the name a learner knows it, before its question is assigned: a drill as
-  /// its own short exercise, a whole answer by its line limit when no other task shares it, else by
-  /// its place in the test. Without a name from the server, the block's own title.
-  static func taskTitle(unit: WritingPrompt.Unit?, task: WritingTaskName?, fallback: String?)
-    -> String?
-  {
-    if unit == .drill {
-      return String(
-        localized: "Short writing exercise", table: "Essay",
-        comment:
-          "A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer."
-      )
-    }
-
+  /// A writing task by the name a learner knows it, before its question is assigned: by its line
+  /// limit when no other task shares it, else by its place in the test. Without a name from the
+  /// server, the block's own title.
+  static func taskTitle(task: WritingTaskName?, fallback: String?) -> String? {
     guard let task else { return fallback }
 
     if task.distinctLines, let lines = task.lines {

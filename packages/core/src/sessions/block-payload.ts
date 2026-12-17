@@ -211,7 +211,6 @@ const blockPayloadSchema = z.object({
     })
     .optional(),
   writing: writingBlockSchema.optional(),
-  writingLessonId: uuidSchema().optional(),
   writingPacing: writingPacingSchema.shape.source.optional(),
   writingPlacement: z.boolean().optional(),
 });

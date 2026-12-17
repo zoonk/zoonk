@@ -17,7 +17,13 @@ import { type CurrentBlock, findCurrentBlock, findFollowingBlock } from "./curre
 import { type PathFacts, type ReadBlueprint, type StopClient, loadPathFacts } from "./path-facts";
 import { loadReturningLesson } from "./returning-lesson";
 import { loadReviewStop, sizeReviewStop } from "./review-stop";
-import { toCloserStopView, toLongTaskStopView, toPathStops, toReturningStop } from "./stop-views";
+import {
+  toCloserStopView,
+  toDatedMockStopView,
+  toLongTaskStopView,
+  toPathStops,
+  toReturningStop,
+} from "./stop-views";
 
 export type NextContext = {
   client: StopClient;
@@ -86,10 +92,42 @@ async function loadExamLine({
 
 type StudyBlock = Extract<CurrentBlock, { kind: "lessons" | "longTask" }>;
 
+type DatedMock = GoalStop | null;
+
 type PathAgenda =
   | (Extract<GoalAgenda, { status: "study" }> & { current: StudyBlock })
-  | { status: "finished" }
-  | { current: Extract<CurrentBlock, { kind: "preparing" }>; status: "preparing" };
+  | { datedMock: DatedMock; status: "finished" }
+  | {
+      current: Extract<CurrentBlock, { kind: "preparing" }>;
+      datedMock: DatedMock;
+      status: "preparing";
+    };
+
+/** What's under way goes on first; otherwise the mock the learner dated comes before the rest. */
+function pickNextKey({
+  datedMock,
+  nextIndex,
+  review,
+  stops,
+}: {
+  datedMock: DatedMock;
+  nextIndex: number;
+  review: GoalStop | null;
+  stops: readonly GoalStop[];
+}): string | null {
+  const shown = [...(datedMock ? [datedMock] : []), ...stops, ...(review ? [review] : [])];
+  const active = shown.find((stop) => stop.status === "active");
+
+  if (active) {
+    return active.key;
+  }
+
+  if (datedMock) {
+    return datedMock.key;
+  }
+
+  return review?.status === "todo" ? review.key : (stops[nextIndex]?.key ?? null);
+}
 
 export async function loadPathAgenda({
   client,
@@ -102,21 +140,25 @@ export async function loadPathAgenda({
   sized,
 }: NextContext & { sized?: boolean }): Promise<PathAgenda> {
   const current = findCurrentBlock(facts);
+  const context = { client, facts, goal, now };
+  const dated = toDatedMockStopView({ ...context, readBlueprint });
 
   if (current.kind === "finished") {
-    return { status: "finished" };
+    return { datedMock: await dated, status: "finished" };
   }
 
   if (current.kind === "preparing") {
-    return { current, status: "preparing" };
+    return { current, datedMock: await dated, status: "preparing" };
   }
 
-  const context = { client, facts, goal, now };
-
-  const stops =
+  const [stops, datedMock] = await Promise.all([
     current.kind === "longTask"
-      ? [await toLongTaskStopView({ ...context, longTask: current.longTask, readBlueprint })]
-      : await toPathStops({ ...context, ...current });
+      ? toLongTaskStopView({ ...context, longTask: current.longTask, readBlueprint }).then(
+          (stop) => [stop],
+        )
+      : toPathStops({ ...context, ...current }),
+    dated,
+  ]);
 
   const nextIndex = stops.findIndex((stop) => stop.status === "todo" || stop.status === "active");
 
@@ -136,10 +178,8 @@ export async function loadPathAgenda({
   return {
     block: { stops },
     current,
-    nextKey:
-      review?.status === "active" || review?.status === "todo"
-        ? review.key
-        : (stops[nextIndex]?.key ?? null),
+    datedMock,
+    nextKey: pickNextKey({ datedMock, nextIndex, review, stops }),
     review,
     status: "study",
   };
@@ -195,7 +235,7 @@ export async function completeGoalNext(
       loadReturningStop(context),
     ]);
 
-    return { exam, fights, offer, returning, status: "finished" };
+    return { datedMock: agenda.datedMock, exam, fights, offer, returning, status: "finished" };
   }
 
   const { current } = agenda;
@@ -209,7 +249,7 @@ export async function completeGoalNext(
       skillId: agenda.current.next.skillId,
     });
 
-    return { exam, stage, status: "preparing", writing };
+    return { datedMock: agenda.datedMock, exam, stage, status: "preparing", writing };
   }
 
   const { block } = agenda.current;
@@ -232,6 +272,7 @@ export async function completeGoalNext(
       subject: longTask ? null : getBlockSubject({ block, facts, goal }),
       title,
     },
+    datedMock: agenda.datedMock,
     exam,
     following,
     nextKey: agenda.nextKey,

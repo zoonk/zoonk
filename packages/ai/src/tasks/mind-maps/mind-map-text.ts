@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@zoonk/utils/brand";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 
 /**
@@ -140,6 +141,7 @@ export function compareMindMapText({
   transcript: readonly string[];
 }): MindMapTextComparison {
   const toRuns = createRunReader(language);
+  const allowed = new Set(toRuns(BRAND_NAME).flat());
   const expectedRuns = expected.flatMap((text) => toRuns(text));
   const expectedWords = new Set(expectedRuns.flat());
   const longest = Math.max(0, ...expectedRuns.map((run) => run.join("").length));
@@ -155,7 +157,7 @@ export function compareMindMapText({
         broken.runs.has(index) ? [] : findUnknownWords({ expected: expectedWords, run }),
       ),
     ),
-  ];
+  ].filter((word) => !allowed.has(word));
 
   const missing = [...expectedWords].filter((word) => !isMarkLike(word) && !shown.has(word));
   const wordCount = [...expectedWords].filter((word) => !isMarkLike(word)).length;

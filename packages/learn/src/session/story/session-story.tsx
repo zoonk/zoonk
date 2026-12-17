@@ -1,10 +1,11 @@
 "use client";
 
+import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
 import { type ReactNode } from "react";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../../learn-context";
 import { type StoryMoment } from "../session-types";
-import { type GoalNextStudy, findSetStop } from "../set-stops";
+import { getUpNext } from "../set-stops";
 import { Story, type StoryEnd, type StoryOpening } from "./story";
 import { type StoryBeat, getShownBeats } from "./story-beats";
 import { useStoryHost } from "./story-host";
@@ -14,12 +15,8 @@ import { type StoryScreenFacts } from "./story-screens";
  * What's next in the goal, when its stop starts from Up next as it is. A lesson still being written
  * waits on the session's own screen, which follows its run and holds the wait's quiz.
  */
-function getReadyNext({ goalNext }: StoryMoment): GoalNextStudy | null {
-  if (goalNext?.status !== "study") {
-    return null;
-  }
-
-  const stop = findSetStop(goalNext, ({ key }) => key === goalNext.nextKey);
+function getReadyNext({ goalNext }: StoryMoment): GoalNext | null {
+  const stop = goalNext && getUpNext(goalNext);
   return stop && !stop.wait ? goalNext : null;
 }
 

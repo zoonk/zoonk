@@ -208,7 +208,7 @@ class EssayScreenshots {
         show("12-grades-used-up") { _, _, essay ->
             WritingRefused(
                 com.zoonk.android.feature.writing
-                    .writingTaskTitle(drill = false, task = null, fallback = null, lines = 30) to
+                    .writingTaskTitle(task = null, fallback = null, lines = 30) to
                     essay.pacing.minutes.toInt(),
                 busy = false,
                 onContinue = {},
@@ -230,31 +230,21 @@ class EssayScreenshots {
 
     @Test
     @Config(qualifiers = "w390dp-h844dp-xxhdpi")
-    fun taskRemoved() = show("13-task-removed") { _, _, _ -> WritingRemoved("Written answer", onClose = {}) }
+    fun taskRemoved() = show("13-task-removed") { _, _, _ -> WritingRemoved(onClose = {}) }
 
     @Test
     @Config(qualifiers = "w390dp-h844dp-xxhdpi")
-    fun questionFailed() =
-        show("11b-question-failed") { _, _, _ -> WritingFailed("Written answer", drill = false, busy = false, onRetry = {}, onClose = {}) }
+    fun questionFailed() = show("11b-question-failed") { _, _, _ -> WritingFailed(busy = false, onRetry = {}, onClose = {}) }
 
     @Test
     @Config(qualifiers = "w390dp-h844dp-xxhdpi")
-    fun exerciseFailed() =
-        show(
-            "11c-drill-exercise-failed",
-        ) { _, _, _ -> WritingFailed("Writing practice", drill = true, busy = false, onRetry = {}, onClose = {}) }
-
-    @Test
-    @Config(qualifiers = "w390dp-h844dp-xxhdpi")
-    fun signUpRequired() = show("11d-sign-up-required") { _, _, _ -> WritingSignUp("Written answer", onCreateAccount = {}, onClose = {}) }
+    fun signUpRequired() = show("11d-sign-up-required") { _, _, _ -> WritingSignUp(onCreateAccount = {}, onClose = {}) }
 
     @Test
     @Config(qualifiers = "w393dp-h851dp")
     fun reopenedBeforeStart() =
         show("03b-question-before-start") { _, _, _ ->
             WritingAvailable(
-                header = "Written answer",
-                drill = false,
                 task = RefusedTask("A written question", 70, name = WritingTaskName(30, 1, 2, distinctLines = true)),
                 busy = false,
                 onWrite = {},

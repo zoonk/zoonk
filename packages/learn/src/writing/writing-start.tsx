@@ -20,10 +20,8 @@ import { WritingRefused } from "./writing-refused";
 import { type WritingStartAnswer } from "./writing-screen";
 import { type TomorrowTask } from "./writing-types";
 
-type WritingUnit = NonNullable<TomorrowTask["unit"]>;
-
 export type WritingStartState =
-  | { generationId: string; unit?: WritingUnit }
+  | { generationId: string }
   | { status: "failed" | "signUpRequired" | "taskRemoved" | "unasked" }
   | { status: "limitReached"; task: TomorrowTask | null };
 
@@ -32,7 +30,7 @@ export function toWritingStartState(
   answer: Exclude<WritingStartAnswer, { status: "ready" }>,
 ): WritingStartState {
   if (answer.status === "writing") {
-    return { generationId: answer.generationId, unit: answer.unit };
+    return { generationId: answer.generationId };
   }
 
   if (answer.status !== "limitReached") {
@@ -44,12 +42,7 @@ export function toWritingStartState(
   return {
     status: "limitReached",
     task: task
-      ? {
-          minutes: task.minutes,
-          title: task.description,
-          unit: task.unit,
-          writingTask: task.writingTask ?? null,
-        }
+      ? { minutes: task.minutes, title: task.description, writingTask: task.writingTask ?? null }
       : null,
   };
 }
@@ -104,17 +97,10 @@ function WritingTaskRemoved({
 }
 
 /** One model call writes the question: the wait says what's coming, with no steps it doesn't have. */
-function WritingPromptWait({ run, unit }: { run: GenerationRun; unit?: WritingUnit }) {
+function WritingPromptWait({ run }: { run: GenerationRun }) {
   const t = useExtracted();
 
-  return unit === "drill" ? (
-    <IndeterminateWait
-      description={t("A short exercise on what you just learned. It opens here when it’s ready.")}
-      failedTitle={t("We couldn’t write your exercise")}
-      run={run}
-      title={t("Writing your exercise…")}
-    />
-  ) : (
+  return (
     <IndeterminateWait
       description={t("A new question like the ones on your exam. It opens here when it’s ready.")}
       failedTitle={t("We couldn’t write your question")}
@@ -133,11 +119,7 @@ function StartMessage({ state, task }: { state: WritingStartState; task: Tomorro
     return (
       <StepHeader className="gap-3">
         <StepTitle>{t("This needs a free account")}</StepTitle>
-        <StepDetail>
-          {task.unit === "drill"
-            ? t("With one, we write your exercise and grade what you write.")
-            : t("With one, we write your question and grade what you write.")}
-        </StepDetail>
+        <StepDetail>{t("With one, we write your question and grade what you write.")}</StepDetail>
       </StepHeader>
     );
   }
@@ -145,11 +127,7 @@ function StartMessage({ state, task }: { state: WritingStartState; task: Tomorro
   if ("status" in state && state.status === "failed") {
     return (
       <StepHeader className="gap-3">
-        <StepTitle>
-          {task.unit === "drill"
-            ? t("We couldn’t write your exercise")
-            : t("We couldn’t write your question")}
-        </StepTitle>
+        <StepTitle>{t("We couldn’t write your question")}</StepTitle>
         <StepDetail>{t("Nothing was lost. Try again in a moment.")}</StepDetail>
       </StepHeader>
     );
@@ -221,7 +199,6 @@ export function WritingStartScreen({
   const [state, setState] = useState(initial);
   const [asking, setAsking] = useState(false);
   const generationId = "generationId" in state ? state.generationId : null;
-  const unit = ("unit" in state ? state.unit : undefined) ?? task.unit;
 
   useWritingWaitViewed(generationId);
 
@@ -236,7 +213,7 @@ export function WritingStartScreen({
     }
 
     const next = toWritingStartState(answer);
-    setState("generationId" in next ? { ...next, unit: next.unit ?? unit } : next);
+    setState(next);
     return "generationId" in next ? next.generationId : null;
   }
 
@@ -248,12 +225,7 @@ export function WritingStartScreen({
     return <WritingTaskRemoved hrefs={hrefs} onContinue={finish} />;
   }
 
-  const headerTitle = (
-    <TaskHeaderTitle
-      heading={false}
-      title={unit === "drill" ? t("Writing practice") : t("Written answer")}
-    />
-  );
+  const headerTitle = <TaskHeaderTitle heading={false} title={t("Written answer")} />;
 
   if (generationId) {
     return (
@@ -277,7 +249,7 @@ export function WritingStartScreen({
             headerEnd={<TaskStudyBlockSkipMenu disabled={asking} />}
             headerTitle={headerTitle}
           >
-            <WritingPromptWait run={run} unit={unit} />
+            <WritingPromptWait run={run} />
           </TaskFrame>
         )}
       </FollowedRun>

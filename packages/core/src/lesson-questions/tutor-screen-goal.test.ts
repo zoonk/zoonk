@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { interpretPlanEdit } from "@zoonk/ai/tasks/plans/plan-edit-intent";
 import { GOAL_TUTOR_MODEL } from "@zoonk/ai/tasks/tutor/goal-tutor";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -16,6 +15,7 @@ import {
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { buddyTarget } from "./_test-utils/buddy-target";
+import { planRequest } from "./_test-utils/plan-request";
 import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
 import { type LessonQuestionContextInput, type TutorTarget } from "./contract";
 import { createLessonQuestion } from "./create-lesson-question";
@@ -116,30 +116,6 @@ async function askAndClaim({
   }
 
   return { claim: claimed.claim, questionId: created.question.id };
-}
-
-function mockFocus() {
-  vi.mocked(interpretPlanEdit).mockResolvedValue({
-    data: {
-      leftOut: [],
-      operations: [{ areas: ["Portfolio"], kind: "focusAreas" }],
-      summary: "Portfolio comes first.",
-      understood: true,
-    },
-    provenance: {
-      generatedAt: NOW.toISOString(),
-      latencyMs: 1,
-      model: "google/gemini-3.5-flash-lite",
-      promptVersion: "test",
-      provider: "google",
-      requestedModel: "google/gemini-3.5-flash-lite",
-      runId: "run-plan-words",
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
 }
 
 describe("the buddy on a screen inside a goal", () => {
@@ -274,7 +250,6 @@ describe("the buddy on a screen inside a goal", () => {
   });
 
   it("looks up and changes the goal it was asked under when the learner opens another one mid-answer", async () => {
-    mockFocus();
     const { answering, asked, other } = await switchGoalsMidAnswer();
 
     await expect(
@@ -288,7 +263,10 @@ describe("the buddy on a screen inside a goal", () => {
     });
 
     await expect(
-      proposeTutorPlanChange({ ...answering, request: "Put Portfolio first" }),
+      proposeTutorPlanChange({
+        ...answering,
+        requests: [planRequest({ areas: ["Portfolio"], kind: "focusAreas" })],
+      }),
     ).resolves.toMatchObject({ status: "proposed" });
 
     const [onAsked, onOther] = await Promise.all([
@@ -411,7 +389,10 @@ describe("the buddy on a screen inside a goal", () => {
     const answering = { questionId, revision: claim.revision };
 
     await expect(
-      proposeTutorPlanChange({ ...answering, request: "Put Portfolio first" }),
+      proposeTutorPlanChange({
+        ...answering,
+        requests: [planRequest({ areas: ["Portfolio"], kind: "focusAreas" })],
+      }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(

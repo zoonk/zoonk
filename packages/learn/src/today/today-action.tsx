@@ -11,7 +11,7 @@ import { isLongStop, useStopTitle } from "../_components/stop-copy";
 import { useSlowWait } from "../_utils/use-slow-wait";
 import { useStopFocus } from "../_utils/use-stop-focus";
 import { PracticeInstead } from "../session/practice-instead";
-import { findSetStop } from "../session/set-stops";
+import { getUpNext } from "../session/set-stops";
 import { type NextLevel } from "../session/story/story-next-level";
 import { useSessionAction } from "../session/use-session-action";
 import { useGoalSwitchPending } from "../shell/goal-switcher";
@@ -151,8 +151,9 @@ function GetLessons() {
 export function useTodayAction(): React.ReactNode {
   const { examOver, preparing, today } = useTodayScreen();
   const { next } = today;
+  const stop = getUpNext(next);
 
-  if (next.status === "finished") {
+  if (next.status === "finished" && !stop) {
     return next.offer && next.offer.kind !== "related" ? <KeepGoing offer={next.offer} /> : null;
   }
 
@@ -160,11 +161,9 @@ export function useTodayAction(): React.ReactNode {
     return <TodayExamOver />;
   }
 
-  if (next.status === "preparing") {
+  if (next.status === "preparing" && !stop) {
     return preparing ? null : <GetLessons />;
   }
-
-  const stop = findSetStop(next, ({ key }) => key === next.nextKey);
 
   if (stop?.hold) {
     const limit = { status: stop.hold.status, tier: stop.hold.limit.tier };

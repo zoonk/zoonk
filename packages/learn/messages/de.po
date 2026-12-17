@@ -1164,6 +1164,7 @@ msgstr "Neue Lektion"
 
 #. [noun] Names the practice kind of study step.
 #: src/_components/stop-copy.ts
+#: src/plan/study-rows.tsx
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.KV-O0y"
 msgid "Practice"
@@ -1171,6 +1172,7 @@ msgstr "Übung"
 
 #. [noun] Title or type label for a review activity.
 #: src/_components/stop-copy.ts
+#: src/plan/study-rows.tsx
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.R-J5ox"
 msgid "Review"
@@ -2426,26 +2428,6 @@ msgctxt "8Rm1i0"
 msgid "Can do"
 msgstr "Fähigkeiten"
 
-#: src/certificates/certificate-meaning.tsx
-msgctxt "NnlD8J"
-msgid "Learn {course} on Zoonk"
-msgstr "Lern {course} auf Zoonk"
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "1h_6la"
-msgid "Learn {language} on Zoonk"
-msgstr "Lern {language} auf Zoonk"
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "vEuXWH"
-msgid "A plan of short lessons, starting from what you already know."
-msgstr "Ein Plan mit kurzen Lektionen, der bei dem ansetzt, was du schon kannst."
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "VJA_YD"
-msgid "Start this course"
-msgstr "Diesen Kurs starten"
-
 #: src/certificates/certificate-name.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
@@ -3673,6 +3655,7 @@ msgctxt "viNhrP"
 msgid "{time} long"
 msgstr "{time} lang"
 
+#: src/conversation/tutor-mock-rows.tsx
 #: src/exam/exam-format-section.tsx
 #: src/exam/exam-hero.tsx
 #: src/plan/notice-day.tsx
@@ -3993,6 +3976,7 @@ msgstr "Prüfungsoptionen"
 #: src/exam/mock-columns.tsx
 #: src/journey/preparation/use-preparation-parts.ts
 #: src/mock/mock-chooser.tsx
+#: src/plan/study-rows.tsx
 msgctxt "zP4GPk"
 msgid "Mock exams"
 msgstr "Probeprüfungen"
@@ -4959,6 +4943,7 @@ msgctxt "I5NMJ8"
 msgid "More"
 msgstr "Mehr"
 
+#: src/conversation/tutor-mock-rows.tsx
 #: src/journey/plan-sections.tsx
 #: src/mock/mock-frame.tsx
 #: src/session/use-block-copy.ts
@@ -6510,6 +6495,7 @@ msgid "Rated on {criteria}."
 msgstr "Bewertet nach {criteria}."
 
 #: src/language/exam-speaking/speaking-task-row.tsx
+#: src/mock/mock-option-tiles.tsx
 msgctxt "h0uuWx"
 msgid "Last result"
 msgstr "Letztes Ergebnis"
@@ -8107,11 +8093,6 @@ msgstr "Wir konnten die Probeprüfung nicht starten. Versuch es noch einmal."
 msgctxt "t9hafN"
 msgid "Keep studying"
 msgstr "Weiterlernen"
-
-#: src/mock/mock-chooser.tsx
-msgctxt "aDMxKM"
-msgid "{count, plural, other {Your exam has # tests}}"
-msgstr "{count, plural, other {Deine Prüfung umfasst # Tests}}"
 
 #: src/mock/mock-chooser.tsx
 msgctxt "fxqPQZ"
@@ -10805,16 +10786,6 @@ msgid "End your plan at the exam?"
 msgstr "Deinen Plan am Prüfungstag beenden?"
 
 #: src/plan/use-operation-question.ts
-msgctxt "9Lad6A"
-msgid "More practice?"
-msgstr "Mehr Übungen?"
-
-#: src/plan/use-operation-question.ts
-msgctxt "bq8SzH"
-msgid "More explanation?"
-msgstr "Mehr Erklärungen?"
-
-#: src/plan/use-operation-question.ts
 msgctxt "1O6Vbq"
 msgid "Harder lessons?"
 msgstr "Schwierigere Lektionen?"
@@ -10981,16 +10952,6 @@ msgstr "Deine Lektionen enthalten {activities} nicht mehr."
 msgctxt "SHExgI"
 msgid "{activities} back in your lessons."
 msgstr "{activities} wieder in deinen Lektionen."
-
-#: src/plan/use-operation-statement.ts
-msgctxt "izrQV6"
-msgid "More practice from now on."
-msgstr "Ab jetzt mehr Übungen."
-
-#: src/plan/use-operation-statement.ts
-msgctxt "Uk3JNb"
-msgid "More explanation from now on."
-msgstr "Ab jetzt mehr Erklärungen."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "0Ar6uy"
@@ -13398,12 +13359,6 @@ msgctxt "F6UFzM"
 msgid "This answer is {count} characters too long. Shorten it to save and grade it."
 msgstr "Diese Antwort ist {count} Zeichen zu lang. Kürze sie, damit du sie speichern und bewerten lassen kannst."
 
-#. A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer.
-#: src/writing/writing-header.ts
-msgctxt "k2IfPK"
-msgid "Short writing exercise"
-msgstr "Kurze Schreibübung"
-
 #. A whole answer of an exam's written test, named by its line limit, such as 30 lines.
 #: src/writing/writing-header.ts
 msgctxt "Ys6nu8"
@@ -13423,7 +13378,6 @@ msgid "Write the question"
 msgstr "Die Frage schreiben"
 
 #: src/writing/writing-header.ts
-#: src/writing/writing-start.tsx
 msgctxt "Jo0iJd"
 msgid "Writing practice"
 msgstr "Schreibübung"
@@ -13637,21 +13591,6 @@ msgid "This question is no longer on your exam"
 msgstr "Diese Frage kommt in deiner Prüfung nicht mehr vor"
 
 #: src/writing/writing-start.tsx
-msgctxt "9ScfUD"
-msgid "A short exercise on what you just learned. It opens here when it’s ready."
-msgstr "Eine kurze Übung zu dem, was du gerade gelernt hast. Sie wird hier angezeigt, sobald sie fertig ist."
-
-#: src/writing/writing-start.tsx
-msgctxt "P2iN4r"
-msgid "We couldn’t write your exercise"
-msgstr "Wir konnten deine Übung nicht erstellen"
-
-#: src/writing/writing-start.tsx
-msgctxt "CzL4pW"
-msgid "Writing your exercise…"
-msgstr "Wir erstellen deine Übung…"
-
-#: src/writing/writing-start.tsx
 msgctxt "B2rCCp"
 msgid "A new question like the ones on your exam. It opens here when it’s ready."
 msgstr "Eine neue Frage, wie sie auch in deiner Prüfung vorkommt. Sie wird hier angezeigt, sobald sie fertig ist."
@@ -13665,11 +13604,6 @@ msgstr "Wir konnten deine Frage nicht erstellen"
 msgctxt "xj8ORz"
 msgid "Writing your question…"
 msgstr "Wir erstellen deine Frage…"
-
-#: src/writing/writing-start.tsx
-msgctxt "lECQ5R"
-msgid "With one, we write your exercise and grade what you write."
-msgstr "Mit einem Konto erstellen wir deine Übung und bewerten, was du schreibst."
 
 #: src/writing/writing-start.tsx
 msgctxt "KyaG5d"
@@ -13764,3 +13698,211 @@ msgstr "Wahrscheinlich mehr als die benötigten {minimum} Punkte"
 msgctxt "YUavTi"
 msgid "Can’t say yet whether this reaches the {minimum} points needed"
 msgstr "Es lässt sich noch nicht sagen, ob die benötigten {minimum} Punkte erreicht werden"
+
+#. [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams.
+#: src/plan/study-rows.tsx
+msgctxt "OvzONl"
+msgid "Off"
+msgstr "Aus"
+
+#. [setting] The choice that keeps practice or mock exams as often as the plan normally has them.
+#: src/plan/study-rows.tsx
+msgctxt "1lorY8"
+msgid "Usual"
+msgstr "Üblich"
+
+#. [setting] How much practice the plan has: less than usual.
+#: src/plan/study-rows.tsx
+msgctxt "mFYgAX"
+msgid "Less"
+msgstr "Weniger"
+
+#. [setting] How much practice the plan has: more than usual.
+#: src/plan/study-rows.tsx
+msgctxt "practiceAmountMore"
+msgid "More"
+msgstr "Mehr"
+
+#. [setting] The choice that keeps the daily review in the plan.
+#: src/plan/study-rows.tsx
+msgctxt "Zh-5A6"
+msgid "On"
+msgstr "An"
+
+#. [setting] How often mock exams come in the plan: one each week.
+#: src/plan/study-rows.tsx
+msgctxt "_clOBU"
+msgid "Weekly"
+msgstr "Wöchentlich"
+
+#: src/plan/use-study-words.ts
+msgctxt "6nDCJa"
+msgid "Take practice out of your plan until {date}?"
+msgstr "Übungen bis zum {date} aus deinem Plan nehmen?"
+
+#: src/plan/use-study-words.ts
+msgctxt "ordsXN"
+msgid "No practice after your lessons until {date}."
+msgstr "Keine Übungen nach deinen Lektionen bis zum {date}."
+
+#: src/plan/use-study-words.ts
+msgctxt "-8bOjX"
+msgid "Practice half as often until {date}?"
+msgstr "Bis zum {date} halb so oft üben?"
+
+#: src/plan/use-study-words.ts
+msgctxt "BLGGpR"
+msgid "Practice half as often until {date}."
+msgstr "Bis zum {date} halb so oft üben."
+
+#: src/plan/use-study-words.ts
+msgctxt "gGlwYH"
+msgid "Longer practice after your lessons until {date}?"
+msgstr "Bis zum {date} länger nach deinen Lektionen üben?"
+
+#: src/plan/use-study-words.ts
+msgctxt "yH9ZSp"
+msgid "Longer practice after your lessons until {date}."
+msgstr "Bis zum {date} länger nach deinen Lektionen üben."
+
+#: src/plan/use-study-words.ts
+msgctxt "leSuth"
+msgid "Back to the usual practice until {date}?"
+msgstr "Bis zum {date} wieder wie üblich üben?"
+
+#: src/plan/use-study-words.ts
+msgctxt "efH0Va"
+msgid "The usual practice after your lessons until {date}."
+msgstr "Bis zum {date} wie üblich nach deinen Lektionen üben."
+
+#: src/plan/use-study-words.ts
+msgctxt "ulkDBb"
+msgid "Practice half as often?"
+msgstr "Halb so oft üben?"
+
+#: src/plan/use-study-words.ts
+msgctxt "0yg_67"
+msgid "Practice half as often."
+msgstr "Halb so oft üben."
+
+#: src/plan/use-study-words.ts
+msgctxt "BBfDz7"
+msgid "Longer practice after your lessons?"
+msgstr "Länger nach deinen Lektionen üben?"
+
+#: src/plan/use-study-words.ts
+msgctxt "nIqAPs"
+msgid "Longer practice after your lessons."
+msgstr "Länger nach deinen Lektionen üben."
+
+#: src/plan/use-study-words.ts
+msgctxt "ky4NbQ"
+msgid "Take practice out of your plan?"
+msgstr "Übungen aus deinem Plan nehmen?"
+
+#: src/plan/use-study-words.ts
+msgctxt "hPk43d"
+msgid "No practice after your lessons."
+msgstr "Keine Übungen nach deinen Lektionen."
+
+#: src/plan/use-study-words.ts
+msgctxt "YfJu6U"
+msgid "Back to the usual practice?"
+msgstr "Wieder wie üblich üben?"
+
+#: src/plan/use-study-words.ts
+msgctxt "L4mste"
+msgid "The usual practice after your lessons."
+msgstr "Wie üblich nach deinen Lektionen üben."
+
+#: src/plan/use-study-words.ts
+msgctxt "SsWY_5"
+msgid "Bring back your daily review?"
+msgstr "Deine tägliche Wiederholung wieder aufnehmen?"
+
+#: src/plan/use-study-words.ts
+msgctxt "Z-4fNG"
+msgid "Your daily review is back."
+msgstr "Deine tägliche Wiederholung ist wieder aktiv."
+
+#: src/plan/use-study-words.ts
+msgctxt "5tMpsb"
+msgid "Pause your daily review?"
+msgstr "Deine tägliche Wiederholung pausieren?"
+
+#: src/plan/use-study-words.ts
+msgctxt "9q1M0c"
+msgid "Your daily review is paused."
+msgstr "Deine tägliche Wiederholung ist pausiert."
+
+#: src/plan/use-study-words.ts
+msgctxt "xyZ9-b"
+msgid "Pause your daily review until {date}?"
+msgstr "Deine tägliche Wiederholung bis zum {date} pausieren?"
+
+#: src/plan/use-study-words.ts
+msgctxt "XZenPr"
+msgid "Your daily review is paused until {date}."
+msgstr "Deine tägliche Wiederholung ist bis zum {date} pausiert."
+
+#. Asks whether to stop adding mock exams to the plan automatically. The learner can still take one whenever they ask for it.
+#: src/plan/use-study-words.ts
+msgctxt "HIiaBA"
+msgid "No mock exams on their own?"
+msgstr "Keine Probeprüfungen automatisch?"
+
+#. The plan no longer adds mock exams automatically. The learner can still take one whenever they ask for it.
+#: src/plan/use-study-words.ts
+msgctxt "3TzzZI"
+msgid "No mock exams on their own."
+msgstr "Der Plan fügt keine Probeprüfungen mehr automatisch hinzu."
+
+#: src/plan/use-study-words.ts
+msgctxt "FLbSHj"
+msgid "Mock exams at the usual pace?"
+msgstr "Probeprüfungen im üblichen Rhythmus?"
+
+#: src/plan/use-study-words.ts
+msgctxt "0Cloze"
+msgid "Mock exams at the usual pace."
+msgstr "Probeprüfungen im üblichen Rhythmus."
+
+#: src/plan/use-study-words.ts
+msgctxt "lOdpQw"
+msgid "A mock exam every week?"
+msgstr "Jede Woche eine Probeprüfung?"
+
+#: src/plan/use-study-words.ts
+msgctxt "-yLK1k"
+msgid "A mock exam every week."
+msgstr "Jede Woche eine Probeprüfung."
+
+#. Asks whether to add a full mock exam on each of these days. {dates} lists days that start with the weekday, such as “Thursday, December 17 and Friday, December 18”. Keep the colon, so no preposition has to agree with each day.
+#: src/plan/use-study-words.ts
+msgctxt "NoK4fN"
+msgid "Full mock exam: {dates}?"
+msgstr "Vollständige Probeprüfung: {dates}?"
+
+#. A full mock exam now comes on each of these days. {dates} lists days that start with the weekday, such as “Thursday, December 17 and Friday, December 18”. Keep the colon, so no preposition has to agree with each day.
+#: src/plan/use-study-words.ts
+msgctxt "DfS4lH"
+msgid "Full mock exam: {dates}."
+msgstr "Vollständige Probeprüfung: {dates}."
+
+#. Asks whether to take out the full mock exams the learner had planned for these days. {dates} lists days that start with the weekday, such as “Thursday, December 17 and Friday, December 18”. Keep the colon, so no preposition has to agree with each day.
+#: src/plan/use-study-words.ts
+msgctxt "yIyVDX"
+msgid "No full mock exam: {dates}?"
+msgstr "Keine vollständige Probeprüfung: {dates}?"
+
+#. The full mock exams the learner had planned for these days are no longer in the plan. {dates} lists days that start with the weekday, such as “Thursday, December 17 and Friday, December 18”. Keep the colon, so no preposition has to agree with each day.
+#: src/plan/use-study-words.ts
+msgctxt "xTWVZl"
+msgid "No full mock exam: {dates}."
+msgstr "Keine vollständige Probeprüfung: {dates}."
+
+#. [button] Puts off the mock exam that comes next: it comes back later in the learner's plan.
+#: src/session/next-stop-screen.tsx
+msgctxt "putOffMock"
+msgid "Later"
+msgstr "Später"

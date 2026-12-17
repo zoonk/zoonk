@@ -174,6 +174,12 @@ export type Capture = {
    * its one action in the same words by rule, so the same words count once wherever they go.
    */
   marketing?: boolean;
+  /**
+   * A public page (Main's `PublicPage`, the blog): its headline starts on the edge in one column,
+   * where an app screen's title may center. Main says so by what it drew, since the catalog's
+   * missing page is an app screen at a catalog address.
+   */
+  publicPage?: boolean;
   elements: CaptureElement[];
 };
 

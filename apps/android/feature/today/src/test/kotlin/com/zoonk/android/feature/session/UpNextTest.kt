@@ -23,6 +23,7 @@ import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.Generation
+import com.zoonk.api.models.GoalMockDeferralInput
 import com.zoonk.api.models.LessonReadiness
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.flow
@@ -234,6 +235,18 @@ class UpNextTest {
                 .single()
                 .second.afterWriting,
         )
+    }
+
+    @Test
+    fun laterMovesOnlyTheDatedPaperAndShowsWhatFollows() {
+        val shown = UpNextHarness.shown("dated-mock-preparing")
+        show(shown)
+        rule.onNodeWithText(appString(R.string.session_defer_mock)).performClick()
+        rule.waitForIdle()
+
+        val expected = GoalMockDeferralInput(setId = requireNotNull(shown.stop.turnId), day = 1, timeZone = "UTC")
+        assertEquals(TODAY_GOAL to expected, harness.api.deferrals.single())
+        assertEquals(onSet("first-set"), harness.viewModel.came)
     }
 
     @Test

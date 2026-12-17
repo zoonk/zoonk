@@ -1,5 +1,6 @@
 import "server-only";
 import { type MockExam, prisma } from "@zoonk/db";
+import { MOCK_PROGRESS_SIZE } from "../../view/_utils/mock-progress";
 import { type ExamMockSummary } from "../../view/exam-view-contract";
 import { getMockMeasure } from "../mock-analysis";
 import {
@@ -83,13 +84,15 @@ export function toMockSummary(mock: FinishedMock): ExamMockSummary {
   };
 }
 
-export async function findLastMock(goalId: string): Promise<ExamMockSummary | null> {
+/** The goal's latest finished mocks, newest first: as many as its progress counts. */
+export async function findRecentMocks(goalId: string): Promise<FinishedMock[]> {
   /** A concurrent completion must not attach its number to the previous mock's result. */
-  const [row, finished] = await prisma.$transaction(
+  const [rows, finished] = await prisma.$transaction(
     async (transaction) => {
-      const latest = await transaction.mockExam.findFirst({
+      const latest = await transaction.mockExam.findMany({
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         select: FINISHED_MOCK_SELECT,
+        take: MOCK_PROGRESS_SIZE,
         where: { goalId, status: HANDED_IN },
       });
 
@@ -100,6 +103,5 @@ export async function findLastMock(goalId: string): Promise<ExamMockSummary | nu
     { isolationLevel: "RepeatableRead" },
   );
 
-  const mock = row ? readFinishedMock({ number: finished, row }) : null;
-  return mock ? toMockSummary(mock) : null;
+  return rows.flatMap((row, index) => readFinishedMock({ number: finished - index, row }) ?? []);
 }

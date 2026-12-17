@@ -20,6 +20,8 @@ type PlanChapter = PlanStage["chapters"][number];
 type ChapterContext = {
   calls: boolean;
   chapterTitles: ReadonlyMap<string, string>;
+  /** The block practices the learner's practice choice leaves out today. */
+  hidden: ReadonlySet<string>;
   isExam: boolean;
   next: PathItem | undefined;
   unitCalls: ReadonlyMap<string, PlanUnitCallView>;
@@ -69,7 +71,7 @@ function getTitle({
 
 function toChapter({
   blocks,
-  context: { calls, chapterTitles, isExam, next, unitCalls },
+  context: { calls, chapterTitles, hidden, isExam, next, unitCalls },
   stage,
 }: {
   blocks: readonly PathBlock<PathItem>[];
@@ -77,7 +79,9 @@ function toChapter({
   stage: PathStageRows<PathItem>;
 }): PlanChapter[] {
   const lessons = blocks.flatMap((block) => block.lessons.filter((item) => isPathLesson(item)));
-  const closers = blocks.flatMap(({ closer }) => (closer && isCloser(closer) ? [closer] : []));
+  const closers = blocks.flatMap(({ closer }) =>
+    closer && isCloser(closer) && !hidden.has(closer.key) ? [closer] : [],
+  );
   const [first] = lessons;
 
   if (!first) {

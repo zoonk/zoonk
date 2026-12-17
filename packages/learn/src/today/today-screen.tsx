@@ -10,7 +10,7 @@ import { PageHasMainAction } from "../_components/suggestion";
 import { usePoll } from "../_utils/use-poll";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../learn-context";
-import { getNextStops } from "../session/set-stops";
+import { getNextStops, getUpNext } from "../session/set-stops";
 import { PageWithAside } from "../shell/learn-shell";
 import { useTodayAction } from "./today-action";
 import {
@@ -27,7 +27,7 @@ import { TodayNextWait } from "./today-next-wait";
 import { TodayNotice } from "./today-notice";
 import { TodayPathStage } from "./today-path-stage";
 import { TodayPractice } from "./today-practice";
-import { TodaySet } from "./today-set";
+import { TodayDatedMock, TodaySet } from "./today-set";
 import { TodayStatusRows } from "./today-status-rows";
 import { useRereadWhenLessonsReturn } from "./use-reread-when-lessons-return";
 
@@ -41,10 +41,7 @@ const NOTICE_CLASS = "max-[72rem]:-mt-4";
 
 /** A mock that's the next stop is the tile itself, so "Practice anytime" doesn't offer another. */
 function isMockNext(next: GoalNext): boolean {
-  return (
-    next.status === "study" &&
-    next.block.stops.some((stop) => stop.key === next.nextKey && stop.kind === "mock")
-  );
+  return getUpNext(next)?.kind === "mock";
 }
 
 function getLessonsBeingWritten(next: GoalNext): string[] {
@@ -96,8 +93,9 @@ function useNextLessonsPreparing({
 function TodayMain() {
   const t = useExtracted();
   const { next } = useTodayScreen().today;
+  const { datedMock } = next;
 
-  if (next.status === "finished") {
+  if (next.status === "finished" && !datedMock) {
     return (
       <div className={TODAY_MAIN_CLASS}>
         <TodayFinished next={next} />
@@ -108,14 +106,12 @@ function TodayMain() {
   return (
     <section aria-label={t("Your next lessons")} className={TODAY_MAIN_CLASS}>
       <TodayHeading />
-      {next.stage && next.stage.lessonsTotal > 0 && (
+      {datedMock && <TodayDatedMock className="mt-5" mock={datedMock} />}
+      {next.status !== "finished" && next.stage && next.stage.lessonsTotal > 0 && (
         <TodayPathStage className="mt-7" next={next} stage={next.stage} />
       )}
-      {next.status === "study" ? (
-        <TodaySet className="mt-7" next={next} />
-      ) : (
-        <TodayNextWait className="mt-5" />
-      )}
+      {next.status === "study" && <TodaySet className="mt-7" next={next} />}
+      {next.status === "preparing" && !datedMock && <TodayNextWait className="mt-5" />}
     </section>
   );
 }

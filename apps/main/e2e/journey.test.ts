@@ -65,6 +65,36 @@ test.describe("Journey", () => {
     await expect(calculator).toHaveText(before, { useInnerText: true });
   });
 
+  test("practice taken out of the plan and weekly mocks stay as the learner set them", async ({
+    browser,
+  }) => {
+    await asPersona(browser, { persona: "exam" }, async ({ page, user }) => {
+      const editor = await openEditor(page);
+
+      await editor.getByRole("combobox", { exact: true, name: "Practice" }).selectOption("Off");
+
+      await expect(editor.getByText("No practice after your lessons.")).toBeVisible();
+
+      await editor.getByRole("combobox", { name: "Mock exams" }).selectOption("Weekly");
+
+      await expect(editor.getByText("A mock exam every week.")).toBeVisible();
+
+      await openEditor(page);
+
+      await expect(editor.getByRole("combobox", { exact: true, name: "Practice" })).toHaveValue(
+        "off",
+      );
+
+      await expect(editor.getByRole("combobox", { name: "Mock exams" })).toHaveValue("weekly");
+
+      await expect(
+        prisma.plan.findUniqueOrThrow({ where: { goalId: user.goalId } }),
+      ).resolves.toMatchObject({
+        settings: { mocks: { cadence: "weekly" }, practice: { amount: "off" } },
+      });
+    });
+  });
+
   test("the subject the learner picks comes first, and Undo takes it back", async ({ browser }) => {
     await asPersona(browser, { persona: "exam" }, async ({ page, user }) => {
       const [before, path] = await Promise.all([

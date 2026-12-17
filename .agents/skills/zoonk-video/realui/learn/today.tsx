@@ -104,6 +104,7 @@ export function firstBlock({ done, lang }: { done: number; lang: "en" | "pt" }):
 
   return {
     block: { kind: "lessons", stops: all, subject: null, title: career.lessons[first]![1] },
+    datedMock: null,
     exam: null,
     // The second module has more lessons than one block takes, so the block after it is its own too.
     following: { lessons: 3, title: career.lessons[3]![1] },

@@ -45,7 +45,7 @@ export function WriteScreen({
   const [skipping, setSkipping] = useState(false);
   const skip = useStudyBlockSkip();
   const [status, setStatus] = useState<EssayStatus>("idle");
-  const label = useHeaderLabel(essay.writing);
+  const label = useHeaderLabel();
   const countId = useId();
   const fits = draft.text.length <= MAX_ESSAY_CHARACTERS;
   const canSend = draft.text.trim().length > 0 && fits && status !== "pending" && !skipping;
