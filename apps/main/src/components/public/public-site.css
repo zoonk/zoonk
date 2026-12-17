@@ -1497,6 +1497,7 @@
   font-size: 18px;
   line-height: 24px;
   letter-spacing: -0.015em;
+  text-wrap: balance;
 
   & span {
     font-weight: 600;
