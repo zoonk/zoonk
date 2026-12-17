@@ -42,7 +42,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
       more[1].goal,
       t({
         description:
-          "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).",
+          "An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).",
         message: "bring more people to my hair salon",
       }),
     ],

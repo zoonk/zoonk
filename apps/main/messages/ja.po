@@ -4078,7 +4078,7 @@ msgctxt "marketing.9jhpp5"
 msgid "When there’s no solution"
 msgstr "解がない場合"
 
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/demo/demo-plans-more-story.ts
 msgctxt "marketing.H3iJyU"
 msgid "pass my chemistry test"
@@ -4114,7 +4114,7 @@ msgctxt "marketing.iDLjbe"
 msgid "What runs out first"
 msgstr "何が先になくなるか"
 
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/demo/demo-plans-more-story.ts
 msgctxt "marketing.apr8tj"
 msgid "write a better history essay"
@@ -4150,7 +4150,7 @@ msgctxt "marketing.6oUy_o"
 msgid "Writing a thesis"
 msgstr "主張文を書く"
 
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/demo/demo-plans-more-story.ts
 msgctxt "marketing.s2j0p1"
 msgid "understand how the economy works"
@@ -4186,7 +4186,7 @@ msgctxt "marketing.kn_O_8"
 msgid "Why shortages happen"
 msgstr "品不足が起きる理由"
 
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/demo/demo-plans-more-story.ts
 msgctxt "marketing.nzTGCw"
 msgid "learn to read music"
@@ -4222,7 +4222,7 @@ msgctxt "marketing.m-6PuH"
 msgid "Counting the beat"
 msgstr "拍を数える"
 
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”). {language} is a language's name, such as “Spanish”.
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”). {language} is a language's name, such as “Spanish”.
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.XxPTei"
 msgid "speak {language} in work meetings"
@@ -4258,7 +4258,7 @@ msgctxt "marketing.mlT-Oy"
 msgid "Asking someone to repeat"
 msgstr "相手に繰り返してもらう"
 
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”). {language} is a language's name, such as “Spanish”.
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”). {language} is a language's name, such as “Spanish”.
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.a5S1Aa"
 msgid "get by in {language} on a trip"
@@ -4288,7 +4288,7 @@ msgctxt "marketing.CvApgX"
 msgid "Checking in at the hotel"
 msgstr "ホテルでのチェックイン"
 
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.KmY-Oy"
 msgid "become a UX designer"
@@ -4324,7 +4324,7 @@ msgctxt "marketing.H_O2i9"
 msgid "Writing a research summary"
 msgstr "調査の要約を書く"
 
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.Cqm_zv"
 msgid "become a software developer"
@@ -4360,7 +4360,7 @@ msgctxt "marketing.0-df3u"
 msgid "Repeating with loops"
 msgstr "ループで繰り返す"
 
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.G0gD28"
 msgid "sell my crafts online"
@@ -4396,7 +4396,7 @@ msgctxt "marketing.vXGNQK"
 msgid "Pricing with shipping"
 msgstr "送料を含めた価格設定"
 
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.kqySfW"
 msgid "manage my restaurant’s money"
@@ -7286,7 +7286,7 @@ msgctxt "marketing.nOuw5v"
 msgid "Tell Zoonk what you’re curious about. You get a course from scratch in lessons of a few minutes, with mind maps and challenges along the way. Start free."
 msgstr "気になることをZoonkに伝えると、数分のレッスンやマインドマップ、途中のチャレンジを含むコースが一から作られます。無料で始められます。"
 
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.SBEyRG"
 msgid "learn to draw portraits"
@@ -7416,7 +7416,7 @@ msgctxt "marketing.shZawa"
 msgid "Tell Zoonk the job you want. It builds a plan of what that job asks for, in order, skips what you already know and gives you a few short lessons at a time. Start free."
 msgstr "目指したい職種をZoonkに伝えると、その仕事に必要なことを順番に学べる計画を作ります。すでに知っていることはスキップし、短いレッスンをいくつかずつ進められます。無料で始められます。"
 
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.uRA1-p"
 msgid "become a project manager"
@@ -7549,7 +7549,7 @@ msgctxt "marketing.bfEXz9"
 msgid "Tell Zoonk your exam. It puts everything on it into a study plan, what counts most first, brings your mistakes back and times practice exams like the real one. Start free."
 msgstr "受けたい試験をZoonkに伝えると、試験範囲を学習計画にまとめ、重要な内容から順に学べます。間違えた問題は再び出題され、模試は本番と同じ時間配分で取り組めます。無料で始められます。"
 
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”). The exam is the IELTS, an English exam people take in every country, so keep its name; 7 is a band score.
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”). The exam is the IELTS, an English exam people take in every country, so keep its name; 7 is a band score.
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.gtMw8l"
 msgid "get a 7 on the IELTS"
@@ -7631,7 +7631,7 @@ msgctxt "marketing.fKUckC"
 msgid "Tell Zoonk your next step, like your first customers or a bigger audience. It builds a plan of short lessons on what that step takes. Start free."
 msgstr "次の一歩をZoonkに伝えましょう。初めてのお客さんを得ることや、もっと多くの人に知ってもらうことなど、その一歩に必要なことを短いレッスンで学べる計画を作ります。無料で始められます。"
 
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.w9tjMH"
 msgid "bring more people to my hair salon"
@@ -7777,7 +7777,7 @@ msgctxt "marketing.iLyd-l"
 msgid "Tell Zoonk why you’re learning a language. It builds a plan around the situations you’ll be in, with conversation practice out loud, pronunciation and reviews timed before you forget. Start free."
 msgstr "Zoonkに、語学を学ぶ理由を教えてください。これから出会う場面に合わせて学習計画を作成します。声に出す会話練習や発音練習、忘れる前の復習もできます。無料で始められます。"
 
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”). {language} is a language's name, such as “Spanish”.
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”). {language} is a language's name, such as “Spanish”.
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.btjA5T"
 msgid "speak {language} with my in-laws"
@@ -7883,7 +7883,7 @@ msgctxt "marketing.qmOepa"
 msgid "Upload your class slides, notes or syllabus, and Zoonk builds a study plan from them: short lessons on what your exam covers, a few at a time. Start free."
 msgstr "授業のスライドやノート、シラバスをアップロードすると、Zoonkがそこから学習計画を作成します。試験範囲を短いレッスンで少しずつ学べます。無料で始められます。"
 
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my”, never “your”).
+#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.4vwhUC"
 msgid "keep up with my calculus class"
