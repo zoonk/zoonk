@@ -41,12 +41,11 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.shell.rememberGoalSelection
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.GenerationFailure
-import com.zoonk.android.data.GenerationRun
+import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.data.withRead
 import com.zoonk.android.feature.account.VisitorWelcome
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.mock.MockStore
@@ -58,8 +57,6 @@ import com.zoonk.android.feature.onboarding.left
 import com.zoonk.android.feature.onboarding.setup.RevealFrame
 import com.zoonk.android.feature.onboarding.setup.RevealViewModel
 import com.zoonk.android.feature.onboarding.setup.TodayPlanReveal
-import com.zoonk.android.feature.onboarding.setup.refreshed
-import com.zoonk.android.feature.onboarding.setup.rememberPoll
 import com.zoonk.android.feature.onboarding.setup.rememberTodayReveal
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
@@ -81,6 +78,7 @@ import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.feature.wait.except
 import com.zoonk.android.feature.wait.pressGuard
 import com.zoonk.android.feature.wait.rememberEntryTries
+import com.zoonk.android.feature.wait.rememberFollowedLessonOne
 import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.feature.wait.rememberSampleLessons
 import com.zoonk.android.feature.wait.setupWait
@@ -665,10 +663,9 @@ private fun TodayPreparing(
     padding: PaddingValues,
 ) {
     val goalId = onboarding.goal.id.toString()
-    val resource = app.onboarding.onboardings[goalId]
-    val first = null.withRead(onboarding.firstLesson, onboarding.generationId)
-    rememberPoll(active = first?.ready != true) { resource.refreshed() }
-    val wait = setupWait(first, planReady = false, readingNotice = false, stop = null, tailor = false)
+    val followed = rememberFollowedLessonOne(app.onboarding, goalId, onboarding, GenerationKind.FirstLesson)
+    val lessonOne = followed.lessonOne
+    val wait = setupWait(lessonOne.lesson, planReady = false, readingNotice = false, stop = lessonOne.stop, tailor = false)
     val opened = rememberSaveable(goalId) { wait.key }
     val ready = wait as? SetupWait.LessonReady
     val guard = rememberPressGuard(wait.key, arrives = true)
@@ -694,7 +691,7 @@ private fun TodayPreparing(
         TodayPageHeader(stringResource(R.string.today_title))
         // Over the strip, so the announcement takes no place in the page's spaced column.
         Box {
-            SetupStrip(wait, onboarding.goal.kind, GenerationRun(), arrives = opened != wait.key, onStartLesson = start)
+            SetupStrip(wait, onboarding.goal.kind, followed.run, arrives = opened != wait.key, onStartLesson = start)
             ActivityAnnouncement(if (ready != null && opened != wait.key) stringResource(R.string.wait_lesson_one_ready) else "")
         }
         if (ready == null) SampleLessons(lessons.lessons, lessons.play)

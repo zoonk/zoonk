@@ -1,16 +1,26 @@
 package com.zoonk.android.feature.wait
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationFirstLesson
+import com.zoonk.android.data.GenerationFollower
+import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.isStopped
 import com.zoonk.android.data.withRead
+import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.setup.PollStatus
 import com.zoonk.android.feature.onboarding.setup.refreshed
 import com.zoonk.android.feature.onboarding.setup.rememberPoll
@@ -49,4 +59,52 @@ fun rememberLessonOne(
         }
     val lost = WaitStop(GenerationFailure.Connection, poll::restart).takeIf { poll.status(active) == PollStatus.Failed }
     return LessonOne(lesson, lost ?: run.stop(onRetry))
+}
+
+/** Lesson 1 of a goal set up elsewhere, as Today and a tried lesson's ending wait on it: they follow its run themselves. */
+@Composable
+fun rememberFollowedLessonOne(
+    store: OnboardingStore,
+    goalId: String,
+    view: PathOnboarding?,
+    kind: GenerationKind,
+): FollowedLessonOne {
+    val vm = viewModel(key = "lesson-one:$goalId") { LessonOneRun(store, goalId, kind) }
+    view?.let { LaunchedEffect(goalId) { vm.follow(it.generationId) } }
+    val run by vm.follower.run.collectAsStateWithLifecycle()
+    val onRetry = vm.follower::retry.takeIf { run.failure == GenerationFailure.Connection || vm.follower.canRestart }
+    return FollowedLessonOne(run, rememberLessonOne(store.onboardings[goalId], view, run, onRetry))
+}
+
+class FollowedLessonOne(
+    val run: GenerationRun,
+    val lessonOne: LessonOne,
+)
+
+private class LessonOneRun(
+    store: OnboardingStore,
+    goalId: String,
+    kind: GenerationKind,
+) : ViewModel() {
+    val follower =
+        GenerationFollower(
+            kind = kind,
+            scope = viewModelScope,
+            source = store.generations,
+            readGenerationId = {
+                store.generationRuns[goalId].run {
+                    refresh()
+                    (state.value as? LoadState.Loaded)?.value?.generationId
+                }
+            },
+            restart = { (store.writeGoal(goalId) as? WriteOutcome.Done)?.value ?: error("Lesson 1 couldn't start again") },
+        )
+
+    private var followed = false
+
+    fun follow(generationId: String?) {
+        if (followed) return
+        followed = true
+        follower.follow(generationId)
+    }
 }
