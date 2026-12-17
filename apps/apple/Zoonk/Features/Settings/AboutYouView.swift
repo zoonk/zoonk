@@ -250,6 +250,9 @@ struct AboutYouQuestionView: View {
             canContinue: canSave,
             continueLabel: Text(
               "Save", tableName: "AboutYou", comment: "Saves an About you answer"),
+            // As on main, Today's question offers Skip as a button beside Save, not onboarding's quiet one.
+            skipLabel: Text(
+              "Skip", tableName: "Onboarding", comment: "Skips an optional onboarding question"),
             onContinue: { save(draft.wrappedValue) },
             onSkip: skipsForGoal.map { goalID in { skip(goalID: goalID) } })
         }
