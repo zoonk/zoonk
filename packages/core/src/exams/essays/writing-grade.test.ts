@@ -318,6 +318,24 @@ describe("writing grades", () => {
     ]);
   });
 
+  it("takes no points for a doubled space or one beside punctuation, and counts two words written as one", () => {
+    const text = "Há  dois rios .Isso ocorre por que chove.";
+
+    const { errors } = assess(
+      {
+        ...evidence,
+        errors: [
+          { correction: "Há dois", kind: "spelling", quote: "Há  dois" },
+          { correction: "rios. Isso", kind: "punctuation", quote: "rios .Isso" },
+          { correction: "porque", kind: "spelling", quote: "por que" },
+        ],
+      },
+      { text },
+    );
+
+    expect(errors.map(({ quote }) => quote)).toStrictEqual(["por que"]);
+  });
+
   it("verifies quoted aspects and errors before calculating decimal points and rounding", () => {
     expect(assess(evidence)).toMatchObject({
       content: { high: 0.3, low: 0.3 },
