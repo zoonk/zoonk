@@ -127,8 +127,8 @@ export type CaptureElement = {
   lastLineShare?: number;
   /** A text's: where its lines sit in its box, by its own direction. */
   align?: "center" | "end" | "justify" | "start";
-  /** A text's: a title, facts line, label or button, which never leaves one word alone. */
-  textRole?: "button" | "facts" | "label" | "title";
+  /** A text's: a title, facts line, label, button or statement, which never leaves one word alone. */
+  textRole?: "button" | "facts" | "label" | "statement" | "title";
   /** A cut's (what a box clips): how far its content passes the box, across and down. */
   overflow?: [number, number];
 };

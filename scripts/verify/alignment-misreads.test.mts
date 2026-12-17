@@ -67,6 +67,16 @@ test("a link styled as a button can center its label, while a plain link still r
   assert.equal(read().elements.find((element) => element.part === "text")?.textRole, undefined);
 });
 
+test("a paragraph named a statement is held to its last line, while a plain paragraph isn't", () => {
+  document.body.innerHTML =
+    '<p data-slot="statement" data-box="16,0,288,80"><b>Your plan</b> will.</p>';
+
+  assert.equal(read().elements.find((element) => element.part === "text")?.textRole, "statement");
+
+  delete document.querySelector("p")?.dataset.slot;
+  assert.equal(read().elements.find((element) => element.part === "text")?.textRole, undefined);
+});
+
 test("the save word may wrap entirely out of sight beside its icon, never halfway", () => {
   document.body.innerHTML = `<p data-slot="verdict-save" style="display:flex; flex-wrap:wrap; overflow-x:hidden; overflow-y:hidden" data-box="16,0,24,20">
     <span id="word" aria-hidden="true" data-box="16,24,65,20">Saved</span></p>`;

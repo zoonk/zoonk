@@ -1652,6 +1652,10 @@ export function readAlignment({
       return "label";
     }
 
+    if (element.matches("[data-slot=statement]")) {
+      return "statement";
+    }
+
     if (
       element.matches("[data-slot*=facts],[data-slot=task-meta]") ||
       /\s·\s/u.test(element.textContent ?? "")
