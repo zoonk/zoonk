@@ -2,8 +2,9 @@ import { defineRule } from "@oxlint/plugins";
 
 const NOTE = "Start free, no account needed.";
 
-/** The piece, and onboarding, whose own screens decide when a guest reads it. */
-const WRITERS = /(?:^|\/)(?:components\/public\/start-free-note\.tsx$|\(onboarding\)\/)/u;
+/** The piece, and a course's start, where a guest who can still start one reads it too. */
+const WRITERS =
+  /(?:^|\/)(?:components\/public\/start-free-note\.tsx|\(onboarding\)\/start\/course\/\[courseId\]\/page\.tsx)$/u;
 
 export default defineRule({
   createOnce(context) {

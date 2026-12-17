@@ -39,12 +39,14 @@ export function NoSessionNote({
   className?: string;
 }) {
   const learner = useLearnerSummary();
+  const known = learner.status === "ready" || learner.status === "visitor";
 
   return (
     <span
       className={cn(
         "whitespace-nowrap",
-        learner.status === "ready" ? "hidden" : "signed-in:hidden",
+        learner.status === "ready" && "hidden",
+        !known && "signed-in:hidden",
         className,
       )}
     >

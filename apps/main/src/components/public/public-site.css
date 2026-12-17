@@ -1021,7 +1021,11 @@
       .hidden,
       :where([data-signed-in]) :is(.signed-in\:invisible, .signed-in\:hidden)
     )
-) {
+),
+.st-tool-hero
+  [data-slot="tool-note"]:has(
+    > .st-note:only-child:is(.hidden, :where([data-signed-in]) .signed-in\:hidden)
+  ) {
   --st-stem-top: 52px;
 }
 

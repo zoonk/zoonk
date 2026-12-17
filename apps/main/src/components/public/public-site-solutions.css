@@ -10,8 +10,13 @@
   margin-top: 0;
 }
 
-/* ================= pricing: the two plans hang from the goal box ================= */
+/*
+ * ================= pricing: the two plans hang from the goal box =================
+ * A container, so what a learner reads in a button's place (`PlanNextStepVersion`) knows when the
+ * plans sit side by side.
+ */
 .st .st-plans {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(4, auto);
@@ -190,6 +195,11 @@
   line-height: 24px;
   font-weight: 500;
   letter-spacing: -0.012em;
+}
+
+/* A learner's line in a button's place is as tall as the button, so it sits on the other plan's button's line. */
+.st .st-plan-next p:not(.st-pnote) {
+  min-height: 56px;
 }
 
 .st .st-plan-inc {
