@@ -18,7 +18,6 @@ import { linkSkillPrerequisitesStep, saveGoalSkillsStep } from "./steps/goal-cur
 import { goalProgressStep } from "./steps/goal-progress-step";
 import { claimLanguageGraphStep, reuseCurriculumStep } from "./steps/stored-plan-steps";
 
-/** Skills go to the Library in slices, so every step stays short and retries alone. */
 const SKILL_SLICE = 12;
 
 export function toSlices<T>(items: readonly T[]): T[][] {
@@ -100,7 +99,6 @@ function saveBuiltGraph({
 
 type PreparedCurriculum = SavingCurriculum & { built: BuiltGraph; reused: boolean };
 
-/** After a shared graph is claimed, so only this goal's plan starts where its learner does. */
 export async function openPrepared({
   prepared,
   readOwnOpening,

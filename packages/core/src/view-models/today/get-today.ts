@@ -145,7 +145,6 @@ async function loadNotices({ goal, today }: { goal: Goal; today: Date }) {
   };
 }
 
-/** One at a time between sets: the next one waits for the next set, not for this one's answer. */
 async function loadProfileQuestion({
   goal,
   next,

@@ -83,7 +83,6 @@ export async function createSeededUnwrittenLesson({
       where: { plan: { goalId }, position: { lt: item.position } },
     });
 
-    // As creating the goal does, so its wait is the first lesson's.
     if (earlier === 0) {
       await tx.goal.update({ data: { openingLessonId: id }, where: { id: goalId } });
     }

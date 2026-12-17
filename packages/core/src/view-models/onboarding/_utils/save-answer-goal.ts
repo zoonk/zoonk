@@ -13,7 +13,6 @@ import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { type OnboardingAnswerInput } from "../onboarding-contract";
 import { getAnsweredQuestions } from "../onboarding-steps";
 
-/** Their answers decide where a subject or a language starts. */
 const START_QUESTIONS: ReadonlySet<string> = new Set(["contentCountry", "level", "purpose"]);
 
 function withoutAnswered(details: unknown) {

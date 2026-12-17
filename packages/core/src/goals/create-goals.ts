@@ -44,7 +44,6 @@ export type GoalRefusal = { decision: RefusedUsage; index: number };
 
 type GoalCreateResult<View = GoalView> =
   | {
-      /** The main goal's, as saved on it; null while none is picked. */
       firstLesson: OnboardingFirstLesson | null;
       goals: View[];
       refused: GoalRefusal[];

@@ -11,7 +11,6 @@ export type PlannedStop = {
   kind: GoalSetStop["kind"];
   lessonId: string | null;
   planItemId: string | null;
-  /** `done` for a goal's first lesson the learner finished before its first set could open. */
   status?: GoalSetStop["status"];
   title: string | null;
 };
@@ -188,7 +187,6 @@ function cutNextLessons({
     prerequisites,
   });
 
-  // A set of nothing but the finished lesson has nothing left to do.
   const opens =
     started.status === "cut" &&
     started.cut.lessons.some((lesson) => lesson.key !== finishedFirstKey);
@@ -209,7 +207,6 @@ export function planNextSet({
   prerequisites,
   sets,
 }: {
-  /** The goal's first lesson, finished before any set: the first set counts it as its first stop. */
   finishedFirstKey: string | null;
   items: readonly PathItem[];
   /** Null for a goal that has no long tasks. */

@@ -5,11 +5,7 @@ async function hasOwnMaterial(goalId: string): Promise<boolean> {
   return (await prisma.goalSource.count({ where: { goalId, origin: "upload" } })) > 0;
 }
 
-/**
- * Until the plan is shown, it opens on the goal's first lesson, which the learner may already have
- * on screen or be playing; once it's shown, its own order decides. A goal with none yet opens where
- * the Library would start the next learner of the same subject or language.
- */
+/** Null once the plan is shown: from then on its own order decides. */
 export async function findStartLessonId(
   goal: Pick<
     Goal,

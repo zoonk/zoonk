@@ -135,14 +135,7 @@ function toShownSet({ facts }: Pick<NextContext, "facts">): ShownSet | "finished
     };
   }
 
-  const plan = planNextSet({
-    finishedFirstKey: facts.finishedFirstKey,
-    items: facts.items,
-    longTask: facts.longTask,
-    phaseChallengesRequired: facts.phaseChallengesRequired,
-    prerequisites: facts.prerequisites,
-    sets: facts.sets,
-  });
+  const plan = planNextSet(facts);
 
   return plan.status === "set" ? { ...plan.set, id: null, title: null } : plan.status;
 }

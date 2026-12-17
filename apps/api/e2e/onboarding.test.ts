@@ -203,7 +203,6 @@ test.describe("Onboarding API", () => {
       return generationId;
     };
 
-    // The response doesn't wait for the goal's run, which starts from what creating the goal owes.
     await expect.poll(readGenerationId).not.toBeNull();
 
     await expect(prisma.goal.count({ where: { userId } })).resolves.toBe(1);

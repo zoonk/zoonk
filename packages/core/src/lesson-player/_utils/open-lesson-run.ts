@@ -31,7 +31,7 @@ type ReopenedRun = Omit<OpenedRun, "isNew"> | { stale: true };
 
 type RunSource = {
   askedRedoBlockId: string | null;
-  /** The goal the learner opened the lesson from, as the client says. */
+  /** A claim from the client, checked against the learner's own goals. */
   goalId?: string;
   lesson: { homeChapterId: string | null; id: string; planItems: unknown[]; title: string };
   now: Date;
@@ -40,10 +40,7 @@ type RunSource = {
   userId: string;
 };
 
-/**
- * A lesson played in a goal's study session, or opened from a goal, is that goal's study, whichever
- * goal is active. `chosen` is false for a lesson opened from neither.
- */
+/** `chosen` is false for a lesson opened from no goal, which counts for the active one. */
 async function findRunGoal({
   goalId,
   studySessionId,

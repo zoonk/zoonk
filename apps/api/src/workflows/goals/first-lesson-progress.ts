@@ -60,19 +60,13 @@ export function reportLessonReady(
   );
 }
 
-/**
- * Tells a learner about the first lesson their own plan picked, such as an exam's: which it is,
- * then when they can play it. Only the report can fail, never the plan it comes from.
- */
 export async function reportPlanLesson({
   goalId,
   reportedLessonId,
   writing,
 }: {
   goalId: string;
-  /** A first lesson the run picked before the plan, and reports itself. */
   reportedLessonId: string | null;
-  /** The run writing the plan's first lesson, when this plan started one. */
   writing?: { lessonId: string; run: LessonRun };
 }): Promise<void> {
   try {

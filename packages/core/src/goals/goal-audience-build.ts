@@ -5,11 +5,7 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { findAudienceGoal, readAudienceInputs } from "./_utils/goal-audience-evidence";
 
-/**
- * Freezes the audience before the opening and the graph start from the same scope, from what the
- * learner's background says so far. A later answer is judged on its own, and rebuilds when it
- * changes whom the goal is for.
- */
+/** Frozen once, so the opening and the graph start from the same scope. A later answer rebuilds. */
 export async function startGoalAudienceBuild(goalId: string): Promise<Goal["audience"]> {
   const owner = await prisma.goal.findUnique({ select: { userId: true }, where: { id: goalId } });
 

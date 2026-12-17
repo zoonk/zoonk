@@ -551,7 +551,6 @@ describe(completeLibraryLesson, () => {
       status: "completed",
     });
 
-    // A newer goal can start with the same lesson, which this run wasn't opened from.
     await prisma.learningEvent.update({ data: { goalId: goal.id }, where: { id: runId } });
     const newer = await goalFixture({ openingLessonId: lesson.id, userId: user.id });
 

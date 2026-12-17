@@ -44,7 +44,6 @@ function getPreparationMinutes({
   }
 }
 
-/** The details creating the card's goal saves, which decide its start and its questions. */
 function toCreatedDetails({
   breadth,
   contentCountry,
@@ -110,10 +109,7 @@ async function readTailor({
   return { minutes: answering + (offeredMinutes ?? 0), questions, testMinutes: offeredMinutes };
 }
 
-/**
- * How a card's goal can start. Null for a card with several goals, whose main goal leads as before,
- * and once the goal exists, whose own setup says it.
- */
+/** Null for a card with several goals, and once the goal exists, whose own setup says it. */
 export async function readDraftOpening({
   draft: { sourceIds, userId },
   goalId,

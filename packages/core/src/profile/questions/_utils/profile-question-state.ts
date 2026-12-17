@@ -276,7 +276,6 @@ export function getStateProfileSteps({
   return getProfileSteps({ ...readAnswered(state), goal });
 }
 
-/** About you's next question once setup is over; null when the goal asks nothing more. */
 export function getNextProfileQuestion({
   goal,
   state,

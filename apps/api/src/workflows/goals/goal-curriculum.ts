@@ -55,7 +55,6 @@ async function createPlanAndOutlines({
   context: GoalRunContext;
   followUp?: GoalRebuildFollowUp;
   inputs: GoalCurriculumInputs;
-  /** The goal's main course when it isn't its first skill's. */
   primaryCourseId?: string;
   replacementOpening?: Promise<AudienceOpening>;
   reused: boolean;
@@ -147,7 +146,6 @@ export async function buildCurriculum({
   inputs: GoalCurriculumInputs;
   /** The learner's first skill, which the graph reads and starts with. */
   opening?: Promise<GoalOpeningSkill | null>;
-  /** The learner's first skill of a graph other learners share, which only their plan starts with. */
   readOwnOpening?: () => Promise<GoalOpeningSkill | null>;
   rebuild: boolean;
   replacementOpening?: Promise<AudienceOpening>;

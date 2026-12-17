@@ -13,7 +13,6 @@ const FIRST_BAND: Record<OwnLevel, CourseLevel> = {
   none: "beginner",
 };
 
-/** The band a goal's first lesson is in, for a learner who says nothing about their level too. */
 export function getGoalStartLevel(goal: { details: JsonObject; kind: GoalKind }): CourseLevel {
   return getGoalCourseLevel(goal) ?? FIRST_BAND[getOwnLevel({ goal }) ?? "none"];
 }

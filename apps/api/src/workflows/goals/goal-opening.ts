@@ -30,7 +30,6 @@ import {
 } from "./steps/goal-opening-steps";
 
 export type GoalOpening = {
-  /** The lesson this run reports, so nothing reports it again; null when it picked none. */
   lessonId: Promise<string | null>;
   /**
    * The first skill the graph reads after its chapter is saved: this run's or an earlier run's.
@@ -43,10 +42,7 @@ export type GoalOpening = {
   settled: Promise<unknown>;
 };
 
-/**
- * An exam's first lesson comes from its own plan, and a course the learner started is already their
- * plan.
- */
+/** An exam starts on its own plan's first lesson, and a started course already is its plan. */
 export function hasOpening({
   inputs,
   rebuild,
@@ -57,10 +53,6 @@ export function hasOpening({
   return !rebuild && inputs.goal.kind !== "exam" && !inputs.startedCourse;
 }
 
-/**
- * The lesson the Library names for the goal, written or not. Otherwise a learn goal has one written
- * for it, and a language waits for its plan's first chapters.
- */
 async function pickOpeningStart({
   context,
   inputs,
@@ -234,10 +226,7 @@ export function openGoal({
   };
 }
 
-/**
- * The skill the goal's saved first lesson teaches, read after this run picked one: the level the
- * learner gave while a shared graph was built may have moved it.
- */
+/** Read again after this run picked one: a level answered since may have moved it. */
 export async function readOwnOpening({
   goalId,
   opening,

@@ -4,11 +4,7 @@ import { type BuiltPathItem } from "../../plans/path/build-path";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { isOpeningStarted } from "./ready-opening";
 
-/**
- * Runs in the write that saves a path. Until the plan is shown, the goal's first lesson is one its
- * plan holds: a goal without one takes the plan's first lesson once it's outlined, and one the plan
- * dropped gives way, unless the learner already opened it.
- */
+/** Until the plan is shown, its goal's first lesson is one the plan holds. */
 export async function settlePlanOpening(
   tx: TransactionClient,
   {

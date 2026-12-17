@@ -1,11 +1,7 @@
 import { type QueueUnit } from "./plan-units";
 import { listBuiltOnSkills } from "./skill-order";
 
-/**
- * The goal's first lesson opens its plan, whatever the plan's own order: the learner may have it on
- * screen, or be playing it, while the plan is laid out. Only its place moves, so the plan covers the
- * same lessons.
- */
+/** First whatever the plan's own order: the learner may be playing it while the plan is laid out. */
 export function putOpeningFirst({
   lessonId,
   units,
@@ -21,10 +17,7 @@ export function putOpeningFirst({
     : [...units];
 }
 
-/**
- * A lesson worth opening on moves to the front when nothing comes before it: it never jumps an
- * earlier phase, its own skill's earlier lessons or a skill its skill builds on.
- */
+/** Never jumps an earlier phase, its skill's earlier lessons or a skill its skill builds on. */
 export function putStartLessonFirst({
   lessonId,
   prerequisites,

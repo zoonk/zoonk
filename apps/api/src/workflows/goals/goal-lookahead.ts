@@ -80,11 +80,7 @@ async function writeLessons({
   );
 }
 
-export type LikelyLessons = {
-  /** Settles once the first lesson this plan picked is ready, or nothing more will report it. */
-  firstLesson: Promise<unknown>;
-  started: string[];
-};
+export type LikelyLessons = { firstLesson: Promise<unknown>; started: string[] };
 
 export async function startLikelyLessons({
   context,
@@ -93,7 +89,6 @@ export async function startLikelyLessons({
 }: {
   context: { analytics: ContentAnalytics };
   inputs: GoalCurriculumInputs;
-  /** A first lesson the run picked before the plan, and reports itself. */
   reportedLessonId: string | null;
 }): Promise<LikelyLessons> {
   const { id: goalId, userId } = inputs.goal;

@@ -3,6 +3,7 @@ import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-c
 import { isAwaitingGraphAnswers } from "@zoonk/core/library/curriculum/shared-graph-prompt";
 import { type GoalKind } from "@zoonk/db";
 import { sleep } from "workflow";
+import { ANSWERS_POLL, MAX_ANSWERS_POLLS } from "../_shared/answers-wait";
 import { isRunActiveStep } from "../_shared/is-run-active-step";
 import { repeatUntil } from "../_shared/repeat-until";
 import { beginGoalCurriculumStep, loadGoalCurriculumStep } from "./steps/goal-curriculum-steps";
@@ -19,9 +20,6 @@ const MAX_RESEARCH_POLLS: Partial<Record<GoalKind, number>> = {
   learn: LEARN_RESEARCH_POLLS,
 };
 
-const ANSWERS_POLL = "3s";
-/** 30 seconds: a learner answers the level and the purpose in well under it, or left them. */
-const MAX_ANSWERS_POLLS = 10;
 const MAX_COUNTRY_POLLS = 60;
 
 const LATE_RESEARCH_POLL = "30s";

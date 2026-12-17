@@ -12,7 +12,6 @@ export type OnboardingResumeResult =
 
 type ResumeGoal = Pick<Goal, "id" | "kind" | "planRevealedAt" | "status" | "title">;
 
-/** A draft newer than every goal comes first; otherwise the newest goal whose plan wasn't shown yet, or the day. */
 function toResume({
   draft,
   goals,

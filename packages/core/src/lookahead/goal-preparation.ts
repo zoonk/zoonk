@@ -92,14 +92,7 @@ function isMockAhead({ facts, items }: { facts: SetFacts; items: readonly PathIt
       ? facts.sets.map((set) => (set.id === open.id ? { ...set, finishedAt, studied: true } : set))
       : facts.sets;
 
-  const next = planNextSet({
-    finishedFirstKey: null,
-    items,
-    longTask: facts.longTask,
-    phaseChallengesRequired: facts.phaseChallengesRequired,
-    prerequisites: facts.prerequisites,
-    sets,
-  });
+  const next = planNextSet({ ...facts, items, sets });
 
   return open?.kind === "lessons" && next.status === "set" && next.set.kind === "mock";
 }

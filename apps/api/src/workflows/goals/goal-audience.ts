@@ -12,7 +12,6 @@ export async function judgeGoalAudience(input: Parameters<typeof judgeGoalAudien
   }
 }
 
-/** Judges what the learner's background already says, and never waits for them to say more. */
 export async function resolveGoalAudience(input: Parameters<typeof judgeGoalAudienceStep>[0]) {
   await judgeGoalAudience(input);
   return startGoalAudienceBuildStep(input.goalId);

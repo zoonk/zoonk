@@ -23,7 +23,6 @@ function toOpeningLesson(lesson: Pick<Lesson, keyof typeof OPENING_LESSON>): Ope
 
 export type SavedGoalOpening = { lesson: OpeningLesson; skill: GoalOpeningSkill };
 
-/** Null for an opening picked for another country or audience, whose content the goal no longer studies. */
 async function fitOpening({
   audience,
   country,
@@ -82,7 +81,7 @@ async function findSavedOpening(
 
   const lesson = toOpeningLesson(goal.openingLesson);
 
-  // A first lesson taken from the goal's own plan, such as an exam's, is saved without a skill.
+  // One taken from the goal's own plan, such as an exam's, has no skill.
   const skill = goal.openingSkill ? goalOpeningSkillSchema.parse(goal.openingSkill) : null;
 
   if (!skill || (await isOpeningStarted(prisma, goal))) {
@@ -296,11 +295,7 @@ export async function saveGoalOpening({
   return settled.saved;
 }
 
-/**
- * Internal workflow bridge: `goalId` must come from the goal's own run. The first lesson the
- * Library names for the goal, written or not, so the run writes the one the next learner of the
- * same subject or language starts with.
- */
+/** Internal workflow bridge: `goalId` must come from the goal's own run. */
 export async function findGoalOpening(goalId: string): Promise<OpeningStart | null> {
   const goal = await prisma.goal.findUnique({
     include: { goalSources: { select: { sourceId: true }, take: 1, where: { origin: "upload" } } },
@@ -311,11 +306,7 @@ export async function findGoalOpening(goalId: string): Promise<OpeningStart | nu
   return found && { lessonId: found.lesson.id, opening: found.skill };
 }
 
-/**
- * Internal workflow bridge: `goalId` must come from the goal's own run. The first lesson the
- * learner already opened, with the skill it teaches, which a rebuild keeps. Null when they can't
- * go on with it, such as one taken back since.
- */
+/** Internal workflow bridge: `goalId` must come from the goal's own run. */
 export async function readStartedGoalOpening(goalId: string): Promise<OpeningStart | null> {
   const goal = await prisma.goal.findFirst({
     where: { id: goalId, openingLesson: { contentStatus: "completed", setAsideAt: null } },
@@ -328,7 +319,7 @@ export async function readStartedGoalOpening(goalId: string): Promise<OpeningSta
     : null;
 }
 
-/** Internal workflow bridge: `goalId` must come from the goal's own run. Null until it's picked. */
+/** Internal workflow bridge: `goalId` must come from the goal's own run. */
 export async function readOpeningLesson(goalId: string): Promise<OpeningLesson | null> {
   const goal = await prisma.goal.findUnique({
     select: { openingLesson: { select: OPENING_LESSON } },

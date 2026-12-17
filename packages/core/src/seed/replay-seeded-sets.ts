@@ -147,11 +147,9 @@ function replayFrom({ facts, history, now }: Replay, progress: Progress): Seeded
       );
 
   const plan = planNextSet({
+    ...facts,
     finishedFirstKey: null,
     items,
-    longTask: facts.longTask,
-    phaseChallengesRequired: facts.phaseChallengesRequired,
-    prerequisites: facts.prerequisites,
     sets: sets.map((set) => ({ ...set, studied: isStudied(set) })),
   });
 

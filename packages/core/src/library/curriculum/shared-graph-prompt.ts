@@ -135,7 +135,7 @@ export function getGraphQuestions({
   return ["purpose", "level"];
 }
 
-/** The build waits only for what decides the plan's shape; any other answer it reads rebuilds it. */
+/** The only answers the build waits for. Any other one it reads rebuilds the plan. */
 const AWAITED_QUESTIONS: ReadonlySet<OnboardingQuestion> = new Set(["level", "purpose"]);
 
 export function isAwaitingGraphAnswers(input: {

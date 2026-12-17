@@ -36,7 +36,6 @@ export type OpenSet = GoalSet & { stops: GoalSetStop[] };
 
 /** What a goal's sets are planned and read from, loaded once per read or write. */
 export type SetFacts = {
-  /** The goal's first lesson when the learner finished it before the goal had any set; else null. */
   finishedFirstKey: string | null;
   graph: PlanGraph;
   items: PathItem[];

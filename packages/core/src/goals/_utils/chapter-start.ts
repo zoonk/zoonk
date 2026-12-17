@@ -10,10 +10,7 @@ import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { getDefaultLessonMinutes } from "../../library/lessons/lesson-minutes";
 
-/**
- * The lesson the first of the matching chapters opens on, with the skill it teaches. Null when that
- * chapter isn't outlined, so a later chapter never stands in for the course's start.
- */
+/** Null when that chapter isn't outlined: a later one never stands in for the course's start. */
 export async function findChapterStart({
   client = prisma,
   skipFinished = false,
@@ -21,7 +18,6 @@ export async function findChapterStart({
   where,
 }: {
   client?: TransactionClient;
-  /** Leaves out the lessons the learner already finished. */
   skipFinished?: boolean;
   userId: string | null;
   where: CourseChapterWhereInput;
@@ -105,7 +101,6 @@ export async function findChapterStart({
     : null;
 }
 
-/** A language opens on the band's first chapter learners talk through, else on its first one. */
 export async function findBandOpening({
   courseId,
   isLanguage,

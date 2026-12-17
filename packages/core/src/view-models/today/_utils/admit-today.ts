@@ -28,8 +28,8 @@ export type TodayAdmission =
   | { owned: Extract<OwnedGoal, { status: "ready" }>; status: "admitted" };
 
 /**
- * Read-only; admits only an owned active goal with a built plan and a seen reveal. Setup questions
- * the learner left are optional, so they never hold the day back. The reveal reads the day it introduces before it's seen (`revealing`).
+ * Read-only; admits only an owned active goal with a built plan and a seen reveal. The reveal reads
+ * the day it introduces before it's seen (`revealing`).
  */
 export async function admitToday(
   requestedGoalId?: string,
@@ -72,7 +72,6 @@ export async function admitToday(
 
   const { id, kind, title } = owned.goal;
 
-  // A plan is shown once before its first day.
   if (!built || (!revealing && isPlanRevealOwed(owned.goal))) {
     return {
       goal: { displayName: owned.goal.displayName, id, kind, title },

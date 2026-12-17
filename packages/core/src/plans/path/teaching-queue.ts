@@ -39,7 +39,6 @@ export type TeachingInput = {
   settings: PlanSettings;
   /** A conversation goal's situations learners talk through; absent for any other focus. */
   spokenSkillIds?: ReadonlySet<string>;
-  /** The goal's first lesson, until its plan is shown. */
   startLessonId?: string | null;
   strongAreas?: ReadonlySet<string>;
 };

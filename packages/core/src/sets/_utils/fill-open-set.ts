@@ -31,11 +31,9 @@ export function planSetExtension(facts: SetFacts) {
   const keys = new Set(lessons.map((stop) => stop.key));
 
   const plan = planNextSet({
-    finishedFirstKey: null,
+    ...facts,
     items: facts.items.map((item) => (keys.has(item.key) ? { ...item, status: "todo" } : item)),
     longTask: null,
-    phaseChallengesRequired: facts.phaseChallengesRequired,
-    prerequisites: facts.prerequisites,
     sets: facts.sets.filter((past) => past.finishedAt !== null),
   });
 

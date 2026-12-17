@@ -1,7 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
-/** How the card's goal can start: on a written lesson, beside its whole setup, or after a wait. */
 export const draftOpeningFields = {
   opening: z
     .object({

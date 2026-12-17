@@ -25,7 +25,7 @@ function getOpeningStatus({
   return stopped ? "stopped" : "writing";
 }
 
-/** Internal: authorize the goal first. `started` is false for a lesson opened before the goal existed. */
+/** Internal: authorize the goal first. */
 export async function readGoalOpening(
   goal: Pick<Goal, "createdAt" | "openingLessonId" | "userId">,
 ): Promise<{ firstLesson: OnboardingFirstLesson | null; started: boolean }> {

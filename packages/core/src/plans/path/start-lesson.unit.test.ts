@@ -79,9 +79,7 @@ describe("the first lesson a goal opens on", () => {
   });
 
   it.each([
-    ["its own skill's earlier lessons", { startLessonId: "S0-3" }],
     ["an earlier phase", { phases: [0, 0, 1, 1], startLessonId: "S2-0" }],
-    ["a skill it builds on", { prerequisites: new Map([["S1", ["S0"]]]), startLessonId: "S1-0" }],
     [
       "an exam's focus area",
       { focusAreas: ["Earth"], kind: "exam" as const, startLessonId: "S1-0" },

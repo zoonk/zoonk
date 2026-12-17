@@ -61,10 +61,7 @@ async function forEachAudienceGoalPage({
   }
 }
 
-/**
- * A goal whose build already started reads a late work or studies answer here: one answer is
- * enough, since a learner who left for their first lesson may never reach the other.
- */
+/** One answer is enough: a learner who left for their first lesson may never reach the other. */
 export async function oweAudienceJudgments({
   tx,
   userId,
@@ -96,7 +93,6 @@ export async function oweAudienceJudgments({
   });
 }
 
-/** Memory turned off: a judgment under way can't save, and one already made is dropped. */
 export async function dropAudienceJudgments({
   tx,
   userId,

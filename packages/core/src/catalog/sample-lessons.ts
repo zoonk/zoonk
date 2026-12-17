@@ -21,7 +21,6 @@ type SampleKind = SampleLesson["kind"];
 
 const FOLLOWED_DAYS = 90;
 
-/** How many of a kind's most followed courses are looked at for one whose first lesson is written. */
 const CANDIDATE_COURSES = 8;
 
 async function listFollowedCourses({
@@ -89,7 +88,6 @@ async function listKindCandidates({
 
 type Candidate = { courseId: string; goals: number; kind: SampleKind; lessonId: string };
 
-/** One per kind, and a kind with none gives its row to the next most followed course of another. */
 function pickSamples(candidates: readonly Candidate[]): Candidate[] {
   const unique = candidates.filter(
     (item, index) => candidates.findIndex((other) => other.courseId === item.courseId) === index,
@@ -123,7 +121,7 @@ async function loadSampleLessons(language: string): Promise<SampleLesson[]> {
 
   const found = listed.flat();
 
-  // Courses with no written start yet are tagged too, so writing one can bring it here.
+  // A course with no written start is tagged too, so writing one can bring it here.
   cacheTag(
     ...new Set(
       found.flatMap(({ courseId, start }) => [
@@ -179,10 +177,6 @@ async function loadSampleLessons(language: string): Promise<SampleLesson[]> {
   });
 }
 
-/**
- * Up to three written lessons anyone can play without a goal, in the app language: the first lesson
- * of the courses most goals followed lately, one per kind of goal. The same for everyone.
- */
 export function listSampleLessons({ language }: { language: string }): Promise<SampleLesson[]> {
   return loadSampleLessons(getContentLocale(language) ?? language);
 }

@@ -19,7 +19,6 @@ import { findBandOpening, findChapterStart } from "./_utils/chapter-start";
 import { readCourseStart } from "./course-start-details";
 import { readBreadth } from "./goal-breadth";
 
-/** A saved goal, or a card's goal as creating it would save it. */
 export type OpeningGoal = Pick<
   Goal,
   | "audience"
@@ -36,7 +35,6 @@ export type OpeningGoal = Pick<
 
 export type GoalOpeningLesson = {
   lesson: { id: string; minutes: number; title: string };
-  /** The learner can start it now. */
   ready: boolean;
   skill: GoalOpeningSkill;
 };
@@ -58,7 +56,6 @@ function onlyOne<T>(items: readonly T[]): T | null {
   return items.length === 1 ? (items[0] ?? null) : null;
 }
 
-/** The pair's course titled with the language's plain name wins over a regional one. */
 async function findLanguageCourse(
   { language, targetLanguage }: OpeningGoal,
   client: TransactionClient,
@@ -160,7 +157,7 @@ async function findCourseStart({
     kind: goal.kind,
   });
 
-  // A course started whole is studied from its own first chapter, whatever band that is.
+  // A course started whole opens on its own first chapter, whatever band that is.
   if (started && goal.kind === "learn" && level === "beginner") {
     return findChapterStart({ ...from, where: { courseId: course.id } });
   }
@@ -174,9 +171,8 @@ async function findCourseStart({
 }
 
 /**
- * Internal: `goal.userId` comes from the caller's authorization. Names a goal's first lesson from
- * the Library without a model call. Null when the goal's own plan has to pick it: every exam, the
- * learner's own material, a bounded ask, and a subject or language no single course teaches.
+ * Internal: `goal.userId` comes from the caller's authorization. Null when the goal's own plan has
+ * to pick its first lesson.
  */
 export async function findOpening(
   goal: OpeningGoal,

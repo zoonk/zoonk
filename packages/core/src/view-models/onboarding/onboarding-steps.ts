@@ -31,10 +31,7 @@ type StepGoal = {
   targetDate: string | null;
 };
 
-/**
- * What decides which exam or country comes first, then what decides where the goal starts, so a
- * learner who leaves for their first lesson has answered what matters most.
- */
+/** A learner can leave for their first lesson at any question, so what matters most comes first. */
 const ONBOARDING_QUESTION_ORDER = {
   exam: ["contentCountry", "examChoice", "target", "targetDate", "level", "followUps"],
   explain: ONBOARDING_QUESTIONS,

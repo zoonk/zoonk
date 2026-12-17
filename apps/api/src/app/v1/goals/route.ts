@@ -52,7 +52,7 @@ async function createGoal(request: NextRequest) {
     return first ? goalRefusedError(first.decision) : errors.internal();
   }
 
-  // An explanation's screen follows its run at once; a plan's run starts from what creating it owes.
+  // A plan's run is already owed by creating its goal.
   const { generations } = await prepareGoals(
     result.goals.filter((goal) => goal.kind === "explain"),
   );

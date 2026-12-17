@@ -3,16 +3,12 @@ import { prisma } from "@zoonk/db";
 import { readPlanReadiness } from "../../plans/_utils/plan-readiness";
 import { type LibraryLessonCompletion } from "../contract";
 
-/**
- * Internal: `userId` comes from the session. A learner who started with this lesson sees their plan
- * next: the plan of the goal they opened it from, when several start with it.
- */
+/** Internal: `userId` comes from the session. */
 export async function findOwedPlanReveal({
   goalId,
   lessonId,
   userId,
 }: {
-  /** The goal the run counted for. */
   goalId: string | null;
   lessonId: string;
   userId: string;

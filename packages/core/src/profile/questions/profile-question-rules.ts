@@ -62,10 +62,7 @@ type ProfileQuestionsInput = {
   memoryEnabled: boolean;
 };
 
-/**
- * What About you still asks for a goal, in order. A language's lessons have no example about the
- * learner to fill, so a language goal asks nothing.
- */
+/** A language goal asks nothing: its lessons have no example about the learner to fill. */
 export function getUnansweredProfileQuestions({
   goal,
   answered,
@@ -87,7 +84,6 @@ export function getUnansweredProfileQuestions({
   );
 }
 
-/** Setup's About you, which ends once the learner pressed the plan reveal's action. */
 export function getProfileSteps({
   goal,
   ...input

@@ -36,14 +36,7 @@ function getCurrentSet({
     };
   }
 
-  const plan = planNextSet({
-    finishedFirstKey: facts.finishedFirstKey,
-    items: facts.items,
-    longTask: facts.longTask,
-    phaseChallengesRequired: facts.phaseChallengesRequired,
-    prerequisites: facts.prerequisites,
-    sets: facts.sets,
-  });
+  const plan = planNextSet(facts);
 
   return plan.status === "set"
     ? {

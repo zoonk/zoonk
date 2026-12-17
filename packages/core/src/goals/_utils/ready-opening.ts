@@ -8,7 +8,7 @@ import { parsePlanGraph } from "../../plans/path/plan-state";
 import { readCourseStart } from "../course-start-details";
 import { type OpeningGoal, findOpening } from "../find-opening";
 
-/** A first lesson the learner opened since the goal exists, which no later plan replaces. */
+/** Once opened, no later plan replaces it. One opened before the goal existed doesn't count. */
 export async function isOpeningStarted(
   client: TransactionClient,
   { createdAt, openingLessonId, userId }: Pick<Goal, "createdAt" | "openingLessonId" | "userId">,
@@ -29,7 +29,6 @@ export async function isOpeningStarted(
   return run !== null;
 }
 
-/** What a goal saves as its first lesson while none is written for it: one it can start now, or none. */
 export async function resolveReadyOpening(tx: TransactionClient, goal: OpeningGoal) {
   const found = await findOpening(goal, tx);
 
@@ -38,10 +37,7 @@ export async function resolveReadyOpening(tx: TransactionClient, goal: OpeningGo
     : { openingLessonId: null, openingSkill: DbNull };
 }
 
-/**
- * Runs in the learner write that changed what the goal starts with, such as their level. A first
- * lesson they started stays, and once the plan exists, saving its path settles the first lesson.
- */
+/** Nothing once the plan exists: saving its path settles the first lesson. */
 export async function refreshReadyOpening(tx: TransactionClient, goalId: string): Promise<void> {
   const goal = await tx.goal.findUniqueOrThrow({
     include: {

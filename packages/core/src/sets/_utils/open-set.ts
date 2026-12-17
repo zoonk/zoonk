@@ -13,7 +13,6 @@ import { loadSetTitle } from "./set-title";
 
 type NewStop = PlannedStop & Partial<Pick<GoalSetStop, "brainPower" | "finishedAt">>;
 
-/** A first lesson finished before the set opened brings what it earned then. */
 async function withEarlyFinish(
   tx: TransactionClient,
   { stops, userId }: { stops: readonly PlannedStop[]; userId: string },
@@ -95,14 +94,7 @@ export async function ensureOpenSet(
     return "preparing";
   }
 
-  const plan = planNextSet({
-    finishedFirstKey: facts.finishedFirstKey,
-    items: facts.items,
-    longTask: facts.longTask,
-    phaseChallengesRequired: facts.phaseChallengesRequired,
-    prerequisites: facts.prerequisites,
-    sets: facts.sets,
-  });
+  const plan = planNextSet(facts);
 
   if (plan.status !== "set") {
     return plan.status;

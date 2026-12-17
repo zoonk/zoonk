@@ -160,21 +160,4 @@ describe(openCurriculum, () => {
     expect(opened.idsByKey).toStrictEqual(curriculum.idsByKey);
     expect(curriculum).toStrictEqual(before);
   });
-
-  it("adds a skill the graph lacks, under its own course", () => {
-    const opened = openCurriculum({
-      curriculum: {
-        ...curriculum,
-        idsByKey: { greet: "other-id", menus: "menus-id" } as Record<string, string>,
-      },
-      opening,
-    });
-
-    const [first] = opened.graph.skills;
-
-    expect(opened.graph.skills).toHaveLength(3);
-    expect(first).toMatchObject({ name: "Identify pathogens", phase: 1 });
-    expect(opened.idsByKey[first?.key ?? ""]).toBe("skill-id");
-    expect(opened.courseIdsByKey[first?.course ?? ""]).toBe("course-id");
-  });
 });

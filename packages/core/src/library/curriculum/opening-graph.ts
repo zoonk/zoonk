@@ -152,11 +152,7 @@ function findKey(idsByKey: Readonly<Record<string, string>>, id: string): string
   return Object.entries(idsByKey).find(([, value]) => value === id)?.[0];
 }
 
-/**
- * Puts a goal's first lesson's skill at the front of the goal's own copy of a finished graph, such
- * as a language's, which learners who start elsewhere share as it was stored. A skill the graph
- * has moves and keeps what it teaches; one it lacks joins with its course.
- */
+/** On the goal's own copy of a shared graph, which learners who start elsewhere read as stored. */
 export function openCurriculum<
   Curriculum extends {
     courseIdsByKey: Record<string, string>;

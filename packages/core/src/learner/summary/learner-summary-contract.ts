@@ -38,7 +38,6 @@ export type LearnerSummaryGoal = GoalCountryFields &
     daysLeft: number | null;
     id: string;
     isActive: boolean;
-    /** Its plan hasn't been shown yet, so continuing it opens its setup instead of Today. */
     isSettingUp: boolean;
     kind: GoalKind;
     /** The language the goal is studied in: its country pickers name countries in it. */
