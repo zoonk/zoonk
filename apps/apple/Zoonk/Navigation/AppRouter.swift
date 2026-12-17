@@ -10,6 +10,8 @@ enum AppSheet: Hashable, Identifiable {
   case makeRoomForPlan(String)
   /// The box that makes a mind map, from the Mind maps page's "New map".
   case mindMapMaker
+  /// Today's next question about the learner, with Skip, for the goal it's asked for.
+  case profileQuestion(goalId: String, question: ProfileQuestion)
   case signIn
   case signInAfterLesson
   case subscription
