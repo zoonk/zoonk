@@ -5,7 +5,12 @@ import { goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
 import { skippedStopSchema, startedStopSchema } from "@zoonk/core/stops/stop-action-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -120,24 +125,30 @@ test.describe("Study sessions API", () => {
       playableLessonFixture({ lesson: { title: "Compare two ratios" } }),
     ]);
 
-    const plan = await planFixture({ goalId: goal.id, inputsKey: "stages:test" });
+    const skills = await Promise.all(
+      lessons.map(({ lesson }) => skillFixture({ name: lesson.title })),
+    );
+
+    const plan = await planFixture({
+      goalId: goal.id,
+      graph: { skills: plannedSkills(skills) },
+      inputsKey: "stages:test",
+    });
 
     await Promise.all(
-      lessons.map(async ({ lesson }, position) => {
-        const skill = await skillFixture({ name: lesson.title });
+      lessons.flatMap(({ lesson }, position) => {
+        const skillId = skills[position]?.id ?? "";
 
-        await Promise.all([
-          lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
+        return [
+          lessonSkillFixture({ lessonId: lesson.id, skillId }),
           planItemFixture({
             lessonId: lesson.id,
             planId: plan.id,
             position,
-            skillId: skill.id,
+            skillId,
             titleSnapshot: lesson.title,
           }),
-        ]);
-
-        return skill;
+        ];
       }),
     );
 

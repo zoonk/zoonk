@@ -74,7 +74,6 @@ export const planResponseSchema = z
       .meta({
         description: "The Library course the plan is built from, with its levels; null without one",
       }),
-    currentPhase: z.int().nullable(),
     examChoices: z
       .array(examChoiceViewSchema)
       .meta({

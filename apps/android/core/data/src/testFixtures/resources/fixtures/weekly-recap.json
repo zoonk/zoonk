@@ -98,8 +98,8 @@
     "questions": 96
   },
   "nextFocus": { "title": "Fractions on a number line" },
-  "phasesFinished": [{ "name": "Foundations", "phase": 1 }],
   "ready": true,
+  "stagesCompleted": [1],
   "turnaround": {
     "from": 0.42,
     "name": "Equivalent fractions",

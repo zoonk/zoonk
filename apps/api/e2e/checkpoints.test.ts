@@ -312,9 +312,9 @@ test.describe("Checkpoints API", () => {
     expect(intro.call).toMatchObject({ level: "A2", targetLanguage: "en" });
 
     await expect(readPlanCheckpoint()).resolves.toMatchObject({
-      locked: false,
+      kind: "call",
       planItemId: boss.id,
-      state: "upcoming",
+      state: "todo",
     });
 
     await prisma.subscription.updateMany({
@@ -351,8 +351,9 @@ test.describe("Checkpoints API", () => {
     expect(locked.call).toStrictEqual(intro.call);
 
     await expect(readPlanCheckpoint()).resolves.toMatchObject({
-      locked: true,
+      kind: "practice",
       planItemId: boss.id,
+      state: "todo",
     });
 
     await expect(prisma.languageConversation.count({ where: { userId } })).resolves.toBe(0);
@@ -388,7 +389,7 @@ test.describe("Checkpoints API", () => {
       schema: languageConversationViewSchema,
     });
 
-    expect(before).toMatchObject({ kind: "checkpoint", locked: false });
+    expect(before).toMatchObject({ kind: "practice", locked: false });
 
     await prisma.subscription.updateMany({
       data: { status: "canceled" },
@@ -400,7 +401,7 @@ test.describe("Checkpoints API", () => {
       schema: languageConversationViewSchema,
     });
 
-    expect(after).toMatchObject({ kind: "checkpoint", locked: true });
+    expect(after).toMatchObject({ kind: "practice", locked: true });
 
     const [refused, callStart] = await Promise.all([
       api.post(`/v1/language-conversations/${call.conversationId}/connections`),
@@ -427,7 +428,7 @@ test.describe("Checkpoints API", () => {
     });
 
     expect(completed).toMatchObject({
-      locked: true,
+      locked: false,
       result: { passed: false },
       status: "completed",
     });
