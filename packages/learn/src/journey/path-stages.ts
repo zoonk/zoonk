@@ -74,8 +74,8 @@ export function listPathStageRows<Stage extends ListedStage>(
 }
 
 /**
- * The far stages' chapters left out: their rows show only their number and count, so a plan of a
- * hundred stages doesn't send every chapter of them to draw a few.
+ * The far stages' chapters left out, for a plan whose subjects' pages already list every topic:
+ * their rows show only their number and count, so hundreds of stages don't send every chapter.
  */
 export function withoutFarChapters<Stage extends ListedStage & { chapters: readonly unknown[] }>(
   stages: readonly Stage[],
