@@ -571,9 +571,9 @@ msgid "No more new lessons today"
 msgstr "Heute keine neuen Lektionen mehr"
 
 #: src/_components/help-limit-notice.tsx
-msgctxt "2LDIQ9"
-msgid "No more lessons without an account"
-msgstr "Für weitere Lektionen brauchst du ein Konto"
+msgctxt "f2XdmX"
+msgid "Keep going with a free account"
+msgstr ""
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "YfDe19"
@@ -4908,6 +4908,16 @@ msgid ", up next"
 msgstr ", als Nächstes"
 
 #: src/journey/journey-planless.tsx
+msgctxt "sb_yWP"
+msgid "Your lessons show here once your plan is ready."
+msgstr ""
+
+#: src/journey/journey-planless.tsx
+msgctxt "LrtR4w"
+msgid "Continue setup"
+msgstr ""
+
+#: src/journey/journey-planless.tsx
 msgctxt "1OPoDO"
 msgid "Your test result is ready"
 msgstr "Dein Testergebnis ist fertig"
@@ -9109,8 +9119,8 @@ msgid "{questions, plural, =0 {# questions} one {# question} other {# questions}
 msgstr ""
 
 #: src/onboarding/entry/goal-choice.tsx
-msgctxt "L06lSO"
-msgid "{questions, plural, =0 {A level test} one {# question and a level test} other {# questions and a level test}} · about {time}"
+msgctxt "-2uRdL"
+msgid "{questions, plural, =0 {A level test} one {# question, a level test} other {# questions, a level test}} · about {time}"
 msgstr ""
 
 #: src/onboarding/entry/goal-choice.tsx
@@ -9486,6 +9496,11 @@ msgctxt "HK3ph8"
 msgid "How it works"
 msgstr "So funktioniert es"
 
+#: src/onboarding/how-it-works.tsx
+msgctxt "32MJKA"
+msgid "Done:"
+msgstr ""
+
 #: src/onboarding/onboarding-page.tsx
 msgctxt "EKtClK"
 msgid "Getting started"
@@ -9536,12 +9551,6 @@ msgstr "So sieht dein Plan bisher aus"
 msgctxt "z2snrT"
 msgid "Start lesson 1"
 msgstr "Lektion 1 starten"
-
-#. Button beside Start lesson 1: go on with the question on screen before opening the lesson.
-#: src/onboarding/question-wait.tsx
-msgctxt "L12A0Z"
-msgid "Answer first"
-msgstr ""
 
 #: src/onboarding/start-over-menu.tsx
 msgctxt "kbmC81"
@@ -11350,9 +11359,9 @@ msgid "Remove {tool}"
 msgstr "{tool} entfernen"
 
 #: src/profile-questions/profile-question-copy.ts
-msgctxt "XnRQI7"
-msgid "What do you do now?"
-msgstr "Was machst du zurzeit?"
+msgctxt "xdvb-E"
+msgid "Do you work or study?"
+msgstr ""
 
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "lxu-IX"
@@ -11999,6 +12008,11 @@ msgstr "Wir speichern deinen Fortschritt…"
 msgctxt "PWWvmc"
 msgid "Move after the next set of lessons"
 msgstr "Nach den nächsten Lektionen verschieben"
+
+#: src/session/next-stop-words.tsx
+msgctxt "IP60sy"
+msgid "Keep going with a free account. Everything you learned comes with you."
+msgstr ""
 
 #: src/session/next-stop-words.tsx
 msgctxt "x0ieQd"

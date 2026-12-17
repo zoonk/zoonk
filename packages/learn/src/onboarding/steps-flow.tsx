@@ -6,7 +6,6 @@ import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-
 import { getString } from "@zoonk/utils/json";
 import { Activity } from "react";
 import { ChangeSaveError } from "../_components/save-error";
-import { useAppLocale } from "../_utils/locale";
 import { usePressGuard } from "../_utils/use-press-guard";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationRun } from "../generation/generation-run";
@@ -19,7 +18,6 @@ import {
   isWaitingForAnswers,
 } from "./_utils/answered-step";
 import { AnswersWait, getStepFailure } from "./answers-wait";
-import { getGoalSubject } from "./goal-subject";
 import {
   type InitialTest,
   type OnboardingActions,
@@ -183,7 +181,8 @@ export function StepsFlow({
   const followUp = useFollowUpPage(state, () => setState(goBack));
   const questionWait = isQuestion(state) ? behind.value : null;
   const picksLesson = questionWait !== null && behind.picksLesson;
-  const subject = getGoalSubject(state.view.goal, useAppLocale());
+  // One goal has one name: the one the choice, Today and the Plan show.
+  const subject = state.view.goal.displayName;
   const profile = useProfileStepState(shown);
   const pressGuard = usePressGuard(followUp.screen);
   const backLabel = useStepLabel({ step: state.history.at(-1), view: state.view });

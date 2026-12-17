@@ -40,7 +40,7 @@ test("questions about the learner lead to the plan; a skipped one isn't asked ag
   const goal = await createGoalAtAboutYou(noProgressUser.id);
   await page.goto(`/start/${goal.id}`);
 
-  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Do you work or study?" })).toBeVisible();
 
   const work = page.getByRole("radio", { exact: true, name: "I work" });
   await work.click();

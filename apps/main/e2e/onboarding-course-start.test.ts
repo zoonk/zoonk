@@ -145,7 +145,7 @@ test.describe("Starting a course from its page", () => {
       course.title,
     );
 
-    await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Do you work or study?" })).toBeVisible();
 
     const beforeLeaving = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
     await page.goto("/");
@@ -161,7 +161,7 @@ test.describe("Starting a course from its page", () => {
       (url) => url.pathname === `/start/${goalId}` && url.searchParams.get("tailor") === "true",
     );
 
-    await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Do you work or study?" })).toBeVisible();
 
     await expect(page.getByRole("heading", { name: level })).toBeHidden();
 

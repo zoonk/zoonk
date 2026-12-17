@@ -85,7 +85,7 @@ export function JourneySetupClient({
   goalStatus,
   goalTitle,
   stage,
-}: PlanlessGoal & { stage: "test" | "result" }) {
+}: PlanlessGoal & { stage: "setup" | "test" | "result" }) {
   const status = useGoalStatus({ goalId, status: goalStatus });
 
   return (

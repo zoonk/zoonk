@@ -241,7 +241,6 @@
     "./onboarding/entry/pasted-material": "./src/onboarding/entry/pasted-material.ts",
     "./onboarding/entry/understanding-start": "./src/onboarding/entry/understanding-start.ts",
     "./onboarding/goal-errors": "./src/onboarding/goal-errors.ts",
-    "./onboarding/goal-subject": "./src/onboarding/goal-subject.ts",
     "./onboarding/guest-lesson-ending": "./src/onboarding/guest-lesson-ending.tsx",
     "./onboarding/onboarding-actions": "./src/onboarding/onboarding-actions.ts",
     "./onboarding/onboarding-frame": "./src/onboarding/onboarding-frame.tsx",
