@@ -40,7 +40,7 @@
 - “topic”: “주제”
 - “first lessons” (a topic's first, most important lessons): “초반 레슨”
 - “area” (a weighted part of an exam or a goal): “영역”
-- “phase” (a part of the plan) and a “step” in a process or a flow: “단계”, not “스텝”; a solution's steps: “풀이 과정”
+- “Stage” (the plan’s numbered part, “Stage 2”: “2단계”) and a “step” in a process or a flow: “단계”, not “스텝”; a solution's steps: “풀이 과정”
 - “section” (a part of a mock exam): “파트”, not “영역”
 - “material” (the learner's own files and notes): “자료”
 - “notice” (an exam's official notice): “공고”
@@ -85,12 +85,11 @@
 - “Preparation”: “준비도”
 - “the Trickster”: “트릭스터”
 - “Broken” / “Held” (shield): “깨짐” / “버팀”
-- “Phase challenge”: “단계 챌린지”
 - “Mock exam”, including speaking mocks: “모의고사”
 - “Logbook”: “학습 일지”
 - “Fading” (needs review): “잊혀 가는 중”
-- “Overview” (course level and a plan's first phase): “개요”
-- “Beginner” / “Intermediate” / “Advanced” (course levels and plan phases): “초급” / “중급” / “고급”
+- “Overview” (a course level): “개요”
+- “Beginner” / “Intermediate” / “Advanced” (course levels): “초급” / “중급” / “고급”
 - “Quick lesson”: “짧은 레슨”
 - “Focus test”: “집중 진단”
 - “Weekly summary”: “주간 요약”

@@ -192,7 +192,7 @@ struct UpNextScreen: View {
             move(stop, day: paper.day)
           } label: {
             Text(
-              "Move after the next set of lessons", tableName: "Session",
+              "Do the next lessons first", tableName: "Session",
               comment: "Moves this mock exam so the learner can do the next lessons first.")
           }
           .buttonStyle(.outline)

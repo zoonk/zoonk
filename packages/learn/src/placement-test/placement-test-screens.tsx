@@ -82,13 +82,17 @@ export function UpNextLesson({ stage = null, title }: { stage?: number | null; t
   }
 
   return (
-    <ListGroup>
-      <ListRow>
-        <PathStageRowContent stage={{ number: stage, state: "current" }} />
-      </ListRow>
-      <div className={STAGE_ROWS_CLASS}>
-        <NextLessonRow title={title} />
-      </div>
+    <ListGroup as="ol">
+      <li>
+        <ListRow>
+          <PathStageRowContent stage={{ number: stage, state: "current" }} />
+        </ListRow>
+        <div className={`border-t ${STAGE_ROWS_CLASS}`}>
+          <ListGroup>
+            <NextLessonRow title={title} />
+          </ListGroup>
+        </div>
+      </li>
     </ListGroup>
   );
 }

@@ -144,23 +144,24 @@ export function PlanSkipped() {
   const { plan } = usePlanScreen();
   const { lessons, rows } = plan.skipped;
 
+  const title = t({
+    description:
+      "[skipped-fold] Names the fold at the end of a learner's plan that holds the lessons, chapters and subjects they skipped or already knew, beside how many lessons it holds.",
+    id: "planSkippedFold",
+    message: "Skipped",
+  });
+
   if (rows.length === 0) {
     return null;
   }
 
   return (
-    <PageSection aria-label={t("Skipped")} data-slot="plan-skipped">
+    <PageSection aria-label={title} data-slot="plan-skipped">
       <Collapsible>
         <CollapsibleTrigger className={cn(LIST_ROW_INTERACTIVE_CLASS, "border-t")}>
           <ListRowBody>
             <ListRowContent>
-              <ListRowTitle className="text-muted-foreground">
-                {t({
-                  description:
-                    "[item-status] Names the fold at the end of a learner's plan that holds the lessons, chapters and subjects they skipped or already knew.",
-                  message: "Skipped",
-                })}
-              </ListRowTitle>
+              <ListRowTitle className="text-muted-foreground">{title}</ListRowTitle>
             </ListRowContent>
             {lessons > 0 && <ListRowTrailing>{lessonCount(lessons)}</ListRowTrailing>}
           </ListRowBody>

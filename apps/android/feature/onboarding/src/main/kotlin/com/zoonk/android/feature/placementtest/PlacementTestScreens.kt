@@ -235,8 +235,8 @@ internal fun UpNext(
         }
         ListRow(
             headline = { Text(title) },
-            modifier = if (stage != null) Modifier.padding(start = ROWS_INDENT) else Modifier,
             highlighted = true,
+            indent = if (stage != null) ROWS_INDENT else 0.dp,
             leading = { StatusMark(MarkStatus.Next) },
             supporting = listRowDescription(stringResource(R.string.placementtest_up_next)),
         )

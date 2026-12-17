@@ -276,7 +276,9 @@ struct TodayActions: View {
           button(.practiceInstead) {
             Text(
               "Practice instead", tableName: "Today",
-              comment: "On Today, beside Start on a call: starts a practice in the call's place")
+              comment:
+                "A button beside Start on a unit's call: starts the unit's practice in the call's place."
+            )
           }
           .buttonStyle(.outline)
         } else if stop.isLongTask, stop.canSkip {

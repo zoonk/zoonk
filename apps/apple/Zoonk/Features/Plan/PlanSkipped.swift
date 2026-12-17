@@ -46,9 +46,11 @@ struct PlanSkippedSection: View {
         } label: {
           ListRow(
             Text(
-              "Skipped", tableName: "Plan",
-              comment:
-                "[item-status] Names the fold at the end of a learner's plan that holds the lessons, chapters and subjects they skipped or already knew."
+              LocalizedStringResource(
+                "planSkippedFold", defaultValue: "Skipped", table: "Plan",
+                comment:
+                  "[skipped-fold] Names the fold at the end of a learner's plan that holds the lessons, chapters and subjects they skipped or already knew, beside how many lessons it holds."
+              )
             )
             .foregroundStyle(.mutedForeground)
           ) {

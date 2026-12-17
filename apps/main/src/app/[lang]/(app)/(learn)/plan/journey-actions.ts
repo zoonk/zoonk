@@ -25,7 +25,6 @@ import {
   type PlanChangeReply,
   type PlanDecideReply,
 } from "@zoonk/learn/journey/journey-screen";
-import { refresh } from "next/cache";
 import { z } from "zod";
 
 export async function changePlanAction(
@@ -45,9 +44,7 @@ export async function changePlanAction(
     return null;
   }
 
-  // A choice another device already made: the page reads the plan again.
   if (result.status === "unchanged") {
-    refresh();
     return { reason: result.reason ?? null, status: "unchanged" };
   }
 

@@ -6,7 +6,7 @@
 - Localize an exam named only as an example, such as a goal suggestion, for Italy: the Maturità, university admission tests and concorsi pubblici. Keep the exam when the screen shows its own scores, sections or questions, such as an SAT course.
 - Lines saying what Zoonk is doing while it works speak as “noi” (“Stiamo preparando la pagina 3…”). The buddy speaks as “io”.
 - Buttons, links, menu actions and mission names use the “tu” imperative: “Riprova”, “Inizia un nuovo obiettivo”, “Completa la tua prima lezione”.
-- Options the learner picks to answer a question or name a goal speak as the learner, in the infinitive or the first person: “Cambiare carriera”, “Parto da zero”, “Superare la Maturità”. Plan phases and feature titles are nouns: “Recupero delle lacune”, “Esercizi sugli errori”.
+- Options the learner picks to answer a question or name a goal speak as the learner, in the infinitive or the first person: “Cambiare carriera”, “Parto da zero”, “Superare la Maturità”. Feature titles are nouns: “Recupero delle lacune”, “Esercizi sugli errori”.
 - Avoid adjectives and participles that mark the learner's or the buddy's gender, also in lines they say: “Ti diamo il benvenuto”, not “Benvenuto”. For readiness, use “come va la preparazione” or “quanto ti manca” instead of “sei preparato” or “sei pronto”. Never use “ə”, “*” or “/a”.
 - Treat “Potenza Mentale” as a product name without an article in short labels and headings. Amounts in sentences take “punti”: “500 punti di Potenza Mentale”.
 
@@ -66,12 +66,12 @@
 - “Preparation”: “Preparazione”
 - “the Trickster”: “il Briccone”
 - “Broken” / “Held” (shield): “Rotto” / “Ha retto”
-- “Phase challenge”: “Sfida della fase”
+- “Stage” (the plan’s numbered part, “Stage 2”): “fase” (“Fase 2”)
 - “Mock exam”, including speaking mocks: “Simulazione”; standalone title: “Simulazione d’esame”
 - “Logbook”: “Diario di bordo”
 - “Fading” (needs review): “Da ripassare”
-- “Overview” (course level and a plan's first phase): “Panoramica”
-- “Beginner” / “Intermediate” / “Advanced” (course levels and plan phases): “Principiante” / “Intermedio” / “Avanzato”
+- “Overview” (a course level): “Panoramica”
+- “Beginner” / “Intermediate” / “Advanced” (course levels): “Principiante” / “Intermedio” / “Avanzato”
 - “Quick lesson”: “Lezione veloce”
 - “Focus test”: “Test delle priorità”
 - “Weekly summary”: “Riepilogo settimanale”

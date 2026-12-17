@@ -19,7 +19,11 @@ export function PracticeInstead({
       focusableWhenDisabled
       onClick={action.run}
     >
-      {t("Practice instead")}
+      {t({
+        description:
+          "A button beside Start on a unit's call: starts the unit's practice in the call's place.",
+        message: "Practice instead",
+      })}
     </QuestionSecondAction>
   );
 }

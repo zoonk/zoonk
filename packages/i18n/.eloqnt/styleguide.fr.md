@@ -53,7 +53,7 @@
 - “Preparation”: “Préparation”
 - “the Trickster”: “le Farceur”
 - “Broken” / “Held” (shield): “Brisé” / “A tenu”
-- “Phase challenge”: “Défi de la phase”, not “contrôle”, “bilan”, or “étape”
+- “Stage” (the plan’s numbered part, “Stage 2”): “phase” (“Phase 2”), not “étape”
 - “Mock exam”, including speaking mocks: “Examen blanc”, not “simulation”
 - “Logbook”: “Journal de bord”
 - “Fading” (needs review): “À revoir”

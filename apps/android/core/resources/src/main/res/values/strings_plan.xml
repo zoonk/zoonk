@@ -85,6 +85,8 @@
     <string name="plan_up_next">Up next</string>
     <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="plan_skipped">Skipped</string>
+    <!-- [skipped-fold] Names the fold at the end of a learner's plan that holds the lessons, chapters and subjects they skipped or already knew, beside how many lessons it holds. -->
+    <string name="plan_skipped_fold">Skipped</string>
     <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="plan_done">Done</string>
     <plurals name="plan_skills_you_know">

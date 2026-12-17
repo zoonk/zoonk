@@ -365,7 +365,7 @@ test("Today opens the written day for a decision and moving it leaves the clock 
     await expect(intro).toContainText(/3\s*hr\s*30\s*min/u);
     await expect(page.getByRole("button", { exact: true, name: "Start" })).toBeEnabled();
 
-    await page.getByRole("button", { name: "Move after the next set of lessons" }).click();
+    await page.getByRole("button", { name: "Do the next lessons first" }).click();
 
     await expect(intro).toContainText(lesson.title);
 
