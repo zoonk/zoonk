@@ -39,7 +39,6 @@ final class FittedTextInputTypingTests: XCTestCase {
       "Exercises native iOS text input in the iPhone suite.")
 
     let limit = 40
-    var misses: [String] = []
 
     for axis in [Axis.horizontal, .vertical] {
       for pause in [nil, Duration.zero, .milliseconds(4)] {
@@ -59,23 +58,19 @@ final class FittedTextInputTypingTests: XCTestCase {
             }
           }
 
-          // A refused character that stays never leaves on its own, so a settled field is enough.
-          try await Task.sleep(for: .milliseconds(300))
-          let shown = (field as? UITextField)?.text ?? (field as? UITextView)?.text ?? ""
-
-          if shown != draft.text || draft.text.utf16.count != limit {
-            misses.append(
-              "\(axis), pause \(pause.map { "\($0)" } ?? "none"), run \(run): field holds \(shown.utf16.count), text \(draft.text.utf16.count)"
-            )
-          }
+          // The field drops refused keys on its next redraw, which a busy main thread delays; keys
+          // that stay never leave.
+          let shown = { (field as? UITextField)?.text ?? (field as? UITextView)?.text ?? "" }
+          try await waitForTestCondition(
+            "\(axis), pause \(pause.map { "\($0)" } ?? "none"), run \(run): field holds \(shown().utf16.count), text \(draft.text.utf16.count)"
+          ) { shown() == draft.text }
+          XCTAssertEqual(draft.text.utf16.count, limit)
 
           field.resignFirstResponder()
           window.isHidden = true
         }
       }
     }
-
-    XCTAssertEqual(misses, [])
   }
 }
 

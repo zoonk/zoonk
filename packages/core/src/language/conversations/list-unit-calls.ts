@@ -48,7 +48,7 @@ export async function listUnitCalls({
   const { goal, userId } = loaded.context;
   const { targetLanguage } = goal;
 
-  const [{ current, earlier }, level, { call, time }, personal] = await Promise.all([
+  const [{ current, earlier }, level, { call }, personal] = await Promise.all([
     studiedUnits({ goalId: goal.id, userId }),
     getSpeakingLevel({ goal, targetLanguage, userId }),
     readCallAvailability(),
@@ -93,7 +93,6 @@ export async function listUnitCalls({
       goalId: goal.id,
       hasPaper: Boolean(findGoalSpeakingFormat({ fallbackLevel: level, goal })),
       mock: getSpeakingMockExam(goal),
-      time,
     },
     { language: targetLanguage, userId },
   );

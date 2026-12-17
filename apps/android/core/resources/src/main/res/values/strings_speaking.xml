@@ -25,8 +25,6 @@
     <string name="speaking_now">Call now</string>
     <string name="speaking_earlier">Earlier units</string>
     <string name="speaking_your_calls">Your calls</string>
-    <string name="speaking_left_today">%1$s left today</string>
-    <string name="speaking_left_month">%1$s left this month</string>
     <string name="speaking_show_more">Show more</string>
     <string name="speaking_choose">Choose a situation</string>
     <string name="speaking_breakfast">Order breakfast</string>

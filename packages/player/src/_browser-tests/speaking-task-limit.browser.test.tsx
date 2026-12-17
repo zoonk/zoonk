@@ -63,7 +63,6 @@ describe("a speaking task that cannot start", () => {
           hasPaper: true,
           mock: null,
           personal: null,
-          time: null,
         }}
         history={{ items: [], nextCursor: null }}
         more={vi.fn()}

@@ -167,11 +167,9 @@ struct AppTabView: View {
   }
 
   private func badge(for tab: AppTab) -> Text? {
-    if tab == .mistakes, let count = learner.summary.value?.places.readyMistakes, count > 0 {
-      return Text(count, format: .number)
-    }
-    guard tab == .speaking else { return nil }
-    return learner.summary.value?.places.callSecondsLeft.map { callTimeLeft(seconds: $0) }
+    guard tab == .mistakes, let count = learner.summary.value?.places.readyMistakes, count > 0
+    else { return nil }
+    return Text(count, format: .number)
   }
 
   private var nextBadge: Text? {
