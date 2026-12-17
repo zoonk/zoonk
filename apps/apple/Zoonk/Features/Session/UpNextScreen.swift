@@ -18,6 +18,8 @@ struct UpNextScreen: View {
 
   @State private var came: (from: StudyNext, next: StudyNext)?
   @State private var starting = VisitRequest<Bool>()
+  /// The stop the start on its way is for: a call, or the practice it offers in its place.
+  @State private var startingKey: String?
   @State private var moving = VisitRequest<Bool>()
   @State private var undoSkip = VisitRequest<Bool>()
   /// Taps that left a stop waiting here, so a retry the same run answers follows it again.
@@ -314,7 +316,10 @@ struct UpNextScreen: View {
   {
     if limit == nil, readiness == .ready || readiness == .failed, !isHeld {
       UpNextActions(
-        stop: stop, back: story?.back, isBusy: starting.isRunning, failed: readiness == .failed
+        stop: stop, back: story?.back, isBusy: isStarting(stop), failed: readiness == .failed,
+        instead: stop.practiceInstead.map { practice in
+          (isStarting(practice), { start(practice) })
+        }
       ) {
         start(stop)
       }
@@ -410,6 +415,10 @@ struct UpNextScreen: View {
     return warmUp.deckID
   }
 
+  private func isStarting(_ stop: GoalStop) -> Bool {
+    starting.isRunning && startingKey == stop.key
+  }
+
   private func move(_ stop: GoalStop, day: Int?) {
     guard !starting.isRunning, !moving.isRunning else { return }
     starting.outcome = nil
@@ -437,6 +446,7 @@ struct UpNextScreen: View {
     let request = StopPlace(stop, goalID: goalID)
     let shown = self.stop?.key
     let afterWriting = ended == stop.key
+    startingKey = stop.key
 
     starting.run {
       switch await today.start(request, afterWriting: afterWriting) {

@@ -9,12 +9,16 @@ final class PlanAddBack {
   let request = VisitRequest<Bool>()
   private(set) var key: String?
 
-  func run(_ key: String, goalId: String, store: PlanStore) {
+  /// A lesson brought back here was handled, so Today's Undo for the last skip is no longer offered.
+  func run(_ key: String, goalId: String, store: PlanStore, today: TodayStore) {
     self.key = key
     request.run {
       switch await store.addBack(goalId: goalId, key: key) {
-      case .done(true), .obsolete: nil
-      case .done(false), .failed: false
+      case .done(true):
+        today.forgetSkip()
+        return nil
+      case .obsolete: return nil
+      case .done(false), .failed: return false
       }
     }
   }
@@ -142,6 +146,7 @@ private struct SkippedRowView: View {
 
 private struct SkippedLine<Title: View>: View {
   @Environment(PlanStore.self) private var store
+  @Environment(TodayStore.self) private var today
 
   let key: String
   let context: PlanContext
@@ -156,7 +161,7 @@ private struct SkippedLine<Title: View>: View {
 
       VStack(alignment: .trailing, spacing: 4) {
         BusyButton(isBusy: adding.isRunning(key)) {
-          adding.run(key, goalId: context.goal.id, store: store)
+          adding.run(key, goalId: context.goal.id, store: store, today: today)
         } label: {
           Text(
             "Add back", tableName: "Plan",

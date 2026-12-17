@@ -188,17 +188,23 @@ struct PathRowLayout<Mark: View, Title: View, Value: View>: View {
 
   var body: some View {
     HStack(spacing: PathRowMetrics.gap) {
-      mark
+      // Held in a stack so a row with no mark, such as the far stages' fold, keeps the column, and
+      // kept at the column's size so a large text size never draws it over the title.
+      ZStack(alignment: .leading) { mark }
+        .font(.system(size: 16))
         .frame(width: PathRowMetrics.mark, alignment: .leading)
 
-      title
-        .typeStyle(.rowTitle.weight(.regular))
-        .frame(maxWidth: .infinity, alignment: .leading)
+      // Stacked at accessibility sizes, so a count never breaks "Stage 1" across lines.
+      AccessibilityStack(spacing: PathRowMetrics.gap, stackedSpacing: 4) {
+        title
+          .typeStyle(.rowTitle.weight(.regular))
+          .frame(maxWidth: .infinity, alignment: .leading)
 
-      value
-        .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
-        .fixedSize()
+        value
+          .typeStyle(.data)
+          .foregroundStyle(.mutedForeground)
+          .fixedSize()
+      }
     }
     .frame(minHeight: 28)
     .alignmentGuide(.rowSeparatorStart) { _ in 0 }
@@ -252,7 +258,8 @@ private struct PathFoldRow<Mark: View, Title: View, Content: View>: View {
           .foregroundStyle(.mutedForeground)
       }
     }
-    .disclosureGroupStyle(.foldPath)
+    // The stages it folds keep the path's edge, as main's.
+    .disclosureGroupStyle(.foldOnRail)
   }
 }
 

@@ -9124,6 +9124,9 @@
     },
     "Writing your test" : {
       "comment" : "Up next, while a test's questions are being written"
+    },
+    "Practice instead" : {
+      "comment" : "Up next, beside Start on a call: starts a practice in the call's place"
     }
   },
   "version" : "1.0"
