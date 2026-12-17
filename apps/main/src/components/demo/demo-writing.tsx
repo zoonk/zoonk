@@ -29,7 +29,7 @@ export function DemoCriterion({ card }: { card: DemoCriterionCard }) {
   );
 }
 
-/** One criterion as the result lists it: its level, what the grader said, the passage and an example. */
+/** Criteria as the result lists them: each level, what the grader said, the passage and an example. */
 export function DemoWritingCriterion({ grade }: { grade: WritingResult }) {
   return (
     <div className="pt-2 pb-8">

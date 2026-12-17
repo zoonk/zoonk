@@ -106,16 +106,16 @@ async function getPercentLesson(screen: "chart" | "worked"): Promise<DemoLessonS
   return { presses: screen === "worked" ? 2 : undefined, steps: [screens[screen]], title, tutor };
 }
 
-/** One criterion of the example essay's result, as the result lists it: its level, comment, passage and example. */
-async function getCriterionStory(id: string): Promise<DemoStory> {
+/** Criteria of the example essay's result, as the result lists them: level, comment, passage and example. */
+async function getCriterionStory(ids: readonly string[]): Promise<DemoStory> {
   const { grade } = await getWritingStory();
-  const criterion = grade.criteria.find((item) => item.id === id);
+  const criteria = grade.criteria.filter((item) => ids.includes(item.id));
 
-  if (!criterion) {
-    throw new Error(`No example criterion ${id}`);
+  if (criteria.length !== ids.length) {
+    throw new Error(`No example criteria ${ids.join(", ")}`);
   }
 
-  return { grade: { ...grade, criteria: [criterion] }, kind: "writingCriterion" };
+  return { grade: { ...grade, criteria }, kind: "writingCriterion" };
 }
 
 const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
@@ -221,9 +221,9 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
     kind: "understood",
     understood: await getUnderstoodStory("school"),
   }),
-  "writing-arguments": () => getCriterionStory("arguments"),
+  "writing-arguments": () => getCriterionStory(["arguments"]),
   "writing-result": async () => ({ kind: "writing", writing: await getWritingStory() }),
-  "writing-structure": () => getCriterionStory("structure"),
+  "writing-structure": () => getCriterionStory(["structure", "language"]),
   "writing-target": async () => ({ card: await getTargetLanguageCard(), kind: "criterion" }),
 };
 

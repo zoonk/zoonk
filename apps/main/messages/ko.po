@@ -7002,9 +7002,9 @@ msgid "How to fix it, with an example"
 msgstr "예시와 함께 고치는 방법"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.JKlHTh"
-msgid "One criterion’s comment: say where the essay is going, with the learner’s sentence and an example."
-msgstr "기준 하나에 대한 코멘트: 학습자의 문장과 예시를 바탕으로 에세이의 흐름을 알려 줘요."
+msgctxt "marketing.FUKIDg"
+msgid "Two criteria with their levels, Structure (Good) and Language (Good), each with a comment, the learner’s sentence and an example."
+msgstr "구조(좋음)와 언어(좋음), 두 가지 평가 기준과 각 기준의 코멘트, 학습자가 쓴 문장, 예시가 있어요."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.u4ti40"
@@ -7023,9 +7023,9 @@ msgid "The criteria depend on the exam. In this example, see how to back up an a
 msgstr "평가 기준은 시험에 따라 달라요. 이 예시에서 근거를 들어 주장을 뒷받침하는 방법을 확인해 보세요."
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.JA3xcD"
-msgid "The comment on arguments and evidence: back up the answer to the objection, with the learner’s sentence."
-msgstr "주장과 근거에 대한 코멘트: 학습자의 문장을 활용해 반론에 대한 답변을 뒷받침해요."
+msgctxt "marketing.XKVxO6"
+msgid "The Arguments and evidence criterion, rated Partial: a comment, the learner’s sentence and an example of how to back it up."
+msgstr "주장과 근거 기준은 부분 충족으로 평가됐고, 코멘트와 학습자가 쓴 문장, 근거를 뒷받침하는 예시가 있어요."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.HytGnz"
