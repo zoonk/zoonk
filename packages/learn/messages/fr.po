@@ -13368,23 +13368,23 @@ msgctxt "k2IfPK"
 msgid "Short writing exercise"
 msgstr "Petit exercice d’écriture"
 
-#. A whole answer of an exam's written test, named by its line limit, such as 30 lines.
+#. A task's name that asks the learner to write their whole answer to one question of an exam's written test, named by the answer's line limit, such as 30 lines. A verb, as in a to-do list.
 #: src/writing/writing-header.ts
-msgctxt "Ys6nu8"
-msgid "Write the {lines}-line question"
-msgstr "Rédige la question de {lines} lignes"
+msgctxt "U-zCYm"
+msgid "Answer the {lines}-line question"
+msgstr "Répondre à la question en {lines} lignes"
 
-#. A whole answer of an exam's written test whose questions share a line limit, named by its place in the test.
+#. A task's name that asks the learner to write their whole answer to one question of an exam's written test whose questions share a line limit, named by its place in the test. A verb, as in a to-do list.
 #: src/writing/writing-header.ts
-msgctxt "csNSR1"
-msgid "Write question {number}"
-msgstr "Rédige la réponse à la question {number}"
+msgctxt "gbHf4T"
+msgid "Answer question {number}"
+msgstr "Répondre à la question {number}"
 
-#. The whole answer of an exam's written test that has one question.
+#. A task's name that asks the learner to write their whole answer to the only question of an exam's written test. A verb, as in a to-do list.
 #: src/writing/writing-header.ts
-msgctxt "6VrHwB"
-msgid "Write the question"
-msgstr "Rédige ta réponse à la question"
+msgctxt "jY4vtR"
+msgid "Answer the question"
+msgstr "Répondre à la question"
 
 #: src/writing/writing-header.ts
 #: src/writing/writing-start.tsx
@@ -13479,16 +13479,6 @@ msgstr "D’après l’avis d’examen."
 msgctxt "1MSsHI"
 msgid "From the exam notice. The answer key is ours, for practice."
 msgstr "D’après l’avis d’examen. Nous avons préparé le corrigé pour t’entraîner."
-
-#: src/writing/writing-question.tsx
-msgctxt "qPK58Y"
-msgid "How the {points} points are split"
-msgstr "Répartition des {points} points"
-
-#: src/writing/writing-question.tsx
-msgctxt "GHkFy1"
-msgid "What the answer is judged on"
-msgstr "Ce qui est évalué dans ta réponse"
 
 #: src/writing/writing-question.tsx
 msgctxt "guQrMp"

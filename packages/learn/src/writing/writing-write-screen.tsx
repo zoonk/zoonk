@@ -8,12 +8,7 @@ import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { DetailsDrawer } from "../_components/details-drawer";
 import { TaskHeaderTitle } from "../_components/task-header";
-import {
-  TASK_COLUMN_CLASS,
-  TaskActions,
-  TaskAsideContent,
-  TaskBody,
-} from "../_components/task-layout";
+import { TASK_COLUMN_CLASS, TaskActions, TaskBody } from "../_components/task-layout";
 import { type EssayStatus, GRADING_BOUNDS, StatusLine } from "../essay/essay-status-line";
 import { StudyBlockSkipItem, useStudyBlockSkip } from "../session/study-block-skip-menu";
 import { TaskExitDialog } from "../shell/task-exit-dialog";
@@ -131,7 +126,16 @@ export function WriteScreen({
 
   return (
     <TaskFrame
-      aside={{ label: questionLabel, title: essay.writing.title }}
+      aside={{
+        children: (
+          <>
+            <WritingQuestionBody question={essay} />
+            <WritingCriteriaSection writing={essay.writing} />
+          </>
+        ),
+        label: questionLabel,
+        title: essay.writing.title,
+      }}
       beforeExit={() => draft.flush()}
       confirmExit={
         draft.saveFailed
@@ -184,10 +188,6 @@ export function WriteScreen({
       }}
     >
       <TaskBody className="min-h-0 pb-4">
-        <TaskAsideContent className="without-aside:hidden flex flex-col gap-6">
-          <WritingQuestionBody question={essay} />
-          <WritingCriteriaSection writing={essay.writing} />
-        </TaskAsideContent>
         <WritingEditor
           countId={countId}
           label={rewrite ? t("Rewrite what needs work") : t("Your answer")}

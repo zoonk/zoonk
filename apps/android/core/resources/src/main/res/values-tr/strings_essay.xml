@@ -4,6 +4,9 @@
   "essay_about_lines": "8edec77f5f39ea75b1ef978232aa23a63fba4b0c926a5d0404d77ae615fe6ca3",
   "essay_about_time": "4d5640138d24ea2644e9008e2e0eb51322e2479a724d1025fd3656bfc8216375",
   "essay_after_feedback": "63db73daa8a77034b8be60b3a9be238349bc2f8f8cf8508167775af72a9b1643",
+  "essay_answer_lines_question": "2933ad3e9bd6a685be3d13c2536336b0cb72ae89061285dea14c6add38cda4a6",
+  "essay_answer_question_number": "5deb8ade413ffdd4142cef625204ccbcd52a4aa338addc43f0debe96ef3ae203",
+  "essay_answer_the_question": "ee2c4be0723f8ce0bfa431cb21dd6d871864add43e50593d2e6469a4892c1ed9",
   "essay_answers_hint": "2eaa36c3059c6a3decc70bcedbf62f8970a7e88b9e86ed5622762c43296e5fcf",
   "essay_back_on": "8a42f07b12c5ea59c1aadf3b6220c94bf2dac32879f4b268161b21a856f511c0",
   "essay_back_to_today": "05f5e7bdec9461e9f938b1353d2e978f2fe18411197f2c935193e53546bc5295",
@@ -41,7 +44,6 @@
   "essay_grading_criteria": "07b828e51872254c103965d36c92cc26123ab98e244bae32e3e708b97886e790",
   "essay_grading_slow": "e276ff862e2994d1cabd15b36bc450f378540f2fb3fa8aa810ab2f2301b2fa15",
   "essay_improved": "6e4e1ac268b28fb2104499e850a84af525a47ad106c03f92b2edf7fe11a95209",
-  "essay_judged_on": "9671f9defd732c13804b8593bfbdb06c3900d1a67ca551b66afdd7b8aa33909b",
   "essay_keep_writing": "b2de857194238bd5307b6d1fefeb4f21aa6233fd81b374472599942c90dc2750",
   "essay_language_errors": "bb42b3552e15119465f61ff4b0d92f6a0d4006ef74f06483a1e443b6977890ca",
   "essay_left_for_tomorrow": "04ed767b886d2c530378401f2c697359ca1da29eb191c7a636fd1abfc8bfc230",
@@ -70,7 +72,6 @@
   "essay_past_line": "0e210ea46e7761ef996a27305f8d37a1d02515f68c065a6a332b78294e1df3d5",
   "essay_points": "1b1c312be7a66903363c737b2bb4bfff2739dd83c78868cfa4f03bcb350b3e1e",
   "essay_points_of": "828e84119c6a6832fc20effe53ba50371e78564d4de0fd3660f848f7356094db",
-  "essay_points_split": "9c695e62ea7f47f7e5c276dc488c1d894224d62ca95d8aa9ce6337b0d61f28cf",
   "essay_question": "c40b83ce9aac596431fc408e907c7d8e46d21446c5b54750d35e80e5cb2ef04d",
   "essay_question_failed": "121bdaa834010c7abe934c839b0af5adf253cee9fb996e57edcde9c414eff13b",
   "essay_question_number": "d2a8dd6c81285cdcab3c955baf00f13ab30f85c9f54cd17859e331bfe97d7b18",
@@ -100,9 +101,6 @@
   "essay_what_to_write": "eb299c6c2dbc48642342b35033ced5ccb16fc0dbf2d32c42e40c951cc49210a7",
   "essay_words": "c8c344619014c086de826917c12701f45685f0c6dcf380edfa9483fa1825190c",
   "essay_write": "3fa443673efcdeabd5ef53eedf0c77f22d40d43eb29db840c81643a9ad1ac37d",
-  "essay_write_lines_question": "d4e7133c6d3b601594e356abef33fd66e3f2a1016aba95f375e6ce562dd9d834",
-  "essay_write_question_number": "3d61224cb3c2c3c36bee8aa9a8db33ed4d43a2874be3e12130b5615f66107571",
-  "essay_write_the_question": "f626a4a2399519c6327af067cb275a9f4d9e23673183c74ce1c0dff8fccb39cb",
   "essay_write_tomorrow": "1e17b7a39d46b8a0556a55f2d9bbf6bcd76636954b581ac476e80c69dde3e84f",
   "essay_writing_exercise": "e03ea0dd02cf9fd723519ffbd59cd0e36713c9f5b710ff66c982de34a862e9d5",
   "essay_writing_exercise_detail": "419903822d1effd2b4fbb5d498497a61041facaa36c8c8b48a2977a2d74164e2",
@@ -126,12 +124,12 @@
     <string name="essay_writing_practice">Yazma alıştırması</string>
     <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
     <string name="essay_short_exercise">Kısa yazma alıştırması</string>
-    <!-- A whole answer of an exam's written test, named by its line limit, such as 30 lines. -->
-    <string name="essay_write_lines_question">%1$d satır uzunluğundaki soruyu yaz</string>
-    <!-- A whole answer of an exam's written test whose questions share a line limit, named by its place in the test. -->
-    <string name="essay_write_question_number">%1$d. soruyu yaz</string>
-    <!-- The whole answer of an exam's written test that has one question. -->
-    <string name="essay_write_the_question">Soruyu yaz</string>
+    <!-- A task's name that asks the learner to write their whole answer to one question of an exam's written test, named by the answer's line limit, such as 30 lines. A verb, as in a to-do list. -->
+    <string name="essay_answer_lines_question">%1$d satırlık soruyu cevapla</string>
+    <!-- A task's name that asks the learner to write their whole answer to one question of an exam's written test whose questions share a line limit, named by its place in the test. A verb, as in a to-do list. -->
+    <string name="essay_answer_question_number">%1$d numaralı soruyu cevapla</string>
+    <!-- A task's name that asks the learner to write their whole answer to the only question of an exam's written test. A verb, as in a to-do list. -->
+    <string name="essay_answer_the_question">Soruyu cevapla</string>
     <!-- One question of an exam's written test, named by its line limit, such as 30 lines. -->
     <string name="essay_lines_question">%1$d satır uzunluğundaki soru</string>
     <string name="essay_question_number">Soru %1$d</string>
@@ -164,8 +162,6 @@
     <string name="essay_support_text">Destek metni</string>
     <string name="essay_what_to_write">Yazman gerekenler</string>
     <string name="essay_grading_criteria">Değerlendirme ölçütleri</string>
-    <string name="essay_points_split">%1$s puanın dağılımı</string>
-    <string name="essay_judged_on">Cevap neye göre değerlendiriliyor</string>
     <string name="essay_from_notice">Sınav ilanından.</string>
     <string name="essay_from_notice_practice_key">Sınav ilanından. Cevap anahtarı bize ait, pratik yapman için hazırlandı.</string>
     <string name="essay_write">Yaz</string>

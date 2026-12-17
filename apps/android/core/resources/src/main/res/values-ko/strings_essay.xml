@@ -4,6 +4,9 @@
   "essay_about_lines": "73775730018e0057a9cea3f4c966936594a1583a02ed9df574dc66a1d30cfaf6",
   "essay_about_time": "a3d93b84ed8dc803806d7c9f0ee6084f42be1db3156e167018b16d23e0012c3c",
   "essay_after_feedback": "c68264b8a404a1eac083650c548345f7fe1783834e62941ff940c76fffe668ed",
+  "essay_answer_lines_question": "c3a5bd21283afc4d4673366f97d16ca5d1d137b08af8e3d6c03c1e56387f4ce6",
+  "essay_answer_question_number": "f94edc3e33992265c3012f359d580449c6443b8ce61e569d722a8cfecf80995e",
+  "essay_answer_the_question": "ef303647eae95eebe8c86f037b68aa9a0782fb5f9696ca943f0da6d80287f0f2",
   "essay_answers_hint": "6bf84fec8db4e80ed33340e3eadb4ceb9627a3d896a51fe5cefa0abb28075fe7",
   "essay_back_on": "e1675ca5d93f0ac6817d91021d6732af7ecdcb566d26748073d062591a84e2c6",
   "essay_back_to_today": "49e57b63fa02c5ecbbfb714bd6c759b4f631b2b9fa9b5be4112955d3968839af",
@@ -41,7 +44,6 @@
   "essay_grading_criteria": "de3d83089067d550f87a5f05c7bd5d2fecaeb4e4d6871f81f8e4f5ddeb86416a",
   "essay_grading_slow": "debc0b56376786a5e8a2532016df6e4e45c090a4b6d6ab72050d4bc78646f4f1",
   "essay_improved": "0df78c4977629ce48b201f5ba9068d3d4c61a46f40414b96ab4694ee25e69d60",
-  "essay_judged_on": "16ea126486c379603782b7f89b67955a03e82c799ab24620511f953f1ca2a9a6",
   "essay_keep_writing": "704e09e91241109ee067e894663320b80885d8ec6c17d2b4a5b7a1331ede49a9",
   "essay_language_errors": "04e310fce620766cda65008c7c740ae9d9ac20ddf52ceee8e230b553b6d33b9a",
   "essay_left_for_tomorrow": "effc9529d42d7d535ca59ccb694e988b2d1b775dcd365a38f1eaffe835007b3c",
@@ -70,7 +72,6 @@
   "essay_past_line": "50171b3fa4d68271d0e83ad2d8d8fcb8d9255459a53e794621efc930042a6267",
   "essay_points": "1ff1cf211bb78504d3d5c18fe7044201291d9c802b305a535d953c944b7e8baf",
   "essay_points_of": "0b3364c99602358fe24fd5ea04c9bcd0942c7ef5a35058af7e47c870e16b23aa",
-  "essay_points_split": "c7ee18283f1d771c576da74cbf646975b440423c4419d66045677a34f0250d73",
   "essay_question": "c51c9d4e4d7cfce17374eaffd2cbc74d2fd87578ca62b66e390ec8e3a8a928df",
   "essay_question_failed": "af5ada6cb1bc6fde264262fe49e3e02de706aaa463b6cc2644605808a0e1c06d",
   "essay_question_number": "0e81027bfbf2bbe3a8e47f417f1a32f09cc56d666b4e4dae8bc5374db9979957",
@@ -100,9 +101,6 @@
   "essay_what_to_write": "826caa82603ce8d35f4296e6543ab997154c6272d62a9e7b230f38a969dbb12f",
   "essay_words": "69ccf9c4b2f679bc029c42fd8e9478574fdcd1fca4f981da5116a3a76e94b7b6",
   "essay_write": "e4f37bd94d1225dce8709bfaad35fd0e72d4ce49f2e060b1ba064e53d18124ab",
-  "essay_write_lines_question": "f9aad293602f6ac122c2c44a2f0e9fc1e64fb38b5cb68a76c77bcc38d9084528",
-  "essay_write_question_number": "b1966c1b1428e8fa1bf0ee9d6e622dad83c6dc4d11953ee6613b8c6ac635c9b7",
-  "essay_write_the_question": "b8a81c2019718a81f874cdc52b84587b30009cd8e256249d19c62f3b40f49aea",
   "essay_write_tomorrow": "63b94db0d533c97fcaec134f1ea023aad3e18a6a80b9568852b33c2d6d9439d0",
   "essay_writing_exercise": "dfdb3a989ed961e26813dbf76306bdeecbc1b1cfa96c959b800f7c09e1b7e1e4",
   "essay_writing_exercise_detail": "5b25eee7a5a0f01469c38b075671be5073604a351f839782c282df87b97bdff0",
@@ -126,12 +124,12 @@
     <string name="essay_writing_practice">쓰기 연습</string>
     <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
     <string name="essay_short_exercise">짧은 글쓰기 연습</string>
-    <!-- A whole answer of an exam's written test, named by its line limit, such as 30 lines. -->
-    <string name="essay_write_lines_question">%1$d줄 문제 쓰기</string>
-    <!-- A whole answer of an exam's written test whose questions share a line limit, named by its place in the test. -->
-    <string name="essay_write_question_number">%1$d번 문제 쓰기</string>
-    <!-- The whole answer of an exam's written test that has one question. -->
-    <string name="essay_write_the_question">문제 쓰기</string>
+    <!-- A task's name that asks the learner to write their whole answer to one question of an exam's written test, named by the answer's line limit, such as 30 lines. A verb, as in a to-do list. -->
+    <string name="essay_answer_lines_question">%1$d줄 문제 답안 작성하기</string>
+    <!-- A task's name that asks the learner to write their whole answer to one question of an exam's written test whose questions share a line limit, named by its place in the test. A verb, as in a to-do list. -->
+    <string name="essay_answer_question_number">문제 %1$d번 답안 작성하기</string>
+    <!-- A task's name that asks the learner to write their whole answer to the only question of an exam's written test. A verb, as in a to-do list. -->
+    <string name="essay_answer_the_question">문제 답안 작성하기</string>
     <!-- One question of an exam's written test, named by its line limit, such as 30 lines. -->
     <string name="essay_lines_question">%1$d줄 문제</string>
     <string name="essay_question_number">%1$d번 문제</string>
@@ -163,8 +161,6 @@
     <string name="essay_support_text">제시문</string>
     <string name="essay_what_to_write">쓸 내용</string>
     <string name="essay_grading_criteria">채점 기준</string>
-    <string name="essay_points_split">%1$s점 배점 기준</string>
-    <string name="essay_judged_on">답안을 평가하는 기준</string>
     <string name="essay_from_notice">시험 공고에 나온 내용이에요.</string>
     <string name="essay_from_notice_practice_key">시험 공고에 나온 내용이에요. 답안 기준은 연습용으로 저희가 만들었어요.</string>
     <string name="essay_write">쓰기</string>

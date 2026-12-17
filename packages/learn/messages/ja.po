@@ -13368,23 +13368,23 @@ msgctxt "k2IfPK"
 msgid "Short writing exercise"
 msgstr "短い記述練習"
 
-#. A whole answer of an exam's written test, named by its line limit, such as 30 lines.
+#. A task's name that asks the learner to write their whole answer to one question of an exam's written test, named by the answer's line limit, such as 30 lines. A verb, as in a to-do list.
 #: src/writing/writing-header.ts
-msgctxt "Ys6nu8"
-msgid "Write the {lines}-line question"
-msgstr "{lines}行問題を書く"
+msgctxt "U-zCYm"
+msgid "Answer the {lines}-line question"
+msgstr "{lines}行の問題に答える"
 
-#. A whole answer of an exam's written test whose questions share a line limit, named by its place in the test.
+#. A task's name that asks the learner to write their whole answer to one question of an exam's written test whose questions share a line limit, named by its place in the test. A verb, as in a to-do list.
 #: src/writing/writing-header.ts
-msgctxt "csNSR1"
-msgid "Write question {number}"
-msgstr "問題{number}を書く"
+msgctxt "gbHf4T"
+msgid "Answer question {number}"
+msgstr "{number}問目に答える"
 
-#. The whole answer of an exam's written test that has one question.
+#. A task's name that asks the learner to write their whole answer to the only question of an exam's written test. A verb, as in a to-do list.
 #: src/writing/writing-header.ts
-msgctxt "6VrHwB"
-msgid "Write the question"
-msgstr "問題を書く"
+msgctxt "jY4vtR"
+msgid "Answer the question"
+msgstr "問題に答える"
 
 #: src/writing/writing-header.ts
 #: src/writing/writing-start.tsx
@@ -13479,16 +13479,6 @@ msgstr "試験要項に記載されています。"
 msgctxt "1MSsHI"
 msgid "From the exam notice. The answer key is ours, for practice."
 msgstr "試験要項に記載されています。解答例は練習用にこちらで用意しています。"
-
-#: src/writing/writing-question.tsx
-msgctxt "qPK58Y"
-msgid "How the {points} points are split"
-msgstr "{points}点の配点内訳"
-
-#: src/writing/writing-question.tsx
-msgctxt "GHkFy1"
-msgid "What the answer is judged on"
-msgstr "答案の評価基準"
 
 #: src/writing/writing-question.tsx
 msgctxt "guQrMp"

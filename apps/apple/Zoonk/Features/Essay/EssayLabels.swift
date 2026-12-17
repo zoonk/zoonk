@@ -145,14 +145,23 @@ enum WritingLabels {
 
     if task.distinctLines, let lines = task.lines {
       return String(
-        localized: "Write the \(String(lines))-line question", table: "Essay",
+        localized: "Answer the \(String(lines))-line question", table: "Essay",
         comment:
-          "A whole answer of an exam's written test, named by its line limit, such as 30 lines.")
+          "A task's name that asks the learner to write their whole answer to one question of an exam's written test, named by the answer's line limit, such as 30 lines. A verb, as in a to-do list."
+      )
     }
 
     return task.total > 1
-      ? String(localized: "Write question \(String(task.number))", table: "Essay")
-      : String(localized: "Write the question", table: "Essay")
+      ? String(
+        localized: "Answer question \(String(task.number))", table: "Essay",
+        comment:
+          "A task's name that asks the learner to write their whole answer to one question of an exam's written test whose questions share a line limit, named by its place in the test. A verb, as in a to-do list."
+      )
+      : String(
+        localized: "Answer the question", table: "Essay",
+        comment:
+          "A task's name that asks the learner to write their whole answer to the only question of an exam's written test. A verb, as in a to-do list."
+      )
   }
 
   static func choiceAction(_ choiceGroups: [String]) -> String {

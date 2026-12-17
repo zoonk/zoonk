@@ -4,6 +4,9 @@
   "essay_about_lines": "58dce09be9b4c588237dfb8ab41d9ee252de936c9cbfa7d9977c8b44f22ce594",
   "essay_about_time": "4a5f436e4b559c3291dc4a9599a5e54d123563c19f487eef0e1e7f769b8b1a39",
   "essay_after_feedback": "ac3fae8d6cc8452c22bb85ba012447249b6bf1e93e667188aa9b40a4c042c96c",
+  "essay_answer_lines_question": "39a6aebfa29c2a47566a88c046b639bf5bfcdab024f2302c2ecab48b89b19bb3",
+  "essay_answer_question_number": "62b41e7ba2d12d01e1fa29f3e32cbea47afb92bad874b2422b2f4301457828e7",
+  "essay_answer_the_question": "4db0789b687150495a8a3beac6e5e7ce0c7ac399f37dd9829b7091080540ddf1",
   "essay_answers_hint": "99489bd7f2a884273ce73dbc9385ec37131414310a42d8a20fa36e820d7f2f47",
   "essay_back_on": "b8e0e98d21d2a599a8c931e146100b939c809968e83487cf7d79c10a6f994db0",
   "essay_back_to_today": "ae3fe3c2a227aa368678df938b7ca3a0fa5933e7166d68571e75dce68f6235d7",
@@ -41,7 +44,6 @@
   "essay_grading_criteria": "eb8119f6f2208aee5678a1500498cd68b18b36de5a2729e80b07d717a9dace0b",
   "essay_grading_slow": "a03ea2e2228dff2a3f9429c23567780d3b33da05abfef2831341acf7456591fc",
   "essay_improved": "f5aad0b4dba3c6f36c47461f0c424dfee3493a51b78d8fab4b87da06b0b000e6",
-  "essay_judged_on": "e955e0769f38d4092300c9163dcd68c3e22b2401e3c8976a09883d2594d3307a",
   "essay_keep_writing": "5b2686ce2d6b5e461ee5cceaa424a87112ccbba9d021b20dbc761b8bf972596d",
   "essay_language_errors": "13ddf79de3a32af4b02b31e4cd3d79fc573aa7de448739424c141294f26edde7",
   "essay_left_for_tomorrow": "29f8a79e338ca9f821b2943f185f76d11a44dc3cfecd794bcd0c3b3b0b2676ae",
@@ -70,7 +72,6 @@
   "essay_past_line": "fd4de7b5c47d6f9d67e3b2c4d252192177e679c770a969fe1f4f5f1565927036",
   "essay_points": "0e05cf280912f501ec271fc4a3586b1be863c74165bb49702be8a07659db356a",
   "essay_points_of": "45d4c4f9d9b208fbb1b3ec5c17085852b41cb4c32f961749a30b0c3834282b56",
-  "essay_points_split": "68f99f25d4b8ef810e7d48e92b66ca6d21280631cef676dc3b432e6c382498b5",
   "essay_question": "c97ec16b5fbee907e385acd8a5e8f09ef0b49380d60461f84c02dd19f94381cf",
   "essay_question_failed": "0144c37c9ac34634d0a12ee8d774e059447d60ab6b938acf62214a491d54b5fb",
   "essay_question_number": "55ccd9c04a496cd4e3c3c52e7dc5ad284e27da999cab93a0c2e868bb9c0fadc6",
@@ -100,9 +101,6 @@
   "essay_what_to_write": "2a4e2343c8de41338804f0462aeff83364438160e39f3965d00360fb6038c709",
   "essay_words": "9640cc2338ddfaead6cc1ddd96e4e00cb3661459bc96efd4b63caffaa82cc9d4",
   "essay_write": "7b3117527f627bc2b5778392d93dc83b853d3f5ddaff691fb2c80d379cfe4b10",
-  "essay_write_lines_question": "3cca9ab23b9f457a7064643249522b3f52f5c93525338144f2c10fbf68fb2b7b",
-  "essay_write_question_number": "aaf62ac537dad86d0039c1518df3e58c3912f5cde6ef36e45e38b5a816e7a202",
-  "essay_write_the_question": "e7b7892d0ac5a7799489644af090be1fe365bdc659b2130fe56b60f44d64c528",
   "essay_write_tomorrow": "233385765b9797df74b8d737e0b19afaaca34a0530771736759075dd1caf6677",
   "essay_writing_exercise": "adf72d1be52c5657ab1afdd9a77fde88824ec418d49af6abb45db788d4c2b79b",
   "essay_writing_exercise_detail": "4add3f17623fcc52c2dbee6e1c620e1fa1b5d3e8f3cde8dc3d5af913e9113c22",
@@ -126,12 +124,12 @@
     <string name="essay_writing_practice">Esercitazione di scrittura</string>
     <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
     <string name="essay_short_exercise">Breve esercizio di scrittura</string>
-    <!-- A whole answer of an exam's written test, named by its line limit, such as 30 lines. -->
-    <string name="essay_write_lines_question">Scrivi la domanda da %1$d righe</string>
-    <!-- A whole answer of an exam's written test whose questions share a line limit, named by its place in the test. -->
-    <string name="essay_write_question_number">Scrivi la domanda %1$d</string>
-    <!-- The whole answer of an exam's written test that has one question. -->
-    <string name="essay_write_the_question">Scrivi la domanda</string>
+    <!-- A task's name that asks the learner to write their whole answer to one question of an exam's written test, named by the answer's line limit, such as 30 lines. A verb, as in a to-do list. -->
+    <string name="essay_answer_lines_question">Rispondi alla domanda in %1$d righe</string>
+    <!-- A task's name that asks the learner to write their whole answer to one question of an exam's written test whose questions share a line limit, named by its place in the test. A verb, as in a to-do list. -->
+    <string name="essay_answer_question_number">Rispondi alla domanda %1$d</string>
+    <!-- A task's name that asks the learner to write their whole answer to the only question of an exam's written test. A verb, as in a to-do list. -->
+    <string name="essay_answer_the_question">Rispondi alla domanda</string>
     <!-- One question of an exam's written test, named by its line limit, such as 30 lines. -->
     <string name="essay_lines_question">La domanda da %1$d righe</string>
     <string name="essay_question_number">Domanda %1$d</string>
@@ -165,8 +163,6 @@
     <string name="essay_support_text">Testo di supporto</string>
     <string name="essay_what_to_write">Cosa scrivere</string>
     <string name="essay_grading_criteria">Criteri di valutazione</string>
-    <string name="essay_points_split">Come sono suddivisi i %1$s punti</string>
-    <string name="essay_judged_on">Cosa viene valutato nella risposta</string>
     <string name="essay_from_notice">Dal bando d’esame.</string>
     <string name="essay_from_notice_practice_key">Dal bando d’esame. La griglia di valutazione è nostra, per esercitarti.</string>
     <string name="essay_write">Scrivi</string>

@@ -26,8 +26,8 @@ import java.util.Locale
 
 /**
  * A writing task by the name a learner knows it: a drill as its own short exercise, a whole answer
- * by its line limit when no other question shares it ("Write the 30-line question"), else by its
- * place ("Write question 2"). Without a task's name, its [lines] name it when known, else [fallback]
+ * by its line limit when no other question shares it ("Answer the 30-line question"), else by its
+ * place ("Answer question 2"). Without a task's name, its [lines] name it when known, else [fallback]
  * (the block's own title) stands.
  */
 @Composable
@@ -40,10 +40,10 @@ fun writingTaskTitle(
     val limit = task?.lines
     return when {
         drill -> stringResource(R.string.essay_short_exercise)
-        task != null && task.distinctLines && limit != null -> stringResource(R.string.essay_write_lines_question, limit)
-        task != null && task.total > 1 -> stringResource(R.string.essay_write_question_number, task.number)
-        task != null -> stringResource(R.string.essay_write_the_question)
-        lines != null -> stringResource(R.string.essay_write_lines_question, lines)
+        task != null && task.distinctLines && limit != null -> stringResource(R.string.essay_answer_lines_question, limit)
+        task != null && task.total > 1 -> stringResource(R.string.essay_answer_question_number, task.number)
+        task != null -> stringResource(R.string.essay_answer_the_question)
+        lines != null -> stringResource(R.string.essay_answer_lines_question, lines)
         else -> fallback ?: stringResource(R.string.essay_writing_practice)
     }
 }

@@ -3,12 +3,12 @@
     <string name="essay_writing_practice">Writing practice</string>
     <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
     <string name="essay_short_exercise">Short writing exercise</string>
-    <!-- A whole answer of an exam's written test, named by its line limit, such as 30 lines. -->
-    <string name="essay_write_lines_question">Write the %1$d-line question</string>
-    <!-- A whole answer of an exam's written test whose questions share a line limit, named by its place in the test. -->
-    <string name="essay_write_question_number">Write question %1$d</string>
-    <!-- The whole answer of an exam's written test that has one question. -->
-    <string name="essay_write_the_question">Write the question</string>
+    <!-- A task's name that asks the learner to write their whole answer to one question of an exam's written test, named by the answer's line limit, such as 30 lines. A verb, as in a to-do list. -->
+    <string name="essay_answer_lines_question">Answer the %1$d-line question</string>
+    <!-- A task's name that asks the learner to write their whole answer to one question of an exam's written test whose questions share a line limit, named by its place in the test. A verb, as in a to-do list. -->
+    <string name="essay_answer_question_number">Answer question %1$d</string>
+    <!-- A task's name that asks the learner to write their whole answer to the only question of an exam's written test. A verb, as in a to-do list. -->
+    <string name="essay_answer_the_question">Answer the question</string>
     <!-- One question of an exam's written test, named by its line limit, such as 30 lines. -->
     <string name="essay_lines_question">The %1$d-line question</string>
     <string name="essay_question_number">Question %1$d</string>
@@ -41,8 +41,6 @@
     <string name="essay_support_text">Support text</string>
     <string name="essay_what_to_write">What to write</string>
     <string name="essay_grading_criteria">Grading criteria</string>
-    <string name="essay_points_split">How the %1$s points are split</string>
-    <string name="essay_judged_on">What the answer is judged on</string>
     <string name="essay_from_notice">From the exam notice.</string>
     <string name="essay_from_notice_practice_key">From the exam notice. The answer key is ours, for practice.</string>
     <string name="essay_write">Write</string>

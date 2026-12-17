@@ -11,7 +11,11 @@ import { type DemoStory, getDemoStory } from "@/components/demo/demo-stories";
 import { DemoNotebook, DemoReminders, DemoUnderstood } from "@/components/demo/demo-study";
 import { DEMO_NOTEBOOK_CLOCK } from "@/components/demo/demo-study-story";
 import { DemoMemory, DemoTutor } from "@/components/demo/demo-tutor";
-import { DemoCriterion, DemoWritingResult } from "@/components/demo/demo-writing";
+import {
+  DemoCriterion,
+  DemoWritingCriterion,
+  DemoWritingResult,
+} from "@/components/demo/demo-writing";
 import { NotFoundPage, getNotFoundMetadata } from "@/components/errors/not-found-page";
 import { getMarketingName } from "@/components/marketing/marketing-names";
 import { PublicNotFound } from "@/components/public/public-not-found";
@@ -100,6 +104,8 @@ function DemoContent({
       return <DemoUnderstood understood={story.understood} />;
     case "writing":
       return <DemoWritingResult writing={story.writing} />;
+    case "writingCriterion":
+      return <DemoWritingCriterion grade={story.grade} />;
     default:
       return null;
   }
