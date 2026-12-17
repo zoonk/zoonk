@@ -100,8 +100,8 @@ struct PlanLinkScreen: View {
         title(outline),
         chip: Chip(
           Text(
-            "Shared with you", tableName: "PlanLink",
-            comment: "Chip over a study plan someone shared with the learner")),
+            "Shared plan", tableName: "PlanLink",
+            comment: "Over the title of a study plan someone else shared with the reader.")),
         supporting: describes ? outline.subject?.description.map { Text($0) } : nil)
 
       if outline.estimatedMinutes != 0 {
@@ -208,23 +208,13 @@ struct PlanLinkScreen: View {
 
   private func topicsSection(_ outline: Components.Schemas.PlanLink.OutlinePayload) -> some View {
     Section {
-      ForEach(Array(outline.topics.enumerated()), id: \.offset) { index, topic in
-        IconLabeledContent {
-          if outline.estimatedMinutes == nil, topic.lessons > 0 {
-            Text(verbatim: planLessonCount(topic.lessons))
-              .monospacedDigit()
-          }
-        } title: {
-          Text(topic.name)
-        } icon: {
-          Text(index + 1, format: .number)
-            .monospacedDigit()
-            .foregroundStyle(index == 0 ? AnyShapeStyle(.tint) : AnyShapeStyle(.mutedForeground))
-        }
-      }
+      SharedPlanPath(
+        stages: outline.stages, showsLessonCounts: outline.estimatedMinutes == nil)
     } header: {
       SectionTitle(
-        Text("A study plan", tableName: "PlanLink", comment: "Header over a shared plan's phases")
+        Text(
+          "What’s in it", tableName: "PlanLink",
+          comment: "Over a shared plan's numbered stages and the topics each one holds")
       )
     }
   }
@@ -387,5 +377,91 @@ private struct GoalSlots: View {
       .lineLimit(1)
     }
     .accessibilityElement(children: .combine)
+  }
+}
+
+/// Main's `SharedPlanPath`: a shared plan as the numbered stages a new plan starts with, the first
+/// open on its topics, as the Plan shows them every day. Nobody has walked it yet.
+private struct SharedPlanPath: View {
+  let stages: [Components.Schemas.PlanLinkStage]
+  /// Off where the course gives its own length, so the page never shows two totals.
+  let showsLessonCounts: Bool
+
+  var body: some View {
+    let numbered = stages.enumerated().map { index, stage in
+      PlanStage(
+        chapters: [], end: nil, lessonsDone: 0, lessonsTotal: stage.lessons, number: index + 1,
+        state: .upcoming)
+    }
+
+    ForEach(PathStageRow.list(numbered)) { row in
+      switch row {
+      case .stage(let stage):
+        item(stage)
+      case .finished, .far:
+        SharedFold(count: row.stages.count) {
+          ForEach(row.stages) { stage in
+            item(stage)
+          }
+        }
+      }
+    }
+  }
+
+  private func item(_ stage: PlanStage) -> some View {
+    SharedStage(
+      stage: stage, topics: stages[stage.number - 1].topics, showsLessonCounts: showsLessonCounts)
+  }
+}
+
+private struct SharedStage: View {
+  let stage: PlanStage
+  let topics: [Components.Schemas.PlanLinkTopic]
+  let showsLessonCounts: Bool
+
+  @State private var isOpen: Bool?
+
+  var body: some View {
+    DisclosureGroup(
+      isExpanded: Binding {
+        isOpen ?? (stage.number == 1)
+      } set: {
+        isOpen = $0
+      }
+    ) {
+      ForEach(Array(topics.enumerated()), id: \.offset) { _, topic in
+        ListRow(Text(topic.name)) {
+          StatusMark(status: .todo)
+        } trailing: {
+          if showsLessonCounts, topic.lessons > 0 {
+            Text(verbatim: planLessonCount(topic.lessons))
+          }
+        }
+      }
+    } label: {
+      PathStageLabel(stage: stage, showsCount: showsLessonCounts)
+    }
+    .disclosureGroupStyle(.foldPath)
+  }
+}
+
+private struct SharedFold<Content: View>: View {
+  let count: Int
+  @ViewBuilder let content: Content
+
+  @State private var isOpen = false
+
+  var body: some View {
+    DisclosureGroup(isExpanded: $isOpen) {
+      content
+    } label: {
+      PathRowLayout {
+        EmptyView()
+      } title: {
+        Text("\(count) more stages", tableName: "Plan")
+          .foregroundStyle(.mutedForeground)
+      }
+    }
+    .disclosureGroupStyle(.foldPath)
   }
 }

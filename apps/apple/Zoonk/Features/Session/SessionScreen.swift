@@ -135,8 +135,8 @@ struct SessionStory: View {
   var rematch: DuelRematch?
   var live = true
   var offer: (() -> AnyView)?
-  /// A screen's own second action beside Continue, such as a fight's answers.
-  var secondAction: ((StoryBeat) -> AnyView?)?
+  /// A screen's own options in the header's menu, such as a fight's answers.
+  var menu: ((StoryBeat) -> AnyView?)?
   /// Leaves the task that holds the story, before what it leads to opens.
   var onLeave: (() -> Void)?
 
@@ -163,7 +163,7 @@ struct SessionStory: View {
         }
       },
       lastDetail: upNext == nil ? { AnyView(lastDetail) } : nil,
-      secondAction: secondAction,
+      menu: menu,
       onDone: {
         onLeave?()
         router.openStudy(.today)

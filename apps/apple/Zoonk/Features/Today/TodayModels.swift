@@ -169,3 +169,10 @@ struct LanguageTodayView: Decodable, Equatable, Sendable {
   let pronunciation: Pronunciation?
   let speaking: Speaking?
 }
+
+/// A lesson the learner skipped, which leaves the path for the Plan's "Skipped": one tap on Undo
+/// brings it back.
+struct SkippedLesson: Equatable {
+  let owner: AuthenticatedSession
+  let place: StopPlace
+}

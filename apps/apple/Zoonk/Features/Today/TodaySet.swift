@@ -1,5 +1,32 @@
 import SwiftUI
 
+/// Main's `TodayPathStage`: the stage of the plan the learner is in, its number, its count and a
+/// part per lesson ending in what ends it.
+struct TodayPathStageSection: View {
+  let stage: PathStage
+  /// How far the learner got in the lesson that comes next, which the bar's ring shows.
+  let share: Double
+
+  var body: some View {
+    Section {
+      VStack(alignment: .leading, spacing: 10) {
+        SectionTitle(Text(verbatim: stage.name), role: .section) {
+          Text("\(stage.lessonsDone) of \(stage.lessonsTotal)", tableName: "DesignSystem")
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: stage.spoken))
+        .accessibilityAddTraits(.isHeader)
+
+        PathStageBar(stage: stage, share: share)
+      }
+    }
+    .listRowSeparator(.hidden)
+    .sectionSpacing(8)
+  }
+}
+
+/// Main's `TodaySet`: a lesson that came back, offered over the block it isn't part of, then the
+/// block by the name of what it teaches, its stops with the next one as the tile, and what follows.
 struct TodaySetSection: View {
   let next: StudyNext
   let goalID: String
@@ -9,20 +36,27 @@ struct TodaySetSection: View {
   let start: (GoalStop) -> Void
 
   var body: some View {
+    if let returning = next.returning {
+      Section {
+        TodayReturningRow(stop: returning, busy: busy, failed: failed, start: start)
+      }
+    }
+
     Section {
-      ForEach(next.stops) { stop in
+      ForEach(next.blockStops) { stop in
         row(stop)
       }
 
-      if let following = next.following {
+      if let following = next.following, next.block.kind == .lessons {
         FollowingRow(following: following)
       }
     } header: {
       if let title = next.block.title {
-        VStack(alignment: .leading, spacing: 10) {
-          SectionTitle(Text(verbatim: title))
-          Color.clear.frame(height: 6)
-            .overlay { SetMeter(next: next) }
+        SectionTitle(Text(verbatim: title), alignment: .center) {
+          if let subject = next.block.subject {
+            Text(verbatim: subject)
+              .chip()
+          }
         }
         .padding(.bottom, 4)
       }
@@ -39,6 +73,55 @@ struct TodaySetSection: View {
   }
 }
 
+/// Main's `ReturningRow`: a lesson that came back, offered over the block, never counted in it.
+private struct TodayReturningRow: View {
+  let stop: GoalStop
+  let busy: TodayGoalView.Tap?
+  let failed: TodayGoalView.Tap?
+  let start: (GoalStop) -> Void
+
+  var body: some View {
+    let isBusy = busy == .stop(stop.key)
+
+    Button {
+      start(stop)
+    } label: {
+      RowLayout {
+        KindMark(kind: .review)
+      } words: {
+        let title = Text(verbatim: stop.displayTitle)
+
+        title
+          .layoutPart(.label, text: title)
+          .typeStyle(.rowTitle)
+
+        if failed == .stop(stop.key) {
+          FailureLine(
+            message: LocalizedStringResource(
+              "We couldn’t open this step. Try again.", table: "Today",
+              comment: "Under a step of the day, or a mission, that didn't open")
+          )
+          .layoutPart(.note)
+          .typeStyle(.note)
+        }
+      } value: {
+        EmptyView()
+      }
+      .coveredBySpinner(isBusy, alignment: .trailing)
+      .contentShape(.rect)
+    }
+    .tint(.primary)
+    .disabled(busy != nil && !isBusy)
+    .accessibilityBusy(isBusy)
+    .accessibilityLabel(
+      Text(
+        "\(stop.displayTitle), to study again", tableName: "Today",
+        comment:
+          "Read aloud for a lesson the learner studied before, offered over today's lessons to study again."
+      ))
+  }
+}
+
 private struct TodayStopRow: View {
   @Environment(AppRouter.self) private var router
 
@@ -49,11 +132,8 @@ private struct TodayStopRow: View {
   let failed: TodayGoalView.Tap?
   let start: (GoalStop) -> Void
 
-  private var isLocked: Bool { stop.hold != nil }
-
   @ViewBuilder var body: some View {
-
-    if stop.canStart, isNext || !isLocked {
+    if stop.canStart {
       Button {
         start(stop)
       } label: {
@@ -82,9 +162,9 @@ private struct TodayStopRow: View {
     let didFail = failed == .stop(stop.key)
 
     if isNext {
-      StopTile(stop: stop, isLocked: isLocked, mission: mission, isBusy: isBusy, failed: didFail)
+      StopTile(stop: stop, mission: mission, isBusy: isBusy, failed: didFail)
     } else {
-      StopRow(stop: stop, isLocked: isLocked, mission: mission, isBusy: isBusy, failed: didFail)
+      StopRow(stop: stop, mission: mission, isBusy: isBusy, failed: didFail)
     }
   }
 }
@@ -149,13 +229,22 @@ struct TodayFinished: View {
     }
     .listRowSeparator(.hidden)
 
+    // The fights still to win are open rows, each free to start.
     if !next.stops.isEmpty {
       Section {
         ForEach(next.stops) { stop in
-          TodayStopRow(stop: stop, busy: busy, failed: failed, start: start)
+          TodayStopRow(stop: stop.asOpen, busy: busy, failed: failed, start: start)
         }
       }
     }
+  }
+}
+
+extension GoalStop {
+  fileprivate var asOpen: GoalStop {
+    var stop = self
+    if stop.status == .skipped { stop.status = .todo }
+    return stop
   }
 }
 
@@ -192,11 +281,7 @@ struct TodayActions: View {
         }
 
         button(.main) {
-          if stop.needsIntro {
-            Text(
-              "View test", tableName: "Today", comment: "Opens the details before the clock starts."
-            )
-          } else if stop.status == .active {
+          if stop.status == .active {
             Text("Continue", tableName: "Today", comment: "Continues today's session")
           } else {
             Text("Start", tableName: "Today", comment: "[start-button] Starts today's session")

@@ -240,7 +240,7 @@
       }
     },
     "A study plan" : {
-      "comment" : "A shared plan without a subject\nHeader over a shared plan's phases",
+      "comment" : "A shared plan without a subject",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -353,65 +353,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yer aç"
-          }
-        }
-      }
-    },
-    "Shared with you" : {
-      "comment" : "Chip over a study plan someone shared with the learner",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit dir geteilt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartido contigo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partagé avec toi"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Condiviso con te"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "共有された学習計画"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "공유받음"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Udostępniono ci"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartilhado com você"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seninle paylaşıldı"
           }
         }
       }
@@ -889,6 +830,12 @@
     },
     "**%lld** topics" : {
       "comment" : "How many topics a shared plan has, its number drawn large"
+    },
+    "Shared plan" : {
+      "comment" : "Over the title of a study plan someone else shared with the reader."
+    },
+    "What’s in it" : {
+      "comment" : "Over a shared plan's numbered stages and the topics each one holds"
     }
   },
   "version" : "1.0"

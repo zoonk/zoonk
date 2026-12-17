@@ -27,57 +27,156 @@ struct UpNextLine: View {
       arrives: arrives
     )
     .accessibilityValue(
-      Text(verbatim: state != .locked && stop?.displayTitle != kind ? kind ?? "" : ""))
+      Text(verbatim: stop?.displayTitle != kind ? kind ?? "" : ""))
   }
 }
 
-struct UpNextWords: View {
-  let stop: GoalStop
-  /// In place of what the stop says of itself, such as what a review is.
-  var line: String?
-  /// In the stop's title's place, such as the words of a cap that holds it, with that cap's line.
-  /// Held, the minutes would belong to a lesson the screen doesn't offer.
-  var held: (title: String, line: String?)?
-  var isReady = true
+/// Main's `StopTile`: one stop as a screen's object, its kind's mark large on its hue. It stays as it
+/// is while the stop is written, and turns to a warning when that failed.
+struct StopTileMark: View {
+  @Environment(\.windowHeight) private var windowHeight
+
+  let kind: LearnKind
+  var failed = false
+
+  private var isShort: Bool { windowHeight > 0 && windowHeight < 36 * 16 }
 
   var body: some View {
-    if let held {
-      StageStartWords(title: held.title, line: held.line)
-    } else {
-      VStack(alignment: .leading, spacing: 12) {
-        StageStartWords(
-          value: stop.minutes.map { Text(studyDuration(minutes: $0)) },
-          title: stop.displayTitle,
-          line: line ?? detail)
+    let side: CGFloat = isShort ? 64 : 96
 
-        if isReady, stop.kind != .mock { StopFacts(stop: stop) }
+    Group {
+      if failed {
+        Image(systemName: "exclamationmark.circle")
+          .font(.system(size: side * 0.42, weight: .regular))
+          .foregroundStyle(.warningText)
+      } else if kind == .challenge {
+        TricksterCharacter(faceOnly: true)
+          .frame(width: side * 0.67, height: side * 0.67)
+      } else {
+        Image(systemName: kind.systemImage)
+          .font(.system(size: side * 0.42, weight: .regular))
+          .foregroundStyle(kind.color)
       }
     }
+    .frame(width: side, height: side)
+    .background(tint, in: .rect(cornerRadius: 18, style: .continuous))
+    .accessibilityHidden(true)
   }
 
-  private var detail: String? {
-    if stop.kind == .mock {
-      let parts = [stop.questionCount, stop.summary].compactMap { $0 }
-      return parts.isEmpty ? nil : parts.joinedFacts()
+  /// The Trickster brings his own colors, so he stands on plain ground.
+  private var tint: Color {
+    if failed { return Color.warning.opacity(0.12) }
+    return kind == .challenge ? .muted : kind.color.opacity(0.15)
+  }
+}
+
+/// Main's `StopWords`: the next stop's mark and its title, then under it a ready stop's one line and
+/// its size, or what holds it. Everything under the title takes the room under it, so a wait that
+/// ends or a row that opens never moves the mark and the title.
+struct UpNextWords: View {
+  let stop: GoalStop
+  /// What the stop goes by: a practice by what it's on, any other stop by its own name.
+  var title: String?
+  /// In place of the stop's own line, such as a write that failed.
+  var line: String?
+  /// In the stop's title's place, such as the words of a cap that holds it, with that cap's line.
+  /// Held, its size would belong to a lesson the screen doesn't offer.
+  var held: (title: String, line: String?)?
+  var isReady = true
+  var failed = false
+
+  var body: some View {
+    VStack(spacing: 24) {
+      StopTileMark(kind: stop.learnKind, failed: failed)
+
+      VStack(spacing: 12) {
+        let shown = held?.title ?? title ?? stop.displayTitle
+
+        Text(verbatim: shown)
+          .typeStyle(.heroTitle)
+          .wholeWords(shown, in: .heroTitle, alignment: .center)
+          .accessibilityAddTraits(.isHeader)
+          .accessibilityLabel(
+            Text(verbatim: [shown, kindName].compactMap(\.self).joinedFacts()))
+
+        if let held {
+          if let line = held.line {
+            lineText(line)
+          }
+        } else {
+          if let line = line ?? ownLine {
+            lineText(line)
+          }
+
+          if let facts, isReady || stop.kind == .mock {
+            Text(verbatim: facts)
+              .typeStyle(.data)
+              .foregroundStyle(.mutedForeground)
+          }
+        }
+      }
     }
-    return isReady ? stop.tileLine : nil
+    .multilineTextAlignment(.center)
+    .frame(maxWidth: .infinity)
+    // The list sized it short at accessibility sizes and cut the title to one line.
+    .fixedSize(horizontal: false, vertical: true)
+  }
+
+  private func lineText(_ line: String) -> some View {
+    Text(verbatim: line)
+      .typeStyle(.reading)
+      .foregroundStyle(.mutedForeground)
+  }
+
+  /// The tile's kind, said where the title doesn't name it.
+  private var kindName: String? {
+    let name = stop.learnKind.name
+    return name == (title ?? stop.displayTitle) ? nil : name
+  }
+
+  /// A lesson says what it teaches on the row that led here and on its first screen.
+  private var ownLine: String? {
+    guard isReady || stop.kind == .mock, stop.kind != .lesson else { return nil }
+    return stop.summary
+  }
+
+  /// How long it takes and how many questions it asks, once they're known.
+  private var facts: String? {
+    let parts = [stop.minutes.map { studyDuration(minutes: $0) }, stop.questionCount]
+      .compactMap(\.self)
+    return parts.isEmpty ? nil : parts.joinedFacts()
   }
 }
 
 /// Up next's bar: the way back to the story it ends, then Start, or Continue once the stop began.
+/// After a write that failed, Skip and Try again share one row.
 struct UpNextActions: View {
+  @Environment(\.studySkip) private var skip
+
   let stop: GoalStop
   var back: (() -> Void)?
   var isBusy = false
   var failed = false
+  /// The stop is being written: Start keeps its place, disabled, so nothing moves when it's ready.
+  var isWaiting = false
   let start: () -> Void
 
   var body: some View {
-    if let back {
+    if let back, !(failed && skip != nil) {
       StepBackButton(
         label: Text("Back", tableName: "Session", comment: "Goes to the story's previous screen"),
         action: back
       )
+      .disabled(isBusy)
+    }
+
+    if failed, let skip {
+      BusyButton(isBusy: skip.isRunning, action: skip.run) {
+        Text(
+          "Skip", tableName: "Today",
+          comment: "Leaves out a long task, such as a mock exam, and goes on to the next lessons.")
+      }
+      .buttonStyle(.outline)
       .disabled(isBusy)
     }
 
@@ -95,6 +194,7 @@ struct UpNextActions: View {
       }
     }
     .buttonStyle(.mainAction)
+    .disabled(isWaiting || skip?.isRunning == true)
   }
 }
 

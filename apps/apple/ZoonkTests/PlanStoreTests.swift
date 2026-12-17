@@ -592,6 +592,7 @@ actor PlanAPIStub: PlanAPIClient {
     await holdIfAsked(.skipAlphabet)
     return false
   }
+  func addBack(token: String, goalId: String, key: String) async throws -> Bool { true }
   func goalGenerationId(token: String, goalId: String) async throws -> String? { nil }
   func restartGeneration(token: String, goalId: String) async throws -> String? { nil }
   nonisolated func generationEvents(id: String, token: String)

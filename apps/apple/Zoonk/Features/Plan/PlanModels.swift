@@ -309,6 +309,37 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     let lessonTitle: String
   }
 
+  /// The Plan's "Skipped" fold: a row per largest whole thing left out, a group opening to its
+  /// lessons.
+  struct Skipped: Decodable, Equatable, Sendable {
+    struct Row: Decodable, Equatable, Identifiable, Sendable {
+      enum Kind: String, Decodable, Sendable {
+        case basic, chapter, lesson, stage, subject
+      }
+
+      struct Item: Decodable, Equatable, Identifiable, Sendable {
+        let key: String
+        let title: String
+
+        var id: String { key }
+      }
+
+      let items: [Item]
+      let key: String
+      let kind: Kind
+      let lessons: Int
+      /// A whole stage's number, which names it where it has no title.
+      let number: Int?
+      let title: String?
+
+      var id: String { key }
+      var name: String { title ?? PathStage.name(number ?? 0) }
+    }
+
+    let lessons: Int
+    let rows: [Row]
+  }
+
   /// What a plan's paid parts need.
   struct Access: Decodable, Equatable, Sendable {
     /// Language goals only: whether the plan's calls need a subscription; nil for other goals.
@@ -348,6 +379,8 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   let planId: String
   let productCourses: [ProductCourse]?
   let ready: Bool
+  /// What the learner skipped and what a test found known, each row with Add back.
+  let skipped: Skipped
   /// The whole plan in order.
   let stages: [PlanStage]
   let state: State?
@@ -394,30 +427,9 @@ struct PlanStage: Decodable, Equatable, Identifiable, Sendable {
     case upcoming
   }
 
-  /// What ends the stage.
-  struct End: Decodable, Equatable, Sendable {
-    enum Kind: String, Decodable, Sendable {
-      case call
-      case practice
-      case trickster
-    }
-
-    enum State: String, Decodable, Sendable {
-      case done
-      /// Passed over, or a fight that was lost: still free to take.
-      case skipped
-      case todo
-    }
-
-    let kind: Kind
-    /// Nil before the plan is saved: it has no page yet.
-    let planItemId: String?
-    let state: State
-  }
-
   let chapters: [PlanChapter]
   /// Nil when a test found all of it known.
-  let end: End?
+  let end: PathStageEnd?
   /// Studied or known.
   let lessonsDone: Int
   let lessonsTotal: Int
@@ -441,13 +453,13 @@ struct PlanStage: Decodable, Equatable, Identifiable, Sendable {
     return state == .current || lessonsDone > 0 ? .started : .notStarted
   }
 
-  static func name(_ number: Int) -> String {
-    String(
-      localized: "Stage \(number)", table: "Plan", locale: .appLanguage,
-      comment: "Names one of the numbered parts of a learning plan, each about ten lessons long")
-  }
+  static func name(_ number: Int) -> String { PathStage.name(number) }
 
   var name: String { Self.name(number) }
+
+  var path: PathStage {
+    PathStage(end: end, lessonsDone: lessonsDone, lessonsTotal: lessonsTotal, number: number)
+  }
 }
 
 struct PlanChapter: Decodable, Equatable, Identifiable, Sendable {
@@ -467,6 +479,8 @@ struct PlanChapter: Decodable, Equatable, Identifiable, Sendable {
 
   /// The current chapter's lessons in order; nil for every other chapter.
   let cells: [Cell]?
+  /// What closes the chapter's blocks in this stage, in path order.
+  let closers: [PathStageEnd]
   /// Nil for lessons still being written: they have no page yet.
   let chapterId: String?
   /// Not outlined yet, after the blocks the plan outlines ahead: an outline the learner can ask for.
@@ -482,6 +496,8 @@ struct PlanChapter: Decodable, Equatable, Identifiable, Sendable {
   /// its course.
   let skills: [String]
   let state: State
+  /// An exam's subject the chapter belongs to.
+  var subject: String?
   let title: String
   /// The call that ends a language's unit, for a learner with Plus.
   var unitCall: PlanUnitCall?

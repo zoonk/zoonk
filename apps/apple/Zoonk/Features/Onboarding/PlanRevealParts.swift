@@ -75,21 +75,21 @@ struct RevealFirstSetSection: View {
   }
 }
 
-/// Main's `RevealPathRow`: what the rest of the plan holds behind one row, by its subjects or its
-/// chapters, opening the path.
+/// Main's `RevealPathRow`: the rest of the plan behind one row, by its stages, opening the path.
 struct RevealPathRow: View {
-  let context: PlanContext
-  let syllabus: Resource<GoalSyllabus>
+  let plan: GoalPlan
   let open: () -> Void
 
   var body: some View {
-    if let count {
+    if !plan.stages.isEmpty {
       Section {
         Button(action: open) {
           ListRow(Text("Your path", tableName: "Plan", comment: "Opens the plan's phases")) {
             Image(systemName: "map")
           } trailing: {
-            Text(verbatim: count)
+            Text(
+              "\(plan.stages.count) stages", tableName: "Plan",
+              comment: "How many numbered parts a learning plan holds, each about ten lessons long")
           }
           .disclosureChevron()
           .contentShape(.rect)
@@ -97,26 +97,6 @@ struct RevealPathRow: View {
         .tint(.primary)
       }
     }
-  }
-
-  /// "6 chapters", or an exam's "5 subjects".
-  private var count: String? {
-    guard let subjects = syllabus.revealSubjects else { return nil }
-    if !subjects.isEmpty {
-      return String(
-        localized: "\(subjects.count) subjects", table: "Plan", locale: .appLanguage,
-        comment: "How many subjects a plan's path holds")
-    }
-
-    let chapters = context.plan.stages.reduce(0) { total, stage in
-      total + stage.revealChapters.count
-    }
-
-    return chapters > 0
-      ? String(
-        localized: "\(chapters) chapters", table: "Plan", locale: .appLanguage,
-        comment: "How many chapters a subject has")
-      : nil
   }
 }
 

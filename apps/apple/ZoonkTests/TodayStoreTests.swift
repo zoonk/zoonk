@@ -168,6 +168,24 @@ final class TodayStoreTests: XCTestCase {
     XCTAssertEqual(store.view?.next, after)
   }
 
+  /// A skipped lesson leaves the path, so Undo is offered for it, and only for a lesson.
+  func testSkippingALessonOffersUndo() async throws {
+    let view = try StudyFixtures.today("mock-next")
+    let stop = try nextStop(of: view)
+    let api = StudyAPIStub(
+      today: .goal(view),
+      skips: StopSkip(next: try StudyFixtures.next("first-block"), skipped: true, story: nil))
+    let store = TodayStore(api: api, cache: signedInCache())
+    await store.today.load()
+    let request = StopPlace(stop, goalID: view.goal.id)
+
+    _ = await store.skip(request, kind: .mock)
+    XCTAssertNil(store.undoableSkip)
+
+    _ = await store.skip(request, kind: .lesson)
+    XCTAssertEqual(store.undoableSkip?.place, request)
+  }
+
   func testSkippingALongTaskShowsWhatFollowsIt() async throws {
     let view = try StudyFixtures.today("mock-next")
     let stop = try nextStop(of: view)
@@ -184,7 +202,7 @@ final class TodayStoreTests: XCTestCase {
     store.today.beginViewing()
     defer { store.today.endViewing() }
     await api.holdNextTodayRead()
-    _ = await store.skip(request)
+    _ = await store.skip(request, kind: stop.kind)
     await api.waitForHeldTodayRead()
 
     let skipped = await api.skipped
@@ -224,7 +242,7 @@ final class TodayStoreTests: XCTestCase {
     let api = StudyAPIStub(today: .goal(view), prepared: .preparing(writing: true))
     let store = TodayStore(api: api, cache: signedInCache())
     await store.today.load()
-    XCTAssertEqual(view.next, .preparing(writing: false))
+    XCTAssertFalse(view.next.isWriting)
 
     _ = await store.prepareNext(goalID: view.goal.id)
 

@@ -11,6 +11,10 @@ final class TodayStore {
   /// learner.
   private var writings: [StopPlace: (owner: AuthenticatedSession, writing: StopWriting)] = [:]
 
+  /// The lesson the learner just skipped, offered back with Undo wherever they land, until they
+  /// move on, and only to them.
+  private(set) var skippedLesson: SkippedLesson?
+
   @ObservationIgnored private let api: any StudyAPIClient
   @ObservationIgnored private let cache: AppCache
   @ObservationIgnored private var languageTodays: [String: Resource<LanguageTodayView>] = [:]
@@ -100,6 +104,7 @@ final class TodayStore {
   func start(_ request: StopPlace, afterWriting: Bool = false) async
     -> MutationResult<StudyDestination>
   {
+    skippedLesson = nil
     let result = await cache.mutate(invalidating: Self.stopDomains) { [api] identity in
       let start = try await api.startStop(
         token: identity.bearerToken, request: request, afterWriting: afterWriting)
@@ -178,7 +183,8 @@ final class TodayStore {
     return result
   }
 
-  func skip(_ request: StopPlace) async -> MutationResult<StopSkip> {
+  func skip(_ request: StopPlace, kind: GoalStop.Kind) async -> MutationResult<StopSkip> {
+    let owner = cache.session.authenticatedSession
     let result = await saves.save { [api, cache] in
       await cache.mutate(invalidating: Self.stopDomains) { identity in
         try await api.skipStop(token: identity.bearerToken, request: request)
@@ -188,9 +194,27 @@ final class TodayStore {
     if case .done(let skip) = result {
       writings[request] = nil
       show(skip.next, goalID: request.goalID)
+
+      skippedLesson =
+        skip.skipped && kind == .lesson
+        ? owner.map { SkippedLesson(owner: $0, place: request) } : nil
     }
 
     return result
+  }
+
+  /// The skipped lesson for the learner signed in now, while its Undo is offered.
+  var undoableSkip: SkippedLesson? {
+    guard let skippedLesson, skippedLesson.owner == cache.session.authenticatedSession else {
+      return nil
+    }
+
+    return skippedLesson
+  }
+
+  /// Once the lesson is back, or the learner opens something, the offer is gone.
+  func forgetSkip() {
+    skippedLesson = nil
   }
 
   func prepareNext(goalID: String) async -> MutationResult<Void> {
@@ -279,7 +303,9 @@ final class TodayStore {
           guard !Task.isCancelled, owner == cache.session.authenticatedSession,
             today.revision == revision, let view, view.goal.id == goalID, view.next.isWriting
           else { return }
-          show(.preparing(writing: false, exam: view.next.exam), goalID: goalID)
+          show(
+            .preparing(writing: false, exam: view.next.exam, stage: view.next.stage),
+            goalID: goalID)
           return
         }
       }

@@ -60,65 +60,6 @@
         }
       }
     },
-    ", locked until more free lessons come back" : {
-      "comment" : "Said after the title of a lesson the learner can't start until more free lessons come back",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", gesperrt, bis wieder mehr kostenlose Lektionen verfügbar sind"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", bloqueado hasta que vuelvas a tener más lecciones gratis"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", verrouillé jusqu’au retour des leçons gratuites"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", bloccato finché non tornano altre lezioni gratuite"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "、無料レッスンが戻るまでロック中"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", 무료 레슨이 더 충전될 때까지 잠김"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", zablokowane do czasu powrotu bezpłatnych lekcji"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", bloqueado até as aulas grátis voltarem"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", daha fazla ücretsiz ders yeniden açılana kadar kilitli"
-          }
-        }
-      }
-    },
     ", skipped" : {
       "comment" : "Said after a skipped block's title",
       "localizations" : {
@@ -5090,7 +5031,7 @@
       }
     },
     "Undo" : {
-      "comment" : "Undoes a plan change the learner applied",
+      "comment" : "Brings back the lesson just skipped\nUndoes a plan change the learner applied",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5622,65 +5563,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Materyalini yükle"
-          }
-        }
-      }
-    },
-    "View test" : {
-      "comment" : "Opens the details before the clock starts.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prüfung ansehen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ver simulacro"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voir le test"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vedi la simulazione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模試を見る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모의고사 확인"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zobacz test"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ver simulado"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deneme sınavını gör"
           }
         }
       }
@@ -6628,6 +6510,35 @@
           }
         }
       }
+    },
+    "%@, to study again" : {
+      "comment" : "Read aloud for a lesson the learner studied before, offered over today's lessons to study again."
+    },
+    "%lld days" : {
+      "comment" : "Beside “This week”: how many days the learner studied this week, as “3 days”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Lesson skipped" : {
+      "comment" : "A short notice after the learner skipped a lesson, beside an Undo button."
     }
   },
   "version" : "1.0"

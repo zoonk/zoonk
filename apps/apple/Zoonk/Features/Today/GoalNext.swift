@@ -3,10 +3,10 @@ import Foundation
 enum GoalNext: OmittableAPIContent, Hashable, Sendable {
   case study(StudyNext)
   /// The goal has lessons left and the next ones aren't outlined; `writing` while a run does it.
-  case preparing(writing: Bool, exam: StudyNext.Exam? = nil)
+  case preparing(writing: Bool, exam: StudyNext.Exam? = nil, stage: PathStage? = nil)
   case finished(FinishedNext, exam: StudyNext.Exam? = nil)
 
-  private enum CodingKeys: String, CodingKey { case exam, status, writing }
+  private enum CodingKeys: String, CodingKey { case exam, stage, status, writing }
 
   init(from decoder: any Decoder) throws {
     let fields = try decoder.container(keyedBy: CodingKeys.self)
@@ -15,7 +15,9 @@ enum GoalNext: OmittableAPIContent, Hashable, Sendable {
     switch try fields.decode(String.self, forKey: .status) {
     case "study": self = .study(try StudyNext(from: decoder))
     case "preparing":
-      self = .preparing(writing: try fields.decode(Bool.self, forKey: .writing), exam: exam)
+      self = .preparing(
+        writing: try fields.decode(Bool.self, forKey: .writing), exam: exam,
+        stage: try fields.decodeIfPresent(PathStage.self, forKey: .stage))
     case "finished": self = .finished(try FinishedNext(from: decoder), exam: exam)
     default: throw UnsupportedAPIEnum()
     }
@@ -25,13 +27,22 @@ enum GoalNext: OmittableAPIContent, Hashable, Sendable {
   var exam: StudyNext.Exam? {
     switch self {
     case .study(let next): next.exam
-    case .preparing(_, let exam), .finished(_, let exam): exam
+    case .preparing(_, let exam, _), .finished(_, let exam): exam
+    }
+  }
+
+  /// The stage of the plan the learner is in, over the block or the wait for its lessons.
+  var stage: PathStage? {
+    switch self {
+    case .study(let next): next.stage
+    case .preparing(_, _, let stage): stage
+    case .finished: nil
     }
   }
 
   /// A run is outlining the next lessons now.
   var isWriting: Bool {
-    if case .preparing(true, _) = self { true } else { false }
+    if case .preparing(true, _, _) = self { true } else { false }
   }
 
   init(_ next: Components.Schemas.GoalNext) throws {
@@ -90,18 +101,26 @@ struct StudyNext: Decodable, Hashable, Sendable {
     }
   }
 
-  /// In its last 30 days; nil outside them.
   let block: StudyBlock
+  /// In its last 30 days; nil outside them.
   let exam: Exam?
   let following: Following?
   let nextKey: String?
   /// A lesson that came back, offered beside the block and never counted in it.
   let returning: GoalStop?
   let review: Review?
+  /// The stage of the plan the block is in; nil for a goal with no stages, such as a quick
+  /// explanation.
+  var stage: PathStage?
 
   /// The block's stops with the day's review where it comes, then the lesson that came back, as
   /// Today's list and Up next show them.
   var stops: [GoalStop] {
+    blockStops + [returning].compactMap(\.self)
+  }
+
+  /// The block's stops with the day's review where it comes, as Today lists them under the block.
+  var blockStops: [GoalStop] {
     var stops = block.stops
 
     if let review {
@@ -109,7 +128,7 @@ struct StudyNext: Decodable, Hashable, Sendable {
       stops.insert(review.stop, at: after.map { $0 + 1 } ?? 0)
     }
 
-    return stops + [returning].compactMap(\.self)
+    return stops
   }
 
   var next: GoalStop? {
@@ -130,8 +149,34 @@ struct StudyNext: Decodable, Hashable, Sendable {
 
 /// Up to four lessons of one chapter and the stop that closes them, or one long task.
 struct StudyBlock: Decodable, Hashable, Sendable {
+  enum Kind: String, Decodable, Sendable {
+    case lessons, longTask
+  }
+
+  var kind: Kind = .lessons
   let stops: [GoalStop]
+  /// An exam's subject the block's chapter belongs to.
+  var subject: String?
   let title: String?
+
+  private enum CodingKeys: String, CodingKey { case kind, stops, subject, title }
+
+  init(kind: Kind = .lessons, stops: [GoalStop], subject: String? = nil, title: String?) {
+    self.kind = kind
+    self.stops = stops
+    self.subject = subject
+    self.title = title
+  }
+
+  init(from decoder: any Decoder) throws {
+    let fields = try decoder.container(keyedBy: CodingKeys.self)
+    kind =
+      try fields.decodeIfPresent(String.self, forKey: .kind).flatMap(Kind.init(rawValue:))
+      ?? .lessons
+    stops = try fields.decode([GoalStop].self, forKey: .stops)
+    subject = try fields.decodeIfPresent(String.self, forKey: .subject)
+    title = try fields.decodeIfPresent(String.self, forKey: .title)
+  }
 }
 
 /// Core's `StudyNextHold`: the lesson-start cap holding a lesson the learner hasn't started.
@@ -193,7 +238,7 @@ struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
   let planItemId: String?
   let questions: Int?
   let sessionId: String?
-  let status: Status
+  var status: Status
   let summary: String?
   let title: String?
   let wait: Wait?

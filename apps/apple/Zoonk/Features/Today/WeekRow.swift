@@ -33,6 +33,60 @@ struct WeekRow<Content: View>: View {
   }
 }
 
+/// Main's `WeekDaysSection`: the week in full, where there's room for it, a ring and a letter per
+/// day; pressed, it opens `content`.
+struct WeekSection<Content: View>: View {
+  let week: StudiedWeek
+  @Binding var isOpen: Bool
+  var onDismiss: (() -> Void)?
+  @ViewBuilder let content: Content
+
+  @ScaledMetric(relativeTo: .body) private var ringSize = 28.0
+
+  var body: some View {
+    Section {
+      Button {
+        isOpen = true
+      } label: {
+        HStack(spacing: 0) {
+          ForEach(Array(week.days.enumerated()), id: \.element.date) { index, day in
+            let isToday = day.date == week.today
+
+            if index > 0 {
+              Spacer(minLength: 6)
+            }
+
+            VStack(spacing: 8) {
+              StudiedDayRing(studied: day.studied, isToday: isToday, size: ringSize, isKey: true)
+              WeekDayLetter(date: day.date, isToday: isToday)
+            }
+          }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .contentShape(.rect)
+      }
+      .tint(.primary)
+      .accessibilityLabel(Text(week.title))
+      .sheet(isPresented: $isOpen, onDismiss: onDismiss) {
+        DetailsSheet(title: Text(week.title)) {
+          content
+        } footer: {
+          EmptyView()
+        }
+      }
+    } header: {
+      SectionTitle(Text("This week", tableName: "Today", comment: "The week's header")) {
+        if week.daysStudied > 0 {
+          Text(
+            "\(week.daysStudied) days", tableName: "Today",
+            comment: "Beside “This week”: how many days the learner studied this week, as “3 days”."
+          )
+        }
+      }
+    }
+  }
+}
+
 struct WeekDayLetter: View {
   let date: String
   let isToday: Bool

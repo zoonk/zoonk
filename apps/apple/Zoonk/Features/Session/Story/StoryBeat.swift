@@ -23,6 +23,24 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     case right, wrong, partial, skipped
   }
 
+  /// The stage a finished lesson moved on, and how many of its lessons were done before.
+  struct LessonStage: Decodable, Hashable, Sendable {
+    let before: Int
+    let stage: PathStage
+
+    private enum CodingKeys: String, CodingKey { case before }
+
+    init(before: Int, stage: PathStage) {
+      self.before = before
+      self.stage = stage
+    }
+
+    init(from decoder: any Decoder) throws {
+      before = try decoder.container(keyedBy: CodingKeys.self).decode(Int.self, forKey: .before)
+      stage = try PathStage(from: decoder)
+    }
+  }
+
   struct Done: Decodable, Hashable, Sendable {
     let id: String
     let brainPower: Int
@@ -32,14 +50,15 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     let taskKind: TaskKind
     var marks: [Mark]?
     var mistakesFixed: Int?
+    var stage: LessonStage?
 
     private enum CodingKeys: String, CodingKey {
-      case id, brainPower, correct, total, netScore, taskKind, marks, mistakesFixed
+      case id, brainPower, correct, total, netScore, taskKind, marks, mistakesFixed, stage
     }
 
     init(
       id: String, brainPower: Int, correct: Int, total: Int, netScore: Int?, taskKind: TaskKind,
-      marks: [Mark]? = nil, mistakesFixed: Int? = nil
+      marks: [Mark]? = nil, mistakesFixed: Int? = nil, stage: LessonStage? = nil
     ) {
       self.id = id
       self.brainPower = brainPower
@@ -49,6 +68,13 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
       self.taskKind = taskKind
       self.marks = marks
       self.mistakesFixed = mistakesFixed
+      self.stage = stage
+    }
+
+    /// A lesson that moved its stage on shows the stage; any other task, what it was.
+    var movedStage: LessonStage? {
+      guard let stage, stage.stage.lessonsDone > stage.before else { return nil }
+      return stage
     }
 
     init(from decoder: any Decoder) throws {
@@ -62,6 +88,7 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
         TaskKind(rawValue: try fields.decode(String.self, forKey: .taskKind)) ?? .practice
       marks = try fields.decodeIfPresent([String].self, forKey: .marks)?.compactMap(Mark.init)
       mistakesFixed = try fields.decodeIfPresent(Int.self, forKey: .mistakesFixed)
+      stage = try fields.decodeIfPresent(LessonStage.self, forKey: .stage)
     }
   }
 
@@ -74,6 +101,8 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     let outcome: String
     let passMark: Int
     let wins: Int?
+    /// The stage this win completed.
+    var completes: WonStage?
 
     var won: Bool { outcome == "won" }
   }
@@ -190,12 +219,38 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     let title: String?
   }
 
-  /// A stage of the plan completed without a fight, whose win has its own screen.
-  struct StageWon: Decodable, Hashable, Sendable {
-    let id: String
+  /// A stage of the plan completed, what its lessons earned and the stage that comes next.
+  struct WonStage: Decodable, Hashable, Sendable {
+    struct Next: Decodable, Hashable, Sendable {
+      let lessons: Int
+      let number: Int
+      /// Its first chapter.
+      let title: String
+    }
+
     let brainPower: Int
     let lessonsDone: Int
+    var next: Next?
     let number: Int
+  }
+
+  /// A stage of the plan completed without a fight (by a practice, a call or its last lesson),
+  /// whose win has its own screen.
+  struct StageWon: Decodable, Hashable, Sendable {
+    let id: String
+    let stage: WonStage
+
+    private enum CodingKeys: String, CodingKey { case id }
+
+    init(id: String, stage: WonStage) {
+      self.id = id
+      self.stage = stage
+    }
+
+    init(from decoder: any Decoder) throws {
+      id = try decoder.container(keyedBy: CodingKeys.self).decode(String.self, forKey: .id)
+      stage = try WonStage(from: decoder)
+    }
   }
 
   struct NextLevel: Decodable, Hashable, Sendable {
