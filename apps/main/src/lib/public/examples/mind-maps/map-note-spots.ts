@@ -100,10 +100,10 @@ export const MAP_NOTE_SPOTS: Record<
   },
   ko: {
     atom: {
-      compare: { x: 901, y: 828 },
-      drawing: { x: 146, y: 198 },
-      numbered: { x: 949, y: 73 },
-      summary: { x: 23, y: 938 },
+      compare: { x: 979, y: 828 },
+      drawing: { x: 270, y: 210 },
+      numbered: { x: 933, y: 107 },
+      summary: { x: 42, y: 938 },
     },
     percent: {
       compare: { x: 851, y: 815 },
