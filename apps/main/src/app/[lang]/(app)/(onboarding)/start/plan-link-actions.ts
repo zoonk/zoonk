@@ -2,10 +2,10 @@
 
 import { startPlanLinkGoal } from "@/lib/goals/start-plan-link-goal";
 import { logRefusedInput } from "@/lib/refused-input";
-import { getGoalGenerationId } from "@zoonk/core/goals/get-goal-generation-id";
 import { pathGoalCreateInputSchema } from "@zoonk/core/goals/goal-path-contract";
 import { type CreateGoalsOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
 import { isUuid } from "@zoonk/utils/uuid";
+import { readFirstLessonAction } from "./first-lesson-action";
 
 export async function createGoalsFromPlanLinkAction(
   planId: string,
@@ -28,10 +28,8 @@ export async function createGoalsFromPlanLinkAction(
     return result;
   }
 
-  const generation = await getGoalGenerationId({ goalId: result.goalId });
-
   return {
-    generationId: generation.status === "ready" ? generation.generationId : null,
+    firstLesson: await readFirstLessonAction(result.goalId),
     goalId: result.goalId,
     status: "created",
   };

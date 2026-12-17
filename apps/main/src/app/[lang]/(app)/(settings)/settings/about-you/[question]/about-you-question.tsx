@@ -2,37 +2,41 @@
 
 import { useRouter } from "@/i18n/navigation";
 import { getPageLanguage } from "@/i18n/page-language";
+import { TODAY_PATH } from "@/lib/profile/today-question";
+import { ORIGIN_PARAM } from "@/lib/public/public-hrefs";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
-import { type ProfileQuestionView } from "@zoonk/core/profile/questions/profile-question-contract";
+import {
+  type ProfileAnswerInput,
+  type ProfileQuestionView,
+} from "@zoonk/core/profile/questions/profile-question-contract";
 import { AboutYouQuestionScreen } from "@zoonk/learn/profile-questions/about-you-question-screen";
+import { useSearchParams } from "next/navigation";
 import { useFocusQuestionThatReplaced } from "../about-you-split";
 import { answerProfileQuestionAction } from "../actions";
 
 export function AboutYouQuestion(props: { memoryEnabled: boolean; question: ProfileQuestionView }) {
   const router = useRouter();
+  const askedByToday = useSearchParams().get(ORIGIN_PARAM) === TODAY_PATH;
   useFocusQuestionThatReplaced(props.question.id);
 
-  return (
-    <AboutYouQuestionScreen
-      {...props}
-      onSave={async (input) => {
-        const answered = await answerHere(
-          answerProfileQuestionAction(input, getPageLanguage()),
-          openingHere(),
-        );
+  const save = async (input: ProfileAnswerInput) => {
+    const answered = await answerHere(
+      answerProfileQuestionAction(input, getPageLanguage()),
+      openingHere(),
+    );
 
-        if (typeof answered === "string") {
-          return answered === "left";
-        }
+    if (typeof answered === "string") {
+      return answered === "left";
+    }
 
-        const saved = answered.answer;
+    const saved = answered.answer;
 
-        if (saved) {
-          router.push("/settings/about-you");
-        }
+    if (saved) {
+      router.push(askedByToday ? TODAY_PATH : "/settings/about-you");
+    }
 
-        return saved;
-      }}
-    />
-  );
+    return saved;
+  };
+
+  return <AboutYouQuestionScreen {...props} canSkip={askedByToday} onSave={save} />;
 }

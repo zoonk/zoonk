@@ -64,7 +64,9 @@ export const FIRST_ANSWER_PARAM = "answer";
 
 /**
  * Only a catalog path or one of the app's own places is read back, so the parameter can't send
- * anyone off the site.
+ * anyone off the site. Where a lesson was opened from also says how it ends: one tried from where a
+ * goal starts (`entry`) offers to build a plan, and one tried while a goal's own first lesson is
+ * written (`wait`) leads back to that goal.
  */
 export const ORIGIN_PARAM = "from";
 
@@ -75,7 +77,16 @@ const APP_ORIGINS = ["/today", "/lessons", "/lessons?tab=saved"] as const;
 
 type AppOrigin = (typeof APP_ORIGINS)[number];
 
-export type LessonOrigin = { kind: "app" | "catalog"; path: string };
+/** Where a goal is typed. Today is one too while the learner has no goal. */
+const ENTRY_ORIGINS = ["/", "/start", "/buddy"] as const;
+
+export type EntryOrigin = (typeof ENTRY_ORIGINS)[number] | "/today";
+
+const WAIT_PATH = /^\/start\/(?<goalId>[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})$/u;
+
+export type LessonOrigin =
+  | { kind: "app" | "catalog" | "entry"; path: string }
+  | { goalId: string; kind: "wait"; path: string };
 
 function isAppOrigin(value: string): value is AppOrigin {
   return APP_ORIGINS.some((origin) => origin === value);
@@ -90,7 +101,35 @@ export function readLessonOrigin(value: string | string[] | undefined): LessonOr
     return { kind: "app", path: value };
   }
 
+  if (ENTRY_ORIGINS.some((origin) => origin === value)) {
+    return { kind: "entry", path: value };
+  }
+
+  const goalId = WAIT_PATH.exec(value)?.groups?.goalId;
+
+  if (goalId) {
+    return { goalId, kind: "wait", path: value };
+  }
+
   return CATALOG_PATH.test(value) ? { kind: "catalog", path: value } : null;
+}
+
+export function getGoalSetupHref(goalId: string) {
+  return `/start/${goalId}` as const;
+}
+
+/** A lesson to try, opened from where a goal is typed or from the wait of the goal it names. */
+export function getSampleLessonHref({
+  lessonId,
+  origin,
+}: {
+  lessonId: string;
+  origin: EntryOrigin | { goalId: string };
+}) {
+  return withOrigin(
+    `/learn/${lessonId}`,
+    typeof origin === "string" ? origin : getGoalSetupHref(origin.goalId),
+  );
 }
 
 export function getLessonAgainHref({ lessonId, origin }: { lessonId: string; origin: AppOrigin }) {

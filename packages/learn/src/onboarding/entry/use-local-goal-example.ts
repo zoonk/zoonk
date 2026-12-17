@@ -1,7 +1,6 @@
 "use client";
 
 import { getLanguageNameInSentence } from "@zoonk/utils/languages";
-import { useExtracted } from "next-intl";
 import { useAppLocale } from "../../_utils/locale";
 
 /**
@@ -42,17 +41,4 @@ export function useLocalGoalExample(): { exam: LocalExam; language: string } {
     exam: LOCAL_EXAMS[locale] ?? "sat",
     language: getLanguageNameInSentence({ targetLanguage: spoken, userLanguage: locale }),
   };
-}
-
-export function useLocalExamGoal(): string {
-  const t = useExtracted();
-  const { exam } = useLocalGoalExample();
-
-  return t({
-    description:
-      "Each branch names its own exam as people there call it (共通テスト, 수능): keep that exam in it, never another country's.",
-    message:
-      "{exam, select, abitur {Pass the Abitur} bac {Pass the bac} enem {Pass the ENEM} exani {Pass the EXANI-II} kyotsu {Do well on the Common Test} matura {Pass the matura} maturita {Pass the maturità} suneung {Do well on the CSAT} yks {Do well on the YKS} other {Pass the SAT}}",
-    values: { exam },
-  });
 }

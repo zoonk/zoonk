@@ -4,11 +4,16 @@ import {
   WEB_ONBOARDING_ACTIONS,
   useWebOnboardingRoutes,
 } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-client-actions";
+import { TryLessons } from "@/components/learn/try-lessons";
 import { useRouter } from "@/i18n/navigation";
+import { getTailorHref } from "@/lib/goals/goal-opens-href";
 import { useOpenStop } from "@/lib/session/use-stop-taps";
+import { type SampleLesson } from "@zoonk/core/catalog/sample-lesson-contract";
 import { type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
 import { OnboardingEmbedded, OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { PlanReveal } from "@zoonk/learn/onboarding/steps/plan-reveal";
+
+type PlanRevealProps = React.ComponentProps<typeof PlanReveal>;
 
 /**
  * Today while the plan waits to be shown: the plan's reveal itself, in Today's frame, so lesson 1 is
@@ -16,15 +21,17 @@ import { PlanReveal } from "@zoonk/learn/onboarding/steps/plan-reveal";
  */
 export function TodayReveal({
   banner,
-  goalId,
-  goalName,
+  goal,
   initialPlan,
+  questionsLeft,
+  sampleLessons,
   userId,
 }: {
   banner: React.ReactNode;
-  goalId: string;
-  goalName: string;
+  goal: PlanRevealProps["goal"];
   initialPlan: RevealedPlan;
+  questionsLeft: boolean;
+  sampleLessons: SampleLesson[];
   userId: string;
 }) {
   const router = useRouter();
@@ -34,19 +41,21 @@ export function TodayReveal({
   return (
     <OnboardingEmbedded header={banner} leads>
       <OnboardingFrame>
-        <PlanReveal
-          key={goalId}
-          actions={WEB_ONBOARDING_ACTIONS}
-          firstLesson={null}
-          goalId={goalId}
-          goalName={goalName}
-          initialPlan={initialPlan}
-          lessonHref={routes.lesson}
-          library={null}
-          openStop={openStop}
-          run={null}
-          toToday={() => router.refresh()}
-        />
+        <TryLessons lessons={sampleLessons} origin={{ goalId: goal.id }}>
+          <PlanReveal
+            key={goal.id}
+            actions={WEB_ONBOARDING_ACTIONS}
+            firstLesson={null}
+            goal={goal}
+            initialPlan={initialPlan}
+            lessonHref={routes.lesson}
+            onTailor={questionsLeft ? () => router.push(getTailorHref(goal.id)) : undefined}
+            openStop={openStop}
+            run={null}
+            subject={goal.displayName}
+            toToday={() => router.refresh()}
+          />
+        </TryLessons>
       </OnboardingFrame>
     </OnboardingEmbedded>
   );

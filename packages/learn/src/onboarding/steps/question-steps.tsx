@@ -45,7 +45,6 @@ export function PurposeStep({
       label: t("Refresh what I studied"),
       value: "refresh",
     },
-    { label: t("Something else"), value: "other" },
   ];
 
   return (
@@ -53,6 +52,7 @@ export function PurposeStep({
       canContinue={purpose !== null}
       subject={subject}
       onContinue={() => purpose && onAnswer({ purpose, question: "purpose" })}
+      onSkip={() => onAnswer({ purpose: "other", question: "purpose" })}
       pending={pending}
       title={t({
         description: "Asks what the learner hopes to get out of learning this subject.",
@@ -88,6 +88,7 @@ export function LevelStep({
       canContinue={level !== null}
       subject={subject}
       onContinue={() => level && onAnswer({ ...toLevelAnswer(level), question: "level" })}
+      onSkip={() => onAnswer({ level: null, question: "level" })}
       pending={pending}
       title={t("How much do you already know?")}
     >

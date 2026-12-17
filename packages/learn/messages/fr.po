@@ -98,7 +98,6 @@ msgstr "Sauté"
 #: src/generation/generation-wait.tsx
 #: src/mock/mock-speaking.tsx
 #: src/session/story/story-set-done.tsx
-#: src/wait/first-lesson-row.tsx
 msgctxt "studyItemDone"
 msgid "Done"
 msgstr "Terminé"
@@ -313,7 +312,6 @@ msgstr "{days, plural, one {Encore environ # jour} other {Encore environ # jours
 #: src/mock/mock-screen.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
 #: src/onboarding/onboarding-skeletons.tsx
-#: src/onboarding/steps/placement-waiting.tsx
 #: src/onboarding/steps/reveal-body.tsx
 #: src/onboarding/steps/step-form.tsx
 #: src/onboarding/test-outcome.tsx
@@ -344,6 +342,7 @@ msgstr "Continuer"
 #: src/mock/mock-chooser-page.tsx
 #: src/mock/mock-speaking.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
+#: src/onboarding/steps/placement-waiting.tsx
 #: src/onboarding/steps/reveal-body.tsx
 #: src/placement-test/placement-test-offers.tsx
 #: src/placement-test/test-offer.tsx
@@ -683,8 +682,6 @@ msgstr "Dans ton plan"
 #: src/mind-maps/not-made-yet.tsx
 #: src/mock/mock-frame.tsx
 #: src/onboarding/answers-wait.tsx
-#: src/onboarding/steps/plan-start-notice.tsx
-#: src/onboarding/steps/plan-wait.tsx
 #: src/onboarding/steps/step-parts.tsx
 #: src/plan/plan-bases-sheet.tsx
 #: src/plan/plan-rebuild-notice.tsx
@@ -692,6 +689,7 @@ msgstr "Dans ton plan"
 #: src/session/next-stop-bar.tsx
 #: src/speech/speech-parts.tsx
 #: src/topic-outline/far-topic-sheet.tsx
+#: src/wait/wait-strip.tsx
 #: src/writing/writing-start.tsx
 msgctxt "FazwRl"
 msgid "Try again"
@@ -986,6 +984,7 @@ msgstr "Signaler un problème"
 
 #: src/_components/save-error.tsx
 #: src/generation/generation-failure-notice.tsx
+#: src/wait/wait-strip.tsx
 msgctxt "CN_B_k"
 msgid "Connection lost"
 msgstr "Connexion perdue"
@@ -1132,6 +1131,7 @@ msgstr "Retour"
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/onboarding/steps/step-form.tsx
 #: src/plan/plan-bases-choices.tsx
+#: src/profile-questions/about-you-question-screen.tsx
 #: src/session/story/result-story.tsx
 #: src/today/today-action.tsx
 msgctxt "_4tOwT"
@@ -1665,8 +1665,8 @@ msgstr "Modifier"
 #: src/appearance/buddy-settings.tsx
 #: src/buddies/buddy-menu.tsx
 #: src/buddies/buddy-screen.tsx
-#: src/onboarding/steps-flow.tsx
 #: src/onboarding/steps/buddy-step.tsx
+#: src/onboarding/use-step-label.ts
 msgctxt "DWD-Vm"
 msgid "Choose your buddy"
 msgstr "Choisis ton binôme"
@@ -1724,13 +1724,6 @@ msgstr "Afficher plus"
 msgctxt "1udzha"
 msgid "Conversations"
 msgstr "Discussions"
-
-#: src/buddies/buddy-goal-start.tsx
-#: src/language/conversation/call-situation.tsx
-#: src/onboarding/entry/goal-examples.tsx
-msgctxt "3GLH-d"
-msgid "Examples"
-msgstr "Exemples"
 
 #: src/buddies/buddy-goal-start.tsx
 msgctxt "2tOgvB"
@@ -2672,7 +2665,6 @@ msgid "Questions on what you studied."
 msgstr "Des questions sur ce que tu as étudié."
 
 #: src/challenge/challenge-screen.tsx
-#: src/wait/lesson-wait-status.tsx
 msgctxt "FxoA1t"
 msgid "Getting your challenge ready"
 msgstr "Préparation de ton défi"
@@ -4121,6 +4113,7 @@ msgstr "Une mauvaise réponse fait perdre {share} des points d’une bonne répo
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/pronunciation/pronunciation-round-end.tsx
 #: src/mistakes/practice-done.tsx
+#: src/onboarding/understood/understood-screen.tsx
 #: src/placement-test/placement-test-flow.tsx
 #: src/placement-test/placement-test-screens.tsx
 #: src/plan/plan-change-applied.tsx
@@ -4521,12 +4514,14 @@ msgstr "Préparation d’une fiche pour chaque tâche"
 
 #. The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows.
 #: src/generation/generation-failure-notice.tsx
+#: src/wait/wait-strip.tsx
 msgctxt "Yc1thK"
 msgid "Something went wrong on our side"
 msgstr "Un problème est survenu de notre côté"
 
 #: src/generation/generation-failure-notice.tsx
 #: src/generation/generation-wait.tsx
+#: src/wait/wait-strip.tsx
 msgctxt "Eg11ZY"
 msgid "Reconnect"
 msgstr "Se reconnecter"
@@ -4638,8 +4633,8 @@ msgid "Checking the exam dates"
 msgstr "Vérification des dates de l’examen"
 
 #: src/generation/use-generation-copy.ts
-#: src/onboarding/steps/plan-building.tsx
 #: src/onboarding/steps/plan-wait.tsx
+#: src/onboarding/steps/setup-strip.tsx
 msgctxt "PBFmO0"
 msgid "Building your plan"
 msgstr "Création de ton plan"
@@ -4708,7 +4703,6 @@ msgid "Reading your question"
 msgstr "Lecture de ta question"
 
 #: src/generation/use-generation-copy.ts
-#: src/wait/first-lesson-row.tsx
 msgctxt "H2ZUHF"
 msgid "Writing about 5 short screens"
 msgstr "Préparation d’environ 5 écrans courts"
@@ -4920,26 +4914,6 @@ msgid ", up next"
 msgstr ", à suivre"
 
 #: src/journey/journey-planless.tsx
-msgctxt "98OHZH"
-msgid "This goal is paused"
-msgstr "Cet objectif est en pause"
-
-#: src/journey/journey-planless.tsx
-msgctxt "NIpBgv"
-msgid "Your plan comes after a few questions"
-msgstr "Ton plan sera prêt après quelques questions"
-
-#: src/journey/journey-planless.tsx
-msgctxt "MsEnHi"
-msgid "Nothing is planned until you resume it."
-msgstr "Rien n’est prévu tant que tu ne reprends pas cet objectif."
-
-#: src/journey/journey-planless.tsx
-msgctxt "ymy2MS"
-msgid "Answer them and we’ll plan your lessons until you reach your goal."
-msgstr "Réponds à ces questions et on planifiera tes leçons jusqu’à ce que tu atteignes ton objectif."
-
-#: src/journey/journey-planless.tsx
 msgctxt "1OPoDO"
 msgid "Your test result is ready"
 msgstr "Ton résultat au test est prêt"
@@ -4948,6 +4922,16 @@ msgstr "Ton résultat au test est prêt"
 msgctxt "G9nQHt"
 msgid "Continue your test"
 msgstr "Continuer ton test"
+
+#: src/journey/journey-planless.tsx
+msgctxt "98OHZH"
+msgid "This goal is paused"
+msgstr "Cet objectif est en pause"
+
+#: src/journey/journey-planless.tsx
+msgctxt "MsEnHi"
+msgid "Nothing is planned until you resume it."
+msgstr "Rien n’est prévu tant que tu ne reprends pas cet objectif."
 
 #: src/journey/journey-screen.tsx
 #: src/journey/plan-summary.tsx
@@ -5001,7 +4985,7 @@ msgid "Mind maps"
 msgstr "Cartes mentales"
 
 #: src/journey/plan-sections.tsx
-#: src/onboarding/steps-flow.tsx
+#: src/onboarding/use-step-label.ts
 #: src/today/today-exam-moment.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
@@ -5392,7 +5376,6 @@ msgid "In your own words"
 msgstr "Avec tes propres mots"
 
 #: src/language-aim/use-reason-copy.ts
-#: src/onboarding/steps/question-steps.tsx
 msgctxt "qm_eL5"
 msgid "Something else"
 msgstr "Autre chose"
@@ -5760,6 +5743,11 @@ msgstr "Commander le petit-déjeuner"
 msgctxt "O70rs1"
 msgid "Buy a train ticket"
 msgstr "Acheter un billet de train"
+
+#: src/language/conversation/call-situation.tsx
+msgctxt "3GLH-d"
+msgid "Examples"
+msgstr "Exemples"
 
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "EQpfkS"
@@ -6654,7 +6642,6 @@ msgstr "La règle"
 #: src/language/pattern/pattern-drill.tsx
 #: src/language/pronunciation/pronunciation-verdict.tsx
 #: src/session/question-block/question-feedback.tsx
-#: src/wait/wait-quiz.tsx
 msgctxt "HvLGEN"
 msgid "Answer feedback"
 msgstr "Retour sur ta réponse"
@@ -6939,11 +6926,11 @@ msgctxt "LCL__I"
 msgid "and {count, number} more"
 msgstr "et {count, number} de plus"
 
+#. Under an alphabet's or script's name, such as Hangul: opens its lessons.
 #: src/language/units/alphabet-row.tsx
-#: src/wait/first-lesson-row.tsx
-msgctxt "22HeK6"
-msgid "Your first lesson"
-msgstr "Ta première leçon"
+msgctxt "tJap2Z"
+msgid "Learn to read it"
+msgstr ""
 
 #: src/language/units/alphabet-row.tsx
 #: src/today/today-practice.tsx
@@ -7056,6 +7043,7 @@ msgid "Options for “{fact}”"
 msgstr "Options pour « {fact} »"
 
 #: src/memory/memory-fact-row.tsx
+#: src/onboarding/start-bar.tsx
 msgctxt "wEQDC6"
 msgid "Edit"
 msgstr "Modifier"
@@ -8838,8 +8826,6 @@ msgid "Mock exam handed in"
 msgstr "Examen blanc rendu"
 
 #: src/mock/mock-screen.tsx
-#: src/onboarding/steps/plan-building.tsx
-#: src/onboarding/steps/plan-start-notice.tsx
 msgctxt "ni-x13"
 msgid "Your answers are saved."
 msgstr "Tes réponses sont enregistrées."
@@ -9117,6 +9103,54 @@ msgctxt "lnZvgd"
 msgid "I want to"
 msgstr "Je veux"
 
+#. A lesson that can be opened at once.
+#: src/onboarding/entry/goal-choice.tsx
+msgctxt "cFmAm2"
+msgid "Ready now"
+msgstr ""
+
+#: src/onboarding/entry/goal-choice.tsx
+msgctxt "kSZSf5"
+msgid "{questions, plural, =0 {# questions} one {# question} other {# questions}} · about {time}"
+msgstr ""
+
+#: src/onboarding/entry/goal-choice.tsx
+msgctxt "L06lSO"
+msgid "{questions, plural, =0 {A level test} one {# question and a level test} other {# questions and a level test}} · about {time}"
+msgstr ""
+
+#: src/onboarding/entry/goal-choice.tsx
+msgctxt "FibCsz"
+msgid "Tailor my plan first"
+msgstr ""
+
+#: src/onboarding/entry/goal-choice.tsx
+msgctxt "-Hh-eG"
+msgid "Lesson 1"
+msgstr ""
+
+#: src/onboarding/entry/goal-choice.tsx
+msgctxt "a7iYS4"
+msgid "about {time} to prepare"
+msgstr ""
+
+#: src/onboarding/entry/goal-choice.tsx
+msgctxt "th96No"
+msgid "about {time} to write"
+msgstr ""
+
+#. [play-lesson] Button that opens the first lesson, written already, to study it now. Not audio or a game.
+#: src/onboarding/entry/goal-choice.tsx
+msgctxt "playLesson"
+msgid "Play"
+msgstr ""
+
+#. Button that asks for the learner's first lesson, which is then written for them.
+#: src/onboarding/entry/goal-choice.tsx
+msgctxt "IZxy-C"
+msgid "Get lesson 1"
+msgstr ""
+
 #: src/onboarding/entry/goal-entry.tsx
 msgctxt "ng8fsM"
 msgid "Start a goal"
@@ -9124,7 +9158,7 @@ msgstr "Commencer un objectif"
 
 #: src/onboarding/entry/goal-entry.tsx
 #: src/onboarding/onboarding-skeletons.tsx
-#: src/onboarding/start-flow.tsx
+#: src/onboarding/start-bar.tsx
 msgctxt "W5YJQ5"
 msgid "What’s your goal?"
 msgstr "Quel est ton objectif ?"
@@ -9133,31 +9167,6 @@ msgstr "Quel est ton objectif ?"
 msgctxt "eMGSGz"
 msgid "Your plan starts from the plan someone shared with you."
 msgstr "Ton plan est basé sur le plan que quelqu’un a partagé avec toi."
-
-#: src/onboarding/entry/goal-examples.tsx
-msgctxt "MhhJ4B"
-msgid "Speak {language} for a job interview"
-msgstr "Parler {language} pour un entretien d’embauche"
-
-#: src/onboarding/entry/goal-examples.tsx
-msgctxt "Zqp_hg"
-msgid "Understand quantum physics"
-msgstr "Comprendre la physique quantique"
-
-#: src/onboarding/entry/goal-examples.tsx
-msgctxt "PSyWa0"
-msgid "Learn music from scratch"
-msgstr "Apprendre la musique en partant de zéro"
-
-#: src/onboarding/entry/goal-examples.tsx
-msgctxt "_g7xra"
-msgid "How does inflation work?"
-msgstr "Comment fonctionne l’inflation ?"
-
-#: src/onboarding/entry/goal-examples.tsx
-msgctxt "Iqgfb9"
-msgid "Quick explanation"
-msgstr "Explication rapide"
 
 #: src/onboarding/entry/goal-field.tsx
 msgctxt "goalField.0u-6yz"
@@ -9383,12 +9392,6 @@ msgctxt "VWeoXs"
 msgid "We couldn’t save your goal. Try again in a moment."
 msgstr "Nous n’avons pas pu enregistrer ton objectif. Réessaie dans un instant."
 
-#. Each branch names its own exam as people there call it (共通テスト, 수능): keep that exam in it, never another country's.
-#: src/onboarding/entry/use-local-goal-example.ts
-msgctxt "l5pR0E"
-msgid "{exam, select, abitur {Pass the Abitur} bac {Pass the bac} enem {Pass the ENEM} exani {Pass the EXANI-II} kyotsu {Do well on the Common Test} matura {Pass the matura} maturita {Pass the maturità} suneung {Do well on the CSAT} yks {Do well on the YKS} other {Pass the SAT}}"
-msgstr "{exam, select, abitur {Réussir l’Abitur} bac {Réussir le bac} enem {Réussir l’ENEM} exani {Réussir l’EXANI-II} kyotsu {Avoir de bons résultats au Common Test} matura {Réussir la matura} maturita {Réussir la maturità} suneung {Avoir de bons résultats au CSAT} yks {Avoir de bons résultats au YKS} other {Réussir le SAT}}"
-
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.ngFchc"
 msgid "No more new goals today"
@@ -9470,24 +9473,19 @@ msgid "Say what you want to achieve"
 msgstr "Indique ce que tu veux accomplir"
 
 #: src/onboarding/how-it-works.tsx
-msgctxt "ctiEvk"
-msgid "Answer a few questions"
-msgstr "Réponds à quelques questions"
+msgctxt "w_Fucy"
+msgid "Play your first lesson"
+msgstr ""
 
 #: src/onboarding/how-it-works.tsx
-msgctxt "n5vT-3"
-msgid "Get your plan and your first lesson"
-msgstr "Reçois ton plan et ta première leçon"
+msgctxt "tR-iN5"
+msgid "Follow your plan, a few lessons at a time"
+msgstr ""
 
 #: src/onboarding/how-it-works.tsx
 msgctxt "HK3ph8"
 msgid "How it works"
 msgstr "Comment ça marche"
-
-#: src/onboarding/library-course-offer.tsx
-msgctxt "UdYIBZ"
-msgid "Or start this ready-made course now"
-msgstr "Ou commence ce cours tout prêt dès maintenant"
 
 #: src/onboarding/onboarding-page.tsx
 msgctxt "EKtClK"
@@ -9522,8 +9520,8 @@ msgid "To be confirmed"
 msgstr "À confirmer"
 
 #: src/onboarding/plan-receipt.tsx
-#: src/onboarding/steps-flow.tsx
 #: src/onboarding/understood/use-understood-rows.ts
+#: src/onboarding/use-step-label.ts
 msgctxt "0VV_sK"
 msgid "Goal"
 msgstr "Objectif"
@@ -9532,6 +9530,26 @@ msgstr "Objectif"
 msgctxt "UcBsGX"
 msgid "Your plan so far"
 msgstr "Ton plan pour l’instant"
+
+#: src/onboarding/question-wait.tsx
+#: src/onboarding/steps/plan-wait.tsx
+#: src/today/today-preparing.tsx
+msgctxt "yvlf-l"
+msgid "Lesson 1 is ready"
+msgstr ""
+
+#: src/onboarding/question-wait.tsx
+#: src/onboarding/steps/plan-wait.tsx
+#: src/today/today-preparing.tsx
+msgctxt "z2snrT"
+msgid "Start lesson 1"
+msgstr "Commencer la leçon 1"
+
+#. Button beside Start lesson 1: go on with the question on screen before opening the lesson.
+#: src/onboarding/question-wait.tsx
+msgctxt "L12A0Z"
+msgid "Answer first"
+msgstr ""
 
 #: src/onboarding/start-over-menu.tsx
 msgctxt "kbmC81"
@@ -9579,73 +9597,6 @@ msgctxt "s2KyHA"
 msgid "Your answers for this goal are cleared, and you type a goal again."
 msgstr "Tes réponses pour cet objectif sont effacées et tu saisis à nouveau un objectif."
 
-#: src/onboarding/steps-flow.tsx
-#: src/onboarding/understood/understood-screen.tsx
-msgctxt "z0Gr_R"
-msgid "Here’s what we understood"
-msgstr "Voici ce qu’on a compris"
-
-#. Asks what the learner hopes to get out of learning this subject.
-#: src/onboarding/steps-flow.tsx
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "VFiUAH"
-msgid "What you want from it"
-msgstr "Ce que tu veux en retirer"
-
-#: src/onboarding/steps-flow.tsx
-#: src/onboarding/steps/subjects-level-step.tsx
-msgctxt "65ILOx"
-msgid "Subjects you know well"
-msgstr "Matières que tu connais bien"
-
-#: src/onboarding/steps-flow.tsx
-#: src/onboarding/steps/level-choices.tsx
-msgctxt "DejB0r"
-msgid "Your level"
-msgstr "Ton niveau"
-
-#: src/onboarding/steps-flow.tsx
-#: src/onboarding/steps/country-step.tsx
-#: src/onboarding/understood/understood-country-picker.tsx
-#: src/onboarding/understood/use-content-country-row.ts
-#: src/onboarding/understood/use-understood-rows.ts
-#: src/plan/plan-country.tsx
-#: src/plan/plan-language.tsx
-msgctxt "vONi-O"
-msgid "Country"
-msgstr "Pays"
-
-#: src/onboarding/steps-flow.tsx
-#: src/onboarding/steps/reason-step.tsx
-msgctxt "Wwmnk4"
-msgid "Why you’re learning it"
-msgstr "Pourquoi tu apprends cette langue"
-
-#: src/onboarding/steps-flow.tsx
-#: src/onboarding/steps/date-step.tsx
-msgctxt "P7PLVj"
-msgid "Date"
-msgstr "Date"
-
-#: src/onboarding/steps-flow.tsx
-#: src/onboarding/steps/question-steps.tsx
-#: src/onboarding/steps/role-step.tsx
-msgctxt "D05Dha"
-msgid "Change careers"
-msgstr "Changer de métier"
-
-#: src/onboarding/steps-flow.tsx
-#: src/onboarding/steps/role-step.tsx
-msgctxt "mHYLmy"
-msgid "What do you do at work?"
-msgstr "Que fais-tu dans ton travail ?"
-
-#: src/onboarding/steps-flow.tsx
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "m-5-7M"
-msgid "Your target"
-msgstr "Ton objectif"
-
 #: src/onboarding/steps/buddy-step.tsx
 msgctxt "bv5Y_i"
 msgid "Your buddy grows as you learn."
@@ -9665,6 +9616,17 @@ msgstr "De quel pays est cet examen ?"
 msgctxt "jFT6CV"
 msgid "Which country should your lessons be about?"
 msgstr "Sur quel pays veux-tu que portent tes leçons ?"
+
+#: src/onboarding/steps/country-step.tsx
+#: src/onboarding/understood/understood-country-picker.tsx
+#: src/onboarding/understood/use-content-country-row.ts
+#: src/onboarding/understood/use-understood-rows.ts
+#: src/onboarding/use-step-label.ts
+#: src/plan/plan-country.tsx
+#: src/plan/plan-language.tsx
+msgctxt "vONi-O"
+msgid "Country"
+msgstr "Pays"
 
 #: src/onboarding/steps/country-step.tsx
 msgctxt "4D1yJQ"
@@ -9710,6 +9672,12 @@ msgstr "Pas encore réservé"
 msgctxt "4-H9Zy"
 msgid "When is your exam?"
 msgstr "Quand a lieu ton examen ?"
+
+#: src/onboarding/steps/date-step.tsx
+#: src/onboarding/use-step-label.ts
+msgctxt "P7PLVj"
+msgid "Date"
+msgstr "Date"
 
 #: src/onboarding/steps/date-step.tsx
 msgctxt "R8HSEX"
@@ -9775,6 +9743,12 @@ msgctxt "P05JFf"
 msgid "Not sure, give me a short test"
 msgstr "Je ne sais pas, propose-moi un test rapide"
 
+#: src/onboarding/steps/level-choices.tsx
+#: src/onboarding/use-step-label.ts
+msgctxt "DejB0r"
+msgid "Your level"
+msgstr "Ton niveau"
+
 #: src/onboarding/steps/notice-reading.tsx
 msgctxt "9ey1Si"
 msgid "Reading the last edition’s official documents"
@@ -9795,54 +9769,38 @@ msgctxt "RrIhMw"
 msgid "{document, select, notice {Your plan will follow the exam’s subjects, topics and dates.} other {Your plan will follow the official guide’s parts, topics and dates.}}"
 msgstr "{document, select, notice {Ton plan suivra les matières, les sujets et les dates de l’examen.} other {Ton plan suivra les parties, les sujets et les dates du guide officiel.}}"
 
-#: src/onboarding/steps/notice-reading.tsx
-#: src/onboarding/steps/plan-building.tsx
-#: src/onboarding/steps/plan-wait.tsx
-#: src/onboarding/steps/reveal-body.tsx
-msgctxt "Tezxsy"
-msgid "Your plan is ready"
-msgstr "Ton plan est prêt"
-
 #: src/onboarding/steps/placement-screens.tsx
 msgctxt "Tgcqx2"
 msgid "Let’s start with your lessons"
 msgstr "Commençons par tes leçons"
 
 #: src/onboarding/steps/placement-waiting.tsx
-msgctxt "hzXWla"
-msgid "Your test is ready"
-msgstr "Ton test est prêt"
-
-#: src/onboarding/steps/placement-waiting.tsx
 msgctxt "BGeoDm"
 msgid "You can take the test later, from your plan."
 msgstr "Tu peux faire le test plus tard, depuis ton plan."
 
-#: src/onboarding/steps/plan-building.tsx
-msgctxt "bPXjTC"
-msgid "See it whenever you’re ready."
-msgstr "Découvre-le quand tu veux."
+#: src/onboarding/steps/placement-waiting.tsx
+msgctxt "hzXWla"
+msgid "Your test is ready"
+msgstr "Ton test est prêt"
 
-#: src/onboarding/steps/plan-building.tsx
-#: src/onboarding/steps/plan-start-notice.tsx
+#: src/onboarding/steps/plan-wait.tsx
+#: src/onboarding/steps/setup-strip.tsx
+msgctxt "fVhI44"
+msgid "Getting lesson 1 ready"
+msgstr ""
+
+#: src/onboarding/steps/plan-wait.tsx
+#: src/onboarding/steps/reveal-body.tsx
+#: src/onboarding/steps/setup-strip.tsx
+msgctxt "Tezxsy"
+msgid "Your plan is ready"
+msgstr "Ton plan est prêt"
+
+#: src/onboarding/steps/plan-wait.tsx
 msgctxt "9ypZc4"
 msgid "Building your plan stopped"
 msgstr "La préparation de ton plan s’est arrêtée"
-
-#: src/onboarding/steps/plan-start-notice.tsx
-msgctxt "fshsat"
-msgid "Your plan didn’t start"
-msgstr "Ton plan n’a pas démarré"
-
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "x4Kcgs"
-msgid "Your plan will be waiting when you finish."
-msgstr "Ton plan t’attendra quand tu auras fini."
-
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "z2snrT"
-msgid "Start lesson 1"
-msgstr "Commencer la leçon 1"
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "SNyNNm"
@@ -9875,6 +9833,13 @@ msgid "I want to learn what I need for a new role and build a portfolio"
 msgstr "Je veux apprendre ce qu’il me faut pour un nouveau poste et constituer un portfolio"
 
 #: src/onboarding/steps/question-steps.tsx
+#: src/onboarding/steps/role-step.tsx
+#: src/onboarding/use-step-label.ts
+msgctxt "D05Dha"
+msgid "Change careers"
+msgstr "Changer de métier"
+
+#: src/onboarding/steps/question-steps.tsx
 msgctxt "rOoGXV"
 msgid "I want to get back to the level I had"
 msgstr "Je veux retrouver mon ancien niveau"
@@ -9889,6 +9854,19 @@ msgstr "Revoir ce que j’ai appris"
 msgctxt "u-tiM5"
 msgid "What do you want from it?"
 msgstr "Qu’aimerais-tu en tirer ?"
+
+#. Asks what the learner hopes to get out of learning this subject.
+#: src/onboarding/steps/question-steps.tsx
+#: src/onboarding/use-step-label.ts
+msgctxt "VFiUAH"
+msgid "What you want from it"
+msgstr "Ce que tu veux en retirer"
+
+#: src/onboarding/steps/question-steps.tsx
+#: src/onboarding/use-step-label.ts
+msgctxt "m-5-7M"
+msgid "Your target"
+msgstr "Ton objectif"
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "baXBse"
@@ -9938,11 +9916,22 @@ msgctxt "j4_o5O"
 msgid "Why are you learning it?"
 msgstr "Pourquoi apprends-tu cette langue ?"
 
+#: src/onboarding/steps/reason-step.tsx
+#: src/onboarding/use-step-label.ts
+msgctxt "Wwmnk4"
+msgid "Why you’re learning it"
+msgstr "Pourquoi tu apprends cette langue"
+
 #. Over the first few lessons of a plan that was just made, the first one highlighted.
 #: src/onboarding/steps/reveal-body.tsx
 msgctxt "xmtnm9"
 msgid "Start here"
 msgstr "Commencer ici"
+
+#: src/onboarding/steps/reveal-body.tsx
+msgctxt "sdjOoz"
+msgid "Tailor my plan"
+msgstr ""
 
 #: src/onboarding/steps/reveal-body.tsx
 msgctxt "BVLUTz"
@@ -9964,6 +9953,12 @@ msgstr "{count, plural, one {# matière} many {# matières} other {# matières}}
 msgctxt "gdK5-t"
 msgid "{total, plural, one {# topic} other {# topics}}"
 msgstr "{total, plural, one {# sujet} other {# sujets}}"
+
+#: src/onboarding/steps/role-step.tsx
+#: src/onboarding/use-step-label.ts
+msgctxt "mHYLmy"
+msgid "What do you do at work?"
+msgstr "Que fais-tu dans ton travail ?"
 
 #: src/onboarding/steps/role-step.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -10009,6 +10004,11 @@ msgctxt "LHVFe7"
 msgid "E.g., reports, A/B tests"
 msgstr "Ex. : rapports, tests A/B"
 
+#: src/onboarding/steps/setup-strip.tsx
+msgctxt "iCO2M8"
+msgid "Writing lesson 1"
+msgstr ""
+
 #. Headline when a screen failed to load. Next to it is a “Try again” button.
 #: src/onboarding/steps/step-parts.tsx
 msgctxt "HaLzht"
@@ -10016,7 +10016,6 @@ msgid "This didn’t open"
 msgstr "L’écran ne s’est pas ouvert"
 
 #: src/onboarding/steps/step-parts.tsx
-#: src/wait/first-lesson-row.tsx
 msgctxt "YXnM-X"
 msgid "Something went wrong on our side."
 msgstr "Un problème est survenu de notre côté."
@@ -10030,6 +10029,12 @@ msgstr "Ton plan saute les bases de ces matières."
 msgctxt "OpYINI"
 msgid "Which subjects do you already know well?"
 msgstr "Quelles matières connais-tu déjà bien ?"
+
+#: src/onboarding/steps/subjects-level-step.tsx
+#: src/onboarding/use-step-label.ts
+msgctxt "65ILOx"
+msgid "Subjects you know well"
+msgstr "Matières que tu connais bien"
 
 #. [bare-year-row] An unconfirmed exam date with a bare year number.
 #: src/onboarding/understood/understood-date-row.ts
@@ -10133,6 +10138,11 @@ msgstr "Corriger quelque chose"
 msgctxt "pWjhwg"
 msgid "Looks right"
 msgstr "C’est bien ça"
+
+#: src/onboarding/understood/understood-screen.tsx
+msgctxt "z0Gr_R"
+msgid "Here’s what we understood"
+msgstr "Voici ce qu’on a compris"
 
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "YC2aql"
@@ -11910,6 +11920,12 @@ msgctxt "WIPDp7"
 msgid "vector {base}"
 msgstr "vecteur {base}"
 
+#. Over a short list of real lessons anyone can play now, to see how Zoonk works. One lesson each, never a whole course.
+#: src/sample-lessons/sample-lessons.tsx
+msgctxt "SFqn9B"
+msgid "Try a lesson"
+msgstr ""
+
 #. [lesson-bookmark] Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved.
 #: src/saved-lessons/lesson-save-button.tsx
 msgctxt "lessonSavedTitle"
@@ -11985,28 +12001,6 @@ msgstr "Enregistrement de ta progression…"
 msgctxt "PWWvmc"
 msgid "Move after the next set of lessons"
 msgstr "Déplacer après la prochaine série de leçons"
-
-#: src/session/next-stop-steps.tsx
-#: src/wait/lesson-wait-status.tsx
-msgctxt "KPgx8T"
-msgid "Your challenge is ready"
-msgstr "Ton défi est prêt"
-
-#: src/session/next-stop-steps.tsx
-#: src/wait/lesson-wait-status.tsx
-msgctxt "4Wktrz"
-msgid "Your lesson is ready"
-msgstr "Ta leçon est prête"
-
-#: src/session/next-stop-steps.tsx
-msgctxt "5S0Akb"
-msgid "Your mock exam is ready"
-msgstr "Ton examen blanc est prêt"
-
-#: src/session/next-stop-steps.tsx
-msgctxt "ZZ9ZOs"
-msgid "Your question is ready"
-msgstr "Ta question est prête"
 
 #: src/session/next-stop-words.tsx
 msgctxt "x0ieQd"
@@ -13036,10 +13030,17 @@ msgctxt "Gobi9-"
 msgid "Getting your next lessons ready…"
 msgstr "Préparation de tes prochaines leçons…"
 
-#: src/today/today-preparing.tsx
-msgctxt "xE9m04"
-msgid "Building your {goal} plan"
-msgstr "Préparation de ton plan {goal}"
+#. Under a question about the learner: what the answer is used for, how lessons are written.
+#: src/today/today-profile-question.tsx
+msgctxt "bjFd30"
+msgid "For your lessons"
+msgstr ""
+
+#. Under a question about the learner: what the answer is used for, picking the examples in lessons.
+#: src/today/today-profile-question.tsx
+msgctxt "VMukAZ"
+msgid "For your examples"
+msgstr ""
 
 #. On Today's row of free lessons, beside their cells: how many are left, as in “2 left”.
 #: src/today/today-status-rows.tsx
@@ -13114,54 +13115,18 @@ msgctxt "NNFAc_"
 msgid "{label}: {value}"
 msgstr "{label} : {value}"
 
-#: src/wait/first-lesson-row.tsx
-#: src/wait/wait-status.tsx
-msgctxt "YgBrpA"
-msgid "Your first lesson is ready"
-msgstr "Ta première leçon est prête"
+#. How long is left of a short wait, such as about 2 min.
+#: src/wait/wait-strip.tsx
+#: src/writing/writing-question.tsx
+msgctxt "1g9mZ7"
+msgid "about {time}"
+msgstr "environ {time}"
 
-#: src/wait/lesson-wait-status.tsx
-msgctxt "uaZ--2"
-msgid "Getting your lesson ready"
-msgstr "Préparation de ta leçon"
-
-#. The quiz is a short side game of questions shown while the learner waits for their course. Use the same word for it in every string about it.
-#: src/wait/wait-quiz.tsx
-msgctxt "IUmRs3"
-msgid "Quiz while you wait"
-msgstr "Quiz pour patienter"
-
-#: src/wait/wait-quiz.tsx
-msgctxt "_5mPui"
-msgid "Just for fun. Your answers don’t count."
-msgstr "Juste pour s’amuser. Tes réponses ne comptent pas."
-
-#. The quiz is a short side game of questions shown while the learner waits for their course. Use the same word for it in every string about it.
-#: src/wait/wait-screen.tsx
-msgctxt "HPwc9j"
-msgid "Back to quiz"
-msgstr "Retour au quiz"
-
-#. The quiz is a short side game of questions shown while the learner waits for their course. Use the same word for it in every string about it.
-#: src/wait/wait-screen.tsx
-msgctxt "0dZmxB"
-msgid "Play a quiz"
-msgstr "Faire un quiz"
-
-#: src/wait/wait-screen.tsx
-msgctxt "KmgyYk"
-msgid "That’s all for now."
-msgstr "C’est tout pour l’instant."
-
-#: src/wait/wait-screen.tsx
-msgctxt "e4FgxF"
-msgid "Next guess"
-msgstr "Question suivante"
-
-#: src/wait/wait-status.tsx
-msgctxt "FZtFoB"
-msgid "Writing your first lesson: <lesson>{title}</lesson>"
-msgstr "Préparation de ta première leçon : <lesson>{title}</lesson>"
+#. Under the title of the first lesson of the learner's plan.
+#: src/wait/wait-strip.tsx
+msgctxt "tmcr8K"
+msgid "Lesson 1 · {time}"
+msgstr ""
 
 #: src/week/logbook-sections.tsx
 msgctxt "H2q9r9"
@@ -13471,11 +13436,6 @@ msgstr "{lines, plural, one {Jusqu’à # ligne} other {Jusqu’à # lignes}}"
 msgctxt "wHT3hs"
 msgid "{points} points"
 msgstr "{points} points"
-
-#: src/writing/writing-question.tsx
-msgctxt "1g9mZ7"
-msgid "about {time}"
-msgstr "environ {time}"
 
 #: src/writing/writing-question.tsx
 msgctxt "h5Dspx"

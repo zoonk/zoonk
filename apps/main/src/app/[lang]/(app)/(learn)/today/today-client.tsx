@@ -20,6 +20,7 @@ import { useReportTabMissions } from "@/lib/learn/tab-missions-provider";
 import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
 import { getMenu } from "@/lib/menu";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
+import { getTodayQuestionHref } from "@/lib/profile/today-question";
 import { getLessonAgainHref } from "@/lib/public/public-hrefs";
 import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
 import { answerMemoryInsightAction } from "@/lib/session/study-session-actions";
@@ -251,6 +252,7 @@ export function TodayClient({
           mistakesHref: "/mistakes",
           open: ({ setId, stop }) => toStopOpen({ setId, start: taps.start, stop, today }),
           prepare: taps.prepare,
+          profileQuestionHref: getTodayQuestionHref,
           readLesson: readLessonReadiness,
           refresh: refreshOnPlanChange,
           reread: refresh,

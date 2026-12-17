@@ -105,6 +105,7 @@ export const instant = {
         status: null,
         stop: null,
         stripe_checkout: null,
+        tailor: null,
         task: null,
         token: null,
         user_code: null,

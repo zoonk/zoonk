@@ -74,6 +74,7 @@ function createAdapters({
   goalId,
   learnerId,
   lessonId,
+  startsForGoalId,
   studySessionId,
   opening,
   onOpened,
@@ -85,6 +86,7 @@ function createAdapters({
   onOpened: () => void;
   learnerId: string | null;
   lessonId: string;
+  startsForGoalId: string | null;
   studySessionId: string | null;
   targetLanguage: string | null;
 }): LessonPlayerAdapters {
@@ -114,6 +116,7 @@ function createAdapters({
     spokenTakes: SPOKEN_TAKE_REQUESTS,
     startLesson: (input) =>
       startLibraryLesson({
+        goalId: startsForGoalId,
         lessonId,
         onOpened,
         onSession: (id) => {
@@ -158,6 +161,8 @@ type LessonPlayerClientProps = {
   finishedBlockId?: string | null;
   opening?: LessonOpening;
   soundsEnabled: boolean;
+  /** The goal whose first lesson the learner waits for while they play this one. */
+  startsForGoalId?: string | null;
   studySessionId: string | null;
   tutor: TutorViewer;
   /** The learner's goal asks one narrow question and this lesson settles part of it. */
@@ -181,6 +186,7 @@ function LessonPlayerVisit({
   finishedBlockId = null,
   opening = null,
   soundsEnabled,
+  startsForGoalId = null,
   studySessionId,
   tutor: tutorViewer,
   tutorAsksWhy = false,
@@ -199,10 +205,20 @@ function LessonPlayerVisit({
         lessonId: lesson.id,
         onOpened: () => router.replace("/today"),
         opening,
+        startsForGoalId,
         studySessionId,
         targetLanguage: lesson.targetLanguage,
       }),
-    [learnerId, lesson.id, lesson.targetLanguage, lessonGoalId, opening, router, studySessionId],
+    [
+      learnerId,
+      lesson.id,
+      lesson.targetLanguage,
+      lessonGoalId,
+      opening,
+      router,
+      startsForGoalId,
+      studySessionId,
+    ],
   );
 
   const { buddy, canAsk, goalId } = tutorViewer;

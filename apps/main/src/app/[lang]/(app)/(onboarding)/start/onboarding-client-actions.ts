@@ -1,5 +1,4 @@
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
-import { getCourseHref } from "@/data/courses/course-href";
 import { switchLanguage } from "@/i18n/switch-language";
 import { getGoalFocusTestHref } from "@/lib/focus-test/focus-test-href";
 import { answerOnboarding } from "@/lib/goals/answer-onboarding";
@@ -10,13 +9,12 @@ import {
   attachGoalText,
   readUploadStatus,
 } from "@/lib/goals/goal-uploads";
-import { readWarmUp } from "@/lib/goals/read-warm-up";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { readLearnerSummaryAgain } from "@/lib/learner/learner-store";
 import {
+  type ConfirmedCard,
   type CreateGoalsOutcome,
   type OnboardingActions,
-  type OnboardingNavigation,
   type OnboardingRoutes,
 } from "@zoonk/learn/onboarding/onboarding-actions";
 import { isValidLocale } from "@zoonk/utils/locale";
@@ -56,8 +54,8 @@ async function createAsGuest(
  * account. Material goes through the uploads API from the browser: files go straight to storage.
  */
 export const WEB_ONBOARDING_ACTIONS: OnboardingActions = {
-  answer: async ({ goalId, input }) => {
-    const outcome = await answerOnboarding({ goalId, input });
+  answer: async ({ goalId, input, tailor }) => {
+    const outcome = await answerOnboarding({ goalId, input, tailor });
 
     // The frame and the plan's reveal draw the buddy just picked, not the one read before.
     if (input.question === "buddy" && outcome.status === "saved") {
@@ -83,7 +81,6 @@ export const WEB_ONBOARDING_ACTIONS: OnboardingActions = {
   markPlanRevealed: markPlanRevealedAction,
   placementTest: getPlacementTestActions,
   readFirstLesson: readFirstLessonAction,
-  readWarmUp,
   startOver: startOverAction,
   switchAppLanguage: ({ goalId, language }) => {
     if (isValidLocale(language)) {
@@ -94,7 +91,6 @@ export const WEB_ONBOARDING_ACTIONS: OnboardingActions = {
 };
 
 const WEB_ONBOARDING_ROUTES = {
-  course: getCourseHref,
   focusTest: getGoalFocusTestHref,
   lesson: (lessonId) => `/learn/${lessonId}`,
   today: "/today",
@@ -117,7 +113,7 @@ export function useStartActions({
   planId,
   visit,
 }: {
-  confirmation: NonNullable<Parameters<OnboardingNavigation["toSteps"]>[1]> | null;
+  confirmation: ConfirmedCard | null;
   planId: string | null;
   visit: number;
 }) {
@@ -160,7 +156,12 @@ export function useStartActions({
       uncertain.current === confirmed
         ? actions.createGoals(input)
         : Promise.resolve({
-            generationId: null,
+            firstLesson: confirmed.draft.opening && {
+              id: confirmed.draft.opening.lessonId,
+              minutes: confirmed.draft.opening.minutes,
+              status: "ready",
+              title: confirmed.draft.opening.title,
+            },
             goalId,
             goalIds: confirmed.goalIds,
             status: "created",

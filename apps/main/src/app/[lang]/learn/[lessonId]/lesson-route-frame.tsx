@@ -16,7 +16,6 @@ import {
   getTaskAsideRootProps,
 } from "@zoonk/learn/_components/task-layout";
 import { TaskStudyBlockSkipMenu } from "@zoonk/learn/session/study-block-skip-menu";
-import { WaitTopBarBack } from "@zoonk/learn/wait/wait-screen";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 
@@ -46,9 +45,7 @@ export function LessonRouteFrame({
       <TaskHeader className="bg-background sticky top-0">
         <TaskHeaderBar data-lesson="">
           <TaskHeaderSide align="start">
-            <WaitTopBarBack>
-              <TaskClose href={exitHref} link={Link} />
-            </WaitTopBarBack>
+            <TaskClose href={exitHref} link={Link} />
           </TaskHeaderSide>
 
           <TaskHeaderMiddle>

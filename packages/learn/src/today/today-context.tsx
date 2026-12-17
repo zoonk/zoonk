@@ -10,6 +10,7 @@ import { createContext, use } from "react";
 import { type StopOpen } from "../_components/stop-row";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type MissionLinks } from "../missions/mission-links";
+import { type ProfileQuestion } from "../profile-questions/profile-draft";
 import { type LessonReadiness } from "../session/session-types";
 import { type NextCourse, type NextLevel } from "../session/story/story-next-level";
 
@@ -50,6 +51,8 @@ export type TodayActions = {
   open: (shown: ShownStop) => StopOpen;
   /** Asks for what's next to be prepared, when nobody is preparing it. */
   prepare: () => Promise<boolean>;
+  /** The question on its own page, where it can be answered or skipped. */
+  profileQuestionHref: (question: ProfileQuestion) => string;
   readLesson: (lessonId: string) => Promise<LessonReadiness | null>;
   /** Reads Today again only when the plan changed since it was read. */
   refresh: () => unknown;

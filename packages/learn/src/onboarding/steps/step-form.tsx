@@ -14,6 +14,7 @@ import {
   OnboardingSubject,
   OnboardingTitle,
 } from "../onboarding-frame";
+import { QuestionWaitActions, QuestionWaitStrip } from "../question-wait";
 
 export function StepForm({
   canContinue = true,
@@ -61,31 +62,34 @@ export function StepForm({
   return (
     <OnboardingColumn
       bar={
-        <OnboardingActions note={notice}>
-          {onSkip && (
-            <OnboardingSecondaryButton
-              busy={sender === "skip"}
-              disabled={pending}
-              icon={skipIcon ?? (skipLabel && <SkipForwardIcon aria-hidden="true" />)}
-              onClick={() => send("skip", onSkip)}
-              quiet={!skipLabel}
-            >
-              {skipLabel ?? t("Skip")}
-            </OnboardingSecondaryButton>
-          )}
+        <QuestionWaitActions>
+          <OnboardingActions note={notice}>
+            {onSkip && (
+              <OnboardingSecondaryButton
+                busy={sender === "skip"}
+                disabled={pending}
+                icon={skipIcon ?? (skipLabel && <SkipForwardIcon aria-hidden="true" />)}
+                onClick={() => send("skip", onSkip)}
+                quiet={!skipLabel}
+              >
+                {skipLabel ?? t("Skip")}
+              </OnboardingSecondaryButton>
+            )}
 
-          <OnboardingPrimaryButton
-            busy={sender === "continue"}
-            disabled={!canContinue || pending}
-            form={formId}
-            type="submit"
-          >
-            {continueLabel ?? t("Continue")}
-          </OnboardingPrimaryButton>
-        </OnboardingActions>
+            <OnboardingPrimaryButton
+              busy={sender === "continue"}
+              disabled={!canContinue || pending}
+              form={formId}
+              type="submit"
+            >
+              {continueLabel ?? t("Continue")}
+            </OnboardingPrimaryButton>
+          </OnboardingActions>
+        </QuestionWaitActions>
       }
       rail={rail}
     >
+      <QuestionWaitStrip />
       <form
         className="flex flex-1 flex-col gap-6"
         id={formId}

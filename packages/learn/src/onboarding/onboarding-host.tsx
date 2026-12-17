@@ -3,8 +3,6 @@
 import { type ReactNode, createContext, use } from "react";
 import { type useStepTapGuard } from "./use-step-tap-guard";
 
-export const FirstLessonReadContext = createContext<ReactNode>(null);
-
 type OnboardingHost =
   | { backHref: string; barEnd: ReactNode; kind: "page" }
   | { header: ReactNode; kind: "section"; leads: boolean; titleClassName?: string }

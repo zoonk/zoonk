@@ -90,7 +90,7 @@ function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
       return false;
     }
 
-    navigation.toSteps(outcome.goalId);
+    navigation.toGoal(outcome.goalId, { kind: "wait" });
     return true;
   };
 

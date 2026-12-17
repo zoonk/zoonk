@@ -81,12 +81,11 @@ export function useCourseStart({
         return;
       }
 
-      if (outcome.next === "today") {
+      if (outcome.opens) {
+        navigation.toGoal(outcome.goalId, outcome.opens);
+      } else {
         router.push("/today");
-        return;
       }
-
-      navigation.toSteps(outcome.goalId);
     });
 
   return {

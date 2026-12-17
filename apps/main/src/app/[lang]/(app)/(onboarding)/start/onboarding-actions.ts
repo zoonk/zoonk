@@ -21,6 +21,7 @@ import {
   placementCompletionInputSchema,
 } from "@zoonk/core/learner/placement/placement-contract";
 import { startPlacementSitting } from "@zoonk/core/learner/placement/start-placement-sitting";
+import { onboardingFirstLessonSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schema";
 import { releaseConfirmedSetupInputSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
 import { releaseConfirmedSetup } from "@zoonk/core/view-models/onboarding/revise-onboarding-draft";
 import {
@@ -38,7 +39,7 @@ import { toPlacementOutcome } from "./placement-outcome";
 /** Failures become outcomes the screens can say, never thrown errors. */
 
 const createdGoalsSchema = z.object({
-  generations: z.array(z.object({ generationId: z.string(), goalId: z.string() })),
+  firstLesson: onboardingFirstLessonSchema.nullable(),
   goals: z.array(z.object({ id: z.string() })),
 });
 
@@ -69,10 +70,8 @@ export async function createOnboardingGoalsAction(input: unknown): Promise<Creat
     return { status: "failed" };
   }
 
-  const generation = created.generations.find((start) => start.goalId === main.id);
-
   return {
-    generationId: generation?.generationId ?? null,
+    firstLesson: created.firstLesson,
     goalId: main.id,
     goalIds: created.goals.map(({ id }) => id),
     status: "created",

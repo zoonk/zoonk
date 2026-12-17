@@ -1,4 +1,3 @@
-import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { type OnboardingFirstLesson } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type PollStatus } from "../../_utils/use-poll";
 import {
@@ -95,14 +94,8 @@ export function getNoticeStop({
     : null;
 }
 
-export type PlanWaitScreen = "building" | "notice";
-
-export function getRevealWait(
-  plan: Pick<PlanPathView, "notice" | "ready"> | null,
-): PlanWaitScreen | null {
-  if (!plan?.ready) {
-    return "building";
-  }
-
-  return plan.notice === "reading" ? "notice" : null;
+export function getRunStop(run: GenerationRun | null): WaitStop | null {
+  return run?.status === "failed"
+    ? { failure: run.failure ?? "generation", retry: run.retry }
+    : null;
 }

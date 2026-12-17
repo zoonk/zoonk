@@ -4,24 +4,27 @@ import { redirect } from "@/i18n/navigation";
 import { postAsLearner } from "@/lib/api/learner-api";
 import { loginHref } from "@/lib/auth/login-href";
 import { toGoalStartFailure } from "@/lib/goals/goal-limit-reason";
+import { getGoalOpensHref } from "@/lib/goals/goal-opens-href";
 import { CHAPTER_PARAM, LOCALE_FIELD, getCourseStartHref } from "@/lib/public/public-hrefs";
 import { logRefusedInput } from "@/lib/refused-input";
 import { coursePathStartInputSchema } from "@zoonk/core/goals/course-start-contract";
 import { findCoursePathStart } from "@zoonk/core/goals/start-course-goal";
 import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
+import { type GoalLimit, type GoalOpens } from "@zoonk/learn/onboarding/onboarding-actions";
 import { parseFormField } from "@zoonk/utils/form";
 import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
+import { readFirstLessonAction } from "./first-lesson-action";
 
 const CREATED = 201;
 const UNAUTHORIZED = 401;
 
 const goalSchema = z.object({ id: z.string() });
 
+/** `opens` is null for a goal already under way, which Today goes on with. */
 export type CourseStartOutcome =
-  | { goalId: string; next: "steps" | "today"; status: "started" }
+  | { goalId: string; opens: GoalOpens | null; status: "started" }
   | ({ status: "limitReached" } & GoalLimit)
   | { status: "failed" | "signInRequired" };
 
@@ -80,14 +83,23 @@ export async function startCourseAction({
   }
 
   if (response.status === CREATED) {
-    return { goalId: goal.id, next: "steps", status: "started" };
+    const firstLesson = await readFirstLessonAction(goal.id);
+
+    return {
+      goalId: goal.id,
+      opens:
+        firstLesson?.status === "ready"
+          ? { kind: "lesson", lessonId: firstLesson.id }
+          : { kind: "wait" },
+      status: "started",
+    };
   }
 
   const existing = await findCoursePathStart(courseId);
 
   return {
     goalId: goal.id,
-    next: existing && (existing.inOnboarding || !existing.isActive) ? "steps" : "today",
+    opens: existing && (existing.inOnboarding || !existing.isActive) ? { kind: "wait" } : null,
     status: "started",
   };
 }
@@ -103,7 +115,9 @@ function getFormDestination({
 }) {
   switch (outcome.status) {
     case "started":
-      return outcome.next === "today" ? "/today" : `/start/${outcome.goalId}`;
+      return outcome.opens
+        ? getGoalOpensHref({ goalId: outcome.goalId, opens: outcome.opens })
+        : "/today";
     case "signInRequired":
       return loginHref({ locale, next: getCourseStartHref(start) });
     case "limitReached":

@@ -23,7 +23,7 @@ import { OnboardingRailProvider } from "./onboarding-rail";
 import { StartOverMenuSkeleton } from "./start-over-menu";
 import { StepLoading } from "./steps/step-parts";
 
-const EXAMPLE_ROWS = 5;
+const LESSON_ROWS = 3;
 
 const ROW_WIDTHS = ["w-3/5", "w-4/5", "w-1/2", "w-2/3", "w-3/4"];
 
@@ -78,7 +78,7 @@ export function StartEntrySkeleton() {
 
           <div className="flex flex-col gap-1">
             <Skeleton className="h-3 w-20" />
-            <RowsSkeleton rows={EXAMPLE_ROWS} />
+            <RowsSkeleton rows={LESSON_ROWS} twoLines />
           </div>
         </OnboardingColumn>
       </OnboardingFrame>

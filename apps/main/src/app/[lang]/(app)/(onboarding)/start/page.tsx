@@ -1,5 +1,6 @@
 import { LoginBarLink } from "@/components/login-bar-link";
 import { redirect } from "@/i18n/navigation";
+import { listPageSampleLessons } from "@/lib/goals/sample-lessons";
 import { GOAL_PARAM, PLAN_PARAM } from "@/lib/public/public-hrefs";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
@@ -62,8 +63,13 @@ async function StartContent({ searchParams }: PageProps<"/[lang]/start">) {
 
   const restore = ![PLAN_PARAM, GOAL_PARAM, START_AGAIN_PARAM].some((key) => query[key]);
 
-  const { allowance, canAttach, draft, goalLimit, hasSession, needsAccount, unsent } =
-    await loadStartView(readParam(query[DRAFT_PARAM]), restore);
+  const [
+    { allowance, canAttach, draft, goalLimit, hasSession, needsAccount, unsent },
+    sampleLessons,
+  ] = await Promise.all([
+    loadStartView(readParam(query[DRAFT_PARAM]), restore),
+    listPageSampleLessons(),
+  ]);
 
   const confirmation = await reviewCard(draft, readParam(query.review));
 
@@ -95,6 +101,7 @@ async function StartContent({ searchParams }: PageProps<"/[lang]/start">) {
         needsAccount={needsAccount}
         unsent={draft && unsent?.sources.length ? null : unsent}
         planId={plan && isUuid(plan) ? plan : null}
+        sampleLessons={sampleLessons}
       />
     </OnboardingPage>
   );

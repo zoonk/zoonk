@@ -1,0 +1,253 @@
+"use client";
+
+import { BusyIcon, Button } from "@zoonk/ui/components/button";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerPopup,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@zoonk/ui/components/drawer";
+import { RowChevron } from "@zoonk/ui/components/row-chevron";
+import { cn } from "@zoonk/ui/lib/utils";
+import { BookOpenIcon, CircleAlertIcon, PlayIcon, WifiOffIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { type ReactNode } from "react";
+import { ProgressRing } from "../_components/progress-ring";
+import { SheetHeader } from "../_components/sheet-header";
+import { SURFACE_CLASS } from "../_components/surface";
+import { useFormatDuration } from "../_utils/time-format";
+import { type GenerationFailure } from "../generation/generation-run";
+import { useReportFailure } from "../generation/use-report-failure";
+import { LearnLink } from "../learn-link";
+import { useTryLessonWords } from "../sample-lessons/sample-lessons";
+
+const LINE_CLASS = "flex w-full min-w-0 items-center gap-3 p-3 text-left";
+
+const PRESS_CLASS =
+  "hover:bg-muted/60 focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px] focus-visible:ring-inset";
+
+const MARK_CLASS = "flex size-10 shrink-0 items-center justify-center rounded-full [&_svg]:size-4";
+
+const SECONDS_PER_MINUTE = 60;
+
+/** Past this the estimate is nearly spent, and a minute more would be a promise. */
+const LAST_SECONDS = 15;
+
+/** What's left of a wait that usually takes `seconds`; null once the estimate runs out. */
+export function getMinutesLeft({ seconds, value }: { seconds: number; value: number }) {
+  const left = seconds * (1 - value / 100);
+  return left < LAST_SECONDS ? null : Math.ceil(left / SECONDS_PER_MINUTE);
+}
+
+/** One surface over a wait: what's being made, and `children`, a row about what to do meanwhile. */
+export function WaitPanel({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div
+      className={cn(SURFACE_CLASS, "flex flex-col overflow-clip", className)}
+      data-slot="wait-strip"
+    >
+      {children}
+    </div>
+  );
+}
+
+/** What's being made, how far along it is and about how long is left; a tap shows its steps. */
+export function WaitStrip({
+  children,
+  label,
+  minutes,
+  steps,
+  value,
+}: {
+  children?: ReactNode;
+  label: string;
+  minutes: number | null;
+  steps: ReactNode;
+  /** From 0 to 100. */
+  value: number;
+}) {
+  const t = useExtracted();
+  const formatDuration = useFormatDuration();
+
+  return (
+    <WaitPanel>
+      <Drawer>
+        <DrawerTrigger className={cn(LINE_CLASS, PRESS_CLASS)}>
+          <ProgressRing className="text-success-text size-10" share={value / 100}>
+            <BookOpenIcon aria-hidden="true" className="size-4" />
+          </ProgressRing>
+          <span className="min-w-0 flex-1 text-sm font-medium wrap-break-word">{label}</span>
+          {minutes !== null && (
+            <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
+              {t({
+                description: "How long is left of a short wait, such as about 2 min.",
+                message: "about {time}",
+                values: { time: formatDuration(minutes) },
+              })}
+            </span>
+          )}
+        </DrawerTrigger>
+
+        <DrawerPopup>
+          <SheetHeader>
+            <DrawerTitle>{label}</DrawerTitle>
+          </SheetHeader>
+          <DrawerContent className="pt-4">{steps}</DrawerContent>
+        </DrawerPopup>
+      </Drawer>
+      {children}
+    </WaitPanel>
+  );
+}
+
+/** Never a check, which means done: what's ready is something to play. */
+export function ReadyMark({ arrives = false }: { arrives?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        MARK_CLASS,
+        "bg-background text-success-text ring-success ring-2 ring-inset",
+        arrives && "animate-settle",
+      )}
+    >
+      <BusyIcon className="size-4">
+        <PlayIcon className="size-full" />
+      </BusyIcon>
+    </span>
+  );
+}
+
+/**
+ * Something ready where the strip said it was on its way: lesson 1 by its own title, the plan or a
+ * test. `arrives` lands its mark, once, for what became ready while the learner was here.
+ */
+export function ReadyStrip({
+  arrives = false,
+  children,
+  facts,
+  href,
+  title,
+}: {
+  arrives?: boolean;
+  children?: ReactNode;
+  facts?: ReactNode;
+  /** Opens it, on a strip that is a way in itself; without one the bar has the only way in. */
+  href?: string;
+  title: string;
+}) {
+  const className = cn(LINE_CLASS, "bg-success/10");
+
+  const face = (
+    <>
+      <ReadyMark arrives={arrives} />
+      <span className="flex min-w-0 flex-1 flex-col gap-px">
+        <span className="text-sm font-medium wrap-break-word">{title}</span>
+        {facts}
+      </span>
+    </>
+  );
+
+  return (
+    <WaitPanel>
+      {href ? (
+        <LearnLink
+          className={cn(className, PRESS_CLASS, "hover:bg-success/15 relative")}
+          href={href}
+          lessonWritten
+        >
+          {face}
+        </LearnLink>
+      ) : (
+        <div className={className}>{face}</div>
+      )}
+      {children}
+    </WaitPanel>
+  );
+}
+
+export function LessonOneFacts({ minutes }: { minutes: number }) {
+  const t = useExtracted();
+  const formatDuration = useFormatDuration();
+
+  return (
+    <span className="text-muted-foreground font-mono text-xs tabular-nums">
+      {t({
+        description: "Under the title of the first lesson of the learner's plan.",
+        message: "Lesson 1 · {time}",
+        values: { time: formatDuration(minutes) },
+      })}
+    </span>
+  );
+}
+
+/** The work stopped: the strip says so in its place, beside the way to go on. */
+export function StoppedStrip({
+  children,
+  failure,
+  retry,
+}: {
+  children?: ReactNode;
+  failure: GenerationFailure;
+  retry?: () => void;
+}) {
+  const t = useExtracted();
+  useReportFailure(failure);
+  const lost = failure === "connection";
+  const Icon = lost ? WifiOffIcon : CircleAlertIcon;
+
+  return (
+    <WaitPanel>
+      <div className={LINE_CLASS} role="alert">
+        <span
+          aria-hidden="true"
+          className={cn(
+            MARK_CLASS,
+            "bg-warning/12 text-warning-text ring-warning ring-2 ring-inset",
+          )}
+        >
+          <Icon />
+        </span>
+        <span className="min-w-0 flex-1 text-sm font-medium wrap-break-word">
+          {lost
+            ? t("Connection lost")
+            : t({
+                description:
+                  "The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows.",
+                message: "Something went wrong on our side",
+              })}
+        </span>
+        {retry && (
+          <Button onClick={retry} size="sm" variant="outline">
+            {lost ? t("Reconnect") : t("Try again")}
+          </Button>
+        )}
+      </div>
+      {children}
+    </WaitPanel>
+  );
+}
+
+/** Under the strip on a question: the lessons to play meanwhile, one tap away. */
+export function TryLessonRow({ onOpen }: { onOpen: () => void }) {
+  const words = useTryLessonWords();
+
+  return (
+    <button
+      className={cn(
+        "min-h-control flex w-full items-center gap-3 border-t px-3 text-sm",
+        PRESS_CLASS,
+      )}
+      data-slot="try-lesson"
+      onClick={onOpen}
+      type="button"
+    >
+      <span className="flex w-10 shrink-0 justify-center">
+        <PlayIcon aria-hidden="true" className="size-4" />
+      </span>
+      <span className="min-w-0 flex-1 text-left wrap-break-word">{words}</span>
+      <RowChevron />
+    </button>
+  );
+}

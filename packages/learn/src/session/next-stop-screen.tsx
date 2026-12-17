@@ -1,6 +1,5 @@
 "use client";
 
-import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
@@ -15,7 +14,6 @@ import { QuestionSkeleton, TaskBody } from "../_components/task-layout";
 import { type FollowedRunProps } from "../generation/generation-follower";
 import { type LessonKind } from "../generation/generation-kinds";
 import { type TaskFrameAside } from "../shell/task-frame";
-import { WaitScreen } from "../wait/wait-screen";
 import { NextStopActionBar, useNextStopStart } from "./next-stop-bar";
 import { type StopWritingKind } from "./next-stop-steps";
 import { NotWritten, Waiting } from "./next-stop-wait";
@@ -75,7 +73,6 @@ export type NextStopFacts = {
   notWritten: LessonNotWritten | null;
   /** The story this screen ends, for its dots and the way back to its earned screens. */
   story?: StoryEnd | null;
-  warmUp?: WarmUpDeck | null;
   writing?: NextStopWriting | null;
 };
 
@@ -162,7 +159,6 @@ export function NextStopScreen({
   notWritten,
   stop,
   story = null,
-  warmUp = null,
   writing = null,
 }: NextStopFacts & {
   actions: {
@@ -184,7 +180,6 @@ export function NextStopScreen({
     lesson,
     notWritten,
     stop,
-    warmUp,
   });
 
   const { failed, isReady, limit, readiness, refused } = shown;
@@ -207,63 +202,59 @@ export function NextStopScreen({
   const opening = openingBody(stop.kind, starting.busy && isReady);
 
   return (
-    <WaitScreen deck={shown.deck} goalId={goalId} hold={shown.hold} surface="lessonWait">
-      <StoryFrame
-        aside={aside}
-        bar={
-          <NextStopActionBar
-            alternative={alternative}
-            limit={limit}
-            notWritten={refused}
-            start={starting}
-            started={stop.started}
-            state={barState}
-            story={story}
-            written={shown.written}
-          />
-        }
-        dots={story?.dots ?? null}
-        exitHref={exitHref}
-        headerEnd={menu}
-        hosted={hosted}
-      >
-        {opening ?? (
-          <CelebrationScope play={arrives}>
-            <Stage align="start" data-slot="next-stop">
-              <StageObject>
-                <StopsLine {...line} arrives={arrives} label={label} state={shown.state} />
-              </StageObject>
+    <StoryFrame
+      aside={aside}
+      bar={
+        <NextStopActionBar
+          alternative={alternative}
+          limit={limit}
+          start={starting}
+          started={stop.started}
+          state={barState}
+          story={story}
+          written={shown.written}
+        />
+      }
+      dots={story?.dots ?? null}
+      exitHref={exitHref}
+      headerEnd={menu}
+      hosted={hosted}
+    >
+      {opening ?? (
+        <CelebrationScope play={arrives}>
+          <Stage align="start" data-slot="next-stop">
+            <StageObject>
+              <StopsLine {...line} arrives={arrives} label={label} state={shown.state} />
+            </StageObject>
 
-              {limit ? (
-                <LockedWords alternative={alternative} limit={limit} start={starting} stop={stop} />
-              ) : (
-                <StopWords
-                  extra={extra}
-                  failed={failed}
-                  isReady={isReady}
-                  stop={stop}
-                  written={shown.written}
-                >
-                  {!isReady && refused && <NotWritten reason={refused} start={stop.start} />}
+            {limit ? (
+              <LockedWords alternative={alternative} limit={limit} start={starting} stop={stop} />
+            ) : (
+              <StopWords
+                extra={extra}
+                failed={failed}
+                isReady={isReady}
+                stop={stop}
+                written={shown.written}
+              >
+                {!isReady && refused && <NotWritten reason={refused} start={stop.start} />}
 
-                  {shown.showsWait && (
-                    <Waiting
-                      barHasMainAction={alternative !== null}
-                      failed={false}
-                      generationId={readiness.generationId}
-                      lesson={shown.shown}
-                      onInterrupted={readiness.check}
-                      start={stop.start}
-                      {...getFollowed({ lessonKind, readiness, refresh: actions.refresh, writing })}
-                    />
-                  )}
-                  {stop.defer && <MoveButton move={move} disabled={starting.busy} />}
-                </StopWords>
-              )}
-            </Stage>
-          </CelebrationScope>
-        )}
-      </StoryFrame>
-    </WaitScreen>
+                {shown.showsWait && (
+                  <Waiting
+                    barHasMainAction={alternative !== null}
+                    failed={false}
+                    generationId={readiness.generationId}
+                    onInterrupted={readiness.check}
+                    start={stop.start}
+                    {...getFollowed({ lessonKind, readiness, refresh: actions.refresh, writing })}
+                  />
+                )}
+                {stop.defer && <MoveButton move={move} disabled={starting.busy} />}
+              </StopWords>
+            )}
+          </Stage>
+        </CelebrationScope>
+      )}
+    </StoryFrame>
   );
 }

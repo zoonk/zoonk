@@ -11,7 +11,6 @@ import { getLanguageProgressView } from "@zoonk/core/view-models/language/get-la
 import { getLanguageAlphabet } from "@zoonk/core/view-models/language/get-language-units-view";
 import { getPlanCertificates } from "@zoonk/core/view-models/map/get-field-map-view";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
-import { hasOnboardingQuestions } from "@zoonk/core/view-models/onboarding/onboarding-steps";
 import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
 import { getPathStanding } from "@zoonk/core/view-models/progress/get-progress-view";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
@@ -131,9 +130,7 @@ function getPlanGoal({
 }
 
 /** Kept with the page's prefetch, so the tab opens on the right screen; goal and profile writes expire it. */
-async function loadPlanlessStage(
-  goalId: string,
-): Promise<"building" | "setup" | "test" | "result" | null> {
+async function loadPlanlessStage(goalId: string): Promise<"building" | "test" | "result" | null> {
   "use cache: private";
 
   const session = await getSession();
@@ -145,17 +142,16 @@ async function loadPlanlessStage(
   cacheTag(getGoalsCacheTag(session.user.id), getLearningProfileCacheTag(session.user.id));
 
   const onboarding = await getPathOnboarding({ goalId });
-  const steps = onboarding.status === "ready" ? onboarding.onboarding.steps : [];
 
   if (
     onboarding.status === "ready" &&
-    steps[0] === "placement" &&
+    onboarding.onboarding.steps[0] === "placement" &&
     onboarding.onboarding.placement?.mode === "resume"
   ) {
     return onboarding.onboarding.placement.resultReady ? "result" : "test";
   }
 
-  return hasOnboardingQuestions(steps) ? "setup" : "building";
+  return "building";
 }
 
 async function JourneyWithoutPlan({

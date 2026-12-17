@@ -4,6 +4,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { PageSectionTitle } from "../../_components/page";
+import { SampleLessons } from "../../sample-lessons/sample-lessons";
 import { FreeStartNote } from "../free-start-note";
 import { type GoalError } from "../goal-errors";
 import {
@@ -15,7 +16,6 @@ import {
 import { useOnboardingHost } from "../onboarding-host";
 import { GoalBox, type GoalPasteHandler } from "./goal-box";
 import { GoalEntrySubmit } from "./goal-entry-submit";
-import { GoalExamples } from "./goal-examples";
 import { type useGoalFieldAction } from "./goal-field";
 import { GoalErrorAlert } from "./goal-outcomes";
 
@@ -38,7 +38,6 @@ export function GoalEntry({
   goal,
   hasAccount,
   material,
-  onPick,
   sending = false,
   signUpHref,
 }: {
@@ -48,8 +47,6 @@ export function GoalEntry({
   goal: ReturnType<typeof useGoalFieldAction>;
   hasAccount: boolean;
   material?: GoalEntryMaterial;
-  /** An example picked: written in the box and sent. */
-  onPick: (example: string) => void;
   /** Sent, and waiting for material still being added before it goes. */
   sending?: boolean;
   signUpHref: string;
@@ -102,13 +99,7 @@ export function GoalEntry({
 
       <GoalErrorAlert error={error} signUpHref={signUpHref} />
 
-      {!hasMaterial && (
-        <GoalExamples
-          className={cn(section && "min-[72rem]:hidden")}
-          disabled={sending}
-          onPick={onPick}
-        />
-      )}
+      {!hasMaterial && <SampleLessons />}
     </OnboardingColumn>
   );
 }

@@ -10,8 +10,8 @@ export function OnboardingHowItWorks({ hasAccount }: { hasAccount: boolean }) {
 
   const steps = [
     t("Say what you want to achieve"),
-    t("Answer a few questions"),
-    t("Get your plan and your first lesson"),
+    t("Play your first lesson"),
+    t("Follow your plan, a few lessons at a time"),
   ];
 
   return (

@@ -4,10 +4,8 @@ import { type GoalAudience } from "@zoonk/core/goals/audience-contract";
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
-import { useAppLocale } from "../_utils/locale";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { type GenerationRun } from "../generation/generation-run";
-import { ClaimedDeckProvider, usePreloadedDeck } from "../wait/wait-deck";
+import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
 import { findGivenAnswer } from "./_utils/answered-step";
 import { getExamTarget } from "./_utils/onboarding-view-reads";
 import {
@@ -20,7 +18,6 @@ import {
   startRole,
   startTarget,
 } from "./_utils/question-starts";
-import { getGoalSubject } from "./goal-subject";
 import {
   type InitialTest,
   type OnboardingActions,
@@ -47,7 +44,6 @@ import {
 import { ReasonStep } from "./steps/reason-step";
 import { RoleStep } from "./steps/role-step";
 import { SubjectsLevelStep } from "./steps/subjects-level-step";
-import { getFirstLesson } from "./steps/wait-run";
 
 const QUESTION_STEPS = [
   "contentCountry",
@@ -175,23 +171,24 @@ function QuestionStepScreen({
   }
 }
 
-/** The goal's deck as this read reports it reaches every wait the screen opens. */
 export function OnboardingStepScreen(props: Parameters<typeof StepScreen>[0]) {
   return (
-    <ClaimedDeckProvider warmUp={props.view.warmUp}>
+    <>
       <OnboardingScreenTop key={props.step} />
       <StepScreen {...props} />
-    </ClaimedDeckProvider>
+    </>
   );
 }
 
 function StepScreen({
   actions,
+  firstLesson,
   followUp,
   given,
   initialTest,
   onAnswer,
   onPlacementDone,
+  onTailor,
   openStop,
   pending,
   plan,
@@ -199,15 +196,19 @@ function StepScreen({
   routes,
   run,
   step,
+  subject,
+  tailor,
   toToday,
   view,
 }: {
   actions: OnboardingActions;
+  firstLesson: GenerationFirstLesson | null;
   followUp: FollowUpPage;
   given: readonly OnboardingAnswer[];
   initialTest: InitialTest | null;
   onAnswer: (input: OnboardingAnswer) => Promise<boolean>;
   onPlacementDone: (attemptId?: string) => Promise<boolean>;
+  onTailor?: () => void;
   openStop: OpenStop;
   pending: boolean;
   plan: {
@@ -219,25 +220,12 @@ function StepScreen({
   routes: OnboardingRoutes;
   run: GenerationRun | null;
   step: PathOnboardingStep;
+  subject: string;
+  tailor: boolean;
   toToday: () => void;
   view: PathOnboardingView;
 }) {
-  const subject = getGoalSubject(view.goal, useAppLocale());
   const props = { onAnswer, pending };
-
-  usePreloadedDeck({ readDeck: actions.readWarmUp, warmUpId: run?.warmUpId });
-
-  const wait = {
-    firstLesson: getFirstLesson({
-      read: view.firstLesson,
-      readGenerationId: view.generationId,
-      run,
-    }),
-    lessonHref: routes.lesson,
-    library: view.libraryCourse
-      ? { course: view.libraryCourse, href: routes.course(view.libraryCourse) }
-      : null,
-  };
 
   if (isQuestionStep(step)) {
     return (
@@ -289,15 +277,17 @@ function StepScreen({
 
       return (
         <PlanReveal
-          {...wait}
           actions={actions}
-          buddy={plan.buddy}
           builtAudience={audience?.built}
-          goalId={view.goal.id}
-          goalName={view.goal.displayName}
+          firstLesson={firstLesson}
+          goal={view.goal}
           initialPlan={plan.initialPlan}
+          lessonHref={routes.lesson}
+          onTailor={onTailor}
           openStop={openStop}
           run={run}
+          subject={subject}
+          tailor={tailor}
           toToday={toToday}
         />
       );

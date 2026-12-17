@@ -10,6 +10,8 @@ import { received } from "../../_components/help-limit-notice";
 import { type GoalError, useGoalLimitWords } from "../goal-errors";
 import { type CreateGoalsOutcome, needsAccountFor } from "../onboarding-actions";
 
+type CreatedGoals = Extract<CreateGoalsOutcome, { status: "created" }>;
+
 function useCreateError() {
   const t = useExtracted();
   const limitWords = useGoalLimitWords();
@@ -44,7 +46,7 @@ export function useGoalCreation() {
     onLimit,
     run,
   }: {
-    onCreated: (goalId: string, goalIds?: string[]) => void;
+    onCreated: (created: CreatedGoals) => void;
     onLimit?: () => void;
     run: () => Promise<CreateGoalsOutcome>;
   }) => {
@@ -58,7 +60,7 @@ export function useGoalCreation() {
       const outcome: CreateGoalsOutcome = data ?? { status: "failed" };
 
       if (outcome.status === "created") {
-        const open = () => onCreated(outcome.goalId, outcome.goalIds);
+        const open = () => onCreated(outcome);
 
         if (shown.current?.()) {
           open();

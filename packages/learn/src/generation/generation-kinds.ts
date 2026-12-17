@@ -268,6 +268,13 @@ export function getGenerationKind(kind: GenerationKind): GenerationKindDefinitio
   return GENERATION_KINDS[kind];
 }
 
+/** How long it usually takes, from its phases' usual durations; a phase not every run has is left out. */
+export function getGenerationSeconds(kind: GenerationKind): number {
+  return getGenerationKind(kind)
+    .phases.filter((phase) => !phase.optional)
+    .reduce((sum, phase) => sum + phase.seconds, 0);
+}
+
 export function getStepMeaning({
   kind,
   status,

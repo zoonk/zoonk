@@ -20,7 +20,6 @@ import {
 import { OnboardingScreenPage, OnboardingSectionPage } from "./onboarding-page";
 import { useOnboardingRail } from "./onboarding-rail";
 import { OnboardingTaskScreen } from "./onboarding-task";
-import { PlanStartNotice, usePlanStartFailure } from "./steps/plan-start-notice";
 import { ignoreRepeatTap } from "./use-step-tap-guard";
 
 export { OnboardingEmbedded, OnboardingPage, OnboardingTask } from "./onboarding-host";
@@ -255,8 +254,7 @@ export function OnboardingActions({ children, ...props }: ActionsProps) {
 /** `OnboardingActions` around a row of the screen's own, such as a question's. */
 export function OnboardingBottomBar({ children, failed = false, note }: ActionsProps) {
   const { bar, failure } = useOnboardingScreen();
-  const planFailure = usePlanStartFailure();
-  const said = failure || failed || note || planFailure;
+  const said = failure || failed || note;
   const Bar = useOnboardingHost()?.kind === "task" ? TaskActionBar : BottomBar;
 
   return (
@@ -269,7 +267,6 @@ export function OnboardingBottomBar({ children, failed = false, note }: ActionsP
             {failure}
             {failed && <ChangeSaveError />}
             {note}
-            {planFailure && <PlanStartNotice run={planFailure} />}
           </div>
         )
       }

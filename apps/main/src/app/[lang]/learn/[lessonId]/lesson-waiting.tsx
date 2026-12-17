@@ -6,38 +6,30 @@ import { type LessonRequest, useLessonWriting } from "@/lib/lessons/use-lesson-w
 import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { trackEvent } from "@zoonk/core/analytics/client";
-import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { type LessonWaitingResult } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { LessonNotWrittenNotice } from "@zoonk/learn/_components/lesson-not-written-notice";
-import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
-import { type LessonKind } from "@zoonk/learn/generation/generation-kinds";
+import { type LessonKind, getGenerationSeconds } from "@zoonk/learn/generation/generation-kinds";
 import {
   type GenerationRun,
   UNNAMED_RUN,
   hasStopped,
   toAwaitedRun,
-  toHeldRun,
 } from "@zoonk/learn/generation/generation-run";
-import { GenerationFailureNotice, GenerationWait } from "@zoonk/learn/generation/generation-wait";
+import { GenerationSteps } from "@zoonk/learn/generation/generation-steps";
+import { GenerationWait, useGenerationProgress } from "@zoonk/learn/generation/generation-wait";
 import { useReportStopped } from "@zoonk/learn/generation/use-report-stopped";
 import { useVisibleWait } from "@zoonk/learn/generation/use-visible-wait";
+import { useSampleLessons } from "@zoonk/learn/sample-lessons/sample-lessons";
 import { type NextStopLesson } from "@zoonk/learn/session/next-stop-screen";
 import { useLessonReadiness } from "@zoonk/learn/session/use-lesson-readiness";
-import { LessonWaitStatus } from "@zoonk/learn/wait/lesson-wait-status";
-import { useReadyHold } from "@zoonk/learn/wait/use-ready-hold";
-import { WaitContent, WaitScreen, WaitSlot, useWaitScreen } from "@zoonk/learn/wait/wait-screen";
+import { WaitLessons } from "@zoonk/learn/wait/wait-lessons";
+import { ReadyStrip, StoppedStrip, WaitStrip, getMinutesLeft } from "@zoonk/learn/wait/wait-strip";
 import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
+import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type ReadyAlternative, ReadyLesson } from "./lesson-ready-alternative";
 import { LessonRouteFrame } from "./lesson-route-frame";
-import {
-  OpenAgain,
-  RetryBar,
-  StartLessonBar,
-  WaitNote,
-  type WaitState,
-  useWaitWords,
-} from "./lesson-wait-note";
+import { OpenAgain, RetryBar, StartLessonBar, WaitNote, type WaitState } from "./lesson-wait-note";
 import { useOpenWhenReady } from "./use-open-when-ready";
 
 type LessonOutline = { description: string; id: string; title: string };
@@ -46,57 +38,51 @@ type SavedLesson = Extract<LessonWaitingResult, { status: "ready" }>["state"]["s
 
 type LessonFrame = { goalId: string | null; exitHref: string; lesson: LessonOutline };
 
-function WritingProgress({
-  holding,
-  kind,
-  run,
-  since,
-}: {
-  holding: boolean;
-  kind: LessonKind;
-  run: GenerationRun;
-  since: number;
-}) {
-  const words = useWaitWords(kind);
-
-  return (
-    <GenerationWait
-      doneLabel={holding ? words.ready : undefined}
-      kind={kind}
-      run={holding ? toHeldRun(run) : run}
-      since={since}
-    />
-  );
-}
-
-/** Ready and held, the bar starts the lesson; before that it's the quiz's, or the screen's own. */
-function WritingWaitBar({
-  footer,
-  holding,
+/**
+ * The wait for the goal's own first lesson: other lessons to play meanwhile, and Start once it's
+ * written, so nothing opens over the one the learner is about to pick.
+ */
+function FirstLessonWait({
+  frame,
   kind,
   onStart,
+  ready,
+  run,
 }: {
-  footer?: React.ReactNode;
-  holding: boolean;
+  frame: LessonFrame;
   kind: LessonKind;
-  onStart?: () => void;
+  onStart: () => void;
+  ready: boolean;
+  run: GenerationRun;
 }) {
-  const { release, slotShown } = useWaitScreen();
+  const t = useExtracted();
+  const since = useMountTime().getTime();
+  const value = useGenerationProgress({ kind, run, since });
 
-  if (holding) {
-    return <StartLessonBar busy={false} kind={kind} onStart={onStart ?? release} ready />;
-  }
-
-  if (footer || !slotShown) {
-    return footer;
-  }
+  const strip =
+    run.status === "failed" ? (
+      <StoppedStrip failure={run.failure ?? "generation"} retry={run.retry} />
+    ) : (
+      <WaitStrip
+        label={t("Writing lesson 1")}
+        minutes={getMinutesLeft({ seconds: getGenerationSeconds(kind), value })}
+        steps={<GenerationSteps kind={kind} run={run} />}
+        value={value}
+      />
+    );
 
   return (
-    <TaskActionBar>
-      <TaskActions>
-        <WaitSlot />
-      </TaskActions>
-    </TaskActionBar>
+    <LessonRouteFrame
+      {...frame}
+      footer={ready && <StartLessonBar busy={false} kind={kind} onStart={onStart} ready />}
+      lead={
+        <WaitLessons strip={ready ? <ReadyStrip arrives title={frame.lesson.title} /> : strip}>
+          {null}
+        </WaitLessons>
+      }
+    >
+      {null}
+    </LessonRouteFrame>
   );
 }
 
@@ -109,7 +95,6 @@ function WritingWait({
   frame,
   kind,
   readiness,
-  warmUp,
   writing,
 }: {
   alternative: ReadyAlternative | null;
@@ -118,7 +103,6 @@ function WritingWait({
   frame: LessonFrame;
   kind: LessonKind;
   readiness: Readiness;
-  warmUp: WarmUpDeck | null;
   writing: ReturnType<typeof useLessonWriting>;
 }) {
   const since = useMountTime().getTime();
@@ -138,77 +122,50 @@ function WritingWait({
       ? { failure: "generation", retry: writing.retry, status: "failed", steps: {} }
       : toAwaitedRun(readiness.generationId || readiness.written ? followed : UNNAMED_RUN);
 
+  const offersLessons = useSampleLessons().length > 0;
+  const [started, setStarted] = useState(false);
   // A run's own "done" is a claim (an old run replays to its end): only the lesson's read opens it.
-  const hold = useReadyHold(readiness.written);
-  const opening = useOpenWhenReady(hold.status === "go");
-  const holding = hold.status === "hold" || opening.stuck;
-  const progress = <WritingProgress holding={holding} kind={kind} run={run} since={since} />;
+  const opening = useOpenWhenReady(readiness.written && (!offersLessons || started));
 
   useVisibleWait({
     contentKind: "lesson",
+    enabled: !readiness.written,
     goalId: frame.goalId,
     surface: "lessonWait",
     track: trackEvent,
   });
 
-  const state = waitState({ asked, holding, run });
-
-  if (state === "stopped") {
+  if (offersLessons && asked) {
     return (
-      <LessonRouteFrame
-        {...frame}
-        footer={<RetryBar onRetry={run.retry} />}
-        lead={<WaitNote kind={kind} state="stopped" />}
-      >
-        {alternative && <ReadyLesson alternative={alternative} />}
-      </LessonRouteFrame>
+      <FirstLessonWait
+        frame={frame}
+        kind={kind}
+        onStart={opening.stuck ? opening.retry : () => setStarted(true)}
+        ready={readiness.written}
+        run={run}
+      />
     );
   }
 
-  return (
-    <WaitScreen deck={warmUp} goalId={frame.goalId} hold={hold} surface="lessonWait">
-      <LessonRouteFrame
-        {...frame}
-        footer={
-          <WritingWaitBar
-            footer={footer}
-            holding={holding}
-            kind={kind}
-            onStart={opening.stuck ? opening.retry : undefined}
-          />
-        }
-        lead={<WaitNote kind={kind} state={state} />}
-      >
-        <WaitContent
-          progress={progress}
-          status={
-            run.status === "failed" ? (
-              <GenerationFailureNotice failure={run.failure ?? "generation"} retry={run.retry} />
-            ) : (
-              <LessonWaitStatus holding={holding} kind={kind} run={run} since={since} titled />
-            )
-          }
-        />
+  if (opening.stuck) {
+    return <OpenAgain frame={frame} kind={kind} onStart={opening.retry} />;
+  }
 
-        {!holding && alternative && <ReadyLesson alternative={alternative} />}
-      </LessonRouteFrame>
-    </WaitScreen>
+  const state = waitState({ asked, run });
+
+  return (
+    <LessonRouteFrame
+      {...frame}
+      footer={state === "stopped" ? <RetryBar onRetry={run.retry} /> : footer}
+      lead={<WaitNote kind={kind} state={state} />}
+    >
+      {state !== "stopped" && <GenerationWait kind={kind} run={run} since={since} />}
+      {alternative && <ReadyLesson alternative={alternative} />}
+    </LessonRouteFrame>
   );
 }
 
-function waitState({
-  asked,
-  holding,
-  run,
-}: {
-  asked: boolean;
-  holding: boolean;
-  run: GenerationRun;
-}): WaitState {
-  if (holding) {
-    return "ready";
-  }
-
+function waitState({ asked, run }: { asked: boolean; run: GenerationRun }): WaitState {
   if (hasStopped(run)) {
     return "stopped";
   }
@@ -247,7 +204,6 @@ export function LessonWaiting({
   kind,
   lesson,
   saved,
-  warmUp,
 }: {
   goalId: string | null;
   alternative: ReadyAlternative | null;
@@ -256,7 +212,6 @@ export function LessonWaiting({
   kind: LessonKind;
   lesson: LessonOutline;
   saved: SavedLesson;
-  warmUp: WarmUpDeck | null;
 }) {
   const router = useRouter();
   const writing = useLessonWriting({ initialRequest, lessonId: lesson.id });
@@ -304,7 +259,6 @@ export function LessonWaiting({
         asked={!showsStart}
         kind={kind}
         readiness={readiness}
-        warmUp={warmUp}
         writing={writing}
       />
     );

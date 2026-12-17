@@ -8,13 +8,13 @@ import { type GuestMaterialBound } from "@zoonk/core/library/sources/guest-mater
 import { type MaterialQuestionAnswer } from "@zoonk/core/library/sources/material-question-contract";
 import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contract";
 import { type LessonVisual } from "@zoonk/core/library/steps/contract/step-contract";
-import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { type GoalNext } from "@zoonk/core/sets/set-contract";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import {
   type OnboardingAnswerInput,
   type OnboardingDraftView,
+  type OnboardingFirstLesson,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import { type FocusTestActions } from "../focus-test/focus-test-actions";
@@ -79,8 +79,8 @@ export type GoalLimit = {
 
 export type CreateGoalsOutcome =
   | {
-      /** Null when nothing started: the start failed, or the goal was already the learner's. */
-      generationId: string | null;
+      /** Lesson 1 as just saved; null while it has to be written. */
+      firstLesson?: OnboardingFirstLesson | null;
       goalId: string;
       goalIds?: string[];
       status: "created";
@@ -198,7 +198,12 @@ export type PlanOutcome = (RevealedPlan & { status: "ready" }) | { status: "fail
 
 export type OnboardingActions = {
   readFirstLesson: (goalId: string) => Promise<PathOnboardingView["firstLesson"]>;
-  answer: (input: { goalId: string; input: OnboardingAnswer }) => Promise<AnswerOutcome>;
+  /** `tailor` goes on with every question left, also once lesson 1 was started. */
+  answer: (input: {
+    goalId: string;
+    input: OnboardingAnswer;
+    tailor: boolean;
+  }) => Promise<AnswerOutcome>;
   attach: GoalAttachActions;
   createGoals: (input: PathGoalCreateInput) => Promise<CreateGoalsOutcome>;
   /** `fromScratch`: the learner starts with a first lesson instead of a test. */
@@ -213,8 +218,6 @@ export type OnboardingActions = {
     question: string;
     sourceIds: string[];
   }) => Promise<MaterialQuestionOutcome>;
-  /** Null when the deck can't be shown. */
-  readWarmUp: (warmUpId: string) => Promise<WarmUpDeck | null>;
   /** Ends onboarding: until it's saved, Today and resume bring the learner back to the reveal. */
   markPlanRevealed: (goalId: string) => Promise<boolean>;
   startOver: (goalIds: string[]) => Promise<void>;
@@ -224,7 +227,6 @@ export type OnboardingActions = {
 };
 
 export type OnboardingRoutes = {
-  course: (course: { brandSlug: string; courseSlug: string }) => string;
   focusTest: (goalId: string) => string;
   lesson: (lessonId: string) => string;
   signUp: string;
@@ -237,6 +239,13 @@ export type OpenStop = (input: {
   setId: string;
   stopKey: string;
 }) => Promise<boolean>;
+
+/** The card the learner confirmed, which Back returns to. */
+export type ConfirmedCard = { draft: OnboardingDraftView; goalIds: string[] };
+
+export type GoalOpens =
+  | { kind: "lesson" | "sample"; lessonId: string }
+  | { kind: "tailor" | "wait" };
 
 export type OnboardingNavigation = {
   /**
@@ -253,6 +262,9 @@ export type OnboardingNavigation = {
   showDraft: (draftId: string | null) => void;
   toExplanation: (goalId: string) => void;
   toStart: () => void;
-  toSteps: (goalId: string, card?: { draft: OnboardingDraftView; goalIds: string[] }) => void;
+  /** Opens the goal just made: its lesson 1, a lesson to try meanwhile, or its setup. */
+  toGoal: (goalId: string, opens: GoalOpens, card?: ConfirmedCard) => void;
+  /** Opens every setup question still left. */
+  toTailor: (goalId: string) => void;
   toToday: () => void;
 };

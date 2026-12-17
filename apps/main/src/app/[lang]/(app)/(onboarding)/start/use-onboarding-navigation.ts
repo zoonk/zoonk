@@ -1,6 +1,7 @@
 "use client";
 
 import { getPathname, useRouter } from "@/i18n/navigation";
+import { getGoalOpensHref, getTailorHref } from "@/lib/goals/goal-opens-href";
 import { GOAL_PARAM, PLAN_PARAM } from "@/lib/public/public-hrefs";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type OnboardingNavigation } from "@zoonk/learn/onboarding/onboarding-actions";
@@ -39,10 +40,12 @@ export function useOnboardingNavigation(): OnboardingNavigation {
     replaceSteps,
     showDraft: replaceDraftParam,
     toExplanation: (goalId) => router.push(`/explain/${goalId}`),
-    toStart: () => router.push(`/start?${START_AGAIN_PARAM}=${Date.now()}`),
-    toSteps: (goalId, card) => {
+    toGoal: (goalId, opens, card) => {
+      const href = getGoalOpensHref({ goalId, opens });
+
       if (!card) {
-        replaceSteps(goalId);
+        router.replace(href);
+        router.refresh();
         return;
       }
 
@@ -60,9 +63,11 @@ export function useOnboardingNavigation(): OnboardingNavigation {
       }
 
       globalThis.history.replaceState(null, "", url);
-      router.push(`/start/${goalId}`);
+      router.push(href);
       router.refresh();
     },
+    toStart: () => router.push(`/start?${START_AGAIN_PARAM}=${Date.now()}`),
+    toTailor: (goalId) => router.push(getTailorHref(goalId)),
     toToday: () => router.push("/today"),
   };
 }

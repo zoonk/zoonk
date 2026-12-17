@@ -36,6 +36,7 @@ const DEMO_TODAY_ACTIONS: TodayActions = {
   mistakesHref: "#",
   open: () => ({ href: "#" }),
   prepare: nothing,
+  profileQuestionHref: () => "#",
   readLesson: () => Promise.resolve(null),
   refresh: () => null,
   reread: () => null,

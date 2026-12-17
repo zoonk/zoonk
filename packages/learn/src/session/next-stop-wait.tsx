@@ -1,6 +1,5 @@
 "use client";
 
-import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { useState } from "react";
 import {
   type LessonNotWritten,
@@ -14,7 +13,7 @@ import { useReportStopped } from "../generation/use-report-stopped";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { MockWritingProgress } from "../mock/mock-preparing";
-import { WaitContent } from "../wait/wait-screen";
+import { SampleLessons } from "../sample-lessons/sample-lessons";
 import { type NextStopLesson } from "./next-stop-screen";
 import { type StopWritingKind, WritingSteps } from "./next-stop-steps";
 
@@ -24,24 +23,12 @@ function ReportStopped(props: { onStopped: () => void; run: GenerationRun }) {
   return null;
 }
 
-/** A written lesson's page no longer names its run, so its held wait keeps the one it followed. */
-function useHeldRunId({ generationId, held }: { generationId: string | null; held: boolean }) {
-  const [followed, setFollowed] = useState(generationId);
-
-  if (!held && followed !== generationId) {
-    setFollowed(generationId);
-  }
-
-  return held ? followed : generationId;
-}
-
-/** The stop's writing as Up next shows it: its steps on one line, over the wait's quiz when it has one. */
+/** The stop's writing as Up next shows it: its steps on one line, over the lessons to try when the host offers them. */
 export function Waiting({
   barHasMainAction,
   failed,
   generationId,
   kind,
-  lesson,
   onInterrupted,
   onReady,
   onRunStopped,
@@ -52,26 +39,20 @@ export function Waiting({
   failed: boolean;
   generationId: string | null;
   kind: LessonKind | StopWritingKind;
-  lesson: NextStopLesson;
   onInterrupted: () => void;
   onReady: () => void;
   onRunStopped: () => void;
   readRun?: FollowedRunProps["readGenerationId"];
   start: () => Promise<boolean>;
 }) {
-  const held = lesson === "ready";
-  const runId = useHeldRunId({ generationId, held });
-
   if (failed) {
-    const failure = (
+    return (
       <GenerationFailureNotice
         barHasMainAction={barHasMainAction}
         failure="generation"
         retry={() => void start()}
       />
     );
-
-    return <WaitContent progress={failure} status={failure} />;
   }
 
   const content = (run: GenerationRun) => {
@@ -90,25 +71,26 @@ export function Waiting({
     } else if (kind === "mockPaper") {
       line = <MockWritingProgress run={shown} />;
     } else {
-      line = <WritingSteps held={held} kind={kind} run={shown} />;
+      line = <WritingSteps kind={kind} run={shown} />;
     }
 
     return (
       <>
         <ReportStopped onStopped={onRunStopped} run={run} />
-        <WaitContent progress={line} status={line} />
+        {line}
+        <SampleLessons />
       </>
     );
   };
 
-  if (!runId && !readRun) {
+  if (!generationId && !readRun) {
     return content(UNNAMED_RUN);
   }
 
   return (
     <FollowedRun
-      generationId={runId}
-      key={runId}
+      generationId={generationId}
+      key={generationId}
       kind={kind}
       onInterrupted={onInterrupted}
       onReady={onReady}
@@ -158,18 +140,4 @@ export function useWrittenWhileWaiting({
   }
 
   return ready && waitedFor === stopId;
-}
-
-/**
- * The page reads the goal's first lesson's deck only while it waits, so the screen keeps it: a
- * learner who guessed finishes the card after the lesson is written, as on every wait.
- */
-export function useKeptDeck(deck: WarmUpDeck | null): WarmUpDeck | null {
-  const [kept, setKept] = useState(deck);
-
-  if (deck && deck.id !== kept?.id) {
-    setKept(deck);
-  }
-
-  return kept;
 }

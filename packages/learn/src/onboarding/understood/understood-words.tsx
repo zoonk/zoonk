@@ -14,12 +14,15 @@ export function UnderstoodWords({
   onCancel,
   onRewrite,
   rewriting,
+  submitVariant,
   words,
 }: {
   disabled: boolean;
   onCancel: () => void;
   onRewrite: (words: string) => void;
   rewriting: boolean;
+  /** Filled, unless the screen's bar holds a filled button meanwhile. */
+  submitVariant: "default" | "outline";
   words: string;
 }) {
   const t = useExtracted();
@@ -96,7 +99,13 @@ export function UnderstoodWords({
       </p>
 
       <div className="flex flex-wrap gap-2">
-        <Button disabled={!trimmed || disabled} focusableWhenDisabled size="lg" type="submit">
+        <Button
+          disabled={!trimmed || disabled}
+          focusableWhenDisabled
+          size="lg"
+          type="submit"
+          variant={submitVariant}
+        >
           {t("Read it again")}
         </Button>
         <Button onClick={onCancel} size="lg" type="button" variant="ghost">

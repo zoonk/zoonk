@@ -2961,6 +2961,7 @@ msgctxt "tFFMkF"
 msgid "Pause"
 msgstr "Pausieren"
 
+#. [play-audio] Button that plays a recording.
 #: src/components/prompt-audio-button.tsx
 msgctxt "J3ca41"
 msgid "Play"

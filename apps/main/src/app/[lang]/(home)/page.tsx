@@ -1,10 +1,9 @@
 import { UsageDataNotice } from "@/app/[lang]/usage-data-notice";
 import { VisitorSummarySeed } from "@/components/learner/learner-summary-seed";
-import { GoalTree } from "@/components/marketing/goal-tree";
 import { HomeChapters } from "@/components/marketing/home-chapters";
+import { HomeLessons } from "@/components/marketing/home-lessons";
 import { em } from "@/components/marketing/index-hero";
 import { MarketingNav } from "@/components/marketing/marketing-menus";
-import { getSolutionNames } from "@/components/marketing/marketing-names";
 import { MarketingSheet } from "@/components/marketing/marketing-sheet";
 import { Statement } from "@/components/marketing/site-pieces";
 import { GoalForm } from "@/components/public/goal-form";
@@ -20,7 +19,6 @@ import { SiteClosing } from "@/components/public/site-closing";
 import { getPathname } from "@/i18n/navigation";
 import { getLocalizedAlternates } from "@/lib/metadata/localized-url";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { SOLUTION_SLUGS } from "@/lib/public/marketing-pages";
 import { HOME_JSON_LD } from "@/lib/public/structured-data";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
@@ -58,27 +56,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * The owner's clean first screen: one question, the box, and one example goal per solution
- * hanging from it. Below it, the reason to type for a visitor who doesn't yet: the pain in one
+ * The owner's clean first screen: one question, the box, and up to three real lessons to
+ * play at once. Below it, the reason to type for a visitor who doesn't yet: the pain in one
  * statement, the three chapters of a learner's life (plan, learn, practice) with the real product,
  * and the tools as a smaller door. Anyone with a session opens Today instead (`proxy.ts`).
  */
 export default async function HomePage() {
-  const [t, language, goals, solutions] = await Promise.all([
-    getExtracted(),
-    lang(),
-    getExampleGoals(),
-    getSolutionNames(),
-  ]);
+  const [t, language, goals] = await Promise.all([getExtracted(), lang(), getExampleGoals()]);
 
   const locale = getSupportedLocaleFromLanguage(language);
   const example = goals["learn-anything"];
-
-  const examples = SOLUTION_SLUGS.map((slug) => ({
-    id: slug,
-    kind: solutions[slug].name,
-    words: goals[slug],
-  }));
 
   return (
     <div className="st flex min-h-dvh flex-col overflow-x-clip" data-slot="public-page">
@@ -115,13 +102,11 @@ export default async function HomePage() {
             noteId={NOTE_ID}
           />
 
-          <GoalTree
-            examples={examples}
-            formId={FORM_ID}
-            label={t("Examples")}
-            note={t("Start free, no account needed.")}
-            noteId={NOTE_ID}
-          />
+          <p className="st-note st-hero-note" id={NOTE_ID}>
+            {t("Start free, no account needed.")}
+          </p>
+
+          <HomeLessons />
         </section>
 
         <Statement>

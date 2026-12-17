@@ -54,7 +54,13 @@ export function AlphabetRow({
           <ListRowContent>
             <ListRowTitle>{alphabet.title}</ListRowTitle>
             <ListRowDescription>
-              {alphabet.pending ? t("Your first lesson") : t("Practice anytime")}
+              {alphabet.pending
+                ? t({
+                    description:
+                      "Under an alphabet's or script's name, such as Hangul: opens its lessons.",
+                    message: "Learn to read it",
+                  })
+                : t("Practice anytime")}
             </ListRowDescription>
           </ListRowContent>
         </ListRowLink>

@@ -4,14 +4,12 @@ import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef } from "react";
 import { EnterButton } from "../_components/enter-button";
 import { type LessonLimit, LimitMainLink } from "../_components/help-limit-notice";
-import { type LessonNotWritten } from "../_components/lesson-not-written-notice";
 import { OpeningWaitLine } from "../_components/opening-wait-line";
 import { QuestionActions, QuestionBack, QuestionMainAction } from "../_components/question-actions";
 import { ChangeSaveError } from "../_components/save-error";
 import { TaskActionBar } from "../_components/task-layout";
 import { isFocusLost } from "../_utils/is-focus-lost";
 import { useSlowWait } from "../_utils/use-slow-wait";
-import { WaitSlot, useWaitScreen } from "../wait/wait-screen";
 import { type NextStopAlternative, type NextStopView } from "./next-stop-screen";
 import { type StoryEnd } from "./story/story";
 import { useSessionAction } from "./use-session-action";
@@ -123,7 +121,6 @@ function MainPlace({
   alternative,
   focus,
   limit,
-  quiz,
   start,
   started,
   state,
@@ -131,7 +128,6 @@ function MainPlace({
   alternative: NextStopAlternative | null;
   focus: boolean;
   limit: LessonLimit | null;
-  quiz: React.ReactNode;
   start: ReturnType<typeof useNextStopStart>;
   started: boolean;
   state: "failed" | "ready" | "waiting";
@@ -157,16 +153,13 @@ function MainPlace({
     <EnterButton disabled={start.moving} busy={start.busy} enter="host" onClick={start.run}>
       {alternative.action}
     </EnterButton>
-  ) : (
-    quiz
-  );
+  ) : null;
 }
 
 /** Up next's bar: back into the story and one way on. */
 export function NextStopActionBar({
   alternative,
   limit,
-  notWritten,
   start,
   started,
   state,
@@ -175,33 +168,25 @@ export function NextStopActionBar({
 }: {
   alternative: NextStopAlternative | null;
   limit: LessonLimit | null;
-  notWritten: LessonNotWritten | null;
   start: ReturnType<typeof useNextStopStart>;
   started: boolean;
   state: "failed" | "ready" | "waiting";
   story: StoryEnd | null;
   written: boolean;
 }) {
-  const { slotShown } = useWaitScreen();
-
-  const quiz = state === "waiting" && !limit && !notWritten && slotShown && (
-    <WaitSlot enterKey={!alternative} />
-  );
-
   const hasNote = start.failed || start.wait !== "none";
+
+  if (state === "waiting" && !alternative && !limit && !hasNote && !story?.back) {
+    return null;
+  }
 
   return (
     <TaskActionBar note={hasNote && <BarNote startFailed={start.failed} wait={start.wait} />}>
-      <QuestionActions
-        back={story?.back && <QuestionBack onClick={story.back} />}
-        secondary={alternative && quiz}
-        stackSecondary
-      >
+      <QuestionActions back={story?.back && <QuestionBack onClick={story.back} />}>
         <MainPlace
           alternative={alternative}
           focus={written}
           limit={limit}
-          quiz={quiz}
           start={start}
           started={started}
           state={state}

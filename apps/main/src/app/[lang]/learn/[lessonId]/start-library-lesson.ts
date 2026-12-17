@@ -87,6 +87,7 @@ async function waitForStudyStart() {
 }
 
 export async function startLibraryLesson({
+  goalId,
   lessonId,
   runId,
   studySessionId,
@@ -95,6 +96,8 @@ export async function startLibraryLesson({
   onSession,
   renderedLearnerId,
 }: {
+  /** The goal whose wait the lesson was opened from, which the run counts for. */
+  goalId?: string | null;
   lessonId: string;
   opening?: LessonOpening;
   onOpened?: (opening: StudyBlockOpening) => void;
@@ -128,6 +131,7 @@ export async function startLibraryLesson({
   const { data: response, error } = await safeAsync(() =>
     fetch(`/api/library/lessons/${encodeURIComponent(lessonId)}/starts`, {
       body: JSON.stringify({
+        ...(goalId && { goalId }),
         ...(runId && { runId }),
         ...(!runId && opening && { stop: opening }),
         timeZone: getLocalTimeZone(),

@@ -6,9 +6,10 @@ export type GenerationStepTimes = Partial<Record<GenerationStepState, number>>;
 /** `connection`: the updates stopped, though the run may still be working. */
 export type GenerationFailure = "connection" | "generation" | "notStarted";
 
-/** A learn goal's first lesson, which its plan's run writes before the plan. */
+/** The goal's first lesson, which the run reports as soon as it's picked. */
 export type GenerationFirstLesson = {
   id: string;
+  minutes: number;
   status: "done" | "ready" | "stopped" | "writing";
   title: string;
 };
@@ -26,12 +27,10 @@ export type GenerationRun = {
   status: "failed" | "following" | "ready" | "waiting";
   stepTimes?: Partial<Record<string, GenerationStepTimes>>;
   steps: Partial<Record<string, GenerationStepState>>;
-  /** The goal's warm-up deck, once the run reports it ready. */
-  warmUpId?: string;
 };
 
 /**
- * A run that failed for good: nothing is being made, so its wait offers Try again and no quiz. A
+ * A run that failed for good: nothing is being made, so its wait offers Try again. A
  * lost connection only pauses a run, which may still finish.
  */
 export function hasStopped(run: Pick<GenerationRun, "failure" | "status">): boolean {
@@ -41,10 +40,6 @@ export function hasStopped(run: Pick<GenerationRun, "failure" | "status">): bool
 /** A wait held once ready shows the work as done: every row checked, the clocks stopped, the bar full. */
 export function isFollowing(run: GenerationRun): boolean {
   return run.status === "waiting" || run.status === "following";
-}
-
-export function toHeldRun(run: GenerationRun): GenerationRun {
-  return { ...run, failure: null, status: "ready" };
 }
 
 /** Only the lesson's readiness says whether its writing stopped, so a lesson's wait shows a stopped run as working. */

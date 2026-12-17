@@ -3,7 +3,6 @@ import { isJsonObject, readStringArray } from "@zoonk/utils/json";
 import { type CourseStart, readCourseStart } from "../../goals/course-start-details";
 import { readLanguageAim } from "../../language/aims/language-aims";
 import { isPlacementSkipped } from "../../learner/placement/placement-contract";
-import { isProfileQuestion } from "../../profile/questions/profile-question-rules";
 import {
   ONBOARDING_QUESTIONS,
   type OnboardingDateProblem,
@@ -272,10 +271,6 @@ const STEPS_THAT_DECIDE_WHAT_FOLLOWS = {
  */
 export function getStepsThatDecideWhatFollows(kind: GoalKind): OnboardingStep[] {
   return [...STEPS_THAT_DECIDE_WHAT_FOLLOWS[kind]];
-}
-
-export function hasOnboardingQuestions(steps: readonly OnboardingStep[]): boolean {
-  return steps.some((step) => step !== "plan" && !isProfileQuestion(step));
 }
 
 /** Every plan is shown once: until the learner presses the reveal's action, setup isn't over. */
