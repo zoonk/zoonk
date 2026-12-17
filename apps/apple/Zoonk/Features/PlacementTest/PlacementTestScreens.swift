@@ -120,20 +120,21 @@ struct UpNextLessonRow: View {
             state: .current),
           showsCount: false, showsMark: false)
 
-        row
-          .padding(.leading, PathRowMetrics.indent)
-          .environment(\.rowIndent, PathRowMetrics.indent)
+        // Under its stage's hairline, as the Plan draws a stage's current row.
+        row(keepsSeparators: true)
+          .padding(.leading, PathRowMetrics.nestedIndent)
+          .environment(\.rowIndent, PathRowMetrics.nestedIndent)
       } else {
-        row
+        row()
       }
     }
   }
 
-  private var row: some View {
+  private func row(keepsSeparators: Bool = false) -> some View {
     ListRow(Text(verbatim: lesson.title)) {
       StatusMark(status: .next)
     }
-    .currentRow()
+    .currentRow(keepsSeparators: keepsSeparators)
   }
 }
 

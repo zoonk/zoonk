@@ -425,7 +425,7 @@ private struct SharedStage: View {
     } label: {
       PathStageLabel(stage: stage, showsMark: false)
     }
-    .disclosureGroupStyle(.foldPath)
+    .disclosureGroupStyle(.foldNested)
   }
 }
 
@@ -439,7 +439,7 @@ private struct SharedFold<Content: View>: View {
     DisclosureGroup(isExpanded: $isOpen) {
       content
     } label: {
-      PathRowLayout {
+      PathRowLayout(marksColumn: false) {
         EmptyView()
       } title: {
         Text("\(count) more stages", tableName: "Plan")
