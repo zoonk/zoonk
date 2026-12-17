@@ -60,7 +60,7 @@ function CallRow({ unit, href, lengths }: { unit: UnitCall; href: string; length
           <ListRowTitle>{unit.title}</ListRowTitle>
           {unit.character && (
             <ListRowDescription>
-              {[unit.character, unit.role].filter(Boolean).join(", ")}
+              {[unit.character, unit.role].filter(Boolean).join(" · ")}
             </ListRowDescription>
           )}
         </ListRowContent>
