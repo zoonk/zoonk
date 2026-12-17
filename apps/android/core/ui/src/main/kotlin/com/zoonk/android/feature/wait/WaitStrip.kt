@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.GenerationFailure
+import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.ModalBottomSheet
@@ -230,6 +231,31 @@ fun ReadyStrip(
 @Composable
 fun lessonOneFacts(minutes: Int?): String =
     factsLine(stringResource(R.string.wait_lesson_one), minutes?.let { formatDuration(it * 60L, currentLocale()) })
+
+/**
+ * Says what arrived, once, without moving focus, over [content]: the announcement takes no place of its own, which in a
+ * spaced column would push what follows down by a gap.
+ */
+@Composable
+fun Announced(
+    words: String?,
+    content: @Composable () -> Unit,
+) {
+    Box {
+        content()
+        ActivityAnnouncement(words.orEmpty())
+    }
+}
+
+/** Main's `LessonOneReadyStatus`: tells TalkBack lesson 1 is ready, once, when it got ready while this wait was open. */
+@Composable
+fun LessonOneReadyStatus(
+    ready: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val openedReady = remember { ready }
+    Announced(stringResource(R.string.wait_lesson_one_ready).takeIf { ready && !openedReady }, content)
+}
 
 /** Main's `StoppedStrip`: the wait failed or lost its connection, with its way to go on. */
 @Composable

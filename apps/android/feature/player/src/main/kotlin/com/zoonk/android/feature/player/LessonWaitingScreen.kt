@@ -35,6 +35,7 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.model.LessonOutline
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.session.StudyBlockSkipAction
+import com.zoonk.android.feature.wait.LessonOneReadyStatus
 import com.zoonk.android.feature.wait.ReadyStrip
 import com.zoonk.android.feature.wait.StoppedStrip
 import com.zoonk.android.feature.wait.TryLessons
@@ -293,22 +294,24 @@ private fun ColumnScope.FirstLessonWait(
     val share = rememberGenerationProgress(kind, run)
     WaitLessons(
         strip = {
-            when {
-                ready -> {
-                    ReadyStrip(outline.title, arrives = !readyOnOpen)
-                }
+            LessonOneReadyStatus(ready) {
+                when {
+                    ready -> {
+                        ReadyStrip(outline.title, arrives = !readyOnOpen)
+                    }
 
-                run.status == GenerationRun.Status.Failed -> {
-                    StoppedStrip(run.failure ?: GenerationFailure.Generation, onRetry)
-                }
+                    run.status == GenerationRun.Status.Failed -> {
+                        StoppedStrip(run.failure ?: GenerationFailure.Generation, onRetry)
+                    }
 
-                else -> {
-                    WaitStrip(
-                        stringResource(R.string.wait_writing_lesson_one),
-                        rememberMinutesLeft(kind.progress(run).phases.sumOf { it.phase.seconds }, share, run.startedAt()),
-                        share,
-                        { GenerationWait(kind, run, onRetry = null, share = share) },
-                    )
+                    else -> {
+                        WaitStrip(
+                            stringResource(R.string.wait_writing_lesson_one),
+                            rememberMinutesLeft(kind.progress(run).phases.sumOf { it.phase.seconds }, share, run.startedAt()),
+                            share,
+                            { GenerationWait(kind, run, onRetry = null, share = share) },
+                        )
+                    }
                 }
             }
         },
