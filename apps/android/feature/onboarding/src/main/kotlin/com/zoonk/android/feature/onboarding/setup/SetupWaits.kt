@@ -18,8 +18,9 @@ import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.READING_RUN
 import com.zoonk.android.data.TrackVisibleWait
-import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
+import com.zoonk.android.feature.wait.Announced
+import com.zoonk.android.feature.wait.LessonOneReadyStatus
 import com.zoonk.android.feature.wait.SetupStrip
 import com.zoonk.android.feature.wait.SetupWait
 import com.zoonk.android.feature.wait.TryLessonRow
@@ -68,21 +69,6 @@ internal fun waitNote(
     }
 
 /**
- * Says what arrived, once, without moving focus, over [content]: the announcement takes no place of its own, which in a
- * spaced column would push what follows down by a gap.
- */
-@Composable
-internal fun Announced(
-    words: String?,
-    content: @Composable () -> Unit,
-) {
-    Box {
-        content()
-        ActivityAnnouncement(words.orEmpty())
-    }
-}
-
-/**
  * Main's `QuestionWait`: lesson 1 behind a question. [answersFirst] is the learner's choice to go on with the questions,
  * so Start waits on the strip; on the Tailor path ([tailor]) answering is the main action.
  */
@@ -109,7 +95,7 @@ internal fun QuestionWaitStrip() {
     val ready = value.wait is SetupWait.LessonReady
     // The row keeps its place when lesson 1 becomes ready, so the question under it never moves.
     val openedReady = remember { ready }
-    Announced(stringResource(R.string.wait_lesson_one_ready).takeIf { ready && !openedReady }) {
+    LessonOneReadyStatus(ready) {
         SetupStrip(value.wait, value.goalKind, value.run, arrives = !openedReady, onStartLesson = value.onStartLesson) {
             if (value.offersLessons && !openedReady) TryLessonRow(value.onTry)
         }

@@ -47,7 +47,6 @@ import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.VisitorWelcome
-import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.OnboardingLeft
@@ -70,6 +69,7 @@ import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopSkipViewModel
+import com.zoonk.android.feature.wait.LessonOneReadyStatus
 import com.zoonk.android.feature.wait.LocalTryLessons
 import com.zoonk.android.feature.wait.SampleLessons
 import com.zoonk.android.feature.wait.SetupStrip
@@ -688,10 +688,8 @@ private fun TodayPreparing(
             },
     ) {
         TodayPageHeader(stringResource(R.string.today_title))
-        // Over the strip, so the announcement takes no place in the page's spaced column.
-        Box {
+        LessonOneReadyStatus(ready != null) {
             SetupStrip(wait, onboarding.goal.kind, followed.run, arrives = opened != wait.key, onStartLesson = start)
-            ActivityAnnouncement(if (ready != null && opened != wait.key) stringResource(R.string.wait_lesson_one_ready) else "")
         }
         if (ready == null) SampleLessons(lessons.lessons, lessons.play)
     }
