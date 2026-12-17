@@ -6,7 +6,6 @@ import { TaskMainButton } from "../shell/task-frame";
 
 export type RefusedRewrite = "failed" | "signUpRequired";
 
-/** A guest past the day's free grading is offered an account in its place. */
 export function RewriteButton({
   busy,
   onRewrite,
@@ -27,7 +26,17 @@ export function RewriteButton({
   );
 }
 
-/** Why the press opened nothing, over the bar. */
+/** Changes made after a send whose answer was lost: the grade is the first text's. */
+export function UnsentNote() {
+  const t = useExtracted();
+
+  return (
+    <p className="text-muted-foreground text-sm" role="status">
+      {t("This grade is for the version you sent first. Your changes are kept for your rewrite.")}
+    </p>
+  );
+}
+
 export function RewriteNote({ refused }: { refused: RefusedRewrite }) {
   const t = useExtracted();
 

@@ -352,6 +352,7 @@
     "./wait/wait-screen": "./src/wait/wait-screen.tsx",
     "./week/logbook-screen": "./src/week/logbook-screen.tsx",
     "./writing/writing-answer": "./src/writing/writing-answer.tsx",
+    "./writing/writing-draft-choice": "./src/writing/writing-draft-choice.ts",
     "./writing/writing-next-step": "./src/writing/writing-next-step.tsx",
     "./writing/writing-result": "./src/writing/writing-result.tsx",
     "./writing/writing-screen": "./src/writing/writing-screen.tsx",

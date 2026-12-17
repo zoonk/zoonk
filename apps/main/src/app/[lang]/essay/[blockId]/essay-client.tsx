@@ -31,7 +31,7 @@ export function EssayClient({
   const ids = { blockId: essay.blockId, sessionId: essay.sessionId };
 
   const actions: WritingActions = {
-    finish: async (onFinished) => {
+    finish: async () => {
       await grading.current;
       const outcome = await finishStudyBlockAction({ ...ids, timeZone: getLocalTimeZone() });
 
@@ -39,7 +39,6 @@ export function EssayClient({
         return false;
       }
 
-      onFinished();
       return tellStory(outcome.moment);
     },
     saveDraft: (draft, { keepalive }) =>

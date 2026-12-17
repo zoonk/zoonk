@@ -52,15 +52,19 @@ function useSaveOnLeave(flush: (options?: { keepalive?: boolean }) => Promise<bo
   }, []);
 }
 
-/** What the editor opens with: this device's copy when it belongs to the admission, else the saved draft. */
-function useOpenedDraft(essay: WrittenEssay) {
+export function useDeviceDraft(blockId: string | undefined) {
   const raw = useSyncExternalStore(
     subscribeToDeviceStorage,
-    () => deviceStorage.get(keptDraftKey(essay.blockId)),
+    () => (blockId ? deviceStorage.get(keptDraftKey(blockId)) : null),
     () => null,
   );
 
-  const kept = parseKeptDraft(raw);
+  return { kept: parseKeptDraft(raw), raw };
+}
+
+/** What the editor opens with: this device's copy when it belongs to the admission, else the saved draft. */
+function useOpenedDraft(essay: WrittenEssay) {
+  const { kept, raw } = useDeviceDraft(essay.blockId);
   const admissionId = essay.admissionId ?? null;
 
   return {
@@ -259,7 +263,7 @@ export function useWritingDraft({
   function restart({ admissionId, from }: { admissionId: string; from: string }) {
     gradedAdmission.current = false;
     locked.current = false;
-    position.current = { admissionId, revision: 0, text: "" };
+    position.current = { admissionId, revision: 0, text: null };
     clock.reset();
     show({ conflict: null, text: from });
     keep(from);
@@ -270,7 +274,6 @@ export function useWritingDraft({
     admissionId: ensureAdmission,
     conflict,
     conflicted: () => Boolean(live.current.conflict),
-    discard: () => kept.replace(null),
     durationMs: clock.durationMs,
     flush,
     /**

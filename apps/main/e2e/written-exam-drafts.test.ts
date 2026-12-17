@@ -265,7 +265,7 @@ test.describe("Written answer drafts", () => {
     }
   });
 
-  test("a complete grade replayed for the first answer keeps the edits through leaving and rewriting", async ({
+  test("a grade replayed for the first answer keeps later edits until its rewrite, which opens to write even when emptied", async ({
     browser,
   }) => {
     const learner = await createWrittenExamGoal();
@@ -352,9 +352,42 @@ test.describe("Written answer drafts", () => {
       expect(lateSaves).toBe(savesBeforeLeaving);
 
       await page.unroute("**/draft");
-      await rewrite.click();
+      await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
-      await expect(page.getByLabel("Rewrite what needs work")).toHaveValue(changed);
+      await expect
+        .poll(async () => {
+          const block = await prisma.studySessionBlock.findUniqueOrThrow({
+            where: { id: blockId },
+          });
+
+          return block.status;
+        })
+        .toBe("completed");
+
+      await page.goto(`/essay/${blockId}`);
+
+      await expect(note).toBeVisible();
+      await expect(rewrite).toBeVisible();
+
+      const attempt = await prisma.attempt.findFirstOrThrow({ where: { userId: learner.user.id } });
+      await page.goto(`/essay/answers/${attempt.id}`);
+
+      await expect(note).toBeVisible();
+
+      await rewrite.click();
+      await page.getByRole("button", { exact: true, name: "Continue" }).click();
+      const rewritten = page.getByLabel("Rewrite what needs work");
+
+      await expect(rewritten).toHaveValue(changed);
+
+      await rewritten.fill("");
+
+      await expect.poll(() => savedDraftText(blockId)).toBe("");
+
+      await page.goto(`/essay/${blockId}`);
+      await page.getByRole("button", { exact: true, name: "Write" }).click();
+
+      await expect(rewritten).toHaveValue("");
     } finally {
       await page.context().close();
     }

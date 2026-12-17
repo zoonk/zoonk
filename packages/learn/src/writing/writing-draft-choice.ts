@@ -10,8 +10,11 @@ export type Kept = { admissionId: string | null; base: number; text: string };
 /** A saved draft on the server, as a conflict or a save's answer returns it. */
 export type ServerDraft = { revision: number; text: string };
 
-/** Where the server's copy stands as far as this editor knows: the base of its next save. */
-export type DraftPosition = { admissionId: string | null; revision: number; text: string };
+/**
+ * Where the server's copy stands as far as this editor knows: the base of its next save. Null text:
+ * nothing saved yet, so even an emptied field is saved and opens to write next time.
+ */
+export type DraftPosition = { admissionId: string | null; revision: number; text: string | null };
 
 export function keptDraftKey(blockId: string): string {
   return `writing:${blockId}`;
@@ -48,6 +51,21 @@ export function parseKeptDraft(raw: string | null): Kept | null {
 export function keepDraftText(blockId: string, kept: Kept) {
   const raw = JSON.stringify({ ...kept, version: crypto.randomUUID() });
   return deviceStorage.set(keptDraftKey(blockId), raw) ? raw : null;
+}
+
+/** The edits this device kept past the text graded under an admission, for that answer's rewrite. */
+export function getUnsentEdit({
+  admissionId,
+  gradedText,
+  kept,
+}: {
+  admissionId: string | null;
+  gradedText: string;
+  kept: Kept | null;
+}): string | null {
+  return kept?.admissionId === admissionId && kept.text.trim() !== "" && kept.text !== gradedText
+    ? kept.text
+    : null;
 }
 
 /**
