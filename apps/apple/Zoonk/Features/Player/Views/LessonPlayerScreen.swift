@@ -344,8 +344,7 @@ private struct LessonPlayerContent: View {
     if store.holdsWritten, case .waiting(let outline, let writing) = store.screen,
       writing != .notStarted
     {
-      WaitHold(isReady: writing == .written, announcement: LessonWaitWords(store.writingKind).ready)
-      { stage in
+      WaitHold(isReady: writing == .written, announcement: QuestionWaitStrip.lessonReady) { stage in
         switch stage {
         case .waiting(let holding):
           FirstLessonWaitView(
