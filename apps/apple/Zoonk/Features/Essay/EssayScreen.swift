@@ -104,8 +104,8 @@ private struct UnstartedWriting: View {
         if let stop = today.stop(blockID: blockId)?.stop {
           WritingStartView(
             blockId: blockId, start: nil,
-            task: .init(title: stop.title ?? WritingLabels.header(.answer), minutes: stop.minutes),
-            unasked: .answer, onReady: onReady)
+            task: .init(title: stop.title ?? WritingLabels.header, minutes: stop.minutes),
+            onReady: onReady)
         } else {
           WritingStartView(blockId: blockId, start: .unavailable, onReady: onReady)
         }
@@ -227,7 +227,7 @@ private struct EssayContent: View {
           ? .task(blockID: essay.blockId) : nil,
         beforeSkip: { await writer.flush() }
       )
-      .taskTitle(Text(WritingLabels.header(essay.writing.unit)))
+      .taskTitle(Text(WritingLabels.header))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(role: .close) {
@@ -322,8 +322,7 @@ private struct EssayContent: View {
     case .refused:
       WritingRefusedView(
         task: .init(
-          title: WritingLabels.taskTitle(
-            unit: essay.writing.unit, task: essay.writingTask, fallback: essay.writing.title)
+          title: WritingLabels.taskTitle(task: essay.writingTask, fallback: essay.writing.title)
             ?? essay.writing.title,
           minutes: essay.pacing.minutes),
         isBusy: finishing.isRunning, onContinue: finish)

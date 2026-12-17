@@ -193,8 +193,9 @@ async function capture(
     const network = watchNetwork(page);
     await page.goto(path);
 
+    // A page that never goes quiet still shows its state: say so, and judge what it shows.
     if (!(await waitForNetworkIdle(page, network, { timeoutMs: CAPTURE_IDLE_MS }))) {
-      throw new Error(`${path} still had requests open after ${CAPTURE_IDLE_MS} ms`);
+      console.error(`${scenario.id} ${label}: requests still open after ${CAPTURE_IDLE_MS} ms`);
     }
 
     // A step that can't be taken leaves the scenario unreached, never a crash of the run.

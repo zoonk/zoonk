@@ -41,7 +41,6 @@
     "lines": 30,
     "points": 30
   },
-  "taskBasis": "[30,30,{\"criteria\":[30],\"kind\":\"points\",\"language\":{\"factor\":6,\"formula\":\"NQ1=NC-6×NE÷TL\",\"method\":\"errorsPerLine\"},\"rounding\":null,\"zeroing\":[{\"kinds\":[\"blank\",\"offTopic\"],\"maxLines\":null}]}]",
   "writing": {
     "aspects": [
       {
@@ -70,7 +69,6 @@
     "part": "Prova discursiva",
     "points": 30,
     "taskKey": "cgu-question-30",
-    "title": "Plano Real e déficit público",
-    "unit": "answer"
+    "title": "Plano Real e déficit público"
   }
 }

@@ -129,8 +129,11 @@ export function DialogueSimulatorActivity({
           {t("A conversation: {scene}. Choose the reply that fits.", { scene: fields.scene })}
         </ActivityTextAlternative>
       </ActivityCanvas>
-      {isChecked && canSpeak && best && (
-        <div className="flex items-center gap-2">
+      {canSpeak && best && (
+        <div
+          className={cn("flex items-center gap-2", !isChecked && "invisible")}
+          inert={!isChecked}
+        >
           <ActivitySpeakButton
             label={t("Hear the best reply")}
             onClick={() => speech.toggle("best", [best.text])}

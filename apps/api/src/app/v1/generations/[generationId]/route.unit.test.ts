@@ -65,7 +65,7 @@ describe("GET /v1/generations/{generationId}", () => {
     mockRunRecord.mockResolvedValueOnce({
       status: "completed",
       workflowName:
-        "workflow//./src/workflows/sessions/writing-prompt-workflow//writingDrillWorkflow",
+        "workflow//./src/workflows/sessions/writing-prompt-workflow//writingPromptWorkflow",
     });
 
     const response = await getGeneration(
@@ -80,7 +80,6 @@ describe("GET /v1/generations/{generationId}", () => {
       id: generationId,
       kind: "writingPrompt",
       status: "completed",
-      unit: "drill",
     });
   });
 });
