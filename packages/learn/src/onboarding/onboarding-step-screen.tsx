@@ -44,6 +44,7 @@ import {
 import { ReasonStep } from "./steps/reason-step";
 import { RoleStep } from "./steps/role-step";
 import { SubjectsLevelStep } from "./steps/subjects-level-step";
+import { type WaitStop } from "./steps/wait-run";
 
 const QUESTION_STEPS = [
   "contentCountry",
@@ -182,6 +183,7 @@ function StepScreen({
   followUp,
   given,
   initialTest,
+  lessonStop,
   onAnswer,
   onPlacementDone,
   onTailor,
@@ -202,6 +204,7 @@ function StepScreen({
   followUp: FollowUpPage;
   given: readonly OnboardingAnswer[];
   initialTest: InitialTest | null;
+  lessonStop: WaitStop | null;
   onAnswer: (input: OnboardingAnswer) => Promise<boolean>;
   onPlacementDone: (attemptId?: string) => Promise<boolean>;
   onTailor?: () => void;
@@ -279,6 +282,7 @@ function StepScreen({
           goal={view.goal}
           initialPlan={plan.initialPlan}
           lessonHref={routes.lesson}
+          lessonStop={lessonStop}
           onTailor={onTailor}
           openStop={openStop}
           run={run}

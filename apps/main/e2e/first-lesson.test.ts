@@ -223,6 +223,65 @@ test("lesson 1 that got ready while its reads failed is offered after Reconnect"
   await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
 });
 
+/** The run ended without saying lesson 1 is ready, and the goal's first three reads fail. */
+async function failFirstReads({
+  events,
+  goalId,
+  page,
+}: {
+  events: StreamEvent[];
+  goalId: string;
+  page: Page;
+}) {
+  events.push(
+    { status: "completed", step: "createPlan" },
+    { status: "completed", step: "goalReady" },
+  );
+
+  let failedReads = 0;
+
+  await page.route(`**/start/${goalId}`, async (route) => {
+    if (route.request().method() === "POST" && failedReads < 3) {
+      failedReads += 1;
+      await route.abort();
+      return;
+    }
+
+    await route.continue();
+  });
+}
+
+for (const { answered, place } of [
+  { answered: [], place: "a question, the plan already built" },
+  { answered: ALL_ANSWERED, place: "the plan's wait" },
+]) {
+  test(`lesson 1 that got ready while its reads failed is offered after Reconnect on ${place}`, async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const { events, finishLesson, goal, lesson } = await createWaitingGoal({
+      answered,
+      page,
+      userId: noProgressUser.id,
+    });
+
+    await mapGoalSkills({ goalId: goal.id });
+    await failFirstReads({ events, goalId: goal.id, page });
+    await page.goto(`/start/${goal.id}`);
+
+    const reconnect = page.getByRole("button", { exact: true, name: "Reconnect" });
+
+    await expect(reconnect).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
+
+    await finishLesson();
+    await reconnect.click();
+
+    await pressArrived(page.getByRole("link", { exact: true, name: "Start lesson 1" }));
+
+    await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
+  });
+}
+
 test("Continue right after Back goes on, since Back is no tap on the question's bar", async ({
   noProgressUser,
   userWithoutProgress: page,

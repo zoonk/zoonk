@@ -60,6 +60,20 @@ describe(getSetupWait, () => {
     });
   });
 
+  it("says lesson 1's reads stopped while it's still being written, though the plan is done", () => {
+    const connection = { failure: "connection" as const };
+    const firstLesson = lessonThat("writing");
+
+    expect(waitFor({ firstLesson, plan: READY, stop: connection })).toStrictEqual({
+      ...connection,
+      kind: "stopped",
+    });
+
+    expect(waitFor({ firstLesson: lessonThat("ready"), plan: READY, stop: connection }).kind).toBe(
+      "lessonReady",
+    );
+  });
+
   it("offers the plan when its lesson 1 couldn't be written, and says a build stopped until then", () => {
     const firstLesson = lessonThat("stopped");
 
