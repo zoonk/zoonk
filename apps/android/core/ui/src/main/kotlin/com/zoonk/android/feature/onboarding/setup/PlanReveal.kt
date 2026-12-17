@@ -25,14 +25,12 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
-import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
@@ -65,7 +63,6 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.LineStop
-import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.NextStopState
@@ -75,8 +72,6 @@ import com.zoonk.android.ui.components.StopsLine
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.scaffold.barNoteAlignment
-import com.zoonk.android.ui.scaffold.barNoteTextAlign
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.GoalAudience
 import com.zoonk.api.models.PathGoal
@@ -220,9 +215,7 @@ class RevealShown(
     val preparing: Boolean,
     val starting: Boolean,
     val failure: RevealFailure?,
-    val isGuest: Boolean,
     val onStart: () -> Unit,
-    val onCreateAccount: () -> Unit,
     /** The setup's questions still ahead, until Start is pressed. */
     val onTailor: (() -> Unit)? = null,
 )
@@ -241,7 +234,6 @@ fun rememberRevealShown(
     plans: PlanStore,
     stops: GoalStopStore?,
     reveal: RevealViewModel,
-    isGuest: Boolean,
     navigator: AppNavigator,
     onTailor: (() -> Unit)? = null,
 ): RevealShown {
@@ -264,9 +256,7 @@ fun rememberRevealShown(
         preparing = reading || preparing,
         starting = reveal.starting || reading,
         failure = reveal.failed,
-        isGuest = isGuest,
         onStart = { reveal.start(goal.id.toString(), first?.let { it.next.ref(goal.id, it.stop) }) },
-        onCreateAccount = { navigator.open(AppRoute.Login) },
         onTailor = onTailor.takeUnless { reveal.starting },
     )
 }
@@ -437,20 +427,6 @@ fun RevealShown.barNote(): (@Composable () -> Unit)? =
             { RevealFailureLine(failure) }
         }
 
-        isGuest -> {
-            {
-                Column(horizontalAlignment = barNoteAlignment()) {
-                    Text(
-                        stringResource(R.string.onboarding_reveal_save_note),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
-                        textAlign = barNoteTextAlign(),
-                    )
-                    LinkButton(stringResource(R.string.onboarding_create_account), onClick = onCreateAccount)
-                }
-            }
-        }
-
         else -> {
             null
         }
@@ -499,12 +475,10 @@ fun TodayPlanReveal(
     fallback: @Composable () -> Unit,
     onTailor: (() -> Unit)? = null,
 ) {
-    val session by app.sessions.state.collectAsStateWithLifecycle()
     TodayPlanReveal(
         app.plans,
         app.goalStops,
         reveal,
-        isGuest = (session as? SessionState.SignedIn)?.isGuest == true,
         navigator,
         goal,
         buddy,
@@ -519,7 +493,6 @@ fun TodayPlanReveal(
     plans: PlanStore,
     stops: GoalStopStore?,
     reveal: RevealViewModel,
-    isGuest: Boolean,
     navigator: AppNavigator,
     goal: PathGoal,
     buddy: BuddyLook,
@@ -533,7 +506,7 @@ fun TodayPlanReveal(
         fallback()
         return
     }
-    val shown = rememberRevealShown(plan, goal, plans, stops, reveal, isGuest, navigator, onTailor)
+    val shown = rememberRevealShown(plan, goal, plans, stops, reveal, navigator, onTailor)
     CompositionLocalProvider(LocalSetupBuddy provides buddy) {
         frame(
             shown.barNote(),

@@ -142,7 +142,6 @@ class GoalSetupFlowTest {
                             AppRoute.GoalSetup(GOAL_ID, tailor = tailor),
                             store,
                             plans,
-                            isGuest = false,
                             navigator,
                             sampleLessons = lessons,
                         )

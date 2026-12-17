@@ -96,7 +96,6 @@ class LevelTestStepFlowTest {
                         AppRoute.GoalSetup(GOAL_ID),
                         store,
                         PlanStore(FakePlanApi(), cache),
-                        false,
                         rememberAppNavigator(),
                     )
                 }

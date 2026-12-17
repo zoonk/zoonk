@@ -142,7 +142,6 @@ class PlanRevealStepFlowTest {
                         plans,
                         stops,
                         rememberReveal(onboarding, doors, navigator),
-                        isGuest = false,
                         navigator,
                         goal,
                         BuddyLook(),
@@ -158,7 +157,6 @@ class PlanRevealStepFlowTest {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         PlanRevealStep(
                             goal,
-                            isGuest = false,
                             GenerationRun(status = GenerationRun.Status.Following),
                             onRetryRun = null,
                             plans,

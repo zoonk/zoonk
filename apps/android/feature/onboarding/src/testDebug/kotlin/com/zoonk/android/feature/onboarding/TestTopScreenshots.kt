@@ -194,7 +194,6 @@ class TestTopScreenshots(
                             AppRoute.GoalSetup(GOAL_ID),
                             store,
                             PlanStore(FakePlanApi(), cache),
-                            isGuest = false,
                             rememberAppNavigator(),
                         )
                     }

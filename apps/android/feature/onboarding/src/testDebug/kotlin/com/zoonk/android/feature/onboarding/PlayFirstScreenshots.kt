@@ -278,7 +278,6 @@ class PlayFirstScreenshots {
                 AppRoute.GoalSetup(GOAL_ID, tailor = tailor),
                 remember { OnboardingStore(api, cache, session) { SignInResult.SignedIn } },
                 remember { PlanStore(plans, cache) },
-                isGuest = false,
                 rememberAppNavigator(),
                 sampleLessons =
                     remember {

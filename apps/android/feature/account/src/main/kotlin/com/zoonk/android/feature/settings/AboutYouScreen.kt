@@ -69,6 +69,7 @@ import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.NOTICE_PADDING
 import com.zoonk.android.ui.components.NotFoundMessage
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.Readout
@@ -312,7 +313,7 @@ fun ProfileQuestionScreen(
                     TaskActions { main ->
                         if (fromToday) {
                             // As in the setup, Skip is the answer that declines.
-                            TextButton(
+                            OutlinedButton(
                                 onClick = { editor.skip(question.id, memoryEnabled) },
                                 busy = editor.saving && editor.skipping,
                                 enabled = !editor.saving && editor.source == question,

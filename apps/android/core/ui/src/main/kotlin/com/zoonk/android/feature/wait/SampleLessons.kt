@@ -20,6 +20,7 @@ import com.zoonk.android.feature.catalog.GoalSampleLessonsKey
 import com.zoonk.android.feature.catalog.SampleLessonStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowPlay
 import com.zoonk.android.ui.components.MarkIcon
@@ -77,11 +78,11 @@ fun SampleLessonRows(
     enabled: Boolean = true,
 ) {
     // A list under its heading, as main's rows are: TalkBack says how many rows, and the heading names them once.
-    Column(modifier.semantics { collectionInfo = CollectionInfo(rowCount = lessons.size, columnCount = 1) }) {
-        lessons.forEach { item ->
+    Column(modifier.bleed(LIST_ITEM_INSET).semantics { collectionInfo = CollectionInfo(rowCount = lessons.size, columnCount = 1) }) {
+        lessons.forEachIndexed { index, item ->
+            if (index > 0) ListDivider()
             ListRow(
                 headline = { Text(item.course.title) },
-                modifier = Modifier.bleed(LIST_ITEM_INSET),
                 onClick = { onPlay(item) },
                 enabled = enabled,
                 busy = playing == item.lesson.id.toString(),

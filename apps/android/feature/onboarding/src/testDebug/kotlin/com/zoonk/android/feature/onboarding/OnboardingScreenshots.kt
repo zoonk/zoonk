@@ -1200,7 +1200,6 @@ class OnboardingScreenshots {
                                         ),
                                 )
                         },
-                        isGuest = true,
                     )
                 },
                 "reveal-building" to {
@@ -1465,7 +1464,6 @@ class OnboardingScreenshots {
                 AppRoute.GoalSetup(GOAL_ID),
                 store,
                 rememberPlans(plans),
-                isGuest = false,
                 rememberAppNavigator(),
             )
         }
@@ -1523,7 +1521,6 @@ class OnboardingScreenshots {
         @Composable
         private fun Reveal(
             api: FakePlanApi,
-            isGuest: Boolean = false,
             run: GenerationRun = GenerationRun(status = GenerationRun.Status.Following),
             goal: com.zoonk.api.models.PathGoal = examGoal(),
             buddy: BuddyLook? = BuddyLook(),
@@ -1535,7 +1532,6 @@ class OnboardingScreenshots {
                 SetupColumn {
                     PlanRevealStep(
                         goal,
-                        isGuest,
                         run,
                         onRetryRun = {},
                         rememberPlans(api),
