@@ -32,6 +32,22 @@ export async function findCheckpointUnit({
   return findLearnerUnit({ goal, units });
 }
 
+/** A block from before stages names no unit, so its stop on the path does. */
+async function findBlockChapter({ checkpoint, planItemId }: ReturnType<typeof readBlockPayload>) {
+  const chapterId = checkpoint?.unitCall?.chapterId ?? checkpoint?.chapterId;
+
+  if (chapterId || !planItemId) {
+    return chapterId;
+  }
+
+  const item = await prisma.planItem.findUnique({
+    select: { chapterId: true },
+    where: { id: planItemId },
+  });
+
+  return item?.chapterId;
+}
+
 export async function findLanguageCheckpointBlock({
   blockId,
   userId,
@@ -58,10 +74,7 @@ export async function findLanguageCheckpointBlock({
     return { status: "notLanguage" };
   }
 
-  const unit = await findCheckpointUnit({
-    chapterId: payload.checkpoint?.unitCall?.chapterId ?? payload.checkpoint?.chapterId,
-    goal,
-  });
+  const unit = await findCheckpointUnit({ chapterId: await findBlockChapter(payload), goal });
 
   return unit ? { block, goal, status: "ready", unit } : { status: "notLanguage" };
 }

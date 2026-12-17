@@ -196,7 +196,7 @@ describe("language checkpoint calls", () => {
     ).resolves.toStrictEqual({ status: "plusRequired" });
   });
 
-  it("opens a call past an unstarted phase challenge", async () => {
+  it("opens a call past an unstarted challenge", async () => {
     const { block, earlier } = await waitingCheckpointFixture({ reason: "challenge" });
 
     await expect(
@@ -208,6 +208,19 @@ describe("language checkpoint calls", () => {
     ).resolves.toStrictEqual(earlier);
 
     expect(generateConversationScenario).not.toHaveBeenCalled();
+  });
+
+  it("opens the call of the stop's own unit for a block from before stages, whatever unit is next", async () => {
+    const { block, items, renting } = await waitingCheckpointFixture({ reason: "challenge" });
+
+    await prisma.planItem.updateMany({
+      data: { status: "todo" },
+      where: { id: { in: items.map((item) => item.id) } },
+    });
+
+    await expect(
+      startLanguageConversation({ blockId: block.id, kind: "checkpoint" }),
+    ).resolves.toMatchObject({ status: "preparing", writing: { unit: { id: renting.id } } });
   });
 
   it("leaves the block as it was while its call is written, then starts it once written", async () => {
