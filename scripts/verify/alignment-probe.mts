@@ -992,16 +992,18 @@ export function readAlignment({
   /**
    * Which sides a strip continues past, measured as the strip measures itself: `HorizontalScroll`
    * fades from its children's boxes, since `scrollWidth` rounds and reads a strip 1.5px wider than
-   * its room as one that fits while it fades and scrolls.
+   * its room as one that fits while it fades and scrolls. Before it hydrates it draws no fade, and
+   * nothing is under one.
    */
   const continues = (scroller: HTMLElement) => {
     if (scroller.matches("[data-slot=horizontal-scroll] > *")) {
       const room = scroller.getBoundingClientRect();
       const boxes = Array.from(scroller.children, (child) => child.getBoundingClientRect());
+      const faded = getComputedStyle(scroller).maskImage !== "none";
 
       return {
-        left: boxes.some((box) => box.left < room.left - 1),
-        right: boxes.some((box) => box.right > room.right + 1),
+        left: faded && boxes.some((box) => box.left < room.left - 1),
+        right: faded && boxes.some((box) => box.right > room.right + 1),
       };
     }
 
