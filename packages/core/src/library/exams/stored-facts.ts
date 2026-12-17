@@ -206,7 +206,6 @@ function keepLeftOutKinds<T extends KindedItem>({
   return [...kinds].flatMap((kind) => readKinds.get(kind) ?? keptKinds.get(kind) ?? []);
 }
 
-/** Without hashes, the documents a reading stands on are unknown, so nothing counts as unchanged. */
 function hasSameAnnexes({ read, stored }: { read?: Hashes; stored?: Hashes }): boolean {
   if (!read || !stored) {
     return false;
@@ -216,7 +215,6 @@ function hasSameAnnexes({ read, stored }: { read?: Hashes; stored?: Hashes }): b
   return ids.length === Object.keys(stored).length && ids.every((id) => read[id] === stored[id]);
 }
 
-/** Two readings of one notice: the notice and every document read beside it are unchanged. */
 export function isSameNotice({
   read,
   stored,
