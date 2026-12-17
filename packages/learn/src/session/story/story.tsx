@@ -2,7 +2,7 @@
 
 import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
-import { type ComponentProps, Suspense, useState } from "react";
+import { type ComponentProps, Suspense, useEffect, useState } from "react";
 import { Stage } from "../../_components/stage";
 import { StepDots } from "../../_components/step-dots";
 import { useSessionAction } from "../use-session-action";
@@ -12,11 +12,17 @@ import { type StoryBeat } from "./story-beats";
 import { StoryFrame, type StoryLink } from "./story-frame";
 import { type BeatScreen as LoadedBeatScreen, type StoryScreenFacts } from "./story-screens";
 import { OPENING, useStoryWalk } from "./use-story-walk";
-import { useTitleFocus } from "./use-title-focus";
+import { focusTitleWhenLost, useTitleFocus } from "./use-title-focus";
 import { useWeekAsk } from "./use-week-ask";
 
-function BeatScreen(props: ComponentProps<typeof LoadedBeatScreen>) {
+function BeatScreen({
+  onDrawn,
+  ...props
+}: ComponentProps<typeof LoadedBeatScreen> & { onDrawn: () => void }) {
   const Screen = storyScreens.useRequiredModule().BeatScreen;
+
+  useEffect(() => onDrawn(), [onDrawn]);
+
   return <Screen {...props} />;
 }
 
@@ -28,6 +34,8 @@ export type StoryEnd = {
   back: (() => void) | null;
   /** The story's dots with the last one lit; null for a story of one screen. */
   dots: React.ReactNode;
+  /** For the screen's stage, whose title takes focus as the story's other screens' do. */
+  stage: (stage: HTMLElement | null) => void;
 };
 
 /** What the story hands its first screen (a result's own page), which draws its own frame. */
@@ -135,7 +143,7 @@ export function Story({
   const done = useSessionAction({ action: onDone ?? (() => Promise.resolve(true)) });
   const { index } = position;
   const beat = beats[index];
-  const stage = useTitleFocus(index);
+  const { onScreenDrawn, stage } = useTitleFocus(index);
 
   const ending =
     index === last && !renderEnd
@@ -163,6 +171,7 @@ export function Story({
       arrives: position.arrives,
       back: beats.length > 0 || hasOpening ? () => go(beats.length - 1) : null,
       dots,
+      stage: focusTitleWhenLost,
     });
   }
 
@@ -203,6 +212,7 @@ export function Story({
               ask={ask}
               beat={beat}
               facts={facts}
+              onDrawn={onScreenDrawn}
             />
           </Suspense>
           <LastDetail>{ending.detail}</LastDetail>

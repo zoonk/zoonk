@@ -52,6 +52,9 @@ test.describe("A block of lessons", () => {
     await playStudyLesson(page);
 
     await goOnTo(page, "Finding the new price");
+
+    await expect(storyTitle(page, "Finding the new price")).toBeFocused();
+
     await page.getByRole("link", { name: "Leave" }).click();
 
     await expect(stageHeading(page, 1)).toBeVisible();

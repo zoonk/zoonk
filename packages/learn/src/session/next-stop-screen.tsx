@@ -216,7 +216,7 @@ export function NextStopScreen({
   const { failed, isReady, limit, readiness, refused } = shown;
   const kindName = useKindName();
   const kind = kindName(stop.kind);
-  const arrives = Boolean(story?.arrives);
+  const { arrives = false, dots = null, stage } = story ?? {};
   const barState = getBarState({ failed, isReady });
 
   const move = useSessionAction({ action: stop.defer ?? (() => Promise.resolve(false)) });
@@ -248,7 +248,7 @@ export function NextStopScreen({
             written={shown.written}
           />
         }
-        dots={story?.dots ?? null}
+        dots={dots}
         exitHref={exitHref}
         headerEnd={menu}
         hosted={hosted}
@@ -260,6 +260,7 @@ export function NextStopScreen({
               className="scrollbar-gutter-both"
               data-slot="next-stop"
               data-state={barState}
+              ref={stage}
             >
               <StageObject>
                 <StopTile

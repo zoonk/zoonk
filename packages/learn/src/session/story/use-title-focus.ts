@@ -1,24 +1,33 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { isFocusLost } from "../../_utils/is-focus-lost";
+import { useCallback, useRef } from "react";
+import { focusWhenLost, isFocusLost } from "../../_utils/is-focus-lost";
 
-/** Moves focus to the stage's title as each new screen opens, so a screen reader says where it is. */
+const TITLE = "[data-slot=stage-title]";
+
+/** A screen that draws its own frame (Up next) gives this its stage, so its title takes focus too. */
+export function focusTitleWhenLost(stage: HTMLElement | null) {
+  focusWhenLost(stage?.querySelector<HTMLElement>(TITLE) ?? null);
+}
+
+/**
+ * Moves focus to the stage's title as each new screen draws, so a screen reader says where it is.
+ * A screen's code can arrive after the story opens, so the screen calls `onScreenDrawn` once its
+ * title is on the page.
+ */
 export function useTitleFocus(index: number) {
   const stage = useRef<HTMLDivElement>(null);
   const shown = useRef(index);
 
-  useEffect(() => {
+  const onScreenDrawn = useCallback(() => {
     if (shown.current === index && !isFocusLost(document.activeElement)) {
       return;
     }
 
     shown.current = index;
 
-    stage.current
-      ?.querySelector<HTMLElement>("[data-slot=stage-title]")
-      ?.focus({ preventScroll: true });
+    stage.current?.querySelector<HTMLElement>(TITLE)?.focus({ preventScroll: true });
   }, [index]);
 
-  return stage;
+  return { onScreenDrawn, stage };
 }
