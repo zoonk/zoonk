@@ -369,7 +369,7 @@ test.describe("Buddy tab", () => {
     });
   });
 
-  test("a question that saves after the learner left for Today leaves the next new conversation blank", async ({
+  test("a question that saves while the learner is on Today, its reply reaching Buddy after they return, leaves the next new conversation blank", async ({
     browser,
   }) => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
@@ -378,18 +378,23 @@ test.describe("Buddy tab", () => {
         page,
       });
 
-      const { promise: held, resolve: release } = Promise.withResolvers<null>();
       const { promise: sent, resolve: arrived } = Promise.withResolvers<null>();
+      const { promise: left, resolve: leave } = Promise.withResolvers<null>();
+      const { promise: back, resolve: comeBack } = Promise.withResolvers<null>();
       let holdNext = true;
 
       await page.route("**/v1/goals/*/buddy/conversations/*/questions", async (route) => {
-        if (route.request().method() === "POST" && holdNext) {
-          holdNext = false;
-          arrived(null);
-          await held;
+        if (route.request().method() !== "POST" || !holdNext) {
+          await route.continue();
+          return;
         }
 
-        await route.continue();
+        holdNext = false;
+        arrived(null);
+        await left;
+        const response = await route.fetch();
+        await back;
+        await route.fulfill({ response });
       });
 
       const countConversations = () =>
@@ -412,14 +417,18 @@ test.describe("Buddy tab", () => {
 
       await expect(page).toHaveURL(/\/today$/u);
 
-      release(null);
+      leave(null);
 
       await expect.poll(countConversations).toBe(1);
 
       await tabs.getByRole("link", { name: /Otto/u }).click();
 
       await expect(page).toHaveURL(/\/buddy$/u);
+
+      comeBack(null);
+
       await expect(conversation.getByText("Light spreads like a wave.")).toBeVisible();
+      await expect(page).toHaveURL(/\/buddy\/[0-9a-f-]{36}$/u);
 
       await page
         .getByRole("complementary", { name: "Conversations" })

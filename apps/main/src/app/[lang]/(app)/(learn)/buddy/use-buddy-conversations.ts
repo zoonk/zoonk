@@ -11,8 +11,8 @@ import {
   type BuddyConversationList,
 } from "@zoonk/learn/buddies/buddy-screen";
 import { safeAsync } from "@zoonk/utils/error";
-import { currentVisit } from "@zoonk/utils/page-visit";
-import { useEffect, useRef, useState } from "react";
+import { currentVisit, onNavigationStart } from "@zoonk/utils/page-visit";
+import { startTransition, useEffect, useRef, useState } from "react";
 
 type OlderConversations = Pick<BuddyConversations, "conversations" | "nextCursor">;
 
@@ -138,6 +138,9 @@ export function useBuddyConversations({
   const pathname = usePathname();
   const router = useRouter();
   const [blankId, setBlankId] = useState(() => crypto.randomUUID());
+  // A blank one sent from this page stays open here until the learner goes elsewhere, however late
+  // the router catches up with its address.
+  const [sent, setSent] = useState<string | null>(null);
   const [older, setOlder] = useState<OlderConversations | null>(null);
   const [asked, setAsked] = useState<readonly BuddyConversation[]>([]);
   const [request, setRequest] = useState<"busy" | "failed" | "idle">("idle");
@@ -147,15 +150,18 @@ export function useBuddyConversations({
   const named = useNamedConversation({ isOfAnotherGoal, pathname, removed });
   const startAnother = () => setBlankId(crypto.randomUUID());
 
-  // The blank one was sent and the URL names it now, so the next blank page starts another.
-  if (named === blankId) {
-    startAnother();
-  }
+  useEffect(() => {
+    const stop = onNavigationStart(() => startTransition(() => setSent(null)));
+
+    return () => {
+      stop();
+    };
+  }, []);
 
   const latest = asked[0];
   const askedSinceRead = latest && Date.parse(latest.lastAskedAt) > readAt;
   const currentId = askedSinceRead ? latest.id : (read?.currentId ?? null);
-  const openId = named ?? (pathname === NEW_CONVERSATION ? null : currentId);
+  const openId = named ?? sent ?? (pathname === NEW_CONVERSATION ? null : currentId);
 
   const open =
     openId && !removed.has(openId) ? { blank: false, id: openId } : { blank: true, id: blankId };
@@ -190,12 +196,13 @@ export function useBuddyConversations({
       return;
     }
 
+    startAnother();
+
     // A blank one the learner already left, for another conversation or another tab, has no page to
-    // rename, only its id to retire.
+    // rename.
     if (BLANK_PAGE.test(globalThis.location.pathname)) {
+      setSent(conversationId);
       nameConversationInUrl(conversationId);
-    } else {
-      startAnother();
     }
   };
 
