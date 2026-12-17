@@ -651,10 +651,6 @@ private struct PurposeQuestion: View {
             label: String(
               localized: "Refresh what I studied", table: "Onboarding", comment: "Purpose choice"),
             detail: Text("I want to get back to the level I had", tableName: "Onboarding")),
-          .init(
-            value: "other",
-            label: String(
-              localized: "Something else", table: "Onboarding", comment: "Purpose choice")),
         ],
         picked: picked
       ) { purpose in
@@ -662,8 +658,11 @@ private struct PurposeQuestion: View {
       }
       .locksWhileSaving()
     } buttons: {
+      // Skip is the "something else": the purpose that picks nothing.
       StepButtons(canContinue: picked != nil) {
         picked.map(answer)
+      } onSkip: {
+        answer("other")
       }
     }
   }
@@ -739,10 +738,11 @@ private struct ReasonQuestion: View {
 
     } buttons: {
       StepButtons(
-        canContinue: picked.map { $0 != "certificate" || !trimmed(words).isEmpty } ?? false,
-        canSkip: false
+        canContinue: picked.map { $0 != "certificate" || !trimmed(words).isEmpty } ?? false
       ) {
         picked.map(answer)
+      } onSkip: {
+        onAnswer(["question": "reason", "reason": "other"])
       }
     }
   }
@@ -1484,6 +1484,8 @@ private struct LevelQuestion: View {
     } buttons: {
       StepButtons(canContinue: picked != nil) {
         picked.map(answer)
+      } onSkip: {
+        onAnswer(["level": NSNull(), "question": "level"])
       }
     }
   }
