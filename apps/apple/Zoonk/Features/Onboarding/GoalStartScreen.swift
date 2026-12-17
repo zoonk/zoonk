@@ -269,13 +269,14 @@ private struct GoalStartFlow: View {
             }
           }
           .onboardingColumn()
-          .environment(\.onboardingAside, page == .draft && !offersExplanation ? .howItWorks : nil)
-          // Main's choice of what to do with the material has one way back: Back.
-          .closesTask(page != .intent)
+          .environment(
+            \.onboardingAside, page == .draft && !offersExplanation ? .howItWorks(done: 1) : nil
+          )
+          // As on main, a page over the box has one way out: Back.
           .barName(title)
         }
       }
-      .environment(\.onboardingAside, composer.items.isEmpty ? .howItWorks : nil)
+      .environment(\.onboardingAside, composer.items.isEmpty ? .howItWorks(done: 0) : nil)
       // Today's box sent the words with the tap that opened this screen.
       .task {
         if onboarding.takeSentGoal() != nil, case .sending(let goal) = draft {
@@ -704,8 +705,8 @@ private struct UnderstandingWaitView: View {
 
 extension View {
   /// The ✕ that leaves a task screen; what was answered so far is kept.
-  func closesTask(_ closes: Bool = true) -> some View {
-    modifier(CloseTaskButton(closes: closes))
+  func closesTask() -> some View {
+    modifier(CloseTaskButton())
   }
 }
 
@@ -713,17 +714,7 @@ extension View {
 private struct CloseTaskButton: ViewModifier {
   @Environment(AppRouter.self) private var router
 
-  let closes: Bool
-
   func body(content: Content) -> some View {
-    if closes {
-      closing(content)
-    } else {
-      content
-    }
-  }
-
-  private func closing(_ content: Content) -> some View {
     content.taskClose {
       Button(role: .close) {
         router.dismissTask()

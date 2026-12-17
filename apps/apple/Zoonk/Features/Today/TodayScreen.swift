@@ -93,7 +93,6 @@ private struct TodayStartGoal: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
-  @Environment(SessionStore.self) private var session
   @State private var goal = SentGoal(words: "")
   @State private var composer = MaterialComposer()
 
@@ -105,15 +104,14 @@ private struct TodayStartGoal: View {
       }
     } content: { isBeside in
       ZoonkList {
+        TodayTitle()
         resume
-        if let summary = learner.summary.value, summary.activeGoalID == nil,
-          summary.places.lessons || summary.places.readyMistakes > 0
-        {
+        if showsPractice {
           TodayPracticeSection(goalID: nil)
         }
         GoalStartEntry(
-          part: isBeside ? .form : .whole, showsFreeNote: hasNoAccount, goal: $goal,
-          composer: composer)
+          part: isBeside ? .form : .whole, keepsTitle: hasExplanation || showsPractice,
+          goal: $goal, composer: composer)
       }
     }
     .loads(onboarding.resume, refreshable: false)
@@ -121,8 +119,13 @@ private struct TodayStartGoal: View {
     .onDisappear { composer.leave() }
   }
 
-  private var hasNoAccount: Bool {
-    session.state.isSignedOut || learner.summary.value?.identity.isAnonymous == true
+  private var showsPractice: Bool {
+    guard let summary = learner.summary.value, summary.activeGoalID == nil else { return false }
+    return summary.places.lessons || summary.places.readyMistakes > 0
+  }
+
+  private var hasExplanation: Bool {
+    learner.summary.value?.openExplanations.isEmpty == false
   }
 
   @ViewBuilder
@@ -345,17 +348,18 @@ private struct TodaySetupWait: View {
     let wait = SetupWait(firstLesson: firstLesson, plan: .none, stop: run.failure, tailor: false)
     let ready: GenerationWait.FirstLesson? =
       if case .lessonReady(let lesson) = wait { lesson } else { nil }
-    let opened = openedReady ?? (ready != nil)
 
     ZoonkList {
-      Section {
-        SetupStrip(
-          wait: wait, goalKind: view.goal.kind, run: run, arrives: ready != nil && !opened,
-          startLesson: start)
-      }
-      .listRowSeparator(.hidden)
+      TodayTitle()
 
-      if ready == nil {
+      if let ready {
+        TodayLessonOne(lesson: ready)
+      } else {
+        Section {
+          SetupStrip(wait: wait, goalKind: view.goal.kind, run: run, startLesson: start)
+        }
+        .listRowSeparator(.hidden)
+
         SampleLessonsSection(tried: .wait(goalId: view.goal.id))
       }
     }
@@ -515,5 +519,51 @@ enum TodayRest: Equatable {
     case nil:
       self = .startGoal
     }
+  }
+}
+
+/// Main's `TodayPageHeader`: Today's title, on every state of the tab but a plan's reveal.
+struct TodayTitle: View {
+  var supporting: Text?
+
+  var body: some View {
+    Section {
+      PageHeader(
+        LocalizedStringResource("Today", table: "Today", comment: "Today tab's title"),
+        supporting: supporting)
+    }
+    .sectionSpacing(0)
+  }
+}
+
+/// Main's `LessonOne` on Today before the plan: lesson 1 as the start of the line it leads into,
+/// the way Today draws the lessons up next, its title and minutes under it.
+private struct TodayLessonOne: View {
+  let lesson: GenerationWait.FirstLesson
+
+  var body: some View {
+    Section {
+      VStack(alignment: .leading, spacing: 24) {
+        StopsLine(
+          stops: [.init(.later), .init(.later), .init(.later)], next: 0, state: .ready,
+          runsOn: true, label: Text(verbatim: lesson.title)
+        )
+        .accessibilityHidden(true)
+        // Capped at a phone's width, so on a wide screen its ring stays by the title's edge.
+        .frame(maxWidth: 384, alignment: .leading)
+        .padding(.top, 20)
+
+        VStack(alignment: .leading, spacing: 4) {
+          Text(verbatim: lesson.title)
+            .typeStyle(.section)
+            .accessibilityAddTraits(.isHeader)
+
+          if let minutes = lesson.minutes {
+            LessonOneFacts(minutes: minutes)
+          }
+        }
+      }
+    }
+    .listRowSeparator(.hidden)
   }
 }

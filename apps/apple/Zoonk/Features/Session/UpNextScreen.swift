@@ -106,19 +106,25 @@ struct UpNextScreen: View {
       default: nil
       }
     return NextStopWait(
-      dots: story?.dots, set: next,
+      dots: story?.dots,
       kind: lessonKind, goalID: goalID, lessonID: stop.kind == .lesson ? stop.lessonId : nil,
       held: held,
       isWritten: lessonRead?.status == .ready,
       isWaiting: readiness == .writing || held != nil, note: note
     ) { _ in
       Section {
+        // An account is a way on, not a lock: the lesson keeps its own mark while it waits for one.
         UpNextLine(
-          next: next, stopKey: stop.key, state: limit == nil ? lineState(readiness) : .locked,
+          next: next, stopKey: stop.key,
+          state: limit.map { $0.needsAccount ? .ready : .locked } ?? lineState(readiness),
           arrives: story?.arrives ?? false
         )
         .stageStartRoom()
+        .rowInsets(.bottom, 0)
       }
+      // As on main's stage, the title stands 24pt under the line's room: half the list's gap and
+      // the title row's own inset.
+      .sectionSpacing(0)
     } upNext: {
       words(stop, readiness: readiness, limit: limit)
     } actions: {
@@ -138,7 +144,12 @@ struct UpNextScreen: View {
 
   @ViewBuilder
   private func words(_ stop: GoalStop, readiness: StopReadiness, limit: HelpLimit?) -> some View {
-    if let limit {
+    if let limit, limit.needsAccount {
+      // Main's: what waits is the lesson itself, a free account away, so its minutes and title stay.
+      Section {
+        UpNextWords(stop: stop, line: Self.keepGoing, isReady: false)
+      }
+    } else if let limit {
       // Main's `LockedWords`: the cap's words take the title's place, and what stays free is a row
       // that opens it. Kind and minutes come back only once the lesson opens again.
       Section {
@@ -176,8 +187,8 @@ struct UpNextScreen: View {
               return true
             },
             stopped: { ended = stop.key })
-        } else if let line = waitLine(stop, readiness: readiness) {
-          line
+        } else if readiness == .writing {
+          WritingSteps(wait: steps(stop)).listRowSeparator(.hidden, edges: .top)
         }
 
         if let paper = stop.paper, paper.canDefer {
@@ -245,19 +256,6 @@ struct UpNextScreen: View {
     stop.kind == .review && ReviewIntro.isEarly(goalID: goalID) ? ReviewIntro.earlyLine : nil
   }
 
-  private func waitLine(_ stop: GoalStop, readiness: StopReadiness) -> AnyView? {
-    if isWrittenWhileWaiting(stop) {
-      return stop.kind == .lesson
-        ? AnyView(Text(Self.lessonReady).listRowSeparator(.hidden, edges: .top)) : nil
-    }
-
-    guard readiness == .writing, stop.kind != .mock else {
-      return nil
-    }
-
-    return AnyView(WritingSteps(wait: steps(stop)).listRowSeparator(.hidden, edges: .top))
-  }
-
   private func steps(_ stop: GoalStop) -> GenerationWait {
     let kind = writingKind(stop)
 
@@ -304,6 +302,13 @@ struct UpNextScreen: View {
   private static let lessonReady = String(
     localized: "Your lesson is ready.", table: "Session",
     comment: "A lesson written while the learner waited, offered with Start")
+
+  private static let keepGoing = String(
+    localized: "Keep going with a free account. Everything you learned comes with you.",
+    table: "Session",
+    comment:
+      "On a guest's next lesson once their lessons without an account are used, over Create a free account"
+  )
 
   private static let unfinished = String(
     localized: "We couldn’t get this lesson ready", table: "Session",
@@ -550,24 +555,10 @@ private struct FollowedStop: Equatable {
   let waits: Int
 }
 
-private struct UpNextProgress: ViewModifier {
-  let dots: StepDots?
-  let set: NextSet
-
-  func body(content: Content) -> some View {
-    if let dots {
-      content.taskProgressBar(dots)
-    } else {
-      content.taskProgressBar(set.set.stops.count > 1 ? SetMeter(next: set, height: 4) : nil)
-    }
-  }
-}
-
 /// Main's next stop while its lesson is written: what's next, and, only while the goal's lesson 1 is
 /// written, the lessons to try under it.
 private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
   let dots: StepDots?
-  let set: NextSet
   let kind: GenerationWait.Kind
   let goalID: String?
   let lessonID: String?
@@ -601,7 +592,8 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
       }
       .bottomBar(note: note) { bar }
     }
-    .modifier(UpNextProgress(dots: dots, set: set))
+    // As on main, the bar holds a story's dots and nothing else: the line of stops is the set.
+    .taskProgressBar(dots)
     .loads(tryLessonsReads, refreshable: false)
     .measuresWait(surface: "nextStop", contentKind: "lesson", isActive: isWaiting, goalID: goalID)
   }

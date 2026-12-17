@@ -20,6 +20,9 @@ struct GoalSetupContent: View {
   @State private var goalID: String
 
   @Environment(OnboardingStore.self) private var onboarding
+  @Environment(AppRouter.self) private var router
+  /// Whether the first read was checked for a plan already revealed.
+  @State private var checkedReveal = false
 
   init(
     goalID: String, tailor: Bool = false, backToCard: ((GoalOnboarding) -> (() -> Void)?)? = nil,
@@ -55,6 +58,17 @@ struct GoalSetupContent: View {
     }
     .navigationTitle(Text("Your plan", tableName: "Onboarding", comment: "Title of a new plan"))
     .toolbarTitleDisplayMode(.inline)
+    // As on main, a plan revealed once is never revealed again: a link to its setup opens Today.
+    // Only the first read decides, so the reveal's own Start, which marks it revealed, stays put.
+    .onChange(of: resource.value?.goal.id, initial: true) {
+      guard !checkedReveal, let view = resource.value else { return }
+      checkedReveal = true
+
+      if view.planRevealed, !tailor {
+        router.dismissTask()
+        router.showRoot(of: .today)
+      }
+    }
     .loads(resource, refreshable: false)
   }
 }
@@ -177,8 +191,9 @@ private struct GoalSteps: View {
   @State private var reportsSaveProblem = false
   /// An open test's bar: its answers are final, so the bar keeps only ✕, as main's test task does.
   @State private var testTop: TestTop?
-  /// The learner chose to go on with the questions, so Start waits on the strip.
-  @State private var answersFirst = false
+  /// The question the learner started answering while lesson 1 was ready: its own bar comes back,
+  /// and Start waits on the strip. A pick made before lesson 1 was ready doesn't count.
+  @State private var answeredWhileReady: Components.Schemas.PathOnboardingStep?
   @State private var showsLessons = false
   @State private var showsSteps = false
   /// When "Start lesson 1" came in by itself, so a press made before it showed starts nothing.
@@ -351,8 +366,13 @@ private struct GoalSteps: View {
       firstLesson: firstLesson, plan: SetupWait.PlanReadiness(view), stop: run.failure,
       tailor: false)
     let wait = isQuestion ? questionWait(setupWait) : nil
+    // As on main, tailoring keeps the question's own bar: the strip plays lesson 1.
     let readyLesson: GenerationWait.FirstLesson? =
-      if case .lessonReady(let lesson)? = wait, !answersFirst { lesson } else { nil }
+      if case .lessonReady(let lesson)? = wait, !tailor, answeredWhileReady != shown {
+        lesson
+      } else {
+        nil
+      }
     let lessons = sampleLessons.shown(goalID: view.goal.id)
 
     return Group {
@@ -389,14 +409,14 @@ private struct GoalSteps: View {
     )
     .environment(
       \.setupLessonStart,
-      readyLesson.map { lesson in
-        SetupLessonStart(
-          tailor: tailor, start: { startLesson(lesson) },
-          answerFirst: {
-            flow.pressedBar()
-            flow.changedBar()
-            answersFirst = true
-          })
+      readyLesson.map { lesson in SetupLessonStart(start: { startLesson(lesson) }) }
+    )
+    .environment(
+      \.touchesAnswer,
+      AnswerTouches {
+        if case .lessonReady? = wait {
+          answeredWhileReady = shown
+        }
       }
     )
     .environment(\.onboardingAside, .planSoFar(planFacts))
@@ -417,7 +437,7 @@ private struct GoalSteps: View {
     .id(step)
     .navigationDestination(isPresented: $showsLessons) {
       SetupLessonsPage(
-        wait: wait ?? setupWait, goalKind: view.goal.kind, run: run, subject: view.subject,
+        wait: wait ?? setupWait, goalKind: view.goal.kind, run: run, subject: view.goal.displayName,
         goalID: view.goal.id, startLesson: startLesson)
     }
     .sheet(isPresented: $showsSteps) {
@@ -802,23 +822,7 @@ private struct StepScreen: View {
     }
   }
 
-  private var subject: String { view.subject }
-}
-
-extension GoalOnboarding {
-  /// Main's `getGoalSubject`: what the goal is about, for a step's chip.
-  var subject: String {
-    struct Details: Decodable {
-      let subject: String?
-    }
-
-    // Written to sit mid-sentence ("inglês"); the chip starts a line, so it starts with a capital.
-    guard
-      let subject = (try? PracticeJSON.recode(goal.details, as: Details.self))?.subject,
-      !subject.trimmingCharacters(in: .whitespaces).isEmpty
-    else { return goal.displayName }
-    return subject.prefix(1).uppercased(with: .current) + subject.dropFirst()
-  }
+  private var subject: String { view.goal.displayName }
 }
 
 extension View {

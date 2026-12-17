@@ -113,7 +113,9 @@ struct ShellToolbar: ViewModifier {
         }
       }
     case .restoring, .signedIn, .unavailable:
-      goal
+      if showsGoalSwitcher {
+        goal
+      }
 
       if learner.summary.value?.level != nil {
         level
@@ -122,6 +124,20 @@ struct ShellToolbar: ViewModifier {
 
       account
     }
+  }
+
+  /// As on main, a phone's bar has no plain "New goal" on Today, whose goal box starts a goal; the
+  /// iPad's bar and sidebar keep it.
+  private var showsGoalSwitcher: Bool {
+    guard router.selectedTab == .today, tabBarPlacement != .topBar, tabBarPlacement != .sidebar,
+      let summary = learner.summary.value
+    else {
+      return true
+    }
+
+    return !GoalSwitcher.startsPlainly(
+      followed: summary.followedGoals.count, waiting: summary.waitingGoals.count,
+      explanations: summary.openExplanations.count)
   }
 
   private var goal: some ToolbarContent {

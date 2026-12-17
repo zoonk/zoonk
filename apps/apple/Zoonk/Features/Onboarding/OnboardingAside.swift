@@ -3,7 +3,8 @@ import SwiftUI
 /// What main's wide layout shows beside an onboarding screen: how it works before there's a goal,
 /// the plan so far once there is one.
 enum OnboardingAside {
-  case howItWorks
+  /// `done`: the steps the learner did, 1 once their goal is read.
+  case howItWorks(done: Int)
   case planSoFar([PlanFact])
 }
 
@@ -31,8 +32,8 @@ private struct OnboardingColumn<Lead: View>: ViewModifier {
   func body(content: Content) -> some View {
     OnboardingPaneColumn(isAvailable: aside != nil) {
       switch aside {
-      case .howItWorks?:
-        HowItWorks()
+      case .howItWorks(let done)?:
+        HowItWorks(done: done)
       case .planSoFar(let facts)?:
         PlanSoFar(facts: facts, lead: lead)
       case nil:
@@ -63,28 +64,30 @@ struct OnboardingPaneColumn<Pane: View, Content: View>: View {
   }
 }
 
-/// Main's `OnboardingHowItWorks`, at its first step.
+/// Main's `OnboardingHowItWorks`: the way to a first lesson as the learner's own progress, the
+/// steps done checked and muted, the one they're on in medium weight.
 private struct HowItWorks: View {
+  let done: Int
+
   @Environment(LearnerSummaryStore.self) private var learner
 
   var body: some View {
     ZoonkList {
       Section {
         step(
-          1,
+          0,
           Text(
             "Say what you want to achieve", tableName: "Onboarding",
-            comment: "How it works, first step: typing a goal"),
-          isCurrent: true)
+            comment: "How it works, first step: typing a goal"))
+        step(
+          1,
+          Text(
+            "Play your first lesson", tableName: "Onboarding",
+            comment: "How it works, second step: the learner's first lesson"))
         step(
           2,
           Text(
-            "Answer a few questions", tableName: "Onboarding",
-            comment: "How it works, second step: onboarding's questions"))
-        step(
-          3,
-          Text(
-            "Get your plan and your first lesson", tableName: "Onboarding",
+            "Follow your plan, a few lessons at a time", tableName: "Onboarding",
             comment: "How it works, last step: the plan"))
       } header: {
         SectionTitle(
@@ -103,16 +106,33 @@ private struct HowItWorks: View {
     }
   }
 
-  private func step(_ number: Int, _ title: Text, isCurrent: Bool = false) -> some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
-      Text(number, format: .number)
-        .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
-        .accessibilityHidden(true)
+  private func step(_ index: Int, _ title: Text) -> some View {
+    let isDone = index < done
+    let isCurrent = index == done
+
+    return HStack(alignment: .firstTextBaseline, spacing: 12) {
+      Group {
+        if isDone {
+          StatusMark(status: .done)
+        } else {
+          Text(index + 1, format: .number)
+            .typeStyle(.data)
+            .foregroundStyle(.mutedForeground)
+            .markColumn()
+            .accessibilityHidden(true)
+        }
+      }
 
       title
+        .fontWeight(isCurrent ? .medium : nil)
+        .foregroundStyle(isDone ? Color.mutedForeground : Color(.foreground))
     }
-    .currentRow(isCurrent)
+    .accessibilityElement(children: .combine)
+    .accessibilityValue(
+      isDone
+        ? Text("Done", tableName: "Onboarding", comment: "How it works: a step the learner did")
+        : Text(verbatim: "")
+    )
     .accessibilityAddTraits(isCurrent ? .isSelected : [])
   }
 }

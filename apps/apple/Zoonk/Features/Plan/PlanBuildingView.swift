@@ -1,14 +1,12 @@
 import SwiftUI
 
-/// "Try again" starts the run again only from the learner's tap. A goal still in setup whose run
-/// can't be found goes on from its setup, never from an error: setup is where its build starts.
+/// "Try again" starts the run again only from the learner's tap.
 struct PlanBuildingView: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(PlanStore.self) private var store
 
   let goal: LearnerGoal
-  var inSetup = false
   let onReady: () async -> Void
 
   var body: some View {
@@ -28,27 +26,9 @@ struct PlanBuildingView: View {
         return true
       },
       content: { run in
-        content(run)
+        building(run)
       }
     )
-  }
-
-  @ViewBuilder
-  private func content(_ run: FollowedRun) -> some View {
-    if inSetup, run.failure == .notStarted {
-      ZoonkList {
-        StepHeader(title: Text(verbatim: goal.displayName))
-      }
-      .bottomBar {
-        Button(action: continueSetup) {
-          Text(Self.continueSetup)
-        }
-        .buttonStyle(.mainAction)
-        .keyboardShortcut(.defaultAction)
-      }
-    } else {
-      building(run)
-    }
   }
 
   private func building(_ run: FollowedRun) -> some View {
@@ -82,6 +62,6 @@ struct PlanBuildingView: View {
     router.open(.goalSetup(goalId: goal.id))
   }
 
-  private static let continueSetup = LocalizedStringResource(
+  static let continueSetup = LocalizedStringResource(
     "Continue setup", table: "Plan", comment: "Opens the goal's setup where the learner left it")
 }

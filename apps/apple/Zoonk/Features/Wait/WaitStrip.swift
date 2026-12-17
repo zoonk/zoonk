@@ -64,9 +64,12 @@ struct WaitStrip: View {
   private var face: some View {
     TimelineView(.periodic(from: .now, by: 1)) { context in
       let shown = share(context.date)
+      let minutes = WaitEstimate.minutesLeft(
+        seconds: seconds, share: shown, since: since, at: context.date)
 
       HStack(spacing: 12) {
-        GoalRing(share: shown, size: mark) {
+        // As on main, something still being written never draws a full ring, which means done.
+        GoalRing(share: min(shown, 0.9), size: mark, turns: minutes == nil) {
           Image(systemName: "book")
             .foregroundStyle(.successText)
         }
@@ -85,9 +88,7 @@ struct WaitStrip: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
 
-          if let minutes = WaitEstimate.minutesLeft(
-            seconds: seconds, share: shown, since: since, at: context.date)
-          {
+          if let minutes {
             Text(
               "about \(studyDuration(minutes: minutes))", tableName: "Onboarding",
               comment: "How long is left of a short wait, such as about 2 min."
@@ -202,7 +203,7 @@ struct StoppedStrip: View {
       : AnyLayout(HStackLayout(spacing: 12))
 
     HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 12) {
-      Image(systemName: failure == .connection ? "wifi.exclamationmark" : "exclamationmark.circle")
+      Image(systemName: failure == .connection ? "wifi.slash" : "exclamationmark.circle")
         .typeStyle(.rowTitle)
         .foregroundStyle(.warningText)
         .frame(width: size, height: size)

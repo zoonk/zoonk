@@ -28,7 +28,7 @@ struct SessionScreen: View {
       } else {
         NavigationStack {
           SessionContent()
-            .taskTitle(Text(title), isShown: !title.isEmpty)
+            .barName(Text(title))
             .toolbar {
               ToolbarItem(placement: .cancellationAction) {
                 Button(role: .close) {
@@ -42,7 +42,7 @@ struct SessionScreen: View {
     .onDisappear { playback.leave() }
   }
 
-  /// What the set teaches, while Up next stands on its own; a story's bar holds only its dots.
+  /// What the set teaches, the screen's name for VoiceOver: as on main, the bar shows no title.
   private var title: String {
     guard router.playback.story == nil, router.playback.readback == nil,
       case .loaded(.goal(let view)) = today.sessionState(for: router.playback.shownStop),

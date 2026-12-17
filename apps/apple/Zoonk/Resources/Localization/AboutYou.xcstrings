@@ -2700,7 +2700,7 @@
       }
     },
     "We use this to pick examples you’ll care about." : {
-      "comment" : "Under What do you do now?",
+      "comment" : "Under Do you work or study?",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2871,65 +2871,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bunu hatırlayacağız. İstediğin zaman silebilirsin."
-          }
-        }
-      }
-    },
-    "What do you do now?" : {
-      "comment" : "About you question",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was machst du zurzeit?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿A qué te dedicas ahora?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Que fais-tu dans la vie actuellement ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Di cosa ti occupi ora?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今はどんな仕事や活動をしていますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지금은 어떤 일을 하고 있나요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Czym się teraz zajmujesz?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que você faz atualmente?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Şu sıralar ne yapıyorsun?"
           }
         }
       }
@@ -4289,6 +4230,9 @@
           }
         }
       }
+    },
+    "Do you work or study?" : {
+      "comment" : "About you question"
     }
   },
   "version" : "1.0"

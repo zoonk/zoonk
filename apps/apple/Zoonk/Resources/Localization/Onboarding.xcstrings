@@ -1711,65 +1711,6 @@
         }
       }
     },
-    "Answer a few questions" : {
-      "comment" : "How it works, second step: onboarding's questions",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beantworte ein paar Fragen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Responde algunas preguntas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réponds à quelques questions"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rispondi a qualche domanda"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "いくつかの質問に答える"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "몇 가지 질문에 답하세요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odpowiedz na kilka pytań"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Responda algumas perguntas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Birkaç soruyu cevapla"
-          }
-        }
-      }
-    },
     "Answers show where they came from" : {
       "comment" : "Under the questions material intent\nUnder the title of questions about the learner's material",
       "localizations" : {
@@ -3427,7 +3368,7 @@
       }
     },
     "Create a free account" : {
-      "comment" : "Opens sign-up from the plan\nOpens sign-up from under a visitor's material\nOpens sign-up; a guest's plan and progress come with them",
+      "comment" : "Opens sign-up from under a visitor's material\nOpens sign-up; a guest's plan and progress come with them",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4017,7 +3958,7 @@
       }
     },
     "Done" : {
-      "comment" : "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
+      "comment" : "How it works: a step the learner did\n[button] Finishes an interaction, dismisses a screen, or returns from a result.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5307,65 +5248,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seyahatlerde anlaşabilmek: sipariş vermek, yol sormak, sohbet etmek"
-          }
-        }
-      }
-    },
-    "Get your plan and your first lesson" : {
-      "comment" : "How it works, last step: the plan",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hol dir deinen Plan und deine erste Lektion"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Obtén tu plan y tu primera lección"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reçois ton plan et ta première leçon"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ricevi il tuo piano e la tua prima lezione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習計画と最初のレッスンを受け取る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계획과 첫 레슨 받기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odbierz swój plan i pierwszą lekcję"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Receba seu plano e sua primeira aula"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planını ve ilk dersini al"
           }
         }
       }
@@ -11266,65 +11148,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaydet"
-          }
-        }
-      }
-    },
-    "Save your plan so it’s here next time." : {
-      "comment" : "A guest's plan isn't saved to an account yet",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Speicher deinen Plan, damit er beim nächsten Mal wieder da ist."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guarda tu plan para tenerlo aquí la próxima vez."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistre ton plan pour le retrouver la prochaine fois."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salva il tuo piano per ritrovarlo qui la prossima volta."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次回も使えるように、学習計画を保存しましょう。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다음에도 볼 수 있게 계획을 저장해 두세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zapisz plan, żeby wrócić do niego następnym razem."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salve seu plano para encontrar ele aqui na próxima vez."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planını kaydet, bir dahaki gelişinde de burada olsun."
           }
         }
       }
@@ -21633,7 +21456,7 @@
         }
       }
     },
-    "%lld questions and a level test · about %@" : {
+    "%lld questions, a level test · about %@" : {
       "comment" : "What tailoring the plan first asks, with a level test, and how long it takes",
       "localizations" : {
         "en" : {
@@ -21642,13 +21465,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "%1$lld question and a level test · about %2$@"
+                  "value" : "%1$lld question, a level test · about %2$@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "new",
-                  "value" : "%1$lld questions and a level test · about %2$@"
+                  "value" : "%1$lld questions, a level test · about %2$@"
                 }
               }
             }
@@ -21667,9 +21490,6 @@
     },
     "about %@ to write" : {
       "comment" : "How long the first lesson takes to write, such as about 2 min"
-    },
-    "Answer first" : {
-      "comment" : "Button beside Start lesson 1: go on with the question on screen before opening the lesson."
     },
     "Edit" : {
       "comment" : "Opens what was read of the goal to change it"
@@ -21715,6 +21535,12 @@
     },
     "Writing lesson 1" : {
       "comment" : "The strip over a wait while the learner's first lesson is written"
+    },
+    "Follow your plan, a few lessons at a time" : {
+      "comment" : "How it works, last step: the plan"
+    },
+    "Play your first lesson" : {
+      "comment" : "How it works, second step: the learner's first lesson"
     }
   },
   "version" : "1.0"

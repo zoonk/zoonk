@@ -556,8 +556,9 @@ extension HelpLimit {
     switch kind {
     case .lessons:
       LocalizedStringResource(
-        "No more lessons without an account", table: "Subscriptions",
-        comment: "A guest took the lessons they can try without an account")
+        "Keep going with a free account", table: "Subscriptions",
+        comment:
+          "A guest took the lessons they can try without an account; an account lets them go on")
     case .mindMaps:
       LocalizedStringResource(
         "No more mind maps without an account", table: "Subscriptions",

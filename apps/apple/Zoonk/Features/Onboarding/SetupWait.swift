@@ -56,6 +56,24 @@ enum SetupWait: Equatable {
     self == .lesson(.notice) || self == .plan(.notice)
   }
 
+  enum ReadyNews: Equatable {
+    case lessonOne
+    case plan
+  }
+
+  /// Main's `PlanWait` status line: what turned ready while the wait was open, said again each time
+  /// it changes, so lesson 1 ready and then the plan are both heard. Ready as it opened says nothing.
+  func readyNews(opened: SetupWait) -> ReadyNews? {
+    switch self {
+    case .lessonReady:
+      if case .lessonReady = opened { nil } else { .lessonOne }
+    case .planReady:
+      opened == .planReady ? nil : .plan
+    case .lesson, .plan, .stopped:
+      nil
+    }
+  }
+
   /// Main's `LESSON_ONE_SECONDS`: how long each kind's lesson 1 takes after its goal is made, the
   /// measured medians.
   static func lessonOneSeconds(_ kind: Components.Schemas.PathGoal.KindPayload) -> Double {
