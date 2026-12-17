@@ -205,7 +205,7 @@ export function assembleBlueprint({
 
   const supportedIds = checks.flatMap((check) => check.data.supportedIds);
 
-  const checked = toBlueprintContent({
+  const read = toBlueprintContent({
     documents: extractionDocuments,
     extraction,
     facts,
@@ -213,6 +213,12 @@ export function assembleBlueprint({
     sourceHash: notice.contentHash,
     supportedIds,
   });
+
+  const annexHashes = Object.fromEntries(
+    documents.slice(1).map((doc) => [doc.id, doc.contentHash]),
+  );
+
+  const checked = { ...read, edition: { ...read.edition, annexHashes } };
 
   const content = shared
     ? checked

@@ -13,12 +13,14 @@ function format(kind: Format["kind"], description: string): Format {
 }
 
 function content({
+  annexHashes = { "annex-1": "annex-hash-1" },
   conditions = null,
   dates = [],
   formats = [],
   oneDatePerCandidate,
   sourceHash = "hash-1",
 }: {
+  annexHashes?: Record<string, string>;
   conditions?: Mock | null;
   dates?: string[];
   formats?: Format[];
@@ -27,6 +29,7 @@ function content({
 }) {
   return {
     edition: {
+      annexHashes,
       check: null,
       citations: [],
       dates: dates.map((date) => ({
@@ -129,6 +132,15 @@ const PAPER: Mock["sections"] = [
     ],
   },
 ];
+
+function unitsRule(text: string): Sheet["criteria"][number] {
+  return { citation: CITATION, id: "units", points: 3, text };
+}
+
+function unitsPaper(criteria: Sheet["criteria"]): Mock {
+  const grading = { ...sheet(), criteria };
+  return mock([PAPER[0]!, { ...PAPER[1]!, tasks: [writtenTask("21", { grading })] }]);
+}
 
 describe(keepStoredFacts, () => {
   it("fills what a re-read of the same notice missed part by part and task by task, keeping what it confirmed", () => {
@@ -351,6 +363,45 @@ describe(keepStoredFacts, () => {
     expect(
       keepStoredFacts({ isCited: () => true, read, stored }).structure.mock?.sections[0]?.minutes,
     ).toBe(240);
+  });
+
+  it("takes the grading as read when a document read beside an unchanged notice changed", () => {
+    const stored = content({
+      conditions: unitsPaper([unitsRule("Units are optional."), sheet().criteria[0]!]),
+    });
+
+    const criteria = (annexHashes: Record<string, string>) => {
+      const read = content({
+        annexHashes,
+        conditions: unitsPaper([unitsRule("Units are required.")]),
+      });
+
+      const kept = keepStoredFacts({ isCited: () => false, read, stored });
+      const task = kept.structure.mock?.sections[1]?.tasks?.[0];
+      return task?.grading?.criteria.map(({ text }) => text);
+    };
+
+    expect(criteria({ "annex-1": "annex-hash-1" })).toStrictEqual([
+      "Units are optional.",
+      "Solution",
+    ]);
+
+    expect(criteria({ "annex-1": "annex-hash-2" })).toStrictEqual(["Units are required."]);
+    expect(criteria({ "annex-2": "annex-hash-1" })).toStrictEqual(["Units are required."]);
+
+    expect(criteria({ "annex-1": "annex-hash-1", "annex-2": "annex-hash-2" })).toStrictEqual([
+      "Units are required.",
+    ]);
+  });
+
+  it("takes nothing unchecked from a reading whose documents are unknown", () => {
+    const stored = content({ conditions: unitsPaper([unitsRule("Units are optional.")]) });
+    const read = content({ conditions: unitsPaper([unitsRule("Units are required.")]) });
+    const unknown = { ...stored, edition: { ...stored.edition, annexHashes: undefined } };
+
+    expect(
+      keepStoredFacts({ isCited: () => false, read, stored: unknown }).structure.mock,
+    ).toStrictEqual(read.structure.mock);
   });
 
   it("keeps the stored mock whole when a re-read of the same notice confirmed less of it", () => {
