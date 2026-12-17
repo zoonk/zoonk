@@ -109,4 +109,5 @@
         <item quantity="other">%1$sレッスン</item>
     </plurals>
     <string name="session_defer_mock">先に次のレッスンを受ける</string>
+    <!-- Button under a mock exam the learner asked for on a day: moves it to their next day. -->
 </resources>

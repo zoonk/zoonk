@@ -42,7 +42,7 @@ import com.zoonk.android.ui.theme.zoonkType
  */
 @Composable
 fun UpNextStop(
-    next: GoalNextView.Study,
+    next: GoalNextView,
     state: NextStopState = NextStopState.Ready,
     stop: PathStop? = next.next,
     title: String? = null,
@@ -50,7 +50,7 @@ fun UpNextStop(
     content: (@Composable () -> Unit)? = null,
 ) {
     if (stop == null) return
-    val shownTitle = title ?: next.block.title?.takeIf { stop.kind == StopKind.Practice } ?: stopTitle(stop)
+    val shownTitle = title ?: (next as? GoalNextView.Study)?.block?.title?.takeIf { stop.kind == StopKind.Practice } ?: stopTitle(stop)
     val kind = kindName(stop.kind.learnKind)
     val ready = state == NextStopState.Ready || stop.kind == StopKind.Mock
     StageObject {

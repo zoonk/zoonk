@@ -27,6 +27,7 @@ import com.zoonk.android.feature.plan.PathStageView
 import com.zoonk.android.feature.plan.pathStageWords
 import com.zoonk.android.feature.plan.stageCount
 import com.zoonk.android.feature.plan.stageName
+import com.zoonk.android.feature.session.FollowingBlock
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.session.PathStop
@@ -48,7 +49,10 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StopsLine
 import com.zoonk.android.ui.theme.zoonkType
 
-/** What the page is about: the block to study, the wait for the next one, or the way on from a finished goal. */
+/**
+ * What the page is about: the block to study, the wait for the next one, or the way on from a finished goal. A mock the
+ * learner dated sits over all of them, and stands in for the wait and the finished goal until it's taken or skipped.
+ */
 internal fun LazyListScope.todayNext(
     model: TodayModel,
     viewModel: TodayViewModel,
@@ -58,6 +62,13 @@ internal fun LazyListScope.todayNext(
     val offer = (next as? GoalNextView.Finished)?.offer
 
     item(key = "heading", contentType = "heading") { TodayHeading(model, Modifier.pageItem()) }
+
+    next.datedMock?.let { mock ->
+        item(key = "datedMock", contentType = "stops") {
+            TodayStops(model, listOf(mock), viewModel, actions, Modifier.pageRow().padding(top = 20.dp))
+        }
+        if (next is GoalNextView.Finished) return
+    }
 
     if (offer != null) {
         item(key = "offer", contentType = "offer") {
@@ -71,7 +82,7 @@ internal fun LazyListScope.todayNext(
 
     next.stage?.takeIf { it.lessonsTotal > 0 && next !is GoalNextView.Finished }?.let { stage ->
         item(key = "stage", contentType = "stage") {
-            TodayPathStage(stage, (next as? GoalNextView.Study)?.next, Modifier.pageItem().padding(top = 28.dp))
+            TodayPathStage(stage, next.next, Modifier.pageItem().padding(top = 28.dp))
         }
     }
 
@@ -91,7 +102,9 @@ internal fun LazyListScope.todayNext(
         }
 
         is GoalNextView.Preparing -> {
-            item(key = "wait", contentType = "wait") { NextLessonsWait(model.preparing, Modifier.pageItem().padding(top = 20.dp)) }
+            if (next.datedMock == null) {
+                item(key = "wait", contentType = "wait") { NextLessonsWait(model.preparing, Modifier.pageItem().padding(top = 20.dp)) }
+            }
         }
 
         is GoalNextView.Finished -> {
@@ -117,14 +130,40 @@ private fun TodayStops(
 ) {
     val study = next as? GoalNextView.Study
     // A finished goal's fights still to win, lost or put off, are open rows, each free to start.
-    val rows = study?.blockRows ?: next.rows.map { if (it.status == StopStatus.Skipped) it.copy(status = StopStatus.Todo) else it }
+    val rows =
+        study?.blockRows ?: (next as? GoalNextView.Finished)
+            ?.left
+            ?.map {
+                if (it.status == StopStatus.Skipped) it.copy(status = StopStatus.Todo) else it
+            }.orEmpty()
+    TodayStops(
+        model,
+        rows,
+        viewModel,
+        actions,
+        Modifier.pageRow().padding(top = if (study?.block?.title == null) 24.dp else 12.dp),
+        study?.following?.takeUnless { study.block.longTask },
+    )
+}
+
+@Composable
+private fun TodayStops(
+    model: TodayModel,
+    rows: List<PathStop>,
+    viewModel: TodayViewModel,
+    actions: TodayActions,
+    modifier: Modifier,
+    following: FollowingBlock? = null,
+) {
     if (rows.isEmpty()) return
+    val study = model.study
 
     StopRows(
         rows,
-        study?.nextKey,
-        Modifier.pageRow().padding(top = if (study?.block?.title == null) 24.dp else 12.dp),
-        study?.following?.takeUnless { study.block.longTask },
+        model.read.next.next
+            ?.key,
+        modifier,
+        following,
     ) { stop, isNext, divider ->
         val replay = stop.lessonId?.takeIf { stop.kind == StopKind.Lesson && stop.status == StopStatus.Done }
         val tap = TodayTap.Stop(stop.key)

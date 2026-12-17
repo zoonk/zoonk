@@ -241,12 +241,12 @@ class UpNextTest {
     fun laterMovesOnlyTheDatedPaperAndShowsWhatFollows() {
         val shown = UpNextHarness.shown("dated-mock-preparing")
         show(shown)
-        rule.onNodeWithText(appString(R.string.session_defer_mock)).performClick()
+        rule.onNodeWithText(appString(R.string.session_defer_dated_mock)).performClick()
         rule.waitForIdle()
 
-        val expected = GoalMockDeferralInput(setId = requireNotNull(shown.stop.turnId), day = 1, timeZone = "UTC")
+        val expected = GoalMockDeferralInput(stopKey = shown.stop.key, day = 1, timeZone = "UTC")
         assertEquals(TODAY_GOAL to expected, harness.api.deferrals.single())
-        assertEquals(onSet("first-set"), harness.viewModel.came)
+        assertEquals(studyNext("first-block"), harness.viewModel.came)
     }
 
     @Test
