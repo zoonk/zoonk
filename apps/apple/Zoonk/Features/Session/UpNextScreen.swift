@@ -22,6 +22,8 @@ struct UpNextScreen: View {
   @State private var waits = 0
   @State private var lessonRead: LessonRead?
   @State private var lessonKind = GenerationWait.Kind.lesson
+  /// The run writing the stop, as its steps report.
+  @State private var writingSteps: StopSteps?
   @State private var ended: String?
   @State private var waitedFor: String?
   @State private var isReviewIntroOpen = false
@@ -253,13 +255,41 @@ struct UpNextScreen: View {
       return nil
     }
 
-    return AnyView(
-      Label {
-        Text((stop.kind == .lesson ? lessonKind : .challenge).writingNote)
-      } icon: {
-        ProgressView()
+    return AnyView(WritingSteps(wait: steps(stop)))
+  }
+
+  private func steps(_ stop: GoalStop) -> GenerationWait {
+    let kind = writingKind(stop)
+
+    if let shown = writingSteps, shown.key == stop.key, shown.wait.kind == kind {
+      return shown.wait
+    }
+
+    return GenerationWait(kind: kind).started
+  }
+
+  private func writingKind(_ stop: GoalStop) -> GenerationWait.Kind {
+    guard stop.kind != .lesson, case .writing(let content, _) = writing(stop) else {
+      return lessonKind
+    }
+
+    return switch content {
+    case .questions: .challengeQuestions
+    case .essay: .writingPrompt
+    case .lesson, .mock: lessonKind
+    }
+  }
+
+  /// A run that takes over from one that stopped starts the steps over.
+  private func record(_ event: GenerationEvent, of run: String, for stop: GoalStop) {
+    let kind = writingKind(stop)
+    var shown =
+      writingSteps.flatMap {
+        $0.key == stop.key && $0.run == run && $0.wait.kind == kind ? $0 : nil
       }
-      .foregroundStyle(.mutedForeground))
+      ?? StopSteps(key: stop.key, run: run, wait: GenerationWait(kind: kind).started)
+    shown.wait.apply(event)
+    writingSteps = shown
   }
 
   private func refusedLine(_ readiness: StopReadiness) -> String? {
@@ -460,7 +490,7 @@ struct UpNextScreen: View {
       await followLesson(stop, lessonID: lessonID)
     } else if case .writing(let content, let run) = writing(stop), content != .mock {
       if let run {
-        await store.followStopRun(run)
+        await store.followStopRun(run) { run, event in record(event, of: run, for: stop) }
       }
 
       if !Task.isCancelled {
@@ -478,7 +508,8 @@ struct UpNextScreen: View {
 
         if readiness.status == .generating,
           let followed = await store.followWriting(
-            lessonID: lessonID, run: readiness.generationId),
+            lessonID: lessonID, run: readiness.generationId,
+            progress: { run, event in record(event, of: run, for: stop) }),
           !Task.isCancelled
         {
           show(followed, of: lessonID)
@@ -505,6 +536,12 @@ struct UpNextScreen: View {
       lessonRead = LessonRead(lessonID: lessonID, status: status, setAside: readiness.setAside)
     }
   }
+}
+
+private struct StopSteps {
+  let key: String
+  let run: String
+  var wait: GenerationWait
 }
 
 private struct FollowedStop: Equatable {
@@ -607,22 +644,6 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
       .keyboardShortcut(.defaultAction)
     } else {
       actions()
-    }
-  }
-}
-
-extension GenerationWait.Kind {
-  /// The next stop's line while its lesson is written: nothing else on it names a challenge.
-  fileprivate var writingNote: LocalizedStringResource {
-    switch self {
-    case .challenge:
-      LocalizedStringResource(
-        "It starts here when it’s ready.", table: "Session",
-        comment: "A challenge whose questions are being made")
-    default:
-      LocalizedStringResource(
-        "Your lesson is usually ready in a few minutes.", table: "Session",
-        comment: "A lesson being written")
     }
   }
 }
