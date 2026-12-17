@@ -262,6 +262,15 @@ describe("course placement after completion", () => {
       where: { planId: plan.id, skillId: { not: skillId } },
     });
 
+    // The stage's fight was won, so only the lesson decides the credit.
+    await planItemFixture({
+      completedAt: new Date(),
+      kind: "boss",
+      planId: plan.id,
+      position: planItems.length,
+      status: "done",
+    });
+
     const units = async () => {
       const saved = await prisma.plan.findUniqueOrThrow({
         select: UNIT_PLAN_SELECT,
