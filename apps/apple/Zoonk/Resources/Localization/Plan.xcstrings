@@ -29739,65 +29739,6 @@
         }
       }
     },
-    "Your first lesson" : {
-      "comment" : "The alphabet lesson comes first in the plan",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine erste Lektion"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu primera lección"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta première leçon"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua prima lezione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最初のレッスン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "첫 레슨"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twoja pierwsza lekcja"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sua primeira aula"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk dersin"
-          }
-        }
-      }
-    },
     "Your Focus test suggests starting with %@." : {
       "comment" : "{subjects} lists exam subjects: the Focus test found the learner should study them before the others.",
       "localizations" : {
@@ -31679,6 +31620,9 @@
           }
         }
       }
+    },
+    "Learn to read it" : {
+      "comment" : "Under an alphabet's or script's name, such as Hangul: opens its lessons."
     }
   },
   "version" : "1.0"
