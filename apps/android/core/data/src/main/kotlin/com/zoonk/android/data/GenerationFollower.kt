@@ -220,6 +220,9 @@ class GenerationFollower(
                         ending.complete(Ending.Closed)
                     } catch (e: CancellationException) {
                         throw e
+                    } catch (e: ApiException) {
+                        // A run the API doesn't know won't come back by reconnecting; Try again starts it over, as on main.
+                        ending.complete(if (e.error == ApiError.NotFound) Ending.Stopped else Ending.Lost)
                     } catch (e: Exception) {
                         ending.complete(Ending.Lost)
                     }

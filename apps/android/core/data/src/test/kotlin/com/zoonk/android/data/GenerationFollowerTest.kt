@@ -51,6 +51,20 @@ class GenerationFollowerTest {
     }
 
     @Test
+    fun aRunTheApiDoesntKnowStopsWithTryAgainNotAReconnectThatCantWork() =
+        runTest {
+            val source = FakeSource()
+            source.streams["gone"] = mutableListOf(flow { throw ApiException(ApiError.NotFound) })
+            val follower = follower(source, kind = GenerationKind.FirstLesson, restart = { null })
+            follower.follow("gone")
+            runCurrent()
+
+            assertEquals(GenerationRun.Status.Failed, follower.run.value.status)
+            assertEquals(GenerationFailure.Generation, follower.run.value.failure)
+            follower.stop()
+        }
+
+    @Test
     fun aReconnectedStreamKeepsTheRunsStartWhereTheFirstConnectionPutIt() =
         runTest {
             val source = FakeSource()
