@@ -1757,6 +1757,7 @@ msgstr "{minutes, plural, one {Po tej minucie} few {Po tych # minutach} many {Po
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/app/[lang]/c/[code]/page.tsx
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.qBLsIO"
 msgid "Start at your level."

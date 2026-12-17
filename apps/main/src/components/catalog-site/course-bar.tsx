@@ -85,11 +85,14 @@ export async function CourseBar({
 export async function CourseClosing({
   chapterId,
   course,
+  floating = false,
   mood = "happy",
   question,
 }: {
   chapterId?: string | null;
   course: BarCourse;
+  /** The page's only start, so the header's and the phone's copies open the course too. */
+  floating?: boolean;
   mood?: BuddyExpression;
   question: string;
 }) {
@@ -109,7 +112,7 @@ export async function CourseClosing({
 
       <div className="st-close-bar">
         <ClosingBuddy kind={DEFAULT_BUDDY.kind} mood={mood} />
-        <CourseBar chapterId={chapterId} course={course} floating={false} />
+        <CourseBar chapterId={chapterId} course={course} floating={floating} />
       </div>
 
       <div className="st-note st-cclose-note">

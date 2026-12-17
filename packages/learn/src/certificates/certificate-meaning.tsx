@@ -1,12 +1,8 @@
 "use client";
 
 import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted, useFormatter } from "next-intl";
-import { type ReactNode } from "react";
 import { DoneMark } from "../_components/status-mark";
-import { useLanguageNameInSentence } from "../_utils/use-language-name";
-import { LearnLink } from "../learn-link";
 
 function useMeaning(facts: CertificateFacts): string[] {
   const t = useExtracted();
@@ -77,39 +73,5 @@ export function CertificateCovered({ facts }: { facts: CertificateFacts }) {
         ))}
       </ul>
     </section>
-  );
-}
-
-export function CertificateStart({
-  facts,
-  href,
-  note,
-}: {
-  facts: CertificateFacts;
-  href: string;
-  note: ReactNode;
-}) {
-  const t = useExtracted();
-  const languageName = useLanguageNameInSentence();
-
-  return (
-    <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h2 className="text-section">
-          {facts.kind === "course"
-            ? t("Learn {course} on Zoonk", { course: facts.title ?? "" })
-            : t("Learn {language} on Zoonk", { language: languageName(facts.targetLanguage) })}
-        </h2>
-        <p className="text-muted-foreground mt-1.5 text-sm">
-          {t("A plan of short lessons, starting from what you already know.")}
-        </p>
-      </div>
-      <div className="flex flex-col items-start gap-1.5 sm:items-end">
-        <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href={href}>
-          {t("Start this course")}
-        </LearnLink>
-        <span className="text-muted-foreground text-compact">{note}</span>
-      </div>
-    </div>
   );
 }

@@ -2399,26 +2399,6 @@ msgctxt "8Rm1i0"
 msgid "Can do"
 msgstr "Umiejętności"
 
-#: src/certificates/certificate-meaning.tsx
-msgctxt "NnlD8J"
-msgid "Learn {course} on Zoonk"
-msgstr "Ucz się w Zoonku: {course}"
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "1h_6la"
-msgid "Learn {language} on Zoonk"
-msgstr "Ucz się w Zoonku: {language}"
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "vEuXWH"
-msgid "A plan of short lessons, starting from what you already know."
-msgstr "Plan z krótkimi lekcjami, który zaczyna się od tego, co już znasz."
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "VJA_YD"
-msgid "Start this course"
-msgstr "Zacznij ten kurs"
-
 #: src/certificates/certificate-name.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
