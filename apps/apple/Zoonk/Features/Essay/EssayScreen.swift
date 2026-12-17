@@ -366,7 +366,8 @@ private struct EssayContent: View {
       }
     }
     .bottomBar {
-      if essay.isClosed {
+      // A finished task's answer can still be rewritten, from its own page.
+      if essay.isClosed, !writer.hasDraft {
         todayButton
       } else {
         Button {
