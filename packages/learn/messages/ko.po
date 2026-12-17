@@ -2417,12 +2417,6 @@ msgctxt "VJA_YD"
 msgid "Start this course"
 msgstr "이 코스 시작하기"
 
-#: src/certificates/certificate-meaning.tsx
-#: src/onboarding/free-start-note.tsx
-msgctxt "npIkqE"
-msgid "Start free, no account needed."
-msgstr "계정 없이 무료로 시작해 보세요."
-
 #: src/certificates/certificate-name.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
@@ -9388,6 +9382,11 @@ msgstr "목표를 저장하지 못했어요. 잠시 후에 다시 시도해 보�
 msgctxt "l5pR0E"
 msgid "{exam, select, abitur {Pass the Abitur} bac {Pass the bac} enem {Pass the ENEM} exani {Pass the EXANI-II} kyotsu {Do well on the Common Test} matura {Pass the matura} maturita {Pass the maturità} suneung {Do well on the CSAT} yks {Do well on the YKS} other {Pass the SAT}}"
 msgstr "{exam, select, abitur {Abitur 합격하기} bac {bac 합격하기} enem {ENEM 합격하기} exani {EXANI-II 합격하기} kyotsu {Common Test 잘 보기} matura {matura 합격하기} maturita {maturità 합격하기} suneung {수능 잘 보기} yks {YKS 잘 보기} other {SAT 합격하기}}"
+
+#: src/onboarding/free-start-note.tsx
+msgctxt "npIkqE"
+msgid "Start free, no account needed."
+msgstr "계정 없이 무료로 시작해 보세요."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.ngFchc"

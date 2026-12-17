@@ -8,18 +8,21 @@ import {
   type DrawingRows,
   type DrawnMindMap,
   type MindMapAnalytics,
+  type MindMapCandidate,
   type MindMapImageCheck,
   checkMapImage,
   claimRedraw,
   drawMap,
   holdDrawing,
   removeMapImage,
+  saveCandidate,
+  showCandidate,
   showMap,
   toDrawingContext,
 } from "./_utils/map-drawing";
 import { updateMindMapListing } from "./_utils/map-listing";
 
-export type { MindMapAnalytics } from "./_utils/map-drawing";
+export type { MindMapAnalytics, MindMapCandidate, MindMapImageCheck } from "./_utils/map-drawing";
 
 type MapRow = NonNullable<Awaited<ReturnType<typeof findMap>>>;
 
@@ -165,12 +168,38 @@ export function showStandaloneMindMap({
 
 export function checkStandaloneMindMapImage({
   analytics,
+  candidate,
   mindMapId,
 }: {
   analytics: MindMapAnalytics;
+  candidate?: MindMapCandidate;
   mindMapId: string;
 }): Promise<MindMapImageCheck> {
-  return checkMapImage({ analytics, rows: mapRows(mindMapId) });
+  return checkMapImage({ analytics, candidate, rows: mapRows(mindMapId) });
+}
+
+export function saveStandaloneMindMapCandidate({
+  drawn,
+  mindMapId,
+  runId,
+}: {
+  drawn: DrawnMindMap | null;
+  mindMapId: string;
+  runId: string;
+}): Promise<MindMapCandidate | null> {
+  return saveCandidate({ drawn, rows: mapRows(mindMapId), runId });
+}
+
+export function showStandaloneMindMapCandidate({
+  candidate,
+  mindMapId,
+  runId,
+}: {
+  candidate: MindMapCandidate;
+  mindMapId: string;
+  runId: string;
+}): Promise<void> {
+  return showCandidate({ candidate, rows: mapRows(mindMapId), runId });
 }
 
 export function removeStandaloneMindMapImage({

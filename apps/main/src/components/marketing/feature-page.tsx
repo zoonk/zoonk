@@ -3,6 +3,7 @@ import { JsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { SiteClosing } from "@/components/public/site-closing";
+import { StartFreeNote } from "@/components/public/start-free-note";
 import { getAppLocale } from "@/i18n/locale";
 import { getPathname } from "@/i18n/navigation";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
@@ -51,7 +52,7 @@ export type FeaturePageContent = {
 
 /** The goal box with its note on the stem under it. */
 async function HeroGoal({ example }: { example: string }) {
-  const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
+  const locale = await getAppLocale();
 
   return (
     <>
@@ -64,7 +65,7 @@ async function HeroGoal({ example }: { example: string }) {
       />
       <div className="st-onstem">
         <p className="st-note" id={FEATURE_NOTE_ID}>
-          {t("Start free, no account needed.")}
+          <StartFreeNote />
         </p>
       </div>
     </>
