@@ -70,7 +70,8 @@ struct PlacementStep: View {
       } else if step?.mode == .offer, let offer = step?.courseOffer {
         TestOffer(
           cards: [
-            TestCopy.courseCard(offer), TestCopy.firstLessonCard(title: view.firstLesson?.title),
+            TestCopy.courseCard(offer),
+            TestCopy.firstLessonCard(title: view.firstLesson?.value1.title),
           ],
           title: Text(TestCopy.whereToStart), description: Text(TestCopy.findsSkips),
           preselected: .quick,

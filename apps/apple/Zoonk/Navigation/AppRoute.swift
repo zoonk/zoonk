@@ -26,11 +26,12 @@ enum AppRoute: Hashable, Identifiable {
   case collection
   /// `fromCatalog`: started from a public catalog page (its Library page, or "Try a lesson" on a
   /// course or chapter), where main asks its first question. `stop`: a set's stop the lesson opens,
-  /// started with its run, so the lesson opens before its block exists.
+  /// started with its run, so the lesson opens before its block exists. `tried`: a lesson to try,
+  /// and where it was opened, so it counts for that goal and its end leads back there.
   case lesson(
     lessonId: String, sessionId: String? = nil, fromCatalog: Bool = false,
     activated: Bool = false, blockId: String? = nil, stop: StopRequest? = nil,
-    firstAnswer: String? = nil)
+    firstAnswer: String? = nil, tried: TriedLesson? = nil)
   case questionBlock(sessionId: String, blockId: String)
   case mistakePractice(MistakePracticeScope = .notebook)
   case pattern(patternId: String)
@@ -67,7 +68,8 @@ enum AppRoute: Hashable, Identifiable {
   /// `goal` only fills the box: reading the words waits for the learner's tap. `draftId` opens a
   /// goal typed before and not confirmed yet.
   case startGoal(goal: String? = nil, draftId: String? = nil)
-  case goalSetup(goalId: String)
+  /// `tailor` opens every setup question still left, also once lesson 1 was started.
+  case goalSetup(goalId: String, tailor: Bool = false)
   case courseStart(courseId: String, chapterId: String? = nil)
   case explain(goalId: String)
   case planLink(planId: String)

@@ -24,7 +24,6 @@ struct UpNextScreen: View {
   @State private var lessonKind = GenerationWait.Kind.lesson
   @State private var ended: String?
   @State private var waitedFor: String?
-  @State private var warmUp: FirstLessonWarmUp?
   @State private var isReviewIntroOpen = false
   @AccessibilityFocusState private var isStartFocused: Bool
 
@@ -66,7 +65,7 @@ struct UpNextScreen: View {
 
     // The session never opens the lesson on its own: moving on only takes the card away. It says
     // the lesson is ready itself.
-    return WaitHold(surface: .lessonWait, isReady: !isWriting, announcement: nil) { stage in
+    return WaitHold(isReady: !isWriting, announcement: nil) { stage in
       screen(stop, readiness: readiness, stage: stage, limit: limit)
     } onMoveOn: {
       if isWrittenWhileWaiting(stop) {
@@ -105,15 +104,9 @@ struct UpNextScreen: View {
         }
       default: nil
       }
-    let deckID: String? =
-      switch stage {
-      case .waiting: warmUpDeckID(stop, readiness: readiness)
-      case .ready: nil
-      }
-
     return NextStopWait(
       dots: story?.dots, set: next,
-      kind: lessonKind, deckID: deckID, goalID: goalID, held: held,
+      kind: lessonKind, goalID: goalID, held: held,
       isWritten: lessonRead?.status == .ready,
       isWaiting: readiness == .writing || held != nil, note: note
     ) { _ in
@@ -379,16 +372,6 @@ struct UpNextScreen: View {
     waitedFor == stop.key && readiness(stop) == .ready
   }
 
-  /// Only for the lesson being written, never one that failed or can't be written.
-  private func warmUpDeckID(_ stop: GoalStop, readiness: StopReadiness) -> String? {
-    guard let warmUp, warmUp.lessonID == stop.lessonId, readiness == .writing || readiness == .ready
-    else {
-      return nil
-    }
-
-    return warmUp.deckID
-  }
-
   private func move(_ stop: GoalStop, day: Int?) {
     guard !starting.isRunning, !moving.isRunning else { return }
     starting.outcome = nil
@@ -517,11 +500,6 @@ struct UpNextScreen: View {
   private func show(_ readiness: Components.Schemas.LessonReadiness, of lessonID: String) {
     lessonKind = GenerationWait.Kind(readiness)
 
-    // Read only while the lesson isn't written, so it's kept for a learner still guessing.
-    if let deckID = readiness.warmUpId {
-      warmUp = FirstLessonWarmUp(lessonID: lessonID, deckID: deckID)
-    }
-
     if let status = LessonStatus(rawValue: readiness.status.rawValue) {
       lessonRead = LessonRead(lessonID: lessonID, status: status, setAside: readiness.setAside)
     }
@@ -532,11 +510,6 @@ private struct FollowedStop: Equatable {
   let key: String
   let writing: StopWriting?
   let waits: Int
-}
-
-private struct FirstLessonWarmUp {
-  let lessonID: String
-  let deckID: String
 }
 
 private struct UpNextProgress: ViewModifier {
@@ -552,11 +525,11 @@ private struct UpNextProgress: ViewModifier {
   }
 }
 
+/// Main's next stop while its lesson is written: what's next, and the lessons to try under it.
 private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
   let dots: StepDots?
   let set: NextSet
   let kind: GenerationWait.Kind
-  let deckID: String?
   let goalID: String?
   let held: WaitHolding?
   let isWritten: Bool
@@ -566,16 +539,7 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
   @ViewBuilder let upNext: () -> UpNext
   @ViewBuilder let actions: () -> Actions
 
-  @Environment(WaitVisit.self) private var visit
-  @Environment(WarmUpStore.self) private var warmUps
-  @State private var since = Date.now
-
   var body: some View {
-    let deal = WaitDeal(deck: WaitDeck(id: deckID), visit: visit, warmUps: warmUps)
-    let ready = held.map { held in
-      WaitReady(label: Text(words.start), action: held.moveOn)
-    }
-
     PaneSplit {
       ZoonkList {
         soFar(true)
@@ -583,62 +547,39 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
     } secondary: {
       ZoonkList {
         upNext()
-        wait(deal)
+        lessons
       }
-      .waitBar(bar(.page, deal, ready: ready))
-      .bottomBar(note: note) { actions() }
+      .bottomBar(note: note) { bar }
     } single: {
       ZoonkList {
         soFar(false)
         upNext()
-        wait(deal)
+        lessons
       }
-      .waitBar(bar(.page, deal, ready: ready))
-      .bottomBar(note: note) { actions() }
+      .bottomBar(note: note) { bar }
     }
     .modifier(UpNextProgress(dots: dots, set: set))
-    .waitProgress(deal, title: title, progress: { progress }, bar: bar(.pushed, deal, ready: ready))
+    .loadsSampleLessons()
     .measuresWait(surface: "nextStop", contentKind: "lesson", isActive: isWaiting, goalID: goalID)
   }
 
-  @ViewBuilder
-  private func wait(_ deal: WaitDeal) -> some View {
-    if deckID != nil {
-      WaitSections(deal: deal, goalID: goalID) {
-        WaitStatusStrip(label: title, isDone: isWritten, share: share(at:))
-      } progress: {
-        EmptyView()
-      }
+  @ViewBuilder private var lessons: some View {
+    if isWaiting, !isWritten {
+      SampleLessonsSection(tried: goalID.map { .wait(goalId: $0) } ?? .entry)
     }
   }
 
-  @ViewBuilder
-  private var progress: some View {
-    WaitHeading(
-      title: title,
-      description: isWritten ? nil : Text(kind.writingNote))
-
-    upNext()
-  }
-
-  private var words: LessonWaitWords { LessonWaitWords(kind) }
-
-  private var title: Text {
-    isWritten ? Text(words.ready) : Text(kind.name)
-  }
-
-  /// The session doesn't hear the writing's steps, so the ring drifts over the run's usual time.
-  private func share(at date: Date) -> Double {
-    let elapsed = max(0, date.timeIntervalSince(since))
-    return 0.95 * (1 - exp(-elapsed / (GenerationWait.usualSeconds(kind) / 2)))
-  }
-
-  private func bar(_ place: WaitBarPlace, _ deal: WaitDeal, ready: WaitReady?) -> WaitBar<
-    EmptyView
-  > {
-    WaitBar(
-      place: place, page: deal.page(visit), dealt: deal.dealt, ready: ready, library: nil,
-      extra: { EmptyView() })
+  @ViewBuilder private var bar: some View {
+    if let held {
+      Button(action: held.moveOn) {
+        Text(LessonWaitWords(kind).start)
+      }
+      .buttonStyle(.mainAction)
+      .buttonSizing(.flexible)
+      .keyboardShortcut(.defaultAction)
+    } else {
+      actions()
+    }
   }
 }
 

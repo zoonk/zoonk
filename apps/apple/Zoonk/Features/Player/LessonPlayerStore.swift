@@ -16,16 +16,11 @@ final class LessonPlayerStore {
     case playing
   }
 
-  struct WarmUp: Equatable {
-    let deckID: String
-    let outline: LessonOutline
-  }
-
   enum LessonWriting: Equatable {
     /// Nothing writes it yet: "Write this lesson" on a tap.
     case notStarted
     case writing
-    /// Written while its wait dealt warm-up cards: it opens once that wait moves on.
+    /// Written while its wait offered lessons to try: it opens on the learner's Start.
     case written
     case failed
     case setAside
@@ -71,6 +66,8 @@ final class LessonPlayerStore {
   /// main's catalog answer, and a guest's lesson ends with "Build my plan". Opened anywhere else in
   /// the app, a guest's lesson ends as a learner's.
   private let fromCatalog: Bool
+  /// A lesson to try, and where: it ends on that place's own ending.
+  let tried: TriedLesson?
   private var firstAnswer: String?
   private(set) var screen = Screen.loading
   private(set) var writingProgress = GenerationWait(kind: .lesson).started
@@ -78,7 +75,9 @@ final class LessonPlayerStore {
   private var progressRun: String?
   /// Reads of a lesson readiness says is written, while the lesson read still trails it.
   private var openTries = 0
-  private(set) var warmUp: WarmUp?
+  /// A goal's lesson 1 written while lessons to try are offered waits for the learner's Start, so
+  /// nothing opens over the one they're about to pick.
+  var holdsWritten = false
   /// What's ready to do while the lesson is written, or instead of it.
   private(set) var alternative: Components.Schemas.ReadyAlternative?
   private(set) var lesson: PlayableLesson?
@@ -208,7 +207,8 @@ final class LessonPlayerStore {
 
   init(
     lessonId: String, studySessionId: String?, fromCatalog: Bool = false,
-    firstAnswer: String? = nil, activated: Bool = false, api: LessonPlayerAPI,
+    tried: TriedLesson? = nil, firstAnswer: String? = nil, activated: Bool = false,
+    api: LessonPlayerAPI,
     cache: AppCache,
     preferences: Resource<LearningPreferences>,
     saveSounds: @escaping @MainActor (Bool) async -> Bool = { _ in false },
@@ -233,6 +233,7 @@ final class LessonPlayerStore {
     self.opensStop = opensStop
     self.opensElsewhere = opensElsewhere
     self.fromCatalog = fromCatalog
+    self.tried = tried
     self.firstAnswer = firstAnswer
     self.activated = activated
     self.api = api
@@ -479,7 +480,8 @@ final class LessonPlayerStore {
       let studySessionId = self.studySessionId
       let restarted = await self.write { token in
         try await api.startLesson(
-          id: lessonId, studySessionId: studySessionId, runId: input.runId, token: token)
+          id: lessonId, studySessionId: studySessionId, runId: input.runId, goalID: tried?.goalID,
+          token: token)
       }
 
       guard self.isCurrent(identity), self.clock?.input.clockId == input.clockId else { return }
@@ -614,7 +616,7 @@ final class LessonPlayerStore {
     let started = await write(invalidating: []) {
       token in
       try await api.startLesson(
-        id: lesson.id, studySessionId: studySessionId, token: token)
+        id: lesson.id, studySessionId: studySessionId, goalID: tried?.goalID, token: token)
     }
 
     let (_, challengeTeam) = await (sounds, team)
@@ -768,10 +770,6 @@ final class LessonPlayerStore {
     let lesson = await readiness(outline.id, identity: identity)
     guard isCurrent(identity) else { return }
 
-    if let deckID = lesson?.warmUpId {
-      warmUp = WarmUp(deckID: deckID, outline: outline)
-    }
-
     alternative = lesson?.alternative?.value1
     writingKind = lesson.map(GenerationWait.Kind.init) ?? .lesson
 
@@ -848,7 +846,7 @@ final class LessonPlayerStore {
     }
 
     switch lesson?.status {
-    case .ready where warmUp != nil: screen = .waiting(outline, .written)
+    case .ready where holdsWritten: screen = .waiting(outline, .written)
     case .ready: await load(refresh: true)
     case .failed, .unrecognized, nil: screen = .waiting(outline, .failed)
     // The follow returns only once no run writes it.
@@ -1450,7 +1448,8 @@ final class LessonPlayerStore {
       async let pictures: Void = lessonResource.refresh()
       let restarted = await write { token in
         try await api.startLesson(
-          id: lessonId, studySessionId: studySessionId, runId: runId, token: token)
+          id: lessonId, studySessionId: studySessionId, runId: runId, goalID: tried?.goalID,
+          token: token)
       }
       await pictures
       guard isCurrent(identity) else { return }

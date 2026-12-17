@@ -364,7 +364,7 @@ struct LessonCompletionView: View {
     router.dismissTask()
 
     switch router.tasks.last {
-    case .goalSetup(let goalID)? where goalID == lead.goalID:
+    case .goalSetup(let goalID, _)? where goalID == lead.goalID:
       break
     case .startGoal?:
       break
@@ -861,6 +861,52 @@ enum LessonWaitWords {
   }
 }
 
+/// Main's `FirstLessonWait`: a goal's lesson 1 being written, the strip over the lessons to try. It
+/// waits for Start, unlike any other lesson's wait, so nothing opens over the one the learner is
+/// about to pick.
+struct FirstLessonWaitView: View {
+  let outline: LessonOutline
+  let kind: LessonWaitWords
+  let writing: LessonPlayerStore.LessonWriting
+  let progress: GenerationWait
+  let goalID: String?
+  let except: WaitingGoal?
+  let holding: WaitHolding?
+  let write: () -> Void
+
+  var body: some View {
+    WaitScreen(
+      except: except, tried: goalID.map { .wait(goalId: $0) } ?? .entry,
+      stepsTitle: Text(Self.writing),
+      ready: holding.map { WaitReady(label: Text(kind.start), action: $0.moveOn) }
+    ) {
+      if holding != nil {
+        ReadyStrip(title: Text(verbatim: outline.title), arrives: true)
+      } else if writing == .failed {
+        StoppedStrip(failure: .generation, retry: write)
+      } else {
+        WaitStrip(label: Text(Self.writing), seconds: GenerationWait.usualSeconds(progress.kind)) {
+          progress.shownShare(at: $0)
+        }
+      }
+    } progress: {
+      Section {
+        GenerationTimeline(
+          wait: progress, failure: writing == .failed ? .generation : nil, act: write)
+      }
+      .listRowSeparator(.hidden)
+    }
+    .measuresWait(
+      surface: "lessonWait", contentKind: "lesson", isActive: holding == nil, goalID: goalID)
+  }
+
+  static var writing: LocalizedStringResource {
+    LocalizedStringResource(
+      "Writing lesson 1", table: "Onboarding",
+      comment: "The strip over a wait while the learner's first lesson is written")
+  }
+}
+
 /// Main's `LessonWaiting`: the lesson's description, how its writing stands, and something ready
 /// to do meanwhile. Only the learner asks for the lesson to be written: it runs AI.
 struct LessonWaitingView: View {
@@ -869,72 +915,22 @@ struct LessonWaitingView: View {
   let writing: LessonPlayerStore.LessonWriting
   let progress: GenerationWait
   var alternative: Components.Schemas.ReadyAlternative?
-  var warmUpID: String?
-  /// The learner's active goal, whose clock the wait and its quiz join.
+  /// The learner's active goal, whose clock the wait joins.
   var goalID: String?
   var holding: WaitHolding?
   let write: () -> Void
 
-  /// Main's `useGenerationStepLabel` under a title that already says the lesson is getting ready.
-  private func stripLabel(title: Text) -> Text {
-    if holding != nil {
-      return Text(
-        LocalizedStringResource(
-          "lessonWaitDone", defaultValue: "Done", table: "Player",
-          comment:
-            "[completion-status] The wait progress strip once a lesson or challenge is ready."))
-    }
-
-    guard writing == .writing, let step = progress.phases.first(where: { $0.state == .working })
-    else {
-      return title
-    }
-
-    return Text(step.label)
-  }
-
   var body: some View {
-    Group {
-      if let warmUpID {
-        let title = Text(holding == nil ? kind.gettingReady : kind.ready)
-        let shown = holding == nil && writing == .writing ? progress : progress.finished
-
-        WaitScreen(
-          deck: WaitDeck(id: warmUpID), goalID: goalID, progressTitle: title,
-          ready: holding.map { holding in
-            WaitReady(label: Text(kind.start), action: holding.moveOn)
-          },
-          ended: writing == .failed
-        ) {
-          WaitStatusStrip(
-            label: stripLabel(title: title), isDone: holding != nil,
-            share: { shown.shownShare(at: $0) })
-        } progress: {
-          Section {
-            page
-          }
-          .listRowSeparator(.hidden)
-
-          if let shownAlternative {
-            Section {
-              shownAlternative
-            }
-            .listRowSeparator(.hidden)
-          }
-        }
-      } else {
-        ScrollView {
-          VStack(alignment: .leading, spacing: 24) {
-            page
-            shownAlternative
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .listRowEdges()
-          .scenePadding(.vertical)
-        }
-        .readableColumn(680)
+    ScrollView {
+      VStack(alignment: .leading, spacing: 24) {
+        page
+        shownAlternative
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .listRowEdges()
+      .scenePadding(.vertical)
     }
+    .readableColumn(680)
     .bottomBar {
       if holding == nil, writing == .notStarted {
         Button(action: write) {

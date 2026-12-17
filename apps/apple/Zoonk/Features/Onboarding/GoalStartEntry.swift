@@ -4,11 +4,11 @@ import SwiftUI
 /// visitor becomes a guest when they send.
 struct GoalStartEntry: View {
   enum Part {
-    /// The box, its material, "Build my plan" and the examples.
+    /// The box, its material, "Build my plan" and the lessons to try.
     case whole
-    /// All but the examples, which face it on a spread.
+    /// All but the lessons to try, which face it on a spread.
     case form
-    case examples
+    case lessons
     /// The catalog's box: only the words and "Build my plan", since the courses below are its
     /// examples.
     case box
@@ -27,19 +27,14 @@ struct GoalStartEntry: View {
   @Environment(OnboardingStore.self) private var onboarding
 
   var body: some View {
-    if part == .examples {
+    if part == .lessons {
       if composer?.items.isEmpty != false {
-        GoalExamplesSection { words in
-          goal.words = words
-          router.sendGoal(
-            words, composer: composer, canAttach: learner.canAttachMaterial, onboarding: onboarding,
-            send: send)
-        }
-        .disabled(composer?.isSending ?? false)
+        SampleLessonsSection(tried: .entry)
+          .disabled(composer?.isSending ?? false)
       }
     } else {
       GoalEntrySections(
-        words: $goal.words, isSection: part != .box, showsExamples: part == .whole,
+        words: $goal.words, isSection: part != .box, showsLessons: part == .whole,
         showsFreeNote: showsFreeNote, composer: part != .box ? composer : nil, example: example,
         onSubmit: send)
     }
@@ -296,7 +291,8 @@ struct GoalEntrySections: View {
   var isSection = false
   /// Start's screen sends from its bottom bar, so the box keeps only the paperclip.
   var sendsFromBar = false
-  var showsExamples = true
+  /// Main's: "Try a lesson" under the box, where a goal is typed.
+  var showsLessons = true
   var showsFreeNote = false
   var error: GoalError?
   /// The screen's material: sending waits for what's still being added and adds pasted text
@@ -361,13 +357,10 @@ struct GoalEntrySections: View {
       GoalErrorSection(error: error)
     }
 
-    if showsExamples, composer?.items.isEmpty != false {
-      GoalExamplesSection { example in
-        words = example
-        submit(example)
-      }
-      // A goal waiting on its material goes as the box shows it.
-      .disabled(composer?.isSending ?? false)
+    if showsLessons, composer?.items.isEmpty != false {
+      SampleLessonsSection(tried: .entry)
+        // A goal waiting on its material goes as the box shows it.
+        .disabled(composer?.isSending ?? false)
     }
   }
 
@@ -429,104 +422,6 @@ struct GoalEntrySections: View {
         "do well on the YKS, speak \(language)…", table: "Onboarding",
         comment: "Example goal in the empty goal box; the language is one the learner could speak")
     }
-  }
-}
-
-/// Main's `GoalExamples`: a plan's example marked with a map, a quick explanation's with a bolt
-/// and its minutes at the row's end.
-struct GoalExamplesSection: View {
-  let onPick: (String) -> Void
-
-  var body: some View {
-    Section {
-      ForEach(examples, id: \.label.key) { example in
-        Button {
-          onPick(String(localized: example.label))
-        } label: {
-          ListRow(Text(example.label)) {
-            if example.isExplanation {
-              Image(systemName: "bolt").foregroundStyle(Color.energy)
-            } else {
-              Image(systemName: "map").foregroundStyle(.mutedForeground)
-            }
-          } trailing: {
-            if example.isExplanation {
-              Text(verbatim: studyDuration(minutes: 5))
-                .accessibilityLabel(
-                  Text(
-                    "Quick explanation, \(studyDuration(minutes: 5))", tableName: "Onboarding",
-                    comment: "Spoken for an example question's length: a short explanation"))
-            }
-          }
-          .disclosureChevron()
-        }
-      }
-    } header: {
-      SectionTitle(
-        Text(
-          "Examples", tableName: "Onboarding",
-          comment: "Title of example goals that start onboarding in one tap"))
-    }
-  }
-
-  private var examples: [(label: LocalizedStringResource, isExplanation: Bool)] {
-    let exam: LocalizedStringResource =
-      switch LocalExample.exam {
-      case .abitur:
-        LocalizedStringResource("Pass the Abitur", table: "Onboarding", comment: "An example goal")
-      case .bac:
-        LocalizedStringResource("Pass the bac", table: "Onboarding", comment: "An example goal")
-      case .enem:
-        LocalizedStringResource("Pass the ENEM", table: "Onboarding", comment: "An example goal")
-      case .exani:
-        LocalizedStringResource(
-          "Pass the EXANI-II", table: "Onboarding", comment: "An example goal")
-      case .kyotsu:
-        LocalizedStringResource(
-          "Do well on the Common Test", table: "Onboarding",
-          comment: "An example goal: Japan's Common Test for University Admissions, 共通テスト")
-      case .matura:
-        LocalizedStringResource("Pass the matura", table: "Onboarding", comment: "An example goal")
-      case .maturita:
-        LocalizedStringResource(
-          "Pass the maturità", table: "Onboarding", comment: "An example goal")
-      case .sat:
-        LocalizedStringResource(
-          "Pass the SAT", table: "Onboarding", comment: "[sat-goal] An example goal")
-      case .suneung:
-        LocalizedStringResource(
-          "Do well on the CSAT", table: "Onboarding",
-          comment: "An example goal: South Korea's college entrance exam, 수능")
-      case .yks:
-        LocalizedStringResource(
-          "Do well on the YKS", table: "Onboarding", comment: "An example goal")
-      }
-
-    return [
-      (exam, false),
-      (
-        LocalizedStringResource(
-          "Speak \(LocalExample.language) for a job interview", table: "Onboarding",
-          comment: "An example goal; the language is one the learner could speak"),
-        false
-      ),
-      (
-        LocalizedStringResource(
-          "Understand quantum physics", table: "Onboarding", comment: "An example goal"),
-        false
-      ),
-      (
-        LocalizedStringResource(
-          "Learn music from scratch", table: "Onboarding", comment: "An example goal"),
-        false
-      ),
-      (
-        LocalizedStringResource(
-          "How does inflation work?", table: "Onboarding",
-          comment: "An example question for a quick explanation"),
-        true
-      ),
-    ]
   }
 }
 

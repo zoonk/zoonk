@@ -98,10 +98,10 @@ private struct TodayStartGoal: View {
   @State private var composer = MaterialComposer()
 
   var body: some View {
-    // The box keeps what's typed or pasted in it, and an open editor, as the examples come and go.
+    // The box keeps what's typed or pasted in it, and an open editor, as the lessons come and go.
     PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
       ZoonkList {
-        GoalStartEntry(part: .examples, goal: $goal, composer: composer)
+        GoalStartEntry(part: .lessons, goal: $goal, composer: composer)
       }
     } content: { isBeside in
       ZoonkList {
@@ -117,6 +117,7 @@ private struct TodayStartGoal: View {
       }
     }
     .loads(onboarding.resume, refreshable: false)
+    .loadsSampleLessons()
     .onDisappear { composer.leave() }
   }
 
@@ -212,8 +213,8 @@ private struct UnfinishedGoalCard: View {
   }
 }
 
-/// A goal left halfway through its questions has no plan coming until they're answered, so Today
-/// says what's missing and leads back to them.
+/// Main's `TodaySetup`: before a plan is revealed, Today offers lesson 1 by name or its strip, with
+/// the lessons to try meanwhile, and never sends the learner back to questions.
 private struct TodayPreparing: View {
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
@@ -226,40 +227,26 @@ private struct TodayPreparing: View {
 
   var body: some View {
     let setup = onboarding.onboarding(goalID: goalID)
-    let answersLeft = setup.value?.steps.hasSetupQuestions == true
-    // A made plan is shown once before lesson 1: Today shows it, so lesson 1 is one press away.
-    // It stays while its start ends the reveal and opens the step.
+    // A made plan is shown once before Start: Today shows it, with "Tailor my plan" while questions
+    // are left. It stays while its start ends the reveal and opens the step.
     let revealLeft =
       setup.value.map { $0.planReadiness.ready && !$0.planRevealed } == true
       || revealStart?.isRunning == true
 
     Group {
-      if !answersLeft, revealLeft, let view = setup.value {
-        PlanStep(view: view)
+      if revealLeft, let view = setup.value {
+        PlanStep(
+          view: view,
+          onTailor: { router.open(.goalSetup(goalId: view.goal.id, tailor: true)) })
       } else if let test = setup.value?.returningTest {
         setupLeft(
           title: Text(test.resultReady ? TestCopy.resultReady : TestCopy.resume),
           action: test.resultReady ? Text(TestCopy.seeResult) : Text(TestCopy.continueSetup))
-      } else if answersLeft, let steps = setup.value?.steps {
-        setupLeft(
-          title: Text(
-            "Almost there", tableName: "Today",
-            comment:
-              "[setup-heading] Today's title while the learner still has questions to answer before their plan is made."
-          ),
-          line: Text(
-            "\(steps.setupQuestionsLeft) questions left", tableName: "Today",
-            comment: "Under Today's title, how many setup questions the learner still has to answer"
-          ),
-          action: Text("Continue", tableName: "Today", comment: "Opens the goal's questions"))
-      } else {
-        // Main's `TodayPreparing`: the goal's run until its first lessons are planned.
-        GenerationWaitView(
-          title: LocalizedStringResource(
-            "Building your \(displayName) plan", table: "Today",
-            comment: "A plan is being built for the goal"),
-          generationID: nil,
-          kind: .firstLesson,
+      } else if let view = setup.value {
+        GenerationFollower(
+          generationID: view.generationId,
+          kind: .curriculum,
+          announces: false,
           readGenerationID: { [plans, goalID] in
             guard let token = plans.cache.session.authenticatedSession?.bearerToken else {
               return nil
@@ -268,14 +255,20 @@ private struct TodayPreparing: View {
             return try? await plans.api.goalGenerationId(token: token, goalId: goalID)
           },
           restart: { [onboarding, goalID] in try await onboarding.writeGoal(goalID: goalID) },
-          readResult: readUntilShown,
-          leading: { EmptyView() })
+          readResult: readUntilShown
+        ) { run in
+          TodaySetupWait(view: view, run: run)
+        }
+      } else if case .failed = setup.state {
+        GoalLoadFailure { await setup.refresh() }
+      } else {
+        PageLoading()
       }
     }
     .loads(setup, refreshable: false)
   }
 
-  /// Main's `TodayOnboardingLeft`.
+  /// Main's `TodayTest`: a test left halfway leads back to it.
   private func setupLeft(title: Text, line: Text? = nil, action: Text) -> some View {
     ZoonkList {
       Section {
@@ -332,6 +325,84 @@ private struct TodayPreparing: View {
 
     let setup = onboarding.onboarding(goalID: goalID).value
     return setup.map { !$0.planReadiness.ready || $0.planRevealed } ?? true
+  }
+}
+
+/// Main's `TodayPreparing`: lesson 1's strip, or lesson 1 ready with "Start lesson 1", and the
+/// lessons to try while it's written. Nothing opens by itself.
+private struct TodaySetupWait: View {
+  let view: GoalOnboarding
+  let run: FollowedRun
+
+  @Environment(AppRouter.self) private var router
+  @Environment(OnboardingStore.self) private var onboarding
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var openedReady: Bool?
+  @State private var arrivedAt: Date?
+
+  private struct Follow: Equatable {
+    let run: String?
+    let active: Bool
+  }
+
+  var body: some View {
+    let firstLesson = run.wait.firstLesson(
+      read: view.firstLesson.map { GenerationWait.FirstLesson($0.value1) },
+      readGenerationID: view.generationId, generationID: run.id)
+    let wait = SetupWait(firstLesson: firstLesson, plan: .none, stop: run.failure, tailor: false)
+    let ready: GenerationWait.FirstLesson? =
+      if case .lessonReady(let lesson) = wait { lesson } else { nil }
+    let opened = openedReady ?? (ready != nil)
+    let writing = firstLesson.map { FirstLessonStatus($0) == .writing } ?? true
+
+    ZoonkList {
+      Section {
+        SetupStrip(
+          wait: wait, goalKind: view.goal.kind, run: run, arrives: ready != nil && !opened,
+          startLesson: start)
+      }
+      .listRowSeparator(.hidden)
+
+      if ready == nil {
+        SampleLessonsSection(tried: .wait(goalId: view.goal.id), except: view.waitingGoal)
+      }
+    }
+    .bottomBar {
+      if let ready {
+        Button {
+          start(ready)
+        } label: {
+          Text("Start lesson 1", tableName: "Onboarding")
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+      }
+    }
+    .loadsSampleLessons()
+    .onAppear {
+      if openedReady == nil { openedReady = ready != nil }
+    }
+    .onChange(of: ready != nil) { _, isReady in
+      guard isReady, openedReady == false else { return }
+      arrivedAt = .now
+      announcePolitely(String(localized: QuestionWaitStrip.lessonReady))
+    }
+    .task(
+      id: Follow(
+        run: run.id, active: (run.ended || run.isStopped) && writing && scenePhase == .active)
+    ) {
+      guard run.ended || run.isStopped, writing, scenePhase == .active else { return }
+      await onboarding.followFirstLesson(goalID: view.goal.id)
+    }
+  }
+
+  /// A press made before "Start lesson 1" could be seen was meant for what was there.
+  private func start(_ lesson: GenerationWait.FirstLesson) {
+    if let arrivedAt, Date.now.timeIntervalSince(arrivedAt) < 0.4 {
+      return
+    }
+
+    router.open(.lesson(lessonId: lesson.id))
   }
 }
 

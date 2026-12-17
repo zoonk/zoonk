@@ -111,10 +111,14 @@ struct ReadDraftView: View {
   let sentHere: Bool
   let onRewrite: (DraftRevision) -> Void
   let onBack: () -> Void
-  let onCreated: (String) -> Void
+  /// A goal made from the card opens its setup, and over it what the press asked for.
+  let onCreated: (String, GoalOpens) -> Void
 
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
+  /// The learner opened what was read of the goal, over the choice of how to start. Material that
+  /// couldn't be read opens it at once.
+  @State private var editing: Bool?
 
   /// The card's controls wait while its goal is made, and while a draft read again since may
   /// already have one.
@@ -130,23 +134,21 @@ struct ReadDraftView: View {
     switch draft.understanding?.value1 {
     case .PathGoalUnderstandingUnknown: EmptyView()
     case .PathGoalUnderstandingGoals(let understood):
-      UnderstoodCard(
-        visit: visit, draft: draft, understood: understood, isCreating: isWaiting,
-        error: creation.error,
-        onRewrite: onRewrite
-      ) {
-        if let confirmation = visit.confirmation {
-          onCreated(confirmation.goals.first)
-          return
-        }
-
-        creation.create(from: card) {
-          try await onboarding.createGoals(
-            understood.startableGoals(left: draft.activeGoalsLeft).map(\.draft),
-            from: draft.id, timeZone: draft.timeZone)
-        } then: { goals in
-          visit.confirmation = DraftVisit.Confirmation(draft: draft, goals: goals)
-          onCreated(goals.first)
+      Group {
+        if draft.offersChoice, !(editing ?? draft.hasUnreadMaterial),
+          let goal = understood.goals.first?.draft
+        {
+          GoalChoiceView(
+            draft: draft, goal: goal, isCreating: isWaiting, error: creation.error,
+            onStart: { confirm(understood, start: $0) }, onEdit: { editing = true })
+        } else {
+          UnderstoodCard(
+            visit: visit, draft: draft, understood: understood, isCreating: isWaiting,
+            error: creation.error, onRewrite: onRewrite,
+            onDone: draft.offersChoice ? { editing = false } : nil
+          ) {
+            confirm(understood, start: nil)
+          }
         }
       }
       .onChange(of: draft) {
@@ -177,7 +179,7 @@ struct ReadDraftView: View {
         create {
           try await onboarding.createMusicianship(draft: draft, instrument: instrument.instrument)
         } then: {
-          onCreated($0)
+          onCreated($0, .wait)
         }
       }
     case .PathGoalUnderstandingStatus(let declined) where declined.status == .unsafe:
@@ -186,6 +188,27 @@ struct ReadDraftView: View {
       UnclearOutcome(goal: draft.prompt, reason: unclear.unclearReason) { onRewrite(.words($0)) }
     case nil:
       UnclearOutcome(goal: draft.prompt, reason: nil) { onRewrite(.words($0)) }
+    }
+  }
+
+  /// `start` is what the choice's press asked for; the card's "Looks right" opens the goal's setup.
+  private func confirm(
+    _ understood: Components.Schemas.PathGoalUnderstandingGoals, start: GoalChoiceStart?
+  ) {
+    if let confirmation = visit.confirmation {
+      onCreated(
+        confirmation.goals.first,
+        GoalOpens(start ?? .wait, firstLesson: confirmation.goals.firstLesson))
+      return
+    }
+
+    creation.create(from: card) {
+      try await onboarding.createGoals(
+        understood.startableGoals(left: draft.activeGoalsLeft).map(\.draft),
+        from: draft.id, timeZone: draft.timeZone)
+    } then: { goals in
+      visit.confirmation = DraftVisit.Confirmation(draft: draft, goals: goals)
+      onCreated(goals.first, GoalOpens(start ?? .wait, firstLesson: goals.firstLesson))
     }
   }
 
@@ -213,11 +236,15 @@ private struct UnderstoodCard: View {
   let isCreating: Bool
   let error: GoalError?
   let onRewrite: (DraftRevision) -> Void
+  /// Set when the learner opened the card from the goal's choice: "Done" closes it, and the goal is
+  /// started from the choice.
+  var onDone: (() -> Void)?
   let onConfirm: () -> Void
 
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(LearnerSummaryStore.self) private var learner
   @State private var rewriting = false
+  @State private var openedWords = false
   @State private var editingMaterial = false
   @State private var replacement = MaterialComposer()
   @State private var editing: FieldEdit?
@@ -243,7 +270,7 @@ private struct UnderstoodCard: View {
     ZoonkList {
       RewritableWords(
         words: draft.prompt, rewriting: $rewriting, isDisabled: isCreating,
-        onRewrite: { onRewrite(.words($0)) })
+        readsAgainQuietly: onDone != nil, onRewrite: { onRewrite(.words($0)) })
 
       StepHeader(title: Text("Here’s what we understood", tableName: "Onboarding"))
 
@@ -316,6 +343,13 @@ private struct UnderstoodCard: View {
         stepButtons(now)
       }
     }
+    // Opened from the choice, the words are open to change, unless material needs fixing first.
+    .onAppear {
+      if onDone != nil, !openedWords, !draft.hasUnreadMaterial {
+        openedWords = true
+        rewriting = true
+      }
+    }
     .sheet(isPresented: $editingMaterial, onDismiss: { replacement.leave() }) {
       MaterialEditor(composer: replacement) {
         guard editingMaterial, !isCreating else { return }
@@ -370,6 +404,17 @@ private struct UnderstoodCard: View {
         editing = nil
       }
       .environment(\.isSavingAnswer, edit.isSaving)
+    } else if let onDone {
+      StepButtons(
+        continueLabel: Text(
+          "Done", tableName: "Onboarding",
+          comment: "[button] Finishes an interaction, dismisses a screen, or returns from a result."
+        ),
+        skipLabel: Text(
+          "Fix something", tableName: "Onboarding",
+          comment: "Opens the typed words to change and read again"),
+        onContinue: onDone,
+        onSkip: rewriting ? nil : { rewriting = true })
     } else if !(startable.isEmpty && !isGuest), shownError?.limit?.holdsStart(at: now) != true,
       shownError?.needsAccount != true
     {
@@ -601,6 +646,8 @@ private struct RewritableWords: View {
   let words: String
   @Binding var rewriting: Bool
   let isDisabled: Bool
+  /// The screen's bar holds a filled button meanwhile, so this one is outlined.
+  var readsAgainQuietly = false
   let onRewrite: (String) -> Void
 
   @State private var value = ""
@@ -632,7 +679,7 @@ private struct RewritableWords: View {
           Button(action: rewrite) {
             Text("Read it again", tableName: "Onboarding", comment: "Reads the changed words again")
           }
-          .buttonStyle(.mainAction)
+          .buttonStyle(ZoonkButtonStyle(variant: readsAgainQuietly ? .outline : .main))
           .disabled(isDisabled || value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
           Button(role: .cancel) {

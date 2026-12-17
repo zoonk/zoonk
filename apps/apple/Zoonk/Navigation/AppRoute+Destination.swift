@@ -128,10 +128,11 @@ extension AppRoute {
       CollectionScreen()
     case .lesson(
       let lessonId, let sessionId, let fromCatalog, let activated, let blockId, let stop,
-      let firstAnswer):
+      let firstAnswer, let tried):
       LessonPlayerScreen(
         lessonId: lessonId, sessionId: sessionId, fromCatalog: fromCatalog,
-        activated: activated, blockId: blockId, stop: stop, firstAnswer: firstAnswer)
+        activated: activated, blockId: blockId, stop: stop, firstAnswer: firstAnswer,
+        tried: tried)
     case .questionBlock(let sessionId, let blockId):
       QuestionBlockScreen(sessionId: sessionId, blockId: blockId)
     case .mistakePractice(let scope):
@@ -174,8 +175,8 @@ extension AppRoute {
       ConversationScreen(conversationId: conversationId)
     case .startGoal(let goal, let draftId):
       GoalStartScreen(goal: goal, draftID: draftId)
-    case .goalSetup(let goalId):
-      GoalSetupScreen(goalId: goalId)
+    case .goalSetup(let goalId, let tailor):
+      GoalSetupScreen(goalId: goalId, tailor: tailor)
     case .courseStart(let courseId, let chapterId):
       CourseStartScreen(courseId: courseId, chapterId: chapterId)
     case .explain(let goalId):

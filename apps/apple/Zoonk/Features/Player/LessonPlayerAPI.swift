@@ -165,12 +165,14 @@ struct LessonPlayerAPI: Sendable {
   }
 
   /// Resumes the open run (within half an hour) with its answers.
+  /// `goalID`: the goal whose wait the lesson was tried from, so it counts for that goal.
   func startLesson(
-    id: String, studySessionId: String?, runId: String? = nil,
+    id: String, studySessionId: String?, runId: String? = nil, goalID: String? = nil,
     token: String
   ) async throws -> LessonStartOutcome {
     let body = Components.Schemas.LibraryLessonStartInput(
-      runId: runId, studySessionId: studySessionId, timeZone: TimeZone.current.identifier)
+      goalId: goalID, runId: runId, studySessionId: studySessionId,
+      timeZone: TimeZone.current.identifier)
 
     let output = try await clients.perform(token: token) {
       try await $0.createLibraryLessonStart(path: .init(lessonId: id), body: .json(body))

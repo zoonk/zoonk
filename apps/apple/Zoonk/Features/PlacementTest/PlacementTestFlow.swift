@@ -125,7 +125,7 @@ struct PlacementTestFlow: View {
 
   private var testContent: some View {
     WaitHold(
-      surface: .placementWait, isReady: !phase.isWaiting,
+      isReady: !phase.isWaiting,
       announcement: PlacementWaitScreen.questionsReady
     ) { stage in
       switch stage {

@@ -100,7 +100,7 @@ struct FocusTestFlow: View {
       ready
     } else {
       WaitHold(
-        surface: .placementWait, isReady: !phase.isWaiting,
+        isReady: !phase.isWaiting,
         announcement: PlacementWaitScreen.questionsReady
       ) { stage in
         switch stage {
@@ -155,7 +155,7 @@ struct FocusTestFlow: View {
 
     return TestOffer(
       cards: onboarding
-        ? [test, TestCopy.firstLessonCard(title: self.onboarding?.firstLesson?.title)]
+        ? [test, TestCopy.firstLessonCard(title: self.onboarding?.firstLesson?.value1.title)]
         : [test],
       title: onboarding
         ? Text(TestCopy.whereToStart) : Text(FocusTestCopy.title(findsFocus: findsFocus)),
