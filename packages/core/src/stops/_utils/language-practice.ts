@@ -9,7 +9,7 @@ import { loadLessonReplays } from "../../mistakes/mistake-replay";
 import { getPlanTopics, getPracticeLabels } from "../../sessions/_utils/practice-blocks";
 import { toMinutes } from "../../sessions/block-minutes";
 import { toBlockPayload } from "../../sessions/block-payload";
-import { BLOCK_PRACTICE_QUESTIONS, type PracticeBlock } from "./block-practice";
+import { type PracticeBlock, getBlockPracticeQuestions } from "./block-practice";
 import {
   type TaughtStep,
   pickLanguageQuestions,
@@ -143,7 +143,7 @@ export async function buildLanguagePractice({
   goal,
   lessonIds,
 }: {
-  facts: Pick<PathFacts, "graph">;
+  facts: Pick<PathFacts, "graph" | "settings" | "today">;
   goal: Goal;
   lessonIds: readonly string[];
 }): Promise<PracticeBlock | null> {
@@ -152,7 +152,7 @@ export async function buildLanguagePractice({
   const matched = new Set(wordBoard?.pairs.map((pair) => pair.wordId));
 
   const questions = pickLanguageQuestions({
-    count: BLOCK_PRACTICE_QUESTIONS - Number(wordBoard !== null),
+    count: getBlockPracticeQuestions(facts) - Number(wordBoard !== null),
     questions: writeLanguageQuestions(steps).filter(
       ({ wordId }) => !wordId || !matched.has(wordId),
     ),

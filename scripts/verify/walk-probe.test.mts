@@ -7,6 +7,11 @@ import { type Target } from "./measure.mts";
 import { installPageHelpers } from "./page-helpers.mts";
 import { walkStates } from "./states.mts";
 
+vi.mock("./network-quiet.mts", () => ({
+  waitForNetworkIdle: () => Promise.resolve(true),
+  watchNetwork: () => ({ quietFor: () => true }),
+}));
+
 vi.mock("./states-wait.mts", () => ({
   holdStill: () => Promise.resolve(),
   settle: () => Promise.resolve(),

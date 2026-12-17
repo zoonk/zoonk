@@ -9,10 +9,10 @@ import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
 import { getSkippedSkillIds } from "../../sessions/_utils/review-skills";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import {
-  BLOCK_PRACTICE_QUESTIONS,
   TOPIC_TEST_QUESTIONS,
   buildBlockPractice,
   buildTopicTest,
+  getBlockPracticeQuestions,
   loadLessonSkillIds,
 } from "./block-practice";
 import { loadBlockTitle } from "./block-title";
@@ -189,20 +189,28 @@ async function planPractice({
         starts: true,
         status: "ready",
       }
-    : { questions: BLOCK_PRACTICE_QUESTIONS, skillIds, status: "questionsNotWritten" };
+    : { questions: getBlockPracticeQuestions(facts), skillIds, status: "questionsNotWritten" };
 }
 
-async function planMock({
+/**
+ * A mock's block: the exam's whole real paper of `day`, the one its turn falls on when undefined.
+ * `longTask` marks a mock the plan brought on its own; a dated one's sitting is counted by its turn.
+ */
+async function planMockBlock({
+  day,
   facts,
   goal,
   longTask,
   readBlueprint,
-}: StopInput & { longTask: CurrentLongTask }): Promise<StopBlockPlan> {
+}: Pick<StopInput, "facts" | "goal" | "readBlueprint"> & {
+  day: number | null | undefined;
+  longTask?: CurrentLongTask["task"];
+}): Promise<StopBlockPlan> {
   // The sitting reads the exam's words in the learner's language, as any mock's start does.
   await ensureGoalExamWords(goal);
 
   const paper = await loadMockPaper({
-    day: longTask.movedDay,
+    day,
     goal,
     known: { blueprint: readBlueprint?.(), picks: facts.settings },
   });
@@ -224,13 +232,20 @@ async function planMock({
           timeLimitMinutes: paper.minutes,
           weeklyActivity: "mockExam",
         },
-        longTask: longTask.task,
+        longTask,
         skillIds: facts.graph.skills.map((skill) => skill.skillId),
       }),
     },
     starts: true,
     status: "ready",
   };
+}
+
+function planMock({
+  longTask,
+  ...input
+}: StopInput & { longTask: CurrentLongTask }): Promise<StopBlockPlan> {
+  return planMockBlock({ ...input, day: longTask.movedDay, longTask: longTask.task });
 }
 
 async function planTest({
@@ -305,6 +320,8 @@ export function planStopBlock({
       return planLongTask({ ...input, longTask: target.longTask });
     case "returning":
       return planReturningLesson({ ...input, returning: target.returning });
+    case "turn":
+      return planMockBlock({ ...input, day: target.turn.day });
     default:
       return target satisfies never;
   }

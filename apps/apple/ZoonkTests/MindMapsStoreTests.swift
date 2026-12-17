@@ -692,9 +692,7 @@ final class MindMapsStoreTests: XCTestCase {
   }
 
   func testAPlaceInADeckIsEachLearnersAndEachTabs() throws {
-    let defaults = try XCTUnwrap(UserDefaults(suiteName: "MindMapPositionsTests"))
-    defaults.removePersistentDomain(forName: "MindMapPositionsTests")
-    let positions = MindMapPositions(defaults: defaults)
+    let positions = MindMapPositions(defaults: ownDefaults())
     let place = MindMapPosition(chapterId: "c2", key: MindMapKey(kind: .lesson, targetId: "l3"))
 
     positions.save(place, userId: "ana", goalId: "goal", tab: .lessons)

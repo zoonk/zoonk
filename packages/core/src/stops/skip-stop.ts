@@ -11,6 +11,7 @@ import { type LongTaskKind } from "../sessions/block-identity";
 import { type BlockPayload, readBlockPayload, toBlockPayload } from "../sessions/block-payload";
 import { type CompletionStory } from "../sessions/completion-story-contract";
 import { type MissionDocument } from "../sessions/missions/catalog";
+import { withTurn } from "./_utils/dated-mocks";
 import { ensureDayRecord, loadNewDayMissions } from "./_utils/day-record";
 import { type FinishFacts, owePreparation, settleFinishedStop } from "./_utils/finish-facts";
 import { loadGoalNext } from "./_utils/goal-agenda";
@@ -112,6 +113,35 @@ function toOffer(target: Extract<StopTarget, { kind: "longTask" | "returning" }>
         ? { lessonRedoId: returning.redoId, returning: "asked" }
         : { returning: "anotherWay", skillIds: [returning.skillId] },
   };
+}
+
+/** Skipping a mock the learner dated takes it off their plan, with its sitting when one started. */
+async function skipTurn(
+  tx: TransactionClient,
+  {
+    facts,
+    skip: { now },
+    target: { turn },
+  }: { facts: PathFacts; skip: Skip; target: Extract<StopTarget, { kind: "turn" }> },
+): Promise<SkipOutcome> {
+  if (turn.blockId) {
+    await skipBlock(tx, { blockId: turn.blockId, now });
+  }
+
+  // A started one stays, over once its block is skipped, so its day can't be dated again.
+  await tx.plan.update({
+    data: {
+      inputVersion: { increment: 1 },
+      settings: withTurn({
+        change: (saved) => (saved.blockId ? saved : null),
+        settings: facts.settings,
+        turnId: turn.id,
+      }),
+    },
+    where: { id: facts.planId },
+  });
+
+  return { status: "skipped" };
 }
 
 /** Skipping the day's Review claims it, so it's gone for the day and leaves nothing behind. */
@@ -219,6 +249,10 @@ async function skipTarget(tx: TransactionClient, skip: Skip): Promise<SkipOutcom
 
   if (target.kind === "path") {
     return skipPathStop(tx, { facts, skip, target });
+  }
+
+  if (target.kind === "turn") {
+    return skipTurn(tx, { facts, skip, target });
   }
 
   const { active, kind, payload } = toOffer(target);

@@ -89,7 +89,7 @@ async function SiteFooter({ pathname }: { pathname?: string }) {
  */
 export function PublicBand({ closing, pathname }: { closing?: ReactNode; pathname?: string }) {
   return (
-    <div className="st-band" data-bare={closing ? undefined : true}>
+    <div className="st-band">
       {closing}
       <SiteFooter pathname={pathname} />
     </div>

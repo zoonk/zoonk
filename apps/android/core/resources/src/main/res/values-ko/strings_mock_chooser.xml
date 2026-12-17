@@ -6,11 +6,11 @@
   "mock_chooser_both_tests": "09b4476d38688dd5c483ac510d8e87983d5bb45e8f1326a691a4ecd23321d7f2",
   "mock_chooser_day": "18a3c177f626fae2d3b5eb111edfce00d08e8b79ab6279b9dfb459dbabb5c05b",
   "mock_chooser_day_without": "869e50c36e08ebc89f4841dc57cdcf933b907ebfe291d2c9dffa849c140a7b4f",
-  "mock_chooser_exam_tests": "ebfacc7dfc01c7febdc8aac39ee96f36b8a06cd8139a726b1919b0caeb86dcec",
   "mock_chooser_failed": "b8d1a524a05d4db650d30cb7937cb76fd28dbe7a06000000327cb724d13fd84c",
   "mock_chooser_full_exam": "adb662d5fde83bf957cdad327434ff89ca16f5b14082c16dbcd2fa649c322c5a",
   "mock_chooser_full_exam_without": "0567cf1132f48a4ae584e370026c8d97d957fcd55e32d4791007041c1d85b9d3",
   "mock_chooser_last_mock": "74f27e532d53e74b5b9f72338c7a90c7fbe70c2051ec230352dc3e8a6b7353b0",
+  "mock_chooser_last_result": "6d336c44c663f4cb97ec6ee4b278986658578da467d2b02e585c9d8353279bad",
   "mock_chooser_one_subject": "ecf1a837b56fa65fa1d930cd28ffe2b8d6f20e48c6171086022feb6dbf105782",
   "mock_chooser_start": "d1d8ea587da4e1c228a588190a7f538302b3621fc2194384daec81eef8c7be29",
   "mock_chooser_the_exam": "131cc03d39e89aa83d86d24b8c0837482a9fb08ba850d1cd8e12ddb0bdc04340"
@@ -24,9 +24,6 @@
     <!-- The group of options that take all or part of the exam, above mock_chooser_one_subject. -->
     <string name="mock_chooser_the_exam">시험</string>
     <!-- Over the options of an exam made of several tests, such as an objective test in the morning and a written one in the afternoon. -->
-    <plurals name="mock_chooser_exam_tests">
-        <item quantity="other">시험이 %d개 있어요</item>
-    </plurals>
     <!-- The option that takes both tests of an exam of two tests. -->
     <string name="mock_chooser_both_tests">두 테스트 모두</string>
     <!-- The option that takes every test of an exam of several tests. %1$d is how many. -->
@@ -42,4 +39,5 @@
     <string name="mock_chooser_full_exam_without">시험 전체(%1$s 제외)</string>
     <string name="mock_chooser_failed">모의고사를 시작하지 못했어요. 다시 시도해 보세요.</string>
     <string name="mock_chooser_last_mock">최근에 본 모의고사</string>
+    <string name="mock_chooser_last_result">최근 결과</string>
 </resources>

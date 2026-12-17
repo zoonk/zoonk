@@ -37,6 +37,21 @@ class GoalNextTest {
     }
 
     @Test
+    fun aDatedMockIsNextWithOrWithoutABlock() {
+        for (name in listOf("dated-mock", "dated-mock-preparing", "dated-mock-finished")) {
+            val view = requireNotNull(next(name))
+            val mock = view.rows.first()
+            assertEquals(name, mock, view.datedMock)
+            assertEquals(name, mock, view.next)
+            assertEquals(name, 1L, mock.paper?.day)
+        }
+        val study = studyNext("dated-mock")
+        val lesson = study.block.stops.first()
+        assertEquals(lesson, study.copy(nextKey = lesson.key).next)
+        assertEquals(study.block.stops, study.blockRows)
+    }
+
+    @Test
     fun onlyTheLessonsCoreHoldsAreHeld() {
         val held = studyNext("lesson-held")
         assertEquals(listOf(false, true, true, false), held.block.stops.map { it.hold != null })

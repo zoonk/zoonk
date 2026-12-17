@@ -99,7 +99,7 @@ struct TodayGoalView: View {
     .modifier(LanguageTodayLoading(goal: view.goal))
     .environment(
       \.barHoldsMainAction,
-      asksAfterExam || TodayActions.hasMainAction(next: view.next, isWriting: view.next.isWriting)
+      asksAfterExam || TodayActions.hasMainAction(next: view.next)
     )
     .loads(isAfterExam ? [plans.plan(goalId: view.goal.id)] : [], refreshable: false)
     .task(id: isCovered ? [] : view.writtenLessonIDs) {
@@ -162,10 +162,20 @@ struct TodayGoalView: View {
 
   @ViewBuilder
   private var next: some View {
+    if let mock = view.next.datedMock {
+      TodayDatedMockSection(
+        stop: mock, isNext: view.next.upNext?.key == mock.key, goalID: view.goal.id,
+        missions: view.missions, busy: busy, failed: failed
+      ) { stop in
+        start(stop, as: .stop(stop.key))
+      }
+    }
+
     if let stage = view.next.stage, stage.lessonsTotal > 0 {
       TodayPathStageSection(stage: stage, share: lessonShare)
     }
 
+    // A dated mock takes the place of the wait for lessons and of the finished plan.
     switch view.next {
     case .study(let next):
       TodaySetSection(
@@ -173,12 +183,14 @@ struct TodayGoalView: View {
       ) { stop in
         start(stop, as: .stop(stop.key))
       }
-    case .preparing:
+    case .preparing(_, _, _, nil):
       TodayNextWait(isWriting: view.next.isWriting)
-    case .finished(let next, _):
+    case .finished(let next, _) where next.datedMock == nil:
       TodayFinished(next: next, busy: busy, failed: failed) { stop in
         start(stop, as: .stop(stop.key))
       }
+    case .finished, .preparing:
+      EmptyView()
     }
   }
 
@@ -210,7 +222,7 @@ struct TodayGoalView: View {
         pressed: examOver.pressed, archive: { answerAfterExam(.archive) },
         keepStudying: { answerAfterExam(.keepStudying) })
     } else {
-      TodayActions(next: view.next, isWriting: view.next.isWriting, busy: busy, tap: act)
+      TodayActions(next: view.next, busy: busy, tap: act)
     }
   }
 
@@ -254,7 +266,7 @@ struct TodayGoalView: View {
 
   /// A mock as the next stop is the tile above, so "Take a mock exam" doesn't say it twice.
   private var mockIsNext: Bool {
-    if case .study(let next) = view.next { next.next?.kind == .mock } else { false }
+    view.next.upNext?.kind == .mock
   }
 
   private var isFinished: Bool {
@@ -350,11 +362,9 @@ struct TodayGoalView: View {
       guard case .finished(let next, _) = view.next, let offer = next.offer else { return }
       save(tap) { await offer.accept(plans: plans, learner: learner) }
     case .main:
-      if case .study(let next) = view.next, let stop = next.next { start(stop, as: tap) }
+      if let stop = view.next.upNext { start(stop, as: tap) }
     case .practiceInstead:
-      if case .study(let next) = view.next, let practice = next.next?.practiceInstead {
-        start(practice, as: tap)
-      }
+      if let practice = view.next.upNext?.practiceInstead { start(practice, as: tap) }
     case .prepare:
       save(tap) {
         if case .failed = await store.prepareNext(goalID: view.goal.id) { false } else { true }
@@ -414,7 +424,7 @@ struct TodayGoalView: View {
   }
 
   private func skip() {
-    guard busy == nil, case .study(let next) = view.next, let stop = next.next else { return }
+    guard busy == nil, let stop = view.next.upNext else { return }
 
     let request = StopPlace(stop, goalID: view.goal.id)
     busy = .skip

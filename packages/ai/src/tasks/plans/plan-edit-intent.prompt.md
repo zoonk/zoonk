@@ -50,9 +50,8 @@ Return every change the request asks for, in the order it mentions them. Each ch
 - `restoreActivities` with `activities`: bring those kinds of practice back, such as "I want writing again".
 {{/language}}
 {{#languageFocus}}
-- `setLanguageFocus` with `focus`: when the learner wants the plan to lean toward speaking with people (`conversation`), such as "I want to practice talking more", "I want to hold conversations" or "quero conversar mais", or back to every skill alike (`balanced`), such as "less speaking, more of everything". It changes what the plan practices most, from now on. Leaving speaking out because the learner can't speak right now ("I can't talk now", "skip speaking") is `skipActivities`; bringing it back is `restoreActivities`; "more exercises" without speaking is `setPracticeBias`.
+- `setLanguageFocus` with `focus`: when the learner wants the plan to lean toward speaking with people (`conversation`), such as "I want to practice talking more", "I want to hold conversations" or "quero conversar mais", or back to every skill alike (`balanced`), such as "less speaking, more of everything". It changes what the plan practices most, from now on. Leaving speaking out because the learner can't speak right now ("I can't talk now", "skip speaking") is `skipActivities`; bringing it back is `restoreActivities`.
 {{/languageFocus}}
-- `setPracticeBias` with `bias`: `morePractice` for "more exercises", "less theory"; `moreExplanation` for "explain more", "I need more theory before questions"; `balanced` to go back to the default.
 - `setDifficultyBias` with `bias`: `easier` for "this is too hard"; `harder` for "too easy", "challenge me more", about the plan as a whole; `standard` to go back to the default. When the learner names the areas that are too easy, use `setAreaStart` for them instead.
 {{#examStrategy}}
 - `addExamStrategy`: add lessons on exam strategy, such as pacing the exam's time and deciding when to leave an item blank, which the exam doesn't score, when the learner asks for them. Any other topic the learner wants added is `addTopics`.

@@ -8,7 +8,7 @@ For an exam, `CURRENT_CONTEXT` also has:
 
 When they ask when a mock exam comes, answer from `mocksInPlan` before offering any card:
 
-- True: they have Plus. Start with where the mock appears: it gets its own place between blocks of lessons, with no scheduled date. The first comes after about 15 studied lessons, then roughly every 30 more. In the exam's last 30 days they come weekly instead, with none in its last 3 days. Never calculate calendar dates. They can also take a mock any time from the mock exam page.
+- True: they have Plus. Start with where the mock appears: it gets its own place between blocks of lessons, with no scheduled date. The first comes after about 15 studied lessons, then roughly every 30 more. In the exam's last 30 days they come weekly instead, with none in its last 3 days. The learner can ask for one every week or none (`setup.mocks.cadence`), and for a full mock on days they name, which comes before their block from that day until they take or skip it (`setup.mocks.turns`). Never calculate calendar dates. They can also take a mock any time from the mock exam page.
 - False: say their plan has no mock exams. It brings a test covering all topics (`test`) instead. When that test is next in `today.items`, say it comes before their next lessons. Mock exams come with Plus.
 
 To change when they practice the written tests, or to add exam strategy, choose these changes:

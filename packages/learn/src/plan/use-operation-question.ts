@@ -5,7 +5,8 @@ import { useExtracted } from "next-intl";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { useTopicNames } from "../plan-diff/change-names";
 import { useAudienceSwitchWords } from "./audience-words";
-import { useActivityNames, useAreaNames, useBalancedPractice } from "./use-operation-names";
+import { useActivityNames, useAreaNames } from "./use-operation-names";
+import { useStudyWords } from "./use-study-words";
 
 function useAreaQuestion() {
   const t = useExtracted();
@@ -72,18 +73,9 @@ function useDateQuestion() {
 }
 
 function useDifficultyQuestion() {
-  const balanced = useBalancedPractice();
   const t = useExtracted();
 
   return function difficultyQuestion(operation: PathOperation): string | null {
-    if (operation.kind === "setPracticeBias") {
-      if (operation.bias === "balanced") {
-        return balanced;
-      }
-
-      return operation.bias === "morePractice" ? t("More practice?") : t("More explanation?");
-    }
-
     if (operation.kind !== "setDifficultyBias") {
       return null;
     }
@@ -152,13 +144,15 @@ export function useOperationQuestion() {
   const dateQuestion = useDateQuestion();
   const difficultyQuestion = useDifficultyQuestion();
   const lessonsQuestion = useLessonsQuestion();
+  const studyWords = useStudyWords();
 
   return function operationQuestion(operation: PathOperation): string | null {
     return (
       areaQuestion(operation) ??
       dateQuestion(operation) ??
       difficultyQuestion(operation) ??
-      lessonsQuestion(operation)
+      lessonsQuestion(operation) ??
+      studyWords.question(operation)
     );
   };
 }

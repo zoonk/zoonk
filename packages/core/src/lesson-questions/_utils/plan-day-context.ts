@@ -115,10 +115,13 @@ export async function loadPlanDayContext({
   const next = facts && (await buildGoalNext({ client: prisma, facts, goal, now }));
   const end = plan.stages.find((stage) => stage.state === "current")?.end;
 
-  const stops =
-    next?.status === "study"
-      ? [...next.block.stops, next.review].filter((stop) => stop !== null)
-      : [];
+  // A mock the learner dated comes first, beside the block or without one.
+  const stops = [
+    ...(next?.datedMock ? [next.datedMock] : []),
+    ...(next?.status === "study"
+      ? [...next.block.stops, ...(next.review ? [next.review] : [])]
+      : []),
+  ];
 
   const lessons = await loadLessonFacts({ goal, graph: facts?.graph ?? null, stops });
 
@@ -129,10 +132,10 @@ export async function loadPlanDayContext({
         ? [{ link: toChallengeLink({ id: end.planItemId, kind: "boss" }) }]
         : [],
     today:
-      next?.status === "study"
+      stops.length > 0
         ? {
             date: toIsoDate(getActivityDay({ finishedAt: now, goal })),
-            following: next.following,
+            following: next?.status === "study" ? next.following : null,
             items: stops.map((stop) => toPlanStop({ lessons, scope, stop })),
           }
         : null,

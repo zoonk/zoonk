@@ -123,23 +123,14 @@ type Learner = Awaited<ReturnType<typeof learnerFixture>>;
 
 /** `count` is how many unseen prompts the learner wants, so a pool they already have grows by one. */
 async function writePrompt(learner: Learner, taskKey: string, count = 1) {
-  const { itemId, write } = await writingPromptRunFixture({
-    ...learner,
-    count,
-    taskKey,
-    unit: "answer",
-  });
+  const { itemId, write } = await writingPromptRunFixture({ ...learner, count, taskKey });
 
   await write();
   return itemId;
 }
 
 function findPrompt(learner: Learner, taskKey: string) {
-  return findWritingPrompts({
-    ...learner,
-    requests: [{ count: 1, taskKey, unit: "answer" }],
-    tx: prisma,
-  });
+  return findWritingPrompts({ ...learner, requests: [{ count: 1, taskKey }], tx: prisma });
 }
 
 function lastWriterInput() {
@@ -165,7 +156,7 @@ describe("written tasks scoped to the learner's subjects", () => {
     const blueprint = await examBlueprintFixture({ structure: cguStructure() });
     const guest = await learnerFixture({ blueprintId: blueprint.id, specialty: AUDIT });
     await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.userId } });
-    const input = { ...guest, count: 2, taskKey: "long", unit: "answer" as const };
+    const input = { ...guest, count: 2, taskKey: "long" };
     const runId = crypto.randomUUID();
     const supply = await loadWritingSupply(input);
 

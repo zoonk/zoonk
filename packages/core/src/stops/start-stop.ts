@@ -13,6 +13,7 @@ import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { StudyBlockStartUnchangedError } from "../sessions/_utils/start-block-transaction";
 import { type StartStudyBlockResult } from "../sessions/start-study-block";
 import { answerChanged, answerStarted } from "./_utils/answer-start";
+import { oweDatedPaper } from "./_utils/dated-mock-paper";
 import { loadNewDayMissions } from "./_utils/day-record";
 import { buildGoalNext } from "./_utils/goal-agenda";
 import {
@@ -23,7 +24,12 @@ import {
 } from "./_utils/path-facts";
 import { requestStopWriting } from "./_utils/request-stop-writing";
 import { savePathFor } from "./_utils/save-path";
-import { type StopStart, startDailyReview, startPathStop } from "./_utils/start-on-path";
+import {
+  type StopStart,
+  startDailyReview,
+  startDatedMock,
+  startPathStop,
+} from "./_utils/start-on-path";
 import { type StopBlockPlan } from "./_utils/stop-block-plan";
 import { planReviewBlock, planStopBlock } from "./_utils/stop-blocks";
 import { type StopTarget, findStopTarget } from "./_utils/stop-target";
@@ -37,8 +43,18 @@ type Startable = Exclude<StopTarget, { kind: "changed" }>;
 
 type Refusal = Exclude<StartStudyBlockResult, { status: "ready" }>;
 
-function getActiveBlock(target: Exclude<Startable, { kind: "review" }>) {
-  return target.kind === "longTask" ? target.longTask.active : target.active;
+function isUnderWay(target: Exclude<Startable, { kind: "review" }>): boolean {
+  switch (target.kind) {
+    case "longTask":
+      return target.longTask.active !== null;
+    case "turn":
+      return Boolean(target.turn.blockId);
+    case "path":
+    case "returning":
+      return target.active !== null;
+    default:
+      return target satisfies never;
+  }
 }
 
 /** A stop that already has its block goes on with it, so nothing is built for it again. */
@@ -60,7 +76,7 @@ async function planTarget({
   const input = { afterWriting, asPractice, facts, goal, now, readBlueprint };
 
   if (target.kind !== "review") {
-    return getActiveBlock(target) ? "resume" : planStopBlock({ ...input, target });
+    return isUnderWay(target) ? "resume" : planStopBlock({ ...input, target });
   }
 
   const next = await buildGoalNext({ client: prisma, ...input });
@@ -134,6 +150,10 @@ async function answerRefusal({
     case "questionsNeeded":
       return answerQuestionsNeeded({ attempt, plan, target });
     case "preparing": {
+      if (target.kind === "turn") {
+        return oweDatedPaper({ attempt, facts, paper: refusal.paper, turnId: target.turn.id });
+      }
+
       const result = await writeMockStop(
         { facts, goal, input: attempt.input },
         async (tx, current) => {
@@ -244,7 +264,7 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
   }
 
   const mockSetup =
-    target.kind === "longTask" && target.longTask.task.kind === "mock"
+    target.kind === "turn" || (target.kind === "longTask" && target.longTask.task.kind === "mock")
       ? await loadAnytimeMockSetup({ goal, wording: "store" })
       : undefined;
 
@@ -260,9 +280,13 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
   };
 
   const { data: outcome, error } = await safeAsync(() =>
-    writeStop({ facts, goal, timeZone }, (tx) =>
-      target.kind === "review" ? startDailyReview(tx, start) : startPathStop(tx, start),
-    ),
+    writeStop({ facts, goal, timeZone }, (tx) => {
+      if (target.kind === "turn") {
+        return startDatedMock(tx, start);
+      }
+
+      return target.kind === "review" ? startDailyReview(tx, start) : startPathStop(tx, start);
+    }),
   );
 
   if (error instanceof StudyBlockStartUnchangedError) {

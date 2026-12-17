@@ -191,10 +191,7 @@ export async function loadWrittenPracticeView({
         share,
         tasks: stated,
         trend: own
-          .filter(
-            (sample) =>
-              sample.answer.conditions.version === "firstDraft" && sample.prompt.unit === "answer",
-          )
+          .filter((sample) => sample.answer.conditions.version === "firstDraft")
           .slice(0, TREND_SAMPLES)
           .toReversed()
           .map((sample) => {

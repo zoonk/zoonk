@@ -29,12 +29,7 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { readMindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
-import {
-  type GoalNextStudy,
-  canStartStop,
-  findSetStop,
-  getNextStops,
-} from "@zoonk/learn/session/set-stops";
+import { canStartStop, findSetStop, getNextStops, getUpNext } from "@zoonk/learn/session/set-stops";
 import { safeAsync } from "@zoonk/utils/error";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -127,14 +122,13 @@ async function NextView({
   /** The finished task the address names: its story is read back before what's next. */
   finished: NamedBlock | null;
   goalId: string;
-  next: GoalNextStudy;
+  next: GoalNext;
   search: Search;
 }) {
   const stopKey = readSessionStopParam(search[SESSION_STOP_PARAM]);
 
   const stop =
-    findSetStop(next, (row) => row.key === stopKey && canStartStop(row)) ??
-    findSetStop(next, ({ key }) => key === next.nextKey);
+    findSetStop(next, (row) => row.key === stopKey && canStartStop(row)) ?? getUpNext(next);
 
   if (!stop) {
     return leaveToToday();
@@ -262,7 +256,7 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
 
   const storyId = readSessionStopParam(search[SESSION_STORY_PARAM]);
 
-  if (next?.status !== "study") {
+  if (!next || (next.status !== "study" && !next.datedMock)) {
     return storyId ? (
       <SessionMain>
         <SessionNextClient buddy={await getLearnerBuddy()} goalId={goalId} storyId={storyId} />

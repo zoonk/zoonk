@@ -61,7 +61,7 @@ describe(changeChapterLessons, () => {
     await expect(
       changeGoalPath({
         goalId: goal.id,
-        input: { operations: [{ bias: "morePractice", kind: "setPracticeBias" }] },
+        input: { operations: [{ amount: "more", kind: "setPractice", until: null }] },
       }),
     ).resolves.toMatchObject({ status: "applied" });
 
@@ -86,7 +86,7 @@ describe(changeChapterLessons, () => {
     expect(removed.map((item) => item.lessonId)).toStrictEqual(lessons.map((row) => row.id));
 
     await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
-      settings: { practiceBias: "morePractice" },
+      settings: { practice: { amount: "more" } },
     });
   });
 

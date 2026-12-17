@@ -1,15 +1,15 @@
 "use client";
 
-import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
+import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
-import { type GoalNextStudy, getSetRows } from "@zoonk/learn/session/set-stops";
+import { getUpNext } from "@zoonk/learn/session/set-stops";
 import { SessionStory } from "@zoonk/learn/session/story/session-story";
 import { Story } from "@zoonk/learn/session/story/story";
 import { type StoryBeat } from "@zoonk/learn/session/story/story-beats";
 import { type StoryHost, StoryHostProvider } from "@zoonk/learn/session/story/story-host";
 import { UpNext } from "@zoonk/learn/session/up-next";
 import { ADAPTERS, BUDDY, ignore } from "../../design/moments/celebration-specimens";
-import { readSet, readStory } from "./next-fixtures";
+import { readGoalNext, readSet, readStory } from "./next-fixtures";
 import { BEATS, DONE, EVERY } from "./story-beat-fixtures";
 import { GOAL_ID, HELD, moment } from "./story-fixtures";
 
@@ -48,15 +48,11 @@ const ACTIONS: UpNextProps["actions"] = {
   start: succeed,
 };
 
-function getNextStop(next: GoalNextStudy): GoalStop | null {
-  return getSetRows(next).find((stop) => stop.key === next.nextKey) ?? null;
-}
-
 function Next({
   next,
   ...props
-}: Partial<Omit<UpNextProps, "next" | "stop">> & { next: GoalNextStudy | null }) {
-  const stop = next && getNextStop(next);
+}: Partial<Omit<UpNextProps, "next" | "stop">> & { next: GoalNext | null }) {
+  const stop = next && getUpNext(next);
 
   return (
     next &&
@@ -144,6 +140,8 @@ function Specimen({ state }: { state: string }) {
       return <Played beats={[DONE]} held={HELD} next="mid-block-review-later" />;
     case "next-lesson":
       return <Next next={readSet("mid-block-review-later")} />;
+    case "next-dated-mock":
+      return <Next next={readGoalNext("dated-mock")} />;
     case "next-first":
       return <Next next={readSet("first-block")} />;
     case "next-review":

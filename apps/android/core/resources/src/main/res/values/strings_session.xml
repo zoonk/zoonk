@@ -70,4 +70,6 @@
         <item quantity="other">%1$s lessons</item>
     </plurals>
     <string name="session_defer_mock">Do the next lessons first</string>
+    <!-- Button under a mock exam the learner asked for on a day: moves it to their next day. -->
+    <string name="session_defer_dated_mock">Later</string>
 </resources>

@@ -22,6 +22,7 @@ import java.util.UUID
 /** Each request waits for [gate], then answers; the answers are set by the test. */
 class FakeGoalStopApi : GoalStopApi {
     val starts = mutableListOf<Pair<UUID, GoalStopStartInput>>()
+    val deferrals = mutableListOf<Pair<UUID, GoalMockDeferralInput>>()
     val skips = mutableListOf<Pair<UUID, GoalStopSkipInput>>()
     val prepared = mutableListOf<UUID>()
     val written = mutableListOf<UUID>()
@@ -52,7 +53,10 @@ class FakeGoalStopApi : GoalStopApi {
         session: AuthenticatedSession,
         goalId: UUID,
         body: GoalMockDeferralInput,
-    ) = next()
+    ): GoalNext {
+        deferrals += goalId to body
+        return next()
+    }
 
     override suspend fun skip(
         session: AuthenticatedSession,

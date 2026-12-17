@@ -5,6 +5,7 @@ function due(input: Partial<Parameters<typeof getDueLongTask>[0]>) {
   return getDueLongTask({
     daysToExam: null,
     essayCadence: null,
+    mockCadence: "usual",
     mocksAllowed: true,
     records: [],
     studied: 0,
@@ -35,6 +36,15 @@ describe(getDueLongTask, () => {
 
     expect(due({ records, studied })).toBe(task);
     expect(due({ daysToExam: 31, records, studied })).toBe(task);
+  });
+
+  it("follows the mock pace the learner chose", () => {
+    const thisWeek = [record("mock", 2, { thisWeek: true })];
+
+    expect(due({ mockCadence: "weekly", studied: 3 })).toBe("mock");
+    expect(due({ mockCadence: "weekly", records: thisWeek, studied: 3 })).toBeNull();
+    expect(due({ mockCadence: "off", studied: 15 })).toBeNull();
+    expect(due({ mockCadence: "off", mocksAllowed: false, studied: 15 })).toBeNull();
   });
 
   it("offers one mock a calendar week in the exam's last 30 days", () => {

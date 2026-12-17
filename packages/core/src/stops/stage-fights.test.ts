@@ -74,7 +74,12 @@ async function play({
 async function readStartedFight({ goalId, stopKey }: { goalId: string; stopKey: string }) {
   const started = await startStop({ goalId, stopKey, timeZone: PATH_ZONE });
   const opening = started.status === "started" ? started.opening : null;
-  const read = await getCheckpoint(opening?.kind === "checkpoint" ? opening.blockId : "");
+
+  // A fight opens on the Trickster's intro, which names the block it starts.
+  const read = await getCheckpoint(
+    opening?.kind === "challenge" || opening?.kind === "checkpoint" ? (opening.blockId ?? "") : "",
+  );
+
   return read.status === "ready" ? read.checkpoint : null;
 }
 

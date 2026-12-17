@@ -117,7 +117,7 @@ test.describe("Goals and plans API", () => {
       apiContext.get(`/v1/goals/${goalId}/plan`),
       apiContext.get(`/v1/goals/${goalId}/plan/changed-since?since=${new Date().toISOString()}`),
       apiContext.post(`/v1/goals/${goalId}/plan/changes`, {
-        data: { operations: [{ bias: "morePractice", kind: "setPracticeBias" }] },
+        data: { operations: [{ amount: "more", kind: "setPractice", until: null }] },
       }),
       apiContext.post(`/v1/goals/${goalId}/plan/changes/${randomUUID()}`, {
         data: { status: "undone" },
@@ -224,7 +224,7 @@ test.describe("Goals and plans API", () => {
 
     const { goal, plan } = await createPlannedGoal(user.id);
     const path = `/v1/goals/${goal.id}/plan`;
-    const data = { operations: [{ bias: "morePractice", kind: "setPracticeBias" }] };
+    const data = { operations: [{ amount: "more", kind: "setPractice", until: null }] };
 
     const preview = await apiContext.post(`${path}/change-previews`, { data });
 

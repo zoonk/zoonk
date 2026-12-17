@@ -45,9 +45,7 @@ fun afterTask(
     goalId: UUID?,
     next: GoalNextView?,
 ): AppRoute =
-    if (goalId != null &&
-        (next as? GoalNextView.Study)?.next != null
-    ) {
+    if (goalId != null && next?.next != null) {
         AppRoute.Session(goalId = goalId.toString())
     } else {
         AppRoute.Today

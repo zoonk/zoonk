@@ -35,6 +35,7 @@ export type LessonQuestionHost = {
   initialThread?: LessonQuestionThreadPage | null;
   lessonStepIds: readonly string[];
   onMissionMoment?: (moment: MissionMomentView | null) => void;
+  onQuestionRejected?: (rejected: { context: LessonQuestionContext }) => void;
   onQuestionSaved?: (saved: {
     context: LessonQuestionContext;
     question: LessonQuestionResource;
@@ -89,6 +90,7 @@ export function useLessonQuestions({
   initialThread = null,
   lessonStepIds,
   onMissionMoment,
+  onQuestionRejected,
   onQuestionSaved,
   page = false,
   preload = true,
@@ -198,6 +200,7 @@ export function useLessonQuestions({
     getState,
     lessonStepIds,
     onMissionMoment,
+    onQuestionRejected,
     onQuestionSaved,
     reconcileThread: reconcileLatestThread,
     state,

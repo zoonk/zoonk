@@ -117,4 +117,5 @@
         <item quantity="other">%1$s leçons</item>
     </plurals>
     <string name="session_defer_mock">Fais d’abord les leçons suivantes</string>
+    <!-- Button under a mock exam the learner asked for on a day: moves it to their next day. -->
 </resources>

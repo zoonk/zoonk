@@ -19,6 +19,7 @@ import { SURFACE_CLASS } from "../_components/surface";
 import { PlanEffectDiff } from "../plan-diff/plan-effect-diff";
 import { useChangeWords, useOfficialDateLine } from "../plan/use-change-sentence";
 import { TutorDeepenRows } from "./tutor-deepen-rows";
+import { TutorMockRows } from "./tutor-mock-rows";
 import { TUTOR_CARD_WIDTH_CLASS, useTutorActionVariant } from "./tutor-offer-card";
 
 type Decision = Extract<PlanChangeDecision["status"], "applied" | "declined" | "undone">;
@@ -215,10 +216,14 @@ export function TutorPlanChange({
           {deepen?.topic ?? words.title}
         </h3>
 
-        {!deepen && words.why && (
-          <p className="text-muted-foreground text-sm leading-snug">{words.why}</p>
-        )}
+        {!deepen &&
+          words.why.map((line) => (
+            <p className="text-muted-foreground text-sm leading-snug" key={line}>
+              {line}
+            </p>
+          ))}
       </div>
+      {proposed && <TutorMockRows operations={change.operations} />}
       {proposed && deepen && <TutorDeepenRows deepen={deepen} sameLesson={sameLesson} />}
       {(proposed || applied) && (
         <PlanEffectDiff

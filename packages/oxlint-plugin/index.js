@@ -18,6 +18,7 @@ import noHandMadePanel from "./rules/no-hand-made-panel.js";
 import noHandPlacedIconButton from "./rules/no-hand-placed-icon-button.js";
 import noHardcodedAriaLabel from "./rules/no-hardcoded-aria-label.js";
 import noInstantOptOut from "./rules/no-instant-opt-out.js";
+import noNetworkIdle from "./rules/no-network-idle.js";
 import noObjectParamsInCache from "./rules/no-object-params-in-cache.js";
 import noOfficialExamText from "./rules/no-official-exam-text.js";
 import noPageTopSpacing from "./rules/no-page-top-spacing.js";
@@ -57,6 +58,7 @@ export default eslintCompatPlugin({
     "no-workflow-ai-task": noWorkflowAiTask,
     "no-current-prompt-version": noCurrentPromptVersion,
     "no-custom-retry": noCustomRetry,
+    "no-network-idle": noNetworkIdle,
     "no-dynamic-translation-key": noDynamicTranslationKey,
     "no-effect-navigation": noEffectNavigation,
     "no-get-extracted-in-promise": noGetExtractedInPromise,

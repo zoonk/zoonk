@@ -26,7 +26,6 @@
   "essay_depends_on_choice": "97171b4d403c4547ae5f12153e3a9110ba1c1cd5671d5756f4ead9b1399c2160",
   "essay_errors": "1193c20d05cb5bb593fe14f5424a23f5a6f2f5cc08c8a4df6fee904a7706ee60",
   "essay_estimated_score": "7ba7b9d43bb34a8a60faa5af0a4bc9431d9df2ad4e4e760872bcf1d876f03bc4",
-  "essay_exercise_failed": "bce15e5b1a9bffb16d3ea2a3e60a3414158cc8428112fd17d52b65935138406d",
   "essay_finish_failed": "a3a47720ae12e957f2900224ee054006915ddeb96ec297f093d72d7f3e7e63b1",
   "essay_first_draft": "923a74cc7434db487782e4e07a3d4a4640ff2e7c8f624b54706ebd1e40d8d8b3",
   "essay_for_example": "a837f4567d9458da7e2dbeaf4531675e789f8d4ccb94a35eeaab6135170a5ca1",
@@ -83,9 +82,9 @@
   "essay_score_of": "fd19c18877e27e20874420308bf23bb87507f3c920e020b939009ee526320dd9",
   "essay_see_comments": "9b6eb352a66df5dd1336ec692ef01da4deb4ee6072b93e3a93a71244db34d721",
   "essay_send_failed": "280550db912aea9aed8d57f18b6b55e4733a7c035991a49380d482eaa62b9029",
-  "essay_short_exercise": "f88ab268793034525413db797bc1e1afe90e32c1eb57fa66f8b344ccdb1f0c46",
   "essay_short_text": "38b095d1f4de07b36ebe93e10d9d363623c9ee1375050d0a7c6ab0c57cefee52",
   "essay_short_title": "2f7b747b3143de2870d784100d262b39c54bfa278128357772e255dc2c2f1433",
+  "essay_sign_up_detail": "41be771fd2472afd89a907286c2a9cf9df96a21419bfa1339ecf92f527ffb0fa",
   "essay_skip_rewrite": "66e5ffe397640df09d01f52cc1c61575e9e1ff0753f6e31a35e30f86935bc887",
   "essay_skipped": "26466a897c7ff67858c6d43f3b82ca42b7704b8d3f400d1882b24343c78c0dfe",
   "essay_start_about_time": "ab8d270fa81450c4c7389d5fa9801754f4e98161c95d2208875f8a81350c89e9",
@@ -105,8 +104,6 @@
   "essay_write_question_number": "9dcf224f43cda614867046ce5933430aaef7a5268da72bc182dbccae2ce27cef",
   "essay_write_the_question": "84f20341db2da0a681fb4ae7db1c5e63f64911c99934e2b3744f47604b41f559",
   "essay_write_tomorrow": "6058c0c62ec45eda1f45038d25bd328c111f761ca4f7172a3124ab3b8a7835ac",
-  "essay_writing_exercise": "fc5e80a019ee12e9abc238db7623ac1eaa177280db92a0aab78d4d6288454ccf",
-  "essay_writing_exercise_detail": "5810a8d21a8f986ed98cac0de9fe07861c7a18b84e6d4a15488b1509d8c7bb21",
   "essay_writing_practice": "f18075dda3ef76e4e50f394c7c86a5a3575f3696ee43f7acc5d2df84602bcb29",
   "essay_writing_question": "e21e5f6e5a751cf250b7d0edbdd984d56832764c7efaf5017d2d623f2e1a8e56",
   "essay_writing_question_detail": "ce64937e60e7ee8ca93028df3cf8fa4c90b33d8d89e4718ccb751137aaaa58e3",
@@ -126,8 +123,6 @@
 -->
 <resources>
     <string name="essay_writing_practice">Ćwiczenia z pisania</string>
-    <!-- A few minutes of writing after a lesson, using what it just taught, such as one paragraph of an exam answer. -->
-    <string name="essay_short_exercise">Krótkie ćwiczenie pisemne</string>
     <!-- A whole answer of an exam's written test, named by its line limit, such as 30 lines. -->
     <string name="essay_write_lines_question">Napisz odpowiedź na pytanie na %1$d wierszy</string>
     <!-- A whole answer of an exam's written test whose questions share a line limit, named by its place in the test. -->
@@ -234,10 +229,8 @@
     <string name="essay_grading_slow">Nadal oceniamy. Trwa to dłużej niż zwykle.</string>
     <string name="essay_writing_question">Przygotowujemy pytanie…</string>
     <string name="essay_writing_question_detail">Nowe pytanie podobne do tych na twoim egzaminie. Pojawi się tutaj, gdy będzie gotowe.</string>
-    <string name="essay_writing_exercise">Przygotowujemy ćwiczenie…</string>
-    <string name="essay_writing_exercise_detail">Krótkie ćwiczenie z tego, czego właśnie się nauczyłeś. Pojawi się tutaj, gdy będzie gotowe.</string>
-    <string name="essay_exercise_failed">Nie udało się przygotować ćwiczenia</string>
     <string name="essay_question_failed">Nie udało się przygotować pytania</string>
+    <string name="essay_sign_up_detail">W bezpłatnym koncie przygotowujemy pytanie i oceniamy to, co napiszesz.</string>
     <string name="essay_nothing_lost">Nic nie przepadło. Spróbuj ponownie za chwilę.</string>
     <string name="essay_try_again">Spróbuj ponownie</string>
     <string name="essay_removed">Tego pytania nie ma już na twoim egzaminie</string>

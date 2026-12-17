@@ -193,6 +193,7 @@ export function QuestionTurn({
   const { activeQuestionId, answerError } = state;
   const answering = state.questions.filter(isLessonQuestionAnswerInProgress).length;
   const busy = activeQuestionId !== null || state.creating !== null;
+  const asksPlanChange = question.planChange?.status === "proposed";
 
   return (
     <Turn
@@ -217,12 +218,12 @@ export function QuestionTurn({
     >
       {showsTutorCards(question) && (
         <>
-          <TutorActionVariant
-            value={question === latestOffer && !question.toolOffer ? "default" : "outline"}
-          >
+          <TutorActionVariant value={question === latestOffer ? "default" : "outline"}>
             {planChange}
           </TutorActionVariant>
-          <TutorActionVariant value={question === latestOffer ? "default" : "outline"}>
+          <TutorActionVariant
+            value={question === latestOffer && !asksPlanChange ? "default" : "outline"}
+          >
             {toolOffer}
           </TutorActionVariant>
         </>

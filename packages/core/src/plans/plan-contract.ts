@@ -11,7 +11,8 @@ import {
   AREA_STARTS,
   BASE_CHOICES,
   DIFFICULTY_BIASES,
-  PRACTICE_BIASES,
+  MOCK_CADENCES,
+  PRACTICE_AMOUNTS,
   WRITTEN_CADENCES,
   toolChoiceSchema,
 } from "./path/plan-state";
@@ -44,6 +45,16 @@ const focusPartInputSchema = z
       .meta({ description: "The area's skills in the part, from the plan's graph" }),
   })
   .meta({ id: "PlanFocusPart" });
+
+const MAX_MOCK_TURNS = 7;
+
+const untilSchema = z.iso
+  .date()
+  .nullable()
+  .meta({
+    description:
+      "The last learner-local day the choice holds; after it the usual comes back. Null keeps it until changed",
+  });
 
 const activitiesSchema = z
   .array(z.enum(LANGUAGE_ACTIVITY_TYPES))
@@ -109,7 +120,75 @@ export const contentOperationSchemas = [
     })
     .strict(),
   z.object({ activities: activitiesSchema, kind: z.literal("restoreActivities") }).strict(),
-  z.object({ bias: z.enum(PRACTICE_BIASES), kind: z.literal("setPracticeBias") }).strict(),
+  z
+    .object({
+      amount: z
+        .enum(PRACTICE_AMOUNTS)
+        .meta({
+          description:
+            "The practice that closes the learner's blocks of lessons: off (none), less (every second block), usual (every block) or more (every block, at ten questions). What ends a stage (the Trickster's fight, a unit's call) always stays",
+        }),
+      kind: z.literal("setPractice"),
+      until: untilSchema,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("setReview"),
+      off: z
+        .boolean()
+        .meta({ description: "True leaves the daily review out; a review already started stays" }),
+      until: untilSchema,
+    })
+    .strict(),
+  z
+    .object({
+      cadence: z
+        .enum(MOCK_CADENCES)
+        .meta({
+          description:
+            "When mock exams come on their own between blocks of lessons: usual (by lessons studied, weekly near the exam), weekly (once a calendar week) or off (never on their own; the all-topic test goes with them)",
+        }),
+      kind: z.literal("setMockCadence"),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("addMockTurns"),
+      turns: z
+        .array(
+          z
+            .object({
+              day: z
+                .int()
+                .positive()
+                .nullable()
+                .meta({ description: "The exam day whose paper it sits; null for a one-day exam" }),
+              from: z.iso.date().meta({ description: "The learner-local day it's due from" }),
+            })
+            .strict(),
+        )
+        .min(1)
+        .max(MAX_MOCK_TURNS),
+    })
+    .strict()
+    .meta({
+      description:
+        "Mock exams the learner asked for on days they named. Each is the exam's whole real paper and comes first from its day until it's taken or skipped; no automatic mock, essay or test comes before it",
+    }),
+  z
+    .object({
+      froms: z
+        .array(z.iso.date())
+        .min(1)
+        .max(MAX_MOCK_TURNS)
+        .meta({ description: "The days of dated mocks to take out; a started one stays" }),
+      kind: z.literal("removeMockTurns"),
+    })
+    .strict()
+    .meta({
+      description: "Takes mock exams the learner dated, and hasn't started, out of the plan",
+    }),
   z.object({ bias: z.enum(DIFFICULTY_BIASES), kind: z.literal("setDifficultyBias") }).strict(),
   z
     .object({

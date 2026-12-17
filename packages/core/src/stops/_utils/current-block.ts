@@ -73,7 +73,12 @@ function findLongTask({
     return { active, key: getLongTaskKey(task), task };
   }
 
-  if (!facts.longTask || isMockWaiting(facts) || !isBlockUntouched({ block: place.block, facts })) {
+  if (
+    !facts.longTask ||
+    facts.longTask.heldForTurn ||
+    isMockWaiting(facts) ||
+    !isBlockUntouched({ block: place.block, facts })
+  ) {
     return null;
   }
 

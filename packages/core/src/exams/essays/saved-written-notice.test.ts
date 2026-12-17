@@ -316,7 +316,7 @@ describe("written preparation for the saved CGU notice", () => {
       }
 
       await expect(startWriting({ blockId: block.blockId })).resolves.toMatchObject({
-        input: { taskKey: short.key, unit: "answer" },
+        input: { taskKey: short.key },
         status: "needsPrompt",
       });
 
@@ -328,9 +328,7 @@ describe("written preparation for the saved CGU notice", () => {
           : specialtyBlock;
 
       expect(specialtyStart).toMatchObject(
-        choice
-          ? { input: { taskKey: long.key, unit: "answer" }, status: "needsPrompt" }
-          : { status: "notFound" },
+        choice ? { input: { taskKey: long.key }, status: "needsPrompt" } : { status: "notFound" },
       );
 
       await prisma.subscription.create({

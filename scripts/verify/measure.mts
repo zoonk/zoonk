@@ -5,7 +5,6 @@ import {
   type BrowserContext,
   type BrowserContextOptions,
   type Page,
-  type Request,
 } from "@playwright/test";
 import { type Capture } from "./alignment-capture.mts";
 import { readAlignment, webCapture } from "./alignment-probe.mts";
@@ -26,6 +25,7 @@ import { measureFrames } from "./content-frames.mts";
 import { readCraft } from "./craft-probe.mts";
 import { craftFindings } from "./craft.mts";
 import { type Shortcuts } from "./keys.mts";
+import { waitForNetworkIdle, watchNetwork } from "./network-quiet.mts";
 import { type PressRecord } from "./press-walk.mts";
 import {
   findOverflow,
@@ -58,8 +58,6 @@ import {
   titleTopFindings,
   wordFindings,
 } from "./words.mts";
-
-export const NETWORK_IDLE_MS = 15_000;
 
 export type Target = {
   actions: Map<string, string>;
@@ -118,10 +116,11 @@ export function slug(path: string): string {
 export async function warmUp(target: Target, path: string) {
   const context = await target.browser.newContext({ storageState: target.storageState });
   const page = await context.newPage();
+  const network = watchNetwork(page);
 
   try {
     await page.goto(new URL(path, target.baseUrl).toString(), { timeout: LOAD_TIMEOUT_MS });
-    await page.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_MS }).catch(() => null);
+    await waitForNetworkIdle(page, network);
   } finally {
     await context.close();
   }
@@ -130,60 +129,18 @@ export async function warmUp(target: Target, path: string) {
 type ServerLoad = { context: BrowserContext; serverPid: number; url: string };
 
 const SERVER_QUIET_MS = 1000;
-const SERVER_POLL_MS = 100;
-
-/**
- * Whether every request finished and a second passed with none starting. Playwright's network idle
- * never comes here: the browser answers a public page's prefetch from its cache and checks it again
- * in the background (`stale-while-revalidate`), and never reports that request as finished, so one
- * of those counts as done at its response.
- */
-function watchRequests(tab: Page) {
-  const waiting = new Set<Request>();
-  const traffic = { lastAt: Date.now() };
-
-  function settle(request: Request) {
-    waiting.delete(request);
-    traffic.lastAt = Date.now();
-  }
-
-  tab.on("request", (request) => {
-    waiting.add(request);
-    traffic.lastAt = Date.now();
-  });
-
-  tab.on("response", (response) => {
-    if (response.headers()["cache-control"]?.includes("stale-while-revalidate")) {
-      settle(response.request());
-    }
-  });
-
-  tab.on("requestfinished", settle);
-  tab.on("requestfailed", settle);
-
-  const quiet = () => waiting.size === 0 && Date.now() - traffic.lastAt >= SERVER_QUIET_MS;
-
-  return async function untilQuiet(): Promise<boolean> {
-    const deadline = Date.now() + NETWORK_IDLE_MS;
-
-    while (!quiet() && Date.now() < deadline) {
-      // oxlint-disable-next-line no-await-in-loop -- Polls the tab until its requests finish.
-      await tab.waitForTimeout(SERVER_POLL_MS);
-    }
-
-    return quiet();
-  };
-}
 
 /** Null when the load never went quiet, so its CPU isn't the page's. */
 async function serverCpuOfLoad({ context, serverPid, url }: ServerLoad): Promise<number | null> {
   const tab = await context.newPage();
-  const untilQuiet = watchRequests(tab);
+  const network = watchNetwork(tab);
 
   try {
     const before = readCpuMs(serverPid);
     await tab.goto(url, { timeout: LOAD_TIMEOUT_MS, waitUntil: "load" });
-    const quiet = await untilQuiet();
+
+    const quiet = await waitForNetworkIdle(tab, network, { idleMs: SERVER_QUIET_MS });
+
     const after = readCpuMs(serverPid);
     return !quiet || before === null || after === null ? null : after - before;
   } finally {
@@ -263,7 +220,6 @@ export async function measureLoad(
     const from = Date.now();
     const url = new URL(path, target.baseUrl).toString();
     const response = await page.goto(url, { timeout: LOAD_TIMEOUT_MS, waitUntil: "load" });
-    await page.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_MS }).catch(() => null);
     const settled = await waitForQuiet(page, traffic);
     const window = { from, to: Date.now() };
     const mainThreadMs = (await readMainThreadMs(cdp)) - workBefore;

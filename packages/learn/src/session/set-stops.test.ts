@@ -7,6 +7,7 @@ import {
   getSetLine,
   getSetRows,
   getStopStarts,
+  getUpNext,
 } from "./set-stops";
 
 function read(name: keyof typeof fixtures): GoalNextStudy {
@@ -17,6 +18,16 @@ function read(name: keyof typeof fixtures): GoalNextStudy {
   }
 
   return next;
+}
+
+function readDated(name: "dated-mock" | "dated-mock-finished" | "dated-mock-preparing") {
+  const next = goalNextSchema.parse(fixtures[name]);
+
+  if (!next.datedMock) {
+    throw new Error(`${name} has no dated mock`);
+  }
+
+  return { mock: next.datedMock, next };
 }
 
 function withSkippedLast(next: GoalNextStudy): GoalNextStudy {
@@ -87,6 +98,28 @@ describe(getSetRows, () => {
   });
 });
 
+describe(getUpNext, () => {
+  it.each(["dated-mock", "dated-mock-preparing", "dated-mock-finished"] as const)(
+    "starts the mock the learner dated in %s",
+    (name) => {
+      const { mock, next } = readDated(name);
+
+      expect(getUpNext(next)).toStrictEqual(mock);
+    },
+  );
+
+  it("starts the block's stop while a dated mock waits beside it", () => {
+    const dated = read("dated-mock");
+    const nextKey = dated.block.stops[1]?.key ?? null;
+
+    expect(getUpNext({ ...dated, nextKey })?.key).toBe(nextKey);
+  });
+
+  it("has nothing next while lessons are prepared and no mock is due", () => {
+    expect(getUpNext(goalNextSchema.parse(fixtures.preparing))).toBeNull();
+  });
+});
+
 describe(getSetLine, () => {
   it("draws the review only while it's the stop the screen is about", () => {
     expect(drawLine(read("review-next"))).toStrictEqual([
@@ -103,6 +136,21 @@ describe(getSetLine, () => {
       ["lesson", "later"],
       ["practice", "later"],
     ]);
+  });
+
+  it("draws a dated mock first, and only while it's the stop the screen is about", () => {
+    const next = read("dated-mock");
+
+    expect(getSetLine({ next }).map(({ kind, state }) => [kind, state])[0]).toStrictEqual([
+      "mock",
+      "next",
+    ]);
+
+    const study = read("dated-mock");
+
+    expect(
+      getSetLine({ next: study, stopKey: study.block.stops[0]?.key }).map(({ kind }) => kind),
+    ).not.toContain("mock");
   });
 
   it("keeps a skipped stop on the line", () => {

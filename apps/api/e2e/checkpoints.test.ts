@@ -129,7 +129,7 @@ test.describe("Checkpoints API", () => {
     const goal = await createGoalAtBoss(userId, { questionsPerSkill: 4 });
 
     const boss = await prisma.planItem.findFirstOrThrow({
-      where: { kind: "boss", plan: { goalId: goal.id } },
+      where: { kind: "boss", plan: { goalId: goal.id }, stage: 1 },
     });
 
     const path = `/v1/challenges/${boss.id}`;
@@ -165,7 +165,8 @@ test.describe("Checkpoints API", () => {
       schema: challengeResponseSchema,
     });
 
-    expect(running).toMatchObject({ blockId: started.blockId, questions: 7, status: "started" });
+    // A started fight opens on the Trickster's intro, which offers Start until its first answer.
+    expect(running).toMatchObject({ blockId: started.blockId, questions: 7, status: "ready" });
 
     const hidden = await other.api.get(`${path}?timeZone=UTC`);
 
@@ -226,8 +227,9 @@ test.describe("Checkpoints API", () => {
 
     const goal = await createGoalAtBoss(userId, { questionsPerSkill: 1 });
 
+    // Once the path is saved, the lesson after the fight gets a stage and a fight of its own.
     const boss = await prisma.planItem.findFirstOrThrow({
-      where: { kind: "boss", plan: { goalId: goal.id } },
+      where: { kind: "boss", plan: { goalId: goal.id }, stage: 1 },
     });
 
     const path = `/v1/challenges/${boss.id}`;

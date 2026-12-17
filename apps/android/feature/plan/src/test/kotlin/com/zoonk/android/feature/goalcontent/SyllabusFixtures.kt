@@ -84,7 +84,7 @@ private val writtenEssay =
       {"attemptId":"00000000-0000-4000-8000-0000000000c2","date":"2026-11-14","lines":60,"range":{"low":37,"high":42},
        "taskKey":"long","title":"Accountability of public managers","versions":1,"estimatedLines":52,"decimals":0},
       {"attemptId":"00000000-0000-4000-8000-0000000000c3","date":"2026-11-12","lines":30,"range":null,"criteria":{"complete":2,"total":4},
-       "taskKey":"short","title":"Internal and external control","versions":1,"estimatedLines":6,"unit":"drill"}],
+       "taskKey":"short","title":"Internal and external control","versions":1,"estimatedLines":6}],
      "writeActions":[{"taskKey":"short","availability":{"status":"available"}}]}
     """.trimIndent()
 

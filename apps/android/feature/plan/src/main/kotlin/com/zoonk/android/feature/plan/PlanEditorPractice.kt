@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SelectRow
 import com.zoonk.android.ui.components.SelectionChip
@@ -21,6 +22,8 @@ import com.zoonk.android.ui.components.SelectionChips
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PlanSteering
+import com.zoonk.api.models.PlanSteeringMocks.Cadence
+import com.zoonk.api.models.PlanSteeringPractice.Amount
 import com.zoonk.api.models.WrittenPractice
 
 internal val planActivities =
@@ -63,6 +66,86 @@ internal fun PlanActivities(
         if (edits.hasFailed(PlanPart.Activities)) SaveFailedText()
     }
 }
+
+@Composable
+internal fun PlanPractice(
+    page: PlanEditorState,
+    edits: PlanEdits,
+) {
+    val practice = page.plan.steering.practice
+    val asked = edits.asked(PlanPart.Practice).filterIsInstance<PlanOp.Practice>().firstOrNull()
+    val amount = asked?.amount ?: practice.amount.value
+    SelectRow(
+        icon = LearnKind.Practice.icon,
+        label = stringResource(R.string.plan_practice),
+        shown = studyLabel(amount),
+        options = Amount.entries.filterNot { it == Amount.UNKNOWN_DEFAULT_OPEN_API },
+        optionLabel = { studyLabel(it.value) },
+        onPick = {
+            if (it.value != amount || practice.until != null) {
+                edits.change(PlanPart.Practice, listOf(PlanOp.Practice(it.value)), null)
+            }
+        },
+        pending = edits.isPending(PlanPart.Practice),
+    )
+}
+
+@Composable
+internal fun PlanReview(
+    page: PlanEditorState,
+    edits: PlanEdits,
+) {
+    val review = page.plan.steering.review
+    val asked = edits.asked(PlanPart.Review).filterIsInstance<PlanOp.Review>().firstOrNull()
+    val off = asked?.off ?: review.off
+    SelectRow(
+        icon = LearnKind.Review.icon,
+        label = stringResource(R.string.session_block_review),
+        shown = reviewLabel(off),
+        options = listOf(false, true),
+        optionLabel = { reviewLabel(it) },
+        onPick = {
+            if (it != off || review.until != null) {
+                edits.change(PlanPart.Review, listOf(PlanOp.Review(it, until = null)), null)
+            }
+        },
+        pending = edits.isPending(PlanPart.Review),
+    )
+}
+
+@Composable
+private fun reviewLabel(off: Boolean) = stringResource(if (off) R.string.plan_off else R.string.plan_on)
+
+@Composable
+internal fun PlanMockCadence(
+    page: PlanEditorState,
+    edits: PlanEdits,
+) {
+    val mocks = page.plan.steering.mocks ?: return
+    val asked = edits.asked(PlanPart.Mocks).filterIsInstance<PlanOp.MockCadence>().firstOrNull()
+    val cadence = asked?.cadence ?: mocks.cadence.value
+    SelectRow(
+        icon = LearnKind.Mock.icon,
+        label = stringResource(R.string.plan_mock_exams),
+        shown = studyLabel(cadence),
+        options = Cadence.entries.filterNot { it == Cadence.UNKNOWN_DEFAULT_OPEN_API },
+        optionLabel = { studyLabel(it.value) },
+        onPick = { if (it.value != cadence) edits.change(PlanPart.Mocks, listOf(PlanOp.MockCadence(it.value)), null) },
+        pending = edits.isPending(PlanPart.Mocks),
+    )
+}
+
+@Composable
+private fun studyLabel(value: String) =
+    stringResource(
+        when (value) {
+            "off" -> R.string.plan_off
+            "less" -> R.string.plan_less
+            "more" -> R.string.plan_practice_more
+            "weekly" -> R.string.plan_weekly
+            else -> R.string.plan_usual
+        },
+    )
 
 @Composable
 internal fun PlanWrittenPractice(

@@ -48,11 +48,6 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.WritingPacing
 import com.zoonk.api.models.WritingPromptOutput
 
-/** "Writing practice" or "Written answer": the bar's title on every screen of a written task; the topic is the page's own title. */
-@Composable
-internal fun writingLabel(writing: WritingPromptOutput): String =
-    stringResource(if (writing.unit == WritingPromptOutput.Unit.DRILL) R.string.essay_writing_practice else R.string.essay_written_answer)
-
 /** "Up to 30 lines · 30 points · about 1 hr 10 min": the official clock reads as is, any other is an estimate. */
 @Composable
 internal fun writingFacts(

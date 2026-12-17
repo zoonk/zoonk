@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
+import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
 import { useQuestionCount, useStopTitle } from "../_components/stop-copy";
@@ -10,13 +10,7 @@ import { type TaskFrameAside } from "../shell/task-frame";
 import { type NextStopFacts, NextStopScreen } from "./next-stop-screen";
 import { ReviewIntro } from "./review-intro";
 import { type LessonReadiness } from "./session-types";
-import {
-  type GoalNextStudy,
-  type StartStop,
-  getSetRows,
-  getStopKind,
-  getStopStarts,
-} from "./set-stops";
+import { type StartStop, getSetRows, getStopKind, getStopStarts } from "./set-stops";
 import { StopSkipMenu } from "./study-block-skip-menu";
 
 export type UpNextActions = {
@@ -32,20 +26,27 @@ export type UpNextActions = {
 /** Facts only a lesson being written, or refused, has. */
 type DefaultedFact = "generationId" | "lesson" | "notWritten";
 
-/** The block beside Up next from a laptop up: every stop as a row, the one shown highlighted. */
-function useSetAside({ next, stopKey }: { next: GoalNextStudy; stopKey: string }): TaskFrameAside {
+/**
+ * The block beside Up next from a laptop up: every stop as a row, the one shown highlighted. A dated
+ * mock isn't part of the block, so it's listed alone, with no block's name over it.
+ */
+function useSetAside({ next, stopKey }: { next: GoalNext; stopKey: string }): TaskFrameAside {
   const t = useExtracted();
+  const dated = next.datedMock?.key === stopKey ? next.datedMock : null;
+  const block = next.status === "study" && !dated ? next : null;
+  const rows = block ? getSetRows(block) : [dated].filter((stop) => stop !== null);
+  const title = block?.block.title ?? null;
 
   return {
     children: (
       <StopRows>
-        {getSetRows(next).map((stop) => (
+        {rows.map((stop) => (
           <StopRow current={stop.key === stopKey ? "row" : undefined} key={stop.key} stop={stop} />
         ))}
       </StopRows>
     ),
-    label: next.block.title ?? t("Up next"),
-    title: next.block.title,
+    label: title ?? t("Up next"),
+    title,
   };
 }
 
@@ -85,15 +86,15 @@ function useStopFacts() {
 
 /** A practice goes by what it's on, which its mark can't say; any other stop by its own name. */
 function getShownTitle({
-  next: { block },
+  next,
   stop,
   title,
 }: {
-  next: GoalNextStudy;
+  next: GoalNext;
   stop: GoalStop;
   title: string;
 }): string {
-  return (stop.kind === "practice" && block.title) || title;
+  return (stop.kind === "practice" && next.status === "study" && next.block.title) || title;
 }
 
 /**
@@ -116,7 +117,8 @@ export function UpNext({
     actions: UpNextActions;
     /** Another stop that can start while this one's lesson is written, or past the free lessons. */
     alternative?: GoalStop | null;
-    next: GoalNextStudy;
+    /** What comes next in the goal: a dated mock can be due with no block to study. */
+    next: GoalNext;
     stop: GoalStop;
   }) {
   const title = useStopTitle();
@@ -142,7 +144,7 @@ export function UpNext({
       aside={aside}
       generationId={generationId}
       lesson={lesson}
-      menu={<StopSkipMenu onSkip={skip} stop={stop} title={title(stop)} />}
+      menu={<StopSkipMenu onSkip={skip?.bind(null, stop)} stop={stop} title={title(stop)} />}
       notWritten={notWritten}
       writing={writing}
       stop={{
@@ -151,6 +153,7 @@ export function UpNext({
           stop.paper?.canDefer && actions.defer
             ? actions.defer.bind(null, stop.paper.day)
             : undefined,
+        deferTo: next.datedMock?.key === stop.key ? "nextDay" : "nextLessons",
         facts: stopFacts(stop),
         id: stop.key,
         kind: getStopKind(stop),

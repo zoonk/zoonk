@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { clearChangedTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { keepSummaryCurrent } from "../../learner/placement/_utils/test-sitting";
+import { oweDatedPapers, settlePracticeChange } from "../../stops/_utils/study-choice-writes";
 import { markPlanWrite } from "../_utils/mark-plan-write";
 import {
   UNDOABLE_KINDS,
@@ -188,6 +189,13 @@ export async function commitPath({
     await writePathMetadata({ computed, context: { ...context, plan }, tx });
     await savePathItems({ context, items: computed.built.items, tx });
     await maintainChanges({ context, keepsOpenUndo, tx });
+
+    const settings = { after: computed.state.settings, before: context.state.settings };
+    await settlePracticeChange(tx, { ...settings, goal: context.goal, today: context.today });
+
+    if (context.goal.kind === "exam") {
+      await oweDatedPapers(tx, { ...settings, goal: context.goal });
+    }
 
     if (context.goal.kind === "learn") {
       await applyStartsToNewLessons({ context, items: computed.built.items, tx });

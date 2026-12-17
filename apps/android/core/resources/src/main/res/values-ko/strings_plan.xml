@@ -33,13 +33,27 @@
   "plan_ask_later": "c4c5f53092ed1963a85a3e5a2a7cc95096a9b33f3e75d11cf203fae099219bb0",
   "plan_ask_lessons_everyone": "18498ae9353b8ef5ca30a03b7b2e27ec6b547e3b0e169d30284840ef9edfea58",
   "plan_ask_lessons_professionals": "ff3fe6c03c95a284175a28c6157dfd92f81920ca2967c2342bee002164e4db2a",
-  "plan_ask_more_explanation": "177d326cce530ddb52a2b57d48e7f1020035bd47e37f3f330bbb28ab24d0ee5a",
-  "plan_ask_more_practice": "879f5d79992fb571994f746922ba36a70711dc1b2ab1bb4b7e1035fc4c29aa3a",
+  "plan_ask_mock_dates": "8a12fbe67e8ed707061861eade248876c839607ea905af55575e655a8ff472e2",
+  "plan_ask_mock_off": "8f835dce3243e542f300b911c8b7139b9f996e78ffc4932e5082f351bf103e9a",
+  "plan_ask_mock_usual": "4ca667bdf31431ca0e930261e050871138ef0f4624b34517c2d95cc25e9825ce",
+  "plan_ask_mock_weekly": "8e8154cdb36f5c1aadb86bc7742e144116f32be9599ed80bd849b9de12d42ad1",
+  "plan_ask_practice_less": "49d3e4eebd202254e98a0b714bdda7ac10b55e52d4b1fbe2c52e27e9dfa61cc4",
+  "plan_ask_practice_less_until": "47ea6527d7221401bf7e96fcce6f369bc420977e946b673f0cafc0459f079ec3",
+  "plan_ask_practice_more": "774db824df239cdf5327ab04e49c9bf088a5e32ef6599db9e128790f4e4a5bb2",
+  "plan_ask_practice_more_until": "b6a9936326b59ae97f93e9ecbb35f1668cff28defdc3565508866ed82b9f3b20",
+  "plan_ask_practice_off": "d0e2e75113d5d04a16f23091dfb205ad1622c04cc32a280b39f0c80c827bffd9",
+  "plan_ask_practice_off_until": "224e8db0c02133f3d4de2338adfa0c8094c893027f3bda6ee3468b274ca777e0",
+  "plan_ask_practice_usual": "66c0d8a6ba16f65aec591a80402ab78bf618e9eb251af53f4b9e8196794aeb48",
+  "plan_ask_practice_usual_until": "b263aa3a2ff80830426895e9fb69016fc1b201db2804bc21a84ab75f7ef6e969",
   "plan_ask_prerequisites": "2717b197066e86b5b27a17430f1e7841ba2609dbfa75796170a285bbcfaf2fd9",
   "plan_ask_remove_extras": "01aafd2e59d8fd26688da70c19817c967faf45329f008e728e0b45541805788d",
   "plan_ask_remove_focus": "94197dc244d44596e489d511881c37a76edc3d73620e8b2a721d2081f35cda87",
+  "plan_ask_remove_mock_dates": "68bdd9df3b33d8c1f0d5f9b638b93645dbd325011a47a73887b71742ff8ec1e7",
   "plan_ask_restore_activities": "4b5f6d38b66111a1707eb24cad51767f96465e3879c23b6dadfa8742a2bce7bd",
   "plan_ask_restore_areas": "ac3e77a6b52c21a4e1f012e59c8d29129e8b9f99c388f90f13882e8e5e257d25",
+  "plan_ask_review_off": "13bfa435bcd8a8a6001f8b76cca376360b028aee82e264432b6ae3fff25cf7b3",
+  "plan_ask_review_off_until": "fe29aec14d574c4116ebc18a2b627d1c26b06cc3ac0b9f9ccd74d801f744e852",
+  "plan_ask_review_on": "7a95af559dc8a2c6c862c28e35b92426f9c3000751b01cb675cbbf7e627e43b7",
   "plan_ask_skip_activities": "ee82a5032097690a6be7cb861aab852145d5813a2843156d8d75200a864bc8a4",
   "plan_ask_skip_areas": "b60d3da6e842598fb3fff26e697dda678655c6267ef73c6146d9d57e3b77f81d",
   "plan_ask_skip_basics": "2650de6fd43adbaa8bb0daf85e692f276aca83d65780c56ac7a39bd5f292cd61",
@@ -90,15 +104,29 @@
   "plan_change_lessons_everyone": "08e17b54b772f1522b537ed26bb619226ed2a420de5c5b2bf91e8366eb577210",
   "plan_change_lessons_professionals": "209717a13b12e053cd95297e25e5ccffc8956320e472691d5977c413d58110fe",
   "plan_change_likely_date": "42bdbd7b8e7af572777d21df46ab8ca38cce6c613ffbd3b2e32b972eeda84c24",
-  "plan_change_more_explanation": "8bf98dedfd76c68f84bc2b117662176d564297837e0930f59c3c7cd96f1eb35e",
-  "plan_change_more_practice": "84273b0f368584b08058db0ff954f0c35bb60181b0338d185d243b7ca48df698",
+  "plan_change_mock_dates": "7a824b6cb852a35cdd97941d4be6efa0340bebd2cdadbd8c82108ff346a3781f",
+  "plan_change_mock_off": "3f3690fc2c4b2e6b4155cb3bc4afa6ebad5ca7e9ae2744daad3d90bf1f4a5425",
+  "plan_change_mock_usual": "9254b80416fc455aa1a1b8e56c5ff3bc808910b4ac9600a891403a27e477871b",
+  "plan_change_mock_weekly": "de102d6f0b798d8cab0b1d7fdf895dc6615b9b0e3d3f990b151f56a483781c0a",
   "plan_change_more_time_for": "dd37e785c16f1b866ae65fcd46873cf0c36bd51b1e8d8b5c0757b5b3da0eb915",
   "plan_change_names_and_more_topics": "25db3e028da02a7258e1191f0cab7574d060a81cf52f3de3d2e467631f424702",
   "plan_change_no_focus": "6abea9d332f6c86a79c9b0751ff7c143d06e5066f9ec65d990aa1ec03b1da240",
   "plan_change_notice_says": "e3f02a654ed2416dceccfc05bc8589fd8ca9960ac1a9d1507673f1a4be6b0e5b",
   "plan_change_official_date": "e8cba2cb2a3c71b1f92aab07afec515fe2ee8b225670964fb644e923f1d3f0ee",
   "plan_change_own_level_first": "2358ba3e6135fb6f5c16da0c1ebd264a00d8aed5812a19705efd00c53017a2d8",
+  "plan_change_practice_less": "9893bd8e7620af64c7103e7c38e193dd6819b7891ac31e7e3c32c7ff7eba55e2",
+  "plan_change_practice_less_until": "7641b56d140c2ba419fa0b9c9174a92b7ca237600d07b4f77a28995265563885",
+  "plan_change_practice_more": "ab07aeb7f3655354e7dc1a63f9936f08ad9c585934f3e4f0d20a4ed7f4181e8a",
+  "plan_change_practice_more_until": "3b4c49d29b0d0c2be988159cc8ea7ae87e4db591be7d790bb8a8ce954d137d96",
+  "plan_change_practice_off": "e6f7dc93a31c652c88e48f2318a0f05ce2807eabd123f8b096d5f1fbde548c01",
+  "plan_change_practice_off_until": "9b88488ace8537c466fc69bd01f18d568328992431fda19c4c48344e2b8c8ee4",
+  "plan_change_practice_usual": "e7ae9aee5a84c58f54829da3841387bd0c4f672865c27a03f1bfa550ca90482f",
+  "plan_change_practice_usual_until": "fe3c97e0eceea5c6c35a035f81c27938b2312dd992a6fb8417344cc05f9ce153",
   "plan_change_relearn_topics": "6440eb816eb2d762807ce4bbaf8919d4eb8bbc13e998aaaf47a9d4d49ea3977c",
+  "plan_change_remove_mock_dates": "5da3439a6e61b31f47e485d310213dfb6cd9c1ad526af80c6e164cffdff63668",
+  "plan_change_review_off": "a2de08f850b6afd11429909ec20c1307768be57bf453c8151b67468ed84819bf",
+  "plan_change_review_off_until": "e533b7adb995f56d2766eb40c421fb471d45afd4f37fc0a3a267e8b2d03296d6",
+  "plan_change_review_on": "a7af4596b7eb723ec4e6007f773116a6bd1c4b6e9f87dd7c97a456b2e30eb822",
   "plan_change_skipped_and_back": "b93efbefda6cc06cf751ec43da3df46c6878ef7b13e56e151b381bc3a5b29d87",
   "plan_change_start_past_basics": "92453e8ba8f703b3e56840a5853a409514d2b36fd7d1229b13753b45297e7a32",
   "plan_change_tested_out": "620e2f949bad6e7cb30c3b5f5e24d23c74f411c3a96d8179c28ab6710774bd2d",
@@ -178,6 +206,7 @@
   "plan_how_calculated": "d35538a8fbf169b3d14bb4b642e443c146d3a03726f007e47cc50df3f1712bac",
   "plan_in_progress_suffix": "643355dcebd60308bacbba90e8ad9960fe3e52b7243c7b2006e77842569fb2d5",
   "plan_keep_studying": "8886bf31b84c648c8f910574f29889d9af073db71149bf9f6a844f8da699118f",
+  "plan_less": "f35b5639dcd78a4fbb800326b5640690cc157559cbdd9d0ad8cd0edf00963bd9",
   "plan_lesson_count": "0bd35e09b3d56c12af4c69d87581bbe7f2a341acdb22d60f79a94b95eb353fc5",
   "plan_lessons": "b3c5878d231409800298e7e37dfcb5f2c3a3b8df01b0308493b8666f4192ef08",
   "plan_lessons_added": "fbc8650b7383811cf14998a9ad330e2322144e9a84568d68a2adbba04f5a46df",
@@ -210,6 +239,8 @@
   "plan_not_in_your_plan": "cacdd5e1b933aca5d4f4261af56e3256d18607c796998fd969c9d7fa2b0983a6",
   "plan_not_now": "d2624ddbaeef64c7a86519efccfb1c5bfffee80404b8e4d755f98043c658d567",
   "plan_nothing_planned_until_resume": "1e05571e0cb22cfbff285c94fad39f052e3ed27e5c722af8e81e59bf9e26bccd",
+  "plan_off": "2de96cdd1b31732ed52732a229987a1db504eef8bf4fe5b288876604bf09b3a3",
+  "plan_on": "31cee6896ef0c9e0c1834f59e1625417d7e397aa267d7063458a5bfa525b3230",
   "plan_options": "28ccaa73a83f60b4ca956808cf2d2c806638026d68f3789dc15d2b88baac8311",
   "plan_outside_not_ready": "a4858cb7683d5719b3c1157f73490fb248a48e5a6e02d3da7196299b5964bd98",
   "plan_outside_past_basics": "9fbdfa66fe326d4c802a9d674998f545b1bb72e99994433da5d63bf9b1fd186c",
@@ -219,6 +250,7 @@
   "plan_pause_goal": "7cd79c7b41493952e77a48aa8e34aab16d0adeb4b47c96b23203f0109963a562",
   "plan_paused": "d832bebcb866d98003de5a8a4ac4721ecf75fab9f5c223ae304c4d15e34fe62b",
   "plan_practice": "82e752ffb9a73693d897f371954b467c45bbf8893c863e5c4a6cf368d43a443a",
+  "plan_practice_more": "3dbe13d838b0e329cd8d3f570a460d64973e1ba13fe173f61ad4c25f8e0932dd",
   "plan_prerequisites": "d4a13e8d505d469845d07a310ace8d825e01d0836079b354cdc11b5e9345ae4f",
   "plan_prerequisites_description": "c6ab42d2b76448ebcd81d0cce4a48d167094ca0377b7500469a88dd025c9a842",
   "plan_readout_done": "47ac8506c8e36d2e87b3a6f999c95546634beba81bb56046aa1f4705e061e9f0",
@@ -295,6 +327,8 @@
   "plan_up_next": "aa4536215a6ff82bb4b58bb38c15cc8a5a1f05d3073ef82481a556201b3ececa",
   "plan_updated_sentence": "587bef5258902ac79657cf27a7130acc1216f0eb6d2e8461134726befc77ada3",
   "plan_use_this_date": "e2fef3571381634515aad9b4a2487a2fca70f7b61d40752666ab2e4bb81160b8",
+  "plan_usual": "0d7a4ab2c6be113a3699666bfcc02b0eabf2f781220670c367f2a2049f4b22b0",
+  "plan_weekly": "56d29cf3c66321f8657babf6010d5803a72a9fa7865144e75e9994102f9c788f",
   "plan_weekly_challenges": "23f9cf1a3d2c23fe8f3db9288682919955137d160b00e57261d22ea05a3c074b",
   "plan_what_you_practice": "5046589509720517cc427b6da26d5adf77cf6c65620549e72c3252eb6ce1a9f1",
   "plan_when_to_practice_writing": "91ded6171426b7469c444b3a83197a69b0fea8643796346843027051f9561c03",
@@ -504,8 +538,6 @@
     <string name="plan_change_activities_left_out">레슨에서 %1$s 활동이 빠졌어요.</string>
     <!-- %1$s is one or more activities joined as a list, such as "Listening" or "New words and Writing". -->
     <string name="plan_change_activities_back">%1$s 활동이 레슨에 다시 포함돼요.</string>
-    <string name="plan_change_more_practice">이제부터 연습을 더 많이 해요.</string>
-    <string name="plan_change_more_explanation">이제부터 설명을 더 많이 해요.</string>
     <!-- "The basics" are the simple parts of topics the learner already does well, not the plan's prerequisites. -->
     <string name="plan_change_harder">이제 레슨이 더 어려워져요.</string>
     <string name="plan_change_easier">이제 레슨이 더 쉬워져요.</string>
@@ -689,8 +721,6 @@
     <string name="plan_ask_exam_date_around">시험 날짜를 %1$s쯤으로 설정할까요?</string>
     <string name="plan_ask_keep_studying">시험 후에도 계속 공부할까요?</string>
     <string name="plan_ask_end_at_exam">시험일에 계획을 끝낼까요?</string>
-    <string name="plan_ask_more_practice">연습을 늘릴까요?</string>
-    <string name="plan_ask_more_explanation">설명을 늘릴까요?</string>
     <string name="plan_ask_harder">더 어려운 레슨으로 바꿀까요?</string>
     <string name="plan_ask_easier">더 쉬운 레슨으로 바꿀까요?</string>
     <string name="plan_ask_usual_difficulty">원래 난이도로 돌아갈까요?</string>
@@ -780,4 +810,52 @@
     </plurals>
     <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->
     <string name="plan_add_back">다시 추가</string>
+    <string name="plan_change_practice_off">레슨 후 연습이 없어요.</string>
+    <string name="plan_change_practice_off_until">%1$s까지 레슨 후 연습이 없어요.</string>
+    <string name="plan_change_practice_less">연습 횟수를 절반으로 줄여요.</string>
+    <string name="plan_change_practice_less_until">%1$s까지 연습 횟수를 절반으로 줄여요.</string>
+    <string name="plan_change_practice_usual">레슨 후 평소대로 연습해요.</string>
+    <string name="plan_change_practice_usual_until">%1$s까지 레슨 후 평소대로 연습해요.</string>
+    <string name="plan_change_practice_more">레슨 후 연습을 더 길게 해요.</string>
+    <string name="plan_change_practice_more_until">%1$s까지 레슨 후 연습을 더 길게 해요.</string>
+    <string name="plan_change_review_off">매일 복습이 일시 중지돼요.</string>
+    <string name="plan_change_review_off_until">%1$s까지 매일 복습이 일시 중지돼요.</string>
+    <string name="plan_change_review_on">매일 복습이 다시 시작돼요.</string>
+    <string name="plan_change_mock_weekly">매주 모의고사를 봐요.</string>
+    <string name="plan_change_mock_off">모의고사가 자동으로 추가되지 않아요.</string>
+    <string name="plan_change_mock_usual">평소 속도로 모의고사를 봐요.</string>
+    <!-- A full mock exam now comes on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_change_mock_dates">전체 모의고사: %1$s.</string>
+    <!-- The full mock exams the learner had planned for these days are no longer in the plan. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_change_remove_mock_dates">전체 모의고사 없음: %1$s.</string>
+    <!-- [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams. -->
+    <string name="plan_off">꺼짐</string>
+    <!-- [setting] The choice that keeps the daily review in the plan. -->
+    <string name="plan_on">켜기</string>
+    <!-- [setting] How much practice the plan has: less than usual. -->
+    <string name="plan_less">적게</string>
+    <!-- [setting] How much practice the plan has: more than usual. -->
+    <string name="plan_practice_more">많이</string>
+    <!-- [setting] The choice that keeps practice or mock exams as often as the plan normally has them. -->
+    <string name="plan_usual">평소대로</string>
+    <!-- [setting] How often mock exams come in the plan: one each week. -->
+    <string name="plan_weekly">매주</string>
+    <string name="plan_ask_practice_off">계획에서 연습을 빼 둘까요?</string>
+    <string name="plan_ask_practice_off_until">%1$s까지 계획에서 연습을 빼 둘까요?</string>
+    <string name="plan_ask_practice_less">연습 횟수를 절반으로 줄일까요?</string>
+    <string name="plan_ask_practice_less_until">%1$s까지 연습 횟수를 절반으로 줄일까요?</string>
+    <string name="plan_ask_practice_usual">평소대로 연습할까요?</string>
+    <string name="plan_ask_practice_usual_until">%1$s까지 평소대로 연습할까요?</string>
+    <string name="plan_ask_practice_more">레슨 후 연습을 더 길게 할까요?</string>
+    <string name="plan_ask_practice_more_until">%1$s까지 레슨 후 연습을 더 길게 할까요?</string>
+    <string name="plan_ask_review_off">매일 복습을 일시 중지할까요?</string>
+    <string name="plan_ask_review_off_until">%1$s까지 매일 복습을 일시 중지할까요?</string>
+    <string name="plan_ask_review_on">매일 복습을 다시 시작할까요?</string>
+    <string name="plan_ask_mock_weekly">매주 모의고사를 볼까요?</string>
+    <string name="plan_ask_mock_off">모의고사가 자동으로 추가되지 않게 할까요?</string>
+    <string name="plan_ask_mock_usual">평소 속도로 모의고사를 볼까요?</string>
+    <!-- Asks whether to add a full mock exam on each of these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_ask_mock_dates">전체 모의고사: %1$s?</string>
+    <!-- Asks whether to take out the full mock exams the learner had planned for these days. %1$s lists days that start with the weekday, such as "Thursday, December 17 and Friday, December 18". Keep the colon, so no preposition has to agree with each day. -->
+    <string name="plan_ask_remove_mock_dates">전체 모의고사 없음: %1$s?</string>
 </resources>

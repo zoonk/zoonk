@@ -10,7 +10,7 @@ import { type Part, type WebPiece } from "./alignment-table.mts";
 import { type Scheme, VIEWPORTS, type ViewportName } from "./viewports.mts";
 import { pageKind } from "./words.mts";
 
-export type AlignmentPage = Pick<Capture, "activeSurface" | "elements">;
+export type AlignmentPage = Pick<Capture, "activeSurface" | "elements" | "publicPage">;
 
 /**
  * Runs in the browser, so it reads nothing outside itself and its arguments. Positions are page
@@ -990,6 +990,34 @@ export function readAlignment({
     );
 
   /**
+   * Which sides a strip continues past, measured as the strip measures itself: `HorizontalScroll`
+   * fades from its children's boxes, since `scrollWidth` rounds and reads a strip 1.5px wider than
+   * its room as one that fits while it fades and scrolls. Before it hydrates it draws no fade, and
+   * nothing is under one.
+   */
+  const continues = (scroller: HTMLElement) => {
+    if (scroller.matches("[data-slot=horizontal-scroll] > *")) {
+      const room = scroller.getBoundingClientRect();
+      const boxes = Array.from(scroller.children, (child) => child.getBoundingClientRect());
+      const faded = getComputedStyle(scroller).maskImage !== "none";
+
+      return {
+        left: faded && boxes.some((box) => box.left < room.left - 1),
+        right: faded && boxes.some((box) => box.right > room.right + 1),
+      };
+    }
+
+    // Right to left, a strip starts at its right end and scrolls into negative values.
+    const rest = scroller.scrollWidth - scroller.clientWidth;
+    const rtl = getComputedStyle(scroller).direction === "rtl";
+    const scrolled = rtl ? -scroller.scrollLeft : scroller.scrollLeft;
+    const towardStart = scrolled > 1;
+    const towardEnd = scrolled < rest - 1;
+
+    return { left: rtl ? towardEnd : towardStart, right: rtl ? towardStart : towardEnd };
+  };
+
+  /**
    * Where a strip that scrolls sideways (`HorizontalScroll`, `SidewaysScroll`) continues, it fades
    * past the column, the sign that it scrolls: what passes the column on that side is under the fade.
    */
@@ -1002,14 +1030,7 @@ export function readAlignment({
       return area;
     }
 
-    // Right to left, a strip starts at its right end and scrolls into negative values.
-    const rest = scroller.scrollWidth - scroller.clientWidth;
-    const rtl = getComputedStyle(scroller).direction === "rtl";
-    const scrolled = rtl ? -scroller.scrollLeft : scroller.scrollLeft;
-    const towardStart = scrolled > 1;
-    const towardEnd = scrolled < rest - 1;
-    const left = rtl ? towardEnd : towardStart;
-    const right = rtl ? towardStart : towardEnd;
+    const { left, right } = continues(scroller);
 
     return {
       ...area,
@@ -2037,7 +2058,11 @@ export function readAlignment({
     ...readUnsignedScrollers(),
   ];
 
-  return { activeSurface: top === null ? "not measured" : activeSurface, elements: all };
+  return {
+    activeSurface: top === null ? "not measured" : activeSurface,
+    elements: all,
+    ...(document.querySelector("[data-slot=public-page]") ? { publicPage: true } : {}),
+  };
 }
 
 /** The UI's locale is the path's first segment where it names one (`/pt/plan`). */
@@ -2067,11 +2092,13 @@ export function webCapture({
 }): Capture {
   const size = VIEWPORTS[viewport];
   const specimen = app === "playground" && DESIGN_SITE.test(path);
+  const marketing = !specimen && pageKind(app, path) === "marketing";
 
   return {
     ...page,
     ...(specimen ? { specimen } : {}),
-    ...(!specimen && pageKind(app, path) === "marketing" ? { marketing: true } : {}),
+    ...(marketing ? { marketing } : {}),
+    ...(page.publicPage || (marketing && app !== "main") ? { publicPage: true } : {}),
     configuration: {
       height: size.viewport?.height ?? 0,
       locale: localeOf(path),

@@ -7,6 +7,7 @@ import {
   findBlockPlace,
   findCurrentBlock,
 } from "./current-block";
+import { type TurnState, readDatedMockKey } from "./dated-mocks";
 import { type ActiveBlock, type PathFacts } from "./path-facts";
 import { type ReturningLesson, findReturningBlock, readReturningKey } from "./returning-lesson";
 
@@ -19,6 +20,8 @@ export type PathStop = BlockPlace & {
 
 export type StopTarget =
   | { kind: "review" }
+  /** A mock the learner dated, from its day until it's taken or skipped. */
+  | { kind: "turn"; turn: TurnState }
   | (PathStop & { kind: "path" })
   | { kind: "longTask"; longTask: CurrentLongTask }
   | { active: ActiveBlock | null; kind: "returning"; returning: ReturningLesson }
@@ -118,6 +121,16 @@ export function findStopTarget({
 
   if (reviewDate) {
     return reviewDate === toIsoDate(facts.today) ? { kind: "review" } : { kind: "changed" };
+  }
+
+  const turnId = readDatedMockKey(stopKey);
+
+  if (turnId) {
+    const turn = facts.turns.find((candidate) => candidate.id === turnId);
+
+    return turn && (turn.status === "due" || turn.status === "active")
+      ? { kind: "turn", turn }
+      : { kind: "changed" };
   }
 
   const returning = readReturningKey(stopKey);

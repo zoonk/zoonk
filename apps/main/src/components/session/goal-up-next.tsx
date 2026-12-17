@@ -11,7 +11,7 @@ import { useSkipStop, useStartStop } from "@/lib/session/use-stop-taps";
 import { useOpenSession } from "@/lib/session/use-study-navigation";
 import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
-import { type GoalNextStudy, findSetStop } from "@zoonk/learn/session/set-stops";
+import { getUpNext } from "@zoonk/learn/session/set-stops";
 import { UpNext } from "@zoonk/learn/session/up-next";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -19,7 +19,7 @@ import { type ComponentProps, useState } from "react";
 
 const EXIT_HREF = "/today";
 
-type Came = { from: GoalNextStudy; next: GoalNextStudy; stop: GoalStop };
+type Came = { from: GoalNext; next: GoalNext; stop: GoalStop };
 
 /** What a tap's answer brought is drawn at once, until the screen reads the goal again. */
 function useCameBack({
@@ -28,7 +28,7 @@ function useCameBack({
   rereads,
 }: {
   goalId: string;
-  next: GoalNextStudy;
+  next: GoalNext;
   rereads: boolean;
 }) {
   const router = useRouter();
@@ -36,10 +36,9 @@ function useCameBack({
   const [came, setCame] = useState<Came | null>(null);
 
   const onNext = (answer: GoalNext) => {
-    const stop =
-      answer.status === "study" ? findSetStop(answer, ({ key }) => key === answer.nextKey) : null;
+    const stop = getUpNext(answer);
 
-    if (answer.status !== "study" || !stop) {
+    if (!stop) {
       router.push(EXIT_HREF);
       return;
     }
@@ -55,7 +54,9 @@ function useCameBack({
 }
 
 /** Another stop the learner can take while this one's lesson is written, or past the free lessons. */
-function getAlternative({ review }: GoalNextStudy, stop: GoalStop): GoalStop | null {
+function getAlternative(next: GoalNext, stop: GoalStop): GoalStop | null {
+  const review = next.status === "study" ? next.review : null;
+
   return review &&
     review.key !== stop.key &&
     (review.status === "todo" || review.status === "active")
@@ -147,7 +148,7 @@ export function GoalUpNext({
   ...facts
 }: Facts & {
   goalId: string;
-  next: GoalNextStudy;
+  next: GoalNext;
   rereads?: boolean;
   stop: GoalStop;
   /** What a stop that isn't a lesson waits for. */

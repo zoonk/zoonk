@@ -1,12 +1,12 @@
 "use client";
 
-import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
+import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CHIP_CLASS } from "../_components/chip";
 import { PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { ReturningRow } from "../_components/returning-row";
 import { FollowingSetRow, type StopOpen, StopRow, StopRows } from "../_components/stop-row";
-import { type GoalNextStudy, canStartStop, getSetRows } from "../session/set-stops";
+import { type GoalNextStudy, canStartStop, getSetRows, getUpNext } from "../session/set-stops";
 import { useTodayScreen } from "./today-context";
 
 const SET_TITLE_ID = "today-set-title";
@@ -23,7 +23,7 @@ function useStopOpen() {
   };
 }
 
-function TodayStop({ next, stop }: { next: GoalNextStudy; stop: GoalStop }) {
+function TodayStop({ stop }: { stop: GoalStop }) {
   const { today } = useTodayScreen();
   const stopOpen = useStopOpen();
 
@@ -37,11 +37,26 @@ function TodayStop({ next, stop }: { next: GoalNextStudy; stop: GoalStop }) {
 
   return (
     <StopRow
-      current={stop.key === next.nextKey ? "tile" : undefined}
+      current={getUpNext(today.next)?.key === stop.key ? "tile" : undefined}
       mission={mission}
       open={stopOpen(stop)}
       stop={stop}
     />
+  );
+}
+
+/** A mock the learner dated, over the block: it isn't part of it, so it sits above the block's name. */
+export function TodayDatedMock({
+  className,
+  mock,
+}: {
+  className?: string;
+  mock: NonNullable<GoalNext["datedMock"]>;
+}) {
+  return (
+    <StopRows className={className}>
+      <TodayStop stop={mock} />
+    </StopRows>
   );
 }
 
@@ -77,7 +92,7 @@ export function TodaySet({ className, next }: { className?: string; next: GoalNe
         <SetTitle block={block} />
         <StopRows>
           {getSetRows(next).map((stop) => (
-            <TodayStop key={stop.key} next={next} stop={stop} />
+            <TodayStop key={stop.key} stop={stop} />
           ))}
           {following && block.kind === "lessons" && <FollowingSetRow following={following} />}
         </StopRows>

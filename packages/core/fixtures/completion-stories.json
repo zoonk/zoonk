@@ -868,7 +868,8 @@
         "lessonsTotal": 9,
         "number": 2
       },
-      "status": "study"
+      "status": "study",
+      "datedMock": null
     }
   },
   "reminder-ask": {
@@ -1033,7 +1034,8 @@
         "lessonsTotal": 9,
         "number": 2
       },
-      "status": "study"
+      "status": "study",
+      "datedMock": null
     }
   },
   "block-done": {
@@ -1198,7 +1200,8 @@
         "lessonsTotal": 9,
         "number": 2
       },
-      "status": "study"
+      "status": "study",
+      "datedMock": null
     }
   },
   "block-done-skipped-and-known": {
@@ -1265,7 +1268,8 @@
         "number": 2
       },
       "status": "preparing",
-      "writing": true
+      "writing": true,
+      "datedMock": null
     }
   },
   "next-level": {
@@ -1347,7 +1351,8 @@
         "title": "Living on dividends"
       },
       "returning": null,
-      "status": "finished"
+      "status": "finished",
+      "datedMock": null
     }
   },
   "stage-won-by-practice": {

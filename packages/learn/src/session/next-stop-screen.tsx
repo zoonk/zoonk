@@ -35,6 +35,8 @@ export type NextStopView = {
   /** More about this kind of stop, behind a row under its line. */
   about?: React.ReactNode;
   defer?: () => Promise<boolean>;
+  /** Where `defer` moves it: past the next lessons, or to the next day for a mock the learner dated. */
+  deferTo?: "nextDay" | "nextLessons";
   /** Its size in numbers: how long it takes, how many questions it asks. */
   facts: string | null;
   id: number | string;
@@ -118,16 +120,26 @@ function getFollowed({
 function MoveButton({
   move,
   disabled,
+  to,
 }: {
   move: ReturnType<typeof useSessionAction>;
   disabled: boolean;
+  to: NonNullable<NextStopView["deferTo"]>;
 }) {
   const t = useExtracted();
 
+  // It sits under the stop's centered words, so it centers with them.
   return (
-    <div>
+    <div className="flex flex-col items-center gap-2">
       <Button variant="outline" disabled={disabled} busy={move.isPending} onClick={move.run}>
-        {t("Do the next lessons first")}
+        {to === "nextDay"
+          ? t({
+              description:
+                "[button] Moves a mock exam the learner asked for on a day to their next day.",
+              id: "putOffMock",
+              message: "Later",
+            })
+          : t("Do the next lessons first")}
       </Button>
       {move.failed && <ChangeSaveError />}
     </div>
@@ -282,7 +294,13 @@ export function NextStopScreen({
                       {...getFollowed({ lessonKind, readiness, refresh: actions.refresh, writing })}
                     />
                   )}
-                  {stop.defer && <MoveButton move={move} disabled={starting.busy} />}
+                  {stop.defer && (
+                    <MoveButton
+                      move={move}
+                      disabled={starting.busy}
+                      to={stop.deferTo ?? "nextLessons"}
+                    />
+                  )}
                 </StopWords>
               )}
             </Stage>

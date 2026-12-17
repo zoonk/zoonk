@@ -5,14 +5,17 @@ import { getGoalsCacheTag } from "../cache/tags";
 import { countFinishedMocksBefore } from "../exams/mocks/_utils/mock-number";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
+import { addDays, toIsoDate } from "../plans/path/plan-date";
+import { getMockTurnId } from "../plans/path/study-operations";
 import { findCurrentBlock, listBlockItems } from "./_utils/current-block";
+import { canDeferTurn, readDatedMockKey, withTurn } from "./_utils/dated-mocks";
 import { owePreparation } from "./_utils/finish-facts";
 import { loadGoalNext } from "./_utils/goal-agenda";
 import { canDeferMock, loadMockPaper } from "./_utils/long-task-size";
 import { type PathFacts, loadPathFacts } from "./_utils/path-facts";
 import { savePathFor } from "./_utils/save-path";
 import { unstartedPaper, writeMockStop } from "./_utils/write-mock-stop";
-import { changedStop } from "./_utils/write-stop";
+import { changedStop, writeStop } from "./_utils/write-stop";
 import { type GoalNext } from "./goal-next-contract";
 import { type DeferMockInput } from "./stop-action-contract";
 
@@ -48,10 +51,70 @@ async function movePaper(
 
   const settings = { ...facts.settings, movedMock: { afterKey, day: input.day ?? null } };
 
-  await tx.plan.update({ data: { settings }, where: { id: facts.planId } });
+  await tx.plan.update({
+    data: { inputVersion: { increment: 1 }, settings },
+    where: { id: facts.planId },
+  });
+
   await owePreparation(tx, { facts: { ...facts, settings }, goal, now });
 
   return { status: "moved" as const };
+}
+
+/** "Later" on a mock the learner dated moves it to their next day, nothing else. */
+async function deferTurn({
+  facts,
+  goal,
+  input,
+  turnId,
+}: {
+  facts: PathFacts;
+  goal: Goal;
+  input: DeferMockInput;
+  turnId: string;
+}) {
+  const result = await writeStop({ facts, goal, timeZone: input.timeZone }, async (tx, locked) => {
+    const current = await loadPathFacts({
+      client: tx,
+      goal: locked,
+      now: new Date(),
+      timeZone: input.timeZone,
+    });
+
+    const turn = current?.turns.find((candidate) => candidate.id === turnId);
+
+    if (
+      !current ||
+      turn?.status !== "due" ||
+      !canDeferTurn({ goal: locked, today: current.today })
+    ) {
+      return null;
+    }
+
+    const from = toIsoDate(addDays(current.today, 1));
+
+    await tx.plan.update({
+      data: {
+        inputVersion: { increment: 1 },
+        // It takes the id of its new day, and gives way to a mock the learner already dated then.
+        settings: withTurn({
+          change: (saved) =>
+            current.settings.mocks.turns.some((other) => other.from === from)
+              ? null
+              : { ...saved, from, id: getMockTurnId({ day: saved.day, from }) },
+          settings: current.settings,
+          turnId: turn.id,
+        }),
+      },
+      where: { id: current.planId },
+    });
+
+    return { status: "moved" as const };
+  });
+
+  if (result.status === "moved") {
+    revalidateCacheTags([getGoalsCacheTag(goal.userId)]);
+  }
 }
 
 export async function deferMock(input: DeferMockInput): Promise<Result> {
@@ -79,8 +142,11 @@ export async function deferMock(input: DeferMockInput): Promise<Result> {
   }
 
   const mock = unstartedPaper(facts, input);
+  const turnId = readDatedMockKey(input.stopKey);
 
-  if (mock && canDeferMock(facts)) {
+  if (turnId) {
+    await deferTurn({ facts, goal, input, turnId });
+  } else if (mock && canDeferMock(facts)) {
     const paper = await loadMockPaper({ day: mock.movedDay, goal });
 
     if (paper.identity.day === day) {

@@ -114,6 +114,19 @@ function describeNoticeOperation(operation: NoticeOperation): string {
   }
 }
 
+const PRACTICE_WORDS = {
+  less: "practice after every second block of lessons",
+  more: "longer practice after each block of lessons",
+  off: "no practice after lessons",
+  usual: "the usual practice after each block of lessons",
+} as const;
+
+const MOCK_CADENCE_WORDS = {
+  off: "no mock exams on their own",
+  usual: "mock exams as usual",
+  weekly: "a mock exam every week",
+} as const;
+
 export function describePlanOperation(operation: PathOperation): string {
   if (hasAreas(operation)) {
     return describeAreaOperation(operation);
@@ -134,8 +147,16 @@ export function describePlanOperation(operation: PathOperation): string {
       return `${list(operation.activities)} left out of lessons`;
     case "restoreActivities":
       return `${list(operation.activities)} back in lessons`;
-    case "setPracticeBias":
-      return operation.bias === "morePractice" ? "more practice" : "more explanation";
+    case "setPractice":
+      return `${PRACTICE_WORDS[operation.amount]}${operation.until ? ` through ${operation.until}` : ""}`;
+    case "setReview":
+      return `${operation.off ? "no daily review" : "the daily review back"}${operation.until ? ` through ${operation.until}` : ""}`;
+    case "setMockCadence":
+      return MOCK_CADENCE_WORDS[operation.cadence];
+    case "addMockTurns":
+      return `a full mock exam on ${list(operation.turns.map((turn) => turn.from))}`;
+    case "removeMockTurns":
+      return `no full mock exam on ${list(operation.froms)}`;
     case "setDifficultyBias":
       return `${operation.bias} lessons`;
     case "setWrittenCadence":

@@ -174,11 +174,19 @@ const currentStageSchema = pathStageSchema
   .nullable()
   .meta({ description: "The stage the next stop is in; null for a goal with no stages" });
 
+const datedMockSchema = stopSchema
+  .nullable()
+  .meta({
+    description:
+      "A mock exam the learner asked for on a day they named, from that day until it's taken or skipped: the exam's whole real paper, beside the block. Null when none is due",
+  });
+
 export const goalNextSchema = z
   .discriminatedUnion("status", [
     z
       .object({
         block: studyBlockViewSchema,
+        datedMock: datedMockSchema,
         exam: examLineSchema,
         following: z
           .object({ lessons: z.int().positive(), title: z.string() })
@@ -192,7 +200,7 @@ export const goalNextSchema = z
           .nullable()
           .meta({
             description:
-              "The `key` of the stop that comes next: the first one to do, or the day's review once it's due. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
+              "The `key` of the stop that comes next: one under way, then the dated mock, then the first one to do, or the day's review once it's due. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
           }),
         returning: stopSchema
           .nullable()
@@ -221,6 +229,7 @@ export const goalNextSchema = z
       .meta({ id: "GoalNextStudy" }),
     z
       .object({
+        datedMock: datedMockSchema,
         exam: examLineSchema.optional(),
         stage: currentStageSchema,
         status: z.literal("preparing"),
@@ -237,6 +246,7 @@ export const goalNextSchema = z
       }),
     z
       .object({
+        datedMock: datedMockSchema,
         exam: examLineSchema.optional(),
         fights: z
           .array(stopSchema)
@@ -261,7 +271,7 @@ export type GoalNext = z.infer<typeof goalNextSchema>;
 
 /** The current stops shared by the day, its missions, and the learner summary. */
 export type GoalAgenda =
-  | (Pick<Extract<GoalNext, { status: "study" }>, "nextKey" | "review" | "status"> & {
+  | (Pick<Extract<GoalNext, { status: "study" }>, "datedMock" | "nextKey" | "review" | "status"> & {
       block: Pick<StudyBlockView, "stops">;
     })
   | { status: "finished" | "preparing" };

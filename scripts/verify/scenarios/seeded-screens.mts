@@ -115,7 +115,6 @@ export const SEEDED_SCREEN_SCENARIOS: Scenario[] = [
     id: "materials.upload-limit",
     proof: "Uploads",
     proofWithin: "[data-slot=limit-row]",
-    reach: [{ click: "Study your own material" }],
     screen: "/start",
   }),
   {

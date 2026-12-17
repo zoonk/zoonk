@@ -18,6 +18,7 @@ import { loadBlockTitle } from "./block-title";
 import { type BlockPlace, findBlockPlace, findCurrentBlock, listBlockItems } from "./current-block";
 import { type PathFacts, loadPathFacts } from "./path-facts";
 import { listSecondTakesOwed } from "./returning-lesson";
+import { settleHiddenPractices } from "./study-choice-writes";
 
 export type FinishedStop = {
   itemId: string;
@@ -119,7 +120,7 @@ async function toBlockBeat({
     lessonsDone: countStudiedLessons(rows),
     nextKind: getNextKind(facts),
     stops: rows.flatMap((row) =>
-      row.status === "todo"
+      row.status === "todo" || facts.hiddenPractices.has(row.key)
         ? []
         : [{ kind: toStopKind({ facts, item: row }), status: OVER[row.status] }],
     ),
@@ -251,6 +252,9 @@ export async function settleFinishedStop(
 
   const { facts, item, place } = ended;
   const { block, stage } = place;
+
+  await settleHiddenPractices(tx, facts);
+
   const blockOver = wasTodo && listBlockItems(block).every((row) => row.status !== "todo");
   // A lost or put-off fight left the path's to-do list without telling what it ended; its win does.
   const ends = wasTodo || (duel && outcome === "done");

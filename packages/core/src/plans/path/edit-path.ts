@@ -1,6 +1,7 @@
 import "server-only";
 import { trackPlanEdited } from "../../analytics/track-plan-edited";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
+import { checkMockTurns } from "../../stops/_utils/dated-mocks";
 import { findOfficialDate } from "../_utils/official-date-conflict";
 import { findOwnedPlan } from "../_utils/owned-plan";
 import { applyChangeOperations } from "../_utils/part-areas";
@@ -23,6 +24,7 @@ import { isVisiblePathChange, toPathChangeView } from "./path-change-view";
 import { readDeepeningCard } from "./path-deepening-card";
 import { isPathOperation } from "./path-operations";
 import { asksClosedBaseChoice } from "./plan-bases";
+import { toIsoDate } from "./plan-date";
 import { type UnchangedPath, readUnchangedPath } from "./unchanged-path";
 
 export type PathEditInput = {
@@ -50,10 +52,41 @@ async function evaluatePathEdit({
 
   assertPlanTargetDates({ context, operations });
 
+  // A choice that held until a day that has passed changes nothing now: confirming it says so.
+  const expired = operations.some(
+    (operation) =>
+      (operation.kind === "setPractice" || operation.kind === "setReview") &&
+      operation.until !== null &&
+      operation.until < toIsoDate(context.today),
+  );
+
+  if (expired) {
+    return { error: "pastDate", status: "invalid" } as const;
+  }
+
+  const turns = operations.flatMap((operation) =>
+    operation.kind === "addMockTurns" ? operation.turns : [],
+  );
+
   const applied = await applyChangeOperations({ context, operations });
 
   if ("error" in applied) {
     return { error: applied.error, status: "invalid" } as const;
+  }
+
+  // Checked against the exam date the same change sets, so a new date can't let one into its rest.
+  const refused =
+    turns.length > 0
+      ? await checkMockTurns({
+          goal: context.goal,
+          state: applied.state,
+          today: context.today,
+          turns,
+        })
+      : null;
+
+  if (refused) {
+    return { error: refused, status: "invalid" } as const;
   }
 
   const now = new Date();

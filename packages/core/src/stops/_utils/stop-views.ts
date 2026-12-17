@@ -11,6 +11,7 @@ import { getBlockItemIds } from "../../sessions/block-payload";
 import { type GoalStop } from "../goal-next-contract";
 import { buildTopicTest } from "./block-practice";
 import { type CurrentLongTask } from "./current-block";
+import { canDeferTurn, findShownTurn, getDatedMockKey } from "./dated-mocks";
 import { loadEssayTask } from "./essay-block";
 import { type NextContext } from "./goal-agenda";
 import { lessonStopProgress } from "./lesson-stop-progress";
@@ -170,7 +171,9 @@ export async function toPathStops({
 }: Progress & { block: PathBlock<PathItem>; stage: PathStageRows<PathItem> }): Promise<GoalStop[]> {
   const [stops, closing] = await Promise.all([
     toLessonStops({ ...context, lessons: lessons.filter((item) => item.status !== "skipped") }),
-    closer && toCloserStopView({ ...context, item: closer, stage }),
+    closer &&
+      !context.facts.hiddenPractices.has(closer.key) &&
+      toCloserStopView({ ...context, item: closer, stage }),
   ]);
 
   return closing ? [...stops, closing] : stops;
@@ -277,4 +280,50 @@ export async function toLongTaskStopView({
   ]);
 
   return toLongTaskStop({ block: active, key, kind: task.kind, progress, size });
+}
+
+/**
+ * The mock the learner dated that they meet now, beside their block: the exam's whole real paper
+ * for its day, sized as any mock stop. Null when none is due or under way.
+ */
+export async function toDatedMockStopView({
+  readBlueprint,
+  ...context
+}: Progress & Pick<NextContext, "readBlueprint">): Promise<GoalStop | null> {
+  const { facts, goal } = context;
+  const turn = findShownTurn(facts.turns);
+
+  if (!turn) {
+    return null;
+  }
+
+  const active = facts.active.find((block) => block.id === turn.blockId) ?? null;
+
+  const [progress, paper] = await Promise.all([
+    loadProgress({ ...context, block: active }),
+    loadMockPaper({
+      day: turn.day,
+      goal,
+      known: { blueprint: readBlueprint?.(), picks: facts.settings },
+    }),
+  ]);
+
+  return toLongTaskStop({
+    block: active,
+    key: getDatedMockKey(turn.id),
+    kind: "mock",
+    progress,
+    size: {
+      minutes: paper.minutes,
+      number: paper.number,
+      paper: {
+        canDefer: !active && canDeferTurn({ goal, today: facts.today }),
+        day: paper.identity.day,
+        requested: !active && paper.requested,
+      },
+      questions: paper.questions || null,
+      summary: paper.summary,
+      title: paper.title,
+    },
+  });
 }

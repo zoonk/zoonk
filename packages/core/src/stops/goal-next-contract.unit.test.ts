@@ -5,7 +5,11 @@ import { type GoalNext, goalNextSchema, readReviewKeyDate } from "./goal-next-co
 function readNextKeys(next: GoalNext) {
   return next.status === "study"
     ? {
-        keys: [...next.block.stops, ...(next.review ? [next.review] : [])].map((stop) => stop.key),
+        keys: [
+          ...(next.datedMock ? [next.datedMock] : []),
+          ...next.block.stops,
+          ...(next.review ? [next.review] : []),
+        ].map((stop) => stop.key),
         nextKey: next.nextKey,
       }
     : { keys: [null], nextKey: null };
