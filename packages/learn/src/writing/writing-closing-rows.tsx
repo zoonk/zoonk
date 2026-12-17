@@ -16,7 +16,6 @@ import { WritingMarkedText } from "./writing-text";
 
 export type AnsweredQuestion = { context: string | null; question: string };
 
-/** What the learner already knows, folded: the question and their text. Then where past answers are. */
 export function WritingClosingRows({
   answersHref,
   grade,

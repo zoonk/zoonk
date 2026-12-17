@@ -209,7 +209,6 @@ export function TaskMainButton({
   children: React.ReactNode;
   className?: string;
   disabled?: boolean;
-  /** `EnterButton`'s `enter`. */
   enter?: Enter;
   onClick: () => void;
 }) {

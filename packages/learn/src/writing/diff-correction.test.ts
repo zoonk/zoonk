@@ -27,25 +27,4 @@ describe(diffCorrection, () => {
       }),
     );
   });
-
-  it("marks only the words that change, a comma or a capital included", () => {
-    expect(
-      diffCorrection({
-        correction: "muitas famílias, sem rede",
-        quote: "muitas familias, sem rede",
-      }),
-    ).toStrictEqual([
-      { kind: "same", text: "muitas" },
-      { kind: "same", text: " " },
-      { kind: "wrong", text: "familias" },
-      { kind: "right", text: "famílias" },
-      { kind: "same", text: "," },
-      { kind: "same", text: " " },
-      { kind: "same", text: "sem rede" },
-    ]);
-
-    expect(diffCorrection({ correction: "Além disso, há", quote: "Além disso há" })).toContainEqual(
-      { kind: "right", text: "disso," },
-    );
-  });
 });

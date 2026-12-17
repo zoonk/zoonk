@@ -45,7 +45,6 @@ export type MockEssayGradingStatus = "failed" | "grading" | "idle";
 
 export type MockHrefs = {
   again: string;
-  /** The plan's page that lists a written answer, by its question. */
   answers?: (itemId: string) => string | null;
   continue: string;
   exit: string;

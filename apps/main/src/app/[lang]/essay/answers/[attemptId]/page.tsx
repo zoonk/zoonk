@@ -47,7 +47,6 @@ async function AnswerContent({ params }: Props) {
   );
 }
 
-/** The bar holds Rewrite, which the newest version of an answer offers. */
 function AnswerSkeleton() {
   return (
     <TaskSkeleton menu title={<Skeleton className="h-4 w-40" />}>

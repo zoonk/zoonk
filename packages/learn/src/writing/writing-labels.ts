@@ -51,7 +51,6 @@ function dropLabel(example: string, label: string): string {
   return same && rest.join("") ? example.trim().slice(lead.length).replace(LABEL_END, "") : example;
 }
 
-/** "For example: Cite a law." */
 export function useExampleLine() {
   const t = useExtracted();
   const line = (example: string) => t("For example: {example}", { example });

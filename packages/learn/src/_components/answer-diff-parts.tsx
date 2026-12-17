@@ -3,7 +3,6 @@ import { VerdictBarFix, VerdictBarStruck } from "./verdict-bar";
 
 export type AnswerDiffPart = { kind: "right" | "same" | "wrong"; text: string };
 
-/** What the learner wrote with its slips in place: each wrong part struck, then what belongs there. */
 export function AnswerDiffParts({ parts }: { parts: readonly AnswerDiffPart[] }) {
   return parts.map((part, index) => {
     const next = parts[index + 1];

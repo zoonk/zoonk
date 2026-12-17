@@ -86,7 +86,6 @@ function isErrorEnd(pieces: Piece[], index: number): boolean {
   return piece !== undefined && piece.error !== null && pieces[index + 1]?.error !== piece.error;
 }
 
-/** The learner's text as sent, with what the result talks about underlined and what graders wouldn't read set apart. */
 export function WritingMarkedText({
   grade,
   lines,

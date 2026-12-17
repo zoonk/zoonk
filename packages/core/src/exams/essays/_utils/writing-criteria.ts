@@ -164,7 +164,6 @@ export function buildWritingCriteria({
   });
 }
 
-/** Adds each item's points where the key's items are what the board's points are added up from. */
 export function withItemPoints({
   basis,
   criteria,

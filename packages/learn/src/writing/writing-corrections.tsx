@@ -7,7 +7,6 @@ import { PageSectionDetail, PageSectionHeader, PageSectionTitle } from "../_comp
 import { StepRow, StepRows } from "../_components/step-card";
 import { diffCorrection } from "./diff-correction";
 
-/** Each language error where it happened: the wrong word struck, the right one after it. */
 export function WritingCorrections({ errors }: { errors: WritingResult["errors"] }) {
   const t = useExtracted();
 

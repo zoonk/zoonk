@@ -24,7 +24,6 @@ import { MockSkeleton } from "./mock-skeleton";
 
 type MockProps = {
   againHref: string;
-  /** Where each written answer is listed, by its question. */
   answersHrefs: Readonly<Record<string, string | null>>;
   continueHref: string;
   mock: MockView;

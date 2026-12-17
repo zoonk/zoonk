@@ -84,7 +84,6 @@ function ScoreHeader({
   );
 }
 
-/** The rule in the notice's words, then the passage it was found in. */
 function ZeroRule({ quote, reason }: { quote?: string; reason: string }) {
   return (
     <div className="flex flex-col gap-3">

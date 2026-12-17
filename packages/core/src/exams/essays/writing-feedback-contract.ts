@@ -31,7 +31,6 @@ const writingItemSchema = z
   })
   .meta({ id: "WritingItem" });
 
-/** What a grade says of an answer, with or without points. */
 export const writingFeedbackSchema = z.object({
   criteria: z.array(
     z.object({

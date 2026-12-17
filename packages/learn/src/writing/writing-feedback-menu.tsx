@@ -3,7 +3,6 @@
 import { useExtracted } from "next-intl";
 import { ContentFeedbackMenu } from "../feedback/content-feedback-menu";
 
-/** A written question's "…": a report names the question, and `screen` which part of it was read. */
 export function WritingFeedbackMenu({
   children,
   itemId,
