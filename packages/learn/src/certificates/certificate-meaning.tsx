@@ -80,7 +80,6 @@ export function CertificateCovered({ facts }: { facts: CertificateFacts }) {
   );
 }
 
-/** `note` is the app's line under the button, which it hides from someone who has an account. */
 export function CertificateStart({
   facts,
   href,
