@@ -33,7 +33,10 @@ export function carryLookups({
   return {
     ...merged,
     ...mergeSchedule({ changedFields, current: latest, next: reading }),
-    annexHashes: { ...merged.annexHashes, ...Object.fromEntries(lookedUpHashes) },
+    annexHashes: merged.annexHashes && {
+      ...merged.annexHashes,
+      ...Object.fromEntries(lookedUpHashes),
+    },
     sourceIds: [...new Set([...(merged.sourceIds ?? []), ...lookedUp])],
   };
 }

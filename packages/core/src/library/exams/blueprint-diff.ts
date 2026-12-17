@@ -150,7 +150,7 @@ function mergeEdition(input: EditionMergeInput): ExamEdition {
     changedFields.has("edition.year") || changedFields.has("edition.questionCount");
 
   return {
-    annexHashes: next.annexHashes ?? current.annexHashes,
+    annexHashes: next.annexHashes,
     check: next.check,
     citations: hasNewCount ? next.citations : current.citations,
     ...mergeSchedule(input),

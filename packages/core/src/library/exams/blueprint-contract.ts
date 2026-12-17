@@ -273,7 +273,10 @@ export const examDateSchema = z.object({
 });
 
 export const examEditionSchema = z.object({
-  /** Each document read beside the notice, by id, with its content hash when it was read. */
+  /**
+   * Each document read beside the notice, by id, with its content hash when it was read. Absent when
+   * that's unknown, such as when the stored mock was kept from documents read before.
+   */
   annexHashes: z.record(z.string(), z.string()).optional(),
   check: readingCheckSchema.nullable(),
   citations: z.array(citationSchema),

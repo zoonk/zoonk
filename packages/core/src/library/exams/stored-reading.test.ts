@@ -30,6 +30,7 @@ function stored({ sourceHash, sourceId }: { sourceHash: string; sourceId: string
 
   return {
     edition: {
+      annexHashes: {},
       check: null,
       citations: [],
       dates: [{ citation, date: "2027-05-04", kind: "exam", label: "Pisemna", startTime: null }],
@@ -211,6 +212,48 @@ describe("a reading saved over a stored one", () => {
     expect(changed.preview?.map((change) => change.field)).toContain("formats");
     expect(changed.structure.mock?.sections[0]?.minutes).toBeNull();
     expect(changed.structure.formats.map((format) => format.kind)).toStrictEqual(["other", "oral"]);
+  });
+
+  it("doesn't merge a later re-read with a mock kept from documents that changed since", async () => {
+    const [notice, annex] = await Promise.all([
+      sourceFixture({ language: "pl" }),
+      sourceFixture({ language: "pl" }),
+    ]);
+
+    const reading = (annexHash: string) => {
+      const content = stored({ sourceHash: notice.contentHash, sourceId: notice.id });
+
+      return {
+        ...content,
+        edition: {
+          ...content.edition,
+          annexHashes: { [annex.id]: annexHash },
+          sourceIds: [notice.id, annex.id],
+        },
+      };
+    };
+
+    const examIdentity = identity();
+    const changed = reading("changed-annex");
+
+    const save = (content: BlueprintContent) =>
+      saveExamBlueprint({
+        content,
+        identity: examIdentity,
+        provenance: PROVENANCE,
+        reread: true,
+        sourceId: notice.id,
+      });
+
+    await save(reading(annex.contentHash));
+    const kept = await save({ ...changed, structure: { ...changed.structure, mock: null } });
+
+    expect(examStructureSchema.parse(kept.blueprint.structure).mock?.sections[0]?.minutes).toBe(60);
+
+    const saved = await save(thinner(changed));
+    const { mock } = examStructureSchema.parse(saved.blueprint.structure);
+
+    expect(mock?.sections[0]?.minutes).toBeNull();
   });
 
   it("keeps a format a changed notice's reading left out only while the documents still quote it", async () => {

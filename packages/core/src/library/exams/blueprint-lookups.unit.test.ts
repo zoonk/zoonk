@@ -13,6 +13,7 @@ function exam(date: string, sourceId: string): ExamDate {
 }
 
 const READ: ExamEdition = {
+  annexHashes: {},
   check: null,
   citations: [],
   dates: [],

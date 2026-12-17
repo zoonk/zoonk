@@ -24,6 +24,7 @@ const SOURCE = { title: "Расписание ЕГЭ", url: "https://obrnadzor.g
 
 function edition(days: string[]) {
   return {
+    annexHashes: {},
     check: null,
     citations: [],
     dates: days.map((date) => ({

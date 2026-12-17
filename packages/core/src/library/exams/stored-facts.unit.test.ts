@@ -316,6 +316,16 @@ describe(keepStoredFacts, () => {
     ]);
   });
 
+  it("takes nothing unchecked from a reading whose documents are unknown", () => {
+    const stored = content({ conditions: unitsPaper([unitsRule("Units are optional.")]) });
+    const read = content({ conditions: unitsPaper([unitsRule("Units are required.")]) });
+    const unknown = { ...stored, edition: { ...stored.edition, annexHashes: undefined } };
+
+    expect(
+      keepStoredFacts({ isCited: () => false, read, stored: unknown }).structure.mock,
+    ).toStrictEqual(read.structure.mock);
+  });
+
   it("keeps the stored mock whole when a re-read of the same notice confirmed less of it", () => {
     const stored = content({ conditions: mock([LISTENING, WRITING]) });
 

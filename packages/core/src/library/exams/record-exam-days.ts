@@ -237,7 +237,7 @@ function applyFinding({
 
   // The next reading reads this document too, so it's one of the stored reading's documents.
   const annexHashes =
-    isRead || !sourceHash
+    isRead || !sourceHash || !edition.annexHashes
       ? edition.annexHashes
       : { ...edition.annexHashes, [sourceId]: sourceHash };
 
