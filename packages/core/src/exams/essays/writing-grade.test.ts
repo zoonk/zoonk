@@ -707,10 +707,7 @@ describe("writing grades", () => {
     expect(request?.rows[0]).not.toHaveProperty("kind");
     expect(request).not.toHaveProperty("previousNextSteps");
 
-    const inPortuguese = { content, language: "pt", previousNextSteps: [], text: original };
-
     expect(grade.errors).toMatchObject([{ kind: "spelling" }]);
-    await expect(gradeWriting(inPortuguese)).resolves.toMatchObject({ errors: [{ kind: "" }] });
   });
 
   it("tells an answer too short to grade that its signature scores zero", async () => {

@@ -24,7 +24,6 @@ import {
 import { type WritingGrader, isNumericWritingRubric } from "../writing-rubric-policy";
 import { type EssayContent, readEssayContent } from "./essay-content";
 import { getWritingAttemptId } from "./writing-attempt-id";
-import { withReadableKinds } from "./writing-errors";
 import { applyWritingArithmetic, buildWritingFeedback } from "./writing-feedback";
 import { getScoringRowKinds, getWritingGraderSheet } from "./writing-sheet";
 import { indexWritingTasks } from "./writing-task-positions";
@@ -123,11 +122,7 @@ export async function gradeWriting({
 
   const grader = provenance && { model: provenance.model, promptVersion: provenance.promptVersion };
 
-  return {
-    ...withReadableKinds(grade, language),
-    estimatedLines,
-    ...(grade.kind === "points" && grader && { grader }),
-  };
+  return { ...grade, estimatedLines, ...(grade.kind === "points" && grader && { grader }) };
 }
 
 export type EssayGradeConditions = Omit<WritingConditions, "estimatedLines">;

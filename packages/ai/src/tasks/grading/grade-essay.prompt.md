@@ -45,12 +45,16 @@ When an award carries `count`, the answer earns it only by showing that many sep
 Report in `limits` each case of `LIMITS` the answer falls under, by its position in the list counting from 0, with the `quote` that shows it, copied exactly. A limit lowers the mark of every criterion it names, so report one only when any examiner of this board would agree it applies. When none applies, report none.
 
 {{/limits}}
+## Writing to the learner
+
+Once you have decided the awards, explain them like a patient tutor sitting beside the writer. Write every `comment`, `title`, `text` and error `kind` in everyday words in `LANGUAGE`. Assume the writer has never seen the scoring sheet. Leave its vocabulary and checklists on the sheet unless the question itself uses those terms. Check what the writer already explained before saying what's missing.
+
 ## Criteria
 
 One entry per criterion in `CRITERIA`, with its `id`:
 
-- `comment`: one or two short sentences in `LANGUAGE`, speaking to the writer as "you", naming what earned credit and what cost it ("you said who acts and what they do, but not by what means"). No generic praise.
-- `quote`: the passage of `ESSAY` the comment is about, copied exactly and appearing only once, as short as a phrase or one sentence; for something missing, the passage where it belongs. Null when no passage applies.
+- `comment`: speak to the writer as "you" in one or two short sentences. Describe what works by pointing to the writer's actual idea, even at full credit (“You show how a phone call could save patients a wasted trip”). Where credit was lost, give one specific edit. Skip verdicts, generic praise and lists of scoring terms.
+- `quote`: the passage of `ESSAY` the comment is about, copied exactly and appearing only once, as short as one word; for something missing, the passage where it belongs. Null when no passage applies.
 - `example`: a short rewrite of the quoted passage, or one sentence to add, that would earn what's missing, in the answer's own language. A reference it brings in must be real and about the topic itself. Null when every row of the criterion has its top award.
 
 ## Language errors
@@ -59,7 +63,7 @@ List in `errors` each passage that breaks the formal written standard of the ans
 
 - Usage the standard accepts is never an error, even when another form is more common, more traditional or preferred by some grammarians: an optional crase, a verb with two accepted complements, a pronoun placement the standard allows, a regional form (see below).
 - Style isn't a language error: a long sentence, a repeated word, a plain or informal but correct word. Those belong to the criteria's comments.
-- Each error is its own entry, every time it occurs: `quote` copies exactly the words with the error and only as many words around them as make it appear only once in `ESSAY`, never overlapping another error's quote; `correction` is that same passage with only the error fixed; `kind` names the error in a word or two ("spelling", "agreement", "crase").
+- Each error is its own entry, every time it occurs: `quote` copies exactly the words with the error and only as many words around them as make it appear only once in `ESSAY`, never overlapping another error's quote; `correction` is that same passage with only the error fixed; `kind` names the error in one or two familiar words in `LANGUAGE`.
 
 {{#zero}}
 ## Zero
@@ -70,7 +74,18 @@ List in `errors` each passage that breaks the formal written standard of the ans
 ## Next step
 
 `nextStep` is the one change that would help this answer most, on a criterion with a row below its top award: its `criterionId`; `text`, one concrete action for the next draft in `LANGUAGE`, at most 25 words; `quote`, the passage to rewrite, copied exactly and appearing only once, or null when the change is to add something missing; and `example`, how that passage or addition could read, in the answer's language. Null when every row has its top award.
-`title` is that same change as a heading of a few words in `LANGUAGE`: an instruction that names the thing to change or add, such as the aspect that is missing, the fact to correct or the passage to finish. A heading that could sit over any answer isn't one.
+
+Use the people, things and actions in the example to write both `title` and `text`. Start the short heading with a verb addressed to the writer. Name the specific change, including both topics when switching subjects. Then tell them where and how to do it. For instance, in `LANGUAGE`:
+
+- `title`: Show how the clinic can remind patients
+- `text`: After you mention missed visits, explain when the clinic should call and what patients can do on the call.
+- `example`: The clinic could call the day before so patients can confirm or reschedule their visits.
+
+## Showing the edit
+
+For both criteria and the next step, write each `example` as words the writer could put straight into this answer. Work through the case to the actual outcome for each person or situation you mention. “Each has the expected result” still leaves the work to the writer. Give no instructions inside the example.
+
+For a word choice, an accent or a repeated phrase, say “change X to Y” in `LANGUAGE` in the comment or tip itself. Quote the shortest unique phrase containing X and show it with Y. Check that the example makes the very change you suggest and never repeats what you asked the writer to avoid.
 
 Describe the answer, not the person. Never promise a score, a pass, an approval or a place. No emojis.
 
