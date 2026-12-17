@@ -14,9 +14,10 @@ export type PressGuard = Required<
  * place (`shown` tells them apart): spread the result around those controls. When the press was
  * made decides, since a slow phone can deliver a tap long after it.
  *
- * After a learner's own press changed them, only a touch is held back: two quick touches are two
- * clicks, while a mouse says which click is the second and a quick key is meant. What `arrives`
- * changes by itself, so a click or an Enter on its way is held back too.
+ * After the learner's own change, only a touch is held back, and only when a touch on these controls
+ * made the change: two quick touches are two clicks, while a mouse says which click is the second, a
+ * quick key is meant, and a touch elsewhere (the bar's Back) leaves nothing on its way here. What
+ * `arrives` changes by itself, so a click or an Enter on its way is held back too.
  */
 export function usePressGuard(
   shown: string,
@@ -25,13 +26,16 @@ export function usePressGuard(
   const last = useRef(shown);
   const seenAt = useRef(0);
   const down = useRef<{ at: number; byTouch: boolean } | null>(null);
+  const touchedOn = useRef<string | null>(null);
 
   useLayoutEffect(() => {
     if (last.current !== shown) {
+      const touched = touchedOn.current === last.current;
       last.current = shown;
-      seenAt.current = performance.now() + UNSEEN_MS;
+      touchedOn.current = null;
+      seenAt.current = arrives || touched ? performance.now() + UNSEEN_MS : 0;
     }
-  }, [shown]);
+  }, [arrives, shown]);
 
   return {
     onClickCapture: (event) => {
@@ -42,7 +46,9 @@ export function usePressGuard(
 
       if (madeAt < seenAt.current && (arrives || pointer?.byTouch)) {
         dropPress(event);
-      } else if (!pointer?.byTouch) {
+      } else if (pointer?.byTouch) {
+        touchedOn.current = last.current;
+      } else {
         ignoreRepeatClick(event);
       }
     },

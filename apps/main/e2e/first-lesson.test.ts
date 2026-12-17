@@ -131,6 +131,34 @@ test("lesson 1 can start while the rest of the plan has stopped", async ({
   await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
 });
 
+test("Continue right after Back goes on, since Back is no tap on the question's bar", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const { goal } = await createWaitingGoal({ page, userId: noProgressUser.id });
+
+  await page.goto(`/start/${goal.id}`);
+  await page.getByRole("radio", { name: /^The basics/u }).click();
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+  const purpose = page.getByRole("heading", { name: "What do you want from it?" });
+
+  await expect(purpose).toBeVisible();
+
+  await page
+    .getByRole("button", { name: /^Back/u })
+    .first()
+    .evaluate(deliverTap, { afterMs: 0, tap: await page.evaluateHandle(createTap) });
+
+  await expect(page.getByRole("radio", { name: /^The basics/u })).toBeChecked();
+
+  await page
+    .getByRole("button", { exact: true, name: "Continue" })
+    .evaluate(deliverTap, { afterMs: 0, tap: await page.evaluateHandle(createTap) });
+
+  await expect(purpose).toBeVisible();
+});
+
 test("finishing lesson 1 leads to the plan with no question before it, and Tailor my plan asks what's left", async ({
   browser,
 }) => {
