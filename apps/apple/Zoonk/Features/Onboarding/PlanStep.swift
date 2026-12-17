@@ -293,6 +293,8 @@ private struct PlanReveal: View {
   @State private var starting = VisitRequest<RevealStartFailure>()
   @State private var open: Set<String>?
   @State private var showsPath = false
+  /// The first set this reveal showed, kept as its rows' states change.
+  @State private var shownNext: GoalNext?
 
   var body: some View {
     let summaryGoal = learner.summary.value?.goals.first { $0.id == view.goal.id }
@@ -300,9 +302,10 @@ private struct PlanReveal: View {
     let next = onboarding.revealNext(goalID: goal.id)
     let syllabus = plans.syllabus(goalId: goal.id)
     let context = PlanContext(goal: goal, plan: plan, adjust: { _ in }, show: { _ in })
-    let first = RevealFirstSet(next.value)
+    let shown = GoalNext.keepingShown(shownNext, read: next.value)
+    let first = RevealFirstSet(shown)
     let isReading = next.state == .idle || next.state == .loading
-    let preparing = if case .preparing = next.value { true } else { isReading }
+    let preparing = if case .preparing = shown { true } else { isReading }
 
     OnboardingPaneColumn {
       ZoonkList {
@@ -312,8 +315,10 @@ private struct PlanReveal: View {
       ZoonkList {
         Section {
           VStack(alignment: .leading, spacing: 24) {
+            // The plan is ready, so its next stop shows its own mark; a lesson still being written
+            // says so on its row.
             if let first {
-              UpNextLine(next: first.next, state: first.stop.wait == .writing ? .waiting : .ready)
+              UpNextLine(next: first.next, state: .ready)
             } else if preparing {
               StopsLine(
                 stops: [.init(.later), .init(.later), .init(.later)], next: 0, state: .waiting,
@@ -360,6 +365,9 @@ private struct PlanReveal: View {
 
         action(isReading: isReading, first: first)
       }
+    }
+    .onChange(of: next.value, initial: true) { _, read in
+      shownNext = GoalNext.keepingShown(shownNext, read: read)
     }
     .loads(next, syllabus, refreshable: false)
     .task(id: summaryGoal?.planRebuild) {

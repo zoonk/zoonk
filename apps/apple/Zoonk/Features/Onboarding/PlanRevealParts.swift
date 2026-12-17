@@ -38,6 +38,23 @@ struct RevealFirstSet: Equatable {
   }
 }
 
+extension GoalNext {
+  /// Main's `keepShownStops`: the stops the reveal showed first, with each one's latest state. A set
+  /// that gains stops while the learner looks keeps the ones they saw, so nothing moves under them.
+  static func keepingShown(_ shown: GoalNext?, read: GoalNext?) -> GoalNext? {
+    guard case .set(let was)? = shown else { return read }
+    guard case .set(let now)? = read, now.set.id == was.set.id else { return shown }
+
+    let latest = Dictionary(now.set.stops.map { ($0.key, $0) }) { first, _ in first }
+    let stops = was.set.stops.map { latest[$0.key] ?? $0 }
+
+    return .set(
+      NextSet(
+        exam: was.exam, following: was.following, nextKey: was.nextKey, review: was.review,
+        set: GoalSet(id: was.set.id, kind: was.set.kind, stops: stops, title: was.set.title)))
+  }
+}
+
 /// Main's `FirstSetRows`: the set's lessons, the one Start opens as the highlighted tile, which
 /// does what the bar's Start does. "Start here" before any of them is done, "Up next" after. The
 /// line over it already shows the ones done, such as a lesson 1 finished before the plan.
