@@ -15,7 +15,7 @@
   "session_block_review": "03ec87823ca65de1ebbef67a443970072f2ff17b4a21b1eb2ee3711ad8977ce3",
   "session_block_what_you_know": "436e680ef117da403ee6e9272e3078a4c684c4bb575811d24af768e667a00dec",
   "session_day_done_caption": "61fd46a63f292e9661188c52846faa086759e20fba66a4b9c669259eec3dd34f",
-  "session_defer_mock": "9529f3390516f618965f8f4ab6e038d4e1c123a7bccb26e34706a425f5a111b2",
+  "session_defer_mock": "125fd42529c7ec8ddbfe95aef9605c2649548c0893cff85c3c32c06a9c8dbbe7",
   "session_next_continue": "a5308726d6243d7d6f89b34ee3b7d858381eef6f42d2a9fe91bf4306cf5a2e5f",
   "session_next_lesson_failed": "86f27fb01f65cd5ee32b91db87e0f85eddedde97080c032d919c32d5e2a489cf",
   "session_next_lesson_ready": "33fbd98216ad37d4342ee22ed126450634a737040aaf70c5931b2046d030c2ce",
@@ -108,5 +108,5 @@
     <plurals name="session_set_lessons">
         <item quantity="other">레슨 %1$s개</item>
     </plurals>
-    <string name="session_defer_mock">다음 레슨 묶음 뒤로 옮기기</string>
+    <string name="session_defer_mock">다음 레슨 먼저 하기</string>
 </resources>

@@ -3343,7 +3343,7 @@
       }
     },
     "Practice instead" : {
-      "comment" : "On Today, beside Start on a call: starts a practice in the call's place",
+      "comment" : "A button beside Start on a unit's call: starts the unit's practice in the call's place.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3366,7 +3366,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fai pratica invece"
+            "value" : "Esercitati invece"
           }
         },
         "ja" : {
@@ -3384,7 +3384,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ćwicz zamiast tego"
+            "value" : "Ćwicz zamiast"
           }
         },
         "pt" : {
@@ -3396,7 +3396,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Onun yerine alıştırma yap"
+            "value" : "Onun yerine pratik yap"
           }
         }
       }

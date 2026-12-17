@@ -196,7 +196,7 @@
   "plan_more": "53098783eb9a7a0f072636c96d3db8ff30413fcb0dd28699cb9b90b21bb5d340",
   "plan_more_chapters": "2a7e2518a10833b1298142825b65af3d09c8d2a489c9d4f3e453a3c00972db49",
   "plan_more_lessons": "8211d711bfdbfdbcca33446b2256925528cdac4fecf6d0647073764225fb2737",
-  "plan_more_stages": "26cd87ba65eb241ed448d9db1dca897f459a6dd50c3e9adcee4ba7016251be77",
+  "plan_more_stages": "20c443865d065b70a5147765bbf4fd3b3dbc94ec683acc52892a6468e1e9f7df",
   "plan_more_tools_later": "e859fb37dc7564f30710dd43d97de8ee1481f84cb5f3a5089eccf892aca7f0df",
   "plan_named_month_note": "1c334e496cbdd2cb68f97af1afac7a01da1241fd343985959a069ccc650d1b0b",
   "plan_next": "72a6d1f2a1c140db8ab099cf12d0fd0115e2223b851abe1e299912b5bb4a22a0",
@@ -251,6 +251,7 @@
   "plan_show_fewer_chapters": "af400bad352410461e4a6896028982702492f7930676e2db6f6d5d163c907a7f",
   "plan_skills_you_know": "d035d951866d68e9a0750d9969db17cc9c17513d07c13a054d0f9f0171255f5e",
   "plan_skipped": "d368b8b742588bbd92159ec50d1cafcdb02bdd904d53e38d77581f587983d377",
+  "plan_skipped_fold": "736887895fd65e710ab9deb2a4176f3588d2586e1ab689828499c64e47481d0e",
   "plan_skipped_known": "b13593983218397bb76f7eea3f310eb3ed17ae0782114529d397f2e9e7acbfe0",
   "plan_sources": "a1855ee2e80276fee9c367b98036b107b3715e6855b15a4ae42d567d098cabf0",
   "plan_stage_number": "03e6d7f0025c438a37c4b95d2a84c60eb7318867c2b908898638a8ec3a039c00",
@@ -401,6 +402,8 @@
     <string name="plan_up_next">Następnie</string>
     <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="plan_skipped">Pominięte</string>
+    <!-- [skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds. -->
+    <string name="plan_skipped_fold">Pominięte</string>
     <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="plan_done">Ukończone</string>
     <plurals name="plan_skills_you_know">
@@ -866,10 +869,10 @@
     <string name="plan_stages_range">Etapy %1$s–%2$s</string>
     <!-- The row that folds the plan's later numbered parts, such as "12 more stages". -->
     <plurals name="plan_more_stages">
-        <item quantity="one">jeszcze %d etap</item>
-        <item quantity="few">jeszcze %d etapy</item>
-        <item quantity="many">jeszcze %d etapów</item>
-        <item quantity="other">jeszcze %d etapów</item>
+        <item quantity="one">Jeszcze %d etap</item>
+        <item quantity="few">Jeszcze %d etapy</item>
+        <item quantity="many">Jeszcze %d etapów</item>
+        <item quantity="other">Jeszcze %d etapu</item>
     </plurals>
     <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->
     <string name="plan_add_back">Przywróć</string>

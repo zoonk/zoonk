@@ -251,11 +251,12 @@
   "plan_show_fewer_chapters": "cde0cce702cb6088073a5e2b027c7996f5e3f81467c459247781f66e28d2e129",
   "plan_skills_you_know": "b959418e292a9c918336c259cf1d705cdc32bb6f7cafb627883ddc6d380c87fd",
   "plan_skipped": "65c73cc6179833e0845f7072bfb46f92abaf046d71e69c2a565510c13c951ed2",
+  "plan_skipped_fold": "a437cf4bf1740a96eee6d30ec7dfebe3ca381bd0f3aa7962110c78ed3b02498c",
   "plan_skipped_known": "8b004075fdfb4bc428e7d62f13ea9d7984c8aa4c154b95edd576e6e195438a66",
   "plan_sources": "7b46164ddf4d4bfa7be00b854ebff3dad6d77d252d80c7b80745d96ef94388fd",
   "plan_stage_number": "0f424e1bbf26659b230a7bb01abb8acdb272ef84fbec65eafe954d9a7ebc20b3",
-  "plan_stage_spoken": "4204db591bf0d6cd1c9090ac7055be213d258101facd485587accb8d36e82f44",
-  "plan_stages_range": "b22c11ea85277fa8b75ee9d968aff26b22cb3fd577b574951ab18a8394574211",
+  "plan_stage_spoken": "8ae1d9586958b2cc307e646f2b0f1e901bc4fa598f81f44e84aaa1915b4424de",
+  "plan_stages_range": "81a01a2588065836c3eda58f86e86502d73a493894526abef61e1844b697530d",
   "plan_stays_as_it_is": "84a1e70fda784ceddc957528b94ead1000dda12273b0b52572bbecb1b6965f59",
   "plan_still_first_challenge": "2617fbbc3e250e20ba3595d546b2d0a1247f4432e552a09017cadebf951948c6",
   "plan_still_first_mock": "58505cbbad53215559e72ed5355260ce66a1b0e05396c7f9f09e01048b8d2806",
@@ -391,6 +392,8 @@
     <string name="plan_up_next">Sıradaki</string>
     <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="plan_skipped">Atlandı</string>
+    <!-- [skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds. -->
+    <string name="plan_skipped_fold">Atlananlar</string>
     <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="plan_done">Tamamlandı</string>
     <plurals name="plan_skills_you_know">
@@ -797,11 +800,11 @@
     <string name="plan_lessons_added">Planına eklendi</string>
     <!-- Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons. -->
     <plurals name="plan_stage_spoken">
-        <item quantity="one">Aşama %1$s, toplam %3$s ders; %2$s ders tamamlandı</item>
-        <item quantity="other">Aşama %1$s, toplam %3$s ders; tamamlanan ders sayısı %2$s</item>
+        <item quantity="one">%1$s. aşama, %3$s dersten %2$s ders</item>
+        <item quantity="other">%1$s. aşama, %3$s dersten %2$s ders</item>
     </plurals>
     <!-- Names a run of finished numbered parts of a learning plan, folded into one row, such as "Stages 1–3". -->
-    <string name="plan_stages_range">Aşamalar %1$s–%2$s</string>
+    <string name="plan_stages_range">Aşamalar: %1$s–%2$s</string>
     <!-- The row that folds the plan's later numbered parts, such as "12 more stages". -->
     <plurals name="plan_more_stages">
         <item quantity="one">%d aşama daha</item>

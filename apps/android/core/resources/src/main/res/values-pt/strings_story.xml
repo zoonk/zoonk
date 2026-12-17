@@ -31,7 +31,7 @@
   "story_reminder_title": "f9e54b34577b97c1152721df0795d87809720b731e02e4e10fb4e0d8edba27bd",
   "story_review_complete": "d6b78b1d8aa3be099f4668a9266c2c523b7f495a64b2b7281ee8621f4c1993cd",
   "story_score": "c6f8eabbe504d427d97b48398cb89638381aac378cca3b4406641a2dd43d53f2",
-  "story_stage_complete": "894dd702aa4d7b2f3397cbca3d02a64281f834558b46de9b3b1447ef262bbc33",
+  "story_stage_complete": "a644cffe576607ed0b2de8831676fdd0a919736ca1e79003c04fa7ea5717cd5f",
   "story_view": "7d421c3b7dbe74b4c572e240713ca03aeac816ed80627c4d40cc4806df7d5d8b",
   "story_writing_complete": "c4f7098ef89be6905b279880818459d147e8647a681ad9d8851df3050e59c498"
 }
@@ -94,7 +94,7 @@
     <!-- [day-status] What TalkBack says for tomorrow in the week, as in "Thursday: reminder". -->
     <string name="story_reminder_day">lembrete</string>
     <!-- The learner finished one of the numbered parts of their plan, each about ten lessons long. -->
-    <string name="story_stage_complete" tools:ignore="PluralsCandidate">Etapa %1$d concluída</string>
+    <string name="story_stage_complete" tools:ignore="PluralsCandidate">Fase %1$d concluída</string>
     <!-- Under a large number: how many lessons the learner finished in a group of lessons. The number isn't in this text. -->
     <plurals name="story_lessons_done" tools:ignore="ImpliedQuantity">
         <item quantity="one">aula concluída</item>

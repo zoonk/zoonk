@@ -85,9 +85,7 @@ msgid "{total, plural, one {{done, number} of # lesson done} other {{done, numbe
 msgstr "{total, plural, one {{done, number} leçon terminée sur #} other {{done, number} leçons terminées sur #}}"
 
 #. [item-status] Status of an individual chapter or study step that was skipped.
-#. [item-status] Names the fold at the end of a learner's plan that holds the lessons, chapters and subjects they skipped or already knew.
 #: src/_components/chapter-mark.tsx
-#: src/journey/plan-skipped.tsx
 msgctxt "djZCU5"
 msgid "Skipped"
 msgstr "Sauté"
@@ -1376,7 +1374,7 @@ msgstr "{entry}, associé à {other}"
 #: src/_components/use-path-stage-text.ts
 msgctxt "OuUTML"
 msgid "{total, plural, one {Stage {number, number}, {done, number} of # lesson} other {Stage {number, number}, {done, number} of # lessons}}"
-msgstr "{total, plural, one {Étape {number, number} : {done, number} leçon terminée sur #} other {Étape {number, number} : {done, number} leçons terminées sur #}}"
+msgstr "{total, plural, one {Phase {number, number}, {done, number} sur # leçon} other {Phase {number, number}, {done, number} sur # leçons}}"
 
 #. After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan.
 #: src/_components/use-path-stage-text.ts
@@ -4878,7 +4876,7 @@ msgstr "Partager le plan"
 #: src/plan/shared-plan-path.tsx
 msgctxt "-Z_Nkx"
 msgid "{count, plural, one {# more stage} other {# more stages}}"
-msgstr "{count, plural, one {# étape supplémentaire} other {# étapes supplémentaires}}"
+msgstr "{count, plural, one {# phase de plus} other {# phases de plus}}"
 
 #: src/journey/journey-path-list.tsx
 #: src/journey/plan-sections.tsx
@@ -4934,13 +4932,13 @@ msgstr "Leçons à refaire"
 #: src/journey/path-stage-row.tsx
 msgctxt "BOMgw0"
 msgid "Stage {number, number}"
-msgstr "Étape {number, number}"
+msgstr "Phase {number, number}"
 
 #. Names a run of finished numbered parts of a learning plan, folded into one row, such as “Stages 1–3”.
 #: src/journey/path-stage-row.tsx
 msgctxt "Mu2pW5"
 msgid "Stages {first, number}–{last, number}"
-msgstr "Étapes {first, number}–{last, number}"
+msgstr "Phases {first, number}–{last, number}"
 
 #: src/journey/path-stage-row.tsx
 msgctxt "q1Nj4k"
@@ -5005,6 +5003,12 @@ msgstr "{count, plural, one {# chapitre de plus} other {# chapitres de plus}}"
 msgctxt "j_N7U9"
 msgid "Add back"
 msgstr "Rajouter"
+
+#. [skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds.
+#: src/journey/plan-skipped.tsx
+msgctxt "planSkippedFold"
+msgid "Skipped"
+msgstr "Sautées"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
@@ -9975,7 +9979,7 @@ msgstr "Choisis tes premières leçons"
 #: src/onboarding/steps/reveal-path.tsx
 msgctxt "SB761m"
 msgid "{count, plural, one {# stage} other {# stages}}"
-msgstr "{count, plural, one {# étape} other {# étapes}}"
+msgstr "{count, plural, one {# phase} other {# phases}}"
 
 #: src/onboarding/steps/role-step.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -11978,9 +11982,9 @@ msgid "Saving your progress…"
 msgstr "Enregistrement de ta progression…"
 
 #: src/session/next-stop-screen.tsx
-msgctxt "PWWvmc"
-msgid "Move after the next set of lessons"
-msgstr "Déplacer après la prochaine série de leçons"
+msgctxt "xO9uet"
+msgid "Do the next lessons first"
+msgstr "Fais d’abord les leçons suivantes"
 
 #: src/session/next-stop-steps.tsx
 msgctxt "48X-PR"
@@ -12039,6 +12043,7 @@ msgctxt "Vn66gV"
 msgid "Ready to start."
 msgstr "Prêt à commencer."
 
+#. A button beside Start on a unit's call: starts the unit's practice in the call's place.
 #: src/session/practice-instead.tsx
 msgctxt "sf5jCh"
 msgid "Practice instead"
@@ -12264,7 +12269,7 @@ msgstr "{count, plural, one {leçon terminée} many {leçons terminées} other {
 #: src/session/story/story-stage-won.tsx
 msgctxt "8VQwBR"
 msgid "Stage {number, number} complete"
-msgstr "Étape {number, number} terminée"
+msgstr "Phase {number, number} terminée"
 
 #. Asks the learner, after today's study, whether to be reminded at this time every day.
 #: src/session/story/story-week.tsx

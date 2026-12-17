@@ -85,9 +85,7 @@ msgid "{total, plural, one {{done, number} of # lesson done} other {{done, numbe
 msgstr "{total, plural, one {{done, number} di # lezione completata} other {{done, number} di # lezioni completate}}"
 
 #. [item-status] Status of an individual chapter or study step that was skipped.
-#. [item-status] Names the fold at the end of a learner's plan that holds the lessons, chapters and subjects they skipped or already knew.
 #: src/_components/chapter-mark.tsx
-#: src/journey/plan-skipped.tsx
 msgctxt "djZCU5"
 msgid "Skipped"
 msgstr "Saltato"
@@ -1376,7 +1374,7 @@ msgstr "{entry}, in coppia con {other}"
 #: src/_components/use-path-stage-text.ts
 msgctxt "OuUTML"
 msgid "{total, plural, one {Stage {number, number}, {done, number} of # lesson} other {Stage {number, number}, {done, number} of # lessons}}"
-msgstr "{total, plural, one {Fase {number, number}, {done, number} lezione su #} other {Fase {number, number}, {done, number} lezioni su #}}"
+msgstr "{total, plural, one {Fase {number, number}, {done, number} di # lezione} other {Fase {number, number}, {done, number} di # lezioni}}"
 
 #. After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan.
 #: src/_components/use-path-stage-text.ts
@@ -5005,6 +5003,12 @@ msgstr "{count, plural, one {# capitolo in più} other {# capitoli in più}}"
 msgctxt "j_N7U9"
 msgid "Add back"
 msgstr "Aggiungi di nuovo"
+
+#. [skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds.
+#: src/journey/plan-skipped.tsx
+msgctxt "planSkippedFold"
+msgid "Skipped"
+msgstr "Saltate"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
@@ -11978,9 +11982,9 @@ msgid "Saving your progress…"
 msgstr "Stiamo salvando i tuoi progressi…"
 
 #: src/session/next-stop-screen.tsx
-msgctxt "PWWvmc"
-msgid "Move after the next set of lessons"
-msgstr "Sposta dopo il prossimo gruppo di lezioni"
+msgctxt "xO9uet"
+msgid "Do the next lessons first"
+msgstr "Fai prima le prossime lezioni"
 
 #: src/session/next-stop-steps.tsx
 msgctxt "48X-PR"
@@ -12039,10 +12043,11 @@ msgctxt "Vn66gV"
 msgid "Ready to start."
 msgstr "Pronto per iniziare."
 
+#. A button beside Start on a unit's call: starts the unit's practice in the call's place.
 #: src/session/practice-instead.tsx
 msgctxt "sf5jCh"
 msgid "Practice instead"
-msgstr "Fai pratica invece"
+msgstr "Esercitati invece"
 
 #: src/session/question-block/block-aside.tsx
 msgctxt "KpN3WY"

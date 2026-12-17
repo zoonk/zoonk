@@ -196,7 +196,7 @@
   "plan_more": "e90481faf60f326f9313c9480a25138d5bca6f1452cad389157e9fcacec42190",
   "plan_more_chapters": "9db098536baa8382cabc60e60e3d8705775219f53de84807a61264422de1dc4c",
   "plan_more_lessons": "8bcf0b9d368244fe25241f347139d6634ac9c25b13ad6ede56c320aa0bb1c9cc",
-  "plan_more_stages": "ff1362aea85995e7b4b767b013c400bb9df998b1ab4c3aeabf53b586ae22c0c7",
+  "plan_more_stages": "aa48ad307b252417405b497f2b44b07e594cff87db061de9afe1e55006ac68c1",
   "plan_more_tools_later": "66d168e16e7743bb6e52661534243098d15037b7938e1984fc66c21c9e18a7df",
   "plan_named_month_note": "f368fd57ae55719a0e24bdddb5bf4ae4ad1a6d69bab6508b372b8ca1ad4698fc",
   "plan_next": "27f094353bf05411a58968d3d6f5c7fb5c847a08c17d29405856c643cb5b1266",
@@ -251,11 +251,12 @@
   "plan_show_fewer_chapters": "3fcb7bd3a6816305f3d9a468dd398fbde89717a09d3999a21239e3a7ba8b5a50",
   "plan_skills_you_know": "4d354c24677d88bf1e7b0b2937c8d45993638e4b0805478959ff7cb755833ab5",
   "plan_skipped": "d27a1b4db78cd5c32f2bb065f19e7aa78d5526cce010edaa158dac8b28047a69",
+  "plan_skipped_fold": "af2ac68391a5970c3a548f26c3f65c0e41be85e623a4287d3cc9c67de56893ef",
   "plan_skipped_known": "ee084da0202dfd5ca86788513de70aec8a9d2fdfa2c490f5ab7810789ad95af9",
   "plan_sources": "9c8ed7973f121ace04e23956b4b5027355d9b08b246deeb19ae85d3042cb1333",
-  "plan_stage_number": "97d05b8978917818fe84a81ad1094bb7a3faf7da43bdee997bb8e856078a3c08",
-  "plan_stage_spoken": "db606c28542609191403c57269633dde01e7d654d4feafb28884598351ab0a1a",
-  "plan_stages_range": "b3efc1903df8d766548e1657447aa12b3e9d0d061d70fe15b4ef44319c79c313",
+  "plan_stage_number": "5002318a15fdd6ef7818189419ed970c51f070d75fd350af4a770073f66670bb",
+  "plan_stage_spoken": "ad2446c69c7d96d8f73e011fbb25a264ecb43acbd966fa18057be57aeb9ba6ce",
+  "plan_stages_range": "6ad0f84e260acd019544271e39b1c54ed812aa59c4ede96b613da11d557f640a",
   "plan_stays_as_it_is": "864b0c4b50fbf042d35e168d8f7795849190501871481835fede5eafb1e17aa0",
   "plan_still_first_challenge": "e2ee1130038eeb6aec64cc41ea9f75704ddb2ef06a3bf2244f53c4beeef8c7b7",
   "plan_still_first_mock": "935df7c9b363fd494386e52f33f56b017a5a13cb3b2bdbba460f22b693998a09",
@@ -378,7 +379,7 @@
     <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
     <string name="plan_in_progress_suffix">, in Arbeit</string>
     <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->
-    <string name="plan_stage_number">Abschnitt %1$d</string>
+    <string name="plan_stage_number">Phase %1$d</string>
     <!-- [noun] Name of a practice section, block, or study step. -->
     <string name="plan_practice">Übung</string>
     <string name="plan_your_path">Dein Weg</string>
@@ -391,6 +392,8 @@
     <string name="plan_up_next">Als Nächstes</string>
     <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="plan_skipped">Übersprungen</string>
+    <!-- [skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds. -->
+    <string name="plan_skipped_fold">Übersprungen</string>
     <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="plan_done">Fertig</string>
     <plurals name="plan_skills_you_know">
@@ -797,15 +800,15 @@
     <string name="plan_lessons_added">In deinem Plan</string>
     <!-- Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons. -->
     <plurals name="plan_stage_spoken">
-        <item quantity="one">Abschnitt %1$s, %2$s von %3$s Lektion</item>
-        <item quantity="other">Abschnitt %1$s, %2$s von %3$s Lektionen</item>
+        <item quantity="one">Phase %1$s, %2$s von %3$s Lektion</item>
+        <item quantity="other">Phase %1$s, %2$s von %3$s Lektionen</item>
     </plurals>
     <!-- Names a run of finished numbered parts of a learning plan, folded into one row, such as "Stages 1–3". -->
-    <string name="plan_stages_range">Abschnitte %1$s–%2$s</string>
+    <string name="plan_stages_range">Phasen %1$s–%2$s</string>
     <!-- The row that folds the plan's later numbered parts, such as "12 more stages". -->
     <plurals name="plan_more_stages">
-        <item quantity="one">%d weiterer Abschnitt</item>
-        <item quantity="other">%d weitere Abschnitte</item>
+        <item quantity="one">%d weitere Phase</item>
+        <item quantity="other">%d weitere Phasen</item>
     </plurals>
     <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->
     <string name="plan_add_back">Wieder aufnehmen</string>

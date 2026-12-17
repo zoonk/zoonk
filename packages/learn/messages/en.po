@@ -85,9 +85,7 @@ msgid "{total, plural, one {{done, number} of # lesson done} other {{done, numbe
 msgstr "{total, plural, one {{done, number} of # lesson done} other {{done, number} of # lessons done}}"
 
 #. [item-status] Status of an individual chapter or study step that was skipped.
-#. [item-status] Names the fold at the end of a learner's plan that holds the lessons, chapters and subjects they skipped or already knew.
 #: src/_components/chapter-mark.tsx
-#: src/journey/plan-skipped.tsx
 msgctxt "djZCU5"
 msgid "Skipped"
 msgstr "Skipped"
@@ -5005,6 +5003,12 @@ msgstr "{count, plural, one {# more chapter} other {# more chapters}}"
 msgctxt "j_N7U9"
 msgid "Add back"
 msgstr "Add back"
+
+#. [skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds.
+#: src/journey/plan-skipped.tsx
+msgctxt "planSkippedFold"
+msgid "Skipped"
+msgstr "Skipped"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
@@ -11978,9 +11982,9 @@ msgid "Saving your progress…"
 msgstr "Saving your progress…"
 
 #: src/session/next-stop-screen.tsx
-msgctxt "PWWvmc"
-msgid "Move after the next set of lessons"
-msgstr "Move after the next set of lessons"
+msgctxt "xO9uet"
+msgid "Do the next lessons first"
+msgstr "Do the next lessons first"
 
 #: src/session/next-stop-steps.tsx
 msgctxt "48X-PR"
@@ -12039,6 +12043,7 @@ msgctxt "Vn66gV"
 msgid "Ready to start."
 msgstr "Ready to start."
 
+#. A button beside Start on a unit's call: starts the unit's practice in the call's place.
 #: src/session/practice-instead.tsx
 msgctxt "sf5jCh"
 msgid "Practice instead"

@@ -95,6 +95,7 @@
     <string name="today_next_lessons">다음 레슨</string>
     <!-- Beside Start on a mock exam, an essay or a long test: goes on without it. -->
     <string name="today_skip">건너뛰기</string>
+    <!-- A button beside Start on a unit's call: starts the unit's practice in the call's place. -->
     <string name="today_practice_instead">대신 연습하기</string>
     <string name="today_get_lessons">레슨 준비하기</string>
     <string name="today_open_failed">다음 단계를 열지 못했어요. 다시 시도해 보세요.</string>

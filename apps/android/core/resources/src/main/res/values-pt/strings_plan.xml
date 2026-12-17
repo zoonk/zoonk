@@ -196,7 +196,7 @@
   "plan_more": "c8ff63d12e79c84b50bd2c214c7f30b3b212a2e2e3d7dc4bffd7134c2b6824b6",
   "plan_more_chapters": "61e0fc53533833cb2bff7238da8fbdb5ae26363272e801b9e672ba54edf93b0c",
   "plan_more_lessons": "7b9ff255631536415cbbb93f6235d776419489a86659fc96dfb9682eabe54a76",
-  "plan_more_stages": "eb80aab7b354cb525550219fcd65af641099776cd2b4fac3789ce35718bf6a67",
+  "plan_more_stages": "43818c4ab841dd973d685960a1a4229d826000dec9b5a1bce3b33992c859485d",
   "plan_more_tools_later": "683a5a310c16c030d78a624836d4c08663cea8917282428bc3c94cc37ccf9f16",
   "plan_named_month_note": "2d88c17e6fc9ffce0160c1af79da8ffd0bba1af2b0695a7578afb1360a47f80b",
   "plan_next": "de9e6fb7e0457539611baf1a7faf846b86eb6123f7604e5ec8d4e158a929b8a8",
@@ -251,11 +251,12 @@
   "plan_show_fewer_chapters": "3b4d1e015ff17b5686bef2825286cb720084b1845df66640415d62b9c5d836d2",
   "plan_skills_you_know": "32e377dbbaf4e147769dd2480494f8b7c352603fb6413849ce54f18883d06e58",
   "plan_skipped": "57af5682488225642aa7973e204c5b397431dfb73714266e37e936201ae4296c",
+  "plan_skipped_fold": "f53d8eb6903bd402eba1d15bb0f6c08f4cb105c36df43f7f0d68c11d22b17cf1",
   "plan_skipped_known": "1e021bdb5ade2458525ceb3670383b6a539cf93190157be733eacafbea463308",
   "plan_sources": "4612656a652af7880f59864af22ba9d22923a5a26fbd0ca1ca9a61643ff3b62c",
-  "plan_stage_number": "37a2899c2e606c4f1c571a61e43c88b3f29fff50304e026f5f7f17fb181cce41",
-  "plan_stage_spoken": "ff5b6ab15e8b4bc5ea9ffd66e534a9b93e4ef6b2cfd767ec08bdc1c960c78b51",
-  "plan_stages_range": "50951256b7374d17c8e3c569d4b2cb1f21daa3c201283489c3883fd41643ae55",
+  "plan_stage_number": "6394dbafc57ae7b46ea62fecfb79e46e979c563ab66332b5b945989f1b40f9c3",
+  "plan_stage_spoken": "6393b48ebed19584a2712e553820ad21483afd5d28f4fa391f3e49e4d7ed336b",
+  "plan_stages_range": "a1bd36ee635f3812d5ee4370a413c75ceb56c2fda833634b43e3801721249b9a",
   "plan_stays_as_it_is": "9a6f994e17a1a0d66428d3f35f158cb452c32a340fced25a698eb89455d10d9e",
   "plan_still_first_challenge": "94669bd2cee87ae0df7a3e55d623a857ac8f4010cb26b48c45cdbfda459b2fee",
   "plan_still_first_mock": "103f315228c277449f29ffb10b2a1157ac4b25570d2da34d899363549fe78f25",
@@ -382,7 +383,7 @@
     <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
     <string name="plan_in_progress_suffix">, em andamento</string>
     <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->
-    <string name="plan_stage_number">Etapa %1$d</string>
+    <string name="plan_stage_number">Fase %1$d</string>
     <!-- [noun] Name of a practice section, block, or study step. -->
     <string name="plan_practice">Prática</string>
     <string name="plan_your_path">Sua trilha</string>
@@ -396,6 +397,8 @@
     <string name="plan_up_next">A seguir</string>
     <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="plan_skipped">Pulado</string>
+    <!-- [skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds. -->
+    <string name="plan_skipped_fold">Puladas</string>
     <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="plan_done">Concluído</string>
     <plurals name="plan_skills_you_know">
@@ -827,17 +830,17 @@
     <string name="plan_lessons_added">No seu plano</string>
     <!-- Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons. -->
     <plurals name="plan_stage_spoken">
-        <item quantity="one">Etapa %1$s, %2$s de %3$s aula</item>
-        <item quantity="many">Etapa %1$s, %2$s de %3$s aulas</item>
-        <item quantity="other">Etapa %1$s, %2$s de %3$s aulas</item>
+        <item quantity="one">Fase %1$s, %2$s de %3$s aula</item>
+        <item quantity="many">Fase %1$s, %2$s de %3$s aulas</item>
+        <item quantity="other">Fase %1$s, %2$s de %3$s aulas</item>
     </plurals>
     <!-- Names a run of finished numbered parts of a learning plan, folded into one row, such as "Stages 1–3". -->
-    <string name="plan_stages_range">Etapas %1$s–%2$s</string>
+    <string name="plan_stages_range">Fases %1$s–%2$s</string>
     <!-- The row that folds the plan's later numbered parts, such as "12 more stages". -->
     <plurals name="plan_more_stages">
-        <item quantity="one">%d etapa a mais</item>
-        <item quantity="many">%d etapas a mais</item>
-        <item quantity="other">%d etapas a mais</item>
+        <item quantity="one">Mais %d fase</item>
+        <item quantity="many">Mais %d fases</item>
+        <item quantity="other">Mais %d fases</item>
     </plurals>
     <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->
     <string name="plan_add_back">Adicionar de volta</string>

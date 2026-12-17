@@ -85,9 +85,7 @@ msgid "{total, plural, one {{done, number} of # lesson done} other {{done, numbe
 msgstr "{total, plural, one {{done, number} von # Lektion abgeschlossen} other {{done, number} von # Lektionen abgeschlossen}}"
 
 #. [item-status] Status of an individual chapter or study step that was skipped.
-#. [item-status] Names the fold at the end of a learner's plan that holds the lessons, chapters and subjects they skipped or already knew.
 #: src/_components/chapter-mark.tsx
-#: src/journey/plan-skipped.tsx
 msgctxt "djZCU5"
 msgid "Skipped"
 msgstr "Übersprungen"
@@ -1376,7 +1374,7 @@ msgstr "{entry}, zugeordnet zu {other}"
 #: src/_components/use-path-stage-text.ts
 msgctxt "OuUTML"
 msgid "{total, plural, one {Stage {number, number}, {done, number} of # lesson} other {Stage {number, number}, {done, number} of # lessons}}"
-msgstr "{total, plural, one {Abschnitt {number, number}, {done, number} von # Lektion} other {Abschnitt {number, number}, {done, number} von # Lektionen}}"
+msgstr "{total, plural, one {Phase {number, number}, {done, number} von # Lektion} other {Phase {number, number}, {done, number} von # Lektionen}}"
 
 #. After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan.
 #: src/_components/use-path-stage-text.ts
@@ -4878,7 +4876,7 @@ msgstr "Plan teilen"
 #: src/plan/shared-plan-path.tsx
 msgctxt "-Z_Nkx"
 msgid "{count, plural, one {# more stage} other {# more stages}}"
-msgstr "{count, plural, one {# weiterer Abschnitt} other {# weitere Abschnitte}}"
+msgstr "{count, plural, one {# weitere Phase} other {# weitere Phasen}}"
 
 #: src/journey/journey-path-list.tsx
 #: src/journey/plan-sections.tsx
@@ -4934,13 +4932,13 @@ msgstr "Zu wiederholende Lektionen"
 #: src/journey/path-stage-row.tsx
 msgctxt "BOMgw0"
 msgid "Stage {number, number}"
-msgstr "Abschnitt {number, number}"
+msgstr "Phase {number, number}"
 
 #. Names a run of finished numbered parts of a learning plan, folded into one row, such as “Stages 1–3”.
 #: src/journey/path-stage-row.tsx
 msgctxt "Mu2pW5"
 msgid "Stages {first, number}–{last, number}"
-msgstr "Abschnitte {first, number}–{last, number}"
+msgstr "Phasen {first, number}–{last, number}"
 
 #: src/journey/path-stage-row.tsx
 msgctxt "q1Nj4k"
@@ -5005,6 +5003,12 @@ msgstr "{count, plural, one {# weiteres Kapitel} other {# weitere Kapitel}}"
 msgctxt "j_N7U9"
 msgid "Add back"
 msgstr "Wieder aufnehmen"
+
+#. [skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds.
+#: src/journey/plan-skipped.tsx
+msgctxt "planSkippedFold"
+msgid "Skipped"
+msgstr "Übersprungen"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
@@ -9975,7 +9979,7 @@ msgstr "Deine ersten Lektionen werden ausgewählt"
 #: src/onboarding/steps/reveal-path.tsx
 msgctxt "SB761m"
 msgid "{count, plural, one {# stage} other {# stages}}"
-msgstr "{count, plural, one {# Abschnitt} other {# Abschnitte}}"
+msgstr "{count, plural, one {# Phase} other {# Phasen}}"
 
 #: src/onboarding/steps/role-step.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -11978,9 +11982,9 @@ msgid "Saving your progress…"
 msgstr "Wir speichern deinen Fortschritt…"
 
 #: src/session/next-stop-screen.tsx
-msgctxt "PWWvmc"
-msgid "Move after the next set of lessons"
-msgstr "Nach den nächsten Lektionen verschieben"
+msgctxt "xO9uet"
+msgid "Do the next lessons first"
+msgstr "Zuerst die nächsten Lektionen machen"
 
 #: src/session/next-stop-steps.tsx
 msgctxt "48X-PR"
@@ -12039,6 +12043,7 @@ msgctxt "Vn66gV"
 msgid "Ready to start."
 msgstr "Bereit zum Start."
 
+#. A button beside Start on a unit's call: starts the unit's practice in the call's place.
 #: src/session/practice-instead.tsx
 msgctxt "sf5jCh"
 msgid "Practice instead"
@@ -12264,7 +12269,7 @@ msgstr "{count, plural, one {Lektion abgeschlossen} other {Lektionen abgeschloss
 #: src/session/story/story-stage-won.tsx
 msgctxt "8VQwBR"
 msgid "Stage {number, number} complete"
-msgstr "Abschnitt {number, number} abgeschlossen"
+msgstr "Phase {number, number} abgeschlossen"
 
 #. Asks the learner, after today's study, whether to be reminded at this time every day.
 #: src/session/story/story-week.tsx

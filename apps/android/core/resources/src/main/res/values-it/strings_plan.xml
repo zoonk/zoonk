@@ -251,10 +251,11 @@
   "plan_show_fewer_chapters": "000ee1f3966dd00063709ed4f2a0f7c8a1eac968c62e2062b8ffeebd23b7781f",
   "plan_skills_you_know": "2da6e5956dadce481a2e35bb6bf5194868c936dd905c84cb73f4d3f7a63528c6",
   "plan_skipped": "adba6fe18c51ea6cad91375ef062864777d020d437d5d39ace5234885b20e7cf",
+  "plan_skipped_fold": "61d6ab6275bc08956a2cd524a20ab3a5f295f323c04cbebeaf9a2e24482bdece",
   "plan_skipped_known": "a850eb617a0f66beffda75b5513102afa7c8b4ed01e08933941afdf697e55dea",
   "plan_sources": "9f5413e0d58623200905d44af7190c1ad2b2bbc66c95c6816c477aee06a7807f",
   "plan_stage_number": "256388478cdf99637aa90bc45b634c26b7961b5eb3d2a70c95580c9aa5287915",
-  "plan_stage_spoken": "008a6ab7fbbedf3c5e8bf72ea01fcc02d9ee69d28bded4338e3a3fe26052e16d",
+  "plan_stage_spoken": "c86c4352919fe970ef55bb10521e7f2baf0ad89ec4f543a25254455f0d822504",
   "plan_stages_range": "bfa62dfc7e85bda1cc8491f4564e0912e801026b9a30be89cfaaa958e702a51c",
   "plan_stays_as_it_is": "5e455b950d36b91d318420fb097d378d4e28f40eb0ae9747c82054bb7d022a7c",
   "plan_still_first_challenge": "aa9a33aaffec282cabea4f2351e7f64ef4f7ae135c16cd2bab84525e12373b5b",
@@ -396,6 +397,8 @@
     <string name="plan_up_next">A seguire</string>
     <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="plan_skipped">Saltato</string>
+    <!-- [skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds. -->
+    <string name="plan_skipped_fold">Saltate</string>
     <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="plan_done">Completato</string>
     <plurals name="plan_skills_you_know">
@@ -827,9 +830,9 @@
     <string name="plan_lessons_added">Nel tuo piano</string>
     <!-- Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons. -->
     <plurals name="plan_stage_spoken">
-        <item quantity="one">Fase %1$s, %2$s di %3$s lezione</item>
-        <item quantity="many">Fase %1$s, %2$s di %3$s lezioni</item>
-        <item quantity="other">Fase %1$s, %2$s di %3$s lezioni</item>
+        <item quantity="one">Fase %1$s, %2$s lezione su %3$s</item>
+        <item quantity="many">Fase %1$s, %2$s lezioni su %3$s</item>
+        <item quantity="other">Fase %1$s, %2$s lezioni su %3$s</item>
     </plurals>
     <!-- Names a run of finished numbered parts of a learning plan, folded into one row, such as "Stages 1–3". -->
     <string name="plan_stages_range">Fasi %1$s–%2$s</string>

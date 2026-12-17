@@ -85,9 +85,7 @@ msgid "{total, plural, one {{done, number} of # lesson done} other {{done, numbe
 msgstr "{total, plural, other {{done, number} ders tamamlandı (toplam # ders)}}"
 
 #. [item-status] Status of an individual chapter or study step that was skipped.
-#. [item-status] Names the fold at the end of a learner's plan that holds the lessons, chapters and subjects they skipped or already knew.
 #: src/_components/chapter-mark.tsx
-#: src/journey/plan-skipped.tsx
 msgctxt "djZCU5"
 msgid "Skipped"
 msgstr "Atlandı"
@@ -1376,7 +1374,7 @@ msgstr "{entry}, {other} ile eşleştirildi"
 #: src/_components/use-path-stage-text.ts
 msgctxt "OuUTML"
 msgid "{total, plural, one {Stage {number, number}, {done, number} of # lesson} other {Stage {number, number}, {done, number} of # lessons}}"
-msgstr "{total, plural, one {Aşama {number, number}: # dersten {done, number} tanesi} other {Aşama {number, number}: # dersten {done, number} tanesi}}"
+msgstr "{total, plural, other {Aşama {number, number}: # dersin {done, number} tanesi tamamlandı}}"
 
 #. After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan.
 #: src/_components/use-path-stage-text.ts
@@ -4878,7 +4876,7 @@ msgstr "Planı paylaş"
 #: src/plan/shared-plan-path.tsx
 msgctxt "-Z_Nkx"
 msgid "{count, plural, one {# more stage} other {# more stages}}"
-msgstr "{count, plural, one {# aşama daha} other {# aşama daha}}"
+msgstr "{count, plural, other {# aşama daha}}"
 
 #: src/journey/journey-path-list.tsx
 #: src/journey/plan-sections.tsx
@@ -4940,7 +4938,7 @@ msgstr "Aşama {number, number}"
 #: src/journey/path-stage-row.tsx
 msgctxt "Mu2pW5"
 msgid "Stages {first, number}–{last, number}"
-msgstr "Aşamalar {first, number}–{last, number}"
+msgstr "Aşamalar: {first, number}–{last, number}"
 
 #: src/journey/path-stage-row.tsx
 msgctxt "q1Nj4k"
@@ -5005,6 +5003,12 @@ msgstr "{count, plural, other {# ünite daha}}"
 msgctxt "j_N7U9"
 msgid "Add back"
 msgstr "Geri ekle"
+
+#. [skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds.
+#: src/journey/plan-skipped.tsx
+msgctxt "planSkippedFold"
+msgid "Skipped"
+msgstr "Atlananlar"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
@@ -9975,7 +9979,7 @@ msgstr "İlk derslerini seçme"
 #: src/onboarding/steps/reveal-path.tsx
 msgctxt "SB761m"
 msgid "{count, plural, one {# stage} other {# stages}}"
-msgstr "{count, plural, one {# aşama} other {# aşama}}"
+msgstr "{count, plural, other {# aşama}}"
 
 #: src/onboarding/steps/role-step.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -11978,9 +11982,9 @@ msgid "Saving your progress…"
 msgstr "İlerlemeni kaydediyoruz…"
 
 #: src/session/next-stop-screen.tsx
-msgctxt "PWWvmc"
-msgid "Move after the next set of lessons"
-msgstr "Sonraki derslerden sonraya taşı"
+msgctxt "xO9uet"
+msgid "Do the next lessons first"
+msgstr "Önce sıradaki dersleri yap"
 
 #: src/session/next-stop-steps.tsx
 msgctxt "48X-PR"
@@ -12039,10 +12043,11 @@ msgctxt "Vn66gV"
 msgid "Ready to start."
 msgstr "Başlamaya hazır."
 
+#. A button beside Start on a unit's call: starts the unit's practice in the call's place.
 #: src/session/practice-instead.tsx
 msgctxt "sf5jCh"
 msgid "Practice instead"
-msgstr "Onun yerine alıştırma yap"
+msgstr "Onun yerine pratik yap"
 
 #: src/session/question-block/block-aside.tsx
 msgctxt "KpN3WY"

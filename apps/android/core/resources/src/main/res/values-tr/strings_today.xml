@@ -38,7 +38,7 @@
   "today_plan_ready_title": "cf727812a1492986aa68d1f58bcf6c5ecffeaad47e741562fa040b28f6e06cd2",
   "today_plan_use_my_date": "777491870bfaa69e8786329ec9e3a8c3e21af78560b936465d86c7e43916e41c",
   "today_practice_anytime": "79555aa81ae741b8126c31b114e290693a4491ec51f59ca341efdfa76e91b63c",
-  "today_practice_instead": "12990ba77a88024d3e6525fb4809dad9283606f43eeaabe93ff90d11e2bdd143",
+  "today_practice_instead": "51c908460dbc08134c27a8f69415ca1bd7f5f527ab9d4ab3a975ed25d08e81f0",
   "today_questions_left": "1229fe5ec7f36a4dbb311161938fafb1f68bd6506c0c533c22b1d9c192beb133",
   "today_quick_explanation": "5c18dbfe8f8e02910d8dcd4b65b9e89df64fd08f1dcda26aeeb68d4ea4a8d8bb",
   "today_resume": "e6ad0adc1fac0f358706f7d82cb9857a32c0f90d0ca2e53d17d14a8225eca706",
@@ -97,7 +97,8 @@
     <string name="today_next_lessons">Sıradaki derslerin</string>
     <!-- Beside Start on a mock exam, an essay or a long test: goes on without it. -->
     <string name="today_skip">Atla</string>
-    <string name="today_practice_instead">Onun yerine alıştırma yap</string>
+    <!-- A button beside Start on a unit's call: starts the unit's practice in the call's place. -->
+    <string name="today_practice_instead">Onun yerine pratik yap</string>
     <string name="today_get_lessons">Dersleri hazırla</string>
     <string name="today_open_failed">Sonraki adımı açamadık. Tekrar dene.</string>
     <string name="today_step_open_failed">Bu adımı açamadık. Tekrar dene.</string>

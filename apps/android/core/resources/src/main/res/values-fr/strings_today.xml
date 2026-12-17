@@ -99,6 +99,7 @@
     <string name="today_next_lessons">Tes prochaines leçons</string>
     <!-- Beside Start on a mock exam, an essay or a long test: goes on without it. -->
     <string name="today_skip">Sauter</string>
+    <!-- A button beside Start on a unit's call: starts the unit's practice in the call's place. -->
     <string name="today_practice_instead">S’entraîner à la place</string>
     <string name="today_get_lessons">Préparer les leçons</string>
     <string name="today_open_failed">Impossible d’ouvrir la prochaine étape. Réessaie.</string>

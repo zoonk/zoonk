@@ -3943,6 +3943,65 @@
         }
       }
     },
+    "Do the next lessons first" : {
+      "comment" : "Moves this mock exam so the learner can do the next lessons first.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuerst die nächsten Lektionen machen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer primero las siguientes lecciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fais d’abord les leçons suivantes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai prima le prossime lezioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先に次のレッスンを受ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 레슨 먼저 하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw zrób kolejne lekcje"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faça as próximas aulas primeiro"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önce sıradaki dersleri yap"
+          }
+        }
+      }
+    },
     "Each idea you study comes back right before you’d start to forget it." : {
       "comment" : "How reviews work: when an idea comes back",
       "localizations" : {
@@ -6184,65 +6243,6 @@
         }
       }
     },
-    "Move after the next set of lessons" : {
-      "comment" : "Moves this mock exam so the learner can do the next lessons first.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nach den nächsten Lektionen verschieben"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mover después del siguiente bloque de lecciones"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déplacer après la prochaine série de leçons"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sposta dopo il prossimo gruppo di lezioni"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次のレッスンの後に移動"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다음 레슨 묶음 뒤로 옮기기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przenieś za kolejny zestaw lekcji"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mover para depois do próximo bloco de aulas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonraki derslerden sonraya taşı"
-          }
-        }
-      }
-    },
     "New glasses!" : {
       "comment" : "Glasses earned",
       "localizations" : {
@@ -6657,7 +6657,7 @@
       }
     },
     "Practice instead" : {
-      "comment" : "Up next, beside Start on a call: starts a practice in the call's place",
+      "comment" : "A button beside Start on a unit's call: starts the unit's practice in the call's place.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6680,7 +6680,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fai pratica invece"
+            "value" : "Esercitati invece"
           }
         },
         "ja" : {
@@ -6698,7 +6698,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ćwicz zamiast tego"
+            "value" : "Ćwicz zamiast"
           }
         },
         "pt" : {
@@ -6710,7 +6710,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Onun yerine alıştırma yap"
+            "value" : "Onun yerine pratik yap"
           }
         }
       }
@@ -7547,19 +7547,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abschnitt %lld abgeschlossen"
+            "value" : "Phase %lld abgeschlossen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etapa %lld completada"
+            "value" : "Fase %lld completada"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Étape %lld terminée"
+            "value" : "Phase %lld terminée"
           }
         },
         "it" : {
@@ -7571,13 +7571,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ステージ%lld完了"
+            "value" : "フェーズ%lld完了"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "단계 %lld 완료"
+            "value" : "%lld단계 완료"
           }
         },
         "pl" : {
@@ -7589,7 +7589,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etapa %lld concluída"
+            "value" : "Fase %lld concluída"
           }
         },
         "tr" : {

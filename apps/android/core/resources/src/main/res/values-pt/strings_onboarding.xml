@@ -202,7 +202,7 @@
   "onboarding_reveal_reading_step": "15b2f9596ca81afcde6e05a3e0169468deee743ee2a337ac2aea0af93c265f6e",
   "onboarding_reveal_reading_title": "8a4ecafd37a94756f289ebd98ce49cb78502895c145564fcd706deb17b4f3b62",
   "onboarding_reveal_save_note": "e60b15a0c093a61ca3c18804ddd96219d889a47da780d197d5b1009025c31c11",
-  "onboarding_reveal_stages": "0d026733c7518a660a6fc7201793884340b9bf5bb14e3cff0c8eea8c5172515b",
+  "onboarding_reveal_stages": "6ebd1e75d8fa9115aa63d647477877fbdf8925cb53a02169b4b62a287714585d",
   "onboarding_reveal_start": "52ab050bd17908a219d5c5edb1744bd6ce272dbfe651b7931d48eaab10b1cff4",
   "onboarding_reveal_start_here": "fdde1867ce437954dfc357171d520063a0ffb4770309e80e6a6a20b14b6c2f43",
   "onboarding_rewrite_hint": "98a412a75e544f62c86cfef4ad557ed420347c17ab4c331546ca144155fa20ee",
@@ -727,8 +727,8 @@
     <string name="onboarding_date_dont_know">Ainda não sei</string>
     <!-- Beside "Your path" on a plan just made: how many numbered parts it holds, such as "12 stages". -->
     <plurals name="onboarding_reveal_stages">
-        <item quantity="one">%d etapa</item>
-        <item quantity="many">%d etapas</item>
-        <item quantity="other">%d etapas</item>
+        <item quantity="one">%d fase</item>
+        <item quantity="many">%d fases</item>
+        <item quantity="other">%d fases</item>
     </plurals>
 </resources>

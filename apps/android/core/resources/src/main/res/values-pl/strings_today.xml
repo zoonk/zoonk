@@ -38,7 +38,7 @@
   "today_plan_ready_title": "754c750f32949fbd53f2967a9e9f0e6dc8c89257b7bb0b4a6b9741653f6d5b58",
   "today_plan_use_my_date": "34322248531c44e35ca8e1547ec8318d1d638bc6124d815e196e89725d02224c",
   "today_practice_anytime": "90a2d3268ee22e40a1e11df5d5eb4c224b97cf996916803473267591a58ab20e",
-  "today_practice_instead": "e89cc826441bedc51611245eb0bf19bce04ccea1c42eb58d59f447d734663518",
+  "today_practice_instead": "c502ccfb32bc117df6718d2817c3963a8cb739a84867523ccf7c196748f120fb",
   "today_questions_left": "cb7386e3acb72dfe2a4d83174713186354c92492ea6890870a9964d2632c3d59",
   "today_quick_explanation": "1b0c7639e5d108584fe559606cd0fceb3d6a2102f3c8a30d4266f29c78ad32af",
   "today_resume": "86777ddd59b4426bc804091d67466763e3fdbf6ebf7aeb7d1f802f31e1f84e16",
@@ -101,7 +101,8 @@
     <string name="today_next_lessons">Twoje kolejne lekcje</string>
     <!-- Beside Start on a mock exam, an essay or a long test: goes on without it. -->
     <string name="today_skip">Pomiń</string>
-    <string name="today_practice_instead">Ćwicz zamiast tego</string>
+    <!-- A button beside Start on a unit's call: starts the unit's practice in the call's place. -->
+    <string name="today_practice_instead">Ćwicz zamiast</string>
     <string name="today_get_lessons">Przygotuj lekcje</string>
     <string name="today_open_failed">Nie udało nam się otworzyć kolejnego kroku. Spróbuj ponownie.</string>
     <string name="today_step_open_failed">Nie udało się przejść do tego kroku. Spróbuj ponownie.</string>

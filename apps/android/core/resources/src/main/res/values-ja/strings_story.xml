@@ -31,7 +31,7 @@
   "story_reminder_title": "7a4072a4759bee279d24cbfdbef1da1d7975b1d107265a1199311b7584e82567",
   "story_review_complete": "c86ef54479c666caa21524cb62218b76cee3c4f7e26fd28ec93899d721c1b49a",
   "story_score": "76df015aa6f17211f09e45a17385bb54c8e4e69d2a219e4db45db6c518201503",
-  "story_stage_complete": "1f90c44c217915224f51d010eba52ee4ab3e2b87d1df7b136041d8fab677eee7",
+  "story_stage_complete": "c8ec42e72c36f84e7378772fb05c721fd2e397b56748c68005fe2e90819a9d06",
   "story_view": "3092189d4465cc29d62d26713f437a8ee5a011c461a19a97f106b4383f0db1a1",
   "story_writing_complete": "2f9f8f4bae1f80e0fc87d499e02d8400efbc1b71ccac0377b1e242fb01399647"
 }
@@ -86,7 +86,7 @@
     <!-- [day-status] What TalkBack says for tomorrow in the week, as in "Thursday: reminder". -->
     <string name="story_reminder_day">リマインダー</string>
     <!-- The learner finished one of the numbered parts of their plan, each about ten lessons long. -->
-    <string name="story_stage_complete" tools:ignore="PluralsCandidate">ステージ%1$d完了</string>
+    <string name="story_stage_complete" tools:ignore="PluralsCandidate">フェーズ%1$d完了</string>
     <!-- Under a large number: how many lessons the learner finished in a group of lessons. The number isn't in this text. -->
     <plurals name="story_lessons_done" tools:ignore="ImpliedQuantity">
         <item quantity="other">レッスン完了</item>

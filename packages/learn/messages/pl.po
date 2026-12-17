@@ -85,9 +85,7 @@ msgid "{total, plural, one {{done, number} of # lesson done} other {{done, numbe
 msgstr "{total, plural, other {Ukończono {done, number} z # lekcji}}"
 
 #. [item-status] Status of an individual chapter or study step that was skipped.
-#. [item-status] Names the fold at the end of a learner's plan that holds the lessons, chapters and subjects they skipped or already knew.
 #: src/_components/chapter-mark.tsx
-#: src/journey/plan-skipped.tsx
 msgctxt "djZCU5"
 msgid "Skipped"
 msgstr "Pominięte"
@@ -1376,7 +1374,7 @@ msgstr "{entry}, połączono z: {other}"
 #: src/_components/use-path-stage-text.ts
 msgctxt "OuUTML"
 msgid "{total, plural, one {Stage {number, number}, {done, number} of # lesson} other {Stage {number, number}, {done, number} of # lessons}}"
-msgstr "{total, plural, one {Etap {number, number}, {done, number} z # lekcji} few {Etap {number, number}, {done, number} z # lekcji} other {Etap {number, number}, {done, number} z # lekcji}}"
+msgstr "{total, plural, one {Etap {number, number}, {done, number} z # lekcji} few {Etap {number, number}, {done, number} z # lekcji łącznie} many {Etap {number, number}, {done, number} spośród # lekcji} other {Etap {number, number}, {done, number} na # lekcji}}"
 
 #. After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan.
 #: src/_components/use-path-stage-text.ts
@@ -4878,7 +4876,7 @@ msgstr "Udostępnij plan"
 #: src/plan/shared-plan-path.tsx
 msgctxt "-Z_Nkx"
 msgid "{count, plural, one {# more stage} other {# more stages}}"
-msgstr "{count, plural, one {jeszcze # etap} few {jeszcze # etapy} other {jeszcze # etapów}}"
+msgstr "{count, plural, one {Jeszcze # etap} few {Jeszcze # etapy} many {Jeszcze # etapów} other {Jeszcze # etapu}}"
 
 #: src/journey/journey-path-list.tsx
 #: src/journey/plan-sections.tsx
@@ -5005,6 +5003,12 @@ msgstr "{count, plural, one {jeszcze # rozdział} few {jeszcze # rozdziały} man
 msgctxt "j_N7U9"
 msgid "Add back"
 msgstr "Przywróć"
+
+#. [skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds.
+#: src/journey/plan-skipped.tsx
+msgctxt "planSkippedFold"
+msgid "Skipped"
+msgstr "Pominięte"
 
 #. The exam preparation readout. {percent} is like "14%".
 #: src/journey/plan-summary.tsx
@@ -9975,7 +9979,7 @@ msgstr "Wybór pierwszych lekcji"
 #: src/onboarding/steps/reveal-path.tsx
 msgctxt "SB761m"
 msgid "{count, plural, one {# stage} other {# stages}}"
-msgstr "{count, plural, one {# etap} few {# etapy} other {# etapów}}"
+msgstr "{count, plural, one {# etap} few {# etapy} many {# etapów} other {# etapu}}"
 
 #: src/onboarding/steps/role-step.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -11978,9 +11982,9 @@ msgid "Saving your progress…"
 msgstr "Zapisujemy twoje postępy…"
 
 #: src/session/next-stop-screen.tsx
-msgctxt "PWWvmc"
-msgid "Move after the next set of lessons"
-msgstr "Przenieś za kolejny zestaw lekcji"
+msgctxt "xO9uet"
+msgid "Do the next lessons first"
+msgstr "Najpierw zrób kolejne lekcje"
 
 #: src/session/next-stop-steps.tsx
 msgctxt "48X-PR"
@@ -12039,10 +12043,11 @@ msgctxt "Vn66gV"
 msgid "Ready to start."
 msgstr "Możesz zaczynać."
 
+#. A button beside Start on a unit's call: starts the unit's practice in the call's place.
 #: src/session/practice-instead.tsx
 msgctxt "sf5jCh"
 msgid "Practice instead"
-msgstr "Ćwicz zamiast tego"
+msgstr "Ćwicz zamiast"
 
 #: src/session/question-block/block-aside.tsx
 msgctxt "KpN3WY"

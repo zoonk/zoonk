@@ -202,7 +202,7 @@
   "onboarding_reveal_reading_step": "5430dbc2ff39162dcbac9c898d00893058f9f1992a367f6bc01496fe23129d79",
   "onboarding_reveal_reading_title": "98f359cc0654b8b5d407900d76d2b8c78d0664ccec708098dc81744c0304ad0c",
   "onboarding_reveal_save_note": "2b16a3406c13023d7ca87dcdcaf6f0f7b44dee2e9ad2dd43f09d7e0d2981ad67",
-  "onboarding_reveal_stages": "8c77238e952b0ec0fedeb78a4aaab44c1da6ac03a63ce8f924f591cff3900147",
+  "onboarding_reveal_stages": "68d28db3698e091a4d1d06770ef15ff8fdbdb92aea60b208c701f4261230bf71",
   "onboarding_reveal_start": "e01c296b9342072041cb0d7d7a42897e219255689a35345149bf1e7d62039088",
   "onboarding_reveal_start_here": "a3d2b0dbcc6d1172b803bd98c58208d54b372143cf460ee7801b89024c2f6eb8",
   "onboarding_rewrite_hint": "a3fe9be57bafcfc1c5cba66f6076eca4f8d2844dc04aae64c5184028700ac451",
@@ -720,7 +720,7 @@
     <string name="onboarding_date_dont_know">Ich weiß es noch nicht</string>
     <!-- Beside "Your path" on a plan just made: how many numbered parts it holds, such as "12 stages". -->
     <plurals name="onboarding_reveal_stages">
-        <item quantity="one">%d Abschnitt</item>
-        <item quantity="other">%d Abschnitte</item>
+        <item quantity="one">%d Phase</item>
+        <item quantity="other">%d Phasen</item>
     </plurals>
 </resources>

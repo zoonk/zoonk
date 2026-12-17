@@ -3911,13 +3911,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld weiterer Abschnitt"
+                  "value" : "%lld weitere Phase"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld weitere Abschnitte"
+                  "value" : "%lld weitere Phasen"
                 }
               }
             }
@@ -3947,13 +3947,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld etapa más"
+                  "value" : "%lld fase más"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld etapas más"
+                  "value" : "%lld fases más"
                 }
               }
             }
@@ -3965,13 +3965,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld étape supplémentaire"
+                  "value" : "%lld phase de plus"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld étapes supplémentaires"
+                  "value" : "%lld phases de plus"
                 }
               }
             }
@@ -4001,7 +4001,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "あと%lldステージ"
+                  "value" : "%lld個のフェーズ"
                 }
               }
             }
@@ -4013,7 +4013,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "단계 %lld개 더"
+                  "value" : "%lld개 단계 더"
                 }
               }
             }
@@ -4025,19 +4025,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "jeszcze %lld etapy"
+                  "value" : "Jeszcze %lld etapy"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jeszcze %lld etapów"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "jeszcze %lld etap"
+                  "value" : "Jeszcze %lld etap"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "jeszcze %lld etapów"
+                  "value" : "Jeszcze %lld etapu"
                 }
               }
             }
@@ -4046,22 +4052,16 @@
         "pt" : {
           "variations" : {
             "plural" : {
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld etapas a mais"
-                }
-              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld etapa a mais"
+                  "value" : "Mais %lld fase"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld etapas a mais"
+                  "value" : "Mais %lld fases"
                 }
               }
             }
@@ -5758,13 +5758,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Abschnitt"
+                  "value" : "%lld Phase"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Abschnitte"
+                  "value" : "%lld Phasen"
                 }
               }
             }
@@ -5794,13 +5794,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld etapa"
+                  "value" : "%lld fase"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld etapas"
+                  "value" : "%lld fases"
                 }
               }
             }
@@ -5812,13 +5812,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld étape"
+                  "value" : "%lld phase"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld étapes"
+                  "value" : "%lld phases"
                 }
               }
             }
@@ -5848,7 +5848,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lldステージ"
+                  "value" : "%lld個のフェーズ"
                 }
               }
             }
@@ -5860,7 +5860,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "단계 %lld개"
+                  "value" : "%lld개 단계"
                 }
               }
             }
@@ -5875,6 +5875,12 @@
                   "value" : "%lld etapy"
                 }
               },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld etapów"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -5884,7 +5890,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld etapów"
+                  "value" : "%lld etapu"
                 }
               }
             }
@@ -5893,22 +5899,16 @@
         "pt" : {
           "variations" : {
             "plural" : {
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld etapas"
-                }
-              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld etapa"
+                  "value" : "%lld fase"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld etapas"
+                  "value" : "%lld fases"
                 }
               }
             }
@@ -20672,6 +20672,72 @@
         }
       }
     },
+    "planSkippedFold" : {
+      "comment" : "[skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übersprungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Skipped"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saltadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sautées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saltate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건너뜀"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pominięte"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puladas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atlananlar"
+          }
+        }
+      }
+    },
     "Practice" : {
       "comment" : "[noun] Name of an exam plan's practice phase\n[noun] Section of a chapter's practice",
       "localizations" : {
@@ -22914,7 +22980,7 @@
       }
     },
     "Skipped" : {
-      "comment" : "[item-status] Names the fold at the end of a learner's plan that holds the lessons, chapters and subjects they skipped or already knew.\n[lesson-count-label] Label of a subject's lessons the learner already knew",
+      "comment" : "[lesson-count-label] Label of a subject's lessons the learner already knew",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -23513,19 +23579,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abschnitt %lld"
+            "value" : "Phase %lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etapa %lld"
+            "value" : "Fase %lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Étape %lld"
+            "value" : "Phase %lld"
           }
         },
         "it" : {
@@ -23537,13 +23603,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ステージ%lld"
+            "value" : "フェーズ%lld"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "단계 %lld"
+            "value" : "%lld단계"
           }
         },
         "pl" : {
@@ -23555,7 +23621,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etapa %lld"
+            "value" : "Fase %lld"
           }
         },
         "tr" : {
@@ -23583,13 +23649,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Abschnitt %1$lld, %2$lld von %arg Lektion"
+                      "value" : "Phase %1$lld, %2$lld von %arg Lektion"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Abschnitt %1$lld, %2$lld von %arg Lektionen"
+                      "value" : "Phase %1$lld, %2$lld von %arg Lektionen"
                     }
                   }
                 }
@@ -23639,13 +23705,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Etapa %1$lld, %2$lld de %arg lección"
+                      "value" : "Fase %1$lld, %2$lld de %arg lección"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Etapa %1$lld, %2$lld de %arg lecciones"
+                      "value" : "Fase %1$lld, %2$lld de %arg lecciones"
                     }
                   }
                 }
@@ -23667,13 +23733,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Étape %1$lld : %2$lld leçon terminée sur %arg"
+                      "value" : "Phase %1$lld, %2$lld sur %arg leçon"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Étape %1$lld : %2$lld leçons terminées sur %arg"
+                      "value" : "Phase %1$lld, %2$lld sur %arg leçons"
                     }
                   }
                 }
@@ -23695,13 +23761,13 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Fase %1$lld, %2$lld lezione su %arg"
+                      "value" : "Fase %1$lld, %2$lld di %arg lezione"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Fase %1$lld, %2$lld lezioni su %arg"
+                      "value" : "Fase %1$lld, %2$lld di %arg lezioni"
                     }
                   }
                 }
@@ -23723,7 +23789,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "ステージ%1$lld：全%argレッスン中%2$lldレッスン完了"
+                      "value" : "フェーズ%1$lld（%argレッスン中%2$lldレッスン完了）"
                     }
                   }
                 }
@@ -23745,7 +23811,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "단계 %1$lld, 레슨 %arg개 중 %2$lld개 완료"
+                      "value" : "%1$lld단계, 레슨 %arg개 중 %2$lld개 완료"
                     }
                   }
                 }
@@ -23767,7 +23833,13 @@
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Etap %1$lld, %2$lld z %arg lekcji"
+                      "value" : "Etap %1$lld, %2$lld z %arg lekcji łącznie"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Etap %1$lld, %2$lld spośród %arg lekcji"
                     }
                   },
                   "one" : {
@@ -23779,7 +23851,7 @@
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Etap %1$lld, %2$lld z %arg lekcji"
+                      "value" : "Etap %1$lld, %2$lld na %arg lekcji"
                     }
                   }
                 }
@@ -23798,22 +23870,16 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "many" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Parte %1$lld, %2$lld de %arg aulas"
-                    }
-                  },
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Parte %1$lld, %2$lld de %arg aula"
+                      "value" : "Fase %1$lld, %2$lld de %arg aula"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Parte %1$lld, %2$lld de %arg aulas"
+                      "value" : "Fase %1$lld, %2$lld de %arg aulas"
                     }
                   }
                 }
@@ -23832,16 +23898,10 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "Aşama %1$lld: %arg dersten %2$lld tanesi"
-                    }
-                  },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "Aşama %1$lld: %arg dersten %2$lld tanesi"
+                      "value" : "Aşama %1$lld: %arg dersin %2$lld tanesi tamamlandı"
                     }
                   }
                 }
@@ -23857,7 +23917,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abschnitte %1$lld–%2$lld"
+            "value" : "Phasen %1$lld–%2$lld"
           }
         },
         "en" : {
@@ -23869,13 +23929,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etapas %1$lld–%2$lld"
+            "value" : "Fases %1$lld–%2$lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Étapes %1$lld–%2$lld"
+            "value" : "Phases %1$lld–%2$lld"
           }
         },
         "it" : {
@@ -23887,13 +23947,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ステージ%1$lld〜%2$lld"
+            "value" : "フェーズ%1$lld〜%2$lld"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "단계 %1$lld–%2$lld"
+            "value" : "%1$lld–%2$lld단계"
           }
         },
         "pl" : {
@@ -23905,13 +23965,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etapas %1$lld–%2$lld"
+            "value" : "Fases %1$lld–%2$lld"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aşamalar %1$lld–%2$lld"
+            "value" : "Aşamalar: %1$lld–%2$lld"
           }
         }
       }
