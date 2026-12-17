@@ -7,9 +7,9 @@ const POLL_MS = 100;
 /**
  * The page's unfinished requests, from when it's called. Chromium never reports the background
  * check it makes for a `stale-while-revalidate` answer it served from its cache as finished, which
- * keeps Playwright's `networkidle` from ever coming, so such a request counts as done at its
- * response. `next start` sends that header on prerendered pages and their prefetches; Vercel
- * doesn't, so a learner's browser never makes that check.
+ * keeps Playwright's `networkidle` from ever coming, so that check (type `other`, where the page's
+ * own fetches are `fetch`) counts as done at its response. `next start` sends that header on
+ * prerendered pages and their prefetches; Vercel doesn't, so a learner's browser never makes it.
  */
 export function watchNetwork(page: Page) {
   const waiting = new Set<Request>();
@@ -26,7 +26,9 @@ export function watchNetwork(page: Page) {
   });
 
   page.on("response", (response) => {
-    if (response.headers()["cache-control"]?.includes("stale-while-revalidate")) {
+    const background = response.request().resourceType() === "other";
+
+    if (background && response.headers()["cache-control"]?.includes("stale-while-revalidate")) {
       settle(response.request());
     }
   });

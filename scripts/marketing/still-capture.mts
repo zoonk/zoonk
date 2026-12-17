@@ -31,6 +31,9 @@ const DARK_PLATE_SURFACE = ":root { --background: oklch(0.205 0.007 270); }";
 /** Time for a late font or picture after the network goes quiet. */
 const SETTLE_MS = 800;
 
+/** A capture with requests still open would picture a page that hasn't finished loading. */
+const CAPTURE_IDLE_MS = 30_000;
+
 /** How much of a still's content hash its file name carries. */
 const HASH_LENGTH = 8;
 
@@ -107,8 +110,12 @@ export async function openScreen({
 
   const page = await context.newPage();
   const network = watchNetwork(page);
-  await page.goto(`${base}/${locale}/demo/${screen}`);
-  await waitForNetworkIdle(page, network);
+  const url = `${base}/${locale}/demo/${screen}`;
+  await page.goto(url);
+
+  if (!(await waitForNetworkIdle(page, network, { timeoutMs: CAPTURE_IDLE_MS }))) {
+    throw new Error(`${url} still had requests open after ${CAPTURE_IDLE_MS} ms`);
+  }
 
   // Next's development badge, should the script run against `pnpm dev`.
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });

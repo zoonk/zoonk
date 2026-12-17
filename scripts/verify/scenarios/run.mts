@@ -46,6 +46,9 @@ const mailboxUrl = getMailboxCaptureUrl(
 
 const SETTLE_MS = 1200;
 
+/** A capture with requests still open would picture a page that hasn't finished loading. */
+const CAPTURE_IDLE_MS = 30_000;
+
 /** A fresh learner for each set of prerequisites, so one scenario's taps never reach another. */
 function makePersona(
   { flags = [], name }: { flags?: string[]; name: string },
@@ -190,7 +193,10 @@ async function capture(
 
     const network = watchNetwork(page);
     await page.goto(path);
-    await waitForNetworkIdle(page, network);
+
+    if (!(await waitForNetworkIdle(page, network, { timeoutMs: CAPTURE_IDLE_MS }))) {
+      throw new Error(`${path} still had requests open after ${CAPTURE_IDLE_MS} ms`);
+    }
 
     // A step that can't be taken leaves the scenario unreached, never a crash of the run.
     const failure = await takeSteps({ page, steps: scenario.reach ?? [] });
