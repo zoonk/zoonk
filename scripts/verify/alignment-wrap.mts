@@ -139,7 +139,7 @@ function centeredLeads(context: Context): AlignmentFinding[] {
       text.align !== "center" ||
       lines < 2 ||
       text.textRole === "button" ||
-      (text.textRole === "title" && !context.capture.marketing) ||
+      (text.textRole === "title" && !context.capture.publicPage) ||
       (text.surface ?? "page") !== "page" ||
       text.bounds[2] < width * FULL_WIDTH ||
       beside(text, elements)

@@ -120,7 +120,7 @@ describe("a text that wraps in one column is left-aligned: centered texts of two
     ]);
 
     assert.deepEqual(
-      evaluateCapture({ ...capture, marketing: true })
+      evaluateCapture({ ...capture, publicPage: true })
         .filter((finding) => finding.rule === "centered-lines")
         .map((finding) => finding.detail),
       [

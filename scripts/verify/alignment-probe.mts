@@ -10,7 +10,7 @@ import { type Part, type WebPiece } from "./alignment-table.mts";
 import { type Scheme, VIEWPORTS, type ViewportName } from "./viewports.mts";
 import { pageKind } from "./words.mts";
 
-export type AlignmentPage = Pick<Capture, "activeSurface" | "elements">;
+export type AlignmentPage = Pick<Capture, "activeSurface" | "elements" | "publicPage">;
 
 /**
  * Runs in the browser, so it reads nothing outside itself and its arguments. Positions are page
@@ -2036,7 +2036,11 @@ export function readAlignment({
     ...readUnsignedScrollers(),
   ];
 
-  return { activeSurface: top === null ? "not measured" : activeSurface, elements: all };
+  return {
+    activeSurface: top === null ? "not measured" : activeSurface,
+    elements: all,
+    ...(document.querySelector("[data-slot=public-page]") ? { publicPage: true } : {}),
+  };
 }
 
 /** The UI's locale is the path's first segment where it names one (`/pt/plan`). */
@@ -2066,11 +2070,13 @@ export function webCapture({
 }): Capture {
   const size = VIEWPORTS[viewport];
   const specimen = app === "playground" && DESIGN_SITE.test(path);
+  const marketing = !specimen && pageKind(app, path) === "marketing";
 
   return {
     ...page,
     ...(specimen ? { specimen } : {}),
-    ...(!specimen && pageKind(app, path) === "marketing" ? { marketing: true } : {}),
+    ...(marketing ? { marketing } : {}),
+    ...(page.publicPage || (marketing && app !== "main") ? { publicPage: true } : {}),
     configuration: {
       height: size.viewport?.height ?? 0,
       locale: localeOf(path),
