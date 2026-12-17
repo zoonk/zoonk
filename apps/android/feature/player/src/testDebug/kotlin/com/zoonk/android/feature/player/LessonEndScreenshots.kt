@@ -359,7 +359,6 @@ private val PLAN_REVEAL =
         "\"studyBlock\":null,\"planReveal\":{\"goalId\":\"00000000-0000-4000-8000-000000000031\",\"goalTitle\":\"Learn bird songs\",\"planReady\":true}",
     )
 
-
 private val IN_SESSION =
     SIGNED_IN.replace(
         """"studyBlock":null""",
