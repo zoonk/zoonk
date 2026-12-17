@@ -125,10 +125,12 @@ function scoreDecision({
   errors,
   input,
   output,
+  unsure,
 }: {
   errors: readonly PictureError[];
   input: MindMapCheckInput;
   output: MindMapDecisionOutput;
+  unsure: readonly string[];
 }) {
   const perfect = readPerfectly({ errors, input });
   const lines = listMindMapTexts(input);
@@ -146,7 +148,13 @@ function scoreDecision({
 
   const caught = errors.filter((error) => isCaught(error));
   const errorLines = new Set(errors.flatMap((error) => (error.right ? linesOf(error) : [])));
-  const falseLines = output.flaggedLines.filter((line) => !errorLines.has(line));
+
+  const isUnsure = (line: string) =>
+    line
+      .split(/\s+/u)
+      .some((word) => unsure.some((shown) => isSameMisspelling({ read: word, shown })));
+
+  const falseLines = output.flaggedLines.filter((line) => !errorLines.has(line) && !isUnsure(line));
   const falseExtra = output.extraText && !errors.some((error) => !error.right);
   const mistakes = output.flaggedLines.length + (output.extraText ? 1 : 0);
   const missed = errors.length - caught.length;
@@ -197,7 +205,7 @@ const scoreMindMapCheck: TaskScorer<MindMapCheckExpected> = ({ output, testCase 
   const parsed = JSON.parse(output) as MindMapCheckOutput | MindMapDecisionOutput;
 
   if ("flaggedLines" in parsed) {
-    return scoreDecision({ errors, input, output: parsed });
+    return scoreDecision({ errors, input, output: parsed, unsure });
   }
 
   const verdict = parsed;
