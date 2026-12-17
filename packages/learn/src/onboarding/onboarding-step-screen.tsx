@@ -4,6 +4,7 @@ import { type GoalAudience } from "@zoonk/core/goals/audience-contract";
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
+import { useScreenAtTop } from "../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
 import { findGivenAnswer } from "./_utils/answered-step";
@@ -26,7 +27,6 @@ import {
   type OpenStop,
   type RevealedPlan,
 } from "./onboarding-actions";
-import { OnboardingScreenTop } from "./onboarding-frame";
 import { BuddyStep } from "./steps/buddy-step";
 import { CountryStep } from "./steps/country-step";
 import { DateStep } from "./steps/date-step";
@@ -172,12 +172,8 @@ function QuestionStepScreen({
 }
 
 export function OnboardingStepScreen(props: Parameters<typeof StepScreen>[0]) {
-  return (
-    <>
-      <OnboardingScreenTop key={props.step} />
-      <StepScreen {...props} />
-    </>
-  );
+  useScreenAtTop(props.step);
+  return <StepScreen {...props} />;
 }
 
 function StepScreen({

@@ -3,7 +3,7 @@
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { type ReactNode, useLayoutEffect } from "react";
+import { type ReactNode } from "react";
 import { EnterButton } from "../_components/enter-button";
 import { Eyebrow } from "../_components/eyebrow";
 import { CLEAR_OF_PINNED_ACTIONS_CLASS } from "../_components/pinned-actions";
@@ -310,12 +310,3 @@ export function OnboardingSecondaryButton({
 export const ONBOARDING_ACTION_LINK_CLASS = {
   other: cn(buttonVariants({ size: "xl", variant: "outline" }), TASK_WRAPPING_ACTION_CLASS),
 } as const;
-
-/** The window keeps the scroll of a long screen, so the next one would open past its title. */
-export function OnboardingScreenTop() {
-  useLayoutEffect(() => {
-    window.scrollTo({ top: 0 });
-  }, []);
-
-  return null;
-}

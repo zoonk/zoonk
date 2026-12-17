@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { getDailySpendBudgetMicros } from "@zoonk/core/entitlements/limits";
 import { prisma } from "@zoonk/db";
+import { centerOf, expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { isJsonObject } from "@zoonk/utils/json";
@@ -77,6 +78,36 @@ test.describe("Content country", () => {
     });
 
     expect(profile?.homeCountry ?? null).toBeNull();
+  });
+
+  test("a press begun on a scrolled question while its code arrives still opens the full list", async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const goal = await goalFixture({
+      details: { answered: [], countryDependent: true },
+      planRevealedAt: null,
+      userId: noProgressUser.id,
+    });
+
+    await page.setViewportSize({ height: 600, width: 1280 });
+    const release = await holdScripts(page);
+    await page.goto(`/start/${goal.id}`, { waitUntil: "domcontentloaded" });
+
+    const another = page.getByRole("button", { name: "Another country" });
+    await another.scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 600);
+
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+    const { x, y } = await centerOf(another);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await release();
+    await expectHydrated(another);
+    await page.mouse.up();
+
+    await expect(page.getByRole("dialog", { name: "Country" })).toBeVisible();
   });
 
   for (const kind of ["learn", "exam"] as const) {
