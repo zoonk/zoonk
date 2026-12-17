@@ -53,6 +53,21 @@ final class AnswerDiffTests: XCTestCase {
     XCTAssertNil(AnswerDiff.place(corrections: [correction("pao", "pães")], in: "Dois pão"))
   }
 
+  func testAShortStruckWordAndItsFixNeverSplitAcrossLines() {
+    let nbsp = "\u{00A0}"
+
+    XCTAssertEqual(
+      VerdictDiff.spaced([same("o que "), wrong("precisa"), right("precisam")]).map(\.text),
+      ["o que ", "precisa", nbsp, "precisam"])
+    XCTAssertEqual(
+      VerdictDiff.spaced([wrong("as pessoa"), right("às pessoas")]).map(\.text),
+      ["as\(nbsp)pessoa", nbsp, "às\(nbsp)pessoas"])
+
+    let long = String(repeating: "a ", count: 12)
+    XCTAssertEqual(
+      VerdictDiff.spaced([wrong(long), right(long)]).map(\.text), [long, " ", long])
+  }
+
   private func same(_ text: String) -> Part { Part(kind: .same, text: text) }
   private func wrong(_ text: String) -> Part { Part(kind: .wrong, text: text) }
   private func right(_ text: String) -> Part { Part(kind: .right, text: text) }
