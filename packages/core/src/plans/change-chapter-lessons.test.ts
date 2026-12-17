@@ -124,12 +124,11 @@ describe(changeChapterLessons, () => {
     }
 
     const rows = await listItems(plan.id);
+    const lessons = rows.filter((row) => isPathLesson(row));
     const stages = Map.groupBy(rows, (row) => row.stage);
-    const sizes = [...stages.values()].map(
-      (stage) => stage.filter((row) => isPathLesson(row)).length,
-    );
+    const sizes = [...Map.groupBy(lessons, (row) => row.stage).values()].map((own) => own.length);
 
-    expect(rows.filter((row) => isPathLesson(row))).toHaveLength(30);
+    expect(lessons).toHaveLength(30);
     expect(sizes[0]).toBe(9);
     expect(Math.max(...sizes)).toBeLessThanOrEqual(14);
     expect(rows.filter((row) => row.kind === "boss")).toHaveLength(stages.size);
