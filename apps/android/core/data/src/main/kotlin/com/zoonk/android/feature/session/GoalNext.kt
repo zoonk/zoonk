@@ -116,8 +116,14 @@ sealed interface GoalNextView {
     /** The goal's exam in its last 30 days, in every state; null outside them. */
     val exam: ExamSoon?
 
+    /** A full mock the learner dated, shown over what's next until it's taken or skipped. */
+    val datedMock: PathStop?
+
     /** Every stop the learner can take now, in the order they're listed. */
-    val rows: List<PathStop> get() = emptyList()
+    val rows: List<PathStop> get() = listOfNotNull(datedMock)
+
+    /** The stop that comes next: without a block to study, only a dated mock can. */
+    val next: PathStop? get() = datedMock
 
     /** The stage the next stop is in; null for a goal with no stages. */
     val stage: PathStageView? get() = null
@@ -133,10 +139,12 @@ sealed interface GoalNextView {
         val following: FollowingBlock?,
         override val exam: ExamSoon?,
         override val stage: PathStageView? = null,
+        override val datedMock: PathStop? = null,
     ) : GoalNextView {
-        /** The block's stops with the day's Review in its place among them, then the lesson that came back. */
+        /** A dated mock, the block's stops with the day's Review in its place among them, then the lesson that came back. */
         override val rows: List<PathStop> =
             buildList {
+                datedMock?.let(::add)
                 addAll(blockRows)
                 returning?.let(::add)
             }
@@ -149,21 +157,25 @@ sealed interface GoalNextView {
                     review?.let { add(block.stops.indexOfFirst { stop -> stop.key == reviewAfterKey } + 1, it) }
                 }
 
-        val next: PathStop? = rows.firstOrNull { it.key == nextKey }
+        override val next: PathStop? = rows.firstOrNull { it.key == nextKey }
     }
 
     data class Preparing(
         val writing: Boolean,
         override val exam: ExamSoon? = null,
         override val stage: PathStageView? = null,
+        override val datedMock: PathStop? = null,
     ) : GoalNextView
 
-    /** [rows] holds a lesson the learner asked to go over again, then the Trickster's fights still to win. */
+    /** [left] holds a lesson the learner asked to go over again, then the Trickster's fights still to win. */
     data class Finished(
         val offer: NextLevel?,
-        override val rows: List<PathStop> = emptyList(),
+        val left: List<PathStop> = emptyList(),
         override val exam: ExamSoon? = null,
-    ) : GoalNextView
+        override val datedMock: PathStop? = null,
+    ) : GoalNextView {
+        override val rows: List<PathStop> = listOfNotNull(datedMock) + left
+    }
 }
 
 /** Null for a status this app doesn't know. */
@@ -178,14 +190,16 @@ fun GoalNext.toView(): GoalNextView? =
                 value.writing,
                 value.exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) },
                 value.stage?.toView(),
+                value.datedMock?.toPathStop(),
             )
         }
 
         is GoalNext.GoalNextFinishedValue -> {
             GoalNextView.Finished(
                 offer = value.offer?.toNextLevel(),
-                rows = (listOfNotNull(value.returning) + value.fights).mapNotNull { it.toPathStop() },
+                left = (listOfNotNull(value.returning) + value.fights).mapNotNull { it.toPathStop() },
                 exam = value.exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) },
+                datedMock = value.datedMock?.toPathStop(),
             )
         }
 
@@ -210,6 +224,7 @@ private fun GoalNextStudy.toView(): GoalNextView.Study =
         following = following?.let { FollowingBlock(it.title, it.lessons.toInt()) },
         exam = exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) },
         stage = stage?.toView(),
+        datedMock = datedMock?.toPathStop(),
     )
 
 fun GoalStopKind.toStopKind(): StopKind? =

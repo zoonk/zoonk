@@ -107,7 +107,7 @@ private fun isOpen(
     blockId: UUID,
     app: AppContainer,
 ): Boolean {
-    val next = goalNext(goalId, app).value as? GoalNextView.Study
+    val next = goalNext(goalId, app).value
     return next?.rows?.any { it.blockId == blockId && it.status == StopStatus.Active && it.kind in QUESTION_KINDS } == true
 }
 
@@ -158,7 +158,7 @@ private fun SessionStory(
         onClose = navigator::closeTask,
         navigate = navigator::open,
         goalId = goalId,
-        ending = if ((goal as? GoalNextView.Study)?.next != null) next else null,
+        ending = if (goal?.next != null) next else null,
         onDone = { navigator.leaveTaskFor(AppRoute.Today) },
     )
 }
@@ -192,9 +192,9 @@ private fun NextStop(
 
     when {
         read is LoadState.Loaded -> {
-            val next = read.value as? GoalNextView.Study
-            val named = next?.rows?.firstOrNull { it.key == route.stopKey && it.canStart }
-            val stop = named ?: next?.next
+            val next = read.value
+            val named = next.rows.firstOrNull { it.key == route.stopKey && it.canStart }
+            val stop = named ?: next.next
             // Only the block we opened on can predate Search. A skip's answer already says what follows.
             val source = if (day == null) app.goalStops.next[goalId] else app.today.today
             val opening = rememberSaveable(route, source) { source.revision }
@@ -206,7 +206,7 @@ private fun NextStop(
                     else -> return SessionLoading(navigator)
                 }
             }
-            if (next == null || stop == null) return ToToday(navigator)
+            if (stop == null) return ToToday(navigator)
             val here = stop.key == route.stopKey
             UpNextScreen(
                 ShownStop(

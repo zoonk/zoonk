@@ -19,7 +19,7 @@ data class StoryNext(
     val held: Limit.Reached? = null,
 ) {
     /** Up next ends the story only for a stop with nothing to wait for; one still being written waits on its own screen. */
-    val ready: GoalNextView.Study? get() = (next as? GoalNextView.Study)?.takeIf { goalId != null && it.next?.writing == false }
+    val ready: GoalNextView? get() = next?.takeIf { goalId != null && it.next?.writing == false }
 
     /** Where the last Continue leads when Up next doesn't end the story. */
     val route: AppRoute get() = afterTask(goalId, next)

@@ -180,7 +180,7 @@ private object GoalPathBodies : Converter.Factory() {
             val text = source.readUtf8()
             if (type == GoalNext::class.java && text.namesRun()) {
                 return@Converter GoalNext.GoalNextPreparingValue(
-                    GoalNextPreparing(stage = null, status = GoalNextPreparing.Status.PREPARING, writing = true),
+                    GoalNextPreparing(datedMock = null, stage = null, status = GoalNextPreparing.Status.PREPARING, writing = true),
                 )
             }
             if (type == GoalStopStart::class.java && text.namesRun()) throw StopWritingAnswer(ApiJson.decodeFromString(text))
