@@ -106,11 +106,22 @@ struct WritingAnswerScreen: View {
       rewriting.run {
         await store.rewrite(answer, blockId: blockId)
       } then: { start in
-        guard case .ready = start else { return }
+        switch start {
+        case .ready:
+          // In this answer's place, as web's page gives way to the question's.
+          router.dismissTask()
+          router.open(.essay(blockId: blockId, start: start))
+        case .unavailable:
+          // Another device rewrote it and had it graded since: that newer answer opens instead.
+          guard let newer = store.essay(blockId: blockId).freshValue?.drafts.first,
+            newer.attemptId != answer.attemptId
+          else { return }
 
-        // In this answer's place, as web's page gives way to the question's.
-        router.dismissTask()
-        router.open(.essay(blockId: blockId, start: start))
+          router.dismissTask()
+          router.open(.writingAnswer(attemptId: newer.attemptId))
+        default:
+          return
+        }
       }
     }
   }
@@ -125,7 +136,7 @@ struct WritingAnswerScreen: View {
     case .signUpRequired:
       .rewriteNeedsAccount
     case .limitReached, .ready, nil:
-      KeptWriting.edits(after: answer) == nil ? nil : .editsKeptForRewrite
+      KeptWriting.edits(after: answer)?.over == answer.attemptId ? .editsKeptForRewrite : nil
     }
   }
 }

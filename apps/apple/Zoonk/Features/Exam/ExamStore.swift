@@ -107,42 +107,40 @@ final class ExamStore {
   }
 
   /// A past answer's rewrite, with its text saved as the draft, or what this device typed after it
-  /// was graded. One already begun keeps its own: the save finds it and changes nothing. When
-  /// another device rewrote and graded the answer since, the rewrite starts from that newer one.
+  /// was graded. Edits kept from an earlier answer, and a rewrite already begun elsewhere, stay this
+  /// device's copy over what's saved, so the editor asks which to keep. Refused when another device
+  /// rewrote the answer and had it graded since: the block's read then holds that newer answer.
   func rewrite(
     _ answer: WritingAttempt, blockId: String, defaults: UserDefaults = .standard
   ) async -> WritingStart {
     let essay = essay(blockId: blockId)
-    var from = (attemptId: answer.attemptId, text: answer.text)
-    var started = await startWriting(blockId: blockId, previousAttemptId: from.attemptId)
+    let started = await startWriting(blockId: blockId, previousAttemptId: answer.attemptId)
 
     if case .done(.unavailable) = started {
       essay.invalidate()
       await essay.refresh()
-
-      if let newer = essay.freshValue?.drafts.first, newer.attemptId != from.attemptId {
-        from = (newer.attemptId, newer.text)
-        started = await startWriting(blockId: blockId, previousAttemptId: from.attemptId)
-      }
+      return .unavailable
     }
 
     guard case .done(let start) = started else { return .failed }
     guard case .ready(let admissionId) = start else { return start }
 
     let edits = KeptWriting.edits(after: answer, in: defaults)
+    let ofThis = edits?.over == answer.attemptId ? edits?.text : nil
     let saved = await saveWritingDraft(
       blockId: blockId,
-      draft: .init(admissionId: admissionId, revision: 0, text: edits ?? from.text))
+      draft: .init(admissionId: admissionId, revision: 0, text: ofThis ?? answer.text))
 
-    guard case .done(let outcome) = saved else { return .failed }
+    // Closed: the rewrite this joined was graded elsewhere before the save; nothing opens.
+    guard case .done(let outcome) = saved, outcome != .closed else { return .failed }
 
     if let edits {
-      switch outcome {
-      case .saved: KeptWriting.clear(blockId, in: defaults)
-      case .conflict:
+      if case .saved = outcome, ofThis != nil {
+        KeptWriting.clear(blockId, in: defaults)
+      } else {
         KeptWriting.keep(
-          .init(admissionId: admissionId, base: 0, text: edits), blockId: blockId, in: defaults)
-      case .closed: break
+          .init(admissionId: admissionId, base: 0, text: edits.text), blockId: blockId,
+          in: defaults)
       }
     }
 

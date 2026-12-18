@@ -47,9 +47,9 @@ final class EssayWriter {
   private(set) var conflict: WritingDraft?
   /// The last save didn't get through; the text is kept on this device and goes again.
   private(set) var saveFailed = false
-  /// What was typed after this answer went for grading the first time: a lost answer's grade comes
-  /// back for that first text, so these edits wait for the rewrite.
-  private(set) var editsAfterGrading: String?
+  /// What was typed after an answer of the block went for grading the first time: a lost answer's
+  /// grade comes back for that first text, so these edits wait for the block's next rewrite.
+  private(set) var editsAfterGrading: KeptWriting.Edits?
 
   @ObservationIgnored private var admissionId: String?
   @ObservationIgnored private var revision: Int
@@ -85,7 +85,7 @@ final class EssayWriter {
     let kept = KeptWriting.read(view.blockId, in: defaults)
     switch KeptWriting.recover(
       kept, saved: view.draft, admissionId: admissionId,
-      graded: view.drafts.first?.text)
+      latest: view.drafts.first.map { ($0.attemptId, $0.text) })
     {
     case .saved:
       break
@@ -98,7 +98,7 @@ final class EssayWriter {
       editsAfterGrading = kept
     }
 
-    keptByEditor = kept?.admissionId == admissionId || admissionId == nil ? kept : nil
+    keptByEditor = KeptWriting.offered(kept, admissionId: admissionId)
     self.text = text
     // A cleared draft is still an answer being written.
     mode = view.draft != nil || view.drafts.isEmpty ? .question : .result
@@ -158,10 +158,11 @@ final class EssayWriter {
     return await next.value
   }
 
-  /// "Keep this one": what's typed here goes over the other device's draft.
+  /// "Keep this one": what's typed here goes over the other device's draft. At revision 0 the other
+  /// version was never saved (a rewrite offering edits kept here), so whichever is picked saves next.
   func keepThisOne() async {
     guard let other = conflict else { return }
-    acknowledge(other)
+    if other.revision > 0 { acknowledge(other) }
     conflict = nil
     await flush()
   }
@@ -170,6 +171,12 @@ final class EssayWriter {
   func useTheOther() {
     guard let other = conflict else { return }
     conflict = nil
+
+    guard other.revision > 0 else {
+      write(other.text)
+      return
+    }
+
     text = other.text
     acknowledge(other)
   }
@@ -343,10 +350,10 @@ final class EssayWriter {
       await essay.refresh()
 
       if answer.text != text {
-        editsAfterGrading = text
+        editsAfterGrading = .init(text: text, over: answer.attemptId)
         replaceKept(
           .init(
-            admissionId: admissionId, base: revision, text: text, afterGrading: true,
+            admissionId: admissionId, base: revision, text: text, graded: answer.attemptId,
             version: UUID()))
       } else {
         replaceKept(nil)
@@ -374,7 +381,9 @@ final class EssayWriter {
   }
 
   /// A tap on "Rewrite" is a start, admitted here; past the day's extra grades it's refused before
-  /// a word is written. It starts from what was typed after grading, when there is any.
+  /// a word is written. It starts from what was typed after grading, when there is any; over an
+  /// answer other than this one, the learner picks which of the two to rewrite. When another device
+  /// rewrote this answer and had it graded since, nothing starts: that newer answer shows instead.
   func rewrite() async {
     guard !isRewriting else { return }
 
@@ -386,14 +395,8 @@ final class EssayWriter {
       return
     }
 
-    await rewrite(from: latest, moved: false)
-  }
-
-  /// From the answer shown, or, when another device rewrote and graded it since, from that newer
-  /// answer: what was typed here goes with it either way.
-  private func rewrite(from latest: WritingAnswer, moved: Bool) async {
     switch await store.startWriting(blockId: blockId, previousAttemptId: latest.attemptId) {
-    case .done(.unavailable) where !moved:
+    case .done(.unavailable):
       essay.invalidate()
       await essay.refresh()
 
@@ -402,7 +405,6 @@ final class EssayWriter {
         return
       }
 
-      await rewrite(from: newer, moved: true)
       answers = [newer] + answers.filter { $0.attemptId != newer.attemptId }
     case .done(.ready(let id)):
       admissionId = id
@@ -413,9 +415,14 @@ final class EssayWriter {
       conflict = nil
       writingTime = .zero
       writingSince = nil
-      let start = editsAfterGrading ?? latest.text
+      let edits = editsAfterGrading
       editsAfterGrading = nil
-      write(start)
+      write(edits?.text ?? latest.text)
+
+      if let edits, edits.over != latest.attemptId {
+        conflict = WritingDraft(admissionId: id, revision: 0, text: latest.text)
+      }
+
       mode = .write
     case .done(.limitReached):
       mode = .refused
@@ -438,9 +445,16 @@ enum KeptWriting {
     var text: String
     /// A save sent over `base` without an answer: it may have landed.
     var sending: String?
-    /// Typed after the admission's answer was graded: for the rewrite, never its draft.
-    var afterGrading: Bool?
+    /// The answer these are edits of, typed after it was graded: for the block's next rewrite.
+    var graded: String?
     var version: UUID?
+  }
+
+  /// Edits kept for the block's next rewrite, typed over the answer `over`, which another device may
+  /// have rewritten since.
+  struct Edits: Equatable {
+    var text: String
+    var over: String
   }
 
   enum Recovery: Equatable {
@@ -451,15 +465,14 @@ enum KeptWriting {
     /// This device's edit and a different draft saved elsewhere since: the learner picks.
     case conflict(String)
     /// Edits typed after the answer was graded: the rewrite starts from them.
-    case afterGrading(String)
+    case afterGrading(Edits)
   }
 
-  static func edits(after answer: WritingAttempt, in defaults: UserDefaults = .standard) -> String?
-  {
+  static func edits(after answer: WritingAttempt, in defaults: UserDefaults = .standard) -> Edits? {
     guard
       case .afterGrading(let edits) = recover(
         answer.blockId.flatMap { read($0, in: defaults) }, saved: nil,
-        admissionId: answer.admissionId, graded: answer.text)
+        admissionId: answer.admissionId, latest: (answer.attemptId, answer.text))
     else { return nil }
 
     return edits
@@ -481,25 +494,35 @@ enum KeptWriting {
     defaults.removeObject(forKey: key(blockId))
   }
 
-  /// An edit belongs to the admission it was typed under: one from another (a rewrite since, or
-  /// another device's start) is never offered. Within it, the edit wins over the revision it was
-  /// typed on; a newer one saved elsewhere is the learner's call. `graded` is the latest graded
-  /// answer's text, for a block with no draft left.
-  static func recover(_ kept: Kept?, saved: WritingDraft?, admissionId: String?, graded: String?)
-    -> Recovery
-  {
-    guard let kept else { return .saved }
+  /// This device's copy for the admission written under now: typed under it, or edits kept after
+  /// one of the block's answers was graded, which nothing saved under it has seen yet. Never a copy
+  /// typed under another admission (a rewrite since, or another device's start).
+  static func offered(_ kept: Kept?, admissionId: String?) -> Kept? {
+    guard let kept else { return nil }
+    if kept.admissionId == admissionId || admissionId == nil { return kept }
+    guard kept.graded != nil else { return nil }
 
-    // The answer was graded since: what differs from it waits for the rewrite.
-    if saved == nil, let graded {
+    var offered = kept
+    offered.admissionId = admissionId
+    offered.base = 0
+    offered.sending = nil
+    return offered
+  }
+
+  /// Within its admission, the edit wins over the revision it was typed on; a newer one saved
+  /// elsewhere is the learner's call. `latest` is the block's newest graded answer, for a block with
+  /// no draft left.
+  static func recover(
+    _ kept: Kept?, saved: WritingDraft?, admissionId: String?,
+    latest: (attemptId: String, text: String)?
+  ) -> Recovery {
+    guard let kept = offered(kept, admissionId: admissionId) else { return .saved }
+
+    // An answer was graded since: what differs from the newest one waits for the rewrite.
+    if saved == nil, let latest {
       let isBlank = kept.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-      return !isBlank && kept.text != graded
-        && (kept.admissionId == admissionId || admissionId == nil)
-        ? .afterGrading(kept.text) : .saved
-    }
-
-    guard kept.afterGrading != true, kept.admissionId == admissionId || admissionId == nil else {
-      return .saved
+      return !isBlank && kept.text != latest.text
+        ? .afterGrading(.init(text: kept.text, over: kept.graded ?? latest.attemptId)) : .saved
     }
 
     guard let saved, saved.revision > kept.base else { return .kept(kept.text) }

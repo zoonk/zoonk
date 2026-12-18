@@ -320,7 +320,7 @@ final class WritingDraftTests: XCTestCase {
   func testAnEditBelongsToItsAdmissionAndWinsOnlyOverTheRevisionItWasTypedOn() {
     let saved = WritingDraft(admissionId: "a1", revision: 2, text: "Saved elsewhere.")
     let recover = { (kept: KeptWriting.Kept?) in
-      KeptWriting.recover(kept, saved: saved, admissionId: "a1", graded: nil)
+      KeptWriting.recover(kept, saved: saved, admissionId: "a1", latest: nil)
     }
 
     XCTAssertEqual(
@@ -339,7 +339,7 @@ final class WritingDraftTests: XCTestCase {
     XCTAssertEqual(
       KeptWriting.recover(
         .init(admissionId: "a1", base: 3, text: ""),
-        saved: .init(admissionId: "a1", revision: 3, text: "old"), admissionId: "a1", graded: nil),
+        saved: .init(admissionId: "a1", revision: 3, text: "old"), admissionId: "a1", latest: nil),
       .kept(""))
   }
 
@@ -350,7 +350,7 @@ final class WritingDraftTests: XCTestCase {
     XCTAssertEqual(
       KeptWriting.recover(
         kept, saved: .init(admissionId: "a1", revision: 1, text: "first"), admissionId: "a1",
-        graded: nil),
+        latest: nil),
       .kept("second"))
   }
 
@@ -358,13 +358,28 @@ final class WritingDraftTests: XCTestCase {
     let kept = KeptWriting.Kept(admissionId: "a1", base: 2, text: "Edited after.")
 
     XCTAssertEqual(
-      KeptWriting.recover(kept, saved: nil, admissionId: nil, graded: "Graded."),
-      .afterGrading("Edited after."))
+      KeptWriting.recover(kept, saved: nil, admissionId: nil, latest: ("g", "Graded.")),
+      .afterGrading(.init(text: "Edited after.", over: "g")))
     XCTAssertEqual(
       KeptWriting.recover(
         .init(admissionId: "a1", base: 2, text: "Graded."), saved: nil, admissionId: nil,
-        graded: "Graded."),
+        latest: ("g", "Graded.")),
       .saved)
+  }
+
+  func testEditsKeptAfterGradingWaitForTheBlocksNextRewriteWhateverItsAdmission() {
+    let kept = KeptWriting.Kept(
+      admissionId: "a1", base: 2, text: "Edited after A.", graded: "attempt-a")
+
+    XCTAssertEqual(
+      KeptWriting.recover(kept, saved: nil, admissionId: "a2", latest: ("attempt-b", "B.")),
+      .afterGrading(.init(text: "Edited after A.", over: "attempt-a")),
+      "Another device's graded rewrite since doesn't make them unreachable")
+    XCTAssertEqual(
+      KeptWriting.recover(
+        kept, saved: .init(admissionId: "a3", revision: 2, text: "Begun elsewhere."),
+        admissionId: "a3", latest: ("attempt-b", "B.")),
+      .conflict("Edited after A."), "Over a rewrite begun elsewhere, the learner picks")
   }
 
   func testAFirstDraftKeptHereNeverGoesOverARewriteStartedElsewhere() async {
@@ -525,7 +540,7 @@ final class WritingDraftTests: XCTestCase {
     await writer.send()
 
     XCTAssertEqual(writer.latest?.text, "A", "The grade is the first text's")
-    XCTAssertEqual(writer.editsAfterGrading, "A, improved")
+    XCTAssertEqual(writer.editsAfterGrading?.text, "A, improved")
     XCTAssertEqual(KeptWriting.read(blockId, in: defaults)?.text, "A, improved")
 
     await writer.rewrite()
@@ -557,14 +572,14 @@ final class WritingDraftTests: XCTestCase {
     XCTAssertEqual(reopened.status, .idle)
     XCTAssertEqual(reopened.mode, .result)
     XCTAssertEqual(reopened.latest?.text, "A")
-    XCTAssertEqual(reopened.editsAfterGrading, "A, improved")
+    XCTAssertEqual(reopened.editsAfterGrading?.text, "A, improved")
     XCTAssertEqual(KeptWriting.read(blockId, in: defaults)?.text, "A, improved")
 
     await reopened.rewrite()
     XCTAssertEqual(reopened.text, "A, improved")
   }
 
-  func testARetryAfterAnotherDeviceGradedItsRewriteShowsThisAnswerAndRewritesFromTheNewerOne()
+  func testARewriteRefusedForAnAnswerGradedElsewhereShowsTheNewerOneAndKeepsTheEditsForItsRewrite()
     async
   {
     let server = WritingServer(draft: .init(revision: 1, text: "Started."), losesFirstGrade: true)
@@ -581,15 +596,39 @@ final class WritingDraftTests: XCTestCase {
     XCTAssertEqual(writer.mode, .result)
     XCTAssertEqual(writer.latest?.attemptId, WritingServer.firstAttempt)
     XCTAssertEqual(writer.latest?.text, "A")
-    XCTAssertEqual(writer.editsAfterGrading, "A, improved")
+    XCTAssertEqual(writer.editsAfterGrading?.text, "A, improved")
 
     await writer.rewrite()
 
-    let starts = await server.starts
-    XCTAssertEqual(starts, [WritingServer.firstAttempt, WritingServer.otherAttempt])
-    XCTAssertEqual(writer.mode, .write)
-    XCTAssertEqual(writer.text, "A, improved", "The edits go into the newer answer's rewrite")
+    var starts = await server.starts
+    XCTAssertEqual(starts, [WritingServer.firstAttempt], "Nothing starts without a press")
+    XCTAssertEqual(writer.mode, .result)
     XCTAssertEqual(writer.answers.map(\.text), ["B, written elsewhere", "A"])
+    XCTAssertEqual(writer.editsAfterGrading?.text, "A, improved")
+
+    // Leaving and coming back, the newer answer's rewrite offers the edits beside its own text.
+    let store = Self.store(server)
+    let essay = store.essay(blockId: blockId)
+    await essay.refresh()
+    let reopened = EssayWriter(
+      store: store, view: essay.value!, admissionId: nil, defaults: defaults)
+
+    XCTAssertEqual(reopened.latest?.text, "B, written elsewhere")
+    XCTAssertEqual(
+      reopened.editsAfterGrading, .init(text: "A, improved", over: WritingServer.firstAttempt))
+
+    await reopened.rewrite()
+
+    starts = await server.starts
+    XCTAssertEqual(starts, [WritingServer.firstAttempt, WritingServer.otherAttempt])
+    XCTAssertEqual(reopened.mode, .write)
+    XCTAssertEqual(reopened.text, "A, improved")
+    XCTAssertEqual(reopened.conflict?.text, "B, written elsewhere")
+
+    await reopened.keepThisOne()
+
+    let stored = await server.draft
+    XCTAssertEqual(stored.text, "A, improved")
   }
 
   func testARetryWhileAnotherDeviceWritesItsRewriteJoinsItAndAsksBeforeReplacingItsDraft() async {
@@ -624,14 +663,14 @@ final class WritingDraftTests: XCTestCase {
     await first.send()
     first.write("A, improved")
     await first.send()
-    XCTAssertEqual(first.editsAfterGrading, "A, improved")
+    XCTAssertEqual(first.editsAfterGrading?.text, "A, improved")
 
     // The editor disappears on results and can flush again as the app goes inactive.
     let savesBeforeLeaving = await server.saves.count
     await first.flush()
     let savesAfterLeaving = await server.saves.count
     XCTAssertEqual(savesAfterLeaving, savesBeforeLeaving)
-    XCTAssertEqual(KeptWriting.read(blockId, in: defaults)?.afterGrading, true)
+    XCTAssertEqual(KeptWriting.read(blockId, in: defaults)?.graded, WritingServer.firstAttempt)
 
     // The app is killed: the next launch reads the block again and has only this device's copy.
     let store = Self.store(server)
@@ -642,7 +681,7 @@ final class WritingDraftTests: XCTestCase {
 
     XCTAssertEqual(reopened.mode, .result)
     XCTAssertEqual(reopened.latest?.text, "A")
-    XCTAssertEqual(reopened.editsAfterGrading, "A, improved")
+    XCTAssertEqual(reopened.editsAfterGrading?.text, "A, improved")
 
     await reopened.rewrite()
     XCTAssertEqual(reopened.text, "A, improved", "Rewrite starts from the changed answer")
@@ -962,7 +1001,7 @@ private actor WritingServer: ClientTransport {
       starts.append(previous)
 
       switch (elsewhere, previous) {
-      // Its rewrite was graded elsewhere: a rewrite starts from that newer answer.
+      // Its rewrite was graded elsewhere: only that newer answer can be rewritten.
       case (.graded, Self.firstAttempt):
         return (
           HTTPResponse(status: .conflict, headerFields: [.contentType: "application/json"]),

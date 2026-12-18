@@ -487,7 +487,8 @@ private struct EssayContent: View {
     guard finishFailures > 0 || writer.failures > 0, !finishing.isRunning else {
       if writer.needsAccount { return .rewriteNeedsAccount }
 
-      return hasUnsentEdits ? .editsKeptForRewrite : nil
+      return hasUnsentEdits && writer.editsAfterGrading?.over == writer.latest?.attemptId
+        ? .editsKeptForRewrite : nil
     }
 
     return BarNote(
