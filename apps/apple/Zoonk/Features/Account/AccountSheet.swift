@@ -718,7 +718,7 @@ private struct AccountSectionLink<Label: View>: View {
       .currentRow(isShown)
       .accessibilityAddTraits(isShown ? .isSelected : [])
     } else {
-      NavigationLink(value: destination) {
+      RowLink(value: destination) {
         label
       }
     }

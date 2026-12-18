@@ -151,13 +151,13 @@ struct SearchScreen: View {
     if let results = catalogResults {
       Section {
         ForEach(results.courses) { course in
-          NavigationLink(value: CourseDestination.course(CourseReference(course))) {
+          RowLink(value: CourseDestination.course(CourseReference(course))) {
             Label(course.title, systemImage: "book.closed")
           }
         }
 
         ForEach(results.chapters) { chapter in
-          NavigationLink(value: CourseDestination.chapter(ChapterReference(chapter))) {
+          RowLink(value: CourseDestination.chapter(ChapterReference(chapter))) {
             Label {
               VStack(alignment: .leading, spacing: 4) {
                 Text(chapter.title)
