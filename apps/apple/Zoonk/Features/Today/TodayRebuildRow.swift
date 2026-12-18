@@ -20,8 +20,7 @@ struct TodayRebuildRow: View {
   var body: some View {
     if let words = rebuild.words {
       // The way on sits under the words, as Plan's notice has it, so a narrow column never squeezes
-      // them. It's a line of its own: beside three lines the mark sits on the title's, beside two on
-      // the row's center.
+      // them, and the mark then stays on the title's line.
       HStack(alignment: rebuild.isStopped ? .firstTextBaseline : .center, spacing: 12) {
         Group {
           if rebuild.isStopped {
@@ -41,10 +40,12 @@ struct TodayRebuildRow: View {
             .typeStyle(.rowTitle)
             .foregroundStyle(Color(.foreground))
 
-          Text(words.body)
-            .layoutPart(.note)
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
+          if let body = words.body {
+            Text(body)
+              .layoutPart(.note)
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
+          }
 
           if rebuild.isStopped {
             StoppedRebuildAction(

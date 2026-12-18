@@ -30473,64 +30473,6 @@
         }
       }
     },
-    "Your new plan couldn’t be made today" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein neuer Plan konnte heute nicht erstellt werden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoy no se pudo crear tu nuevo plan"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton nouveau plan n’a pas pu être créé aujourd’hui"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oggi non è stato possibile creare il tuo nuovo piano"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日は新しい学習計画を作成できませんでした"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오늘은 새 계획을 만들 수 없어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało się dziś przygotować nowego planu"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não deu para criar seu novo plano hoje"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeni planın bugün oluşturulamadı"
-          }
-        }
-      }
-    },
     "Your new plan is ready." : {
       "localizations" : {
         "de" : {
@@ -31999,7 +31941,8 @@
           }
         }
       }
-    }
+    },
+    "You’ve reached your limit." : {}
   },
   "version" : "1.0"
 }

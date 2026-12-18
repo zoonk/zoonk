@@ -16,7 +16,7 @@ enum GoalRebuild: String, Codable, Sendable {
 /// Today alike.
 struct RebuildWords {
   let title: LocalizedStringResource
-  let body: LocalizedStringResource
+  var body: LocalizedStringResource?
 }
 
 extension GoalRebuild {
@@ -30,9 +30,7 @@ extension GoalRebuild {
 
   /// Nil while there's nothing to say.
   var words: RebuildWords? {
-    let asWas = LocalizedStringResource("Your plan is as it was.", table: "Plan")
-
-    return switch self {
+    switch self {
     case .none:
       nil
     case .preparing:
@@ -42,15 +40,14 @@ extension GoalRebuild {
     case .failed:
       RebuildWords(
         title: LocalizedStringResource("Your new plan couldn’t be made", table: "Plan"),
-        body: asWas)
+        body: LocalizedStringResource("Your plan is as it was.", table: "Plan"))
     case .limitReached:
       RebuildWords(
-        title: LocalizedStringResource("Your new plan couldn’t be made today", table: "Plan"),
-        body: asWas)
+        title: LocalizedStringResource("Your new plan couldn’t be made", table: "Plan"),
+        body: LocalizedStringResource("You’ve reached your limit.", table: "Plan"))
     case .signUpRequired:
       RebuildWords(
-        title: LocalizedStringResource("Your new plan needs a free account", table: "Plan"),
-        body: asWas)
+        title: LocalizedStringResource("Your new plan needs a free account", table: "Plan"))
     }
   }
 }
@@ -93,7 +90,7 @@ struct StoppedRebuildAction: View {
   }
 }
 
-/// Main's notice above the roadmap while the goal's new lessons are written: the old plan stays
+/// Main's notice under the Plan's title while the goal's new lessons are written: the old plan stays
 /// usable meanwhile, and a rebuild that stopped keeps it.
 struct PlanRebuildNotice: View {
   @Environment(LearnerSummaryStore.self) private var learner
@@ -131,9 +128,11 @@ struct PlanRebuildNotice: View {
               .typeStyle(.rowTitle)
               .foregroundStyle(Color(.foreground))
 
-            Text(words.body)
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
+            if let body = words.body {
+              Text(body)
+                .typeStyle(.note)
+                .foregroundStyle(.mutedForeground)
+            }
 
             if rebuild.isStopped {
               StoppedRebuildAction(

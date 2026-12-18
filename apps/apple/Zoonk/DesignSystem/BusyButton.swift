@@ -88,6 +88,7 @@ enum ActionIcon: String {
   /// Commits what the learner entered or picked: check, confirm, save, apply.
   case check = "checkmark"
   case create = "plus"
+  case createAccount = "person.badge.plus"
   case dismiss = "xmark"
   case download = "square.and.arrow.down"
   case explain = "lightbulb"

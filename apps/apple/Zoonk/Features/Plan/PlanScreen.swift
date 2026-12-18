@@ -239,7 +239,6 @@ private struct PlanContent: View {
     return GeometryReader { proxy in
       if PaneSpace(proxy).pages(primaryShare: 0.5, stacked: isStacked) != nil {
         ZoonkList {
-          rebuildNotice
           // Main's wide page: the plan in the column, and beside it the aside with the numbers,
           // the suggestion, the plan's settings and the other places.
           BlockGridSection(asideWidth: 300) {
@@ -251,6 +250,8 @@ private struct PlanContent: View {
                 EmptyView()
               }
 
+              rebuildNotice
+              planChanges
               structureSections(context: context, structure: structure)
             }
 
@@ -263,7 +264,6 @@ private struct PlanContent: View {
               } header: {
                 EmptyView()
               }
-              planChanges
               PlanSuggestionSection(context: context, answer: $slotAnswer, isInline: true)
               PlanMoreSection(goal: goal, testRow: PlanTestRow(goalId: goal.id, plan: plan))
             }
@@ -273,9 +273,17 @@ private struct PlanContent: View {
         .paneSplit(true)
       } else {
         ZoonkList {
-          header(context)
+          Section {
+            planTitle(context)
+              .listRowSeparator(.hidden)
+          }
+          .sectionSpacing(0)
           rebuildNotice
           planChanges
+          Section {
+            PlanSummary(context: context)
+              .listRowSeparator(.hidden)
+          }
           PlanSuggestionSection(context: context, answer: $slotAnswer)
           Section {
             PlanPausedRow(context: context)
@@ -396,15 +404,6 @@ private struct PlanContent: View {
       supporting: product.map { Text($0.release.label()) }
     ) {
       PlanHeaderActions(context: context)
-    }
-  }
-
-  private func header(_ context: PlanContext) -> some View {
-    Section {
-      planTitle(context)
-        .listRowSeparator(.hidden)
-      PlanSummary(context: context)
-        .listRowSeparator(.hidden)
     }
   }
 
