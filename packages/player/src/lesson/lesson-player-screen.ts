@@ -1,3 +1,4 @@
+import { isSituationStep } from "@zoonk/core/lesson-player/lesson-run";
 import { checksEachPair } from "@zoonk/learn/_components/match-board-state";
 import { type QuestionAction } from "@zoonk/learn/_components/question-actions";
 import { type TaskSegment } from "@zoonk/learn/_components/task-header";
@@ -116,6 +117,10 @@ function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): L
 
   if (step.kind === "challenge") {
     return getChallengeAction(state, step);
+  }
+
+  if (step.kind === "hook" && isSituationStep(step)) {
+    return { action: "check", busy: false, disabled: !state.answers[step.id], label: "seeResult" };
   }
 
   if (step.kind === "hook") {

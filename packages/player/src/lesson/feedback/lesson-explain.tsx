@@ -1,5 +1,6 @@
 "use client";
 
+import { isSituationStep } from "@zoonk/core/lesson-player/lesson-run";
 import { DiffLines } from "@zoonk/learn/_components/diff-lines";
 import { FeedbackLine } from "@zoonk/learn/_components/feedback-line";
 import { getVerdictReason } from "@zoonk/learn/_utils/verdict-reason";
@@ -112,7 +113,7 @@ export function useExplains({
   const { adapters, lesson } = useLessonPlayerConfig();
   const hasRecap = useHasRecap();
 
-  if (!shown || shown.fixing || shown.result.disputed) {
+  if (!shown || shown.fixing || shown.result.disputed || isSituationStep(shown.step)) {
     return false;
   }
 
