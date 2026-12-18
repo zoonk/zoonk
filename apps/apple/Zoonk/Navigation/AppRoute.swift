@@ -30,11 +30,12 @@ enum AppRoute: Hashable, Identifiable {
   case world(worldId: String)
   /// `fromCatalog`: started from a public catalog page (its Library page, or "Try a lesson" on a
   /// course or chapter), where main asks its first question. `stop`: a set's stop the lesson opens,
-  /// started with its run, so the lesson opens before its block exists.
+  /// started with its run, so the lesson opens before its block exists. `replay`: a world's kept
+  /// decision, whose lesson opens on the screen where that decision is made.
   case lesson(
     lessonId: String, sessionId: String? = nil, fromCatalog: Bool = false,
     activated: Bool = false, blockId: String? = nil, stop: StopPlace? = nil,
-    firstAnswer: String? = nil)
+    firstAnswer: String? = nil, replay: String? = nil)
   case questionBlock(sessionId: String, blockId: String)
   case mistakePractice(MistakePracticeScope = .notebook)
   case pattern(patternId: String)

@@ -84,6 +84,7 @@ struct LessonPlayerScreen: View {
   var blockId: String?
   var stop: StopPlace?
   var firstAnswer: String?
+  var replay: String?
   var host: LessonHost?
   var ending: LessonEndSlot?
   @Environment(AppRouter.self) private var router
@@ -105,7 +106,7 @@ struct LessonPlayerScreen: View {
 
     return LessonPlayerStore(
       lessonId: lessonId, studySessionId: sessionId, fromCatalog: fromCatalog,
-      firstAnswer: firstAnswer, activated: activated,
+      firstAnswer: firstAnswer, replay: replay, activated: activated,
       api: player.api, cache: player.cache, preferences: player.preferences,
       saveSounds: player.saveSounds, saveReadingScript: player.saveReadingScript,
       lessonResource: player.lesson(id: lessonId, hostedAs: host),

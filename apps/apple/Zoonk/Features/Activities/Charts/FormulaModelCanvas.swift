@@ -36,23 +36,42 @@ struct FormulaModelCanvas: View {
     return fields.outputs.first { $0.id == id } ?? fields.outputs.first
   }
 
+  /// On a situation's decision made through the model, the slider its options set.
+  private var decided: String? {
+    context.check.flatMap { fields.decidedSlider(check: $0, situated: context.situation != nil) }
+  }
+
+  /// On a decision made through the model, the drawing shows the picked option's value.
+  private var shownSliders: [String: Double] {
+    guard let decided, case .choice(_, let options, _, _) = context.check,
+      let picked = options.first(where: { $0.id == context.answer?.optionId })?.value
+    else {
+      return sliders
+    }
+
+    return sliders.merging([decided: picked]) { $1 }
+  }
+
   var body: some View {
     if let axis = fields.axis, let charted {
       let view = FormulaModelView(
-        fields: fields, axis: axis, charted: charted, sliders: sliders, events: events)
+        fields: fields, axis: axis, charted: charted, sliders: shownSliders, events: events)
       board(view)
     }
   }
 
   private func board(_ view: FormulaModelView) -> some View {
     let readouts = view.readouts()
+    // A decision made through the model shows only its drawing or chart: its options are the
+    // control.
+    let isDecided = decided != nil
 
     return ChartsCanvas {
       if let title = fields.title {
         ChartsCaption(title)
       }
 
-      if let modelEvents = fields.events, !modelEvents.isEmpty {
+      if !isDecided, let modelEvents = fields.events, !modelEvents.isEmpty {
         FlowLayout {
           ForEach(modelEvents, id: \.name) { event in
             Toggle(
@@ -75,23 +94,26 @@ struct FormulaModelCanvas: View {
       }
 
       // A drawing of the one slider's own value says nothing a readout would add.
-      if fields.shapes == nil || fields.outputs.count > 1 || view.charted.formula != view.axis.name
+      if !isDecided,
+        fields.shapes == nil || fields.outputs.count > 1 || view.charted.formula != view.axis.name
       {
         readoutGrid(readouts)
       }
 
       if let shapes = fields.shapes {
-        FormulaModelDrawing(shapes: shapes, values: sliders.merging(events) { $1 })
+        FormulaModelDrawing(shapes: shapes, values: shownSliders.merging(events) { $1 })
       } else {
         chartArea(view)
       }
 
-      ForEach(fields.variables, id: \.name) { variable in
-        slider(variable, view: view)
+      if !isDecided {
+        ForEach(fields.variables, id: \.name) { variable in
+          slider(variable, view: view)
+        }
       }
     }
     .accessibilityElement(children: .contain)
-    .accessibilityLabel(Text(verbatim: description(view, readouts: readouts)))
+    .accessibilityLabel(Text(verbatim: description(view, readouts: isDecided ? [] : readouts)))
   }
 
   @ViewBuilder
@@ -374,7 +396,7 @@ struct FormulaModelCanvas: View {
           table: "ActivitiesCharts")
     ]
 
-    if let events = fields.events, !events.isEmpty {
+    if decided == nil, let events = fields.events, !events.isEmpty {
       parts.append(
         view.activeLabels.isEmpty
           ? String(
@@ -450,7 +472,10 @@ private struct FormulaModelDrawing: View {
   private func draw(
     _ item: ModelShapes.Drawn, in context: inout GraphicsContext, minLabelSize: Double
   ) {
-    let tone = color(item.tone)
+    let tone =
+      item.color.map {
+        Color(red: Double($0.red) / 255, green: Double($0.green) / 255, blue: Double($0.blue) / 255)
+      } ?? color(item.tone)
     var layer = context
     layer.opacity = item.opacity
     let fillOpacity = item.tone == .background ? 1 : 0.45

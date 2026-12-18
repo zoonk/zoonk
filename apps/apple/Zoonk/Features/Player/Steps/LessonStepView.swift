@@ -49,7 +49,7 @@ struct LessonStepView: View {
     case .hook(let content):
       HookStepView(
         step: step, content: content, context: context, part: part,
-        openingMap: store.lesson?.openingMap, replayedPick: replayedPick(content))
+        openingMap: store.lesson?.openingMap)
     case .explanation(let content):
       ExplanationStepView(
         step: step, content: content, part: part, forms: store.forms,
@@ -73,18 +73,6 @@ struct LessonStepView: View {
     }
   }
 
-  /// A way back reopens its decision with the move the learner made there marked.
-  private func replayedPick(_ content: HookContent) -> String? {
-    guard let position = content.situation?.replays,
-      let decision = state.steps.values.first(where: { $0.position == position }),
-      case .hookGuess(let optionId) = state.answers[decision.id]
-    else {
-      return nil
-    }
-
-    return optionId
-  }
-
   private var context: LessonStepContext {
     LessonStepContext(
       lessonId: state.lessonId,
@@ -93,6 +81,8 @@ struct LessonStepView: View {
       isLocked: state.phase != .playing,
       opensKeyboard: state.notice == nil,
       waitsForPicture: step.isRequiredPictureDrawing(openedAt: store.openedAt),
+      lastMoveId: state.lastMoveId(step),
+      moveOn: { store.continueLesson() },
       select: { store.select($0) },
       resolveSpoken: { store.resolveSpoken($0, stepId: step.id) },
       check: state.phase == .playing
@@ -149,6 +139,20 @@ struct LessonQuestionStepView: View {
   }
 }
 
+extension LessonOption {
+  /// The mark on the option a way back's learner picked last time, so they can try another.
+  static func lastMove(_ id: String, context: LessonStepContext) -> RichInline? {
+    guard id == context.lastMoveId else { return nil }
+
+    return LessonRichText.typeset(
+      String(
+        localized: "Last time", table: "Player",
+        comment:
+          "Small mark on one option when the lesson brings the learner back to a decision they already made: the option they picked that time, so they can try another."
+      ))
+  }
+}
+
 struct LessonStepContext {
   let lessonId: String
   let answer: LessonAnswer?
@@ -159,6 +163,10 @@ struct LessonStepContext {
   var opensKeyboard = true
   /// Picks wait while the numbered picture the question is about is still being drawn, as on main.
   let waitsForPicture: Bool
+  /// On a way back, the option the learner picked last time at the decision it reopens.
+  var lastMoveId: String? = nil
+  /// Moves on without an answer, as a rule's "Not now" does.
+  var moveOn: (@MainActor () -> Void)? = nil
   let select: @MainActor (LessonAnswer?) -> Void
   let resolveSpoken: @MainActor (SpokenAnswerVerdict) -> Void
   /// The main button's check, or nil while that button is disabled.
@@ -176,20 +184,18 @@ private struct HookStepView: View {
   let context: LessonStepContext
   let part: LessonStepPart
   let openingMap: LessonSummary?
-  let replayedPick: String?
   /// A map that comes while the scene is read shows from the next visit, so the scene doesn't move.
   @State private var showsOpeningMap: Bool
 
   init(
     step: LessonStep, content: HookContent, context: LessonStepContext, part: LessonStepPart,
-    openingMap: LessonSummary?, replayedPick: String?
+    openingMap: LessonSummary?
   ) {
     self.step = step
     self.content = content
     self.context = context
     self.part = part
     self.openingMap = openingMap
-    self.replayedPick = replayedPick
     _showsOpeningMap = State(initialValue: openingMap != nil)
   }
 
@@ -239,23 +245,19 @@ private struct HookStepView: View {
   @ViewBuilder
   private var turn: some View {
     if content.asksGuess, let options = content.options {
+      let situated = content.situation != nil
+
       LessonOptionList(
         options: options.map {
           LessonOption(
-            id: $0.id, text: $0.text,
-            detail: $0.id == replayedPick
-              ? LessonRichText.typeset(
-                String(
-                  localized: "Last time", table: "Player",
-                  comment:
-                    "Small mark on one option when the lesson brings the learner back to a decision they already made: the option they picked that time, so they can try another."
-                )) : nil,
+            id: $0.id, text: $0.text, detail: LessonOption.lastMove($0.id, context: context),
             isCorrect: $0.isCorrect)
         },
         selectedId: context.answer.flatMap { if case .hookGuess(let id) = $0 { id } else { nil } },
-        isChecked: context.result?.checked == true,
+        isChecked: context.result?.checked == true && !situated,
         pickedCorrect: context.result?.isCorrect,
-        isLocked: context.isLocked || context.waitsForPicture,
+        isLocked: context.isLocked || context.waitsForPicture
+          || (situated && context.result != nil),
         isGuess: true
       ) { context.select(.hookGuess(optionId: $0)) }
     } else if isPaneSplit {
@@ -350,11 +352,11 @@ struct ExplanationStepView: View {
   }
 
   private var shownForm: LessonFormContent? {
-    let selected = forms?.selected(step.id, applied: applied) ?? applied?.form
-    let ready =
-      forms?.ready(step.id, applied: applied)
-      ?? applied.map { [.drawing(form: $0.form, explore: $0.explore)] } ?? []
-    return ready.first { $0.form == selected }
+    guard let forms else {
+      return applied.map { .drawing(form: $0.form, explore: $0.explore) }
+    }
+
+    return forms.shown(step.id, applied: applied)?.content
   }
 }
 

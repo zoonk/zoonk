@@ -716,6 +716,13 @@ struct LessonActionBar: View {
 
     if let situation = PrimaryAction.situation(step, state: state) { return situation }
 
+    // The learner's own rule moves on once it's a sentence, prefilled or built; never checked.
+    if step.isSituationRule {
+      return PrimaryAction(
+        action: .continueLesson, title: Self.continueTitle,
+        isDisabled: (state.currentAnswer ?? step.prefilledRule) == nil)
+    }
+
     if step.isRead {
       if case .workedExample(let content) = step.content,
         (state.revealed[step.id] ?? 1) < content.steps.count
@@ -745,6 +752,10 @@ struct LessonActionBar: View {
   }
 
   private func checkTitle(_ step: LessonStep) -> LocalizedStringResource {
+    if step.kind == .hook, step.isSituation {
+      return LocalizedStringResource("See result", table: "Player")
+    }
+
     if step.kind == .hook {
       return LocalizedStringResource(
         "See answer", table: "Player")

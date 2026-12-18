@@ -253,6 +253,8 @@ struct LessonBarVerdict: View {
   var body: some View {
     if let dispute, dispute.isDisputed || shown.result?.isDisputed == true {
       SpokenDisputedVerdict(dispute: dispute)
+    } else if let outcome = shown.situationOutcome {
+      SituationOutcomeBar(outcome: outcome)
     } else {
       verdictBar
     }
@@ -317,6 +319,10 @@ struct LessonBarVerdict: View {
     _ shown: ShownVerdict, language: String?, listenAgain: Bool = false, answersOnCanvas: Bool,
     comesBack: Bool
   ) -> String {
+    if let outcome = shown.situationOutcome {
+      return outcome.spoken
+    }
+
     let answer = shown.barAnswer(answersOnCanvas: answersOnCanvas).map {
       VerdictBarAnswer.spoken($0.line.spoken, missing: $0.isMissing)
     }
@@ -359,7 +365,7 @@ extension ShownVerdict {
     language: String?, answersOnCanvas: Bool, boardMisses: Bool, hasRecap: Bool,
     canExplainAnswer: Bool
   ) -> Bool {
-    guard let result, !fixing else { return false }
+    guard let result, !fixing, !step.isSituation else { return false }
 
     let answer = barAnswer(answersOnCanvas: answersOnCanvas)
     let inlineSample = step.kind == .typedAnswer && result.isSampleAnswer
@@ -725,6 +731,11 @@ extension LessonVerdict {
         tone: .neutral, name: "sampleAnswer")
     }
 
+    // A situation's move is never right or wrong, as main's `guess` verdict for it.
+    if step.isSituation {
+      return .guess(isRight: false)
+    }
+
     if step.kind == .hook {
       return .guess(isRight: result.isCorrect)
     }
@@ -771,5 +782,71 @@ extension LessonStep {
   var isLanguageStep: Bool {
     if case .language = content { return true }
     return false
+  }
+}
+
+/// Main's `SituationOutcome`: a situation's move has no verdict. The band says what the move
+/// causes, and a quoted consequence shows the lesson's sentence with its source and what it decides.
+/// A picked option stays marked on the screen above, so only a move made with another control is
+/// named again here.
+struct SituationOutcome: Equatable {
+  let echo: String?
+  let text: String?
+  let quote: HookContent.Consequence.Quote?
+
+  @MainActor
+  var spoken: String {
+    [
+      echo.map { LessonRichText.spoken($0) }, text.map { LessonRichText.spoken($0) },
+      quote.map { SourcedQuote.spoken(text: $0.text, source: $0.source, limit: $0.limit) },
+    ]
+    .compactMap(\.self).joinedSentences()
+  }
+}
+
+extension ShownVerdict {
+  var situationOutcome: SituationOutcome? {
+    guard step.isSituation, let result, !fixing else { return nil }
+
+    let consequence: HookContent.Consequence? =
+      if case .hook(let hook) = step.content, case .hookGuess(let optionId) = answer {
+        hook.options?.first { $0.id == optionId }?.consequence
+      } else {
+        nil
+      }
+
+    let picked =
+      switch answer {
+      case .hookGuess: true
+      case .activity(let move): move.optionId != nil
+      default: false
+      }
+
+    return SituationOutcome(
+      echo: picked ? nil : result.answerText, text: consequence?.text ?? result.feedback,
+      quote: consequence?.quote)
+  }
+}
+
+private struct SituationOutcomeBar: View {
+  let outcome: SituationOutcome
+
+  var body: some View {
+    VerdictBar(tone: .neutral) {
+      if let echo = outcome.echo {
+        LessonRichText(echo)
+          .typeStyle(.verdictWord)
+          .foregroundStyle(VerdictTone.neutral.words)
+      }
+
+      if let text = outcome.text {
+        VerdictBarReason { LessonRichText(text) }
+      }
+
+      if let quote = outcome.quote {
+        SourcedQuote(text: quote.text, source: quote.source, limit: quote.limit)
+          .padding(.top, 12)
+      }
+    }
   }
 }

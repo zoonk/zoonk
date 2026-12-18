@@ -560,6 +560,16 @@ public struct LessonTimeline: Codable, Hashable, Sendable {
   public let events: [Event]
 }
 
+/// An acting screen inside a lesson's situation, whose run never counts. A way back reopens the
+/// decision at position `replays` to change one thing.
+public struct SituationLink: Codable, Hashable, Sendable {
+  public let replays: Int?
+
+  public init(replays: Int? = nil) {
+    self.replays = replays
+  }
+}
+
 public struct HookContent: Codable, Hashable, Sendable {
   /// What a decision's move causes: computed by code, a sentence of the lesson that applies
   /// (`quote`, with its source and what it decides), or what the learner made, shown back.
@@ -577,12 +587,6 @@ public struct HookContent: Codable, Hashable, Sendable {
     public let kind: Kind
     public let quote: Quote?
     public let text: String
-  }
-
-  /// An acting screen inside a lesson's situation, whose run never counts. A way back reopens the
-  /// decision at position `replays` to change one thing.
-  public struct SituationLink: Codable, Hashable, Sendable {
-    public let replays: Int?
   }
 
   public struct Option: Codable, Hashable, Sendable, Identifiable {

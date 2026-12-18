@@ -35,8 +35,15 @@ public enum LessonGrading {
       return gradeOptions(
         content.options.map { ($0.id, $0.text, $0.isCorrect, $0.reason) }, optionId: optionId)
     case (.activity(let content), .activity(let activityAnswer)):
-      return gradeActivityAnswer(
+      let grade = gradeActivityAnswer(
         content, answer: activityAnswer, locale: locale, gradeInteraction: gradeActivity)
+
+      // A situation's move is never a verdict: what it caused is the reply, with no right answer.
+      guard content.situation != nil else { return grade }
+
+      return LocalGrade(
+        isCorrect: grade?.isCorrect ?? true, answerText: grade?.answerText,
+        correctAnswer: nil, feedback: grade?.feedback)
     case (.chapterCase(let content), .simulation(let choices?, _)):
       return CasePath.grade(content, choices: choices)
     case (.simulation(let content), .simulation(let choices, let optionId)):

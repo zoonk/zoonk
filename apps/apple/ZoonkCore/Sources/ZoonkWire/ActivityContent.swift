@@ -8,6 +8,9 @@ public struct ActivityStepContent: Codable, Hashable, Sendable {
   public let check: ActivityCheck
   public let data: ActivityData?
   public let payload: JSONValue
+  /// Set on an acting screen inside a lesson's situation: the device checks its move, which never
+  /// counts and is never sent.
+  public let situation: SituationLink?
   /// Sent on the step beside `content`, so `LessonStep` fills it in.
   public internal(set) var minTolerance: ActivityCheck.Tolerance?
   /// Sent on the step beside `content`, so `LessonStep` fills it in.
@@ -18,7 +21,7 @@ public struct ActivityStepContent: Codable, Hashable, Sendable {
   public internal(set) var codeLanguage: CodeLanguageDescriptor?
 
   private enum CodingKeys: String, CodingKey {
-    case check, data, prompt, template
+    case check, data, prompt, situation, template
   }
 
   public init(from decoder: any Decoder) throws {
@@ -27,6 +30,7 @@ public struct ActivityStepContent: Codable, Hashable, Sendable {
     prompt = try container.decode(String.self, forKey: .prompt)
     check = try container.decode(ActivityCheck.self, forKey: .check)
     data = try container.decodeIfPresent(ActivityData.self, forKey: .data)
+    situation = try container.decodeIfPresent(SituationLink.self, forKey: .situation)
     payload = try JSONValue(from: decoder)
   }
 

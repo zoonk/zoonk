@@ -72,6 +72,8 @@ final class LessonPlayerStore {
   /// the app, a guest's lesson ends as a learner's.
   private let fromCatalog: Bool
   private var firstAnswer: String?
+  /// A world's kept decision the lesson opens on, once.
+  private var replay: String?
   private(set) var screen = Screen.loading
   private(set) var writingProgress = GenerationWait(kind: .lesson).started
   private(set) var writingKind = GenerationWait.Kind.lesson
@@ -217,7 +219,8 @@ final class LessonPlayerStore {
 
   init(
     lessonId: String, studySessionId: String?, fromCatalog: Bool = false,
-    firstAnswer: String? = nil, activated: Bool = false, api: LessonPlayerAPI,
+    firstAnswer: String? = nil, replay: String? = nil, activated: Bool = false,
+    api: LessonPlayerAPI,
     cache: AppCache,
     preferences: Resource<LearningPreferences>,
     saveSounds: @escaping @MainActor (Bool) async -> Bool = { _ in false },
@@ -243,6 +246,7 @@ final class LessonPlayerStore {
     self.opensElsewhere = opensElsewhere
     self.fromCatalog = fromCatalog
     self.firstAnswer = firstAnswer
+    self.replay = replay
     self.activated = activated
     self.api = api
     self.cache = cache
@@ -446,7 +450,8 @@ final class LessonPlayerStore {
     leaveOutDictation(&state)
     localPlace = nil
     let known = lesson.resume.filter { state.steps[$0.stepId] != nil }
-    state.resume(from: known, place: lesson.place)
+    state.resume(from: known, place: LessonPlace.replay(replay, in: lesson.steps) ?? lesson.place)
+    replay = nil
     workedHere = []
     if let firstAnswer, state.results.isEmpty {
       state.pickFirst(firstAnswer)
@@ -1300,8 +1305,11 @@ final class LessonPlayerStore {
 
       let attemptId = UUID().uuidString.lowercased()
 
+      // A situation's move shows what it causes and records nothing.
+      let records = answer.isRecorded && !step.isSituation
+
       // Held before anything moves on, so finishing waits for it.
-      if answer.isRecorded {
+      if records {
         let answeredAt = Date.now
         let held = { runId in
           HeldAnswer(
@@ -1317,7 +1325,7 @@ final class LessonPlayerStore {
       }
 
       self.state?.resolve(
-        step.id, result: LessonStepResult(grade, attemptId: attemptId), counts: answer.isRecorded)
+        step.id, result: LessonStepResult(grade, attemptId: attemptId), counts: records)
       if step.kind == .hook { savePlace() }
       sendUnsaved()
       finishIfCompleted()

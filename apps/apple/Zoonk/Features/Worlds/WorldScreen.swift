@@ -124,7 +124,7 @@ struct WorldScreen: View {
           // A later lesson's choice that stopped applying when an earlier one was replayed.
           ForEach(world.dropped, id: \.stepId) { lesson in
             Button {
-              router.open(.lesson(lessonId: lesson.lessonId))
+              router.open(.lesson(lessonId: lesson.lessonId, replay: lesson.stepId))
             } label: {
               ListRow(Text(verbatim: lesson.lessonTitle).foregroundStyle(.mutedForeground)) {
                 EmptyView()
@@ -142,7 +142,7 @@ struct WorldScreen: View {
 
           ForEach(world.decisions, id: \.stepId) { decision in
             Button {
-              router.open(.lesson(lessonId: decision.lessonId))
+              router.open(.lesson(lessonId: decision.lessonId, replay: decision.stepId))
             } label: {
               ListRow("\(decision.label) · \(decision.turn)") {
                 EmptyView()

@@ -140,6 +140,8 @@ public struct ModelShapes: Decodable, Hashable, Sendable {
     public let description: String?
     public let opacity: String?
     public let tone: Tone?
+    /// A spectrum's line, in nanometres: drawn in the color of its wavelength.
+    public let wavelength: Double?
     public let when: When?
     public let x: String
     public let y: String
@@ -165,6 +167,8 @@ public struct ModelShapes: Decodable, Hashable, Sendable {
     public let description: String?
     public let opacity: Double
     public let tone: Tone
+    /// Set for a spectrum's line, in place of its tone.
+    public let color: SpectralColor.RGB?
     public let x: Double
     public let y: Double
   }
@@ -212,7 +216,7 @@ public struct ModelShapes: Decodable, Hashable, Sendable {
 
     return Drawn(
       shape: shape, description: item.description, opacity: opacity, tone: item.tone ?? .accent,
-      x: x, y: y)
+      color: item.wavelength.map { SpectralColor.color(nm: $0) }, x: x, y: y)
   }
 
   /// What shows for these values, or nil when any visible primitive leaves the frame or nothing is

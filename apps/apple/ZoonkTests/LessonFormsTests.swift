@@ -9,7 +9,7 @@ final class LessonFormsTests: XCTestCase {
   func testPreparingAFormKeepsTheOtherScreensDrawings() async throws {
     let drawing = AppliedFigure(
       changeId: "change", explore: try explore(), form: .diagram, stepId: "other")
-    let table = LessonFormContent.table(.init(headings: ["East", "North"], rows: [["4", "2"]]))
+    let ready = LessonFormContent.table(.init(headings: ["East", "North"], rows: [["4", "2"]]))
     var sent: [String] = []
 
     let forms = LessonForms(
@@ -20,14 +20,15 @@ final class LessonFormsTests: XCTestCase {
       sent.append("\(action) \(form.rawValue)")
       return action == "prepare"
         ? LessonPresentation(
-          stepId: "first", original: .explorable, lead: .explorable, ready: [table]) : nil
+          stepId: "first", original: .explorable, lead: .explorable, ready: [ready]) : nil
     }
 
-    forms.flip("first", to: .table, applied: nil)
+    let table = try XCTUnwrap(forms.entries("first", applied: nil).first { $0.form == .table })
+    forms.flip("first", to: table, applied: nil)
     try await waitUntil { sent.count == 2 }
 
     XCTAssertEqual(sent, ["prepare table", "picked table"])
-    XCTAssertEqual(forms.selected("first", applied: nil), .table)
+    XCTAssertEqual(forms.selected("first", applied: nil), "table")
     XCTAssertFalse(forms.showsOriginal("first", applied: nil))
     XCTAssertEqual(forms.readApplied, [drawing])
   }
@@ -42,12 +43,32 @@ final class LessonFormsTests: XCTestCase {
       return nil
     }
 
-    forms.flip("first", to: .table, applied: nil)
+    let table = try XCTUnwrap(forms.entries("first", applied: nil).first { $0.form == .table })
+    forms.flip("first", to: table, applied: nil)
     try await waitUntil { forms.unavailable.contains("first") }
 
     XCTAssertEqual(sent, 1, "nothing is picked")
-    XCTAssertEqual(forms.selected("first", applied: nil), .explorable)
+    XCTAssertEqual(forms.selected("first", applied: nil), LessonForms.original)
     XCTAssertTrue(forms.showsOriginal("first", applied: nil))
+  }
+
+  /// After Apply in a vectors lesson, the buddy's slider drawing is Explore, the near copy that
+  /// would share its name leaves, and the lesson's own chart stays one flip away.
+  func testAnAppliedSliderDrawingIsExploreAndTheLessonsOwnStays() throws {
+    let drawing = AppliedFigure(
+      changeId: "change", explore: try explore(), form: .diagram, stepId: "first")
+    let forms = LessonForms(
+      view: LessonPresentation(
+        stepId: "first", original: .diagram, lead: .diagram,
+        ready: [.drawing(form: .explorable, explore: try explore())])
+    ) { _, _, _ in nil }
+
+    let entries = forms.entries("first", applied: drawing)
+
+    XCTAssertEqual(entries.map(\.key), [LessonForms.original, "diagram"])
+    XCTAssertEqual(entries.map(\.shown), [.diagram, .explorable])
+    XCTAssertEqual(forms.selected("first", applied: drawing), "diagram")
+    XCTAssertFalse(forms.showsOriginal("first", applied: drawing))
   }
 
   /// Apply puts the drawing on the screen it was asked from; Undo takes it off, even the one the

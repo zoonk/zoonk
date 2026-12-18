@@ -404,3 +404,34 @@ struct SituationLines: View {
     }
   }
 }
+
+/// Main's `RuleReadout`: what the learner's rule gives on the practice case, said as it changes.
+struct RuleReadout: View {
+  let text: String
+
+  var body: some View {
+    Label {
+      LessonRichText(text)
+    } icon: {
+      Image(systemName: "arrow.counterclockwise")
+    }
+    .typeStyle(.lessonText)
+    .foregroundStyle(.mutedForeground)
+    .announcesStatus(LessonRichText.spoken(text))
+  }
+}
+
+/// Main's `RuleNotNow`: moves on from a rule without keeping one.
+struct RuleNotNow: View {
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      Text(
+        "Not now", tableName: "Player",
+        comment: "Leaves a lesson's rule screen without saving the rule")
+    }
+    .buttonStyle(.borderless)
+    .frame(maxWidth: .infinity)
+  }
+}

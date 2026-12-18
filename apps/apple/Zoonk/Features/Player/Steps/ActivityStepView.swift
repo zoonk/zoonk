@@ -69,6 +69,34 @@ struct ActivityStepView: View {
     if !checkLeads {
       checkArea
     }
+
+    if step.isSituationRule {
+      ruleResult
+    }
+  }
+
+  /// Main's `SituationRuleResult`: what each picked part of the learner's rule gives, shown as the
+  /// sentence is built; "Not now" moves on without one.
+  @ViewBuilder
+  private var ruleResult: some View {
+    let ids = (context.answer ?? step.prefilledRule).flatMap {
+      if case .activity(let rule) = $0 { rule.ids } else { nil }
+    }
+
+    if let fields = try? content.fields(as: SlotsFields.self) {
+      let cards = fields.slots.compactMap { $0.picked(in: ids ?? []) }
+
+      VStack(alignment: .leading, spacing: 12) {
+        ForEach(cards) { card in
+          RuleReadout(text: card.why)
+        }
+      }
+      .announcesStatus(cards.map { LessonRichText.spoken($0.why) }.joinedSentences())
+    }
+
+    if let moveOn = context.moveOn {
+      RuleNotNow { moveOn() }
+    }
   }
 
   @ViewBuilder
@@ -87,7 +115,7 @@ struct ActivityStepView: View {
           context.complete(.activity(value))
         }
       }, data: content.data, baseMap: content.baseMap, roundedAnswer: content.roundedAnswer,
-      codeLanguage: content.codeLanguage)
+      codeLanguage: content.codeLanguage, situation: content.situation)
 
     // As on main, nothing on the canvas answers (taps, menus, number keys) until a required
     // picture is drawn.
@@ -105,11 +133,18 @@ struct ActivityStepView: View {
     case .choice(let question, let options, _, _):
       LessonRichText(question)
         .typeStyle(.body.weight(.semibold))
+      // A situation's move stays picked once made, never marked right or wrong.
+      let situated = content.situation != nil
+
       LessonOptionList(
-        options: options.map { LessonOption(id: $0.id, text: $0.text, isCorrect: $0.isCorrect) },
+        options: options.map {
+          LessonOption(
+            id: $0.id, text: $0.text, detail: LessonOption.lastMove($0.id, context: context),
+            isCorrect: $0.isCorrect)
+        },
         selectedId: answer?.optionId,
-        isChecked: context.result != nil,
-        isLocked: context.isLocked
+        isChecked: context.result != nil && !situated,
+        isLocked: context.isLocked || (situated && context.result != nil)
       ) { context.select(.activity(.choice(optionId: $0))) }
     case .numeric:
       if activityRenderers.renderer(for: content.template)?.answersOnCanvas != true {

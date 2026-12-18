@@ -53,15 +53,26 @@ extension LessonPlayerAPI {
 @MainActor
 @Observable
 final class LessonForms {
-  struct Pick: Equatable {
+  /// One flip: the lesson's own screen (`original`), a drawing or view that's ready, or one that
+  /// can be prepared. `shown` names it by what it draws.
+  struct Entry: Hashable {
+    let key: String
     let form: LessonForm
+    let shown: LessonForm
+    var content: LessonFormContent?
+  }
+
+  struct Pick: Equatable {
+    let key: String
     /// The applied drawing it was picked against: a newer one leads again.
     let changeId: String?
   }
 
+  static let original = "original"
+
   private(set) var view: LessonPresentation?
   private(set) var picks: [String: Pick] = [:]
-  private(set) var preparing: [String: LessonForm] = [:]
+  private(set) var preparing: [String: String] = [:]
   private(set) var unavailable: Set<String> = []
 
   @ObservationIgnored private let send:
@@ -78,27 +89,40 @@ final class LessonForms {
     self.send = send
   }
 
-  /// The screen's forms, applied drawing first, then the original, the ready ones and the ones that
-  /// can be prepared.
-  func forms(_ stepId: String, applied: AppliedFigure?) -> [LessonForm] {
-    let view = view?.stepId == stepId ? view : nil
-    var forms: [LessonForm] = []
-
-    for form in [view?.original].compactMap(\.self) + ready(stepId, applied: applied).map(\.form)
-      + (view?.available ?? []) where !forms.contains(form)
-    {
-      forms.append(form)
-    }
-
-    return forms
+  private func view(_ stepId: String) -> LessonPresentation? {
+    view?.stepId == stepId ? view : nil
   }
 
   func ready(_ stepId: String, applied: AppliedFigure?) -> [LessonFormContent] {
-    let ready = view?.stepId == stepId ? view?.ready ?? [] : []
+    let ready = view(stepId)?.ready ?? []
 
     guard let applied else { return ready }
     return [.drawing(form: applied.form, explore: applied.explore)]
       + ready.filter { $0.form != applied.form }
+  }
+
+  /// Main's `listForms`: the lesson's own screen stays among the flips even when a drawing of the
+  /// same form replaced it, and two views that would carry the same name keep one, the one on
+  /// screen, else the first. A drawing with sliders is named Explore, whatever form asked for it.
+  func entries(_ stepId: String, applied: AppliedFigure?) -> [Entry] {
+    let view = view(stepId)
+    let selected = selected(stepId, applied: applied)
+
+    let entries =
+      (view?.original.map { [Entry(key: Self.original, form: $0, shown: $0)] } ?? [])
+      + ready(stepId, applied: applied).map {
+        Entry(key: $0.form.rawValue, form: $0.form, shown: $0.shownForm, content: $0)
+      }
+      + (view?.available ?? []).map { Entry(key: $0.rawValue, form: $0, shown: $0) }
+
+    var kept: [Entry] = []
+
+    for entry in entries.filter({ $0.key == selected }) + entries.filter({ $0.key != selected })
+    where !kept.contains(where: { $0.key == entry.key || $0.shown == entry.shown }) {
+      kept.append(entry)
+    }
+
+    return entries.filter(kept.contains)
   }
 
   /// Buddy drawings applied before, as the lesson's read or a later answer lists them.
@@ -109,40 +133,45 @@ final class LessonForms {
   /// The screen as written shows unless an applied drawing or another form leads it.
   func showsOriginal(_ stepId: String, applied: AppliedFigure?) -> Bool {
     let selected = selected(stepId, applied: applied)
-    return !(applied != nil && applied?.form == selected) && selected == original(stepId)
+    return selected == nil || selected == Self.original
   }
 
-  func original(_ stepId: String) -> LessonForm? {
-    view?.stepId == stepId ? view?.original : nil
+  /// What shows in place of the screen as written, when another form leads it.
+  func shown(_ stepId: String, applied: AppliedFigure?) -> Entry? {
+    let selected = selected(stepId, applied: applied)
+    return entries(stepId, applied: applied).first { $0.key == selected && $0.content != nil }
   }
 
   func worldLine(_ stepId: String) -> String? {
-    view?.stepId == stepId ? view?.worldLine : nil
+    view(stepId)?.worldLine
   }
 
   /// The learner's flip, else an applied drawing, else the goal's lead form.
-  func selected(_ stepId: String, applied: AppliedFigure?) -> LessonForm? {
+  func selected(_ stepId: String, applied: AppliedFigure?) -> String? {
     if let pick = picks[stepId], pick.changeId == applied?.changeId {
-      return pick.form
+      return pick.key
     }
 
-    return applied?.form ?? (view?.stepId == stepId ? view?.lead : nil)
+    if let applied {
+      return applied.form.rawValue
+    }
+
+    let view = view(stepId)
+    return view?.lead == view?.original ? view.map { _ in Self.original } : view?.lead?.rawValue
   }
 
   /// A form that isn't ready is prepared first, and the visible one stays until it passes its
   /// checks; one that can't be had says so and leaves the screen as it was.
-  func flip(_ stepId: String, to form: LessonForm, applied: AppliedFigure?) {
+  func flip(_ stepId: String, to entry: Entry, applied: AppliedFigure?) {
     guard preparing[stepId] == nil else { return }
     unavailable.remove(stepId)
 
-    let isReady = ready(stepId, applied: applied).contains { $0.form == form }
-    let needsPreparing =
-      !isReady && form != original(stepId) && view?.available.contains(form) == true
+    let needsPreparing = entry.content == nil && entry.key != Self.original
 
     tasks[stepId] = Task {
       if needsPreparing {
-        preparing[stepId] = form
-        let prepared = await send("prepare", form, stepId)
+        preparing[stepId] = entry.key
+        let prepared = await send("prepare", entry.form, stepId)
         preparing[stepId] = nil
 
         if let prepared, prepared.stepId == stepId {
@@ -153,15 +182,15 @@ final class LessonForms {
         }
 
         guard !Task.isCancelled,
-          prepared?.ready.contains(where: { $0.form == form }) == true
+          prepared?.ready.contains(where: { $0.form == entry.form }) == true
         else {
           unavailable.insert(stepId)
           return
         }
       }
 
-      picks[stepId] = Pick(form: form, changeId: applied?.changeId)
-      _ = await send("picked", form, stepId)
+      picks[stepId] = Pick(key: entry.key, changeId: applied?.changeId)
+      _ = await send("picked", entry.form, stepId)
     }
   }
 
@@ -170,6 +199,17 @@ final class LessonForms {
     tasks = [:]
     preparing = [:]
     unavailable = []
+  }
+}
+
+extension LessonFormContent {
+  /// What a flip calls it: a drawing the learner changes with sliders is Explore.
+  var shownForm: LessonForm {
+    if case .drawing(_, let explore) = self, explore.template == "formulaModel" {
+      return .explorable
+    }
+
+    return form
   }
 }
 

@@ -72,6 +72,33 @@ public struct FormulaModelFields: Decodable, Hashable, Sendable {
     return start(at: inputs)
   }
 
+  /// Main's `decidedSlider`: on a situation's decision, each choice option is a value the learner
+  /// sets, so the options are the one control and drive this slider. Nil when the options don't
+  /// name one slider's values.
+  public func decidedSlider(check: ActivityCheck, situated: Bool) -> String? {
+    guard situated, case .choice(_, let options, _, let outputId) = check else {
+      return nil
+    }
+
+    let output = outputs.first { $0.id == outputId }
+    let variable =
+      variables.count == 1
+      ? variables.first
+      : variables.first {
+        $0.name == output?.formula.trimmingCharacters(in: .whitespacesAndNewlines)
+      }
+
+    guard let variable,
+      options.allSatisfy({ option in
+        option.value.map { $0 >= variable.min && $0 <= variable.max } ?? false
+      })
+    else {
+      return nil
+    }
+
+    return variable.name
+  }
+
   /// The slider the chart sweeps: the plot's x, or the first slider.
   public var axis: Variable? {
     variables.first { $0.name == plot?.x } ?? variables.first

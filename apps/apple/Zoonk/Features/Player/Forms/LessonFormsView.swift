@@ -32,23 +32,26 @@ struct LessonFormFlips: View {
 
   var body: some View {
     let selected = forms.selected(stepId, applied: applied)
-    let options = forms.forms(stepId, applied: applied).filter { $0 != selected }
+    let entries = forms.entries(stepId, applied: applied)
+    let options = entries.filter { $0.key != selected }
     let preparing = forms.preparing[stepId]
 
     if !options.isEmpty {
       FlowLayout(spacing: 8, rowAlignment: .trailing, rowSpacing: 4) {
-        ForEach(options, id: \.self) { form in
-          BusyButton(isBusy: preparing == form, icon: .swap) {
-            forms.flip(stepId, to: form, applied: applied)
+        ForEach(options, id: \.key) { entry in
+          BusyButton(isBusy: preparing == entry.key, icon: .swap) {
+            forms.flip(stepId, to: entry, applied: applied)
           } label: {
-            Text(form.flipLabel)
+            Text(entry.shown.flipLabel)
           }
           .buttonStyle(.ghost)
           .controlSize(.small)
-          .disabled(preparing != nil && preparing != form)
+          .disabled(preparing != nil && preparing != entry.key)
         }
       }
       .frame(maxWidth: .infinity, alignment: .trailing)
+      .announcesStatus(
+        entries.first { $0.key == selected }.map { String(localized: $0.shown.flipLabel) })
     }
   }
 }

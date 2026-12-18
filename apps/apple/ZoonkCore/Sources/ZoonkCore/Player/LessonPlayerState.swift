@@ -222,7 +222,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   /// A screen's verdict when it counts: a hook's guess is never wrong, and "I don't know yet" and an
   /// answer that wasn't checked have none.
   public func countedVerdict(_ stepId: String) -> Bool? {
-    guard let result = results[stepId], steps[stepId]?.kind != .hook, !result.isSampleAnswer,
+    guard let result = results[stepId], let step = steps[stepId], step.kind != .hook,
+      !step.isSituation, !result.isSampleAnswer,
       result.checked
     else {
       return nil
@@ -235,7 +236,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   /// answer; a pick makes it "See answer".
   public var revealsWithoutGuess: Bool {
     guard phase == .playing, let step = currentStep, case .hook(let hook) = step.content,
-      hook.asksGuess
+      hook.asksGuess, !step.isSituation
     else {
       return false
     }
@@ -506,7 +507,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       continueCase(step.id, content: content)
     } else if case .simulation(let content) = step.content, content.screen == .run {
       continueSimulationRun(step.id, content: content, now: now)
-    } else if step.isRead {
+    } else if step.isRead || step.isSituationRule {
       continueReading(step, now: now)
     }
   }
@@ -1603,12 +1604,12 @@ extension LessonStep {
       return content.screen.isTwist
     }
 
-    return !isRead && kind != .hook
+    return !isRead && kind != .hook && !isSituation
   }
 
   /// Missed checks and activities come back once at the end of the lesson.
   public var isRetried: Bool {
-    kind == .check || kind == .activity
+    (kind == .check || kind == .activity) && !isSituation
   }
 
   public var isExplaining: Bool {

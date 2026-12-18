@@ -132,10 +132,11 @@ extension AppRoute {
       WorldScreen(worldId: worldId)
     case .lesson(
       let lessonId, let sessionId, let fromCatalog, let activated, let blockId, let stop,
-      let firstAnswer):
+      let firstAnswer, let replay):
       LessonPlayerScreen(
         lessonId: lessonId, sessionId: sessionId, fromCatalog: fromCatalog,
-        activated: activated, blockId: blockId, stop: stop, firstAnswer: firstAnswer)
+        activated: activated, blockId: blockId, stop: stop, firstAnswer: firstAnswer,
+        replay: replay)
     case .questionBlock(let sessionId, let blockId):
       QuestionBlockScreen(sessionId: sessionId, blockId: blockId)
     case .mistakePractice(let scope):

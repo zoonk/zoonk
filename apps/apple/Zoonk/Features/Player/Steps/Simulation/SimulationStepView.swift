@@ -267,6 +267,15 @@ struct SimulationStepView: View {
 
   // MARK: Twist
 
+  /// A twist's own figures, drawn as the decision draws its case, so nothing is remembered from
+  /// earlier screens.
+  @ViewBuilder
+  private func twistLedger(facts: [String: SituationFactValue]) -> some View {
+    if case .ledger(let fact, let label, _, _) = situation.view {
+      SituationLedger(bars: words.factBars(fact, facts: facts), caption: label)
+    }
+  }
+
   @ViewBuilder
   private var twist: some View {
     switch content.twist {
@@ -274,10 +283,7 @@ struct SimulationStepView: View {
       switch part {
       case .screen:
         LessonQuestionText(text: predict.prompt)
-
-        if case .ledger(let fact, let label, _, _) = situation.view {
-          SituationLedger(bars: words.factBars(fact, facts: predict.facts), caption: label)
-        }
+        twistLedger(facts: predict.facts)
       case .turn:
         let correct = predict.options.first.flatMap {
           SituationEngine.gradeTwist(situation, twistId: predict.id, optionId: $0.id)
@@ -298,6 +304,7 @@ struct SimulationStepView: View {
       switch part {
       case .screen:
         LessonQuestionText(text: plan.prompt)
+        twistLedger(facts: plan.facts)
       case .turn:
         SimulationPlanView(
           step: step, plan: plan, situation: situation, state: state, store: store, words: words)
@@ -476,25 +483,10 @@ private struct SimulationRuleView: View {
       .typeStyle(.lessonText)
 
       if let readout {
-        Label {
-          Text(verbatim: slot.readout.text.replacingOccurrences(of: "{value}", with: readout.text))
-        } icon: {
-          Image(systemName: "arrow.counterclockwise")
-        }
-        .typeStyle(.lessonText)
-        .foregroundStyle(.mutedForeground)
-        .announcesStatus(slot.readout.text.replacingOccurrences(of: "{value}", with: readout.text))
+        RuleReadout(text: slot.readout.text.replacingOccurrences(of: "{value}", with: readout.text))
       }
 
-      Button {
-        store.skipRule()
-      } label: {
-        Text(
-          "Not now", tableName: "Player",
-          comment: "Leaves a lesson's rule screen without saving the rule")
-      }
-      .buttonStyle(.borderless)
-      .frame(maxWidth: .infinity)
+      RuleNotNow { store.skipRule() }
     }
   }
 

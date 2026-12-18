@@ -68,13 +68,7 @@ private struct RuleBoardCanvas: View {
             }
             .typeStyle(.body.weight(.semibold))
 
-            LessonRichText(rule.basis)
-              .padding(.leading, 12)
-              .overlay(alignment: .leading) { Rectangle().fill(.border).frame(width: 2) }
-
-            Text(verbatim: [rule.source, rule.limit].joined(separator: " · "))
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
+            SourcedQuote(text: rule.basis, source: rule.source, limit: rule.limit)
           }
           .accessibilityElement(children: .combine)
         }
