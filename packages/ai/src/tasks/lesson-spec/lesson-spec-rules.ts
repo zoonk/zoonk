@@ -172,6 +172,7 @@ type LessonSpecIssueCode =
   | "application"
   | "decision"
   | "hook"
+  | "situationSize"
   | "skillReference"
   | "unpracticedSkill"
   | "untaughtSkill";
@@ -255,6 +256,13 @@ function getDecisionIssues(spec: LessonSpec) {
   ].filter((issue) => issue !== false);
 }
 
+/**
+ * A situation lesson fits one short sitting on a phone. Its decision, consequence, explanations and
+ * way back each take a screen or two to read, so a law lesson planned at 15 screens ran to 36 phone
+ * views; the planner splits or trims one longer than this.
+ */
+export const MAX_SITUATION_SCREENS = 12;
+
 function getShapeIssues(spec: LessonSpec) {
   const { screens } = spec;
   const applications = screens.filter((screen) => screen.kind === "application").length;
@@ -262,6 +270,11 @@ function getShapeIssues(spec: LessonSpec) {
   return [
     getOpeningIssue(spec),
     ...getDecisionIssues(spec),
+    hasSituation(spec) &&
+      screens.length > MAX_SITUATION_SCREENS && {
+        code: "situationSize" as const,
+        detail: `A situation lesson has ${screens.length} screens; split it or trim it to ${MAX_SITUATION_SCREENS}.`,
+      },
     (applications !== 1 || screens.at(-1)?.kind !== "application") && {
       code: "application" as const,
       detail: `Has ${applications} application screens; a lesson ends with exactly one.`,

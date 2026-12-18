@@ -151,4 +151,20 @@ describe(getLessonSpecIssues, () => {
       "hook",
     );
   });
+
+  it("plans a situation lesson again when it runs past one short sitting", () => {
+    const situation = { goal: "Restore the water", role: "You answer complaints", stakes: "s" };
+
+    const screens = [
+      screen("explanation"),
+      screen("decision"),
+      ...Array.from({ length: 8 }, () => screen("explanation", [0], { decision: 1 })),
+      screen("wayBack", [0], { decision: 1 }),
+      screen("check"),
+      screen("application"),
+    ];
+
+    expect(getCodes({ ...spec(screens), situation })).toStrictEqual(["situationSize"]);
+    expect(getCodes({ ...spec(screens), situation: null })).not.toContain("situationSize");
+  });
 });
