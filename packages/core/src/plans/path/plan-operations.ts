@@ -7,7 +7,6 @@ import { applyLanguageOperation } from "./language-operations";
 import { type PathOperation } from "./path-operations";
 import { toIsoDate } from "./plan-date";
 import { type PlanState } from "./plan-state";
-import { setTools } from "./plan-tools";
 import { applyStudyOperation, isStudyOperation } from "./study-operations";
 
 export type PlanOperationError =
@@ -169,8 +168,6 @@ function applyOperation({
       };
     case "addSkills":
       return { state: addSkills({ skills: operation.skills, state }) };
-    case "setTools":
-      return { state: setTools({ state, tools: operation.tools }) };
     case "followNotice":
       return { state };
     case "setNoticeDate":

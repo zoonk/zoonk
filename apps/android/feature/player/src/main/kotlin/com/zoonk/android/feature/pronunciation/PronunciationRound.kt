@@ -185,7 +185,7 @@ class PronunciationRound(
         disputes.dispute(held, takes) {
             counted--
             // Try again on this sentence started another take, whose outcome stays.
-            if (markedAttempts[index] == takeAttempt) outcomes = outcomes + (index to TaskSegment.Read)
+            if (markedAttempts[index] == takeAttempt) outcomes = outcomes + (index to TaskSegment.Done)
             val shown = step as? RoundStep.Sentence
             if (shown?.index == index && attempt == takeAttempt) step = shown.copy(disputed = true)
         }
@@ -213,7 +213,7 @@ class PronunciationRound(
 
     suspend fun next() {
         val index = (step as? RoundStep.Sentence)?.index ?: return
-        if (index !in outcomes) outcomes = outcomes + (index to TaskSegment.Read)
+        if (index !in outcomes) outcomes = outcomes + (index to TaskSegment.Done)
         attempt++
         dispute = null
         takeIssue.clear()

@@ -90,7 +90,7 @@ class QuestionRunTest {
                 .next(questions)
 
         assertEquals(
-            listOf(TaskSegment.Right, TaskSegment.Wrong, TaskSegment.Read, TaskSegment.Current, TaskSegment.Ahead),
+            listOf(TaskSegment.Right, TaskSegment.Wrong, TaskSegment.Done, TaskSegment.Current, TaskSegment.Ahead),
             segments(questions, run),
         )
     }

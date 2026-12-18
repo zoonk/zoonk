@@ -114,7 +114,7 @@ data class QuestionRun(
     }
 }
 
-/** A blank statement is read, neither right nor wrong. */
+/** A blank statement is done, neither right nor wrong. */
 fun segments(
     questions: List<Question>,
     run: QuestionRun,
@@ -123,7 +123,7 @@ fun segments(
         val graded = run.answers[index] ?: question.answered?.let { Graded(it.isCorrect, it.blank) }
         when {
             graded == null -> if (index == run.index) TaskSegment.Current else TaskSegment.Ahead
-            graded.blank -> TaskSegment.Read
+            graded.blank -> TaskSegment.Done
             graded.isCorrect -> TaskSegment.Right
             else -> TaskSegment.Wrong
         }

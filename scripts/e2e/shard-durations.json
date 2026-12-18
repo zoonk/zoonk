@@ -126,7 +126,6 @@
     "e2e/own-level.test.ts": 1,
     "e2e/placement-completion.test.ts": 4.6,
     "e2e/plan-choices.test.ts": 5.9,
-    "e2e/plan-tools.test.ts": 1.4,
     "e2e/pressed-before-hydration.test.ts": 1.8,
     "e2e/private-files.test.ts": 1,
     "e2e/profile-questions.test.ts": 1.9,

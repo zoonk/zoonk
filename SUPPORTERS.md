@@ -14,6 +14,7 @@ People who have supported this project on [GitHub Sponsors](https://github.com/s
 
 Companies that supported this project with credits to use their services:
 
+- [Sentry](https://sentry.io/for/open-source/)
 - [Claude for Startups](https://claude.com/programs/startups)
 - [Vercel](https://vercel.com/open-source-program)
 - [Google for Startups](https://startup.google.com/)

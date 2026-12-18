@@ -127,12 +127,6 @@ Unless `MATERIAL` is given, the lesson is shared: learners with different goals 
 
 - Never name a particular exam, edition, examining board, notice or notice item, or frame a screen around one ("na prova da Câmara", "Cebraspe", "conforme o subitem 13.5 do edital"), unless the course is about that institution itself (a course on the Câmara's internal rules names the Câmara). A check can follow an exam's style without naming the exam.
 - Set situations where the subject really happens, among the people who use it: a UX lesson in a product team and its app, a quantum physics lesson with light, atoms and lab instruments, a lesson on a law with cases that law decides. Everyday places (the padaria, the feira, the ônibus) only when the idea lives there, as with money, measures or everyday choices.
-{{#setup}}
-
-# Setup lessons
-
-When the lesson sets up a tool on the learner's device (its title and skills name the tool and the device, like "Set up Python on Windows"), write the steps as they work on that device on `TODAY`: where to get the tool from its official source, each click or command in order, and one small thing that proves it works. Software changes fast, so the hook says in one sentence when these steps were written, as the month and year of `TODAY`, and that screens may look a little different later. Other lessons never mention `TODAY`.
-{{/setup}}
 
 # Pictures, tables, charts, maps and timelines
 

@@ -6,14 +6,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.app.shell.GoalSwitch
-import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.ContentWritingWait
-import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.VisitOutcome
-import com.zoonk.android.data.WritingWaits
-import com.zoonk.android.data.Written
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.session.NextLevel
@@ -62,7 +57,6 @@ enum class PlanPart {
     Review,
     Mocks,
     Steering,
-    Tools,
     FullCourse,
     Focus,
     Suggestion,
@@ -91,7 +85,6 @@ data class EditorChange(
 class PlanViewModel(
     private val store: PlanStore,
     private val goalId: UUID,
-    writingWaits: WritingWaits,
     private val navigation: PlanNavigationModel? = null,
     private val scripts: ReadingScriptStore? = null,
 ) : ViewModel() {
@@ -122,11 +115,7 @@ class PlanViewModel(
     val event get() = checkNotNull(navigation).event
 
     /** What the editor's and the slot's saves and searches lead to, while the visit that asked lasts. */
-    internal val outcomes =
-        PlanOutcomes(
-            visit,
-            endTools = { setupLessons.clear() },
-        )
+    internal val outcomes = PlanOutcomes(visit)
 
     /** Parts whose change is saving, which take no other tap meanwhile. */
     val pending: StateFlow<Set<PlanPart>> = savingParts.asStateFlow()
@@ -302,50 +291,6 @@ class PlanViewModel(
     ) = save(PlanPart.ExamChoices, listOf(PlanOp.ExamChoice(group, subjects)), asker, visit.number) {
         store.chooseExamOption(goalId, group, subjects)
     }
-
-    /** Main's `useToolChoice`: a setup lesson nobody has needed yet is written first, then the same choice is sent again. */
-    val setupLessons = writingWaits.create(GenerationKind.SetupLesson, viewModelScope)
-
-    internal fun chooseTools(
-        answer: ToolAnswer,
-        asker: PlanAsker? = null,
-    ) = chooseTools(answer, asker, visit.number, outcomes.tools.number)
-
-    /** Sent again once its setup lesson is written, still for the visit that chose. */
-    private fun chooseTools(
-        answer: ToolAnswer,
-        asker: PlanAsker?,
-        started: Int,
-        opened: Int,
-    ): Unit =
-        save(PlanPart.Tools, listOf(answer.operation), asker, started) {
-            val result = store.chooseTools(goalId, answer)
-            when (result) {
-                is MutationResult.Done -> {
-                    val written = result.value
-                    if (written is Written.Writing && (started != visit.number || opened != outcomes.tools.number)) return@save null
-                    when (
-                        setupLessons.answered(
-                            (written as? Written.Writing)?.generationId,
-                        ) { chooseTools(answer, asker, started, opened) }
-                    ) {
-                        ContentWritingWait.Answer.Proceed -> MutationResult.Done((written as Written.Ready).value)
-                        ContentWritingWait.Answer.Waiting -> null
-                        ContentWritingWait.Answer.Failed -> MutationResult.Failed(ApiError.Unavailable)
-                    }
-                }
-
-                is MutationResult.Failed -> {
-                    setupLessons.clear()
-                    result
-                }
-
-                MutationResult.Obsolete -> {
-                    setupLessons.clear()
-                    MutationResult.Obsolete
-                }
-            }
-        }
 
     private val basesAdviceState = MutableStateFlow<BasesAdviceAsk?>(null)
 

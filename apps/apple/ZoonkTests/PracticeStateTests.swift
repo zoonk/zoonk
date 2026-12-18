@@ -32,13 +32,13 @@ final class MistakePracticeStateTests: XCTestCase {
     XCTAssertEqual(state.phase, .answering)
     XCTAssertEqual(state.step?.question?.itemId, "pending")
     XCTAssertEqual(state.index, 3)
-    XCTAssertEqual(state.segments, [.right, .read, .read, .current])
+    XCTAssertEqual(state.segments, [.right, .done, .done, .current])
     XCTAssertEqual(state.answerIds, ["a", "b"])
 
     answer(&state, grade: makeGrade(isCorrect: false))
     state.next()
     XCTAssertEqual(state.phase, .ending)
-    XCTAssertEqual(state.segments, [.right, .read, .read, .wrong])
+    XCTAssertEqual(state.segments, [.right, .done, .done, .wrong])
     XCTAssertEqual(state.countedAnswers, 2)
     XCTAssertEqual(state.rightAnswers, 1)
     XCTAssertEqual(state.fixed, 1)
@@ -53,7 +53,7 @@ final class MistakePracticeStateTests: XCTestCase {
     state.checkingLesson()
     state.answeredLesson(grade)
     XCTAssertEqual(state.answerIds, [try XCTUnwrap(grade.answerId)])
-    XCTAssertEqual(state.segments, [.read])
+    XCTAssertEqual(state.segments, [.done])
     XCTAssertEqual(state.countedAnswers, 1)
     XCTAssertEqual(state.rightAnswers, 0)
   }
@@ -385,7 +385,7 @@ extension MistakePracticeStateTests {
     state.checkingLesson()
     state.answeredLesson(grade)
     XCTAssertTrue(state.answerIds.isEmpty)
-    XCTAssertEqual(state.segments, [.read])
+    XCTAssertEqual(state.segments, [.done])
     state.next()
     XCTAssertEqual(state.phase, .ending)
   }
@@ -405,7 +405,7 @@ extension MistakePracticeStateTests {
     state.notCounted("take")
     state.notCounted("unknown")
 
-    XCTAssertEqual(state.segments, [.right, .read])
+    XCTAssertEqual(state.segments, [.right, .done])
     XCTAssertEqual(state.countedAnswers, 1)
     XCTAssertEqual(state.rightAnswers, 1)
     XCTAssertEqual(state.answerIds.count, 2, "the run's end still names it, and leaves it out")

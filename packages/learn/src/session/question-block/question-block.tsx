@@ -56,7 +56,7 @@ function getQuestionSegments({
     }
 
     if ("blank" in answer && answer.blank) {
-      return "read";
+      return "done";
     }
 
     return answer.isCorrect ? "right" : "wrong";

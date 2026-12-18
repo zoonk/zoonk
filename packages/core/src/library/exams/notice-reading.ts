@@ -6,7 +6,8 @@ import { type ReadingProblem, examEditionSchema, examStructureSchema } from "./b
 import { type ExamIdentity, buildExamIdentityKey, findExamBlueprintByKey } from "./exam-identity";
 import { listOpenProblems } from "./reading-check";
 
-export type NoticeReading = { problems: ReadingProblem[]; read: boolean };
+/** `subjects`: the names the stored reading of this same notice gave its subjects. */
+export type NoticeReading = { problems: ReadingProblem[]; read: boolean; subjects: string[] };
 
 export async function findNoticeReading({
   identity,
@@ -29,15 +30,18 @@ export async function findNoticeReading({
   const open = (problems: ReadingProblem[]) =>
     structure ? listOpenProblems({ problems, structure }) : problems;
 
+  const isStored = Boolean(edition && source && edition.sourceHash === source.contentHash);
+  const subjects = isStored ? (structure?.subjects.map((subject) => subject.name) ?? []) : [];
+
   if (edition?.setAside && edition.setAside.sourceHash === source?.contentHash) {
-    return { problems: open(edition.setAside.problems), read: true };
+    return { problems: open(edition.setAside.problems), read: true, subjects };
   }
 
-  if (!edition || !source || edition.sourceHash !== source.contentHash) {
-    return { problems: [], read: false };
+  if (!isStored) {
+    return { problems: [], read: false, subjects: [] };
   }
 
-  return { problems: open(edition.check?.problems ?? []), read: true };
+  return { problems: open(edition?.check?.problems ?? []), read: true, subjects };
 }
 
 /**

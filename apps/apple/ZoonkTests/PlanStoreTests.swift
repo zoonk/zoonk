@@ -570,10 +570,6 @@ actor PlanAPIStub: PlanAPIClient {
   func chooseExamOption(token: String, goalId: String, group: String, subjects: [String])
     async throws -> PlanChangeOutcome
   { .unchanged(nil) }
-  func chooseTools(
-    token: String, goalId: String, tools: [String], choice: ToolChoice, system: String?,
-    whileWriting: @escaping @MainActor () -> Void
-  ) async throws -> PlanChangeOutcome { .unchanged(nil) }
   func basesAdvice(token: String, goalId: String) async throws -> PlanBasesAdvice {
     calls.advice += 1
     // Worked out when asked, for the plan of that moment.

@@ -73,7 +73,7 @@ class PlanArchiveWindowTest {
         val cache = AppCache(FakeSession(AuthenticatedSession("ana", "token", "local")), scope)
         val switching = GoalSwitch { true }
         val navigation = PlanNavigationModel(switching)
-        val model = PlanViewModel(PlanStore(api, cache), goal.id, app.writingWaits, navigation)
+        val model = PlanViewModel(PlanStore(api, cache), goal.id, navigation)
         PlanArchiveWindow.app = app
         val scenario = ActivityScenario.launch(PlanArchiveTestActivity::class.java)
         try {

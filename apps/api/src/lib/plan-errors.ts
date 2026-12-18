@@ -24,7 +24,6 @@ const OPERATION_MESSAGES = {
   retiredOperation: "This change cannot be applied to the lesson path",
   unknownArea: "That area isn't in this plan",
   unknownOption: "That option isn't one of the exam's choices",
-  unknownTool: "That tool isn't in this plan",
 } as const;
 
 export function planChangeInvalid({ error }: { error: string }) {

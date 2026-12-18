@@ -408,6 +408,9 @@ const FIXTURES: Fixture[] = [
       "export const B = <Link className={buttonVariants()}>{t('Go')}<ArrowRightIcon /></Link>;",
       "export const C = <TaskMainLink icon={<ArrowLeftIcon />}>{t('Back')}</TaskMainLink>;",
       "export const D = { icon: <ArrowRightIcon /> };",
+      "export const E = <Button aria-pressed={on}><BookmarkIcon /><PlayIcon />{t('Play')}</Button>;",
+      "export const F = <Button aria-pressed={on}><Spinner />{t('Not sure')}<ShortcutKbd shortcut='unsure' /></Button>;",
+      "export const G = <Button aria-pressed={on}><BookmarkIcon /><PlayIcon />{t('Play')}<ShortcutKbd shortcut='audio' /></Button>;",
     ],
     good: [
       "export const A = <Button>{t('Start')}{busy ? <Spinner /> : <ShortcutKbd>⏎</ShortcutKbd>}</Button>;",
@@ -417,6 +420,7 @@ const FIXTURES: Fixture[] = [
       "export const E = <button className='ring-input'><SearchIcon />{t('Search')}<Kbd>K</Kbd></button>;",
       "export const F = <Button><span><ZapIcon />{energy}</span><span><FlameIcon />{days}</span></Button>;",
       'import { ChevronLeftIcon } from "lucide-react"; export const G = <Button><ChevronLeftIcon />Previous</Button>;',
+      "export const H = <Button aria-pressed={on}><BookmarkIcon />{t('Not sure')}<ShortcutKbd shortcut='unsure' /></Button>;",
     ],
     rule: "one-glyph-button",
   },

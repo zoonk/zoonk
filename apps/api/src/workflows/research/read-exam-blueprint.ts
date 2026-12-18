@@ -1,5 +1,6 @@
 import { formatExamName } from "@zoonk/core/exams/exam-name";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
+import { type NoticeReading } from "@zoonk/core/library/exams/notice-reading";
 import { isContradiction } from "@zoonk/core/library/exams/reading-check";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { reconcileExamNotice } from "../freshness/reconcile-exam-notice";
@@ -18,6 +19,8 @@ import {
   setAsideReadingStep,
   writeNoticeStep,
 } from "./steps/save-blueprint-step";
+
+const NOT_READ: NoticeReading = { problems: [], read: false, subjects: [] };
 
 export type SavedBlueprint = {
   created: boolean;
@@ -141,18 +144,19 @@ export async function readExamBlueprint({
     return null;
   }
 
-  const stored = isNew ? null : await findNoticeReadingStep({ identity, sourceId: noticeId });
+  const stored = isNew ? NOT_READ : await findNoticeReadingStep({ identity, sourceId: noticeId });
 
-  if (stored?.read && !force) {
+  if (stored.read && !force) {
     return null;
   }
 
   const shared = identity.ownerId === null;
-  const corrections = stored?.problems ?? [];
   const read = { analytics, background, exam: describeExam(identity), shared, sourceIds };
+  // Plans, exam words and skill graphs know subjects by name, so a re-read keeps the stored names.
+  const earlier = { corrections: stored.problems, namedSubjects: stored.subjects };
   // A learner's research has no later check to try again, so a reading that fails after its retries
   // counts as one that found nothing usable, and the learner is asked for the notice.
-  const reading = await extractBlueprintWithCorrections({ ...read, corrections }).catch(
+  const reading = await extractBlueprintWithCorrections({ ...read, ...earlier }).catch(
     async (error: unknown) => {
       if (background) {
         throw error;

@@ -350,10 +350,6 @@ private fun operationStatement(op: PlanOp): String =
             stringResource(R.string.plan_change_exam_date, longDate(op.date))
         }
 
-        is PlanOp.Tools -> {
-            toolSentence(op.tools)
-        }
-
         is PlanOp.Extras -> {
             stringResource(if (op.skillIds.isEmpty()) R.string.plan_change_extras_removed else R.string.plan_change_extras_added)
         }
@@ -460,29 +456,6 @@ private fun baseChoicesSentence(choices: List<BaseChoice>): String {
         if (skip > 0) pluralStringResource(R.plurals.plan_change_bases_skip, skip, skip) else null,
     ).let { stringResource(R.string.plan_change_bases, joinList(it)) }
 }
-
-@Composable
-private fun toolSentence(tools: List<ToolPick>): String {
-    val names = joinList(tools.map { it.name })
-    val first = tools.firstOrNull()
-    val system = first?.system
-    return when {
-        first?.choice == "setup" && system != null -> stringResource(R.string.plan_change_tool_setup, names, systemName(system))
-        first?.choice == "have" -> stringResource(R.string.plan_change_tool_have, names)
-        else -> stringResource(R.string.plan_change_tool_none, names)
-    }
-}
-
-/** Main's `useSystemName`: `phone` is a phone with no computer. */
-@Composable
-fun systemName(system: String): String =
-    when (system) {
-        "chromebook" -> stringResource(R.string.plan_system_chromebook)
-        "linux" -> stringResource(R.string.plan_system_linux)
-        "macos" -> stringResource(R.string.plan_system_macos)
-        "phone" -> stringResource(R.string.plan_system_phone)
-        else -> stringResource(R.string.plan_system_windows)
-    }
 
 /** Main's `useSystemChangeSentence`: a change the plan made by itself says why in one sentence; what moved is its effect. */
 @Composable

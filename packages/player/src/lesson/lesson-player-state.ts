@@ -84,6 +84,8 @@ export type LessonPlayerState = {
   /** The screens a finished lesson came back to because the run still needs them. */
   missing: Record<string, MissingReason>;
   notice: MissingReason | SkipNotice | null;
+  /** The lesson's screens before the furthest one shown, which stay finished when Previous goes back over them. */
+  passed: string[];
   phase: LessonPlayerPhase;
   position: number;
   queue: string[];
@@ -194,6 +196,7 @@ export function createInitialState(
     misses: [],
     missing: {},
     notice: null,
+    passed: [],
     phase: queue.length === 0 ? "completed" : "playing",
     position: 0,
     queue,
