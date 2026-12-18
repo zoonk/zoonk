@@ -32,6 +32,14 @@ class LessonPresentationsTest {
     private val lesson = UUID.randomUUID()
     private val step = UUID.randomUUID()
 
+    private val drawing =
+        """
+        {"template":"formulaModel","fields":{
+          "outputs":[{"id":"distance","label":"Distance","formula":"2*x","unit":"m"}],
+          "variables":[{"name":"x","label":"Position","min":0,"max":10,"step":1,"initial":2,"unit":"m"}]
+        }}
+        """.trimIndent()
+
     @Test
     fun onlyAReadyFormOnThisStepReplacesTheOriginal() =
         runTest {
@@ -43,15 +51,16 @@ class LessonPresentationsTest {
                 val key = LessonViewKey(UUID.randomUUID(), lesson)
                 val form = ChangeLessonPresentationRequest.Form.TABLE
                 val view = store.views[key]
-                val original = LessonPresentation(listOf(LessonPresentation.Available.TABLE), null, null, emptyList(), step, null)
-                view.replace(original)
-                server.enqueue(MockResponse.Builder().code(404).build())
-                assertFalse(store.prepare(key, step, form))
-                assertEquals(original, view.state.value.value)
-                val table = """{"form":"table","table":{"headings":["A","B"],"rows":[["1","2"]]}}"""
+                val otherStep = UUID.randomUUID()
+                val initial =
+                    """
+                    {
+                      "available":["table"],"lead":"scene","original":"scene","ready":[],"stepId":"$step","worldLine":"In the park.",
+                      "applied":[{"changeId":"$lesson","stepId":"$otherStep","form":"explorable","explore":$drawing}]
+                    }
+                    """.trimIndent()
 
-                fun ready(id: UUID) {
-                    val body = """{"available":[],"lead":null,"original":null,"ready":[$table],"stepId":"$id","worldLine":null}"""
+                fun reply(body: String) {
                     server.enqueue(
                         MockResponse
                             .Builder()
@@ -60,18 +69,44 @@ class LessonPresentationsTest {
                             .build(),
                     )
                 }
+
+                reply(initial)
+                view.load()
+                val original = requireNotNull(view.state.value.value)
+                assertEquals("scene", original.lead?.value)
+                assertEquals("In the park.", original.worldLine)
+                assertEquals(otherStep, original.applied?.single()?.stepId)
+                val path = "/v1/goals/${key.goal}/lessons/$lesson/presentation"
+                assertEquals(path, server.takeRequest().url.encodedPath)
+                server.enqueue(MockResponse.Builder().code(404).build())
+                assertFalse(store.prepare(key, step, form))
+                assertEquals(original, view.state.value.value)
+                val table = """{"form":"table","table":{"headings":["A","B"],"rows":[["1","2"]]}}"""
+
+                fun ready(id: UUID) {
+                    val body = """{"available":[],"lead":null,"original":null,"ready":[$table],"stepId":"$id","worldLine":null}"""
+                    reply(body)
+                }
                 ready(UUID.randomUUID())
                 assertFalse(store.prepare(key, step, form))
                 assertEquals(original, view.state.value.value)
                 ready(step)
                 assertTrue(store.prepare(key, step, form))
-                assertEquals(
-                    "table",
-                    view.state.value.value
-                        ?.ready
-                        ?.single()
-                        ?.name,
-                )
+                val prepared = requireNotNull(view.state.value.value)
+                assertEquals(original.applied, prepared.applied)
+                assertEquals("table", prepared.ready.single().name)
+                ready(step)
+                store.picked(key, step, form)
+                assertEquals(5, server.requestCount)
+                for (action in listOf("prepare", "prepare", "prepare", "picked")) {
+                    val request = server.takeRequest()
+                    assertEquals("POST", request.method)
+                    assertEquals(path, request.url.encodedPath)
+                    val body = ApiJson.decodeFromString<ChangeLessonPresentationRequest>(requireNotNull(request.body).utf8())
+                    assertEquals(action, body.action.value)
+                    assertEquals(step, body.stepId)
+                    assertEquals(form, body.form)
+                }
             } finally {
                 server.close()
             }
@@ -96,10 +131,7 @@ class LessonPresentationsTest {
                 """
                 {
                   "change":{"id":"$lesson","canApply":false,"status":"applied","forms":["explorable"],"reach":["screen"],"text":"Draw it"},
-                  "figure":{"id":"$step","form":"explorable","status":"ready","content":{"template":"formulaModel","fields":{
-                    "outputs":[{"id":"distance","label":"Distance","formula":"2*x","unit":"m"}],
-                    "variables":[{"name":"x","label":"Position","min":0,"max":10,"step":1,"initial":2,"unit":"m"}]
-                  }}},
+                  "figure":{"id":"$step","form":"explorable","status":"ready","content":$drawing},
                   "planChange":null
                 }
                 """.trimIndent(),

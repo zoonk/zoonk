@@ -55,7 +55,8 @@ class LessonPresentations(
             }
         val view = (result as? MutationResult.Done)?.value ?: return false
         if (view.stepId != step || revision != resource.revision || view.ready.none { it.name == form.value }) return false
-        resource.replace(view)
+        val current = resource.state.value.value
+        resource.replace(view.copy(applied = view.applied ?: current?.applied))
         return true
     }
 
