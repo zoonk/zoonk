@@ -28,6 +28,7 @@ import com.zoonk.android.feature.player.engine.shownStep
 import com.zoonk.android.feature.player.engine.verdict
 import com.zoonk.android.feature.player.language.ExerciseContent
 import com.zoonk.android.feature.player.language.toExercise
+import com.zoonk.android.feature.player.model.AnswerCorrection
 import com.zoonk.android.feature.player.model.AnswerKeyPoint
 import com.zoonk.android.feature.player.model.ChallengeChoice
 import com.zoonk.android.feature.player.model.ChallengeStepContent
@@ -189,13 +190,14 @@ private fun ShownVerdict.writtenAnswer(): String? {
     return result.answerText
 }
 
+private fun ShownVerdict.placedCorrections(): List<AnswerDiffPart>? =
+    (if (step.kind in SENTENCE_KINDS) writtenAnswer() else null)
+        ?.takeIf { result.corrections.isNotEmpty() }
+        ?.let { answer -> placeCorrections(answer, result.corrections.map { AnswerFix(it.wrong, it.right) }) }
+
 private fun ShownVerdict.missAnswer(): BarAnswer? {
     val written = if (step.kind in SENTENCE_KINDS) writtenAnswer() else null
-    val placed =
-        written?.takeIf { result.corrections.isNotEmpty() }?.let { answer ->
-            placeCorrections(answer, result.corrections.map { AnswerFix(it.wrong, it.right) })
-        }
-    if (placed != null) return BarAnswer.Diff(placed)
+    placedCorrections()?.let { return BarAnswer.Diff(it) }
 
     val correct = result.correctAnswer
     if (correct != null && correct.length <= StepResult.BAR_ANSWER_LENGTH) {
@@ -216,6 +218,10 @@ fun ShownVerdict.barAnswer(): BarAnswer? =
         result.isCorrect -> result.spelling?.let(BarAnswer::Text)
         else -> missAnswer()
     }
+
+/** The corrections the answer doesn't already show in the learner's own sentence. */
+fun ShownVerdict.unplacedCorrections(): List<AnswerCorrection> =
+    if (barAnswer() is BarAnswer.Diff && placedCorrections() != null) emptyList() else result.corrections
 
 private fun countArrangement(
     answer: LessonStepAnswerActivityAnswer,
@@ -338,7 +344,7 @@ fun ShownVerdict.explains(
     return more ||
         (longAnswer && !result.isCorrect && answer !is BarAnswer.Diff) ||
         (result.isCorrect && result.correctAnswer != null) ||
-        result.corrections.isNotEmpty() ||
+        unplacedCorrections().isNotEmpty() ||
         result.shownKeyPoints() != null ||
         rightReason() != null ||
         step.content.wordHints != null ||

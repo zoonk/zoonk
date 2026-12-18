@@ -31,7 +31,6 @@ import com.zoonk.android.feature.player.steps.ActivityExplainParts
 import com.zoonk.android.feature.player.steps.LessonCitation
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.player.steps.splitQuestionData
-import com.zoonk.android.ui.components.AnswerDiffKind
 import com.zoonk.android.ui.components.AnswerDiffText
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DiffKind
@@ -42,6 +41,7 @@ import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.answerDiffDescription
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.RichInlineText
@@ -93,8 +93,7 @@ fun LessonExplain(
 
         fun sized(length: Int) = if (length <= StepResult.BAR_ANSWER_LENGTH) answerStyle else reading
         if (answer is BarAnswer.Diff) {
-            val said = answer.parts.filter { it.kind != AnswerDiffKind.Wrong }.joinToString("") { it.text }
-            val description = stringResource(R.string.questions_right_answer, said)
+            val description = answerDiffDescription(answer.parts)
             val length = answer.parts.sumOf { it.text.length }
             AnswerDiffText(answer.parts, Modifier.clearAndSetSemantics { contentDescription = description }, style = sized(length))
         } else if (right != null) {
@@ -114,9 +113,10 @@ fun LessonExplain(
 
         result.spelling?.let { FeedbackLine(R.string.player_spelled, richLine(it), style = reading) }
 
-        if (result.corrections.isNotEmpty()) {
+        val corrections = shown.unplacedCorrections()
+        if (corrections.isNotEmpty()) {
             DiffLines(
-                lines = result.corrections.flatMap { listOf(DiffLine(DiffKind.Removed, it.wrong), DiffLine(DiffKind.Added, it.right)) },
+                lines = corrections.flatMap { listOf(DiffLine(DiffKind.Removed, it.wrong), DiffLine(DiffKind.Added, it.right)) },
                 added = stringResource(R.string.player_correction_right),
                 removed = stringResource(R.string.player_correction_yours),
             )

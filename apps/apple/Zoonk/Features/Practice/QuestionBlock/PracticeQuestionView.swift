@@ -273,26 +273,14 @@ struct WorkedStepsView: View {
   let steps: [String]
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-        let result = index == steps.count - 1
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-          if result { Text(verbatim: "✓").accessibilityHidden(true) }
-          LessonRichText(step)
-        }
-        .typeStyle(.meta.monospacedDigit())
-        .foregroundStyle(result ? Color.successText : .mutedForeground)
-        .padding(.horizontal, 12)
-        .padding(.top, index == 0 ? 5 : 2)
-        .padding(.bottom, result ? 5 : 2)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(result ? Color.success.opacity(0.12) : .clear)
-      }
-    }
-    .clipShape(.rect(cornerRadius: Radius.lg))
-    .overlay {
-      RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(Color.border)
-    }
+    DiffLines(
+      lines: steps.enumerated().map { index, step in
+        DiffLines.Line(
+          index == steps.count - 1 ? .result : .context, LessonRichText.typeset(step))
+      },
+      added: Text("Result", tableName: "Player"),
+      face: .sans
+    )
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text("How to solve it", tableName: "Practice"))
   }
