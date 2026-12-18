@@ -5721,6 +5721,22 @@ msgctxt "callTakeover"
 msgid "Start here"
 msgstr "여기서 시작하기"
 
+#: src/language/conversation/call-reply.tsx
+msgctxt "pEugDB"
+msgid "Type your reply"
+msgstr "답변 입력"
+
+#: src/language/conversation/call-reply.tsx
+msgctxt "Gh0GOH"
+msgid "Or type your reply"
+msgstr "또는 답변을 입력하세요"
+
+#: src/language/conversation/call-reply.tsx
+#: src/research/request-material-box.tsx
+msgctxt "9WRlF4"
+msgid "Send"
+msgstr "보내기"
+
 #: src/language/conversation/call-result-steps.tsx
 msgctxt "gc2Yof"
 msgid "Next task"
@@ -5856,22 +5872,6 @@ msgstr "문장 따라 말하기"
 msgctxt "hYkLAU"
 msgid "You:"
 msgstr "나:"
-
-#: src/language/conversation/conversation-live.tsx
-msgctxt "pEugDB"
-msgid "Type your reply"
-msgstr "답변 입력"
-
-#: src/language/conversation/conversation-live.tsx
-msgctxt "Gh0GOH"
-msgid "Or type your reply"
-msgstr "또는 답변을 입력하세요"
-
-#: src/language/conversation/conversation-live.tsx
-#: src/research/request-material-box.tsx
-msgctxt "9WRlF4"
-msgid "Send"
-msgstr "보내기"
 
 #. The name of a study step: a live voice call in the language being learned.
 #: src/language/conversation/conversation-live.tsx

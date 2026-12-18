@@ -319,7 +319,9 @@ struct MistakeLessonQuestionView: View {
       onCheckingChanged: { busy in
         speechChecking = busy
         if busy { checking() } else if grade == nil { failed() }
-      })
+      }
+    )
+    .environment(\.isLanguageLesson, replay.targetLanguage != nil)
   }
 
   private func show(_ feedback: MistakePracticeGrade) {

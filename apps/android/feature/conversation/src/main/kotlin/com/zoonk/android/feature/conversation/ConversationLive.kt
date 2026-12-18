@@ -67,6 +67,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -403,7 +404,7 @@ private fun LiveBar(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val goals = if (conversation.examTask == null) conversation.objectives.map { it.description } else emptyList()
         CallTurn(call, conversation.character.name, next?.description, goals)
-        TypedReply(call.isOpen, actions.onSend, actions.onTyping, focusOnStart = call.micBlocked)
+        TypedReply(call.isOpen, actions.onSend, actions.onTyping, focusOnStart = call.micBlocked, language = conversation.targetLanguage)
         CallControls(
             call,
             actions,
@@ -626,6 +627,7 @@ private fun TypedReply(
     onSend: (String) -> Unit,
     onTyping: () -> Unit,
     focusOnStart: Boolean,
+    language: String,
 ) {
     val field = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (focusOnStart) field.requestFocus() }
@@ -657,7 +659,8 @@ private fun TypedReply(
             }
         },
         lineLimits = TextFieldLineLimits.SingleLine,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+        // A keyboard in another language rewrites right words; one the learner has in this language opens instead.
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Send, hintLocales = LocaleList(language)),
         onKeyboardAction = { send() },
     )
 }
