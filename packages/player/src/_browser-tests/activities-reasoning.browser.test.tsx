@@ -144,6 +144,7 @@ describe("reasoning activities with only a keyboard", () => {
     await press("Enter");
 
     await expect.element(keys).toBeChecked();
+
     await expectVerdict("Correct!");
   });
 });
