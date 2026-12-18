@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { challengePlanFixture } from "./_test-utils/challenge-plan";
 import { assembleChallengeCase, draftEmptyScript } from "./assemble-challenge-case";
 
+function resultPanel(value: string) {
+  return { metrics: [{ label: "Result", note: null, value }], note: null, title: null };
+}
+
 describe(assembleChallengeCase, () => {
   it("joins the script to the plan by id and keeps the plan's graph", () => {
     const plan = challengePlanFixture();
@@ -75,6 +79,52 @@ describe(assembleChallengeCase, () => {
     ]);
   });
 
+  it("shows one panel on every choice that waits as long and makes the same facts known", () => {
+    const base = challengePlanFixture();
+    const [start, ...rest] = base.decisions;
+
+    if (!start) {
+      throw new Error("The fixture needs a decision");
+    }
+
+    const plan = {
+      ...base,
+      decisions: [
+        {
+          ...start,
+          choices: start.choices.map((choice) => ({
+            ...choice,
+            establishes: ["test"],
+            timePasses: "One hour later",
+          })),
+        },
+        ...rest,
+      ],
+    };
+
+    const script = draftEmptyScript(plan);
+
+    const { written } = assembleChallengeCase({
+      plan,
+      script: {
+        ...script,
+        decisions: script.decisions.map((decision) => ({
+          ...decision,
+          choices: decision.choices.map((choice, index) => ({
+            ...choice,
+            panel:
+              decision.id === "start" ? resultPanel(index === 0 ? "p = 0.21" : "p = 0.2") : null,
+          })),
+        })),
+      },
+    });
+
+    expect(written.nodes[0]?.choices.map((choice) => choice.timeJump)).toStrictEqual([
+      { label: "One hour later", panel: resultPanel("p = 0.21") },
+      { label: "One hour later", panel: resultPanel("p = 0.21") },
+    ]);
+  });
+
   it("reports what the script left out and drops what the plan doesn't have", () => {
     const plan = challengePlanFixture();
     const script = draftEmptyScript(plan);
@@ -88,25 +138,12 @@ describe(assembleChallengeCase, () => {
       plan,
       script: {
         ...script,
-        decisions: [
-          {
-            ...first,
-            choices: first.choices
-              .filter((choice) => choice.id !== "skip")
-              .map((choice) => ({
-                ...choice,
-                effects: [
-                  { change: -10, meter: "risk" },
-                  { change: 5, meter: "budget" },
-                ],
-              })),
-          },
-        ],
+        decisions: [{ ...first, choices: first.choices.filter((choice) => choice.id !== "skip") }],
         endings: script.endings.filter((ending) => ending.id !== "unclear"),
       },
     });
 
     expect(missing).toStrictEqual(['choice "start.skip"', 'decision "report"', 'ending "unclear"']);
-    expect(written.nodes[0]?.choices[0]?.effects).toStrictEqual([{ change: -10, meter: "risk" }]);
+    expect(written.nodes.map((node) => node.id)).toStrictEqual(["start"]);
   });
 });

@@ -160,6 +160,21 @@ msgctxt "dgQ_kd"
 msgid "Don’t play this string"
 msgstr "Nie graj na tej strunie"
 
+#: src/activities/_sandbox/sandbox-hints.tsx
+msgctxt "_FQ6v7"
+msgid "We couldn’t get a hint. Try again in a moment."
+msgstr "Nie udało się uzyskać wskazówki. Spróbuj ponownie za chwilę."
+
+#: src/activities/_sandbox/sandbox-hints.tsx
+msgctxt "n6WpC1"
+msgid "Hint"
+msgstr "Wskazówka"
+
+#: src/activities/_sandbox/sandbox-hints.tsx
+msgctxt "-37-LF"
+msgid "Solution"
+msgstr "Rozwiązanie"
+
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "sPp3x1"
 msgid "Running {runtime} code needs a connection."
@@ -199,9 +214,14 @@ msgid "Running…"
 msgstr "Program działa…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "Zacznij od nowa"
+msgctxt "54HTeN"
+msgid "Show your code"
+msgstr "Pokaż swój kod"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "z13yBC"
+msgid "Show working code"
+msgstr "Pokaż działający kod"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
@@ -224,6 +244,11 @@ msgstr "Uruchom ponownie"
 msgctxt "KiXNvz"
 msgid "Run"
 msgstr "Uruchom"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "Zacznij od nowa"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"
@@ -694,16 +719,6 @@ msgid "{span}: {change}."
 msgstr "{span}: {change}."
 
 #: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "54HTeN"
-msgid "Show your code"
-msgstr "Pokaż swój kod"
-
-#: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "z13yBC"
-msgid "Show working code"
-msgstr "Pokaż działający kod"
-
-#: src/activities/code-runner/code-runner-activity.tsx
 msgctxt "-O566k"
 msgid "A {language} program of {count, plural, one {# line} other {# lines}}. Run it to see what it prints."
 msgstr "Program w języku {language} ma {count, plural, one {# wiersz} few {# wiersze} other {# wierszy}}. Uruchom go, aby zobaczyć, co wyświetli."
@@ -804,6 +819,71 @@ msgstr "Zmieniono kod. Uruchom go ponownie, by zobaczyć nowy wynik."
 msgctxt "lcg1gh"
 msgid "This output is for your input. Reset the input to check your answer."
 msgstr "Ten wynik dotyczy twoich danych wejściowych. Zresetuj je, aby sprawdzić swoją odpowiedź."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "1z0tVO"
+msgid "Your program never read the Input. Read it in your code instead of typing the value yourself."
+msgstr "Twój program w ogóle nie odczytał danych wejściowych. Odczytaj je w kodzie zamiast samodzielnie wpisywać wartość."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "W-FdUY"
+msgid "Your program read {read} of the {count} Input lines."
+msgstr "Twój program odczytał {read} z {count} wierszy danych wejściowych."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "2ixyXZ"
+msgid "Output line {line} is missing. `{expected}` is expected there."
+msgstr "Brakuje wiersza {line} w wyniku. W tym miejscu powinno być `{expected}`."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "CrTRxQ"
+msgid "Output line {line}, `{actual}`, is one line more than expected."
+msgstr "Wynik ma o jeden wiersz za dużo: wiersz {line} zawiera `{actual}`."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "T0Io5T"
+msgid "Output line {line} is missing. A blank line is expected there."
+msgstr "Brakuje wiersza {line} w wyniku. W tym miejscu powinien być pusty wiersz."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "F-hvQp"
+msgid "Output line {line} is a blank line more than expected."
+msgstr "Wiersz {line} w wyniku jest dodatkowym pustym wierszem."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "P5oKgl"
+msgid "Output line {line} is blank, but `{expected}` is expected."
+msgstr "Wiersz {line} wyniku jest pusty, ale powinno być `{expected}`."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "21HeXh"
+msgid "Output line {line} should be blank, but it’s `{actual}`."
+msgstr "Wiersz {line} wyniku powinien być pusty, ale zawiera `{actual}`."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "PC2VPH"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Same number with a decimal point: print it as a whole number."
+msgstr "Wiersz {line} zawiera `{actual}`, ale powinno być `{expected}`. To ta sama liczba zapisana z kropką dziesiętną. Wypisz ją jako liczbę całkowitą."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "2DoZH5"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Same number, written another way."
+msgstr "Wiersz {line} zawiera `{actual}`, ale powinno być `{expected}`. Ta sama liczba, zapisana inaczej."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "wiWjqi"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Only the spaces differ."
+msgstr "Wiersz {line} zawiera `{actual}`, ale powinno być `{expected}`. Różnią się tylko odstępy."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "_C56NG"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Only capital letters differ."
+msgstr "Wiersz {line} zawiera `{actual}`, ale powinno być `{expected}`. Różnią się tylko wielkie litery."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "zBPdiB"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected."
+msgstr "Wiersz {line} zawiera `{actual}`, ale powinno być `{expected}`."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "JBfTsD"
@@ -2605,19 +2685,19 @@ msgid "Tables to query: {tables}. Write a SQL query, run it, and read the result
 msgstr "Dostępne tabele: {tables}. Napisz zapytanie SQL, uruchom je i odczytaj wynik."
 
 #: src/activities/sql-playground/sql-playground-explain.tsx
+msgctxt "SIEvyK"
+msgid "A query that works"
+msgstr "Zapytanie, które działa"
+
+#: src/activities/sql-playground/sql-result.tsx
 msgctxt "2L3mBS"
 msgid "Expected result, in this order"
 msgstr "Oczekiwany wynik w tej kolejności"
 
-#: src/activities/sql-playground/sql-playground-explain.tsx
+#: src/activities/sql-playground/sql-result.tsx
 msgctxt "anutRE"
 msgid "Expected result"
 msgstr "Oczekiwany wynik"
-
-#: src/activities/sql-playground/sql-playground-explain.tsx
-msgctxt "SIEvyK"
-msgid "A query that works"
-msgstr "Zapytanie, które działa"
 
 #: src/activities/sql-playground/sql-result.tsx
 msgctxt "M8ytsD"
@@ -3201,6 +3281,12 @@ msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Rozumiem"
 
+#: src/lesson/feedback/challenge-verdict.tsx
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "Omówienie odpowiedzi"
+
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "OON40X"
 msgid "Why that answer misses"
@@ -3270,11 +3356,6 @@ msgstr "Pierwsza próba"
 msgctxt "Tdwaid"
 msgid "This question comes back at the end of the lesson"
 msgstr "To pytanie wróci na końcu lekcji"
-
-#: src/lesson/feedback/lesson-verdict.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "Omówienie odpowiedzi"
 
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "s0oKCO"
@@ -3426,107 +3507,6 @@ msgstr "Pomiń dziś pytania wymagające pisania"
 msgctxt "JfMPi0"
 msgid "I already know this"
 msgstr "Już to znam"
-
-#. Opens the figures shown at the start of a challenge.
-#: src/lesson/steps/challenge/challenge-conversation.tsx
-msgctxt "sMBshP"
-msgid "Starting figures"
-msgstr "Dane początkowe"
-
-#: src/lesson/steps/challenge/challenge-conversation.tsx
-msgctxt "bbucHz"
-msgid "Your options"
-msgstr "Twoje opcje"
-
-#: src/lesson/steps/challenge/challenge-conversation.tsx
-msgctxt "gegfoA"
-msgid "Conversation"
-msgstr "Rozmowa"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "l_-Tz5"
-msgid "Nicely done"
-msgstr "Co poszło dobrze"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "A4Mc64"
-msgid "To improve"
-msgstr "Do poprawy"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "uaHswU"
-msgid "Scenario complete"
-msgstr "Scenariusz ukończony"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "kFK6Dd"
-msgid "Challenge complete"
-msgstr "Wyzwanie ukończone"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "3SY66E"
-msgid "What you practiced"
-msgstr "Przećwiczone umiejętności"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "4B-api"
-msgid "Next time, try…"
-msgstr "Następnym razem spróbuj…"
-
-#: src/lesson/steps/challenge/challenge-intro.tsx
-msgctxt "M55cZV"
-msgid "Your team"
-msgstr "Twój zespół"
-
-#: src/lesson/steps/challenge/challenge-intro.tsx
-msgctxt "YTtnhN"
-msgid "What if · {setting}"
-msgstr "Co by było, gdyby · {setting}"
-
-#: src/lesson/steps/challenge/challenge-intro.tsx
-msgctxt "KV-6ml"
-msgid "Your mission"
-msgstr "Twoja misja"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "eppyrx"
-msgid "no change"
-msgstr "bez zmian"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "PCaH9F"
-msgid "much lower"
-msgstr "znacznie niżej"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "PSDUKP"
-msgid "much higher"
-msgstr "znacznie wyżej"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "xklNWu"
-msgid "a bit lower"
-msgstr "trochę niżej"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "V_h7Wv"
-msgid "a bit higher"
-msgstr "trochę wyżej"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "jzSjBX"
-msgid "How the case is going"
-msgstr "Jak rozwija się sytuacja"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "yeDos5"
-msgid "higher is better"
-msgstr "im więcej, tym lepiej"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "B_mzOz"
-msgid "lower is better"
-msgstr "im mniej, tym lepiej"
 
 #: src/lesson/steps/challenge/challenge-parts.tsx
 msgctxt "hYkLAU"

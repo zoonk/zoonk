@@ -4,99 +4,122 @@
   struct DebugChallenge: View {
     private let step: LessonStep
     @State private var state: LessonPlayerState
+    private let team = ["Marta"]
 
     init() {
       let step = try! JSONDecoder().decode(LessonStep.self, from: Data(Self.fixture.utf8))
       self.step = step
-      _state = State(initialValue: LessonPlayerState(lessonId: "debug", steps: [step]))
-    }
-
-    private var decisionVisual: String? {
-      guard case .challenge(let content) = step.content else { return nil }
-
-      return ChallengeProgress(
-        content: content, picks: state.challengePicks(step.id), shown: state.revealed[step.id] ?? 0
-      ).decisionVisual
+      var state = LessonPlayerState(lessonId: "debug", steps: [step])
+      if let place = debugLaunchValue("ZOONK_DEBUG_CHALLENGE_PLACE") {
+        state.resume(
+          from: [], place: try! JSONDecoder().decode(LessonPlace.self, from: Data(place.utf8)))
+      }
+      _state = State(initialValue: state)
     }
 
     var body: some View {
-      if case .challenge(let content) = step.content {
-        ScrollViewReader { scroll in
-          ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-              ForEach([LessonStepPart.screen, .turn], id: \.self) { part in
-                ChallengeStepView(
-                  step: step, content: content, state: state,
-                  select: { state.select($0, for: step.id) }, team: ["Marta", "Rui"], part: part)
-              }
-            }
-            .padding(16)
-          }
-          .onChange(of: decisionVisual) { _, visual in
-            if visual != nil {
-              withAnimation { scroll.scrollTo(ChallengeStepView.decisionVisualId) }
+      if state.phase != .completed, case .challenge(let content) = step.content,
+        let primary = LessonActionBar.PrimaryAction.challenge(state)
+      {
+        let shown = ShownVerdict(state, team: team)
+        ScrollView {
+          VStack(alignment: .leading, spacing: 20) {
+            ForEach([LessonStepPart.screen, .turn], id: \.self) { part in
+              ChallengeStepView(
+                step: step, content: content, state: state,
+                select: { state.select($0, for: step.id) }, team: team, part: part)
             }
           }
+          .taskColumn(alignment: .leading)
         }
-        .bottomBar {
+        .id(state.challengeScreen)
+        .bottomBar(
+          band: shown.map { verdict in
+            BarBand(tone: verdict.verdict.tone, arrives: !state.reviewing) {
+              LessonBarVerdict(shown: verdict, language: "en")
+            }
+          }
+        ) {
+          StepBackButton(label: Text(verbatim: "Previous screen")) { state.goBack() }
+            .disabled(!state.canGoBack)
           Button {
-            state.continueLesson()
+            if primary.action == .check {
+              state.resolve(
+                step.id,
+                result: LessonStepResult(
+                  isCorrect: state.segments.contains(.right), answerText: nil, correctAnswer: nil,
+                  feedback: nil))
+            } else {
+              state.continueLesson()
+            }
           } label: {
-            Text(verbatim: "Continue")
+            TaskActionLabel(title: primary.title)
           }
+          .disabled(primary.isDisabled)
           .buttonStyle(.mainAction)
+          .barMainAction()
         }
+        .answerSounds(
+          verdict: shown?.result.map { SoundCue.verdict(isCorrect: $0.isCorrect) },
+          live: !state.reviewing, soundsEnabled: true
+        )
+        .taskSegmentsBar(
+          TaskSegments(segments: state.segments, label: Text(verbatim: "Lesson progress"))
+        )
+        .taskTitle(Text(verbatim: "What if? Monthly expenses"))
+        .environment(\.isTaskScreen, true)
+      } else {
+        Text(verbatim: "Lesson complete")
       }
     }
+
+    private static let nextMonth = #"""
+      {"label": "Next month", "panel": {"metrics": [
+        {"label": "Pay", "value": "$2,000"},
+        {"label": "Expenses", "value": "$1,600"},
+        {"label": "Left over", "value": "$400"},
+        {"label": "Upcoming rent increase", "value": "$100"}]}}
+      """#
+
+    private static let higherRent = #"""
+      {"label": "After the rent increase", "panel": {"metrics": [
+        {"label": "Pay", "value": "$2,000"},
+        {"label": "Expenses", "value": "$1,700"}]}}
+      """#
 
     private static let fixture = #"""
       {"id": "challenge", "position": 0, "skillId": null, "citation": null, "image": null,
        "imagePending": false, "kind": "challenge", "content": {
-        "title": "The drifting filler", "variant": "work", "setting": "Bottling plant",
-        "mission": "Keep Line 3's bottles on target without stopping the plant for nothing.",
-        "deadline": null,
-        "team": [
-         {"id": "lead", "role": "Shift lead", "expertise": "Runs the line", "ai": false},
-         {"id": "qa", "role": "Quality analyst", "expertise": "Reads control charts", "ai": false}],
-        "meters": [
-         {"id": "quality", "label": "Quality", "start": 60, "goodWhen": "high"},
-         {"id": "output", "label": "Output", "start": 70, "goodWhen": "high"}],
-        "panels": [],
-        "skills": [{"id": "s1", "name": "Reading a control chart", "practice": "Spot a trend"}],
-        "startNodeId": "n1",
+        "title": "Will you have $700 left again?", "setting": "Monthly expenses",
+        "mission": "Predict what changes when a one-time payment stops.",
+        "team": [{"id": "friend", "role": "Roommate", "expertise": "Shared bills", "ai": false}],
+        "panels": [{"title": "This month", "metrics": [
+          {"label": "Pay", "value": "$2,000"},
+          {"label": "Bike sale", "value": "$300"},
+          {"label": "Expenses", "value": "$1,600"},
+          {"label": "Left over", "value": "$700"}]}],
+        "startNodeId": "sale",
         "nodes": [
-         {"id": "n1", "prompt": "What do you do about Line 3?",
-          "messages": [
-           {"from": "lead", "text": "Line 3's hourly averages are in. Every one is inside the limits."},
-           {"from": "qa", "text": "Before you decide, look at how the weights moved over the shift."}],
-          "visual": {"kind": "plot", "title": "Line 3 fill weight, last 8 hours",
-           "xLabel": "Hour of shift", "xUnit": null, "yLabel": "Fill weight", "yUnit": "g",
-           "series": [{"name": "Line 3", "mark": "lineWithPoints", "points": [
-            {"x": 1, "y": 500.4, "label": null}, {"x": 2, "y": 499.1, "label": null},
-            {"x": 3, "y": 501.2, "label": null}, {"x": 4, "y": 500.8, "label": null},
-            {"x": 5, "y": 502.9, "label": null}, {"x": 6, "y": 503.6, "label": null},
-            {"x": 7, "y": 504.8, "label": null}, {"x": 8, "y": 506.3, "label": "Hour 8"}]}],
-           "references": [{"label": "Upper limit", "y": 506}, {"label": "Target", "y": 500},
-            {"label": "Lower limit", "y": 494}],
-           "source": null},
+         {"id": "sale", "prompt": "How much will you have left next month?",
+          "messages": [{"from": "friend", "text": "The bike is sold. Our pay and bills stay the same."}],
           "choices": [
-           {"id": "stop", "text": "Stop Line 3 and check the filler before the next batch.",
-            "next": "n2", "quality": "strong",
-            "effects": [{"meter": "quality", "change": 20}, {"meter": "output", "change": -10}],
-            "replies": [{"from": "lead", "text": "Fair. The weights climbed six hours in a row."}],
-            "notes": []},
-           {"id": "keep", "text": "Keep it running. Nothing is out of limits.", "next": "n2",
-            "quality": "weak", "effects": [{"meter": "quality", "change": -25}],
-            "replies": [{"from": "qa", "text": "Hour 8 just crossed the upper limit."}],
-            "notes": []}]},
-         {"id": "n2", "prompt": "What do you tell the night shift?",
-          "messages": [{"from": "lead", "text": "Night shift starts in ten minutes."}],
+           {"id": "same", "text": "$700", "next": "rent", "quality": "weak", "replies": [],
+            "timeJump": \#(nextMonth), "note": {"text": "The $300 bike sale only happened once. Only your pay comes in again."}},
+           {"id": "less", "text": "$400", "next": "rent", "quality": "strong", "replies": [],
+            "timeJump": \#(nextMonth), "note": {"text": "Your pay covers the same bills, but the $300 from the bike sale was a one-time payment."}},
+           {"id": "sale", "text": "$300", "next": "rent", "quality": "weak", "replies": [],
+            "timeJump": \#(nextMonth), "note": {"text": "The $300 was the bike sale. Subtract $1,600 in bills from your $2,000 pay."}}]},
+         {"id": "rent", "prompt": "What changes in your budget?",
+          "messages": [{"from": "friend", "text": "Our rent goes up the month after that."}],
           "choices": [
-           {"id": "brief", "text": "Brief them on the drift and what to watch.", "next": "end",
-            "quality": "strong", "effects": [], "replies": [], "notes": []},
-           {"id": "nothing", "text": "Nothing. It's handled.", "next": "end", "quality": "weak",
-            "effects": [], "replies": [], "notes": []}]}],
-        "endings": [{"id": "end", "outcome": "The shift ends."}]}}
+           {"id": "once", "text": "We’ll have $100 less that month.", "next": "end",
+            "quality": "fair", "replies": [], "timeJump": \#(higherRent),
+            "note": {"text": "The first month is right. The rent increase also applies to every month after that.", "example": "We’ll have $300 left each month."}},
+           {"id": "always", "text": "We’ll have $300 left each month.", "next": "end",
+            "quality": "strong", "replies": [], "timeJump": \#(higherRent), "note": {"text": "Rent is a recurring expense. Each month, $400 minus $100 leaves $300."}},
+           {"id": "more", "text": "We’ll have $500 left each month.", "next": "end",
+            "quality": "weak", "replies": [], "timeJump": \#(higherRent), "note": {"text": "Higher rent takes money out of the budget.", "example": "We’ll have $300 left each month."}}]}],
+        "endings": [{"id": "end", "outcome": "The bike sale helped once. Higher rent leaves you with $300 every month."}]}}
       """#
   }
 #endif

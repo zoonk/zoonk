@@ -376,10 +376,13 @@ internal fun QuestionCell(
     }
 }
 
-/** Not sure is the Not sure button's own mark, never its color alone. */
+/** Not sure is the Not sure button's own mark, never its color alone; on the result it takes the amber of the words beside it. */
 @Composable
-internal fun UnsureMark(modifier: Modifier = Modifier) {
-    Icon(painterResource(R.drawable.ic_bookmark_filled), contentDescription = null, modifier = modifier, tint = MaterialTheme.zoonk.warning)
+internal fun UnsureMark(
+    modifier: Modifier = Modifier,
+    tint: Color = MaterialTheme.zoonk.warning,
+) {
+    Icon(painterResource(R.drawable.ic_bookmark_filled), contentDescription = null, modifier = modifier, tint = tint)
 }
 
 @Composable

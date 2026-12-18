@@ -1,5 +1,6 @@
 import "server-only";
 import { type MistakeCause, prisma } from "@zoonk/db";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { mockMistakeWhere } from "../../../mistakes/_utils/mock-practice";
 import { visibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
 import { getPickOutcome } from "../../scoring/partial-credit";
@@ -17,10 +18,12 @@ function toEntry({
   answer,
   area,
   conditions,
+  durationMs,
   item,
   mockExamId,
   number,
   section,
+  topic,
   total,
   unsure,
   verdict,
@@ -28,18 +31,16 @@ function toEntry({
   answer: MockAnswer | null;
   area: string | null;
   conditions: MockConditions;
+  durationMs: number;
   item: MockItem;
   mockExamId: string;
   number: number;
   section: number;
+  topic: string | null;
   total: number;
   unsure: boolean;
   verdict: QuestionVerdict;
-}): MockReviewEntry | null {
-  if (verdict.isCorrect && !unsure) {
-    return null;
-  }
-
+}): MockReviewEntry {
   const mock = { conditions, id: mockExamId };
   const grade = gradeMockItem({ answer, item, mock });
 
@@ -54,18 +55,33 @@ function toEntry({
     correctAnswer: grade.snapshot.correctAnswer ?? null,
     explanation: grade.snapshot.explanation ?? null,
     format: item.format,
+    image: shown.image,
     itemId: item.id,
     learnerAnswer: grade.snapshot.answer,
     number,
+    options: shown.options,
     outcome: verdict.isCorrect ? "right" : missedOutcome,
     question: shown.question,
+    seconds: Math.round(durationMs / MS_PER_SECOND),
     section,
     set: shown.set,
+    topic,
     total,
     unsure,
+    visual: shown.visual,
   };
 }
 
+async function loadTopicNames(skillIds: string[]): Promise<Map<string, string>> {
+  const skills = await prisma.skill.findMany({
+    select: { id: true, name: true },
+    where: { id: { in: [...new Set(skillIds)] } },
+  });
+
+  return new Map(skills.map((skill) => [skill.id, skill.name]));
+}
+
+/** Every question the learner sat, graded, in the paper's order. */
 export async function loadMockReview({
   areas,
   items: known,
@@ -94,6 +110,7 @@ export async function loadMockReview({
     ));
 
   const bySection = Map.groupBy(asked, (entry) => entry.section);
+  const topics = await loadTopicNames([...items.values()].map((item) => item.skillId));
 
   const review = [...bySection].flatMap(([section, entries]) => {
     const satQuestions = entries.filter(({ itemId }) => itemId in verdicts);
@@ -107,20 +124,22 @@ export async function loadMockReview({
         return [];
       }
 
-      const reviewed = toEntry({
-        answer: readMockAnswer(draft?.answer),
-        area: areas.get(item.skillId) ?? null,
-        conditions,
-        item,
-        mockExamId,
-        number,
-        section,
-        total,
-        unsure: draft?.flagged ?? false,
-        verdict,
-      });
-
-      return reviewed ? [reviewed] : [];
+      return [
+        toEntry({
+          answer: readMockAnswer(draft?.answer),
+          area: areas.get(item.skillId) ?? null,
+          conditions,
+          durationMs: draft?.durationMs ?? 0,
+          item,
+          mockExamId,
+          number,
+          section,
+          topic: topics.get(item.skillId) ?? null,
+          total,
+          unsure: draft?.flagged ?? false,
+          verdict,
+        }),
+      ];
     });
   });
 

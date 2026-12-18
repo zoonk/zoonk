@@ -173,6 +173,25 @@ export const mockPaths = {
       tags: TAGS,
     },
   },
+  "/mocks/{blockId}/export": {
+    get: {
+      description:
+        "A finished mock as one Markdown file, in the language the request asks for (`Accept-Language`), for the learner to read or hand to their own tools: the score and how the exam scores, each subject and topic, every question to go over in full (both answers, whether it was marked unsure, its subject, topic, points and why), the rest one line each, the writing tasks and, once it settles, the plan's change and why the misses happened. Reading it writes nothing.",
+      operationId: "exportMock",
+      requestParams: { path: mockPathParamsSchema },
+      responses: {
+        "200": {
+          content: { "text/markdown": { schema: z.string() } },
+          description: "The mock, sent as an attachment",
+        },
+        ...commonErrors,
+        "409": { ...conflictResponse, description: "The mock isn't scored yet" },
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Export a finished mock exam",
+      tags: TAGS,
+    },
+  },
   "/mocks/{blockId}/finishes": {
     post: {
       description:

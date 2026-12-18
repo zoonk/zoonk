@@ -22,6 +22,7 @@ import {
   getBarAnswer,
   getPickedText,
   getRightReason,
+  getUnplacedCorrections,
 } from "./lesson-correction";
 import { LessonKeyPoints } from "./lesson-key-points";
 import { type ShownVerdict, getVerdict } from "./lesson-verdict";
@@ -127,7 +128,7 @@ export function useExplains({
     more,
     longAnswer && !result.isCorrect && answer?.kind !== "diff",
     result.isCorrect && Boolean(result.correctAnswer),
-    result.corrections.length > 0,
+    getUnplacedCorrections(shown).length > 0,
     Boolean(getKeyPoints(result)),
     Boolean(getRightReason(shown)),
     Boolean(getWordHints(step)),
@@ -220,6 +221,7 @@ export function LessonExplain({
   const picked = getPickedText(shown);
   const hints = getWordHints(step);
   const board = checkedBoard(shown);
+  const corrections = getUnplacedCorrections(shown);
 
   return (
     <>
@@ -233,10 +235,10 @@ export function LessonExplain({
         </div>
       )}
 
-      {result.corrections.length > 0 && (
+      {corrections.length > 0 && (
         <DiffLines
           labels={{ added: t("Correct answer"), removed: t("Your answer") }}
-          lines={result.corrections.flatMap((correction) => [
+          lines={corrections.flatMap((correction) => [
             { kind: "removed" as const, text: correction.wrong },
             { kind: "added" as const, text: correction.right },
           ])}

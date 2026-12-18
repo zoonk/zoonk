@@ -58,7 +58,7 @@ struct PatternTesterCanvas: View {
     ChartsCanvas {
       if context.phase != .explore {
         LessonRichText(fields.task, literalNumbers: isRegex)
-          .typeStyle(.reading.weight(.medium))
+          .typeStyle(.snugReading.weight(.medium))
       }
 
       VStack(alignment: .leading, spacing: 8) {
@@ -661,12 +661,8 @@ private struct PatternHintList: View {
     if !hints.isEmpty {
       VStack(alignment: .leading, spacing: 8) {
         ForEach(hints, id: \.self) { hint in
-          Label {
+          ActivityHintRow {
             RichInlineText(fields.hintLine(hint))
-              .typeStyle(.body)
-          } icon: {
-            Image(systemName: "lightbulb")
-              .foregroundStyle(.vizHighlight)
           }
         }
       }

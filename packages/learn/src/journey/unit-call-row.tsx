@@ -36,7 +36,13 @@ function useStateLabel() {
       return t(", done");
     }
 
-    return call.state === "skipped" ? t(", skipped") : null;
+    return call.state === "skipped"
+      ? t({
+          description:
+            "[block-status] Read aloud after a study block's title: the learner passed it over.",
+          message: ", skipped",
+        })
+      : null;
   };
 }
 

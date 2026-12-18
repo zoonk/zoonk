@@ -100,6 +100,34 @@ sealed class AnalyticsEvent(
         val template: String,
     ) : AnalyticsEvent("Activity Used", mapOf("lesson_id" to lessonId, "template" to template))
 
+    /** [hintNumber] counts the screen's hints from 1. */
+    data class ActivityHintAsked(
+        val lessonId: String,
+        val template: String,
+        val hintNumber: Int,
+    ) : AnalyticsEvent("Activity Hint Asked", mapOf("lesson_id" to lessonId, "template" to template, "hint_number" to hintNumber))
+
+    data class ActivityHintShown(
+        val lessonId: String,
+        val template: String,
+        val hintNumber: Int,
+    ) : AnalyticsEvent("Activity Hint Shown", mapOf("lesson_id" to lessonId, "template" to template, "hint_number" to hintNumber))
+
+    data class ActivityMatchedAfterHint(
+        val lessonId: String,
+        val template: String,
+    ) : AnalyticsEvent("Activity Matched After Hint", mapOf("lesson_id" to lessonId, "template" to template))
+
+    data class ActivitySelfChecked(
+        val lessonId: String,
+        val template: String,
+    ) : AnalyticsEvent("Activity Self Checked", mapOf("lesson_id" to lessonId, "template" to template))
+
+    data class ActivitySolutionShown(
+        val lessonId: String,
+        val template: String,
+    ) : AnalyticsEvent("Activity Solution Shown", mapOf("lesson_id" to lessonId, "template" to template))
+
     /** [screen] counts from 1. */
     data class ActivityAbandoned(
         val lessonId: String,

@@ -9628,6 +9628,160 @@
         }
       }
     },
+    "/steps/{stepId}/hints": {
+      "post": {
+        "description": "Writes a hint about the learner's own work on a code runner or SQL playground screen: where to look next, never the solution. It's private and never stored. Each tap sends a new `requestId`; a repeated one returns 409 without a hint, so a retry never asks the model twice.",
+        "operationId": "createStepHint",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Hint at the next move on a code exercise",
+        "tags": [
+          "Library lessons"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stepId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The lesson screen's id"
+            },
+            "required": true,
+            "description": "The lesson screen's id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivityHintRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The hint and the place it's about",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityHint"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "That `requestId` already asked for a hint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is valid but cannot be applied to the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No hint could be written, and its use was given back",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/library/lessons/regenerations": {
       "post": {
         "description": "Rewrites the oldest published Library lessons whose screens a model or prompt version wrote, up to 25 per request. Each lesson leaves play until its new version passes the checks, and learners keep their answers. Staff only, and each request needs their passkey's approval of that exact filter.",
@@ -22335,6 +22489,100 @@
         }
       }
     },
+    "/mocks/{blockId}/export": {
+      "get": {
+        "description": "A finished mock as one Markdown file, in the language the request asks for (`Accept-Language`), for the learner to read or hand to their own tools: the score and how the exam scores, each subject and topic, every question to go over in full (both answers, whether it was marked unsure, its subject, topic, points and why), the rest one line each, the writing tasks and, once it settles, the plan's change and why the misses happened. Reading it writes nothing.",
+        "operationId": "exportMock",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Export a finished mock exam",
+        "tags": [
+          "Exams"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "blockId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
+            },
+            "required": true,
+            "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The mock, sent as an attachment",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The mock isn't scored yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mocks/{blockId}/finishes": {
       "post": {
         "description": "Ends the mock now, like leaving the exam early: unanswered questions count as blank. It answers with the graded mock at once, while what it earned is recorded in the learner model and settled (in its session, for the plan's) in the background (`settling`).",
@@ -27814,6 +28062,38 @@
         ],
         "type": "object"
       },
+      "ActivityHintRequest": {
+        "type": "object",
+        "properties": {
+          "previousHint": {
+            "description": "The hint the learner already got on this screen, if any",
+            "type": "string",
+            "maxLength": 2000
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "A new id per tap; repeating one returns `alreadyAsked` without a new hint"
+          },
+          "work": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ActivityHintRequestWorkCode"
+              },
+              {
+                "$ref": "#/components/schemas/ActivityHintRequestWorkSql"
+              }
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "requestId",
+          "work"
+        ],
+        "additionalProperties": false
+      },
       "LessonRegenerationRequest": {
         "type": "object",
         "properties": {
@@ -33172,14 +33452,6 @@
               "exam"
             ]
           },
-          "rebuild": {
-            "type": "string",
-            "enum": [
-              "none",
-              "preparing",
-              "failed"
-            ]
-          },
           "source": {
             "type": "string",
             "enum": [
@@ -33195,7 +33467,6 @@
           "name",
           "editable",
           "kind",
-          "rebuild",
           "source"
         ],
         "additionalProperties": false
@@ -36427,6 +36698,17 @@
             "type": "string",
             "description": "What the learner typed"
           },
+          "rebuild": {
+            "type": "string",
+            "enum": [
+              "none",
+              "preparing",
+              "failed",
+              "limitReached",
+              "signUpRequired"
+            ],
+            "description": "The goal's curriculum rebuild, shared by a country and an audience change and by an onboarding answer: `preparing` while new lessons are written (the current ones stay playable), `failed` when writing them stopped and can be retried, `limitReached` when the day's AI allowance refused it and it can be retried on a new day, `signUpRequired` when a guest needs an account for it, which starts it again"
+          },
           "regionChoices": {
             "type": "array",
             "items": {
@@ -36483,6 +36765,7 @@
           "plan",
           "primaryCourseId",
           "prompt",
+          "rebuild",
           "regionChoices",
           "status",
           "targetLanguage",
@@ -36512,15 +36795,6 @@
               "practitioner"
             ]
           },
-          "rebuild": {
-            "type": "string",
-            "enum": [
-              "none",
-              "preparing",
-              "failed"
-            ],
-            "description": "The goal's curriculum rebuild, shared with a country change: `preparing` while new lessons are written (the current ones stay playable), `failed` when it stopped and can be retried"
-          },
           "switching": {
             "nullable": true,
             "description": "The audience a rebuild is writing new lessons for; null when none is, or when the rebuild is for another reason",
@@ -36534,7 +36808,6 @@
         "required": [
           "built",
           "choice",
-          "rebuild",
           "switching"
         ],
         "additionalProperties": false
@@ -44890,6 +45163,17 @@
             "description": "A language goal's flag, as flag-icons names it: its `targetRegion`'s when set, else its language's, as a language course's (a country's two-letter code, or a region's: `es-ct`, `gb-wls`, `arab`); null for other goals",
             "type": "string"
           },
+          "rebuild": {
+            "type": "string",
+            "enum": [
+              "none",
+              "preparing",
+              "failed",
+              "limitReached",
+              "signUpRequired"
+            ],
+            "description": "The goal's curriculum rebuild, shared by a country and an audience change and by an onboarding answer: `preparing` while new lessons are written (the current ones stay playable), `failed` when writing them stopped and can be retried, `limitReached` when the day's AI allowance refused it and it can be retried on a new day, `signUpRequired` when a guest needs an account for it, which starts it again"
+          },
           "regionChoices": {
             "type": "array",
             "items": {
@@ -44949,6 +45233,7 @@
           "kind",
           "language",
           "languageFlag",
+          "rebuild",
           "regionChoices",
           "status",
           "targetLanguage",
@@ -47442,6 +47727,52 @@
           "explanation",
           "explanationId",
           "reused"
+        ],
+        "additionalProperties": false
+      },
+      "ActivityHint": {
+        "type": "object",
+        "properties": {
+          "focus": {
+            "nullable": true,
+            "description": "The one place the hint is about, already checked against the exercise",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityHintFocus"
+              }
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "focus",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "ActivityHintFocus": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "1-based: the program's line number or the input line"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "line",
+              "input"
+            ]
+          }
+        },
+        "required": [
+          "index",
+          "kind"
         ],
         "additionalProperties": false
       },
@@ -54932,6 +55263,12 @@
             },
             "description": "In path order, each with its part in this stage"
           },
+          "lessonsKnown": {
+            "description": "Of lessonsDone, the lessons a test showed the learner already knew. Absent when zero",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "state": {
             "type": "string",
             "enum": [
@@ -54957,7 +55294,7 @@
         "properties": {
           "cells": {
             "nullable": true,
-            "description": "The current chapter's lessons of this stage in order; `next` is the one that comes next. Null for every other chapter",
+            "description": "The current chapter's lessons of this stage in order; `next` is the one that comes next, `writing` one not outlined yet. Null for every other chapter",
             "type": "array",
             "items": {
               "type": "string",
@@ -54965,7 +55302,8 @@
                 "done",
                 "known",
                 "next",
-                "todo"
+                "todo",
+                "writing"
               ]
             }
           },
@@ -59806,6 +60144,14 @@
                     "typed"
                   ]
                 },
+                "image": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/QuestionImage"
+                    }
+                  ]
+                },
                 "itemId": {
                   "type": "string",
                   "format": "uuid",
@@ -59821,6 +60167,14 @@
                   "maximum": 9007199254740991,
                   "description": "The question's position in its section"
                 },
+                "options": {
+                  "nullable": true,
+                  "description": "A multiple-choice question's options in the order the mock showed them; null for other formats",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
                 "outcome": {
                   "type": "string",
                   "enum": [
@@ -59829,10 +60183,16 @@
                     "right",
                     "wrong"
                   ],
-                  "description": "`partial`: a question with several picks that earned part of its points, where the notice gives partial credit. `right`: answered correctly and marked as unsure"
+                  "description": "`partial`: a question with several picks that earned part of its points, where the notice gives partial credit. `blank`: left unanswered"
                 },
                 "question": {
                   "type": "string"
+                },
+                "seconds": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Time spent on the question, in seconds"
                 },
                 "section": {
                   "description": "The zero-based section index",
@@ -59848,6 +60208,11 @@
                     }
                   ]
                 },
+                "topic": {
+                  "nullable": true,
+                  "description": "The topic the question tests",
+                  "type": "string"
+                },
                 "total": {
                   "description": "The number of numbered questions in this section",
                   "type": "integer",
@@ -59857,6 +60222,14 @@
                 "unsure": {
                   "type": "boolean",
                   "description": "Whether the learner marked the question as unsure"
+                },
+                "visual": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/LessonVisual"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -59866,13 +60239,18 @@
                 "correctAnswer",
                 "explanation",
                 "format",
+                "image",
                 "itemId",
                 "learnerAnswer",
                 "number",
+                "options",
                 "outcome",
                 "question",
+                "seconds",
                 "set",
-                "unsure"
+                "topic",
+                "unsure",
+                "visual"
               ],
               "additionalProperties": false
             }
@@ -63350,11 +63728,13 @@
           },
           "rebuild": {
             "nullable": true,
-            "description": "New lessons the learner asked for (another content country or audience) while they're written, or `failed` when writing them stopped. Null when none are owed",
+            "description": "New lessons for the goal (another content country or audience, or an onboarding answer) while they're written, `failed` when writing them stopped, `limitReached` when the day's AI allowance refused them, or `signUpRequired` when a guest needs an account for them. Null when none are owed",
             "type": "string",
             "enum": [
               "preparing",
-              "failed"
+              "failed",
+              "limitReached",
+              "signUpRequired"
             ]
           },
           "sourceChange": {
@@ -65450,6 +65830,9 @@
                 "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerPattern"
               },
               {
+                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerRevealed"
+              },
+              {
                 "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerRhythm"
               },
               {
@@ -65804,6 +66187,23 @@
         ],
         "additionalProperties": false
       },
+      "LessonStepAnswerActivityAnswerRevealed": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "revealed"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "The learner asked for the working solution of a code runner or SQL playground instead of answering; graded as a miss"
+      },
       "LessonStepAnswerActivityAnswerRhythm": {
         "type": "object",
         "properties": {
@@ -66138,6 +66538,174 @@
           "kind",
           "selectedOptionId"
         ]
+      },
+      "ActivityHintRequestWorkCode": {
+        "type": "object",
+        "properties": {
+          "edits": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": true,
+                  "maximum": 9007199254740991
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "line",
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The learner's text for each editable line they changed"
+          },
+          "input": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "description": "The lines the program reads, as the learner left them"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "code"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "run": {
+            "nullable": true,
+            "description": "The last run of this exact code and input; null when edited since",
+            "type": "object",
+            "properties": {
+              "error": {
+                "nullable": true,
+                "type": "string",
+                "maxLength": 2000
+              },
+              "output": {
+                "type": "string",
+                "maxLength": 10000
+              },
+              "readLines": {
+                "nullable": true,
+                "description": "Whole input lines the run read, when its runtime counts them",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "stop": {
+                "description": "How the run ended; absent means it finished, or `error` says why not",
+                "type": "string",
+                "enum": [
+                  "done",
+                  "error",
+                  "timeout",
+                  "tooMuchOutput"
+                ],
+                "x-zoonk-closed-enum": true
+              }
+            },
+            "required": [
+              "error",
+              "output",
+              "readLines"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "edits",
+          "input",
+          "kind",
+          "run"
+        ],
+        "additionalProperties": false
+      },
+      "ActivityHintRequestWorkSql": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sql"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 65536
+          },
+          "run": {
+            "nullable": true,
+            "description": "The last run of this exact query; null when edited since",
+            "type": "object",
+            "properties": {
+              "columns": {
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "error": {
+                "nullable": true,
+                "type": "string",
+                "maxLength": 2000
+              },
+              "rows": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "maxItems": 50,
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 10000
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                          null
+                        ],
+                        "x-zoonk-closed-enum": true
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "required": [
+              "columns",
+              "error",
+              "rows"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "kind",
+          "query",
+          "run"
+        ],
+        "additionalProperties": false
       },
       "LessonQuestionContextInputLesson": {
         "type": "object",
@@ -78748,11 +79316,6 @@
           "content": {
             "type": "object",
             "properties": {
-              "deadline": {
-                "type": "string",
-                "minLength": 1,
-                "description": "Aim for 160 characters or fewer."
-              },
               "endings": {
                 "minItems": 1,
                 "type": "array",
@@ -78777,44 +79340,6 @@
                   "additionalProperties": false
                 }
               },
-              "meters": {
-                "minItems": 0,
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "goodWhen": {
-                      "type": "string",
-                      "enum": [
-                        "high",
-                        "low"
-                      ]
-                    },
-                    "id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 40
-                    },
-                    "label": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 40 characters or fewer."
-                    },
-                    "start": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 100
-                    }
-                  },
-                  "required": [
-                    "goodWhen",
-                    "id",
-                    "label",
-                    "start"
-                  ],
-                  "additionalProperties": false
-                }
-              },
               "mission": {
                 "type": "string",
                 "minLength": 1,
@@ -78832,29 +79357,6 @@
                       "items": {
                         "type": "object",
                         "properties": {
-                          "effects": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "change": {
-                                  "type": "integer",
-                                  "minimum": -50,
-                                  "maximum": 50
-                                },
-                                "meter": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 40
-                                }
-                              },
-                              "required": [
-                                "change",
-                                "meter"
-                              ],
-                              "additionalProperties": false
-                            }
-                          },
                           "id": {
                             "type": "string",
                             "minLength": 1,
@@ -78865,41 +79367,24 @@
                             "minLength": 1,
                             "maxLength": 40
                           },
-                          "notes": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "example": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "description": "Aim for 160 characters or fewer."
-                                },
-                                "kind": {
-                                  "type": "string",
-                                  "enum": [
-                                    "good",
-                                    "improve"
-                                  ]
-                                },
-                                "skill": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 40
-                                },
-                                "text": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "description": "Aim for 400 characters or fewer."
-                                }
+                          "note": {
+                            "type": "object",
+                            "properties": {
+                              "example": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 160 characters or fewer."
                               },
-                              "required": [
-                                "kind",
-                                "skill",
-                                "text"
-                              ],
-                              "additionalProperties": false
-                            }
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 400 characters or fewer."
+                              }
+                            },
+                            "required": [
+                              "text"
+                            ],
+                            "additionalProperties": false
                           },
                           "quality": {
                             "type": "string",
@@ -79001,10 +79486,9 @@
                           }
                         },
                         "required": [
-                          "effects",
                           "id",
                           "next",
-                          "notes",
+                          "note",
                           "quality",
                           "replies",
                           "text"
@@ -79127,36 +79611,6 @@
                 "minLength": 1,
                 "description": "Aim for 40 characters or fewer."
               },
-              "skills": {
-                "minItems": 1,
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 40
-                    },
-                    "name": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 40 characters or fewer."
-                    },
-                    "practice": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 400 characters or fewer."
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "name",
-                    "practice"
-                  ],
-                  "additionalProperties": false
-                }
-              },
               "startNodeId": {
                 "type": "string",
                 "minLength": 1,
@@ -79200,27 +79654,17 @@
                 "type": "string",
                 "minLength": 1,
                 "description": "Aim for 240 characters or fewer."
-              },
-              "variant": {
-                "type": "string",
-                "enum": [
-                  "work",
-                  "whatIf"
-                ]
               }
             },
             "required": [
               "endings",
-              "meters",
               "mission",
               "nodes",
               "panels",
               "setting",
-              "skills",
               "startNodeId",
               "team",
-              "title",
-              "variant"
+              "title"
             ],
             "additionalProperties": false
           },
@@ -95757,6 +96201,9 @@
                 "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerPattern"
               },
               {
+                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerRevealed"
+              },
+              {
                 "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerRhythm"
               },
               {
@@ -96114,6 +96561,23 @@
         ],
         "additionalProperties": false
       },
+      "LessonStepAnswerOutputActivityAnswerRevealed": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "revealed"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "The learner asked for the working solution of a code runner or SQL playground instead of answering; graded as a miss"
+      },
       "LessonStepAnswerOutputActivityAnswerRhythm": {
         "type": "object",
         "properties": {
@@ -96281,6 +96745,7 @@
               "order",
               "output",
               "pattern",
+              "revealed",
               "rhythm",
               "rows",
               "selection",

@@ -81,6 +81,9 @@ export function CodeLineNumber({
 export const EDITABLE_CODE_CLASS =
   "bg-background ring-viz-accent/40 contrast-more:ring-viz-accent ring-1 ring-inset focus-within:ring-ring focus-within:ring-2";
 
+export const CODE_FOCUS_CLASS =
+  "bg-viz-highlight-soft shadow-[inset_3px_0_0_var(--color-viz-highlight)]";
+
 export type CodeLineTone = "current" | "editable" | "error" | "plain";
 
 /** Below this, a block wraps its lines; from it, they keep their shape and the block scrolls. */
@@ -96,6 +99,7 @@ export function CodeLine({
   children,
   className,
   field = false,
+  highlighted = false,
   indent,
   number,
   spoken,
@@ -103,6 +107,7 @@ export function CodeLine({
   ...props
 }: React.ComponentProps<"div"> & {
   field?: boolean;
+  highlighted?: boolean;
   indent?: number;
   number: number;
   spoken?: string;
@@ -124,10 +129,10 @@ export function CodeLine({
           field &&
             "focus-within:ring-ring focus-within:ring-2 focus-within:ring-inset [&:not(:has(textarea))]:py-2.5",
           KEEPS_SHAPE,
-          tone === "current" &&
-            "bg-viz-highlight-soft rounded-l-none shadow-[inset_3px_0_0_var(--color-viz-highlight)]",
+          tone === "current" && "rounded-l-none",
           tone === "editable" && EDITABLE_CODE_CLASS,
           tone === "error" && "bg-destructive/10",
+          (tone === "current" || highlighted) && CODE_FOCUS_CLASS,
         )}
       >
         <div style={indent === undefined ? undefined : wrapIndent(indent)}>{children}</div>
@@ -314,7 +319,7 @@ export function CodeSnippet({ code, language }: { code: string; language: string
 export function InlineCode({ children }: { children: React.ReactNode }) {
   const chip = (
     <code
-      className="bg-muted text-foreground rounded-sm box-decoration-clone px-0.5 py-0.5 font-mono text-[0.85em] leading-tight wrap-anywhere"
+      className="bg-muted text-foreground rounded-sm box-decoration-clone px-0.5 py-0.5 font-mono text-[0.85em] leading-tight wrap-anywhere whitespace-pre-wrap"
       translate="no"
     >
       {typeof children === "string" ? withWordBreakPoints(children) : children}

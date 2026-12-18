@@ -57,4 +57,6 @@ public protocol AppStoreSubscriptionClient: Sendable {
     _ receive: @escaping @Sendable (AppStoreSubscriptionTransaction) async -> Void
   ) async
   func restorePurchases() async throws
+  /// Purchases the account server hasn't recorded yet.
+  func unfinishedTransactions() async -> [AppStoreSubscriptionTransaction]
 }

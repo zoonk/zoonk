@@ -116,6 +116,11 @@ export function needsModelReads(comparison: Comparison) {
   return assessComparison(comparison).modelReads;
 }
 
+/** Reads that only fill coverage: worth paying for once verification can't settle the trade. */
+export function needsCoverageReads(comparison: Comparison) {
+  return assessComparison(comparison).coverageReads;
+}
+
 export function decisiveClaims(comparison: Comparison) {
   return assessComparison(comparison).decisive;
 }
@@ -259,7 +264,7 @@ function assessReading({
     return assessment(
       result(
         "insufficient evidence",
-        "Resume eval:compare to collect the missing blind reads from qualified model readers.",
+        "Resume eval:compare to collect the missing blind reads from qualified model readers. After a failed read, pass a new --attempt.",
       ),
       decisive,
       true,
@@ -447,8 +452,13 @@ function assessEligibleChallenger({
   return assessment(current.outcome === best.outcome ? current : best);
 }
 
-function assessment(choice: Choice, decisive: Claims = [], modelReads = false) {
-  return { choice, decisive, modelReads };
+function assessment(
+  choice: Choice,
+  decisive: Claims = [],
+  modelReads = false,
+  coverageReads = false,
+) {
+  return { choice, coverageReads, decisive, modelReads };
 }
 
 function hardRequirementChoice(hard: Claims) {
@@ -506,14 +516,26 @@ function assessOpenTradeOrReads({
     return assessReading({ cases, decisive, manifest });
   }
 
+  if (trade.unchecked) {
+    return assessment(
+      result("insufficient evidence", "Unfinished code checks could change the quality trade."),
+      decisive,
+    );
+  }
+
+  // When votes can't decide, an unread pair can still add the major claims the trade counts.
+  const unread = cases.some((item) => missingReaderFamilies(manifest, item.votes).length > 0);
+
   return assessment(
     result(
       "insufficient evidence",
-      trade.unchecked
-        ? "Unfinished code checks could change the quality trade."
-        : "Outstanding major claims could change the quality trade.",
+      unread
+        ? "Outstanding major claims could change the quality trade, and some cases still lack a reader. Resume eval:compare with a new --attempt to read them and verify the claims again."
+        : "Outstanding major claims could change the quality trade. Resume eval:compare with a new --attempt to verify them again.",
     ),
     decisive,
+    false,
+    unread,
   );
 }
 

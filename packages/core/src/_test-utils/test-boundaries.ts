@@ -75,6 +75,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/grading/explain-wrong-answer": { explainWrongAnswer: vi.fn() },
   "@zoonk/ai/tasks/grading/grade-essay": { gradeWritingEvidence: vi.fn() },
   "@zoonk/ai/tasks/grading/grade-typed-answer": { gradeTypedAnswer: vi.fn(gradeForReal) },
+  "@zoonk/ai/tasks/hints/activity-hint": { activityHint: vi.fn() },
   "@zoonk/ai/tasks/icons/icon-match": { matchLessonIcons: vi.fn() },
   "@zoonk/ai/tasks/icons/lesson-icon-image": { generateLessonIconImage: vi.fn() },
   "@zoonk/ai/tasks/identity/library-identity-decision": { decideLibraryIdentity: vi.fn() },

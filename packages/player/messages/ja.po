@@ -160,6 +160,21 @@ msgctxt "dgQ_kd"
 msgid "Don’t play this string"
 msgstr "この弦は弾かない"
 
+#: src/activities/_sandbox/sandbox-hints.tsx
+msgctxt "_FQ6v7"
+msgid "We couldn’t get a hint. Try again in a moment."
+msgstr "ヒントを取得できませんでした。少し待ってからもう一度お試しください。"
+
+#: src/activities/_sandbox/sandbox-hints.tsx
+msgctxt "n6WpC1"
+msgid "Hint"
+msgstr "ヒント"
+
+#: src/activities/_sandbox/sandbox-hints.tsx
+msgctxt "-37-LF"
+msgid "Solution"
+msgstr "解答"
+
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "sPp3x1"
 msgid "Running {runtime} code needs a connection."
@@ -199,9 +214,14 @@ msgid "Running…"
 msgstr "実行しています…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "最初からやり直す"
+msgctxt "54HTeN"
+msgid "Show your code"
+msgstr "自分のコードを表示"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "z13yBC"
+msgid "Show working code"
+msgstr "動作するコードを表示"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
@@ -224,6 +244,11 @@ msgstr "もう一度実行する"
 msgctxt "KiXNvz"
 msgid "Run"
 msgstr "実行する"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "最初からやり直す"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"
@@ -694,16 +719,6 @@ msgid "{span}: {change}."
 msgstr "{span}：{change}。"
 
 #: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "54HTeN"
-msgid "Show your code"
-msgstr "自分のコードを表示"
-
-#: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "z13yBC"
-msgid "Show working code"
-msgstr "動作するコードを表示"
-
-#: src/activities/code-runner/code-runner-activity.tsx
 msgctxt "-O566k"
 msgid "A {language} program of {count, plural, one {# line} other {# lines}}. Run it to see what it prints."
 msgstr "{language}で書かれた{count, plural, other {#行のプログラムです}}。実行して、何が表示されるか確かめてください。"
@@ -804,6 +819,71 @@ msgstr "コードを変更しました。もう一度実行して、新しい出
 msgctxt "lcg1gh"
 msgid "This output is for your input. Reset the input to check your answer."
 msgstr "この出力は入力内容に対するものです。答え合わせをするには、入力をリセットしてください。"
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "1z0tVO"
+msgid "Your program never read the Input. Read it in your code instead of typing the value yourself."
+msgstr "プログラムで入力を一度も読み取っていません。値を自分で入力するのではなく、コードで読み取ってください。"
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "W-FdUY"
+msgid "Your program read {read} of the {count} Input lines."
+msgstr "入力{count}行のうち、{read}行を読み取りました。"
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "2ixyXZ"
+msgid "Output line {line} is missing. `{expected}` is expected there."
+msgstr "出力の{line}行目がありません。そこには`{expected}`が必要です。"
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "CrTRxQ"
+msgid "Output line {line}, `{actual}`, is one line more than expected."
+msgstr "出力の{line}行目の`{actual}`は、想定より1行多くなっています。"
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "T0Io5T"
+msgid "Output line {line} is missing. A blank line is expected there."
+msgstr "出力の{line}行目がありません。ここには空行が必要です。"
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "F-hvQp"
+msgid "Output line {line} is a blank line more than expected."
+msgstr "出力の{line}行目は、余分な空行です。"
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "P5oKgl"
+msgid "Output line {line} is blank, but `{expected}` is expected."
+msgstr "出力の{line}行目が空ですが、`{expected}`が必要です。"
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "21HeXh"
+msgid "Output line {line} should be blank, but it’s `{actual}`."
+msgstr "出力の{line}行目は空にする必要がありますが、`{actual}`になっています。"
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "PC2VPH"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Same number with a decimal point: print it as a whole number."
+msgstr "出力の{line}行目は`{actual}`ですが、`{expected}`が必要です。同じ数に小数点が付いている場合は、整数として出力してください。"
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "2DoZH5"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Same number, written another way."
+msgstr "出力の{line}行目は`{actual}`ですが、`{expected}`が必要です。同じ数を別の書き方で表しています。"
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "wiWjqi"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Only the spaces differ."
+msgstr "出力の{line}行目は`{actual}`ですが、`{expected}`が必要です。違うのは空白だけです。"
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "_C56NG"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Only capital letters differ."
+msgstr "出力の{line}行目は`{actual}`ですが、`{expected}`が必要です。違うのは大文字だけです。"
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "zBPdiB"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected."
+msgstr "出力の{line}行目は`{actual}`ですが、`{expected}`が必要です。"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "JBfTsD"
@@ -2605,19 +2685,19 @@ msgid "Tables to query: {tables}. Write a SQL query, run it, and read the result
 msgstr "クエリの対象テーブル：{tables}。SQLクエリを書いて実行し、結果を見てください。"
 
 #: src/activities/sql-playground/sql-playground-explain.tsx
+msgctxt "SIEvyK"
+msgid "A query that works"
+msgstr "正しい結果が得られるクエリ"
+
+#: src/activities/sql-playground/sql-result.tsx
 msgctxt "2L3mBS"
 msgid "Expected result, in this order"
 msgstr "期待される結果（この順序で）"
 
-#: src/activities/sql-playground/sql-playground-explain.tsx
+#: src/activities/sql-playground/sql-result.tsx
 msgctxt "anutRE"
 msgid "Expected result"
 msgstr "期待される結果"
-
-#: src/activities/sql-playground/sql-playground-explain.tsx
-msgctxt "SIEvyK"
-msgid "A query that works"
-msgstr "正しい結果が得られるクエリ"
 
 #: src/activities/sql-playground/sql-result.tsx
 msgctxt "M8ytsD"
@@ -3201,6 +3281,12 @@ msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "OK"
 
+#: src/lesson/feedback/challenge-verdict.tsx
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "回答へのフィードバック"
+
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "OON40X"
 msgid "Why that answer misses"
@@ -3270,11 +3356,6 @@ msgstr "初回"
 msgctxt "Tdwaid"
 msgid "This question comes back at the end of the lesson"
 msgstr "この問題はレッスンの最後にもう一度出てきます"
-
-#: src/lesson/feedback/lesson-verdict.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "回答へのフィードバック"
 
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "s0oKCO"
@@ -3426,107 +3507,6 @@ msgstr "今日は書いて答える問題をスキップする"
 msgctxt "JfMPi0"
 msgid "I already know this"
 msgstr "もう知っている"
-
-#. Opens the figures shown at the start of a challenge.
-#: src/lesson/steps/challenge/challenge-conversation.tsx
-msgctxt "sMBshP"
-msgid "Starting figures"
-msgstr "開始時の数値"
-
-#: src/lesson/steps/challenge/challenge-conversation.tsx
-msgctxt "bbucHz"
-msgid "Your options"
-msgstr "選択肢"
-
-#: src/lesson/steps/challenge/challenge-conversation.tsx
-msgctxt "gegfoA"
-msgid "Conversation"
-msgstr "会話"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "l_-Tz5"
-msgid "Nicely done"
-msgstr "うまくできたこと"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "A4Mc64"
-msgid "To improve"
-msgstr "改善点"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "uaHswU"
-msgid "Scenario complete"
-msgstr "シナリオ完了"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "kFK6Dd"
-msgid "Challenge complete"
-msgstr "チャレンジ完了"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "3SY66E"
-msgid "What you practiced"
-msgstr "練習したスキル"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "4B-api"
-msgid "Next time, try…"
-msgstr "次に試してみること…"
-
-#: src/lesson/steps/challenge/challenge-intro.tsx
-msgctxt "M55cZV"
-msgid "Your team"
-msgstr "チーム"
-
-#: src/lesson/steps/challenge/challenge-intro.tsx
-msgctxt "YTtnhN"
-msgid "What if · {setting}"
-msgstr "もしも・{setting}"
-
-#: src/lesson/steps/challenge/challenge-intro.tsx
-msgctxt "KV-6ml"
-msgid "Your mission"
-msgstr "ミッション"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "eppyrx"
-msgid "no change"
-msgstr "変化なし"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "PCaH9F"
-msgid "much lower"
-msgstr "大幅に低下"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "PSDUKP"
-msgid "much higher"
-msgstr "大幅に上昇"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "xklNWu"
-msgid "a bit lower"
-msgstr "少し低下"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "V_h7Wv"
-msgid "a bit higher"
-msgstr "少し上昇"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "jzSjBX"
-msgid "How the case is going"
-msgstr "現在の状況"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "yeDos5"
-msgid "higher is better"
-msgstr "高いほど良いです"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "B_mzOz"
-msgid "lower is better"
-msgstr "低いほど良いです"
 
 #: src/lesson/steps/challenge/challenge-parts.tsx
 msgctxt "hYkLAU"

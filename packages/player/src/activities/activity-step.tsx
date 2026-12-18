@@ -243,7 +243,10 @@ export function ActivityStep({
 
   return (
     <InteractiveStepLayout data-slot="activity-step">
-      <div className="flex flex-col gap-3">
+      <div
+        className="flex flex-col gap-3"
+        data-bar-anchor={answer?.kind === "revealed" ? "" : undefined}
+      >
         {badgeKind && <ActivityBadge kind={badgeKind} over={[content.prompt]} />}
         <LessonQuestion id={labelId}>{content.prompt}</LessonQuestion>
       </div>

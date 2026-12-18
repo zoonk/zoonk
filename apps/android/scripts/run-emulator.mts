@@ -1,6 +1,7 @@
 import { accessSync, constants } from "node:fs";
 import path from "node:path";
 import { waitForTurn } from "../../../scripts/dev/queue.mts";
+import { androidDeviceClaims } from "./android-device-claims.mts";
 import {
   type AndroidToolchain,
   getAndroidToolchain,
@@ -21,7 +22,6 @@ import {
 } from "./emulator-process.mts";
 import {
   type DeviceFamily,
-  androidDeviceClaims,
   getAvdCandidates,
   selectInteractiveEmulator,
 } from "./emulator-selection.mts";

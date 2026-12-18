@@ -6,12 +6,16 @@ import com.zoonk.api.models.PlanPathStage
 
 val PathChapter.isSkipped: Boolean get() = skills.isNotEmpty() || (lessonsTotal > 0 && lessonsKnown == lessonsTotal)
 
+/** How a stage is over: studied, or known before it was studied. Main's `getStageOver`. */
+enum class StageOver { Done, Known }
+
 /**
- * One row of the Plan's path: a run of two or more finished stages folded into one row, a stage of its own, or the far
- * stages folded behind their count.
+ * One row of the Plan's path: a run of two or more stages over the same way folded into one row, a stage of its own, or
+ * the far stages folded behind their count.
  */
 sealed interface PathStageRow<S> {
     data class Finished<S>(
+        val over: StageOver,
         val stages: List<S>,
     ) : PathStageRow<S>
 
@@ -25,22 +29,23 @@ sealed interface PathStageRow<S> {
 }
 
 /**
- * Main's `foldFinishedStages`: each run of finished stages becomes one row where it sits; a lone finished stage, and every
+ * Main's `foldFinishedStages`: each run of stages over the same way becomes one row where it sits; a lone one, and every
  * other stage, keeps its own, since a fold around one stage would only repeat its name.
  */
 fun <S> foldFinishedStages(
     stages: List<S>,
-    done: (S) -> Boolean,
+    over: (S) -> StageOver?,
 ): List<PathStageRow<S>> =
     stages.fold(emptyList()) { rows, stage ->
         val last = rows.lastOrNull()
+        val stageOver = over(stage)
         when {
-            done(stage) && last is PathStageRow.Finished -> {
-                rows.dropLast(1) + PathStageRow.Finished(last.stages + stage)
+            stageOver != null && last is PathStageRow.Finished && last.over == stageOver -> {
+                rows.dropLast(1) + PathStageRow.Finished(stageOver, last.stages + stage)
             }
 
-            done(stage) && last is PathStageRow.Stage && done(last.stage) -> {
-                rows.dropLast(1) + PathStageRow.Finished(listOf(last.stage, stage))
+            stageOver != null && last is PathStageRow.Stage && over(last.stage) == stageOver -> {
+                rows.dropLast(1) + PathStageRow.Finished(stageOver, listOf(last.stage, stage))
             }
 
             else -> {
@@ -55,19 +60,19 @@ fun <S> foldFinishedStages(
  */
 fun <S> listPathStageRows(
     stages: List<S>,
-    done: (S) -> Boolean,
+    over: (S) -> StageOver?,
 ): List<PathStageRow<S>> {
-    val open = stages.indexOfFirst { !done(it) }
+    val open = stages.indexOfFirst { over(it) == null }
     val farStart =
         if (open == -1) {
             stages.size
         } else {
             stages.indices
-                .filter { it > open && !done(stages[it]) }
+                .filter { it > open && over(stages[it]) == null }
                 .getOrNull(NEAR_STAGES) ?: stages.size
         }
     val nearEnd = if (stages.size - farStart < SMALLEST_FAR_FOLD) stages.size else farStart
-    val near = foldFinishedStages(stages.take(nearEnd), done)
+    val near = foldFinishedStages(stages.take(nearEnd), over)
     val far = stages.drop(nearEnd)
     return if (far.isEmpty()) near else near + PathStageRow.Far(far)
 }
@@ -75,7 +80,13 @@ fun <S> listPathStageRows(
 private const val NEAR_STAGES = 2
 private const val SMALLEST_FAR_FOLD = 3
 
-val PlanPathStage.isDone: Boolean get() = state == PlanPathStage.State.DONE
+val PlanPathStage.over: StageOver?
+    get() =
+        when {
+            state != PlanPathStage.State.DONE -> null
+            lessonsKnown == lessonsTotal -> StageOver.Known
+            else -> StageOver.Done
+        }
 
 val Plan.nextChapter: PathChapter?
     get() = stages.flatMap { it.chapters }.firstOrNull { it.state == PathChapter.State.CURRENT }

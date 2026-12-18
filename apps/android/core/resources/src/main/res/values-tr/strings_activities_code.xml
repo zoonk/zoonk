@@ -24,7 +24,22 @@
   "activities_code_formula_unfinished": "2a2ea0cc15992183db1f6a9305f71e8ae3579d878b456378819039e92ba1f354",
   "activities_code_formula_unknown_name": "cb463724a802d973cff02b301a5afeabf11ac5bebe71ff8ca0a5adfbde83cf46",
   "activities_code_formula_unreadable": "7fa3fe5b33cd3f4c3825ff9900972adb9a97da7a7fd81b10cb50db63628fc098",
+  "activities_code_hint": "a85840aa75a9848932f142095ad4381cc919bc89e32b8c4f0e3a3e4695d2f950",
+  "activities_code_hint_blank": "068f23874b37fe64bdb67187524ecb879b650e1b8a1a6e06fcb5e1928a131dbe",
+  "activities_code_hint_decimal": "a109042e41d897c18eaf4d9b792dc0a55a2fd0532199b03ef5cf84007a89ecd5",
+  "activities_code_hint_differs": "ac8521d48d95d2895b81bb3abaf41688a9f1419bb70e2172840e0adacecc44e0",
+  "activities_code_hint_extra": "efae3f1672de49e0593561932645eba9e6772ba25d3b80610bf264cd472ab86a",
+  "activities_code_hint_extra_blank": "650473a45a0a549385c5394b8bc4085f29fde0d11529eb83183888568e0320c2",
+  "activities_code_hint_failed": "0a730d0cfaddfc3d6cd401379a4043b75fafa5172679b345d71a4e01d6c916d6",
+  "activities_code_hint_input_not_read": "d932ad4550bb53c4a5c4e3b128c9cc8ceda27f93ab11d5c06c8856261a035d6b",
+  "activities_code_hint_input_partly_read": "7c3e7c0a134b10266a90381f6eac25e395ed469a959844133056c1c8009ebfaf",
+  "activities_code_hint_letter_case": "ca55574c7978b4f0f37434bc85cb6a6f00377faae7fbc21829ad7478465037df",
+  "activities_code_hint_missing": "6d17fcb2796371d91ad888e89478ed0d3ec0d43ab6b06297fc0bba660201e9bf",
+  "activities_code_hint_missing_blank": "be0a5a965f7518c29f43822048fc71adff1b517268e177dbf97328838cc9cc37",
   "activities_code_hint_mistake": "840ba775cc9a8323c053c54dbb1d2f017e3095cc5a819d1d5453cb78af82715f",
+  "activities_code_hint_number_format": "b9e95d097f617de7ff24c64c5ee70f159f16610898a3f152084a68a28f66f2a9",
+  "activities_code_hint_should_be_blank": "246035061ee7100cd7363c26120660a06dbca7513629d36ce5cafa983846a687",
+  "activities_code_hint_spacing": "7cc5aece7f2b1ed80d97c8428415ee968e3760c798c62b8e723be2ee83375e0d",
   "activities_code_input": "80c8426f3356a74668945145f83283b7accad520f1b3286410a3b8f227b51324",
   "activities_code_input_read": "3e1fd318c854ae9ae3347cf435f39386908cff0acdd8ba37db245c58461f6d76",
   "activities_code_input_read_now": "897a8ec6cbbf3f114aa05211b0ee6ba8fd36f899c1cc35caf29dbbcf4d956a92",
@@ -91,6 +106,7 @@
   "activities_code_snippet_times": "70facaf3edccfee1e6e305bc845cc6ec729797ff757eb971458241c067ae4a79",
   "activities_code_snippet_word": "1479804acc69c1df60166556ce26c076317d9b08b8ea1698b10e1482e3a752ff",
   "activities_code_snippet_zero_or_more": "07cce95213264c5500ecdab175985809cf874b32a010a2f222ad91e42e2049ef",
+  "activities_code_solution": "8fc2c8c5cde695fb46ff03e30407d8deef14d907117132566daf8ba826e8f509",
   "activities_code_spreadsheet_alternative": "af2bf4dfdb10ccc89388004b8a4a072fe7e1c7699cfa26995858a0797b6f81fa",
   "activities_code_sql_words": "d9c0323ace66afe101a70860093bcd928cf51c537c980cba79f6c466f7e41cf0",
   "activities_code_start_over": "e999a69ec6d0d9800bfbdb7dcc162ee1b0c477ae911f4977fb8eee023e7cced7",
@@ -120,11 +136,27 @@
   "activities_code_your_result_rows": "8c8ac678081831a2f7a9db30bbf6db9e08162f6eccd802d41211f7707b024309"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_code_runtime_failed">%1$s yüklenemedi. Bağlantını kontrol edip tekrar dene.</string>
     <string name="activities_code_run">Çalıştır</string>
     <string name="activities_code_run_again">Tekrar çalıştır</string>
     <string name="activities_code_start_over">Baştan başla</string>
+    <string name="activities_code_hint">İpucu</string>
+    <string name="activities_code_solution">Çözüm</string>
+    <string name="activities_code_hint_failed">İpucu alamadık. Birazdan tekrar dene.</string>
+    <string name="activities_code_hint_input_not_read">Programın Girdiyi hiç okumadı. Değeri kendin yazmak yerine kodunda oku.</string>
+    <string name="activities_code_hint_input_partly_read" tools:ignore="PluralsCandidate">Programın %2$d Girdi satırından %1$d tanesini okudu.</string>
+    <string name="activities_code_hint_missing">%1$d. çıktı satırı eksik. Burada `%2$s` olması bekleniyor.</string>
+    <string name="activities_code_hint_extra">%1$d. çıktı satırı `%2$s`, beklenenden bir satır fazla.</string>
+    <string name="activities_code_hint_missing_blank">Çıktıda %1$d numaralı satır eksik. Burada boş bir satır olması bekleniyor.</string>
+    <string name="activities_code_hint_extra_blank">Çıktıdaki %1$d numaralı satır, olması gerekenden fazla bir boş satır.</string>
+    <string name="activities_code_hint_blank">%1$d. çıktı satırı boş, ama `%2$s` olması bekleniyor.</string>
+    <string name="activities_code_hint_should_be_blank" tools:ignore="PluralsCandidate">%1$d. çıktı satırı boş olmalı, ama `%2$s`.</string>
+    <string name="activities_code_hint_decimal">%1$d. çıktı satırı `%2$s`, ama `%3$s` olması bekleniyor. Ondalık noktalı aynı sayı tam sayı olarak yazdırılmalı.</string>
+    <string name="activities_code_hint_number_format">%1$d. çıktı satırı `%2$s`, ama `%3$s` olması bekleniyor. Aynı sayı farklı biçimde yazılmış.</string>
+    <string name="activities_code_hint_spacing">%1$d. çıktı satırı `%2$s`, ama `%3$s` olması bekleniyor. Yalnızca boşluklar farklı.</string>
+    <string name="activities_code_hint_letter_case">%1$d. çıktı satırı `%2$s`, ama `%3$s` olması bekleniyor. Yalnızca büyük harfler farklı.</string>
+    <string name="activities_code_hint_differs">%1$d. çıktı satırı `%2$s`, ama `%3$s` olması bekleniyor.</string>
     <!-- In a code exercise's output box while the program is being started. -->
     <string name="activities_code_phase_starting">Başlatılıyor…</string>
     <!-- In a code exercise's output box while the program is being compiled. -->

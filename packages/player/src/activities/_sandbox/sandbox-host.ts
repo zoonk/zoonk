@@ -13,7 +13,11 @@ type SandboxKind = ProgramKind | "regex";
 
 export type SampleMatch = { end: number; start: number } | null;
 
-type DoneResult = { matches?: SampleMatch[]; table?: { columns: string[]; rows: unknown[][] } };
+type DoneResult = {
+  readLines?: number;
+  matches?: SampleMatch[];
+  table?: { columns: string[]; rows: unknown[][] };
+};
 
 export type SandboxMessage =
   | { type: "ready" }
@@ -21,11 +25,11 @@ export type SandboxMessage =
   | { type: "output"; id: number; stream: "stderr" | "stdout"; text: string }
   | { type: "log"; id: number; stream: "stderr" | "stdout"; args: unknown[] }
   | ({ type: "done"; id: number } & DoneResult)
-  | { type: "error"; id: number; line?: number | null; message: string };
+  | { type: "error"; readLines?: number; id: number; line?: number | null; message: string };
 
 type SandboxOutcome =
   | ({ status: "done" } & DoneResult)
-  | { status: "error"; line: number | null; message: string }
+  | { status: "error"; readLines?: number; line: number | null; message: string }
   | { status: "timeout" }
   | { status: "unavailable" };
 
@@ -162,12 +166,30 @@ export async function runInSandbox({
       }
 
       if (message.type === "done") {
-        finish({ matches: message.matches, status: "done", table: message.table }, true);
+        finish(
+          {
+            matches: message.matches,
+            readLines: message.readLines,
+            status: "done",
+            table: message.table,
+          },
+          true,
+        );
+
         return;
       }
 
       if (message.type === "error") {
-        finish({ line: message.line ?? null, message: message.message, status: "error" }, true);
+        finish(
+          {
+            line: message.line ?? null,
+            message: message.message,
+            readLines: message.readLines,
+            status: "error",
+          },
+          true,
+        );
+
         return;
       }
 

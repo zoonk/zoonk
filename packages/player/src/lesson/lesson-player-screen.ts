@@ -1,7 +1,7 @@
 import { checksEachPair } from "@zoonk/learn/_components/match-board-state";
 import { type QuestionAction } from "@zoonk/learn/_components/question-actions";
 import { type TaskSegment } from "@zoonk/learn/_components/task-header";
-import { getChallengeProgress } from "./_utils/challenge-progress";
+import { getChallengeScreenIn } from "./_utils/challenge-progress";
 import { canGoBack } from "./_utils/lesson-back";
 import { isAtEnd } from "./_utils/lesson-end";
 import { continueStopsAt } from "./_utils/lesson-flow";
@@ -80,25 +80,33 @@ function getReadLabel(state: LessonPlayerState, step: PlayableLibraryStep): Ques
   return "continue";
 }
 
+const CONTINUE: LessonPrimaryAction = {
+  action: "continue",
+  busy: false,
+  disabled: false,
+  label: "continue",
+};
+
+/** Check on a decision moves on in the client; the last result's Continue is the case's one server check. */
 function getChallengeAction(
   state: LessonPlayerState,
   step: Extract<PlayableLibraryStep, { kind: "challenge" }>,
 ): LessonPrimaryAction {
-  const progress = getChallengeProgress({
-    answer: state.answers[step.id],
-    shown: state.revealed[step.id] ?? 0,
-    step,
-  });
+  const screen = getChallengeScreenIn(state, step);
 
-  if (progress.stage === "intro") {
-    return { action: "continue", busy: false, disabled: false, label: "start" };
+  if (screen.stage === "intro") {
+    return { ...CONTINUE, label: "start" };
   }
 
-  if (progress.stage === "ended") {
-    return { action: "check", busy: false, disabled: false, label: "seeResult" };
+  if (screen.stage === "decide" && !screen.locked) {
+    return { ...CONTINUE, disabled: !screen.pendingChoiceId, label: "check" };
   }
 
-  return { action: "continue", busy: false, disabled: !progress.pendingChoiceId, label: "confirm" };
+  if (screen.stage === "result" && screen.isLast && state.challengeBack === 0) {
+    return { ...CONTINUE, action: "check" };
+  }
+
+  return CONTINUE;
 }
 
 function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): LessonPrimaryAction {
@@ -119,12 +127,14 @@ function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): L
     };
   }
 
-  // A board checked pair by pair checks itself with its last pair, so its action waits as Continue.
+  const selfChecks =
+    checksEachPair(step) || (step.kind === "activity" && step.content.template === "codeRunner");
+
   return {
     action: "check",
     busy: false,
     disabled: !isAnswerReady(state.answers[step.id]),
-    label: checksEachPair(step) ? "continue" : "check",
+    label: selfChecks ? "continue" : "check",
   };
 }
 
@@ -137,7 +147,7 @@ function getPrimaryAction(
   }
 
   if (state.phase === "feedback") {
-    return { action: "continue", busy: false, disabled: false, label: "continue" };
+    return CONTINUE;
   }
 
   if (state.missedTry) {
@@ -153,7 +163,11 @@ function canTurnForward(state: LessonPlayerState, step: PlayableLibraryStep | nu
     return false;
   }
 
-  return state.phase === "feedback" || (state.phase === "playing" && isReadStep(step));
+  return (
+    state.phase === "feedback" ||
+    state.challengeBack > 0 ||
+    (state.phase === "playing" && isReadStep(step))
+  );
 }
 
 /** A retry or a quick check starts its screen over, so only a first copy keeps the run's answer. */
@@ -238,13 +252,6 @@ function getSegments(state: LessonPlayerState): TaskSegment[] {
   return endsOnMap(state) ? [...screens, getMapSegment(state)] : screens;
 }
 
-const MAP_PRIMARY: LessonPrimaryAction = {
-  action: "continue",
-  busy: false,
-  disabled: false,
-  label: "continue",
-};
-
 function getProgress(segments: TaskSegment[]): LessonScreen["progress"] {
   const done = segments.filter(
     (segment) => segment !== "ahead" && segment !== "current" && segment !== "returns",
@@ -258,7 +265,7 @@ function getScreenActions(
   step: PlayableLibraryStep | null,
 ): Pick<LessonScreen, "canGoBack" | "canGoForward" | "primary"> {
   if (state.phase === "map" && state.run.status !== "refused") {
-    return { canGoBack: canGoBack(state), canGoForward: true, primary: MAP_PRIMARY };
+    return { canGoBack: canGoBack(state), canGoForward: true, primary: CONTINUE };
   }
 
   return {

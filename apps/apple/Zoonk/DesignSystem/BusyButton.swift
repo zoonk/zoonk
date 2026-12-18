@@ -87,7 +87,9 @@ enum ActionIcon: String {
   case certificate = "rosette"
   /// Commits what the learner entered or picked: check, confirm, save, apply.
   case check = "checkmark"
+  case code = "chevron.left.forwardslash.chevron.right"
   case create = "plus"
+  case createAccount = "person.badge.plus"
   case dismiss = "xmark"
   case download = "square.and.arrow.down"
   case explain = "lightbulb"
@@ -103,6 +105,7 @@ enum ActionIcon: String {
   case retry = "arrow.clockwise"
   case send = "paperplane"
   case setDate = "calendar.badge.checkmark"
+  case share = "square.and.arrow.up"
   case skip = "forward.end"
   case stop = "stop.circle"
   case undo = "arrow.uturn.backward"

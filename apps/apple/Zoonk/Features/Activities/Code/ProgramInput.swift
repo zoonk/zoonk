@@ -103,6 +103,8 @@ struct ProgramInputField: View {
   let canReset: Bool
   let isFocused: FocusState<Bool>.Binding
   let reset: () -> Void
+  /// The line a hint points at.
+  let focusedLine: Int?
 
   @Environment(\.colorSchemeContrast) private var contrast
 
@@ -119,6 +121,20 @@ struct ProgramInputField: View {
       .autocorrectionDisabled()
       .environment(\.layoutDirection, .leftToRight)
       .disabled(!isEditable)
+      .background(alignment: .topLeading) {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach(Array(text.components(separatedBy: "\n").enumerated()), id: \.offset) {
+            index, line in
+            Text(verbatim: line.isEmpty ? " " : line)
+              .typeStyle(.code)
+              .hidden()
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .codeFocus(focusedLine == index + 1)
+          }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .allowsHitTesting(false)
+      }
       .padding(.horizontal, 6)
       .padding(.vertical, 4)
       .background(isEditable ? Color.boxBackground : .clear, in: .rect(cornerRadius: Radius.sm))
@@ -149,5 +165,17 @@ struct ProgramInputField: View {
           .accessibilityHidden(!canReset)
         }
     }
+  }
+}
+
+extension View {
+  /// A hint's mark on the line it points at.
+  func codeFocus(_ active: Bool) -> some View {
+    padding(.horizontal, 6)
+      .background(active ? Color.vizHighlightSoft : .clear, in: .rect(cornerRadius: Radius.sm))
+      .overlay(alignment: .leading) {
+        if active { Rectangle().fill(.vizHighlight).frame(width: 3) }
+      }
+      .padding(.horizontal, -6)
   }
 }

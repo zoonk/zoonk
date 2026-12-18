@@ -28,6 +28,7 @@ let learnerSummaryUITestJSON = """
         "languageCountry": { "code": "US", "name": "United States" },
         "languageFlag": null,
         "readingScript": null,
+        "rebuild": "none",
         "regionChoices": [],
         "scriptChoices": [],
         "status": "active",

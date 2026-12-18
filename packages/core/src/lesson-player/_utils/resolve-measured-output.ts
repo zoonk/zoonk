@@ -5,6 +5,24 @@ import { isSandboxLanguage } from "../../library/activities/programs/program-lan
 import { type LessonStepAnswer, lessonStepAnswerSchema } from "../contract";
 import { type PlayableLibraryStep } from "../playable-lesson";
 
+type CodeRunnerStep = Extract<PlayableLibraryStep, { kind: "activity" }> & {
+  content: { template: "codeRunner" };
+};
+
+/** A program our servers run can only be answered with what one of its runs printed. */
+function runsOnServer(step: PlayableLibraryStep): step is CodeRunnerStep {
+  return (
+    step.kind === "activity" &&
+    step.content.template === "codeRunner" &&
+    isSandboxLanguage(step.content.fields.language)
+  );
+}
+
+/** Asking for the working code needs no run: it's graded as a miss. */
+function isRevealed(answer: LessonStepAnswer): boolean {
+  return answer.kind === "activity" && answer.answer.kind === "revealed";
+}
+
 export async function resolveMeasuredOutput({
   answer,
   savedAnswer,
@@ -21,15 +39,11 @@ export async function resolveMeasuredOutput({
     return saved.success ? saved.data : null;
   }
 
-  if (step.kind !== "activity" || step.content.template !== "codeRunner") {
+  if (!runsOnServer(step) || isRevealed(answer)) {
     return answer;
   }
 
   const { input = [], language } = step.content.fields;
-
-  if (!isSandboxLanguage(language)) {
-    return answer;
-  }
 
   const saved = lessonStepAnswerSchema.safeParse(savedAnswer);
 

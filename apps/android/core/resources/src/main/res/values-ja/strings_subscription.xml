@@ -60,7 +60,7 @@
   "subscription_per_year": "a767923e4d9cce7ebdb166e5ea109cb626ee80a50f81fab1ee0f23df05ec9e6e",
   "subscription_period_ends_on": "6208a90b2b77cab2b2e6a4c4864617c1965b85b7576ef9f45882e514a629f848",
   "subscription_plus": "c48ba1b7164b851e02d6f6305f87ba52ad24c588c90343de5d3208e49a44570d",
-  "subscription_purchase_confirm_failed": "2f01f37c4a9d500ecd68ed9934e4783ab8889334e5d84961be155d006cf268d9",
+  "subscription_purchase_confirm_failed": "3365714a5188e0c89781d130bb1e303c4e6c88010f5dfad48573ac6eaae5126b",
   "subscription_purchase_confirming": "619bb0c4dc3ca82b7c1897ce588f75ea3813aa73e0c5dfe0ce2b0f45ea118158",
   "subscription_purchase_other_account": "4ab8653f1a733e5c64f7efda92e24bbec0cd77c33b5e4b0c27f0811e36d3325c",
   "subscription_purchase_pending": "5313d97afc29c038d7d5b819636533ac63521059e816995e8416f346c11e4432",
@@ -128,7 +128,8 @@
     <string name="subscription_purchase_confirming">Plusを有効にしています…</string>
     <string name="subscription_purchase_other_account">このGoogle Playのサブスクリプションは、別のZoonkアカウントのものです。利用するには、そのアカウントでログインしてください。</string>
     <string name="subscription_purchase_play_failed">Google Playで購入を完了できませんでした。もう一度お試しください。</string>
-    <string name="subscription_purchase_confirm_failed">購入は完了しましたが、まだ確認できていません。次にアプリに戻ったときに、もう一度確認します。</string>
+    <!-- Zoonk couldn't record a purchase Google Play completed, whether the connection or Zoonk failed; the app retries when it's opened again. -->
+    <string name="subscription_purchase_confirm_failed">購入は完了しましたが、Plusはまだ有効になっていません。アプリをもう一度開いたときに、再試行します。</string>
     <!-- Shown instead of a second purchase when the learner tries to subscribe but already has Plus. -->
     <string name="subscription_already_plus">Plusに登録済みです。</string>
     <string name="subscription_already_plus_apple">App Store経由でPlusに登録済みです。</string>

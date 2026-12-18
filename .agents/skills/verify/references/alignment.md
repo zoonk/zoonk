@@ -20,6 +20,7 @@ Each relationship, with its tolerance:
 - `room` (1 px): A bar's note sits as far from its line as its buttons from the note.
 - `pinned` (1 px): At the scroll's end, the last row ends above a pinned bottom bar.
 - `helper` (smaller): A row's helper is smaller than its title.
+- `web-gaps` (6 px): A native screen leaves main's room between two texts that are neighbors on both. It compares an Apple or Android capture with the web's capture of the same page, size, language and text size in the same run (a render named after its test pairs with the run's one web page), so capture main's screen into the folder with `pnpm pr:capture` in the native screen's language. It compares only texts both captures report.
 
 **Not measured fails.** A declared piece promises its parts, so a part the read can't measure (no rows found, no ink or type token read, a transform or zoom, no cap height) is a failing record, never a pass. Make the part measurable; don't remove the declaration. **Discovery leads** print apart and never fail; one you confirm as a fault is fixed together with the declaration that makes it fail next time.
 

@@ -60,9 +60,6 @@ import kotlinx.coroutines.launch
 
 internal val PAGE_PADDING = 16.dp
 
-/** Main's gap between a page's blocks. */
-internal val SECTION_GAP = 32.dp
-
 @Composable
 internal fun SectionNote(
     text: AnnotatedString,

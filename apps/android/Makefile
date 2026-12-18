@@ -20,8 +20,14 @@ BUILD_TASKS := :app:assembleRelease
 build:
 	$(call SUITE,BUILD_TASKS) $(GRADLE_FLAGS) $(BUILD_TASKS)
 
+# Signed with Play's upload key, its password from UPLOAD_STORE_PASSWORD or the macOS Keychain, and numbered
+# by HEAD's commit count, so each upload is higher than the last.
+UPLOAD_STORE ?= $(HOME)/.android/zoonk-upload.jks
+
 release:
-	$(GRADLEW) $(GRADLE_FLAGS) -PsentryUploadMapping=true :app:bundleRelease
+	@password="$${UPLOAD_STORE_PASSWORD:-$$(security find-generic-password -s com.zoonk.android.upload-keystore -a zoonk-upload -w)}" || exit 1; \
+	ORG_GRADLE_PROJECT_uploadStorePassword="$$password" $(GRADLEW) $(GRADLE_FLAGS) -PsentryUploadMapping=true \
+		-PuploadStoreFile=$(UPLOAD_STORE) -PuploadKeyAlias=zoonk-upload -Pzoonk.versionCode=$$(git rev-list --count HEAD) :app:bundleRelease
 
 test:
 	$(call SUITE,TEST_TASKS) $(GRADLE_FLAGS) $(TEST_TASKS)

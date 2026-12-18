@@ -39,6 +39,7 @@ struct PathStageBar: View {
       }
     }
     .accessibilityHidden(true)
+    .layoutBlock(.graphic)
   }
 
   @ViewBuilder

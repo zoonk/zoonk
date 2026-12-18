@@ -1,8 +1,12 @@
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
-import { type WrittenChallengeCase } from "@zoonk/ai/tasks/challenge/challenge-schema";
+import {
+  type ChallengeCaseParams,
+  type WrittenChallengeCase,
+} from "@zoonk/ai/tasks/challenge/challenge-schema";
 import { checkChallengeQuality } from "@zoonk/ai/tasks/quality/challenge-quality-check";
 import { checkWrittenChallenge } from "@zoonk/core/library/challenges/challenge-case-content";
+import { getChallengeVariant } from "@zoonk/core/library/challenges/challenge-lesson-spec";
 import { renderChallengeMap } from "@zoonk/core/library/challenges/render-challenge";
 import { type CourseLevel } from "@zoonk/db";
 import cases from "./cases.json";
@@ -12,6 +16,7 @@ type ReviewInput = {
   language: string;
   level: CourseLevel;
   field: string | null;
+  skills: ChallengeCaseParams["skills"];
   writerModel: string;
 };
 
@@ -34,12 +39,12 @@ export const challengeReviewTask: Task<
     },
   ],
   description:
-    "Errors-only review of saved challenges: 19 confirmed errors and 12 clean controls from the review lane, including six route errors missed by its original labels",
-  generate: async ({ written, language, level, field, writerModel, ...options }) => {
+    "Errors-only review of saved work challenges: 17 confirmed errors in 9 cases and 10 clean controls from the review lane, including route errors missed by its original labels",
+  generate: async ({ written, language, level, field, skills, writerModel, ...options }) => {
     const checked = checkWrittenChallenge({
       language,
       tables: [],
-      variant: written.deadline === null ? "whatIf" : "work",
+      variant: getChallengeVariant(level),
       written,
     });
 
@@ -53,7 +58,7 @@ export const challengeReviewTask: Task<
       language,
       level,
       renderedCase: renderChallengeMap({ ...checked.content, summary: written.summary }).text,
-      skills: written.skills,
+      skills,
       writerModels: [writerModel],
     });
   },
@@ -82,6 +87,7 @@ export const challengeReviewTask: Task<
       field: saved.field,
       language: saved.language,
       level: saved.level as CourseLevel,
+      skills: saved.skills,
       writerModel: saved.writerModel,
       written: saved.written as WrittenChallengeCase,
     },

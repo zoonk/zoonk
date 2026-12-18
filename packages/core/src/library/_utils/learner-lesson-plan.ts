@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "../../cache/tags";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 
@@ -15,13 +15,15 @@ export function getLearnerLessonPlanCacheTags(userId: string): string[] {
 }
 
 export async function findLearnerLessonPlan({
+  client = prisma,
   lessonId,
   userId,
 }: {
+  client?: TransactionClient;
   lessonId: string;
   userId: string;
 }) {
-  const withLesson = await prisma.plan.findFirst({
+  const withLesson = await client.plan.findFirst({
     orderBy: { updatedAt: "desc" },
     select: LESSON_PLAN_SELECT,
     where: { goal: { userId }, items: { some: { lessonId } } },
@@ -31,10 +33,10 @@ export async function findLearnerLessonPlan({
     return withLesson;
   }
 
-  const activeGoalId = await findActiveGoalId(userId);
+  const activeGoalId = await findActiveGoalId(userId, undefined, client);
 
   return activeGoalId
-    ? prisma.plan.findFirst({
+    ? client.plan.findFirst({
         select: LESSON_PLAN_SELECT,
         where: { goal: { userId }, goalId: activeGoalId },
       })

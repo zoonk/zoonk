@@ -85,6 +85,13 @@ const MOVES_ON_PURPOSE: readonly {
     within: "[data-slot=timeline-track]",
   },
   {
+    entries: /^challenge/u,
+    reason:
+      "a case's Check replaces the decision with what the pick caused, so the learner sees it before the next question",
+    sizes: EVERY_SIZE,
+    within: "[data-slot=player-read-scene]",
+  },
+  {
     entries: /^activity-labeledDiagram$/u,
     grows: { rows: '[aria-label="Spots to label"] > li', wrong: ".line-through" },
     reason:
@@ -381,6 +388,7 @@ function adaptersFor(lesson: PlayableLibraryLesson, missed: boolean): LessonPlay
         status: "checked",
       };
     },
+    hint: async () => ({ status: "failed" }),
   };
 }
 
@@ -441,8 +449,8 @@ async function checkHeldAnswer({
  */
 const MORE_MISSES: Readonly<Record<string, { held: LessonPlayerAnswer; try: string }>> = {
   "activity-codeRunner": {
-    held: { answer: { kind: "output", output: "4950" }, kind: "activity" },
-    try: "a miss with the starter program's output",
+    held: { answer: { kind: "revealed" }, kind: "activity" },
+    try: "a reveal of the working code",
   },
   "activity-sourceComparison": {
     held: { answer: { ids: ["p2", "p1b"], kind: "selection" }, kind: "activity" },

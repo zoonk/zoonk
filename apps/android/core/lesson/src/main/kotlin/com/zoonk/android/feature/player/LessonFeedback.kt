@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.assignmentPairs
+import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.activities.links
 import com.zoonk.android.feature.activities.timelineHits
@@ -20,16 +21,23 @@ import com.zoonk.android.feature.audio.disputeVerdictFocus
 import com.zoonk.android.feature.audio.rememberDisputeFocus
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
+import com.zoonk.android.feature.player.engine.challengeNames
+import com.zoonk.android.feature.player.engine.fillChallengeNames
 import com.zoonk.android.feature.player.engine.isLanguageStep
 import com.zoonk.android.feature.player.engine.shownStep
+import com.zoonk.android.feature.player.engine.verdict
 import com.zoonk.android.feature.player.language.ExerciseContent
 import com.zoonk.android.feature.player.language.toExercise
+import com.zoonk.android.feature.player.model.AnswerCorrection
 import com.zoonk.android.feature.player.model.AnswerKeyPoint
+import com.zoonk.android.feature.player.model.ChallengeChoice
+import com.zoonk.android.feature.player.model.ChallengeStepContent
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.android.feature.player.steps.LocalChallengeTeam
 import com.zoonk.android.feature.player.steps.boardExplains
 import com.zoonk.android.ui.components.AnswerDiffPart
 import com.zoonk.android.ui.components.AnswerFix
@@ -96,10 +104,27 @@ data class ShownVerdict(
     val fixing: Boolean,
 ) {
     val verdict: Verdict get() = verdictOf(step.kind, result)
-    val tone: FeedbackTone get() = verdict.tone
+
+    /** Main's `isSolution`: the learner asked for a code exercise's working code, which counts as a miss but isn't one to show. */
+    val isSolution: Boolean get() = (answer as? LessonAnswer.Activity)?.answer.isRevealed
+
+    val tone: FeedbackTone get() = if (isSolution) FeedbackTone.Neutral else verdict.tone
 }
 
-/** The verdict the bar shows, if any: a challenge ends on its own debrief, so it has none. */
+@Composable
+fun ChallengeVerdict(
+    choice: ChallengeChoice,
+    content: ChallengeStepContent,
+) {
+    val names = challengeNames(content.team, LocalChallengeTeam.current)
+    val verdict = choice.verdict
+    VerdictBar(verdict.tone) {
+        VerdictHeader(stringResource(verdict.label))
+        if (verdict != Verdict.Correct) choice.note.example?.let { VerdictAnswer(fillChallengeNames(it, names)) }
+        VerdictReason(fillChallengeNames(choice.note.text, names))
+    }
+}
+
 fun LessonPlayerState.shownVerdict(
     cantTalk: Boolean,
     cantListen: Boolean,
@@ -165,13 +190,14 @@ private fun ShownVerdict.writtenAnswer(): String? {
     return result.answerText
 }
 
+private fun ShownVerdict.placedCorrections(): List<AnswerDiffPart>? =
+    (if (step.kind in SENTENCE_KINDS) writtenAnswer() else null)
+        ?.takeIf { result.corrections.isNotEmpty() }
+        ?.let { answer -> placeCorrections(answer, result.corrections.map { AnswerFix(it.wrong, it.right) }) }
+
 private fun ShownVerdict.missAnswer(): BarAnswer? {
     val written = if (step.kind in SENTENCE_KINDS) writtenAnswer() else null
-    val placed =
-        written?.takeIf { result.corrections.isNotEmpty() }?.let { answer ->
-            placeCorrections(answer, result.corrections.map { AnswerFix(it.wrong, it.right) })
-        }
-    if (placed != null) return BarAnswer.Diff(placed)
+    placedCorrections()?.let { return BarAnswer.Diff(it) }
 
     val correct = result.correctAnswer
     if (correct != null && correct.length <= StepResult.BAR_ANSWER_LENGTH) {
@@ -192,6 +218,10 @@ fun ShownVerdict.barAnswer(): BarAnswer? =
         result.isCorrect -> result.spelling?.let(BarAnswer::Text)
         else -> missAnswer()
     }
+
+/** The corrections the answer doesn't already show in the learner's own sentence. */
+fun ShownVerdict.unplacedCorrections(): List<AnswerCorrection> =
+    if (barAnswer() is BarAnswer.Diff && placedCorrections() != null) emptyList() else result.corrections
 
 private fun countArrangement(
     answer: LessonStepAnswerActivityAnswer,
@@ -314,7 +344,7 @@ fun ShownVerdict.explains(
     return more ||
         (longAnswer && !result.isCorrect && answer !is BarAnswer.Diff) ||
         (result.isCorrect && result.correctAnswer != null) ||
-        result.corrections.isNotEmpty() ||
+        unplacedCorrections().isNotEmpty() ||
         result.shownKeyPoints() != null ||
         rightReason() != null ||
         step.content.wordHints != null ||
@@ -368,6 +398,11 @@ fun LessonVerdict(
         DisputedVerdict(dispute, disputeFocus, onSendRecording)
         return
     }
+    val comesBack = if (next?.willReturn == true && !shown.fixing) stringResource(R.string.player_comes_back_at_end) else null
+    if (shown.isSolution) {
+        SolutionVerdict(shown, comesBack, language, onExplain, explainFocus, whole)
+        return
+    }
     val answer = if (whole) null else shown.barAnswer()
     val unchecked =
         when {
@@ -377,7 +412,6 @@ fun LessonVerdict(
         }
     val reason = verdictReason(shown.barFeedback().takeUnless { whole }, language).reason
     val revealed = shown.step.kind == StepKind.Hook && answer is BarAnswer.Text && reason?.reveals(answer.text) == true
-    val comesBack = if (next?.willReturn == true && !shown.fixing) stringResource(R.string.player_comes_back_at_end) else null
     val count = shown.verdictCount()
     val activity = (shown.step.content as? StepContent.Activity)?.content
     val firstTry = activity is MatchPairsContent || activity is StepSolverContent
@@ -424,6 +458,30 @@ fun LessonVerdict(
         if (listenAgain) VerdictReason(stringResource(R.string.player_listen_again))
         unchecked?.let { VerdictReason(it) }
         reason?.takeIf { unchecked == null }?.let { VerdictReason(it, inExplain = onExplain != null && !revealed) }
+        onExplain?.let { VerdictExplainRow(it, if (explainFocus == null) Modifier else Modifier.focusRequester(explainFocus)) }
+    }
+}
+
+/** Main's verdict on the Solution: no word and no answer, only the check's reason in the neutral band, and Explain. */
+@Composable
+private fun SolutionVerdict(
+    shown: ShownVerdict,
+    comesBack: String?,
+    language: String,
+    onExplain: (() -> Unit)?,
+    explainFocus: FocusRequester?,
+    whole: Boolean,
+) {
+    val reason = verdictReason(shown.result.feedback.takeUnless { whole }, language).reason
+    VerdictBar(FeedbackTone.Neutral) {
+        // TalkBack hears that the screen comes back where the bar has no word to carry it.
+        reason?.let {
+            VerdictReason(
+                it,
+                if (comesBack == null) Modifier else Modifier.semantics { stateDescription = comesBack },
+                inExplain = onExplain != null,
+            )
+        }
         onExplain?.let { VerdictExplainRow(it, if (explainFocus == null) Modifier else Modifier.focusRequester(explainFocus)) }
     }
 }

@@ -400,7 +400,7 @@ private struct DuelOver: View {
         "Every question is answered.", tableName: "Practice",
         comment: "A checkpoint with every answer in."
       )
-      .typeStyle(.reading)
+      .typeStyle(.passage)
     }
   }
 }

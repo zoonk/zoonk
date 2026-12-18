@@ -256,6 +256,7 @@ private struct OutlineDisclosure<Label: View, Content: View>: View {
   @ViewBuilder let label: Label
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var nest = UUID()
 
   var body: some View {
     Button {
@@ -278,7 +279,7 @@ private struct OutlineDisclosure<Label: View, Content: View>: View {
 
     if isExpanded {
       content
-        .layoutNest()
+        .layoutNest(nest)
     }
   }
 }

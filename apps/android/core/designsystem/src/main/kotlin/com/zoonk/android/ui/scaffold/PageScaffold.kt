@@ -226,5 +226,11 @@ private val BAR_INSET = 4.dp
 /** Where Material's bar puts a bare icon button's glyph: its actions end 4dp from the window, the button 12dp past its glyph. */
 private val BAR_GLYPH_END = 4.dp + ICON_BUTTON_BLANK
 
+/** The room between a page's blocks (its title, a readout, a list, a section): main's `Page` gap (`gap-7`). */
+val PAGE_GAP = 28.dp
+
+/** The room between a detail page's blocks (a chapter, a subject, a unit, a collection): main's `DetailLayout` gap (`gap-8`). */
+val DETAIL_GAP = 32.dp
+
 private val PAGE_TOP = 8.dp
 private val PAGE_BOTTOM = 24.dp

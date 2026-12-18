@@ -26,7 +26,7 @@ struct LessonIdeaStrip: View {
 
         if let label = idea.label {
           Text(label)
-            .typeStyle(.reading.weight(.semibold))
+            .typeStyle(.snugReading.weight(.semibold))
             .foregroundStyle(Color(.foreground))
         }
       }

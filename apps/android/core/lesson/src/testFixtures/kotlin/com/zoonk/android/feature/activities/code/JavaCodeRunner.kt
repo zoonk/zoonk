@@ -56,6 +56,9 @@ object JavaCodeRunner {
             "editableLines" to JsonArray(listOf(JsonPrimitive(editable))),
         )
 
+    /** The runner with an Input card holding [lines]. */
+    fun withInput(vararg lines: String): ActivityStepContent = withFields("input" to JsonArray(lines.map(::JsonPrimitive)))
+
     private fun withFields(vararg changes: Pair<String, JsonElement>): ActivityStepContent {
         val fields = json.getValue("fields") as JsonObject
         val changed = JsonObject(json + ("fields" to JsonObject(fields + changes)))

@@ -6,6 +6,7 @@ import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
+import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
@@ -58,6 +59,13 @@ const movedPageRedirects = localePrefixes.flatMap((prefix) => [
     source: `${prefix}/saved-lessons`,
   },
 ]);
+
+/** The proxy rewrites a course page in another app language to its copy route, which has no address of its own. */
+const copyRouteRedirects = localePrefixes.map((prefix) => ({
+  destination: `${prefix}/b/:page*`,
+  permanent: true,
+  source: `${prefix}/copy/b/:page*`,
+}));
 
 /** Link previews made before share cards moved still hold their old addresses. */
 const oldShareCardRedirects = localePrefixes.flatMap((prefix) => [
@@ -133,6 +141,7 @@ const nextConfig: NextConfig = {
     turbopackFileSystemCacheForBuild: true,
     turbopackRustReactCompiler: true,
     typedEnv: true,
+    ...localNextBuildExperimental(),
   },
   headers: async () => [
     ...(await getPublicAppSecurityHeaders()),
@@ -158,7 +167,12 @@ const nextConfig: NextConfig = {
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
   partialPrefetching: true,
   reactCompiler: true,
-  redirects: async () => [...oldStartRedirects, ...movedPageRedirects, ...oldShareCardRedirects],
+  redirects: async () => [
+    ...oldStartRedirects,
+    ...movedPageRedirects,
+    ...oldShareCardRedirects,
+    ...copyRouteRedirects,
+  ],
   // Plan prefetches its subject links together. Direct visits and other pages need just one subject.
   rewrites: async () => ({
     afterFiles: [],

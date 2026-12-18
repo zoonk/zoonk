@@ -1672,6 +1672,65 @@
         }
       }
     },
+    "Hint" : {
+      "comment" : "Ask for a hint on this program",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinweis"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indice"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggerimento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヒント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "힌트"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wskazówka"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dica"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İpucu"
+          }
+        }
+      }
+    },
     "Input" : {
       "comment" : "Label over the lines a program reads",
       "localizations" : {
@@ -2212,6 +2271,709 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Çıktı"
+          }
+        }
+      }
+    },
+    "Output line %lld is `%@`, but `%@` is expected." : {
+      "comment" : "Hint: the first printed line that differs from the expected one",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Ausgabezeile %1$lld steht `%2$@`, erwartet wird aber `%3$@`."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Output line %1$lld is `%2$@`, but `%3$@` is expected."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea de salida %1$lld es `%2$@`, pero se esperaba `%3$@`."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ligne de sortie %1$lld contient `%2$@`, mais `%3$@` est attendu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La riga di Output %1$lld contiene `%2$@`, ma è previsto `%3$@`."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出力の%1$lld行目は`%2$@`ですが、`%3$@`が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출력 %1$lld번째 줄은 `%2$@`이지만 `%3$@`가 있어야 해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiersz %1$lld zawiera `%2$@`, ale powinno być `%3$@`."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A linha %1$lld da saída contém `%2$@`, mas o esperado era `%3$@`."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld. çıktı satırı `%2$@`, ama `%3$@` olması bekleniyor."
+          }
+        }
+      }
+    },
+    "Output line %lld is `%@`, but `%@` is expected. Only capital letters differ." : {
+      "comment" : "Hint: the printed line differs from the expected one only in capital letters",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Ausgabezeile %1$lld steht `%2$@`, erwartet wird aber `%3$@`. Nur die Großbuchstaben sind anders."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Output line %1$lld is `%2$@`, but `%3$@` is expected. Only capital letters differ."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea de salida %1$lld es `%2$@`, pero se esperaba `%3$@`. Solo cambian las mayúsculas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ligne de sortie %1$lld contient `%2$@`, mais `%3$@` est attendu. Seules les majuscules diffèrent."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La riga di Output %1$lld contiene `%2$@`, ma è previsto `%3$@`. Cambiano solo le lettere maiuscole."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出力の%1$lld行目は`%2$@`ですが、`%3$@`が必要です。違うのは大文字だけです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출력 %1$lld번째 줄은 `%2$@`이지만 `%3$@`가 있어야 해요. 대문자만 달라요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiersz %1$lld zawiera `%2$@`, ale powinno być `%3$@`. Różnią się tylko wielkie litery."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A linha %1$lld da saída contém `%2$@`, mas o esperado era `%3$@`. Só as letras maiúsculas são diferentes."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld. çıktı satırı `%2$@`, ama `%3$@` olması bekleniyor. Yalnızca büyük harfler farklı."
+          }
+        }
+      }
+    },
+    "Output line %lld is `%@`, but `%@` is expected. Only the spaces differ." : {
+      "comment" : "Hint: the printed line differs from the expected one only in spaces",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Ausgabezeile %1$lld steht `%2$@`, erwartet wird aber `%3$@`. Nur die Leerzeichen sind anders."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Output line %1$lld is `%2$@`, but `%3$@` is expected. Only the spaces differ."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea de salida %1$lld es `%2$@`, pero se esperaba `%3$@`. Solo cambian los espacios."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ligne de sortie %1$lld contient `%2$@`, mais `%3$@` est attendu. Seuls les espaces diffèrent."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La riga di Output %1$lld contiene `%2$@`, ma è previsto `%3$@`. Cambiano solo gli spazi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出力の%1$lld行目は`%2$@`ですが、`%3$@`が必要です。違うのは空白だけです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출력 %1$lld번째 줄은 `%2$@`이지만 `%3$@`가 있어야 해요. 공백만 달라요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiersz %1$lld zawiera `%2$@`, ale powinno być `%3$@`. Różnią się tylko odstępy."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A linha %1$lld da saída contém `%2$@`, mas o esperado era `%3$@`. Só os espaços são diferentes."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld. çıktı satırı `%2$@`, ama `%3$@` olması bekleniyor. Yalnızca boşluklar farklı."
+          }
+        }
+      }
+    },
+    "Output line %lld is `%@`, but `%@` is expected. Same number with a decimal point: print it as a whole number." : {
+      "comment" : "Hint: the program printed a whole number with a decimal point",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Ausgabezeile %1$lld steht `%2$@`, erwartet wird aber `%3$@`. Dieselbe Zahl mit Dezimalpunkt: Gib sie als ganze Zahl aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Output line %1$lld is `%2$@`, but `%3$@` is expected. Same number with a decimal point: print it as a whole number."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea de salida %1$lld es `%2$@`, pero se esperaba `%3$@`. Es el mismo número con punto decimal: imprímelo como entero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ligne de sortie %1$lld contient `%2$@`, mais `%3$@` est attendu. C’est le même nombre avec une virgule décimale : affiche-le sans décimales."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La riga di Output %1$lld contiene `%2$@`, ma è previsto `%3$@`. È lo stesso numero con la virgola decimale: stampalo come numero intero."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出力の%1$lld行目は`%2$@`ですが、`%3$@`が必要です。同じ数に小数点が付いている場合は、整数として出力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출력 %1$lld번째 줄은 `%2$@`이지만 `%3$@`가 있어야 해요. 같은 숫자에 소수점이 있으니 정수로 출력해 보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiersz %1$lld zawiera `%2$@`, ale powinno być `%3$@`. To ta sama liczba zapisana z kropką dziesiętną. Wypisz ją jako liczbę całkowitą."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A linha %1$lld da saída contém `%2$@`, mas o esperado era `%3$@`. É o mesmo número com ponto decimal: imprima-o como um número inteiro."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld. çıktı satırı `%2$@`, ama `%3$@` olması bekleniyor. Ondalık noktalı aynı sayı tam sayı olarak yazdırılmalı."
+          }
+        }
+      }
+    },
+    "Output line %lld is `%@`, but `%@` is expected. Same number, written another way." : {
+      "comment" : "Hint: the program printed the expected number in another form",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Ausgabezeile %1$lld steht `%2$@`, erwartet wird aber `%3$@`. Dieselbe Zahl, nur anders geschrieben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Output line %1$lld is `%2$@`, but `%3$@` is expected. Same number, written another way."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea de salida %1$lld es `%2$@`, pero se esperaba `%3$@`. Es el mismo número, escrito de otra forma."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ligne de sortie %1$lld contient `%2$@`, mais `%3$@` est attendu. C’est le même nombre, écrit autrement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La riga di Output %1$lld contiene `%2$@`, ma è previsto `%3$@`. È lo stesso numero, scritto in un altro modo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出力の%1$lld行目は`%2$@`ですが、`%3$@`が必要です。同じ数を別の書き方で表しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출력 %1$lld번째 줄은 `%2$@`이지만 `%3$@`가 있어야 해요. 같은 숫자를 다른 방식으로 썼어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiersz %1$lld zawiera `%2$@`, ale powinno być `%3$@`. Ta sama liczba, zapisana inaczej."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A linha %1$lld da saída contém `%2$@`, mas o esperado era `%3$@`. É o mesmo número, escrito de outra forma."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld. çıktı satırı `%2$@`, ama `%3$@` olması bekleniyor. Aynı sayı farklı biçimde yazılmış."
+          }
+        }
+      }
+    },
+    "Output line %lld is a blank line more than expected." : {
+      "comment" : "Hint: the program printed one more line than expected, and it's blank",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeile %lld in der Ausgabe ist eine Leerzeile zu viel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea %lld de la salida es una línea en blanco adicional."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ligne %lld de la sortie est une ligne vide en trop."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La riga di output %lld è una riga vuota in più rispetto al previsto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出力の%lld行目は、余分な空行です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출력의 %lld번째 줄에 예상보다 빈 줄이 하나 더 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiersz %lld w wyniku jest dodatkowym pustym wierszem."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A linha %lld da saída é uma linha em branco a mais do que o esperado."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çıktıdaki %lld numaralı satır, olması gerekenden fazla bir boş satır."
+          }
+        }
+      }
+    },
+    "Output line %lld is blank, but `%@` is expected." : {
+      "comment" : "Hint: the program printed an empty line where text was expected",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgabezeile %1$lld ist leer, aber dort wird `%2$@` erwartet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Output line %1$lld is blank, but `%2$@` is expected."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea de salida %1$lld está vacía, pero se esperaba `%2$@`."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ligne de sortie %1$lld est vide, mais `%2$@` est attendu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La riga di Output %1$lld è vuota, ma è previsto `%2$@`."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出力の%1$lld行目が空ですが、`%2$@`が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출력 %1$lld번째 줄이 비어 있지만 `%2$@`가 있어야 해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiersz %1$lld wyniku jest pusty, ale powinno być `%2$@`."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A linha %1$lld da saída está em branco, mas `%2$@` era esperado."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld. çıktı satırı boş, ama `%2$@` olması bekleniyor."
+          }
+        }
+      }
+    },
+    "Output line %lld is missing. `%@` is expected there." : {
+      "comment" : "Hint: the program printed fewer lines than expected",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Ausgabezeile %1$lld fehlt etwas. Dort wird `%2$@` erwartet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Output line %1$lld is missing. `%2$@` is expected there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta la línea de salida %1$lld. Se esperaba `%2$@`."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ligne de sortie %1$lld est manquante. `%2$@` est attendu à cet endroit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manca la riga di Output %1$lld. In quella posizione è previsto `%2$@`."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出力の%1$lld行目がありません。そこには`%2$@`が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출력 %1$lld번째 줄이 없습니다. 해당 위치에 `%2$@`가 있어야 해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brakuje wiersza %1$lld w wyniku. W tym miejscu powinno być `%2$@`."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta a linha %1$lld da saída. `%2$@` era esperado nessa linha."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld. çıktı satırı eksik. Burada `%2$@` olması bekleniyor."
+          }
+        }
+      }
+    },
+    "Output line %lld is missing. A blank line is expected there." : {
+      "comment" : "Hint: the program stopped printing where a blank line was expected",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Ausgabe fehlt Zeile %lld. Dort wird eine Leerzeile erwartet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta la línea %lld de la salida. Ahí se esperaba una línea en blanco."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ligne %lld de la sortie est manquante. Une ligne vide est attendue à cet endroit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La riga di output %lld non è presente. In quel punto è prevista una riga vuota."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出力の%lld行目がありません。ここには空行が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출력의 %lld번째 줄이 누락됐어요. 해당 위치에는 빈 줄이 있어야 해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brakuje wiersza %lld w wyniku. W tym miejscu powinien być pusty wiersz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A linha %lld da saída está faltando. Era esperado que houvesse uma linha em branco nesse lugar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çıktıda %lld numaralı satır eksik. Burada boş bir satır olması bekleniyor."
+          }
+        }
+      }
+    },
+    "Output line %lld should be blank, but it’s `%@`." : {
+      "comment" : "Hint: the program printed text where an empty line was expected",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgabezeile %1$lld sollte leer sein, enthält aber `%2$@`."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Output line %1$lld should be blank, but it’s `%2$@`."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea de salida %1$lld debería estar vacía, pero contiene `%2$@`."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ligne de sortie %1$lld devrait être vide, mais contient `%2$@`."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La riga di Output %1$lld dovrebbe essere vuota, ma contiene `%2$@`."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出力の%1$lld行目は空にする必要がありますが、`%2$@`になっています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출력 %1$lld번째 줄은 비어 있어야 하지만 `%2$@`이 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiersz %1$lld wyniku powinien być pusty, ale zawiera `%2$@`."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A linha %1$lld da saída deveria estar em branco, mas contém `%2$@`."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld. çıktı satırı boş olmalı, ama `%2$@`."
+          }
+        }
+      }
+    },
+    "Output line %lld, `%@`, is one line more than expected." : {
+      "comment" : "Hint: the program printed more lines than expected",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Ausgabezeile %1$lld steht `%2$@`. Das ist eine Zeile mehr als erwartet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Output line %1$lld, `%2$@`, is one line more than expected."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea de salida %1$lld, `%2$@`, es una línea de más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ligne de sortie %1$lld, `%2$@`, dépasse le nombre de lignes attendu d’une ligne."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La riga di Output %1$lld, `%2$@`, è una riga in più rispetto a quelle previste."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出力の%1$lld行目の`%2$@`は、想定より1行多くなっています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출력 %1$lld번째 줄의 `%2$@`은 예상보다 한 줄 더 많아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wynik ma o jeden wiersz za dużo: wiersz %1$lld zawiera `%2$@`."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A linha %1$lld da saída, `%2$@`, tem uma linha a mais do que o esperado."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld. çıktı satırı `%2$@`, beklenenden bir satır fazla."
           }
         }
       }
@@ -2969,6 +3731,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kodunu göster"
+          }
+        }
+      }
+    },
+    "Solution" : {
+      "comment" : "Reveal the working code",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lösung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solución"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solution"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soluzione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解答"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해답"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozwiązanie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solução"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çözüm"
           }
         }
       }
@@ -4465,6 +5286,65 @@
         }
       }
     },
+    "We couldn’t get a hint. Try again in a moment." : {
+      "comment" : "The hint request failed or was already sent",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir konnten keinen Hinweis abrufen. Versuch es gleich noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos obtener una pista. Inténtalo de nuevo en un momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’obtenir un indice. Réessaie dans un instant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non siamo riusciti a ottenere un suggerimento. Riprova tra poco."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヒントを取得できませんでした。少し待ってからもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "힌트를 가져오지 못했어요. 잠시 후 다시 시도해 보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się uzyskać wskazówki. Spróbuj ponownie za chwilę."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não conseguimos gerar uma dica. Tente de novo daqui a pouco."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İpucu alamadık. Birazdan tekrar dene."
+          }
+        }
+      }
+    },
     "We couldn’t run your code." : {
       "localizations" : {
         "de" : {
@@ -4873,6 +5753,130 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ dedin; doğru değer %2$@."
+          }
+        }
+      }
+    },
+    "Your program never read the Input. Read it in your code instead of typing the value yourself." : {
+      "comment" : "Hint after a run that ignored the activity's Input",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Programm hat die Eingabe nie gelesen. Lies sie in deinem Code aus, statt den Wert selbst einzutippen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu programa nunca leyó la entrada. Léela en tu código en lugar de escribir el valor tú mismo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton programme n’a jamais lu l’entrée. Lis-la dans ton code au lieu de saisir toi-même la valeur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo programma non ha mai letto l’Input. Leggilo nel codice invece di digitare tu il valore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プログラムで入力を一度も読み取っていません。値を自分で入力するのではなく、コードで読み取ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로그램에서 입력을 전혀 읽지 않았어요. 값을 직접 입력하지 말고 코드에서 읽어 보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój program w ogóle nie odczytał danych wejściowych. Odczytaj je w kodzie zamiast samodzielnie wpisywać wartość."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu programa nunca leu a Entrada. Leia esse valor pelo código, em vez de digitar você mesmo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programın Girdiyi hiç okumadı. Değeri kendin yazmak yerine kodunda oku."
+          }
+        }
+      }
+    },
+    "Your program read %lld of the %lld Input lines." : {
+      "comment" : "Hint after a run that read only some of the Input's lines",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Programm hat %1$lld von %2$lld Eingabezeilen gelesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your program read %1$lld of the %2$lld Input lines."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu programa leyó %1$lld de las %2$lld líneas de entrada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton programme a lu %1$lld lignes d’entrée sur %2$lld."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo programma ha letto %1$lld delle %2$lld righe di Input."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力%2$lld行のうち、%1$lld行を読み取りました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로그램이 입력 줄 %2$lld개 중 %1$lld개를 읽었어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój program odczytał %1$lld z %2$lld wierszy danych wejściowych."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu programa leu %1$lld das %2$lld linhas da Entrada."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programın %2$lld Girdi satırından %1$lld tanesini okudu."
           }
         }
       }

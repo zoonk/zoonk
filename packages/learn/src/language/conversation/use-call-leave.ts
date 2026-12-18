@@ -9,21 +9,23 @@ export function useCallLeave(onLeave: (background: boolean) => void) {
   useEffect(() => {
     const exit = () => leave(false);
 
+    const pageHide = () => leave(true);
+
     const hidden = () => {
       if (document.hidden) {
-        leave(true);
+        pageHide();
       }
     };
 
     const stop = onNavigationStart(exit);
     document.addEventListener("visibilitychange", hidden);
-    globalThis.addEventListener("pagehide", exit);
+    globalThis.addEventListener("pagehide", pageHide);
     globalThis.addEventListener("popstate", exit);
 
     return () => {
       stop();
       document.removeEventListener("visibilitychange", hidden);
-      globalThis.removeEventListener("pagehide", exit);
+      globalThis.removeEventListener("pagehide", pageHide);
       globalThis.removeEventListener("popstate", exit);
       exit();
     };

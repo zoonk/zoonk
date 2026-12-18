@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
@@ -32,7 +33,6 @@ import com.zoonk.android.feature.livecall.FakeCallClient
 import com.zoonk.android.feature.livecall.FakeTransport
 import com.zoonk.android.feature.livecall.LiveCall
 import com.zoonk.android.feature.livecall.LiveServerEvent
-import com.zoonk.android.feature.livecall.OngoingCalls
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.Buddy
@@ -95,7 +95,6 @@ internal class ConversationHarness {
     /** The buddy's button, which its own feature draws: here its look for a learner without a buddy face. */
     var ask: @Composable (TutorScope.Call) -> Unit = { AskStandIn() }
     private val models = mutableMapOf<UUID, ConversationViewModel>()
-    val ongoing = OngoingCalls(context, scope)
     private val prep = MemoryPrepTimes()
 
     init {
@@ -116,7 +115,6 @@ internal class ConversationHarness {
                         soFar = soFar,
                     )
                 },
-                ongoing = ongoing,
                 timeZone = { "Europe/Madrid" },
                 prep = prep,
                 scope = scope,
@@ -137,7 +135,7 @@ internal class ConversationHarness {
         compose.setContent { ZoonkTheme(darkTheme = dark) { Conversation() } }
     }
 
-    fun goLive(compose: ComposeContentTestRule) {
+    fun goLive(compose: ComposeTestRule) {
         compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).performClick()
         compose.waitForIdle()
         transport.onEvent(LiveServerEvent.Started)

@@ -4,6 +4,7 @@ name: E2E Tests (API App)
 # agent instructions (`code-changes.yml`), and again on each push to `main`, where `ci.yml` calls
 # this workflow.
 on:
+  workflow_dispatch:
   workflow_call:
     inputs:
       ref:

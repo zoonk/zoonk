@@ -26,6 +26,7 @@ import {
 } from "@zoonk/learn/speech/spoken-dispute";
 import { useExtracted } from "next-intl";
 import { usePromptAudio } from "../../player-audio-context";
+import { isSolution } from "../_utils/lesson-steps";
 import { getVerdictCount } from "../_utils/verdict-count";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonPlayerState } from "../lesson-player-state";
@@ -54,7 +55,7 @@ export type ShownVerdict = {
   step: PlayableLibraryStep;
 };
 
-/** A challenge ends on its own debrief, so it has no verdict in the bar. */
+/** A case's verdicts are its picks' (`challenge-verdict`), so its check shows none here. */
 export function useShownVerdict(): ShownVerdict | null {
   const { state } = useLessonPlayer();
   const step = usePresentedStep();
@@ -95,7 +96,7 @@ export function getVerdict({ result, step }: Pick<ShownVerdict, "result" | "step
 }
 
 export function getVerdictTone(shown: ShownVerdict): VerdictTone {
-  return VERDICT_TONE[getVerdict(shown)];
+  return isSolution(shown.answer) ? "neutral" : VERDICT_TONE[getVerdict(shown)];
 }
 
 /**
@@ -242,6 +243,20 @@ export function LessonVerdict({
 
   const visible = useVisibleCorrection(shown);
   const revealed = revealsGuess(shown, answer, reason);
+
+  if (isSolution(shown.answer)) {
+    return (
+      <VerdictBar aria-label={t("Answer feedback")} tone="neutral">
+        {result.feedback && (
+          <VerdictBarReason className="block!">
+            <LessonRichText text={result.feedback} />
+          </VerdictBarReason>
+        )}
+        <ComesBack shown={shown} />
+        {explains && <VerdictExplainRow />}
+      </VerdictBar>
+    );
+  }
 
   if (result.disputed) {
     return (

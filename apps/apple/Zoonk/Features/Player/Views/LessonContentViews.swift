@@ -166,7 +166,7 @@ struct LessonContextText: View {
   }
 
   var body: some View {
-    ItemSupportView(context: text, image: nil, visual: nil)
+    ItemSupportView(context: text, image: nil, visual: nil, style: .lessonContext)
   }
 }
 

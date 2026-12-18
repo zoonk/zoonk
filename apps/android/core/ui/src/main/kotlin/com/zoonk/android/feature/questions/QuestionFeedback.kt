@@ -37,6 +37,7 @@ import com.zoonk.android.ui.format.formatMathAnswer
 import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.SpokenText
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
+import com.zoonk.android.ui.theme.zoonkType
 
 /** A checked question, as the session's block, the notebook's practice and a duel's review hold it. */
 @Immutable
@@ -127,7 +128,7 @@ fun QuestionExplain(
     checked: CheckedQuestion,
     notes: @Composable () -> Unit = {},
 ) {
-    val reading = MaterialTheme.typography.bodyLarge
+    val reading = MaterialTheme.zoonkType.passage
     val right = checked.rightAnswer()
 
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -282,7 +283,7 @@ fun WorkedSteps(
 
     // A formula reads left to right in every language.
     ProvideLayoutDirection(LayoutDirection.Ltr) {
-        DiffLines(lines, added = stringResource(R.string.questions_result), modifier = modifier)
+        DiffLines(lines, added = stringResource(R.string.questions_result), modifier = modifier, mono = false)
     }
 }
 

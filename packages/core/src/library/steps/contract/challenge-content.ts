@@ -11,10 +11,6 @@ import {
 } from "./content-schemas";
 
 const MIN_CHOICES = 2;
-const METER_MAX = 100;
-const MAX_METER_CHANGE = 50;
-
-export const CHALLENGE_VARIANTS = ["work", "whatIf"] as const;
 
 const CHALLENGE_CHOICE_QUALITIES = ["strong", "fair", "weak"] as const;
 
@@ -36,36 +32,17 @@ const teamSlotSchema = z
   .object({ ai: z.boolean(), expertise: optionTextSchema, id: idSchema, role: labelSchema })
   .strict();
 
-const meterSchema = z
-  .object({
-    goodWhen: z.enum(["high", "low"]),
-    id: idSchema,
-    label: labelSchema,
-    start: z.int().min(0).max(METER_MAX),
-  })
-  .strict();
-
 const noteSchema = z
-  .object({
-    example: optionTextSchema.optional(),
-    kind: z.enum(["good", "improve"]),
-    skill: idSchema,
-    text: explanationSchema,
-  })
+  .object({ example: optionTextSchema.optional(), text: explanationSchema })
   .strict();
 
 const timeJumpSchema = z.object({ label: labelSchema, panel: panelSchema.optional() }).strict();
 
 const choiceSchema = z
   .object({
-    effects: z.array(
-      z
-        .object({ change: z.int().min(-MAX_METER_CHANGE).max(MAX_METER_CHANGE), meter: idSchema })
-        .strict(),
-    ),
     id: idSchema,
     next: idSchema,
-    notes: z.array(noteSchema),
+    note: noteSchema,
     quality: z.enum(CHALLENGE_CHOICE_QUALITIES),
     replies: z.array(messageSchema),
     text: optionTextSchema,
@@ -85,24 +62,16 @@ const nodeSchema = z
 
 const endingSchema = z.object({ id: idSchema, outcome: explanationSchema }).strict();
 
-const skillSchema = z
-  .object({ id: idSchema, name: labelSchema, practice: explanationSchema })
-  .strict();
-
 const challengeShapeSchema = z
   .object({
-    deadline: optionTextSchema.optional(),
     endings: uniqueIdsSchema(endingSchema, { min: 1 }),
-    meters: uniqueIdsSchema(meterSchema, { min: 0 }),
     mission: explanationSchema,
     nodes: uniqueIdsSchema(nodeSchema, { min: 1 }),
     panels: z.array(panelSchema),
     setting: labelSchema,
-    skills: uniqueIdsSchema(skillSchema, { min: 1 }),
     startNodeId: idSchema,
     team: uniqueIdsSchema(teamSlotSchema, { min: 1 }),
     title: promptSchema,
-    variant: z.enum(CHALLENGE_VARIANTS),
   })
   .strict();
 
@@ -110,9 +79,60 @@ export type ChallengeContent = z.output<typeof challengeShapeSchema>;
 export type ChallengeNode = ChallengeContent["nodes"][number];
 export type ChallengeChoice = ChallengeNode["choices"][number];
 export type ChallengeEnding = ChallengeContent["endings"][number];
-export type ChallengeNote = ChallengeChoice["notes"][number];
-export type ChallengeMeter = ChallengeContent["meters"][number];
 export type ChallengeTeamSlot = ChallengeContent["team"][number];
+
+type StoredRecord = Record<string, unknown>;
+
+function isStoredRecord(value: unknown): value is StoredRecord {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function readLegacyNote(notes: unknown): StoredRecord | undefined {
+  const list = Array.isArray(notes) ? notes.filter((note) => isStoredRecord(note)) : [];
+  const picked = list.find((note) => note.kind === "improve") ?? list[0];
+
+  if (!picked) {
+    return undefined;
+  }
+
+  const { kind: _kind, skill: _skill, ...note } = picked;
+  return note;
+}
+
+function readLegacyChoice(choice: unknown): unknown {
+  if (!isStoredRecord(choice) || !("notes" in choice)) {
+    return choice;
+  }
+
+  const { effects: _effects, notes, ...rest } = choice;
+  return { ...rest, note: readLegacyNote(notes) };
+}
+
+function readLegacyNode(node: unknown): unknown {
+  return isStoredRecord(node) && Array.isArray(node.choices)
+    ? { ...node, choices: node.choices.map((choice) => readLegacyChoice(choice)) }
+    : node;
+}
+
+/**
+ * Stored cases keep the old shape (a variant, a deadline, meters and skills; choices with meter
+ * effects and a list of notes) until the after-release migration rewrites them. Delete this then.
+ */
+export function readLegacyChallenge(value: unknown): unknown {
+  if (!isStoredRecord(value) || !Array.isArray(value.nodes)) {
+    return value;
+  }
+
+  const {
+    deadline: _deadline,
+    meters: _meters,
+    skills: _skills,
+    variant: _variant,
+    ...rest
+  } = value;
+
+  return { ...rest, nodes: value.nodes.map((node) => readLegacyNode(node)) };
+}
 
 export const challengeContentSchema = challengeShapeSchema.superRefine((content, context) => {
   for (const problem of getChallengeGraphIssues(content)) {

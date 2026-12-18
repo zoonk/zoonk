@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.choiceId
@@ -25,11 +26,11 @@ import com.zoonk.android.feature.player.model.AnswerKeyPoint
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.steps.ActivityExplainParts
 import com.zoonk.android.feature.player.steps.LessonCitation
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.player.steps.splitQuestionData
-import com.zoonk.android.ui.components.AnswerDiffKind
 import com.zoonk.android.ui.components.AnswerDiffText
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DiffKind
@@ -40,11 +41,13 @@ import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.answerDiffDescription
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.richLine
+import com.zoonk.android.ui.theme.zoonkType
 import kotlinx.coroutines.flow.first
 
 private fun LessonStep.question(): String? {
@@ -77,7 +80,7 @@ fun LessonExplain(
 ) {
     val result = shown.result
     val step = shown.step
-    val reading = MaterialTheme.typography.bodyLarge
+    val reading = MaterialTheme.zoonkType.passage
 
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         val asks = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -85,31 +88,35 @@ fun LessonExplain(
 
         val answer = shown.barAnswer()
         val right = result.correctAnswer.takeIf { result.checked && !result.isCorrect }
-        val answerStyle = MaterialTheme.typography.titleLarge
+        // Main's `getAnswerClass`: a sentence at the bar's answer size, a passage as text to read.
+        val answerStyle = MaterialTheme.typography.titleLarge.copy(lineHeight = 28.sp)
+
+        fun sized(length: Int) = if (length <= StepResult.BAR_ANSWER_LENGTH) answerStyle else reading
         if (answer is BarAnswer.Diff) {
-            val said = answer.parts.filter { it.kind != AnswerDiffKind.Wrong }.joinToString("") { it.text }
-            val description = stringResource(R.string.questions_right_answer, said)
-            AnswerDiffText(answer.parts, Modifier.clearAndSetSemantics { contentDescription = description }, style = answerStyle)
+            val description = answerDiffDescription(answer.parts)
+            val length = answer.parts.sumOf { it.text.length }
+            AnswerDiffText(answer.parts, Modifier.clearAndSetSemantics { contentDescription = description }, style = sized(length))
         } else if (right != null) {
             val line = richLine(right)
             val description = stringResource(R.string.questions_right_answer, line.spoken ?: line.text.text)
             RichText(
                 text = right,
                 modifier = Modifier.semantics { contentDescription = description },
-                style = if (right.length > TITLE_LENGTH) answerStyle else MaterialTheme.typography.headlineLarge,
+                style = if (right.length > TITLE_LENGTH) sized(right.length) else MaterialTheme.typography.headlineLarge,
             )
         }
 
         if (result.isCorrect && result.checked) {
-            result.correctAnswer?.let { FeedbackLine(R.string.player_also_correct_label, richLine(it)) }
+            result.correctAnswer?.let { FeedbackLine(R.string.player_also_correct_label, richLine(it), style = reading) }
         }
         if (!result.checked) result.correctAnswer?.let { RichText(it, style = reading) }
 
-        result.spelling?.let { FeedbackLine(R.string.player_spelled, richLine(it)) }
+        result.spelling?.let { FeedbackLine(R.string.player_spelled, richLine(it), style = reading) }
 
-        if (result.corrections.isNotEmpty()) {
+        val corrections = shown.unplacedCorrections()
+        if (corrections.isNotEmpty()) {
             DiffLines(
-                lines = result.corrections.flatMap { listOf(DiffLine(DiffKind.Removed, it.wrong), DiffLine(DiffKind.Added, it.right)) },
+                lines = corrections.flatMap { listOf(DiffLine(DiffKind.Removed, it.wrong), DiffLine(DiffKind.Added, it.right)) },
                 added = stringResource(R.string.player_correction_right),
                 removed = stringResource(R.string.player_correction_yours),
             )
@@ -171,7 +178,7 @@ fun ExplainAnswer(
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (explanation is AnswerExplanation.Explained) {
             Labeled(stringResource(R.string.player_explain_answer_title)) {
-                RichText(text = explanation.text, style = MaterialTheme.typography.bodyLarge)
+                RichText(text = explanation.text, style = MaterialTheme.zoonkType.context)
             }
         } else {
             OutlinedButton(

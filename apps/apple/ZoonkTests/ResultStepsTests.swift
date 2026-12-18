@@ -18,22 +18,25 @@ final class ResultStepMovesTests: XCTestCase {
     XCTAssertEqual(last.position, 2)
   }
 
-  /// A mock's plan is a step on a phone and sits beside the steps where there are two panes, so
-  /// reaching it there shows the step before it, which is then the last.
-  func testAStepBesideThePanesIsNoStepThere() {
-    let beside = [false, false, true]
+  func testWideMockShowsAnswersInScoreAndPlanBesideTheSteps() {
+    let beside = [false, true, false, true]
 
-    let phone = ResultStepMoves(reached: 2, beside: beside, wide: false)
-    XCTAssertEqual(phone.current, 2)
-    XCTAssertEqual(phone.total, 3)
-    XCTAssertTrue(phone.isLast)
+    let phone = ResultStepMoves(reached: 1, beside: beside, wide: false)
+    XCTAssertEqual(phone.current, 1)
+    XCTAssertEqual(phone.back, 0)
+    XCTAssertEqual(phone.next, 2)
+    XCTAssertEqual(phone.total, 4)
 
-    let wide = ResultStepMoves(reached: 2, beside: beside, wide: true)
-    XCTAssertEqual(wide.current, 1)
-    XCTAssertEqual(wide.total, 2)
-    XCTAssertEqual(wide.position, 1)
-    XCTAssertEqual(wide.back, 0)
-    XCTAssertTrue(wide.isLast)
+    let answers = ResultStepMoves(reached: 1, beside: beside, wide: true)
+    XCTAssertEqual(answers.current, 0)
+    XCTAssertEqual(answers.next, 2)
+
+    let plan = ResultStepMoves(reached: 3, beside: beside, wide: true)
+    XCTAssertEqual(plan.current, 2)
+    XCTAssertEqual(plan.total, 2)
+    XCTAssertEqual(plan.position, 1)
+    XCTAssertEqual(plan.back, 0)
+    XCTAssertTrue(plan.isLast)
   }
 
   func testAPlacePastTheStepsShowsTheLast() {

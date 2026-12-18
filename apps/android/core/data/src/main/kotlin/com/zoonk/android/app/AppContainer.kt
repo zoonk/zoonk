@@ -40,9 +40,11 @@ import com.zoonk.android.data.shownLocale
 import com.zoonk.android.feature.account.AccountStore
 import com.zoonk.android.feature.account.LiveAccountApi
 import com.zoonk.android.feature.account.PlayIntegrity
+import com.zoonk.android.feature.activities.code.ActivityHints
 import com.zoonk.android.feature.activities.code.CodeLanguageStore
 import com.zoonk.android.feature.activities.code.CodeRuns
 import com.zoonk.android.feature.activities.code.CodeSandbox
+import com.zoonk.android.feature.activities.code.LiveActivityHints
 import com.zoonk.android.feature.activities.code.LiveCodeLanguageApi
 import com.zoonk.android.feature.activities.code.LiveCodeRuns
 import com.zoonk.android.feature.audio.ExoAudioOutput
@@ -94,7 +96,6 @@ import com.zoonk.android.feature.language.LiveLanguageUnitApi
 import com.zoonk.android.feature.language.LiveReadingScriptApi
 import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.livecall.LiveCallTransports
-import com.zoonk.android.feature.livecall.OngoingCalls
 import com.zoonk.android.feature.livecall.WebRtcLiveCallTransport
 import com.zoonk.android.feature.maps.BaseMapStore
 import com.zoonk.android.feature.maps.LiveBaseMapApi
@@ -324,6 +325,7 @@ class AppContainer private constructor(
     // Activities (L5).
     val codeSandbox = CodeSandbox(context, scope)
     val codeRuns: CodeRuns = LiveCodeRuns(api, cache)
+    val activityHints: ActivityHints = LiveActivityHints(api, cache)
 
     // Today and the session (lane L3).
     val today = TodayStore(LiveTodayApi(api), cache, scope, timeZone)
@@ -359,7 +361,6 @@ class AppContainer private constructor(
     val languageProgress = LanguageProgressStore(LiveLanguageProgressApi(api), cache)
     val alphabet = AlphabetStore(LiveAlphabetApi(api), cache)
     val readingScripts = ReadingScriptStore(LiveReadingScriptApi(api), cache, learnerSummary.summary)
-    val calls = OngoingCalls(context.applicationContext, scope)
     val callTransports =
         LiveCallTransports { microphone, signals -> WebRtcLiveCallTransport(context, microphone, signals) }
 
@@ -415,7 +416,7 @@ class AppContainer private constructor(
     val exams = ExamStore(LiveExamApi(api), cache, timeZone)
     val mocks = MockStore(LiveMockApi(api), cache)
     val mockStarter = MockStarter(LiveMockStartApi(api), cache, mocks)
-    val mockRuns = MockRunStore(LiveMockRunApi(api, baseMaps), cache, drafts, timeZone)
+    val mockRuns = MockRunStore(LiveMockRunApi(api, baseMaps, File(context.cacheDir, "mock-exports")), cache, drafts, timeZone)
     val listeningPlays = ListeningPlays(drafts, scope)
 
     init {

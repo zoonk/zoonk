@@ -123,6 +123,21 @@ test("code ids may wrap at hyphens, while a title leaving one word still fails",
   assert.equal(faults("lone-word").length, 1);
 });
 
+test("a line past a clamp is never read, while the same line shown still leaves a lone word", () => {
+  document.body.innerHTML =
+    '<h2 style="overflow-y:hidden" data-box="16,0,200,40">Which one is the main way?</h2>';
+
+  vi.spyOn(Range.prototype, "getClientRects").mockImplementation(function rects(this: Range) {
+    const line = [10, 22].filter((start) => this.startOffset >= start).length;
+    const start = [0, 10, 22][line] ?? 0;
+    return rectList(new DOMRect(16 + 8 * (this.startOffset - start), line * 20, 8, 20));
+  });
+
+  assert.deepEqual(faults("lone-word"), []);
+  document.querySelector("h2")?.removeAttribute("style");
+  assert.equal(faults("lone-word").length, 1);
+});
+
 test("a title's whitespace survives three single-word lines without a fixable orphan", () => {
   document.body.innerHTML = '<h2 data-box="16,0,120,60">Review self-study</h2>';
 

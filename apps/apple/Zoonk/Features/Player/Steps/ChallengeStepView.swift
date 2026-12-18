@@ -1,313 +1,83 @@
 import SwiftUI
 
-/// The team's names fill `{{slotId}}`.
 struct ChallengeStepView: View {
-  static let decisionVisualId = "challenge-decision-visual"
-
-  private struct StartingFiguresID: Hashable {
-    let node: String
-  }
-
   let step: LessonStep
   let content: ChallengeContent
   let state: LessonPlayerState
   let select: @MainActor (LessonAnswer?) -> Void
-  var team: [String] = []
+  let team: [String]
   let part: LessonStepPart
 
   @Environment(\.legibilityWeight) private var legibilityWeight
   @Environment(\.stacksContent) private var stacksContent
-
   @ScaledMetric(relativeTo: .subheadline) private var avatarSize = 36.0
 
   var body: some View {
-    let progress = ChallengeProgress(
-      content: content, picks: state.challengePicks(step.id), shown: state.revealed[step.id] ?? 0)
-
-    switch (progress, part) {
+    switch (state.challengeProgress, part) {
     case (.intro, .screen):
-      intro
-    case (.intro, .turn):
-      EmptyView()
-    case (.deciding(_, _, let decisions, _), .screen), (.ended(_, _, let decisions), .screen):
-      played(decisions, upcoming: upcoming(progress))
-    case (.deciding(let node, let confirmed, _, let pending), .turn):
-      LessonQuestionText(text: named(node.prompt))
-      if !content.panels.isEmpty {
-        startingFigures.id(StartingFiguresID(node: node.id))
-      }
-      LessonOptionList(
-        options: node.choices.map { LessonOption(id: $0.id, text: named($0.text)) },
-        selectedId: pending,
-        isChecked: false,
-        isLocked: state.phase != .playing
-      ) { choiceId in
-        select(.challenge(choiceIds: confirmed + [choiceId]))
-      }
-    case (.ended(let ending, _, let decisions), .turn):
-      if let result = state.currentResult {
-        debrief(ending: ending, decisions: decisions, isCorrect: result.isCorrect)
-      } else {
-        outcome(ending)
-      }
-    }
-  }
-
-  private var intro: some View {
-    VStack(alignment: .leading, spacing: 16) {
-      Chip(
-        content.variant == .whatIf
-          ? Text(
-            "What if · \(named(content.setting))", tableName: "Player")
-          : Text(
-            "Challenge\u{00A0}· \(named(content.setting))", tableName: "Player",
-            comment: "Above a challenge's title"),
-        systemImage: "target")
-
-      LessonQuestionText(text: named(content.title))
-
-      VStack(alignment: .leading, spacing: 8) {
-        panelLabel(
-          Text("Your mission", tableName: "Player")
-        )
-        .accessibilityAddTraits(.isHeader)
-        LessonRichText(named(content.mission))
-          .typeStyle(.section.weight(.regular))
-
-        if let deadline = content.deadline {
-          Label(named(deadline), systemImage: "clock")
-            .foregroundStyle(.mutedForeground)
-        }
-      }
-      .padding(16)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .panel()
-
-      openingPanels
-
-      SectionLabel(
-        Text("Your team", tableName: "Player"))
-
-      ForEach(Array(content.team.enumerated()), id: \.offset) { _, slot in
-        let name = name(for: slot.id)
-
-        AccessibilityStack(spacing: 10, stackedSpacing: 8) {
-          avatar(name, slot: slot)
-
-          VStack(alignment: .leading) {
-            Text(name)
-              .typeStyle(.body.weight(.semibold))
-
-            if !slot.ai, name != slot.role {
-              Text(named(slot.role))
-                .typeStyle(.note)
-                .foregroundStyle(.mutedForeground)
-            }
-          }
-        }
-        .accessibilityElement(children: .combine)
-      }
-    }
-  }
-
-  private var openingPanels: some View {
-    ForEach(Array(content.panels.enumerated()), id: \.offset) { _, panel in
-      self.panel(panel)
-    }
-  }
-
-  private var startingFigures: some View {
-    DisclosureGroup {
-      VStack(alignment: .leading, spacing: 16) {
-        openingPanels
-      }
-      .padding(.top, 8)
-    } label: {
-      Label {
-        Text(
-          "Starting figures", tableName: "Player",
-          comment: "Opens the figures shown at the start of a challenge.")
-      } icon: {
-        Image(systemName: "doc.text")
-      }
-    }
-  }
-
-  /// One view while deciding and once ended, so what the last decision brings is read out too.
-  private func played(_ decisions: [ChallengeWalk.Decision], upcoming: ChallengeContent.Node?)
-    -> some View
-  {
-    VStack(alignment: .leading, spacing: 20) {
-      meters(decisions)
-      conversation(decisions)
-
-      if let upcoming {
-        ForEach(Array(upcoming.messages.enumerated()), id: \.offset) { _, message in
-          self.message(message)
-        }
-
-        if let visual = upcoming.visual {
-          LessonVisualView(visual: visual, isQuestion: true)
-            .id(Self.decisionVisualId)
-        }
-      }
-    }
-    .onChange(of: decisions.count) { previous, count in
-      if count > previous, let line = newest(decisions, upcoming: upcoming) {
-        announcePolitely(line)
-      }
-    }
-  }
-
-  private func upcoming(_ progress: ChallengeProgress) -> ChallengeContent.Node? {
-    guard case .deciding(let node, _, _, _) = progress else {
-      return nil
-    }
-
-    return node
-  }
-
-  /// Main's meters and conversation log read what a decision brings, in the order it shows: once
-  /// per decision, even one that brings the same as the last.
-  private func newest(_ decisions: [ChallengeWalk.Decision], upcoming: ChallengeContent.Node?)
-    -> String?
-  {
-    guard let latest = decisions.last else {
-      return nil
-    }
-
-    let moved = ChallengeWalk.meters(content, decisions: decisions).filter { $0.change != 0 }.map {
-      "\(named($0.meter.label)) \(Self.moveWords($0.change))"
-    }
-    let jump =
-      latest.choice.timeJump.map {
-        [([named($0.label)] + ($0.panel.map(panelLines) ?? [])).joined(separator: "\n")]
-      } ?? []
-    let lines =
-      latest.choice.replies.map(said) + jump + (upcoming?.messages ?? []).map(said)
-      + [upcoming?.visual?.title].compactMap(\.self)
-
-    let parts = [
-      moved.isEmpty ? nil : moved.formatted(.list(type: .and)),
-      lines.isEmpty ? nil : lines.joinedSentences(),
-    ].compactMap(\.self)
-
-    return parts.isEmpty ? nil : parts.joined(separator: "\n")
-  }
-
-  /// In the order main and Android read a panel, with the team's names filled in everywhere but a
-  /// metric's value, as they do.
-  private func panelLines(_ panel: ChallengeContent.Panel) -> [String] {
-    [panel.title.map(named)].compactMap(\.self)
-      + panel.metrics.flatMap {
-        [named($0.label), $0.value] + [$0.note.map(named)].compactMap(\.self)
-      }
-      + [panel.note.map(named)].compactMap(\.self)
-  }
-
-  private func said(_ message: ChallengeContent.Message) -> String {
-    String(
-      localized:
-        "\(name(for: message.from)): \(LessonRichText.typeset(named(message.text)).said)",
-      table: "Player", comment: "VoiceOver: who said a message in a challenge, then what they said")
-  }
-
-  @ViewBuilder
-  private func meters(_ decisions: [ChallengeWalk.Decision]) -> some View {
-    if !content.meters.isEmpty {
       VStack(alignment: .leading, spacing: 12) {
-        ForEach(ChallengeWalk.meters(content, decisions: decisions), id: \.meter.id) { meter in
-          VStack(alignment: .leading, spacing: 6) {
-            AccessibilityStack(alignment: .firstTextBaseline, spacing: 12, stackedSpacing: 2) {
-              Text(named(meter.meter.label))
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-              FlowLayout(spacing: 6, alignment: .firstTextBaseline, rowSpacing: 2) {
-                Text(meter.value, format: .number)
-                if !decisions.isEmpty {
-                  move(meter.change, of: meter.meter)
-                }
-              }
-              .monospacedDigit()
-            }
-            .typeStyle(.body)
-
-            Meter(value: Double(meter.value), total: 100, fill: .mutedForeground)
-              .accessibilityElement()
-              .accessibilityLabel(
-                meter.meter.goodWhen == .high
-                  ? Text("higher is better", tableName: "Player")
-                  : Text("lower is better", tableName: "Player"))
-          }
-          .accessibilityElement(children: .combine)
-        }
+        LessonQuestionText(text: named(content.title))
+        LessonRichText(named(content.mission))
+          .typeStyle(.lessonText)
+          .foregroundStyle(.mutedForeground)
       }
-      .padding(16)
-      .well()
-    }
-  }
-
-  @ViewBuilder
-  private func move(_ change: Int, of meter: ChallengeContent.Meter) -> some View {
-    if change == 0 {
-      Text(Self.moveWords(change))
-        .foregroundStyle(.mutedForeground)
-    } else {
-      let isUp = change > 0
-      let isBig = abs(change) >= 25
-
-      Label {
-        Text(verbatim: ActivityNumberFormat.format(Double(change), signed: true))
-          .accessibilityLabel(Text(verbatim: Self.moveWords(change)))
-      } icon: {
-        Image(
-          systemName: isBig
-            ? (isUp ? "chevron.up.2" : "chevron.down.2") : (isUp ? "arrow.up" : "arrow.down"))
+      ForEach(Array(content.panels.enumerated()), id: \.offset) { _, item in
+        panel(item)
       }
-      .typeWeight(.medium)
-      .foregroundStyle(isUp == (meter.goodWhen == .high) ? Color.successText : .warningText)
-    }
-  }
-
-  private static func moveWords(_ change: Int) -> String {
-    switch (change > 0, abs(change) >= 25) {
-    case _ where change == 0:
-      String(
-        localized: "no change", table: "Player")
-    case (true, true):
-      String(localized: "much higher", table: "Player")
-    case (true, false):
-      String(
-        localized: "a bit higher", table: "Player")
-    case (false, true):
-      String(
-        localized: "much lower", table: "Player")
-    case (false, false):
-      String(
-        localized: "a bit lower", table: "Player")
-    }
-  }
-
-  @ViewBuilder
-  private func conversation(_ decisions: [ChallengeWalk.Decision]) -> some View {
-    ForEach(Array(decisions.enumerated()), id: \.offset) { _, decision in
-      ForEach(Array(decision.node.messages.enumerated()), id: \.offset) { _, message in
-        self.message(message)
+    case (.deciding(let node, let figures, _), .screen):
+      ForEach(Array(figures.enumerated()), id: \.offset) { _, item in
+        compactPanel(item)
       }
-      // Stays where it was while deciding, so the pick moves nothing.
-      if let visual = decision.node.visual {
+      ForEach(Array(node.messages.enumerated()), id: \.offset) { _, item in
+        message(item)
+      }
+      if let visual = node.visual {
         LessonVisualView(visual: visual, isQuestion: true)
       }
-      VStack(alignment: .trailing, spacing: 8) {
-        pick(decision.choice.text)
-        effects(decision.choice)
+    case (.deciding(let node, _, let pick), .turn):
+      QuestionTitle(text: named(node.prompt))
+      LessonOptionList(
+        options: node.choices.map {
+          LessonOption(
+            id: $0.id, text: named($0.text), isCorrect: $0.id == pick?.id && $0.verdict == .right)
+        },
+        selectedId: pick?.id, isChecked: state.reviewing, isLocked: state.reviewing,
+        isGuess: pick?.verdict == .almost
+      ) { choiceId in
+        let confirmed = state.challengePicks(step.id).prefix((state.challengeScreen ?? 0) / 2)
+        let picks = Array(confirmed) + (choiceId == pick?.id ? [] : [choiceId])
+        select(picks.isEmpty ? nil : .challenge(choiceIds: picks))
       }
-      ForEach(Array(decision.choice.replies.enumerated()), id: \.offset) { _, reply in
-        message(reply)
+    case (.result(let choice, _), .screen):
+      let pick = LessonRichText.typeset(named(choice.text))
+      ShareRow(share: 0.85, edge: .trailing) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+          Image(systemName: choice.tone.symbol)
+            .fontWeight(.bold)
+            .foregroundStyle(choice.tone.words)
+            .accessibilityHidden(true)
+          RichInlineText(pick)
+        }
+        .learnerBubble()
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(
+          Text(
+            "You: \(pick.quoted(spoken: true, legibility: legibilityWeight))", tableName: "Player",
+            comment: "VoiceOver: the learner's pick in a challenge"))
       }
-      if let jump = decision.choice.timeJump {
+      if let jump = choice.timeJump {
         timeJump(jump)
       }
+      ForEach(Array(choice.replies.enumerated()), id: \.offset) { _, reply in
+        message(reply)
+      }
+    case (.ended(let ending, let figures), .screen):
+      ForEach(Array(figures.enumerated()), id: \.offset) { _, item in
+        panel(item)
+      }
+      LessonTextBlocks(named(ending.outcome))
+        .typeStyle(.lessonText)
+    default: EmptyView()
     }
   }
 
@@ -323,17 +93,60 @@ struct ChallengeStepView: View {
       }
 
       if let panel = jump.panel {
-        self.panel(panel)
+        self.panel(
+          panel,
+          showsTitle: panel.title?.trimmingCharacters(in: .whitespaces)
+            != jump.label.trimmingCharacters(in: .whitespaces))
       }
     }
   }
 
-  private func panel(_ panel: ChallengeContent.Panel) -> some View {
+  private func compactPanel(_ panel: ChallengeContent.Panel) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      if let title = panel.title {
+        Text(named(title))
+          .typeStyle(.meta.weight(.medium))
+          .foregroundStyle(.mutedForeground)
+      }
+
+      VStack(spacing: 4) {
+        ForEach(Array(panel.metrics.enumerated()), id: \.offset) { _, metric in
+          AccessibilityStack(alignment: .firstTextBaseline, spacing: 16, stackedSpacing: 2) {
+            Text(named(metric.label))
+              .typeStyle(.body)
+              .foregroundStyle(.mutedForeground)
+              .frame(maxWidth: .infinity, alignment: .leading)
+            metricValue(metric.value, compact: true)
+              .multilineTextAlignment(stacksContent ? .leading : .trailing)
+          }
+          .accessibilityElement(children: .combine)
+        }
+      }
+    }
+    .padding(.horizontal, 16)
+    .padding(.vertical, 12)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .panel()
+  }
+
+  private func metricValue(_ value: String, compact: Bool = false) -> some View {
+    let isFigure =
+      value.wholeMatch(
+        of: /(?:[^\p{N}\s]{1,3}\s?)?[+−-]?\p{N}[\p{N}.,\s]*(?:%|\s?\p{L}{1,3})?/) != nil
+    let style: TypeStyle = isFigure ? .readout : .body.weight(.semibold)
+    return Text(isFigure ? value.replacing(" ", with: "\u{00A0}") : value)
+      .typeStyle(compact ? .reading.weight(.semibold).monospacedDigit() : style)
+      .layoutPriority(compact && isFigure ? 1 : 0)
+  }
+
+  private func panel(_ panel: ChallengeContent.Panel, showsTitle: Bool = true) -> some View {
     let columns = stacksContent || panel.metrics.count < 2 ? 1 : 2
 
     return VStack(alignment: .leading, spacing: 12) {
-      if let title = panel.title {
-        panelLabel(Text(named(title)))
+      if showsTitle, let title = panel.title {
+        Text(named(title))
+          .typeStyle(.meta.weight(.medium))
+          .foregroundStyle(.mutedForeground)
       }
 
       LazyVGrid(
@@ -346,8 +159,7 @@ struct ChallengeStepView: View {
             Text(named(metric.label))
               .typeStyle(.meta)
               .foregroundStyle(.mutedForeground)
-            Text(metric.value)
-              .typeStyle(.readout)
+            metricValue(metric.value)
             if let note = metric.note {
               Text(named(note))
                 .typeStyle(.meta)
@@ -369,24 +181,18 @@ struct ChallengeStepView: View {
     .panel()
   }
 
-  private func panelLabel(_ text: Text) -> some View {
-    text
-      .uppercaseLabel()
-      .foregroundStyle(.faint)
-  }
-
   private func message(_ message: ChallengeContent.Message) -> some View {
     let slot = content.team.first { $0.id == message.from }
-    let name = name(for: message.from)
+    let name = content.name(for: message.from, names: team)
 
     return AccessibilityStack(alignment: .top, spacing: 12, stackedSpacing: 8) {
       avatar(name, slot: slot)
 
       VStack(alignment: .leading, spacing: 2) {
-        speaker(name, role: slot.flatMap { $0.ai || $0.role == name ? nil : named($0.role) })
+        speaker(name, role: slot.flatMap { $0.role == name ? nil : named($0.role) })
           .typeStyle(.body)
         LessonRichText(named(message.text))
-          .typeStyle(.reading)
+          .typeStyle(.lessonContext)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -420,174 +226,31 @@ struct ChallengeStepView: View {
     return name
   }
 
-  private func pick(_ text: String) -> some View {
-    let pick = LessonRichText.typeset(named(text))
-
-    return ShareRow(share: 0.85, edge: .trailing) {
-      RichInlineText(pick)
-        .typeStyle(.reading)
-        .learnerBubble()
-        .accessibilityLabel(
-          Text(
-            "You: \(pick.quoted(spoken: true, legibility: legibilityWeight))", tableName: "Player",
-            comment: "VoiceOver: the learner's pick in a challenge's conversation"))
-    }
-  }
-
-  /// VoiceOver skips these, as on main: the meters above say the last move.
-  @ViewBuilder
-  private func effects(_ choice: ChallengeContent.Choice) -> some View {
-    let moved = choice.effects.compactMap { effect in
-      content.meters.first { $0.id == effect.meter && effect.change != 0 }
-        .map { (meter: $0, change: effect.change) }
-    }
-
-    if !moved.isEmpty {
-      FlowLayout(spacing: 16, rowAlignment: .trailing, rowSpacing: 4) {
-        ForEach(Array(moved.enumerated()), id: \.offset) { _, effect in
-          HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(named(effect.meter.label))
-              .foregroundStyle(.mutedForeground)
-            move(effect.change, of: effect.meter)
-          }
-        }
-      }
-      .typeStyle(.meta)
-      .accessibilityHidden(true)
-    }
-  }
-
-  private func outcome(_ ending: ChallengeContent.Ending) -> some View {
-    VStack(alignment: .leading, spacing: 8) {
-      panelLabel(
-        Text(
-          "What happened", tableName: "Player",
-          comment:
-            "[challenge-heading] Above how a challenge's path ended, before the learner checks it")
-      )
-      .accessibilityAddTraits(.isHeader)
-      LessonRichText(named(ending.outcome))
-    }
-    .padding(16)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .well()
-  }
-
-  private func debrief(
-    ending: ChallengeContent.Ending, decisions: [ChallengeWalk.Decision], isCorrect: Bool
-  )
-    -> some View
-  {
-    let notes = decisions.flatMap(\.choice.notes)
-    let good = notes.filter { $0.kind == .good }
-    let improve = notes.filter { $0.kind == .improve }
-
-    return VStack(alignment: .leading, spacing: 16) {
-      Group {
-        content.variant == .whatIf
-          ? Text(
-            "Scenario complete", tableName: "Player"
-          )
-          : Text("Challenge complete", tableName: "Player")
-      }
-      .typeStyle(.pageTitle)
-      .accessibilityAddTraits(.isHeader)
-
-      LessonRichText(named(ending.outcome))
-        .foregroundStyle(.mutedForeground)
-
-      if !good.isEmpty || !improve.isEmpty {
-        VStack(alignment: .leading, spacing: 16) {
-          if !good.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-              Text(
-                "Nicely done", tableName: "Player"
-              )
-              .uppercaseLabel()
-              .foregroundStyle(.successText)
-              .accessibilityAddTraits(.isHeader)
-              ForEach(Array(good.enumerated()), id: \.offset) { _, note in
-                Label {
-                  LessonRichText(named(note.text))
-                } icon: {
-                  Image(systemName: "checkmark")
-                    .foregroundStyle(.successText)
-                }
-              }
-            }
-          }
-
-          if !good.isEmpty, !improve.isEmpty {
-            Divider()
-          }
-
-          if !improve.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-              Text(
-                "To improve", tableName: "Player"
-              )
-              .uppercaseLabel()
-              .foregroundStyle(.warningText)
-              .accessibilityAddTraits(.isHeader)
-              ForEach(Array(improve.enumerated()), id: \.offset) { _, note in
-                VStack(alignment: .leading, spacing: 8) {
-                  LessonRichText(named(note.text))
-                  if let example = note.example {
-                    LessonRichText(named(example))
-                      .padding(.horizontal, 12)
-                      .padding(.vertical, 8)
-                      .background(
-                        Color.warning.opacity(0.1),
-                        in: .rect(cornerRadius: Radius.xl, style: .continuous))
-                  }
-                }
-              }
-            }
-          }
-        }
-        .typeStyle(.reading)
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(
-          RoundedRectangle(cornerRadius: Radius.xl, style: .continuous).strokeBorder(.border))
-      }
-
-      if !content.skills.isEmpty {
-        SectionLabel(
-          Text(
-            "What you practiced", tableName: "Player"))
-        FlowLayout(spacing: 8) {
-          ForEach(content.skills) { skill in
-            Text(named(skill.name))
-              .chip(wraps: true)
-          }
-        }
-      }
-
-      let counts = Dictionary(grouping: improve, by: \.skill).mapValues(\.count)
-      if let best = counts.values.max(),
-        let practice = content.skills.first(where: { counts[$0.id] == best })
-      {
-        SectionLabel(
-          Text(
-            "Next time, try…", tableName: "Player",
-            comment: "A suggestion for the skill most often missed"))
-        LessonRichText(named(practice.practice)).typeStyle(.reading)
-      }
-    }
-  }
-
-  private func name(for slotId: String) -> String {
-    let people = content.team.filter { !$0.ai }
-
-    if let index = people.firstIndex(where: { $0.id == slotId }), index < team.count {
-      return team[index]
-    }
-
-    return content.team.first { $0.id == slotId }?.role ?? slotId
-  }
-
   private func named(_ text: String) -> String {
-    text.replacing(/\{\{([\w-]+)\}\}/) { name(for: String($0.output.1)) }
+    content.named(text, names: team)
+  }
+}
+
+extension ChallengeContent {
+  fileprivate func name(for slotId: String, names: [String]) -> String {
+    let people = team.filter { !$0.ai }
+    if let index = people.firstIndex(where: { $0.id == slotId }), index < names.count {
+      return names[index]
+    }
+    return team.first { $0.id == slotId }?.role ?? slotId
+  }
+
+  func named(_ text: String, names: [String]) -> String {
+    text.replacing(/\{\{([\w-]+)\}\}/) { name(for: String($0.output.1), names: names) }
+  }
+}
+
+extension ChallengeContent.Choice {
+  var tone: VerdictTone {
+    switch quality {
+    case .strong: .right
+    case .fair: .almost
+    case .weak: .wrong
+    }
   }
 }

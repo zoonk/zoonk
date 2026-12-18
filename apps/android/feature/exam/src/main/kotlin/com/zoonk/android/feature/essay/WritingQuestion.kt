@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.feature.questions.ItemText
 import com.zoonk.android.feature.writing.formatPoints
@@ -91,13 +92,13 @@ internal fun WritingQuestionBody(
             SectionHeader(stringResource(R.string.essay_support_text))
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 VerticalDivider(Modifier.fillMaxHeight(), thickness = 2.dp)
-                ItemText(it, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                ItemText(it, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.75.sp))
             }
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeader(stringResource(R.string.essay_what_to_write))
-        ItemText(question, style = MaterialTheme.typography.bodyLarge)
+        ItemText(question, style = MaterialTheme.zoonkType.passage)
     }
 }
 

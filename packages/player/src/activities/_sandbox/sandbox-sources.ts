@@ -68,13 +68,13 @@ function fail(error) {
   if (state.finished) return;
   state.finished = true;
   const message = error instanceof Error ? error.name + ": " + error.message : "Uncaught " + String(error);
-  post({ id: state.id, line: lineOf(error), message, type: "error" });
+  post({ id: state.id, readLines: __zoonkInput.read, line: lineOf(error), message, type: "error" });
 }
 
 function maybeFinish() {
   if (state.mainDone && !state.finished && state.pending.size === 0) {
     state.finished = true;
-    post({ id: state.id, type: "done" });
+    post({ id: state.id, readLines: __zoonkInput.read, type: "done" });
   }
 }
 
@@ -184,10 +184,10 @@ self.onmessage = async (event) => {
   try {
     await pyodide.runPythonAsync(code, { dedent: false, filename: "main.py", globals });
     pyodide.runPython("import sys\\nsys.stdout.flush()\\nsys.stderr.flush()");
-    post({ id, type: "done" });
+    post({ id, readLines: state.input.get("read_count")(), type: "done" });
   } catch (error) {
     pyodide.runPython("import sys\\nsys.stdout.flush()\\nsys.stderr.flush()");
-    post({ id, message: String((error && error.message) || error), type: "error" });
+    post({ id, readLines: state.input.get("read_count")(), message: String((error && error.message) || error), type: "error" });
   } finally {
     globals.destroy();
   }

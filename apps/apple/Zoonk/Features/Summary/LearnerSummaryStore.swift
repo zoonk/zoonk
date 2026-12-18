@@ -182,9 +182,12 @@ final class LearnerSummaryStore {
       }
 
       switch result {
-      case .done(.saved(let row)):
+      case .done(.saved(let row, let rebuild)):
         // Shown before the goals are read again, so a read that fails can't bring back the old one.
-        self.changeGoal(goalID) { $0.contentCountry = row }
+        self.changeGoal(goalID) {
+          $0.contentCountry = row
+          $0.rebuild = rebuild
+        }
         cache.invalidate([.goals])
       case .failed:
         // One that timed out may have landed.
@@ -220,8 +223,8 @@ final class LearnerSummaryStore {
 
           goal.audience = GoalAudience(
             built: current.built, choice: audience,
-            rebuild: current.built == audience ? .none : .preparing,
             switching: current.built == audience ? nil : audience)
+          goal.rebuild = current.built == audience ? .none : .preparing
         }
       }
 
@@ -244,10 +247,7 @@ final class LearnerSummaryStore {
       }
 
       if case .done = result {
-        self.changeGoal(goalID) { goal in
-          goal.contentCountry?.rebuild = .preparing
-          goal.audience?.rebuild = .preparing
-        }
+        self.changeGoal(goalID) { $0.rebuild = .preparing }
       }
 
       return result
@@ -266,7 +266,7 @@ final class LearnerSummaryStore {
   func followRebuild(goalID: String) async {
     var waited = false
 
-    while summary.value?.goals.first(where: { $0.id == goalID })?.planRebuild == .preparing {
+    while summary.value?.goals.first(where: { $0.id == goalID })?.rebuild == .preparing {
       do {
         try await Task.sleep(for: .seconds(10))
       } catch {

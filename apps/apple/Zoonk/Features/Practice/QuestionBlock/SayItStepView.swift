@@ -244,7 +244,7 @@ struct SayItStepView: View {
 
   private func content(_ part: LessonStepPart) -> some View {
     LessonQuestionStepView(
-      step: step, state: state, context: context, part: part,
+      step: step, context: context, part: part,
       cantTalk: $cantTalk, cantListen: $cantListen,
       studySessionId: { [sessionId] in sessionId },
       onCheckingChanged: { busy in speechChecking = busy })

@@ -5,7 +5,7 @@ import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import { challengeVisualSchema } from "../visuals/visual-schema";
 
-/** A work case feels like a real job; a "What if" is a light scenario for overview courses. */
+/** A work case feels like a real job; a "What if" asks predictions about everyday life for overview courses. */
 type ChallengeCaseVariant = "whatIf" | "work";
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the case and its people come before the decisions that use them. */
@@ -17,21 +17,15 @@ export const challengePanelSchema = z.object({
   note: z.string().nullable(),
 });
 
+export const challengeNoteSchema = z.object({ text: z.string(), example: z.string().nullable() });
+
 const choiceSchema = z.object({
   id: z.string(),
   text: z.string(),
   quality: z.enum(["strong", "fair", "weak"]),
   replies: z.array(messageSchema),
-  effects: z.array(z.object({ meter: z.string(), change: z.number().int() })),
   timeJump: z.object({ label: z.string(), panel: challengePanelSchema.nullable() }).nullable(),
-  notes: z.array(
-    z.object({
-      skill: z.string(),
-      kind: z.enum(["good", "improve"]),
-      text: z.string(),
-      example: z.string().nullable(),
-    }),
-  ),
+  note: challengeNoteSchema,
   next: z.string(),
 });
 
@@ -39,20 +33,10 @@ export const challengeCaseSchema = z.object({
   title: z.string(),
   setting: z.string(),
   mission: z.string(),
-  deadline: z.string().nullable(),
   panels: z.array(challengePanelSchema),
   team: z.array(
     z.object({ id: z.string(), role: z.string(), expertise: z.string(), ai: z.boolean() }),
   ),
-  meters: z.array(
-    z.object({
-      id: z.string(),
-      label: z.string(),
-      start: z.number().int(),
-      goodWhen: z.enum(["high", "low"]),
-    }),
-  ),
-  skills: z.array(z.object({ id: z.string(), name: z.string(), practice: z.string() })),
   startNodeId: z.string(),
   nodes: z.array(
     z.object({

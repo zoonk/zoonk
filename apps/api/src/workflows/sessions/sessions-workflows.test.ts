@@ -46,13 +46,7 @@ async function nurseWithWrittenLessons() {
     planFixture({ goalId: goal.id, inputsKey: "stages:preparation-test" }),
     playableLessonFixture({ steps: ["explanation"] }),
     playableLessonFixture({
-      lesson: {
-        spec: {
-          kind: "challenge",
-          skills: [{ description: null, name: "Doses" }],
-          variant: "work",
-        },
-      },
+      lesson: { spec: { kind: "challenge", skills: [{ description: null, name: "Doses" }] } },
       steps: ["challenge"],
     }),
   ]);
@@ -205,7 +199,7 @@ describe(sessionPreparationWorkflow, () => {
     await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
 
     expect(generateChallengePlan).toHaveBeenCalledWith(
-      expect.objectContaining({ field: "nursing", variant: "work" }),
+      expect.objectContaining({ field: "nursing" }),
     );
 
     expect(generateItems).toHaveBeenCalledWith(expect.objectContaining({ field: "nursing" }));

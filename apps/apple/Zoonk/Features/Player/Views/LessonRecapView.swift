@@ -9,7 +9,11 @@ struct LessonRecapView: View {
       LessonRecapContent(recap: recap)
         .padding(.top, 8)
     } label: {
-      Label {
+      RowLayout {
+        // Main's TextQuote. The system names this symbol "Lyrics", which says nothing here.
+        Image(systemName: "text.quote")
+          .accessibilityRepresentation { EmptyView() }
+      } words: {
         VStack(alignment: .leading, spacing: 4) {
           Text(
             "From the lesson", tableName: "Player",
@@ -21,10 +25,8 @@ struct LessonRecapView: View {
               .foregroundStyle(.mutedForeground)
           }
         }
-      } icon: {
-        // Main's TextQuote. The system names this symbol "Lyrics", which says nothing here.
-        Image(systemName: "text.quote")
-          .accessibilityRepresentation { EmptyView() }
+      } value: {
+        EmptyView()
       }
     }
   }
@@ -44,6 +46,12 @@ struct LessonRecapSection: View {
       .typeStyle(.body.weight(.medium))
       .foregroundStyle(.mutedForeground)
       .accessibilityAddTraits(.isHeader)
+
+      if let title = recap.title {
+        LessonRichText(title)
+          .typeStyle(.body.weight(.semibold))
+          .accessibilityAddTraits(.isHeader)
+      }
 
       LessonRecapContent(recap: recap)
     }

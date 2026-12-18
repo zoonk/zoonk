@@ -362,3 +362,22 @@ test.describe("public Library chapter and course pages", () => {
     expect(serverItems).toContainEqual(expect.objectContaining({ "@type": "Course", description }));
   });
 });
+
+test.describe("public Library in another app language", () => {
+  test("shows a course's chapter and lesson in the learner's language", async ({ page }) => {
+    const { chapter, chapterPath, lessonPath, written } = await createLibraryCourse();
+
+    await page.goto(`/pt${chapterPath}`);
+
+    await expect(page.locator("html")).toHaveAttribute("lang", "pt");
+    await expect(page.getByRole("heading", { level: 1, name: chapter.title })).toBeVisible();
+
+    const lesson = page.getByRole("main").getByRole("link", { name: written.title }).first();
+
+    await expectHydrated(lesson);
+    await lesson.click();
+
+    await expect(page).toHaveURL(`/pt${lessonPath}`);
+    await expect(page.getByRole("heading", { level: 1, name: written.title })).toBeVisible();
+  });
+});

@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.player.engine
 
 import androidx.compose.runtime.Immutable
+import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
@@ -8,7 +9,7 @@ import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.writtenText
 import com.zoonk.android.ui.components.TaskSegment
 
-enum class PrimaryLabel { Check, Confirm, Continue, NextStep, SeeAnswer, SeeHowItWent, Start, TryAgain }
+enum class PrimaryLabel { Check, Continue, NextStep, SeeAnswer, Start, TryAgain }
 
 /** [reveals]: a guess with nothing picked, whose See answer shows the answer without one (main's `reveal`). */
 @Immutable
@@ -46,6 +47,12 @@ val LessonStep.isMatchBoard: Boolean
 
 private const val MATCH_PAIRS = "matchPairs"
 
+/** Main's self-checking screens: a match board checks each pair as it's made, and a code runner the run that prints its output. */
+private val LessonStep.checksItself: Boolean
+    get() = isMatchBoard || (content as? StepContent.Activity)?.frame?.template == CODE_RUNNER
+
+private const val CODE_RUNNER = "codeRunner"
+
 private fun LessonAnswer?.isReady(): Boolean =
     when (this) {
         null -> false
@@ -67,30 +74,29 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
     if (phase == LessonPhase.Checking) return copy(phase = LessonPhase.Playing).primaryAction(step)?.copy(busy = true, enabled = false)
     if (step.isReadStep) return PrimaryAction(isCheck = false, label = readLabel(step))
 
-    val challenge = step.content as? StepContent.Challenge
-    if (challenge != null) {
-        return when (val progress = challengeProgress(challenge.content, answers[step.id], revealed[step.id] ?: 0)) {
-            ChallengeProgress.Intro -> {
+    challengeProgress?.let { progress ->
+        return when {
+            progress.screen == 0 -> {
                 PrimaryAction(isCheck = false, label = PrimaryLabel.Start)
             }
 
-            is ChallengeProgress.Ended -> {
-                PrimaryAction(isCheck = true, label = PrimaryLabel.SeeHowItWent)
-            }
-
-            is ChallengeProgress.Deciding -> {
+            progress.node != null && challengeBack == 0 -> {
                 PrimaryAction(
                     isCheck = false,
-                    label = PrimaryLabel.Confirm,
+                    label = PrimaryLabel.Check,
                     enabled =
-                        progress.pendingChoiceId != null,
+                        progress.pick != null,
                 )
+            }
+
+            else -> {
+                PrimaryAction(isCheck = progress.lastResult, label = PrimaryLabel.Continue)
             }
         }
     }
 
-    // A match board checks each pair as it's made and sends its last one by itself: there's nothing to check by hand.
-    if (step.isMatchBoard) {
+    // A match board sends its last pair by itself, and a code runner its matching run: there's nothing to check by hand.
+    if (step.checksItself) {
         return PrimaryAction(isCheck = true, label = PrimaryLabel.Continue, enabled = answers[step.id].isReady())
     }
 
@@ -112,6 +118,9 @@ private fun LessonPlayerState.passedSegment(index: Int): TaskSegment {
     val isFirstCopy = queue.indexOf(stepId) == index
     val verdict = if (isFirstCopy) firstVerdicts[stepId] else results[stepId]?.isCorrect
     val shown = if (isFirstCopy) firstAttempts[stepId]?.result ?: results[stepId] else results[stepId]
+    val answer = if (isFirstCopy) firstAttempts[stepId]?.answer ?: answers[stepId] else answers[stepId]
+    // A Solution the learner asked for counts as a miss, but reads as a reveal, like a guess they didn't make.
+    if (verdict == false && (answer as? LessonAnswer.Activity)?.answer.isRevealed) return TaskSegment.Done
 
     return when (verdict) {
         null -> TaskSegment.Done
@@ -151,12 +160,12 @@ fun LessonPlayerState.screen(): LessonScreen {
     return LessonScreen(
         step = step,
         primary = step?.let(::primaryAction),
-        segments = segments(),
+        segments = challengeProgress?.segments() ?: segments(),
         canExplainFirst = isPlaying && step != null && step.isQuestionStep && step.id !in answers && explanationsAfter().isNotEmpty(),
         canGoBack = step != null && canGoBack,
         canGoForward =
             step != null && run !is LessonRun.Refused &&
-                (phase == LessonPhase.Feedback || (phase == LessonPhase.Playing && step.isReadStep)),
+                (phase == LessonPhase.Feedback || challengeBack > 0 || (phase == LessonPhase.Playing && step.isReadStep)),
         canKnowThis = isPlaying && quickCheck == null && step?.content is StepContent.Explanation && quickCheckQueue().isNotEmpty(),
         hyperdriveStreak = if (phase == LessonPhase.Feedback && step != null) hyperdriveStreak(step.id) else null,
         quickCheck = quickCheck?.let { position to queue.size },

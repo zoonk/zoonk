@@ -5,19 +5,14 @@ import {
 } from "@zoonk/ai/tasks/challenge/challenge-schema";
 import { sumOf } from "@zoonk/utils/number";
 
-/**
- * The words learners read. Ids, routes and settings such as `goodWhen` stay as the writer set them.
- */
+/** The words learners read. Ids, routes and grades stay as the writer set them. */
 const EDITABLE_FIELDS = new Set([
-  "deadline",
   "example",
   "expertise",
   "label",
   "mission",
-  "name",
   "note",
   "outcome",
-  "practice",
   "prompt",
   "role",
   "setting",

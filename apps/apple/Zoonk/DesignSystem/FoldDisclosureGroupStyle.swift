@@ -56,6 +56,7 @@ private struct Fold: View {
   @Environment(\.hidesRowSeparators) private var hidesRowSeparators
   @ScaledMetric private var indent = 20
   @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
+  @State private var nest = UUID()
 
   private var contentIndent: CGFloat {
     if let fixedIndent {
@@ -102,6 +103,7 @@ private struct Fold: View {
       let content = configuration.content
         .disclosureGroupStyle(.fold)
         .environment(\.rowIndent, rowIndent + contentIndent)
+        .layoutNest(nest)
 
       if fixedIndent != nil {
         // Its rows' hairlines start at the indent, and the last one's spans the column, closing
@@ -123,6 +125,5 @@ private struct Fold: View {
     content
       .padding(.leading, contentIndent)
       .alignmentGuide(.rowSeparatorStart) { $0[explicit: .rowSeparatorStart] ?? separatorStart }
-      .layoutNest()
   }
 }

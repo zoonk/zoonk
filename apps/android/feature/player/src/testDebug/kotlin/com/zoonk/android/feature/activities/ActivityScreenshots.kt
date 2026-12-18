@@ -51,6 +51,7 @@ import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.player.playable
 import com.zoonk.android.feature.player.steps.activityRenderers
+import com.zoonk.android.feature.player.testTutor
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
@@ -303,7 +304,7 @@ class ActivityScreenshots {
                 ) {
                     key(index) {
                         val (_, lesson, state) = screens[index]
-                        LessonPlayer(lesson, state, LessonEnding(), viewModel, exits, rememberAppNavigator())
+                        LessonPlayer(lesson, state, LessonEnding(), viewModel, exits, rememberAppNavigator(), testTutor)
                     }
                 }
             }

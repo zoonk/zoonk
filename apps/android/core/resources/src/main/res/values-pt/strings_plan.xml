@@ -281,6 +281,7 @@
   "plan_skipped": "57af5682488225642aa7973e204c5b397431dfb73714266e37e936201ae4296c",
   "plan_skipped_fold": "f53d8eb6903bd402eba1d15bb0f6c08f4cb105c36df43f7f0d68c11d22b17cf1",
   "plan_skipped_known": "1e021bdb5ade2458525ceb3670383b6a539cf93190157be733eacafbea463308",
+  "plan_skipped_suffix": "c1c746e330b10dcbc13ee144c5c6b2107b4fb5db0f9b2a66781cff706dbc1183",
   "plan_sources": "4612656a652af7880f59864af22ba9d22923a5a26fbd0ca1ca9a61643ff3b62c",
   "plan_stage_number": "6394dbafc57ae7b46ea62fecfb79e46e979c563ab66332b5b945989f1b40f9c3",
   "plan_stage_spoken": "6393b48ebed19584a2712e553820ad21483afd5d28f4fa391f3e49e4d7ed336b",
@@ -391,6 +392,8 @@
     <string name="plan_readout_done">%1$s concluído</string>
     <string name="plan_you_are_here_suffix">, você está aqui</string>
     <string name="plan_done_suffix">, concluído</string>
+    <!-- [stage-status] Read aloud after a stage's name in the plan: a test showed the learner already knew all its lessons. -->
+    <string name="plan_skipped_suffix">, pulada</string>
     <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
     <string name="plan_in_progress_suffix">, em andamento</string>
     <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->

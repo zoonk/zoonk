@@ -89,24 +89,28 @@ class CodeFlowTest {
             runCatching { rule.onNodeWithText(appString(R.string.player_action_check)).assertIsEnabled() }.isSuccess
         }
 
+    /** A code runner has no Check: its bar waits as Continue until a matching run checks the screen. */
+    private fun continueWaits() = rule.onNodeWithText(appString(R.string.player_action_continue)).assertIsNotEnabled()
+
     private fun line(number: Int): SemanticsNodeInteraction =
         rule.onNode(hasContentDescription(appString(R.string.activities_code_line_yours, number)))
 
     @Test
     fun aRunsOutputComesBackAfterAndroidClosesTheAppInTheBackground() {
         val restoration = StateRestorationTester(rule)
-        harness.codeSandbox = { scope -> ScriptedSandbox(scope) { ScriptedSandbox.printed("5050\n") }.sandbox }
+        harness.codeSandbox = { scope -> ScriptedSandbox(scope) { ScriptedSandbox.printed("4950\n") }.sandbox }
         harness.play(listOf(ActivityFixtures.step("codeRunner")), restoration = restoration)
 
-        line(2).performTextReplacement("for n in range(1, 101):")
+        line(2).performTextReplacement("for n in range(1, 99):")
         tap(appString(R.string.activities_code_run))
-        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("5050").fetchSemanticsNodes().size == 2 }
+        shows("4950")
 
         harness.viewModel = harness.openAgain()
         restoration.emulateSavedInstanceStateRestore()
 
-        rule.onAllNodesWithText("5050").assertCountEquals(2)
-        rule.onNodeWithText(appString(R.string.player_action_check)).assertIsEnabled()
+        rule.onAllNodesWithText("4950").assertCountEquals(1)
+        rule.onNodeWithText("range stops before its end.").assertExists()
+        continueWaits()
     }
 
     @Test
@@ -125,7 +129,7 @@ class CodeFlowTest {
         line(2).requestFocus().performKeyInput { pressKey(Key.Enter) }
 
         shows("counted to 3")
-        waitForCheckEnabled()
+        continueWaits()
     }
 
     @Test
@@ -141,13 +145,15 @@ class CodeFlowTest {
         pending.complete(Unit)
 
         shows(appString(R.string.activities_code_changed_code))
-        rule.onNodeWithText(appString(R.string.player_action_check)).assertIsNotEnabled()
+        continueWaits()
+        assertEquals(emptyList<ActivityAnswer?>(), graded)
         scripted.gate = null
         tap(appString(R.string.activities_code_run))
 
-        waitForCheckEnabled()
+        shows(appString(R.string.player_verdict_correct))
         val runs = scripted.requests.filter { it.getValue("type").jsonPrimitive.content == "runProgram" }
         assertEquals("const doubled = numbers.map((n) => n * 2);", runs.last().code.lines()[1])
+        assertEquals(listOf(outputAnswer("[ 2, 4, 6 ]\n")), graded)
     }
 
     @Test
@@ -168,7 +174,7 @@ class CodeFlowTest {
             listOf("const doubled = numbers.map((n) => n + 1);", "const doubled = numbers.map((n) => n * 2);"),
             runs().map { it.code.lines()[1] },
         )
-        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("[ 2, 4, 6 ]").fetchSemanticsNodes().size == 2 }
+        shows(appString(R.string.player_verdict_correct))
     }
 
     private fun field(name: String) = rule.onNode(hasContentDescription(name))
@@ -230,47 +236,19 @@ class CodeFlowTest {
     }
 
     @Test
-    fun aRerunThatEndsAfterCheckLeavesTheCheckedOutput() {
-        var runs = 0
-        play(javaScriptRunner, javaScriptExpected, isCorrect = false) {
-            runs += 1
-            ScriptedSandbox.printed(if (runs == 1) "first\n" else "second\n")
-        }
-
-        tap(appString(R.string.activities_code_run))
-        shows("first")
-        val pending = CompletableDeferred<Unit>()
-        scripted.gate = pending
-        line(2).requestFocus().performKeyInput { pressKey(Key.Enter) }
-        line(2).performKeyInput {
-            keyDown(Key.CtrlLeft)
-            pressKey(Key.Enter)
-            keyUp(Key.CtrlLeft)
-        }
-        shows(appString(R.string.player_verdict_incorrect))
-        pending.complete(Unit)
-        rule.waitForIdle()
-
-        rule.onNodeWithText("second").assertDoesNotExist()
-        assertEquals(listOf(outputAnswer("first\n")), graded)
-    }
-
-    @Test
-    fun startingOverClearsTheAnswerAndTheNextCheckUsesAFreshRun() {
+    fun startingOverClearsTheRunAndOnlyAMatchingRunChecksTheScreen() {
         play(javaScriptRunner, javaScriptExpected, isCorrect = true) { request ->
             ScriptedSandbox.printed(if ("n * 2" in request.code) "[ 2, 4, 6 ]\n" else "[ 1, 2, 3 ]\n")
         }
 
         tap(appString(R.string.activities_code_run))
-        waitForCheckEnabled()
-        tap(appString(R.string.activities_code_start_over))
-        rule.onNodeWithText(appString(R.string.player_action_check)).assertIsNotEnabled()
+        shows("[ 1, 2, 3 ]")
+        continueWaits()
+        rule.onNode(hasContentDescription(appString(R.string.activities_code_start_over))).performScrollTo().performClick()
         rule.onNodeWithText("[ 1, 2, 3 ]").assertDoesNotExist()
 
         line(2).performTextReplacement("const doubled = numbers.map((n) => n * 2);")
         line(2).requestFocus().performKeyInput { pressKey(Key.Enter) }
-        waitForCheckEnabled()
-        harness.tap(appString(R.string.player_action_check))
         shows(appString(R.string.player_verdict_correct))
         assertEquals(listOf(outputAnswer("[ 2, 4, 6 ]\n")), graded)
     }
@@ -282,23 +260,18 @@ class CodeFlowTest {
             val order = if ("{quantity} x {product}" in request.code) "$quantity x $product" else "$product x $quantity"
             ScriptedSandbox.printed("Product: $product\nQuantity: $quantity\n$order\n")
         }
-        val check = appString(R.string.player_action_check)
-
         line(3).performTextReplacement("print(f\"{quantity} x {product}\")")
         rule.onNode(hasContentDescription(appString(R.string.activities_code_input))).performTextReplacement("milk\n2")
         tap(appString(R.string.activities_code_run))
         shows("2 x milk")
         shows(appString(R.string.activities_code_own_input))
-        rule.onNodeWithText(check).assertIsNotEnabled()
+        continueWaits()
 
         tap(appString(R.string.activities_code_reset_input))
         shows(appString(R.string.activities_code_changed_input))
-        rule.onNodeWithText(check).assertIsNotEnabled()
+        continueWaits()
 
         tap(appString(R.string.activities_code_run))
-        shows("3 x tea")
-        waitForCheckEnabled()
-        harness.tap(check)
         shows(appString(R.string.player_verdict_correct))
         assertEquals(
             listOf("milk", "2"),

@@ -134,7 +134,8 @@ struct TodayGoalView: View {
         await store.followRebuild(goalID: view.goal.id)
       }
     }
-    .onChange(of: view.rebuild != .failed && rebuildRetry.outcome != nil) { _, acknowledged in
+    .onChange(of: view.rebuild?.isStopped != true && rebuildRetry.outcome != nil) {
+      _, acknowledged in
       if acknowledged { rebuildRetry.outcome = nil }
     }
     .onVisitEnd {
@@ -157,7 +158,6 @@ struct TodayGoalView: View {
         LocalizedStringResource("Today", table: "Today", comment: "Today tab's title"),
         supporting: examLine)
     }
-    .sectionSpacing(0)
   }
 
   @ViewBuilder

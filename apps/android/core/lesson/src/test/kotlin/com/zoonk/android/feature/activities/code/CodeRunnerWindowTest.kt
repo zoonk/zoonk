@@ -61,7 +61,6 @@ class CodeRunnerWindowTest {
         held.complete(Unit)
         rule.waitForIdle()
 
-        rule.onNodeWithText("4950").assertExists()
         assertEquals(ScriptedCodeRuns.RUN_ID, CodeRunnerWindow.answer.runId)
         assertEquals(1, CodeRunnerWindow.runs.requests.size)
     }
@@ -77,7 +76,7 @@ class CodeRunnerWindowTest {
         CodeRunnerWindow.visible = true
         rule.waitForIdle()
 
-        rule.onNodeWithText("4950").assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.activities_code_run_to_see)).assertExists()
         rule.onNodeWithText(appString(R.string.activities_code_run)).assertIsEnabled()
         assertNull(CodeRunnerWindow.answer)
     }
@@ -91,7 +90,6 @@ class CodeRunnerWindowTest {
         held.complete(Unit)
         rule.waitForIdle()
 
-        rule.onNodeWithText("4950").assertExists()
         rule.onNodeWithText(CHANGED_CODE).assertDoesNotExist()
         assertEquals(ScriptedCodeRuns.RUN_ID, CodeRunnerWindow.answer.runId)
     }
@@ -124,7 +122,7 @@ class CodeRunnerWindowTest {
         val held = CompletableDeferred<Unit>()
         CodeRunnerWindow.visible = true
         CodeRunnerWindow.answer = null
-        CodeRunnerWindow.runs = ScriptedCodeRuns(listOf(ScriptedCodeRuns.ended(ScriptedCodeRuns.printed("4950\n")))).apply { gate = held }
+        CodeRunnerWindow.runs = ScriptedCodeRuns(listOf(ScriptedCodeRuns.ended(ScriptedCodeRuns.printed("5050\n")))).apply { gate = held }
         CodeRunnerWindow.sandbox = CodeSandbox(openPage = { null }, scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
         scenario = ActivityScenario.launch(CodeRunnerWindowActivity::class.java)
         rule.onNodeWithText(appString(R.string.activities_code_run)).performClick()

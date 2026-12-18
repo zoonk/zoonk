@@ -15,6 +15,7 @@ import { settleHandedInMocks } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
+import { getMockExport } from "./get-mock-export";
 import { saveMockAnswer } from "./save-mock-answer";
 import { submitMockSection } from "./submit-mock-section";
 
@@ -43,6 +44,24 @@ async function readChange(blockId: string) {
   }
 
   return { preparation: finished.mock.result?.preparation, reached: finished.mock.reached };
+}
+
+/** What a settled mock's exported file says: every question, both answers, the unsure mark. */
+async function expectExport(blockId: string) {
+  const exported = await getMockExport(blockId);
+
+  if (exported.status !== "ready") {
+    throw new Error("Expected the mock's export");
+  }
+
+  const [first, , third] = exported.file.questions;
+
+  expect(exported.file.questions).toHaveLength(9);
+  expect(first).toMatchObject({ notSure: true, outcome: "wrong", seconds: 90 });
+  expect(first?.yourAnswer).not.toBe(first?.rightAnswer);
+  expect(third).toMatchObject({ outcome: "blank", yourAnswer: null });
+  expect(exported.file.result).toMatchObject({ blank: 1, right: 6, total: 9 });
+  expect(exported.file.mistakeCauses).not.toBeNull();
 }
 
 describe("mock exams", () => {
@@ -153,11 +172,16 @@ describe("mock exams", () => {
     const review = finished.status === "ready" ? finished.mock.review : [];
 
     expect(review).toMatchObject([
-      { itemId: first?.itemId, number: 1, outcome: "wrong", unsure: true },
+      { itemId: first?.itemId, number: 1, outcome: "wrong", seconds: 90, unsure: true },
       { itemId: second?.itemId, number: 2, outcome: "wrong", unsure: false },
       { itemId: third?.itemId, number: 3, outcome: "blank", unsure: false },
       { itemId: rest[0]?.itemId, number: 4, outcome: "right", unsure: true },
+      ...rest
+        .slice(1)
+        .map((question) => ({ itemId: question.itemId, outcome: "right", unsure: false })),
     ]);
+
+    await expectExport(blockId);
 
     const event = await prisma.learningEvent.findFirst({
       where: { goalId: goal.id, kind: "mock" },

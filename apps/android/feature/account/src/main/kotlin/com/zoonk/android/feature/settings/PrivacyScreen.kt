@@ -64,6 +64,7 @@ import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import kotlinx.coroutines.launch
 
@@ -114,7 +115,7 @@ fun PrivacyScreen(
             Column(
                 modifier =
                     Modifier.settingsColumn(),
-                verticalArrangement = Arrangement.spacedBy(28.dp),
+                verticalArrangement = Arrangement.spacedBy(PAGE_GAP),
             ) {
                 PageTitleRow(stringResource(R.string.settings_privacy), Modifier.padding(horizontal = LIST_ITEM_INSET))
 

@@ -101,8 +101,8 @@ struct PageHeader<Mark: View, Beside: View, Trailing: View>: View {
       }
     }
     .fixedSize(horizontal: false, vertical: true)
-    .padding(.bottom, 8)
     .listRowSeparator(.hidden)
+    .listBlock()
   }
 
   /// The largest text size, up to the learner's, at which the title's longest word fits its line.
