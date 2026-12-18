@@ -193,7 +193,7 @@ internal fun ConversationLive(
         listState = listState,
         exitConfirmation = endFirst,
         header = {
-            CallClock(call, conversation.talkSeconds)
+            if (ended == null) CallClock(call, conversation.talkSeconds)
             if (examTask == null && !taskAsideBeside()) {
                 LiveGoals(conversation, call, metCount)
             }
