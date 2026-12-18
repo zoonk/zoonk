@@ -95,6 +95,28 @@ describe(validateSituation, () => {
     expect(codes(situation)).toContain("unreachableOutcome");
   });
 
+  it("counts an outcome only a twist's facts reach, so the twist's run gets its own words", () => {
+    const situation = edited(parcelamento, (draft) => {
+      draft.outcomes.splice(2, 0, {
+        ...draft.outcomes[2]!,
+        id: "cheaper",
+        when: { left: "installment", op: "lt", right: "installmentNow" },
+      });
+
+      draft.facts.push({ ...draft.facts[1]!, id: "installmentNow", label: "Parcela de hoje" });
+    });
+
+    expect(validateSituation(situation)).toStrictEqual([]);
+  });
+
+  it("refuses an outcome that writes its numbers instead of letting the run fill them", () => {
+    const situation = edited(parcelamento, (draft) => {
+      draft.outcomes[0] = { ...draft.outcomes[0]!, text: "Em {turn} faltam R$ 30." };
+    });
+
+    expect(codes(situation)).toStrictEqual(["outcomeNumber"]);
+  });
+
   it("refuses paths that don't teach: tempting must bite, sound mustn't, tagged moves must decide", () => {
     const swapped = edited(parcelamento, (draft) => {
       draft.paths = {
