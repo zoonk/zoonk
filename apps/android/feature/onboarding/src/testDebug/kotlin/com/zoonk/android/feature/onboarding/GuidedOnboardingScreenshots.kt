@@ -135,8 +135,7 @@ class GuidedOnboardingScreenshots {
         }
 
     @Test
-    fun aboutYou() =
-        shot("10-about-you") { Setup(setupOf(setupView(listOf("work", "plan"), guide = draftGuide(aboutYouQuestions = 10)))) }
+    fun aboutYou() = shot("10-about-you") { Setup(setupOf(setupView(listOf("work", "plan"), guide = draftGuide(aboutYouQuestions = 10)))) }
 
     @Test
     fun waitLessonOne() = shot("11-wait-lesson-1") { Setup(waitSetup(WRITING)) }
