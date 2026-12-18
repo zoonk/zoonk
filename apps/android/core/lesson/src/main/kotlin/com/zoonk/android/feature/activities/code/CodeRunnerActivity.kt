@@ -160,6 +160,12 @@ private fun CodeRunnerActivity(props: ActivityProps) {
         fields.editableLines.map(Long::toInt).filter { it in 1..lines.size }.associateWith { number ->
             rememberTextFieldState(lines[number - 1])
         }
+    // The working code's lines in the learner's fields' place, read-only, so they keep the fields' room.
+    val solutionLines = fields.solution.lines()
+    val solutionEditors =
+        fields.editableLines.map(Long::toInt).filter { it in 1..solutionLines.size }.associateWith { number ->
+            rememberTextFieldState(solutionLines[number - 1])
+        }
     val activityInput = fields.input.orEmpty()
     val inputField = rememberTextFieldState(activityInput.joinToString("\n"))
     val solutionInput = rememberTextFieldState(activityInput.joinToString("\n"))
@@ -306,7 +312,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val focus = hints?.focus.takeUnless { props.isChecked }
     // The run shown answers for the input it ran on, which a change since doesn't move into the comparison.
     val ranOwnInput = (ran?.input ?: input) != activityInput && !isExploring
-    val revealed = props.isChecked && props.answer.isRevealed
+    val revealed = props.answer.isRevealed
     val compared = shownRun?.takeIf { expected != null && !ranOwnInput && !isRunning && !revealed && it.stop == ProgramStop.Done }
     val outputMatches = remember(compared, expected) { compared?.let { sameOutput(it.output, fields.expectedOutput) } }
     val hint =
@@ -346,7 +352,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             isLocked = props.isLocked,
             showsSolution = showsSolution,
             marksYourLines = !isExploring,
-            editors = if (showsSolution) emptyMap() else editors,
+            editors = if (showsSolution) solutionEditors else editors,
             focusedLine = focus?.takeIf { it.target == HintTarget.Line }?.index,
             onRun = ::runProgram,
         )
@@ -412,6 +418,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             run,
             matches = outputMatches,
             expectedOnly = showsSolution || (revealed && run == null),
+            revealed = revealed,
             isStale = editorRun.isStale,
             staleNote = if (ran?.code == program) R.string.activities_code_changed_input else R.string.activities_code_changed_code,
             isForOwnInput = ranOwnInput,
@@ -557,8 +564,7 @@ private fun CodePanel(
     val highlightedLines = remember(program, scanner) { highlightCode(program, scanner) }
     val style = MaterialTheme.zoonkType.code
     val digits = lines.size.toString().length
-    // The working code reads in the listing's one rhythm, its lines closer than the learner's fields were; the box keeps the
-    // height it had, so nothing under it moves. The learner's own checked lines keep their fields' room.
+    // A checked box keeps the height it had, so nothing under it moves.
     var openHeight by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
 
@@ -684,6 +690,7 @@ private fun CodeRunnerOutput(
     run: ProgramRun?,
     matches: Boolean?,
     expectedOnly: Boolean,
+    revealed: Boolean,
     isStale: Boolean,
     @StringRes staleNote: Int,
     isForOwnInput: Boolean,
@@ -769,16 +776,17 @@ private fun CodeRunnerOutput(
         }
 
         if (expectedOnly) return@Column
-        // A run answers the note, which comes back only if the code or input changes again after it.
-        if (isStale && run != null && !isRunning) {
-            Text(stringResource(staleNote), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-        }
-        if (isForOwnInput && run != null && !isStale && !isRunning) {
-            Text(
-                stringResource(R.string.activities_code_own_input),
-                color = colors.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
+        // A run answers the note, which comes back only if the code or input changes again after it. Once the Solution
+        // is revealed there's no Run or input reset to point at.
+        val runNote =
+            when {
+                run == null || isRunning || revealed -> null
+                isStale -> staleNote
+                isForOwnInput -> R.string.activities_code_own_input
+                else -> null
+            }
+        if (runNote != null) {
+            Text(stringResource(runNote), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
         if (problem != null) RunFailure(AnnotatedString(problem.text), mine = problem.mine)
         if (run != null && !isStale && problem == null) StopNotice(language, run)
