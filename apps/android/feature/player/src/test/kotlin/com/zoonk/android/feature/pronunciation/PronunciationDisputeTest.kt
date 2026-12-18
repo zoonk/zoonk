@@ -72,7 +72,7 @@ class PronunciationDisputeTest {
 
             round.disputeTake()
 
-            assertEquals(mapOf(0 to TaskSegment.Read), round.outcomes)
+            assertEquals(mapOf(0 to TaskSegment.Done), round.outcomes)
             assertTrue((round.step as RoundStep.Sentence).disputed)
             assertTrue(round.countsNothing)
             round.sendTakeRecording()
@@ -124,7 +124,7 @@ class PronunciationDisputeTest {
 
             recording.join()
             assertEquals(2, answered.size)
-            assertEquals(mapOf(0 to TaskSegment.Read, 1 to TaskSegment.Right), round.outcomes)
+            assertEquals(mapOf(0 to TaskSegment.Done, 1 to TaskSegment.Right), round.outcomes)
         }
 
     @Test
@@ -157,7 +157,7 @@ class PronunciationDisputeTest {
             }
 
             ending.join()
-            assertEquals(mapOf(0 to TaskSegment.Read, 1 to TaskSegment.Wrong), round.outcomes)
+            assertEquals(mapOf(0 to TaskSegment.Done, 1 to TaskSegment.Wrong), round.outcomes)
             assertEquals(1, finished.size)
         }
 

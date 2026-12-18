@@ -98,6 +98,9 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   public private(set) var retried: Set<String> = []
   /// A question's attempt from before its retry started over, which its earlier copy still shows.
   private var firstAttempts: [String: Attempt] = [:]
+  /// The lesson's screens before the furthest one shown, which stay finished when Previous goes
+  /// back over them.
+  private var passed: Set<String> = []
   /// Language answers that already had their one chance to self-correct.
   public private(set) var selfCorrected: Set<String> = []
   private var missedTries: [String: LessonStepResult] = [:]
@@ -257,7 +260,9 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       let id = queue[index]
       let isFirstCopy = queue.firstIndex(of: id) == index
 
-      if index > position, phase != .completed, !hasRunAnswer(index), continueStopsAt(index) {
+      if index > position, phase != .completed, !hasRunAnswer(index), !wasPassed(index),
+        continueStopsAt(index)
+      {
         return isFirstCopy ? .ahead : .returns
       }
 
@@ -267,7 +272,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       return switch verdict {
       case true?: .right
       case false?: (shown?.score ?? 0) > 0 ? .almost : .wrong
-      case nil: .read
+      case nil: .done
       }
     }
 
@@ -279,6 +284,18 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     let id = queue[index]
     return quickCheck == nil && queue.firstIndex(of: id) == index
       && (results[id] != nil || firstVerdicts[id] != nil)
+  }
+
+  /// Main's `wasPassed`: a screen Previous went back over, or a retry answered before going back,
+  /// is still finished.
+  private func wasPassed(_ index: Int) -> Bool {
+    let id = queue[index]
+    guard quickCheck == nil else {
+      return false
+    }
+
+    return queue.firstIndex(of: id) == index
+      ? passed.contains(id) : firstAttempts[id] != nil && results[id] != nil
   }
 
   /// After a refused finish, Continue stops only at what the run still needs, except through
@@ -297,7 +314,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   private var mapSegment: TaskSegment {
     switch phase {
     case .map: .current
-    case .completed: .read
+    case .completed: .done
     default: .ahead
     }
   }
@@ -1029,6 +1046,9 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     checkFailed = false
     reviewing = hasAttempt(at: newPosition)
     phase = reviewing ? .feedback : .playing
+    if quickCheck == nil {
+      passed.formUnion(queue.prefix(newPosition))
+    }
     position = newPosition
     stepStartedAt = now
   }
@@ -1279,6 +1299,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     answerOrder = []
     retried = []
     firstAttempts = [:]
+    passed = []
     selfCorrected = []
     missedTries = [:]
     revealed = [:]

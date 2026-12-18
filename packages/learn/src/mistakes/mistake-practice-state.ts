@@ -322,7 +322,7 @@ export function getPracticeSegments(state: PracticeState): TaskSegment[] {
     const verdict = state.verdicts[index];
 
     if (verdict !== undefined) {
-      return verdict;
+      return verdict === "read" ? "done" : verdict;
     }
 
     return index === state.index ? "current" : "ahead";

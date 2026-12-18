@@ -447,7 +447,7 @@ private struct RoundMeter: View {
         switch round.outcomes[position] {
         case .right: .right
         case .wrong: .wrong
-        case .skipped, .notCounted: .read
+        case .skipped, .notCounted: .done
         case nil: position == round.index ? .current : .ahead
         }
       },
