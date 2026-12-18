@@ -154,6 +154,32 @@ describe("preparing one view per revision", () => {
     ]);
   });
 
+  it("admits one new paid drawing after a failure, ignoring late completion of the old run", async () => {
+    const [a, b, lesson] = await Promise.all([learner(), learner(), vectors()]);
+    const first = { ...lesson, ...a, key: "diagram", runId: randomUUID() };
+    const claim = await claimPresentation(first);
+    await finishPresentation({ ...first, content: null, id: claim!.id });
+    mockSession(a.userId);
+
+    await expect(
+      getLessonPresentation({ goalId: a.goalId, lessonId: lesson.lessonId }),
+    ).resolves.toMatchObject({ available: ["diagram", "table"] });
+
+    const again = await Promise.all(
+      [a, b].map((person) => claimPresentation({ ...first, ...person, runId: randomUUID() })),
+    );
+
+    expect(again.filter(Boolean)).toHaveLength(1);
+
+    await finishPresentation({ ...first, content: null, id: claim!.id });
+
+    await expect(
+      prisma.usageRecord.findMany({
+        where: { releasedAt: null, targetId: (again[0] ?? again[1])!.id },
+      }),
+    ).resolves.toHaveLength(1);
+  });
+
   it("refuses the next take without withholding the lesson or accepting a private world", async () => {
     const [person, other, lesson] = await Promise.all([
       learner(),

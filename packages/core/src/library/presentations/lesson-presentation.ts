@@ -88,7 +88,7 @@ async function readLessons({
           select: {
             content: true,
             id: true,
-            presentations: { select: { completedAt: true, content: true, key: true } },
+            presentations: { select: { content: true, key: true } },
           },
           take: 1,
           where: { ...CURRENT_STEPS, kind: "explanation" },
@@ -157,10 +157,7 @@ function present({
   lens: GoalLensView;
   original: LensForm | null;
   personal: boolean;
-  step: {
-    id: string;
-    presentations: { key: string; content: unknown; completedAt: Date | null }[];
-  };
+  step: { id: string; presentations: { key: string; content: unknown }[] };
   userId: string;
   world: string | undefined;
   writing: boolean;
@@ -177,7 +174,7 @@ function present({
   });
 
   const row = (key: string) => step.presentations.find((entry) => entry.key === key);
-  const available = planned.filter((form) => form !== original && !row(form)?.completedAt);
+  const available = planned.filter((form) => form !== original && !row(form)?.content);
 
   const ready = planned.flatMap((form) => {
     if (form === original) {
@@ -213,7 +210,7 @@ function present({
     .filter((form) => leads.includes(form) || form === forms.lead)
     .map((form) => target(form));
 
-  if (worldKey && !row(worldKey)?.completedAt) {
+  if (worldKey && !row(worldKey)?.content) {
     prepare.push(target(worldKey));
   }
 
