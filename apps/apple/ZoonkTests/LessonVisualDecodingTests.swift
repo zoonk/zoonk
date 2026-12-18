@@ -7,11 +7,11 @@ final class LessonVisualDecodingTests: XCTestCase {
     XCTAssertEqual(try visual(chart)?.title, "Sales")
     XCTAssertEqual(try visual(timeline)?.title, "Moon landing")
 
-    guard case .challenge(let content) = try step(challenge(nodeVisual: nil)).content else {
-      return XCTFail("Expected a challenge")
+    guard case .chapterCase(let content) = try step(chapterCase(beatVisual: nil)).content else {
+      return XCTFail("Expected a case")
     }
 
-    XCTAssertNil(content.nodes.first?.visual, "a decision written before charts shows none")
+    XCTAssertNil(content.beats.first?.visual, "a decision written before charts shows none")
   }
 
   func testAVisualOfAnUnknownKindDrawsNothingAndTheRestStillPlays() throws {
@@ -19,12 +19,12 @@ final class LessonVisualDecodingTests: XCTestCase {
 
     XCTAssertEqual(try visual(unknown), .unknown)
 
-    guard case .challenge(let content) = try step(challenge(nodeVisual: unknown)).content else {
-      return XCTFail("Expected a challenge")
+    guard case .chapterCase(let content) = try step(chapterCase(beatVisual: unknown)).content else {
+      return XCTFail("Expected a case")
     }
 
-    XCTAssertEqual(content.nodes.first?.visual, .unknown)
-    XCTAssertEqual(content.nodes.first?.prompt, "What now?")
+    XCTAssertEqual(content.beats.first?.visual, .unknown)
+    XCTAssertEqual(content.beats.first?.prompt, "What now?")
 
     let set = try JSONDecoder().decode(
       PracticeItemSet.self,
@@ -90,17 +90,17 @@ private let timeline = #"""
    "events": [{"date": "1969", "label": "Apollo 11", "detail": null}]}
   """#
 
-private func challenge(nodeVisual: String?) -> String {
-  let visual = nodeVisual.map { #""visual": \#($0), "# } ?? ""
+private func chapterCase(beatVisual: String?) -> String {
+  let visual = beatVisual.map { #""visual": \#($0), "# } ?? ""
 
   return #"""
-    {"id": "challenge", "position": 0, "skillId": null, "citation": null, "image": null,
-     "imagePending": false, "kind": "challenge", "content": {
+    {"id": "case", "position": 0, "skillId": null, "citation": null, "image": null,
+     "imagePending": false, "kind": "simulation", "content": {"screen": {"kind": "case"}, "case": {
        "title": "Launch", "variant": "work", "setting": "Office", "mission": "Ship", "team": [],
-       "meters": [], "panels": [], "skills": [], "startNodeId": "n1",
-       "nodes": [{"id": "n1", "prompt": "What now?", "messages": [], \#(visual)"choices": [
-         {"id": "go", "text": "Ask", "next": "end", "quality": "strong", "effects": [],
+       "meters": [], "panels": [], "skills": [],
+       "beats": [{"id": "n1", "prompt": "What now?", "messages": [], \#(visual)"moves": [
+         {"id": "go", "label": "Ask", "quality": "strong", "ops": [{"op": "end", "outcome": "end"}],
           "replies": [], "notes": []}]}],
-       "endings": [{"id": "end", "outcome": "Shipped."}]}}
+       "outcomes": [{"id": "end", "text": "Shipped."}]}}}
     """#
 }

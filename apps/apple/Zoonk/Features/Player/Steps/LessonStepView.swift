@@ -203,13 +203,16 @@ private struct HookStepView: View {
   @ViewBuilder
   private var screen: some View {
     if content.asksGuess, let question = content.question {
-      Chip(
-        Text(
-          "Just a guess, it doesn’t count", tableName: "Player",
-          comment:
-            "Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored."
-        ),
-        systemImage: "dice")
+      // A situation's decision is never scored either, but it's no guess: its instruction leads.
+      if content.situation == nil {
+        Chip(
+          Text(
+            "Just a guess, it doesn’t count", tableName: "Player",
+            comment:
+              "Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored."
+          ),
+          systemImage: "dice")
+      }
       StepMedia(step: step, visual: content.visual, asks: true, opens: true)
       if let situation = content.context {
         LessonContextText(situation)
@@ -243,9 +246,9 @@ private struct HookStepView: View {
             detail: $0.id == replayedPick
               ? LessonRichText.typeset(
                 String(
-                  localized: "Your last move", table: "Player",
+                  localized: "Last time", table: "Player",
                   comment:
-                    "Under the option the learner picked the first time, when the lesson brings a decision back to change one thing"
+                    "Small mark on one option when the lesson brings the learner back to a decision they already made: the option they picked that time, so they can try another."
                 )) : nil,
             isCorrect: $0.isCorrect)
         },

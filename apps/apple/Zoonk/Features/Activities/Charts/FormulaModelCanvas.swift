@@ -310,6 +310,9 @@ struct FormulaModelCanvas: View {
     let reading = start == current ? current : "\(start) → \(current)"
     let output =
       view.chartedNow.map { ActivityNumberFormat.format($0, unit: view.charted.unit) } ?? ""
+    // The chart's axis shows the plotted slider's range; a drawn model has none, so every slider
+    // shows its own.
+    let isPlotted = fields.shapes == nil && variable.name == view.axis.name
 
     return VStack(alignment: .leading, spacing: 4) {
       AccessibilityStack(alignment: .firstTextBaseline, spacing: 8, stackedSpacing: 2) {
@@ -334,7 +337,7 @@ struct FormulaModelCanvas: View {
       ) {
         Text(verbatim: variable.label)
       }
-      .padding(.leading, variable.name == view.axis.name ? max(axisStart - thumbRadius, 0) : 0)
+      .padding(.leading, isPlotted ? max(axisStart - thumbRadius, 0) : 0)
       .disabled(isChecked)
       .accessibilityValue(
         Text(
@@ -342,7 +345,7 @@ struct FormulaModelCanvas: View {
           tableName: "ActivitiesCharts",
           comment: "A model slider's spoken value with the output it drives"))
 
-      if variable.name != view.axis.name {
+      if !isPlotted {
         ChartsSliderScale(
           min: ActivityNumberFormat.format(variable.min, unit: variable.unit),
           max: ActivityNumberFormat.format(variable.max, unit: variable.unit))
@@ -422,7 +425,7 @@ private struct FormulaModelDrawing: View {
       context.scaleBy(x: scale, y: scale)
 
       for item in drawn {
-        draw(item, in: &context)
+        draw(item, in: &context, minLabelSize: scale > 0 ? Self.minLabelPoints / scale : 0)
       }
     }
     .aspectRatio(ModelShapes.width / ModelShapes.height, contentMode: .fit)
@@ -441,7 +444,12 @@ private struct FormulaModelDrawing: View {
     }
   }
 
-  private func draw(_ item: ModelShapes.Drawn, in context: inout GraphicsContext) {
+  /// A label never draws smaller than this on screen, however narrow the drawing.
+  private static let minLabelPoints = 12.0
+
+  private func draw(
+    _ item: ModelShapes.Drawn, in context: inout GraphicsContext, minLabelSize: Double
+  ) {
     let tone = color(item.tone)
     var layer = context
     layer.opacity = item.opacity
@@ -464,7 +472,7 @@ private struct FormulaModelDrawing: View {
       layer.stroke(path, with: .color(tone), lineWidth: 2)
     case .text(let size, let text):
       layer.draw(
-        Text(verbatim: text).font(.system(size: size)).foregroundStyle(tone),
+        Text(verbatim: text).font(.system(size: max(size, minLabelSize))).foregroundStyle(tone),
         at: CGPoint(x: item.x, y: item.y), anchor: .bottomLeading)
     }
   }

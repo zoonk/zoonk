@@ -19,6 +19,11 @@ public enum LessonFormContent: Codable, Hashable, Sendable {
   public struct Table: Codable, Hashable, Sendable {
     public let headings: [String]
     public let rows: [[String]]
+
+    public init(headings: [String], rows: [[String]]) {
+      self.headings = headings
+      self.rows = rows
+    }
   }
 
   case drawing(form: LessonForm, explore: ActivityExploreContent)
