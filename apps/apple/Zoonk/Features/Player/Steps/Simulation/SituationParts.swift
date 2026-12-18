@@ -88,18 +88,22 @@ struct SituationWords {
 
 /// One bar per turn from a shared zero line: the value above a bar, a value below zero drawn down
 /// from the line in the warning tone with its own words. VoiceOver reads each turn and its value.
+/// `ghost`: the same bars from an earlier run, drawn as dashed outlines behind where a value
+/// changed, so the change shows.
 struct SituationLedger: View {
   let bars: [SituationWords.Bar]
   let caption: String
   var current: Int? = nil
+  var ghost: [SituationWords.Bar]? = nil
   var marked: Int? = nil
 
   @ScaledMetric(relativeTo: .body) private var chartHeight = 140.0
   @ScaledMetric(relativeTo: .footnote) private var valueRoom = 22.0
 
   var body: some View {
-    let highest = max(0, bars.map(\.value).max() ?? 0)
-    let lowest = min(0, bars.map(\.value).min() ?? 0)
+    let values = (bars + (ghost ?? [])).map(\.value)
+    let highest = max(0, values.max() ?? 0)
+    let lowest = min(0, values.min() ?? 0)
     let range = max(highest - lowest, 1)
     let above = highest / range * chartHeight
     let anyBelow = lowest < 0
@@ -114,6 +118,10 @@ struct SituationLedger: View {
           let size = abs(bar.value) / range * chartHeight
           let below = bar.value < 0
           let emphasized = index == current || index == marked
+          let was =
+            ghost.flatMap { $0.indices.contains(index) ? $0[index].value : nil } ?? bar.value
+          let wasSize = abs(was) / range * chartHeight
+          let column = max(size, was > 0 && was != bar.value ? wasSize : 0)
 
           VStack(spacing: 4) {
             ZStack(alignment: .top) {
@@ -121,6 +129,18 @@ struct SituationLedger: View {
                 .fill(.border)
                 .frame(height: 1)
                 .padding(.top, valueRoom + above)
+
+              if was != bar.value {
+                RoundedRectangle(cornerRadius: 6)
+                  .strokeBorder(
+                    Color.mutedForeground.opacity(0.4),
+                    style: StrokeStyle(lineWidth: 1, dash: [4, 3])
+                  )
+                  .frame(height: wasSize)
+                  .padding(.horizontal, 4)
+                  .padding(.top, valueRoom + above - (was < 0 ? 0 : wasSize))
+                  .accessibilityHidden(true)
+              }
 
               if below {
                 RoundedRectangle(cornerRadius: 6)
@@ -136,12 +156,14 @@ struct SituationLedger: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .frame(height: valueRoom - 4, alignment: .bottom)
+                  Spacer(minLength: 0)
                   RoundedRectangle(cornerRadius: 6)
                     .fill(.muted)
                     .frame(height: size)
                     .padding(.horizontal, 4)
                 }
-                .padding(.top, above - size)
+                .frame(height: column + valueRoom)
+                .padding(.top, above - column)
               }
             }
             .frame(maxHeight: .infinity, alignment: .top)
@@ -321,8 +343,34 @@ struct SituationCompare: View {
   }
 
   let rows: [Row]
+  /// A picture already shows the change, so the table is only read aloud.
+  var isHidden = false
 
   var body: some View {
+    if isHidden {
+      Color.clear
+        .frame(height: 1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityRepresentation { spoken }
+    } else {
+      table.accessibilityRepresentation { spoken }
+    }
+  }
+
+  private var spoken: some View {
+    VStack {
+      ForEach(rows) { row in
+        Text(verbatim: row.label)
+          .accessibilityValue(
+            Text(
+              "Before \(row.before), now \(row.after)", tableName: "Player",
+              comment:
+                "VoiceOver value of one row comparing the learner's first run with the new one"))
+      }
+    }
+  }
+
+  private var table: some View {
     Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 0) {
       GridRow {
         Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
@@ -344,18 +392,6 @@ struct SituationCompare: View {
         }
         .typeStyle(row.differs ? .lessonText.weight(.semibold) : .lessonText)
         .foregroundStyle(row.differs ? Color(.foreground) : .mutedForeground)
-      }
-    }
-    .accessibilityRepresentation {
-      VStack {
-        ForEach(rows) { row in
-          Text(verbatim: row.label)
-            .accessibilityValue(
-              Text(
-                "Before \(row.before), now \(row.after)", tableName: "Player",
-                comment:
-                  "VoiceOver value of one row comparing the learner's first run with the new one"))
-        }
       }
     }
   }
@@ -433,5 +469,27 @@ struct RuleNotNow: View {
     }
     .buttonStyle(.borderless)
     .frame(maxWidth: .infinity)
+  }
+}
+
+/// Main's `SituationDrawing`: the situation's `drawing` view at the state a screen shows, over a
+/// faint ghost of an earlier one. VoiceOver hears its alt.
+struct SituationDrawingView: View {
+  let situation: Situation
+  let shown: SituationEngine.Shown?
+  var ghost: SituationEngine.Shown? = nil
+  var facts: [String: SituationFactValue]? = nil
+
+  var body: some View {
+    if case .drawing(let shapes) = situation.view, let shown,
+      let items = SituationEngine.draw(situation, shown, facts: facts)
+    {
+      ShapesFigure(
+        items: items, ghost: ghost.flatMap { SituationEngine.draw(situation, $0, facts: facts) }
+      )
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(Text(verbatim: shapes.alt))
+      .accessibilityAddTraits(.isImage)
+    }
   }
 }

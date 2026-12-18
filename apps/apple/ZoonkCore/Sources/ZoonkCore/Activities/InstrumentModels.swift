@@ -123,48 +123,10 @@ public struct SlotsFields: Decodable, Hashable, Sendable {
   }
 }
 
-/// Core's `shapes` drawing on a `formulaModel`: primitives in a 320 × 200 frame whose numbers are
-/// expressions over the controls.
-public struct ModelShapes: Decodable, Hashable, Sendable {
-  public static let width = 320.0
-  public static let height = 200.0
-
-  public enum Tone: String, Decodable, Hashable, Sendable {
-    case accent, background, ink, secondary
-  }
-
-  public struct When: Decodable, Hashable, Sendable {
-    public let name: String
-    public let values: [Double]
-  }
-
-  public struct Item: Decodable, Hashable, Sendable {
-    public enum Kind: String, Decodable, Hashable, Sendable {
-      case line, rectangle, ellipse, text
-    }
-
-    public let kind: Kind
-    public let description: String?
-    public let opacity: String?
-    public let tone: Tone?
-    /// A spectrum's line, in nanometres: drawn in the color of its wavelength.
-    public let wavelength: Double?
-    public let when: When?
-    public let x: String
-    public let y: String
-    public let x2: String?
-    public let y2: String?
-    public let width: String?
-    public let height: String?
-    public let rx: String?
-    public let ry: String?
-    public let size: String?
-    public let text: String?
-  }
-
+extension ModelShapes {
   public struct Drawn: Hashable, Sendable {
     public enum Shape: Hashable, Sendable {
-      case line(x2: Double, y2: Double)
+      case line(x2: Double, y2: Double, arrow: Bool)
       case rectangle(width: Double, height: Double)
       case ellipse(rx: Double, ry: Double)
       case text(size: Double, text: String)
@@ -178,10 +140,14 @@ public struct ModelShapes: Decodable, Hashable, Sendable {
     public let color: SpectralColor.RGB?
     public let x: Double
     public let y: Double
-  }
 
-  public let alt: String
-  public let items: [Item]
+    /// The same mark at a share of its opacity, as a ghost of an earlier state.
+    public func faded(_ share: Double) -> Drawn {
+      Drawn(
+        shape: shape, description: description, opacity: opacity * share, tone: tone,
+        color: color, x: x, y: y)
+    }
+  }
 
   private static func inside(_ x: Double, _ y: Double) -> Bool {
     x >= 0 && x <= width && y >= 0 && y <= height
@@ -206,7 +172,7 @@ public struct ModelShapes: Decodable, Hashable, Sendable {
     case .line:
       let (x2, y2) = (number(item.x2), number(item.y2))
       guard inside(x2, y2) else { return nil }
-      shape = .line(x2: x2, y2: y2)
+      shape = .line(x2: x2, y2: y2, arrow: item.arrow == true)
     case .rectangle:
       let (width, height) = (number(item.width), number(item.height))
       guard width > 0, height > 0, inside(x + width, y + height) else { return nil }

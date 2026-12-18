@@ -439,66 +439,8 @@ private struct FormulaModelDrawing: View {
     let drawn = shapes.draw(values) ?? []
     let changing = drawn.compactMap(\.description).joined(separator: " ")
 
-    Canvas { context, size in
-      let scale = min(size.width / ModelShapes.width, size.height / ModelShapes.height)
-      context.translateBy(
-        x: (size.width - ModelShapes.width * scale) / 2,
-        y: (size.height - ModelShapes.height * scale) / 2)
-      context.scaleBy(x: scale, y: scale)
-
-      for item in drawn {
-        draw(item, in: &context, minLabelSize: scale > 0 ? Self.minLabelPoints / scale : 0)
-      }
-    }
-    .aspectRatio(ModelShapes.width / ModelShapes.height, contentMode: .fit)
-    .frame(maxWidth: 384)
-    .frame(maxWidth: .infinity)
-    .accessibilityHidden(true)
-    .announcesStatus(changing.isEmpty ? nil : changing)
-  }
-
-  private func color(_ tone: ModelShapes.Tone) -> Color {
-    switch tone {
-    case .accent: .vizAccent
-    case .background: Color(.systemBackground)
-    case .ink: Color(.foreground)
-    case .secondary: .vizSecondary
-    }
-  }
-
-  /// A label never draws smaller than this on screen, however narrow the drawing.
-  private static let minLabelPoints = 12.0
-
-  private func draw(
-    _ item: ModelShapes.Drawn, in context: inout GraphicsContext, minLabelSize: Double
-  ) {
-    let tone =
-      item.color.map {
-        Color(red: Double($0.red) / 255, green: Double($0.green) / 255, blue: Double($0.blue) / 255)
-      } ?? color(item.tone)
-    var layer = context
-    layer.opacity = item.opacity
-    let fillOpacity = item.tone == .background ? 1 : 0.45
-
-    switch item.shape {
-    case .line(let x2, let y2):
-      var path = Path()
-      path.move(to: CGPoint(x: item.x, y: item.y))
-      path.addLine(to: CGPoint(x: x2, y: y2))
-      layer.stroke(path, with: .color(tone), lineWidth: 2)
-    case .rectangle(let width, let height):
-      let path = Path(CGRect(x: item.x, y: item.y, width: width, height: height))
-      layer.fill(path, with: .color(tone.opacity(fillOpacity)))
-      layer.stroke(path, with: .color(tone), lineWidth: 2)
-    case .ellipse(let rx, let ry):
-      let path = Path(
-        ellipseIn: CGRect(x: item.x - rx, y: item.y - ry, width: rx * 2, height: ry * 2))
-      layer.fill(path, with: .color(tone.opacity(fillOpacity)))
-      layer.stroke(path, with: .color(tone), lineWidth: 2)
-    case .text(let size, let text):
-      layer.draw(
-        Text(verbatim: text).font(.system(size: max(size, minLabelSize))).foregroundStyle(tone),
-        at: CGPoint(x: item.x, y: item.y), anchor: .bottomLeading)
-    }
+    ShapesFigure(items: drawn)
+      .accessibilityHidden(true)
+      .announcesStatus(changing.isEmpty ? nil : changing)
   }
 }

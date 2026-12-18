@@ -194,6 +194,8 @@ struct SimulationStepView: View {
             bars: words.quantityBars(quantity, state: run), caption: label, marked: turn)
         case .conversation(let readings):
           SituationReadings(rows: readings.compactMap { words.reading($0, state: run) })
+        case .drawing:
+          SituationDrawingView(situation: situation, shown: SituationEngine.shownAt(result))
         }
 
         LessonRichText(words.fill(outcome.text, state: run, turn: turn))
@@ -223,6 +225,11 @@ struct SimulationStepView: View {
       if case .ledger(let fact, let label, _, _) = situation.view {
         SituationLedger(bars: words.factBars(fact), caption: label, current: beat.turn)
       }
+
+      SituationDrawingView(
+        situation: situation,
+        shown: SituationEngine.shownBeforeEnd(
+          situation, played + (pending.map { [$0] } ?? []), context: context))
 
       if let lines = beat.lines, !lines.isEmpty {
         SituationLines(lines: lines)
@@ -259,6 +266,8 @@ struct SimulationStepView: View {
         } else {
           LessonQuestionText(text: situation.wayBack.afterBite)
         }
+
+        wayBackFigure(back)
       case .turn:
         wayBackTurn(back, before: before)
       }
@@ -309,18 +318,54 @@ struct SimulationStepView: View {
           }
 
           return SituationCompare.Row(label: was.label, before: was.text, after: now.text)
-        })
+        }, isHidden: !isConversation)
+    }
+  }
+
+  private var isConversation: Bool {
+    if case .conversation = situation.view { true } else { false }
+  }
+
+  /// The run as it is now (or as it was, before a change) over a ghost of the run as it was.
+  @ViewBuilder
+  private func wayBackFigure(_ back: SituationLeave.WayBack) -> some View {
+    let shown = back.now ?? back.before
+
+    switch situation.view {
+    case .ledger(_, _, let quantity, let label):
+      SituationLedger(
+        bars: words.quantityBars(quantity, state: shown.state), caption: label,
+        ghost: words.quantityBars(quantity, state: back.before.state), marked: shown.outcomeTurn)
+    case .drawing:
+      SituationDrawingView(
+        situation: situation, shown: SituationEngine.shownAt(shown),
+        ghost: SituationEngine.shownAt(back.before))
+    case .conversation:
+      EmptyView()
     }
   }
 
   // MARK: Twist
 
   /// A twist's own figures, drawn as the decision draws its case, so nothing is remembered from
-  /// earlier screens.
+  /// earlier screens. A drawing shows the moves so far, never the end a check grades; a plan
+  /// twist's drawing follows its picks, so the plan draws it.
   @ViewBuilder
-  private func twistLedger(facts: [String: SituationFactValue]) -> some View {
-    if case .ledger(let fact, let label, _, _) = situation.view {
+  private func twistLedger(facts: [String: SituationFactValue], played: [SituationChoice]?)
+    -> some View
+  {
+    switch situation.view {
+    case .ledger(let fact, let label, _, _):
       SituationLedger(bars: words.factBars(fact, facts: facts), caption: label)
+    case .drawing:
+      if let played {
+        SituationDrawingView(
+          situation: situation,
+          shown: SituationEngine.shownBeforeEnd(situation, played, context: .init(facts: facts)),
+          facts: facts)
+      }
+    case .conversation:
+      EmptyView()
     }
   }
 
@@ -331,7 +376,7 @@ struct SimulationStepView: View {
       switch part {
       case .screen:
         LessonQuestionText(text: predict.prompt)
-        twistLedger(facts: predict.facts)
+        twistLedger(facts: predict.facts, played: predict.choices)
       case .turn:
         let correct = predict.options.first.flatMap {
           SituationEngine.gradeTwist(situation, twistId: predict.id, optionId: $0.id)
@@ -352,7 +397,7 @@ struct SimulationStepView: View {
       switch part {
       case .screen:
         LessonQuestionText(text: plan.prompt)
-        twistLedger(facts: plan.facts)
+        twistLedger(facts: plan.facts, played: nil)
       case .turn:
         SimulationPlanView(
           step: step, plan: plan, situation: situation, state: state, store: store, words: words)
@@ -393,6 +438,12 @@ private struct SimulationPlanView: View {
     let reached = Self.reached(situation, plan: plan, picks: picks)
 
     VStack(alignment: .leading, spacing: 24) {
+      SituationDrawingView(
+        situation: situation,
+        shown: SituationEngine.shownBeforeEnd(
+          situation, reached.played, context: .init(facts: plan.facts)),
+        facts: plan.facts)
+
       ForEach(Array(reached.beats.enumerated()), id: \.element.id) { index, beat in
         VStack(alignment: .leading, spacing: 12) {
           if index > 0 {
