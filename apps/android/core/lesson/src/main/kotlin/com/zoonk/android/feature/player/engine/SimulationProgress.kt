@@ -5,6 +5,7 @@ import com.zoonk.android.feature.player.model.SimulationContent.Kind
 import com.zoonk.android.feature.player.model.Situation
 import com.zoonk.android.feature.player.model.Situation.Choice
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.api.models.SituationChoice
 
 fun StepContent.Simulation.context(): RunContext {
     val world = carried ?: return RunContext()
@@ -29,7 +30,44 @@ fun StepContent.Simulation.context(): RunContext {
     return RunContext(starts = starts, pending = pending)
 }
 
-fun Situation.Slot.defaultRule() = SituationRule(id, triggers.first().id, actions.first().id, actions.first().input.start)
+private fun LessonPlayerState.currentWorld(step: StepContent.Simulation) =
+    step.content.situation.world
+        ?.id
+        ?.let(keptWorlds::get) ?: step.world
+
+fun LessonPlayerState.ruleDraft(
+    id: String,
+    step: StepContent.Simulation,
+): SituationRule {
+    (answers[id] as? Simulation)?.rule?.let { return it }
+    val slot =
+        step.content.situation.ruleSlots
+            .first { it.id == step.content.screen.slot }
+    val saved = currentWorld(step)?.rules?.find { it.slot == slot.id }
+    if (saved != null && slot.triggers.any { it.id == saved.trigger }) {
+        val input = slot.actions.find { it.id == saved.action }?.input
+        if (input != null && saved.value in input.min..input.max) {
+            return SituationRule(slot.id, saved.trigger, saved.action, saved.value)
+        }
+    }
+    val first = slot.actions.first()
+    return SituationRule(slot.id, slot.triggers.first().id, first.id, first.input.start)
+}
+
+internal fun Situation.isKeptDecision(
+    played: List<Choice>,
+    kept: List<SituationChoice>,
+): Boolean =
+    kept.size == played.size &&
+        played.indices.all { index ->
+            val choice = played[index]
+            val other = kept[index]
+            val move = beats.find { it.id == choice.beat }?.moves?.find { it.id == choice.move }
+            choice.beat == other.beat && choice.move == other.move && move != null &&
+                move.inputs.all { input ->
+                    !input.inRun || (choice.inputs[input.id] ?: input.start) == (other.inputs[input.id] ?: input.start)
+                }
+        }
 
 internal fun Situation.Beat.switchMove(
     previous: Choice?,
@@ -68,7 +106,7 @@ internal fun LessonPlayerState.simulationPrimary(
         }
 
         Kind.Rule -> {
-            PrimaryAction(false, PrimaryLabel.SaveRule)
+            PrimaryAction(false, if (step.canSaveRule) PrimaryLabel.SaveRule else PrimaryLabel.Continue)
         }
 
         Kind.Twist -> {
@@ -94,9 +132,22 @@ fun LessonPlayerState.keptChoices(
     val confirmed = revealed[id] ?: 0
     val played =
         when (step.content.screen.kind) {
-            Kind.Run -> if (choices.size > confirmed) choices.take(confirmed + 1) else return null
-            Kind.WayBack -> wayBack(id, step)?.choices ?: return null
-            else -> return null
+            Kind.Run -> {
+                if (choices.size <= confirmed) return null
+                val moves = choices.take(confirmed + 1)
+                val kept = currentWorld(step)?.decisions?.find { it.lessonId.toString() == lessonId }
+                if (kept != null && step.content.situation.isKeptDecision(moves, kept.choices)) return null
+                moves
+            }
+
+            Kind.WayBack -> {
+                if (choices.isEmpty() && step.saved.isEmpty()) return null
+                wayBack(id, step)?.choices ?: return null
+            }
+
+            else -> {
+                return null
+            }
         }
     return played.takeIf { step.content.situation.runSituation(it, step.context()) is SituationRun.Ended }
 }

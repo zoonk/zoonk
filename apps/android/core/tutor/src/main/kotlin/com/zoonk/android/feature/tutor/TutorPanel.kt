@@ -412,8 +412,7 @@ fun TutorConversation(
 
 /**
  * Main's `useTutorSuggestions`. Where the learner's goal asks one narrow question and this lesson settles part of it
- * ([asksWhy]), a lesson's screens also offer "Why am I studying this?", which has no id: it goes as the learner's own
- * question, so it's answered for their goal and never shared.
+ * ([asksWhy]), a lesson's screens also offer "Why am I studying this?", which is answered for their goal and never shared.
  */
 @Composable
 private fun tutorSuggestions(

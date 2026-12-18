@@ -67,7 +67,7 @@ internal fun LessonStory(
             }
         }
 
-    val worlds = viewModel.keptWorlds
+    val worlds = state.keptWorlds
     val offer: (@Composable () -> Unit)? =
         if (placementOffer == null && worlds.isEmpty()) {
             null

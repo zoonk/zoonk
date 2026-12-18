@@ -46,7 +46,12 @@ class LessonForms(
     val key: LessonViewKey,
     val store: LessonPresentations,
 ) {
+    fun suppressesPicture(step: String) = view.suppressedPictureStepIds.orEmpty().any { it.toString() == step }
+
     fun applied(step: String) = view.applied?.firstOrNull { it.stepId.toString() == step }
+
+    fun hasContent(step: String) =
+        view.stepId.toString() == step && (view.available.isNotEmpty() || view.ready.isNotEmpty() || view.worldLine != null)
 
     fun forStep(step: String) = takeIf { view.stepId.toString() == step || applied(step) != null }
 }

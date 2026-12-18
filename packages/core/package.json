@@ -642,6 +642,7 @@
     "./library/simulations/chapter-case-situation": "./src/library/simulations/chapter-case-situation.ts",
     "./library/simulations/chapter-case-validate": "./src/library/simulations/chapter-case-validate.ts",
     "./library/simulations/situation-carry": "./src/library/simulations/situation-carry.ts",
+    "./library/simulations/situation-drawing": "./src/library/simulations/situation-drawing.ts",
     "./library/simulations/situation-fixtures": "./src/library/simulations/situation-fixtures.ts",
     "./library/simulations/situation-readings": "./src/library/simulations/situation-readings.ts",
     "./library/simulations/situation-replay": "./src/library/simulations/situation-replay.ts",

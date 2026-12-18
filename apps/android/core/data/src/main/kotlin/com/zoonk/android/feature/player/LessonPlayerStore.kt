@@ -212,11 +212,10 @@ class LiveLessonPlayerApi(
             val restored =
                 steps.map { step ->
                     val simulation = step.content as? StepContent.Simulation ?: return@map step
-                    val world =
-                        worlds[
-                            simulation.content.situation.world
-                                ?.id,
-                        ]
+                    val worldId =
+                        simulation.content.situation.world
+                            ?.id
+                    val world = worlds[worldId]
                     val carried = world?.lessonStart(lessonId)
                     val choices =
                         saved[step.id]
@@ -225,7 +224,15 @@ class LiveLessonPlayerApi(
                             ?.let {
                                 runCatching { ApiJson.decodeFromJsonElement<List<Situation.Choice>>(it) }.getOrNull()
                             }.orEmpty()
-                    step.copy(content = simulation.copy(carried = carried, saved = choices))
+                    step.copy(
+                        content =
+                            simulation.copy(
+                                carried = carried,
+                                saved = choices,
+                                world = world,
+                                canSaveRule = worldId != null,
+                            ),
+                    )
                 }
             LessonLoad.Ready(lesson.copy(steps = restored))
         }

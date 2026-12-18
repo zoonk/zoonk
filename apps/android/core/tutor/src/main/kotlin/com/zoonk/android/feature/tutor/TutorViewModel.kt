@@ -31,6 +31,7 @@ import com.zoonk.android.feature.plan.asPlanChange
 import com.zoonk.android.feature.player.timeZone
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
+import com.zoonk.api.models.CreateLessonQuestionRequest
 import com.zoonk.api.models.PathOnboardingDraft
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.PlanChange
@@ -66,6 +67,7 @@ data class TutorConversationState(
     val memoryUndos: Map<String, MemoryUndo> = emptyMap(),
     val decidingChanges: Set<UUID> = emptySet(),
     val failedDecisions: Set<UUID> = emptySet(),
+    val refusedUndos: Set<UUID> = emptySet(),
     /** Changes accepted after their numbers moved: each card asks again with today's. */
     val repricedChanges: Set<UUID> = emptySet(),
     /** A setting card's (variety, content country, where you live) save in flight or failed, by its turn; whether it's saved is the setting itself. */
@@ -406,12 +408,21 @@ class TutorViewModel internal constructor(
     internal fun decideTeachingChange(turn: TutorTurn) {
         val change = turn.teachingChange ?: return
         val id = change.id
-        if (id in state.value.decidingChanges) return
+        if (id in state.value.decidingChanges || id in state.value.refusedUndos) return
         val status =
             when (change.status) {
-                TeachingChange.Status.PROPOSED -> if (change.canApply) TeachingChangeDecisionInput.Status.APPLIED else return
-                TeachingChange.Status.APPLIED -> TeachingChangeDecisionInput.Status.UNDONE
-                else -> return
+                TeachingChange.Status.PROPOSED, TeachingChange.Status.UNDONE -> {
+                    if (!change.canApply) return
+                    TeachingChangeDecisionInput.Status.APPLIED
+                }
+
+                TeachingChange.Status.APPLIED -> {
+                    TeachingChangeDecisionInput.Status.UNDONE
+                }
+
+                else -> {
+                    return
+                }
             }
         val input = TeachingChangeDecisionInput(status = status, quote = turn.planChange?.quote, timeZone = timeZone())
         val goal = goalId
@@ -425,6 +436,12 @@ class TutorViewModel internal constructor(
         mutableState.update { it.copy(decidingChanges = it.decidingChanges + id, failedDecisions = it.failedDecisions - id) }
         viewModelScope.launch {
             val result = store.decideTeachingChange(goal, lesson, turn, input)
+            val conflict = result is MutationResult.Failed && result.status == CONFLICT
+            val refused = conflict && status == TeachingChangeDecisionInput.Status.UNDONE
+            val drawing = conflict && !refused && turn.figure != null
+            if (drawing) {
+                update(turn.id) { it.copy(figure = it.figure?.copy(status = TutorFigure.Status.DRAWING)) }
+            }
             val saved = (result as? MutationResult.Done)?.value
             if (saved != null) {
                 val plan =
@@ -444,7 +461,15 @@ class TutorViewModel internal constructor(
             mutableState.update {
                 it.copy(
                     decidingChanges = it.decidingChanges - id,
-                    failedDecisions = if (result is MutationResult.Failed) it.failedDecisions + id else it.failedDecisions,
+                    refusedUndos = if (refused) it.refusedUndos + id else it.refusedUndos,
+                    failedDecisions =
+                        if (result is MutationResult.Failed && !refused &&
+                            !drawing
+                        ) {
+                            it.failedDecisions + id
+                        } else {
+                            it.failedDecisions
+                        },
                     repricedChanges =
                         if (saved?.change?.status ==
                             TeachingChange.Status.PROPOSED
@@ -845,11 +870,10 @@ data class SendingQuestion(
     val topic: String = about.name,
 )
 
-/** A suggested question; a lesson's own carries its [id] so its shared answer is reused. */
 @Immutable
 data class TutorSuggestion(
     val label: String,
-    val id: String? = null,
+    val id: String? = CreateLessonQuestionRequest.Suggestion.PERSONAL.value,
 )
 
 /** A suggestion a screen hands the buddy as it opens: put in its composer, or [asked] at once. */

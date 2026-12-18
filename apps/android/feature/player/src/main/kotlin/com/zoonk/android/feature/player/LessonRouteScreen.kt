@@ -242,6 +242,7 @@ internal fun PlayingLesson(
         }
     VisitOf(viewModel.visit)
     ActOn(viewModel.openElsewhere) { if (navigator.currentRoute == route) exits.replace(it) }
+    ActOn(viewModel.ruleSaveFailed) { app.snackbars.show(R.string.suggestion_save_failed) }
     ActOn(viewModel.soundSaveFailed) { app.snackbars.show(R.string.settings_preferences_save_failed) }
     val session by app.sessions.state.collectAsStateWithLifecycle()
     val signedIn = (session as? SessionState.SignedIn)?.session

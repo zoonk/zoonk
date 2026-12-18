@@ -25,7 +25,7 @@ import org.junit.runner.RunWith
 
 /**
  * Where a narrow goal's lesson settles part of the learner's question, its tutor offers "Why am I studying this?" as the
- * learner's own question: sent without a suggestion id, so the answer is written for their goal and never shared.
+ * learner's own question: sent as a personal suggestion, so the answer is written for their goal and never shared.
  */
 @RunWith(AndroidJUnit4::class)
 class TutorWhySuggestionTest {
@@ -42,7 +42,7 @@ class TutorWhySuggestionTest {
         compose.onNodeWithText(WHY).performClick()
         compose.waitUntil(10_000) { api.asked.isNotEmpty() }
 
-        assertEquals(listOf(WHY to null), api.asked.map { it.question to it.suggestion })
+        assertEquals(listOf(WHY to "personal"), api.asked.map { it.question to it.suggestion })
     }
 
     @Test

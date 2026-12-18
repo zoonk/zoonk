@@ -75746,6 +75746,10 @@
             "minLength": 1,
             "description": "Aim for 300 characters or fewer."
           },
+          "arrow": {
+            "description": "Draws a head at (x2, y2): a vector, a force, a flow",
+            "type": "boolean"
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -84061,6 +84065,10 @@
             "minLength": 1,
             "description": "Aim for 300 characters or fewer."
           },
+          "arrow": {
+            "description": "Draws a head at (x2, y2): a vector, a force, a flow",
+            "type": "boolean"
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -91395,6 +91403,9 @@
                     "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentScreenSituationSituationViewConversation"
                   },
                   {
+                    "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentScreenSituationSituationViewDrawing"
+                  },
+                  {
                     "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentScreenSituationSituationViewUnknown"
                   }
                 ],
@@ -91437,8 +91448,7 @@
                   "id": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 40,
-                    "description": "Shared by the chapter's situations that carry into one world"
+                    "maxLength": 40
                   },
                   "title": {
                     "type": "string",
@@ -93281,12 +93291,434 @@
         ],
         "additionalProperties": false
       },
+      "PlayableLibraryStepSimulationContentScreenSituationSituationViewDrawing": {
+        "type": "object",
+        "properties": {
+          "alt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "items": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentScreenSituationSituationViewDrawingItemsItemLine"
+                },
+                {
+                  "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentScreenSituationSituationViewDrawingItemsItemRectangle"
+                },
+                {
+                  "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentScreenSituationSituationViewDrawingItemsItemEllipse"
+                },
+                {
+                  "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentScreenSituationSituationViewDrawingItemsItemText"
+                },
+                {
+                  "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentScreenSituationSituationViewDrawingItemsItemUnknown"
+                }
+              ],
+              "type": "object"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "drawing"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "alt",
+          "items",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "The situation drawn, for a subject to see (light, motion, space, shapes, a body, a circuit): expressions over quantity and fact ids and `turn`, so each screen draws the state it shows"
+      },
+      "PlayableLibraryStepSimulationContentScreenSituationSituationViewDrawingItemsItemLine": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary"
+            ]
+          },
+          "wavelength": {
+            "type": "number",
+            "minimum": 380,
+            "maximum": 780
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "arrow": {
+            "description": "Draws a head at (x2, y2): a vector, a force, a flow",
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "line"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "x2": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y2": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "x2",
+          "y2"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentScreenSituationSituationViewDrawingItemsItemRectangle": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary"
+            ]
+          },
+          "wavelength": {
+            "type": "number",
+            "minimum": 380,
+            "maximum": 780
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "height": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rectangle"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "width": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "height",
+          "kind",
+          "width"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentScreenSituationSituationViewDrawingItemsItemEllipse": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary"
+            ]
+          },
+          "wavelength": {
+            "type": "number",
+            "minimum": 380,
+            "maximum": 780
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ellipse"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "rx": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "ry": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "rx",
+          "ry"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentScreenSituationSituationViewDrawingItemsItemText": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary"
+            ]
+          },
+          "wavelength": {
+            "type": "number",
+            "minimum": 380,
+            "maximum": 780
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "size": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "size",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentScreenSituationSituationViewDrawingItemsItemUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "line",
+              "rectangle",
+              "ellipse",
+              "text",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "PlayableLibraryStepSimulationContentScreenSituationSituationViewUnknown": {
         "properties": {
           "kind": {
             "enum": [
               "ledger",
               "conversation",
+              "drawing",
               "__unknown_api_union_tag__"
             ],
             "type": "string",
@@ -101022,6 +101454,10 @@
             "minLength": 1,
             "description": "Aim for 300 characters or fewer."
           },
+          "arrow": {
+            "description": "Draws a head at (x2, y2): a vector, a force, a flow",
+            "type": "boolean"
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -105939,6 +106375,10 @@
             "type": "string",
             "minLength": 1,
             "description": "Aim for 300 characters or fewer."
+          },
+          "arrow": {
+            "description": "Draws a head at (x2, y2): a vector, a force, a flow",
+            "type": "boolean"
           },
           "kind": {
             "type": "string",

@@ -27,7 +27,7 @@ import com.zoonk.android.feature.player.engine.RunContext
 import com.zoonk.android.feature.player.engine.SituationRun
 import com.zoonk.android.feature.player.engine.atTurn
 import com.zoonk.android.feature.player.engine.context
-import com.zoonk.android.feature.player.engine.defaultRule
+import com.zoonk.android.feature.player.engine.ruleDraft
 import com.zoonk.android.feature.player.engine.runSituation
 import com.zoonk.android.feature.player.engine.switchMove
 import com.zoonk.android.feature.player.engine.wayBack
@@ -144,7 +144,7 @@ internal fun SimulationView(
 
             Kind.Rule -> {
                 val slot = scene.ruleSlots.first { it.id == screen.slot }
-                val rule = answer?.rule ?: slot.defaultRule()
+                val rule = state.ruleDraft(id, step)
                 val action = slot.actions.first { it.id == rule.action }
                 if (part.showsScreen) QuestionText(slot.prompt)
                 if (part.showsTurn) {
@@ -174,9 +174,11 @@ internal fun SimulationView(
                         val reading = scene.readings.first { it.id == slot.readout.reading }
                         RuleReadout(slot.readout.text.replace("{value}", scene.reading(reading, practice, locale)))
                     }
-                    RuleNotNow(enabled = !locked) {
-                        actions.select(Simulation(rule = rule, skip = true))
-                        actions.runPrimary()
+                    if (step.canSaveRule) {
+                        RuleNotNow(enabled = !locked) {
+                            actions.select(Simulation(rule = rule, skip = true))
+                            actions.runPrimary()
+                        }
                     }
                 }
             }

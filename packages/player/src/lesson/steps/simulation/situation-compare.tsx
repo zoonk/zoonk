@@ -3,11 +3,21 @@ import { useExtracted } from "next-intl";
 
 export type CompareRow = { after: string; before: string; label: string };
 
-export function SituationCompare({ rows }: { rows: readonly CompareRow[] }) {
+/** `hidden`: a picture already shows the change, so the table is read aloud only. */
+export function SituationCompare({
+  hidden,
+  rows,
+}: {
+  hidden?: boolean;
+  rows: readonly CompareRow[];
+}) {
   const t = useExtracted();
 
   return (
-    <table className="w-full table-fixed text-left" data-slot="situation-compare">
+    <table
+      className={cn("w-full table-fixed text-left", hidden && "sr-only")}
+      data-slot="situation-compare"
+    >
       <thead>
         <tr className="text-muted-foreground text-sm">
           <th className="w-[38%] pb-3 font-normal" scope="col">

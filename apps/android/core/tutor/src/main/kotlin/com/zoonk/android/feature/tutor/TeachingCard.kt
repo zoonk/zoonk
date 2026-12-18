@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.plan.UndoRefusedText
 import com.zoonk.android.feature.player.model.ExploredActivity
 import com.zoonk.android.feature.player.model.lessonDrawing
 import com.zoonk.android.ui.components.ButtonIcon
@@ -97,39 +98,31 @@ internal fun TeachingCard(
                 Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleSmall,
             )
-            if (screen && figure != null) FigureFrame(figure)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                for (reach in change.reach) {
-                    val (icon, label) =
-                        when (reach) {
-                            TeachingChange.Reach.SCREEN -> R.drawable.ic_fit_screen to R.string.tutor_this_screen
-                            TeachingChange.Reach.LESSONS -> R.drawable.ic_layers to R.string.tutor_next_lessons
-                            TeachingChange.Reach.PLAN -> R.drawable.ic_map to R.string.navigation_plan
-                            else -> continue
-                        }
-                    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(painterResource(icon), null, Modifier.size(16.dp), tint = muted)
-                        Text(stringResource(label), color = muted, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
             plan()
-            when (change.status) {
-                TeachingChange.Status.PROPOSED -> {
-                    if (change.canApply && (!screen || figure?.checkedDrawing() != null)) {
-                        OfferButton(
-                            label = stringResource(R.string.tutor_plan_change_apply),
-                            modifier = Modifier.fillMaxWidth(),
-                            busy = busy,
-                            enabled = !busy,
-                            filled = true,
-                            onClick = onDecide,
-                        )
+            val includesPlan = TeachingChange.Reach.PLAN in change.reach
+            if (change.status != TeachingChange.Status.APPLIED && change.canApply && (!screen || figure?.checkedDrawing() != null)) {
+                val label =
+                    when {
+                        screen && includesPlan -> R.string.tutor_apply_here_lessons_plan
+                        screen -> R.string.tutor_apply_here_lessons
+                        includesPlan -> R.string.tutor_apply_lessons_plan
+                        else -> R.string.tutor_apply_lessons
                     }
+                OfferButton(
+                    label = stringResource(label),
+                    modifier = Modifier.fillMaxWidth(),
+                    busy = busy,
+                    enabled = !busy,
+                    filled = true,
+                    onClick = onDecide,
+                )
+            }
+            when {
+                change.id in state.refusedUndos -> {
+                    UndoRefusedText()
                 }
 
-                TeachingChange.Status.APPLIED -> {
+                change.status == TeachingChange.Status.APPLIED -> {
                     OutlinedButton(
                         onClick = onDecide,
                         busy = busy,
@@ -141,15 +134,13 @@ internal fun TeachingCard(
                     }
                 }
 
-                TeachingChange.Status.UNDONE -> {
+                change.status == TeachingChange.Status.UNDONE -> {
                     Text(
                         stringResource(R.string.tutor_teaching_undone),
                         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-
-                else -> {}
             }
             if (change.id in state.failedDecisions) {
                 Text(
@@ -159,6 +150,7 @@ internal fun TeachingCard(
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
+            if (screen && figure != null) FigureFrame(figure)
         }
     }
 }

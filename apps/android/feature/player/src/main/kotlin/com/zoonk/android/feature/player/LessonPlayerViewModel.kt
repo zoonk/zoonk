@@ -45,7 +45,6 @@ import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.PlayOrder
 import com.zoonk.android.feature.player.engine.RunAnswer
 import com.zoonk.android.feature.player.engine.abandonEvent
-import com.zoonk.android.feature.player.engine.defaultRule
 import com.zoonk.android.feature.player.engine.enterPosition
 import com.zoonk.android.feature.player.engine.gradeOnDevice
 import com.zoonk.android.feature.player.engine.hasExampleLineSlot
@@ -59,6 +58,7 @@ import com.zoonk.android.feature.player.engine.replayPlace
 import com.zoonk.android.feature.player.engine.resume
 import com.zoonk.android.feature.player.engine.revealGuess
 import com.zoonk.android.feature.player.engine.round
+import com.zoonk.android.feature.player.engine.ruleDraft
 import com.zoonk.android.feature.player.engine.unplayableStepIds
 import com.zoonk.android.feature.player.language.isDictation
 import com.zoonk.android.feature.player.model.LessonAnswer
@@ -93,7 +93,6 @@ import com.zoonk.api.models.LibraryLessonRunAnswer
 import com.zoonk.api.models.ReadingScript
 import com.zoonk.api.models.SaveSituationRuleInput
 import com.zoonk.api.models.SituationChoice
-import com.zoonk.api.models.SituationWorld
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -372,7 +371,6 @@ class LessonPlayerViewModel(
         }
 
         work.cancel()
-        keptWorlds = emptyMap()
         work = openScope()
         if (owner != session) {
             activated = false
@@ -588,8 +586,6 @@ class LessonPlayerViewModel(
         }
     }
 
-    var keptWorlds by mutableStateOf(emptyMap<String, SituationWorld>())
-        private set
     private val situationWrites = Mutex()
 
     private fun keepSituation(state: LessonPlayerState) {
@@ -600,14 +596,15 @@ class LessonPlayerViewModel(
         val answer = state.answers[step.id] as? LessonAnswer.Simulation
         val id = UUID.fromString(step.id)
         val rule =
-            if (screen.kind == Kind.Rule && answer?.skip != true) {
-                answer?.rule ?: scene.ruleSlots.first { it.id == screen.slot }.defaultRule()
+            if (screen.kind == Kind.Rule && simulation.canSaveRule && answer?.skip != true) {
+                state.ruleDraft(step.id, simulation)
             } else {
                 null
             }
         val choices = state.keptChoices(step.id, simulation)
         if (rule == null && choices == null) return
         val started = owner ?: return
+        val asked = visit.number
         work.launch {
             val result =
                 cache.mutate(setOf(DataDomain.Goals)) { session ->
@@ -622,8 +619,9 @@ class LessonPlayerViewModel(
                         }
                     }
                 }
+            if (rule != null && result is MutationResult.Failed) ruleSaveFailed.send(asked, Unit)
             val world = (result as? MutationResult.Done)?.value ?: return@launch
-            keptWorlds = keptWorlds + (world.worldId to world)
+            mutableState.update { it?.copy(keptWorlds = it.keptWorlds + (world.worldId to world)) }
         }
     }
 
@@ -1425,6 +1423,7 @@ class LessonPlayerViewModel(
     /** This visit to the lesson: "Not now" on its end's offer that fails says so only on it. */
     val visit = Visit()
     val openElsewhere = visit.outcome<AppRoute>()
+    val ruleSaveFailed = visit.outcome<Unit>()
     val soundSaveFailed = visit.outcome<Unit>()
 
     private val offerFailure = visit.outcome<Unit>()

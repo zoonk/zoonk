@@ -18,7 +18,7 @@ This figure is for learning: light and quick to read on a phone, with the one id
 ## Drawings with shapes
 
 - The drawing area is 320 wide and 200 tall, x to the right and y **down**: to draw upward from an origin near the bottom left, subtract from its y. Keep every shape inside it for every value the controls can take, with room for labels.
-- Grid lines and axes are `line`s in `secondary` or `background` tone; what the idea is about (an arrow, a point, a length) is `accent`, its labels `ink`. Draw an arrowhead as two short lines at the tip.
+- Grid lines and axes are `line`s in `secondary` or `background` tone; what the idea is about (an arrow, a point, a length) is `accent`, its labels `ink`. A vector, a force or a flow is a `line` with `arrow: true`, its head at (x2, y2).
 - Use `when` for a case where a formula would divide by zero or a shape would vanish, with plain geometry for that case.
 
 ## When an earlier try failed

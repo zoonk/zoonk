@@ -35,6 +35,7 @@ class TutorStore(
         turn: TutorTurn,
         input: TeachingChangeDecisionInput,
     ) = cache.mutate(
+        explained = { it.status == 409 },
         invalidating = setOf(DataDomain.LearningProfile, DataDomain.Memory, DataDomain.Goals, DataDomain.LearnerModel),
         replacing = { decision ->
             if (goal != null && lesson != null && turn.stepId != null && presentations != null) {

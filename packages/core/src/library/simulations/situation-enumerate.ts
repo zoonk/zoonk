@@ -108,6 +108,10 @@ export function ruleOptions(situation: Situation): (SituationRule | null)[] {
 export type Enumeration<TSituation extends SituationEngine = Situation> = {
   budget: { left: number };
   context: SituationRunContext;
+  onAwait?: (
+    awaiting: Extract<SituationRunResult<TSituation>, { status: "awaiting" }>,
+    choices: SituationChoice[],
+  ) => void;
   onEnd: (run: Ended<TSituation>, choices: SituationChoice[]) => void;
 };
 
@@ -134,6 +138,8 @@ export function enumerate<TSituation extends SituationEngine>(
     enumeration.onEnd(result, prefix);
     return true;
   }
+
+  enumeration.onAwait?.(result, prefix);
 
   return beatOptions(situation, result.beat.id).every((choice) =>
     enumerate(situation, [...prefix, choice], enumeration, invalid),

@@ -3,6 +3,7 @@ import {
   type SituationChoice,
   type SituationTwist,
 } from "../steps/contract/simulation-content";
+import { drawingIssues } from "./situation-drawing-validate";
 import {
   type Ended,
   describe,
@@ -19,6 +20,8 @@ const SITUATION_COMBINATION_BUDGET = 20_000;
 
 type SituationIssueCode =
   | "bounds"
+  | "drawing"
+  | "drawingHidesOutcome"
   | "invalidPath"
   | "margin"
   | "noOutcome"
@@ -347,6 +350,7 @@ export function validateSituation(situation: Situation): SituationIssue[] {
     ...exhaustive,
     ...outcomeNumberIssues(situation),
     ...pathIssues(situation),
+    ...drawingIssues(situation),
     ...ruleIssues(situation),
     ...twistIssues(situation),
   ];

@@ -56,6 +56,7 @@ class LessonPresentationsTest {
                     """
                     {
                       "available":["table"],"lead":"scene","original":"scene","ready":[],"stepId":"$step","worldLine":"In the park.",
+                      "suppressedPictureStepIds":["$step","$otherStep"],
                       "applied":[{"changeId":"$lesson","stepId":"$otherStep","form":"explorable","explore":$drawing}]
                     }
                     """.trimIndent()
@@ -94,6 +95,7 @@ class LessonPresentationsTest {
                 assertTrue(store.prepare(key, step, form))
                 val prepared = requireNotNull(view.state.value.value)
                 assertEquals(original.applied, prepared.applied)
+                assertEquals(listOf(step, otherStep), prepared.suppressedPictureStepIds)
                 assertEquals("table", prepared.ready.single().name)
                 ready(step)
                 store.picked(key, step, form)

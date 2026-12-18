@@ -8,6 +8,9 @@ import { keyedByPosition } from "../_utils/position-keys";
 type Primitive = NonNullable<ReturnType<typeof drawShapes>>[number];
 
 const FILL_OPACITY = 0.45;
+const GHOST_OPACITY = 0.25;
+const ARROW_LENGTH = 9;
+const ARROW_HALF_WIDTH = 5;
 const DRAWING_WIDTH = 320;
 const MIN_LABEL_PIXELS = 12;
 
@@ -39,6 +42,25 @@ function separateTitleAndTick(drawing: HTMLDivElement) {
   }
 }
 
+/** A head at the line's end, pointing along it; nothing for a line of no length. */
+function arrowHead({ x, x2, y, y2 }: { x: number; x2: number; y: number; y2: number }) {
+  const length = Math.hypot(x2 - x, y2 - y);
+
+  if (length === 0) {
+    return null;
+  }
+
+  const along = { x: (x2 - x) / length, y: (y2 - y) / length };
+  const base = { x: x2 - along.x * ARROW_LENGTH, y: y2 - along.y * ARROW_LENGTH };
+  const side = { x: -along.y * ARROW_HALF_WIDTH, y: along.x * ARROW_HALF_WIDTH };
+
+  return [
+    `${x2},${y2}`,
+    `${base.x + side.x},${base.y + side.y}`,
+    `${base.x - side.x},${base.y - side.y}`,
+  ].join(" ");
+}
+
 /** `minLabelSize`: the smallest font size, in the drawing's units, that still draws a 12px label. */
 function PrimitiveMark({ item, minLabelSize }: { item: Primitive; minLabelSize: number }) {
   const { color, x, y, opacity, tone } = item;
@@ -57,18 +79,16 @@ function PrimitiveMark({ item, minLabelSize }: { item: Primitive; minLabelSize: 
       return <ellipse {...fill} cx={x} cy={y} rx={item.rx} ry={item.ry} />;
     case "rectangle":
       return <rect {...fill} x={x} y={y} width={item.width} height={item.height} />;
-    case "line":
+    case "line": {
+      const head = item.arrow ? arrowHead({ x, x2: item.x2, y, y2: item.y2 }) : null;
+
       return (
-        <line
-          {...style}
-          stroke="currentColor"
-          strokeWidth={2}
-          x1={x}
-          y1={y}
-          x2={item.x2}
-          y2={item.y2}
-        />
+        <g {...style}>
+          <line stroke="currentColor" strokeWidth={2} x1={x} y1={y} x2={item.x2} y2={item.y2} />
+          {head && <polygon fill="currentColor" points={head} />}
+        </g>
       );
+    }
     case "text":
       return (
         <text
@@ -86,17 +106,24 @@ function PrimitiveMark({ item, minLabelSize }: { item: Primitive; minLabelSize: 
   }
 }
 
-export function ModelShapes({
-  shapes,
-  values,
+/**
+ * Marks drawn in the 320 × 200 frame. `ghost` draws an earlier state faintly underneath, without
+ * its labels, so what changed shows against what was.
+ */
+export function ShapesFigure({
+  ghost,
+  items,
 }: {
-  shapes: Parameters<typeof drawShapes>[0];
-  values: Parameters<typeof drawShapes>[1];
+  ghost?: readonly Primitive[] | null;
+  items: readonly Primitive[];
 }) {
   const space = useSentenceSpace();
-  const items = drawShapes(shapes, values) ?? [];
   const { measured, ref, width } = useMeasuredWidth<HTMLDivElement>();
   const minLabelSize = measured ? (MIN_LABEL_PIXELS * DRAWING_WIDTH) / width : 0;
+
+  const faint = (ghost ?? [])
+    .filter((item) => item.kind !== "text")
+    .map((item) => ({ ...item, opacity: item.opacity * GHOST_OPACITY }));
 
   useLayoutEffect(() => {
     const drawing = ref.current;
@@ -115,6 +142,9 @@ export function ModelShapes({
     <>
       <div className="mx-auto w-full max-w-sm" ref={ref}>
         <svg aria-hidden="true" className="block w-full" viewBox="0 0 320 200">
+          {keyedByPosition(faint, (item) => `ghost:${item.kind}`).map(({ item, key }) => (
+            <PrimitiveMark key={key} item={item} minLabelSize={minLabelSize} />
+          ))}
           {keyedByPosition(items, (item) => item.kind).map(({ item, key }) => (
             <PrimitiveMark key={key} item={item} minLabelSize={minLabelSize} />
           ))}
@@ -125,4 +155,14 @@ export function ModelShapes({
       </p>
     </>
   );
+}
+
+export function ModelShapes({
+  shapes,
+  values,
+}: {
+  shapes: Parameters<typeof drawShapes>[0];
+  values: Parameters<typeof drawShapes>[1];
+}) {
+  return <ShapesFigure items={drawShapes(shapes, values) ?? []} />;
 }
