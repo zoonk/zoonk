@@ -159,6 +159,11 @@ export function isOnSteps(value: number, input: { min: number; step: number }): 
 export function inputIssues(input: SituationInput, path: Scope["path"]): SituationShapeIssue[] {
   return [
     ...need(
+      input.min !== input.max,
+      `Input "${input.id}" has one value, so the learner sees a control that can't move: give it a range to pick from`,
+      path,
+    ),
+    ...need(
       input.min <= input.max && isOnSteps(input.max, input),
       `Input "${input.id}" needs max - min to be whole steps`,
       path,

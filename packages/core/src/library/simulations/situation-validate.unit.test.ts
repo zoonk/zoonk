@@ -163,6 +163,15 @@ describe(validateSituation, () => {
     expect(codes(situation)).toStrictEqual(["ruleTriggerIdle"]);
   });
 
+  it("refuses a rule amount with one value, a control the learner can't move", () => {
+    const situation = edited(parcelamento, (draft) => {
+      const { input } = draft.ruleSlots[0]!.actions[0]!;
+      draft.ruleSlots[0]!.actions[0]!.input = { ...input, max: 3000, min: 3000 };
+    });
+
+    expect(codes(situation)).toStrictEqual(["shape"]);
+  });
+
   it("a predict twist needs exactly one option holding the run's value", () => {
     const situation = edited(parcelamento, (draft) => {
       const twist = draft.twists[0]!;
