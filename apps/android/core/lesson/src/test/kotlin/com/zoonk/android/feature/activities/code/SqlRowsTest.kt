@@ -29,6 +29,18 @@ class SqlRowsTest {
     }
 
     @Test
+    fun matchesEachExpectedRowOnlyOnce() {
+        assertEquals(
+            RowMatch(listOf(true, false), listOf(true, false)),
+            compareRows(
+                listOf(row("India", 1451), row("India", 1451)),
+                listOf(row("India", 1451), row("China", 1419)),
+                orderMatters = false,
+            ),
+        )
+    }
+
+    @Test
     fun comparesPositionByPositionWhenOrderMatters() {
         assertEquals(
             RowMatch(listOf(false, false, true), listOf(false, false, true)),

@@ -52,7 +52,7 @@ data class RowMatch(
     val expectedFound: List<Boolean>,
 )
 
-/** Main's `compareRows`: which rows of each side the other has, by position when order matters. */
+/** Main's `compareRows`: which rows of each side the other has, by position when order matters, else each expected row once. */
 internal fun compareRows(
     actual: SqlRows,
     expected: SqlRows,
@@ -65,7 +65,15 @@ internal fun compareRows(
             expectedFound = expectedKeys.mapIndexed { index, row -> row == actualKeys.getOrNull(index) },
         )
     }
-    return RowMatch(actualMatched = actualKeys.map { it in expectedKeys }, expectedFound = expectedKeys.map { it in actualKeys })
+    val remaining = expectedKeys.withIndex().groupBy({ it.value }, { it.index }).mapValues { ArrayDeque(it.value) }
+    val expectedFound = MutableList(expectedKeys.size) { false }
+    val actualMatched =
+        actualKeys.map { row ->
+            val index = remaining[row]?.removeFirstOrNull()
+            index?.let { expectedFound[it] = true }
+            index != null
+        }
+    return RowMatch(actualMatched, expectedFound)
 }
 
 /** Core's `gradeRows` column test: the same names in the same order, whatever their case. */

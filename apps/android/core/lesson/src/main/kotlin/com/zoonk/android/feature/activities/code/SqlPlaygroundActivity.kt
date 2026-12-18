@@ -135,7 +135,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
     val result = (run as? QueryRun.Done)?.result
     val revealed = props.answer.isRevealed
     var toggled by rememberSaveable { mutableStateOf(false) }
-    val showsSolution = props.isChecked && revealed && !toggled
+    val showsSolution = props.isChecked && revealed != toggled
     val hints =
         rememberSandboxHints(
             props.stepId,
@@ -276,7 +276,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
                         },
                     solution =
                         if (hints != null || revealed) {
-                            SolutionSwap(available = revealed && props.isChecked, showsSolution) { toggled = !toggled }
+                            SolutionSwap(available = props.isChecked && props.isCorrect == false, showsSolution) { toggled = !toggled }
                         } else {
                             null
                         },
