@@ -167,16 +167,45 @@ function ReviewEntryBody({ entry, labels }: { entry: MockReviewEntry; labels: Tr
   );
 }
 
-/** Under the question: its number, then the right answer after a check. */
+/**
+ * A true-or-false key is worded: on an exam that answers "right" or "wrong", a check beside "Wrong"
+ * would read as two verdicts.
+ */
+function useKeyText(labels: TrueFalseLabels) {
+  const t = useExtracted();
+  const { answerText } = useTrueFalseLabels(labels);
+
+  function keyText(entry: MockReviewEntry, key: string | null): string | null {
+    const answer =
+      entry.format === "trueFalse" ? answerText({ answer: key, format: entry.format }) : null;
+
+    return answer
+      ? t({
+          description:
+            'Under a true-or-false question in a mock exam\'s review: the answer the exam expected, like "Answer key: False".',
+          message: "Answer key: {answer}",
+          values: { answer },
+        })
+      : null;
+  }
+
+  return keyText;
+}
+
+/** Under the question: its number, then the right answer. */
 function RightAnswerLine({ entry, labels }: { entry: MockReviewEntry; labels: TrueFalseLabels }) {
   const t = useExtracted();
   const line = useAnswerLine(labels);
-  const right = line(entry, getRightAnswer(entry));
+  const keyText = useKeyText(labels);
+  const key = getRightAnswer(entry);
+  const worded = keyText(entry, key);
+  const right = line(entry, key);
 
   return (
     <ListRowDescription className="flex min-w-0 items-center gap-1.5">
       <span className="font-mono tabular-nums">{entry.number}</span>
-      {right !== null && (
+      {worded && <span className="ms-1 min-w-0 truncate">{worded}</span>}
+      {!worded && right !== null && (
         <span className="flex min-w-0 items-center gap-1">
           <CheckIcon aria-hidden="true" className="text-success-text ms-1 size-3 shrink-0" />
           <span className="sr-only">{t("Right answer")}</span>
