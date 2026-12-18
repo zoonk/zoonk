@@ -64,7 +64,6 @@ import com.zoonk.android.feature.onboarding.guide.guideWhy
 import com.zoonk.android.feature.onboarding.start.text
 import com.zoonk.android.feature.placementtest.PlacementSetup
 import com.zoonk.android.feature.placementtest.PlacementSetupEnd
-import com.zoonk.android.feature.placementtest.Sitting
 import com.zoonk.android.feature.placementtest.TestSegments
 import com.zoonk.android.feature.placementtest.TestTitle
 import com.zoonk.android.feature.placementtest.TestWaysOut
@@ -187,7 +186,8 @@ fun GoalSetupScreen(
     val step = vm.flow.current
     val inQuestions = step != null && step != PathOnboardingStep.PLAN
     val frame = view?.let { setupFrame(it, step, vm, route.personalize) } ?: SetupFrame.Required
-    val testing = if (step == PathOnboardingStep.PLACEMENT) vm.placementProgress ?: Sitting() else null
+    // A test's offer is one of the questions; only the test itself, once open, takes the bar.
+    val testing = if (step == PathOnboardingStep.PLACEMENT) vm.placementProgress else null
     val questionBack = inQuestions && (vm.flow.history.isNotEmpty() || vm.followUpIndex > 0)
     val fromCard = navigator.previousRoute is AppRoute.StartGoal
     val pastCard = fromCard && (step == PathOnboardingStep.PLAN || vm.goalId != route.goalId)
@@ -259,7 +259,8 @@ fun GoalSetupScreen(
         },
         backEnabled = !vm.answerPending || backBusy,
         backBusy = backBusy,
-        closes = testing != null || (!questionBack && (pastCard || (inQuestions && !fromCard))),
+        // The waits and the plan are where the questions led: leaving, not going back.
+        closes = testing != null || step == PathOnboardingStep.PLAN || (!questionBack && (pastCard || (inQuestions && !fromCard))),
         middle = {
             when {
                 testing != null -> {
@@ -272,7 +273,8 @@ fun GoalSetupScreen(
                         ?.let { StepDots(it.total, it.answered) }
                 }
 
-                frame == SetupFrame.Optional && step != PathOnboardingStep.PLAN && view?.guide?.firstGoal == true -> {
+                (frame == SetupFrame.Optional || frame == SetupFrame.AboutYou) && step != PathOnboardingStep.PLAN &&
+                    view?.guide?.firstGoal == true -> {
                     val progress = setupProgress(vm.flow, view.followUps.size, vm.followUpIndex)
                     GuideDashes(progress?.let { it.answered.toFloat() / it.total.coerceAtLeast(1) } ?: 0f)
                 }
