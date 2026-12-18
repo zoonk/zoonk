@@ -166,6 +166,7 @@ struct PathStageRows: View {
           PathMark(status: stages.first?.over == .known ? .skipped : .done)
         } title: {
           Text(verbatim: PlanStage.names(stages))
+            .accessibilityValue(Text(verbatim: PlanStage.spokenOver(stages.first?.over)))
         } content: {
           ForEach(stages) { stage in
             PlanStageItem(context: context, stage: stage)
@@ -374,19 +375,11 @@ struct PathStageLabel: View {
 
   private var spokenState: String {
     switch (stage.state, stage.progress) {
-    case (.done, _) where stage.over == .known:
-      String(
-        localized: "phaseSkipped", defaultValue: "Skipped", table: "Plan",
-        comment:
-          "[stage-status] Spoken on a stage of the plan whose lessons a test showed the learner already knew"
-      )
+    case (.done, _):
+      PlanStage.spokenOver(stage.over)
     case (.current, _):
       String(
         localized: "You are here", table: "Plan", comment: "Spoken on the learner's current phase")
-    case (.done, _):
-      String(
-        localized: "phaseDone", defaultValue: "Done", table: "Plan",
-        comment: "[completion-status] Spoken on a phase the learner finished")
     case (.upcoming, .started):
       String(
         localized: "In progress", table: "Plan",
@@ -554,9 +547,12 @@ struct PlanChapterRow: View {
   }
 
   private var content: some View {
-    ListRow(
+    // An exam's subject chip takes the cells' place, so its row says it in words.
+    let pending = chapter.writing && !chapter.far && chapter.chapterId == nil
+    return ListRow(
       title.foregroundStyle(chapter.state == .done ? Color.mutedForeground : Color(.foreground)),
       titleStyle: .rowTitle.weight(.regular),
+      description: pending && chapter.subject != nil ? planNotReadyLine(lessons: 0) : nil,
       valuePart: chapter.subject == nil && chapter.cells?.isEmpty == false ? .glyphs : .inferred
     ) {
       PlanChapterMark(chapter: chapter, status: mark)
@@ -628,7 +624,7 @@ struct PlanChapterRow: View {
       return planNotReadyLine(lessons: chapter.lessonsTotal)
     }
 
-    if chapter.chapterId == nil, chapter.writing {
+    if chapter.chapterId == nil, chapter.writing, chapter.subject == nil {
       return planNotReadyLine(lessons: 0)
     }
 

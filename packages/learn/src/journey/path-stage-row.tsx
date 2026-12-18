@@ -70,7 +70,7 @@ function useStageValue() {
   };
 }
 
-function useStageState() {
+export function useStageState() {
   const t = useExtracted();
 
   return (stage: ListedStage & Pick<PathStageView, "state">): string => {

@@ -266,9 +266,22 @@ fun PathStagesFold(
     content: @Composable () -> Unit,
 ) {
     var open by rememberSaveable(label) { mutableStateOf(false) }
+    val spoken =
+        when (over) {
+            StageOver.Done -> label + stringResource(R.string.plan_done_suffix)
+            StageOver.Known -> label + stringResource(R.string.plan_skipped_suffix)
+            null -> label
+        }
     Column {
         ListRow(
-            headline = { Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Normal) },
+            headline = {
+                Text(
+                    label,
+                    Modifier.clearAndSetSemantics { contentDescription = spoken },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.Normal,
+                )
+            },
             onClick = { open = !open },
             expanded = open,
             leadingIsGlyph = false,
@@ -321,13 +334,16 @@ private fun PathChapterRow(
     val pending = chapter.writing && !chapter.far && chapter.chapterId == null
     val title = chapterTitle(chapter)
     val notReady = if (pending) stringResource(R.string.plan_outside_not_ready) else null
+    // An exam's subject chip takes the cells' place, so its row says it in words.
+    val notReadyLine = notReady?.takeIf { chapter.subject != null }
+    val spokenNotReady = notReady?.takeIf { chapter.subject == null }
 
     Column {
         ListRow(
             headline = {
                 Text(
                     title,
-                    if (notReady != null) Modifier.semantics { contentDescription = "$title, $notReady" } else Modifier,
+                    if (spokenNotReady != null) Modifier.semantics { contentDescription = "$title, $spokenNotReady" } else Modifier,
                     color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Normal,
                 )
@@ -337,6 +353,7 @@ private fun PathChapterRow(
             chevron = false,
             highlighted = current,
             indent = ROWS_INDENT,
+            supporting = notReadyLine?.let { { Text(it) } },
             leading = { PathChapterMark(chapter, current) },
             meta = chapterValue(chapter),
         )
