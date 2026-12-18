@@ -31,6 +31,18 @@ describe(deliverWritingGrade, () => {
     expect(deliver("legacyProgress").progress).toBeNull();
   });
 
+  it("says a step persists by the criterion delivered for the version before, older answers too", () => {
+    const { saved, text } = fixtures.fallbackStep;
+    const grade = savedWritingResultSchema.parse(saved);
+
+    expect(grade.nextStep?.kind).toBeUndefined();
+
+    expect(deliverWritingGrade({ grade, previous: grade, text }).progress).toStrictEqual({
+      fixed: [],
+      persists: ["c1"],
+    });
+  });
+
   it("reads a top award as nothing left to fix, though its band sits below the maximum", () => {
     const topBand = deliver("topBand");
 

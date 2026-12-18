@@ -1,24 +1,12 @@
-import { selectNextStep, withSavedNextStep } from "./_utils/writing-next-step";
+import { findNextStep } from "./_utils/writing-next-step";
 import { compareWritingProgress } from "./_utils/writing-progress";
 import { type SavedWritingResult, type WritingGuide, type WritingResult } from "./writing-contract";
 
 type NextStep = WritingResult["nextStep"];
 
-/**
- * The step a grade's reader works on: the grader's own, or for answers graded before it always
- * named one, the rule the answer broke, the line limit, or the criterion furthest from full marks.
- * A quote is kept only where it's a passage of the graded text.
- */
+/** The step a grade's reader works on, with a quote only where it's a passage of the graded text. */
 function settleNextStep(grade: SavedWritingResult, text: string): NextStep {
-  const saved = withSavedNextStep(grade).nextStep;
-
-  const step = saved?.kind
-    ? saved
-    : selectNextStep(
-        { ...grade, nextStep: null },
-        grade.criteria,
-        grade.kind === "points" ? grade.rows : undefined,
-      );
+  const step = findNextStep(grade);
 
   if (!step?.kind) {
     return null;

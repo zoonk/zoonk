@@ -84,3 +84,19 @@ export function selectNextStep(
     title: null,
   };
 }
+
+/**
+ * The step a grade's reader works on: the grader's own, or for answers graded before it always
+ * named one, the rule the answer broke, the line limit, or the criterion furthest from full marks.
+ */
+export function findNextStep(grade: SavedWritingResult): SavedWritingResult["nextStep"] {
+  const saved = withSavedNextStep(grade).nextStep;
+
+  return saved?.kind
+    ? saved
+    : selectNextStep(
+        { ...grade, nextStep: null },
+        grade.criteria,
+        grade.kind === "points" ? grade.rows : undefined,
+      );
+}

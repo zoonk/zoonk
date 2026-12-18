@@ -1,4 +1,5 @@
 import { type SavedWritingResult, type WritingResult } from "../writing-contract";
+import { findNextStep } from "./writing-next-step";
 
 type Criterion = SavedWritingResult["criteria"][number];
 
@@ -39,7 +40,7 @@ export function compareWritingProgress({
   };
 
   const fixed = current.criteria.filter((criterion) => improved(criterion)).map(({ id }) => id);
-  const worked = previous.nextStep?.criterionId;
+  const worked = findNextStep(previous)?.criterionId;
 
   const persists = current.criteria
     .filter(({ id }) => id === worked && !fixed.includes(id))
