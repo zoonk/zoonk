@@ -30,7 +30,6 @@
   "search_memory": "b8c1c263c57c7d2f9d5d1c9f73435198c44f697dd643d751dc1e5e315f4c48be",
   "search_mistakes_notebook": "1a9eeba4deacf64bb8a6a8f62d3db530c492bfa298a147c3438e58e5a189269b",
   "search_mock_exam": "3a81d6e2d577c67afa543d33c0edf211cd8e2c08f89bf93a63a7ac32101b1b42",
-  "search_open": "89e3cf9d420317b7fcfa0d683d88f2bb2c1cdf2d536bb2c033f696555d98ef65",
   "search_placeholder": "b0150136281ba8355551eff6c6ca01fc4dd7566fcea89b80d72dec7eea2fc3d2",
   "search_practice_mistakes": "170b7dd83e866c4eb8bb7f0f4e6c11cbe0a9f7c5d70cd8a039fd26d8b681c7dc",
   "search_preferences": "26fd9309528aa3920cc821f635033aef2e1235536064112f98daa949e150465a",
@@ -50,7 +49,6 @@
 -->
 <resources>
     <string name="search_placeholder">Rechercher ou poser une question…</string>
-    <string name="search_open">Rechercher ou poser une question</string>
     <string name="search_close">Fermer la recherche</string>
     <string name="search_clear">Effacer la recherche</string>
     <string name="search_continue_failed">Impossible d’ouvrir ta prochaine étape. Réessaie.</string>

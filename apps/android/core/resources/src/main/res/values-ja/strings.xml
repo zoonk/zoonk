@@ -61,6 +61,7 @@
   "navigation_mistakes": "91fd88ad5426ea1caf4ecf33fdd6995705ce1a19928cf630bdb9c7183cd8180f",
   "navigation_mock_exam": "fcedcd70bb5e75253137d834ea2036f95ab224bd16fc24c4e605f98e51a5f3bb",
   "navigation_plan": "cdf97c8c2c55c0b7d1f1fd4e39b92e1825db7cc4f1f425bd09b24dd89e5feac1",
+  "navigation_search": "a28e46c6266714acedb7598c6374024e16b2a3a843e6d4230a71cf720619fc39",
   "navigation_speaking": "1e7943be7d905ba758c88934b1bec528e0e2a1c4615ea13594b9cf19b564a273",
   "navigation_statistics": "d313af2d8331ff11200e2fa5da758ddbb26707bb68e96a469bf22adade44a7d8",
   "navigation_study": "5e75a64e962171437eab603c2124ee4a1e91d9396b3734cc7073332c743bb5eb",
@@ -93,6 +94,8 @@
     <string name="navigation_today">今日</string>
     <string name="navigation_plan">学習計画</string>
     <string name="navigation_buddy">相棒</string>
+    <!-- The item at the end of the bottom bar, after the tabs, that opens search. -->
+    <string name="navigation_search">検索</string>
     <string name="navigation_study">学習</string>
     <string name="navigation_mistakes">間違いノート</string>
     <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->

@@ -40,7 +40,6 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemMenu
-import com.zoonk.android.feature.search.SearchAction
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.ActOn
@@ -90,10 +89,7 @@ internal fun <T : Any> CatalogPage(
             onBack = { navigator.back() },
             title = { title?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
             columnWidth = PAGE_WIDTH,
-            actions = {
-                SearchAction()
-                if (report != null && state is LoadState.Loaded) ReportProblemMenu(app, report)
-            },
+            actions = { if (report != null && state is LoadState.Loaded) ReportProblemMenu(app, report) },
         ) { padding ->
             PullToRefreshBox(
                 isRefreshing = isRefreshing,

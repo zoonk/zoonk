@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DrawerDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -99,10 +98,9 @@ import com.zoonk.android.feature.buddy.buddyTabMissions
 import com.zoonk.android.feature.country.LocalCountryCatalog
 import com.zoonk.android.feature.feedback.rememberSendFeedback
 import com.zoonk.android.feature.maps.LocalBaseMaps
+import com.zoonk.android.feature.search.DrawerSearchBar
 import com.zoonk.android.feature.search.LocalAppSearch
 import com.zoonk.android.feature.search.SearchHost
-import com.zoonk.android.feature.search.TabSearchBar
-import com.zoonk.android.feature.search.rememberTabSearchScroll
 import com.zoonk.android.feature.stats.LevelButton
 import com.zoonk.android.feature.story.LocalStoryHost
 import com.zoonk.android.navigation.AppNavigator
@@ -138,6 +136,7 @@ import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.fadingVerticalScroll
 import com.zoonk.android.ui.components.layoutAppFrame
 import com.zoonk.android.ui.components.layoutPart
+import com.zoonk.android.ui.components.rememberWholeWordsStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.BeforeFold
@@ -213,7 +212,7 @@ fun ZoonkApp(
     ) {
         val sendFeedback = rememberSendFeedback(app, "sidebar")
 
-        SearchHost(app, navigator, signedIn) {
+        SearchHost(app, navigator) {
             AppShell(
                 navigator,
                 entryProvider,
@@ -226,8 +225,7 @@ fun ZoonkApp(
     }
 }
 
-/** The tab roots' app bar: the goal switcher, level, account menu and search, which live above the tabs. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** The tab roots' app bar: the goal switcher, level and account menu, which live above the tabs. */
 @Composable
 fun rememberTabRootBar(
     app: AppContainer,
@@ -240,8 +238,6 @@ fun rememberTabRootBar(
                 LevelButton(app, navigator)
                 AccountMenu(app, navigator)
             },
-            search = { modifier -> TabSearchBar(app, navigator, modifier) },
-            searchScroll = { rememberTabSearchScroll() },
         )
     }
 
@@ -302,7 +298,9 @@ fun AppShell(
     ) {
         Surface(modifier = modifier.layoutAppFrame()) {
             NavigationSuiteScaffoldLayout(
-                navigationSuite = { AppNavigationSuite(navigator, navigationSuiteType, summary, listsLearnerPlaces, onSendFeedback) },
+                navigationSuite = {
+                    AppNavigationSuite(navigator, navigationSuiteType, summary, listsLearnerPlaces, onSendFeedback)
+                },
                 navigationSuiteType = navigationSuiteType,
             ) {
                 var contentBottom by remember { mutableFloatStateOf(0f) }
@@ -493,7 +491,11 @@ private fun navigationSuiteInsets(navigationSuiteType: NavigationSuiteType): Win
         else -> WindowInsets(0)
     }
 
-/** As main's sidebar does, the drawer marks a Study place's page with the place, not its tab. */
+/**
+ * As main's sidebar does, the drawer marks a Study place's page with the place, not its tab, and
+ * starts with search. The bar and the rail end with search, as main's tab bar does: it opens search
+ * and is never the current tab.
+ */
 @Composable
 private fun AppNavigationSuite(
     navigator: AppNavigator,
@@ -504,35 +506,65 @@ private fun AppNavigationSuite(
 ) {
     val route = navigator.currentRoute
     val missions = buddyTabMissions(summary?.missions)
+    val search = LocalAppSearch.current
+    val searchLabel = stringResource(R.string.navigation_search)
+    val labels = AppTab.entries.map { it.title(summary) } + listOfNotNull(searchLabel.takeIf { search != null })
+    // As main's tab bar, a page of its own (settings, statistics, a Study place, the catalog) marks no tab.
+    val markedTab = navigator.selectedTab.takeUnless { route.marksNoTab }
 
     when (navigationSuiteType) {
         NavigationSuiteType.NavigationBar -> {
-            NavigationBar {
-                AppTab.entries.forEach { tab ->
-                    val isSelected = tab == navigator.selectedTab
+            BoxWithConstraints {
+                val itemWidth = (maxWidth - BAR_ITEM_GAP * (labels.size - 1)) / labels.size
+                val labelStyle = rememberWholeWordsStyle(labels, MaterialTheme.typography.labelMedium, itemWidth)
 
-                    NavigationBarItem(
-                        selected = isSelected,
-                        onClick = { navigator.select(tab) },
-                        icon = { TabIcon(tab, isSelected, summary) },
-                        modifier = Modifier.missionsState(tab, missions),
-                        label = { Text(tab.title(summary)) },
-                    )
+                NavigationBar {
+                    AppTab.entries.forEachIndexed { index, tab ->
+                        val isSelected = tab == markedTab
+
+                        NavigationBarItem(
+                            selected = isSelected,
+                            onClick = { navigator.select(tab) },
+                            icon = { TabIcon(tab, isSelected, summary) },
+                            modifier = Modifier.missionsState(tab, missions),
+                            label = { WholeWordsText(labels[index], labelStyle) },
+                        )
+                    }
+
+                    if (search != null) {
+                        NavigationBarItem(
+                            selected = false,
+                            onClick = search::open,
+                            icon = { NavigationIcon(R.drawable.ic_search) },
+                            label = { WholeWordsText(searchLabel, labelStyle) },
+                        )
+                    }
                 }
             }
         }
 
         NavigationSuiteType.NavigationRail -> {
+            val labelStyle = rememberWholeWordsStyle(labels, MaterialTheme.typography.labelMedium, RAIL_LABEL_WIDTH)
+
             NavigationRail {
-                AppTab.entries.forEach { tab ->
-                    val isSelected = tab == navigator.selectedTab
+                AppTab.entries.forEachIndexed { index, tab ->
+                    val isSelected = tab == markedTab
 
                     NavigationRailItem(
                         selected = isSelected,
                         onClick = { navigator.select(tab) },
                         icon = { TabIcon(tab, isSelected, summary) },
                         modifier = Modifier.missionsState(tab, missions),
-                        label = { Text(tab.title(summary)) },
+                        label = { WholeWordsText(labels[index], labelStyle) },
+                    )
+                }
+
+                if (search != null) {
+                    NavigationRailItem(
+                        selected = false,
+                        onClick = search::open,
+                        icon = { NavigationIcon(R.drawable.ic_search) },
+                        label = { WholeWordsText(searchLabel, labelStyle) },
                     )
                 }
             }
@@ -543,6 +575,8 @@ private fun AppNavigationSuite(
             val isShowingOwnPage = shownPlace != null || route.isOutsideTabs
 
             PermanentDrawerSheet {
+                DrawerSearchBar(Modifier.padding(NavigationDrawerItemDefaults.ItemPadding).padding(top = 12.dp))
+
                 Column(
                     modifier =
                         Modifier
@@ -718,6 +752,22 @@ private fun AppTab.title(summary: LearnerSummary?): String {
     val buddy = summary?.buddy
     return buddyName(buddy?.kind?.let { BuddyKind.of(it.value) } ?: BuddyKind.Zu, buddy?.name)
 }
+
+/** Pages main's phone tab bar marks no tab for: a page the sidebar lists on its own, settings and the catalog. */
+private val AppRoute.marksNoTab: Boolean
+    get() =
+        isOutsideTabs ||
+            section == AppSection.Settings ||
+            section == AppSection.Catalog ||
+            StudyPlace.Mistakes.isShowing(this) ||
+            StudyPlace.Speaking.isShowing(this) ||
+            StudyPlace.Lessons.isShowing(this)
+
+/** Material's gap between the navigation bar's items. */
+private val BAR_ITEM_GAP = 8.dp
+
+/** The room under a rail item's icon for its label. */
+private val RAIL_LABEL_WIDTH = 72.dp
 
 /**
  * Pages main's sidebar marks no tab for: the statistics, onboarding (a goal's start and setup), and the collection and

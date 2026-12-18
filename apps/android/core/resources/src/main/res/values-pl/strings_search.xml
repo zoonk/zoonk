@@ -30,7 +30,6 @@
   "search_memory": "f7c920d96d638b09b78b903e64a3c73d495c40ed67088a15b86481806ea621f4",
   "search_mistakes_notebook": "9645157f74a0650962f52143104c195fe8b50fbf708672332266a3085939ecba",
   "search_mock_exam": "a87178b433944030f2f0c56bb6def3f58267129de76921d3c22cfcef1cc762f4",
-  "search_open": "92ece9eef391a0927f4f11867bf5b5f43df7a2ffa2becc8aeb1a2d26e131b9c1",
   "search_placeholder": "1a8e4340ed827f796097b82891417ab1902fa6e22116615a662489b16a020839",
   "search_practice_mistakes": "0744c147a0ae4dd71d5e8d8dba87a291736e0780f4e0b8e647e065c840405e98",
   "search_preferences": "0be435869b5b2cf07ac348c7f3080957215f735382b11c51c8dc297c49c3d6a0",
@@ -50,7 +49,6 @@
 -->
 <resources>
     <string name="search_placeholder">Szukaj lub zapytaj…</string>
-    <string name="search_open">Szukaj lub zapytaj</string>
     <string name="search_close">Zamknij wyszukiwanie</string>
     <string name="search_clear">Wyczyść wyszukiwanie</string>
     <string name="search_continue_failed">Nie udało się przejść do kolejnego kroku. Spróbuj ponownie.</string>

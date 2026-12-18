@@ -61,6 +61,7 @@
   "navigation_mistakes": "5a73fbd5fb16fd8e67067e20d8ab90721659a22811b07bfe5427ff6635af91ee",
   "navigation_mock_exam": "74214a4486786faaa8df94b1b79746946f0c332e77b7b50b0bb5041bbcf3afde",
   "navigation_plan": "e760a9bfe3a2ddad53377116cb3c6c9737c7a8393d9e8a381d93f0a094b8006c",
+  "navigation_search": "ef0744653c37976d96b4e23083419f84d4469ade75e436ad4f78a4b10d1fba83",
   "navigation_speaking": "c23422fcd72be37fb75d08ef7bc9b6db5d5270ef58645d7ea4f19649bc16d902",
   "navigation_statistics": "3e72169c11f2deec20ea2e5e3582f3d72edc76276bfcaf6d7c9fa2226f5c1cbc",
   "navigation_study": "5d5c6df7a01a61721cac9b26f17fb4a65bda5399ec491e3ea2acee618ed65b98",
@@ -93,6 +94,8 @@
     <string name="navigation_today">Bugün</string>
     <string name="navigation_plan">Plan</string>
     <string name="navigation_buddy">Arkadaş</string>
+    <!-- The item at the end of the bottom bar, after the tabs, that opens search. -->
+    <string name="navigation_search">Ara</string>
     <string name="navigation_study">Çalışma</string>
     <string name="navigation_mistakes">Yanlış defteri</string>
     <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->
