@@ -58,6 +58,7 @@ describe("POST /v1/research", () => {
 
       await expect(response.json()).resolves.toStrictEqual({
         id: "wrun_first",
+        onboardingMissions: null,
         result: null,
         status,
       });

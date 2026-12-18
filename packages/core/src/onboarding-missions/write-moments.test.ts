@@ -1,0 +1,202 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { describe, expect, it } from "vitest";
+import { mockSession } from "../_test-utils/mock-session";
+import { createPathGoals } from "../goals/create-goals";
+import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
+import { seenQuote } from "../plans/_test-utils/seen-quote";
+import { createGoalPath } from "../plans/create-goal-plan";
+import { decidePathChange } from "../plans/decide-plan-change";
+import { proposePathChange } from "../plans/propose-plan-change";
+import { answerProfileQuestion } from "../profile/questions/answer-profile-question";
+import { saveLesson } from "../saved-lessons/save-lesson";
+import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
+import { ONBOARDING_MISSIONS, type OnboardingMissionKey } from "./catalog";
+import { getOnboardingMissions } from "./get-onboarding-missions";
+import { loadOnboardingMissionsView } from "./onboarding-missions-view";
+import {
+  settleLearnerOnboardingMissions,
+  settleOnboardingMissions,
+  trackFinishedMissions,
+} from "./settle-onboarding-missions";
+
+/** A learner whose `mission` lacks only `step`. */
+async function oneStepShort(mission: OnboardingMissionKey, step: string) {
+  const user = await userFixture();
+  const done = ONBOARDING_MISSIONS[mission].filter((key) => key !== step);
+
+  await prisma.onboardingMissions.create({ data: { done, userId: user.id } });
+  mockSession(user.id);
+
+  return user;
+}
+
+function saveLessonRecord(userId: string) {
+  return prisma.savedLesson.create({
+    data: { goalId: randomUUID(), lessonId: randomUUID(), title: "Saved", userId },
+  });
+}
+
+async function readFinished() {
+  const read = await getOnboardingMissions();
+  return read.status === "ready" ? read.onboardingMissions?.finished : null;
+}
+
+describe("the missions a write finished", () => {
+  it("names a mission once when the write settles more than once, and none when it rolled back", async () => {
+    const user = await oneStepShort("studyTools", "saveLesson");
+
+    const settledTwice = await trackFinishedMissions(async () => {
+      await saveLessonRecord(user.id);
+      await settleLearnerOnboardingMissions({ userId: user.id });
+      await settleLearnerOnboardingMissions({ userId: user.id });
+    });
+
+    expect(settledTwice.finished).toStrictEqual(["studyTools"]);
+
+    const rolledBack = await oneStepShort("studyTools", "saveLesson");
+
+    const { finished } = await trackFinishedMissions(() =>
+      prisma
+        .$transaction(async (tx) => {
+          await tx.savedLesson.create({
+            data: {
+              goalId: randomUUID(),
+              lessonId: randomUUID(),
+              title: "Saved",
+              userId: rolledBack.id,
+            },
+          });
+          await settleOnboardingMissions(tx, { userId: rolledBack.id });
+          throw new Error("rolled back");
+        })
+        .catch((error: unknown) => error),
+    );
+
+    await expect(
+      loadOnboardingMissionsView({ finished, userId: rolledBack.id }),
+    ).resolves.toMatchObject({ finished: [] });
+  });
+
+  it("names Courses on the goal that started it, and nothing on the next goal", async () => {
+    await oneStepShort("courses", "courseGoal");
+
+    const create = (title: string) =>
+      createPathGoals({
+        goals: [{ kind: "learn", language: "en", prompt: title, title }],
+        timeZone: "UTC",
+      });
+
+    await expect(create("Byzantine history")).resolves.toMatchObject({
+      onboardingMissions: { finished: ["courses"] },
+      status: "created",
+    });
+
+    await expect(create("Roman history")).resolves.toMatchObject({
+      onboardingMissions: { finished: [] },
+      status: "created",
+    });
+  });
+
+  it("names Study tools on the save that finished it, and nothing when the save is sent again", async () => {
+    const [user, { lesson }] = await Promise.all([
+      oneStepShort("studyTools", "saveLesson"),
+      playableLessonFixture({ steps: ["check"] }),
+    ]);
+
+    const goal = await goalFixture({ userId: user.id });
+    const save = () => saveLesson({ goalId: goal.id, lessonId: lesson.id, saved: true });
+
+    await expect(save()).resolves.toMatchObject({
+      onboardingMissions: { finished: ["studyTools"] },
+    });
+    await expect(save()).resolves.toMatchObject({ onboardingMissions: { finished: [] } });
+    await expect(readFinished()).resolves.toStrictEqual([]);
+  });
+
+  it("names First steps on the setup answer that personalized, and nothing on the same answer again", async () => {
+    const user = await oneStepShort("firstSteps", "personalize");
+    const goal = await goalFixture({ planRevealedAt: null, userId: user.id });
+
+    const answer = () =>
+      answerPathOnboardingQuestion({
+        goalId: goal.id,
+        input: { level: "basic", question: "level" },
+      });
+
+    await expect(answer()).resolves.toMatchObject({
+      onboardingMissions: { finished: ["firstSteps"] },
+      status: "saved",
+    });
+
+    await expect(answer()).resolves.toMatchObject({
+      onboardingMissions: { finished: [] },
+      status: "saved",
+    });
+  });
+
+  it("names First steps on the About-you answer that personalized, and nothing on the same answer again", async () => {
+    await oneStepShort("firstSteps", "personalize");
+
+    const answer = () =>
+      answerProfileQuestion({
+        input: { answer: { declined: false, job: "Nurse", status: "work" }, question: "work" },
+        locale: "en",
+      });
+
+    await expect(answer()).resolves.toMatchObject({
+      onboardingMissions: { finished: ["firstSteps"] },
+      status: "saved",
+    });
+
+    await expect(answer()).resolves.toMatchObject({
+      onboardingMissions: { finished: [] },
+      status: "saved",
+    });
+  });
+
+  it("names Study tools on accepting the plan change that finished it, never on a read after", async () => {
+    const [user, library] = await Promise.all([
+      oneStepShort("studyTools", "editPlan"),
+      planLibraryFixture({
+        skills: [
+          { area: "Math", lessons: 2 },
+          { area: "Biology", lessons: 0, size: 2 },
+        ],
+      }),
+    ]);
+
+    const { goal } = await unplannedGoalFixture({ userId: user.id });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
+    mockSession(user.id);
+
+    const proposal = await proposePathChange({
+      goalId: goal.id,
+      operations: [{ areas: ["Biology"], kind: "skipAreas" }],
+      reason: "Focus on math.",
+      source: "memory",
+    });
+
+    if (proposal.status !== "proposed") {
+      throw new Error(`Expected a proposal, got ${proposal.status}`);
+    }
+
+    const { changeId } = proposal;
+
+    await expect(
+      decidePathChange({
+        changeId,
+        decision: { quote: await seenQuote(changeId), status: "applied" },
+        goalId: goal.id,
+      }),
+    ).resolves.toMatchObject({
+      onboardingMissions: { finished: ["studyTools"] },
+      status: "updated",
+    });
+
+    await expect(readFinished()).resolves.toStrictEqual([]);
+  });
+});

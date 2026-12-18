@@ -227,7 +227,7 @@ describe("course-start deadlines", () => {
 
       await expect(
         answerPathOnboardingQuestion({ goalId, input: { question: "targetDate", targetDate } }),
-      ).resolves.toStrictEqual({ movedTo: null, status: "saved" });
+      ).resolves.toMatchObject({ movedTo: null, status: "saved" });
 
       const answered = await readGoal(goalId);
 
