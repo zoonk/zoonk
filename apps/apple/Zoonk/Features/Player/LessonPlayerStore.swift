@@ -216,6 +216,7 @@ final class LessonPlayerStore {
   private var reportedFirstScene = false
   private var reportedFirstAnswer = false
   @ObservationIgnored let promptAudio = LessonPromptAudio()
+  @ObservationIgnored private(set) var enteredReply: String?
   /// By screen and round: a retry's work stays while the learner looks back at its first attempt.
   @ObservationIgnored private var works: [WorkKey: ActivityWork] = [:]
 
@@ -429,6 +430,7 @@ final class LessonPlayerStore {
     localPlace = nil
     let known = lesson.resume.filter { state.steps[$0.stepId] != nil }
     state.resume(from: known, place: lesson.place)
+    enteredReply = activated && known.isEmpty && lesson.place == nil ? state.currentStep?.id : nil
     workedHere = []
     if let firstAnswer, state.results.isEmpty {
       state.pickFirst(firstAnswer)
@@ -1064,6 +1066,7 @@ final class LessonPlayerStore {
       workedHere.insert(step.id)
     }
     state?.continueLesson()
+    enteredReply = state?.currentStep?.id
     if !quick { savePlace() }
     finishIfCompleted()
   }
@@ -1521,7 +1524,7 @@ extension LessonAnswer: PickableAnswer {
   var text: String? {
     switch self {
     case .typedAnswer(let text), .spokenAnswer(let text): text
-    case .reading(let words), .listening(let words): words.joined(separator: " ")
+    case .reading(let words), .reply(let words), .listening(let words): words.joined(separator: " ")
     default: nil
     }
   }

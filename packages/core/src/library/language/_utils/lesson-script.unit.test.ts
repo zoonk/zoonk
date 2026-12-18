@@ -1,12 +1,12 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { describe, expect, it } from "vitest";
-import { languageDialogue, languageLessonDraft } from "../_test-utils/language-lesson-draft";
+import { languageConversation, languageLessonDraft } from "../_test-utils/language-lesson-draft";
 import { buildLanguageActivities } from "./language-lesson-activities";
 import { listLessonScriptProblems } from "./lesson-script";
 
 function serbianLesson(overrides: Partial<LanguageLessonContent> = {}): LanguageLessonContent {
   return {
-    dialogue: null,
+    conversation: null,
     patternTable: null,
     practice: [
       {
@@ -100,25 +100,20 @@ describe(listLessonScriptProblems, () => {
     ).toStrictEqual([]);
   });
 
-  it("leaves out a Serbian dialogue written in Latin letters", () => {
-    const dialogue = languageDialogue({
-      lines: [
-        { speaker: "them", text: "Здраво! Одакле сте?", translation: "Oi! De onde você é?" },
-        { speaker: "you", text: "Ja sam iz Brazila", translation: "Sou do Brasil" },
-        { speaker: "them", text: "Лепо!", translation: "Legal!" },
-      ],
-      replies: [
-        { isBest: true, text: "Хвала", translation: "Obrigado", why: "Agradece." },
-        { isBest: false, text: "Довиђења", translation: "Tchau", why: "Encerra a conversa." },
-      ],
-    });
+  it("leaves out a Serbian conversation written in Latin letters", () => {
+    const conversation = languageConversation();
+    conversation.turns[0]!.them.text = "Ja сам из Бразила";
 
     const built = buildLanguageActivities({
-      content: { dialogue, patternTable: null },
+      content: { conversation, patternTable: null },
       targetLanguage: "sr",
     });
 
-    expect(built.dialogue.content).toBeNull();
-    expect(built.dialogue.issues.join(" ")).toContain('"Ja"');
+    expect(
+      listLessonScriptProblems({ content: serbianLesson({ conversation }), targetLanguage: "sr" }),
+    ).toStrictEqual([]);
+
+    expect(built.conversation.content).toBeNull();
+    expect(built.conversation.issues.join(" ")).toContain('"Ja"');
   });
 });

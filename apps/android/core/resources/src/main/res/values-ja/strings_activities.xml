@@ -12,13 +12,6 @@
   "activities_chart_span": "99fc48870b487093a6e79e44b34be85b260cab873fb335b4620f37c2c23af7f2",
   "activities_chart_spans": "f889cb20551d3e72b1501da884aee8da45064d33cbc2b9f89e871d3374ae839d",
   "activities_correct_answer": "8864fa38ec4039a0ed4d0894115273fd4ce13c28e9c8417192fd8eaa6428f097",
-  "activities_dialogue_best_reply": "066cbf98e09a58c18a137ff8f3d8624541a3be2358ed33e2e4f39fdb10bc7691",
-  "activities_dialogue_conversation": "e4121bf6e6b680937108c713048ce723de35398fba7fb1b194415f9e5bc1dc03",
-  "activities_dialogue_hear_best": "483c13ddc4d982385adf6c3634b2e07c8a8a4c5e22aaf4bdc7ebd574af62a589",
-  "activities_dialogue_hear_line": "7cc625d122fdac19126ff0b2d6e489310b603116e47c2212d9f4092d47d87da4",
-  "activities_dialogue_they_say": "c9835371d08dcd7962a5fc58d6e204f9aee9783b6ef6bbf70419d4a8dbbfeea6",
-  "activities_dialogue_you_said": "760e2ac61028cfb8a3fc3cdd1fb772cae6bf542709024b25833048bbebbe4b58",
-  "activities_dialogue_your_reply": "1f233f172ea047faffa7aa55a92c4c9e887c61e921502b32eb3b517a82588d8f",
   "activities_find_error_ai_answer": "6cdf3a38a35f1527f290418768495c94de80bd21d7bb2aedfd72835457a52848",
   "activities_find_error_ai_asked": "79b48c269d38e0511dba5883e7023a576ffb0abf2a954ddd4dff721c64dee12d",
   "activities_find_error_ai_note": "a594d5a97022f5ddfc866fda5cd546c8e8486bb656cb243b032c9402140ef090",
@@ -106,13 +99,6 @@
     <string name="activities_pattern_blank">%1$s：%2$s、語尾を選ぶ</string>
     <string name="activities_correct_answer">正解：%1$s</string>
     <string name="activities_your_answer">回答：%1$s</string>
-    <string name="activities_dialogue_conversation">これまでの会話</string>
-    <string name="activities_dialogue_they_say">相手の発言：</string>
-    <string name="activities_dialogue_you_said">自分の発言：</string>
-    <string name="activities_dialogue_hear_line">このセリフを聞く</string>
-    <string name="activities_dialogue_hear_best">最適な返答を聞く</string>
-    <string name="activities_dialogue_best_reply">最も適切な返答：%1$s</string>
-    <string name="activities_dialogue_your_reply">返答</string>
     <string name="activities_sortable_picked_up">%1$sを%2$d番目の位置から持ち上げました。</string>
     <string name="activities_sortable_over">%1$sは%2$d番目の位置に重なっています。</string>
     <string name="activities_sortable_dropped">%1$sを%2$d番目に置きました。</string>

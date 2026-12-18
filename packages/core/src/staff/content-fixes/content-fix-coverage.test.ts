@@ -164,6 +164,7 @@ const SCREEN_PATHS: Record<StepKind, readonly string[]> = {
   matchColumns: [STEP_SET],
   multipleChoice: [STEP_SET, "Step setOptions"],
   reading: SENTENCE_PATHS,
+  reply: [STEP_SET, ...SENTENCE_PATHS],
   spokenAnswer: [STEP_SET, "Sentence set"],
   summary: [STEP_SET],
   translation: WORD_PATHS,

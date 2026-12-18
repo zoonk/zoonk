@@ -12,7 +12,7 @@ type SmallLesson = Pick<LanguageLessonContent, "practice" | "summary" | "tip" | 
 function toLesson({ sentence, words, ...lesson }: SmallLesson): LanguageLessonContent {
   return {
     ...lesson,
-    dialogue: null,
+    conversation: null,
     patternTable: null,
     sentences: [{ romanization: null, ...sentence }],
     words: words.map((word) => ({ note: null, romanization: null, ...word })),

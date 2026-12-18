@@ -5,6 +5,7 @@
   "player_action_continue": "9b35fd102ff57bbb259335f1404fbfd3ccae6fab991d4d66a057ec7dfd7ce58d",
   "player_action_next_step": "41c79f883b2dad359fbca6229ad4deec9147222979f1a710cb045cf4385e6f5e",
   "player_action_see_answer": "661274ab1fdacf3af0434aea195c32329bd9c9d03955a125431292c822b48bc1",
+  "player_action_send": "e082a49ffa9395ea7de28c6ceb9d2866ffc31242f2675fc0693d4b0c1814147a",
   "player_action_start": "5f79258519e5064e6876a64d9d2c03369d153dcae347a7bb1a4478818d413379",
   "player_action_try_again": "9e6a07cbe79b3c52a4508770809d7cfc872819a9312e03ee9b3f01e72979b1cb",
   "player_again": "708f56f3c14994bcbe661832cfa13d2370e71a35323e631745103ee10ed4d502",
@@ -170,6 +171,8 @@
     <string name="player_action_continue">계속하기</string>
     <string name="player_action_next_step">다음 단계</string>
     <string name="player_action_see_answer">정답 보기</string>
+    <!-- Main action on a conversation's turn: sends the reply the learner built from word tiles. -->
+    <string name="player_action_send">보내기</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_action_start">시작</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->

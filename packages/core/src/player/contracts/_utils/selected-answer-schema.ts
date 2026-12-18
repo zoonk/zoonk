@@ -18,6 +18,7 @@ export const selectedAnswerSchema = z.discriminatedUnion("kind", [
   }),
   z.object({ kind: z.literal("multipleChoice"), selectedOptionId: answerTextSchema }),
   z.object({ arrangedWords: answerItemsSchema, kind: z.literal("reading") }),
+  z.object({ arrangedWords: answerItemsSchema, kind: z.literal("reply") }),
   z.object({ kind: z.literal("translation"), selectedOptionId: answerTextSchema }),
 ]);
 

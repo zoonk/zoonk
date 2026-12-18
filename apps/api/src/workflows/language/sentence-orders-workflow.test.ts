@@ -125,7 +125,7 @@ function readTileWords(words = ["食べませんでした", "ご飯"]) {
 }
 
 describe(sentenceOrdersWorkflow, () => {
-  it("saves the buildable candidates the review keeps, as the lesson's tiles, and marks the lesson changed", async () => {
+  it("saves the buildable candidates the review keeps, as the review wrote them, and marks the lesson changed", async () => {
     const owed = await owedLessonFixture();
     mockGenerated(RENT_CANDIDATES);
     mockReviewed(RENT_REVIEW);
@@ -137,7 +137,7 @@ describe(sentenceOrdersWorkflow, () => {
     expect(stored).toMatchObject({
       ordersOwedAt: null,
       otherSentenceOrders: [],
-      otherTranslationOrders: ["o aluguel? é Quanto"],
+      otherTranslationOrders: ["O aluguel é quanto?"],
     });
 
     expect(stored.lesson.updatedAt.getTime()).toBeGreaterThan(owed.owedAt.getTime());

@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.player.language
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -8,12 +9,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipDefaults
@@ -39,7 +46,10 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -54,8 +64,13 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.zIndex
 import com.zoonk.android.R
 import com.zoonk.android.feature.audio.SpeechPlayer
@@ -69,9 +84,10 @@ import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.TooltipBox
 import com.zoonk.android.ui.components.diffWords
+import com.zoonk.android.ui.theme.balanced
 import kotlinx.coroutines.launch
 
-internal enum class ArrangeKind { Reading, Listening }
+internal enum class ArrangeKind { Reading, Listening, Reply }
 
 /**
  * Build the sentence from the word bank (main's `ArrangeWordsInteraction`): a tap places a word and
@@ -91,6 +107,7 @@ internal fun ArrangeWordsView(
     onAnswer: (LessonAnswer?) -> Unit,
     onRestore: (LessonAnswer) -> Unit,
     prompt: @Composable () -> Unit,
+    history: (@Composable () -> Unit)? = null,
 ) {
     var slots by rememberSaveable(
         stateSaver =
@@ -120,44 +137,51 @@ internal fun ArrangeWordsView(
         }
     }
 
+    val answerArea = @Composable {
+        AnswerArea(
+            bank = bank,
+            placed = placed,
+            marks =
+                remember(result, placed, correctWords) {
+                    result?.let { tileMarks(it, placed.map(PlacedWord::word), correctWords) }
+                },
+            editable = editable,
+            language = language,
+            focus = focus,
+            onRemove = { index ->
+                val next = placed.filterIndexed { i, _ -> i != index }
+                focus.removed(index.coerceAtMost(next.lastIndex).takeIf { it >= 0 }, usedTiles(bank, placed), usedTiles(bank, next))
+                update(next)
+            },
+            onMove = { from, to -> update(placed.toMutableList().apply { add(to, removeAt(from)) }) },
+        )
+    }
+    val wordBank = @Composable {
+        WordBank(
+            words = bank,
+            used = usedTiles(bank, placed),
+            enabled = editable,
+            language = language,
+            focus = focus,
+            onPlace = { index ->
+                val option = bank[index]
+                option.audioUrl?.let { sounds?.speak(listOf(SpokenText(null, recording = it))) }
+                val next = placed + PlacedWord(option.word, index)
+                focus.placed(index, usedTiles(bank, next), complete = kind != ArrangeKind.Reply && next.size == correctWords.size)
+                update(next)
+            },
+        )
+    }
+
     WordBankScene(
         checked = checked && locked,
+        history = history,
+        atRest = !locked && !checked,
         question = {
             prompt()
-            AnswerArea(
-                bank = bank,
-                placed = placed,
-                marks =
-                    remember(result, placed, correctWords) {
-                        result?.let { tileMarks(it, placed.map(PlacedWord::word), correctWords) }
-                    },
-                editable = editable,
-                language = language,
-                focus = focus,
-                onRemove = { index ->
-                    val next = placed.filterIndexed { i, _ -> i != index }
-                    focus.removed(index.coerceAtMost(next.lastIndex).takeIf { it >= 0 }, usedTiles(bank, placed), usedTiles(bank, next))
-                    update(next)
-                },
-                onMove = { from, to -> update(placed.toMutableList().apply { add(to, removeAt(from)) }) },
-            )
+            answerArea()
         },
-        bank = {
-            WordBank(
-                words = bank,
-                used = usedTiles(bank, placed),
-                enabled = editable,
-                language = language,
-                focus = focus,
-                onPlace = { index ->
-                    val option = bank[index]
-                    option.audioUrl?.let { sounds?.speak(listOf(SpokenText(null, recording = it))) }
-                    val next = placed + PlacedWord(option.word, index)
-                    focus.placed(index, usedTiles(bank, next), complete = next.size == correctWords.size)
-                    update(next)
-                },
-            )
-        },
+        bank = wordBank,
     )
 }
 
@@ -165,6 +189,7 @@ private fun ArrangeKind.answer(words: List<String>): LessonAnswer =
     when (this) {
         ArrangeKind.Reading -> LessonAnswer.Reading(words)
         ArrangeKind.Listening -> LessonAnswer.Listening(words)
+        ArrangeKind.Reply -> LessonAnswer.Reply(words)
     }
 
 internal fun tileMarks(
@@ -172,6 +197,7 @@ internal fun tileMarks(
     placed: List<String>,
     correctWords: List<String>,
 ): List<AnswerResult> {
+    if (!result.checked) return emptyList()
     if (result.isCorrect) return List(placed.size) { AnswerResult.Right }
     return diffWords(placed, correctWords, ::arrangeWordKey).mapNotNull { (kind, _) ->
         when (kind) {
@@ -190,6 +216,7 @@ private fun initialPlacement(
         when (answer) {
             is LessonAnswer.Reading -> answer.arrangedWords
             is LessonAnswer.Listening -> answer.arrangedWords
+            is LessonAnswer.Reply -> answer.arrangedWords
             else -> emptyList()
         }
     return restoreWords(bank, words)
@@ -387,43 +414,96 @@ internal fun ReadingPrompt(
 }
 
 /** Main's dotted underline: the word has more to show, without reading as a link. */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun HintedWord(
     word: String,
     translation: String,
     style: androidx.compose.ui.text.TextStyle,
 ) {
-    val tooltip = rememberTooltipState(isPersistent = true)
-    val scope = rememberCoroutineScope()
     val dots = MaterialTheme.colorScheme.onSurfaceVariant
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    MeaningHint(translation) { tap ->
+        Text(
+            word,
+            style = style,
+            onTextLayout = { layout = it },
+            modifier = Modifier.heightIn(min = 48.dp).then(tap).drawBehind { layout?.let { drawDottedUnderline(it, dots) } },
+        )
+    }
+}
 
+private class MeaningPosition(
+    private val above: PopupPositionProvider,
+    private val inset: Int,
+) : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize,
+    ): IntOffset {
+        val position = above.calculatePosition(anchorBounds, windowSize, layoutDirection, popupContentSize)
+        val rtlStart = anchorBounds.right + inset - popupContentSize.width
+        val start = if (layoutDirection == LayoutDirection.Ltr) anchorBounds.left - inset else rtlStart
+        return position.copy(x = start.coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0)))
+    }
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun MeaningHint(
+    translation: String?,
+    content: @Composable (Modifier) -> Unit,
+) {
+    if (translation == null) {
+        content(Modifier)
+        return
+    }
+    val tooltip = rememberTooltipState(isPersistent = true)
+    val scope = rememberCoroutineScope()
+    val safe = WindowInsets.safeDrawing
+    val above = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above)
+    val inset = with(LocalDensity.current) { 8.dp.roundToPx() }
     TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        positionProvider = remember(above, inset) { MeaningPosition(above, inset) },
         tooltip = {
-            PlainTooltip {
+            val width = 360.dp * LocalDensity.current.fontScale
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shadowElevation = 4.dp,
+                modifier =
+                    Modifier.padding(horizontal = 8.dp).widthIn(max = width).layout { measurable, constraints ->
+                        val anchor = obtainAnchorBounds()?.takeIf { it.isAttached }
+                        val top = anchor?.positionInWindow()?.y?.toInt() ?: constraints.maxHeight
+                        val room =
+                            constraints.constrainHeight(
+                                (top - safe.getTop(this) - 8.dp.roundToPx()).coerceAtLeast(48.dp.roundToPx()),
+                            )
+                        val tip = measurable.measure(constraints.copy(maxHeight = room))
+                        layout(tip.width, tip.height) { tip.place(0, 0) }
+                    },
+            ) {
                 Text(
                     translation,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    style = MaterialTheme.typography.bodyLarge,
+                    modifier =
+                        Modifier
+                            .heightIn(min = 48.dp)
+                            .wrapContentHeight()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 12.dp, vertical = 4.dp)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                    style = MaterialTheme.typography.bodyLarge.balanced(),
                 )
             }
         },
         state = tooltip,
     ) {
-        Text(
-            word,
-            style = style,
-            onTextLayout = { layout = it },
-            modifier =
-                Modifier
-                    .heightIn(min = 48.dp)
-                    .clickable(
-                        role = Role.Button,
-                        onClickLabel = stringResource(R.string.player_language_show_translation),
-                    ) { scope.launch { tooltip.show() } }
-                    .drawBehind { layout?.let { drawDottedUnderline(it, dots) } },
+        content(
+            Modifier.clickable(role = Role.Button, onClickLabel = stringResource(R.string.player_language_show_translation)) {
+                scope.launch { tooltip.show() }
+            },
         )
     }
 }
@@ -432,7 +512,7 @@ private fun HintedWord(
  * Under the letters on every line, so a phrase that wraps stays marked as one and the punctuation
  * around it ("por mês?"), which the hint doesn't translate, stays out.
  */
-private fun DrawScope.drawDottedUnderline(
+internal fun DrawScope.drawDottedUnderline(
     text: TextLayoutResult,
     color: Color,
 ) {

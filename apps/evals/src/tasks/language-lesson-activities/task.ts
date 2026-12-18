@@ -23,7 +23,7 @@ export const languageLessonActivitiesTask: Task<
   codeChecks: checkLanguageLessonActivities,
   criteria: [...LANGUAGE_LESSON_ACTIVITIES_CRITERIA, PLAIN_LANGUAGE_CRITERION],
   description:
-    "Add the dialogue and pattern table a published language lesson lacks, from its own words, sentences and tip, or neither where they don't fit",
+    "Write a conversation and any missing pattern table for a published language lesson, from its own words, sentences and tip, or neither where they don't fit",
   generate: generateLanguageLessonActivities,
   id: "language-lesson-activities",
   name: "Language lesson activities",

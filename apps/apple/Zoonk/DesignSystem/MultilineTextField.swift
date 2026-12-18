@@ -25,7 +25,7 @@ struct MultilineTextField: View {
   var body: some View {
     Group {
       if let limit {
-        FittedTextInput(text: $text, limit: limit, axis: .vertical) {
+        FittedTextInput(text: $text, limit: limit, axis: .vertical, growsWithText: true) {
           text, selection in
           field(text: text, selection: selection)
         }

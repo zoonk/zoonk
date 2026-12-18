@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   arrangedWordMarks,
   buildAcceptedArrangeWordSequences,
+  getAcceptedArrangeWordsText,
   matchesAcceptedArrangeWords,
 } from "./arrange-words-answers";
 
@@ -91,6 +92,33 @@ describe(buildAcceptedArrangeWordSequences, () => {
     expect(matchesAcceptedArrangeWords(accepted, ["おはよう", "田中さん、", "ございます"])).toBe(
       false,
     );
+  });
+});
+
+describe(getAcceptedArrangeWordsText, () => {
+  it("writes the accepted answer the learner built as the accepted list writes it", () => {
+    const reply = {
+      kind: "reply" as const,
+      otherOrders: [["Bien,", "gracias."]],
+      text: "Está bien, gracias.",
+    };
+
+    expect([
+      getAcceptedArrangeWordsText({ ...reply, userWords: ["bien", "gracias"] }),
+      getAcceptedArrangeWordsText({ ...reply, userWords: ["está", "bien", "gracias"] }),
+      getAcceptedArrangeWordsText({ ...reply, userWords: ["gracias", "bien"] }),
+    ]).toStrictEqual(["Bien, gracias.", "Está bien, gracias.", null]);
+  });
+
+  it("joins an answer in a script without spaces without spaces", () => {
+    expect(
+      getAcceptedArrangeWordsText({
+        kind: "reply",
+        otherOrders: [["コーヒーを", "ください。"]],
+        text: "コーヒーをお願いします。",
+        userWords: ["コーヒーを", "ください"],
+      }),
+    ).toBe("コーヒーをください。");
   });
 });
 

@@ -1,13 +1,19 @@
 import "server-only";
 import { type TypedAnswerCorrection } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { matchTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
+import { safeAsync } from "@zoonk/utils/error";
 import { isWrittenInLatin } from "@zoonk/utils/languages";
+import { logWarning } from "@zoonk/utils/logger";
 import { inReadingScript } from "@zoonk/utils/reading-script";
 import { gradeChallengePath } from "../../library/challenges/challenge-run";
 import { matchSpokenAnswer } from "../../library/language/spoken-answer-match";
+import { parseStepContent } from "../../library/steps/contract/step-contract";
+import { withTileWords } from "../../player/contracts/prepare-lesson-data";
+import { writeReplyTiles } from "../../player/contracts/sent-reply";
 import { type LessonStepAnswer } from "../contract";
 import { type GradedStepAnswer, gradeStepAnswer } from "../grade-step-answer";
-import { type PlayableLibraryStep } from "../playable-lesson";
+import { type PlayableLanguageStep, type PlayableLibraryStep } from "../playable-lesson";
+import { NOT_CHECKED } from "./check-results";
 
 export type LessonAnswerVerdict = Pick<GradedStepAnswer, "expected"> & {
   answerText: string | null;
@@ -30,6 +36,8 @@ type OpenAnswerGrade = {
   savedIsCorrect?: boolean;
   answer: LessonStepAnswer;
   lesson: LessonLanguage;
+  /** What the learner sent on the conversation's earlier turns, keyed by the reply each writes. */
+  sentReplies?: ReadonlyMap<string, string>;
   step: PlayableLibraryStep;
   /** Disable once the daily per-screen model-grading cap is reached. */
   useModel: boolean;
@@ -165,7 +173,9 @@ function gradeSpokenFallback({ answer, step }: OpenAnswerGrade): LessonAnswerVer
   };
 }
 
-function getChallengeScore({ answer, step }: OpenAnswerGrade): number | null {
+type CodeGrade = Pick<OpenAnswerGrade, "answer" | "lesson" | "savedIsCorrect" | "step">;
+
+function getChallengeScore({ answer, step }: CodeGrade): number | null {
   if (step.kind !== "challenge" || answer.kind !== "challenge") {
     return null;
   }
@@ -173,18 +183,36 @@ function getChallengeScore({ answer, step }: OpenAnswerGrade): number | null {
   return gradeChallengePath(step.content, answer.choiceIds)?.score ?? null;
 }
 
-/** Returns null when the answer does not fit the screen; typed answers may call a model. */
-export async function gradeLessonAnswer(
-  input: OpenAnswerGrade,
-): Promise<LessonAnswerVerdict | null> {
-  if (input.step.kind === "typedAnswer") {
-    return gradeTypedStep(input);
+type ReplyAnswer = Extract<LessonStepAnswer, { kind: "reply" }>;
+
+type ReplyStep = PlayableLanguageStep & { kind: "reply" };
+
+function isReplyStep(step: PlayableLibraryStep): step is ReplyStep {
+  return step.kind === "reply" && "exercise" in step;
+}
+
+/** At least one tile, each word one of the turn's tiles, each tile used once: any other reply didn't come from the screen. */
+function isBuiltFromTiles({ answer, step }: { answer: ReplyAnswer; step: ReplyStep }): boolean {
+  if (answer.arrangedWords.length === 0) {
+    return false;
   }
 
-  if (input.step.kind === "spokenAnswer" && input.answer.kind === "spokenAnswer") {
-    return gradeSpokenFallback(input);
+  const left = step.exercise.wordBankOptions.map((option) => option.word);
+
+  for (const word of answer.arrangedWords) {
+    const index = left.indexOf(word);
+
+    if (index === -1) {
+      return false;
+    }
+
+    left.splice(index, 1);
   }
 
+  return true;
+}
+
+function gradeByCode(input: CodeGrade): LessonAnswerVerdict | null {
   const graded = gradeStepAnswer({
     answer: input.answer,
     language: input.lesson.language,
@@ -202,4 +230,127 @@ export async function gradeLessonAnswer(
         spelling: null,
       }
     : null;
+}
+
+/**
+ * A conversation reply no listed answer matches, built from its own tiles: a model judges whether
+ * it still says what the cue asks, naturally, where the learner sent it.
+ */
+export function isUnlistedReply({
+  answer,
+  lesson,
+  step,
+  ...known
+}: Pick<CodeGrade, "answer" | "lesson" | "step"> & { graded?: LessonAnswerVerdict | null }) {
+  const graded = known.graded === undefined ? gradeByCode({ answer, lesson, step }) : known.graded;
+
+  return (
+    isReplyStep(step) &&
+    answer.kind === "reply" &&
+    graded !== null &&
+    !graded.isCorrect &&
+    isBuiltFromTiles({ answer, step })
+  );
+}
+
+/** A written answer, or a reply no listed answer matches: a model grades it when the cap allows. */
+export function asksModel(input: Pick<CodeGrade, "answer" | "lesson" | "step">): boolean {
+  return input.answer.kind === "typedAnswer"
+    ? input.step.kind === "typedAnswer"
+    : isUnlistedReply(input);
+}
+
+async function judgeReply({
+  answer,
+  lesson,
+  sentReplies,
+  step,
+  userId,
+}: {
+  answer: ReplyAnswer;
+  lesson: LessonLanguage & { targetLanguage: string };
+  sentReplies?: ReadonlyMap<string, string>;
+  step: ReplyStep;
+  userId: string;
+}): Promise<boolean | null> {
+  const { exercise } = step;
+  const { cue, partner, thread } = parseStepContent("reply", exercise.content);
+  const { gradeReply } = await import("@zoonk/ai/tasks/grading/grade-reply");
+
+  const { data, error } = await safeAsync(() =>
+    gradeReply({
+      analytics: { contentScope: "personal", distinctId: userId },
+      conversation: thread.map((line) =>
+        line.speaker === "them"
+          ? { speaker: "partner", text: line.text }
+          : { speaker: "learner", text: sentReplies?.get(line.text) ?? line.text },
+      ),
+      cue,
+      exampleReply: exercise.sentence?.sentence ?? "",
+      learnerLanguage: lesson.language,
+      partner,
+      reply: writeReplyTiles({
+        arrangedWords: answer.arrangedWords,
+        exercise: withTileWords({ exercise, lesson }),
+      }),
+      targetLanguage: lesson.targetLanguage,
+    }),
+  );
+
+  if (error) {
+    logWarning("Couldn't judge a conversation reply no listed answer matches.", error);
+    return null;
+  }
+
+  return data.isCorrect;
+}
+
+/**
+ * Its saved verdict stands on a replay, so the judge runs once per answer. Without a judge (over the
+ * cap, or it fails), the reply is left unchecked, never wrong.
+ */
+async function gradeReplyStep(input: OpenAnswerGrade): Promise<LessonAnswerVerdict | null> {
+  const graded = gradeByCode(input);
+  const { answer, lesson, savedIsCorrect, step } = input;
+
+  if (
+    !graded ||
+    !isReplyStep(step) ||
+    answer.kind !== "reply" ||
+    !isUnlistedReply({ ...input, graded })
+  ) {
+    return graded;
+  }
+
+  if (savedIsCorrect !== undefined) {
+    return { ...graded, isCorrect: savedIsCorrect };
+  }
+
+  const { targetLanguage } = lesson;
+
+  const isCorrect =
+    input.useModel && targetLanguage
+      ? await judgeReply({ ...input, answer, lesson: { ...lesson, targetLanguage }, step })
+      : null;
+
+  if (isCorrect === null) {
+    return { ...NOT_CHECKED, answerText: graded.answerText, correctAnswer: graded.correctAnswer };
+  }
+
+  return { ...graded, isCorrect };
+}
+
+/** Returns null when the answer does not fit the screen; typed answers and replies may call a model. */
+export async function gradeLessonAnswer(
+  input: OpenAnswerGrade,
+): Promise<LessonAnswerVerdict | null> {
+  if (input.step.kind === "typedAnswer") {
+    return gradeTypedStep(input);
+  }
+
+  if (input.step.kind === "spokenAnswer" && input.answer.kind === "spokenAnswer") {
+    return gradeSpokenFallback(input);
+  }
+
+  return input.step.kind === "reply" ? gradeReplyStep(input) : gradeByCode(input);
 }

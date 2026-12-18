@@ -10,6 +10,7 @@ import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { type StepResult } from "../step-answer";
+import { getTextDirection } from "./_utils/text-direction";
 import { removeKeepingFocus } from "./_utils/word-bank-focus";
 import { RomanizationText } from "./romanization-text";
 import { type PlacedWord } from "./word-bank";
@@ -65,6 +66,10 @@ export function PlacedWordTile({
       return t("{item}. {result}.", { item: label, result });
     }
 
+    if (isLocked) {
+      return label;
+    }
+
     return t("Position {position}: {item}. Remove.", {
       item: label,
       position: String(position + 1),
@@ -96,9 +101,11 @@ export function PlacedWordTile({
   );
 }
 
+/** `language` is the tiles' own, so they flow the way it's read. */
 export type AnswerAreaProps = {
   correctWords: string[];
   isLocked: boolean;
+  language?: string;
   onDragStart: () => void;
   onMove: (move: { from: number; to: number }) => void;
   onRemove: (index: number) => void;
@@ -109,6 +116,7 @@ export type AnswerAreaProps = {
 export function AnswerWords({
   correctWords,
   isLocked,
+  language,
   onRemove,
   placedWords,
   result,
@@ -123,13 +131,16 @@ export function AnswerWords({
       : null;
 
   function mark(index: number) {
-    if (!result) {
+    if (!result || result.checked === false) {
       return;
     }
 
     return marks && !marks[index] ? "incorrect" : "correct";
   }
 
+  const empty = placedWords.length === 0;
+
+  // The hint is the interface's, so only placed words take the tiles' language and direction.
   return (
     <div
       aria-label={t("Your answer")}
@@ -137,9 +148,11 @@ export function AnswerWords({
       data-arrives={arrives ? "" : undefined}
       data-bar-anchor=""
       data-slot="word-answer"
+      dir={language && !empty ? getTextDirection(language) : undefined}
+      lang={empty ? undefined : language}
       role="group"
     >
-      {placedWords.length === 0 ? (
+      {empty ? (
         <p className={cn("text-muted-foreground text-sm", isLocked && "invisible")}>
           {t("Pick words to build your answer")}
         </p>

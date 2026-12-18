@@ -21,6 +21,7 @@ import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context"
 import { type LessonPlayerState } from "./lesson-player-state";
 import { type PlayableLibraryStep } from "./lesson-player-types";
 import { usePresentedStep } from "./lesson-prompt";
+import { ScreenArrivalContext, useArrivalOf, useScreenArrival } from "./screen-arrival";
 import { LessonStepView } from "./steps/lesson-step-view";
 
 const PICTURES_AHEAD = 2;
@@ -29,14 +30,16 @@ function screenLayout(step?: PlayableLibraryStep) {
   return step && hasWordBank(step) ? FILL_FOR_WORD_BANK_CLASS : undefined;
 }
 
+/** The next turn of a conversation doesn't slide in: its thread moves up instead. */
 export function LessonScreenFrame({
   children,
-  turn,
+  turn: screenTurn,
 }: {
   children: React.ReactNode;
   turn: ScreenTurn | null;
 }) {
   const layout = screenLayout(usePresentedStep());
+  const turn = useScreenArrival().continues ? null : screenTurn;
 
   useLayoutEffect(() => {
     document.querySelector(`#${LESSON_CONTENT_ID}`)?.scrollTo({ top: 0 });
@@ -92,6 +95,8 @@ export function LessonStage({
   const isFreshCheck = isChecked && !state.reviewing;
   const checkedBoard = isFreshCheck && showsSortedBoard(step);
 
+  const arrival = useArrivalOf({ isShown, step, turn });
+
   const feel = useMemo(
     () => ({
       arrives: isShown && !state.reviewing,
@@ -115,12 +120,14 @@ export function LessonStage({
       <OrientationStrip step={presented} />
       {isShown && <LessonNotice />}
 
-      <LessonScreenFrame turn={turn}>
-        {checkedBoard && <RevealWhenShown fromTop />}
-        <AnswerFeelContext value={feel}>
-          <BoardMissesContext value={onBoardMisses}>{stepView}</BoardMissesContext>
-        </AnswerFeelContext>
-      </LessonScreenFrame>
+      <ScreenArrivalContext value={arrival}>
+        <LessonScreenFrame turn={turn}>
+          {checkedBoard && <RevealWhenShown fromTop />}
+          <AnswerFeelContext value={feel}>
+            <BoardMissesContext value={onBoardMisses}>{stepView}</BoardMissesContext>
+          </AnswerFeelContext>
+        </LessonScreenFrame>
+      </ScreenArrivalContext>
 
       {result?.heard && step.kind === "spokenAnswer" && !result.disputed && (
         <PlayerContentFrame className="pb-6">

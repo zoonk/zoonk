@@ -35,7 +35,7 @@ function openingSpelling({
   }
 
   const lower = first.toLocaleLowerCase(language);
-  const reading = exercise.kind === "reading";
+  const reading = exercise.kind !== "listening";
   const orders = reading ? sentence.otherSentenceOrders : sentence.otherTranslationOrders;
 
   const spellings = new Set(
@@ -87,17 +87,17 @@ export function withTileWords({
 }): SerializedStep {
   const { kind, sentence } = exercise;
 
-  if (!sentence || (kind !== "reading" && kind !== "listening")) {
+  if (!sentence || (kind !== "reading" && kind !== "reply" && kind !== "listening")) {
     return exercise;
   }
 
   const words = segmentArrangeWords({
     kind,
-    text: kind === "reading" ? sentence.sentence : sentence.translation,
+    text: kind === "listening" ? sentence.translation : sentence.sentence,
   });
 
   const language =
-    kind === "reading" ? (lesson.targetLanguage ?? lesson.language) : lesson.language;
+    kind === "listening" ? lesson.language : (lesson.targetLanguage ?? lesson.language);
 
   const opening = openingSpelling({ exercise, language, words });
 

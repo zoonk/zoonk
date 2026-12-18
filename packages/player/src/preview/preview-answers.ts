@@ -7,7 +7,10 @@ import { activityAnswer, missedActivity } from "./activity-answers";
 function builtSentence(step: PlayableLanguageStep): string[] | null {
   const { sentence } = step.exercise;
 
-  if (!sentence || (step.kind !== "listening" && step.kind !== "reading")) {
+  if (
+    !sentence ||
+    (step.kind !== "listening" && step.kind !== "reading" && step.kind !== "reply")
+  ) {
     return null;
   }
 
@@ -35,7 +38,7 @@ function languageAnswer(step: PlayableLanguageStep, missed: boolean): LessonPlay
 
   const words = builtSentence(step);
 
-  if (!words || (step.kind !== "listening" && step.kind !== "reading")) {
+  if (!words || (step.kind !== "listening" && step.kind !== "reading" && step.kind !== "reply")) {
     return null;
   }
 

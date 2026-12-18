@@ -80,6 +80,18 @@ function getReadLabel(state: LessonPlayerState, step: PlayableLibraryStep): Ques
   return "continue";
 }
 
+/** A reply is sent; a board checked pair by pair or code the learner runs checks itself, so its action waits as Continue. */
+function getCheckLabel(step: PlayableLibraryStep): QuestionAction {
+  if (step.kind === "reply") {
+    return "send";
+  }
+
+  const selfChecks =
+    checksEachPair(step) || (step.kind === "activity" && step.content.template === "codeRunner");
+
+  return selfChecks ? "continue" : "check";
+}
+
 const CONTINUE: LessonPrimaryAction = {
   action: "continue",
   busy: false,
@@ -127,14 +139,11 @@ function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): L
     };
   }
 
-  const selfChecks =
-    checksEachPair(step) || (step.kind === "activity" && step.content.template === "codeRunner");
-
   return {
     action: "check",
     busy: false,
     disabled: !isAnswerReady(state.answers[step.id]),
-    label: selfChecks ? "continue" : "check",
+    label: getCheckLabel(step),
   };
 }
 

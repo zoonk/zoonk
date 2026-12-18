@@ -10,7 +10,6 @@ extension ActivityRendererRegistry {
       .codeRunner,
       .codeTracer,
       .combinationGrid,
-      .dialogueSimulator,
       .findError,
       .guessReveal,
       .keyboardFretboard,

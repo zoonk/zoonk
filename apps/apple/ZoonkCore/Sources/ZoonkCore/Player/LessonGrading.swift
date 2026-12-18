@@ -271,7 +271,8 @@ public enum LessonGrading {
         answerText: fillBlankSentence(template, answers: userAnswers),
         correctAnswer: fillBlankSentence(template, answers: answers),
         feedback: exercise.content.feedback)
-    case (.reading, .reading(let words)), (.listening, .listening(let words)):
+    case (.reading, .reading(let words)), (.reply, .reply(let words)),
+      (.listening, .listening(let words)):
       guard let sentence = exercise.sentence, let expected = arrangedWords(exercise) else {
         return nil
       }
@@ -285,14 +286,16 @@ public enum LessonGrading {
       let isCorrect =
         isLessonOrder || otherOrders.contains { arrangementKey($0, joiner: joiner) == key }
 
-      if sentence.ordersPending && !isCorrect {
+      // A reply no listed order matches may still be right where it was sent, which only the
+      // server judges.
+      if !isCorrect && (sentence.ordersPending || exercise.kind == .reply) {
         return nil
       }
 
       // Right in another order, the verdict still shows the lesson's own version.
       return LocalGrade(
         isCorrect: isCorrect,
-        answerText: words.joined(separator: " "),
+        answerText: words.joined(separator: exercise.kind == .reply && joiner.isEmpty ? "" : " "),
         correctAnswer: isLessonOrder ? nil : isListening ? sentence.translation : sentence.sentence,
         feedback: sentence.explanation)
     case (.matchColumns, .matchColumns(let pairs, let mistakes)):
@@ -310,6 +313,33 @@ public enum LessonGrading {
     default:
       return nil
     }
+  }
+
+  /// The reply a right answer built, as the lesson writes it: its sentence, or the other accepted
+  /// order the tiles matched. An answer the server accepted from orders this copy of the lesson
+  /// loaded without reads as its tiles do.
+  public static func sentReply(_ exercise: LanguageExercise, answer: LessonAnswer) -> String? {
+    guard exercise.kind == .reply, case .reply(let words) = answer,
+      let sentence = exercise.sentence, let expected = arrangedWords(exercise)
+    else { return nil }
+
+    let separator = normalizePunctuation(sentence.sentence).contains(" ") ? " " : ""
+    let joiner = separator.isEmpty ? "" : "\u{0}"
+    let key = arrangementKey(words, joiner: joiner)
+
+    if key == arrangementKey(expected, joiner: joiner) {
+      return sentence.sentence
+    }
+
+    if let other = sentence.otherSentenceOrders.first(where: {
+      arrangementKey($0, joiner: joiner) == key
+    }) {
+      return other.joined(separator: separator)
+    }
+
+    let options = exercise.wordBankOptions
+    return words.map { word in options.first { $0.word == word }?.tileWord ?? word }
+      .joined(separator: separator)
   }
 
   public static func fillBlankSentence(_ template: String, answers: [String]) -> String {
@@ -343,6 +373,17 @@ public enum LessonGrading {
       return segmentWords(correctAnswer)
     }
     return exercise.sentenceWordOptions.map(\.word)
+  }
+
+  /// Right or wrong for each placed tile, as main's answer row marks them. A verdict the server
+  /// couldn't give leaves the row unmarked.
+  public static func arrangedWordMarks(
+    _ words: [String], exercise: LanguageExercise, result: LessonStepResult
+  ) -> [Bool]? {
+    guard result.checked,
+      let expected = arrangedWords(exercise, correctAnswer: result.correctAnswer)
+    else { return nil }
+    return arrangedWordMarks(words, expected: expected, isCorrect: result.isCorrect)
   }
 
   public static func arrangedWordMarks(_ words: [String], expected: [String], isCorrect: Bool)

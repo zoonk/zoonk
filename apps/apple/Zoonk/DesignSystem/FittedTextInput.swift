@@ -21,16 +21,18 @@ private struct RefusedEdit {
 /// selection it's handed. Near the limit, the field shows how many are left beside the text, so it
 /// never covers it. A single line keeps room for the count at its trailing end and centers it
 /// there. A field of several lines (`axis: .vertical`) keeps the text's full width and puts the
-/// count in a small row under its last line, at the text's trailing edge. It keeps the height its
-/// text takes as the count appears, so the row moves nothing outside it and the text scrolls up by
-/// the row; one that opens with the count lays the row out from the start. A code of exact length
-/// (`digitsOnly`) shows none, nor does a field main draws without one (`showsCount`).
+/// count in a small row under its last line, at the text's trailing edge. A field that grows with
+/// its text (`growsWithText`) keeps the height its text takes as the count appears, so the row
+/// moves nothing outside it and the text scrolls up by the row; one that opens with the count lays
+/// the row out from the start. A code of exact length (`digitsOnly`) shows none, nor does a field
+/// main draws without one (`showsCount`).
 struct FittedTextInput<Content: View>: View {
   @Binding var text: String
   let limit: Int
   var digitsOnly = false
   var showsCount = true
   var axis: Axis = .horizontal
+  var growsWithText = false
   @ViewBuilder let content: (Binding<String>, Binding<TextSelection?>) -> Content
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -50,7 +52,8 @@ struct FittedTextInput<Content: View>: View {
 
       Group {
         if axis == .vertical {
-          let holds = left != nil
+          let grows = growsWithText
+          let holds = grows && left != nil
           // The count's first pass lays the text out alone, to measure the height the box keeps.
           let measuring = holds && countLayout == .fullWidth
           let held = holds ? countLayout.height : nil
@@ -67,6 +70,7 @@ struct FittedTextInput<Content: View>: View {
           }
           .frame(height: held)
           .onGeometryChange(for: CountLayout?.self) { proxy in
+            if !grows { return nil }
             if left == nil { return .fullWidth }
             if measuring, proxy.size.height > 0 { return .held(proxy.size.height) }
             return nil

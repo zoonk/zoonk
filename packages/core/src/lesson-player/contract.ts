@@ -227,7 +227,9 @@ export const libraryLessonRunSchema = z
     optionalStepIds: z
       .array(uuidSchema())
       .optional()
-      .describe("Screens to skip: late numbered pictures and answers no model checked"),
+      .describe(
+        "Screens this run needs no answer to, left out of play: questions with late numbered pictures, and answers no model checked",
+      ),
     place: lessonPlaceSchema.optional(),
     replay: z
       .boolean()
@@ -297,27 +299,3 @@ export const libraryLessonCompletionSchema = z
   .meta({ id: "LibraryLessonCompletion" });
 
 export type LibraryLessonCompletion = z.infer<typeof libraryLessonCompletionSchema>;
-
-export const answerExplanationInputSchema = z
-  .object({
-    answer: z
-      .string()
-      .trim()
-      .min(1)
-      .max(MAX_TYPED_ANSWER_LENGTH)
-      .meta({ description: "The learner's wrong typed answer" }),
-  })
-  .strict()
-  .meta({ id: "AnswerExplanationRequest" });
-
-export const answerExplanationSchema = z
-  .object({
-    explanation: z.string(),
-    explanationId: uuidSchema().meta({
-      description: "The answer explanation this feedback is about",
-    }),
-    reused: z
-      .boolean()
-      .meta({ description: "Another learner gave the same answer before, so no model ran" }),
-  })
-  .meta({ id: "AnswerExplanation" });

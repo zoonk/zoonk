@@ -19,7 +19,7 @@ export function getStepSampleAnswer(step: PlayableLibraryStep, format?: string):
     return null;
   }
 
-  if (step.kind === "reading") {
+  if (step.kind === "reading" || step.kind === "reply") {
     return step.exercise.sentence?.sentence ?? null;
   }
 
