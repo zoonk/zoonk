@@ -160,6 +160,21 @@ msgctxt "dgQ_kd"
 msgid "Don’t play this string"
 msgstr "この弦は弾かない"
 
+#: src/activities/_sandbox/sandbox-hints.tsx
+msgctxt "_FQ6v7"
+msgid "We couldn’t get a hint. Try again in a moment."
+msgstr "ヒントを取得できませんでした。少し待ってからもう一度お試しください。"
+
+#: src/activities/_sandbox/sandbox-hints.tsx
+msgctxt "n6WpC1"
+msgid "Hint"
+msgstr "ヒント"
+
+#: src/activities/_sandbox/sandbox-hints.tsx
+msgctxt "-37-LF"
+msgid "Solution"
+msgstr "解答"
+
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "sPp3x1"
 msgid "Running {runtime} code needs a connection."
@@ -199,9 +214,14 @@ msgid "Running…"
 msgstr "実行しています…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "最初からやり直す"
+msgctxt "54HTeN"
+msgid "Show your code"
+msgstr "自分のコードを表示"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "z13yBC"
+msgid "Show working code"
+msgstr "動作するコードを表示"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
@@ -224,6 +244,11 @@ msgstr "もう一度実行する"
 msgctxt "KiXNvz"
 msgid "Run"
 msgstr "実行する"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "最初からやり直す"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"
@@ -694,16 +719,6 @@ msgid "{span}: {change}."
 msgstr "{span}：{change}。"
 
 #: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "54HTeN"
-msgid "Show your code"
-msgstr "自分のコードを表示"
-
-#: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "z13yBC"
-msgid "Show working code"
-msgstr "動作するコードを表示"
-
-#: src/activities/code-runner/code-runner-activity.tsx
 msgctxt "-O566k"
 msgid "A {language} program of {count, plural, one {# line} other {# lines}}. Run it to see what it prints."
 msgstr "{language}で書かれた{count, plural, other {#行のプログラムです}}。実行して、何が表示されるか確かめてください。"
@@ -740,6 +755,11 @@ msgctxt "19RdXe"
 msgid "Reset input"
 msgstr "入力をリセット"
 
+#: src/activities/code-runner/code-runner-input.tsx
+msgctxt "Ent9w7"
+msgid "Line {number} read"
+msgstr "{number}行目を読み取りました"
+
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "_4sBFi"
 msgid "Stopped because it took too long. Is there a loop that never ends?"
@@ -766,29 +786,9 @@ msgid "Stopped because it printed too much. Is there a loop that never ends?"
 msgstr "出力が多すぎたため、実行を停止しました。終わらないループはありませんか？"
 
 #: src/activities/code-runner/code-runner-output.tsx
-msgctxt "SqYSJ3"
-msgid "Run the code to see it"
-msgstr "コードを実行すると、出力が表示されます"
-
-#: src/activities/code-runner/code-runner-output.tsx
-msgctxt "5ZJLyt"
-msgid "Nothing printed"
-msgstr "何も出力されませんでした"
-
-#: src/activities/code-runner/code-runner-output.tsx
 msgctxt "KN7zKn"
 msgid "Error"
 msgstr "エラー"
-
-#: src/activities/code-runner/code-runner-output.tsx
-msgctxt "fio5op"
-msgid "Output"
-msgstr "出力"
-
-#: src/activities/code-runner/code-runner-output.tsx
-msgctxt "6srLb2"
-msgid "Expected"
-msgstr "期待される出力"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "Ds4y2J"
@@ -804,6 +804,36 @@ msgstr "コードを変更しました。もう一度実行して、新しい出
 msgctxt "lcg1gh"
 msgid "This output is for your input. Reset the input to check your answer."
 msgstr "この出力は入力内容に対するものです。答え合わせをするには、入力をリセットしてください。"
+
+#: src/activities/code-runner/output-comparison.tsx
+msgctxt "iudNd-"
+msgid "Matches"
+msgstr "一致"
+
+#: src/activities/code-runner/output-comparison.tsx
+msgctxt "fio5op"
+msgid "Output"
+msgstr "出力"
+
+#: src/activities/code-runner/output-comparison.tsx
+msgctxt "3c5e4b"
+msgid "Doesn’t match"
+msgstr "不一致"
+
+#: src/activities/code-runner/output-comparison.tsx
+msgctxt "6srLb2"
+msgid "Expected"
+msgstr "期待される出力"
+
+#: src/activities/code-runner/output-comparison.tsx
+msgctxt "5ZJLyt"
+msgid "Nothing printed"
+msgstr "何も出力されませんでした"
+
+#: src/activities/code-runner/output-comparison.tsx
+msgctxt "SqYSJ3"
+msgid "Run the code to see it"
+msgstr "コードを実行すると、出力が表示されます"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "JBfTsD"
@@ -2605,19 +2635,19 @@ msgid "Tables to query: {tables}. Write a SQL query, run it, and read the result
 msgstr "クエリの対象テーブル：{tables}。SQLクエリを書いて実行し、結果を見てください。"
 
 #: src/activities/sql-playground/sql-playground-explain.tsx
+msgctxt "SIEvyK"
+msgid "A query that works"
+msgstr "正しい結果が得られるクエリ"
+
+#: src/activities/sql-playground/sql-result.tsx
 msgctxt "2L3mBS"
 msgid "Expected result, in this order"
 msgstr "期待される結果（この順序で）"
 
-#: src/activities/sql-playground/sql-playground-explain.tsx
+#: src/activities/sql-playground/sql-result.tsx
 msgctxt "anutRE"
 msgid "Expected result"
 msgstr "期待される結果"
-
-#: src/activities/sql-playground/sql-playground-explain.tsx
-msgctxt "SIEvyK"
-msgid "A query that works"
-msgstr "正しい結果が得られるクエリ"
 
 #: src/activities/sql-playground/sql-result.tsx
 msgctxt "M8ytsD"

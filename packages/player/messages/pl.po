@@ -160,6 +160,21 @@ msgctxt "dgQ_kd"
 msgid "Don’t play this string"
 msgstr "Nie graj na tej strunie"
 
+#: src/activities/_sandbox/sandbox-hints.tsx
+msgctxt "_FQ6v7"
+msgid "We couldn’t get a hint. Try again in a moment."
+msgstr "Nie udało się uzyskać wskazówki. Spróbuj ponownie za chwilę."
+
+#: src/activities/_sandbox/sandbox-hints.tsx
+msgctxt "n6WpC1"
+msgid "Hint"
+msgstr "Wskazówka"
+
+#: src/activities/_sandbox/sandbox-hints.tsx
+msgctxt "-37-LF"
+msgid "Solution"
+msgstr "Rozwiązanie"
+
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "sPp3x1"
 msgid "Running {runtime} code needs a connection."
@@ -199,9 +214,14 @@ msgid "Running…"
 msgstr "Program działa…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "Zacznij od nowa"
+msgctxt "54HTeN"
+msgid "Show your code"
+msgstr "Pokaż swój kod"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "z13yBC"
+msgid "Show working code"
+msgstr "Pokaż działający kod"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
@@ -224,6 +244,11 @@ msgstr "Uruchom ponownie"
 msgctxt "KiXNvz"
 msgid "Run"
 msgstr "Uruchom"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "Zacznij od nowa"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"
@@ -694,16 +719,6 @@ msgid "{span}: {change}."
 msgstr "{span}: {change}."
 
 #: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "54HTeN"
-msgid "Show your code"
-msgstr "Pokaż swój kod"
-
-#: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "z13yBC"
-msgid "Show working code"
-msgstr "Pokaż działający kod"
-
-#: src/activities/code-runner/code-runner-activity.tsx
 msgctxt "-O566k"
 msgid "A {language} program of {count, plural, one {# line} other {# lines}}. Run it to see what it prints."
 msgstr "Program w języku {language} ma {count, plural, one {# wiersz} few {# wiersze} other {# wierszy}}. Uruchom go, aby zobaczyć, co wyświetli."
@@ -740,6 +755,11 @@ msgctxt "19RdXe"
 msgid "Reset input"
 msgstr "Zresetuj dane wejściowe"
 
+#: src/activities/code-runner/code-runner-input.tsx
+msgctxt "Ent9w7"
+msgid "Line {number} read"
+msgstr "Odczytano linię {number}"
+
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "_4sBFi"
 msgid "Stopped because it took too long. Is there a loop that never ends?"
@@ -766,29 +786,9 @@ msgid "Stopped because it printed too much. Is there a loop that never ends?"
 msgstr "Zatrzymano program, bo wypisał za dużo tekstu. Czy jakaś pętla działa bez końca?"
 
 #: src/activities/code-runner/code-runner-output.tsx
-msgctxt "SqYSJ3"
-msgid "Run the code to see it"
-msgstr "Uruchom kod, by zobaczyć wynik"
-
-#: src/activities/code-runner/code-runner-output.tsx
-msgctxt "5ZJLyt"
-msgid "Nothing printed"
-msgstr "Nic nie wypisano"
-
-#: src/activities/code-runner/code-runner-output.tsx
 msgctxt "KN7zKn"
 msgid "Error"
 msgstr "Błąd"
-
-#: src/activities/code-runner/code-runner-output.tsx
-msgctxt "fio5op"
-msgid "Output"
-msgstr "Wynik"
-
-#: src/activities/code-runner/code-runner-output.tsx
-msgctxt "6srLb2"
-msgid "Expected"
-msgstr "Oczekiwany wynik"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "Ds4y2J"
@@ -804,6 +804,36 @@ msgstr "Zmieniono kod. Uruchom go ponownie, by zobaczyć nowy wynik."
 msgctxt "lcg1gh"
 msgid "This output is for your input. Reset the input to check your answer."
 msgstr "Ten wynik dotyczy twoich danych wejściowych. Zresetuj je, aby sprawdzić swoją odpowiedź."
+
+#: src/activities/code-runner/output-comparison.tsx
+msgctxt "iudNd-"
+msgid "Matches"
+msgstr "Pasuje"
+
+#: src/activities/code-runner/output-comparison.tsx
+msgctxt "fio5op"
+msgid "Output"
+msgstr "Wynik"
+
+#: src/activities/code-runner/output-comparison.tsx
+msgctxt "3c5e4b"
+msgid "Doesn’t match"
+msgstr "Nie pasuje"
+
+#: src/activities/code-runner/output-comparison.tsx
+msgctxt "6srLb2"
+msgid "Expected"
+msgstr "Oczekiwany wynik"
+
+#: src/activities/code-runner/output-comparison.tsx
+msgctxt "5ZJLyt"
+msgid "Nothing printed"
+msgstr "Nic nie wypisano"
+
+#: src/activities/code-runner/output-comparison.tsx
+msgctxt "SqYSJ3"
+msgid "Run the code to see it"
+msgstr "Uruchom kod, by zobaczyć wynik"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "JBfTsD"
@@ -2605,19 +2635,19 @@ msgid "Tables to query: {tables}. Write a SQL query, run it, and read the result
 msgstr "Dostępne tabele: {tables}. Napisz zapytanie SQL, uruchom je i odczytaj wynik."
 
 #: src/activities/sql-playground/sql-playground-explain.tsx
+msgctxt "SIEvyK"
+msgid "A query that works"
+msgstr "Zapytanie, które działa"
+
+#: src/activities/sql-playground/sql-result.tsx
 msgctxt "2L3mBS"
 msgid "Expected result, in this order"
 msgstr "Oczekiwany wynik w tej kolejności"
 
-#: src/activities/sql-playground/sql-playground-explain.tsx
+#: src/activities/sql-playground/sql-result.tsx
 msgctxt "anutRE"
 msgid "Expected result"
 msgstr "Oczekiwany wynik"
-
-#: src/activities/sql-playground/sql-playground-explain.tsx
-msgctxt "SIEvyK"
-msgid "A query that works"
-msgstr "Zapytanie, które działa"
 
 #: src/activities/sql-playground/sql-result.tsx
 msgctxt "M8ytsD"

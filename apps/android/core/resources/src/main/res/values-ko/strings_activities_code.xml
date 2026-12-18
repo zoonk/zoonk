@@ -24,8 +24,11 @@
   "activities_code_formula_unfinished": "f3109225b6a119374cb08e72099dddd7060800564049f2dd3709b5f338dd943d",
   "activities_code_formula_unknown_name": "44c0365a5cdc06163494a2275252e10afe24211f84fbfc4c42cdd48e469fc0f7",
   "activities_code_formula_unreadable": "33d51dbdc9db3f9c221b6c760b66f474a013b27d720db1877dc2a9506bfe5058",
+  "activities_code_hint": "b75235a2aaf7eedef68a8179d40ce17cb38ef26945ac19996c0dcb51efc79e9d",
+  "activities_code_hint_failed": "22f9c59d53834189de64339afaff225add9ca2205d04f349b28de06ea54ff200",
   "activities_code_hint_mistake": "e2a229e416b4f6ab10adb5e001b8454192269fb65b9bf689c4d686bbafd7e203",
   "activities_code_input": "6a08cd8ccd7e7bd265659f90b4229dbc457f6ec4f91a347b2d2e9d0abe925121",
+  "activities_code_input_line_read": "84a65bb0c2b27df259412b55fa9988cc37cccb36c93a2bcbf25015b828b6eaeb",
   "activities_code_input_read": "ba40956fbf9f062a71de1a6c84dbd94570ee588e03f8ed920a49f8fc8443fa37",
   "activities_code_input_read_now": "40adf3c0b9c5430734f613650dce7396a23baff32cefdafe1d69e401f97e0bf3",
   "activities_code_line_yours": "62544d0b13888d7c0a71fdf2f9ef75cb6c0eb8b876065c142f7ed9aba054729d",
@@ -51,7 +54,9 @@
   "activities_code_reset_input": "dc7d89e8da7d3c11ea9ce734a9ef4137a1febb5ba91fc34f33d6046d14beadf8",
   "activities_code_result_no_rows": "f76479334c9fb24dce8ae7514e6d98fd23ee3f0cc568e004f8a1123682f4d361",
   "activities_code_results_as_you_type": "6188208382281efc5eaee21ee418751c092a0d463a487db5b10fcf935a855f44",
+  "activities_code_row_differs": "11c5c90485723d9d03c6edc2ea965f9b3519f957d7c7dba288b6395329e1b1fd",
   "activities_code_row_extra": "c624d7633200a157005dff1b4ceb5c2898d4c61147af136f18ce6218a083d8b8",
+  "activities_code_row_matches": "2e6496c157f31da375facf76c1f5f2ebd04b9c4c2e513c861eeb27819d972e31",
   "activities_code_row_missing": "177b455da2e3ba4dc93e33505f38be9219d6f6d4625dcbc6f578d64dc28752b6",
   "activities_code_run": "b624643dc4b03998eba1704f157113b5e1213324d47812d676f75943f8366a5d",
   "activities_code_run_again": "9568e608a0a96a0d18169965fde33904406888735f4a5a6bccfc501343eef09d",
@@ -91,6 +96,7 @@
   "activities_code_snippet_times": "d8cde66aa706419844f0c5818106afeafc0f821915e1c1acb331ec4fd120b950",
   "activities_code_snippet_word": "a5d9a2cca42671026c99d8a86e4db28d73a9eebb264144b3de72efc5e6e09bc2",
   "activities_code_snippet_zero_or_more": "6c48e50cd96de2eef81d9c66bb30d2d918c5a78affd24358a8d3d2765f1c61ec",
+  "activities_code_solution": "ac947aca3684052c45e8c3b160190a84059d4e803afe45488aecebbb72c351ac",
   "activities_code_spreadsheet_alternative": "180c8eb98893021ccbca114bddc7cf4f71129c683289997c30634e6f31e72817",
   "activities_code_sql_words": "cccf51a1308b26b44f2ffb95c60cbef6806625ff04854a49540363118fb22d5a",
   "activities_code_start_over": "9a3a4aa6bf205003b5a8332a983a76e5e3ebede7467fab5b71febc49078f12e9",
@@ -120,11 +126,14 @@
   "activities_code_your_result_rows": "9040f0de0bdedb613e1ff28a56388894e8cc56b24a0faecbd903a8e5b799357a"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_code_runtime_failed">%1$s을(를) 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요.</string>
     <string name="activities_code_run">실행</string>
     <string name="activities_code_run_again">다시 실행</string>
     <string name="activities_code_start_over">처음부터 다시 시작하기</string>
+    <string name="activities_code_hint">힌트</string>
+    <string name="activities_code_solution">해답</string>
+    <string name="activities_code_hint_failed">힌트를 가져오지 못했어요. 잠시 후 다시 시도해 보세요.</string>
     <!-- In a code exercise's output box while the program is being started. -->
     <string name="activities_code_phase_starting">시작하고 있어요…</string>
     <!-- In a code exercise's output box while the program is being compiled. -->
@@ -142,12 +151,16 @@
     <string name="activities_code_line_yours">직접 수정할 수 있는 %1$d번 줄</string>
     <string name="activities_code_output">출력</string>
     <string name="activities_code_expected">예상 출력</string>
+    <string name="activities_code_row_matches">일치함</string>
+    <string name="activities_code_row_differs">일치하지 않음</string>
     <string name="activities_code_run_to_see">출력 결과를 보려면 코드를 실행하세요</string>
     <string name="activities_code_nothing_printed">출력 없음</string>
     <string name="activities_code_changed_code">코드가 바뀌었어요. 다시 실행해 새 출력을 확인해 보세요.</string>
     <!-- The label of the box that holds the lines a program reads, as if someone typed them. -->
     <string name="activities_code_input">입력</string>
     <string name="activities_code_reset_input">입력 초기화</string>
+    <!-- Beside a line of a code exercise's input once a run read it; the number is the line's, not a count. -->
+    <string name="activities_code_input_line_read" tools:ignore="PluralsCandidate">%1$d번째 줄 읽음</string>
     <string name="activities_code_changed_input">입력을 변경했어요. 새 결과를 보려면 다시 실행해 보세요.</string>
     <string name="activities_code_own_input">이 결과는 입력한 내용에 대한 결과예요. 답을 확인하려면 입력을 초기화해 보세요.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->

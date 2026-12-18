@@ -24,8 +24,11 @@
   "activities_code_formula_unfinished": "9e2d55daf1622f3f6e90e9a251c9cea97ec80723a108b1c03f31b451b48bca68",
   "activities_code_formula_unknown_name": "657a59acad3b0ae1ed943ad75cf39e364bc331e48d797423ada37ca5118d0f57",
   "activities_code_formula_unreadable": "d6bb15d26d07692f794ccfff58a7f11837b61b3b6eb9e3d8bcf4e437ff65dd31",
+  "activities_code_hint": "e4476f3d45474fb66cfa852ce38c8f95c667d111d72631c584b730a4de493eaa",
+  "activities_code_hint_failed": "bb22aeaf99b8bb194d222c4871c40904db82743091edb7a9a497f41617c8cfb7",
   "activities_code_hint_mistake": "56c2648d13cc9126f0ebc17c314790a375abd609a00e0ec7ae5ad01d5ca97fa5",
   "activities_code_input": "1682164e5b64b81f283aa4d2c828c2376741e67c8656e85816bb5825954cfb85",
+  "activities_code_input_line_read": "e6855740564cdca8ed6a4c3ed24cf3c51c172ccebf76009024639fba9a34a1c7",
   "activities_code_input_read": "b36eb8e4e2db68e4bce5ac14325a70cd0de060a50d4a9902eddcf5225332335e",
   "activities_code_input_read_now": "4ef1d874a90ba098ec91b4bf8a8c2c5c150b6a2301b732f9f9d4bd632b7f5d4e",
   "activities_code_line_yours": "1b82590bc90814564770b07848d007ebf3f94cb92a608f9933dccdd40fd2783f",
@@ -51,7 +54,9 @@
   "activities_code_reset_input": "7063d7d9a3362c1977c239e61e361a72f50c0efeb7d6034d131172897dcd2aef",
   "activities_code_result_no_rows": "fa35802601cf8210367191843ccc92a9dd94a9b0640d8eadb5176215f450fca7",
   "activities_code_results_as_you_type": "256ab245655eb318e0f8afe71163019ad1dcaca44565b9c19fefac3b949889da",
+  "activities_code_row_differs": "8ad2d1a376f53c36566d4d09637b0bceda45320df2758424eda3f07b8c07fb4b",
   "activities_code_row_extra": "8a6fd906948e92d59b445ba7435c027bef464e8bbc4e1e696421835bdb62fb3c",
+  "activities_code_row_matches": "5dd185808b9ec14fa477253760d139fff627aafcb64fec33c6f0bd421dd95b76",
   "activities_code_row_missing": "4dcb45d1886770c9cb92201548cf4099684860fa0ee10be75f70520c5c557f9a",
   "activities_code_run": "d1bb5bdfab924332ba88a701522639f300a1c1fd6cf8118dd00ce88b98c23aee",
   "activities_code_run_again": "c46b173a3d7ef981aaaa6b1ca8cf9144eeeced75e4ae4ac54a08165f54c3c7f5",
@@ -91,6 +96,7 @@
   "activities_code_snippet_times": "00e4abb1626ff9b190c5015452d69f7e293988f6aa7a350dc7386f1ee02b91e4",
   "activities_code_snippet_word": "e576e64c688305c02839f8dcb514bea03dfea0404ce0e2c4c9e4c7cf9d16ad92",
   "activities_code_snippet_zero_or_more": "c06dba2abdeac2d3de3ca28c05cb0da8091e50a24e2a27d621d6ffe287bd59d3",
+  "activities_code_solution": "10a0827889d134b8fa809ce2e51b216c7fabaf89f7d3e2d01d153edc4ebb011a",
   "activities_code_spreadsheet_alternative": "80ccaaa01fe86a1027b81232f281f853c87eaf2b284e754105d8ef7011d55e6c",
   "activities_code_sql_words": "8f5ac831b4b25f0b011978a0448610e2ffbc52386f7b8932bd7b332b25536a10",
   "activities_code_start_over": "508d763279a7085844dded471b03a902ad564d0da13adc2c276e7ca433c63335",
@@ -120,11 +126,14 @@
   "activities_code_your_result_rows": "e5c0543d85d689e8984d899d1cc32479bbb4986d882f2fd8b72e87151d0ef2e0"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_code_runtime_failed">%1$sを読み込めませんでした。接続を確認して、もう一度試してください。</string>
     <string name="activities_code_run">実行する</string>
     <string name="activities_code_run_again">もう一度実行する</string>
     <string name="activities_code_start_over">最初からやり直す</string>
+    <string name="activities_code_hint">ヒント</string>
+    <string name="activities_code_solution">解答</string>
+    <string name="activities_code_hint_failed">ヒントを取得できませんでした。少し待ってからもう一度お試しください。</string>
     <!-- In a code exercise's output box while the program is being started. -->
     <string name="activities_code_phase_starting">起動しています…</string>
     <!-- In a code exercise's output box while the program is being compiled. -->
@@ -142,12 +151,16 @@
     <string name="activities_code_line_yours">%1$d行目、編集できます</string>
     <string name="activities_code_output">出力</string>
     <string name="activities_code_expected">期待される出力</string>
+    <string name="activities_code_row_matches">一致</string>
+    <string name="activities_code_row_differs">不一致</string>
     <string name="activities_code_run_to_see">コードを実行すると、出力が表示されます</string>
     <string name="activities_code_nothing_printed">何も出力されませんでした</string>
     <string name="activities_code_changed_code">コードを変更しました。もう一度実行して、新しい出力を見てみましょう。</string>
     <!-- The label of the box that holds the lines a program reads, as if someone typed them. -->
     <string name="activities_code_input">入力</string>
     <string name="activities_code_reset_input">入力をリセット</string>
+    <!-- Beside a line of a code exercise's input once a run read it; the number is the line's, not a count. -->
+    <string name="activities_code_input_line_read" tools:ignore="PluralsCandidate">%1$d行目を読み取りました</string>
     <string name="activities_code_changed_input">入力を変更しました。新しい出力を見るには、もう一度実行してください。</string>
     <string name="activities_code_own_input">この出力は入力内容に対するものです。答え合わせをするには、入力をリセットしてください。</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->
