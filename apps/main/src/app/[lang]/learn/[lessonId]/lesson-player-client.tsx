@@ -24,6 +24,7 @@ import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { checkLessonStep } from "@/lib/lessons/lesson-step-check";
 import { takeStudyNavigation } from "@/lib/lessons/wait-for-user-activation";
 import { getLevelCheckHref } from "@/lib/placement-test/level-check-href";
+import { getGoalSetupHref } from "@/lib/public/public-hrefs";
 import { saveLessonIn } from "@/lib/saved-lessons/save-lesson";
 import { type LessonOpening } from "@/lib/session/lesson-opening";
 import { SESSION_BLOCK_PARAM } from "@/lib/session/session-block-param";
@@ -52,7 +53,7 @@ import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
 import { completeLibraryLessonAction, getLessonPicturesAction } from "./lesson-player-actions";
 import { renderSeePlan } from "./see-plan-press";
-import { startLibraryLesson } from "./start-library-lesson";
+import { type LessonStartDestination, startLibraryLesson } from "./start-library-lesson";
 
 export type LessonRouting = Pick<LessonPlayerRoutes, "exit" | "exitTo" | "nextLesson">;
 
@@ -89,7 +90,7 @@ function createAdapters({
   goalId: string | null;
   hear: ReturnType<typeof useHearMissions>;
   opening: LessonOpening;
-  onOpened: () => void;
+  onOpened: (destination: LessonStartDestination) => void;
   learnerId: string | null;
   lessonId: string;
   startsForGoalId: string | null;
@@ -210,7 +211,13 @@ function LessonPlayerVisit({
         hear,
         learnerId,
         lessonId: lesson.id,
-        onOpened: () => router.replace("/today"),
+        onOpened: (destination) => {
+          const setupGoalId = startsForGoalId ?? lessonGoalId;
+
+          router.replace(
+            destination === "setup" && setupGoalId ? getGoalSetupHref(setupGoalId) : "/today",
+          );
+        },
         opening,
         startsForGoalId,
         studySessionId,

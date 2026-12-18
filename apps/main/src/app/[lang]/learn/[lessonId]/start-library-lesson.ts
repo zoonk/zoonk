@@ -3,10 +3,6 @@ import { waitForUserActivation } from "@/lib/lessons/wait-for-user-activation";
 import { type LessonOpening } from "@/lib/session/lesson-opening";
 import { stayingHere } from "@/lib/session/tap-answer";
 import { libraryLessonRunSchema } from "@zoonk/core/lesson-player/contract";
-import {
-  type StudyBlockOpening,
-  studyBlockOpeningSchema,
-} from "@zoonk/core/sessions/block-opening-contract";
 import { type LessonStartOutcome } from "@zoonk/player/lesson/lesson-player-types";
 import { safeAsync } from "@zoonk/utils/error";
 import { getNumber, getString, isJsonObject } from "@zoonk/utils/json";
@@ -14,6 +10,20 @@ import { logWarning } from "@zoonk/utils/logger";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 
 type LimitRefusal = Extract<LessonStartOutcome, { reason: "limitReached" }>;
+
+export type LessonStartDestination = "setup" | "today";
+
+function readDestination(body: unknown): LessonStartDestination | null {
+  const status = getString(body, "status");
+
+  if (status === "setupRequired") {
+    return "setup";
+  }
+
+  return status === "opened" && isJsonObject(body) && getString(body.opening, "kind") === "today"
+    ? "today"
+    : null;
+}
 
 function readLimit(body: unknown): LimitRefusal {
   const limit = isJsonObject(body) ? body.limit : null;
@@ -100,7 +110,7 @@ export async function startLibraryLesson({
   goalId?: string | null;
   lessonId: string;
   opening?: LessonOpening;
-  onOpened?: (opening: StudyBlockOpening) => void;
+  onOpened?: (destination: LessonStartDestination) => void;
   onSession?: (sessionId: string | null) => void;
   renderedLearnerId?: string;
   runId?: string;
@@ -150,15 +160,11 @@ export async function startLibraryLesson({
   // oxlint-disable-next-line zoonk/no-silent-catch -- The route always answers JSON, so only a connection cut mid-body lands here: a failed start the learner retries.
   const body: unknown = await response.json().catch(() => null);
 
-  if (getString(body, "status") === "opened") {
-    const destination = studyBlockOpeningSchema.safeParse(isJsonObject(body) ? body.opening : null);
+  const destination = readDestination(body);
 
-    if (destination.success && (await here())) {
-      onOpened?.(destination.data);
-      return { reason: "opened" };
-    }
-
-    return { reason: "failed" };
+  if (destination && (await here())) {
+    onOpened?.(destination);
+    return { reason: "opened" };
   }
 
   if (getString(body, "status") === "started" && isJsonObject(body)) {

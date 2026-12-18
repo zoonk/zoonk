@@ -4,6 +4,7 @@ import { prisma } from "@zoonk/db";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { FE_STRUCTURE, examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { pressArrived } from "./arrived-action";
 import { type Page, expect, test } from "./fixtures";
 import { type StreamEvent, followRun } from "./generation-run";
@@ -19,10 +20,12 @@ const ALL_ANSWERED = [...ANSWERED, "placement"];
 
 async function createWaitingGoal({
   answered = ["buddy"],
+  kind = "learn",
   page,
   userId,
 }: {
   answered?: string[];
+  kind?: "exam" | "learn";
   page: Page;
   userId: string;
 }) {
@@ -36,6 +39,7 @@ async function createWaitingGoal({
   const goal = await goalFixture({
     details: { answered },
     generationRunId: runId,
+    kind,
     openingLessonId: lesson.id,
     planRevealedAt: null,
     prompt: `learn birdsong ${randomUUID()}`,
@@ -79,7 +83,8 @@ test("lesson 1 can start while the rest of the plan has stopped", async ({
   userWithoutProgress: page,
 }) => {
   const { events, finishLesson, goal, lesson } = await createWaitingGoal({
-    answered: ALL_ANSWERED,
+    answered: [...ALL_ANSWERED, "target"],
+    kind: "exam",
     page,
     userId: noProgressUser.id,
   });
@@ -91,6 +96,13 @@ test("lesson 1 can start while the rest of the plan has stopped", async ({
   await page.getByRole("link", { exact: true, name: "Start lesson 1" }).click();
 
   await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
+
+  const blueprint = await examBlueprintFixture({ name: "FE", structure: FE_STRUCTURE });
+  await prisma.goal.update({ data: { examBlueprintId: blueprint.id }, where: { id: goal.id } });
+  await page.getByRole("radio", { name: "Where the electron is most likely to be found" }).click();
+
+  await expect(page.getByRole("radio", { name: "Mechanical" })).toBeVisible();
+  await expect(page).toHaveURL((url) => url.pathname === `/start/${goal.id}`);
 });
 
 function isRead(response: Response) {
