@@ -5,23 +5,24 @@ import {
   type TeachingChangeView,
   type TutorFigureView,
 } from "@zoonk/core/lesson-questions/teaching-change-contract";
-import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { StatusRegion } from "@zoonk/learn/_components/status-region";
 import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
-import {
-  TUTOR_CARD_WIDTH_CLASS,
-  useTutorActionVariant,
-} from "@zoonk/learn/conversation/tutor-offer-card";
-import { UndoRefusedNote } from "@zoonk/learn/plan/undo-refused-note";
-import { Button } from "@zoonk/ui/components/button";
+import { TUTOR_CARD_WIDTH_CLASS } from "@zoonk/learn/conversation/tutor-offer-card";
+import { ButtonSkeleton } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
-import { safeAsync } from "@zoonk/utils/error";
-import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useRef, useState, useTransition } from "react";
-import { ActivityExplore } from "../activities/activity-explore";
-import { useLessonQuestionController } from "./lesson-question-provider";
+import { Suspense, lazy, useId, useRef } from "react";
+import { ActivityCanvasSkeleton } from "../activities/_components/activity-canvas";
+import { FormulaModelSpace } from "../activities/formula-model/formula-model-layout";
+
+const TeachingDecision = lazy(() =>
+  import("./teaching-decision").then((module) => ({ default: module.TeachingDecision })),
+);
+
+const ActivityExplore = lazy(() =>
+  import("../activities/activity-explore").then((module) => ({ default: module.ActivityExplore })),
+);
 
 /**
  * In the laptop panel a drawing leaves the buddy's avatar indent (size-8 and gap-3) and, in a card,
@@ -78,7 +79,6 @@ function useApplyLabel(reach: readonly Reach[]): string {
   return plan ? t("Apply to next lessons and your plan") : t("Apply to next lessons");
 }
 
-/** Holds the drawing's final size while it's drawn and checked, so nothing moves when it lands. */
 function FigureFrame({ figure, labelId }: { figure: TutorFigureView; labelId: string }) {
   const t = useExtracted();
 
@@ -98,7 +98,16 @@ function FigureFrame({ figure, labelId }: { figure: TutorFigureView; labelId: st
     );
   }
 
-  return <ActivityExplore content={figure.content} labelId={labelId} />;
+  return (
+    <div className="grid grid-cols-1 *:col-start-1 *:row-start-1">
+      {figure.content.template === "formulaModel" && (
+        <FormulaModelSpace fields={figure.content.fields} hasData={Boolean(figure.content.data)} />
+      )}
+      <Suspense fallback={<ActivityCanvasSkeleton />}>
+        <ActivityExplore content={figure.content} labelId={labelId} />
+      </Suspense>
+    </div>
+  );
 }
 
 /** A drawing the answer carries on its own, with no change to apply. */
@@ -118,40 +127,6 @@ export function TutorFigure({ figure }: { figure: TutorFigureView }) {
       <FigureFrame figure={figure} labelId={labelId} />
     </figure>
   );
-}
-
-function useDecision({
-  cardRef,
-  change,
-  question,
-}: {
-  cardRef: React.RefObject<HTMLElement | null>;
-  change: TeachingChangeView;
-  question: LessonQuestionResource;
-}) {
-  const { decideTeachingChange } = useLessonQuestionController();
-  const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<"failed" | "refused" | null>(null);
-
-  const decide = (status: "applied" | "undone") => {
-    setError(null);
-
-    startTransition(async () => {
-      const { data: result } = await safeAsync(() =>
-        decideTeachingChange({
-          change,
-          questionId: question.id,
-          quote: question.planChange?.quote ?? null,
-          status,
-        }),
-      );
-
-      setError(result === "saved" ? null : (result ?? "failed"));
-      cardRef.current?.focus();
-    });
-  };
-
-  return { decide, error, isPending };
 }
 
 function useStatusLine(status: TeachingChangeView["status"]): string | null {
@@ -179,10 +154,9 @@ export function TutorTeachingCard({
   const cardRef = useRef<HTMLElement>(null);
   const t = useExtracted();
   const formName = useFormName();
-  const variant = useTutorActionVariant("default");
   const applyLabel = useApplyLabel(change.reach);
+  const undoLabel = t("Undo");
   const statusLine = useStatusLine(change.status);
-  const { decide, error, isPending } = useDecision({ cardRef, change, question });
   const [lead] = change.forms;
   const { figure } = question;
 
@@ -205,37 +179,27 @@ export function TutorTeachingCard({
 
       {plan}
 
-      {change.status !== "applied" && change.canApply && (
-        <Button
-          className="w-full"
-          disabled={isPending}
-          focusableWhenDisabled
-          onClick={() => decide("applied")}
-          variant={variant}
-        >
-          {applyLabel}
-        </Button>
-      )}
-
-      {error === "refused" && <UndoRefusedNote />}
-
-      {change.status === "applied" && error !== "refused" && (
-        <div className="self-start">
-          <Button
-            busy={isPending}
-            icon={<Undo2Icon aria-hidden="true" />}
-            onClick={() => decide("undone")}
-            size="sm"
-            variant="outline"
-          >
-            {t("Undo")}
-          </Button>
-        </div>
-      )}
+      <Suspense
+        fallback={
+          change.status === "applied" ? (
+            <ButtonSkeleton className="self-start" size="sm" variant="outline">
+              {undoLabel}
+            </ButtonSkeleton>
+          ) : (
+            change.canApply && <ButtonSkeleton className="w-full">{applyLabel}</ButtonSkeleton>
+          )
+        }
+      >
+        <TeachingDecision
+          applyLabel={applyLabel}
+          cardRef={cardRef}
+          change={change}
+          question={question}
+          undoLabel={undoLabel}
+        />
+      </Suspense>
 
       <StatusRegion className="text-muted-foreground text-sm">{statusLine}</StatusRegion>
-
-      {error === "failed" && <ChangeSaveError />}
 
       {figure && change.reach.includes("screen") && (
         <div className={DOCKED_BLEED_CLASS}>
