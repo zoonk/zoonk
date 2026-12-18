@@ -50,7 +50,7 @@ struct GoalSetupContent: View {
       switch resource.state {
       case .loaded(let view) where isRead:
         GoalSteps(
-          view: view, store: onboarding, tailor: tailor, onTailor: { tailor = true },
+          view: view, store: onboarding, tailor: tailor,
           onStartOver: onStartOver, onBackToCard: backToCard?(view)
         ) { goalID = $0 }
         .id("\(view.goal.id)|\(tailor)")
@@ -175,8 +175,6 @@ private struct GoalSteps: View {
   let view: GoalOnboarding
   /// The learner chose to tailor the plan: every question, with its dashes.
   let tailor: Bool
-  /// Opens every question still left, from the plan's reveal.
-  let onTailor: () -> Void
   let onStartOver: (() -> Void)?
   let onBackToCard: (() -> Void)?
   /// "Pass an exam" moved a language goal to an exam goal: the steps go on at the new goal.
@@ -186,7 +184,6 @@ private struct GoalSteps: View {
   private let planFacts: [PlanFact]
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
-  @Environment(SampleLessonsStore.self) private var sampleLessons
   @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
   @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
   @State private var flow: GoalSetupFlow
@@ -202,29 +199,21 @@ private struct GoalSteps: View {
   @State private var reportsSaveProblem = false
   /// An open test's bar: its answers are final, so the bar keeps only ✕, as main's test task does.
   @State private var testTop: TestTop?
-  /// The question the learner started answering while lesson 1 was ready: its own bar comes back,
-  /// and Start waits on the strip. A pick made before lesson 1 was ready doesn't count.
-  @State private var answeredWhileReady: Components.Schemas.PathOnboardingStep?
-  @State private var showsLessons = false
-  @State private var showsSteps = false
-  /// When "Start lesson 1" came in by itself, so a press made before it showed starts nothing.
-  @State private var readyArrivedAt: ContinuousClock.Instant?
-  /// Lesson 1 was ready as setup opened: a learner who passed it to tailor the plan has chosen.
-  private let openedReady: Bool
+  /// The learner chose Personalize on the overview this visit, so its questions follow.
+  @State private var personalizes = false
+  /// The overview's press on its way: Personalize, or lesson 1 first.
+  @State private var overviewPress: OverviewPress?
 
   init(
     view: GoalOnboarding,
     store: OnboardingStore,
     tailor: Bool,
-    onTailor: @escaping () -> Void,
     onStartOver: (() -> Void)?,
     onBackToCard: (() -> Void)?,
     onGoalMoved: @escaping (String) -> Void
   ) {
     self.view = view
     self.tailor = tailor
-    self.onTailor = onTailor
-    openedReady = view.firstLesson?.value1.status == .ready
     self.onStartOver = onStartOver
     self.onBackToCard = onBackToCard
     self.onGoalMoved = onGoalMoved
@@ -250,6 +239,11 @@ private struct GoalSteps: View {
 
   private var canGoBack: Bool {
     hasPreviousQuestion || onBackToCard != nil
+  }
+
+  /// The buddy and what the goal can't be planned without: Back only, no menu, no Skip.
+  private var isRequiredScreen: Bool {
+    !showsOverview && (step == .buddy || view.required.contains(step))
   }
 
   private var hasPreviousQuestion: Bool {
@@ -354,53 +348,57 @@ private struct GoalSteps: View {
       readGenerationID: view.generationId, generationID: run.id)
   }
 
-  /// Main's `isQuestion`: a screen that asks something, which the wait's strip sits over.
-  private var isQuestion: Bool {
-    (stepScreens.contains(step) && step != .placement) || step.profileQuestion != nil
+  /// Main's: the overview comes after what's required and before the questions it offers, until
+  /// the learner chooses Personalize or lesson 1.
+  private var showsOverview: Bool {
+    !tailor && !personalizes && step != .buddy && step != .plan && !view.required.contains(step)
+      && view.guide.state(.personalize) == .current
+      && flow.answers.history.allSatisfy { $0 == .buddy || view.required.contains($0) }
   }
 
-  /// Main's `useQuestionWait`: lesson 1 behind the questions. A learner who passed a ready lesson 1
-  /// to tailor the plan has chosen already, so their questions don't offer it again.
-  private func questionWait(_ wait: SetupWait) -> SetupWait? {
-    switch wait {
-    case .stopped: wait
-    case .lesson, .lessonReady: tailor && openedReady ? nil : wait
-    case .plan, .planReady: nil
+  /// The four dashes over a Personalize question: how far its questions are.
+  private var personalizeShare: Double? {
+    guard step != .buddy, step != .plan, !view.required.contains(step), let progress else {
+      return nil
     }
+
+    return Double(progress.step - 1) / Double(max(progress.total - 1, 1))
   }
 
-  private func startLesson(_ lesson: GenerationWait.FirstLesson) {
-    if let readyArrivedAt, flow.ignoresArrivedPress(arrivedAt: readyArrivedAt) {
-      return
-    }
+  /// Lesson 1 first: the questions wait, and setup goes on to lesson 1, or plays it when it's
+  /// written.
+  private func pressOverview(_ press: OverviewPress) {
+    overviewPress = press
 
-    router.open(.lesson(lessonId: lesson.id, goalId: view.goal.id))
+    switch press {
+    case .personalize:
+      personalizes = true
+    case .lesson:
+      answer(["question": "questionsLater"], for: step)
+
+      if view.guide.lesson.state == .ready, let lesson = view.firstLesson?.value1 {
+        router.open(.lesson(lessonId: lesson.id, goalId: view.goal.id))
+      }
+    }
   }
 
   private func steps(_ run: FollowedRun) -> some View {
     // The screen's own step: a press that lands after it was replaced answers nothing.
     let shown = step
     let firstLesson = firstLesson(run)
-    let setupWait = SetupWait(
-      firstLesson: firstLesson, plan: SetupWait.PlanReadiness(view), stop: run.failure,
-      tailor: false)
-    let wait = isQuestion ? questionWait(setupWait) : nil
-    // As on main, tailoring keeps the question's own bar: the strip plays lesson 1.
-    let readyLesson: GenerationWait.FirstLesson? =
-      if case .lessonReady(let lesson)? = wait, !tailor, answeredWhileReady != shown {
-        lesson
-      } else {
-        nil
-      }
-    let lessons = sampleLessons.shown(goalID: view.goal.id)
 
     return Group {
       if flow.answers.waitsForAnswers {
         GateWait(note: note)
+      } else if showsOverview {
+        GoalOverview(
+          name: view.goal.displayName, kind: GoalOverview.Kind(view.goal.kind.rawValue),
+          guide: view.guide, busy: flow.answers.isWaiting ? overviewPress : nil,
+          isDisabled: flow.answers.isWaiting, onPress: pressOverview)
       } else {
         StepScreen(
           step: step, view: view, run: run, firstLesson: firstLesson, tailor: tailor,
-          onTailor: onTailor, note: note,
+          isRequired: view.required.contains(step), note: note,
           given: flow.answers.givenHere, isWaiting: flow.answers.isWaiting, profile: profile,
           onAnswer: { answer($0, for: shown) },
           onPlacementDone: { try await finishPlacement($0, for: shown) },
@@ -415,29 +413,8 @@ private struct GoalSteps: View {
     }
     .disabled(flow.leavingFrom != nil || startingOver.isRunning)
     .environment(flow)
-    .environment(
-      \.setupStrip,
-      wait.map { wait in
-        AnyView(
-          QuestionWaitStrip(
-            wait: wait, goalKind: view.goal.kind, run: run, offersLessons: !lessons.isEmpty,
-            onTry: { showsLessons = true }, startLesson: startLesson
-          )
-          .environment(\.showWaitSteps, WaitSteps { showsSteps = true }))
-      }
-    )
-    .environment(
-      \.setupLessonStart,
-      readyLesson.map { lesson in SetupLessonStart(start: { startLesson(lesson) }) }
-    )
-    .environment(
-      \.touchesAnswer,
-      AnswerTouches {
-        if case .lessonReady? = wait {
-          answeredWhileReady = shown
-        }
-      }
-    )
+    .environment(\.barStacksSecondary, true)
+    .environment(\.stepHeaderShowsSubject, false)
     .environment(\.onboardingAside, .planSoFar(planFacts))
     .environment(
       \.previousSetupAnswer,
@@ -453,28 +430,7 @@ private struct GoalSteps: View {
         pressed: { [flow] in flow.pressedBar() })
     )
     .background(TouchDownRecorder { [flow] beganAt in flow.touched(at: beganAt, receivedAt: .now) })
-    .id(step)
-    .navigationDestination(isPresented: $showsLessons) {
-      SetupLessonsPage(
-        wait: wait ?? setupWait, goalKind: view.goal.kind, run: run, subject: view.goal.displayName,
-        goalID: view.goal.id, startLesson: startLesson
-      )
-      // As on main, the lessons are a view of the same setup page: its "⋯" stays.
-      .taskOptions(isShown: flow.leavingFrom != .finishLater, label: moreLabel) {
-        moreActions
-      }
-      .modifier(StartOverConfirmation(isPresented: $confirmingStartOver, confirm: confirmStartOver))
-    }
-    .sheet(isPresented: $showsSteps) {
-      DetailsSheet(title: Text(SetupStrip<EmptyView>.building)) {
-        Section {
-          GenerationTimeline(
-            wait: run.wait, failure: run.failure, isActing: run.isRestarting, act: run.retry)
-        }
-        .listRowSeparator(.hidden)
-      }
-      .zoonkSheet()
-    }
+    .id(showsOverview ? nil : step)
     // Once lesson 1 was started, setup is only the plan: "See plan" never shows the question the
     // learner left for the lesson.
     .onChange(of: !tailor && view.steps == [.plan], initial: true) { _, onlyPlan in
@@ -482,10 +438,6 @@ private struct GoalSteps: View {
         flow.open(.plan)
       }
     }
-    .onChange(of: readyLesson != nil) { _, isReady in
-      readyArrivedAt = isReady && !openedReady ? .now : nil
-    }
-    .loadsSampleLessons(goalID: view.goal.id)
     .navigationBarBackButtonHidden()
     // The dashes or a test's progress take the title's place; without either, no title shows.
     .onPreferenceChange(TestTopKey.self) { testTop = $0 }
@@ -498,10 +450,14 @@ private struct GoalSteps: View {
     // The dashes or a test question's title take the title's place; without either, none shows.
     .toolbar(
       removing: testTop == nil
-        ? (progress == nil || !tailor ? .title : nil)
+        ? (personalizeShare == nil || showsOverview ? .title : nil)
         : testTop?.question == nil ? .title : nil
     )
-    .taskOptions(isShown: testTop == nil && flow.leavingFrom != .finishLater, label: moreLabel) {
+    // A required question has Back only; the ⋯ menu sits over the questions that are optional.
+    .taskOptions(
+      isShown: testTop == nil && flow.leavingFrom != .finishLater && !isRequiredScreen,
+      label: moreLabel
+    ) {
       moreActions
     }
     .taskAction(isShown: flow.leavingFrom == .finishLater) {
@@ -524,9 +480,9 @@ private struct GoalSteps: View {
         }
       }
 
-      if tailor, testTop == nil, let progress {
+      if testTop == nil, !showsOverview, let personalizeShare {
         ToolbarItem(placement: .principal) {
-          StepDots(current: progress.step - 1, total: progress.total)
+          MissionDashes(share: personalizeShare)
         }
       }
 
@@ -539,11 +495,7 @@ private struct GoalSteps: View {
       }
     }
     // Asked from the page on screen: the lessons page covers this one while it's open.
-    .modifier(
-      StartOverConfirmation(
-        isPresented: showsLessons ? .constant(false) : $confirmingStartOver,
-        confirm: confirmStartOver)
-    )
+    .modifier(StartOverConfirmation(isPresented: $confirmingStartOver, confirm: confirmStartOver))
     .onDisappear {
       startingOver.leave()
       flow.cancelLeaving()
@@ -770,7 +722,8 @@ private struct StepScreen: View {
   let run: FollowedRun
   let firstLesson: GenerationWait.FirstLesson?
   let tailor: Bool
-  let onTailor: () -> Void
+  /// The goal can't be planned without it: no Skip, and the buddy says why.
+  let isRequired: Bool
   let note: SetupNote?
   let given: OnboardingAnswer?
   /// An answer that decides what follows is saving: its button spins until it's saved.
@@ -820,14 +773,15 @@ private struct StepScreen: View {
       }
       .questionShown(step, of: view)
     case .plan:
-      PlanStep(
-        view: view, run: run, firstLesson: firstLesson, tailor: tailor,
-        onTailor: tailor ? nil : onTailor)
+      PlanStep(view: view, run: run, firstLesson: firstLesson, tailor: tailor)
     default:
-      QuestionStep(given: given, step: step, view: view, subject: subject, onAnswer: onAnswer)
-        .onboardingColumn()
-        .questionShown(step, of: view)
-        .sendsAnswer(isSaving: isWaiting, note: note)
+      QuestionStep(
+        given: given, step: step, view: view, subject: subject, isRequired: isRequired,
+        onAnswer: onAnswer
+      )
+      .onboardingColumn()
+      .questionShown(step, of: view)
+      .sendsAnswer(isSaving: isWaiting, note: note)
     }
   }
 

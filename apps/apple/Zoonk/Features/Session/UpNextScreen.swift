@@ -612,7 +612,7 @@ private struct StopSteps {
 }
 
 /// Main's next stop while its lesson is written: what's next, and, only while the goal's lesson 1 is
-/// written, the lessons to try under it.
+/// written, "Play a lesson now" in the bar.
 private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
   let dots: StepDots?
   let kind: GenerationWait.Kind
@@ -627,7 +627,6 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
   @ViewBuilder let actions: () -> Actions
 
   @Environment(OnboardingStore.self) private var onboarding
-  @Environment(SampleLessonsStore.self) private var sampleLessons
 
   var body: some View {
     // One column as main's and as in portrait; a foldable's hinge still gives each part a page.
@@ -638,30 +637,21 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
     } secondary: {
       ZoonkList {
         upNext()
-        lessons
       }
       .bottomBar(note: note) { bar }
     } single: {
       ZoonkList {
         soFar(false)
         upNext()
-        lessons
       }
       .bottomBar(note: note) { bar }
     }
     .taskProgressBar(dots)
-    .loads(tryLessonsReads, refreshable: false)
+    .loads(firstLessonSetup.map { [$0] } ?? [], refreshable: false)
     .measuresWait(surface: "nextStop", contentKind: "lesson", isActive: isWaiting, goalID: goalID)
   }
 
-  @ViewBuilder private var lessons: some View {
-    if let goalID, offersLessons {
-      SampleLessonsSection(tried: .wait(goalId: goalID))
-    }
-  }
-
-  /// Main's `listFirstLessonSampleLessons`: only the goal's lesson 1 offers lessons to try while
-  /// it's written, never a later one.
+  /// Only the goal's lesson 1 offers the ready lessons while it's written, never a later one.
   private var firstLessonSetup: Resource<GoalOnboarding>? {
     guard isWaiting, !isWritten, let goalID, lessonID != nil else {
       return nil
@@ -674,14 +664,6 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
     firstLessonSetup?.value?.firstLesson?.value1.id == lessonID
   }
 
-  private var tryLessonsReads: [any CachedResource] {
-    guard let setup = firstLessonSetup else {
-      return []
-    }
-
-    return offersLessons ? [setup, sampleLessons.lessons(goalID: goalID)] : [setup]
-  }
-
   @ViewBuilder private var bar: some View {
     if let held {
       Button(action: held.moveOn) {
@@ -692,6 +674,10 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
       .keyboardShortcut(.defaultAction)
     } else {
       actions()
+
+      if let goalID, offersLessons {
+        PlayLessonNowButton(goalID: goalID)
+      }
     }
   }
 }

@@ -132,7 +132,7 @@ private struct LessonPlayerContent: View {
   @Environment(GoalContentStore.self) private var goalContent
   @Environment(SavedLessonsStore.self) private var savedLessons: SavedLessonsStore?
   @Environment(OnboardingStore.self) private var onboarding
-  @Environment(SampleLessonsStore.self) private var sampleLessons
+  @Environment(ReadyLessonsStore.self) private var readyLessons
   @State private var store: LessonPlayerStore
   let ending: LessonEndSlot?
   /// True where a host plays the lesson its own way, as an explanation: it saves no lesson and
@@ -265,7 +265,11 @@ private struct LessonPlayerContent: View {
       store.holdsWritten = holds
     }
     .loads(activeSetup.map { [$0] } ?? [], refreshable: false)
-    .loadsSampleLessons(goalID: activeSetup?.value?.goal.id)
+    .loads(
+      activeSetup?.value.map { [readyLessons.lessons(ReadyLessonsQuery(goalID: $0.goal.id))] }
+        ?? [],
+      refreshable: false
+    )
     .onChange(of: learnerSummary?.summary.value?.activeGoalID, initial: true) { _, goalID in
       store.goalID = goalID
 
@@ -341,7 +345,8 @@ private struct LessonPlayerContent: View {
     guard let setup = activeSetup?.value, setup.firstLesson?.value1.id == store.lessonId else {
       return false
     }
-    return !sampleLessons.shown(goalID: setup.goal.id).isEmpty
+    return readyLessons.lessons(ReadyLessonsQuery(goalID: setup.goal.id)).value?.lessons.isEmpty
+      == false
   }
 
   @ViewBuilder
@@ -349,7 +354,7 @@ private struct LessonPlayerContent: View {
     if store.holdsWritten, case .waiting(let outline, let writing) = store.screen,
       writing != .notStarted
     {
-      WaitHold(isReady: writing == .written, announcement: QuestionWaitStrip.lessonReady) { stage in
+      WaitHold(isReady: writing == .written, announcement: .lessonOneReady) { stage in
         switch stage {
         case .waiting(let holding):
           FirstLessonWaitView(

@@ -8,8 +8,6 @@ struct PlanStep: View {
   var run: FollowedRun?
   var firstLesson: GenerationWait.FirstLesson?
   var tailor = false
-  /// Opens every question still left: the learner wants to tailor the plan before Start.
-  var onTailor: (() -> Void)?
 
   @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var plans
@@ -31,7 +29,7 @@ struct PlanStep: View {
 
     Group {
       if let read, shows == .plan {
-        PlanReveal(view: view, plan: read, onTailor: view.canTailor ? onTailor : nil)
+        PlanReveal(view: view, plan: read)
       } else if read == nil, case .failed = plan.state {
         GoalLoadFailure { await plan.refresh() }
       } else if read == nil || shows == nil {
@@ -113,7 +111,7 @@ private struct PlanWaitView: View {
 
     WaitScreen(
       subject: view.goal.displayName, tried: .wait(goalId: view.goal.id),
-      showsLessons: !Self.isLessonReady(opened), stepsTitle: title, ready: ready
+      stepsTitle: title, ready: ready
     ) {
       SetupStrip(
         wait: wait, goalKind: view.goal.kind, run: run, arrives: arrives,
@@ -195,7 +193,7 @@ private struct PlanWaitView: View {
           "Getting lesson 1 ready", tableName: "Onboarding",
           comment: "The strip over a wait while the learner's first lesson is prepared")
     case .lessonReady:
-      Text(QuestionWaitStrip.lessonReady)
+      Text(.lessonOneReady)
     case .plan:
       wait.isReadingNotice ? noticeTitle : Text(SetupStrip<EmptyView>.building)
     case .planReady:
@@ -251,10 +249,6 @@ private struct PlanWaitView: View {
     }
   }
 
-  private static func isLessonReady(_ wait: SetupWait) -> Bool {
-    if case .lessonReady = wait { true } else { false }
-  }
-
   private static func sameKind(_ a: SetupWait, _ b: SetupWait) -> Bool {
     switch (a, b) {
     case (.lesson, .lesson), (.lessonReady, .lessonReady), (.plan, .plan),
@@ -264,7 +258,7 @@ private struct PlanWaitView: View {
     }
   }
 
-  static var lessonReady: LocalizedStringResource { QuestionWaitStrip.lessonReady }
+  static var lessonReady: LocalizedStringResource { .lessonOneReady }
 }
 
 extension LocalizedStringResource {
@@ -281,8 +275,6 @@ extension LocalizedStringResource {
 private struct PlanReveal: View {
   let view: GoalOnboarding
   let plan: GoalPlan
-  /// While questions are left: they sit behind "Tailor my plan" beside Start, until Start.
-  var onTailor: (() -> Void)?
 
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
@@ -350,15 +342,6 @@ private struct PlanReveal: View {
         }
       }
       .bottomBar(note: barNote) {
-        if let onTailor, !start.isRunning {
-          Button(action: onTailor) {
-            Text(
-              "Tailor my plan", tableName: "Onboarding",
-              comment: "Beside the plan's Start: opens the setup questions still left")
-          }
-          .buttonStyle(.outline)
-        }
-
         action(isReading: isReading, first: first)
       }
     }

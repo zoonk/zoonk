@@ -242,7 +242,6 @@ private struct GoalStartFlow: View {
               onSubmit: submit)
           }
         }
-        .loadsSampleLessons()
         .bottomBar {
           if limitGate != nil {
             GoalLimitActions(limit: .activeGoals)
@@ -401,19 +400,14 @@ private struct GoalStartFlow: View {
     }
   }
 
-  /// The goal made from the choice opens its setup: lesson 1's wait or tailoring, and over it the
-  /// lesson the press asked for.
+  /// The goal made from the overview opens its setup, and over it lesson 1 when the press asked
+  /// for it written.
   private func open(_ goalID: String, _ opens: GoalOpens) {
-    tailors = opens == .tailor
+    tailors = opens == .setup(tailor: true)
     self.goalID = goalID
 
-    switch opens {
-    case .lesson(let lessonID):
+    if case .lesson(let lessonID) = opens {
       router.open(.lesson(lessonId: lessonID, goalId: goalID))
-    case .sample(let lessonID):
-      router.open(.lesson(lessonId: lessonID, tried: .wait(goalId: goalID)))
-    case .wait, .tailor:
-      break
     }
   }
 
@@ -593,7 +587,7 @@ struct DraftView: View {
     ) {
       _, goalID in
       if let goalID {
-        onGoal(goalID, .wait)
+        onGoal(goalID, .setup(tailor: false))
       }
     }
     .onDisappear { creation.leave(card) }

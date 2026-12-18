@@ -11,13 +11,8 @@ struct ToggleChip<Label: View>: View {
   let action: () -> Void
   @ViewBuilder let label: Label
 
-  @Environment(\.touchesAnswer) private var touchesAnswer
-
   var body: some View {
-    Button {
-      touchesAnswer?()
-      action()
-    } label: {
+    Button(action: action) {
       label
     }
     .buttonStyle(ToggleChipStyle(isOn: isOn, words: words))

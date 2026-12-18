@@ -8,12 +8,19 @@ struct QuestionStep: View {
   let step: Components.Schemas.PathOnboardingStep
   let view: GoalOnboarding
   let subject: String
+  /// The goal can't be planned without it: no Skip, and the buddy says why.
+  var isRequired = false
   let onAnswer: ([String: Any]) -> Void
 
   @Environment(LearnerSummaryStore.self) private var learner
 
-  @ViewBuilder
   var body: some View {
+    question
+      .environment(\.isRequiredStep, isRequired)
+  }
+
+  @ViewBuilder
+  private var question: some View {
     let saved = SavedAnswers(view.goal.details)
 
     switch step {
@@ -258,6 +265,10 @@ extension QuestionForm where Buttons == EmptyView {
 
 extension EnvironmentValues {
   @Entry var isSavingAnswer = false
+  /// A setup step the goal can't be planned without: its bar has no Skip.
+  @Entry var isRequiredStep = false
+  /// Setup's steps name the goal in their dashes and overview, so their titles carry no chip.
+  @Entry var stepHeaderShowsSubject = true
   @Entry fileprivate var answerNote: BarNote?
   @Entry var setupBarTouches: SetupBarTouches?
 }
@@ -332,26 +343,21 @@ struct StepHeader: View {
   var linesUpWithSteps = true
   /// The buddy over the title, where the step is a moment of its own, such as a stopped wait.
   var buddy: BuddyExpression?
+  /// The buddy's one sentence under the title, its face beside it: why a required answer is
+  /// needed, or what an optional one changes.
+  var says: Text?
 
   @Environment(\.onboardingAside) private var aside
-  @Environment(\.setupStrip) private var strip
+  @Environment(\.stepHeaderShowsSubject) private var showsSubject
 
   /// Setup's steps put their titles at one height, chip or not; the same screens elsewhere, such
   /// as About you in Settings, are pages, with nothing over their titles.
   private var keepsChipRoom: Bool {
-    guard linesUpWithSteps else { return false }
+    guard linesUpWithSteps, showsSubject else { return false }
     if case .planSoFar = aside { return true } else { return false }
   }
 
   var body: some View {
-    // What setup waits for sits over the question, one tap from a lesson to play meanwhile.
-    if let strip {
-      Section {
-        strip
-      }
-      .listRowSeparator(.hidden)
-    }
-
     Section {
       VStack(alignment: .leading, spacing: 0) {
         if let buddy {
@@ -360,11 +366,15 @@ struct StepHeader: View {
 
         PageHeader(
           title,
-          chip: subject.map { Chip(Text(verbatim: $0)) },
+          chip: showsSubject ? subject.map { Chip(Text(verbatim: $0)) } : nil,
           position: position,
           keepsChipRoom: keepsChipRoom,
           supporting: description
         )
+
+        if let says {
+          BuddySays(words: says)
+        }
 
         below
       }
@@ -387,31 +397,14 @@ struct StepButtons: View {
 
   @Environment(\.isSavingAnswer) private var isSaving
   @Environment(\.setupBarTouches) private var touches
-  @Environment(\.setupLessonStart) private var lessonStart
+  @Environment(\.isRequiredStep) private var isRequired
   @State private var sender = StepSender()
 
-  var body: some View {
-    if let lessonStart {
-      startButtons(lessonStart)
-    } else {
-      answerButtons
-    }
-  }
-
-  /// Main's `QuestionWaitActions`: lesson 1 is ready over a question nobody touched.
-  private func startButtons(_ lessonStart: SetupLessonStart) -> some View {
-    Button(action: lessonStart.start) {
-      Text("Start lesson 1", tableName: "Onboarding")
-    }
-    .buttonStyle(.mainAction)
-    .keyboardShortcut(.defaultAction)
-  }
-
-  @ViewBuilder private var answerButtons: some View {
+  @ViewBuilder var body: some View {
     let proceeds = sender.sent(.proceed, isSaving: isSaving)
     let skips = sender.sent(.skip, isSaving: isSaving)
 
-    if let onSkip {
+    if let onSkip, !isRequired {
       BusyButton(isBusy: skips, icon: skipIcon) {
         press(.skip, onSkip)
       } label: {
@@ -419,7 +412,7 @@ struct StepButtons: View {
           ?? Text(
             "Skip", tableName: "Onboarding", comment: "Skips an optional onboarding question")
       }
-      .buttonStyle(skipLabel == nil ? .ghost : .outline)
+      .buttonStyle(.ghost)
       .disabled((!canSkip || isSaving) && !skips)
     }
 
@@ -504,10 +497,14 @@ private struct CountryQuestion: View {
           : Text(
             "Which country should your lessons be about?", tableName: "Onboarding",
             comment: "Onboarding question for a goal whose content changes from country to country"),
-        description: isExam
-          ? nil
+        says: isExam
+          ? Text(
+            "Each country has its own exam, so I need yours to build your plan.",
+            tableName: "Onboarding",
+            comment: "The buddy, under the required question of which country's exam it is")
           : Text(
-            "We use it for examples, money and units in your lessons.", tableName: "Onboarding"))
+            "I’ll use it for examples, money and units in your lessons.", tableName: "Onboarding",
+            comment: "The buddy, under the question of which country the lessons are about"))
 
       Section {
         ForEach(choices) { choice in
@@ -607,7 +604,9 @@ private struct PurposeQuestion: View {
         title: Text(
           "What do you want from it?", tableName: "Onboarding",
           comment: "Onboarding question: what the learner hopes to get from learning it"),
-        description: nil)
+        says: Text(
+          "This tells me what your lessons should help you do.", tableName: "Onboarding",
+          comment: "The buddy, under the question of what the learner wants from a goal"))
 
       ChoiceRows(
         choices: [
@@ -703,7 +702,9 @@ private struct ReasonQuestion: View {
         title: Text(
           "Why are you learning it?", tableName: "Onboarding",
           comment: "Onboarding question for a language goal"),
-        description: nil)
+        says: Text(
+          "This tells me which situations to practice with you.", tableName: "Onboarding",
+          comment: "The buddy, under the question of why the learner learns a language"))
 
       Section {
         ForEach(reasons, id: \.reason) { reason in
@@ -832,7 +833,9 @@ private struct RoleQuestion: View {
             "Change careers", tableName: "Onboarding", comment: "Purpose choice")
           : Text(
             "What do you do at work?", tableName: "Onboarding", comment: "Onboarding question"),
-        description: nil)
+        says: Text(
+          "I’ll use examples from your work.", tableName: "Onboarding",
+          comment: "The buddy, under the question of the learner's work"))
 
       Section {
         if isCareerChange {
@@ -945,7 +948,11 @@ private struct TextQuestion: View {
 
   var body: some View {
     QuestionForm {
-      StepHeader(subject: subject, title: title, description: nil)
+      StepHeader(
+        subject: subject, title: title,
+        says: Text(
+          "This tells me what your plan should aim for.", tableName: "Onboarding",
+          comment: "The buddy, under the question of the learner's target, such as a score"))
 
       Section {
         LabeledField(label: label, prompt: prompt, text: $text, limit: onboardingAnswerLimit)
@@ -1010,6 +1017,8 @@ private struct TextQuestion: View {
 /// Main's `DateStep`: asked only for an exam. Its calendar's day to confirm, or the learner's own;
 /// not knowing it yet is the other answer, and Continue without one goes on as that does.
 private struct DateQuestion: View {
+  @Environment(\.isRequiredStep) private var isRequired
+
   let subject: String
   /// An exam the learner books their own day for: not having booked it yet is the other answer.
   let booked: Bool
@@ -1020,7 +1029,6 @@ private struct DateQuestion: View {
   let today: String
   let onAnswer: ([String: Any]) -> Void
 
-  @Environment(\.touchesAnswer) private var touchesAnswer
   @State private var picksOtherDate = false
   @State private var date: Date?
   @State private var pickedSitting: String?
@@ -1061,7 +1069,16 @@ private struct DateQuestion: View {
       examDate(examDays, first: first, firstDay: firstDay)
     } else {
       QuestionForm {
-        StepHeader(subject: subject, title: Text("When is your exam?", tableName: "Onboarding"))
+        StepHeader(
+          subject: subject, title: Text("When is your exam?", tableName: "Onboarding"),
+          says: isRequired
+            ? Text(
+              "Your exam date has passed, so I need a new one to plan your time.",
+              tableName: "Onboarding",
+              comment: "The buddy, under the exam date question when the date saved has passed")
+            : Text(
+              "This tells me how to pace your plan.", tableName: "Onboarding",
+              comment: "The buddy, under the question of when the learner's exam is"))
 
         Section {
           if let date {
@@ -1069,7 +1086,6 @@ private struct DateQuestion: View {
               selection: Binding {
                 date
               } set: {
-                touchesAnswer?()
                 self.date = $0
               }, in: GoalDate.range(today: today),
               displayedComponents: .date
@@ -1374,17 +1390,37 @@ private struct ExamChoiceQuestion: View {
         choices.map { ($0.group, $0.subjects) }, uniquingKeysWith: { first, _ in first }))
   }
 
+  @Environment(\.isRequiredStep) private var isRequired
+
+  /// One choice to make is the screen's own question, its title.
+  private var lone: Components.Schemas.ExamChoice? {
+    choices.count == 1 ? choices.first : nil
+  }
+
   var body: some View {
     QuestionForm {
       StepHeader(
         subject: subject,
-        title: Text(
-          "Subjects", tableName: "Onboarding", comment: "Exam subjects to choose or review")
+        title: lone.map {
+          Text.examChoiceQuestion(group: $0.group, take: $0.take, unavailable: $0.unavailable)
+        }
+          ?? Text(
+            "Subjects", tableName: "Onboarding", comment: "Exam subjects to choose or review"),
+        says: isRequired
+          ? Text(
+            "Each option is a different exam, so I need yours to build your plan.",
+            tableName: "Onboarding",
+            comment: "The buddy, under an exam's required choice, such as which subject test")
+          : Text(
+            "This tells me which parts of the exam to put in your plan.", tableName: "Onboarding",
+            comment: "The buddy, under an exam's optional choices, such as a language section")
       )
 
       ForEach(choices, id: \.group) { choice in
-        let question = Text.examChoiceQuestion(
-          group: choice.group, take: choice.take, unavailable: choice.unavailable)
+        let question =
+          lone == nil
+          ? Text.examChoiceQuestion(
+            group: choice.group, take: choice.take, unavailable: choice.unavailable) : nil
         let options = choice.options.map {
           GoalPlan.ExamChoice.Option(
             fixedPick: $0.fixedPick, name: $0.name, shortName: $0.shortName)
@@ -1403,7 +1439,9 @@ private struct ExamChoiceQuestion: View {
                 get: { picks[choice.group] ?? [] },
                 set: { picks[choice.group] = $0 }))
           } header: {
-            SectionTitle(question)
+            if let question {
+              SectionTitle(question)
+            }
           }
         } else {
           ChoiceRows(
@@ -1462,7 +1500,9 @@ private struct LevelQuestion: View {
         subject: subject,
         title: Text(
           "How much do you already know?", tableName: "Onboarding", comment: "Onboarding question"),
-        description: nil)
+        says: Text(
+          "This tells me where your lessons should start.", tableName: "Onboarding",
+          comment: "The buddy, under the question of how much the learner already knows"))
 
       ChoiceRows(
         choices: LevelChoices.all(testMinutes: testMinutes, locale: locale), picked: picked
@@ -1615,8 +1655,9 @@ private struct SubjectsLevelQuestion: View {
   }
 }
 
-/// The buddy is offered once, in the learner's first onboarding.
-private struct BuddyQuestion: View {
+/// The buddy is offered once, in the learner's first onboarding: Zu chosen, its name a field in its
+/// card, one Continue.
+struct BuddyQuestion: View {
   let onAnswer: ([String: Any]) -> Void
 
   @State var kind: BuddyKind = .zu
@@ -1627,8 +1668,8 @@ private struct BuddyQuestion: View {
       StepHeader(
         title: Text("Choose your buddy", tableName: "Onboarding", comment: "Onboarding step"),
         description: Text(
-          "Your buddy grows as you learn.", tableName: "Onboarding", comment: "Under the buddy step"
-        ))
+          "Your AI study buddy will guide you through your first lesson and plan.",
+          tableName: "Onboarding", comment: "Under the buddy step"))
 
       BuddyPickerSections(kind: $kind, name: $name)
         .onSubmit(submit)

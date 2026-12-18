@@ -5,9 +5,6 @@ import SwiftUI
 struct GoalStartEntry: View {
   enum Part {
     case whole
-    /// All but the lessons to try, which face it on a spread.
-    case form
-    case lessons
     /// The catalog's box: only the words and "Build my plan", since the courses below are its
     /// examples.
     case box
@@ -29,17 +26,10 @@ struct GoalStartEntry: View {
   @Environment(OnboardingStore.self) private var onboarding
 
   var body: some View {
-    if part == .lessons {
-      if composer?.items.isEmpty != false {
-        SampleLessonsSection(tried: .entry)
-          .disabled(composer?.isSending ?? false)
-      }
-    } else {
-      GoalEntrySections(
-        words: $goal.words, isSection: part != .box && keepsTitle, showsLessons: part == .whole,
-        notesFreeStart: notesFreeStart, composer: part != .box ? composer : nil, example: example,
-        onSubmit: send)
-    }
+    GoalEntrySections(
+      words: $goal.words, isSection: part != .box && keepsTitle, showsLessons: part == .whole,
+      notesFreeStart: notesFreeStart, composer: part != .box ? composer : nil, example: example,
+      onSubmit: send)
   }
 
   private func send(_ words: String) {
@@ -363,9 +353,11 @@ struct GoalEntrySections: View {
     }
 
     if showsLessons, composer?.items.isEmpty != false {
-      SampleLessonsSection(tried: .entry)
+      Section {
         // A goal waiting on its material goes as the box shows it.
-        .disabled(composer?.isSending ?? false)
+        TryLessonCard(isDisabled: composer?.isSending ?? false)
+      }
+      .listRowSeparator(.hidden)
     }
   }
 

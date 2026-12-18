@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The lessons to try sit under the hello, as main's do. "Build my plan" is the learner's own press,
+/// "Try a lesson" sits under the hello, as on the start page. "Build my plan" is the learner's own press,
 /// so goal setup opens already reading their words.
 struct BuddyGoalStart<Header: View>: View {
   @Environment(\.tutorPlaces) private var places
@@ -25,7 +25,7 @@ struct BuddyGoalStart<Header: View>: View {
         )
         .typeStyle(.message)
 
-        BuddyTryLessons()
+        TryLessonCard()
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .listRowEdges()
@@ -58,35 +58,5 @@ struct BuddyGoalStart<Header: View>: View {
 
   private func send(_ goal: String) {
     places.open(.sendGoal(goal))
-  }
-}
-
-/// Main's `SampleLessons` under the buddy's hello: "Try a lesson" and its rows.
-private struct BuddyTryLessons: View {
-  @Environment(SampleLessonsStore.self) private var store
-
-  var body: some View {
-    let lessons = store.shown(goalID: nil)
-
-    VStack(alignment: .leading, spacing: 8) {
-      if !lessons.isEmpty {
-        Text(TryLessonWords.title)
-          .typeStyle(.sectionTitle)
-          .accessibilityAddTraits(.isHeader)
-
-        VStack(spacing: 0) {
-          ForEach(Array(lessons.enumerated()), id: \.element.lesson.id) { index, lesson in
-            if index > 0 {
-              Divider()
-            }
-
-            SampleLessonRows(lessons: [lesson], tried: .entry)
-              .padding(.vertical, 10)
-          }
-        }
-      }
-    }
-    .padding(.top, 8)
-    .loadsSampleLessons()
   }
 }

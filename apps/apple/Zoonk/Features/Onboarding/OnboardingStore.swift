@@ -175,14 +175,18 @@ final class OnboardingStore {
   }
 
   /// In the draft's `timeZone`, which counted the learner's today for the card's dates.
+  /// `questionsLater`: the learner goes to lesson 1 before the questions that shape the plan.
   func createGoals(
     _ goals: [Components.Schemas.PathGoalDraftOutput],
     from draftID: String,
-    timeZone: String
+    timeZone: String,
+    questionsLater: Bool = false
   ) async throws -> CreatedGoals {
     try await create(
       from: draftID,
-      .init(goals: try goals.map { try PracticeJSON.recode($0) }, timeZone: timeZone))
+      .init(
+        goals: try goals.map { try PracticeJSON.recode($0) },
+        questionsLater: questionsLater ? true : nil, timeZone: timeZone))
   }
 
   /// `pausing` pauses that goal in the same write; a start the server refuses pauses nothing.
