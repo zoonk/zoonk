@@ -52,7 +52,7 @@ public enum ChallengeProgress: Hashable, Sendable {
   case deciding(
     node: ChallengeContent.Node, panels: [ChallengeContent.Panel], pick: ChallengeContent.Choice?)
   case result(choice: ChallengeContent.Choice, last: Bool)
-  case ended(ChallengeContent.Ending)
+  case ended(ending: ChallengeContent.Ending, panels: [ChallengeContent.Panel])
 
   init(content: ChallengeContent, picks: [String], screen: Int) {
     let count = screen / 2
@@ -64,7 +64,8 @@ public enum ChallengeProgress: Hashable, Sendable {
     if screen.isMultiple(of: 2), let choice = walk.choices.last {
       self = .result(choice: choice, last: walk.ending != nil)
     } else if let ending = walk.ending {
-      self = .ended(ending)
+      let panel = walk.choices.last { $0.timeJump?.panel != nil }?.timeJump?.panel
+      self = .ended(ending: ending, panels: panel.map { [$0] } ?? content.panels)
     } else if let node = walk.node {
       let panels =
         count == 0 ? content.panels : [walk.choices.last?.timeJump?.panel].compactMap { $0 }

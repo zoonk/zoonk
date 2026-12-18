@@ -872,6 +872,10 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(state.currentStep?.id, "challenge")
     XCTAssertEqual(state.phase, .feedback)
     XCTAssertEqual(state.challengeScreen, 5)
+    guard case .ended(_, let figures) = state.challengeProgress else {
+      return XCTFail("opens on the ending")
+    }
+    XCTAssertEqual(figures.flatMap(\.metrics).map(\.value), ["0"])
     state.continueLesson()
     state.goBack()
     XCTAssertEqual(state.currentResult, ending)
@@ -1649,7 +1653,8 @@ private let challenge = teaching(
      "team": [{"id": "qa", "role": "Tester", "ai": false, "expertise": "Tests"}],
      "panels": [], "startNodeId": "n1",
      "nodes": [{"id": "n1", "prompt": "What now?", "messages": [], "choices": [
-       {"id": "good", "text": "Ask", "next": "n2", "quality": "strong", "replies": [], "note": {"text": "Ready."}},
+       {"id": "good", "text": "Ask", "next": "n2", "quality": "strong", "replies": [], "note": {"text": "Ready."},
+        "timeJump": {"label": "A week later", "panel": {"metrics": [{"label": "Errors", "value": "0"}]}}},
        {"id": "bad", "text": "Guess", "next": "extra", "quality": "weak", "replies": [], "note": {"text": "Not ready."}}]},
        {"id": "extra", "prompt": "A bug.", "messages": [], "choices": [
        {"id": "fix", "text": "Fix", "next": "n2", "quality": "strong", "replies": [], "note": {"text": "Ready."}},

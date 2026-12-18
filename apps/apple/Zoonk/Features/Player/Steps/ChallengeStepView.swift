@@ -72,7 +72,10 @@ struct ChallengeStepView: View {
       ForEach(Array(choice.replies.enumerated()), id: \.offset) { _, reply in
         message(reply)
       }
-    case (.ended(let ending), .screen):
+    case (.ended(let ending, let figures), .screen):
+      ForEach(Array(figures.enumerated()), id: \.offset) { _, item in
+        panel(item)
+      }
       LessonTextBlocks(named(ending.outcome))
         .typeStyle(.lessonText)
     default: EmptyView()
