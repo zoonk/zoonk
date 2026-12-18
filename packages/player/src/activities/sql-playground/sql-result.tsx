@@ -36,12 +36,10 @@ export function ExpectedSqlResult({
 
 export function SqlResult({
   expected,
-  focusedRow,
   isStale,
   result,
   status,
 }: {
-  focusedRow?: number;
   expected: ExpectedRows | null;
   isStale: boolean;
   result: QueryResult;
@@ -71,7 +69,6 @@ export function SqlResult({
         {result.columns.length > 0 && (
           <SqlRowsTable
             caption={t("Your result")}
-            focusedRow={focusedRow}
             columns={result.columns}
             rowStates={rowStates}
             rows={result.rows}

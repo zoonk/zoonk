@@ -87,11 +87,8 @@ const activityHintFocusSchema = z
       .number()
       .int()
       .positive()
-      .meta({
-        description:
-          "1-based: the program's line number, the input line, or the expected result's row",
-      }),
-    kind: z.enum(["line", "input", "outputRow"]),
+      .meta({ description: "1-based: the program's line number or the input line" }),
+    kind: z.enum(["line", "input"]),
   })
   .strict()
   .meta({ id: "ActivityHintFocus" });

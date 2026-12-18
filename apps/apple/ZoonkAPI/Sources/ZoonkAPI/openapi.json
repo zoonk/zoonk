@@ -47336,14 +47336,13 @@
             "minimum": 0,
             "exclusiveMinimum": true,
             "maximum": 9007199254740991,
-            "description": "1-based: the program's line number, the input line, or the expected result's row"
+            "description": "1-based: the program's line number or the input line"
           },
           "kind": {
             "type": "string",
             "enum": [
               "line",
               "input",
-              "outputRow",
               "__unknown_api_value__"
             ]
           }

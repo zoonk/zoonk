@@ -22,7 +22,7 @@ export const ACTIVITY_HINT_CRITERIA: Criterion[] = [
     label: "Reads in seconds",
   },
   {
-    expectations: `When the hint sets a focus (a program line, an input line or an expected output row), the app marks that place, so the text doesn't also name it ("line 3", "the second row", "the first input"), and the place marked is the one the hint is about. A focus on the wrong place points the learner away from the problem.`,
+    expectations: `When the hint sets a focus (a program line or an input line), the app marks that place, so the text doesn't also name it ("line 3", "the first input"), and the place marked is the one the hint is about. A focus on the wrong place points the learner away from the problem.`,
     id: "focus",
     label: "Focus marks the right place",
   },

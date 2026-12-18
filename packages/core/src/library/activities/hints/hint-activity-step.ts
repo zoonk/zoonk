@@ -207,16 +207,14 @@ function validFocus({
     return null;
   }
 
-  // A SQL screen shows no expected rows before Check, so a row has nowhere to point.
+  // A SQL screen has no program lines or input to point at.
   if (reference.kind === "sql") {
     return null;
   }
 
-  const limit = {
-    input: reference.input.length,
-    line: reference.starterCode.split("\n").length,
-    outputRow: reference.expectedOutput.split("\n").length,
-  }[focus.kind];
+  const limit = { input: reference.input.length, line: reference.starterCode.split("\n").length }[
+    focus.kind
+  ];
 
   return focus.index <= limit ? focus : null;
 }

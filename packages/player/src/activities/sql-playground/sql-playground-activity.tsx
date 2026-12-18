@@ -88,7 +88,6 @@ function queryWork(run: QueryState, isStale: boolean) {
 
 function QueryOutput({
   expected,
-  focusedRow,
   isChecked,
   isRunning,
   isStale,
@@ -97,7 +96,6 @@ function QueryOutput({
   state,
 }: {
   expected: SqlPlaygroundProps["expected"];
-  focusedRow?: number;
   isChecked: boolean;
   isRunning: boolean;
   isStale: boolean;
@@ -138,7 +136,6 @@ function QueryOutput({
 
       {result && (
         <SqlResult
-          focusedRow={focusedRow}
           expected={isChecked ? expectedRows : null}
           isStale={isStale}
           result={result}
@@ -290,7 +287,6 @@ export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
       <QueryOutput
         showsSolution={showsSolution}
         expected={expected}
-        focusedRow={hints.focus?.kind === "outputRow" ? hints.focus.index : undefined}
         isChecked={isChecked && !revealed}
         isRunning={isRunning}
         isStale={isStale}

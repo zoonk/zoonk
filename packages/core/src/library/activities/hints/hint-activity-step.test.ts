@@ -11,10 +11,7 @@ import { generatedProvenance } from "../../items/_test-utils/generated-items";
 import { type ActivityHintInput } from "./activity-hint-contract";
 import { hintActivityStep } from "./hint-activity-step";
 
-function mockHint(
-  text: string,
-  focus: { index: number; kind: "input" | "line" | "outputRow" } | null,
-) {
+function mockHint(text: string, focus: { index: number; kind: "input" | "line" } | null) {
   vi.mocked(activityHint).mockResolvedValueOnce({
     data: { focus, text },
     provenance: {
@@ -120,7 +117,7 @@ describe(hintActivityStep, () => {
     const learner = await userFixture();
     mockSession(learner.id);
     const step = await createCodeRunnerStep();
-    mockHint("Compare the last line of the output.", { index: 9, kind: "outputRow" });
+    mockHint("Check what your program reads.", { index: 9, kind: "input" });
 
     await expect(
       hintActivityStep({ input: codeWork("print(product)"), stepId: step.id }),

@@ -188,8 +188,6 @@ export function useSandboxHints({
 
     if (target === "edit" && hint) {
       setLadder({ ...ladder, hint: null });
-    } else if (hint?.focus?.kind === "outputRow") {
-      setLadder({ ...ladder, hint: { ...hint, focus: null } });
     }
   }
 

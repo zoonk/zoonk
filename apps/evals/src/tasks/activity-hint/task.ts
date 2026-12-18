@@ -24,7 +24,7 @@ function parseHint(output: string): ActivityHintSchema | null {
 
 /** A place the app already marks, named in the text: "line 3", "la primera línea", "a linha 1". */
 const NAMED_PLACE =
-  /(?<!\p{L})(?:(?:lines?|rows?|líneas?|filas?|renglón|linhas?) \d|(?:first|second|third|fourth|last|primer[ao]?s?|segund[ao]s?|tercer[ao]?|cuart[ao]|últim[ao]s?|primeir[ao]s?|terceir[ao]|quart[ao]) (?:lines?|rows?|inputs?|líneas?|filas?|renglón|linhas?|entradas?)(?!\p{L}))/iu;
+  /(?<!\p{L})(?:(?:lines?|líneas?|renglón|linhas?) \d|(?:first|second|third|fourth|last|primer[ao]?s?|segund[ao]s?|tercer[ao]?|cuart[ao]|últim[ao]s?|primeir[ao]s?|terceir[ao]|quart[ao]) (?:lines?|inputs?|líneas?|renglón|linhas?|entradas?)(?!\p{L}))/iu;
 
 /** The places the app can mark, as production keeps them: anything else is dropped. */
 function focusLimit(
@@ -32,14 +32,10 @@ function focusLimit(
   kind: NonNullable<ActivityHintSchema["focus"]>["kind"],
 ): number {
   if (reference.kind === "sql") {
-    return kind === "outputRow" ? reference.expected.rows.length : 0;
+    return 0;
   }
 
-  return {
-    input: reference.input.length,
-    line: reference.starterCode.split("\n").length,
-    outputRow: reference.expectedOutput.split("\n").length,
-  }[kind];
+  return { input: reference.input.length, line: reference.starterCode.split("\n").length }[kind];
 }
 
 function leakLines(reference: ActivityHintReference): string[] {

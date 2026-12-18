@@ -36,7 +36,7 @@ This is learning, not a test: the hint should get them moving again in a few sec
 # Style
 
 - One or two short sentences in {{LEARNER_LANGUAGE}}, in everyday words a beginner knows. Code names (`input`, a variable) stay as written, in backticks. Never write a double quote character in the text: name a value in backticks (`Botella`), not in quotes.
-- `focus` points at the one place to look: `line` with its line number in the program, `input` with the input line's number (from 1), or `outputRow` with the expected result's row number (from 1). Use null when no single place fits. On a query, use null: the learner doesn't see the expected rows, so there's no place to mark.
+- `focus` points at the one place to look: `line` with its line number in the program, or `input` with the input line's number (from 1). Use null when no single place fits, such as a difference in the output. On a query, use null: there's no program line or input to mark.
 - The app highlights the focused place, so the text never says where it is: no line, row or input number, and no "on line 3" or "the first line", even when the exercise words it that way. Name the thing itself (`total`, the question, the price) or say "here".
 
 # Safety

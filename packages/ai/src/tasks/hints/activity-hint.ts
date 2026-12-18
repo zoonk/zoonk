@@ -27,7 +27,7 @@ const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = [{ model: "anthropic/claude-haiku-5.5", reasoning: "low" }] as const;
 
 const focusSchema = z
-  .object({ index: z.number().int().positive(), kind: z.enum(["line", "input", "outputRow"]) })
+  .object({ index: z.number().int().positive(), kind: z.enum(["line", "input"]) })
   .strict();
 
 const schema = z.object({
