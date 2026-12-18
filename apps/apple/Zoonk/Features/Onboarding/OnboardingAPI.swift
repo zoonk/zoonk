@@ -896,9 +896,9 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .created(let response):
-      return try response.body.json.id
+      return try response.body.json.goal.id
     case .ok(let response):
-      return try response.body.json.id
+      return try response.body.json.goal.id
     case .forbidden(let response):
       throw Self.error(try response.body.json)
     case .tooManyRequests(let response):
@@ -939,9 +939,9 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .created(let response):
-      return (try response.body.json.id, true)
+      return (try response.body.json.goal.id, true)
     case .ok(let response):
-      return (try response.body.json.id, false)
+      return (try response.body.json.goal.id, false)
     case .forbidden(let response):
       throw Self.error(try response.body.json)
     case .tooManyRequests(let response):

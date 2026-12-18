@@ -353,7 +353,7 @@ struct PlanAPI: PlanAPIClient {
       switch try await client.addBackToPlan(
         path: .init(goalId: goalId), body: .json(.init(key: key)))
       {
-      case .noContent: return true
+      case .ok: return true
       case .conflict: return false
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
