@@ -487,7 +487,7 @@ private fun FeedbackTone.wordColor(): Color =
     }
 
 @DrawableRes
-private fun FeedbackTone.glyph(): Int =
+fun FeedbackTone.glyph(): Int =
     when (this) {
         FeedbackTone.Right -> R.drawable.ic_check
         FeedbackTone.Almost -> R.drawable.ic_remove

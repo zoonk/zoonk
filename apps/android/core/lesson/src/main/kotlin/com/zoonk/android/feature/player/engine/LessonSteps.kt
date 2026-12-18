@@ -107,12 +107,6 @@ val LessonStep.isAnswerable: Boolean get() = kind !in READ_ONLY_KINDS
 
 val LessonStep.hasExampleLineSlot: Boolean get() = (content as? StepContent.Explanation)?.content?.exampleLineSlot != null
 
-/** Typed answers and spoken recordings wait for the server's grade; the rest are graded on the device. */
-fun isServerGradedAnswer(
-    answer: LessonAnswer,
-    step: LessonStep,
-): Boolean = step.kind == StepKind.TypedAnswer || (step.kind == StepKind.SpokenAnswer && answer is LessonAnswer.Spoken)
-
 private fun isOtherSkill(
     a: LessonStep,
     b: LessonStep,
