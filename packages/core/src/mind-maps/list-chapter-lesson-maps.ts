@@ -5,8 +5,8 @@ import {
   getGoalContentLanguage,
   inLearnerScript,
 } from "../language/reading-script/_utils/learner-script";
-import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { readSavedMindMaps } from "../learner/facts/saved-mind-maps";
+import { getOwnedGoal } from "../learner/get-owned-goal";
 import { resolveViewGoal } from "../view-models/_utils/resolve-view-goal";
 import { loadChapterNumbering } from "../view-models/syllabus/_utils/chapter-numbers";
 import { loadMindMapChapters } from "./_utils/load-mind-map-chapters";
@@ -49,7 +49,7 @@ export async function findChapterLessonMaps({
   chapterId: string;
   goalId: string;
 }): Promise<ChapterLessonMapsResult> {
-  const owned = await findOwnedGoal(goalId);
+  const owned = await getOwnedGoal(goalId);
   return owned.status === "ready" ? readChapterLessonMaps({ chapterId, goal: owned.goal }) : owned;
 }
 

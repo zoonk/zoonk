@@ -7,9 +7,9 @@ import {
   getGoalContentLanguage,
   inLearnerScript,
 } from "../language/reading-script/_utils/learner-script";
-import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { getRequestInstant } from "../learner/facts/request-instant";
 import { readSavedMindMaps } from "../learner/facts/saved-mind-maps";
+import { getOwnedGoal } from "../learner/get-owned-goal";
 import { resolveViewGoal } from "../view-models/_utils/resolve-view-goal";
 import { loadChapterNumbering } from "../view-models/syllabus/_utils/chapter-numbers";
 import { chapterMapClaims, offerChapterMaps, sortBulkChapters } from "./_utils/bulk-chapters";
@@ -87,7 +87,7 @@ export async function listGoalMindMaps(
  * private read and answers the next request with it.
  */
 export async function findGoalMindMaps(goalId: string): Promise<GoalMindMapsResult> {
-  const owned = await findOwnedGoal(goalId);
+  const owned = await getOwnedGoal(goalId);
   return owned.status === "ready" ? readGoalMindMaps(owned.goal) : owned;
 }
 
