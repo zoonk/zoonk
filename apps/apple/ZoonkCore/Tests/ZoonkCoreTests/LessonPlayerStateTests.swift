@@ -257,6 +257,9 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(state.currentStep?.id, "check")
     XCTAssertEqual(state.phase, .feedback)
     XCTAssertTrue(state.reviewing)
+    XCTAssertEqual(
+      state.segments, [.done, .done, .right, .done, .right, .ahead],
+      "the screens gone back over stay finished")
 
     state.continueLesson()
     state.continueLesson()
@@ -280,6 +283,7 @@ final class LessonPlayerStateTests: XCTestCase {
     state.goBack()
     state.goBack()
     XCTAssertEqual(state.currentStep?.id, "check")
+    XCTAssertEqual(state.segments, [.done, .done, .wrong, .done, .right])
     state.continueLesson()
     state.continueLesson()
 

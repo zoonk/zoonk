@@ -167,6 +167,19 @@ function hasRunAnswer(state: LessonPlayerState, index: number): boolean {
   );
 }
 
+/** A screen Previous went back over, or a retry answered before going back, is still finished. */
+function wasPassed(state: LessonPlayerState, index: number): boolean {
+  const stepId = state.queue[index] ?? "";
+
+  if (state.quickCheck) {
+    return false;
+  }
+
+  return state.queue.indexOf(stepId) === index
+    ? state.passed.includes(stepId)
+    : stepId in state.firstAttempts && stepId in state.results;
+}
+
 function isDone(state: LessonPlayerState, index: number): boolean {
   if (index < state.position || isAtEnd(state)) {
     return true;
@@ -176,7 +189,7 @@ function isDone(state: LessonPlayerState, index: number): boolean {
     return state.phase === "feedback";
   }
 
-  return hasRunAnswer(state, index) || !continueStopsAt(state, index);
+  return hasRunAnswer(state, index) || wasPassed(state, index) || !continueStopsAt(state, index);
 }
 
 function getDoneSegment(state: LessonPlayerState, index: number): TaskSegment {

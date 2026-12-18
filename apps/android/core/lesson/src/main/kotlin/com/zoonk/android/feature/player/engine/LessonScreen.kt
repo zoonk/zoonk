@@ -120,11 +120,18 @@ private fun LessonPlayerState.passedSegment(index: Int): TaskSegment {
     }
 }
 
+/** Main's `wasPassed`: a screen Previous went back over, or a retry answered before going back, is still finished. */
+private fun LessonPlayerState.wasPassed(index: Int): Boolean {
+    val id = queue[index]
+    if (quickCheck != null) return false
+    return if (queue.indexOf(id) == index) id in passed else id in firstAttempts && id in results
+}
+
 private fun LessonPlayerState.segment(index: Int): TaskSegment {
     val id = queue[index]
     val inView = index == position && (phase == LessonPhase.Playing || phase == LessonPhase.Checking)
     val answered = quickCheck == null && queue.indexOf(id) == index && (id in results || id in firstVerdicts)
-    val toPlay = index > position && phase != LessonPhase.Completed && !answered && continueStopsAt(index)
+    val toPlay = index > position && phase != LessonPhase.Completed && !answered && !wasPassed(index) && continueStopsAt(index)
 
     return when {
         inView -> TaskSegment.Current

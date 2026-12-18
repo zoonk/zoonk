@@ -1395,6 +1395,49 @@ describe(lessonPlayerReducer, () => {
     });
   });
 
+  it("keeps the screens Previous goes back over finished", () => {
+    const steps = [checkStep("q1"), explanationStep("e1"), checkStep("q2"), summaryStep("sum")];
+    const back: LessonPlayerAction = { direction: "prev", type: "navigate" };
+
+    const read = play(steps, [
+      ...answerCheck("q1", true),
+      { type: "continue" },
+      { type: "continue" },
+      ...answerCheck("q2", true),
+      back,
+      back,
+    ]);
+
+    expect(getLessonScreen(read)).toMatchObject({
+      progress: { current: 3, total: 4 },
+      segments: ["right", "done", "right", "ahead"],
+    });
+
+    const retried = play(steps, [
+      ...answerCheck("q1", false),
+      { type: "continue" },
+      { type: "continue" },
+      ...answerCheck("q2", true),
+      { type: "continue" },
+      { type: "continue" },
+      ...answerCheck("q1", true),
+      back,
+      back,
+      back,
+      back,
+    ]);
+
+    expect(getCurrentStep(retried)?.id).toBe("q1");
+
+    expect(getLessonScreen(retried).segments).toStrictEqual([
+      "wrong",
+      "done",
+      "right",
+      "done",
+      "right",
+    ]);
+  });
+
   it('asks every question of "I know this" while a finished lesson comes back to a screen it still needs, and brings back what it missed', () => {
     const steps = [
       explanationStep("e1"),
