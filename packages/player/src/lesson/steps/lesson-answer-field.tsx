@@ -10,7 +10,7 @@ import { useExtracted } from "next-intl";
 import { useEffect, useId, useRef } from "react";
 import { EnterHint } from "../../components/enter-hint";
 import { focusLessonAfterTurn } from "../_utils/lesson-focus";
-import { useLessonPlayer } from "../lesson-player-context";
+import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 
 function AnswerHint({ id, isNumber }: { id: string; isNumber: boolean }) {
   const { state } = useLessonPlayer();
@@ -40,6 +40,7 @@ export function LessonAnswerField({
   const t = useExtracted();
   const hintId = useId();
   const { actions, screen, state } = useLessonPlayer();
+  const { targetLanguage } = useLessonPlayerConfig().lesson;
   const fieldRef = useRef<HTMLDivElement>(null);
   const isChecking = state.phase === "checking";
   const isGraded = state.phase === "feedback";
@@ -115,6 +116,9 @@ export function LessonAnswerField({
         <Textarea
           aria-describedby={hintId}
           aria-label={label}
+          // The learner's keyboard may speak another language, whose corrections rewrite right words, and
+          // no browser can switch a keyboard's language.
+          autoCorrect={targetLanguage ? "off" : undefined}
           className="read-only:bg-muted min-h-28 text-base read-only:border-transparent sm:text-lg"
           enterKeyHint="done"
           maxLength={MAX_TYPED_ANSWER_LENGTH}
@@ -122,6 +126,7 @@ export function LessonAnswerField({
           onKeyDown={handleKeyDown}
           placeholder={t("Write your answer")}
           readOnly={isLocked}
+          spellCheck={targetLanguage ? false : undefined}
           value={value}
         />
       )}
