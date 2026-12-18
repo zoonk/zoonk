@@ -90,6 +90,23 @@ describe(validateSituation, () => {
     expect(codes(situation)).toStrictEqual(["tooManyCombinations"]);
   });
 
+  it("refuses steps too fine to list, without listing them", () => {
+    const fineInput = edited(parcelamento, (draft) => {
+      const input = draft.beats[0]!.moves[0]!.inputs[0]!;
+      draft.beats[0]!.moves[0]!.inputs[0] = { ...input, max: 10_000_000, min: 0, step: 0.0001 };
+    });
+
+    const fineCarry = edited(parcelamento, (draft) => {
+      draft.quantities[0] = {
+        ...draft.quantities[0]!,
+        carry: { max: 10_000_000, min: 0, step: 1 },
+      };
+    });
+
+    expect(codes(fineInput)).toStrictEqual(["tooManyCombinations"]);
+    expect(codes(fineCarry)).toStrictEqual(["tooManyCombinations"]);
+  });
+
   it("refuses an outcome no run reaches", () => {
     const situation = edited(parcelamento, (draft) => {
       draft.outcomes[1] = { ...draft.outcomes[1]!, when: { left: "bought", op: "eq", right: "2" } };

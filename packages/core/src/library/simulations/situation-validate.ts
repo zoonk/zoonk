@@ -10,7 +10,7 @@ import {
   describeContext,
   enumerate,
   ruleOptions,
-  startContexts,
+  runContexts,
 } from "./situation-enumerate";
 import { readSituationValue, sameSituationValue } from "./situation-readings";
 import { type SituationRunContext, runSituation } from "./situation-run";
@@ -69,11 +69,7 @@ function exhaustiveIssues(situation: Situation): SituationIssue[] {
   const reached = new Set<string>();
   const budget = { left: SITUATION_COMBINATION_BUDGET };
 
-  const contexts = startContexts(situation).flatMap((start) =>
-    ruleOptions(situation).map((rule) => ({ ...start, rule })),
-  );
-
-  for (const context of contexts) {
+  for (const context of runContexts(situation)) {
     const complete = enumerate(
       situation,
       [],

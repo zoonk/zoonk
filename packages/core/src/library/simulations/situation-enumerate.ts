@@ -14,94 +14,121 @@ import {
 
 export type Ended = Extract<SituationRunResult, { status: "ended" }>;
 
-function grid(input: Pick<SituationInput, "max" | "min" | "step">): number[] {
+/**
+ * Every value is listed lazily: a situation with fine steps has more combinations than fit in
+ * memory, and the run budget refuses it before they're all reached.
+ */
+function* grid(input: Pick<SituationInput, "max" | "min" | "step">): Generator<number> {
   const count = Math.round((input.max - input.min) / input.step);
 
-  return Array.from({ length: count + 1 }, (_, index) =>
-    Math.min(input.max, input.min + index * input.step),
-  );
+  for (let index = 0; index <= count; index += 1) {
+    yield Math.min(input.max, input.min + index * input.step);
+  }
 }
 
-function product(sets: readonly (readonly Record<string, number>[])[]): Record<string, number>[] {
-  return sets.reduce<Record<string, number>[]>(
-    (combos, set) => combos.flatMap((combo) => set.map((item) => ({ ...combo, ...item }))),
-    [{}],
-  );
-}
+function* product<T>(
+  sets: readonly (() => Iterable<T>)[],
+  combine: (combo: T, item: T) => T,
+  combo: T,
+): Generator<T> {
+  const [first, ...rest] = sets;
 
-function beatOptions(situation: Situation, beatId: string): SituationChoice[] {
-  const beat = situation.beats.find((item) => item.id === beatId);
-
-  return (beat?.moves ?? []).flatMap((move) =>
-    product(move.inputs.map((input) => grid(input).map((value) => ({ [input.id]: value })))).map(
-      (inputs) => ({ beat: beatId, inputs, move: move.id }),
-    ),
-  );
-}
-
-function carriedRecordOptions(situation: Situation): PendingRecord[][] {
-  const seeds = seededPending(situation);
-
-  return situation.records.reduce<PendingRecord[][]>(
-    (combos, record) => {
-      const { carry } = record;
-
-      const options: PendingRecord[][] = carry
-        ? [
-            [],
-            ...grid(carry.amount).flatMap((amount) =>
-              Array.from({ length: carry.maxRemaining }, (_, index) => [
-                { amount, count: index + 1, record: record.id, remaining: index + 1 },
-              ]),
-            ),
-          ]
-        : [seeds.filter((item) => item.record === record.id)];
-
-      return combos.flatMap((combo) => options.map((option) => [...combo, ...option]));
-    },
-    [[]],
-  );
-}
-
-export function startContexts(situation: Situation): SituationRunContext[] {
-  const carries =
-    situation.quantities.some((quantity) => quantity.carry) ||
-    situation.records.some((record) => record.carry);
-
-  if (!carries) {
-    return [{}];
+  if (!first) {
+    yield combo;
+    return;
   }
 
-  const starts = product(
-    situation.quantities.map((quantity) =>
-      quantity.carry ? grid(quantity.carry).map((value) => ({ [quantity.id]: value })) : [{}],
-    ),
-  );
-
-  const pendings = carriedRecordOptions(situation);
-
-  return [
-    {},
-    ...starts.flatMap((start) => pendings.map((pending) => ({ pending, starts: start }))),
-  ];
+  for (const item of first()) {
+    yield* product(rest, combine, combine(combo, item));
+  }
 }
 
-export function ruleOptions(situation: Situation): (SituationRule | null)[] {
-  return [
-    null,
-    ...situation.ruleSlots.flatMap((slot) =>
-      slot.triggers.flatMap((trigger) =>
-        slot.actions.flatMap((action) =>
-          grid(action.input).map((value) => ({
-            action: action.id,
-            slot: slot.id,
-            trigger: trigger.id,
-            value,
-          })),
-        ),
-      ),
-    ),
-  ];
+function inputValues(inputs: readonly Pick<SituationInput, "id" | "max" | "min" | "step">[]) {
+  return product<Record<string, number>>(
+    inputs.map((input) => () => grid(input).map((value) => ({ [input.id]: value }))),
+    (combo, item) => ({ ...combo, ...item }),
+    {},
+  );
+}
+
+function* beatOptions(situation: Situation, beatId: string): Generator<SituationChoice> {
+  const beat = situation.beats.find((item) => item.id === beatId);
+
+  for (const move of beat?.moves ?? []) {
+    yield* inputValues(move.inputs).map((inputs) => ({ beat: beatId, inputs, move: move.id }));
+  }
+}
+
+function* carriedOptions(
+  record: Situation["records"][number],
+  seeds: readonly PendingRecord[],
+): Generator<PendingRecord[]> {
+  const { carry } = record;
+
+  if (!carry) {
+    yield seeds.filter((item) => item.record === record.id);
+    return;
+  }
+
+  yield [];
+
+  for (const amount of grid(carry.amount)) {
+    for (let remaining = 1; remaining <= carry.maxRemaining; remaining += 1) {
+      yield [{ amount, count: remaining, record: record.id, remaining }];
+    }
+  }
+}
+
+function carriedRecordOptions(situation: Situation) {
+  const seeds = seededPending(situation);
+
+  return product<PendingRecord[]>(
+    situation.records.map((record) => () => carriedOptions(record, seeds)),
+    (combo, option) => [...combo, ...option],
+    [],
+  );
+}
+
+function* startContexts(situation: Situation): Generator<SituationRunContext> {
+  yield {};
+
+  const carried = situation.quantities.flatMap((quantity) =>
+    quantity.carry ? [{ ...quantity.carry, id: quantity.id }] : [],
+  );
+
+  if (carried.length === 0 && !situation.records.some((record) => record.carry)) {
+    return;
+  }
+
+  const starts = inputValues(carried);
+
+  for (const start of starts) {
+    yield* carriedRecordOptions(situation).map((pending) => ({ pending, starts: start }));
+  }
+}
+
+export function* ruleOptions(situation: Situation): Generator<SituationRule | null> {
+  yield null;
+
+  for (const slot of situation.ruleSlots) {
+    for (const trigger of slot.triggers) {
+      for (const action of slot.actions) {
+        yield* grid(action.input).map((value) => ({
+          action: action.id,
+          slot: slot.id,
+          trigger: trigger.id,
+          value,
+        }));
+      }
+    }
+  }
+}
+
+/** Every context a situation runs on: each carried start with each rule the learner may set. */
+export function* runContexts(situation: Situation): Generator<SituationRunContext> {
+  for (const start of startContexts(situation)) {
+    yield* ruleOptions(situation).map((rule) => ({ ...start, rule }));
+  }
 }
 
 export type Enumeration = {
@@ -122,27 +149,27 @@ export function enumerate(
 ): boolean {
   const result = runSituation(situation, prefix, enumeration.context);
 
+  if (result.status === "awaiting") {
+    enumeration.onAwait?.(result, prefix);
+
+    return beatOptions(situation, result.beat.id).every((choice) =>
+      enumerate(situation, [...prefix, choice], enumeration, invalid),
+    );
+  }
+
+  enumeration.budget.left -= 1;
+
+  if (enumeration.budget.left < 0) {
+    return false;
+  }
+
   if (result.status === "invalid") {
     invalid.push(`${describe(prefix)}: ${result.error}`);
-    return true;
-  }
-
-  if (result.status === "ended") {
-    enumeration.budget.left -= 1;
-
-    if (enumeration.budget.left < 0) {
-      return false;
-    }
-
+  } else {
     enumeration.onEnd(result, prefix);
-    return true;
   }
 
-  enumeration.onAwait?.(result, prefix);
-
-  return beatOptions(situation, result.beat.id).every((choice) =>
-    enumerate(situation, [...prefix, choice], enumeration, invalid),
-  );
+  return true;
 }
 
 export function describe(choices: readonly SituationChoice[]): string {

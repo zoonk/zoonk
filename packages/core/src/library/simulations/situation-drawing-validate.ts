@@ -5,7 +5,7 @@ import {
   describeContext,
   enumerate,
   ruleOptions,
-  startContexts,
+  runContexts,
 } from "./situation-enumerate";
 import { type SituationRunContext, runSituation } from "./situation-run";
 
@@ -20,12 +20,12 @@ const DRAWING_BUDGET = 20_000;
  */
 function firstProblem(situation: Situation): string | null {
   const contexts: SituationRunContext[] = [
-    ...startContexts(situation).flatMap((start) =>
-      ruleOptions(situation).map((rule) => ({ ...start, rule })),
-    ),
+    ...runContexts(situation),
     ...situation.twists.map((twist) => ({ facts: twist.facts })),
     ...situation.ruleSlots.flatMap((slot) =>
-      ruleOptions(situation).map((rule) => ({ facts: slot.practice.facts, rule })),
+      ruleOptions(situation)
+        .map((rule) => ({ facts: slot.practice.facts, rule }))
+        .toArray(),
     ),
   ];
 
