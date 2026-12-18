@@ -135,6 +135,61 @@ export type WayBack = {
   selected: SituationChoice;
 };
 
+/** What the way back shows: the learner's change, else the one they kept before, else their move. */
+export function getShownWayBack({
+  answer,
+  before,
+  carried,
+  saved,
+  situation,
+}: {
+  answer: LessonPlayerAnswer | undefined;
+  before: SituationChoice[];
+  carried: Carried;
+  saved: SituationChoice[] | undefined;
+  situation: Situation;
+}): WayBack | null {
+  const edited = answerChoices(answer);
+  const kept = edited.length > 0 ? edited : (saved ?? []);
+  const first = getWayBack({ before, carried, changed: null, situation });
+  const changed = kept.find((choice) => choice.beat === first?.beat.id) ?? null;
+  return getWayBack({ before, carried, changed, situation });
+}
+
+/**
+ * A run keeps the inputs it hides at their start, so the same moves as the decision the world kept
+ * (with a way back's amount, say) are no new decision.
+ */
+export function isKeptDecision({
+  kept,
+  played,
+  situation,
+}: {
+  kept: readonly SituationChoice[] | undefined;
+  played: readonly SituationChoice[];
+  situation: Situation;
+}): boolean {
+  return (
+    kept?.length === played.length &&
+    played.every((choice, index) => {
+      const other = kept[index];
+      const beat = situation.beats.find((item) => item.id === choice.beat);
+      const move = beat?.moves.find((item) => item.id === choice.move);
+
+      return (
+        other?.beat === choice.beat &&
+        other.move === choice.move &&
+        (move?.inputs ?? [])
+          .filter((input) => input.inRun)
+          .every(
+            (input) =>
+              (other.inputs[input.id] ?? input.start) === (choice.inputs[input.id] ?? input.start),
+          )
+      );
+    })
+  );
+}
+
 export function getWayBack({
   before,
   carried,

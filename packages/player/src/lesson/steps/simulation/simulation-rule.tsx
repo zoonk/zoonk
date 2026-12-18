@@ -12,7 +12,7 @@ import { RuleNotNow, RuleReadout } from "../../_components/rule-parts";
 import { useLessonPlayer } from "../../lesson-player-context";
 import { type LessonStepViewProps } from "../lesson-step-view-props";
 import { type SimulationStep } from "./simulation-progress";
-import { type RuleDraft, useSituationHost } from "./situation-host";
+import { type RuleDraft, ruleDraftFor, useSituationHost } from "./situation-host";
 import { SituationStepper } from "./situation-stepper";
 import { useSituationWords } from "./use-situation-words";
 
@@ -61,15 +61,7 @@ export function SimulationRuleView({ isLocked, step }: LessonStepViewProps<Simul
     (item) => screen.kind === "rule" && item.id === screen.slot,
   );
 
-  const [draft, setDraft] = useState<RuleDraft>(
-    () =>
-      host.ruleDraft(step.id) ?? {
-        action: slot?.actions[0]?.id ?? "",
-        skip: false,
-        trigger: slot?.triggers[0]?.id ?? "",
-        value: slot?.actions[0]?.input.start ?? 0,
-      },
-  );
+  const [draft, setDraft] = useState<RuleDraft>(() => ruleDraftFor(host, step, slot));
 
   if (!slot) {
     return null;

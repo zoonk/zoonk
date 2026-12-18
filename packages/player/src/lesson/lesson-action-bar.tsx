@@ -42,6 +42,8 @@ import {
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
 import { type LessonScreen } from "./lesson-player-screen";
+import { isSimulationStep } from "./steps/simulation/simulation-progress";
+import { canKeep, useSituationHost } from "./steps/simulation/situation-host";
 import { useSituationLeave } from "./steps/simulation/use-situation-leave";
 
 /** The bar's main action, from its button or the Enter key: it leaves Explain behind. */
@@ -68,11 +70,23 @@ export function useRunPrimary(): () => void {
   };
 }
 
-/** A question's answer stays hidden while the numbered picture it asks about is drawing, as its options are locked. */
+/**
+ * A question's answer stays hidden while the numbered picture it asks about is drawing, as its
+ * options are locked. A rule with nowhere to save (a guest, no goal, no world) just continues.
+ */
 export function useLessonPrimary(): LessonScreen["primary"] {
   const { screen } = useLessonPlayer();
   const isPictureDrawing = useIsRequiredPictureDrawing(screen.step);
-  const { primary } = screen;
+  const host = useSituationHost();
+  const { primary, step } = screen;
+
+  if (
+    primary?.label === "saveRule" &&
+    isSimulationStep(step) &&
+    !canKeep(host, step.content.situation)
+  ) {
+    return { ...primary, label: "continue" };
+  }
 
   return primary && isPictureDrawing && primary.action !== "continue"
     ? { ...primary, disabled: true }
