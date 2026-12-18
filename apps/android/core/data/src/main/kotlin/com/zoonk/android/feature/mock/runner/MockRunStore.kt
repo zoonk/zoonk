@@ -263,7 +263,7 @@ class LiveMockRunApi(
         val FILE_NAME = Regex("filename=\"([^\"/\\\\]+)\"")
 
         /** Main's fallback when the answer names no file. */
-        const val EXPORT_NAME = "zoonk-mock.json"
+        const val EXPORT_NAME = "zoonk-mock.md"
 
         fun exportName(disposition: String?): String =
             disposition

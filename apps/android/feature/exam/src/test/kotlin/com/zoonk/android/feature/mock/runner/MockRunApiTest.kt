@@ -40,18 +40,18 @@ class MockRunApiTest {
     @Test
     fun anExportIsTheServersFileUnderTheNameItGives() =
         runTest {
-            val body = """{"version":1,"questions":[{"number":4,"unsure":true}]}"""
+            val body = "# Simulado 2 · ENEM\n\n### Questão 4 · Errada · Em dúvida\n"
             server.enqueue(
                 MockResponse
                     .Builder()
-                    .addHeader("Content-Disposition", "attachment; filename=\"zoonk-enem-mock-2-2026-12-18.json\"")
+                    .addHeader("Content-Disposition", "attachment; filename=\"zoonk-enem-mock-2-2026-12-18.md\"")
                     .body(body)
                     .build(),
             )
 
             val file = api.export(ana, RUN_BLOCK)
 
-            assertEquals("zoonk-enem-mock-2-2026-12-18.json", file.name)
+            assertEquals("zoonk-enem-mock-2-2026-12-18.md", file.name)
             assertEquals(body, file.readText())
             val request = server.takeRequest(5, TimeUnit.SECONDS)!!
             assertEquals("/v1/mocks/$RUN_BLOCK/export", request.url.encodedPath)

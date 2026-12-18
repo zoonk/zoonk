@@ -89,7 +89,7 @@ struct APIClientFactory {
         let name = HTTPURLResponse(
           url: serverURL, statusCode: 200, httpVersion: nil,
           headerFields: ["Content-Disposition": disposition])?.suggestedFilename,
-        name.hasSuffix(".json")
+        name.hasSuffix(".md")
       else { throw APIError.unavailable }
 
       return (name, try await Data(collecting: body, upTo: .max))

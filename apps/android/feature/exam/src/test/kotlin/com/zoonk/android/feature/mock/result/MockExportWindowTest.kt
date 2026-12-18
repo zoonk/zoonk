@@ -83,7 +83,7 @@ class MockExportWindowTest {
         val chooser = shadowOf(application).nextStartedActivity
         val sent = IntentCompat.getParcelableExtra(chooser, Intent.EXTRA_INTENT, Intent::class.java)!!
         val uri = IntentCompat.getParcelableExtra(sent, Intent.EXTRA_STREAM, Uri::class.java)!!
-        assertEquals("content://${application.packageName}.files/mock-exports/zoonk-enem-mock-2.json", uri.toString())
+        assertEquals("content://${application.packageName}.files/mock-exports/zoonk-enem-mock-2.md", uri.toString())
         assertNull(shadowOf(application).nextStartedActivity)
     }
 
@@ -147,7 +147,7 @@ class MockExportWindowTest {
     }
 
     private fun file(): File =
-        File(application.cacheDir, "mock-exports/zoonk-enem-mock-2.json").apply {
+        File(application.cacheDir, "mock-exports/zoonk-enem-mock-2.md").apply {
             parentFile!!.mkdirs()
             writeText("{}")
         }

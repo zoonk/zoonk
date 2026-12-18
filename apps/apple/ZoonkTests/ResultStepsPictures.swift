@@ -330,9 +330,9 @@ private struct MockResultTransport: ClientTransport {
         HTTPResponse(
           status: .ok,
           headerFields: [
-            .contentType: "application/json",
-            .contentDisposition: "attachment; filename=\"zoonk-dele-b1-mock-2-2026-10-29.json\"",
-          ]), HTTPBody(json)
+            .contentType: "text/markdown",
+            .contentDisposition: "attachment; filename=\"zoonk-dele-b1-mock-2-2026-10-29.md\"",
+          ]), HTTPBody("# Mock exam 2 · DELE B1\n")
       )
     }
     guard operationID == "getMock" else { throw URLError(.notConnectedToInternet) }

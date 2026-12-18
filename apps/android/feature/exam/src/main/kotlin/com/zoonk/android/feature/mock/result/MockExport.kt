@@ -97,7 +97,8 @@ private fun Context.shareFile(file: File) {
     val uri = FileProvider.getUriForFile(this, packageName + CertificateFiles.AUTHORITY_SUFFIX, file)
     val send =
         Intent(Intent.ACTION_SEND).apply {
-            type = "application/json"
+            // Plain text reaches every app that takes text; the file is Markdown, which reads as it is.
+            type = "text/plain"
             putExtra(Intent.EXTRA_STREAM, uri)
             clipData = ClipData.newRawUri(file.name, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

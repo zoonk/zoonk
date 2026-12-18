@@ -31,8 +31,8 @@ final class MockResultChangeTests: XCTestCase {
 }
 
 private struct MockAttachment: ClientTransport {
-  let name = "zoonk-enem-mock-2-2026-12-18.json"
-  let bytes = Data("{\n  \"futureField\": \"á\", \"skipped\": null\n}".utf8)
+  let name = "zoonk-enem-mock-2-2026-12-18.md"
+  let bytes = Data("# Simulado 2 · ENEM\n\n### Questão 4 · Errada · Em dúvida\n".utf8)
 
   func send(
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
@@ -44,7 +44,7 @@ private struct MockAttachment: ClientTransport {
       HTTPResponse(
         status: .ok,
         headerFields: [
-          .contentType: "application/json; charset=utf-8",
+          .contentType: "text/markdown; charset=utf-8",
           .contentDisposition: "attachment; filename=\"\(name)\"",
         ]), HTTPBody(bytes)
     )
