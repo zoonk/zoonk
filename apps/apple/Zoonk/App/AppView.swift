@@ -44,6 +44,11 @@ struct AppView: View {
           await reminders.refreshPhoneToken()
         }
       }
+      // A purchase's alert is for the sign-in it was made for, even when it came while another
+      // screen was open.
+      .onChange(of: session.authenticatedSession) {
+        subscriptions.clearAlert()
+      }
       .onChange(of: timeZone.identifier) {
         today.today.invalidate()
         learner.summary.invalidate()
