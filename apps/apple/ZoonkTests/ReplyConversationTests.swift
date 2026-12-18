@@ -67,7 +67,10 @@ final class ReplyConversationTests: XCTestCase {
       guard case .language(let exercise, _) = first.content else { return XCTFail() }
       let bank = exercise.wordBankOptions.map(\.word)
       let wrong = LessonAnswer.reply(arrangedWords: [bank[0]])
-      let miss = LessonStepResult(try XCTUnwrap(LessonGrading.grade(wrong, step: first)))
+      XCTAssertNil(LessonGrading.grade(wrong, step: first), "the server judges every reply miss")
+      let miss = LessonStepResult(
+        isCorrect: false, answerText: bank[0], correctAnswer: exercise.sentence?.sentence,
+        feedback: nil)
       var state = LessonPlayerState(lessonId: "lesson", steps: steps)
       state.resume(from: [
         LessonRunAnswer(stepId: first.id, answeredAt: .now, answer: wrong, result: miss)
@@ -77,7 +80,10 @@ final class ReplyConversationTests: XCTestCase {
       let again = LessonAnswer.reply(arrangedWords: [bank[1]])
       state.select(again, for: first.id)
       state.resolve(
-        first.id, result: LessonStepResult(try XCTUnwrap(LessonGrading.grade(again, step: first))))
+        first.id,
+        result: LessonStepResult(
+          isCorrect: false, answerText: bank[1], correctAnswer: exercise.sentence?.sentence,
+          feedback: nil))
       XCTAssertEqual(state.phase, .feedback)
       state.continueLesson()
       XCTAssertEqual(state.currentStep?.id, steps[1].id)

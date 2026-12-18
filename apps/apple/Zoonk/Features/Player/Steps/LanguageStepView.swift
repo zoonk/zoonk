@@ -740,13 +740,9 @@ struct ArrangeWordsView: View {
   }
 
   private var marks: [Bool]? {
-    guard let result = context.result,
-      let expected = LessonGrading.arrangedWords(exercise, correctAnswer: result.correctAnswer)
-    else {
-      return nil
+    context.result.flatMap {
+      LessonGrading.arrangedWordMarks(arranged, exercise: exercise, result: $0)
     }
-    return LessonGrading.arrangedWordMarks(
-      arranged, expected: expected, isCorrect: result.isCorrect)
   }
 
   @ViewBuilder

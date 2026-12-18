@@ -132,6 +132,52 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(LessonGrading.grade(wrong, step: ready)?.isCorrect, false)
   }
 
+  func testEveryReplyMissWaitsForTheServer() throws {
+    let reply = try step(spanishReply("reply", sentence: "Está bien, gracias."))
+
+    XCTAssertNil(
+      LessonGrading.grade(.reply(arrangedWords: ["gracias", "bien"]), step: reply),
+      "a reply nobody listed may still be right where it was sent")
+    XCTAssertEqual(
+      LessonGrading.grade(.reply(arrangedWords: ["Está", "bien,", "gracias."]), step: reply)?
+        .isCorrect, true)
+    XCTAssertEqual(
+      LessonGrading.grade(.reply(arrangedWords: ["bien", "gracias"]), step: reply)?.isCorrect, true)
+  }
+
+  func testAReplyTheServerDidNotCheckLeavesTheRowUnmarked() throws {
+    let reply = try step(spanishReply("reply", sentence: "Está bien, gracias."))
+    guard case .language(let exercise, _) = reply.content else { return XCTFail() }
+    var unchecked = LessonStepResult(
+      isCorrect: false, answerText: "gracias bien", correctAnswer: "Está bien, gracias.",
+      feedback: nil)
+    unchecked.checked = false
+
+    XCTAssertNil(
+      LessonGrading.arrangedWordMarks(["gracias", "bien"], exercise: exercise, result: unchecked))
+  }
+
+  func testAListeningMissMarksOnlyTheWrongWord() throws {
+    let listening = try step(
+      language(
+        "listen", kind: "listening", content: "{}",
+        sentence: #"""
+          {"id": "s", "sentence": "Je suis Marie.", "translation": "I am Marie.", "explanation": null,
+           "audioUrl": null, "romanization": null, "distractors": [], "translationDistractors": [],
+           "ordersPending": false, "otherSentenceOrders": [], "otherTranslationOrders": [],
+           "readsItself": false}
+          """#,
+        wordBank: #"[{"word": "I"}, {"word": "am"}, {"word": "Marie."}, {"word": "Paul."}]"#))
+    guard case .language(let exercise, _) = listening.content else { return XCTFail() }
+    let placed = ["I", "am", "Paul."]
+    let miss = LessonStepResult(
+      try XCTUnwrap(LessonGrading.grade(.listening(arrangedWords: placed), step: listening)))
+
+    XCTAssertEqual(
+      LessonGrading.arrangedWordMarks(placed, exercise: exercise, result: miss),
+      [true, true, false])
+  }
+
   func testSkippingAReplayShowsTheSampleInTheLanguageBeingAskedFor() throws {
     let spoken = try step(spokenStep("say", listening: true, dictation: false))
     let mode = spoken.spokenAnswerMode(
@@ -1253,7 +1299,13 @@ final class LessonGradingTests: XCTestCase {
     XCTAssertEqual(state.sentReplies(in: second), ["Está bien, gracias.": "Bien, gracias."])
 
     var missed = LessonPlayerState(lessonId: "lesson", steps: [first, second])
-    missed.resume(from: [try answered(first, ["gracias"])])
+    missed.resume(from: [
+      LessonRunAnswer(
+        stepId: first.id, answeredAt: .now, answer: .reply(arrangedWords: ["gracias"]),
+        result: LessonStepResult(
+          isCorrect: false, answerText: "gracias", correctAnswer: "Está bien, gracias.",
+          feedback: nil))
+    ])
     XCTAssertEqual(missed.sentReplies(in: second), [:], "a miss keeps the lesson's sentence")
   }
 

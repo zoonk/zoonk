@@ -286,7 +286,9 @@ public enum LessonGrading {
       let isCorrect =
         isLessonOrder || otherOrders.contains { arrangementKey($0, joiner: joiner) == key }
 
-      if sentence.ordersPending && !isCorrect {
+      // A reply no listed order matches may still be right where it was sent, which only the
+      // server judges.
+      if !isCorrect && (sentence.ordersPending || exercise.kind == .reply) {
         return nil
       }
 
@@ -371,6 +373,17 @@ public enum LessonGrading {
       return segmentWords(correctAnswer)
     }
     return exercise.sentenceWordOptions.map(\.word)
+  }
+
+  /// Right or wrong for each placed tile, as main's answer row marks them. A verdict the server
+  /// couldn't give leaves the row unmarked.
+  public static func arrangedWordMarks(
+    _ words: [String], exercise: LanguageExercise, result: LessonStepResult
+  ) -> [Bool]? {
+    guard result.checked,
+      let expected = arrangedWords(exercise, correctAnswer: result.correctAnswer)
+    else { return nil }
+    return arrangedWordMarks(words, expected: expected, isCorrect: result.isCorrect)
   }
 
   public static func arrangedWordMarks(_ words: [String], expected: [String], isCorrect: Bool)
