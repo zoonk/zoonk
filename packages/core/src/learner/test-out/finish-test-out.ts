@@ -26,6 +26,7 @@ import { findTestOutEvent, readTestOutReceipt } from "./_utils/test-out-receipt"
 import { loadSittingAnswers, readQuestionRefs } from "./_utils/test-out-view";
 import { type TestOutResult } from "./get-test-out";
 import { scoreLevelTestOut, scoreTestOut, testOutEventName } from "./test-out-rules";
+import { settleLearnerOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 
 type Answers = Awaited<ReturnType<typeof loadSittingAnswers>>;
 
@@ -213,6 +214,8 @@ export async function finishTestOut(input: {
     const answers = await loadSittingAnswers({ testOutId: sitting.id, tx, userId });
     return { ...(await recordFinish({ answers, goal, sitting, tx })), resumed: null };
   });
+
+  await settleLearnerOnboardingMissions({ userId });
 
   if (!recorded) {
     return { status: "notFound" };

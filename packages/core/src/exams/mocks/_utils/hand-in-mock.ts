@@ -21,6 +21,7 @@ import {
   withSectionTimeout,
 } from "./score-mock";
 import { listHandInEssayWork } from "./settled-mock-work";
+import { settleLearnerOnboardingMissions } from "../../../onboarding-missions/settle-onboarding-missions";
 
 type HandInStatus = "expired" | "finished" | "notRunning";
 
@@ -195,6 +196,8 @@ export async function handInMock({
         : unchanged({ closed: null, status: "notRunning" as const });
     },
   );
+
+  await settleLearnerOnboardingMissions({ userId: mock.userId });
 
   revalidateCacheTags([getLearnerModelCacheTag(mock.userId)]);
 

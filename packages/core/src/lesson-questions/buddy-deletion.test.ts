@@ -5,7 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { loadFirstStepHistory } from "../sessions/missions/first-step-history";
+import { loadEarnedSteps } from "../onboarding-missions/_utils/step-facts";
 import { loadDayActivity } from "../sessions/missions/goal-mission-activity";
 import { loadBuddyExport } from "../users/_utils/account-export-sections";
 import { claimLessonQuestionAnswer } from "./answer-lifecycle";
@@ -102,9 +102,7 @@ describe("deleting a Buddy conversation", () => {
 
     await expect(day()).resolves.toMatchObject({ questions: 1 });
 
-    await expect(loadFirstStepHistory(userId)).resolves.toMatchObject({
-      doneAt: { askBuddy: askedAt },
-    });
+    await expect(loadEarnedSteps(prisma, userId)).resolves.toContain("askBuddy");
 
     const id = result.question.id;
 
@@ -168,9 +166,7 @@ describe("deleting a Buddy conversation", () => {
 
     await expect(day()).resolves.toMatchObject({ questions: 1 });
 
-    await expect(loadFirstStepHistory(userId)).resolves.toMatchObject({
-      doneAt: { askBuddy: askedAt },
-    });
+    await expect(loadEarnedSteps(prisma, userId)).resolves.toContain("askBuddy");
 
     await expect(createLessonQuestion({ input, target })).resolves.toMatchObject({
       status: "notFound",

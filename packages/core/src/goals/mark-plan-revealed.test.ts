@@ -18,7 +18,10 @@ describe(markPlanRevealed, () => {
 
     await learningProfileFixture({ activeGoalId: studying.id, userId: user.id });
 
-    await expect(markPlanRevealed(revealed.id)).resolves.toStrictEqual({ status: "ready" });
+    await expect(markPlanRevealed(revealed.id)).resolves.toStrictEqual({
+      onboardingMissions: null,
+      status: "ready",
+    });
 
     const profile = await prisma.userLearningProfile.findUniqueOrThrow({
       where: { userId: user.id },

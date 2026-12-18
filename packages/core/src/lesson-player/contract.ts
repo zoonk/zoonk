@@ -12,6 +12,7 @@ import { progressCelebrationShape } from "../sessions/progress-celebration";
 import { disputedAnswerSchema } from "../spoken-takes/spoken-grade-contract";
 import { lessonRunIdSchema } from "./_utils/lesson-run-id";
 import { lessonPlaceSchema } from "./lesson-place-contract";
+import { onboardingMissionsSchema } from "../onboarding-missions/onboarding-missions-contract";
 
 export const MAX_TYPED_ANSWER_LENGTH = 1000;
 
@@ -267,17 +268,23 @@ export const libraryLessonCompletionSchema = z
       .meta({
         description: "False for a replay: it completes, but doesn't count as a new lesson learned",
       }),
+    onboardingMissions: onboardingMissionsSchema.nullable().meta({
+      description: "The onboarding missions after this lesson; `finished` names those it finished",
+    }),
     placementOffer: lessonPlacementOfferSchema.optional(),
     planReveal: z
       .object({
         goalId: uuidSchema(),
         goalTitle: z.string().meta({ description: "The goal's name, as the learner sees it" }),
         planReady: z.boolean().meta({ description: "False while the plan is still being built" }),
+        questionsLater: z
+          .boolean()
+          .meta({ description: "Lesson 1 came before the plan's questions; none answered since" }),
       })
       .nullable()
       .meta({
         description:
-          "Set when this was the goal's first lesson, started before the learner saw their plan: the lesson end's one action is \"See plan\", which goes on with the goal's onboarding (`GET /goals/{goalId}/onboarding`), the plan's wait while it's built, then the reveal. When several goals start with this lesson, it's the goal the run counted for. Null otherwise",
+          "Set when this was the goal's first lesson, started before the learner saw their plan, whose onboarding (`GET /goals/{goalId}/onboarding`) goes on with the plan's wait while it's built, then the reveal. When several goals start with this lesson, it's the goal the run counted for. Null otherwise",
       }),
     seconds: z.int().min(0),
     story: completionStorySchema.optional(),

@@ -5,6 +5,7 @@ import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getSavedLessonsCacheTag } from "../cache/tags";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { findStartableLesson } from "../lesson-player/_utils/lesson-rows";
+import { settleLearnerOnboardingMissions } from "../onboarding-missions/settle-onboarding-missions";
 import { type SaveLessonInput } from "./contract";
 
 export type SaveLessonResult =
@@ -44,6 +45,8 @@ export async function saveLesson({
     data: [{ goalId: owned.goal.id, lessonId, title: lesson.title, userId }],
     skipDuplicates: true,
   });
+
+  await settleLearnerOnboardingMissions({ userId });
 
   revalidateCacheTags([getSavedLessonsCacheTag(userId)]);
   return { saved: true, status: "ready" };

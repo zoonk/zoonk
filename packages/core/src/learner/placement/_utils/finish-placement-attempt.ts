@@ -21,6 +21,7 @@ import { type PlacementRecord, readPlacementAttempt } from "./placement-attempt-
 import { loadCourseAnswers } from "./placement-evidence";
 import { coursePreparationFailed } from "./placement-plan-build";
 import { readPlacementChange } from "./placement-result";
+import { settleLearnerOnboardingMissions } from "../../../onboarding-missions/settle-onboarding-missions";
 
 function currentAttemptId(record: PlacementRecord) {
   return record.attempt?.id ?? record.result?.attemptId;
@@ -184,6 +185,8 @@ export async function finishPlacementAttempt({
   const finished = await writeLearnerChange({ planInputs: true, userId }, (tx) =>
     savePart({ answered, attemptId, goal, now, part, timeZone, tx }),
   );
+
+  await settleLearnerOnboardingMissions({ userId });
 
   if (!finished?.receipt) {
     return null;

@@ -7,6 +7,10 @@ import {
   unshownCertificatesSchema,
 } from "../certificates/certificate-contract";
 import { type CheckpointOutcome } from "../checkpoints/_utils/checkpoint-outcome";
+import {
+  type OnboardingMissionsView,
+  onboardingMissionsSchema,
+} from "../onboarding-missions/onboarding-missions-contract";
 import { type GoalNext, goalNextSchema } from "../stops/goal-next-contract";
 import { WEEKLY_ACTIVITIES } from "./brain-power";
 import { type CompletionStory, completionStorySchema } from "./completion-story-contract";
@@ -38,6 +42,7 @@ export type StudyBlockCompletion = {
   held: HeldStart | null;
   milestones: Milestone[];
   missions: Mission[];
+  onboardingMissions: OnboardingMissionsView | null;
   /** Right minus wrong for net-scored swipe capsules; null for other blocks. */
   netScore: number | null;
   /** Only the settling request reports newly reached levels; retries report none. */
@@ -188,6 +193,9 @@ export const studyBlockCompletionSchema = z
       .meta({
         description: "Right minus wrong, for net-scored (Cebraspe) swipe capsules and practice",
       }),
+    onboardingMissions: onboardingMissionsSchema
+      .nullable()
+      .meta({ description: "The learner's onboarding missions after this block; `finished` names those it finished" }),
     reached: reachedSchema.meta({
       description:
         "What the block took the learner to, for its moment to celebrate; nothing on a retry, which celebrates none of it again",

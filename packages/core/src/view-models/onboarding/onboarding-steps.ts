@@ -205,6 +205,26 @@ function isDateGone(goal: StepGoal): boolean {
   return goal.dateProblem === "passed" || goal.dateProblem === "today";
 }
 
+/** Where and which: a goal's country and its exam's options. Every other question shapes the plan. */
+const SCOPE_QUESTIONS: ReadonlySet<OnboardingStep> = new Set(["contentCountry", "examChoice"]);
+
+/** The questions that shape the plan, which the learner can put off for lesson 1. */
+export function isPlanQuestion(step: OnboardingStep): boolean {
+  return (ONBOARDING_QUESTIONS as readonly string[]).includes(step) && !SCOPE_QUESTIONS.has(step);
+}
+
+/**
+ * A step the goal can't be planned without: it has no Skip and lesson 1 waits for it. An exam's
+ * country, an exam choice that makes up the whole exam, and a date that has passed.
+ */
+export function isRequiredStep({ goal, step }: { goal: StepGoal; step: OnboardingStep }): boolean {
+  return (
+    (step === "contentCountry" && goal.kind === "exam") ||
+    (step === "examChoice" && goal.hasUnpickedRequiredChoice === true) ||
+    (step === "targetDate" && isDateGone(goal))
+  );
+}
+
 /** Preserves question order and treats skipped questions as answered. */
 export function getMissingQuestions(goal: StepGoal): OnboardingQuestion[] {
   const answered = new Set(getAnsweredQuestions(goal.details));

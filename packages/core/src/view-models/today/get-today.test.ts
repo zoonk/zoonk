@@ -4,14 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { PATH_NOW, pathGoalFixture, pick } from "../../stops/_test-utils/path-goal";
 import { playLesson, startedStop } from "../../stops/_test-utils/play-stop";
-import { answerPathOnboardingQuestion } from "../onboarding/answer-onboarding-question";
 import { getToday } from "./get-today";
 import { todayViewSchema } from "./today-contract";
-
-async function readQuestion(goalId: string) {
-  const result = await getToday({ goalId });
-  return result.status === "ready" ? result.today.profileQuestion : undefined;
-}
 
 describe(getToday, () => {
   it("reads what's next, the day's missions, the week and the goal's measure without writing", async () => {
@@ -35,8 +29,7 @@ describe(getToday, () => {
       goal: { id: goal.id, kind: "learn" },
       lessonStatus: Object.fromEntries(lessons.slice(0, 3).map((lesson) => [lesson.id, "ready"])),
       next: { nextKey: `lesson:${pick(lessons, 0).id}`, status: "study" },
-      notice: "profileQuestion",
-      profileQuestion: "work",
+      notice: null,
       progress: { lessons: { done: 0, total: 9 }, measure: "lessons", value: 0 },
       week: { daysStudied: 0, today: "2026-09-30" },
     });
@@ -60,29 +53,39 @@ describe(getToday, () => {
       today: {
         missions: today.missions.map(({ kind }) => ({ kind })),
         next: { nextKey: `lesson:${pick(lessons, 1).id}` },
-        notice: null,
-        profileQuestion: null,
         progress: { lessons: { done: 1, total: 9 } },
         week: { daysStudied: 1 },
       },
     });
   });
 
-  it("asks one thing about the learner, the next after a skip, and nothing for a language", async () => {
+  it("shows onboarding missions instead of the day's, until the local day after they end", async () => {
     freezeClock();
     vi.setSystemTime(PATH_NOW);
     const { goal } = await pathGoalFixture();
+    await prisma.onboardingMissions.create({ data: { done: ["goal"], userId: goal.userId } });
 
-    await answerPathOnboardingQuestion({
-      goalId: goal.id,
-      input: { answer: null, question: "work" },
+    const read = async () => {
+      const result = await getToday({ goalId: goal.id });
+      return result.status === "ready" ? result.today : null;
+    };
+
+    await expect(read()).resolves.toMatchObject({
+      missions: [],
+      onboardingMissions: { next: { mission: "firstSteps" } },
     });
 
-    await expect(readQuestion(goal.id)).resolves.toBe("studies");
+    await prisma.onboardingMissions.update({
+      data: { resolvedAt: PATH_NOW },
+      where: { userId: goal.userId },
+    });
 
-    const language = await pathGoalFixture({ goal: { kind: "language", targetLanguage: "es" } });
+    await expect(read()).resolves.toMatchObject({ missions: [], onboardingMissions: null });
 
-    await expect(readQuestion(language.goal.id)).resolves.toBeNull();
+    vi.setSystemTime(new Date(PATH_NOW.getTime() + 86_400_000));
+    const tomorrow = await read();
+
+    expect(tomorrow?.missions.length).toBeGreaterThan(0);
   });
 
   it("answers preparing while the plan isn't built, and nothing for a goal that isn't the learner's", async () => {

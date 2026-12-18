@@ -17,7 +17,6 @@ import { getNextMidnight } from "../../learner/_utils/local-time";
 import { readGoalMissionPicks, readGoalNext, readStudyZone } from "../../learner/facts/goal-next";
 import { readLessonStates } from "../../learner/facts/lesson-states";
 import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
-import { readProfileQuestionState } from "../../learner/facts/profile-questions";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readTodayFocusTest } from "../../learner/placement/focus-test-summary";
 import {
@@ -27,12 +26,12 @@ import {
 import { listGoalChangeNotices } from "../../library/sources/source-change-notices";
 import { getCurrentMemoryInsight } from "../../memory/insights/get-current-memory-insight";
 import { type MemoryInsightView } from "../../memory/memory-contract";
+import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
 import { countLessonProgress } from "../../plans/_utils/work-progress";
 import { readPathItems } from "../../plans/path/path-items";
 import { isPathLesson, listPathBlocks } from "../../plans/path/path-stages";
 import { getStartOfWeek, toIsoDate } from "../../plans/path/plan-date";
 import { measurePreparation } from "../../preparation/section-preparation";
-import { getNextProfileQuestion } from "../../profile/questions/_utils/profile-question-state";
 import { readLearnerWeek } from "../../progress/_utils/learner-week";
 import { type TodayStudySessionInput } from "../../sessions/contract";
 import { toGoalMissions } from "../../sessions/missions/goal-missions";
@@ -153,22 +152,6 @@ async function loadNotices({ goal, today }: { goal: Goal; today: Date }) {
   };
 }
 
-async function loadProfileQuestion({
-  goal,
-  next,
-}: {
-  goal: Goal;
-  next: GoalNext;
-}): Promise<TodayFields["profileQuestion"]> {
-  const untouched =
-    next.status === "study" &&
-    next.block.stops.every((stop) => stop.status === "todo" || stop.status === "active");
-
-  return untouched
-    ? getNextProfileQuestion({ goal, state: await readProfileQuestionState(goal.userId) })
-    : null;
-}
-
 async function readAdmittedToday({
   owned,
   timeZone,
@@ -195,9 +178,9 @@ async function readAdmittedToday({
     return { goal: { displayName, id, kind, title }, status: "preparing", userId };
   }
 
-  const [lessonStatus, profileQuestion] = await Promise.all([
+  const [lessonStatus, onboardingMissions] = await Promise.all([
     loadLessonStatus(next),
-    loadProfileQuestion({ goal, next }),
+    loadOnboardingMissionsView({ goalId: id, stops: next, userId }),
   ]);
 
   const { practice, ...shown } = notices;
@@ -213,8 +196,8 @@ async function readAdmittedToday({
       lessonStatus,
       missions: toGoalMissions({ goalId: id, next, picks }),
       next,
-      notice: pickGoalTodayNotice({ ...shown, focusTest, practice, profileQuestion }),
-      profileQuestion,
+      notice: pickGoalTodayNotice({ ...shown, focusTest, practice }),
+      onboardingMissions,
       progress,
       userId,
       week,

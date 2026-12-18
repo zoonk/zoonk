@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import "server-only";
-import { type Goal } from "@zoonk/db";
+import { type Goal, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { readExamPicks } from "../../../exams/choices/exam-choices";
@@ -13,7 +13,9 @@ import { getPlanState } from "../../../plans/_utils/plan-context";
 import { fromIsoDate, toIsoDate } from "../../../plans/path/plan-date";
 import { applyPlanOperations } from "../../../plans/path/plan-operations";
 import { assertTargetDates } from "../../../plans/target-date-range";
-import { getAnsweredQuestions } from "../onboarding-steps";
+import { getAnsweredQuestions, isPlanQuestion } from "../onboarding-steps";
+import { type OnboardingMissionKey } from "../../../onboarding-missions/catalog";
+import { settleOnboardingMissions } from "../../../onboarding-missions/settle-onboarding-missions";
 import { getExamChoiceOperations } from "./exam-choice-answer";
 import {
   type GoalAnswerInput,
@@ -26,7 +28,11 @@ import {
 import { loadReasonCardFocus } from "./reason-answer";
 import { saveAnswerGoal } from "./save-answer-goal";
 
-type OnboardingAnswerWrite = { previousGoal?: Goal; status: "invalid" | "notFound" | "saved" };
+type OnboardingAnswerWrite = {
+  finished?: OnboardingMissionKey[];
+  previousGoal?: Goal;
+  status: "invalid" | "notFound" | "saved";
+};
 
 /** Subjects picked on a level question shown before the exam's first words keep their old names. */
 async function wordSubmittedSubjects({
@@ -49,6 +55,19 @@ async function wordSubmittedSubjects({
 }
 
 /** `onlyIfMissing` saves nothing when the goal already holds an answer to the question. */
+/** Answering a question that shapes the plan takes back putting them off for lesson 1. */
+function getAnswerData(answer: GoalAnswerInput) {
+  return {
+    ...getCountryAnswerData(answer),
+    ...(isPlanQuestion(answer.question) && { questionsLaterAt: null }),
+  };
+}
+
+async function settleAnswer({ current, tx }: { current: Goal; tx: TransactionClient }) {
+  await refreshTestSummary({ goalId: current.id, tx });
+  return settleOnboardingMissions(tx, { userId: current.userId });
+}
+
 export async function saveAnswerInputs({
   goal,
   input,
@@ -57,7 +76,7 @@ export async function saveAnswerInputs({
   goal: Goal;
   input: GoalAnswerInput;
   onlyIfMissing?: boolean;
-}): Promise<{ goalIds: string[]; previousGoal?: Goal; status: "invalid" | "notFound" | "saved" }> {
+}): Promise<OnboardingAnswerWrite & { goalIds: string[] }> {
   if (isInvalidGoalAnswer({ current: goal, input })) {
     return { goalIds: [goal.id], status: "invalid" };
   }
@@ -141,7 +160,7 @@ export async function saveAnswerInputs({
       const goalChanged = await saveAnswerGoal({
         current,
         data: {
-          ...getCountryAnswerData(answer),
+          ...getAnswerData(answer),
           details: answeredDetails,
           ...(targetDate !== undefined && {
             targetDate: targetDate ? fromIsoDate(targetDate) : null,
@@ -166,8 +185,7 @@ export async function saveAnswerInputs({
         return unchanged({ status: "saved" });
       }
 
-      await refreshTestSummary({ goalId: current.id, tx });
-      return { previousGoal: current, status: "saved" };
+      return { ...(await settleAnswer({ current, tx })), previousGoal: current, status: "saved" };
     },
   );
 

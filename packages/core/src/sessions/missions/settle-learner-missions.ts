@@ -3,10 +3,11 @@ import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
+import { settleLearnerOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { openActivityDay } from "./open-activity-day";
 import { type MissionCompletionSource, settleMissions } from "./settle-missions";
 
-/** Internal: a committed learner activity can finish its goal's offered missions, without ending its session. */
+/** Internal: a committed learner activity can finish its goal's offered missions and onboarding steps, without ending its session. */
 export async function settleLearnerMissions({
   userId,
   timeZone,
@@ -49,4 +50,6 @@ export async function settleLearnerMissions({
       }
     }),
   );
+
+  await settleLearnerOnboardingMissions({ userId });
 }

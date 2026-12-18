@@ -1,0 +1,123 @@
+import "server-only";
+import { type TransactionClient, prisma } from "@zoonk/db";
+import { openVisibleMistakeWhere } from "../mistakes/_utils/visible-mistake";
+import {
+  getNextProfileQuestion,
+  loadProfileQuestionState,
+} from "../profile/questions/_utils/profile-question-state";
+import { type GoalAgenda } from "../stops/goal-next-contract";
+import { loadMissingSteps } from "./_utils/missing-steps";
+import { type MissionState, toMissionStates } from "./_utils/mission-states";
+import {
+  type TargetFacts,
+  type TargetGoal,
+  getMissionGoalKind,
+  toStepTarget,
+} from "./_utils/step-targets";
+import { type OnboardingMissionKey } from "./catalog";
+import { type OnboardingMissionsView } from "./onboarding-missions-contract";
+
+type Client = TransactionClient | typeof prisma;
+
+type ViewInput = {
+  client?: Client;
+  /** The goal the learner is on, whose stops lead the path steps. */
+  goalId?: string | null;
+  /** Missions the request's write finished. */
+  finished?: readonly OnboardingMissionKey[];
+  stops?: GoalAgenda | null;
+  userId: string;
+};
+
+async function loadTargetFacts({
+  client,
+  goalId,
+  stops,
+  userId,
+}: Omit<ViewInput, "finished"> & { client: Client }): Promise<TargetFacts> {
+  const [user, goals, mistake, profileState, current] = await Promise.all([
+    client.user.findUnique({ select: { isAnonymous: true }, where: { id: userId } }),
+    client.goal.findMany({
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      select: {
+        id: true,
+        kind: true,
+        plan: { select: { _count: { select: { items: true } } } },
+        planRevealedAt: true,
+      },
+      where: { kind: { not: "explain" }, status: "active", userId },
+    }),
+    client.mistake.findFirst({
+      select: { id: true },
+      where: { ...openVisibleMistakeWhere, userId },
+    }),
+    goalId ? loadProfileQuestionState({ client, userId }) : null,
+    goalId ? client.goal.findFirst({ where: { id: goalId, userId } }) : null,
+  ]);
+
+  const targets: TargetGoal[] = goals.map((goal) => ({
+    id: goal.id,
+    kind: goal.kind,
+    planReady: (goal.plan?._count.items ?? 0) > 0,
+    planRevealed: goal.planRevealedAt !== null,
+  }));
+
+  return {
+    current: targets.find((goal) => goal.id === current?.id) ?? null,
+    goals: targets,
+    hasMistakes: mistake !== null,
+    isGuest: user?.isAnonymous ?? false,
+    profileQuestionsLeft: Boolean(
+      current && profileState && getNextProfileQuestion({ goal: current, state: profileState }),
+    ),
+    stops: current ? (stops ?? null) : null,
+  };
+}
+
+function orderMissions(
+  missions: readonly MissionState[],
+  current: TargetGoal | null,
+): MissionState[] {
+  const own = missions.find((mission) => getMissionGoalKind(mission.key) === current?.kind);
+  const [first, ...rest] = missions;
+
+  return first ? [first, ...(own ? [own] : []), ...rest.filter((mission) => mission !== own)] : [];
+}
+
+/**
+ * Internal: `userId` comes from the session. The learner's onboarding missions as they stand, or
+ * null without them and once they ended. Makes no write.
+ */
+export async function loadOnboardingMissionsView({
+  client = prisma,
+  finished = [],
+  ...input
+}: ViewInput): Promise<OnboardingMissionsView | null> {
+  const record = await client.onboardingMissions.findUnique({ where: { userId: input.userId } });
+
+  if (!record || (record.resolvedAt && finished.length === 0)) {
+    return null;
+  }
+
+  const [missing, facts] = await Promise.all([
+    loadMissingSteps(client, input.userId),
+    loadTargetFacts({ ...input, client }),
+  ]);
+
+  const missions = toMissionStates({ missing, record }).map((mission) => ({
+    ...mission,
+    steps: mission.steps.map((step) =>
+      step.state === "open" ? { ...step, ...toStepTarget(facts, step.key) } : step,
+    ),
+  }));
+
+  const next = orderMissions(missions, facts.current)
+    .flatMap((mission) => mission.steps.map((step) => ({ mission: mission.key, step })))
+    .find(({ step }) => step.state === "open" && "opens" in step);
+
+  return {
+    finished: [...finished],
+    missions,
+    next: next ? { mission: next.mission, step: next.step.key } : null,
+  };
+}

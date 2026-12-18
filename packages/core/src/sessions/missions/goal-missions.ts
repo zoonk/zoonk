@@ -15,15 +15,8 @@ import { type loadPreparationInputs } from "../../preparation/_utils/load-prepar
 import { type GoalAgenda } from "../../stops/goal-next-contract";
 import { type Mission } from "../missions";
 import { hasMissionAllowance } from "./candidate-allowance";
-import {
-  FIRST_STEP_KINDS,
-  type FirstStepKind,
-  type MissionDocument,
-  type MissionPick,
-  readMissionDocument,
-} from "./catalog";
+import { type MissionDocument, type MissionPick, readMissionDocument } from "./catalog";
 import { withChapterTitles } from "./chapter-titles";
-import { loadFirstStepHistory } from "./first-step-history";
 import { countMissionDone, loadDayActivity } from "./goal-mission-activity";
 import { type GoalMission, toGoalMission } from "./goal-mission-view";
 import { languageCandidates } from "./language-candidates";
@@ -49,23 +42,25 @@ type GoalMissionInput = MissionReads & {
   now: Date;
 };
 
-/** First steps not taken when the day began: one taken today keeps its place among the picks. */
-async function loadFirstStepsLeft({
-  goal,
-  now,
-}: Pick<GoalMissionInput, "goal" | "now">): Promise<FirstStepKind[]> {
-  const history = await loadFirstStepHistory(goal.userId);
+/**
+ * Daily missions wait while the learner's onboarding missions last, and start the local day after
+ * they end, so a day never changes its missions halfway.
+ */
+async function isOnboardingDay({ goal, now }: Pick<GoalMissionInput, "goal" | "now">) {
+  const onboarding = await prisma.onboardingMissions.findUnique({
+    select: { resolvedAt: true },
+    where: { userId: goal.userId },
+  });
 
-  if (history.retired || history.firstGoalId !== goal.id || goal.kind === "explain") {
-    return [];
+  if (!onboarding) {
+    return false;
   }
 
-  const today = getActivityDay({ finishedAt: now, goal });
-
-  return FIRST_STEP_KINDS.filter((kind) => {
-    const doneAt = history.doneAt[kind];
-    return !doneAt || getActivityDay({ finishedAt: doneAt, goal }) >= today;
-  });
+  return (
+    !onboarding.resolvedAt ||
+    getActivityDay({ finishedAt: onboarding.resolvedAt, goal }) >=
+      getActivityDay({ finishedAt: now, goal })
+  );
 }
 
 async function listDoneOutside({ goal, now }: { goal: Goal; now: Date }): Promise<MissionPick[]> {
@@ -170,7 +165,7 @@ export async function loadMissionDocument({
 }: GoalMissionInput): Promise<MissionDocument> {
   const { goal, now } = input;
 
-  if (goal.status !== "active") {
+  if (goal.status !== "active" || (await isOnboardingDay(input))) {
     return { picks: [], source: "path", version: 1 };
   }
 
@@ -179,10 +174,9 @@ export async function loadMissionDocument({
     (input.readItems ? await input.readItems() : await loadPathItems({ goalId: goal.id })) ??
     [])();
 
-  const [next, items, firstStepsLeft, outside, recent] = await Promise.all([
+  const [next, items, outside, recent] = await Promise.all([
     input.next,
     listed,
-    loadFirstStepsLeft(input),
     listed.then((read) => loadOutsideCandidates({ ...input, items: read })),
     prisma.studySession.findMany({
       orderBy: { localDate: "desc" },
@@ -202,7 +196,6 @@ export async function loadMissionDocument({
 
   const picks = await pickMissions(
     {
-      firstStepsLeft,
       items,
       next,
       outside,
@@ -292,8 +285,7 @@ export async function loadMissionCounts({
     return {
       ...(pick.detail && { detail: pick.detail }),
       done,
-      ...(pick.firstStep && { firstStep: true }),
-      kind: pick.kind,
+        kind: pick.kind,
       ...(pick.opens && { opens: pick.opens }),
       status: done >= pick.total ? "done" : "todo",
       total: pick.total,

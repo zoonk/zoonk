@@ -24,6 +24,8 @@ import { loadLessonAttempts } from "./_utils/plan-skill-review";
 import { type LibraryLessonCompletionInput } from "./completion-input-contract";
 import { type LibraryLessonCompletion, lessonPlacementOfferSchema } from "./contract";
 import { tallyLessonRun } from "./lesson-run";
+import { loadOnboardingMissionsView } from "../onboarding-missions/onboarding-missions-view";
+import { settleLearnerOnboardingMissions } from "../onboarding-missions/settle-onboarding-missions";
 
 export type LibraryLessonCompletionOutcome =
   | { completion: LibraryLessonCompletion; status: "completed" }
@@ -154,6 +156,12 @@ function tallyCompletion({
 }
 
 /** Requires all answerable screens completed or a valid skip; late numbered-picture screens are optional. Retries return the saved outcome without recounting. */
+/** A lesson outside the day's blocks settles its onboarding steps itself. */
+async function settleLessonMissions({ goalId, userId }: { goalId: string | null; userId: string }) {
+  const { finished } = await settleLearnerOnboardingMissions({ userId });
+  return loadOnboardingMissionsView({ finished, goalId, userId });
+}
+
 export async function completeLibraryLesson({
   input,
   lessonId,
@@ -203,8 +211,12 @@ export async function completeLibraryLesson({
       findOwedPlanReveal({ goalId: closedRun.goalId, lessonId, userId }),
     ]);
 
+    const onboardingMissions =
+      settled.studyBlock?.onboardingMissions ??
+      (await settleLessonMissions({ goalId: closedRun.goalId, userId }));
+
     return inLearnerScript(
-      { ...settled, ...(placementOffer && { placementOffer }), planReveal },
+      { ...settled, ...(placementOffer && { placementOffer }), onboardingMissions, planReveal },
       { fresh: true, language: lesson.targetLanguage, userId },
     );
   };

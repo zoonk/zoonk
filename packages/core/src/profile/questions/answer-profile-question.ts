@@ -25,6 +25,7 @@ import { writeProfileAnswer } from "./_utils/write-profile-answer";
 import { parseProfileAnswer, reconcileToolAnswer } from "./profile-answer-normalization";
 import { type ProfileAnswerInput, type ProfileQuestionView } from "./profile-question-contract";
 import { PROFILE_QUESTION_VERSIONS, isBiographyQuestion } from "./profile-question-rules";
+import { settleOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 
 export type ProfileAnswerResult =
   | { status: "saved"; changed: boolean; question: ProfileQuestionView }
@@ -143,6 +144,7 @@ export async function answerProfileQuestion({
     });
 
     const current = await loadProfileQuestionState({ client: tx, userId });
+    await settleOnboardingMissions(tx, { userId });
 
     return {
       changed: true,

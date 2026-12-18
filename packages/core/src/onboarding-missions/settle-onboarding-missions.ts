@@ -1,0 +1,122 @@
+import "server-only";
+import { type TransactionClient, prisma } from "@zoonk/db";
+import { writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { loadMissingSteps } from "./_utils/missing-steps";
+import {
+  type MissionRecord,
+  isResolved,
+  listFinishedMissions,
+  toMissionStates,
+} from "./_utils/mission-states";
+import { loadEarnedSteps } from "./_utils/step-facts";
+import { type OnboardingMissionKey } from "./catalog";
+
+type LockedRecord = MissionRecord & { resolvedAt: Date | null };
+
+export type OnboardingSettlement = { finished: OnboardingMissionKey[] };
+
+export const NOTHING_FINISHED: OnboardingSettlement = { finished: [] };
+
+/** Internal. Locks the learner's row; callers hold the learner lock first. */
+export async function lockOnboardingMissions(
+  tx: Pick<TransactionClient, "$queryRaw">,
+  userId: string,
+): Promise<LockedRecord | null> {
+  const [row] = await tx.$queryRaw<LockedRecord[]>`
+    SELECT done, skipped, resolved_at AS "resolvedAt" FROM onboarding_missions
+    WHERE user_id = ${userId}::uuid FOR UPDATE
+  `;
+
+  return row ?? null;
+}
+
+/** Internal. Writes the record's change and stamps the end once every mission is done or skipped. */
+export async function saveOnboardingMissions(
+  tx: TransactionClient,
+  { before, record, userId }: { before: LockedRecord; record: MissionRecord; userId: string },
+): Promise<OnboardingSettlement> {
+  const missing = await loadMissingSteps(tx, userId);
+  const earlier = toMissionStates({ missing, record: before });
+  const after = toMissionStates({ missing, record });
+  const resolved = isResolved(after);
+
+  const changed =
+    resolved ||
+    record.done.length !== before.done.length ||
+    record.skipped.length !== before.skipped.length;
+
+  if (changed) {
+    await tx.onboardingMissions.update({
+      data: {
+        done: [...record.done],
+        ...(resolved && { resolvedAt: new Date() }),
+        skipped: [...record.skipped],
+      },
+      where: { userId },
+    });
+  }
+
+  return { finished: listFinishedMissions({ after, before: earlier }) };
+}
+
+/**
+ * Internal. The one writer of earned steps: it reads the learner's facts again and keeps every
+ * step they show, so no caller names a step. Call it in the transaction of a write that can
+ * complete one, after that write and its learner lock.
+ */
+export async function settleOnboardingMissions(
+  tx: TransactionClient,
+  { userId }: { userId: string },
+): Promise<OnboardingSettlement> {
+  const before = await lockOnboardingMissions(tx, userId);
+
+  if (!before || before.resolvedAt) {
+    return NOTHING_FINISHED;
+  }
+
+  const earned = await loadEarnedSteps(tx, userId);
+  const done = [...new Set([...before.done, ...earned])];
+
+  return saveOnboardingMissions(tx, { before, record: { done, skipped: before.skipped }, userId });
+}
+
+/**
+ * Internal. Starts the missions with the account's first study goals, in the transaction that saves
+ * them, and credits what the learner already did. An account that had a study goal before keeps
+ * daily missions.
+ */
+export async function enrollOnboardingMissions(
+  tx: TransactionClient,
+  { goalIds, userId }: { goalIds: readonly string[]; userId: string },
+): Promise<OnboardingSettlement> {
+  const earlierGoals = await tx.goal.count({
+    where: { id: { notIn: [...goalIds] }, kind: { not: "explain" }, userId },
+  });
+
+  if (earlierGoals === 0) {
+    await tx.onboardingMissions.createMany({ data: [{ userId }], skipDuplicates: true });
+  }
+
+  return settleOnboardingMissions(tx, { userId });
+}
+
+/**
+ * Internal. Settles in its own write under the learner's lock, for a write whose transaction is
+ * out of reach. A retry finds nothing new, so only the first finish reports a mission finished.
+ */
+export async function settleLearnerOnboardingMissions({
+  userId,
+}: {
+  userId: string;
+}): Promise<OnboardingSettlement> {
+  const enrolled = await prisma.onboardingMissions.findUnique({
+    select: { resolvedAt: true },
+    where: { userId },
+  });
+
+  if (!enrolled || enrolled.resolvedAt) {
+    return NOTHING_FINISHED;
+  }
+
+  return writeLearnerChange({ userId }, (tx) => settleOnboardingMissions(tx, { userId }));
+}

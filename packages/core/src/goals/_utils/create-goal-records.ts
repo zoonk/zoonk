@@ -6,6 +6,7 @@ import { type UsageDecision } from "../../entitlements/contract";
 import { getCertificateLanguage } from "../../exams/language-exam";
 import { saveDraftReadingScript } from "../../language/reading-script/set-reading-script";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { enrollOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { findCountryExamId } from "../../library/exams/exam-country";
 import { linkGoalSources } from "../../library/sources/link-goal-sources";
 import { findOwnSources } from "../../library/sources/own-sources";
@@ -331,6 +332,10 @@ export async function createGoal(
       });
 
       await linkMaterial(transaction, { goalId: id, sourceIds, userId });
+
+      if (!isExplanation) {
+        await enrollOnboardingMissions(transaction, { goalIds: [id], userId });
+      }
 
       if (record.select) {
         const activeGoalId = isExplanation

@@ -4,13 +4,21 @@ import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
+import { type OnboardingMissionsView } from "../onboarding-missions/onboarding-missions-contract";
+import { loadOnboardingMissionsView } from "../onboarding-missions/onboarding-missions-view";
+import {
+  type OnboardingSettlement,
+  settleOnboardingMissions,
+} from "../onboarding-missions/settle-onboarding-missions";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { updateLearningProfile } from "../profile/update-learning-profile";
 import { findActiveGoalId } from "./_utils/goal-view";
 import { readGoalRebuildRequest, setGoalRebuildAudience } from "./goal-rebuild-follow-up";
 
-export type PlanRevealedResult = { status: "notFound" | "ready" | "unauthorized" };
+export type PlanRevealedResult =
+  | { onboardingMissions: OnboardingMissionsView | null; status: "ready" }
+  | { status: "notFound" | "unauthorized" };
 
 /**
  * Keeps the first time. Today reads the goal again, so it stops answering `preparing`. The goal
@@ -23,10 +31,12 @@ export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResu
     return { status: owned.status };
   }
 
+  let finished: OnboardingSettlement["finished"] = [];
+
   if (!owned.goal.planRevealedAt) {
     const plan = await prisma.plan.findUnique({ select: { id: true }, where: { goalId } });
 
-    await writeLearnerChange(
+    finished = await writeLearnerChange(
       { lockPlanIds: plan ? [plan.id] : [], userId: owned.userId },
       async (tx) => {
         const goal = await tx.goal.findFirst({
@@ -35,7 +45,7 @@ export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResu
         });
 
         if (!goal) {
-          return unchanged(false);
+          return unchanged([]);
         }
 
         await tx.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goalId } });
@@ -66,7 +76,8 @@ export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResu
           }
         }
 
-        return true;
+        const settled = await settleOnboardingMissions(tx, { userId: owned.userId });
+        return settled.finished;
       },
     );
 
@@ -77,5 +88,12 @@ export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResu
     await updateLearningProfile({ activeGoalId: goalId });
   }
 
-  return { status: "ready" };
+  return {
+    onboardingMissions: await loadOnboardingMissionsView({
+      finished,
+      goalId,
+      userId: owned.userId,
+    }),
+    status: "ready",
+  };
 }

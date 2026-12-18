@@ -16,6 +16,7 @@ import {
 import { updateMindMapListing } from "./_utils/map-listing";
 import { isDrawnOrDrawing, releaseEndedDrawing } from "./_utils/standalone-map-run";
 import { type MindMapRequestFacts } from "./standalone-map-requests";
+import { settleLearnerOnboardingMissions } from "../onboarding-missions/settle-onboarding-missions";
 
 /** A public map's page address from its title, numbered when another map has it. */
 export async function pickSlug({
@@ -280,6 +281,8 @@ export async function admitMindMapRequest({
     await linkRequest({ mindMap, origin: "made", requestId: request.id, transaction });
     return { draw: true, mindMapId: mindMap.id, status: "linked" as const };
   });
+
+  await settleLearnerOnboardingMissions({ userId });
 
   if (admission.status === "notDrawn") {
     await prisma.learnerMindMap.updateMany({

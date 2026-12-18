@@ -5,7 +5,7 @@ import { z } from "zod";
 import { examChoiceViewSchema } from "../../exams/choices/exam-choice-contract";
 import { examDocumentSchema } from "../../exams/exam-document-schema";
 import { todayFocusTestSchema } from "../../learner/placement/focus-test-contract";
-import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-rules";
+import { onboardingMissionsSchema } from "../../onboarding-missions/onboarding-missions-contract";
 import { lessonGenerationStatusSchema } from "../../sessions/block-view-contract";
 import { goalMissionSchema } from "../../sessions/mission-contract";
 import { goalNextSchema } from "../../stops/goal-next-contract";
@@ -66,20 +66,16 @@ export const todayViewSchema = z.object({
       description:
         "Whether each lesson of the block is written, and the one that came back, by the lesson's id",
     }),
-  missions: z.array(goalMissionSchema),
+  missions: z.array(goalMissionSchema).meta({
+    description: "The day's missions; empty while `onboardingMissions` is set and on the day it ends",
+  }),
   next: goalNextSchema,
   notice: z
     .enum(TODAY_NOTICE_KINDS)
 
     .nullable()
     .meta({ description: "The most pressing of the goal's notices; null when none applies" }),
-  profileQuestion: z
-    .enum(PROFILE_QUESTIONS)
-    .nullable()
-    .meta({
-      description:
-        "About you's next unanswered question, read with its options at GET /me/profile-questions and answered or skipped through the goal's onboarding answers. A skipped one isn't asked for this goal again. Only until the first stop of the open set is over, and never for a language goal; null otherwise",
-    }),
+  onboardingMissions: onboardingMissionsSchema.nullable(),
   progress: z
     .discriminatedUnion("measure", [
       z.object({

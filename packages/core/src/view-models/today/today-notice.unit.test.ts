@@ -7,7 +7,6 @@ const empty = {
   focusTest: null,
   insight: null,
   practice: false,
-  profileQuestion: null,
   rebuild: null,
   sourceChange: null,
   uploadRequest: null,
@@ -18,15 +17,10 @@ describe(pickGoalTodayNotice, () => {
     expect(pickGoalTodayNotice(empty)).toBeNull();
   });
 
-  it("puts an exam in session ahead of everything else", () => {
-    expect(
-      pickGoalTodayNotice({
-        ...empty,
-        exam: { stage: "examDay" },
-        profileQuestion: "work",
-        sourceChange: {},
-      }),
-    ).toBe("exam");
+  it("puts an exam in session ahead of a source change", () => {
+    expect(pickGoalTodayNotice({ ...empty, exam: { stage: "examDay" }, sourceChange: {} })).toBe(
+      "exam",
+    );
   });
 
   it("offers practice before a focus test", () => {

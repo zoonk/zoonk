@@ -16,6 +16,7 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import { toIsoDate } from "../plans/path/plan-date";
 import { getSession } from "../users/get-session";
 import { detectLanguageExam } from "./language-exam";
+import { settleOnboardingMissions } from "../onboarding-missions/settle-onboarding-missions";
 
 export type MoveLanguageGoalResult =
   | { goal: GoalView; status: "alreadyMoved" | "moved" }
@@ -60,6 +61,7 @@ async function replaceWithExamGoal({
   });
 
   await setActiveGoal(tx, { activeGoalId: id, userId: goal.userId });
+  await settleOnboardingMissions(tx, { userId: goal.userId });
   return id;
 }
 

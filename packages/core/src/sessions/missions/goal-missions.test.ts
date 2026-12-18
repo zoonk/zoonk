@@ -12,6 +12,7 @@ import { getActivityDay } from "../../learner/_utils/activity-day";
 import { createLessonQuestion } from "../../lesson-questions/create-lesson-question";
 import { pathGoalFixture, pick } from "../../stops/_test-utils/path-goal";
 import { loadGoalNext } from "../../stops/_utils/goal-agenda";
+import { type MissionKind } from "./catalog";
 import { loadGoalMissions, loadMissionDocument } from "./goal-missions";
 import { settleMissions } from "./settle-missions";
 
@@ -19,6 +20,10 @@ const TIME_ZONE = "America/Sao_Paulo";
 const NOON = new Date("2026-12-10T15:00:00Z");
 const TODAY = new Date("2026-12-10T00:00:00Z");
 const TOMORROW = new Date("2026-12-11T00:00:00Z");
+
+function offeredLately(kinds: readonly MissionKind[]) {
+  return { picks: kinds.map((kind) => ({ anchor: {}, kind, total: 1 })), source: "path", version: 1 };
+}
 
 async function learner() {
   const fixture = await pathGoalFixture({
@@ -34,9 +39,11 @@ async function learner() {
   // The goal's Review comes only once one of its lessons is finished.
   const lastWeek = new Date(new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10));
 
+  // Offered lately, so the buddy's turn comes next.
   const earlier = await studySessionFixture({
     goalId: fixture.goal.id,
     localDate: lastWeek,
+    missions: offeredLately(["practice", "weakSpot", "pronunciation", "call"]),
     userId: user.id,
   });
 

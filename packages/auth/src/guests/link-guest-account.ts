@@ -11,6 +11,7 @@ import { issueEarnedCertificates } from "../certificate-issuance";
 import { startOwedWork } from "../owed-work";
 import { type GuestLinkContext, moveKeyedRows } from "./_utils/merge-keyed-rows";
 import { mergeLanguageLevels } from "./_utils/merge-language-levels";
+import { mergeOnboardingMissions } from "./_utils/merge-onboarding-missions";
 import { mergeProfileAnswers } from "./_utils/merge-profile-answers";
 import {
   mergeDailyProgress,
@@ -152,6 +153,7 @@ async function moveGuestData({
         throw new LinkRollbackError("alreadyLinked");
       }
 
+      await mergeOnboardingMissions(context);
       await moveTutorThreads(context);
       await movePrivateCourses(context);
       const guestAnswers = await mergeProfileAnswers(context);

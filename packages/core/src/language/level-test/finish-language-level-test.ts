@@ -47,6 +47,7 @@ import {
   listLevelTestLevels,
 } from "./level-test-rules";
 import { readLevelTestAttempts } from "./read-level-test-summary";
+import { settleLearnerOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 
 export type FinishLanguageLevelTestResult =
   | {
@@ -221,6 +222,8 @@ export async function finishLanguageLevelTest(
       }),
     };
   });
+
+  await settleLearnerOnboardingMissions({ userId });
 
   if (!finished) {
     return { status: "notFound" };

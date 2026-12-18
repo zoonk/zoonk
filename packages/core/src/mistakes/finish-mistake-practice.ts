@@ -292,7 +292,7 @@ export async function settleMistakePractice(
   const celebration = await celebrateProgress({
     brainPowerRewards: storyProgress.map(({ brainPower }) => brainPower),
     progress,
-    settleDay: source ? () => settleLearnerMissions({ source, timeZone, userId }) : undefined,
+    settleDay: () => settleLearnerMissions({ source: source ?? undefined, timeZone, userId }),
     userId,
   });
 

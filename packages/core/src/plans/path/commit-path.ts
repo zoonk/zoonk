@@ -24,6 +24,7 @@ import { loadStartedItemIds } from "./load-path-inputs";
 import { isPathOperation, isPathProposal } from "./path-operations";
 import { savePathItems } from "./save-path-items";
 import { toStoredGraph } from "./stored-graph";
+import { settleOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 
 async function maintainChanges({
   context,
@@ -221,6 +222,7 @@ export async function commitPath({
     });
 
     await afterChange?.(tx, created.id);
+    await settleOnboardingMissions(tx, { userId: context.goal.userId });
 
     if (isUndoableChange(created)) {
       await savePlanSnapshot({ changeId: created.id, context, tx });
