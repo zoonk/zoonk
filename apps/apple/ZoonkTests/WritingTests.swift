@@ -544,20 +544,17 @@ final class WritingDraftTests: XCTestCase {
     await first.flush()
     XCTAssertEqual(KeptWriting.read(blockId, in: defaults)?.text, "A, improved")
 
-    // The reopened screen starts from the cached draft and the edits kept on this device.
+    // The reopened screen starts from the cached draft and the edits kept on this device. The
+    // replay names its own answer, so a block that can't be read again doesn't fail it.
     let reopened = makeWriter(server, draftRevision: 2, draftText: "A")
     XCTAssertEqual(reopened.text, "A, improved")
     await server.failReadAfterNextGrade()
     await reopened.send()
-    XCTAssertEqual(KeptWriting.read(blockId, in: defaults)?.text, "A, improved")
-    XCTAssertEqual(reopened.status, .failed)
-    XCTAssertNil(reopened.latest)
-
-    await reopened.send()
 
     let submitted = await server.submitted
-    XCTAssertEqual(submitted.map(\.admissionId), [Self.admission, Self.admission, Self.admission])
-    XCTAssertEqual(submitted.map(\.text), ["A", "A, improved", "A, improved"])
+    XCTAssertEqual(submitted.map(\.admissionId), [Self.admission, Self.admission])
+    XCTAssertEqual(submitted.map(\.text), ["A", "A, improved"])
+    XCTAssertEqual(reopened.status, .idle)
     XCTAssertEqual(reopened.mode, .result)
     XCTAssertEqual(reopened.latest?.text, "A")
     XCTAssertEqual(reopened.editsAfterGrading, "A, improved")
@@ -565,6 +562,58 @@ final class WritingDraftTests: XCTestCase {
 
     await reopened.rewrite()
     XCTAssertEqual(reopened.text, "A, improved")
+  }
+
+  func testARetryAfterAnotherDeviceGradedItsRewriteShowsThisAnswerAndRewritesFromTheNewerOne()
+    async
+  {
+    let server = WritingServer(draft: .init(revision: 1, text: "Started."), losesFirstGrade: true)
+    let writer = makeWriter(server, draftRevision: 1, draftText: "Started.")
+
+    writer.write("A")
+    await writer.send()
+    await server.rewriteElsewhere(.graded("B, written elsewhere"))
+    writer.write("A, improved")
+    await writer.send()
+
+    // Both answers have the same grade: the one shown is still the one sent here.
+    XCTAssertEqual(writer.status, .idle)
+    XCTAssertEqual(writer.mode, .result)
+    XCTAssertEqual(writer.latest?.attemptId, WritingServer.firstAttempt)
+    XCTAssertEqual(writer.latest?.text, "A")
+    XCTAssertEqual(writer.editsAfterGrading, "A, improved")
+
+    await writer.rewrite()
+
+    let starts = await server.starts
+    XCTAssertEqual(starts, [WritingServer.firstAttempt, WritingServer.otherAttempt])
+    XCTAssertEqual(writer.mode, .write)
+    XCTAssertEqual(writer.text, "A, improved", "The edits go into the newer answer's rewrite")
+    XCTAssertEqual(writer.answers.map(\.text), ["B, written elsewhere", "A"])
+  }
+
+  func testARetryWhileAnotherDeviceWritesItsRewriteJoinsItAndAsksBeforeReplacingItsDraft() async {
+    let server = WritingServer(draft: .init(revision: 1, text: "Started."), losesFirstGrade: true)
+    let writer = makeWriter(server, draftRevision: 1, draftText: "Started.")
+
+    writer.write("A")
+    await writer.send()
+    await server.rewriteElsewhere(.writing("B, being written elsewhere"))
+    writer.write("A, improved")
+    await writer.send()
+
+    XCTAssertEqual(writer.mode, .result)
+    XCTAssertEqual(writer.latest?.text, "A")
+
+    await writer.rewrite()
+    await writer.flush()
+
+    let starts = await server.starts
+    XCTAssertEqual(starts, [WritingServer.firstAttempt])
+    XCTAssertEqual(writer.text, "A, improved")
+    XCTAssertEqual(writer.conflict?.text, "B, being written elsewhere")
+    let stored = await server.draft
+    XCTAssertEqual(stored.text, "B, being written elsewhere", "Nothing replaces it unasked")
   }
 
   func testAnAnswerChangedSinceTheGradedVersionOutlivesTheAppBeingKilled() async {
@@ -726,9 +775,23 @@ private actor WritingServer: ClientTransport {
   }
 
   struct Save: Decodable {
+    let admissionId: String
     let revision: Int
     let text: String
   }
+
+  struct Start: Decodable {
+    let previousAttemptId: String?
+  }
+
+  /// Another device's rewrite of the graded answer: still being written, or graded too.
+  enum Elsewhere {
+    case writing(String)
+    case graded(String)
+  }
+
+  static let firstAttempt = "3674d948-e89d-8489-851c-fd3687fcb325"
+  static let otherAttempt = "5b2f4a61-0c3e-4d7a-9e18-2f6b8c1d4e70"
 
   struct Submit: Decodable {
     let admissionId: String
@@ -738,7 +801,9 @@ private actor WritingServer: ClientTransport {
   private(set) var draft: Draft
   private(set) var saves: [Save] = []
   private(set) var submitted: [Submit] = []
+  private(set) var starts: [String?] = []
   private var graded: String?
+  private var elsewhere: Elsewhere?
   private var admission = "00000000-0000-4000-8000-0000000000a1"
   private var holdsSaves: Bool
   private var holdsGrading: Bool
@@ -767,6 +832,16 @@ private actor WritingServer: ClientTransport {
 
   func failReadAfterNextGrade() {
     failsReadAfterGrade = true
+  }
+
+  /// Another device rewrites the graded answer under the block's next admission.
+  func rewriteElsewhere(_ rewrite: Elsewhere) {
+    elsewhere = rewrite
+    admission = "00000000-0000-4000-8000-0000000000a2"
+
+    if case .writing(let text) = rewrite {
+      draft = Draft(revision: 1, text: text)
+    }
   }
 
   func waitForGrading() async {
@@ -807,7 +882,7 @@ private actor WritingServer: ClientTransport {
 
       if holdsSaves { await hold() }
 
-      if graded != nil {
+      if graded != nil, save.admissionId == "00000000-0000-4000-8000-0000000000a1" {
         return (
           HTTPResponse(status: .conflict, headerFields: [.contentType: "application/json"]),
           HTTPBody(
@@ -848,9 +923,10 @@ private actor WritingServer: ClientTransport {
       failsRead = failsReadAfterGrade
       failsReadAfterGrade = false
 
+      // The answer this admission saved: the text sent first, whatever a retry carried.
       return (
         HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-        HTTPBody(WritingLinesTests.levels(ignoredFrom: nil, errors: "[]"))
+        HTTPBody(Self.answer(id: Self.firstAttempt, text: graded ?? submit.text))
       )
     case "getEssay":
       if failsRead {
@@ -858,13 +934,19 @@ private actor WritingServer: ClientTransport {
         return (HTTPResponse(status: .serviceUnavailable), nil)
       }
 
-      let drafts =
-        graded.map {
-          #"[{"attemptId":"3674d948-e89d-8489-851c-fd3687fcb325","submittedAt":"2026-11-20T12:00:00.000Z","text":\#(String(data: try! JSONEncoder().encode($0), encoding: .utf8)!),"grade":\#(WritingLinesTests.levels(ignoredFrom: nil, errors: "[]"))}]"#
-        } ?? "[]"
+      var answers = graded.map { [Self.answer(id: Self.firstAttempt, text: $0)] } ?? []
+      var writing = graded == nil
+
+      switch elsewhere {
+      case .graded(let text): answers.insert(Self.answer(id: Self.otherAttempt, text: text), at: 0)
+      case .writing: writing = true
+      case nil: break
+      }
+
+      let drafts = "[\(answers.joined(separator: ","))]"
       let current =
-        graded == nil
-        ? #"{"admissionId":"00000000-0000-4000-8000-0000000000a1","revision":\#(draft.revision),"text":\#(String(data: try JSONEncoder().encode(draft.text), encoding: .utf8)!)}"#
+        writing
+        ? #"{"admissionId":"\#(admission)","revision":\#(draft.revision),"text":\#(String(data: try JSONEncoder().encode(draft.text), encoding: .utf8)!)}"#
         : "null"
       return (
         HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
@@ -876,12 +958,31 @@ private actor WritingServer: ClientTransport {
             of: #"{"blockId""#, with: #"{"admissionId":"\#(admission)","blockId""#))
       )
     case "startWriting":
-      admission = "00000000-0000-4000-8000-0000000000a2"
-      graded = nil
-      draft = Draft(revision: 0, text: "")
+      let previous = try JSONDecoder().decode(Start.self, from: data).previousAttemptId
+      starts.append(previous)
+
+      switch (elsewhere, previous) {
+      // Its rewrite was graded elsewhere: a rewrite starts from that newer answer.
+      case (.graded, Self.firstAttempt):
+        return (
+          HTTPResponse(status: .conflict, headerFields: [.contentType: "application/json"]),
+          HTTPBody(
+            #"{"error":{"code":"CONFLICT","message":"Choose the latest answer to rewrite"}}"#)
+        )
+      // Its rewrite is being written elsewhere: this one joins it, draft and all.
+      case (.writing, Self.firstAttempt):
+        break
+      default:
+        admission =
+          elsewhere == nil
+          ? "00000000-0000-4000-8000-0000000000a2" : "00000000-0000-4000-8000-0000000000a3"
+        graded = nil
+        draft = Draft(revision: 0, text: "")
+      }
+
       return (
         HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-        HTTPBody(#"{"status":"ready","admissionId":"00000000-0000-4000-8000-0000000000a2"}"#)
+        HTTPBody(#"{"status":"ready","admissionId":"\#(admission)"}"#)
       )
     default:
       return (HTTPResponse(status: .notFound), nil)
@@ -892,15 +993,23 @@ private actor WritingServer: ClientTransport {
     HTTPResponse, HTTPBody?
   ) {
     struct Wire: Encodable {
-      let admissionId = "00000000-0000-4000-8000-0000000000a1"
+      let admissionId: String
       let revision: Int
       let text: String
     }
 
     return (
       HTTPResponse(status: status, headerFields: [.contentType: "application/json"]),
-      HTTPBody(try JSONEncoder().encode(Wire(revision: draft.revision, text: draft.text)))
+      HTTPBody(
+        try JSONEncoder().encode(
+          Wire(admissionId: admission, revision: draft.revision, text: draft.text)))
     )
+  }
+
+  /// A saved answer as the API returns it. Every answer here has the same grade, so only its
+  /// attempt tells them apart.
+  private static func answer(id: String, text: String) -> String {
+    #"{"attemptId":"\#(id)","submittedAt":"2026-11-20T12:00:00.000Z","text":\#(String(data: try! JSONEncoder().encode(text), encoding: .utf8)!),"grade":\#(WritingLinesTests.levels(ignoredFrom: nil, errors: "[]"))}"#
   }
 }
 

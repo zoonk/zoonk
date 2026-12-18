@@ -107,21 +107,32 @@ final class ExamStore {
   }
 
   /// A past answer's rewrite, with its text saved as the draft, or what this device typed after it
-  /// was graded. One already begun keeps its own: the save finds it and changes nothing.
+  /// was graded. One already begun keeps its own: the save finds it and changes nothing. When
+  /// another device rewrote and graded the answer since, the rewrite starts from that newer one.
   func rewrite(
     _ answer: WritingAttempt, blockId: String, defaults: UserDefaults = .standard
   ) async -> WritingStart {
-    guard
-      case .done(let start) = await startWriting(
-        blockId: blockId, previousAttemptId: answer.attemptId)
-    else { return .failed }
+    let essay = essay(blockId: blockId)
+    var from = (attemptId: answer.attemptId, text: answer.text)
+    var started = await startWriting(blockId: blockId, previousAttemptId: from.attemptId)
 
+    if case .done(.unavailable) = started {
+      essay.invalidate()
+      await essay.refresh()
+
+      if let newer = essay.freshValue?.drafts.first, newer.attemptId != from.attemptId {
+        from = (newer.attemptId, newer.text)
+        started = await startWriting(blockId: blockId, previousAttemptId: from.attemptId)
+      }
+    }
+
+    guard case .done(let start) = started else { return .failed }
     guard case .ready(let admissionId) = start else { return start }
 
     let edits = KeptWriting.edits(after: answer, in: defaults)
     let saved = await saveWritingDraft(
       blockId: blockId,
-      draft: .init(admissionId: admissionId, revision: 0, text: edits ?? answer.text))
+      draft: .init(admissionId: admissionId, revision: 0, text: edits ?? from.text))
 
     guard case .done(let outcome) = saved else { return .failed }
 
@@ -136,7 +147,6 @@ final class ExamStore {
     }
 
     // The editor starts from the essay once: an older read would open the grade being rewritten.
-    let essay = essay(blockId: blockId)
     essay.invalidate()
     await essay.refresh()
     return essay.freshValue == nil ? .failed : start

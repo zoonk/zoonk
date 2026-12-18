@@ -334,14 +334,15 @@ final class EssayWriter {
     }
 
     switch result {
-    case .done(.graded(let grade)):
+    case .done(.graded(let answer)):
       admissionGraded = true
-      guard let recorded = await recordedText(admissionId: admissionId, grade: grade) else {
-        fail()
-        return
-      }
+      // The answer shown is the one this admission saved, by its attempt, even when another device
+      // has a newer one; a rewrite finds that newer one when it starts.
+      answers = [answer] + answers.filter { $0.attemptId != answer.attemptId }
+      essay.invalidate()
+      await essay.refresh()
 
-      if recorded != text {
+      if answer.text != text {
         editsAfterGrading = text
         replaceKept(
           .init(
@@ -372,18 +373,6 @@ final class EssayWriter {
     status = .failed
   }
 
-  private func recordedText(admissionId: String, grade: WritingResult) async -> String? {
-    essay.invalidate()
-    await essay.refresh()
-
-    guard let view = essay.freshValue, view.admissionId == admissionId, view.draft == nil,
-      let saved = view.drafts.first, saved.grade == grade
-    else { return nil }
-
-    answers = view.drafts
-    return saved.text
-  }
-
   /// A tap on "Rewrite" is a start, admitted here; past the day's extra grades it's refused before
   /// a word is written. It starts from what was typed after grading, when there is any.
   func rewrite() async {
@@ -397,7 +386,24 @@ final class EssayWriter {
       return
     }
 
+    await rewrite(from: latest, moved: false)
+  }
+
+  /// From the answer shown, or, when another device rewrote and graded it since, from that newer
+  /// answer: what was typed here goes with it either way.
+  private func rewrite(from latest: WritingAnswer, moved: Bool) async {
     switch await store.startWriting(blockId: blockId, previousAttemptId: latest.attemptId) {
+    case .done(.unavailable) where !moved:
+      essay.invalidate()
+      await essay.refresh()
+
+      guard let newer = essay.freshValue?.drafts.first, newer.attemptId != latest.attemptId else {
+        failures += 1
+        return
+      }
+
+      await rewrite(from: newer, moved: true)
+      answers = [newer] + answers.filter { $0.attemptId != newer.attemptId }
     case .done(.ready(let id)):
       admissionId = id
       admissionGraded = false
