@@ -442,13 +442,14 @@ private func visitorPages(searching: Bool) -> SearchGroup {
         title: String(
           localized: "Start a goal", table: "Search", comment: "Search row to start a goal"),
         systemImage: "target",
-        action: .select(.today)),
+        action: .open(.startGoal())),
     ] + settings + [
       SearchItem(
         id: "pricing",
         title: String(
-          localized: "Pricing", table: "Search", comment: "Search row for Zoonk Plus's plans"),
-        systemImage: "sparkles",
+          localized: "Pricing", table: "Search",
+          comment: "Search row for someone not logged in that opens the plans and their prices"),
+        systemImage: "tag",
         action: .present(.subscription)),
       SearchItem(
         id: "login",

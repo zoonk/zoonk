@@ -42,14 +42,13 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.PlaceIcon
 import com.zoonk.android.ui.components.DropdownMenu
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.MeUser
 import kotlinx.coroutines.launch
 
 /**
  * The tab roots' avatar, opening main's user menu. A guest is offered an account instead of
- * logging out, which would lose their plan.
+ * logging out, which would lose their plan. A visitor has no menu: their bar shows [VisitorBarLinks].
  */
 @Composable
 fun AccountMenu(
@@ -68,11 +67,6 @@ fun AccountMenu(
     fun go(route: AppRoute) {
         isOpen = false
         navigator.open(route)
-    }
-
-    // Main's frame offers a visitor Log in beside the menu.
-    if (session is SessionState.SignedOut) {
-        TextButton(onClick = { navigator.open(AppRoute.Login) }) { Text(stringResource(R.string.gate_log_in)) }
     }
 
     Box {
@@ -108,7 +102,7 @@ fun AccountMenu(
                             null
                         },
                 ) { go(AppRoute.Subscription) }
-            } else if (session is SessionState.SignedOut || signedIn != null) {
+            } else if (signedIn != null) {
                 MenuItem(stringResource(R.string.account_menu_pricing), R.drawable.ic_sell) { go(AppRoute.Subscription) }
             }
 
@@ -154,10 +148,6 @@ fun AccountMenu(
                         isOpen = false
                         app.retrySessionRestore()
                     }
-                }
-
-                session is SessionState.SignedOut -> {
-                    MenuItem(stringResource(R.string.gate_log_in), R.drawable.ic_login) { go(AppRoute.Login) }
                 }
             }
         }

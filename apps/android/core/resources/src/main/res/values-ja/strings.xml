@@ -55,6 +55,7 @@
   "load_failed_try_again": "12fb80f3ad4c0a640f037cd6e2f67955c6258d9fbb4a47cf0aa8a6220bf35fe8",
   "navigation_back": "4ef063f96f17a5f68644b30a479547093d308f9bb80c9c4c147d7d02313c86ce",
   "navigation_buddy": "9265a1cf6e6893392b4ba8ea900a7304356ab4a808abae2999a23dcd90319b64",
+  "navigation_courses": "4fd5cecf23153c8df0fb2c3f40c50824eeafaecef0152510aa2942eeeb57ca2b",
   "navigation_exam": "6ade78d888f9647bab9447f9b66a7a4df788ce34d95a9d9ef5b800fdd70c6313",
   "navigation_lessons": "e05e7a44bc05364523358eb5e152b24adc098ffa25f81a3a6099bdaa634d431c",
   "navigation_mind_maps": "c8c9ccd06be93091cebcc5b964a1c5e639b9f454c370ca9307d8e9b5aa108e5f",
@@ -96,6 +97,8 @@
     <string name="navigation_buddy">相棒</string>
     <!-- The item at the end of the bottom bar, after the tabs, that opens search. -->
     <string name="navigation_search">検索</string>
+    <!-- For someone not logged in, beside "Pricing" and "Log in": opens the list of every course. -->
+    <string name="navigation_courses">コース</string>
     <string name="navigation_study">学習</string>
     <string name="navigation_mistakes">間違いノート</string>
     <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->

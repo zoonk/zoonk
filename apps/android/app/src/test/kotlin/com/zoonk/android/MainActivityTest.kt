@@ -4,8 +4,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -29,6 +27,11 @@ class MainActivityTest {
     val rule: ComposeTestRule = createEmptyComposeRule()
 
     private fun link(url: String) = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+
+    /** These run signed out, where Today is a visitor's welcome and the frame has no tabs. */
+    private fun assertTodayShown() {
+        rule.onNodeWithText(appString(R.string.onboarding_start_title)).assertIsDisplayed()
+    }
 
     /**
      * The real container restores the stored session off the main thread, and each step back on it waits for the main
@@ -74,17 +77,17 @@ class MainActivityTest {
         rule.onNodeWithText("learn piano").assertIsDisplayed()
 
         controller.get().onBackPressedDispatcher.onBackPressed()
-        rule.onNode(hasText(appString(R.string.navigation_today)) and isSelected()).assertIsDisplayed()
+        assertTodayShown()
 
         controller.recreate()
-        rule.onNode(hasText(appString(R.string.navigation_today)) and isSelected()).assertIsDisplayed()
+        assertTodayShown()
         rule.onNodeWithText("learn piano").assertDoesNotExist()
     }
 
     @Test
     fun aLinkLaunchAfterARestartWinsOverTheRestoredStack() {
         val before = Robolectric.buildActivity(MainActivity::class.java).setup().restored()
-        rule.onNode(hasText(appString(R.string.navigation_today)) and isSelected()).assertIsDisplayed()
+        assertTodayShown()
         val saved = Bundle()
         before
             .saveInstanceState(saved)
@@ -101,7 +104,7 @@ class MainActivityTest {
     @Test
     fun aReturnFromRecentsAfterARestartKeepsTheRestoredStack() {
         val before = Robolectric.buildActivity(MainActivity::class.java).setup().restored()
-        rule.onNode(hasText(appString(R.string.navigation_today)) and isSelected()).assertIsDisplayed()
+        assertTodayShown()
         val saved = Bundle()
         before
             .saveInstanceState(saved)
@@ -113,7 +116,7 @@ class MainActivityTest {
         val fromRecents = link("https://zoonk.com/start?goal=learn+piano").addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
         Robolectric.buildActivity(MainActivity::class.java, fromRecents).setup(saved).restored()
 
-        rule.onNode(hasText(appString(R.string.navigation_today)) and isSelected()).assertIsDisplayed()
+        assertTodayShown()
         rule.onNodeWithText("learn piano").assertDoesNotExist()
     }
 
@@ -130,7 +133,7 @@ class MainActivityTest {
 
         controller.newIntent(Intent().putExtra("type", "study_reminder").putExtra("goalId", "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d11"))
 
-        rule.onNode(hasText(appString(R.string.navigation_today)) and isSelected()).assertIsDisplayed()
+        assertTodayShown()
         rule.onNodeWithText("learn piano").assertDoesNotExist()
     }
 }

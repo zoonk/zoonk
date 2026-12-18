@@ -117,6 +117,10 @@ function writtenTask(id: string, task: Partial<Task> = {}): Task {
   return { count: 1, description: `Task ${id}`, officialIdentifier: id, ...task };
 }
 
+function conventionTask(conventions: Sheet["conventions"], awards?: number[]): Task {
+  return writtenTask("21", { grading: { ...sheet(awards), conventions }, points: 3 });
+}
+
 const PAPER: Mock["sections"] = [
   { day: 1, kind: "objective", minutes: 235, name: "Paper", questions: 20, tasks: [] },
   {
@@ -140,6 +144,19 @@ function unitsRule(text: string): Sheet["criteria"][number] {
 function unitsPaper(criteria: Sheet["criteria"]): Mock {
   const grading = { ...sheet(), criteria };
   return mock([PAPER[0]!, { ...PAPER[1]!, tasks: [writtenTask("21", { grading })] }]);
+}
+
+function keepConventions({ read, stored }: { read: Task[]; stored: Sheet["conventions"] }) {
+  return keepStoredFacts({
+    isCited: () => true,
+    read: content({ conditions: mock([PAPER[0]!, { ...PAPER[1]!, tasks: read }]) }),
+    stored: content({
+      conditions: mock([
+        PAPER[0]!,
+        { ...PAPER[1]!, tasks: [conventionTask(stored, [0, 1, 2, 3])] },
+      ]),
+    }),
+  }).structure.mock?.sections[1]?.tasks?.[0]?.grading?.conventions;
 }
 
 describe(keepStoredFacts, () => {
@@ -324,6 +341,52 @@ describe(keepStoredFacts, () => {
     }).structure.mock?.sections[1]?.tasks?.[0]?.grading;
 
     expect(kept).toStrictEqual({ ...sheet([0, 1, 2, 3]), conventions: [units, ...shared] });
+  });
+
+  describe("conventions", () => {
+    const plain = convention(
+      "Form of the formula doesn't matter. A formula outside the list counts as a missing one.",
+    );
+
+    const full = convention(
+      "Form of the formula doesn't matter (for example: Q = cm∆T). A formula outside the list counts as a missing one.",
+    );
+
+    const named = convention("A description names each new quantity.");
+    const standard = convention("New quantities with standard symbols need none.");
+
+    const units = convention(
+      "A description names each new quantity. New quantities with standard symbols need none.",
+    );
+
+    it("keeps a rule once, in its fullest wording, when readings quote it without its example or one of its sentences", () => {
+      const stored = [full, plain, standard];
+
+      expect(
+        keepConventions({ read: [conventionTask([plain, units], [0, 1, 2, 3])], stored }),
+      ).toStrictEqual([full, units]);
+
+      expect(keepConventions({ read: [writtenTask("21", { points: 3 })], stored })).toStrictEqual([
+        full,
+        standard,
+      ]);
+
+      expect(keepConventions({ read: [], stored: [named, standard, units] })).toStrictEqual([
+        units,
+      ]);
+    });
+
+    it("keeps a general rule beside its exception, and each accepted formula", () => {
+      const stored = [
+        convention("Ignore spelling errors."),
+        convention("Do not ignore spelling errors in proper names."),
+        convention("Ignore spelling errors (except in proper names)."),
+        convention("Accept ΔU = Q + W."),
+        convention("Accept ΔU = Q − W."),
+      ];
+
+      expect(keepConventions({ read: [], stored })).toStrictEqual(stored);
+    });
   });
 
   it("keeps an adaptive exam adaptive when a re-read of the same notice didn't confirm it", () => {

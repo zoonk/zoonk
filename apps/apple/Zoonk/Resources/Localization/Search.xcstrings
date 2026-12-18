@@ -1306,7 +1306,7 @@
       }
     },
     "Pricing" : {
-      "comment" : "Search row for Zoonk Plus's plans",
+      "comment" : "Search row for someone not logged in that opens the plans and their prices",
       "localizations" : {
         "de" : {
           "stringUnit" : {
