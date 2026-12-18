@@ -249,7 +249,10 @@ describe("a conversation reply no listed answer matches", () => {
     await expect.element(feedback.getByText(TICKET_REPLY)).toBeVisible();
     await expect.element(feedback.getByText(/checked a few times today/u)).not.toBeInTheDocument();
 
-    await expectCount(placed.getByRole("button", { name: /Correct\.$|Incorrect\.$/u }), 0);
+    await expectCount(
+      placed.getByRole("button", { name: /Correct\.$|Incorrect\.$|Remove\.$/u }),
+      0,
+    );
 
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
   });
@@ -416,7 +419,7 @@ describe("pending word orders", () => {
     await expect.element(check).toHaveAttribute("aria-busy", "true");
 
     const answer = page.getByRole("group", { name: "Your answer" });
-    const firstPlaced = answer.getByRole("button", { name: "Position 1: pioveva. Remove." });
+    const firstPlaced = answer.getByRole("button", { exact: true, name: "pioveva" });
 
     await expect.element(firstPlaced).toBeDisabled();
 
@@ -432,7 +435,7 @@ describe("pending word orders", () => {
 
     await expect.element(page.getByText(CHECK_FAILED)).toBeVisible();
 
-    await firstPlaced.click();
+    await answer.getByRole("button", { name: "Position 1: pioveva. Remove." }).click();
 
     await expect.element(answer.getByRole("button", { name: /pioveva/u })).not.toBeInTheDocument();
   });

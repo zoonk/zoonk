@@ -66,6 +66,10 @@ export function PlacedWordTile({
       return t("{item}. {result}.", { item: label, result });
     }
 
+    if (isLocked) {
+      return label;
+    }
+
     return t("Position {position}: {item}. Remove.", {
       item: label,
       position: String(position + 1),
@@ -134,6 +138,9 @@ export function AnswerWords({
     return marks && !marks[index] ? "incorrect" : "correct";
   }
 
+  const empty = placedWords.length === 0;
+
+  // The hint is the interface's, so only placed words take the tiles' language and direction.
   return (
     <div
       aria-label={t("Your answer")}
@@ -141,11 +148,11 @@ export function AnswerWords({
       data-arrives={arrives ? "" : undefined}
       data-bar-anchor=""
       data-slot="word-answer"
-      dir={language && getTextDirection(language)}
-      lang={language}
+      dir={language && !empty ? getTextDirection(language) : undefined}
+      lang={empty ? undefined : language}
       role="group"
     >
-      {placedWords.length === 0 ? (
+      {empty ? (
         <p className={cn("text-muted-foreground text-sm", isLocked && "invisible")}>
           {t("Pick words to build your answer")}
         </p>
