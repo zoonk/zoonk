@@ -46,7 +46,8 @@ data class WritingGrade(
             null
         }
     val turnedBack get() = screens.last() == WritingScreen.Zero || screens.last() == WritingScreen.Short
-    val complete get() = screens.all { it == WritingScreen.Score || it == WritingScreen.Everything }
+
+    fun canRewrite(unsent: Boolean) = unsent || screens.any { it != WritingScreen.Score && it != WritingScreen.Everything }
 
     val opening =
         guide.steps

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.heading
@@ -40,6 +38,7 @@ import com.zoonk.android.feature.mock.runner.MockRunStore
 import com.zoonk.android.feature.mock.runner.MockRunnerViewModel
 import com.zoonk.android.feature.mock.runner.unsettled
 import com.zoonk.android.feature.result.ResultStep
+import com.zoonk.android.feature.result.rememberResultPlace
 import com.zoonk.android.feature.result.rememberResultSteps
 import com.zoonk.android.feature.story.Earned
 import com.zoonk.android.feature.story.Story
@@ -52,11 +51,9 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CelebrationScope
-import com.zoonk.android.ui.components.LocalStepHeading
 import com.zoonk.android.ui.components.MeterSkeleton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.StepPagerActions
 import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TextButton
@@ -130,6 +127,7 @@ internal fun MockResult(
         }
     val secondary = stringResource(R.string.mock_result_continue).takeIf { practice != null }
 
+    val place = rememberResultPlace()
     Story(
         beats = earned,
         live = !viewModel.openedFinished,
@@ -241,11 +239,11 @@ internal fun MockResult(
 
                 var left by rememberSaveable { mutableStateOf(listOf<String>()) }
                 // Continue pressed before what the mock earned is recorded: it goes on by itself once it is.
-                var continuing by rememberSaveable { mutableStateOf(false) }
+                var queuedCount by rememberSaveable { mutableStateOf<Int?>(null) }
                 val pager =
-                    rememberResultSteps(steps, page.returned, wide) { id ->
+                    rememberResultSteps(steps, startAtEnd = false, wide = wide, place = place) { id ->
                         if (id !in left) left = left + id
-                        continuing = false
+                        queuedCount = null
                     }
                 val current = pager.outer
                 val asking =
@@ -253,12 +251,14 @@ internal fun MockResult(
                         ?.let { adapt -> offers.open(adapt)?.let { offerCopy(it, adapt) to it } }
                         ?.takeIf { current.id == PLAN && pager.atEnd }
                 // The earned screens count on from the report's steps, as Main's do.
-                val goOn = { page.next?.invoke(pager.count) ?: onContinue() }
+                val goOn = { count: Int -> page.next?.invoke(count) ?: onContinue() }
+                val advance = { if (view.settling) queuedCount = pager.count else goOn(pager.count) }
 
-                LaunchedEffect(continuing, view.settling) {
-                    if (!continuing || view.settling) return@LaunchedEffect
-                    continuing = false
-                    if (asking == null) goOn()
+                LaunchedEffect(queuedCount, view.settling) {
+                    val count = queuedCount ?: return@LaunchedEffect
+                    if (view.settling) return@LaunchedEffect
+                    queuedCount = null
+                    if (asking == null) goOn(count)
                 }
 
                 val actions: @Composable () -> Unit = {
@@ -269,8 +269,8 @@ internal fun MockResult(
                         ) { main ->
                             if (pager.opens || skip != null) {
                                 OutlinedButton(
-                                    busy = continuing,
-                                    onClick = { if (view.settling) continuing = true else goOn() },
+                                    busy = queuedCount != null,
+                                    onClick = advance,
                                     modifier = main,
                                 ) { Text(skip ?: stringResource(R.string.steps_continue)) }
                                 if (page.next == null && practice != null) {
@@ -294,8 +294,8 @@ internal fun MockResult(
                                 ) { Text(copy.accept) }
                             } else if (page.next != null || view.settling) {
                                 Button(
-                                    busy = continuing,
-                                    onClick = { if (view.settling) continuing = true else goOn() },
+                                    busy = queuedCount != null,
+                                    onClick = advance,
                                     modifier = main,
                                 ) { Text(stringResource(R.string.steps_continue)) }
                             } else {

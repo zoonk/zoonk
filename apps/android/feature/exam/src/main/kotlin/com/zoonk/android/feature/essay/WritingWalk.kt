@@ -462,15 +462,16 @@ private fun WritingCriteria(
     grade.criteria.forEach { criterion ->
         val focus = grade.nextStep?.takeIf { grade.focus == criterion }
         val onlyItems = grade.onlyItems
+        val title = focus?.title?.takeIf { onlyItems }
         var expanded by rememberSaveable(criterion.id) { mutableStateOf(reopened && (onlyItems || focus != null)) }
         DisclosureRow(
-            title = criterion.name,
+            title = title ?: criterion.name,
             expanded = expanded,
             onExpandedChange = { expanded = it },
             leading = null,
             supporting = if (onlyItems) null else ({ Standing(criterion.level, grade.score(criterion.id)) }),
             meta =
-                if (!onlyItems && criterion.id in grade.progress?.fixed.orEmpty()) {
+                if (criterion.id in grade.progress?.fixed.orEmpty()) {
                     (
                         {
                             Icon(
@@ -486,6 +487,7 @@ private fun WritingCriteria(
                 },
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (title != null) FixBody(focus.quote, focus.text, focus.example, small = true)
                 val worked = criterion.level != Level.COMPLETE
                 FixBody(
                     criterion.quote.distinctFrom(focus?.quote).takeIf { worked },
@@ -500,7 +502,7 @@ private fun WritingCriteria(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-                if (focus != null) {
+                if (focus != null && title == null) {
                     focus.title?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
                     FixBody(focus.quote, focus.text, focus.example, small = true)
                 }

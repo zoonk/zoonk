@@ -17,7 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -75,7 +74,6 @@ import com.zoonk.android.feature.practice.RunLoading
 import com.zoonk.android.feature.practice.RunPage
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.questions.QuestionTitle
-import com.zoonk.android.feature.result.ResultSteps
 import com.zoonk.android.feature.result.rememberResultSteps
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.StopKind
@@ -104,7 +102,6 @@ import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.LocalStepHeading
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
@@ -515,7 +512,7 @@ private fun EssayLoaded(
             )
         }
 
-        (ui.mode == WritingMode.Result || ui.closed) && latest != null -> {
+        (ui.mode == WritingMode.Result || (ui.closed && ui.send != WritingSend.Pending)) && latest != null -> {
             WritingResultScreen(
                 essay,
                 ui,
@@ -860,6 +857,8 @@ internal fun WritingResultScreen(
 ) {
     val grade = remember(latest.grade) { latest.grade.toGrade() }
     val exit = { navigator.showRoot(AppTab.Today) }
+    val skipped = essay.status == Essay.Status.SKIPPED
+    val rewriteNow = !skipped && (grade?.turnedBack == true || ui.unsent != null)
     val first =
         ui.results
             ?.takeIf { it.size > 1 }
@@ -874,7 +873,7 @@ internal fun WritingResultScreen(
                 essay.context,
                 essay.question,
                 onAnswers,
-                rewritable = true,
+                rewritable = !skipped && it.canRewrite(ui.unsent != null),
                 firstDraft = remember(first) { first?.toGrade() },
             )
         }
@@ -884,8 +883,7 @@ internal fun WritingResultScreen(
             stringResource(R.string.essay_written_answer),
             report,
             navigator::closeTask,
-            startAtEnd = ui.closed,
-            switched = ui.switched,
+            startAtEnd = ui.startAtEnd,
             note = {
                 if (finishFailures > 0 && !finishing && !ui.rewriting) {
                     SaveErrorText(
@@ -902,11 +900,11 @@ internal fun WritingResultScreen(
                 }
             },
         ) { width ->
-            if (ui.closed && ui.unsent == null) {
+            if (ui.closed && !rewriteNow) {
                 Button(onClick = exit, modifier = width) {
                     Text(stringResource(R.string.essay_back_to_today))
                 }
-            } else if (grade?.turnedBack != true && ui.unsent == null) {
+            } else if (!rewriteNow) {
                 Button(onClick = viewModel::finish, modifier = width, busy = finishing) {
                     Text(stringResource(R.string.essay_continue))
                 }
@@ -955,7 +953,6 @@ private fun WritingSteps(
     report: FeedbackSheet?,
     onClose: () -> Unit,
     startAtEnd: Boolean,
-    switched: Boolean = false,
     note: @Composable () -> Unit,
     finalAction: @Composable (Modifier) -> Unit,
 ) {
@@ -970,7 +967,7 @@ private fun WritingSteps(
             lonePage = true,
             bottomBar = { TaskActionBar { pager.Actions(finalAction = finalAction) } },
         ) { padding ->
-            pager.Content(Modifier.padding(padding), switched)
+            pager.Content(Modifier.padding(padding))
         }
     }
 }
@@ -1272,7 +1269,7 @@ private fun WritingAnswer(
             }
         },
     ) { width ->
-        if (block != null && grade != null && (!grade.complete || unsent)) {
+        if (block != null && grade?.canRewrite(unsent) == true) {
             RewriteButton(issue, navigator, width, rewrite.busy) { rewrite.rewrite(app.essays, answer, block) }
         }
     }

@@ -125,6 +125,33 @@ class MockSettlingScreenTest {
         compose.onNodeWithText(open).assertExists()
     }
 
+    @Test
+    fun aQueuedContinueSurvivesTheLastGradeAndBackKeepsTheWalk() {
+        val api = show(lastAnswer(pendingEssay(grading = true)))
+        val next = appString(R.string.steps_continue)
+        val open = appString(R.string.mock_result_see_feedback)
+        val back = appString(R.string.navigation_back)
+        compose.onNodeWithText(next).performClick()
+        settle(api, lastAnswer(gradedEssay()))
+        compose.onNodeWithText(open).assertExists()
+        compose.onNodeWithText(next).assertIsNotEnabled()
+        settle(api, lastAnswer(gradedEssay(), settling = false))
+        compose.onNodeWithText(open).assertDoesNotExist()
+        compose.onNodeWithContentDescription(back).performClick()
+        compose.onNodeWithText(open).performClick()
+        compose.onNodeWithText(next).performClick()
+        compose.onNodeWithContentDescription(back).performClick()
+        compose.onNodeWithText(appString(R.string.essay_your_text)).assertExists()
+    }
+
+    private fun lastAnswer(
+        essay: String,
+        settling: Boolean = true,
+    ) = finishedMock(
+        result = result(extra = """"total":0,"correct":0,"areas":[],"topics":[]"""),
+        extra = """"goalId":null,"settling":$settling,"essays":[$essay],"reached":{"energy":80,"level":null}""",
+    )
+
     private fun mock(
         settling: Boolean,
         adapt: Boolean,

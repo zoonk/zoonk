@@ -753,6 +753,31 @@ class EssayViewModelTest {
         }
 
     @Test
+    fun aZeroOnACompletedRewriteCanBeRewrittenWithoutFinishingAgain() =
+        runTest(dispatcher) {
+            val api = FakeEssayApi(essay(graded = listOf(LEVELS_RESULT), draft = ANSWER_TEXT, status = "completed"))
+            val writer = opened(api)
+            writer.startWriting()
+            api.grade = {
+                api.read = essay(graded = listOf(ZEROED_RESULT, LEVELS_RESULT), status = "completed")
+                result(ZEROED_RESULT)
+            }
+            writer.send()
+            advanceUntilIdle()
+            assertTrue(writer.ui.value.closed)
+            writer.arrive(api.read)
+            assertFalse(writer.ui.value.startAtEnd)
+            assertTrue(opened(api).ui.value.startAtEnd)
+            writer.finish()
+            advanceUntilIdle()
+            assertEquals(0, api.finishes)
+            writer.rewrite()
+            advanceUntilIdle()
+            assertEquals(WritingMode.Write, writer.ui.value.mode)
+            assertEquals(ANSWER_TEXT, writer.ui.value.text)
+        }
+
+    @Test
     fun finishingAndRewritingCannotBothStartBeforeTheBarUpdates() =
         runTest(dispatcher) {
             val read = essay(graded = listOf(LEVELS_RESULT))

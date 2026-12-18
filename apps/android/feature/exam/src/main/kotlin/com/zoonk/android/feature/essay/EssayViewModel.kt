@@ -75,6 +75,7 @@ data class EssayUi(
     /** The block is done, so only going on is left. */
     val finished: Boolean = false,
     val readClosed: Boolean = false,
+    val gradedHere: UUID? = null,
     /** The learner moved between screens, so TalkBack follows where they went. */
     val switched: Boolean = false,
 ) {
@@ -83,6 +84,7 @@ data class EssayUi(
 
     /** It shows what it is and takes no answer; a block finished in this visit goes on to the session instead. */
     val closed: Boolean get() = readClosed && !finishing && !finished
+    val startAtEnd get() = closed && latest?.attemptId != gradedHere
     val canSend: Boolean get() = text.isNotBlank() && send != WritingSend.Pending && conflict == null && !finished && !closed
 }
 
@@ -235,11 +237,11 @@ class EssayViewModel(
             val request = sending.getOrPut(admissionId to text) { submission(admissionId, text, writingDuration()) }
             when (val result = withTimeoutOrNull(GRADING_TIMEOUT) { request.await() }) {
                 is MutationResult.Done -> {
-                    val recorded = recordedDrafts(admissionId, result.value)
-                    when {
-                        recorded == null -> mutableUi.update { it.copy(send = WritingSend.Failed) }
-                        recorded.first().text != text -> replayed(admissionId, recorded, text)
-                        else -> graded(recorded)
+                    val recorded = recordedEssay(admissionId, result.value)
+                    if (recorded == null) {
+                        mutableUi.update { it.copy(send = WritingSend.Failed) }
+                    } else {
+                        graded(recorded, admissionId, text)
                     }
                 }
 
@@ -258,7 +260,8 @@ class EssayViewModel(
     fun rewrite() {
         val ui = mutableUi.value
         val latest = ui.latest ?: return
-        if (ui.rewriting || ui.finishing || ui.finished || (ui.closed && ui.unsent == null)) return
+        if (ui.rewriting || ui.finishing || ui.finished || essayRead?.status == Essay.Status.SKIPPED) return
+        if (ui.closed && ui.unsent == null && latest.grade.toGrade()?.turnedBack != true) return
         mutableUi.update { it.copy(rewriting = true, rewriteIssue = null) }
 
         viewModelScope.launch {
@@ -301,7 +304,7 @@ class EssayViewModel(
     /** Every answer still being graded is recorded first, so the block counts it. */
     fun finish() {
         val ui = mutableUi.value
-        if (ui.finishing || ui.rewriting || ui.mode == WritingMode.Write || leaving.value != null) return
+        if (ui.closed || ui.finishing || ui.rewriting || ui.mode == WritingMode.Write || leaving.value != null) return
         val started = visit.number
         mutableUi.update { it.copy(finishing = true) }
         viewModelScope.launch {
@@ -497,14 +500,14 @@ class EssayViewModel(
     /** Time on screen with the field, never what a device clock change or a day away adds. */
     private fun writingDuration(): Long = (writingMs + (writingSince?.elapsedNow()?.inWholeMilliseconds ?: 0)).coerceIn(0, MAX_DURATION_MS)
 
-    private fun recordedDrafts(
+    private fun recordedEssay(
         admissionId: UUID,
         grade: WritingResultOutput,
-    ): List<EssayDraftsInner>? {
+    ): Essay? {
         if (essay.freshState.value !is LoadState.Loaded) return null
         val read = (essay.state.value as? LoadState.Loaded)?.value ?: return null
         if (read.admissionId != admissionId || read.draft != null) return null
-        return read.drafts.takeIf { it.firstOrNull()?.grade == grade }
+        return read.takeIf { it.drafts.firstOrNull()?.grade == grade }
     }
 
     private fun submission(
@@ -514,41 +517,35 @@ class EssayViewModel(
     ): Deferred<MutationResult<WritingResultOutput>> =
         viewModelScope.async { store.submit(blockId, admissionId, text, durationMs).also { sending.remove(admissionId to text) } }
 
-    /** The field is read-only while it's graded, so the grade shows and nothing is left unsent. */
-    private fun graded(results: List<EssayDraftsInner>) {
-        closeAdmission()
-        mutableUi.update { ui ->
-            ui.copy(
-                results = results,
-                send = WritingSend.Idle,
-                saveFailed = false,
-                field = TextFieldState(),
-                mode = WritingMode.Result,
-                switched = true,
-            )
-        }
-        replaceKept(null)
-    }
-
-    /**
-     * The first send was graded though its answer never came, so the server replayed that grade for
-     * [recorded]: the result is that text's, and the changes the learner made since wait for a rewrite.
-     */
-    private suspend fun replayed(
+    private suspend fun graded(
+        recorded: Essay,
         admissionId: UUID,
-        recorded: List<EssayDraftsInner>,
-        changed: String,
+        text: String,
     ) {
-        val recovery = KeptWriting(changed, revision, admissionId.toString(), replayed = true, version = UUID.randomUUID().toString())
+        val latest = recorded.drafts.first()
+        val unsent = text.takeUnless { it == latest.text }
+        val recovery =
+            unsent?.let {
+                KeptWriting(
+                    it,
+                    revision,
+                    admissionId.toString(),
+                    replayed = true,
+                    version = UUID.randomUUID().toString(),
+                )
+            }
         closeAdmission()
-        replaceKept(recovery).join()
+        val saved = replaceKept(recovery)
+        if (recovery != null) saved.join()
         mutableUi.update { ui ->
             ui.copy(
-                results = recorded,
+                results = recorded.drafts,
+                readClosed = recorded.writingClosed,
+                gradedHere = latest.attemptId,
                 send = WritingSend.Idle,
                 saveFailed = false,
                 field = TextFieldState(),
-                unsent = changed,
+                unsent = unsent,
                 mode = WritingMode.Result,
                 switched = true,
             )

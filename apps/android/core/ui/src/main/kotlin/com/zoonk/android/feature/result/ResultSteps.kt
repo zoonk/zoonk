@@ -9,17 +9,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.key
@@ -27,10 +23,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.LocalStepHeading
 import com.zoonk.android.ui.components.StepPagerActions
 import com.zoonk.android.ui.components.StepTitle
-import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.scaffold.BarNoteInPage
@@ -72,12 +66,17 @@ class ResultSteps internal constructor(
     val canJumpInside = inner.isNotEmpty() && (opens || !last)
     val atEnd = last && index == steps.lastIndex && !opens
 
-    fun onKey(event: KeyEvent): Boolean =
+    fun onKey(event: KeyEvent): Boolean {
         when (event.key) {
-            Key.DirectionLeft -> true.also { back() }
-            Key.DirectionRight -> true.also { next() }
-            else -> false
+            Key.DirectionLeft -> back()
+            Key.DirectionRight if opens -> open()
+            Key.DirectionRight if !atEnd && current.skipLabel == null -> next()
+            else -> return false
         }
+        return true
+    }
+
+    private fun open() = move(outer, 0)
 
     fun end() {
         if (inner.isEmpty()) move(steps.last(), null) else move(outer, inner.lastIndex)
@@ -100,22 +99,8 @@ class ResultSteps internal constructor(
     }
 
     @Composable
-    fun Content(
-        modifier: Modifier = Modifier,
-        switched: Boolean = false,
-    ) {
-        val heading = remember { FocusRequester() }
-        val moveFocus = rememberMoveFocus()
-        var announced by rememberSaveable { mutableStateOf(if (switched) null else key) }
-        LaunchedEffect(key) {
-            if (announced != key) {
-                announced = key
-                moveFocus(heading)
-            }
-        }
-        CompositionLocalProvider(LocalStepHeading provides heading) {
-            StepColumn(modifier, key, current.content)
-        }
+    fun Content(modifier: Modifier = Modifier) {
+        StepColumn(modifier, key, current.content)
     }
 
     @Composable
@@ -131,10 +116,29 @@ class ResultSteps internal constructor(
             ask = ask,
             open =
                 outer.inner?.takeIf { opens }?.let { group ->
-                    { main -> Button(onClick = { move(outer, 0) }, modifier = main) { Text(group.label) } }
+                    { main -> Button(onClick = ::open, modifier = main) { Text(group.label) } }
                 },
             finalAction = finalAction,
         )
+    }
+}
+
+class ResultPlace internal constructor(
+    internal val reached: String?,
+    internal val inside: Int?,
+    internal val walked: List<String>,
+    internal val move: (String, Int?, List<String>) -> Unit,
+)
+
+@Composable
+fun rememberResultPlace(): ResultPlace {
+    var reached by rememberSaveable { mutableStateOf<String?>(null) }
+    var inside by rememberSaveable { mutableStateOf<Int?>(null) }
+    var walked by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    return ResultPlace(reached, inside, walked) { id, page, history ->
+        reached = id
+        inside = page
+        walked = history
     }
 }
 
@@ -143,22 +147,20 @@ fun rememberResultSteps(
     items: List<ResultStep>,
     startAtEnd: Boolean,
     wide: Boolean = false,
+    place: ResultPlace = rememberResultPlace(),
     onMove: (String) -> Unit = {},
 ): ResultSteps {
     val steps =
         items.ifEmpty {
             listOf(ResultStep("unsupported") { StepTitle(stringResource(R.string.player_unsupported_title), Modifier.stepHeading()) })
         }
-    var reached by rememberSaveable { mutableStateOf(if (startAtEnd) steps.last().id else steps.first().id) }
-    var inside by rememberSaveable { mutableStateOf<Int?>(null) }
-    // Only the last inner step can advance to the next outer step. Back retraces that choice.
-    var walked by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val reached = place.reached ?: if (startAtEnd) steps.last().id else steps.first().id
     val shown = if (wide) steps.filterNot { it.beside }.ifEmpty { steps } else steps
     val reachedIndex = steps.indexOfFirst { it.id == reached }.coerceAtLeast(0)
     val index = (0..reachedIndex).count { !wide || !steps[it].beside }.coerceAtLeast(1) - 1
     val outer = shown[index]
     val inner =
-        inside?.takeIf {
+        place.inside?.takeIf {
             reached == outer.id && it in
                 outer.inner
                     ?.steps
@@ -171,17 +173,19 @@ fun rememberResultSteps(
         inner,
         move = { to, page ->
             onMove(outer.id)
-            if (to != outer) {
-                walked = if (inner == null) walked - outer.id else (walked - outer.id) + outer.id
-            }
-            reached = to.id
-            inside = page
+            val walked =
+                when {
+                    to == outer -> place.walked
+                    inner == null -> place.walked - outer.id
+                    else -> (place.walked - outer.id) + outer.id
+                }
+            place.move(to.id, page, walked)
         },
         backInto = { step ->
             step.inner
                 ?.steps
                 ?.lastIndex
-                ?.takeIf { step.id in walked }
+                ?.takeIf { step.id in place.walked }
         },
     )
 }
