@@ -30,8 +30,8 @@ import { essaySubmissionInputSchema } from "./essay-contract";
 import { MAX_ESSAY_CHARACTERS, MAX_WRITING_MS } from "./essay-limits";
 import { getWritingAttempt } from "./get-writing-attempt";
 import {
+  type SavedWritingResult,
   type WritingConditions,
-  type WritingResult,
   readWritingPrompt,
   writtenAnswerSchema,
   writtenItemSchema,
@@ -118,7 +118,6 @@ const evidence: WritingEvidence = {
   ],
   limits: [],
   nextStep: null,
-  onTopicQuote: null,
   zeroKind: null,
   zeroQuote: null,
 };
@@ -160,7 +159,6 @@ function assess(
     eligible: text,
     evidence: assessment,
     ignoredFrom,
-    previousNextSteps: ["claim"],
   });
 
   return applyWritingArithmetic({
@@ -317,6 +315,24 @@ describe("writing grades", () => {
     ]);
   });
 
+  it("takes no points for a doubled space or one beside punctuation, and counts two words written as one", () => {
+    const text = "Há  dois rios .Isso ocorre por que chove.";
+
+    const { errors } = assess(
+      {
+        ...evidence,
+        errors: [
+          { correction: "Há dois", kind: "spelling", quote: "Há  dois" },
+          { correction: "rios. Isso", kind: "punctuation", quote: "rios .Isso" },
+          { correction: "porque", kind: "spelling", quote: "por que" },
+        ],
+      },
+      { text },
+    );
+
+    expect(errors.map(({ quote }) => quote)).toStrictEqual(["por que"]);
+  });
+
   it("verifies quoted aspects and errors before calculating decimal points and rounding", () => {
     expect(assess(evidence)).toMatchObject({
       content: { high: 0.3, low: 0.3 },
@@ -324,7 +340,6 @@ describe("writing grades", () => {
       errors: [{ quote: "eror", start: original.indexOf("eror") }],
       kind: "points",
       max: 0.75,
-      progress: { fixed: [], persists: ["claim"] },
       rows: [{ earned: 0.3, id: "claim", max: 0.75 }],
       total: { high: 0.18, low: 0.05 },
     });
@@ -414,12 +429,7 @@ describe("writing grades", () => {
     };
 
     await expect(
-      gradeWriting({
-        content: { ...content, writing },
-        language: "en",
-        previousNextSteps: [],
-        text: "Claim",
-      }),
+      gradeWriting({ content: { ...content, writing }, language: "en", text: "Claim" }),
     ).resolves.toMatchObject({
       kind: "levels",
       nextStep: { kind: "zero" },
@@ -443,12 +453,7 @@ describe("writing grades", () => {
       };
 
       await expect(
-        gradeWriting({
-          content: { ...content, writing },
-          language: "en",
-          previousNextSteps: [],
-          text: "Claim",
-        }),
+        gradeWriting({ content: { ...content, writing }, language: "en", text: "Claim" }),
       ).resolves.toMatchObject({
         kind: "points",
         nextStep: { kind: "zero" },
@@ -461,15 +466,23 @@ describe("writing grades", () => {
     }
   });
 
-  it("does not zero an off-topic nomination when the answer quotes relevant material", () => {
-    expect(
-      assess({
-        ...evidence,
-        onTopicQuote: "A claim",
-        zeroKind: "offTopic",
-        zeroQuote: "repeat repeat",
-      }),
-    ).toMatchObject({ total: { high: 0.18, low: 0.05 }, zeroReason: null });
+  it("zeros an off-topic answer and hides the points it would have earned", () => {
+    const start = { example: "The claim is…", text: "Open with the claim." };
+
+    const zeroed = assess({
+      ...evidence,
+      nextStep: { ...start, criterionId: "claim", quote: null, title: "Open with the claim" },
+      zeroKind: "offTopic",
+      zeroQuote: "repeat repeat",
+    });
+
+    expect(zeroed).toMatchObject({
+      nextStep: { ...start, kind: "zero", title: null },
+      zeroQuote: "repeat repeat",
+      zeroReason: "Off topic",
+    });
+
+    expect(zeroed.criteria[0]?.items?.[0]).not.toHaveProperty("points");
   });
 
   it.each([
@@ -520,12 +533,7 @@ describe("writing grades", () => {
 
     const writing = { ...basis, grading: { ...basis.grading, rounding: null } };
 
-    const input = {
-      content: { ...content, writing },
-      language: "en",
-      previousNextSteps: [],
-      text: original,
-    };
+    const input = { content: { ...content, writing }, language: "en", text: original };
 
     const provider = vi.mocked(gradeWritingEvidence, { partial: true });
     provider.mockResolvedValueOnce({ data: evidence, provenance });
@@ -643,18 +651,9 @@ describe("writing grades", () => {
   it("grades the issued snapshot at levels only and keeps history outside the evidence request", async () => {
     mockEvidence();
 
-    const grade = await gradeWriting({
-      content,
-      language: "en",
-      previousNextSteps: ["claim"],
-      text: original,
-    });
+    const grade = await gradeWriting({ content, language: "en", text: original });
 
-    expect(grade).toMatchObject({
-      ignoredFrom: eligible.length,
-      kind: "levels",
-      progress: { persists: ["claim"] },
-    });
+    expect(grade).toMatchObject({ ignoredFrom: eligible.length, kind: "levels" });
 
     expect(grade).not.toHaveProperty("total");
     expect(isNumericWritingRubric(basis)).toBe(false);
@@ -670,7 +669,9 @@ describe("writing grades", () => {
     });
 
     expect(request?.rows[0]).not.toHaveProperty("kind");
-    expect(request).not.toHaveProperty("previousNextSteps");
+    expect(request).not.toHaveProperty("previous");
+
+    expect(grade.errors).toMatchObject([{ kind: "spelling" }]);
   });
 
   it("tells an answer too short to grade that its signature scores zero", async () => {
@@ -690,8 +691,7 @@ describe("writing grades", () => {
       },
     };
 
-    const grade = (text: string) =>
-      gradeWriting({ content: signed, language: "pt", previousNextSteps: [], text });
+    const grade = (text: string) => gradeWriting({ content: signed, language: "pt", text });
 
     await expect(grade("Uma resposta.\nAssinatura: Maria Silva")).resolves.toMatchObject({
       nextStep: { kind: "zero" },
@@ -839,7 +839,6 @@ describe(countWritingLines, () => {
     const grade = await gradeWriting({
       content: { ...content, writing },
       language: "pt",
-      previousNextSteps: [],
       text: cacd2025HistoryQ4,
     });
 
@@ -894,14 +893,13 @@ describe(recordEssayGrade, () => {
       status: "active",
     });
 
-    const grade: WritingResult & { estimatedLines: number } = {
+    const grade: SavedWritingResult & { estimatedLines: number } = {
       criteria: [],
       errors: [],
       estimatedLines: 4,
       ignoredFrom: null,
       kind: "levels",
       nextStep: null,
-      progress: null,
     };
 
     const answer = {

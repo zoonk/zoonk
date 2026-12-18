@@ -50,7 +50,7 @@ function TomorrowTaskList({ task }: { task: TomorrowTask }) {
 
 /**
  * Refused before writing: the day's extra grades are used, and the task waits for tomorrow, so
- * nothing written is ever lost to a limit.
+ * nothing written is ever lost to a limit. The task's row says when it's back; without one, a line does.
  */
 export function WritingRefused({
   hrefs,
@@ -81,7 +81,7 @@ export function WritingRefused({
         <StepHeader className="gap-3">
           <ClockIcon aria-hidden="true" className="text-muted-foreground size-6" />
           <StepTitle>{t("No more grading today")}</StepTitle>
-          <StepDetail>{t("You can write your answer tomorrow.")}</StepDetail>
+          {!task && <StepDetail>{t("You can write your answer tomorrow.")}</StepDetail>}
         </StepHeader>
 
         {task && <TomorrowTaskList task={task} />}

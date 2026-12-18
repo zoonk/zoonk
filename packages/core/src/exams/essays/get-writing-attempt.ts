@@ -1,9 +1,68 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { readBlockPayload } from "../../sessions/block-payload";
 import { getSession } from "../../users/get-session";
+import { readEssayContent } from "./_utils/essay-content";
+import { findPreviousGrade } from "./_utils/essay-drafts";
+import { getWritingAttemptId } from "./_utils/writing-attempt-id";
 import { writingAttemptSchema } from "./essay-contract";
+import { getWritingAdmissionId } from "./writing-admission";
 import { readWritingPrompt, writtenAnswerSchema } from "./writing-contract";
+import { deliverWritingGrade } from "./writing-guide";
+
+/**
+ * The block whose latest graded answer this is, so a rewrite can start from it: the block still
+ * holds this answer's admission, or the one of its rewrite that isn't graded yet.
+ */
+async function findRewriteBlock({
+  admissionId,
+  attemptId,
+  itemId,
+  sessionId,
+  userId,
+}: {
+  admissionId: string;
+  attemptId: string;
+  itemId: string;
+  sessionId: string | null;
+  userId: string;
+}): Promise<string | null> {
+  if (!sessionId) {
+    return null;
+  }
+
+  const block = await prisma.studySessionBlock.findFirst({
+    where: {
+      kind: "produce",
+      payload: { equals: itemId, path: ["itemIds", "0"] },
+      session: { userId },
+      sessionId,
+      status: { not: "skipped" },
+    },
+  });
+
+  const current = block && readBlockPayload(block).writing?.admissionId;
+
+  if (!block || !current) {
+    return null;
+  }
+
+  if (current === admissionId) {
+    return block.id;
+  }
+
+  if (current !== getWritingAdmissionId({ blockId: block.id, previousAttemptId: attemptId })) {
+    return null;
+  }
+
+  const rewritten = await prisma.attempt.findFirst({
+    select: { id: true },
+    where: { id: getWritingAttemptId({ admissionId: current, itemId }), userId },
+  });
+
+  return rewritten ? null : block.id;
+}
 
 export async function getWritingAttempt(attemptId: string) {
   const session = await getSession();
@@ -12,10 +71,18 @@ export async function getWritingAttempt(attemptId: string) {
     return { status: "unauthorized" } as const;
   }
 
+  const userId = session.user.id;
+
   const attempt = isUuid(attemptId)
     ? await prisma.attempt.findFirst({
-        select: { answer: true, answeredAt: true },
-        where: { id: attemptId, userId: session.user.id },
+        select: {
+          answer: true,
+          answeredAt: true,
+          mockExam: { select: { goalId: true } },
+          studySession: { select: { goalId: true } },
+          studySessionId: true,
+        },
+        where: { id: attemptId, userId },
       })
     : null;
 
@@ -29,9 +96,26 @@ export async function getWritingAttempt(attemptId: string) {
     return { status: "notFound" } as const;
   }
 
+  const { itemId } = answer;
+  const { admissionId } = answer.conditions;
+
+  const [item, blockId, previous] = await Promise.all([
+    answer.mockPrompt ? null : prisma.item.findUnique({ where: { id: itemId } }),
+    findRewriteBlock({ admissionId, attemptId, itemId, sessionId: attempt.studySessionId, userId }),
+    findPreviousGrade({ ...attempt, itemId, userId, version: answer.conditions.version }),
+  ]);
+
+  const asked = answer.mockPrompt ?? readEssayContent(item);
+
   const result = writingAttemptSchema.parse({
+    admissionId,
     attemptId,
-    grade: answer.grade,
+    ...(blockId && { blockId }),
+    context: asked?.context ?? null,
+    goalId: attempt.mockExam?.goalId ?? attempt.studySession?.goalId ?? null,
+    grade: deliverWritingGrade({ ...answer, previous }),
+    itemId,
+    question: asked?.question ?? null,
     submittedAt: attempt.answeredAt.toISOString(),
     text: answer.text,
     writing: readWritingPrompt(answer.writing),

@@ -1,6 +1,5 @@
-import { alignAnswerWords } from "@zoonk/core/player/contracts/arrange-words-answers";
-
-export type AnswerDiffPart = { kind: "right" | "same" | "wrong"; text: string };
+import { alignAnswerWords } from "@zoonk/core/player/contracts/align-answer-words";
+import { type AnswerDiffPart } from "@zoonk/learn/_components/answer-diff-parts";
 
 const EDGE_PUNCTUATION = /^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu;
 

@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -63,6 +66,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.app.AppContainer
+import com.zoonk.android.feature.essay.writingReport
+import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.mock.mockQuestionPlace
 import com.zoonk.android.feature.mock.mockSectionTitle
 import com.zoonk.android.feature.mock.mockTitle
@@ -104,6 +110,7 @@ import com.zoonk.api.models.MockExamCurrent
 import com.zoonk.api.models.MockExamSectionsInner
 import com.zoonk.api.models.WritingPromptOutput
 import kotlinx.coroutines.launch
+import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -111,6 +118,7 @@ import kotlin.time.Instant
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MockRunnerView(
+    app: AppContainer,
     viewModel: MockRunnerViewModel,
     run: MockRun,
     current: MockExamCurrent,
@@ -153,6 +161,9 @@ internal fun MockRunnerView(
                 ) {
                     Text(stringResource(R.string.mock_sheet))
                 }
+            }
+            if (question.essay) {
+                ReportProblemMenu(writingReport(app, "mock-question", UUID.fromString(question.itemId)))
             }
         },
         bottomBar = { RunnerActions(viewModel, run, tip, onUnsure = toggleUnsure, onHandIn = handIn) },
@@ -213,12 +224,7 @@ internal fun MockRunnerView(
                         key(question.itemId) {
                             CompositionLocalProvider(LocalPickKeys provides picks) { MockQuestionCard(viewModel, run, question, split) }
                         }
-                        if (!beside) {
-                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                QuestionMap(run, onPick = viewModel::go)
-                                MovesNote(run.moves)
-                            }
-                        }
+                        if (!beside) MovesNote(run.moves)
                         BarNoteInPage(noteRoom)
                     }
                 }
@@ -317,7 +323,7 @@ private fun runnerKey(
         }
 
         Key.Enter, Key.NumPadEnter -> {
-            if (last || run.pending || !run.moves.canAdvance) return false
+            if (run.question?.essay == true || last || run.pending || !run.moves.canAdvance) return false
             viewModel.go(run.position + 1)
             true
         }
@@ -483,6 +489,7 @@ private fun RunnerActions(
     val handingIn = run.busy == MockStep.Submit
 
     TaskActionBar {
+        if (!taskAsideBeside()) QuestionMap(run, onPick = viewModel::go)
         TaskActions { width ->
             UnsureButton(
                 on = unsure,
@@ -509,23 +516,28 @@ private fun RunnerActions(
     }
 }
 
-/** Main's `MockQuestionMap`: the stretch of seven questions that holds the one on screen, to jump between. */
 @Composable
 private fun QuestionMap(
     run: MockRun,
     onPick: (Int) -> Unit,
 ) {
-    if (run.questions.size <= 1) return
-    BoxWithConstraints {
-        // Main's strip shows seven; a narrow window fits fewer once each is a separate 48dp target.
-        val perRow = ((maxWidth + MAP_GAP) / (MAP_TARGET + MAP_GAP)).toInt().coerceIn(1, MAP_ROW)
-        val start = run.position / perRow * perRow
-        val shown = run.questions.drop(start).take(perRow)
-        Row(horizontalArrangement = Arrangement.spacedBy(MAP_GAP)) {
-            shown.forEachIndexed { offset, question ->
-                QuestionCell(run, start + offset, question, onPick, Modifier.weight(1f))
+    val count = run.questions.size
+    if (count <= 1) return
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val width = maxOf(MAP_TARGET, (maxWidth + MAP_GAP) / count - MAP_GAP)
+        val row = rememberLazyListState(initialFirstVisibleItemIndex = run.position)
+        LaunchedEffect(run.position, maxWidth) {
+            val info = row.layoutInfo
+            val visible =
+                info.visibleItemsInfo.any {
+                    it.index == run.position && it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset
+                }
+            if (!visible) row.scrollToItem(run.position)
+        }
+        LazyRow(state = row, horizontalArrangement = Arrangement.spacedBy(MAP_GAP)) {
+            items(count) { index ->
+                QuestionCell(run, index, run.questions[index], onPick, Modifier.width(width))
             }
-            repeat(perRow - shown.size) { Box(Modifier.weight(1f)) }
         }
     }
 }
@@ -728,7 +740,6 @@ private fun sheetCounts(counts: SectionCounts): String =
         counts.unsure.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.mock_unsure_count, it, it) },
     )
 
-private const val MAP_ROW = 7
 private val MAP_GAP = 8.dp
 private val MAP_TARGET = 48.dp
 private val SHEET_GAP = 8.dp

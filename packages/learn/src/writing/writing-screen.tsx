@@ -1,23 +1,24 @@
 "use client";
 
 import { type EssayDraft } from "@zoonk/core/exams/essays/essay-contract";
-import { type WritingPrompt } from "@zoonk/core/exams/essays/writing-contract";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
+import { afterPageLoad } from "@zoonk/utils/after-page-load";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
-import { AnswersSaveError } from "../_components/save-error";
-import { focusStepTitle } from "../_components/steps";
 import { TaskHeaderTitle } from "../_components/task-header";
 import { TaskActions } from "../_components/task-layout";
-import { EssaySkipButton } from "../essay/essay-skip-button";
-import { useFinishTask } from "../essay/use-finish-essay";
-import { TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
-import { TaskFrame, TaskMainButton, TaskMainLink } from "../shell/task-frame";
-import { getNextStep } from "./next-step";
+import { TaskStudyBlockSkipItem } from "../session/study-block-skip-menu";
+import { createOnDemandTaskScreen } from "../shell/on-demand-task-screen";
+import { TaskFrame, TaskMainButton } from "../shell/task-frame";
+import { useDeviceDraft } from "./use-device-draft";
 import { type WritingDraftState, useWritingDraft } from "./use-writing-draft";
+import { getUnsentEdit } from "./writing-draft-choice";
+import { WritingFeedbackMenu } from "./writing-feedback-menu";
 import { useHeaderLabel } from "./writing-header";
 import { WritingQuestionScreen } from "./writing-question";
 import { WritingRefused } from "./writing-refused";
-import { WritingResultView } from "./writing-result";
+import { type ResultScreenProps } from "./writing-result-screen";
+import { type RefusedRewrite } from "./writing-rewrite";
 import { type WritingActions, type WrittenEssay } from "./writing-types";
 import { WriteScreen } from "./writing-write-screen";
 
@@ -30,79 +31,21 @@ export type {
 
 type Mode = "question" | "refused" | "result" | "write";
 
-function ResultScreen({
-  closed,
-  finish,
-  firstDraft,
-  graded,
-  hrefs,
-  onRewrite,
-  rewriting,
-  unsent,
-  writing,
-}: {
-  closed: boolean;
-  finish: () => Promise<boolean>;
-  firstDraft?: EssayDraft;
-  graded: EssayDraft;
-  hrefs: { exit: string };
-  onRewrite: () => void;
-  rewriting: boolean;
-  /** Changes made after a send whose answer was lost: the grade is the first text's. */
-  unsent: boolean;
-  writing: WritingPrompt;
-}) {
-  const t = useExtracted();
-  const finishing = useFinishTask(finish);
-  const label = useHeaderLabel();
-  const done = !unsent && getNextStep({ grade: graded.grade, text: graded.text }).kind === "done";
+type Hrefs = { answers?: string | null; exit: string };
 
-  useEffect(() => focusStepTitle(document.body), []);
+const resultScreen = createOnDemand(() => import("./writing-result-screen"));
+const ResultScreenWhenLoaded = createOnDemandTaskScreen(resultScreen);
+
+/** Writing comes first, so the walk's code loads after the page and is in before a grade opens it. */
+function OnDemandResultScreen(props: ResultScreenProps) {
+  const label = useHeaderLabel();
 
   return (
-    <TaskFrame
-      exitHref={hrefs.exit}
-      footer={
-        <TaskActions>
-          {closed && <TaskMainLink href={hrefs.exit}>{t("Done")}</TaskMainLink>}
-          {!closed && done && (
-            <TaskMainButton busy={finishing.pending} onClick={() => void finishing.finish()}>
-              {t("Continue")}
-            </TaskMainButton>
-          )}
-          {!closed && !done && (
-            <>
-              <EssaySkipButton finishing={finishing} />
-              <TaskMainButton busy={rewriting} onClick={onRewrite}>
-                {t("Rewrite")}
-              </TaskMainButton>
-            </>
-          )}
-        </TaskActions>
-      }
-      footerNote={
-        finishing.failures > 0 && !finishing.pending ? (
-          <AnswersSaveError failures={finishing.failures} onRetry={() => void finishing.finish()} />
-        ) : (
-          unsent &&
-          !closed && (
-            <p className="text-muted-foreground text-sm" role="status">
-              {t(
-                "This grade is for the version you sent first. Your changes are kept for your rewrite.",
-              )}
-            </p>
-          )
-        )
-      }
-      headerTitle={<TaskHeaderTitle heading={false} title={label} />}
-    >
-      <WritingResultView
-        firstDraft={firstDraft?.grade}
-        grade={graded.grade}
-        prompt={writing}
-        text={graded.text}
-      />
-    </TaskFrame>
+    <ResultScreenWhenLoaded
+      exitHref={props.hrefs.exit}
+      headerTitle={<TaskHeaderTitle title={label} />}
+      render={({ ResultScreen }) => <ResultScreen {...props} />}
+    />
   );
 }
 
@@ -130,7 +73,11 @@ function QuestionScreen({
           </TaskMainButton>
         </TaskActions>
       }
-      headerEnd={<TaskStudyBlockSkipMenu beforeSkip={draft.flush} />}
+      headerEnd={
+        <WritingFeedbackMenu itemId={essay.itemId} screen="writing-question">
+          <TaskStudyBlockSkipItem beforeSkip={draft.flush} />
+        </WritingFeedbackMenu>
+      }
       headerTitle={<TaskHeaderTitle heading={false} title={label} />}
     >
       <WritingQuestionScreen question={essay} />
@@ -139,11 +86,7 @@ function QuestionScreen({
 }
 
 function initialMode(essay: WrittenEssay, results: EssayDraft[]): Mode {
-  if (essay.draft?.text.trim()) {
-    return "question";
-  }
-
-  return results.length > 0 ? "result" : "question";
+  return essay.draft || results.length === 0 ? "question" : "result";
 }
 
 /** A written question of an exam: read it, write it, read the grade, rewrite. */
@@ -154,32 +97,67 @@ export function WritingScreen({
 }: {
   actions: WritingActions;
   essay: WrittenEssay;
-  hrefs: { exit: string };
+  hrefs: Hrefs;
 }) {
   const [results, setResults] = useState(essay.drafts);
   const [mode, setMode] = useState<Mode>(() => initialMode(essay, results));
   const [rewriting, setRewriting] = useState(false);
+  const [refused, setRefused] = useState<RefusedRewrite | null>(null);
+  const [gradedHere, setGradedHere] = useState(false);
   const draft = useWritingDraft({ actions, essay, showingGrade: mode === "result" });
+  const { kept } = useDeviceDraft(essay.blockId);
   const latest = results[0];
   const closed = essay.status === "completed" || essay.status === "skipped";
-  const unsent = latest !== undefined && draft.text.trim() !== "" && draft.text !== latest.text;
 
-  const finish = () => actions.finish(draft.discard);
+  useEffect(() => {
+    void afterPageLoad().then(() => resultScreen.load());
+  }, []);
 
-  async function rewrite() {
-    if (!latest) {
-      return;
-    }
+  const edit =
+    latest && essay.status !== "skipped"
+      ? getUnsentEdit({ admissionId: essay.admissionId ?? null, kept: draft.held ?? kept, latest })
+      : null;
 
+  const backToResult = async () => {
+    setMode("result");
+    return true;
+  };
+
+  /**
+   * Starts from the answer shown, with the edits kept here when there are any. When another device
+   * rewrote that answer and had it graded since, nothing starts: the newer answer shows instead.
+   */
+  async function rewrite(from: EssayDraft) {
     setRewriting(true);
-    const started = await actions.start({ previousAttemptId: latest.attemptId }).catch(() => null);
+
+    const started = await actions
+      .start({ previousAttemptId: from.attemptId })
+      .catch(() => ({ status: "failed" as const }));
+
     setRewriting(false);
 
-    if (started?.status === "ready") {
-      draft.restart({ admissionId: started.admissionId, from: unsent ? draft.text : latest.text });
+    if (started.status === "moved") {
+      const { latest: newer } = started;
+
+      setResults((current) => [
+        newer,
+        ...current.filter((one) => one.attemptId !== newer.attemptId),
+      ]);
+
+      setRefused(null);
+    } else if (started.status === "ready") {
+      draft.restart({
+        admissionId: started.admissionId,
+        from: edit?.text ?? from.text,
+        other: edit && edit.over !== from.attemptId ? from.text : null,
+      });
+
+      setRefused(null);
       setMode("write");
-    } else if (started?.status === "limitReached") {
+    } else if (started.status === "limitReached") {
       setMode("refused");
+    } else {
+      setRefused(started.status === "signUpRequired" ? "signUpRequired" : "failed");
     }
   }
 
@@ -188,7 +166,7 @@ export function WritingScreen({
       return (
         <WritingRefused
           hrefs={hrefs}
-          onContinue={finish}
+          onContinue={closed ? backToResult : actions.finish}
           task={{
             minutes: essay.pacing?.minutes ?? null,
             title: essay.writing.title,
@@ -200,16 +178,19 @@ export function WritingScreen({
 
     if (mode === "result" && latest) {
       return (
-        <ResultScreen
+        <OnDemandResultScreen
           closed={closed}
-          finish={finish}
+          essay={essay}
+          finish={actions.finish}
           firstDraft={results.length > 1 ? results.at(-1) : undefined}
           graded={latest}
+          gradedHere={gradedHere}
           hrefs={hrefs}
-          onRewrite={() => void rewrite()}
+          key={latest.attemptId}
+          onRewrite={() => void rewrite(latest)}
+          refused={refused}
           rewriting={rewriting}
-          unsent={unsent}
-          writing={essay.writing}
+          unsent={edit}
         />
       );
     }
@@ -221,8 +202,10 @@ export function WritingScreen({
           draft={draft}
           essay={essay}
           hrefs={hrefs}
-          onGraded={(graded) => {
+          onGraded={async (graded) => {
+            await resultScreen.load();
             setResults((current) => [graded, ...current]);
+            setGradedHere(true);
             setMode("result");
           }}
           rewrite={results.length > 0}

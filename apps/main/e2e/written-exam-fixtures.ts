@@ -1,6 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { type Page, expect } from "@playwright/test";
-import { type WritingResult, writtenAnswerSchema } from "@zoonk/core/exams/essays/writing-contract";
+import {
+  type SavedWritingResult,
+  writtenAnswerSchema,
+} from "@zoonk/core/exams/essays/writing-contract";
+import { deliverWritingGrade } from "@zoonk/core/exams/essays/writing-guide";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
@@ -21,6 +25,14 @@ export const SHORT_TITLES = new RegExp(`^(${SHORT_TITLE}|${SHORT_OTHER_TITLE})$`
 /** In an exam's last days, a goal that practises written answers on "final weeks" brings one each week. */
 const DAYS_TO_EXAM = 2;
 
+const SUPPORT_SENTENCES = 20;
+
+/** As long as a board's own support text, which alone fills a laptop's screen. */
+const SUPPORT_TEXT =
+  "The Constitution gives Congress, with the Court of Accounts, the external control. ".repeat(
+    SUPPORT_SENTENCES,
+  );
+
 function promptContent({
   key,
   skillId,
@@ -33,7 +45,7 @@ function promptContent({
   const { lines, points } = task(key);
 
   return {
-    context: "The Constitution gives Congress, with the Court of Accounts, the external control.",
+    context: SUPPORT_TEXT.trim(),
     keyPoints: ["Name both controls"],
     question: "Write about the control of public administration.",
     rubric: CRITERIA.map(({ text }) => ({ criterion: text, description: text, points: null })),
@@ -202,11 +214,10 @@ export const POINTS_GRADE = {
     quote: null,
     text: "Name two powers of the Court.",
   },
-  progress: null,
   rows: CRITERIA.map(({ id, points }) => ({ earned: points / 2, id, max: points })),
   total: { high: 18.7, low: 16.6 },
   zeroReason: null,
-} satisfies WritingResult;
+} satisfies SavedWritingResult;
 
 /** The question's first answer, graded with points, admitted and saved as the grader would. */
 export async function addGradedAnswer({
@@ -220,7 +231,7 @@ export async function addGradedAnswer({
 }: {
   admissionId?: string;
   blockId: string;
-  grade?: WritingResult;
+  grade?: SavedWritingResult;
   itemId: string;
   sessionId: string;
   text?: string;
@@ -281,5 +292,11 @@ export async function addGradedAnswer({
     },
   });
 
-  return { attemptId: attempt.id, grade, submittedAt: attempt.answeredAt, text };
+  // As a submission returns it: the saved grade with the walk core derives for it.
+  return {
+    attemptId: attempt.id,
+    grade: deliverWritingGrade({ grade, previous: null, text }),
+    submittedAt: attempt.answeredAt,
+    text,
+  };
 }

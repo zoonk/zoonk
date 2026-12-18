@@ -72,14 +72,12 @@ function shortEnough(text: string, maxLines: number | null | undefined) {
 function matchesNominatedRule({
   context,
   maxLines,
-  onTopicQuote,
   text,
   zeroKind,
   zeroQuote,
 }: {
   context: string | null;
   maxLines: Rule["maxLines"];
-  onTopicQuote: string | null;
   text: string;
   zeroKind: NonNullable<WritingEvidence["zeroKind"]>;
   zeroQuote: string;
@@ -100,7 +98,6 @@ function matchesNominatedRule({
       );
     }
     case "offTopic":
-      return !(onTopicQuote?.trim() && text.includes(onTopicQuote));
     case "wrongForm":
       return true;
     default:
@@ -118,33 +115,26 @@ function matchesRule({
   evidence: WritingEvidence;
   rule: Rule;
   text: string;
-}): ZeroKind | null {
+}): { kind: ZeroKind; quote: string | null } | null {
   const { kinds, maxLines } = rule;
 
   if (kinds?.includes("blank") && text.trim() === "") {
-    return "blank";
+    return { kind: "blank", quote: null };
   }
 
   if (kinds?.includes("tooFewLines") && shortEnough(text, maxLines)) {
-    return "tooFewLines";
+    return { kind: "tooFewLines", quote: null };
   }
 
-  const { onTopicQuote, zeroKind, zeroQuote } = evidence;
+  const { zeroKind, zeroQuote } = evidence;
 
   if (!zeroKind || !kinds?.includes(zeroKind) || !zeroQuote?.trim() || !text.includes(zeroQuote)) {
     return null;
   }
 
-  const matches = matchesNominatedRule({
-    context,
-    maxLines,
-    onTopicQuote,
-    text,
-    zeroKind,
-    zeroQuote,
-  });
+  const matches = matchesNominatedRule({ context, maxLines, text, zeroKind, zeroQuote });
 
-  return matches ? zeroKind : null;
+  return matches ? { kind: zeroKind, quote: zeroQuote } : null;
 }
 
 export function verifiedWritingZero({
@@ -164,14 +154,14 @@ export function verifiedWritingZero({
     eligible.trim() === "" ? zeroing.find(({ kinds }) => kinds?.includes("blank")) : undefined;
 
   if (blankRule) {
-    return { kind: "blank" as const, reason: blankRule.text };
+    return { kind: "blank" as const, quote: null, reason: blankRule.text };
   }
 
   for (const rule of zeroing) {
-    const kind = matchesRule({ context, evidence, rule, text: eligible });
+    const match = matchesRule({ context, evidence, rule, text: eligible });
 
-    if (kind) {
-      return { kind, reason: rule.text };
+    if (match) {
+      return { ...match, reason: rule.text };
     }
   }
 

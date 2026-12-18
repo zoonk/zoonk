@@ -13,6 +13,7 @@ import {
   getCurrentQuestion,
   getDuelScore,
 } from "./checkpoint-duel-state";
+import { checkpointResult } from "./load-checkpoint-result";
 
 /** Each resolves to null when the request didn't go through. */
 export type CheckpointActions = {
@@ -55,6 +56,7 @@ export function useCheckpointDuel({
       return;
     }
 
+    await checkpointResult.load();
     dispatch({ completion, type: "finished" });
   }
 

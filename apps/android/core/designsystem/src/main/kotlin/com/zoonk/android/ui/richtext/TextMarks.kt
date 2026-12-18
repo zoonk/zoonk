@@ -175,7 +175,13 @@ fun withWordBoxRoom(
     text: AnnotatedString,
     words: List<Pair<Int, Int>>,
 ): AnnotatedString {
-    val spaces = words.flatMap { (start, end) -> listOf(start - 1, end) }.filter { it in text.indices && text[it] == ' ' }.distinct()
+    val spaces =
+        words
+            .flatMap { (start, end) -> listOf(start - 1, end) }
+            .filter {
+                it in text.indices &&
+                    (text[it] == ' ' || text[it] == '\u00a0')
+            }.distinct()
     if (spaces.isEmpty()) return text
     return AnnotatedString
         .Builder(text)

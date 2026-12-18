@@ -49,7 +49,6 @@ function mark({
     errors: [],
     limits: [],
     nextStep: null,
-    onTopicQuote: null,
     zeroKind: null,
     zeroQuote: null,
     ...evidence,
@@ -60,7 +59,6 @@ function mark({
     eligible: text,
     evidence: reported,
     ignoredFrom: null,
-    previousNextSteps: [],
   });
 
   return applyWritingArithmetic({
@@ -159,7 +157,13 @@ describe("a banded essay with counted elements and caps", () => {
     expect(full.criteria.at(-1)?.level).toBe("complete");
 
     expect(capped.kind === "points" && capped.rows.at(-1)).toMatchObject({ earned: 80, max: 200 });
-    expect(capped.criteria.at(-1)?.level).toBe("partial");
+
+    expect(capped.criteria.at(-1)).toMatchObject({
+      level: "partial",
+      limit: basis.grading.limits?.[0]?.text,
+    });
+
+    expect(full.criteria.at(-1)).not.toHaveProperty("limit");
     expect(capped.nextStep?.criterionId).toBe(basis.criteria.at(-1)?.id);
   });
 
@@ -255,7 +259,8 @@ describe("a question keyed by aspects", () => {
           ...thesis,
           awards: [
             { points: 0, text: "Not made" },
-            { points: 0.4, text: "Named" },
+            { points: 0.25, text: "Named" },
+            { points: 0.5, text: "Named, but not explained" },
             { points: 0.75, text: "Explained" },
           ],
         },
@@ -269,7 +274,26 @@ describe("a question keyed by aspects", () => {
       text: answer,
     });
 
-    expect(grade).toMatchObject({ content: { high: 0.4, low: 0.4 } });
+    expect(grade).toMatchObject({ content: { high: 0.25, low: 0.25 } });
+
+    expect(grade.criteria[0]?.items).toStrictEqual([
+      {
+        description: thesis?.description,
+        level: "partial",
+        met: "Named",
+        next: "Explained",
+        points: { decimals: 2, earned: 0.25, max: 0.75 },
+        quote: "comum acordo",
+      },
+      {
+        description: others[0]?.description,
+        level: "missing",
+        met: null,
+        next: null,
+        points: { decimals: 1, earned: 0, max: 0.1 },
+        quote: null,
+      },
+    ]);
   });
 });
 

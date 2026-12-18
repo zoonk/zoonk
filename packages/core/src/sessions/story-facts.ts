@@ -43,15 +43,18 @@ export function doneBeat({
   StoryFacts["opening"],
   { kind: "done" }
 > {
+  // A written answer has a grade of its own, never a right or wrong.
+  const counted = taskKind !== "produce";
+
   return {
     brainPower,
-    correct,
+    correct: counted ? correct : 0,
     id: `done:${completionId}`,
     kind: "done",
     netScore,
     stage: null,
     taskKind,
-    total,
+    total: counted ? total : 0,
   };
 }
 

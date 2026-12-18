@@ -93,13 +93,64 @@ public enum AnswerDiff {
 
     placed.append(Part(kind: .same, text: String(rest)))
 
-    return placed.filter { !$0.text.isEmpty }.reduce(into: []) { merged, part in
+    return joined(placed)
+  }
+
+  private static func joined(_ parts: [Part]) -> [Part] {
+    parts.filter { !$0.text.isEmpty }.reduce(into: []) { merged, part in
       if part.kind == .same, let last = merged.last, last.kind == .same {
         merged[merged.count - 1] = Part(kind: .same, text: last.text + part.text)
       } else {
         merged.append(part)
       }
     }
+  }
+
+  /// Main's `diffCorrection`: a language correction keeps case and punctuation, which are often the
+  /// whole correction.
+  public static func correct(_ quote: String, to correction: String) -> [Part] {
+    let parts = walk(words(quote), words(correction))
+    var diff: [Part] = []
+    var index = 0
+
+    while index < parts.count {
+      let isSame = parts[index].kind == .same
+      let run = parts[index...].prefix { ($0.kind == .same) == isSame }
+      let text = { (kind: Part.Kind) in
+        run.filter { $0.kind == kind }.map(\.text).joined(separator: " ")
+      }
+
+      if index > 0 { diff.append(Part(kind: .same, text: " ")) }
+      diff += isSame ? [Part(kind: .same, text: text(.same))] : change(text(.wrong), text(.right))
+      index += run.count
+    }
+
+    return joined(diff)
+  }
+
+  private static func words(_ text: String) -> [Token] {
+    text.split(whereSeparator: \.isWhitespace).map { Token(key: String($0), text: String($0)) }
+  }
+
+  private static func change(_ wrong: String, _ right: String) -> [Part] {
+    let from = Array(wrong)
+    let to = Array(right)
+    let lead = sharedPunctuation(from, to)
+    let trail = sharedPunctuation(from[lead...].reversed(), to[lead...].reversed())
+
+    return [
+      Part(kind: .same, text: String(from[..<lead])),
+      Part(kind: .wrong, text: String(from[lead..<(from.count - trail)])),
+      Part(kind: .right, text: String(to[lead..<(to.count - trail)])),
+      Part(kind: .same, text: String(from[(from.count - trail)...])),
+    ]
+  }
+
+  private static func sharedPunctuation(_ first: [Character], _ second: [Character]) -> Int {
+    let longest = max(0, min(first.count, second.count) - 1)
+
+    return zip(first, second).prefix(longest)
+      .prefix { $0 == $1 && ($0.isPunctuation || $0.isSymbol) }.count
   }
 
   private static func isKept(_ wrong: String, _ right: String) -> Bool {

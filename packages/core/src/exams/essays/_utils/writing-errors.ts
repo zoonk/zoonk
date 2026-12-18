@@ -9,6 +9,16 @@ function exactStart(text: string, quote: string | null): number | null {
   return start !== -1 && !text.includes(quote, start + 1) ? start : null;
 }
 
+const SPACE_BESIDE_PUNCTUATION = /(?<=[\p{P}\p{S}]) | (?=[\p{P}\p{S}])/gu;
+
+/**
+ * Doubled spaces and spaces around punctuation come from typing an answer the exam takes by hand.
+ * One between two words is spelling, as in "porque" and "por que".
+ */
+function ignoreTypingSpaces(text: string) {
+  return text.trim().replaceAll(/\s+/gu, " ").replaceAll(SPACE_BESIDE_PUNCTUATION, "");
+}
+
 export function verifyWritingErrors(eligible: string, errors: WritingEvidence["errors"]) {
   const candidates = errors.flatMap((error) => {
     const start = exactStart(eligible, error.quote);
@@ -16,7 +26,7 @@ export function verifyWritingErrors(eligible: string, errors: WritingEvidence["e
     return start !== null &&
       error.correction.trim() &&
       error.kind.trim() &&
-      error.correction !== error.quote
+      ignoreTypingSpaces(error.correction) !== ignoreTypingSpaces(error.quote)
       ? [{ ...error, start }]
       : [];
   });

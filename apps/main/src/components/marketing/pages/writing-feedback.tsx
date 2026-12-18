@@ -31,10 +31,10 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
         <i aria-hidden="true" className="st-drop" />
         <Stage
           notes={[
-            { at: 0.16, side: "left", text: t("What you fixed since last time") },
-            { at: 0.47, side: "left", text: t("The one thing to do next") },
-            { at: 0.66, side: "left", text: t("Your own sentence, quoted") },
-            { at: 0.5, side: "right", text: t("How to fix it, with an example") },
+            { at: 0.2, side: "left", text: t("What you fixed since last time") },
+            { at: 0.41, side: "left", text: t("The one thing to do next") },
+            { at: 0.57, side: "left", text: t("Your own sentence, quoted") },
+            { at: 0.44, side: "right", text: t("How to fix it, with an example") },
           ]}
         >
           <Pair>
@@ -46,7 +46,7 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
               />,
               <Plate
                 alt={t(
-                  "One criterion’s comment: say where the essay is going, with the learner’s sentence and an example.",
+                  "Two criteria with their levels, Structure (Good) and Language (Good), each with a comment, the learner’s sentence and an example.",
                 )}
                 key="structure"
                 name="writingHeroStructure"
@@ -69,7 +69,7 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
         scene: (
           <IdeaPlate
             alt={t(
-              "The comment on arguments and evidence: back up the answer to the objection, with the learner’s sentence.",
+              "The Arguments and evidence criterion, rated Partial: a comment, the learner’s sentence and an example of how to back it up.",
             )}
             name="writingArguments"
           />

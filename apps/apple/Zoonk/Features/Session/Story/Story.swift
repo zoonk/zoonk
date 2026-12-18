@@ -557,6 +557,9 @@ struct ResultStory<Page: View, WayOn: View>: View {
   @ViewBuilder let page: (ResultPage) -> Page
   @ViewBuilder let wayOn: () -> WayOn
 
+  /// Where the page's steps were left, so coming back from what was earned reopens them there.
+  @State private var stepsPlace: ResultStepsPlace?
+
   var body: some View {
     Story(
       beats: earned, live: live, soundsOverride: soundsOverride,
@@ -564,7 +567,8 @@ struct ResultStory<Page: View, WayOn: View>: View {
       opening: { opening in
         AnyView(
           page(ResultPage(after: opening.after, into: opening.next, returned: opening.returned))
-            .environment(\.celebrates, !opening.returned))
+            .environment(\.celebrates, !opening.returned)
+            .environment(\.keptResultStepsPlace, $stepsPlace))
       },
       lastActions: { AnyView(wayOn()) }, lastNote: lastNote)
   }

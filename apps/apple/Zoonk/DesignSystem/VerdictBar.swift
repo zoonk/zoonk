@@ -379,7 +379,7 @@ struct VerdictBarAnswer: View {
   var body: some View {
     Group {
       if text.runs.contains(where: { $0.backgroundColor != nil }) {
-        diff
+        AnswerDiffText(text: text)
       } else {
         RichInlineText(RichInline(text: text, spoken: spoken))
       }
@@ -388,21 +388,9 @@ struct VerdictBarAnswer: View {
     .foregroundStyle(Color(.foreground))
     .lineLimit(isDiff ? nil : 3)
     .fixedSize(horizontal: false, vertical: true)
+    .wholeWords(of: text, in: .verdictAnswer)
     .padding(.top, 12)
     .accessibilityLabel(Text(verbatim: Self.spoken(spoken, missing: missing)))
-  }
-
-  private var diff: some View {
-    var sentence = text
-    let marks = InlineMarks(
-      underlining: text.runs.map { run in
-        (String(text[run.range].characters), run.backgroundColor != nil)
-      })
-    sentence.backgroundColor = nil
-    return Text(sentence)
-      .textRenderer(
-        ChangedChipsRenderer(changed: marks.underlines, tint: Color.success.opacity(0.15))
-      )
   }
 
   nonisolated static func spoken(_ answer: String, missing: Bool = false) -> String {
@@ -463,6 +451,23 @@ struct VerdictExplainRow: View {
     }
     .padding(.top, 12)
     .preference(key: VerdictExplainKey.self, value: true)
+  }
+}
+
+struct AnswerDiffText: View {
+  let text: AttributedString
+
+  var body: some View {
+    var sentence = text
+    let marks = InlineMarks(
+      underlining: text.runs.map { run in
+        (String(text[run.range].characters), run.backgroundColor != nil)
+      })
+    sentence.backgroundColor = nil
+    return Text(sentence)
+      .textRenderer(
+        ChangedChipsRenderer(changed: marks.underlines, tint: Color.success.opacity(0.15))
+      )
   }
 }
 

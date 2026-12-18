@@ -1,22 +1,22 @@
 "use client";
 
 import { type WritingPrompt, type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
-import { estimateWritingLines } from "@zoonk/core/exams/essays/writing-lines";
+import { cn } from "@zoonk/ui/lib/utils";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
+import { useId } from "react";
 import { Eyebrow } from "../_components/eyebrow";
 import {
   LabeledStepTitle,
   StepCard,
   StepDetail,
   StepHeader,
-  StepRow,
-  StepRows,
+  StepTitle,
 } from "../_components/step-card";
+import { ESSAY_QUOTE_CLASS } from "../essay/essay-labels";
 import { useMinimumLine } from "../exam/use-subject-score";
 import { getMinimumShare } from "./minimum-points";
 import { MinimumLegend, PointsMeter, PointsReadout } from "./points-readout";
-import { useFormatPointsRange } from "./writing-labels";
 
 type Points = Extract<WritingResult, { kind: "points" }>;
 
@@ -47,11 +47,13 @@ function ScoreHeader({
   firstDraft?: WritingResult;
 }) {
   const t = useExtracted();
+  const detailId = useId();
+  const titleId = useId();
   const first = firstDraft?.kind === "points" ? firstDraft : null;
 
   if (first || firstDraft?.zeroReason) {
     return (
-      <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
+      <div className="flex flex-wrap items-end gap-x-8 gap-y-6">
         <StepHeader>
           <Eyebrow>{t("First draft")}</Eyebrow>
           <PointsReadout
@@ -69,17 +71,28 @@ function ScoreHeader({
 
   return (
     <StepHeader>
-      <LabeledStepTitle label={t("Your answer")}>{children}</LabeledStepTitle>
-      <StepDetail className="text-sm">{t("Estimated score")}</StepDetail>
+      <StepTitle aria-labelledby={`${detailId} ${titleId}`} id={titleId}>
+        {children}
+      </StepTitle>
+      <StepDetail className="text-sm" id={detailId}>
+        {t("Estimated score")}
+      </StepDetail>
     </StepHeader>
   );
 }
 
-function ZeroRule({ reason }: { reason: string }) {
+function ZeroRule({ quote, reason }: { quote?: string; reason: string }) {
   return (
-    <p className="text-pretty" role="note">
-      {reason}
-    </p>
+    <div className="flex flex-col gap-3">
+      <p className="text-pretty" role="note">
+        {reason}
+      </p>
+      {quote && (
+        <blockquote className={cn(ESSAY_QUOTE_CLASS, "text-muted-foreground border-border italic")}>
+          {quote}
+        </blockquote>
+      )}
+    </div>
   );
 }
 
@@ -87,37 +100,36 @@ function ZeroRule({ reason }: { reason: string }) {
  * An answer graded in levels that breaks one of the exam's zero rules: the zero, then the rule in
  * the notice's words. With no scale, the zero stands alone.
  */
-export function ZeroHeader({ firstDraft, reason }: { firstDraft?: WritingResult; reason: string }) {
+export function ZeroHeader({
+  firstDraft,
+  quote,
+  reason,
+}: {
+  firstDraft?: WritingResult;
+  quote?: string;
+  reason: string;
+}) {
   return (
     <StepCard className="items-stretch">
       <ScoreHeader firstDraft={firstDraft}>
         <PointsReadout range={{ high: 0, low: 0 }} />
       </ScoreHeader>
-      <ZeroRule reason={reason} />
+      <ZeroRule quote={quote} reason={reason} />
     </StepCard>
   );
 }
 
-/** The total as a range on the question's scale, then what it's made of, so the parts never contradict it. */
+/** The total as a range on the question's scale, its meter with the minimum's tick, and a zero's rule. */
 export function PointsHeader({
   firstDraft,
   grade,
   prompt,
-  text,
 }: {
   firstDraft?: WritingResult;
   grade: Points;
   prompt: WritingPrompt;
-  text: string;
 }) {
-  const t = useExtracted();
-  const formatRange = useFormatPointsRange();
   const minimum = prompt.partMinimum;
-  const errors = grade.errors.length;
-
-  const estimatedLines =
-    grade.estimatedLines ??
-    estimateWritingLines({ charactersPerLine: prompt.charactersPerLine, text });
 
   return (
     <StepCard className="items-stretch">
@@ -134,39 +146,7 @@ export function PointsHeader({
         {minimum && <PartMinimum answerMax={grade.max} name={prompt.part} part={minimum} />}
       </div>
 
-      {grade.zeroReason ? (
-        <ZeroRule reason={grade.zeroReason} />
-      ) : (
-        <StepRows>
-          <StepRow>
-            <span className="min-w-0 flex-1">{t("Content")}</span>
-            <span className="font-mono text-xs tabular-nums">
-              {formatRange(grade.content, { decimals: grade.decimals })}
-            </span>
-          </StepRow>
-          <StepRow>
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span>{t("Language errors")}</span>
-              <span className="text-muted-foreground text-xs">
-                {[
-                  t("{count, plural, one {# error} other {# errors}}", { count: errors }),
-                  prompt.lines === null
-                    ? t("{count, plural, one {about # line} other {about # lines}}", {
-                        count: estimatedLines,
-                      })
-                    : t("about {used} of {lines} lines", {
-                        lines: String(prompt.lines),
-                        used: String(estimatedLines),
-                      }),
-                ].join(" · ")}
-              </span>
-            </span>
-            <span className="font-mono text-xs tabular-nums">
-              {formatRange(grade.deduction, { kind: "deduction" })}
-            </span>
-          </StepRow>
-        </StepRows>
-      )}
+      {grade.zeroReason && <ZeroRule quote={grade.zeroQuote} reason={grade.zeroReason} />}
     </StepCard>
   );
 }
