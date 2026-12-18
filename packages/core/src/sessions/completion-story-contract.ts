@@ -74,12 +74,6 @@ export const duelOutcomeBeatSchema = beat.extend({
 
 export const blockBeatSchema = beat.extend({
   brainPower: count.meta({ description: "Brain Power the block's stops earned, added up" }),
-  chapterId: uuidSchema()
-    .nullable()
-    .meta({
-      description:
-        "The chapter the block finished, whose mind map is ready; null while it has lessons left",
-    }),
   kind: z.literal("block"),
   lessonsDone: count.meta({ description: "Lessons studied in it, without the known ones" }),
   nextKind: stopKindSchema

@@ -272,7 +272,7 @@ An icon and its label are one gap apart per component (`Button`'s own gap; 12px 
 
 ### I6. One glyph on a button
 
-A button shows its label and at most one glyph: an icon, a forward chevron or a keycap, never two. The main action that Enter presses (`EnterButton`, and the pieces built on it) has the ⏎ keycap as its glyph where there is a keyboard and is its label alone on a touch screen, so it takes no icon. While a button works, the spinner takes its glyph's place, or covers its label when it shows none, and nothing changes size.
+A button shows its label and at most one glyph: an icon, a forward chevron or a keycap; a toggle adds its state icon. The main action Enter presses (`EnterButton` and pieces built on it) has the ⏎ keycap as its glyph with a keyboard and its label alone on a touch screen, so it takes no icon. While a button works, the spinner takes its glyph's place, or covers its label when it shows none, and nothing changes size.
 
 - **Check.** Count the glyphs in each button: one at most (`zoonk/one-glyph-button`). The button's width at rest and busy: equal.
 - **Usual break.** A forward arrow and ⏎ on "Start". A play or check icon beside the ⏎ keycap, added so the spinner has a place to go.
@@ -369,7 +369,7 @@ What opens decides its panel, and the screen's size decides its place. On a phon
 
 ### B5. Focus goes in, and comes back
 
-A panel opens with focus on its first field, or on itself when it has none or opens to show something first (a saved conversation over its composer, whose keyboard would cover it on a phone), and closes with focus back on what opened it. A task's "…" is the one exception: when it closes, focus goes back into the task (its main action when it can be pressed, otherwise its body), so Enter goes on with the task and doesn't reopen the menu.
+A panel opens with focus on its first field, or on itself when it has none or opens to show something first (a saved conversation over its composer, whose keyboard would cover it on a phone), and closes with focus back on what opened it. A task's "…" is the one exception: when it closes, focus goes back into the task (its main action when Enter can press it, otherwise its body), so Enter goes on with the task and doesn't reopen the menu.
 
 - **Check.** After opening, Tab stays inside the panel. After closing, the focused element is the trigger (`Behavior: panels`).
 - **Usual break.** Focus left on the page behind a dialog, or dropped to the top of the page on close.

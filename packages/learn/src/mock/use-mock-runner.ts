@@ -286,7 +286,7 @@ export function useMockRunner({
       step("submit", () => readHandedIn(actions.submit(view.current?.section ?? 0))),
     timeOutQuestion: () => move(position + 1, true),
     timeUp,
-    toggleUnsure: () => question && drafts.toggleUnsure(question.itemId),
+    toggleUnsure: () => question && !pending && !timeUp && drafts.toggleUnsure(question.itemId),
     view,
     write: (next) => {
       if (question && canAnswer(next)) {

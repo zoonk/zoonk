@@ -5,7 +5,6 @@ import { type PathLearnerOperation } from "@zoonk/core/plans/path-plan-contract"
 import { type PathBasesAdvice } from "@zoonk/core/plans/plan-bases-advice-contract";
 import { type PlanChangeAnswer } from "@zoonk/core/plans/plan-decision-contract";
 import { type PathChangeView, type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
-import { type ToolChoice, type ToolSystem } from "@zoonk/core/plans/plan-tools-contract";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { type ReadingScript, type ScriptChoice } from "@zoonk/utils/reading-script";
 import { createContext, use, useMemo } from "react";
@@ -57,14 +56,6 @@ export type PlanActions = {
     group: string;
     subjects: string[];
   }) => Promise<(PlanMissions & { change: PathChangeView | null }) | null>;
-  /** The run writing the setup lessons it needs, when they aren't written yet. */
-  chooseTools: (input: {
-    choice: ToolChoice;
-    system: ToolSystem | null;
-    tools: string[];
-  }) => Promise<
-    (PlanMissions & { change: PathChangeView | null }) | { generationId: string } | null
-  >;
 };
 
 /** A null `buddy` uses the default buddy. */

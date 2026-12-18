@@ -49,6 +49,7 @@ export type MockEssayGradingStatus = "failed" | "grading" | "idle";
 
 export type MockHrefs = {
   again: string;
+  answers?: (itemId: string) => string | null;
   continue: string;
   exit: string;
   /** Practice on one finished mock's mistakes. */

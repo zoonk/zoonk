@@ -654,7 +654,7 @@ private fun ExpectedSpread(
     val style = MaterialTheme.typography.bodyMedium.withTabularFigures()
 
     Surface(
-        shape = RoundedCornerShape(ZoonkRadius.option),
+        shape = RoundedCornerShape(ZoonkRadius.xl),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {

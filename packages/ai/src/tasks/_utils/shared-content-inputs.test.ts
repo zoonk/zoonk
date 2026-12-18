@@ -9,7 +9,6 @@ import { type PlacementItemsParams } from "../items/placement-items";
 import { type WriteItemSetParams } from "../items/write-item-set";
 import { type LessonSpecParams } from "../lesson-spec/lesson-spec";
 import { type LessonWritingContext } from "../lesson-writer/format-lesson-plan";
-import { type GenerateStepVariantParams } from "../variants/step-variant";
 
 /** What only one learner told us; shared content is read by every learner of its country. */
 type PersonalField =
@@ -26,7 +25,6 @@ type SharedContentParams =
   | CourseOutlineParams
   | ExplainWrongAnswerParams
   | GenerateItemsParams
-  | GenerateStepVariantParams
   | LessonSpecParams
   | LessonWritingContext
   | PlacementItemsParams

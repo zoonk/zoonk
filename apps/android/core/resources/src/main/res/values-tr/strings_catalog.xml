@@ -20,7 +20,7 @@
   "catalog_continue_lesson": "cb296af89374ec228d13de555282d4cedf0c17579c323ed6e105d2c1d4464c27",
   "catalog_continue_plan": "c509d065a2f94f3cea37c78b4fbf35d4d4f4a5ad0fe46d463ad36fd82ce8e24f",
   "catalog_course_meta": "d35095ea5c0b7ec072225b7c81e7ab5e5fd83f11996346ad6aeae3ee0de468ad",
-  "catalog_edition_notice": "7b0119042918f9b0c3b64a66a64c00477270199c5127d73ef140981e73ee928a",
+  "catalog_edition_notice": "9cbf883c9c8b47de06b16f4964169ed1f8180deda9b0890c23c5053e9c537b17",
   "catalog_empty_description": "dda79b413935c2cc6ea282fce36559a45b074eb4f58f3672f1093329b2c822b1",
   "catalog_empty_title": "eeb2fa93245747d791d4829ac6ce9f2813a8c157fa15dfbc760d71047b3d9d40",
   "catalog_expand": "af1fa2c715a6bd10d9f63e9f12aa12b18a77c9cef51e819f722f0b8c86996358",
@@ -163,7 +163,7 @@
     <string name="catalog_empty_description">Öğrenmek istediklerini yukarıdaki kutuya yaz, bunun için bir plan oluşturalım.</string>
     <string name="catalog_loading_more">Daha fazla kurs yüklüyoruz…</string>
     <string name="catalog_load_more_failed">Bir sorun oluştu. Lütfen tekrar dene.</string>
-    <string name="catalog_edition_notice">Bu kurs senin dilinde de var.</string>
+    <string name="catalog_edition_notice">Bu kursun %1$s sürümü de var.</string>
     <string name="catalog_plan_line">Seviyene uygun, kısa derslerden oluşan bir plan</string>
     <plurals name="catalog_at_level">
         <item quantity="one">%1$d ders, seviyene uygun</item>

@@ -35,7 +35,7 @@ msgstr "Twoja odpowiedź i poprawna odpowiedź"
 #: src/onboarding/steps/question-steps.tsx
 #: src/questions/numeric-answer-field.tsx
 #: src/questions/typed-answer-field.tsx
-#: src/writing/writing-points-header.tsx
+#: src/writing/writing-criterion-items.tsx
 #: src/writing/writing-write-screen.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"
@@ -312,7 +312,7 @@ msgstr "{days, plural, one {Został mniej więcej # dzień} few {Zostały mniej 
 
 #: src/_components/detail-page.tsx
 #: src/_components/question-actions.tsx
-#: src/_components/steps.tsx
+#: src/_components/steps-bar.tsx
 #: src/ceremonies/use-ceremony-copy.ts
 #: src/challenge/challenge-footer.tsx
 #: src/checkpoints/checkpoint-result-view.tsx
@@ -333,7 +333,7 @@ msgstr "{days, plural, one {Został mniej więcej # dzień} few {Zostały mniej 
 #: src/onboarding/test-outcome.tsx
 #: src/placement-test/placement-test-offers.tsx
 #: src/placement-test/placement-test-screens.tsx
-#: src/questions/test-out-run.tsx
+#: src/questions/test-out-result.tsx
 #: src/session/lesson-moment.tsx
 #: src/session/next-stop-bar.tsx
 #: src/session/question-block/block-body.tsx
@@ -341,6 +341,7 @@ msgstr "{days, plural, one {Został mniej więcej # dzień} few {Zostały mniej 
 #: src/syllabus/subject-write-bar.tsx
 #: src/today/today-action.tsx
 #: src/writing/writing-refused.tsx
+#: src/writing/writing-result-actions.tsx
 #: src/writing/writing-screen.tsx
 #: src/writing/writing-start.tsx
 msgctxt "acrOoz"
@@ -393,7 +394,6 @@ msgstr "Nie udało się przygotować pliku do pobrania. Spróbuj ponownie."
 #: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/understood-words.tsx
 #: src/plan/plan-change-dialog.tsx
-#: src/plan/plan-tool-sheet.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "Anuluj"
@@ -409,7 +409,6 @@ msgstr "Anuluj"
 #: src/plan/plan-bases-sheet.tsx
 #: src/plan/plan-exam-date.tsx
 #: src/plan/plan-focus.tsx
-#: src/plan/plan-tool-sheet.tsx
 #: src/profile-questions/about-you-question-screen.tsx
 #: src/saved-lessons/lesson-save-button.tsx
 msgctxt "jvo0vs"
@@ -511,6 +510,7 @@ msgstr "Poćwicz"
 
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
+#: src/writing/writing-rewrite.tsx
 #: src/writing/writing-start.tsx
 msgctxt "8vWw5H"
 msgid "This needs a free account"
@@ -692,7 +692,6 @@ msgstr "W twoim planie"
 #: src/language/exam-speaking/exam-speaking-result.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/mind-maps/finished-chapter-map.tsx
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-row.tsx
 #: src/mind-maps/not-made-yet.tsx
@@ -923,6 +922,7 @@ msgid "Scroll right"
 msgstr "Przewiń w prawo"
 
 #: src/_components/practice-outcome-message.tsx
+#: src/writing/writing-closing-rows.tsx
 msgctxt "TzDg9w"
 msgid "That didn’t work. Try again in a moment."
 msgstr "Nie udało się. Spróbuj ponownie za chwilę."
@@ -951,7 +951,6 @@ msgid "Next"
 msgstr "Dalej"
 
 #: src/_components/question-actions.tsx
-#: src/writing/writing-next-step.tsx
 msgctxt "d-qgix"
 msgid "Next step"
 msgstr "Następny krok"
@@ -1133,7 +1132,20 @@ msgctxt "kIrDAE"
 msgid "We couldn’t open this step. Try again."
 msgstr "Nie udało się przejść do tego kroku. Spróbuj ponownie."
 
-#: src/_components/steps.tsx
+#: src/_components/steps-bar.tsx
+#: src/essay/essay-skip-button.tsx
+#: src/language/level-test/level-test-questions.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/onboarding/steps/placement-waiting.tsx
+#: src/onboarding/steps/step-form.tsx
+#: src/plan/plan-bases-choices.tsx
+#: src/session/study-block-skip-menu.tsx
+#: src/today/today-action.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "Pomiń"
+
+#: src/_components/steps-bar.tsx
 #: src/_components/verdict-explain.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/mistakes/practice-done.tsx
@@ -2627,6 +2639,7 @@ msgstr "{correct, plural, =0 {# z {total} celów} other {# z {total} celów}}"
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-result-essays.tsx
 #: src/onboarding/steps/placement-screens.tsx
+#: src/writing/writing-rewrite.tsx
 msgctxt "WWsHJW"
 msgid "That didn’t go through. Try again in a moment."
 msgstr "Nie udało się. Spróbuj ponownie za chwilę."
@@ -2834,6 +2847,7 @@ msgstr "Wyzwanie ukończone"
 #: src/mock/mock-review.tsx
 #: src/questions/choice-questions-run.tsx
 #: src/session/question-block/question-block.tsx
+#: src/writing/writing-feedback-menu.tsx
 msgctxt "xOcdty"
 msgid "Question options"
 msgstr "Opcje pytania"
@@ -4001,7 +4015,7 @@ msgstr "Egzamin próbny {number}"
 
 #: src/exam/mock-columns.tsx
 #: src/mock/mock-sheet-sections.tsx
-#: src/questions/test-out-run.tsx
+#: src/questions/test-out-result.tsx
 msgctxt "xQamGP"
 msgid "{answered, number} of {total, number} answered"
 msgstr "{answered, number} z {total, number} pytań ma już odpowiedź"
@@ -4112,7 +4126,7 @@ msgstr "Błędna odpowiedź odbiera {share} punktów za poprawną"
 #: src/placement-test/placement-test-flow.tsx
 #: src/placement-test/placement-test-screens.tsx
 #: src/plan/plan-change-applied.tsx
-#: src/writing/writing-screen.tsx
+#: src/writing/writing-result-actions.tsx
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "Gotowe"
@@ -4342,7 +4356,7 @@ msgstr "{count, plural, one {Twój plan pomija też # lekcję o tym, co już zn
 
 #: src/focus-test/focus-test-screens.tsx
 #: src/onboarding/steps/placement-screens.tsx
-#: src/questions/test-out-run.tsx
+#: src/questions/test-out-result.tsx
 msgctxt "n4uIps"
 msgid "Your answers are saved"
 msgstr "Twoje odpowiedzi są zapisane"
@@ -4734,16 +4748,6 @@ msgstr "Przygotowujemy teksty"
 msgctxt "xwzlmV"
 msgid "Writing your question"
 msgstr "Przygotowujemy twoje pytanie"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "_49owu"
-msgid "Adding a setup lesson"
-msgstr "Dodajemy lekcję o konfiguracji"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "8Lpa5Z"
-msgid "Writing the setup for your device"
-msgstr "Przygotowujemy instrukcję konfiguracji dla twojego urządzenia"
 
 #: src/journey/course-certificate.tsx
 msgctxt "n-Px0T"
@@ -5143,6 +5147,7 @@ msgstr "Zmierz się ze Spryciarzem"
 #: src/journey/preparation/written-projection.tsx
 #: src/language/exam-speaking/exam-speaking-labels.ts
 #: src/mock/mock-result-points.tsx
+#: src/syllabus/subject-written-score.tsx
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "st8F-L"
 msgid "{range} of {max}"
@@ -5718,6 +5723,22 @@ msgctxt "callTakeover"
 msgid "Start here"
 msgstr "Zacznij tutaj"
 
+#: src/language/conversation/call-reply.tsx
+msgctxt "pEugDB"
+msgid "Type your reply"
+msgstr "Wpisz odpowiedź"
+
+#: src/language/conversation/call-reply.tsx
+msgctxt "Gh0GOH"
+msgid "Or type your reply"
+msgstr "Lub wpisz odpowiedź"
+
+#: src/language/conversation/call-reply.tsx
+#: src/research/request-material-box.tsx
+msgctxt "9WRlF4"
+msgid "Send"
+msgstr "Wyślij"
+
 #: src/language/conversation/call-result-steps.tsx
 msgctxt "gc2Yof"
 msgid "Next task"
@@ -5859,22 +5880,6 @@ msgstr "Powtarzanie zdań"
 msgctxt "hYkLAU"
 msgid "You:"
 msgstr "Ty:"
-
-#: src/language/conversation/conversation-live.tsx
-msgctxt "pEugDB"
-msgid "Type your reply"
-msgstr "Wpisz odpowiedź"
-
-#: src/language/conversation/conversation-live.tsx
-msgctxt "Gh0GOH"
-msgid "Or type your reply"
-msgstr "Lub wpisz odpowiedź"
-
-#: src/language/conversation/conversation-live.tsx
-#: src/research/request-material-box.tsx
-msgctxt "9WRlF4"
-msgid "Send"
-msgstr "Wyślij"
 
 #. The name of a study step: a live voice call in the language being learned.
 #: src/language/conversation/conversation-live.tsx
@@ -7173,27 +7178,6 @@ msgctxt "to7ZbS"
 msgid "Change undone"
 msgstr "Cofnięto zmianę"
 
-#: src/mind-maps/finished-chapter-map.tsx
-#: src/mind-maps/mind-map-copy.ts
-#: src/mind-maps/not-made-yet.tsx
-#: src/topic-outline/far-topic-sheet.tsx
-msgctxt "OOPNmG"
-msgid "We couldn’t reach the server. Check your connection."
-msgstr "Nie udało nam się połączyć z serwerem. Sprawdź połączenie z internetem."
-
-#: src/mind-maps/finished-chapter-map.tsx
-#: src/mind-maps/mind-map-aside.tsx
-#: src/mind-maps/mind-map-row.tsx
-msgctxt "RIuQL5"
-msgid "Mind map"
-msgstr "Mapa myśli"
-
-#: src/mind-maps/finished-chapter-map.tsx
-#: src/session/story/story-screens.tsx
-msgctxt "2DLM14"
-msgid "Chapter finished"
-msgstr "Rozdział ukończony"
-
 #: src/mind-maps/maps-left.tsx
 msgctxt "1gz9Ym"
 msgid "{count, plural, one {# map left} other {# maps left}}"
@@ -7210,6 +7194,12 @@ msgstr "Otwórz na pełnym ekranie"
 msgctxt "F7hTXT"
 msgid "Its picture had mistakes, so here’s the mind map as text."
 msgstr "Na obrazku były błędy, więc pokazujemy mapę myśli w formie tekstu."
+
+#: src/mind-maps/mind-map-aside.tsx
+#: src/mind-maps/mind-map-row.tsx
+msgctxt "RIuQL5"
+msgid "Mind map"
+msgstr "Mapa myśli"
 
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-row.tsx
@@ -7261,6 +7251,13 @@ msgstr "Rysujemy mapę myśli…"
 msgctxt "vT6voC"
 msgid "It couldn’t be made this time."
 msgstr "Tym razem nie udało się jej utworzyć."
+
+#: src/mind-maps/mind-map-copy.ts
+#: src/mind-maps/not-made-yet.tsx
+#: src/topic-outline/far-topic-sheet.tsx
+msgctxt "OOPNmG"
+msgid "We couldn’t reach the server. Check your connection."
+msgstr "Nie udało nam się połączyć z serwerem. Sprawdź połączenie z internetem."
 
 #: src/mind-maps/mind-map-description.tsx
 msgctxt "v3MXM4"
@@ -7314,6 +7311,7 @@ msgid "Remove"
 msgstr "Usuń"
 
 #: src/mind-maps/mind-map-index.tsx
+#: src/writing/writing-corrections.tsx
 msgctxt "s0s9cE"
 msgid "Show all {count, number}"
 msgstr "Pokaż wszystkie {count, number}"
@@ -8719,6 +8717,13 @@ msgctxt "f31iBH"
 msgid "You left it blank."
 msgstr "Brak odpowiedzi."
 
+#. Opens the feedback on one written answer of a mock exam, one part at a time.
+#: src/mock/mock-result-essays.tsx
+#: src/mock/mock-result-speaking.tsx
+msgctxt "nKGYED"
+msgid "See feedback"
+msgstr "Zobacz omówienie"
+
 #: src/mock/mock-result-insights.tsx
 msgctxt "_rKJc5"
 msgid "Timing"
@@ -8944,11 +8949,6 @@ msgstr "Nie udało się ocenić zadania, więc nie ma szacunkowego wyniku częś
 msgctxt "yhU1et"
 msgid "Tasks"
 msgstr "Zadania"
-
-#: src/mock/mock-result-speaking.tsx
-msgctxt "nKGYED"
-msgid "See feedback"
-msgstr "Zobacz omówienie"
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "zqV6aP"
@@ -9212,7 +9212,7 @@ msgstr "Dodano do twoich materiałów: {title}"
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/understood-material-row.ts
 #: src/research/request-material-box.tsx
-#: src/writing/writing-text.tsx
+#: src/writing/writing-closing-rows.tsx
 msgctxt "Uby0eW"
 msgid "Your text"
 msgstr "Twój tekst"
@@ -10219,7 +10219,6 @@ msgid "Which exam?"
 msgstr "Jaki egzamin?"
 
 #: src/onboarding/steps/reason-step.tsx
-#: src/writing/writing-next-step.tsx
 msgctxt "HiVJjN"
 msgid "For example: {example}"
 msgstr "Na przykład: {example}"
@@ -10557,6 +10556,7 @@ msgstr "Zaczynasz tutaj"
 
 #: src/placement-test/test-offer.tsx
 #: src/syllabus/subject-written-score.tsx
+#: src/writing/writing-closing-rows.tsx
 msgctxt "5m07cc"
 msgid "Your answers"
 msgstr "Twoje odpowiedzi"
@@ -10896,100 +10896,6 @@ msgstr "{count, plural, other {# więcej}}"
 msgctxt "O6zpGA"
 msgid "Plan suggestion"
 msgstr "Propozycja zmiany planu"
-
-#: src/plan/plan-tool-sheet.tsx
-msgctxt "a4Gkfl"
-msgid "You’ll practice on your own device."
-msgstr "Będziesz ćwiczyć na swoim urządzeniu."
-
-#: src/plan/plan-tool-sheet.tsx
-msgctxt "M0ZjDf"
-msgid "I have it"
-msgstr "Już mam"
-
-#: src/plan/plan-tool-sheet.tsx
-msgctxt "GFNMMN"
-msgid "A short lesson shows how, right before you need it."
-msgstr "Krótka lekcja pokaże ci, jak to zrobić, tuż zanim będzie to potrzebne."
-
-#: src/plan/plan-tool-sheet.tsx
-msgctxt "9D9qTg"
-msgid "I’ll set it up"
-msgstr "Zainstaluję"
-
-#: src/plan/plan-tool-sheet.tsx
-msgctxt "_fRG7s"
-msgid "You’ll practice with examples instead."
-msgstr "Zamiast tego będziesz ćwiczyć na przykładach."
-
-#: src/plan/plan-tool-sheet.tsx
-msgctxt "fWCvGx"
-msgid "I won’t use it"
-msgstr "Nie będę z tego korzystać"
-
-#: src/plan/plan-tool-sheet.tsx
-msgctxt "o7eSa4"
-msgid "Your device"
-msgstr "Twoje urządzenie"
-
-#: src/plan/plan-tool-sheet.tsx
-msgctxt "kjh4vE"
-msgid "Your plan updates as soon as it’s ready."
-msgstr "Twój plan zaktualizuje się, gdy tylko lekcja będzie gotowa."
-
-#: src/plan/plan-tool-sheet.tsx
-msgctxt "g1qapO"
-msgid "Do you have it?"
-msgstr "Masz to?"
-
-#: src/plan/plan-tools.tsx
-msgctxt "CFLl9U"
-msgid "You have it"
-msgstr "Już je masz"
-
-#: src/plan/plan-tools.tsx
-msgctxt "kNLTOj"
-msgid "Setup lesson for {device}"
-msgstr "Lekcja konfiguracji: {device}"
-
-#: src/plan/plan-tools.tsx
-msgctxt "ih2bSo"
-msgid "Setup lesson first"
-msgstr "Najpierw lekcja konfiguracji"
-
-#: src/plan/plan-tools.tsx
-msgctxt "cja58y"
-msgid "Examples only"
-msgstr "Tylko przykłady"
-
-#: src/plan/plan-tools.tsx
-msgctxt "1F736y"
-msgid "Needed to practice"
-msgstr "Potrzebne do ćwiczeń"
-
-#. [plan-label] Marks a tool or study material as optional in the learning plan.
-#: src/plan/plan-tools.tsx
-#: src/syllabus/use-extra-label.ts
-msgctxt "InWqys"
-msgid "Optional"
-msgstr "Opcjonalne"
-
-#. A link that switches the plan to learning from examples, without installing tools.
-#: src/plan/plan-tools.tsx
-msgctxt "xMezs8"
-msgid "No tools? You can do it all with examples."
-msgstr "Nie masz narzędzi? Wszystko możesz przećwiczyć na przykładach."
-
-#: src/plan/plan-tools.tsx
-msgctxt "r_GVXm"
-msgid "{count, plural, one {# more tool later: {tools}} other {# more tools later: {tools}}}"
-msgstr "{count, plural, one {Później jeszcze # narzędzie: {tools}} many {Później jeszcze # narzędzi: {tools}} other {Później jeszcze # narzędzia: {tools}}}"
-
-#: src/plan/plan-tools.tsx
-#: src/profile-questions/about-you-names.tsx
-msgctxt "yz1Dho"
-msgid "Apps and tools"
-msgstr "Aplikacje i narzędzia"
 
 #. [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams.
 #: src/plan/study-rows.tsx
@@ -11527,46 +11433,6 @@ msgctxt "uMtUNQ"
 msgid "{skipped} {back}"
 msgstr "{skipped} {back}"
 
-#: src/plan/use-system-name.ts
-msgctxt "JcZHkZ"
-msgid "Chromebook"
-msgstr "Chromebook"
-
-#: src/plan/use-system-name.ts
-msgctxt "cmHjm-"
-msgid "Linux"
-msgstr "Linux"
-
-#: src/plan/use-system-name.ts
-msgctxt "a9J3Fc"
-msgid "macOS"
-msgstr "macOS"
-
-#: src/plan/use-system-name.ts
-msgctxt "38lkyw"
-msgid "Phone only"
-msgstr "Tylko telefon"
-
-#: src/plan/use-system-name.ts
-msgctxt "XnimdQ"
-msgid "Windows"
-msgstr "Windows"
-
-#: src/plan/use-tool-sentence.ts
-msgctxt "MYXHu2"
-msgid "A lesson to set up {tools} on {device} comes before you need it."
-msgstr "Zanim narzędzia będą ci potrzebne, w planie jest lekcja konfiguracji (narzędzia: {tools}, urządzenie: {device})."
-
-#: src/plan/use-tool-sentence.ts
-msgctxt "Fau451"
-msgid "You have {tools}, so there’s nothing to set up."
-msgstr "Masz już to narzędzie: {tools}. Nie trzeba nic przygotowywać."
-
-#: src/plan/use-tool-sentence.ts
-msgctxt "GBdSYh"
-msgid "You won’t use {tools}: you’ll learn with examples."
-msgstr "Nie będziesz używać tych narzędzi: {tools}. Będziesz uczyć się na przykładach."
-
 #: src/plan/written-cadence.tsx
 msgctxt "fa16Cj"
 msgid "Writing practice half as often as recommended from now on."
@@ -11627,6 +11493,11 @@ msgstr "Zainteresowania"
 msgctxt "MtgfzO"
 msgid "How you learn"
 msgstr "Sposób nauki"
+
+#: src/profile-questions/about-you-names.tsx
+msgctxt "yz1Dho"
+msgid "Apps and tools"
+msgstr "Aplikacje i narzędzia"
 
 #: src/profile-questions/about-you-names.tsx
 msgctxt "bZA4ph"
@@ -12037,31 +11908,31 @@ msgctxt "njfY_F"
 msgid "Questions on {topic}. Your plan skips what you already know."
 msgstr "Pytania z: {topic}. Twój plan pomija to, co już znasz."
 
-#: src/questions/test-out-run.tsx
+#: src/questions/test-out-result.tsx
 msgctxt "7mpxE_"
 msgid "These lessons stay in your plan, and your answers help them start in the right place."
 msgstr "Te lekcje zostaną w planie, a twoje odpowiedzi pomogą zacząć je od odpowiedniego miejsca."
 
 #. The learner passed this test. "It" is what the test covered: a chapter or a level.
-#: src/questions/test-out-run.tsx
+#: src/questions/test-out-result.tsx
 msgctxt "ttohgu"
 msgid "{lessons, plural, =0 {Your plan already skips it.} one {Your plan skips # lesson you already know.} other {Your plan skips # lessons you already know.}}"
 msgstr "{lessons, plural, =0 {Twój plan już pomija ten rozdział.} one {Twój plan pomija # lekcję, którą już znasz.} few {Twój plan pomija # lekcje, które już znasz.} other {Twój plan pomija # lekcji, które już znasz.}}"
 
-#: src/questions/test-out-run.tsx
+#: src/questions/test-out-result.tsx
 msgctxt "zwHQ3W"
 msgid "You passed the test"
 msgstr "Test zaliczony"
 
 #. On Today, over the button that makes them ready: the lessons the learner studies next.
-#: src/questions/test-out-run.tsx
+#: src/questions/test-out-result.tsx
 #: src/today/today-next-wait.tsx
 #: src/today/today-screen.tsx
 msgctxt "FAEHQ7"
 msgid "Your next lessons"
 msgstr "Twoje kolejne lekcje"
 
-#: src/questions/test-out-run.tsx
+#: src/questions/test-out-result.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"
 msgstr "{correct, number} poprawnych"
@@ -12753,6 +12624,11 @@ msgctxt "uYOU-0"
 msgid "Wearing them"
 msgstr "Założone"
 
+#: src/session/story/story-screens.tsx
+msgctxt "2DLM14"
+msgid "Chapter finished"
+msgstr "Rozdział ukończony"
+
 #. Under a number: how many lessons the learner just finished, such as “3”.
 #: src/session/story/story-set-done.tsx
 msgctxt "uDl5mF"
@@ -13319,12 +13195,6 @@ msgid "{total, plural, one {{done, number} of # topic studied} other {{done, num
 msgstr "{total, plural, one {Przerobiono {done, number} z # tematu} other {Przerobiono {done, number} z # tematów}}"
 
 #: src/syllabus/subject-written-score.tsx
-msgctxt "mRY4x0"
-msgid "Latest answer"
-msgstr "Ostatnia odpowiedź"
-
-#: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-points-header.tsx
 msgctxt "Jq3FDz"
 msgid "Content"
 msgstr "Treść"
@@ -13335,36 +13205,26 @@ msgid "Presentation and structure"
 msgstr "Prezentacja i struktura"
 
 #: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-points-header.tsx
-#: src/writing/writing-text.tsx
 msgctxt "a7of83"
 msgid "Language errors"
 msgstr "Błędy językowe"
 
 #: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-points-header.tsx
-#: src/writing/writing-text.tsx
 msgctxt "VXgrSB"
 msgid "{count, plural, one {# error} other {# errors}}"
 msgstr "{count, plural, one {# błąd} few {# błędy} many {# błędów} other {# błędu}}"
 
+#. A past written answer graded by level: how many of its criteria were fully met, out of all of them.
 #: src/syllabus/subject-written-score.tsx
-msgctxt "AFTxeG"
-msgid "{count, plural, one {# line} other {# lines}}"
-msgstr "{count, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}}"
+msgctxt "U2EXlG"
+msgid "{total, plural, one {{complete} of # criterion complete} other {{complete} of # criteria complete}}"
+msgstr "{total, plural, one {ukończono {complete} z # kryterium} few {ukończono {complete} z # kryteriów} many {ukończono {complete} z # kryteriów} other {ukończono {complete} z # kryterium}}"
 
+#. A past written answer graded by level, at the end of its row: how many of its criteria were fully met, out of all of them.
 #: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-points-header.tsx
-msgctxt "gPyDLV"
-msgid "{count, plural, one {about # line} other {about # lines}}"
-msgstr "{count, plural, one {około # wiersza} few {około # wierszy} many {około # wierszy} other {około # wiersza}}"
-
-#: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-editor.tsx
-#: src/writing/writing-points-header.tsx
-msgctxt "sKcJTn"
-msgid "about {used} of {lines} lines"
-msgstr "około {used} z {lines} wierszy"
+msgctxt "LIC5id"
+msgid "{total, plural, one {{complete} of # criterion} other {{complete} of # criteria}}"
+msgstr "{total, plural, one {{complete} z # kryterium} few {{complete} z # kryteriów} many {{complete} z # kryteriów} other {{complete} z # kryterium}}"
 
 #: src/syllabus/subject-written-score.tsx
 #: src/writing/writing-points-header.tsx
@@ -13377,17 +13237,6 @@ msgstr "Pierwsza wersja"
 msgctxt "gpLNCB"
 msgid "After feedback"
 msgstr "Po uwagach"
-
-#. A past written answer graded by level: how many of its criteria were fully met, out of all of them.
-#: src/syllabus/subject-written-score.tsx
-msgctxt "U2EXlG"
-msgid "{total, plural, one {{complete} of # criterion complete} other {{complete} of # criteria complete}}"
-msgstr "{total, plural, one {{complete} z # ukończone kryterium} few {{complete} z # ukończone kryteria} many {{complete} z # ukończonych kryteriów} other {{complete} z # ukończonego kryterium}}"
-
-#: src/syllabus/subject-written-score.tsx
-msgctxt "a0Vmlb"
-msgid "{count, plural, one {# version} other {# versions}}"
-msgstr "{count, plural, one {# wersja} few {# wersje} many {# wersji} other {# wersji}}"
 
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "Dsi9ji"
@@ -13454,6 +13303,12 @@ msgstr "Jeszcze niegotowe"
 msgctxt "s2GuyF"
 msgid "{document, select, notice {Not in the official guide} other {Not in the official guide}}"
 msgstr "{document, select, notice {Poza oficjalnym ogłoszeniem} other {Poza oficjalnym informatorem}}"
+
+#. [plan-label] Marks a tool or study material as optional in the learning plan.
+#: src/syllabus/use-extra-label.ts
+msgctxt "InWqys"
+msgid "Optional"
+msgstr "Opcjonalne"
 
 #: src/syllabus/use-subject-progress.ts
 msgctxt "B3fpYI"
@@ -13740,6 +13595,29 @@ msgctxt "i9q-8z"
 msgid "Choose {groups}"
 msgstr "Wybierz: {groups}"
 
+#. [writing-prompt] The essay prompt.
+#: src/writing/writing-closing-rows.tsx
+#: src/writing/writing-write-screen.tsx
+msgctxt "kgOBET"
+msgid "Question"
+msgstr "Pytanie"
+
+#: src/writing/writing-closing-rows.tsx
+msgctxt "gPyDLV"
+msgid "{count, plural, one {about # line} other {about # lines}}"
+msgstr "{count, plural, one {około # wiersza} few {około # wierszy} many {około # wierszy} other {około # wiersza}}"
+
+#: src/writing/writing-closing-rows.tsx
+#: src/writing/writing-editor.tsx
+msgctxt "sKcJTn"
+msgid "about {used} of {lines} lines"
+msgstr "około {used} z {lines} wierszy"
+
+#: src/writing/writing-closing-rows.tsx
+msgctxt "HMhKqo"
+msgid "This feedback is saved here. Write again any time."
+msgstr "Ta informacja zwrotna jest tutaj zapisana. Możesz napisać ponownie w dowolnej chwili."
+
 #: src/writing/writing-conflict-dialog.tsx
 msgctxt "7O580c"
 msgid "This answer changed on another device"
@@ -13777,51 +13655,28 @@ msgctxt "qigA3g"
 msgid "Keep this one"
 msgstr "Zachowaj tę"
 
-#: src/writing/writing-criteria.tsx
-msgctxt "nw1-I3"
-msgid "Graded by level. A points estimate isn’t available for this answer yet."
-msgstr "Oceniono według poziomów. Szacunkowa liczba punktów za tę odpowiedź nie jest jeszcze dostępna."
+#. The heading over the language errors of a written answer, each shown with its correction.
+#: src/writing/writing-corrections.tsx
+msgctxt "vthFhQ"
+msgid "Corrections"
+msgstr "Korekty"
 
-#: src/writing/writing-criteria.tsx
-msgctxt "JrF1rx"
-msgid "Criteria and points from the exam notice."
-msgstr "Kryteria i punktacja z oficjalnego ogłoszenia."
+#. Read by screen readers for one correction of a written answer: what the learner wrote, then the corrected passage.
+#: src/writing/writing-corrections.tsx
+msgctxt "fDUDFU"
+msgid "You wrote “{quote}”. Correct: “{correction}”"
+msgstr "Twoja wersja: „{quote}”. Poprawnie: „{correction}”"
 
+#. Read by screen readers beside a criterion a rewrite of a written answer improved.
 #: src/writing/writing-criteria.tsx
-msgctxt "dMVJUV"
-msgid "Criteria and points from the exam notice. The answer key is ours, for practice."
-msgstr "Kryteria i punktacja z oficjalnego ogłoszenia. Klucz odpowiedzi przygotowaliśmy do ćwiczeń."
+msgctxt "w-1FZ2"
+msgid "Better than your last version"
+msgstr "Lepsza niż poprzednia wersja"
 
-#: src/writing/writing-criteria.tsx
-msgctxt "LLXwbj"
-msgid "{score} of {max}"
-msgstr "{score} z {max}"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "xZdNA0"
-msgid "Criteria"
-msgstr "Kryteria"
-
-#. Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score.
-#: src/writing/writing-criteria.tsx
-msgctxt "xJqhPm"
-msgid "not counted"
-msgstr "nie wlicza się do wyniku"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "H9233U"
-msgid "Score by criterion"
-msgstr "Wyniki według kryteriów"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "vtwv7b"
-msgid "See comments"
-msgstr "Zobacz komentarze"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "wCgTu5"
-msgid "Comments"
-msgstr "Komentarze"
+#: src/writing/writing-criterion-items.tsx
+msgctxt "1w1sUa"
+msgid "For full marks"
+msgstr "Aby zdobyć pełną liczbę punktów"
 
 #: src/writing/writing-editor.tsx
 msgctxt "a2NxUG"
@@ -13845,22 +13700,28 @@ msgctxt "F6UFzM"
 msgid "This answer is {count} characters too long. Shorten it to save and grade it."
 msgstr "Ta odpowiedź jest za długa o {count} znaków. Skróć ją, żeby ją zapisać i ocenić."
 
-#. A whole answer of an exam's written test, named by its line limit, such as 30 lines.
-#: src/writing/writing-header.ts
-msgctxt "Ys6nu8"
-msgid "Write the {lines}-line question"
-msgstr "Napisz odpowiedź na pytanie na {lines} wierszy"
+#. The screen with every part of a written answer's feedback at once, and the menu item that skips to it.
+#: src/writing/writing-feedback-menu.tsx
+msgctxt "dcCBfl"
+msgid "All feedback"
+msgstr "Cała informacja zwrotna"
 
-#. A whole answer of an exam's written test whose questions share a line limit, named by its place in the test.
+#. A task's name that asks the learner to write their whole answer to one question of an exam's written test, named by the answer's line limit, such as 30 lines. A verb, as in a to-do list.
 #: src/writing/writing-header.ts
-msgctxt "csNSR1"
-msgid "Write question {number}"
+msgctxt "U-zCYm"
+msgid "Answer the {lines}-line question"
+msgstr "Napisz odpowiedź na pytanie z limitem {lines} linii"
+
+#. A task's name that asks the learner to write their whole answer to one question of an exam's written test whose questions share a line limit, named by its place in the test. A verb, as in a to-do list.
+#: src/writing/writing-header.ts
+msgctxt "gbHf4T"
+msgid "Answer question {number}"
 msgstr "Napisz odpowiedź na pytanie {number}"
 
-#. The whole answer of an exam's written test that has one question.
+#. A task's name that asks the learner to write their whole answer to the only question of an exam's written test. A verb, as in a to-do list.
 #: src/writing/writing-header.ts
-msgctxt "6VrHwB"
-msgid "Write the question"
+msgctxt "jY4vtR"
+msgid "Answer the question"
 msgstr "Napisz odpowiedź na pytanie"
 
 #: src/writing/writing-header.ts
@@ -13910,6 +13771,12 @@ msgctxt "DkkVJF"
 msgid "Missing"
 msgstr "Niespełnione"
 
+#. Over a sentence the grader suggests for a written answer.
+#: src/writing/writing-labels.ts
+msgctxt "qbXH6U"
+msgid "For example"
+msgstr "Na przykład"
+
 #: src/writing/writing-labels.ts
 msgctxt "bL2guL"
 msgid "Back tomorrow: no more grading today"
@@ -13919,16 +13786,6 @@ msgstr "Wróć jutro: dziś nie będzie już oceniania"
 msgctxt "cvptXL"
 msgid "Back on {date}: no more grading today"
 msgstr "Wróć {date}: dziś nie będzie już oceniania"
-
-#: src/writing/writing-next-step.tsx
-msgctxt "BQrBD9"
-msgid "Nothing left to work on"
-msgstr "Nie ma już nic do poprawy"
-
-#: src/writing/writing-next-step.tsx
-msgctxt "xpK1rU"
-msgid "Every criterion is complete."
-msgstr "Wszystkie kryteria są spełnione."
 
 #: src/writing/writing-question.tsx
 msgctxt "U413N1"
@@ -13949,16 +13806,6 @@ msgstr "Z oficjalnego ogłoszenia."
 msgctxt "1MSsHI"
 msgid "From the exam notice. The answer key is ours, for practice."
 msgstr "Z oficjalnego ogłoszenia. Klucz odpowiedzi przygotowaliśmy do ćwiczeń."
-
-#: src/writing/writing-question.tsx
-msgctxt "qPK58Y"
-msgid "How the {points} points are split"
-msgstr "Podział {points} pkt"
-
-#: src/writing/writing-question.tsx
-msgctxt "GHkFy1"
-msgid "What the answer is judged on"
-msgstr "Co podlega ocenie"
 
 #: src/writing/writing-question.tsx
 msgctxt "gsRERV"
@@ -13990,76 +13837,20 @@ msgctxt "5gWCSO"
 msgid "You can write your answer tomorrow."
 msgstr "Możesz napisać odpowiedź jutro."
 
-#: src/writing/writing-result.tsx
-msgctxt "LNSVOW"
-msgid "This answer is too short to grade. Add more and send it again."
-msgstr "Ta odpowiedź jest za krótka, żeby ją ocenić. Dopisz więcej i wyślij ją ponownie."
-
-#: src/writing/writing-result.tsx
-msgctxt "1LzJmn"
-msgid "Write a longer answer"
-msgstr "Napisz dłuższą odpowiedź"
-
-#: src/writing/writing-result.tsx
-msgctxt "8FoeAQ"
-msgid "Graders stop at line {lines}, so the rest isn’t read."
-msgstr "Oceniający czytają tylko do wiersza {lines}, więc dalsza część nie jest czytana."
-
-#: src/writing/writing-result.tsx
-msgctxt "ocv72-"
-msgid "Graders stop at the line limit, so the rest isn’t read."
-msgstr "Oceniający czytają tylko do limitu wierszy, więc dalsza część nie jest czytana."
-
-#: src/writing/writing-result.tsx
-msgctxt "rxvcLB"
-msgid "Fit it in {lines} lines"
-msgstr "Zmieszcz się w {lines} wierszach"
-
-#: src/writing/writing-result.tsx
-msgctxt "EEutpJ"
-msgid "Fit it in the line limit"
-msgstr "Zmieszcz się w limicie wierszy"
-
-#: src/writing/writing-result.tsx
-msgctxt "ySOM1S"
-msgid "Rewrite it following the rule above."
-msgstr "Napisz to ponownie, stosując się do powyższej zasady."
-
-#: src/writing/writing-result.tsx
-#: src/writing/writing-zero-step.ts
-msgctxt "rY8RUj"
-msgid "Answer the question asked"
-msgstr "Odpowiedz na zadane pytanie"
-
-#: src/writing/writing-result.tsx
-msgctxt "TvkYzM"
-msgid "What to rewrite"
-msgstr "Co poprawić"
-
-#: src/writing/writing-result.tsx
-msgctxt "RwlK46"
-msgid "Since your last version"
-msgstr "Od poprzedniej wersji"
-
-#: src/writing/writing-result.tsx
-msgctxt "7Fg2Kp"
-msgid "You improved"
-msgstr "Widać postęp"
-
-#: src/writing/writing-result.tsx
-msgctxt "8Fj-Q0"
-msgid "Still to work on: {criteria}"
-msgstr "Do dalszej pracy: {criteria}"
-
-#: src/writing/writing-screen.tsx
+#: src/writing/writing-rewrite.tsx
 msgctxt "scAuEr"
 msgid "Rewrite"
 msgstr "Popraw"
 
-#: src/writing/writing-screen.tsx
+#: src/writing/writing-rewrite.tsx
 msgctxt "xaWNqy"
 msgid "This grade is for the version you sent first. Your changes are kept for your rewrite."
 msgstr "Ta ocena dotyczy pierwszej wysłanej wersji. Zmiany zachowaliśmy do ponownego napisania."
+
+#: src/writing/writing-scored-name.tsx
+msgctxt "LLXwbj"
+msgid "{score} of {max}"
+msgstr "{score} z {max}"
 
 #: src/writing/writing-start.tsx
 msgctxt "G5pOId"
@@ -14106,17 +13897,41 @@ msgctxt "agrPL7"
 msgid ", language error"
 msgstr ", błąd językowy"
 
-#. Under a correction: what the learner wrote, then the kind of error, like "grammar".
-#: src/writing/writing-text.tsx
-msgctxt "9GNJHe"
-msgid "You wrote “{quote}” ({kind})"
-msgstr "Wpisano „{quote}” ({kind})"
+#: src/writing/writing-walk-screens.tsx
+msgctxt "8FoeAQ"
+msgid "Graders stop at line {lines}, so the rest isn’t read."
+msgstr "Oceniający czytają tylko do wiersza {lines}, więc dalsza część nie jest czytana."
 
-#. [writing-prompt] The essay prompt.
-#: src/writing/writing-write-screen.tsx
-msgctxt "kgOBET"
-msgid "Question"
-msgstr "Pytanie"
+#: src/writing/writing-walk-screens.tsx
+msgctxt "ocv72-"
+msgid "Graders stop at the line limit, so the rest isn’t read."
+msgstr "Oceniający czytają tylko do limitu wierszy, więc dalsza część nie jest czytana."
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "rxvcLB"
+msgid "Fit it in {lines} lines"
+msgstr "Zmieszcz się w {lines} wierszach"
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "EEutpJ"
+msgid "Fit it in the line limit"
+msgstr "Zmieszcz się w limicie wierszy"
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "LNSVOW"
+msgid "This answer is too short to grade. Add more and send it again."
+msgstr "Ta odpowiedź jest za krótka, żeby ją ocenić. Dopisz więcej i wyślij ją ponownie."
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "1LzJmn"
+msgid "Write a longer answer"
+msgstr "Napisz dłuższą odpowiedź"
+
+#: src/writing/writing-walk-screens.tsx
+#: src/writing/writing-zero-step.ts
+msgctxt "rY8RUj"
+msgid "Answer the question asked"
+msgstr "Odpowiedz na zadane pytanie"
 
 #: src/writing/writing-write-screen.tsx
 msgctxt "xNSBn4"

@@ -226,15 +226,7 @@ export function TaskHeaderProgress({
  * `almost` is a part-right answer, and `returns` the place a missed question takes when it comes
  * back at the task's end: an outline, since nothing there is answered yet.
  */
-export type TaskSegment =
-  | "ahead"
-  | "almost"
-  | "current"
-  | "done"
-  | "read"
-  | "returns"
-  | "right"
-  | "wrong";
+export type TaskSegment = "ahead" | "almost" | "current" | "done" | "returns" | "right" | "wrong";
 
 const DENSE_SEGMENTS = 40;
 
@@ -243,7 +235,6 @@ const SEGMENT_CLASS: Record<TaskSegment, string> = {
   almost: "bg-warning",
   current: "bg-success/40",
   done: "bg-success",
-  read: "bg-foreground/25",
   returns: "ring-destructive/60 ring-1 ring-inset",
   right: "bg-success",
   wrong: "bg-destructive",
@@ -262,7 +253,8 @@ function groupSegments<Item>(items: readonly Item[], groups: readonly number[] |
 }
 
 /**
- * `done` is answered with no verdict, for a test that never says right or wrong. `groups` are the
+ * `done` is finished with no verdict: a screen read, a test that never says right or wrong, an
+ * answer left blank or disputed. `groups` are the
  * sizes of the task's sections in order, drawn with a wider gap between them.
  */
 export function TaskHeaderSegments({

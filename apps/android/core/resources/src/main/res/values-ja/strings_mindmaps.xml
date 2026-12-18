@@ -71,7 +71,6 @@
   "mindmaps_own_failed_title": "4f16c1248a264ca3ba695057c03cb7d2a7a373672363939f6c25b2c2817af250",
   "mindmaps_previous": "10efde32439cfe79f71f8a8d6ae160cf21ae20cfaa5121854969455d0edbc3f7",
   "mindmaps_read_as_text": "88a1952621dc2ab20104e3140785104dc2338c077aa0de95f3e7732485adcf01",
-  "mindmaps_ready": "a7e429accf13707bbd1ccf8d39642f19650d4afce0f34a1d93de0aac443fa844",
   "mindmaps_refused_line": "28dd715b410cf49023c97a014cdb8d654df1fd5a0a831818fa5328216a92895e",
   "mindmaps_refused_title": "5299e590916786db7d9dae4a2f7c4fc54aa133b74acd1f6a3278c3a4f0b1dcc0",
   "mindmaps_remove": "04244703d5cbac35cd8133d1d43b9d72bda0801510b7d823c0c11718b23dd24d",
@@ -79,7 +78,6 @@
   "mindmaps_remove_spoken": "6a1f50bd645f407e8b07e3f84c7e2f89a43c71ccaa2677b78528bda32b7edae9",
   "mindmaps_review_empty": "c927f0118828650e296dff29de00640fb42f5145493407cce69ed92e98066c27",
   "mindmaps_review_progress": "9ca43160d6dbed7c1ed49c48e0e74298c77c741c5991d807dca47e44bf3e8387",
-  "mindmaps_row_description_finish": "626365dc0bbcec2d3df0cfd7de3b975a1845ec9e3824a29d7320b70aa5b0bdef",
   "mindmaps_row_title": "ca87cfc326c43b8e006d542244d318580d0f062a3db6da5b8fcdc14817412497",
   "mindmaps_save": "f70109488da1e809d6a79642de33cfee54ce297edfc261fb5b5dffcc7503c8b6",
   "mindmaps_save_failed": "ddbff6317fc6c435e0d8286a9a263a9e8874b5efea97edd2f49463a5c95427c1",
@@ -150,8 +148,6 @@
     <!-- A button under a mind map's picture that shows the map's words written out below it, to read; pressed again, it hides them. -->
     <string name="mindmaps_read_as_text">テキストで読む</string>
     <string name="mindmaps_row_title">マインドマップ</string>
-    <!-- Under a finished chapter's name at a lesson's end. -->
-    <string name="mindmaps_row_description_finish">主なポイントをまとめたマインドマップ</string>
     <string name="mindmaps_shown_as_text">テキストで表示</string>
     <!-- A chapter whose lessons aren't written yet, for a free learner or a guest. %1$s is how many. -->
     <plurals name="mindmaps_lessons_first_free">
@@ -170,8 +166,6 @@
     <string name="mindmaps_writing_lessons_wait">数分かかります。画面を離れても、後でここから確認できます。</string>
     <string name="mindmaps_drawing">マインドマップを作成しています…</string>
     <string name="mindmaps_drawing_wait">30秒ほどかかります。画面を離れても、後でここから確認できます。</string>
-    <!-- A finished chapter's mind map that's ready to open, where the chapter ends. -->
-    <string name="mindmaps_ready">マインドマップができました</string>
     <string name="mindmaps_chapter_finished">章の学習が完了</string>
     <string name="mindmaps_create">作成する</string>
     <string name="mindmaps_open">開く</string>

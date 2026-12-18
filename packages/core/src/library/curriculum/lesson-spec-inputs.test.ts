@@ -4,7 +4,6 @@ import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtur
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
-  lessonSkillFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -13,10 +12,8 @@ import {
   productFixture,
   productReleaseFixture,
 } from "@zoonk/testing/fixtures/products";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { buildSetupSkillIdentityKey } from "@zoonk/utils/identity-key";
 import { describe, expect, it } from "vitest";
 import { examFormat, examStructure } from "../exams/_test-utils/exam-formats";
 import { getDeepeningLessonIdentityKey } from "../lessons/deepening-lesson-identity";
@@ -152,31 +149,6 @@ describe(loadLessonSpecInputs, () => {
 
     expect(inputs?.prompt.chapterLessons).toStrictEqual([]);
     expect(inputs?.prompt.product).toBeNull();
-  });
-
-  it("plans a setup lesson with the setup rules, and other lessons without them", async () => {
-    const [setupSkill, otherSkill, setupLesson, otherLesson] = await Promise.all([
-      skillFixture({
-        identityKey: buildSetupSkillIdentityKey({ system: "windows", tool: randomUUID() }),
-        name: "Set up Python on Windows",
-      }),
-      skillFixture({ name: "Read a thermometer below zero" }),
-      libraryLessonFixture({ title: "Set up Python on Windows" }),
-      libraryLessonFixture({ title: "Temperatures below zero" }),
-    ]);
-
-    await Promise.all([
-      lessonSkillFixture({ lessonId: setupLesson.id, skillId: setupSkill.id }),
-      lessonSkillFixture({ lessonId: otherLesson.id, skillId: otherSkill.id }),
-    ]);
-
-    const [setup, other] = await Promise.all([
-      loadLessonSpecInputs(setupLesson.id),
-      loadLessonSpecInputs(otherLesson.id),
-    ]);
-
-    expect(setup?.prompt.setup).toBe(true);
-    expect(other?.prompt.setup).toBe(false);
   });
 
   it("plans a product course's lesson for its product and release, from the product's pages", async () => {

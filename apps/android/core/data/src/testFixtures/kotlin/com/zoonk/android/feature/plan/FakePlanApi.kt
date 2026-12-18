@@ -4,7 +4,6 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
-import com.zoonk.android.data.Written
 import com.zoonk.android.feature.onboarding.examGoal
 import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -72,9 +71,6 @@ class FakePlanApi : PlanApi {
     var preview = PathPlanChangePreview(effect = null, ready = true, unchanged = true)
 
     val examChoices = mutableListOf<Pair<String, List<String>>>()
-    val toolAnswers = mutableListOf<ToolAnswer>()
-    var toolGate: CompletableDeferred<Unit>? = null
-    var toolFailure: ApiException? = null
     var advice = PathBasesAdvice(ready = true, recommended = PathBasesAdvice.Recommended.ESSENTIAL)
     var advised = 0
 
@@ -253,23 +249,6 @@ class FakePlanApi : PlanApi {
             status = PathChangeResult.Status.APPLIED,
         )
     }
-
-    override suspend fun chooseTools(
-        session: AuthenticatedSession,
-        goalId: UUID,
-        answer: ToolAnswer,
-    ): Written<PathChangeResult> {
-        toolGate?.await()
-        toolFailure?.let { throw it }
-        toolAnswers += answer
-        setupWritings.removeFirstOrNull()?.let { return Written.Writing(it) }
-        return Written.Ready(
-            PathChangeResult(change = pathPlanChange(), onboardingMissions = null, status = PathChangeResult.Status.APPLIED),
-        )
-    }
-
-    /** Runs the next tool choices answer with, one each, before the setup lesson is written. */
-    val setupWritings = ArrayDeque<String>()
 
     override suspend fun basesAdvice(
         session: AuthenticatedSession,

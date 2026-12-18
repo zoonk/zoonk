@@ -3072,6 +3072,12 @@ msgctxt "4NMpnC"
 msgid "Start the lesson"
 msgstr "Começar a aula"
 
+#. On a course's outline, marks the chapter or level the learner's plan is at
+#: src/components/catalog-site/outline-here.tsx
+msgctxt "mElWfu"
+msgid "You are here"
+msgstr "Você está aqui"
+
 #. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.WezLu4"
@@ -7111,9 +7117,9 @@ msgid "How to fix it, with an example"
 msgstr "Como corrigir, com um exemplo"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.JKlHTh"
-msgid "One criterion’s comment: say where the essay is going, with the learner’s sentence and an example."
-msgstr "Comentário sobre um critério: diga para onde a redação está indo, com uma frase de quem escreveu e um exemplo."
+msgctxt "marketing.FUKIDg"
+msgid "Two criteria with their levels, Structure (Good) and Language (Good), each with a comment, the learner’s sentence and an example."
+msgstr "Dois critérios com seus níveis: Estrutura (Bom) e Linguagem (Bom), cada um com um comentário, a frase do estudante e um exemplo."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.u4ti40"
@@ -7132,9 +7138,9 @@ msgid "The criteria depend on the exam. In this example, see how to back up an a
 msgstr "Os critérios dependem da prova. Neste exemplo, veja como sustentar um argumento com evidências."
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.JA3xcD"
-msgid "The comment on arguments and evidence: back up the answer to the objection, with the learner’s sentence."
-msgstr "Comentário sobre argumentos e evidências: reforce a resposta à objeção com uma frase de quem escreveu."
+msgctxt "marketing.XKVxO6"
+msgid "The Arguments and evidence criterion, rated Partial: a comment, the learner’s sentence and an example of how to back it up."
+msgstr "O critério Argumentos e evidências, avaliado como Parcial: um comentário, a frase do estudante e um exemplo de como sustentar o argumento."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.HytGnz"

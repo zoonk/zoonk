@@ -137,7 +137,7 @@
       NavigationStack(path: $path) {
         List(steps) { step in
           if case .activity(let content) = step.content {
-            NavigationLink(value: step) {
+            RowLink(value: step) {
               LabeledContent(content.template, value: step.id)
             }
           }

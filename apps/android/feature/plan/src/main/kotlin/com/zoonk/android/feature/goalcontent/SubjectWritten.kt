@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +23,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -33,6 +31,7 @@ import com.zoonk.android.feature.writing.PointsReadout
 import com.zoonk.android.feature.writing.PointsValue
 import com.zoonk.android.feature.writing.RangeMeter
 import com.zoonk.android.feature.writing.WrittenStandingLine
+import com.zoonk.android.feature.writing.formatPoints
 import com.zoonk.android.feature.writing.minimumLine
 import com.zoonk.android.feature.writing.minimumPoints
 import com.zoonk.android.feature.writing.minimumShare
@@ -42,7 +41,6 @@ import com.zoonk.android.feature.writing.toName
 import com.zoonk.android.feature.writing.writingTaskName
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.theme.zoonkType
@@ -51,6 +49,7 @@ import com.zoonk.api.models.WrittenPartPoints
 import com.zoonk.api.models.WrittenPartPointsMinimum
 import com.zoonk.api.models.WrittenPractice
 import com.zoonk.api.models.WrittenPracticeSubjectsInner
+import com.zoonk.api.models.WrittenPracticeSubjectsInnerAnswersInner
 import kotlinx.datetime.toJavaLocalDate
 import java.util.UUID
 
@@ -70,13 +69,8 @@ internal fun LazyListScope.subjectWritten(
 ) {
     if (standing) item(key = "written-points", contentType = "written-points") { WrittenStanding(written) }
 
-    val trend = written.trend.takeLast(TREND_SAMPLES)
-    if (trend.isNotEmpty()) {
-        sectionTitle(
-            key = "written-trend-title",
-            title = { stringResource(R.string.goalcontent_written_progress) },
-            detail = { stringResource(R.string.goalcontent_written_last_answer) },
-        )
+    if (written.trend.isNotEmpty()) {
+        sectionTitle(key = "written-trend-title", title = { stringResource(R.string.goalcontent_written_progress) })
         item(key = "written-trend", contentType = "written-trend") { WrittenTrend(written) }
     }
 
@@ -91,68 +85,11 @@ internal fun LazyListScope.subjectWritten(
             Column {
                 written.answers.forEachIndexed { index, answer ->
                     if (index > 0) HorizontalDivider(Modifier.padding(horizontal = PAGE_PADDING))
-                    val lines = answer.lines?.toInt()
-                    val estimated = answer.estimatedLines?.toInt()
-                    val versions = answer.versions.toInt()
-                    val criteria = answer.criteria?.takeIf { answer.range == null }
-                    val rewrite = answer.latestRewrite
                     ListRow(
                         headline = { Text(answer.title) },
                         onClick = { openAnswer(answer.attemptId) },
-                        supporting = {
-                            // A levels answer's result is its own line: as a trailing value it would squeeze the title on a phone.
-                            criteria?.let {
-                                VersionScores(
-                                    first = it.complete.toString(),
-                                    after = rewrite?.criteria?.complete?.toString(),
-                                ) { complete ->
-                                    pluralStringResource(R.plurals.essay_criteria_complete, it.total.toInt(), complete, it.total.toInt())
-                                }
-                            }
-                            Text(
-                                factsLine(
-                                    when {
-                                        estimated != null && lines != null -> {
-                                            pluralStringResource(
-                                                R.plurals.essay_lines_used,
-                                                lines,
-                                                estimated,
-                                                lines,
-                                            )
-                                        }
-
-                                        estimated != null -> {
-                                            pluralStringResource(R.plurals.essay_about_lines, estimated, estimated)
-                                        }
-
-                                        else -> {
-                                            lines?.let { pluralStringResource(R.plurals.goalcontent_written_lines, it, it) }
-                                        }
-                                    },
-                                    if (versions >
-                                        1
-                                    ) {
-                                        pluralStringResource(R.plurals.goalcontent_written_versions, versions, versions)
-                                    } else {
-                                        null
-                                    },
-                                    formatDate(answer.date.toJavaLocalDate(), locale),
-                                ),
-                            )
-                        },
-                        meta =
-                            answer.range?.let {
-                                {
-                                    VersionScores(
-                                        first = pointsRange(it.low, it.high, answer.decimals?.toInt() ?: 0),
-                                        after =
-                                            rewrite?.range?.let { after ->
-                                                pointsRange(after.low, after.high, rewrite.decimals?.toInt() ?: 0)
-                                            },
-                                        style = MaterialTheme.zoonkType.data,
-                                    )
-                                }
-                            },
+                        supporting = { Text(formatDate(answer.date.toJavaLocalDate(), locale)) },
+                        meta = { AnswerResult(answer) },
                     )
                 }
             }
@@ -160,23 +97,62 @@ internal fun LazyListScope.subjectWritten(
     }
 }
 
-/** "2 → 21": the first draft, then its latest rewrite. TalkBack hears which is which. */
+/** "16–19 of 30" or "2 of 3 criteria", and its latest rewrite's when both were graded alike. */
+@Composable
+private fun AnswerResult(answer: WrittenPracticeSubjectsInnerAnswersInner) {
+    val rewrite = answer.latestRewrite
+    val range = answer.range
+    val max = answer.max
+    val criteria = answer.criteria
+
+    when {
+        range != null && max != null -> {
+            val of = @Composable { points: String ->
+                stringResource(R.string.essay_points_of, points, formatPoints(max, currentLocale()))
+            }
+            VersionScores(
+                first = pointsRange(range.low, range.high, answer.decimals?.toInt() ?: 0, headline = true),
+                after =
+                    rewrite?.range?.let { after ->
+                        pointsRange(after.low, after.high, rewrite.decimals?.toInt() ?: 0, headline = true)
+                    },
+                shown = of,
+                said = of,
+            )
+        }
+
+        criteria != null -> {
+            val total = criteria.total.toInt()
+            VersionScores(
+                first = criteria.complete.toString(),
+                after = rewrite?.criteria?.complete?.toString(),
+                shown = { pluralStringResource(R.plurals.essay_criteria_of, total, it, total) },
+                said = { pluralStringResource(R.plurals.essay_criteria_complete, total, it, total) },
+            )
+        }
+    }
+}
+
+/** "2 → 21 of 30": the first draft, then its latest rewrite. TalkBack hears which is which. */
 @Composable
 private fun VersionScores(
     first: String,
     after: String?,
-    style: TextStyle = LocalTextStyle.current,
-    format: @Composable (String) -> String = { it },
+    shown: @Composable (String) -> String,
+    said: @Composable (String) -> String,
 ) {
+    val style = MaterialTheme.zoonkType.data
+
     if (after == null) {
-        Text(format(first), style = style)
+        val spoken = said(first)
+        Text(shown(first), Modifier.semantics { contentDescription = spoken }, style = style)
         return
     }
 
-    val said =
-        "${stringResource(R.string.essay_first_draft)}: ${format(first)}. " +
-            "${stringResource(R.string.essay_after_feedback)}: ${format(after)}"
-    Text(format("$first → $after"), Modifier.semantics { contentDescription = said }, style = style)
+    val spoken =
+        "${stringResource(R.string.essay_first_draft)}: ${said(first)}. " +
+            "${stringResource(R.string.essay_after_feedback)}: ${said(after)}"
+    Text(shown("$first → $after"), Modifier.semantics { contentDescription = spoken }, style = style)
 }
 
 /**
@@ -287,39 +263,40 @@ internal fun WrittenStanding(written: WrittenPracticeSubjectsInner) {
     }
 }
 
+/** A measure's latest answers that assessed it, so a question without it leaves no gap or blank. */
+private class TrendMeasure(
+    val label: String,
+    values: List<Double?>,
+    val last: @Composable (Double) -> String,
+) {
+    val values = values.filterNotNull().takeLast(TREND_SAMPLES)
+}
+
 @Composable
 private fun WrittenTrend(written: WrittenPracticeSubjectsInner) {
-    val samples = written.trend.takeLast(TREND_SAMPLES)
-    val latest = samples.lastOrNull() ?: return
     val locale = currentLocale()
-    val share = { value: Double? -> value?.let { formatPercent(it, locale) }.orEmpty() }
+    val percent: @Composable (Double) -> String = { formatPercent(it, locale) }
+    val measures =
+        listOf(
+            TrendMeasure(stringResource(R.string.essay_content), written.trend.map { it.contentShare }, percent),
+            TrendMeasure(stringResource(R.string.goalcontent_written_presentation), written.trend.map { it.presentationShare }, percent),
+            TrendMeasure(stringResource(R.string.essay_language_errors), written.trend.map { it.errors.toDouble() }) {
+                pluralStringResource(R.plurals.essay_errors, it.toInt(), it.toInt())
+            },
+        ).filter { it.values.isNotEmpty() }
 
     Column(Modifier.padding(horizontal = PAGE_PADDING)) {
-        val rows =
-            listOf(
-                Triple(stringResource(R.string.essay_content), samples.map { it.contentShare }, share(latest.contentShare)),
-                Triple(
-                    stringResource(R.string.goalcontent_written_presentation),
-                    samples.map { it.presentationShare },
-                    share(latest.presentationShare),
-                ),
-                Triple(
-                    stringResource(R.string.essay_language_errors),
-                    samples.map { it.errors.toDouble() },
-                    pluralStringResource(R.plurals.essay_errors, latest.errors.toInt(), latest.errors.toInt()),
-                ),
-            ).filter { (_, values) -> values.any { it != null } }
-        rows.forEachIndexed { index, (label, values, last) ->
+        measures.forEachIndexed { index, measure ->
             if (index > 0) HorizontalDivider()
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {},
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                TrendBars(values)
+                Text(measure.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                TrendBars(measure.values)
                 Text(
-                    last,
+                    measure.last(measure.values.last()),
                     Modifier.sizeIn(minWidth = 64.dp),
                     textAlign = TextAlign.End,
                     style = MaterialTheme.zoonkType.data,
@@ -329,38 +306,31 @@ private fun WrittenTrend(written: WrittenPracticeSubjectsInner) {
     }
 }
 
-/** One small bar per answer, oldest first, the latest in full color. */
+/** One small bar per answer, oldest first, the latest in full color, each against the highest. */
 @Composable
-private fun TrendBars(values: List<Double?>) {
+private fun TrendBars(values: List<Double>) {
     val shares = writtenTrendBarShares(values)
     if (shares.isEmpty()) return
     val green = MaterialTheme.colorScheme.tertiary
-    val empty = MaterialTheme.colorScheme.surfaceContainerHighest
 
     Row(Modifier.height(BAR_HEIGHT), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.Bottom) {
         shares.forEachIndexed { index, share ->
-            val color =
-                when {
-                    values[index] == null -> empty
-                    index == values.lastIndex -> green
-                    else -> green.copy(alpha = OLDER_ALPHA)
-                }
             Box(
                 Modifier
                     .width(6.dp)
                     .height(BAR_HEIGHT * share)
                     .clip(RoundedCornerShape(2.dp))
-                    .background(color),
+                    .background(if (index == shares.lastIndex) green else green.copy(alpha = OLDER_ALPHA)),
             )
         }
     }
 }
 
-internal fun writtenTrendBarShares(values: List<Double?>): List<Float> {
+internal fun writtenTrendBarShares(values: List<Double>): List<Float> {
     if (values.size < 2) return emptyList()
 
-    val peak = maxOf(1.0, values.maxOf { it ?: 0.0 })
-    return values.map { maxOf(MIN_BAR_SHARE, ((it ?: 0.0) / peak).toFloat()) }
+    val peak = maxOf(1.0, values.max())
+    return values.map { maxOf(MIN_BAR_SHARE, (it / peak).toFloat()) }
 }
 
 private const val TREND_SAMPLES = 4

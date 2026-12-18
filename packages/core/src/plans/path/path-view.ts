@@ -28,7 +28,6 @@ import { getPlanAccess } from "../_utils/plan-access";
 import { type PlanContext } from "../_utils/plan-context";
 import { loadPlanCourse } from "../_utils/plan-course";
 import { readPlanPlacementTest } from "../_utils/plan-placement-test";
-import { loadPlanTools, toPlanToolViews } from "../_utils/plan-tools";
 import { readPlanUnitCalls } from "../_utils/plan-unit-call-view";
 import {
   buildAreas,
@@ -210,7 +209,6 @@ export async function buildPathView({
     placementTest,
     noticeFacts,
     products,
-    tools,
     skipped,
   ] = await Promise.all([
     getPlanAccess({ calls, goalKind: goal.kind }),
@@ -227,7 +225,6 @@ export async function buildPathView({
     readPlanPlacementTest(context, now),
     readNoticeFacts(context, goal.kind === "exam" ? blueprint : null),
     loadLearnerReleases({ goal, graph: context.state.graph }),
-    loadPlanTools({ blueprint, goal, items }),
     loadSkippedEntries({ goal, graph, items, settings }),
   ]);
 
@@ -287,7 +284,6 @@ export async function buildPathView({
       settings,
       today: context.today,
     }),
-    tools: toPlanToolViews({ settings, tools }),
     writtenPractice:
       noticeFacts.writtenPractice ?? getWrittenPracticeView({ goal, graph, settings }),
   };

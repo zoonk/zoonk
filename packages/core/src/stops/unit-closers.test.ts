@@ -243,7 +243,6 @@ describe("what closes a language unit", () => {
     expect(event.contentIds).toMatchObject({
       ending: {
         finishedBlock: {
-          chapterId: unit.id,
           lessonsDone: 2,
           stops: [{ kind: "lesson" }, { kind: "lesson" }, { kind: "call", status: "done" }],
         },

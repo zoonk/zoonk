@@ -6,8 +6,6 @@ import { planAdditionSchema } from "@zoonk/core/plans/plan-addition-contract";
 import { pathChangeDecisionInputSchema } from "@zoonk/core/plans/plan-decision-contract";
 import { pathLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
 import { pathChangeViewSchema } from "@zoonk/core/plans/plan-path-view-contract";
-import { planToolChoiceInputSchema } from "@zoonk/core/plans/plan-tool-choice-contract";
-import { contentWritingResponse } from "../schemas/content-writing";
 import { goalStartResponseSchema } from "../schemas/goals";
 import {
   goalPathParamsSchema,
@@ -170,31 +168,6 @@ export const planPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Change your own level or whom your lessons are written for",
-      tags: ["Plans"],
-    },
-  },
-  "/goals/{goalId}/plan/tool-choices": {
-    post: {
-      description:
-        "The learner's answer about one or more of the plan's tools: they have it, they'll set it up on their device, or they'll go without (examples only, no practice on their own computer). Setting a tool up adds a short setup lesson for that tool and device right before the first chapter that uses it; a setup lesson nobody has needed yet answers 202 with the run writing it, nothing applied: follow it, then send the same choice again. Any other answer takes back a setup lesson an earlier answer added. The choice can be undone like any plan change. 422 PLAN_CHANGE_INVALID with reason unknownTool when a tool isn't in the plan.",
-      operationId: "createPlanToolChoice",
-      requestBody: {
-        content: { "application/json": { schema: planToolChoiceInputSchema } },
-        required: true,
-      },
-      requestParams: { path: goalPathParamsSchema },
-      responses: {
-        ...planErrors,
-        "200": {
-          content: { "application/json": { schema: planChangeResultSchema } },
-          description: "The applied change",
-        },
-        "202": contentWritingResponse("A run is writing the setup lessons; nothing is applied yet"),
-        "409": planChangedWhileSavingResponse,
-        "422": planChangeInvalidResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Choose how to use a plan's tools",
       tags: ["Plans"],
     },
   },

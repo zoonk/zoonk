@@ -155,7 +155,7 @@ struct SessionStory: View {
 
   private func told(_ upNext: (goalID: String, next: StudyNext)?) -> some View {
     Story(
-      beats: story.beats, goalID: story.goalID, testedOut: testedOut, rematch: rematch, live: live,
+      beats: story.beats, testedOut: testedOut, rematch: rematch, live: live,
       soundsOverride: story.soundsEnabled,
       end: upNext.map { goalID, next in
         { end in

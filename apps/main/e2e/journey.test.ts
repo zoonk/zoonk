@@ -54,35 +54,6 @@ test.describe("Journey", () => {
     await expect(page.getByRole("button", { name: "Adjust plan" })).toHaveCount(0);
   });
 
-  test("a saved tool choice can be undone from Adjust plan", async ({ browser }) => {
-    const user = await createE2EPersona(getBaseURL(), { persona: "hugeGoal" });
-    const page = await openAs(browser, user);
-    const editor = await openEditor(page);
-    const laterTools = editor.getByText(/^\d+ more tools later/u);
-    await laterTools.click();
-    const calculator = editor.getByRole("button", { name: /^Graphing calculator/u });
-    const before = await calculator.innerText();
-
-    await calculator.click();
-    const dialog = page.getByRole("dialog", { name: /Graphing calculator/u });
-    await dialog.getByRole("radio", { name: /I have it/u }).click();
-    await dialog.getByRole("button", { name: "Save" }).click();
-
-    const undo = editor.getByRole("button", { name: "Undo" });
-
-    await expect(undo).toHaveAccessibleDescription(/Graphing calculator/u);
-    await expect(calculator).toContainText("You have it");
-
-    await undo.click();
-
-    await expect(undo).toHaveCount(0);
-
-    await openEditor(page);
-    await laterTools.click();
-
-    await expect(calculator).toHaveText(before, { useInnerText: true });
-  });
-
   test("practice taken out of the plan and weekly mocks stay as the learner set them", async ({
     browser,
   }) => {

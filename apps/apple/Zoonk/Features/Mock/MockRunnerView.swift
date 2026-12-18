@@ -53,6 +53,11 @@ struct MockRunnerView: View {
         .accessibilityLabel(Text("Answer sheet", tableName: "Mock"))
       }
     }
+    .questionOptions(
+      run.question.flatMap {
+        $0.format == .essay ? .written(itemId: $0.itemId, screen: .mockQuestion) : nil
+      }
+    )
     .deadline(current.deadline, run: run)
     .task(id: current.section) {
       while !Task.isCancelled {
@@ -68,7 +73,7 @@ struct MockRunnerView: View {
           if !isShown, answerSheetInSheet { showsAnswerSheet = false }
         })
     ) {
-      answerSheet(isBeside: false).presentationDetents([.medium, .large])
+      answerSheet(isBeside: false).presentationDetents([.medium, .fraction(0.8)])
         .zoonkSheet()
     }
     .onChange(of: fitsTwoPages) { _, fits in
@@ -212,7 +217,9 @@ struct MockRunnerView: View {
       }
     } label: {
       if !isLastQuestion {
-        Text("Next", tableName: "Mock", comment: "[navigation-action] The next question")
+        TaskActionLabel(
+          title: LocalizedStringResource(
+            "Next", table: "Mock", comment: "[navigation-action] The next question"))
       } else if view.isLastSectionCurrent {
         Text("Hand in", tableName: "Mock", comment: "Hands in the last section")
       } else {
@@ -222,7 +229,9 @@ struct MockRunnerView: View {
     .buttonStyle(.mainAction)
     .controlSize(.large)
     .disabled(run.busy != .submit && (run.pending || !run.moves.canAdvance))
-    .keyboardShortcut(isLastQuestion ? nil : .defaultAction)
+    // In a written answer's field Return is a new line, so it never moves on from one.
+    .keyboardShortcut(
+      isLastQuestion || run.question?.format == .essay ? nil : .defaultAction)
   }
 
   private var handInTitle: Text {
@@ -360,16 +369,8 @@ private struct MockEssayPrompt: View {
           .typeStyle(.section)
           .accessibilityAddTraits(.isHeader)
 
-        if let context = question.context, !context.isEmpty {
-          SectionTitle(
-            Text("Support text", tableName: "Essay"))
-          QuotedPassage(context, isItalic: false)
-        }
-
-        SectionTitle(
-          Text("What to write", tableName: "Essay"))
-        LessonTextBlocks(question.question)
-          .typeStyle(.reading)
+        WritingQuestionText(
+          question: WritingQuestion(context: question.context, text: question.question))
       } else {
         ItemSupportView(context: question.context, image: nil, visual: nil)
         QuestionTitle(text: question.question)
@@ -418,11 +419,12 @@ private struct MockEssayBox: View {
       FittedTextInput(
         text: text, limit: EssayWriter.maxLength, axis: .vertical, growsWithText: true
       ) { text, selection in
-        ScrollingTextField(text: text, selection: selection, isFocused: $isFocused, style: .writing)
-          .frame(minHeight: 280)
-          .disabled(isLocked)
-          .accessibilityLabel(label)
-          .accessibilityHint(Text(count?.words ?? ""))
+        ScrollingTextField(
+          text: text, selection: selection, isFocused: $isFocused, style: .writing, growsFrom: 280
+        )
+        .disabled(isLocked)
+        .accessibilityLabel(label)
+        .accessibilityHint(Text(count?.words ?? ""))
       }
       .fieldBorder(isFocused: isFocused, holdsFocus: true)
 
@@ -445,6 +447,7 @@ private struct MockEssayBox: View {
 /// still change; the result shows how those answers went. The first mark on a device says so once.
 private struct UnsureButton: View {
   @Environment(\.dynamicTypeSize) private var typeSize
+  @Environment(\.hasHardwareKeyboard) private var hasKeyboard
   @AppStorage("mockUnsureTipShown") private var tipShown = false
   @State private var showsTip = false
   let run: MockRun
@@ -465,11 +468,16 @@ private struct UnsureButton: View {
         })
     ) {
       Label {
-        Text(
-          "Not sure", tableName: "Mock",
-          comment:
-            "A toggle button in a mock exam: marks the current answer as one the learner isn't sure of, to check before handing in. Its label stays the same when pressed."
-        )
+        HStack(spacing: 8) {
+          Text(
+            "Not sure", tableName: "Mock",
+            comment:
+              "A toggle button in a mock exam: marks the current answer as one the learner isn't sure of, to check before handing in. Its label stays the same when pressed."
+          )
+          if hasKeyboard && !typesAnswer {
+            KeyMarker(key: "U")
+          }
+        }
       } icon: {
         Image(systemName: unsure ? "bookmark.fill" : "bookmark")
       }

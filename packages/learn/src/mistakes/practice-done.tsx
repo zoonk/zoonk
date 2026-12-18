@@ -110,7 +110,7 @@ export function PracticeDone({
     <Story
       beats={beats}
       exitHref={backHref}
-      facts={{ buddy: buddy ?? null, goalId: null, testedOut: false }}
+      facts={{ buddy: buddy ?? null, testedOut: false }}
       lastSecondAction={
         again && (
           <QuestionSecondAction busy={again.loading} onClick={again.start}>

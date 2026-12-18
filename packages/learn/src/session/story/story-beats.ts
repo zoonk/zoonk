@@ -11,7 +11,7 @@ import { getEndingBeat } from "../../checkpoints/duel-ending";
 import { type OnboardingMissionFacts } from "./story-onboarding-mission";
 
 /** The chapter a result finished, where the result carries no story of its block. */
-type ChapterBeat = { chapterId: string; id: string; kind: "chapter"; title: string };
+type ChapterBeat = { id: string; kind: "chapter"; title: string };
 
 /** A whole onboarding mission the result's write finished: its moment, in the day's missions' place. */
 type OnboardingMissionBeat = OnboardingMissionFacts & { id: string; kind: "onboardingMission" };
@@ -162,7 +162,6 @@ function getAwardBeats(result: EarnedResult): StoryBeat[] {
     ...(finishedChapter
       ? [
           {
-            chapterId: finishedChapter.chapterId,
             id: `chapter:${id}:${finishedChapter.chapterId}`,
             kind: "chapter" as const,
             title: finishedChapter.title,

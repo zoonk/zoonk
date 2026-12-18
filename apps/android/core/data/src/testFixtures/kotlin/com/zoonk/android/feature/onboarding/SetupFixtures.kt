@@ -229,7 +229,7 @@ fun planOf(
          "state":null,"numbers":{"known":0,"studied":0,"total":${12 * stages.size}},
          "steering":{"difficultyBias":"standard","lessonsStudied":0,"practice":{"amount":"usual","until":null},
                  "review":{"off":false,"until":null},"mocks":null,"skippedActivities":[]},
-         "languageAim":null,"tools":[]}
+         "languageAim":null}
         """.trimIndent(),
     )
 }

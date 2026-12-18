@@ -102,7 +102,7 @@ struct TestOutScreen: View {
       if let result = sitting.sitting.result {
         TestOutResultView(
           result: result.value1, celebration: visit.celebration,
-          onboardingMissions: visit.onboardingMissions, sittingId: sitting.id, goalId: goalId,
+          onboardingMissions: visit.onboardingMissions, sittingId: sitting.id,
           undo: visit.undo,
           onUndo: { changeId in
             guard let goalId else { return }
@@ -152,7 +152,6 @@ private struct TestOutResultView: View {
   /// The missions this visit's finish ended; none for a result opened again.
   let onboardingMissions: OnboardingMissions?
   let sittingId: String
-  let goalId: String?
   let undo: TestOutVisit.Undo
   let onUndo: (String) -> Void
   let onContinue: () -> Void
@@ -167,7 +166,6 @@ private struct TestOutResultView: View {
         from: celebration.flatMap { DayResult($0) },
         chapter: chapter.map { ($0.chapterId, $0.title) }, id: "testOut:\(sittingId)"
       ).telling(onboardingMissions),
-      goalID: chapter?.goalId ?? goalId,
       openingSound: celebration != nil
     ) { page in
       resultPage(next: page.next)

@@ -11,6 +11,7 @@
   "exports": {
     "./_components/account-ask": "./src/_components/account-ask.tsx",
     "./_components/allowance-context": "./src/_components/allowance-context.tsx",
+    "./_components/answer-diff-parts": "./src/_components/answer-diff-parts.tsx",
     "./_components/answer-feel": "./src/_components/answer-feel.tsx",
     "./_components/answer-option": "./src/_components/answer-option.tsx",
     "./_components/answer-tone": "./src/_components/answer-tone.ts",
@@ -204,7 +205,6 @@
     "./messages/*.po": "./messages/*.po",
     "./mind-maps/_utils/mind-map-urls": "./src/mind-maps/_utils/mind-map-urls.ts",
     "./mind-maps/_utils/mind-maps-page": "./src/mind-maps/_utils/mind-maps-page.ts",
-    "./mind-maps/finished-chapter-map": "./src/mind-maps/finished-chapter-map.tsx",
     "./mind-maps/mind-map-actions": "./src/mind-maps/mind-map-actions.ts",
     "./mind-maps/mind-map-description": "./src/mind-maps/mind-map-description.tsx",
     "./mind-maps/mind-map-outline": "./src/mind-maps/mind-map-outline.tsx",
@@ -366,10 +366,13 @@
     "./wait/wait-strip": "./src/wait/wait-strip.tsx",
     "./week/logbook-screen": "./src/week/logbook-screen.tsx",
     "./writing/writing-answer": "./src/writing/writing-answer.tsx",
-    "./writing/writing-next-step": "./src/writing/writing-next-step.tsx",
-    "./writing/writing-result": "./src/writing/writing-result.tsx",
+    "./writing/writing-criteria": "./src/writing/writing-criteria.tsx",
+    "./writing/writing-draft-choice": "./src/writing/writing-draft-choice.ts",
+    "./writing/writing-fix": "./src/writing/writing-fix.tsx",
     "./writing/writing-screen": "./src/writing/writing-screen.tsx",
-    "./writing/writing-start": "./src/writing/writing-start.tsx"
+    "./writing/writing-start": "./src/writing/writing-start.tsx",
+    "./writing/writing-walk": "./src/writing/writing-walk.ts",
+    "./writing/writing-walk-screens": "./src/writing/writing-walk-screens.tsx"
   },
   "scripts": {
     "i18n:extract": "eloqnt extract",

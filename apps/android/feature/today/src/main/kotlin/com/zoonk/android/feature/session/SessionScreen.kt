@@ -158,7 +158,6 @@ private fun SessionStory(
         live = live,
         onClose = navigator::closeTask,
         navigate = navigator::open,
-        goalId = goalId,
         ending = if (goal?.next != null) next else null,
         onDone = { navigator.leaveTaskFor(AppRoute.Today) },
     )

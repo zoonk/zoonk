@@ -65,7 +65,6 @@ internal fun LessonStory(
     val total = correct + segments.count { it == TaskSegment.Wrong || it == TaskSegment.Almost }
     val beats = remember(result) { result.storyBeats(lesson.id, correct, total) }
     val testedOut = state.completion?.testedOut == true
-    val goalId = (result.studyBlock?.finishedChapter ?: result.finishedChapter)?.goalId
     val offer =
         result.placementOffer?.takeUnless { viewModel.offerDismissed }?.let { placement ->
             @Composable {
@@ -81,7 +80,6 @@ internal fun LessonStory(
             live = true,
             onClose = exits::close,
             navigate = exits::open,
-            goalId = goalId,
             testedOut = testedOut,
             headerActions = unsaved,
             next = next,
@@ -110,7 +108,6 @@ internal fun LessonStory(
         live = true,
         onClose = exits::close,
         navigate = exits::open,
-        goalId = goalId,
         testedOut = testedOut,
         headerActions = unsaved,
         ending =

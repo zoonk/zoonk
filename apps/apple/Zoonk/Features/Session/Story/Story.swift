@@ -42,7 +42,6 @@ struct Story: View {
   @Environment(\.scenePhase) private var scenePhase
 
   let beats: [StoryBeat]
-  var goalID: String?
   var testedOut = false
   var rematch: DuelRematch?
   let live: Bool
@@ -109,7 +108,7 @@ struct Story: View {
   private var facts: StoryFacts {
     StoryFacts(
       buddy: learner.summary.value?.buddy ?? BuddyLook(), buddyName: learner.buddyDisplayName,
-      goalID: goalID, testedOut: testedOut, rematch: rematch, soundsEnabled: soundsEnabled)
+      testedOut: testedOut, rematch: rematch, soundsEnabled: soundsEnabled)
   }
 
   var body: some View {
@@ -548,7 +547,6 @@ struct ResultPage {
 /// there is: while earned screens follow, the page gets `page.into` for its Continue.
 struct ResultStory<Page: View, WayOn: View>: View {
   let earned: [StoryBeat]
-  var goalID: String?
   /// False for a result read back later, which opens still and silent.
   var live = true
   var soundsOverride: Bool?
@@ -559,14 +557,18 @@ struct ResultStory<Page: View, WayOn: View>: View {
   @ViewBuilder let page: (ResultPage) -> Page
   @ViewBuilder let wayOn: () -> WayOn
 
+  /// Where the page's steps were left, so coming back from what was earned reopens them there.
+  @State private var stepsPlace: ResultStepsPlace?
+
   var body: some View {
     Story(
-      beats: earned, goalID: goalID, live: live, soundsOverride: soundsOverride,
+      beats: earned, live: live, soundsOverride: soundsOverride,
       openingSound: openingSound,
       opening: { opening in
         AnyView(
           page(ResultPage(after: opening.after, into: opening.next, returned: opening.returned))
-            .environment(\.celebrates, !opening.returned))
+            .environment(\.celebrates, !opening.returned)
+            .environment(\.keptResultStepsPlace, $stepsPlace))
       },
       lastActions: { AnyView(wayOn()) }, lastNote: lastNote)
   }

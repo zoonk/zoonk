@@ -5,6 +5,7 @@ import { keepStoredFacts } from "./stored-facts";
 
 type Mock = NonNullable<ExamStructure["mock"]>;
 type Format = ExamStructure["formats"][number];
+type Subject = ExamStructure["subjects"][number];
 
 const CITATION = { passage: "Część pisemna trwa 60 minut.", sourceId: "source-1" };
 
@@ -19,6 +20,7 @@ function content({
   formats = [],
   oneDatePerCandidate,
   sourceHash = "hash-1",
+  subjects = [],
 }: {
   annexHashes?: Record<string, string>;
   conditions?: Mock | null;
@@ -26,6 +28,7 @@ function content({
   formats?: Format[];
   oneDatePerCandidate?: boolean;
   sourceHash?: string;
+  subjects?: Subject[];
 }) {
   return {
     edition: {
@@ -46,7 +49,7 @@ function content({
       timeZone: null,
       year: 2027,
     },
-    structure: { formats, mock: conditions, rules: [], subjects: [] },
+    structure: { formats, mock: conditions, rules: [], subjects },
     topicFrequency: [],
   } satisfies BlueprintContent;
 }
@@ -158,6 +161,59 @@ function keepConventions({ read, stored }: { read: Task[]; stored: Sheet["conven
     }),
   }).structure.mock?.sections[1]?.tasks?.[0]?.grading?.conventions;
 }
+
+const CODIFIER = [
+  "3.3.4 Сила Лоренца",
+  "3.4.1 Поток вектора магнитной индукции",
+  "3.4.2 Явление электромагнитной индукции",
+  "3.4.3 Закон электромагнитной индукции Фарадея",
+  "3.4.4 ЭДС индукции в прямом проводнике",
+  "3.4.5 Правило Ленца",
+  "3.4.6 Индуктивность",
+];
+
+function syllabus(topics: string[], subject: Partial<Subject> = {}): Subject {
+  const headings = [
+    ["Магнитное поле", "3.3"],
+    ["Электромагнитная индукция", "3.4"],
+  ] as const;
+
+  return {
+    citation: CITATION,
+    name: "Электродинамика",
+    questions: null,
+    topicGroups: headings.map(([name, prefix]) => ({
+      name,
+      topics: topics.filter((topic) => topic.startsWith(prefix)),
+    })),
+    topics,
+    weight: null,
+    ...subject,
+  };
+}
+
+function readTopicsAgain({
+  read,
+  sourceHash,
+  stored = [syllabus(CODIFIER)],
+}: {
+  read: Subject;
+  sourceHash?: string;
+  stored?: Subject[];
+}) {
+  const next = content({ sourceHash, subjects: [read] });
+
+  const saved = keepStoredFacts({
+    isCited: () => true,
+    read: next,
+    stored: content({ subjects: stored }),
+  });
+
+  return saved.structure.subjects[0];
+}
+
+const without = (...numbers: string[]) =>
+  CODIFIER.filter((topic) => !numbers.some((number) => topic.startsWith(`${number} `)));
 
 describe(keepStoredFacts, () => {
   it("fills what a re-read of the same notice missed part by part and task by task, keeping what it confirmed", () => {
@@ -376,6 +432,12 @@ describe(keepStoredFacts, () => {
       ]);
     });
 
+    it("keeps a rule once when a reading's quote stops before its example, without the final stop", () => {
+      const cut = convention("Form of the formula doesn't matter");
+
+      expect(keepConventions({ read: [], stored: [cut, full] })).toStrictEqual([full]);
+    });
+
     it("keeps a general rule beside its exception, and each accepted formula", () => {
       const stored = [
         convention("Ignore spelling errors."),
@@ -584,5 +646,98 @@ describe(keepStoredFacts, () => {
     expect(restored.edition.dates).toStrictEqual(stored.edition.dates);
     expect(saved.edition.oneDatePerCandidate).toBe(true);
     expect(reread.edition.oneDatePerCandidate).toBe(true);
+  });
+
+  describe("topics", () => {
+    it("keeps a syllabus item a re-read of the same notice skipped between two it copied", () => {
+      const subject = readTopicsAgain({ read: syllabus(without("3.4.4")) });
+
+      expect(subject?.topics).toStrictEqual(CODIFIER);
+      expect(subject?.topicGroups?.[1]?.topics).toStrictEqual(CODIFIER.slice(1));
+    });
+
+    it("puts a skipped heading's first item back under its own heading", () => {
+      const subject = readTopicsAgain({ read: syllabus(without("3.4.1")) });
+
+      expect(subject?.topicGroups?.map((group) => group.topics)).toStrictEqual([
+        CODIFIER.slice(0, 1),
+        CODIFIER.slice(1),
+      ]);
+    });
+
+    it("puts skipped items back in their numbers' order", () => {
+      const subject = readTopicsAgain({
+        read: syllabus(without("3.4.4")),
+        stored: [syllabus(without("3.4.3"))],
+      });
+
+      expect(subject?.topics).toStrictEqual(CODIFIER);
+
+      const both = readTopicsAgain({
+        read: syllabus(without("3.4.3", "3.4.4")),
+        stored: [syllabus(without("3.4.3"))],
+      });
+
+      expect(both?.topics).toStrictEqual(without("3.4.3"));
+    });
+
+    it("lets a re-read drop stored items past either end of what it copied", () => {
+      const middle = CODIFIER.slice(2, 5);
+
+      expect(readTopicsAgain({ read: syllabus(middle) })?.topics).toStrictEqual(middle);
+    });
+
+    it("lets a re-read drop a stored line that isn't the next item, such as a page header", () => {
+      const withHeader = [
+        ...CODIFIER.slice(0, 3),
+        "2027 Экзаменационная работа",
+        ...CODIFIER.slice(3),
+      ];
+
+      const subject = readTopicsAgain({ read: syllabus(CODIFIER), stored: [syllabus(withHeader)] });
+
+      expect(subject?.topics).toStrictEqual(CODIFIER);
+    });
+
+    it("keeps nothing twice when a re-read copied the item without its number", () => {
+      const unnumbered = CODIFIER.map((topic) => topic.replace("3.4.4 ", ""));
+
+      expect(readTopicsAgain({ read: syllabus(unnumbered) })?.topics).toStrictEqual(unnumbered);
+    });
+
+    it("takes the topics as read when each heading numbers its items anew", () => {
+      const sciences = [
+        "1 Cinemática",
+        "2 Óptica",
+        "3 Ondas",
+        "1 Átomos",
+        "2 Moléculas",
+        "3 Reações",
+      ];
+
+      const read = sciences.filter((topic) => topic !== "2 Óptica");
+      const subject = readTopicsAgain({ read: syllabus(read), stored: [syllabus(sciences)] });
+
+      expect(subject?.topics).toStrictEqual(read);
+    });
+
+    it("takes nothing from a subject of the same name another role sits", () => {
+      const stored = [
+        syllabus(CODIFIER, { onlyFor: ["Contabilidade"] }),
+        syllabus(without("3.4.4"), { onlyFor: ["Judiciária"] }),
+      ];
+
+      const read = syllabus(without("3.4.4"), { onlyFor: ["Judiciária"] });
+
+      expect(readTopicsAgain({ read, stored })?.topics).toStrictEqual(without("3.4.4"));
+    });
+
+    it("takes the topics as read when the notice changed", () => {
+      const read = syllabus(without("3.4.4"));
+
+      expect(readTopicsAgain({ read, sourceHash: "hash-2" })?.topics).toStrictEqual(
+        without("3.4.4"),
+      );
+    });
   });
 });

@@ -168,7 +168,7 @@ private fun PatternTableActivity(props: ActivityProps) {
 private fun PatternGrid(rows: List<List<@Composable () -> Unit>>) {
     val line = MaterialTheme.colorScheme.outlineVariant
 
-    BoxWithConstraints(Modifier.fillMaxWidth().clip(RoundedCornerShape(ZoonkRadius.option)).background(MaterialTheme.colorScheme.surface)) {
+    BoxWithConstraints(Modifier.fillMaxWidth().clip(RoundedCornerShape(ZoonkRadius.xl)).background(MaterialTheme.colorScheme.surface)) {
         val available = constraints.maxWidth
         Layout(
             content = {
@@ -299,7 +299,7 @@ private fun OpenBlank(
 ) {
     val accent = MaterialTheme.zoonk.vizAccent
     val label = stringResource(R.string.activities_pattern_blank, row.label, stem + (chosen ?: "…"))
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
 
     BlankFace(
         stem,

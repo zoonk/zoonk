@@ -43,7 +43,8 @@
       "PNPM_CONFIG_RUNTIME",
       "ZOONK_DEV_LAUNCHER_PID",
       "ZOONK_QUEUE_*",
-      "ZOONK_QUERY_LOG"
+      "ZOONK_QUERY_LOG",
+      "ZOONK_TURBOPACK_SEED"
     ],
     "cacheMaxAge": "7d",
     "cacheMaxSize": "10GB"

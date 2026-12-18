@@ -1,4 +1,4 @@
-import { Brand } from "@/lib/metadata/open-graph-brand";
+import { OpenGraphLogo } from "@/lib/metadata/open-graph-logo";
 import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
 import { type FittedSheet } from "./certificate-fit";
 import { CertificateGraph } from "./certificate-graph";
@@ -205,12 +205,10 @@ function SheetFooter({ px, view }: { px: Scale; view: CertificateView }) {
 /** The certificate itself, A4 landscape: what Print and Download give. */
 export function CertificateSheet({
   fitted,
-  logo,
   scale,
   view,
 }: {
   fitted: FittedSheet;
-  logo: string;
   scale: number;
   view: CertificateView;
 }) {
@@ -227,7 +225,7 @@ export function CertificateSheet({
         width: "100%",
       }}
     >
-      <Brand logoSrc={logo} scale={scale} spec={SHEET.brand} />
+      <OpenGraphLogo size={px(SHEET.logo)} />
 
       <span
         style={{

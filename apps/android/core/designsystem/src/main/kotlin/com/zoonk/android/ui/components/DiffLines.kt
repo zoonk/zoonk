@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +27,7 @@ import com.zoonk.android.ui.format.WORDS_MARK
 import com.zoonk.android.ui.format.withWords
 import com.zoonk.android.ui.richtext.RichTextLine
 import com.zoonk.android.ui.richtext.SpokenText
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 
@@ -57,7 +59,7 @@ fun DiffLines(
     removed: String? = null,
     trailing: (@Composable (DiffLine) -> Unit)? = null,
 ) {
-    val shape = MaterialTheme.shapes.medium
+    val shape = RoundedCornerShape(ZoonkRadius.lg)
 
     Column(
         modifier

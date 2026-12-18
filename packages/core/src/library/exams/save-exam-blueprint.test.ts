@@ -943,11 +943,15 @@ describe(findNoticeReading, () => {
 
     await expect(
       findNoticeReading({ identity: examIdentity, sourceId: source.id }),
-    ).resolves.toStrictEqual({ problems: [], read: true });
+    ).resolves.toStrictEqual({
+      problems: [],
+      read: true,
+      subjects: read.structure.subjects.map((subject) => subject.name),
+    });
 
     await expect(
       findNoticeReading({ identity: examIdentity, sourceId: next.id }),
-    ).resolves.toStrictEqual({ problems: [], read: false });
+    ).resolves.toStrictEqual({ problems: [], read: false, subjects: [] });
 
     await prisma.source.update({
       data: { contentHash: `corrected-${randomUUID()}` },
@@ -956,7 +960,7 @@ describe(findNoticeReading, () => {
 
     await expect(
       findNoticeReading({ identity: examIdentity, sourceId: source.id }),
-    ).resolves.toStrictEqual({ problems: [], read: false });
+    ).resolves.toStrictEqual({ problems: [], read: false, subjects: [] });
   });
 
   it("keeps a read notice read when its check found something left out, with what it found and not a heading it holds", async () => {
@@ -999,7 +1003,7 @@ describe(findNoticeReading, () => {
 
     await expect(
       findNoticeReading({ identity: examIdentity, sourceId: source.id }),
-    ).resolves.toStrictEqual({ problems, read: true });
+    ).resolves.toMatchObject({ problems, read: true });
   });
 
   it("never reads a learner's own material again", async () => {
@@ -1015,7 +1019,7 @@ describe(findNoticeReading, () => {
 
     await expect(
       findNoticeReading({ identity: examIdentity, sourceId: source.id }),
-    ).resolves.toStrictEqual({ problems: [], read: true });
+    ).resolves.toMatchObject({ problems: [], read: true });
   });
 });
 

@@ -270,14 +270,6 @@
         <item quantity="other">%1$s come later in your plan.</item>
     </plurals>
     <string name="plan_change_start_past_basics">Your plan skips the basics of %1$s.</string>
-    <string name="plan_change_tool_setup">A lesson to set up %1$s on %2$s comes before you need it.</string>
-    <string name="plan_change_tool_have">You have %1$s, so there’s nothing to set up.</string>
-    <string name="plan_change_tool_none">You won’t use %1$s: you’ll learn with examples.</string>
-    <string name="plan_system_chromebook" translatable="false">Chromebook</string>
-    <string name="plan_system_linux" translatable="false">Linux</string>
-    <string name="plan_system_macos" translatable="false">macOS</string>
-    <string name="plan_system_phone">Phone only</string>
-    <string name="plan_system_windows" translatable="false">Windows</string>
     <plurals name="plan_change_tested_out">
         <item quantity="one">Skipped %d lesson you already know.</item>
         <item quantity="other">Skipped %d lessons you already know.</item>
@@ -332,30 +324,6 @@
     <string name="plan_checking_changes">Checking what changes…</string>
     <string name="plan_check_failed">We couldn’t check what changes.</string>
     <string name="plan_stays_as_it_is">Your plan stays as it is.</string>
-    <string name="plan_tool_have_it">You have it</string>
-    <string name="plan_tool_setup_for">Setup lesson for %1$s</string>
-    <string name="plan_tool_setup_first">Setup lesson first</string>
-    <string name="plan_tool_examples_only">Examples only</string>
-    <string name="plan_tool_needed">Needed to practice</string>
-    <!-- [plan-label] Marks a tool or study material as optional in the learning plan. -->
-    <string name="plan_tool_optional">Optional</string>
-    <string name="plan_tools_none">No tools? You can do it all with examples.</string>
-    <!-- Opens the tools a plan uses later: %1$d is how many, %2$s lists their names, such as "Python, Docker". -->
-    <plurals name="plan_more_tools_later">
-        <item quantity="one">%1$d more tool later: %2$s</item>
-        <item quantity="other">%1$d more tools later: %2$s</item>
-    </plurals>
-    <string name="plan_tool_have_question">Do you have it?</string>
-    <string name="plan_tool_have">I have it</string>
-    <string name="plan_tool_have_description">You’ll practice on your own device.</string>
-    <string name="plan_tool_setup">I’ll set it up</string>
-    <string name="plan_tool_setup_description">A short lesson shows how, right before you need it.</string>
-    <string name="plan_tool_wont_use">I won’t use it</string>
-    <string name="plan_tool_none_description">You’ll practice with examples instead.</string>
-    <string name="plan_tool_updates_when_ready">Your plan updates as soon as it’s ready.</string>
-    <string name="plan_tool_writing_setup">Adding a setup lesson</string>
-    <string name="plan_tool_writing_setup_phase">Writing the setup for your device</string>
-    <string name="plan_tool_device">Your device</string>
     <!-- [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams. -->
     <string name="plan_off">Off</string>
     <!-- [setting] The choice that keeps the daily review in the plan. -->

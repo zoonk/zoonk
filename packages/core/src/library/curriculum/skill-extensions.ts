@@ -1,7 +1,7 @@
 import { type Course, type CourseLevel, type Goal, prisma } from "@zoonk/db";
 import "server-only";
 import { PLAN_COURSE_SCOPE_SELECT, toPlanCourseScope } from "../../lookahead/plan-course-scope";
-import { goalUsesTools } from "../../plans/_utils/plan-tools";
+import { goalUsesTools } from "../../plans/_utils/goal-uses-tools";
 import { loadGoalPlannerLessons } from "../../plans/_utils/planner-lessons";
 import { joinOptionSkills } from "../../plans/path/option-skills";
 import { type PlanGraphSkill, parsePlanGraph } from "../../plans/path/plan-state";

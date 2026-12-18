@@ -37,13 +37,13 @@ __build((Z) => {
       tIn,
       tOut,
     );
-  const brandHtml = `<span style="width:54px;height:54px;color:var(--ink);display:block">${K.LOGO}</span><span style="font-weight:640;font-size:40px;letter-spacing:-0.035em">Zoonk <span style="color:var(--muted-fg);font-weight:500">2.0</span></span>`;
+  const brandHtml = `<span style="width:72px;height:72px;color:var(--ink);display:block">${K.LOGO}</span>`;
   // The hook: the brand over the real goal screen, framed on its question and box, as the loop's first and last frame.
   const HOOK_TOP = 420;
   const HOOK_ZOOM = 2.3;
   const hook = (L) => {
     const brand = div("abs row", L, brandHtml);
-    brand.style.cssText += ";left:0;right:0;top:300px;justify-content:center;gap:16px";
+    brand.style.cssText += ";left:0;right:0;top:290px;justify-content:center";
     const p = K.phone(L, { x: PX, y: HOOK_TOP + 434 });
     gsap.set(p.phone, { scale: HOOK_ZOOM, transformOrigin: "50% 0%" });
     return { brand, p };

@@ -1,9 +1,9 @@
+import { type FieldChallengeTarget } from "@zoonk/core/library/challenges/field-challenge-targets";
 import { getFieldChallengeToken } from "@zoonk/core/library/challenges/field-challenge-token";
 import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "@zoonk/core/library/generation/content-analytics";
-import { type FieldChallengeTarget } from "@zoonk/core/library/variants/learner-version-targets";
 import { claimRunToken } from "../_shared/run-token";
 import { draftChallenge } from "../lessons/write-challenge-draft";
 import {

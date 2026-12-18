@@ -19,12 +19,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -300,7 +298,7 @@ internal fun mapShapeColors(visual: LessonVisual.Map) =
         tones = mapClassTones(visual),
         muted = MaterialTheme.colorScheme.surfaceVariant,
         // Borders are thin gaps in the card's color, or lines in the text's with more contrast.
-        border = if (LocalMoreContrast.current) MaterialTheme.colorScheme.onSurface else CardDefaults.outlinedCardColors().containerColor,
+        border = if (LocalMoreContrast.current) MaterialTheme.colorScheme.onSurface else cardColor,
         outline = MaterialTheme.colorScheme.onSurface,
     )
 

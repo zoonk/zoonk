@@ -126,10 +126,15 @@ class WritingStartViewModel(
         mutableState.value =
             when (answer) {
                 is WritingStartAnswer.Ready -> WritingStartState.Ready.also { store.essays[blockId].refresh() }
+
                 is WritingStartAnswer.LimitReached -> WritingStartState.LimitReached(answer.task)
+
                 WritingStartAnswer.Removed -> WritingStartState.Removed
+
                 WritingStartAnswer.SignUpRequired -> WritingStartState.SignUpRequired
-                is WritingStartAnswer.Writing -> WritingStartState.Failed
+
+                // Only a rewrite's start answers that its answer moved on.
+                is WritingStartAnswer.Writing, is WritingStartAnswer.Moved -> WritingStartState.Failed
             }
     }
 }

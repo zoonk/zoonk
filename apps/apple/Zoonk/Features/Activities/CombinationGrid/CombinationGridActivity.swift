@@ -191,7 +191,11 @@ private struct CombinationGridCanvas: View {
       }
       .frame(maxWidth: .infinity, minHeight: cellSize)
     }
-    .buttonStyle(ActivityTileStyle(mark: mark, isCompact: true))
+    .buttonStyle(
+      ActivityTileStyle(
+        mark: mark, isCompact: true,
+        cornerRadius: fields.columns.values.count > 3 ? Radius.lg : Radius.xl)
+    )
     .disabled(isLocked)
     .accessibilityLabel(
       cellLabel(index, row: row, column: column, shown: shown, wrong: isWrong ? learner : nil)

@@ -130,9 +130,6 @@
   "plan_change_skipped_and_back": "b93efbefda6cc06cf751ec43da3df46c6878ef7b13e56e151b381bc3a5b29d87",
   "plan_change_start_past_basics": "92453e8ba8f703b3e56840a5853a409514d2b36fd7d1229b13753b45297e7a32",
   "plan_change_tested_out": "620e2f949bad6e7cb30c3b5f5e24d23c74f411c3a96d8179c28ab6710774bd2d",
-  "plan_change_tool_have": "8f95d372ff0ed317bf1bc45346d82f7a2e805f911096f64c3f7eb7d6ac6d3c10",
-  "plan_change_tool_none": "29bdc93daa8490b9c79652e112da6b2c96dbbfb6002145fd6188ca1586f648d7",
-  "plan_change_tool_setup": "cefa85cfe262092f1bdaf367b920e4046393297488796b85ac8c9c701267a057",
   "plan_change_topic_added": "2174cb97effb62b89df64b71477ea90ea21821657c29d9ef4ae3e299257cc4f4",
   "plan_change_topics_added": "984b340283de9d0625677021860cc8d1c4fcaa0b9ff356eb23de39837e80809d",
   "plan_change_undone": "83d92d02c3ccaa5618366eb3347042ab4d642756f888e9e0be4e6cd1d9725a39",
@@ -227,7 +224,6 @@
   "plan_more_chapters": "4ce2dc1adeb7f1b39d5db476ae4a885e6e4f73e46cebdcd3b72921cef8095268",
   "plan_more_lessons": "e28324b682159ad7ace2e566ccbeace68a2d58d5b7627ded64d4f2c145016fb0",
   "plan_more_stages": "0a1bee9e3d21eb61102f9a74626d387af62861be70c6a0e0b0b725a00ef94491",
-  "plan_more_tools_later": "c5820e981bbc3132d1d7b99471be6cbe6e9d757f25aff31217126b825817b8ef",
   "plan_named_month_note": "5626a830559ce1d00c95d4ea7b1e5a61c40118f1eb70dc5639c2fc2988876fa2",
   "plan_next": "21329501b8a88e581b81bcb872e8bd336b29a6a9d5439671e783eabc668925a5",
   "plan_next_keep_going": "c4e859f37aa59c3727b11e048e8f20e7a628c1663f9114fb5a37062bb32a2825",
@@ -294,29 +290,10 @@
   "plan_still_first_mock": "191be5b6a198ffd87b80b30e6b2315625f567948cdcd1e8c72cd53130e885c28",
   "plan_study_progress": "0575e462fcf40b44b531ab4228d0b852fb6901b6155eacf9a2c44b8de5012e1d",
   "plan_suggestion_more": "370bb9ee75cef2dd0c3c5e8354e92f4fa9b81f64918da509e121d31b91be1f06",
-  "plan_system_phone": "7e3b38a90abcfedcb41c48c409b38710bcdb4ddcd592e128ffcaffe4fe32deac",
   "plan_test_result": "cdbbc2282078ca263caf31b9f37e4d47f7747bef11a11ee703880a00754e68b5",
   "plan_tests_taken": "16e5da5d45f47704ea62fbb2eab951300c26ef7d760e7bcfc37f22239d8245a5",
   "plan_title": "b2d6a42a253d56aa842f92f1f96c3b482993936207146e933037c85e662aad1b",
   "plan_today": "b4d29b58b64bd293d20b1f08b7d8069f6907281115283305e8f3312735cdbc7d",
-  "plan_tool_device": "360621849b6ce9911bdb55ce016a5050ea97118a6e7f358800ff4efc657ee776",
-  "plan_tool_examples_only": "f8c2f53b3be569b516b1244fe60f77e76566613ba1331e0f918f407e0c8b082e",
-  "plan_tool_have": "b395aff6247a1e6fd3a06841cc926b9c060da422a5220e5d86ea85f7605a2054",
-  "plan_tool_have_description": "f1e4a310228ec8b976bec150a6e2da30e1643528447056cb749b75f2aa31eb57",
-  "plan_tool_have_it": "b41d5d1f8b618a8ff03306359158aaffeeff130dbf1b45ac2982a64e55374990",
-  "plan_tool_have_question": "6840447c8ec2bb590f89d510c86b5b3f36a541cb512cca495985dd689284529a",
-  "plan_tool_needed": "ed78720dc4d2b50865f6e9035d713aacc41436661fbf07c89afa77197ce74981",
-  "plan_tool_none_description": "3219278c4f39ede6c77087e6d81e4480f57bf5a0d7062ed347ed40e1d966f0df",
-  "plan_tool_optional": "42e3657ecffa941a098a3d44301baa603f06d47624340361fd7e418f84257cc1",
-  "plan_tool_setup": "540ba3c8fb16f6348d5ffab15bbacfb4ec8475d204450d8d6e4b7192219729b2",
-  "plan_tool_setup_description": "26754961b49368f8dfd35ff855b25c172e272d6dbe762664a508953342ed3c91",
-  "plan_tool_setup_first": "3eed692cce76b890abd6987cc2fccc55cc3faab3a2991fd8fb6d648436be1b8f",
-  "plan_tool_setup_for": "bd3376b587c41aacd16081e31d5156088564f44d65aff30d56926bc0b161b8f2",
-  "plan_tool_updates_when_ready": "783236fd0500baeeb62ded05999f5cdd91180844b89486f23cd909b2a31f50c0",
-  "plan_tool_wont_use": "4577447fcfdbe336bf38feafee0e6855d5c6397a5e8e89684028b14f4e52c49b",
-  "plan_tool_writing_setup": "91945d8962d286e6695d169a404ea4660995588727c212350ec898bd7cec297f",
-  "plan_tool_writing_setup_phase": "cba49cb9c47ccc9fedd34ce6b6ff94d47fc09953f9851b36d4e89e8f4d457ade",
-  "plan_tools_none": "0764b3f85f4ca1bcfb6b947e1009667f3e43ae0e43771193537bafd39de5bd38",
   "plan_topic_quoted": "28cd0d672508fe1172ac797ce876d4968fd617b91175b369782a538baec601f4",
   "plan_topics_studied": "41ab128686a7578a1dff0765314614db929ed3317dcedfce8ae30537b3b2d964",
   "plan_try_again": "dc98417b560732ae3b4bff210d071467cc7bc79f59550bc65c69a59fd1b80bae",
@@ -586,10 +563,6 @@
         <item quantity="other">계획의 뒷부분에서 %1$s을(를) 배워요.</item>
     </plurals>
     <string name="plan_change_start_past_basics">계획에서는 %1$s의 기초를 건너뛰어요.</string>
-    <string name="plan_change_tool_setup">필요해지기 전에 %1$s을(를) %2$s에 설정하는 레슨이 있어요.</string>
-    <string name="plan_change_tool_have">이미 %1$s을(를) 갖고 있어서 따로 설정할 필요가 없어요.</string>
-    <string name="plan_change_tool_none">%1$s 없이 예시로 배울 거예요.</string>
-    <string name="plan_system_phone">휴대폰만</string>
     <plurals name="plan_change_tested_out">
         <item quantity="other">이미 아는 레슨 %d개 건너뜀</item>
     </plurals>
@@ -640,29 +613,6 @@
     <string name="plan_checking_changes">변경 사항을 확인하고 있어요…</string>
     <string name="plan_check_failed">변경 내용을 확인하지 못했어요.</string>
     <string name="plan_stays_as_it_is">계획은 그대로 유지돼요.</string>
-    <string name="plan_tool_have_it">보유 중</string>
-    <string name="plan_tool_setup_for">%1$s용 설정 레슨</string>
-    <string name="plan_tool_setup_first">설정 레슨이 먼저예요</string>
-    <string name="plan_tool_examples_only">예시로만 학습</string>
-    <string name="plan_tool_needed">실습에 필요</string>
-    <!-- [plan-label] Marks a tool or study material as optional in the learning plan. -->
-    <string name="plan_tool_optional">선택 사항</string>
-    <string name="plan_tools_none">도구가 없나요? 예시만으로 모두 배우기.</string>
-    <!-- Opens the tools a plan uses later: %1$d is how many, %2$s lists their names, such as "Python, Docker". -->
-    <plurals name="plan_more_tools_later">
-        <item quantity="other">나중에 쓸 도구 %1$d개 더: %2$s</item>
-    </plurals>
-    <string name="plan_tool_have_question">가지고 있나요?</string>
-    <string name="plan_tool_have">이미 있어요</string>
-    <string name="plan_tool_have_description">사용하는 기기에서 직접 연습해요.</string>
-    <string name="plan_tool_setup">설치할게요</string>
-    <string name="plan_tool_setup_description">사용할 때가 되면 짧은 레슨으로 설치 방법을 알려 드려요.</string>
-    <string name="plan_tool_wont_use">사용하지 않을게요</string>
-    <string name="plan_tool_none_description">대신 예시로 연습해요.</string>
-    <string name="plan_tool_updates_when_ready">레슨이 준비되면 계획에 바로 추가돼요.</string>
-    <string name="plan_tool_writing_setup">초기 설정 레슨을 추가하고 있어요</string>
-    <string name="plan_tool_writing_setup_phase">기기에 맞는 초기 설정 안내를 만들고 있어요</string>
-    <string name="plan_tool_device">내 기기</string>
     <!-- [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams. -->
     <string name="plan_off">꺼짐</string>
     <!-- [setting] The choice that keeps the daily review in the plan. -->

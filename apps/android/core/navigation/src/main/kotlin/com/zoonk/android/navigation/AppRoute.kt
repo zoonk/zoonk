@@ -360,6 +360,7 @@ sealed interface AppRoute : NavKey {
         @Transient val taskNumber: Int? = null,
         @Transient val taskTotal: Int? = null,
         @Transient val taskDistinctLines: Boolean = false,
+        @Transient val rewriteAdmissionId: String? = null,
     ) : AppRoute
 
     /** A past written answer, read as its result was. */

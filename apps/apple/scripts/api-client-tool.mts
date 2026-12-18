@@ -142,6 +142,7 @@ export function ensureGeneratorTools({
         const jobs = computeXcodeJobs({
           cpus: availableParallelism(),
           override: environment.ZOONK_XCODE_JOBS,
+          queueCores: environment.ZOONK_QUEUE_CORES,
           slots: queueSlots,
         });
 

@@ -1,5 +1,6 @@
 import createMDX from "@next/mdx";
 import { tailwindRules } from "@zoonk/ui/turbopack";
+import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { type NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -9,6 +10,7 @@ const nextConfig: NextConfig = {
     agentUpgrade: false,
     turbopackFileSystemCacheForBuild: !process.env.VERCEL,
     turbopackRustReactCompiler: true,
+    ...localNextBuildExperimental(),
   },
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
   reactCompiler: true,

@@ -536,7 +536,6 @@ private fun Meters() {
                 listOf(
                     TaskSegment.Right,
                     TaskSegment.Wrong,
-                    TaskSegment.Read,
                     TaskSegment.Done,
                     TaskSegment.Current,
                     TaskSegment.Ahead,

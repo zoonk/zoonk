@@ -65,7 +65,7 @@ export function MissionDoneProvider({
           <Story
             beats={beats}
             exitHref={today}
-            facts={{ buddy, goalId: null, testedOut: false }}
+            facts={{ buddy, testedOut: false }}
             headless
             key={beats[0]?.id}
             live

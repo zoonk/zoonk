@@ -2,7 +2,13 @@ import { mkdirSync, mkdtempSync, realpathSync, utimesSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { findBuildOutputs, lastChange } from "./sweep.mts";
+import {
+  AUTO_SWEEP_COOLDOWN_MS,
+  LOW_DISK_FREE_BYTES,
+  findBuildOutputs,
+  lastChange,
+  shouldSkipAutomaticSweep,
+} from "./sweep.mts";
 
 function makeTree(paths: string[]): string {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "zoonk-sweep-")));
@@ -115,5 +121,62 @@ describe(lastChange, () => {
     }
 
     expect(lastChange(join(root, "DerivedData"))).toBeGreaterThan(old.getTime());
+  });
+});
+
+describe(shouldSkipAutomaticSweep, () => {
+  const now = 1_800_000_000_000;
+  const plentyOfDisk = LOW_DISK_FREE_BYTES * 2;
+
+  it("skips automatic sweeps within the hourly cooldown unless disk is low or forced manually", () => {
+    expect(
+      shouldSkipAutomaticSweep({
+        automatic: true,
+        dryRun: false,
+        freeDiskBytes: plentyOfDisk,
+        lastSweepAtMs: now - AUTO_SWEEP_COOLDOWN_MS + 1000,
+        now,
+      }),
+    ).toBe(true);
+
+    expect(
+      shouldSkipAutomaticSweep({
+        automatic: true,
+        dryRun: false,
+        freeDiskBytes: plentyOfDisk,
+        lastSweepAtMs: now - AUTO_SWEEP_COOLDOWN_MS,
+        now,
+      }),
+    ).toBe(false);
+
+    expect(
+      shouldSkipAutomaticSweep({
+        automatic: true,
+        dryRun: false,
+        freeDiskBytes: LOW_DISK_FREE_BYTES - 1,
+        lastSweepAtMs: now - 1000,
+        now,
+      }),
+    ).toBe(false);
+
+    expect(
+      shouldSkipAutomaticSweep({
+        automatic: false,
+        dryRun: false,
+        freeDiskBytes: plentyOfDisk,
+        lastSweepAtMs: now - 1000,
+        now,
+      }),
+    ).toBe(false);
+
+    expect(
+      shouldSkipAutomaticSweep({
+        automatic: true,
+        dryRun: true,
+        freeDiskBytes: plentyOfDisk,
+        lastSweepAtMs: now - 1000,
+        now,
+      }),
+    ).toBe(false);
   });
 });

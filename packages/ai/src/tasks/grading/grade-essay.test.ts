@@ -30,7 +30,6 @@ const evidence = {
   errors: [],
   limits: [],
   nextStep: null,
-  onTopicQuote: null,
   zeroKind: null,
   zeroQuote: null,
 };
@@ -88,7 +87,6 @@ describe(gradeWritingEvidence, () => {
     expect(schema).toContain('"elements"');
     expect(schema).not.toContain('"part"');
     expect(schema).toContain('"limits"');
-    expect(schema).toContain('"onTopicQuote"');
     expect(schema).toContain('"enum":["offTopic"]');
     expect(schema).toContain("exact passage");
   });
@@ -113,16 +111,9 @@ describe(gradeWritingEvidence, () => {
     expect(grade.userPrompt).not.toContain("ZEROING");
     expect(schema).not.toContain('"elements"');
     expect(schema).not.toContain('"limits"');
-    expect(schema).not.toContain('"onTopicQuote"');
     expect(schema).not.toContain('"zeroKind"');
 
-    expect(grade.data).toMatchObject({
-      elements: [],
-      limits: [],
-      onTopicQuote: null,
-      zeroKind: null,
-      zeroQuote: null,
-    });
+    expect(grade.data).toMatchObject({ elements: [], limits: [], zeroKind: null, zeroQuote: null });
   });
 
   it("asks which counted part a passage shows only when a counted row lists parts", async () => {

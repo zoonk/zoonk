@@ -400,7 +400,6 @@ describe("finishing a lesson", () => {
     expect(block.payload).toMatchObject({
       storyFacts: {
         finishedBlock: {
-          chapterId: null,
           lessonsDone: 3,
           nextKind: "lesson",
           stops: [

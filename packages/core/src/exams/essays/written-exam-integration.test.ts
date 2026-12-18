@@ -14,6 +14,7 @@ import { finishStudyBlock } from "../../sessions/finish-study-block";
 import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
 import { CGU } from "../mocks/_test-utils/cgu-written";
 import { writingPromptRunFixture } from "./_test-utils/writing-prompt-run";
+import { getWritingAttemptId } from "./_utils/writing-attempt-id";
 import { createWritingBlock } from "./create-writing-block";
 import { getEssay } from "./get-essay";
 import { getWritingAttempt } from "./get-writing-attempt";
@@ -91,6 +92,19 @@ async function openWritingDay(goalId: string) {
   return { block, sessionId: block.sessionId };
 }
 
+const EVIDENCE = {
+  awards: [{ award: 1, quote: "which control failed", row: 0 }],
+  criteria: [
+    { comment: "The recommendation addresses the cause.", example: null, id: "case", quote: null },
+  ],
+  elements: [],
+  errors: [],
+  limits: [],
+  nextStep: null,
+  zeroKind: null,
+  zeroQuote: null,
+};
+
 function useModelFixtures(skillId: string) {
   vi.mocked(writeWritingPrompt, { partial: true }).mockResolvedValue({
     data: {
@@ -123,26 +137,7 @@ function useModelFixtures(skillId: string) {
     },
   });
 
-  vi.mocked(gradeWritingEvidence, { partial: true }).mockResolvedValue({
-    data: {
-      awards: [{ award: 1, quote: "which control failed", row: 0 }],
-      criteria: [
-        {
-          comment: "The recommendation addresses the cause.",
-          example: null,
-          id: "case",
-          quote: null,
-        },
-      ],
-      elements: [],
-      errors: [],
-      limits: [],
-      nextStep: null,
-      onTopicQuote: null,
-      zeroKind: null,
-      zeroQuote: null,
-    },
-  });
+  vi.mocked(gradeWritingEvidence, { partial: true }).mockResolvedValue({ data: EVIDENCE });
 }
 
 describe("CGU written exam preparation", () => {
@@ -238,7 +233,12 @@ describe("CGU written exam preparation", () => {
     }
 
     await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
-      essay: { admissionId: started.admissionId, draft: null, writingTask: shortTask },
+      essay: {
+        admissionId: started.admissionId,
+        draft: null,
+        goalId: goal.id,
+        writingTask: shortTask,
+      },
       status: "ready",
     });
 
@@ -342,11 +342,13 @@ describe("CGU written exam preparation", () => {
     const input = { admissionId: started.admissionId, durationMs: 1000, text, timeZone: "UTC" };
 
     await expect(submitEssay({ blockId: block.id, input })).resolves.toMatchObject({
-      grade: {
-        criteria: [{ id: "case", level: "complete" }],
-        estimatedLines: 22,
-        ignoredFrom: null,
-        kind: "levels",
+      draft: {
+        grade: {
+          criteria: [{ id: "case", level: "complete" }],
+          estimatedLines: 22,
+          ignoredFrom: null,
+          kind: "levels",
+        },
       },
       status: "writingGraded",
     });
@@ -387,7 +389,11 @@ describe("CGU written exam preparation", () => {
 
     await expect(getWritingAttempt(first.id)).resolves.toMatchObject({
       attempt: {
+        admissionId: started.admissionId,
+        blockId: block.id,
+        goalId: goal.id,
         grade: { estimatedLines: 22 },
+        question: expect.any(String),
         writing: { partMinimum: { max: 100, minimum: { unit: "points", value: 50 } } },
         writingTask: currentTask,
       },
@@ -422,6 +428,8 @@ describe("CGU written exam preparation", () => {
     const originalSession = await prisma.studySession.findUniqueOrThrow({
       where: { id: sessionId },
     });
+
+    vi.setSystemTime(new Date(NOW.getTime() + 3 * MS_PER_DAY));
 
     const rewrite = await startWriting({ blockId: block.id, previousAttemptId: first.id });
 
@@ -459,12 +467,40 @@ describe("CGU written exam preparation", () => {
       "Grading is temporarily unavailable",
     );
 
+    const owner = "The recommendation assigns ownership.";
+
+    vi.mocked(gradeWritingEvidence, { partial: true }).mockResolvedValueOnce({
+      data: {
+        ...EVIDENCE,
+        awards: [{ award: 0, quote: null, row: 0 }],
+        nextStep: {
+          criterionId: "case",
+          example: "The audit team owns the fix and reports on it monthly.",
+          quote: owner,
+          text: "Say who owns the fix and when they report on it.",
+          title: "Name the owner",
+        },
+      },
+    });
+
     const [result, concurrent] = await Promise.all([
       submitEssay({ blockId: block.id, input: rewritten }),
       submitEssay({ blockId: block.id, input: rewritten }),
     ]);
 
-    expect(result).toMatchObject({ grade: { kind: "levels" }, status: "writingGraded" });
+    // The walk quotes the text that was graded, so a retry sending later edits replays it unchanged.
+    expect(result).toMatchObject({
+      draft: {
+        grade: {
+          guide: { steps: [{ kind: "fix" }] },
+          kind: "levels",
+          nextStep: { kind: "criterion", quote: owner, title: "Name the owner" },
+        },
+        text: rewritten.text,
+      },
+      status: "writingGraded",
+    });
+
     expect(concurrent).toStrictEqual(result);
 
     await expectDraftFlag(false);
@@ -473,8 +509,25 @@ describe("CGU written exam preparation", () => {
       submitEssay({ blockId: block.id, input: { ...rewritten, text: "A stale duplicate." } }),
     ).resolves.toStrictEqual(result);
 
+    // The first answer's lost response, retried with edits after its rewrite was graded, is still that answer.
+    await expect(
+      submitEssay({ blockId: block.id, input: { ...input, text: `${text} Edited later.` } }),
+    ).resolves.toMatchObject({ draft: { attemptId: first.id, text }, status: "writingGraded" });
+
     expect(gradeWritingEvidence).toHaveBeenCalledTimes(3);
     await expect(prisma.attempt.count({ where: { itemId, userId: user.id } })).resolves.toBe(2);
+
+    const latestId = getWritingAttemptId({ admissionId: rewrite.admissionId, itemId });
+
+    await expect(getPathSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
+      syllabus: { writtenPractice: { subjects: [{ answers: [{ attemptId: latestId }] }] } },
+    });
+
+    await expect(getWritingAttempt(latestId)).resolves.toMatchObject({
+      attempt: { blockId: block.id },
+    });
+
+    await expect(getWritingAttempt(first.id)).resolves.not.toHaveProperty("attempt.blockId");
 
     await expect(
       prisma.studySession.findUniqueOrThrow({ where: { id: sessionId } }),
@@ -487,6 +540,40 @@ describe("CGU written exam preparation", () => {
     await expect(prisma.learnerSkill.findUnique({ where: skillRow })).resolves.toMatchObject({
       state: "solid",
     });
+
+    // Rewriting that replayed answer can't join its graded rewrite, and the refusal admits nothing:
+    // the block still offers its newest answer, which the learner rewrites with the edits.
+    const admissions = await prisma.writingAdmission.count({ where: { userId: user.id } });
+
+    await expect(
+      startWriting({ blockId: block.id, previousAttemptId: first.id }),
+    ).resolves.toStrictEqual({ status: "invalidRewrite" });
+
+    await expect(prisma.writingAdmission.count({ where: { userId: user.id } })).resolves.toBe(
+      admissions,
+    );
+
+    await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
+      essay: {
+        admissionId: rewrite.admissionId,
+        drafts: [{ attemptId: latestId }, { attemptId: first.id }],
+      },
+    });
+
+    const next = await startWriting({ blockId: block.id, previousAttemptId: latestId });
+
+    if (next.status !== "ready") {
+      throw new Error(next.status);
+    }
+
+    const edited = { ...input, admissionId: next.admissionId, text: `${text} Edited later.` };
+
+    await expect(submitEssay({ blockId: block.id, input: edited })).resolves.toMatchObject({
+      draft: { text: edited.text },
+      status: "writingGraded",
+    });
+
+    expect(gradeWritingEvidence).toHaveBeenCalledTimes(4);
 
     const other = await userFixture();
     mockSession(other.id);

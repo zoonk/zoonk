@@ -84,7 +84,10 @@ final class ExamStore {
     }
 
     let api = api
-    let attempt: Resource<WritingAttempt> = cache.resource(audience: .signedIn) { session in
+    // A rewrite graded since is the answer to rewrite next.
+    let attempt: Resource<WritingAttempt> = cache.resource(
+      audience: .signedIn, domains: [.learnerModel]
+    ) { session in
       guard let session else { return nil }
       return try await api.writingAttempt(token: session.bearerToken, attemptId: id)
     }
@@ -101,6 +104,50 @@ final class ExamStore {
       try await api.startWriting(
         token: token, blockId: blockId, previousAttemptId: previousAttemptId)
     }
+  }
+
+  /// A past answer's rewrite, with its text saved as the draft, or what this device typed after it
+  /// was graded. Edits kept from an earlier answer, and a rewrite already begun elsewhere, stay this
+  /// device's copy over what's saved, so the editor asks which to keep. Refused when another device
+  /// rewrote the answer and had it graded since: the block's read then holds that newer answer.
+  func rewrite(
+    _ answer: WritingAttempt, blockId: String, defaults: UserDefaults = .standard
+  ) async -> WritingStart {
+    let essay = essay(blockId: blockId)
+    let started = await startWriting(blockId: blockId, previousAttemptId: answer.attemptId)
+
+    if case .done(.unavailable) = started {
+      essay.invalidate()
+      await essay.refresh()
+      return .unavailable
+    }
+
+    guard case .done(let start) = started else { return .failed }
+    guard case .ready(let admissionId) = start else { return start }
+
+    let edits = KeptWriting.edits(after: answer, in: defaults)
+    let ofThis = edits?.over == answer.attemptId ? edits?.text : nil
+    let saved = await saveWritingDraft(
+      blockId: blockId,
+      draft: .init(admissionId: admissionId, revision: 0, text: ofThis ?? answer.text))
+
+    // Closed: the rewrite this joined was graded elsewhere before the save; nothing opens.
+    guard case .done(let outcome) = saved, outcome != .closed else { return .failed }
+
+    // Edits of an earlier answer stay as they were kept, so the block asks until the learner picks.
+    if let ofThis {
+      if case .saved = outcome {
+        KeptWriting.clear(blockId, in: defaults)
+      } else {
+        KeptWriting.keep(
+          .init(admissionId: admissionId, base: 0, text: ofThis), blockId: blockId, in: defaults)
+      }
+    }
+
+    // The editor starts from the essay once: an older read would open the grade being rewritten.
+    essay.invalidate()
+    await essay.refresh()
+    return essay.freshValue == nil ? .failed : start
   }
 
   /// "Write" on a page: the learner's own block for a written task, then its start, as one tap.

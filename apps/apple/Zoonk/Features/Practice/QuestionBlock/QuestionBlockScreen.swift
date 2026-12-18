@@ -500,7 +500,7 @@ private struct BlockFinishedView: View {
     let moment = try? StudyJSON.recode(completion, as: BlockMoment.self)
 
     Story(
-      beats: moment?.storyBeats() ?? [], goalID: moment?.goalId, live: true, onDone: close)
+      beats: moment?.storyBeats() ?? [], live: true, onDone: close)
   }
 }
 

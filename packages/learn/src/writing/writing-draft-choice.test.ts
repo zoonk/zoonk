@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { acknowledgeSave, openDraft, parseKeptDraft } from "./writing-draft-choice";
+import { acknowledgeSave, getUnsentEdit, openDraft, parseKeptDraft } from "./writing-draft-choice";
 
 const ADMISSION = "0191e1d6-6d2a-7b1c-9a50-5d1c1e9d6a01";
 const REWRITE = "0191e1d6-6d2a-7b1c-9a50-5d1c1e9d6a02";
+const GRADED = "0191e1d6-6d2a-7b1c-9a50-5d1c1e9d6a03";
 
 const saved = { admissionId: ADMISSION, revision: 3, text: "Saved on the other device." };
 
@@ -46,6 +47,23 @@ describe(openDraft, () => {
     });
   });
 
+  it("offers edits kept after an answer was graded to the block's next rewrite, asking over its draft", () => {
+    const kept = { admissionId: ADMISSION, base: 3, graded: GRADED, text: "Edited after grading." };
+
+    expect(openDraft({ admissionId: REWRITE, kept, saved: null })).toMatchObject({
+      conflict: null,
+      text: kept.text,
+    });
+
+    const begun = { admissionId: REWRITE, revision: 2, text: "Begun on the other device." };
+
+    expect(openDraft({ admissionId: REWRITE, kept, saved: begun })).toMatchObject({
+      conflict: { revision: 2, text: begun.text },
+      position: { revision: 0 },
+      text: kept.text,
+    });
+  });
+
   it("keeps a cleared field as cleared, so deleted text doesn't come back", () => {
     expect(
       openDraft({
@@ -69,6 +87,43 @@ describe(openDraft, () => {
       position: { admissionId: ADMISSION, revision: 0, text: "" },
       text: kept.text,
     });
+  });
+});
+
+describe(getUnsentEdit, () => {
+  const latest = { attemptId: "0191e1d6-6d2a-7b1c-9a50-5d1c1e9d6a04", text: "The newest answer." };
+
+  it("offers edits made after one of the block's answers was graded, whatever the block names now", () => {
+    expect(
+      getUnsentEdit({
+        admissionId: REWRITE,
+        kept: { admissionId: ADMISSION, base: 1, graded: GRADED, text: "Edited." },
+        latest,
+      }),
+    ).toStrictEqual({ over: GRADED, text: "Edited." });
+  });
+
+  it("offers a copy typed under the block's admission over its newest answer, never another's", () => {
+    const kept = { admissionId: ADMISSION, base: 0, text: "Typed offline." };
+
+    expect(getUnsentEdit({ admissionId: ADMISSION, kept, latest })).toStrictEqual({
+      over: latest.attemptId,
+      text: kept.text,
+    });
+
+    expect(getUnsentEdit({ admissionId: REWRITE, kept, latest })).toBeNull();
+  });
+
+  it("has nothing to offer when the kept text is the answer shown or empty", () => {
+    for (const text of [latest.text, "  "]) {
+      expect(
+        getUnsentEdit({
+          admissionId: ADMISSION,
+          kept: { admissionId: ADMISSION, base: 1, graded: GRADED, text },
+          latest,
+        }),
+      ).toBeNull();
+    }
   });
 });
 
@@ -105,6 +160,12 @@ describe(parseKeptDraft, () => {
       base: 2,
       text: "Hi",
     });
+
+    expect(
+      parseKeptDraft(
+        JSON.stringify({ admissionId: ADMISSION, base: 2, graded: GRADED, text: "Hi" }),
+      ),
+    ).toStrictEqual({ admissionId: ADMISSION, base: 2, graded: GRADED, text: "Hi" });
 
     expect(parseKeptDraft("plain text from an older version")).toBeNull();
     expect(parseKeptDraft(null)).toBeNull();

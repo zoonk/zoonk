@@ -4,13 +4,11 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import {
-  type Dirent,
   appendFileSync,
   closeSync,
   lstatSync,
   mkdirSync,
   readFileSync,
-  readdirSync,
   realpathSync,
   renameSync,
   rmSync,
@@ -33,21 +31,29 @@ import {
   CAS_LAST_USED_FILE,
   xcodeCasDirectory,
 } from "../../apps/apple/scripts/xcodebuild-args.mts";
-import { MS_PER_HOUR, MS_PER_WEEK } from "../../packages/utils/src/date.ts";
+import { MS_PER_WEEK } from "../../packages/utils/src/date.ts";
 import { tryExclusiveLock } from "../dev/exclusive-lock.mts";
 import { isInside, listProcessDirectories } from "./cleanup.mts";
 import { run } from "./postgres.mts";
 import { removeOrphanedProveBases } from "./prove-bases.mts";
+import {
+  IDLE_MS,
+  findBuildOutputs,
+  lastChange,
+  readEntries,
+  shouldSkipAutomaticSweep,
+} from "./sweep-outputs.mts";
 
-/** Build output nobody touched for this long belongs to a task that stopped; one that resumes rebuilds. */
-export const IDLE_MS = 12 * MS_PER_HOUR;
+export {
+  AUTO_SWEEP_COOLDOWN_MS,
+  IDLE_MS,
+  LOW_DISK_FREE_BYTES,
+  findBuildOutputs,
+  lastChange,
+  shouldSkipAutomaticSweep,
+} from "./sweep-outputs.mts";
+
 const UNUSED_SWIFT_PACKAGES_MS = MS_PER_WEEK;
-
-// Deep enough for a scratch or review folder's copied checkout, such as task/build/lane/apple/DerivedData.
-const MAX_DEPTH = 8;
-
-/** Xcode logs a build two folders below its build folder, which is where `lastChange` looks. */
-const CHANGE_DEPTH = 3;
 
 const repository = realpathSync(path.resolve(import.meta.dirname, "../.."));
 const cacheDirectory = path.join(homedir(), ".cache", "zoonk");
@@ -64,129 +70,12 @@ const SHARED_CACHES = [
   { baseDirectory: apiClientToolDirectory, readyFile: API_CLIENT_READY_FILE },
 ];
 
-const GRADLE_SCRIPTS = [
-  "build.gradle.kts",
-  "settings.gradle.kts",
-  "build.gradle",
-  "settings.gradle",
-];
-
 function realPath(target: string): string {
   try {
     return realpathSync(target);
   } catch {
     return target;
   }
-}
-
-// What Xcode remakes in its build folder. Its `Logs` keep test results, which no build brings back.
-const XCODE_OUTPUTS = new Set([
-  "Build",
-  "CompilationCache.noindex",
-  "Index.noindex",
-  "ModuleCache.noindex",
-  "SDKExplicitPrecompiledModules",
-  "SDKStatCaches.noindex",
-  "SourcePackages",
-]);
-
-/** A folder Xcode builds into, whatever `-derivedDataPath` named it, even after a partial sweep. */
-function isXcodeBuildFolder(names: Set<string>): boolean {
-  return names.has("info.plist") && [...XCODE_OUTPUTS].some((name) => names.has(name));
-}
-
-function isBuildOutput({
-  inWorktree,
-  name,
-  siblings,
-}: {
-  inWorktree: boolean;
-  name: string;
-  siblings: Set<string>;
-}): boolean {
-  if (name === ".next" || name === ".next-e2e") {
-    return true;
-  }
-
-  if (name === "build" || name === ".gradle" || name === ".kotlin") {
-    return GRADLE_SCRIPTS.some((script) => siblings.has(script));
-  }
-
-  // A worktree's dependencies cost little, since pnpm clones them from its store, and every command needs them.
-  return name === "node_modules" && !inWorktree;
-}
-
-function readEntries(directory: string): Dirent[] {
-  try {
-    return readdirSync(directory, { withFileTypes: true });
-  } catch {
-    return [];
-  }
-}
-
-/** Folders under `root` that a build makes and remakes, without entering the ones in `skip`. */
-export function findBuildOutputs({
-  inWorktree,
-  root,
-  skip = new Set(),
-}: {
-  inWorktree: boolean;
-  root: string;
-  skip?: Set<string>;
-}): string[] {
-  const found: string[] = [];
-
-  function visit(directory: string, depth: number): void {
-    if (skip.has(directory)) {
-      return;
-    }
-
-    const entries = readEntries(directory);
-    const names = new Set(entries.map(({ name }) => name));
-
-    if (isXcodeBuildFolder(names)) {
-      found.push(
-        ...entries
-          .filter((entry) => entry.isDirectory() && XCODE_OUTPUTS.has(entry.name))
-          .map(({ name }) => path.join(directory, name)),
-      );
-
-      return;
-    }
-
-    const folders = entries.filter((entry) => entry.isDirectory() && entry.name !== ".git");
-
-    for (const { name } of folders) {
-      const child = path.join(directory, name);
-
-      if (isBuildOutput({ inWorktree, name, siblings: names })) {
-        found.push(child);
-      } else if (depth < MAX_DEPTH && !(inWorktree && name === "node_modules")) {
-        visit(child, depth + 1);
-      }
-    }
-  }
-
-  visit(root, 0);
-  return found;
-}
-
-/** The newest modification time of `target` and what's up to `depth` folders below it. */
-export function lastChange(target: string, depth = CHANGE_DEPTH): number {
-  const stats = lstatSync(target, { throwIfNoEntry: false });
-
-  if (!stats) {
-    return 0;
-  }
-
-  if (!stats.isDirectory() || depth === 0) {
-    return stats.mtimeMs;
-  }
-
-  return readEntries(target).reduce(
-    (newest, entry) => Math.max(newest, lastChange(path.join(target, entry.name), depth - 1)),
-    stats.mtimeMs,
-  );
 }
 
 function gitActivity(worktree: string): number {
@@ -306,8 +195,14 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
     .slice(1)
     .filter((worktree) => worktree !== repository)
     .flatMap((worktree) => {
+      const activity = gitActivity(worktree);
+
+      if (now - activity < IDLE_MS) {
+        return [];
+      }
+
       const outputs = findBuildOutputs({ inWorktree: true, root: worktree });
-      const changedAt = Math.max(gitActivity(worktree), ...outputs.map((item) => lastChange(item)));
+      const changedAt = Math.max(activity, ...outputs.map((item) => lastChange(item)));
 
       return now - changedAt >= IDLE_MS
         ? outputs.map((output) => ({ output, owner: worktree }))
@@ -360,7 +255,10 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
 
 /** Runs the sweep apart from the caller, which doesn't wait for it; one sweep runs at a time. */
 export function startSweep(): void {
-  spawn(process.execPath, [import.meta.filename], { detached: true, stdio: "ignore" }).unref();
+  spawn(process.execPath, [import.meta.filename, "--auto"], {
+    detached: true,
+    stdio: "ignore",
+  }).unref();
 }
 
 if (import.meta.main) {
@@ -369,6 +267,20 @@ if (import.meta.main) {
   if (tryExclusiveLock(`${logPath}.lock`) === undefined) {
     process.stdout.write("Another sweep is running.\n");
   } else {
-    await sweep({ dryRun: process.argv.includes("--dry-run") });
+    const automatic = process.argv.includes("--auto");
+    const dryRun = process.argv.includes("--dry-run");
+    const lastSweepAtMs = lstatSync(logPath, { throwIfNoEntry: false })?.mtimeMs;
+
+    if (
+      !shouldSkipAutomaticSweep({
+        automatic,
+        dryRun,
+        freeDiskBytes: freeBytes(),
+        lastSweepAtMs,
+        now: Date.now(),
+      })
+    ) {
+      await sweep({ dryRun });
+    }
   }
 }

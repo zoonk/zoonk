@@ -152,10 +152,10 @@ private fun ChatLine(
 
     val bubble =
         RoundedCornerShape(
-            topStart = ZoonkRadius.option,
-            topEnd = ZoonkRadius.option,
-            bottomEnd = ZoonkRadius.option,
-            bottomStart = 4.dp,
+            topStart = ZoonkRadius.xxl,
+            topEnd = ZoonkRadius.xxl,
+            bottomEnd = ZoonkRadius.xxl,
+            bottomStart = ZoonkRadius.sm,
         )
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
         val secondary = MaterialTheme.zoonk.vizSecondary

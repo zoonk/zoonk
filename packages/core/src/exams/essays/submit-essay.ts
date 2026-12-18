@@ -1,10 +1,11 @@
-import { type Attempt, prisma } from "@zoonk/db";
+import { type Attempt } from "@zoonk/db";
 import "server-only";
 import { findSavedAttempt } from "../../learner/_utils/answer-once";
 import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { getBlockElapsedMs } from "../../sessions/_utils/block-timing";
 import { readBlockPayload } from "../../sessions/block-payload";
+import { loadEssayDraft } from "./_utils/essay-drafts";
 import { claimEssayGrades, releaseEssayGradeClaims } from "./_utils/essay-grade-claims";
 import {
   type EssayGradeConditions,
@@ -14,17 +15,17 @@ import {
 } from "./_utils/grade-essay-answer";
 import { findOwnedEssay } from "./_utils/owned-essay";
 import { getWritingAttemptId } from "./_utils/writing-attempt-id";
-import { type EssaySubmissionInput } from "./essay-contract";
+import { type EssayDraft, type EssaySubmissionInput } from "./essay-contract";
 import { getWritingAdmissionId } from "./writing-admission";
-import { type WritingResult, writingResultSchema, writtenAnswerSchema } from "./writing-contract";
 
 export type SubmitEssayResult =
-  | { grade: WritingResult; status: "writingGraded" }
+  | { draft: EssayDraft; status: "writingGraded" }
   | { status: "blockNotActive" | "notFound" | "unauthorized" };
 
-function replaySaved(saved: Pick<Attempt, "answer">): SubmitEssayResult {
-  const grade = writtenAnswerSchema.safeParse(saved.answer).data?.grade;
-  return grade ? { grade, status: "writingGraded" } : { status: "notFound" };
+/** The saved answer of this submission: the text sent first and its grade, even when a retry sends later edits. */
+async function replaySaved(saved: Attempt): Promise<SubmitEssayResult> {
+  const draft = await loadEssayDraft(saved);
+  return draft ? { draft, status: "writingGraded" } : { status: "notFound" };
 }
 
 export async function submitEssay({
@@ -121,17 +122,6 @@ async function gradeAdmittedEssay({
 
   const { block, content, item, sessionId, userId } = current;
 
-  const earlier = await prisma.attempt.findMany({
-    orderBy: { answeredAt: "desc" },
-    select: { answer: true },
-    take: 3,
-    where: { itemId: item.id, studySessionId: sessionId, userId },
-  });
-
-  const previousNextSteps = earlier.flatMap(
-    ({ answer }) => writtenAnswerSchema.safeParse(answer).data?.grade.nextStep?.criterionId ?? [],
-  );
-
   const text = input.text;
   const task = await loadPromptTask(item, content.writing.taskKey);
 
@@ -139,7 +129,6 @@ async function gradeAdmittedEssay({
     analytics: { contentScope: "personal", distinctId: userId, goalId: owned.goal?.id },
     content,
     language: item.language,
-    previousNextSteps,
     text,
   });
 
@@ -160,7 +149,5 @@ async function gradeAdmittedEssay({
     return { status: recorded.refusal };
   }
 
-  return recorded.status === "saved"
-    ? replaySaved(recorded.saved)
-    : { grade: writingResultSchema.parse(grade), status: "writingGraded" };
+  return replaySaved(recorded.status === "saved" ? recorded.saved : recorded.recorded.attempt);
 }

@@ -20,7 +20,7 @@
   "catalog_continue_lesson": "27c0319e389d67da8ff4a8bd23fe3019593b4e76faef364d872e7900cbaf9a94",
   "catalog_continue_plan": "ec94a75a966e113278d515af4425918e82ca60f4610c18b06667059a68dd6122",
   "catalog_course_meta": "94a0bd179bf057356664556e7e58117e5359e647e471240d50591fdb5d854660",
-  "catalog_edition_notice": "a2302f4d2a3a3f74b116afbf6ca868a4eaf351a53792dc21f07f15399b24f4cd",
+  "catalog_edition_notice": "f872ce1b018b2e323d357676313af29f0d053fb7a5ee099340e5b5343c9f6b3d",
   "catalog_empty_description": "2bd06bfac312b6fe680db85afbe0837f7b9a4abd64787422b430333353e0fe15",
   "catalog_empty_title": "ea7cc237f7998ddb930d4c5e46c7d58a56c6f7f21d96b4888b3bccff18a1998e",
   "catalog_expand": "a36c3478113b9a0e9a6a5df68fc66e8ae9807e90bc4719ec525e9b9eb9e10b17",
@@ -164,7 +164,7 @@
     <string name="catalog_empty_description">Scrivi nella casella qui sopra cosa vuoi imparare e creeremo un piano.</string>
     <string name="catalog_loading_more">Stiamo caricando altri corsi…</string>
     <string name="catalog_load_more_failed">Qualcosa è andato storto. Riprova.</string>
-    <string name="catalog_edition_notice">Questo corso è disponibile anche nella tua lingua.</string>
+    <string name="catalog_edition_notice">Questo corso è disponibile anche in %1$s.</string>
     <string name="catalog_plan_line">Un piano di lezioni brevi, a partire dal tuo livello</string>
     <plurals name="catalog_at_level">
         <item quantity="one">%1$d lezione, a partire dal tuo livello</item>

@@ -4,7 +4,6 @@ import SwiftUI
 struct StoryFacts {
   var buddy: BuddyLook
   var buddyName: String
-  var goalID: String?
   var testedOut = false
   /// When a lost duel comes back, said under its showdown.
   var rematch: DuelRematch?
@@ -94,11 +93,11 @@ struct StoryBeatScreen: View {
     case .certificate(let certificate):
       StoryCertificateScreen(facts: certificate.certificate)
     case .chapter(let chapter):
-      StoryChapterScreen(chapter: chapter, goalID: facts.goalID)
+      StoryChapterScreen(chapter: chapter)
     case .week(let beat):
       StoryWeekScreen(week: beat.week, ask: ask)
     case .block(let beat):
-      StoryBlockScreen(beat: beat, goalID: facts.goalID, arrives: arrives)
+      StoryBlockScreen(beat: beat, arrives: arrives)
     case .stageWon(let beat):
       PathStageComplete(stage: beat.stage) {
         StoryBuddy(look: facts.buddy, reaction: arrives ? ActReaction(act: .cheer) : nil)
@@ -563,7 +562,6 @@ private struct StoryCertificateScreen: View {
 
 private struct StoryChapterScreen: View {
   let chapter: StoryBeat.Chapter
-  let goalID: String?
 
   var body: some View {
     Stage(
@@ -573,43 +571,10 @@ private struct StoryChapterScreen: View {
     ) {
       ChapterLine(lessons: nil)
     } readouts: {
-      VStack(spacing: 16) {
-        Text(chapter.title)
-          .typeStyle(.reading)
-          .foregroundStyle(.mutedForeground)
-          .multilineTextAlignment(.center)
-
-        if let goalID {
-          StoryChapterMap(goalID: goalID, chapter: chapter)
-        }
-      }
-    }
-  }
-}
-
-/// The finished chapter's map row, where the learner opens what it covered.
-private struct StoryChapterMap: View {
-  @Environment(MindMapsStore.self) private var store
-
-  let goalID: String
-  let chapter: StoryBeat.Chapter
-
-  var body: some View {
-    let map = store.map(goalId: goalID, chapterId: chapter.chapterId)
-
-    if map.value?.status != .unavailable {
-      MindMapRowContent(
-        goalId: goalID, map: map, place: .finish, placeholder: Text(chapter.title),
-        loadsMap: true
-      )
-      .padding(.horizontal, 16)
-      .padding(.vertical, 12)
-      .frame(maxWidth: 480, alignment: .leading)
-      .overlay {
-        RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
-          .strokeBorder(Color.border)
-      }
-      .mindMapSaveVisit()
+      Text(chapter.title)
+        .typeStyle(.reading)
+        .foregroundStyle(.mutedForeground)
+        .multilineTextAlignment(.center)
     }
   }
 }
@@ -691,7 +656,6 @@ private struct StoryWeekScreen: View {
 /// earned.
 private struct StoryBlockScreen: View {
   let beat: StoryBeat.Block
-  let goalID: String?
   let arrives: Bool
 
   var body: some View {
@@ -709,15 +673,7 @@ private struct StoryBlockScreen: View {
       .padding(.horizontal, beat.nextKind == nil ? 0 : -pageMargin)
       .padding(.bottom, 16)
     } readouts: {
-      VStack(spacing: 16) {
-        StoryPathReadouts(lessonsDone: beat.lessonsDone, brainPower: beat.brainPower)
-
-        if let goalID, let chapterID = beat.chapterId {
-          StoryChapterMap(
-            goalID: goalID,
-            chapter: StoryBeat.Chapter(id: beat.id, chapterId: chapterID, title: beat.title ?? ""))
-        }
-      }
+      StoryPathReadouts(lessonsDone: beat.lessonsDone, brainPower: beat.brainPower)
     }
   }
 }

@@ -3,17 +3,23 @@
 import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { PendingMeter } from "../_components/pending-readout";
 import { StepCard } from "../_components/step-card";
 import { Steps, type StepsItem } from "../_components/steps";
 import { TaskAsideSection } from "../_components/task-layout";
-import { ResultStory } from "../session/story/result-story";
+import { type ResultPage, ResultStory } from "../session/story/result-story";
 import { getEarnedBeats } from "../session/story/story-beats";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { useMockScreen } from "./mock-context";
 import { useMockTitle } from "./mock-labels";
-import { MockFinalAction, MockResultActions, MockResultContinue } from "./mock-result-actions";
+import {
+  MockFinalAction,
+  MockResultActions,
+  MockResultContinue,
+  QueuedWayOn,
+  cancelOnMove,
+} from "./mock-result-actions";
 import { MockResultAnswers, hasAnswerCounts } from "./mock-result-answers";
 import { MockResultBreakdown, hasBreakdown } from "./mock-result-breakdown";
 import { MockResultDetails } from "./mock-result-details";
@@ -267,7 +273,8 @@ function MockResultSteps({ result }: { result: MockResult }) {
   const { ask, buddy, hrefs, runner } = useMockScreen();
   const { aside, items } = useResultSteps(result);
   const { view } = runner;
-  const [queued, setQueued] = useState(false);
+  const [queued, setQueued] = useState<number | null>(null);
+  const exit = useRef<HTMLAnchorElement>(null);
 
   // What it earned is known once it settles; until then the report has nothing after it.
   const earned = view.settling
@@ -282,32 +289,45 @@ function MockResultSteps({ result }: { result: MockResult }) {
         week: view.week,
       });
 
+  const wayOn = (page: ResultPage, quiet?: string) => (
+    <MockFinalAction
+      exit={exit}
+      onQueue={setQueued}
+      page={page}
+      queued={queued !== null}
+      quiet={quiet}
+    />
+  );
+
   return (
     <ResultStory
       buddy={buddy}
       earned={earned}
       exitHref={hrefs.exit}
-      goalId={view.goalId}
       wayOn={<MockResultActions />}
       wayOnSecondary={<MockResultContinue />}
     >
       {(page) => (
-        <Steps
-          // The report counts its own steps; what it earned counts itself after Continue.
-          after={0}
-          aside={aside}
-          ask={ask}
-          exitHref={hrefs.exit}
-          finalAction={
-            <MockFinalAction onQueue={() => setQueued(true)} page={page} queued={queued} />
-          }
-          finalSecondAction={page.next || view.settling || queued ? null : <MockResultContinue />}
-          headerEnd={<MockResultDetails result={result} />}
-          items={items}
-          skipFinalAction={page.skip ?? <MockResultActions skip />}
-          startAtEnd={page.startAtEnd}
-          title={title(runner.view)}
-        />
+        <>
+          <QueuedWayOn exit={exit} onDone={() => setQueued(null)} page={page} queued={queued} />
+          <Steps
+            // The report counts its own steps; what it earned counts itself after Continue.
+            after={0}
+            aside={aside}
+            ask={ask}
+            exitHref={hrefs.exit}
+            finalAction={wayOn(page)}
+            finalSecondAction={
+              page.next || view.settling || queued !== null ? null : <MockResultContinue />
+            }
+            headerEnd={<MockResultDetails result={result} />}
+            items={items}
+            kept={cancelOnMove(page.kept, () => setQueued(null))}
+            renderQuietFinal={(label) => wayOn(page, label)}
+            startAtEnd={page.startAtEnd}
+            title={title(runner.view)}
+          />
+        </>
       )}
     </ResultStory>
   );

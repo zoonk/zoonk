@@ -46,11 +46,6 @@ protocol PlanAPIClient: Sendable {
   /// Replaces the choice's whole pick.
   func chooseExamOption(token: String, goalId: String, group: String, subjects: [String])
     async throws -> PlanChangeOutcome
-  /// A setup lesson not written yet is chosen again once its run writes it.
-  func chooseTools(
-    token: String, goalId: String, tools: [String], choice: ToolChoice, system: String?,
-    whileWriting: @escaping @MainActor () -> Void
-  ) async throws -> PlanChangeOutcome
   func basesAdvice(token: String, goalId: String) async throws -> PlanBasesAdvice
   func continueAtNextLevel(token: String, goalId: String) async throws -> Bool
   func skipAlphabet(token: String, goalId: String) async throws -> Bool
@@ -92,13 +87,6 @@ private struct ExamChoiceRequest: Encodable {
   let group: String
   let subjects: [String]
   let timeZone: String
-}
-
-private struct ToolChoiceRequest: Encodable {
-  let choice: String
-  let system: String?
-  let timeZone: String
-  let tools: [String]
 }
 
 struct PlanAPI: PlanAPIClient {
@@ -299,29 +287,6 @@ struct PlanAPI: PlanAPIClient {
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
       default: throw APIError.unavailable
-      }
-    }
-  }
-
-  func chooseTools(
-    token: String, goalId: String, tools: [String], choice: ToolChoice, system: String?,
-    whileWriting: @escaping @MainActor () -> Void
-  ) async throws -> PlanChangeOutcome {
-    let body: Components.Schemas.PlanToolChoiceInput = try PracticeJSON.recode(
-      ToolChoiceRequest(choice: choice.rawValue, system: system, timeZone: timeZone, tools: tools))
-
-    return try await clients.sendOnceWritten(token: token, whileWriting: whileWriting) {
-      try await clients.perform(token: token) { client in
-        switch try await client.createPlanToolChoice(path: .init(goalId: goalId), body: .json(body))
-        {
-        case .ok(let response): return .done(try await heard(try response.body.json))
-        case .accepted(let response):
-          return .writing(generationID: try response.body.json.generationId)
-        case .unprocessableContent: return .done(.invalid)
-        case .unauthorized: throw APIError.unauthorized
-        case .notFound: throw APIError.notFound
-        default: throw APIError.unavailable
-        }
       }
     }
   }

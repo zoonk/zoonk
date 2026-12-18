@@ -151,7 +151,6 @@ export const boundaries = {
   "@zoonk/ai/tasks/research/upload-visibility": { classifyUploadVisibility: vi.fn() },
   "@zoonk/ai/tasks/tutor/goal-tutor": { streamGoalTutorAnswer: vi.fn() },
   "@zoonk/ai/tasks/variants/example-lines": { generateExampleLines: vi.fn() },
-  "@zoonk/ai/tasks/variants/step-variant": { generateStepVariant: vi.fn() },
   "@zoonk/core/analytics/server": { trackServerEvent: vi.fn(), trackSystemEvent: vi.fn() },
   "@zoonk/core/images/upload-image": { uploadImage: vi.fn() },
   ai: { generateSpeech: vi.fn() },

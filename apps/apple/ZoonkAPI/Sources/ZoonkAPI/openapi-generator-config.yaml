@@ -86,7 +86,6 @@ filter:
     - createPlanBasesAdvice
     - createPlanChange
     - createPlanExamChoice
-    - createPlanToolChoice
     - createResearch
     - createSkillOutlineGeneration
     - createSpokenAnswer

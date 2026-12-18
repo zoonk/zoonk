@@ -12,9 +12,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.ShownFailure
-import com.zoonk.android.data.Written
 import com.zoonk.android.data.perform
-import com.zoonk.android.data.performWritten
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.api.ApiJson
@@ -38,7 +36,6 @@ import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanAddition
 import com.zoonk.api.models.PlanCertificates
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanToolChoiceInput
 import com.zoonk.api.models.PlanWatch
 import com.zoonk.api.models.SkillOutline
 import com.zoonk.api.models.SkillOutlineGeneration
@@ -173,13 +170,6 @@ interface PlanApi {
         group: String,
         subjects: List<String>,
     ): PathChangeResult
-
-    /** A setup lesson nobody has needed yet answers with the run writing it; nothing is applied then. */
-    suspend fun chooseTools(
-        session: AuthenticatedSession,
-        goalId: UUID,
-        answer: ToolAnswer,
-    ): Written<PathChangeResult>
 
     /** Plans the goal with every prerequisite in depth, so only when the learner asks. Saves nothing. */
     suspend fun basesAdvice(
@@ -331,22 +321,6 @@ class LivePlanApi(
         subjects: List<String>,
     ) = perform { api.clients(session).plans.createPlanExamChoice(goalId, ExamChoiceInput(group, subjects, deviceTimeZone())) }
         .also { moments.hear(it.onboardingMissions) }
-
-    override suspend fun chooseTools(
-        session: AuthenticatedSession,
-        goalId: UUID,
-        answer: ToolAnswer,
-    ) = performWritten {
-        api.clients(session).plans.createPlanToolChoice(
-            goalId,
-            PlanToolChoiceInput(
-                choice = PlanToolChoiceInput.Choice.valueOf(answer.choice.name),
-                tools = answer.tools,
-                system = answer.system?.let { PlanToolChoiceInput.System.valueOf(it.name) },
-                timeZone = deviceTimeZone(),
-            ),
-        )
-    }.also { (it as? Written.Ready)?.let { chosen -> moments.hear(chosen.value.onboardingMissions) } }
 
     override suspend fun basesAdvice(
         session: AuthenticatedSession,
@@ -563,11 +537,6 @@ class PlanStore(
         group: String,
         subjects: List<String>,
     ): MutationResult<PathChangeResult> = write(goalId) { api.chooseExamOption(it, goalId, group, subjects) }
-
-    suspend fun chooseTools(
-        goalId: UUID,
-        answer: ToolAnswer,
-    ): MutationResult<Written<PathChangeResult>> = write(goalId) { api.chooseTools(it, goalId, answer) }
 
     suspend fun basesAdvice(goalId: UUID): MutationResult<PathBasesAdvice> = cache.request { api.basesAdvice(it, goalId) }
 

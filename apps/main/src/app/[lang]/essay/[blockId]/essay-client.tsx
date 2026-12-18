@@ -13,13 +13,17 @@ import { type WritingActions, WritingScreen } from "@zoonk/learn/writing/writing
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useRef } from "react";
 
-const HREFS = { exit: "/today" };
-
 /**
  * Every answer still being graded is recorded before the block is finished, so the block counts
  * it. An answer sent again while its earlier send is out joins that request.
  */
-export function EssayClient({ essay }: { essay: EssayView }) {
+export function EssayClient({
+  answersHref,
+  essay,
+}: {
+  answersHref: string | null;
+  essay: EssayView;
+}) {
   const tellStory = useTellStory();
   const router = useRouter();
   const grading = useRef<Promise<unknown>>(Promise.resolve());
@@ -27,7 +31,7 @@ export function EssayClient({ essay }: { essay: EssayView }) {
   const ids = { blockId: essay.blockId, sessionId: essay.sessionId };
 
   const actions: WritingActions = {
-    finish: async (onFinished) => {
+    finish: async () => {
       await grading.current;
       const outcome = await finishStudyBlockAction({ ...ids, timeZone: getLocalTimeZone() });
 
@@ -35,7 +39,6 @@ export function EssayClient({ essay }: { essay: EssayView }) {
         return false;
       }
 
-      onFinished();
       return tellStory(outcome.moment);
     },
     saveDraft: (draft, { keepalive }) =>
@@ -72,5 +75,11 @@ export function EssayClient({ essay }: { essay: EssayView }) {
     },
   };
 
-  return <WritingScreen actions={actions} essay={essay} hrefs={HREFS} />;
+  return (
+    <WritingScreen
+      actions={actions}
+      essay={essay}
+      hrefs={{ answers: answersHref, exit: "/today" }}
+    />
+  );
 }

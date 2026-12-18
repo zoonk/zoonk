@@ -2,6 +2,7 @@ import "server-only";
 import { type Goal, type Item, type TransactionClient, prisma } from "@zoonk/db";
 import { type EssayContent, readEssayContent } from "../../essays/_utils/essay-content";
 import { readWritingPrompt, writtenAnswerSchema } from "../../essays/writing-contract";
+import { deliverWritingGrade } from "../../essays/writing-guide";
 import { isNumericWritingRubric } from "../../essays/writing-rubric-policy";
 import { loadUnseenWritingPrompts } from "../../essays/writing-supply";
 import {
@@ -108,7 +109,7 @@ export async function loadMockEssayViews({
       return [
         {
           ...saved.mockPrompt,
-          grade: saved.grade,
+          grade: deliverWritingGrade({ ...saved, previous: null }),
           itemId,
           status: "graded",
           text: saved.text,

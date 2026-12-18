@@ -122,17 +122,6 @@ function getNextKind(facts: PathFacts): StopKind | null {
   }
 }
 
-/** The chapter this block was the last of, whose mind map is whole now. */
-function findFinishedChapter({ facts, place }: { facts: PathFacts; place: BlockPlace }) {
-  const chapterId = place.block.lessons.at(-1)?.chapterId ?? null;
-
-  const left = facts.items.some(
-    (item) => item.kind === "lesson" && item.chapterId === chapterId && item.status === "todo",
-  );
-
-  return left ? null : chapterId;
-}
-
 type Ended = {
   facts: PathFacts;
   goal: Goal;
@@ -154,7 +143,6 @@ async function toBlockBeat({
 
   return {
     brainPower: await sumBrainPower({ goal, items: rows, tx }),
-    chapterId: findFinishedChapter({ facts, place }),
     id: `block:${item.id}`,
     kind: "block",
     lessonsDone: countStudiedLessons(rows),

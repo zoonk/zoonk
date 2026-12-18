@@ -286,5 +286,7 @@ private fun rememberStackEntries(
     )
 }
 
-/** Speaking opened at a task or at its calls is still the one Speaking page. */
-private fun AppRoute.isSamePage(other: AppRoute): Boolean = this == other || (this is AppRoute.Speaking && other is AppRoute.Speaking)
+private fun AppRoute.isSamePage(other: AppRoute): Boolean =
+    this == other ||
+        (this is AppRoute.Speaking && other is AppRoute.Speaking) ||
+        (this is AppRoute.Essay && other is AppRoute.Essay && blockId == other.blockId)

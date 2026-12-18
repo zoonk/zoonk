@@ -18,7 +18,7 @@ enum RowValuePart {
 
 /// Main's `ListRow`: a leading mark, a title over an optional description, and quiet data at its
 /// end, which goes under the words once content stacks, as main's and Android's rows wrap it. It's
-/// a row's content, so a `NavigationLink` or a `Button` around it keeps the row's chevron and press.
+/// a row's content, so a `RowLink` or a `Button` around it keeps the row's chevron and press.
 struct ListRow<Leading: View, Trailing: View>: View {
   let title: Text
   let titleWords: String?

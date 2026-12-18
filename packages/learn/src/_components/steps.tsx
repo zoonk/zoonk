@@ -1,18 +1,18 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted } from "next-intl";
-import { createContext, use, useEffect, useRef, useState } from "react";
-import { getStepMoves } from "../_utils/step-moves";
-import { TaskFrame, type TaskFrameAside, TaskMainButton } from "../shell/task-frame";
-import { QuestionBack } from "./question-actions";
+import { useEffect, useRef, useState } from "react";
+import { useScreenAtTop } from "../_utils/use-screen-at-top";
+import { TaskFrame, type TaskFrameAside } from "../shell/task-frame";
 import { STEP_TITLE_SLOT } from "./step-card";
 import { StepDots } from "./step-dots";
+import { StepsBar } from "./steps-bar";
+import { StepsGoToContext, StepsShownContext } from "./steps-context";
 import { useTaskAsideShown } from "./task-header";
-import { TASK_TITLE_CLASS, TaskActions } from "./task-layout";
+import { TASK_TITLE_CLASS } from "./task-layout";
+import { type KeptStepsPlace, useStepsPlace } from "./use-steps-place";
 
 export type StepsItem = {
   action?: React.ReactNode;
@@ -22,53 +22,57 @@ export type StepsItem = {
   beside?: boolean;
   content: React.ReactNode;
   id: string;
+  /**
+   * Steps of its own, which its main action opens in its place with their own dots; the way on
+   * stays beside that action, quiet, and the last of them goes on as this step's Continue would.
+   */
+  inner?: { label: string; steps: StepsItem[] };
+  menu?: React.ReactNode;
   /** What the way on is called when it isn't the last step: the next step's name, if it has one. */
   nextLabel?: string;
   skippable?: boolean;
   option?: React.ReactNode;
 };
 
-const StepsShownContext = createContext(1);
-
-/** How many screens the steps around this are, at this width. */
-export function useStepsShown(): number {
-  return use(StepsShownContext);
+function findStepTitle(container: HTMLElement | null) {
+  return container?.querySelector<HTMLElement>(`[data-slot="${STEP_TITLE_SLOT}"]`) ?? null;
 }
 
 export function focusStepTitle(container: HTMLElement | null) {
-  container
-    ?.querySelector<HTMLElement>(`[data-slot="${STEP_TITLE_SLOT}"]`)
-    ?.focus({ preventScroll: true });
+  findStepTitle(container)?.focus({ preventScroll: true });
 }
 
-/** The last step's own actions replace the shared ones only on the arrangement where it's last. */
-function getFinalActions({
-  finalAction,
-  finalSecondAction,
-  isLastHere,
-  item,
-  skipFinalAction,
-}: {
-  finalAction: React.ReactNode;
-  finalSecondAction: React.ReactNode;
-  isLastHere: boolean;
-  item: StepsItem;
-  skipFinalAction: React.ReactNode;
-}) {
-  if (item.skippable && skipFinalAction) {
-    return { main: skipFinalAction, second: null };
+/**
+ * Focuses a step's title, or the one a step still loading draws once it's there, unless the learner
+ * has moved focus by then. Returns what stops the wait.
+ */
+function focusStepTitleWhenDrawn(container: HTMLElement | null) {
+  if (!container || findStepTitle(container)) {
+    focusStepTitle(container);
+    return;
   }
 
-  return isLastHere && item.finalAction
-    ? { main: item.finalAction, second: item.finalSecondAction }
-    : { main: finalAction, second: finalSecondAction };
+  const focused = document.activeElement;
+
+  const observer = new MutationObserver(() => {
+    const title = findStepTitle(container);
+
+    if (!title) {
+      return;
+    }
+
+    observer.disconnect();
+
+    if (document.activeElement === focused || document.activeElement === document.body) {
+      title.focus({ preventScroll: true });
+    }
+  });
+
+  observer.observe(container, { childList: true, subtree: true });
+  return () => observer.disconnect();
 }
 
-function WideOnly({ children, when }: { children: React.ReactNode; when: boolean }) {
-  return when ? <div className="without-aside:hidden contents">{children}</div> : children;
-}
-
-type StepMoves = ReturnType<typeof getStepMoves>;
+type StepPosition = { position: number; total: number };
 
 /**
  * The server can't know the width, so each arrangement's dots are drawn and CSS shows one
@@ -82,10 +86,10 @@ function StepsTitle({
   wide,
 }: {
   after: number;
-  phone: StepMoves;
+  phone: StepPosition;
   split: boolean;
   title: string | undefined;
-  wide: StepMoves;
+  wide: StepPosition;
 }) {
   const phoneTotal = phone.total + after;
   const wideTotal = wide.total + after;
@@ -124,8 +128,10 @@ export function Steps({
   finalSecondAction,
   headerEnd,
   hideBack = false,
-  skipFinalAction,
   items,
+  kept,
+  note,
+  renderQuietFinal,
   startAtEnd = false,
   title,
 }: {
@@ -139,134 +145,112 @@ export function Steps({
   finalSecondAction?: React.ReactNode;
   headerEnd?: React.ReactNode;
   hideBack?: boolean;
-  skipFinalAction?: React.ReactNode;
   items: StepsItem[];
+  /** Where the steps were left, kept by a flow that draws them again when it comes back to them. */
+  kept?: KeptStepsPlace;
+  /** What the bar says over its buttons on every step, such as a save that didn't go through. */
+  note?: React.ReactNode;
+  /**
+   * The last step's way on, drawn quiet and named `label`: "Skip" past a step still waiting, or
+   * "Continue" beside a step's own main action.
+   */
+  renderQuietFinal?: (label: string) => React.ReactNode;
   /** Opens on the last step with nothing left to play, for a flow that came back to it. */
   startAtEnd?: boolean;
   /** What the steps are about, named in the header over their dots. */
   title?: string;
 }) {
-  const t = useExtracted();
   const asideShown = useTaskAsideShown();
-  const [index, setIndex] = useState(startAtEnd ? items.length - 1 : 0);
+  const place = useStepsPlace({ asideShown, items, kept, startAtEnd });
+  const { inner, item, phone, shown, shownKey, wide } = place;
 
   const [stepsLeft, setStepsLeft] = useState<string[]>(() =>
     startAtEnd ? items.map((step) => step.id) : [],
   );
 
   const stepRef = useRef<HTMLDivElement>(null);
-  const focusedIndex = useRef(0);
-  const reached = Math.min(index, items.length - 1);
+  const focusedKey = useRef(items[0]?.id ?? "");
 
-  const current =
-    asideShown && items[reached]?.beside
-      ? Math.max(
-          items.findLastIndex((step, position) => position < reached && !step.beside),
-          0,
-        )
-      : reached;
-
-  const item = items[current];
-  const phone = getStepMoves({ current, steps: items, wide: false });
-  const wide = getStepMoves({ current, steps: items, wide: true });
-  // The server can't know the width, so each arrangement's last-step actions are drawn and CSS
-  // shows one (`with-aside:hidden`, `without-aside:hidden`).
-  const split = items.some((step) => step.beside);
-  const isLastHere = phone.next === -1;
-  const isLastWide = wide.next === -1;
-
-  // The width is known by the time a key or a tap moves a step.
-  const move = (to: "back" | "next") => {
-    const target = (asideShown ? wide : phone)[to];
-
-    if (target === -1) {
-      return false;
+  /** Whatever a move leaves has played its celebration. */
+  const leaving = (move: () => unknown) => () => {
+    if (!stepsLeft.includes(shownKey)) {
+      setStepsLeft([...stepsLeft, shownKey]);
     }
 
-    if (item && !stepsLeft.includes(item.id)) {
-      setStepsLeft([...stepsLeft, item.id]);
-    }
-
-    setIndex(target);
+    move();
   };
 
-  const back = () => move("back");
+  const back = leaving(place.back);
+  const lastHere = asideShown ? place.isLastWide : place.isLastHere;
 
   useShortcut("previous", back);
 
+  // Only to another screen: what ends the steps, sends or skips stays a press.
+  useShortcut("next", leaving(place.opens ? place.open : place.next), {
+    enabled: (place.opens || !lastHere) && !shown?.skippable,
+  });
+
+  useScreenAtTop(shownKey);
+
   useEffect(() => {
-    if (focusedIndex.current === current) {
+    if (focusedKey.current === shownKey) {
       return;
     }
 
-    focusedIndex.current = current;
-    focusStepTitle(stepRef.current);
-  }, [current]);
+    focusedKey.current = shownKey;
+    return focusStepTitleWhenDrawn(stepRef.current);
+  }, [shownKey]);
 
-  if (!item) {
+  if (!item || !shown) {
     return null;
   }
 
-  const nextClassName = cn(isLastWide && "with-aside:hidden");
-
-  const final = getFinalActions({
-    finalAction,
-    finalSecondAction,
-    isLastHere,
-    item,
-    skipFinalAction,
-  });
-
   return (
-    <TaskFrame
-      aside={aside}
-      exitHref={exitHref}
-      footer={
-        <StepsShownContext value={(asideShown ? wide : phone).total}>
-          <TaskActions
-            ask={ask}
-            back={
-              !hideBack && (
-                <QuestionBack disabled={phone.back === -1} label={t("Back")} onClick={back} />
-              )
-            }
-            secondary={isLastWide && isLastHere && final.second}
-          >
-            {isLastWide && !isLastHere && <WideOnly when>{final.second}</WideOnly>}
-            {item.action}
-            {!isLastHere &&
-              (item.skippable ? (
-                <Button
-                  className={nextClassName}
-                  size="xl"
-                  variant="outline"
-                  onClick={() => move("next")}
-                >
-                  {t("Skip")}
-                </Button>
-              ) : (
-                <TaskMainButton className={nextClassName} onClick={() => move("next")}>
-                  {item.nextLabel ?? t("Continue")}
-                </TaskMainButton>
-              ))}
-            {isLastWide && <WideOnly when={!isLastHere}>{final.main}</WideOnly>}
-          </TaskActions>
-          {item.option}
-        </StepsShownContext>
-      }
-      headerEnd={headerEnd}
-      headerTitle={
-        <StepsTitle after={after} phone={phone} split={split} title={title} wide={wide} />
-      }
-    >
-      <div
-        className="flex flex-1 flex-col gap-4"
-        data-slot="steps-step"
-        key={item.id}
-        ref={stepRef}
+    <StepsGoToContext value={(id) => leaving(() => place.goTo(id))()}>
+      <TaskFrame
+        aside={aside}
+        exitHref={exitHref}
+        footer={
+          <StepsShownContext value={(asideShown ? wide : phone).total}>
+            <StepsBar
+              ask={ask}
+              back={{
+                disabled: phone.back === -1 && inner === null,
+                hidden: hideBack,
+                onClick: back,
+              }}
+              finalAction={finalAction}
+              finalSecondAction={finalSecondAction}
+              isLastHere={place.isLastHere}
+              isLastWide={place.isLastWide}
+              next={leaving(place.next)}
+              onOpen={place.opens ? leaving(place.open) : null}
+              renderQuietFinal={renderQuietFinal}
+              shown={shown}
+            />
+            {shown.option}
+          </StepsShownContext>
+        }
+        footerNote={note}
+        headerEnd={
+          <>
+            {headerEnd}
+            {shown.menu ?? item.menu}
+          </>
+        }
+        headerTitle={
+          <StepsTitle {...place.dots} after={inner === null ? after : 0} title={title} />
+        }
       >
-        <CelebrationScope play={!stepsLeft.includes(item.id)}>{item.content}</CelebrationScope>
-      </div>
-    </TaskFrame>
+        <div
+          className="flex flex-1 flex-col gap-4"
+          data-slot="steps-step"
+          key={shownKey}
+          ref={stepRef}
+        >
+          <CelebrationScope play={!stepsLeft.includes(shownKey)}>{shown.content}</CelebrationScope>
+        </div>
+      </TaskFrame>
+    </StepsGoToContext>
   );
 }

@@ -164,7 +164,6 @@ describe("a block's closing practice", () => {
 
     expect(finished).toMatchObject({
       brainPower: expect.any(Number),
-      chapterId: null,
       kind: "block",
       lessonsDone: 2,
       nextKind: "lesson",

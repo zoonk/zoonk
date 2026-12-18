@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,8 +39,10 @@ import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.buttonIconSize
 import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.audio.speechActionLabel
+import com.zoonk.android.feature.result.ResultStep
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.ui.components.BrainPowerCount
+import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.WholeWordsText
@@ -82,17 +83,17 @@ internal fun ConversationResult(
     val toImprove = stringResource(R.string.conversation_to_improve)
     val steps =
         buildList {
-            add(ResultStep(null, centered = true) { StarsStep(conversation, result, onSubscribe) })
+            add(ResultStep("stars", centered = true) { StarsStep(conversation, result, onSubscribe) })
             if (met.isNotEmpty() || feedback?.wentWell.orEmpty().isNotEmpty()) {
-                add(ResultStep(wentWell) { WentWellStep(feedback, language, met.map { it.label }) })
+                add(ResultStep("went-well", title = wentWell) { WentWellStep(feedback, language, met.map { it.label }) })
             }
             if (missed.isNotEmpty() || feedback?.improve != null || feedback?.pronunciation.orEmpty().isNotEmpty()) {
-                add(ResultStep(toImprove) { ImproveStep(feedback, language, missed.map { it.label }, speech) })
+                add(ResultStep("improve", title = toImprove) { ImproveStep(feedback, language, missed.map { it.label }, speech) })
             }
-            if (result.brainPower > 0) add(ResultStep(null, centered = true) { EarnedStep(result.brainPower) })
+            if (result.brainPower > 0) add(ResultStep("earned", centered = true) { EarnedStep(result.brainPower) })
         }
 
-    ResultSteps(
+    CallResultSteps(
         steps,
         page,
         onClose,
@@ -307,7 +308,7 @@ private fun ImproveStep(
     StepTitle(stringResource(R.string.conversation_to_improve))
     feedback?.improve?.let { improve ->
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            androidx.compose.material3.OutlinedCard(Modifier.fillMaxWidth()) {
+            OutlinedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Text(stringResource(R.string.conversation_you_said_label), style = MaterialTheme.typography.labelMedium)
                     Text(inLanguage(improve.said, language), color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -162,16 +162,6 @@
     <string name="goalcontent_written_levels">Your answers are graded by level. A points estimate isn’t available for this test yet.</string>
     <string name="goalcontent_written_minimum_share">Minimum to pass: %1$s of the points</string>
     <string name="goalcontent_written_progress">Your progress</string>
-    <string name="goalcontent_written_last_answer">Latest answer</string>
     <string name="goalcontent_written_presentation">Presentation and structure</string>
     <string name="goalcontent_written_answers">Your answers</string>
-    <plurals name="goalcontent_written_lines">
-        <item quantity="one">%d line</item>
-        <item quantity="other">%d lines</item>
-    </plurals>
-    <!-- How many times the learner wrote a written answer, its first draft and rewrites. -->
-    <plurals name="goalcontent_written_versions">
-        <item quantity="one">%d version</item>
-        <item quantity="other">%d versions</item>
-    </plurals>
 </resources>

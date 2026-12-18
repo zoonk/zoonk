@@ -200,6 +200,17 @@ const TRANSPORT_CANADA_DOCUMENTS = [
   },
 ];
 
+const EGE_PHYSICS_DOCUMENTS = [
+  {
+    title: "Документы, определяющие структуру и содержание КИМ ЕГЭ 2027 года по физике",
+    url: "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip",
+  },
+  {
+    title: "Демоверсии, спецификации, кодификаторы ЕГЭ 2027 года",
+    url: "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+  },
+];
+
 export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
   {
     expected: {
@@ -324,18 +335,29 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
     },
     id: "ege-physics-paper-2027",
     language: "ru",
-    userInput: {
-      documents: [
-        {
-          title: "Документы, определяющие структуру и содержание КИМ ЕГЭ 2027 года по физике",
-          url: "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip",
-        },
-        {
-          title: "Демоверсии, спецификации, кодификаторы ЕГЭ 2027 года",
-          url: "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
-        },
+    userInput: { documents: EGE_PHYSICS_DOCUMENTS, exam: "ЕГЭ, Физика" },
+  },
+  {
+    expected: {
+      facts: [
+        { exact: true, kind: "subject", name: "Механика" },
+        { exact: true, kind: "subject", name: "Молекулярная физика и термодинамика" },
+        { exact: true, kind: "subject", name: "Электродинамика" },
+        { exact: true, kind: "subject", name: "Квантовая физика" },
       ],
+    },
+    id: "ege-physics-paper-2027-named-before",
+    language: "ru",
+    userInput: {
+      documents: EGE_PHYSICS_DOCUMENTS,
       exam: "ЕГЭ, Физика",
+      /** The documents name the section both ways; a reading alone writes the shorter name. */
+      namedSubjects: [
+        "Механика",
+        "Молекулярная физика и термодинамика",
+        "Электродинамика",
+        "Квантовая физика",
+      ],
     },
   },
   {

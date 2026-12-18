@@ -16,7 +16,7 @@ const CLASS_CONSTANT =
   /export const (?<name>[A-Z][A-Z0-9_]*_CLASS)\s*=\s*(?<quote>["'`])(?<value>[^"'`$]+)\k<quote>/gu;
 
 /**
- * Theme names declared in the shared styles (`--container-column`, `--radius-option`), which make
+ * Theme names declared in the shared styles (`--container-column`, `--radius-meter`), which make
  * a class list specific to one piece rather than a layout idiom any piece might use.
  */
 const THEME_NAME = /--(?:container|radius|text|font|shadow|spacing)-(?<name>[\w-]+):/gu;

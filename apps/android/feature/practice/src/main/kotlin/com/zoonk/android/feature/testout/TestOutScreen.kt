@@ -479,7 +479,6 @@ internal fun TestOutResult(
         openingSound = SoundCue.Done,
         onClose = onClose,
         navigate = navigate,
-        goalId = outcome.finishedChapter?.goalId,
         onDone = onClose,
         opening = { page ->
             RunFinished(

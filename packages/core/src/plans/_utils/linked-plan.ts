@@ -1,6 +1,5 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
-import { SETUP_SKILL_KEY_PREFIX } from "@zoonk/utils/identity-key";
 import { toLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { type PlanGraph } from "../path/plan-state";
 import { type PathLinkOutline } from "../plan-link-contract";
@@ -69,11 +68,7 @@ export async function keepPublicGraph(graph: PlanGraph): Promise<PlanGraph> {
 
   const publicSkills = await prisma.skill.findMany({
     select: { id: true },
-    where: {
-      NOT: { identityKey: { startsWith: SETUP_SKILL_KEY_PREFIX } },
-      id: { in: candidates.map((skill) => skill.skillId) },
-      visibility: "public",
-    },
+    where: { id: { in: candidates.map((skill) => skill.skillId) }, visibility: "public" },
   });
 
   const publicIds = new Set(publicSkills.map((skill) => skill.id));

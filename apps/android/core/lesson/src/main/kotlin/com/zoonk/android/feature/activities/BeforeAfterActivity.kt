@@ -127,7 +127,7 @@ private fun ShowAfterButton(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.dashedBorder(2.dp, MaterialTheme.zoonk.vizAccent.copy(alpha = DASHED), shape),
@@ -164,7 +164,7 @@ private fun StateCard(
 
     Surface(
         modifier = modifier.fillMaxWidth().semantics { contentDescription = state.label },
-        shape = RoundedCornerShape(ZoonkRadius.option),
+        shape = RoundedCornerShape(ZoonkRadius.xl),
         color = if (isAfter) MaterialTheme.zoonk.vizAccentSoft else MaterialTheme.colorScheme.surface,
         border = if (isAfter) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {

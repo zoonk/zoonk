@@ -323,7 +323,6 @@ private fun Conversation(
             live = completed != null,
             onClose = exits::close,
             navigate = exits::open,
-            goalId = conversation.goalId,
             lastActions = { main ->
                 if (examTask == null && conversation.exam == null) {
                     resultActions.tryAgain?.let { retry ->

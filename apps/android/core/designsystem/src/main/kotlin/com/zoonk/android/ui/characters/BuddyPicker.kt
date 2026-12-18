@@ -14,10 +14,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -36,6 +34,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.ringInView
@@ -107,7 +106,7 @@ private fun BuddyOption(
     OutlinedCard(
         modifier = modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
         border = tone.border,
-        colors = CardDefaults.outlinedCardColors(containerColor = tone.container),
+        containerColor = tone.container,
     ) {
         Box(Modifier.fillMaxWidth()) {
             RadioButton(selected = selected, onClick = null, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp))

@@ -11,7 +11,7 @@ import { readBreadth, readGoalPurpose } from "../../goals/goal-breadth";
 import { loadGoalLevelDetails } from "../../language/levels/current-language-level";
 import { getKnownSubjects, getOwnLevel } from "../../learner/placement/placement-contract";
 import { isOwnMaterialTest } from "../../learner/placement/placement-material";
-import { usesTools } from "../../plans/_utils/plan-tools";
+import { usesTools } from "../../plans/_utils/goal-uses-tools";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { type OnboardingQuestion } from "../../view-models/onboarding/onboarding-contract";

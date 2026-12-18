@@ -146,8 +146,8 @@ function nativeChecks(paths: string[]): PlannedCheck[] {
           check("android:check", "pnpm android:check", changed("Android")),
           check(
             "android:build",
-            "make -C apps/android lint build",
-            "pull requests run Android's release lint, but its release build runs on GitHub only after merge, or on demand with `gh workflow run android.yml --ref <branch>`",
+            "make -C apps/android build",
+            "pull requests already run Android's release lint, while the Release build (R8) runs on GitHub only after merge or via `gh workflow run android.yml --ref <branch>`",
             { stage: "ready" },
           ),
         ]

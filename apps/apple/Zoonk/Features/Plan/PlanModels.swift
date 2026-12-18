@@ -154,17 +154,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     let skippedActivities: [String]
   }
 
-  struct Tool: Decodable, Equatable, Identifiable, Sendable {
-    /// `have`, `setup` or `none`; nil until the learner answers.
-    let choice: String?
-    let essential: Bool
-    let later: Bool
-    let name: String
-    let system: String?
-
-    var id: String { name }
-  }
-
   struct WrittenPractice: Decodable, Equatable, Sendable {
     struct LessonsBetween: Decodable, Equatable, Sendable {
       let weekly: Int
@@ -191,14 +180,12 @@ struct GoalPlan: Decodable, Equatable, Sendable {
         let criteria: Criteria?
         let date: String
         let decimals: Int?
-        /// The server's count of the lines sent; nil on answers from before it was counted.
-        let estimatedLines: Int?
         let latestRewrite: Rewrite?
-        let lines: Int?
+        /// The question's most points; set with `range`.
+        let max: Double?
         let range: WritingRange?
         let taskKey: String
         let title: String
-        let versions: Int
 
         var id: String { attemptId }
       }
@@ -398,7 +385,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   let stages: [PlanStage]
   let state: State?
   let steering: Steering
-  let tools: [Tool]
   let writtenPractice: WrittenPractice?
 
   var libraryCourse: Course? {

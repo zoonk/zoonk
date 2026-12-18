@@ -8,14 +8,19 @@ import {
   xcodebuildLocalArguments,
 } from "./xcodebuild-args.mts";
 
-describe("local xcodebuild arguments", () => {
-  it("divides cores across queue slots and honors explicit overrides", () => {
-    expect(computeXcodeJobs({ cpus: 16, override: undefined, slots: 3 })).toBe(5);
-    expect(computeXcodeJobs({ cpus: 16, override: undefined, slots: 1 })).toBe(8);
-    expect(computeXcodeJobs({ cpus: 4, override: undefined, slots: 8 })).toBe(1);
-    expect(computeXcodeJobs({ cpus: 16, override: "6", slots: 3 })).toBe(6);
+const jobs = (options: Parameters<typeof computeXcodeJobs>[0]) => computeXcodeJobs(options);
 
-    expect(() => computeXcodeJobs({ cpus: 16, override: "0", slots: 3 })).toThrow(
+describe("local xcodebuild arguments", () => {
+  it("divides cores across queue slots and honors explicit and queue overrides", () => {
+    expect(jobs({ cpus: 16, override: undefined, queueCores: undefined, slots: 3 })).toBe(5);
+    expect(jobs({ cpus: 16, override: undefined, queueCores: undefined, slots: 2 })).toBe(6);
+    expect(jobs({ cpus: 16, override: undefined, queueCores: undefined, slots: 1 })).toBe(6);
+    expect(jobs({ cpus: 4, override: undefined, queueCores: undefined, slots: 8 })).toBe(1);
+    expect(jobs({ cpus: 16, override: undefined, queueCores: "4", slots: 2 })).toBe(4);
+    expect(jobs({ cpus: 16, override: undefined, queueCores: "12", slots: 1 })).toBe(6);
+    expect(jobs({ cpus: 16, override: "7", queueCores: "4", slots: 3 })).toBe(7);
+
+    expect(() => jobs({ cpus: 16, override: "0", slots: 3 })).toThrow(
       "ZOONK_XCODE_JOBS must be a positive integer.",
     );
   });

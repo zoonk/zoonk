@@ -3072,6 +3072,12 @@ msgctxt "4NMpnC"
 msgid "Start the lesson"
 msgstr "レッスンを始める"
 
+#. On a course's outline, marks the chapter or level the learner's plan is at
+#: src/components/catalog-site/outline-here.tsx
+msgctxt "mElWfu"
+msgid "You are here"
+msgstr "現在地"
+
 #. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
 msgctxt "marketing.WezLu4"
@@ -7111,9 +7117,9 @@ msgid "How to fix it, with an example"
 msgstr "例を使った直し方"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.JKlHTh"
-msgid "One criterion’s comment: say where the essay is going, with the learner’s sentence and an example."
-msgstr "評価基準ごとのコメント：書き手の文と例を使って、小論文の展開を伝える"
+msgctxt "marketing.FUKIDg"
+msgid "Two criteria with their levels, Structure (Good) and Language (Good), each with a comment, the learner’s sentence and an example."
+msgstr "評価とコメント、学習者の文、例が付いた2つの評価項目：「構成（良好）」と「言語（良好）」"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.u4ti40"
@@ -7132,9 +7138,9 @@ msgid "The criteria depend on the exam. In this example, see how to back up an a
 msgstr "評価項目は試験によって異なります。この例では、根拠を示して主張を裏付ける方法を確認できます。"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.JA3xcD"
-msgid "The comment on arguments and evidence: back up the answer to the objection, with the learner’s sentence."
-msgstr "主張と根拠へのコメント：反論への答えを補強するための、書き手の文"
+msgctxt "marketing.XKVxO6"
+msgid "The Arguments and evidence criterion, rated Partial: a comment, the learner’s sentence and an example of how to back it up."
+msgstr "評価が「一部」の「主張と根拠」の項目：コメント、学習者の文、根拠を補う例"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.HytGnz"

@@ -18,6 +18,8 @@ export const LEVEL_CELLS: Record<WritingLevel, number> = {
 
 export const LEVEL_CELL_COUNT = 4;
 
+export const WRITING_LEVELS = ["complete", "strong", "partial", "missing"] as const;
+
 export function useLevelName() {
   const t = useExtracted();
 
@@ -38,6 +40,29 @@ export function useLevelName() {
         return level satisfies never;
     }
   };
+}
+
+const LABEL_END = /\s*[,:，、：]\s*/u;
+
+/** The grader sometimes opens its example with our own label, which would then read twice. */
+function dropLabel(example: string, label: string): string {
+  const [name = ""] = label.split(LABEL_END);
+  const [lead = "", ...rest] = example.trim().split(LABEL_END);
+  const same = lead.localeCompare(name, undefined, { sensitivity: "accent" }) === 0;
+
+  return same && rest.join("") ? example.trim().slice(lead.length).replace(LABEL_END, "") : example;
+}
+
+/** "For example", over a rewrite the grader suggests, and the suggestion without its own such lead. */
+export function useExample() {
+  const t = useExtracted();
+
+  const label = t({
+    description: "Over a sentence the grader suggests for a written answer.",
+    message: "For example",
+  });
+
+  return { label, text: (example: string): string => dropLabel(example, label) };
 }
 
 export function useFormatPointsRange() {
