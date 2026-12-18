@@ -527,7 +527,7 @@ private fun RunRow(
                             if (item.shares) {
                                 Constraints.fixed(widths[index], height)
                             } else {
-                                Constraints(maxWidth = widths[index])
+                                Constraints(maxWidth = widths[index], minHeight = height)
                             },
                         )
                     }
