@@ -20,6 +20,7 @@ import { getDroppedCall } from "./dropped-call";
 import { DroppedCallScreen } from "./dropped-call-screen";
 import { type CallSoFar, newCallSoFar } from "./live-call-so-far";
 import { SpeakingMockResult } from "./speaking-mock-result";
+import { useCallLeave } from "./use-call-leave";
 import { type CallAudio, type TappedCallAudio } from "./use-call-microphone";
 import { useFirstStart } from "./use-connect-call";
 import { type LiveCallActions, useLiveCall } from "./use-live-call";
@@ -91,17 +92,17 @@ function LiveCallRun({
     });
   };
 
-  const hangUp = () => {
+  const backToIntro = () => restart("intro");
+
+  const end = () => {
     restarts.current += 1;
-    call.hangUp();
+    call.end(backToIntro);
   };
 
-  useEffect(
-    () => () => {
-      restarts.current += 1;
-    },
-    [],
-  );
+  useCallLeave((background) => {
+    restarts.current += 1;
+    call.leave(background, backToIntro);
+  });
 
   const save = useCallback(async () => {
     setSaving("saving");
@@ -134,22 +135,6 @@ function LiveCallRun({
 
   useFirstStart(startWith, start);
 
-  // A reconnect's End ends the call, on what was said; a first call's goes back to its start.
-  const end =
-    call.phase === "connecting"
-      ? () => {
-          if (call.continuing) {
-            call.cancelStart();
-            hangUp();
-            return;
-          }
-
-          call.cancelStart();
-          call.cancel();
-          restart("intro");
-        }
-      : hangUp;
-
   const onStart = (audio: CallAudio | null) =>
     void start({ audio, takeover: startWith === "takeover" });
 
@@ -170,7 +155,7 @@ function LiveCallRun({
         limit={call.limit}
         microphoneProblem={call.microphoneProblem}
         name={conversation.character.name}
-        onEnd={hangUp}
+        onEnd={end}
         onRetry={onRetry}
         onStart={onStart}
         onTakeover={onTakeover}

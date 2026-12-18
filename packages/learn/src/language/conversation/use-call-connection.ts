@@ -58,28 +58,18 @@ export function useCallConnection(actions: CallConnectionActions) {
     actionsRef.current = actions;
   }, [actions]);
 
-  const end = useCallback((background = false): Promise<boolean> => {
+  const end = useCallback((): Promise<boolean> => {
     const id = connectionId.current;
 
     if (!id || confirmed.current) {
       return Promise.resolve(true);
     }
 
-    // A hidden page can freeze before a Server Action runs. The save joins this same hangup.
-    const url = sessionUrl.current;
-
-    const close = () =>
-      background && url
-        ? fetch(url, { keepalive: true, method: "DELETE" }).then((response) => ({
-            endedAtDeadline: false,
-            status: response.ok ? "closed" : "failed",
-          }))
-        : actionsRef.current.end(id);
-
-    ending.current ??= close()
+    ending.current ??= actionsRef.current
+      .end(id)
       .then(
         (result) => {
-          confirmed.current = result.status === "closed";
+          confirmed.current ||= result.status === "closed";
           endedAtDeadline.current = result.status === "closed" && result.endedAtDeadline;
           return confirmed.current;
         },
@@ -91,6 +81,29 @@ export function useCallConnection(actions: CallConnectionActions) {
 
     return ending.current;
   }, []);
+
+  // A tab can close with End still queued behind a Server Action. Send the keepalive once even then.
+  const endOnHide = () => {
+    const url = sessionUrl.current;
+
+    if (!url || confirmed.current) {
+      return;
+    }
+
+    sessionUrl.current = null;
+
+    const sent = fetch(url, { keepalive: true, method: "DELETE" }).then(
+      (response) => {
+        confirmed.current ||= response.ok;
+        return confirmed.current;
+      },
+      () => false,
+    );
+
+    ending.current ??= sent.finally(() => {
+      ending.current = null;
+    });
+  };
 
   const reserving = useRef<Promise<unknown>>(Promise.resolve());
 
@@ -152,5 +165,5 @@ export function useCallConnection(actions: CallConnectionActions) {
 
   const endedByServer = useCallback(async () => (await end()) && endedAtDeadline.current, [end]);
 
-  return { end, endedByServer, getConnectionId, reconnecting, reserve, settle };
+  return { end, endOnHide, endedByServer, getConnectionId, reconnecting, reserve, settle };
 }

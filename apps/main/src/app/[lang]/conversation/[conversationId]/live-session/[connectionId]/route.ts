@@ -13,7 +13,6 @@ const HTTP_UNAVAILABLE = 503;
 type LiveSessionContext =
   RouteContext<"/[lang]/conversation/[conversationId]/live-session/[connectionId]">;
 
-/** DELETE comes as a keepalive request from `pagehide`, which can't wait for a Server Action. */
 export async function POST(request: Request, context: LiveSessionContext) {
   if (!isSameOriginRequest(request.headers)) {
     return new Response(null, { status: 403 });

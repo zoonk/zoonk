@@ -30,8 +30,7 @@ enum class CallSave { Saving, Closing, Failed, Ended, TakenOver }
 
 /**
  * One call attempt at a time (main's `LiveCallRun`): starting again leaves the last one, which the
- * server hangs up, and continues what it said. Leaving the screen does the same, so a call never
- * outlives its screen.
+ * server hangs up, and continues what it said. Leaving the app ends the call on what was said.
  */
 class ConversationViewModel(
     private val conversationId: UUID,

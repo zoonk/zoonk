@@ -5,7 +5,6 @@ import { type LiveCallSession } from "./live-call-session";
 import { loadLiveCallSession } from "./load-live-call-session";
 import { type ConversationConnection } from "./use-call-connection";
 import { type LiveCallPhase } from "./use-call-controls";
-import { useCallLeave } from "./use-call-leave";
 import { type CallAudio, openCallAudio } from "./use-call-microphone";
 import { type CallEndReason, type CallReport } from "./use-call-report";
 
@@ -163,6 +162,7 @@ export function useCallLifecycle({
   phase,
   phaseRef,
   release,
+  report,
 }: {
   cancelStart: () => void;
   continuing: boolean;
@@ -172,31 +172,44 @@ export function useCallLifecycle({
   phase: LiveCallPhase;
   phaseRef: RefObject<LiveCallPhase>;
   release: () => Promise<boolean>;
+  report: CallReport;
 }) {
-  const hangUp = () => endFromOutside("learnerEnded");
   useCallWakeLock(phase === "live");
 
-  useCallLeave((background) => {
+  const end = (backToIntro: () => void) => {
     cancelStart();
+
+    if (phaseRef.current === "connecting" && !continuing) {
+      report.send("learnerEnded");
+      backToIntro();
+      return;
+    }
+
+    endFromOutside("learnerEnded");
+  };
+
+  const leave = (background: boolean, backToIntro: () => void) => {
     const current = phaseRef.current;
 
     if (background) {
       endOnHide();
 
-      if (current === "live" || (current === "connecting" && continuing)) {
-        hangUp();
+      if (current === "live" || current === "connecting") {
+        end(backToIntro);
         return;
       }
     }
+
+    cancelStart();
 
     if (current === "connecting" || current === "live") {
       fail(current === "live" ? "dropped" : "connect");
     } else {
       void release();
     }
-  });
+  };
 
-  return hangUp;
+  return { end, leave };
 }
 
 export function useCallSession() {

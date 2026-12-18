@@ -364,7 +364,7 @@ private struct LiveCallRun: View {
     .onDisappear {
       connecting?.cancel()
       restarting?.cancel()
-      if call?.phase == .live { UIApplication.shared.isIdleTimerDisabled = false }
+      UIApplication.shared.isIdleTimerDisabled = false
       call?.leave()
       isInCall = false
     }
@@ -555,16 +555,22 @@ private struct LiveCallRun: View {
     guard let call else { return }
 
     saving = .saving
-    let task = UIApplication.shared.beginBackgroundTask(withName: "End call")
-    Task {
-      let input = await call.finish()
+    var task = UIBackgroundTaskIdentifier.invalid
+    func endTask() {
+      guard task != .invalid else { return }
       UIApplication.shared.endBackgroundTask(task)
-      await complete(input)
+      task = .invalid
+    }
+    task = UIApplication.shared.beginBackgroundTask(
+      withName: "End call", expirationHandler: endTask)
+    Task {
+      defer { endTask() }
+      await complete(call)
     }
   }
 
-  private func complete(_ input: Components.Schemas.LanguageConversationCompletionInput?) async {
-    guard let completionInput = input else {
+  private func complete(_ call: LiveCall) async {
+    guard let completionInput = await call.finish() else {
       saving = .closing
       return
     }

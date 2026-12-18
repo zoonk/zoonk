@@ -83,7 +83,8 @@ class CallWritingWindowTest {
         activity.moveToState(Lifecycle.State.RESUMED)
         compose.waitForIdle()
         assertEquals(1, harness.client.connects.size)
-        assertEquals(listOf("Un café"), harness.api.completions.single().turns.map { it.text })
+        val saved = harness.api.completions.single()
+        assertEquals(listOf("Un café"), saved.turns.map { it.text })
     }
 
     private fun startWhileChangingWindows(stopped: Boolean) {

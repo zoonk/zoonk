@@ -254,27 +254,26 @@ export function useLiveCall({
 
   const finish = useCallFinish({ getCallSoFar, release, settle: connection.settle });
 
-  const hangUpByLearner = useCallLifecycle({
+  const { end, leave } = useCallLifecycle({
     cancelStart,
     continuing: soFar.continuing,
     endFromOutside,
-    endOnHide: () => void connection.end(true),
+    endOnHide: connection.endOnHide,
     fail,
     phase,
     phaseRef,
     release,
+    report,
   });
 
   return {
-    /** The learner stopped a call that was still ringing. */
-    cancel: () => report.send("learnerEnded"),
-    cancelStart,
     continuing: soFar.continuing,
     elapsedSeconds: ending.elapsedSeconds,
+    end,
     error: problem.error,
     finish,
     getCallSoFar,
-    hangUp: hangUpByLearner,
+    leave,
     limit: problem.limit,
     markHelpUsed: soFar.markHelpUsed,
     metLabels,
