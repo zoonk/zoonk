@@ -10,8 +10,12 @@ import { getPromptLanguageName } from "../_utils/prompt-language";
 import systemPrompt from "./compile-lens.prompt.md";
 import { LENS_FORMS, LENS_ORDERS, type LensForm, MAX_LENS_WORLD_LENGTH } from "./lens-catalog";
 
-const defaultModel = "openai/gpt-6-luna";
-const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
+/**
+ * On 25 cases (18 Dec 2026, 3 runs each, code-checked), Haiku 5.5, GPT-6 Luna and Gemini 3.5 Flash
+ * Lite all passed every run; Haiku cost $0.08/1k, Luna $0.12/1k and Flash Lite $0.32/1k.
+ */
+const defaultModel = "anthropic/claude-haiku-5.5";
+const fallbackModels = ["openai/gpt-6-luna"] as const;
 
 const schema = z.object({
   entries: z.array(

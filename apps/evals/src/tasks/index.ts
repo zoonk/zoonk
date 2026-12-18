@@ -18,6 +18,7 @@ import { checkSentenceOrdersTask } from "./check-sentence-orders/task";
 import { checkWordPronunciationTask } from "./check-word-pronunciation/task";
 import { citeMaterialTask } from "./cite-material/task";
 import { compareReleaseLessonsTask } from "./compare-release-lessons/task";
+import { compileLensTask } from "./compile-lens/task";
 import { conversationFeedbackTask } from "./conversation-feedback/task";
 import { conversationObjectivesTask } from "./conversation-objectives/task";
 import { conversationScenarioTask } from "./conversation-scenario/task";
@@ -274,6 +275,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       memoryRelevanceTask,
       memoryInsightTask,
       suggestProfileToolsTask,
+      compileLensTask,
       backgroundPlacementTask,
       practitionerAudienceTask,
     ],
