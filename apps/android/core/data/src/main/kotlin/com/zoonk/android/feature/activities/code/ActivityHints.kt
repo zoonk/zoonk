@@ -33,8 +33,12 @@ class LiveActivityHints(
     }
 }
 
-/** The lesson a code exercise is drawn in, for main's exercise events, and what writes its hints: none in a quick check. */
+/**
+ * The lesson a code exercise is drawn in, for main's exercise events, what writes its hints (none in a quick check), and what
+ * the lesson does once a hint showed on a step ([onHinted]): its check then says the learner had help.
+ */
 class ExerciseHelp(
     val lessonId: String,
     val hints: ActivityHints?,
+    val onHinted: (stepId: String) -> Unit = {},
 )

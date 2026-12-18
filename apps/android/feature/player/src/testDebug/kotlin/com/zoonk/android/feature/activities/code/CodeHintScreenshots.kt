@@ -13,8 +13,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
@@ -57,6 +60,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -68,6 +72,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.util.Locale
 
 /** The replay's exercise: the learner wrote the product in instead of reading it with `input()`. */
 private fun productStep(id: String) =
@@ -96,6 +101,8 @@ private fun productStep(id: String) =
 private const val HARDCODED = "product = \"Bottle\""
 private const val READS = "product = input(\"Product: \")"
 private const val UNFINISHED = "product ="
+private const val CONVERTS = "product = int(input(\"Product: \"))"
+private const val ANOTHER = "product = \"Cup\""
 
 private class HintScene(
     val name: String,
@@ -158,6 +165,11 @@ class CodeHintScreenshots {
         compose.waitForIdle()
     }
 
+    private fun typeInput(text: String) {
+        compose.onAllNodes(hasSetTextAction())[1].performTextReplacement(text)
+        compose.waitForIdle()
+    }
+
     private fun tap(text: String) {
         compose.onNodeWithText(text).performScrollTo().tapForRender()
         compose.waitForIdle()
@@ -167,6 +179,7 @@ class CodeHintScreenshots {
 
     private val scenes =
         listOf(
+            HintScene("open", "product") {},
             HintScene("stuck", "product") {
                 type(HARDCODED)
                 run()
@@ -181,7 +194,14 @@ class CodeHintScreenshots {
                 hints.queue += hint("input() can show a prompt and returns what the learner typed.", ActivityHintFocus.Kind.LINE)
                 tap(appString(R.string.activities_code_hint))
             },
+            HintScene("edited", "product") { type(ANOTHER) },
+            HintScene("edited-run", "product") { run() },
             HintScene("reveal", "product") { tap(appString(R.string.activities_code_solution)) },
+            HintScene("reveal-yours", "product") { tap(appString(R.string.activities_code_show_yours)) },
+            HintScene("failed", "fresh") { tap(appString(R.string.activities_code_hint)) },
+            HintScene("failed-twice", "fresh") { tap(appString(R.string.activities_code_hint)) },
+            HintScene("fresh-reveal", "fresh") { tap(appString(R.string.activities_code_solution)) },
+            HintScene("fresh-yours", "fresh") { tap(appString(R.string.activities_code_show_yours)) },
             HintScene("match", "match") {
                 type(READS)
                 run()
@@ -190,6 +210,16 @@ class CodeHintScreenshots {
                 type(UNFINISHED)
                 run()
             },
+            HintScene("error-read", "converts") {
+                type(CONVERTS)
+                run()
+            },
+            HintScene("own-input", "own") {
+                type(READS)
+                typeInput("Cup")
+                run()
+            },
+            HintScene("stale", "own") { tap(appString(R.string.activities_code_reset_input)) },
             HintScene("refused", "refused") {
                 type(HARDCODED)
                 run()
@@ -202,8 +232,22 @@ class CodeHintScreenshots {
                 tap(appString(R.string.activities_code_hint))
             },
             HintScene("sql-reveal", "sql") {
+                // Two hints that couldn't come in a row offer the Solution.
+                tap(appString(R.string.activities_code_hint))
                 tap(appString(R.string.activities_code_hint))
                 tap(appString(R.string.activities_code_solution))
+            },
+            HintScene("sql-checked", "sqlcheck") {
+                type("SELECT name, pop_millions FROM countries WHERE pop_millions > 200")
+                run()
+                compose.onNodeWithText(appString(R.string.player_action_check)).tapForRender()
+                compose.waitForIdle()
+            },
+            HintScene("sql-checked-other", "sqlother") {
+                type("SELECT * FROM countries WHERE pop_millions > 200")
+                run()
+                compose.onNodeWithText(appString(R.string.player_action_check)).tapForRender()
+                compose.waitForIdle()
             },
         )
 
@@ -219,15 +263,69 @@ class CodeHintScreenshots {
         val sandbox =
             ScriptedSandbox(scope) { request ->
                 if ("query" in request) {
-                    val rows = listOf("India", "China", "Brazil", "Indonesia").map { listOf(JsonPrimitive(it)) }
-                    sandboxJson.encodeToJsonElement<QueryRun>(QueryRun.Done(QueryResult(listOf("name"), rows)))
+                    val query = request.getValue("query").jsonPrimitive.content
+                    val countries =
+                        listOf(
+                            listOf("India", "Asia", 1451),
+                            listOf("China", "Asia", 1419),
+                            listOf("Brazil", "South America", 212),
+                            listOf("Indonesia", "Asia", 283),
+                        )
+                    val result =
+                        when {
+                            "*" in query -> {
+                                QueryResult(
+                                    listOf("name", "continent", "pop_millions"),
+                                    countries.map { (name, continent, people) ->
+                                        listOf(
+                                            JsonPrimitive(name as String),
+                                            JsonPrimitive(continent as String),
+                                            JsonPrimitive(people as Int),
+                                        )
+                                    },
+                                )
+                            }
+
+                            "pop_millions" in query -> {
+                                QueryResult(
+                                    listOf("name", "pop_millions"),
+                                    countries.map { (name, _, people) ->
+                                        listOf(JsonPrimitive(name as String), JsonPrimitive(people as Int))
+                                    },
+                                )
+                            }
+
+                            else -> {
+                                QueryResult(listOf("name"), countries.map { listOf(JsonPrimitive(it[0] as String)) })
+                            }
+                        }
+                    sandboxJson.encodeToJsonElement<QueryRun>(QueryRun.Done(result))
                 } else {
                     val code = request.getValue("code").jsonPrimitive.content
+                    val read =
+                        request
+                            .getValue("input")
+                            .jsonArray
+                            .firstOrNull()
+                            ?.jsonPrimitive
+                            ?.content
+                            .orEmpty()
                     val run =
                         when {
+                            // int() on a product name: the program read its line, then stopped on the conversion.
+                            "int(input(" in code -> {
+                                ProgramRun(
+                                    ProgramError(1, "ValueError: invalid literal for int() with base 10: '$read'"),
+                                    "",
+                                    "Product: ",
+                                    ProgramStop.Error,
+                                    readLines = 1,
+                                )
+                            }
+
                             // Python's input() prints its prompt, then the program prints what it read.
                             "input(" in code -> {
-                                ProgramRun(null, "", "Product: Bottle\nBottle\n", ProgramStop.Done, readLines = 1)
+                                ProgramRun(null, "", "Product: $read\n$read\n", ProgramStop.Done, readLines = 1)
                             }
 
                             code
@@ -267,8 +365,8 @@ class CodeHintScreenshots {
                 ) {
                     val scene = scenes[index]
                     key(scene.step) {
-                        val id = "00000000-0000-4000-8000-00000000000${stepIds.indexOf(scene.step)}"
-                        val step = if (scene.step == "sql") ActivityFixtures.step("sqlPlayground", id = id) else productStep(id)
+                        val id = "00000000-0000-4000-8000-%012d".format(Locale.ROOT, stepIds.indexOf(scene.step))
+                        val step = if (scene.step.startsWith("sql")) ActivityFixtures.step("sqlPlayground", id = id) else productStep(id)
                         val lesson = remember { playable(listOf(step)) }
                         val viewModel =
                             remember {
@@ -276,9 +374,16 @@ class CodeHintScreenshots {
                                     FakeLessonPlayerApi(LessonLoad.Ready(lesson)).apply {
                                         grade = { _, input ->
                                             val answer = (input.answer as? LessonStepAnswer.LessonStepAnswerActivityValue)?.value?.answer
+                                            val sql = scene.step.startsWith("sql")
                                             checkResult(
-                                                isCorrect = !answer.isRevealed,
-                                                feedback = "input() asks for the product and returns what you type.",
+                                                isCorrect = answer.output != null,
+                                                feedback =
+                                                    if (sql) {
+                                                        "WHERE keeps the rows that pass both tests."
+                                                    } else {
+                                                        "input() asks for the product and returns what you type."
+                                                    },
+                                                expected = if (sql) ActivityFixtures.expected("sqlPlayground") else null,
                                             )
                                         }
                                     }
@@ -310,6 +415,20 @@ class CodeHintScreenshots {
             compose.mainClock.advanceTimeBy(PAST_SETTLE)
             compose.waitForIdle()
             write("${scene.name}-$size", compose.onRoot().captureRender().asAndroidBitmap())
+            val explain = compose.onAllNodesWithText(appString(R.string.verdict_explain))
+            if (scene.name.startsWith("sql-checked") && explain.fetchSemanticsNodes().isNotEmpty()) {
+                explain.onFirst().tapForRender()
+                compose.waitForIdle()
+                // The sheet opens in a window of its own, over the board.
+                write(
+                    "${scene.name}-explain-$size",
+                    compose
+                        .onAllNodes(isRoot())
+                        .onLast()
+                        .captureRender()
+                        .asAndroidBitmap(),
+                )
+            }
         }
     }
 

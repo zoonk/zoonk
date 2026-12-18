@@ -67,6 +67,7 @@ import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.mindmaps.item
+import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.round
@@ -310,7 +311,10 @@ internal fun PlayingLesson(
         LocalCodeSandbox provides app.codeSandbox,
         LocalCodeRuns provides app.codeRuns,
         // Main offers hints only in a lesson's own player, and never in its quick check.
-        LocalExerciseHelp provides ExerciseHelp(route.lessonId, app.activityHints.takeIf { state?.quickCheck == null }),
+        LocalExerciseHelp provides
+            ExerciseHelp(route.lessonId, app.activityHints.takeIf { state?.quickCheck == null }) {
+                viewModel.dispatch(LessonAction.Hinted(it))
+            },
         LocalChallengeTeam provides team,
         LocalAnswerPick provides pickSound,
     ) {

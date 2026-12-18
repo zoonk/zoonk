@@ -163,7 +163,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
             return
         }
         if (!editorRun.start()) return
-        currentHints?.change(HintTarget.OutputRow)
+        currentHints?.change(HintTarget.OutputRow, edited = false)
         val text = query.text.toString()
         scope.launch {
             val next = sandbox.runQuery(text, fields.tables)
@@ -583,7 +583,11 @@ private fun SqlRows.columnDigits(column: Int): Int? {
     }
 }
 
-/** Main's `SqlResult`: the learner's rows, marked against the expected ones once checked. */
+/**
+ * Main's `SqlResult`: the learner's rows, once checked with each row the expected result lacks marked, wherever it sits; rows
+ * with other columns than the expected ones can't be told apart row by row, so they go unmarked, and Explain shows the
+ * expected rows beside them.
+ */
 @Composable
 private fun SqlResult(
     result: QueryResult,
@@ -593,8 +597,8 @@ private fun SqlResult(
     focusedRow: Int? = null,
 ) {
     val states =
-        expected?.let {
-            compareRows(result.rows, it.rows.map { row -> row.map { cell -> cell.primitive() } }, it.orderMatters)
+        expected?.takeIf { sameColumns(result.columns, it.columns) }?.let {
+            compareRows(result.rows, it.rows.map { row -> row.map { cell -> cell.primitive() } }, orderMatters = false)
                 .actualMatched
                 .map { matched -> if (matched) RowState.Plain else RowState.Extra }
         }

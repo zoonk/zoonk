@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.player.engine
 
 import androidx.compose.runtime.Immutable
+import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
@@ -118,6 +119,9 @@ private fun LessonPlayerState.passedSegment(index: Int): TaskSegment {
     val isFirstCopy = queue.indexOf(stepId) == index
     val verdict = if (isFirstCopy) firstVerdicts[stepId] else results[stepId]?.isCorrect
     val shown = if (isFirstCopy) firstAttempts[stepId]?.result ?: results[stepId] else results[stepId]
+    val answer = if (isFirstCopy) firstAttempts[stepId]?.answer ?: answers[stepId] else answers[stepId]
+    // A Solution the learner asked for counts as a miss, but reads as a reveal, like a guess they didn't make.
+    if (verdict == false && (answer as? LessonAnswer.Activity)?.answer.isRevealed) return TaskSegment.Done
 
     return when (verdict) {
         null -> TaskSegment.Done

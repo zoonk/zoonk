@@ -771,6 +771,23 @@ class LessonStartTest {
             )
         }
 
+    /** Main's: spaced review counts an idea the learner answered after a hint as helped, not recalled alone. */
+    @Test fun aCheckAfterAShownHintSaysTheLearnerHadHelp() =
+        runTest(dispatcher) {
+            lesson = playable(listOf(typedAnswerStep(ONE), explanationStep(LAST)))
+            api.load = LessonLoad.Ready(lesson)
+            val vm = player(tapped = true)
+            vm.open(lesson)
+            advanceUntilIdle()
+
+            vm.dispatch(LessonAction.Hinted(ONE))
+            vm.dispatch(LessonAction.SelectAnswer(ONE, LessonAnswer.Typed("Because it maps chances.")))
+            vm.check()
+            advanceUntilIdle()
+
+            assertEquals(listOf(true), api.checks.map { it.second.usedHelp })
+        }
+
     @Test fun aPendingServerCheckKeepsItsScreenWhenTheRunResumesElsewhere() =
         runTest(dispatcher) {
             val first = "00000000-0000-4000-8000-000000000101"

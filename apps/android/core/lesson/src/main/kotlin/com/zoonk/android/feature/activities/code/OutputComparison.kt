@@ -46,7 +46,8 @@ import com.zoonk.android.ui.theme.zoonkType
 /**
  * Main's `CodeRunnerOutput`: the comparison, then what the learner changed since the run or why it stopped. A run on their
  * own input ([isForOwnInput]) is shown as it is, never against the expected output. While the working code shows
- * ([showsSolution]) everything about the learner's run keeps its room unseen.
+ * ([showsSolution]) the box holds only the expected lines, and what's under it keeps its room unseen; once the learner asked
+ * for the Solution ([isRevealed]) there's no Run, so their code with no run asks for none.
  */
 @Composable
 internal fun CodeRunnerOutput(
@@ -58,12 +59,13 @@ internal fun CodeRunnerOutput(
     isForOwnInput: Boolean,
     isRunning: Boolean,
     showsSolution: Boolean,
+    isRevealed: Boolean,
     focusedRow: Int?,
     status: String?,
     problem: RunProblem?,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutputComparison(expected, run, isForOwnInput, isStale && run != null, showsSolution, focusedRow, status)
+        OutputComparison(expected, run, isForOwnInput, isStale && run != null, showsSolution, isRevealed, focusedRow, status)
         Column(if (showsSolution) Modifier.reservesRoom() else Modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // A run answers the note, which comes back only if the code or input changes again after it.
             val note =
@@ -96,7 +98,9 @@ internal fun CodeRunnerOutput(
 /**
  * Main's `OutputComparison`: one box headed Expected, a row for each expected line. Once a run finished on the activity's
  * input, a row it printed the same gets a check, and one it printed otherwise shows the printed line under the expected one,
- * the differing part underlined in both, with an X. What a run is doing ([status]) takes the rows' place, in their room.
+ * the differing part underlined in both, with an X; once the code or input changed since ([isStale]) the run fades and the
+ * marks go, as they no longer say anything about the work. The working code ([showsSolution]) shows the expected lines
+ * alone. What a run is doing ([status]) takes the rows' place, in their room.
  */
 @Composable
 private fun OutputComparison(
@@ -105,15 +109,15 @@ private fun OutputComparison(
     isForOwnInput: Boolean,
     isStale: Boolean,
     showsSolution: Boolean,
+    isRevealed: Boolean,
     focusedRow: Int?,
     status: String?,
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(ZoonkRadius.xl)
-    val compare = expected != null && !isForOwnInput && run?.stop == ProgramStop.Done
-    val rows = outputRows(expected.orEmpty(), if (compare) run.output else null)
+    val compare = expected != null && !isForOwnInput && !showsSolution && run?.stop == ProgramStop.Done
+    val rows = outputRows(expected.orEmpty(), if (compare) run.output else null).filter { !showsSolution || it.expected != null }
     val empty = run?.output?.jsTrim().isNullOrEmpty()
-    val hidden = if (showsSolution) Modifier.reservesRoom() else Modifier
 
     Column(
         Modifier
@@ -136,20 +140,20 @@ private fun OutputComparison(
                 if (expected != null) {
                     rows.forEachIndexed { index, row ->
                         if (index > 0) HorizontalDivider(Modifier.padding(horizontal = ROW_INSET), color = colors.outlineVariant)
-                        ComparisonRow(row, focused = focusedRow == row.number, showsSolution = showsSolution)
+                        ComparisonRow(row, focused = focusedRow == row.number, marked = !isStale)
                     }
                 }
-                if (empty) {
+                if (empty && !showsSolution && !(isRevealed && run == null)) {
                     Text(
                         stringResource(if (run == null) R.string.activities_code_run_to_see else R.string.activities_code_nothing_printed),
-                        hidden.padding(horizontal = ROW_INSET, vertical = 6.dp),
+                        Modifier.padding(horizontal = ROW_INSET, vertical = 6.dp),
                         color = colors.onSurfaceVariant,
                         style = outputNoteStyle(),
                     )
                 }
-                if (run != null && !empty && !compare) {
+                if (run != null && !empty && !compare && !showsSolution) {
                     if (expected != null) HorizontalDivider(Modifier.padding(horizontal = ROW_INSET), color = colors.outlineVariant)
-                    Column(hidden.padding(horizontal = ROW_INSET, vertical = 6.dp)) {
+                    Column(Modifier.padding(horizontal = ROW_INSET, vertical = 6.dp)) {
                         if (expected != null) {
                             Text(
                                 stringResource(R.string.activities_code_output),
@@ -173,12 +177,12 @@ private fun OutputComparison(
     }
 }
 
-/** Main's `ComparisonRow`: the expected line, its check, or the printed line under it with its X. */
+/** Main's `ComparisonRow`: the expected line, its check, or the printed line under it with its X, while [marked]. */
 @Composable
 private fun ComparisonRow(
     row: OutputRow,
     focused: Boolean,
-    showsSolution: Boolean,
+    marked: Boolean,
 ) {
     val colors = MaterialTheme.colorScheme
     val difference = row.difference
@@ -193,20 +197,17 @@ private fun ComparisonRow(
         MarkedLine(
             text = row.expected ?: "—",
             color = if (row.expected == null) colors.onSurfaceVariant else colors.onSurface,
-            underlined = difference?.expected.takeUnless { showsSolution },
-            modifier = if (row.expected == null && showsSolution) Modifier.reservesRoom() else Modifier,
-            mark = if (row.matches && !showsSolution) RowMark.Matches else null,
+            underlined = difference?.expected,
+            modifier = Modifier,
+            mark = if (row.matches && marked) RowMark.Matches else null,
         )
         if (difference != null) {
             MarkedLine(
                 text = row.output ?: "—",
                 color = if (row.output == null) colors.onSurfaceVariant else colors.error,
                 underlined = difference.output,
-                modifier =
-                    (if (showsSolution) Modifier.reservesRoom() else Modifier).semantics {
-                        contentDescription = "$printedLabel, ${row.output ?: "—"}"
-                    },
-                mark = RowMark.Differs,
+                modifier = Modifier.semantics { contentDescription = "$printedLabel, ${row.output ?: "—"}" },
+                mark = if (marked) RowMark.Differs else null,
             )
         }
     }

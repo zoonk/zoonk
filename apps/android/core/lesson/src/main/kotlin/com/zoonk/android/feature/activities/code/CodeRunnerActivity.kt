@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -45,6 +46,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -202,7 +204,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     fun runProgram() {
         if (isLocked || refused) return
         val source = readSource()
-        currentHints?.change(HintTarget.OutputRow)
+        currentHints?.change(HintTarget.OutputRow, edited = false)
         if (server != null || interpreter == null) {
             server?.run(source, language.id)
             return
@@ -248,6 +250,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
                     it.error?.message?.take(MAX_HINT_TEXT),
                     it.output.take(MAX_HINT_OUTPUT),
                     it.readLines?.toLong(),
+                    it.stop.hintStop(),
                 )
             }
         return ActivityHintRequestWork.ActivityHintRequestWorkCodeValue(
@@ -295,6 +298,9 @@ private fun CodeRunnerActivity(props: ActivityProps) {
         }
     val status = runStatus(isRunning, server?.phase ?: runtime?.status?.runPhase())
     val focus = hints?.focus.takeUnless { props.isChecked }
+    val revealed = props.isChecked && props.answer.isRevealed
+    // The run shown answers for the input it ran on, which a change since doesn't move into the comparison.
+    val ranOwnInput = (ran?.input ?: input) != activityInput && !isExploring
     val authored =
         run
             ?.takeUnless { isExploring || matches || onOwnInput || editorRun.isStale || it.stop != ProgramStop.Done }
@@ -319,12 +325,8 @@ private fun CodeRunnerActivity(props: ActivityProps) {
                 if (showsSolution) solutionInput else inputField,
                 isLocked = props.isLocked,
                 onReset = if (inputEdited && !showsSolution) ::resetInput else null,
-                marks =
-                    if (server == null) {
-                        InputMarks(count = input.size, readLines = shownRun?.takeIf { it.stop == ProgramStop.Done }?.readLines)
-                    } else {
-                        null
-                    },
+                // The working code's input gets no marks, as no run of it shows, but keeps their room.
+                marks = if (server == null) InputMarks(count = input.size, readLines = shownRun?.readLines) else null,
                 focusedLine = focus?.takeIf { it.target == HintTarget.Input }?.index,
             )
         }
@@ -383,9 +385,10 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             isStale = editorRun.isStale,
             // A run answers the note, which says what changed since it.
             staleNote = if (ran?.code == program) R.string.activities_code_changed_input else R.string.activities_code_changed_code,
-            isForOwnInput = onOwnInput,
+            isForOwnInput = ranOwnInput,
             isRunning = isRunning,
             showsSolution = showsSolution,
+            isRevealed = revealed,
             focusedRow = focus?.takeIf { it.target == HintTarget.OutputRow }?.index,
             status = status,
             problem = problem,
@@ -398,7 +401,20 @@ private fun CodeRunnerActivity(props: ActivityProps) {
 private const val MAX_HINT_TEXT = 2000
 private const val MAX_HINT_OUTPUT = 10_000
 
-/** Main's input marks: how many lines the field holds, and how many of them the last finished run read. */
+/** How a run ended, as the hint request says it; a run that never ran sends none. */
+private fun ProgramStop.hintStop(): ActivityHintRequestWorkCodeRun.Stop? =
+    when (this) {
+        ProgramStop.Done -> ActivityHintRequestWorkCodeRun.Stop.DONE
+        ProgramStop.Error -> ActivityHintRequestWorkCodeRun.Stop.ERROR
+        ProgramStop.Timeout -> ActivityHintRequestWorkCodeRun.Stop.TIMEOUT
+        ProgramStop.TooMuchOutput -> ActivityHintRequestWorkCodeRun.Stop.TOO_MUCH_OUTPUT
+        ProgramStop.Unavailable -> null
+    }
+
+/**
+ * Main's input marks: how many lines the field holds, and how many of them the shown run read, which an error after the
+ * reading counts too; null before a run, which marks nothing.
+ */
 private class InputMarks(
     val count: Int,
     val readLines: Int?,
@@ -407,8 +423,9 @@ private class InputMarks(
 /**
  * Main's `CodeRunnerInput`: the lines the program reads, one per row, which Run feeds to it, in a field outlined like a
  * code line the learner edits. Its header holds Reset input's room, and once checked the outline goes but its room
- * stays, so nothing moves. Where the runtime counts what a run read ([marks]), each line ends in a ring that turns into a
- * check once a finished run read it; a hint's mark ([focusedLine]) sits on its line inside the outline.
+ * stays, so nothing moves. Where the runtime counts what a run read ([marks]), each line holds a mark's room, and once a run
+ * ended each line it read shows a check and each it didn't a ring; a hint's mark ([focusedLine]) sits on its line inside the
+ * outline.
  */
 @Composable
 private fun CodeRunnerInput(
@@ -498,7 +515,7 @@ private fun lineSpan(
     return rows.getLineForOffset(start)..rows.getLineForOffset(end)
 }
 
-/** Main's read marks: a ring for each line of input, a check once a finished run read it, level with its line. */
+/** Main's read marks: after a run, a check on each line of input it read and a ring on each it didn't, level with its line. */
 @Composable
 private fun ReadMarks(
     text: String,
@@ -507,12 +524,14 @@ private fun ReadMarks(
 ) {
     val density = LocalDensity.current
     val rows = layout?.invoke()
+    val readLines = marks.readLines
     Box(Modifier.width(READ_MARK_COLUMN)) {
+        if (readLines == null) return@Box
         (1..marks.count).forEach { number ->
             val span = rows?.let { lineSpan(text, number, it) } ?: return@forEach
             val top = with(density) { INPUT_FIELD_PADDING.roundToPx() + rows.getLineTop(span.first).toInt() }
             val lineHeight = with(density) { (rows.getLineBottom(span.first) - rows.getLineTop(span.first)).toDp() }
-            val read = number <= (marks.readLines ?: 0)
+            val read = number <= readLines
             Box(
                 Modifier
                     .offset { IntOffset(0, top) }
@@ -529,7 +548,7 @@ private fun ReadMarks(
                 } else {
                     Icon(
                         painterResource(R.drawable.ic_radio_button_unchecked),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.activities_code_input_line_not_read, number),
                         modifier = Modifier.size(READ_MARK),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -572,10 +591,20 @@ private fun CodePanel(
     val highlightedLines = remember(program, scanner) { highlightCode(program, scanner) }
     val style = MaterialTheme.zoonkType.code
     val digits = lines.size.toString().length
+    // The working code reads in the listing's one rhythm, its lines closer than the learner's fields were; the box keeps the
+    // height it had, so nothing under it moves. The learner's own checked lines keep their fields' room.
+    var openHeight by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
 
     Column(
         Modifier
-            .fillMaxWidth()
+            .then(
+                if (isLocked) {
+                    Modifier.heightIn(min = with(density) { openHeight.toDp() })
+                } else {
+                    Modifier.onSizeChanged { openHeight = it.height }
+                },
+            ).fillMaxWidth()
             .clip(shape)
             .background(colors.surface)
             .border(1.dp, colors.outlineVariant, shape)
@@ -662,9 +691,7 @@ private fun CodePanel(
                         spoken = spoken.line(line, number),
                         style = style,
                     ) {
-                        // The working code keeps the rows the learner's fields had, so nothing under it moves.
-                        val rowHeight = if (showsSolution && number in editable) CODE_FIELD_TOUCH_HEIGHT else 0.dp
-                        Box(Modifier.weight(1f, fill = wraps).heightIn(min = rowHeight), contentAlignment = Alignment.CenterStart) {
+                        Box(Modifier.weight(1f, fill = wraps), contentAlignment = Alignment.CenterStart) {
                             CodeLineText(
                                 highlightedLines.getOrElse(index) { emptyList() },
                                 wraps,

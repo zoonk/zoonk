@@ -68,6 +68,12 @@ internal fun compareRows(
     return RowMatch(actualMatched = actualKeys.map { it in expectedKeys }, expectedFound = expectedKeys.map { it in actualKeys })
 }
 
+/** Core's `gradeRows` column test: the same names in the same order, whatever their case. */
+internal fun sameColumns(
+    actual: List<String>,
+    expected: List<String>,
+): Boolean = actual.map(String::lowercase) == expected.map(String::lowercase)
+
 /** Core's `gradeRows`, to show the reference query only once it returns the expected rows here too. */
 internal fun returnsRows(
     result: QueryResult,
@@ -75,7 +81,7 @@ internal fun returnsRows(
     rows: SqlRows,
     orderMatters: Boolean,
 ): Boolean {
-    val sameColumns = result.columns.map(String::lowercase) == columns.map(String::lowercase)
+    val sameColumns = sameColumns(result.columns, columns)
     val (actualKeys, expectedKeys) = result.rows.keys() to rows.keys()
     val sameRows =
         if (orderMatters) {

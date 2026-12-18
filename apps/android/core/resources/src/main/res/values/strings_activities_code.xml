@@ -36,6 +36,8 @@
     <string name="activities_code_reset_input">Reset input</string>
     <!-- Beside a line of a code exercise's input once a run read it; the number is the line's, not a count. -->
     <string name="activities_code_input_line_read" tools:ignore="PluralsCandidate">Line %1$d read</string>
+    <!-- Beside a line of a code exercise's input that the last run didn't read; the number is the line's, not a count. -->
+    <string name="activities_code_input_line_not_read" tools:ignore="PluralsCandidate">Line %1$d not read</string>
     <string name="activities_code_changed_input">You changed the input. Run it again to see the new output.</string>
     <string name="activities_code_own_input">This output is for your input. Reset the input to check your answer.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->

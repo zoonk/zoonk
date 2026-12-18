@@ -100,19 +100,51 @@ class HintsModelTest {
         }
 
     @Test
-    fun aTapTheServerAlreadyAnsweredMovesNothingButAFailureOffersTheSolution() =
+    fun aHintThatCouldntComeKeepsTheSeatOnHintUntilItFailsTwiceInARow() =
         runTest(dispatcher) {
             model.ask(work)
             runCurrent()
             answer(MutationResult.Failed(ApiError.Unavailable, status = 409))
-            assertEquals(HintProblem.Failed, model.problem)
             assertFalse(model.solution)
 
             model.ask(work)
             runCurrent()
             answer(MutationResult.Failed(ApiError.Unavailable, status = 503))
             assertEquals(HintProblem.Failed, model.problem)
+            assertFalse(model.solution)
+
+            model.ask(work)
+            runCurrent()
+            answer(hint("Read the input."))
+            model.ask(work)
+            runCurrent()
+            answer(MutationResult.Failed(ApiError.Network))
+            assertFalse(model.solution)
+
+            model.ask(work)
+            runCurrent()
+            answer(MutationResult.Failed(ApiError.Network))
+            assertEquals(HintProblem.Failed, model.problem)
             assertTrue(model.solution)
+        }
+
+    @Test
+    fun aShownHintLeavesOnceTheWorkChangesAndStillGoesWithTheNextRequest() =
+        runTest(dispatcher) {
+            model.ask(work)
+            runCurrent()
+            answer(hint("The value is written into the code."))
+            assertTrue(model.showsPrevious)
+
+            model.change(HintTarget.OutputRow, edited = false)
+            assertTrue(model.showsPrevious)
+
+            model.change(HintTarget.Line, 1)
+            assertFalse(model.showsPrevious)
+
+            model.ask(work)
+            runCurrent()
+            assertEquals("The value is written into the code.", requests.last().previousHint)
         }
 
     @Test

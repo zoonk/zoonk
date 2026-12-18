@@ -1,12 +1,10 @@
 package com.zoonk.android.feature.activities.code
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.FlowRowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.Badge
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -14,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -49,6 +46,7 @@ import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.liveLimit
 import com.zoonk.android.ui.components.reservesRoom
+import com.zoonk.android.ui.components.revealInBoard
 import com.zoonk.api.models.ActivityHintFocus
 import com.zoonk.api.models.ActivityHintRequest
 import com.zoonk.api.models.ActivityHintRequestWork
@@ -101,9 +99,11 @@ internal sealed interface HintProblem {
 
 /**
  * Main's `useSandboxHints` for one screen: Hint asks for a hint about the learner's own work, twice a visit, and then the seat
- * offers the Solution; a refusal or a failure offers it at once, so nobody is stranded. A 409 (the tap already asked) moves
- * nothing. A hint that lands after the work changed counts but isn't shown. The seat gains its dot once the learner seems
- * stuck ([finish], [offer]). Everything is held for the step's visit, which a rotation keeps and leaving the step ends.
+ * offers the Solution. A refusal offers it at once; a hint that couldn't come (offline, our servers) leaves the seat on Hint
+ * to try again, and a second one in a row offers the Solution, so nobody is stranded. A 409 (the tap already asked) moves
+ * nothing. A hint that lands after the work changed counts but isn't shown, and a shown one leaves the screen once the work
+ * changes, kept only to send as [previous]. The seat gains its dot once the learner seems stuck ([finish], [offered]).
+ * Everything is held for the step's visit, which a rotation keeps and leaving the step ends.
  */
 internal class HintsModel(
     private val hints: ActivityHints,
@@ -117,7 +117,12 @@ internal class HintsModel(
 
     val visit = Visit(onEnd = ::clear)
 
+    /** The last hint shown, which the next request sends; non-null once a hint helped on this visit. */
     var previous by mutableStateOf<String?>(null)
+        private set
+
+    /** Whether [previous] still describes the work on the screen, so it shows. */
+    var showsPrevious by mutableStateOf(false)
         private set
 
     var focus by mutableStateOf<HintFocus?>(null)
@@ -139,6 +144,7 @@ internal class HintsModel(
         private set
 
     private var written = 0
+    private var failures = 0
     private var stale = false
     private var matchTracked = false
     private var progress = RunProgress()
@@ -165,18 +171,21 @@ internal class HintsModel(
                 when (result) {
                     is MutationResult.Done -> {
                         written += 1
+                        failures = 0
                         solution = written == MAX_HINTS
                         if (stale) return@launch
                         tracker.track(AnalyticsEvent.ActivityHintShown(lessonId, template.id, number))
                         previous = result.value.text
+                        showsPrevious = true
                         focus = result.value.focus?.shown()
                     }
 
                     is MutationResult.Failed -> {
-                        val alreadyAsked = result.status == ALREADY_ASKED
-                        problem =
-                            Limit.of(result, clock.instant())?.takeUnless { alreadyAsked }?.let(HintProblem::Refused) ?: HintProblem.Failed
-                        if (!alreadyAsked) solution = true
+                        val limit = Limit.of(result, clock.instant())?.takeUnless { result.status == ALREADY_ASKED }
+                        problem = limit?.let(HintProblem::Refused) ?: HintProblem.Failed
+                        if (result.status == ALREADY_ASKED) return@launch
+                        if (limit == null) failures += 1
+                        if (limit != null || failures == FAILURES_BEFORE_SOLUTION) solution = true
                     }
 
                     MutationResult.Obsolete -> {}
@@ -190,16 +199,19 @@ internal class HintsModel(
     }
 
     /**
-     * Main's `change`: the work changed, so a hint on its way is dropped when it lands and a failure's note goes. The mark goes
-     * when its own place changed ([target], at [index] when given) or on a start over ([reset]).
+     * Main's `change`: the work changed, so a hint on its way is dropped when it lands, a failure's note goes and, unless only a
+     * new run started on the same work ([edited] false), the shown hint goes too. The mark goes when its own place changed
+     * ([target], at [index] when given) or on a start over ([reset]).
      */
     fun change(
         target: HintTarget?,
         index: Int? = null,
         reset: Boolean = false,
+        edited: Boolean = true,
     ) {
         stale = true
         problem = null
+        if (edited) showsPrevious = false
         val mark = focus ?: return
         if (reset || (mark.target == target && (index == null || mark.index == index))) focus = null
     }
@@ -247,6 +259,7 @@ internal class HintsModel(
     private fun clear() {
         job?.cancel()
         previous = null
+        showsPrevious = false
         focus = null
         solution = false
         problem = null
@@ -254,6 +267,7 @@ internal class HintsModel(
         asked = false
         offered = false
         written = 0
+        failures = 0
         stale = false
         matchTracked = false
         progress = RunProgress()
@@ -262,6 +276,7 @@ internal class HintsModel(
 }
 
 private const val MAX_HINTS = 2
+private const val FAILURES_BEFORE_SOLUTION = 2
 private const val ALREADY_ASKED = 409
 
 /**
@@ -285,6 +300,10 @@ internal fun rememberSandboxHints(
     val model = viewModel(key = "hints:$stepId") { HintsModel(hints, stepId, help.lessonId, template, tracker, clock) }
     VisitOf(model.visit)
 
+    val helped = model.previous != null
+    LaunchedEffect(model, helped) {
+        if (helped) help.onHinted(stepId)
+    }
     LaunchedEffect(model, isChecked, isCorrect) {
         if (isChecked) model.drop()
         if (isChecked && isCorrect == true) model.matched()
@@ -310,14 +329,14 @@ internal fun rememberSandboxHints(
 
 /** Main's `HintButton`: Hint, or Solution once hints are used up or can't come, in one seat holding both labels' room. */
 @Composable
-internal fun FlowRowScope.HintButton(
+internal fun HintButton(
     model: HintsModel,
     isChecked: Boolean,
     isRunning: Boolean,
     onHint: () -> Unit,
     onSolution: () -> Unit,
 ) {
-    Box(Modifier.weight(1f)) {
+    Box {
         OutlinedButton(
             onClick = {
                 if (model.solution) {
@@ -327,7 +346,7 @@ internal fun FlowRowScope.HintButton(
                     onHint()
                 }
             },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxSize(),
             enabled = !isChecked && !isRunning && !model.loading,
             busy = model.loading,
             leadingIcon = { ButtonIcon(if (model.solution) R.drawable.ic_code else R.drawable.ic_lightbulb) },
@@ -357,21 +376,19 @@ internal fun HintNote(
     navigator: AppNavigator?,
 ) {
     val problem = model?.problem
-    val hint = model?.previous ?: authored
+    val hint = model?.previous?.takeIf { model.showsPrevious } ?: authored
+    // A hint the work outgrew leaves, its room kept, so nothing below it moves.
+    val outgrown = model?.previous.takeIf { hint == null }
     val loading = model?.loading == true
     val limit = liveLimit((problem as? HintProblem.Refused)?.limit)
     val failed = problem == HintProblem.Failed
-    if (hint == null && !loading && !failed && limit == null) return
+    if (hint == null && outgrown == null && !loading && !failed && limit == null) return
 
-    val row = remember { BringIntoViewRequester() }
-    LaunchedEffect(isChecked, hint, problem) {
-        if (!isChecked && (hint != null || problem != null)) row.bringIntoView()
-    }
     Box(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 40.dp)
-            .bringIntoViewRequester(row)
+            .revealInBoard(key = hint to problem, active = !isChecked && (hint != null || problem != null))
             .then(if (isChecked) Modifier.reservesRoom() else Modifier.semantics { liveRegion = LiveRegionMode.Polite }),
     ) {
         when {
@@ -394,6 +411,10 @@ internal fun HintNote(
 
             hint != null -> {
                 ActivityHintRow(hint)
+            }
+
+            outgrown != null && !loading -> {
+                ActivityHintRow(outgrown, Modifier.holdsRoomOnly())
             }
         }
     }
