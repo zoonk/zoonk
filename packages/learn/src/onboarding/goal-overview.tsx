@@ -88,7 +88,12 @@ function useOverviewSteps(guide: OnboardingGuide): GuideStepRow[] {
       icon: SlidersHorizontalIcon,
       key: "personalize",
       state: readState(guide, "personalize"),
-      title: t("Personalize"),
+      title: t({
+        description:
+          "[mission-step] The step of the first mission that asks the optional questions shaping the plan.",
+        id: "personalizeStep",
+        message: "Personalize",
+      }),
     },
     { ...lesson, key: "lesson", state: readState(guide, "lesson"), title: t("Lesson 1") },
     {
@@ -159,7 +164,11 @@ export function GoalOverview({
               disabled={disabled}
               onClick={() => onPress("personalize")}
             >
-              {t("Personalize")}
+              {t({
+                description:
+                  "[personalize] The button that asks the optional questions shaping the plan. Verb.",
+                message: "Personalize",
+              })}
             </OnboardingPrimaryButton>
           </OnboardingActions>
         )

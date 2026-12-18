@@ -29,7 +29,7 @@ internal fun GuideDashes(
     share: Float,
     modifier: Modifier = Modifier,
 ) {
-    val label = stringResource(R.string.onboarding_guide_personalize)
+    val label = stringResource(R.string.missions_step_personalize)
     val lit = MaterialTheme.colorScheme.tertiary
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     Row(

@@ -111,11 +111,16 @@ struct GuideSteps: View {
   private func value(_ state: GuideStep.State) -> Text {
     switch state {
     case .done:
-      Text("Done", tableName: "Onboarding", comment: "A step of the way to the plan that's done")
+      Text(
+        LocalizedStringResource(
+          "guideStepDone", defaultValue: "Done", table: "Onboarding",
+          comment: "[completion-status] A step of the way to the plan that's done"))
     case .current, .working:
       Text("Now", tableName: "Onboarding", comment: "The step of the way to the plan to do now")
     case .later:
-      Text("Later", tableName: "Onboarding", comment: "A step the learner put off")
+      Text(
+        "Later", tableName: "Onboarding",
+        comment: "[item-status] A step of the way to the plan the learner put off")
     case .todo:
       Text(verbatim: "")
     }
@@ -204,7 +209,7 @@ extension GuideStep {
   static func personalize(questions: Int, testMinutes: Int?, state: State) -> GuideStep {
     GuideStep(
       id: "personalize", state: state, symbol: "slider.horizontal.3",
-      title: Text(OnboardingCopy.personalize),
+      title: Text(OnboardingCopy.personalizeStep),
       detail: state == .done || state == .later
         ? nil : Text(personalizeFacts(questions: questions, testMinutes: testMinutes)))
   }
@@ -220,7 +225,7 @@ extension GuideStep {
   private static func personalizeFacts(questions: Int, testMinutes: Int?) -> String {
     let optional = String(
       localized: "Optional", table: "Onboarding",
-      comment: "After what personalizing asks: it can be skipped")
+      comment: "[plan-label] After what personalizing asks, such as “2 questions · Optional”: it can be skipped")
 
     let asks: String =
       switch (questions, testMinutes) {
@@ -240,7 +245,7 @@ extension GuideStep {
       case (_, nil):
         String(
           localized: "\(questions) questions", table: "Onboarding",
-          comment: "What personalizing asks: the questions that shape the plan")
+          comment: "[setup-count] What personalizing asks: the questions that shape the plan")
       }
 
     return [asks, optional].joinedFacts()
@@ -312,8 +317,14 @@ enum OnboardingCopy {
   static var personalize: LocalizedStringResource {
     LocalizedStringResource(
       "Personalize", table: "Onboarding",
+      comment: "[personalize] The button that asks the optional questions shaping the plan. Verb.")
+  }
+
+  static var personalizeStep: LocalizedStringResource {
+    LocalizedStringResource(
+      "personalizeStep", defaultValue: "Personalize", table: "Onboarding",
       comment:
-        "[personalize] The step, and its button, where the learner answers questions that shape their plan"
+        "[mission-step] The step of the first mission that asks the optional questions shaping the plan."
     )
   }
 

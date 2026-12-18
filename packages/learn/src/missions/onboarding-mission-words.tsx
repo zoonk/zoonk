@@ -70,7 +70,8 @@ export function useMissionName(): (mission: OnboardingMissionKey) => string {
         return t("Study tools");
       case "practice":
         return t({
-          description: "An onboarding mission: practicing what was learned.",
+          description: "[mission] Onboarding mission's name: practice, review and the Trickster.",
+          id: "practiceMission",
           message: "Practice",
         });
       case "courses":
@@ -110,7 +111,12 @@ export function useStepName(buddy: LearnBuddy | null): (step: OnboardingStepKey)
     mindMap: t("Make a mind map"),
     mistakes: t("Revisit your mistakes"),
     mock: t("Take a mock exam"),
-    personalize: t("Personalize"),
+    personalize: t({
+      description:
+        "[mission-step] The step of the first mission that asks the optional questions shaping the plan.",
+      id: "personalizeStep",
+      message: "Personalize",
+    }),
     placement: t("Check your level"),
     plan: t("See your plan"),
     practice: t("Practice what you learned"),

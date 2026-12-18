@@ -155,7 +155,15 @@ function MissionRow({ mission, onOpen }: { mission: Mission; onOpen: () => void 
               <CheckIcon aria-label={t("Done")} className="size-3.5" strokeWidth={2.5} />
             </span>
           )}
-          {mission.state === "skipped" && <span className="font-sans">{t("Skipped")}</span>}
+          {mission.state === "skipped" && (
+            <span className="font-sans">
+              {t({
+                description: "[mission-status] An onboarding mission the learner skipped.",
+                id: "missionSkipped",
+                message: "Skipped",
+              })}
+            </span>
+          )}
           {mission.state === "open" && countOf(mission.done, mission.total)}
         </ListRowTrailing>
       </ListRowBody>

@@ -424,7 +424,7 @@
     <string name="onboarding_guide_mission">Your first mission</string>
     <!-- The first mission's steps: set a goal, personalize, lesson 1, see your plan. -->
     <string name="onboarding_guide_goal">Set a goal</string>
-    <!-- [personalize] The step and button that asks the optional questions shaping the plan. Verb. -->
+    <!-- [personalize] The button that asks the optional questions shaping the plan. Verb. -->
     <string name="onboarding_guide_personalize">Personalize</string>
     <string name="onboarding_guide_plan">See your plan</string>
     <string name="onboarding_guide_plan_line">What to study next</string>
@@ -443,7 +443,7 @@
         <item quantity="other">%1$d questions and a short test</item>
     </plurals>
     <string name="onboarding_guide_short_test">A short test</string>
-    <!-- Says the personalizing questions can be skipped. -->
+    <!-- [plan-label] After what personalizing asks, such as "2 questions · Optional": it can be skipped. -->
     <string name="onboarding_guide_optional">Optional</string>
     <!-- How long lesson 1 takes to be written, such as "About 2 min to prepare". -->
     <string name="onboarding_guide_lesson_prepare">About %1$s to prepare</string>
@@ -478,7 +478,7 @@
     <!-- The About-you questions' intro: how many, what they're about, now or later. -->
     <string name="onboarding_about_you_title">About you</string>
     <string name="onboarding_about_you_why">Tell me about yourself so I can use examples you’ll recognize.</string>
-    <!-- Under the big number of About-you questions, such as "10" then "optional questions". -->
+    <!-- Under the big number of About-you questions, such as "10" then "optional questions": the number is already shown, so leave it out. -->
     <plurals name="onboarding_about_you_count">
         <item quantity="one">optional question</item>
         <item quantity="other">optional questions</item>

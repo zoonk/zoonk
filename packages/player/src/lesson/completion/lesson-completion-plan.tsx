@@ -58,7 +58,13 @@ export function SeePlanAction({ reveal }: { reveal: PlanReveal }) {
           <TaskActionLabel>{t("See plan")}</TaskActionLabel>
         </LinkComponent>
         <EnterLink href={personalizes(reveal.goalId)} link={LinkComponent}>
-          <TaskActionLabel>{t("Personalize")}</TaskActionLabel>
+          <TaskActionLabel>
+            {t({
+              description:
+                "[personalize] The button that asks the optional questions shaping the plan. Verb.",
+              message: "Personalize",
+            })}
+          </TaskActionLabel>
         </EnterLink>
       </TaskActions>
     </TaskActionBar>
@@ -83,7 +89,12 @@ function useLessonOneSteps({
       icon: SlidersHorizontalIcon,
       key: "personalize",
       state: later ? "current" : "done",
-      title: t("Personalize"),
+      title: t({
+        description:
+          "[mission-step] The step of the first mission that asks the optional questions shaping the plan.",
+        id: "personalizeStep",
+        message: "Personalize",
+      }),
     },
     { icon: BookOpenIcon, key: "lesson", state: "done", title: lessonTitle },
     {

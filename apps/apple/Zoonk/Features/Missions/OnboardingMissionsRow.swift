@@ -323,7 +323,10 @@ private struct OnboardingMissionsSheet: View {
         case .done:
           MissionCheck()
         case .skipped:
-          Text("Skipped", tableName: "Today", comment: "An onboarding mission the learner skipped")
+          Text(
+            LocalizedStringResource(
+              "missionSkipped", defaultValue: "Skipped", table: "Today",
+              comment: "[mission-status] An onboarding mission the learner skipped"))
             .typeStyle(.meta)
         default:
           HStack(spacing: 12) {

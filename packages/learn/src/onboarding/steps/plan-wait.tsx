@@ -121,7 +121,14 @@ function useWaitSteps({
       icon: SlidersHorizontalIcon,
       key: "personalize",
       state: later ? "later" : "done",
-      title: later ? t("Questions for later") : t("Personalize"),
+      title: later
+        ? t("Questions for later")
+        : t({
+            description:
+              "[mission-step] The step of the first mission that asks the optional questions shaping the plan.",
+            id: "personalizeStep",
+            message: "Personalize",
+          }),
     },
     lesson,
     plan,

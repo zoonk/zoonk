@@ -111,7 +111,12 @@ export function AboutYouIntro({
       <p className="flex flex-col gap-1">
         <BigQuantity className="text-7xl leading-none">{format.number(count)}</BigQuantity>
         <span className="text-muted-foreground text-base">
-          {t("{count, plural, one {optional question} other {optional questions}}", { count })}
+          {t({
+            description:
+              'Under the big number of About-you questions, such as "10" then "optional questions": the number is already shown, so leave it out.',
+            message: "{count, plural, one {optional question} other {optional questions}}",
+            values: { count },
+          })}
         </span>
       </p>
 

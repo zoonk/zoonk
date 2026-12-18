@@ -88,7 +88,7 @@ internal fun guideSteps(
                             "personalize",
                             mark,
                             R.drawable.ic_tune,
-                            stringResource(R.string.onboarding_guide_personalize),
+                            stringResource(R.string.missions_step_personalize),
                             personalizeLine(guide.planQuestions, guide.testMinutes).takeIf { mark != GuideMark.Done },
                         )
                     }

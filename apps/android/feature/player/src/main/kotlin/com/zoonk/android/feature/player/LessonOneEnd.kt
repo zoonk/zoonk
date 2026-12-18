@@ -110,11 +110,11 @@ internal fun LessonOneEnd(
                             "personalize",
                             GuideMark.Current,
                             R.drawable.ic_tune,
-                            stringResource(R.string.onboarding_guide_personalize),
+                            stringResource(R.string.missions_step_personalize),
                             personalizeLine(reveal.planQuestions, reveal.testMinutes),
                         )
                     } else {
-                        GuideStep("personalize", GuideMark.Done, R.drawable.ic_tune, stringResource(R.string.onboarding_guide_personalize))
+                        GuideStep("personalize", GuideMark.Done, R.drawable.ic_tune, stringResource(R.string.missions_step_personalize))
                     },
                     GuideStep("lesson", GuideMark.Done, R.drawable.ic_play_arrow, lessonTitle),
                     GuideStep(
