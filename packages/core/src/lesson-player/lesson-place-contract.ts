@@ -41,6 +41,7 @@ export const lessonPlaceSchema = z
     stepId: uuidSchema().describe("The furthest screen reached in the lesson"),
   })
   .meta({
+    additionalProperties: false,
     description:
       "Unscored progress across unfinished sittings this week. Saved answers take precedence.",
     id: "LessonPlace",

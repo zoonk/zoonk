@@ -48022,7 +48022,7 @@
           "place": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/LessonPlaceOutput"
+                "$ref": "#/components/schemas/LessonPlace"
               }
             ]
           },
@@ -65048,61 +65048,6 @@
           "goals"
         ]
       },
-      "LessonPlaceOutput": {
-        "type": "object",
-        "properties": {
-          "atMap": {
-            "type": "boolean",
-            "description": "Whether the learner reached the lesson map"
-          },
-          "examples": {
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/LessonPlaceExample"
-            }
-          },
-          "guesses": {
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/LessonPlaceGuess"
-            }
-          },
-          "missing": {
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/LessonPlaceMissing"
-            }
-          },
-          "samples": {
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            },
-            "description": "Writing screens where the learner requested a sample instead of submitting an answer"
-          },
-          "stepId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "The furthest screen reached in the lesson"
-          }
-        },
-        "required": [
-          "atMap",
-          "examples",
-          "guesses",
-          "missing",
-          "samples",
-          "stepId"
-        ],
-        "description": "Unscored progress across unfinished sittings this week. Saved answers take precedence."
-      },
       "LessonStepAnswerOutput": {
         "oneOf": [
           {
@@ -73378,7 +73323,7 @@
           "place": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/LessonPlaceOutput"
+                "$ref": "#/components/schemas/LessonPlace"
               }
             ]
           },
