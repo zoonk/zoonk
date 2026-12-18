@@ -267,7 +267,7 @@ describe("a reading whose subjects each hold the whole exam", () => {
     await expect(findNoticeReading({ identity, sourceId: source.id })).resolves.toStrictEqual({
       problems: [WHOLE],
       read: true,
-      subjects: [],
+      subjects: ["FE Civil", "FE Mechanical"],
     });
   });
 
