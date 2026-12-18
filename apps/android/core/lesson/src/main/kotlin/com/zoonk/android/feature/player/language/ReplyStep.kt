@@ -35,7 +35,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -49,6 +51,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -62,9 +65,11 @@ import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.audio.speechActionLabel
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.android.feature.player.steps.FillsView
 import com.zoonk.android.feature.player.steps.LocalScreenArrival
-import com.zoonk.android.feature.player.steps.QuestionScene
+import com.zoonk.android.feature.player.steps.QUESTION_SPACING
 import com.zoonk.android.feature.player.steps.StepPart
+import com.zoonk.android.feature.player.steps.firstThatFits
 import com.zoonk.android.ui.components.LearnerBubble
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.TakeTaskBarKey
@@ -107,13 +112,7 @@ internal fun ReplyView(
     val their = @Composable { TheirLine(newest, language, speech, arrived, reply.id, rising.graphicsLayer { alpha = 1f - rise.value }) }
 
     if (part == StepPart.Screen) {
-        QuestionScene {
-            partner()
-            Column(verticalArrangement = Arrangement.spacedBy(LINE_GAP)) {
-                earlier.forEach { EarlierLine(it, language, rising) }
-                their()
-            }
-        }
+        ThreadPage(partner, { earlier.forEach { EarlierLine(it, language, rising) } }, their)
         return
     }
 
@@ -152,6 +151,46 @@ internal fun ReplyView(
             )
         },
     )
+}
+
+/**
+ * The thread on a spread's first page: the oldest lines leave, whole, until their newest line shows above the bar, as in
+ * the one column. The page's height reaches it through [FillsView]; with none, every line shows.
+ */
+@Composable
+private fun ThreadPage(
+    partner: @Composable () -> Unit,
+    earlier: @Composable () -> Unit,
+    their: @Composable () -> Unit,
+) {
+    Layout(contents = listOf(partner, earlier, their), modifier = Modifier.fillMaxWidth().layoutId(FillsView)) {
+        (partnerParts, lineParts, theirParts),
+        constraints,
+        ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val gap = LINE_GAP.roundToPx()
+        val head = partnerParts.map { it.measure(loose) }
+        val lines = lineParts.map { it.measure(loose) }
+        val newest = theirParts.map { it.measure(loose) }
+        val top = head.sumOf { it.height } + QUESTION_SPACING.roundToPx()
+        val heights = lines.map { it.height + gap }
+        val room = constraints.minHeight - top - newest.sumOf { it.height }
+        val shown = lines.drop(if (constraints.minHeight == 0) 0 else firstThatFits(heights, room))
+        val height = top + shown.sumOf { it.height + gap } + newest.sumOf { it.height }
+        val width = (head + lines + newest).maxOfOrNull { it.width } ?: 0
+        layout(constraints.constrainWidth(width), constraints.constrainHeight(height)) {
+            var y = 0
+            head.forEach {
+                it.placeRelative(0, y)
+                y += it.height
+            }
+            y += QUESTION_SPACING.roundToPx()
+            (shown + newest).forEach {
+                it.placeRelative(0, y)
+                y += it.height + gap
+            }
+        }
+    }
 }
 
 @Composable

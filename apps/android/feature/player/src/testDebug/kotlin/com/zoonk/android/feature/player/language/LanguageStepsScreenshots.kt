@@ -11,6 +11,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.SavedStateHandle
@@ -116,6 +118,28 @@ class LanguageStepsScreenshots {
         RuntimeEnvironment.setFontScale(2f)
         capture("phone-font200")
     }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneHeightAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("phone-height-font200", repliesOnly = true)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xxhdpi")
+    fun smallPhone() = capture("small-phone", repliesOnly = true)
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xxhdpi")
+    fun smallPhoneWithLargeText() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        capture("small-phone-large-text", repliesOnly = true)
+    }
+
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-land-xxhdpi")
+    fun landscapePhone() = capture("landscape-phone", repliesOnly = true)
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
@@ -251,6 +275,25 @@ class LanguageStepsScreenshots {
         )
     }
 
+    /** A reply nobody listed that the server couldn't judge: the lesson sends no text for it, as main's does. */
+    private fun replyUnchecked(
+        conversation: String,
+        turn: Int,
+        words: List<String>,
+    ): Array<LessonAction> {
+        val step = reply(conversation, turn).single()
+        val sentence = (step.content as StepContent.Language).exercise.toExercise()?.sentence
+        return arrayOf(
+            LessonAction.SelectAnswer(step.id, LessonAnswer.Reply(words)),
+            LessonAction.CheckStarted(step.id),
+            LessonAction.CheckResolved(
+                step.id,
+                checkResult(false, checked = false, correctAnswer = sentence?.sentence).toStepResult(""),
+                counts = false,
+            ),
+        )
+    }
+
     /** The conversations' languages, by state; the rest are a Spanish lesson in English. */
     private val replyLanguages =
         mapOf(
@@ -357,6 +400,7 @@ class LanguageStepsScreenshots {
                         LessonAction.TryAgain +
                         replyChecked("italian", 2, listOf("Sì,", "lo", "prendi"), right = false, correctAnswer = "Sì, lo prendo."),
                 ),
+                Triple("reply-unchecked", reply("italian", 1), replyUnchecked("italian", 1, listOf("Solo", "andata,"))),
                 Triple("reply-japanese", reply("japanese", 1), emptyArray()),
                 Triple("reply-same-language", reply("sameLanguage", 1), emptyArray()),
                 Triple(
@@ -441,6 +485,12 @@ class LanguageStepsScreenshots {
                     compose.onNode(hasText(line.text, substring = true)).tapForRender()
                     compose.waitForIdle()
                     write("reply-meaning-$name", compose.captureScreenRender().asAndroidBitmap())
+                }
+
+                "reply-building" -> {
+                    listOf("grazie", "sola", "andato").forEach { compose.onAllNodesWithText(it).onLast().tapForRender() }
+                    compose.waitForIdle()
+                    write("reply-grown-$name", compose.onRoot().captureRender().asAndroidBitmap())
                 }
 
                 "reply-right", "reply-second-miss", "reply-alternative-right" -> {

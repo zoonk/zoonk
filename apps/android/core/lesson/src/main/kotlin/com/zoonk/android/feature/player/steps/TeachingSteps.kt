@@ -162,7 +162,7 @@ internal fun QuestionScene(content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QUESTION_SPACING), content = content)
 }
 
-private val QUESTION_SPACING = 16.dp
+internal val QUESTION_SPACING = 16.dp
 
 private val BUDDY_FACE = 24.dp
 
@@ -218,6 +218,42 @@ fun rememberBoardMisses(screen: Any): MutableState<(@Composable () -> Unit)?> = 
 
 private val REPLY_VERDICT_ROOM = 160.dp
 
+/** The first of a thread's earlier lines shown: the oldest leave, whole, until the rest fit [room]. */
+internal fun firstThatFits(
+    heights: List<Int>,
+    room: Int,
+): Int {
+    var left = room
+    var first = heights.size
+    while (first > 0 && heights[first - 1] <= left) {
+        first--
+        left -= heights[first]
+    }
+    return first
+}
+
+/**
+ * Where a thread's fit last left its lines, as main's `useLinesThatFit`: fitted again when the bar comes to rest or the
+ * view's height changes, never while the reply is built. Written during measure, so it's no state.
+ */
+private class LinesFit {
+    var first = -1
+    private var height = -1
+    private var atRest = false
+
+    fun due(
+        atRest: Boolean,
+        height: Int,
+    ): Boolean {
+        val due = first < 0 || (atRest && !this.atRest) || (height != this.height && (atRest || !this.atRest))
+        if (due) {
+            this.height = height
+            this.atRest = atRest
+        }
+        return due
+    }
+}
+
 /**
  * A word bank's screen. In one narrow column the bank sits at the bottom of the view, just above the
  * actions, so it stays under the learner's thumb while the answer grows; once the screen outgrows the
@@ -236,7 +272,7 @@ internal fun WordBankScene(
         window.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) &&
             window.windowPosture.allVerticalHingeBounds.isEmpty()
 
-    var firstLine by remember { mutableIntStateOf(-1) }
+    val fit = remember { LinesFit() }
     val modifier = Modifier.fillMaxWidth().then(if (wide && history == null) Modifier else Modifier.layoutId(FillsView))
     Layout(
         contents =
@@ -251,18 +287,13 @@ internal fun WordBankScene(
         val lines = historyParts.map { it.measure(loose) }
         val answer = questionPart.single().measure(loose)
         val tiles = bankPart.single().measure(loose)
-        // Fit earlier lines only while editing. A restored verdict already occupies its share of the view.
-        if (lines.isNotEmpty() && (atRest || firstLine < 0)) {
+        // Fit earlier lines once per rest, so a reply that grows a row moves nothing above it. A restored verdict already
+        // occupies its share of the view.
+        if (lines.isNotEmpty() && fit.due(atRest, constraints.minHeight)) {
             val verdict = if (atRest) (REPLY_VERDICT_ROOM * fontScale).roundToPx() else 0
-            var room = constraints.minHeight - answer.height - tiles.height - verdict
-            var first = lines.size
-            while (first > 0 && lines[first - 1].height <= room) {
-                first--
-                room -= lines[first].height
-            }
-            firstLine = first
+            fit.first = firstThatFits(lines.map { it.height }, constraints.minHeight - answer.height - tiles.height - verdict)
         }
-        val shown = lines.drop(firstLine.coerceAtLeast(0))
+        val shown = lines.drop(fit.first.coerceAtLeast(0))
         val aboveBank = shown.sumOf { it.height } + answer.height
         val combined = aboveBank + tiles.height
         val fits = wide || !checked || constraints.minHeight == 0 || combined <= constraints.minHeight
