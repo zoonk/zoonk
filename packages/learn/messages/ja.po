@@ -156,6 +156,7 @@ msgctxt "9G_42V"
 msgid ", done"
 msgstr "、完了"
 
+#. [block-status] Read aloud after a study block's title: the learner passed it over.
 #: src/_components/closer-row.tsx
 #: src/_components/stop-row.tsx
 #: src/journey/unit-call-row.tsx
@@ -4927,6 +4928,12 @@ msgstr "フェーズ{number, number}"
 msgctxt "Mu2pW5"
 msgid "Stages {first, number}–{last, number}"
 msgstr "フェーズ{first, number}〜{last, number}"
+
+#. [stage-status] Read aloud after a stage's name in the plan: a test showed the learner already knew all its lessons.
+#: src/journey/path-stage-row.tsx
+msgctxt "stageSkipped"
+msgid ", skipped"
+msgstr "（スキップ）"
 
 #: src/journey/path-stage-row.tsx
 msgctxt "q1Nj4k"

@@ -457,7 +457,7 @@ private fun ExampleLine(
 ) {
     val showsOwn = remember { everyday == null || own?.state?.value?.value != null }
     val text = (if (showsOwn) own?.collectShown()?.value?.value else everyday) ?: return
-    val style = MaterialTheme.typography.bodyLarge
+    val style = MaterialTheme.zoonkType.context
 
     Row(
         Modifier.height(IntrinsicSize.Min).semantics(mergeDescendants = true) {},
@@ -863,6 +863,8 @@ private fun AnswerField(
     writingLanguage: String? = null,
 ) {
     val placeholder = stringResource(if (isNumber) R.string.player_your_answer else R.string.player_write_your_answer)
+    val wide = windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    val answerStyle = if (wide) MaterialTheme.zoonkType.wideAnswer else MaterialTheme.typography.bodyLarge
     val field = rememberTextFieldState(text)
     field.ObserveEdits { onChange(it.takeIf(String::isNotEmpty)) }
     // An edit's observer runs a dispatch later, so the answer goes to the player again as the key is pressed.
@@ -909,7 +911,7 @@ private fun AnswerField(
                     submit()
                     performDefault()
                 },
-                textStyle = MaterialTheme.typography.bodyLarge.let { if (isNumber) it.withTabularFigures() else it },
+                textStyle = answerStyle.let { if (isNumber) it.withTabularFigures() else it },
                 minHeight = NUMBER_ANSWER_HEIGHT,
             )
         }

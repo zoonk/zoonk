@@ -7,7 +7,7 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useEffect, useState } from "react";
 import { diffAnswer, placeCorrections } from "../_utils/answer-diff";
 import { LESSON_CONTENT_ID } from "../_utils/lesson-focus";
-import { type PlayableLibraryStep } from "../lesson-player-types";
+import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 import { type ShownVerdict } from "./lesson-verdict";
 
 export function getPickedText(shown: ShownVerdict) {
@@ -180,14 +180,19 @@ export type BarAnswer =
   | { kind: "missing"; text: string }
   | { kind: "text"; text: string };
 
-function getMissAnswer(shown: ShownVerdict): BarAnswer | null {
+function getPlacedCorrections(shown: ShownVerdict): AnswerDiffPart[] | null {
   const { result, step } = shown;
   const written = SENTENCE_KINDS.has(step.kind) ? getWrittenAnswer(shown) : null;
 
-  const placed =
-    written && result.corrections.length > 0
-      ? placeCorrections({ answer: written, corrections: result.corrections })
-      : null;
+  return written && result.corrections.length > 0
+    ? placeCorrections({ answer: written, corrections: result.corrections })
+    : null;
+}
+
+function getMissAnswer(shown: ShownVerdict): BarAnswer | null {
+  const { result } = shown;
+  const written = SENTENCE_KINDS.has(shown.step.kind) ? getWrittenAnswer(shown) : null;
+  const placed = getPlacedCorrections(shown);
 
   if (placed) {
     return { kind: "diff", parts: placed };
@@ -224,6 +229,12 @@ export function getBarAnswer(shown: ShownVerdict): BarAnswer | null {
   }
 
   return getMissAnswer(shown);
+}
+
+/** The corrections the answer doesn't already show in the learner's own sentence. */
+export function getUnplacedCorrections(shown: ShownVerdict): LessonStepResult["corrections"] {
+  const placed = getBarAnswer(shown)?.kind === "diff" && getPlacedCorrections(shown);
+  return placed ? [] : shown.result.corrections;
 }
 
 export function BarAnswerText({ answer }: { answer: BarAnswer }) {

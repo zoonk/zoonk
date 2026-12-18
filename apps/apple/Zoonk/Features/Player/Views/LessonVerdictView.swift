@@ -100,6 +100,21 @@ extension ShownVerdict {
     return result?.answerText
   }
 
+  private var placedCorrections: [AnswerDiff.Part]? {
+    guard let result, let written, !result.corrections.isEmpty else { return nil }
+    return AnswerDiff.place(corrections: result.corrections, in: written)
+  }
+
+  /// The corrections the answer doesn't already show in the learner's own sentence.
+  @MainActor
+  func unplacedCorrections(answersOnCanvas: Bool) -> [LessonStepResult.Correction] {
+    guard let result else { return [] }
+    if case .diff = barAnswer(answersOnCanvas: answersOnCanvas), placedCorrections != nil {
+      return []
+    }
+    return result.corrections
+  }
+
   @MainActor
   func barAnswer(answersOnCanvas: Bool) -> BarAnswer? {
     guard let result, !fixing, !isSolution, !step.checksEachPair, !answersOnCanvas else {
@@ -114,9 +129,7 @@ extension ShownVerdict {
       return result.spelling.map { .text($0) }
     }
 
-    if let written, !result.corrections.isEmpty,
-      let placed = AnswerDiff.place(corrections: result.corrections, in: written)
-    {
+    if let placed = placedCorrections {
       return .diff(placed)
     }
 
@@ -401,7 +414,7 @@ extension ShownVerdict {
       reason(language: language).more,
       isLong,
       alsoCorrect != nil,
-      !result.corrections.isEmpty,
+      !unplacedCorrections(answersOnCanvas: answersOnCanvas).isEmpty,
       keyPoints != nil,
       rightReason != nil,
       wordHints != nil,
@@ -426,7 +439,6 @@ extension LessonPlayerStore {
 
 struct LessonExplainView: View {
   @Environment(\.activityRenderers) private var activityRenderers
-  @Environment(\.legibilityWeight) private var legibility
   @Environment(ActivityWork.self) private var work: ActivityWork?
 
   let shown: ShownVerdict
@@ -441,7 +453,7 @@ struct LessonExplainView: View {
       return .pageTitle
     }
 
-    return length <= ShownVerdict.answerLength ? .verdictAnswer : .reading
+    return length <= ShownVerdict.answerLength ? .verdictAnswer : .passage
   }
 
   var body: some View {
@@ -453,18 +465,17 @@ struct LessonExplainView: View {
           message: LocalizedStringResource("Spelled: \(placeholder: .object)", table: "Player"),
           value: LessonRichText.typeset(spelling)
         )
-        .typeStyle(.reading)
+        .typeStyle(.passage)
       }
 
-      if let corrections = shown.result?.corrections, !corrections.isEmpty {
-        VStack(alignment: .leading, spacing: 6) {
-          ForEach(corrections, id: \.self) { correction in
-            Text(
-              "\(Text(correction.wrong).strikethrough().foregroundStyle(Color.destructiveText)) → \(Text(correction.right).typeWeight(.semibold, legibility: legibility).foregroundStyle(Color.successText))"
-            )
-          }
-        }
-        .typeStyle(.reading)
+      let corrections = shown.unplacedCorrections(answersOnCanvas: answersOnCanvas)
+      if !corrections.isEmpty {
+        DiffLines(
+          lines: corrections.flatMap {
+            [DiffLines.Line(.removed, $0.wrong), DiffLines.Line(.added, $0.right)]
+          },
+          added: Text("Correct answer", tableName: "Player"),
+          removed: Text("Your answer", tableName: "Player"))
       }
 
       if let keyPoints = shown.keyPoints {
@@ -473,7 +484,7 @@ struct LessonExplainView: View {
 
       if let rightReason = shown.rightReason {
         LessonTextBlocks(rightReason)
-          .typeStyle(.reading)
+          .typeStyle(.passage)
         if let picked = shown.pickedText {
           LabeledText(label: Text("Your answer", tableName: "Player"), text: picked)
         }
@@ -484,7 +495,7 @@ struct LessonExplainView: View {
         !feedback.isEmpty
       {
         LessonTextBlocks(feedback)
-          .typeStyle(.reading)
+          .typeStyle(.passage)
       }
 
       if case .language(let exercise, _) = shown.step.content, exercise.kind == .reply {
@@ -528,10 +539,17 @@ struct LessonExplainView: View {
 
     let answer = shown.barAnswer(answersOnCanvas: answersOnCanvas)
 
-    if case .diff = answer, let line = answer?.line {
-      Text(line.text)
-        .typeStyle(Self.answerStyle(length: line.spoken.count, titled: false))
-        .accessibilityLabel(Text(verbatim: VerdictBarAnswer.spoken(line.spoken)))
+    if case .diff(let parts) = answer, let line = answer?.line {
+      let style = Self.answerStyle(
+        length: parts.reduce(0) { $0 + $1.text.utf16.count }, titled: false)
+      AnswerDiffText(text: line.text)
+        .typeStyle(style)
+        .wholeWords(of: line.text, in: style)
+        .accessibilityLabel(
+          Text(
+            verbatim: ([VerdictBarAnswer.spoken(line.spoken)]
+              + VerdictBarAnswer.spokenChanges(line.text))
+              .joined(separator: ". ")))
     } else if let result = shown.result, result.checked, !result.isCorrect,
       !result.isSampleAnswer, let right = shown.correctAnswer
     {
@@ -547,12 +565,12 @@ struct LessonExplainView: View {
           comment: "The lesson's version of a sentence the learner got right in another order."),
         value: LessonRichText.typeset(alsoCorrect)
       )
-      .typeStyle(.reading)
+      .typeStyle(.passage)
     }
 
     if let correct = shown.explainSampleAnswer {
       LessonTextBlocks(correct)
-        .typeStyle(.reading)
+        .typeStyle(.passage)
     }
   }
 
@@ -623,7 +641,7 @@ private struct LabeledText: View {
         .typeStyle(.body.weight(.medium))
         .foregroundStyle(.mutedForeground)
       LessonRichText(text)
-        .typeStyle(.reading)
+        .typeStyle(.passage)
     }
   }
 }
@@ -648,7 +666,7 @@ private struct LessonKeyPointsView: View {
           Image(systemName: point.met ? "checkmark" : "minus")
             .foregroundStyle(point.met ? .success : .mutedForeground)
         }
-        .typeStyle(.reading)
+        .typeStyle(.body)
         .accessibilityLabel(Text(verbatim: Self.spoken(point)))
       }
     }
@@ -679,7 +697,7 @@ private struct LessonExplainAnswerView: View {
         .typeStyle(.body.weight(.medium))
         .foregroundStyle(.mutedForeground)
         LessonTextBlocks(explanation)
-          .typeStyle(.reading)
+          .typeStyle(.lessonContext)
       }
     } else {
       VStack(alignment: .leading, spacing: 8) {

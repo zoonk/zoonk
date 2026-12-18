@@ -1966,7 +1966,10 @@
       [
         (heroTitle, "heroTitle"), (pageTitle, "pageTitle"), (section, "section"),
         (question, "question"), (screenTitle, "screenTitle"), (lessonText, "lessonText"),
-        (lead, "lead"), (reading, "reading"), (message, "message"), (writing, "writing"),
+        (lead, "lead"), (reading, "reading"), (passage, "passage"),
+        (shortReading, "shortReading"), (snugReading, "snugReading"),
+        (smallPassage, "smallPassage"), (wideAnswer, "wideAnswer"), (message, "message"),
+        (writing, "writing"),
         (button, "button"), (body, "body"), (rowTitle, "rowTitle"),
         (sectionTitle, "sectionTitle"),
         (smallButton, "smallButton"), (note, "note"), (meta, "meta"), (data, "data"),

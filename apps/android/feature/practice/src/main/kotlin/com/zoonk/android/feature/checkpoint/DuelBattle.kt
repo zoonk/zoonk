@@ -40,6 +40,7 @@ import com.zoonk.android.ui.components.VerdictBar
 import com.zoonk.android.ui.components.VerdictStreak
 import com.zoonk.android.ui.components.VerdictWord
 import com.zoonk.android.ui.components.isShortForText
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.Checkpoint
 import java.util.UUID
 
@@ -188,7 +189,7 @@ internal fun DuelOver(
         Text(
             stringResource(R.string.checkpoint_every_answered),
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.zoonkType.passage,
         )
         return
     }

@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { prisma } from "@zoonk/db";
 import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
 import { revokeStoredAppleAuthorization } from "./providers/apple-revocation";
+import { reviewIdentifier } from "./store-review";
 import { stripeClient } from "./stripe/client";
 
 type DeletedUser = { email: string; id: string };
@@ -57,11 +58,13 @@ async function revokeAppleAuthorizations(userId: string) {
 /** Exact identifiers only: broad matching could remove another user's pending code. */
 function getEmailOTPIdentifiers(email: string) {
   const normalizedEmail = email.toLowerCase();
+  const review = reviewIdentifier(normalizedEmail);
 
   return [
     `email-verification-otp-${normalizedEmail}`,
     `sign-in-otp-${normalizedEmail}`,
     `forget-password-otp-${normalizedEmail}`,
+    ...(review ? [review] : []),
   ];
 }
 

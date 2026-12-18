@@ -56,7 +56,8 @@ extension View {
 
 extension TypeStyle {
   /// Main's stage label at large widths (`lg:text-xl`).
-  fileprivate static let wideStageLabel = TypeStyle(size: 20, relativeTo: .title3, weight: .regular)
+  fileprivate static let wideStageLabel = TypeStyle(
+    size: 20, relativeTo: .title3, weight: .regular, lineHeight: 1.4)
   fileprivate static let wideSmallStageReadout = TypeStyle(
     size: 32, relativeTo: .title, weight: .semibold, tracking: -0.04, isTabular: true)
 }

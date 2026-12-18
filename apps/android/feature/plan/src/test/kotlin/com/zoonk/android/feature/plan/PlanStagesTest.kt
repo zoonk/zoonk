@@ -10,12 +10,12 @@ class PlanStagesTest {
 
     @Test
     fun finishedRunsFoldWhereTheySitALoneFinishedStageKeepsItsRowAndFarStagesFoldBehindTheirCount() {
-        val done = { stage: Int -> stage in setOf(1, 2, 5) }
-        val rows = listPathStageRows((1..10).toList(), done)
+        val over = { stage: Int -> StageOver.Done.takeIf { stage in setOf(1, 2, 5) } }
+        val rows = listPathStageRows((1..10).toList(), over)
 
         assertEquals(
             listOf(
-                PathStageRow.Finished(listOf(1, 2)),
+                PathStageRow.Finished(StageOver.Done, listOf(1, 2)),
                 PathStageRow.Stage(3),
                 PathStageRow.Stage(4),
                 PathStageRow.Stage(5),
@@ -28,9 +28,26 @@ class PlanStagesTest {
 
     @Test
     fun fewerThanThreeFarStagesKeepTheirOwnRows() {
-        val rows = listPathStageRows((1..5).toList()) { false }
+        val rows = listPathStageRows((1..5).toList()) { null }
 
         assertEquals((1..5).map { PathStageRow.Stage(it) }, rows)
+    }
+
+    @Test
+    fun stagesATestFoundKnownFoldApartFromTheOnesTheLearnerStudied() {
+        val over = mapOf(1 to StageOver.Done, 2 to StageOver.Known, 4 to StageOver.Known, 5 to StageOver.Known)
+        val rows = listPathStageRows((1..6).toList()) { over[it] }
+
+        assertEquals(
+            listOf(
+                PathStageRow.Stage(1),
+                PathStageRow.Stage(2),
+                PathStageRow.Stage(3),
+                PathStageRow.Finished(StageOver.Known, listOf(4, 5)),
+                PathStageRow.Stage(6),
+            ),
+            rows,
+        )
     }
 
     @Test

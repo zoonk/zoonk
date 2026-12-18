@@ -1,6 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { emailOTP } from "better-auth/plugins";
 import { sendVerificationOTP } from "./plugins/otp";
+import { storeReviewCode } from "./store-review";
 
 /** Readable storage, so a resend can email the code that's still valid instead of a new one. */
 export type EmailOTPStorage = "encrypted" | "plain";
@@ -18,9 +19,14 @@ export function createEmailOTPPlugin({
 }) {
   return emailOTP({
     disableSignUp,
+    generateOTP: storeReviewCode,
     overrideDefaultEmailVerification: true,
     resendStrategy: "reuse",
-    sendVerificationOTP,
+    async sendVerificationOTP(data, context) {
+      if (!storeReviewCode(data)) {
+        await sendVerificationOTP(data, context);
+      }
+    },
     storeOTP,
   });
 }

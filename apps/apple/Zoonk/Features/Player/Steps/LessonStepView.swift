@@ -450,8 +450,10 @@ struct LessonAnswerField: View {
   let check: (@MainActor () -> Void)?
   let onChange: @MainActor (String) -> Void
   @Environment(\.isLanguageLesson) private var isLanguageLesson
+  @Environment(\.horizontalSizeClass) private var sizeClass
 
   private static let answerLimit = 1000
+  private var textStyle: TypeStyle { sizeClass == .regular ? .wideAnswer : .reading }
 
   private var prompt: Text {
     isNumber
@@ -468,7 +470,7 @@ struct LessonAnswerField: View {
       .focused(isFocused)
       .modifier(PracticeFieldFocus())
       .disabled(isLocked)
-      .typeStyle(isNumber ? .reading.monospacedDigit() : .reading)
+      .typeStyle(isNumber ? textStyle.monospacedDigit() : textStyle)
       .fieldBorder(isFocused: isFocused.wrappedValue, minHeight: isNumber ? 48 : 40)
       // The lesson scrolls to the field's layout bounds, which omit its outer focus ring.
       .padding(.bottom, 4)

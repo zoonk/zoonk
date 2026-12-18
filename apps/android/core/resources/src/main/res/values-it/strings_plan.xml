@@ -281,6 +281,7 @@
   "plan_skipped": "adba6fe18c51ea6cad91375ef062864777d020d437d5d39ace5234885b20e7cf",
   "plan_skipped_fold": "61d6ab6275bc08956a2cd524a20ab3a5f295f323c04cbebeaf9a2e24482bdece",
   "plan_skipped_known": "a850eb617a0f66beffda75b5513102afa7c8b4ed01e08933941afdf697e55dea",
+  "plan_skipped_suffix": "45bda4b33cc40414f54f16eaaf94ac0ed32fc095ee2229d8c752a22b970d6dfa",
   "plan_sources": "9f5413e0d58623200905d44af7190c1ad2b2bbc66c95c6816c477aee06a7807f",
   "plan_stage_number": "256388478cdf99637aa90bc45b634c26b7961b5eb3d2a70c95580c9aa5287915",
   "plan_stage_spoken": "c86c4352919fe970ef55bb10521e7f2baf0ad89ec4f543a25254455f0d822504",
@@ -391,6 +392,8 @@
     <string name="plan_readout_done">Completato al %1$s</string>
     <string name="plan_you_are_here_suffix">, sei qui</string>
     <string name="plan_done_suffix">, completato</string>
+    <!-- [stage-status] Read aloud after a stage's name in the plan: a test showed the learner already knew all its lessons. -->
+    <string name="plan_skipped_suffix">, saltata</string>
     <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
     <string name="plan_in_progress_suffix">, in corso</string>
     <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->

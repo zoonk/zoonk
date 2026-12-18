@@ -284,7 +284,7 @@ private struct VocabularyView: View {
             Text(romanization).foregroundStyle(.mutedForeground)
           }
           if let pronunciation = word.pronunciation {
-            Text(pronunciation).typeStyle(.reading).foregroundStyle(.mutedForeground)
+            Text(pronunciation).typeStyle(.body).foregroundStyle(.mutedForeground)
           }
         }
         .accessibilityElement(children: .contain)

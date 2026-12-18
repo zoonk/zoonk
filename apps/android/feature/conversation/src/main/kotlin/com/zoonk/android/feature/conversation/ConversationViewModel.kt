@@ -13,7 +13,6 @@ import com.zoonk.android.feature.livecall.CallSoFar
 import com.zoonk.android.feature.livecall.LiveCall
 import com.zoonk.android.feature.livecall.LiveCallPhase
 import com.zoonk.android.feature.livecall.LiveCallTask
-import com.zoonk.android.feature.livecall.OngoingCalls
 import com.zoonk.api.models.CompletedLanguageConversation
 import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.LanguageConversationCompletionInput
@@ -31,14 +30,12 @@ enum class CallSave { Saving, Closing, Failed, Ended, TakenOver }
 
 /**
  * One call attempt at a time (main's `LiveCallRun`): starting again leaves the last one, which the
- * server hangs up, and continues what it said. Leaving the screen does the same, so a call never
- * outlives its screen.
+ * server hangs up, and continues what it said. Leaving the app ends the call on what was said.
  */
 class ConversationViewModel(
     private val conversationId: UUID,
     private val store: ConversationStore,
     private val newCall: (LiveCallTask, CallSoFar) -> LiveCall,
-    private val ongoing: OngoingCalls,
     private val timeZone: () -> String,
     private val prep: PrepTimes,
     /** The app's: a call's save outlives its screen, so leaving while its feedback is written keeps the result. */
@@ -62,7 +59,7 @@ class ConversationViewModel(
     val visit =
         Visit {
             permission.clear()
-            if (call?.state?.value?.phase == LiveCallPhase.Connecting) cancel()
+            if (call?.state?.value?.isOpen == true) end()
         }
 
     /** Null on the intro, before a start. */
@@ -95,8 +92,6 @@ class ConversationViewModel(
             val next = newCall(task, left?.soFar ?: CallSoFar())
             call = next
             next.start(microphone, takeover)
-            // The notification's Hang up does what End does.
-            ongoing.keep(next, conversation.character.name) { end(next) }
             // A dropped call the learner then ends is saved too.
             next.state.first { it.phase == LiveCallPhase.Ended }
             if (call === next) scope.launch { save(next) }
@@ -117,10 +112,7 @@ class ConversationViewModel(
 
     /** End: a first call still ringing goes back to its intro; any other call ends, on what was said. */
     fun end() {
-        call?.let(::end)
-    }
-
-    private fun end(current: LiveCall) {
+        val current = call ?: return
         if (ringsFirst(current.state.value.phase, current.continuing)) cancel() else current.hangUp()
     }
 

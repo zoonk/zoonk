@@ -48,35 +48,39 @@ A line saying something the learner asked for didn't work is a `FailureLine`: it
 
 App text takes one of main's type roles with `.typeStyle(_:)`: Geist for words and Geist Mono for data, at main's sizes, weights and tracking, growing with Dynamic Type and Bold Text. The roles and their values live only in `DesignSystem/Typography.swift` (`TypeStyle`); pick a role by its job, never a size.
 
-| Main                                                                   | `TypeStyle`                                                                                           |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `text-headline` (a course's, chapter's or lesson's name, a ceremony)   | `.heroTitle`                                                                                          |
-| `text-title`, `PageTitle`                                              | `.pageTitle` (`PageHeader` sets it)                                                                   |
-| `text-section`                                                         | `.section`                                                                                            |
-| `PageSectionTitle` (a page's block, in the text color)                 | `.sectionTitle` (`SectionTitle` sets it)                                                              |
-| `text-lead`                                                            | `.lead` in `.mutedForeground`                                                                         |
-| A lesson's question; its running text (`LessonBody`)                   | `.question`; `.lessonText`                                                                            |
-| `text-spoken` (a sentence to say aloud, in a lesson or "Say it again") | `.spokenSentence`                                                                                     |
-| A long answer the learner writes (an essay's box)                      | `.writing`                                                                                            |
-| Reading: a question's context                                          | `.reading`                                                                                            |
-| The buddy's words on its page (a panel's are `.body`)                  | `.message`                                                                                            |
-| Body, and any text without a role                                      | `.body`                                                                                               |
-| `ListRowTitle`, Today's queue rows included                            | `.rowTitle` (`ListRow` sets it)                                                                       |
-| `ListRowDescription`, meta                                             | `.meta` in `.mutedForeground`                                                                         |
-| `ListRowTrailing`: minutes, counts, dates, a facts line                | `.data`                                                                                               |
-| `Eyebrow`, `SuccessEyebrow`                                            | `Chip` (`tone: .success` for something done: progress blue with a check); a page's own title has none |
-| `text-label` (uppercase, inside a panel only)                          | `Text.uppercaseLabel()`                                                                               |
-| A chip's words                                                         | `.chip` (`.chip()` sets it)                                                                           |
-| `text-readout` (`BigQuantity`); a compact figure                       | `.momentReadout` (`BigQuantity` sets it); `.readout`                                                  |
-| `VerdictBarHeader`; the word on a checked answer option                | `.verdictWord`; `.tag`                                                                                |
-| A screen's button; a small button                                      | `.button`; `.smallButton` (the button styles set them)                                                |
-| A note under a block, a hint                                           | `.note`                                                                                               |
-| Plot labels and small marks                                            | `.small`                                                                                              |
+| Main                                                                      | `TypeStyle`                                                                                           |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `text-headline` (a course's, chapter's or lesson's name, a ceremony)      | `.heroTitle`                                                                                          |
+| `text-title`, `PageTitle`                                                 | `.pageTitle` (`PageHeader` sets it)                                                                   |
+| `text-section`                                                            | `.section`                                                                                            |
+| `PageSectionTitle` (a page's block, in the text color)                    | `.sectionTitle` (`SectionTitle` sets it)                                                              |
+| `text-lead`                                                               | `.lead` in `.mutedForeground`                                                                         |
+| A lesson's question; its running text (`LessonBody`)                      | `.question`; `.lessonText`                                                                            |
+| `text-spoken` (a sentence to say aloud, in a lesson or "Say it again")    | `.spokenSentence`                                                                                     |
+| A long answer the learner writes (an essay's box)                         | `.writing`                                                                                            |
+| `text-base leading-6`: a verdict's reason, a stage's line                 | `.reading`                                                                                            |
+| `text-base leading-snug`: an idea's label, a pattern to test              | `.snugReading`                                                                                        |
+| `text-reading leading-relaxed`: Explain, a passage, the learner's writing | `.passage`                                                                                            |
+| `text-reading`: a mind map's outline, a mock's review                     | `.shortReading`                                                                                       |
+| `text-sm leading-relaxed`: a passage set back                             | `.smallPassage`                                                                                       |
+| The buddy's words on its page (a panel's are `.body`)                     | `.message`                                                                                            |
+| Body, and any text without a role                                         | `.body`                                                                                               |
+| `ListRowTitle`, Today's queue rows included                               | `.rowTitle` (`ListRow` sets it)                                                                       |
+| `ListRowDescription`, meta                                                | `.meta` in `.mutedForeground`                                                                         |
+| `ListRowTrailing`: minutes, counts, dates, a facts line                   | `.data`                                                                                               |
+| `Eyebrow`, `SuccessEyebrow`                                               | `Chip` (`tone: .success` for something done: progress blue with a check); a page's own title has none |
+| `text-label` (uppercase, inside a panel only)                             | `Text.uppercaseLabel()`                                                                               |
+| A chip's words                                                            | `.chip` (`.chip()` sets it)                                                                           |
+| `text-readout` (`BigQuantity`); a compact figure                          | `.momentReadout` (`BigQuantity` sets it); `.readout`                                                  |
+| `VerdictBarHeader`; the word on a checked answer option                   | `.verdictWord`; `.tag`                                                                                |
+| A screen's button; a small button                                         | `.button`; `.smallButton` (the button styles set them)                                                |
+| A note under a block, a hint                                              | `.note`                                                                                               |
+| Plot labels and small marks                                               | `.small`                                                                                              |
 
 - `.weight(_:)`, `.bold()`, `.monospaced()` (Geist Mono), `.monospacedDigit()` (Geist with tabular figures) and `.italic()` work on a role as `Font`'s do. A number inside a sentence keeps the sentence's role with `.monospacedDigit()`. Changing numbers take `.contentTransition(.numericText())`.
 - Change the weight of text that inherits its role with `.typeWeight(_:)`, not `.fontWeight(_:)` or `.bold()`, so Bold Text still adds to it. A piece of an interpolated `Text` takes `Text.typeWeight(_:legibility:)` with its view's `legibilityWeight`, and Markdown takes `Text(_:legibility:)`, which keeps strong emphasis heavier than the text around it. `.fontWeight` stays for SF Symbols.
 - Text that can't take a view modifier (a `Canvas`'s `context.resolve`) uses `.font(role.font(in: context.environment))`; a font inside an `AttributedString` uses `role.attributeFont`.
-- A role names one job and carries its size, weight, tracking and, where main sets one (a title, a readout, a lesson's text, an essay's box), its line height. `typeStyle(_:)` trims a role tighter than Geist's own line (a title, a readout) to main's line box, so the room around it is main's, and adds a looser role's extra between its lines. A place that needs a size or line height no role has gets a named role in `Typography.swift`, never a number or `.lineSpacing` at the call site.
+- A role names one job and carries main's size, weight, tracking and line height. Every role for running text sets main's line height, since Geist's own 1.3 sits tighter than main's text. `typeStyle(_:)` trims a role tighter than Geist's own line (a title, a readout) to main's line box, so the room around it is main's, and adds a looser role's extra between its lines. A place that needs a size or line height no role has gets a named role in `Typography.swift`, never a number or `.lineSpacing` at the call site.
 - Never write `.font(_:)` for app text. System-drawn UI keeps the system font: navigation bar titles (large titles too), tab bar labels, alerts, menus, pickers, the keyboard. A page shows its title in Geist through `PageHeader`. An SF Symbol takes the role of the text beside it, plus `.imageScale` if it needs to change size.
 - Scripts Geist lacks (Japanese, Korean, Greek) fall back to the system font, as on the web.
 
