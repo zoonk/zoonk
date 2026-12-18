@@ -113,7 +113,7 @@ const effectSchema = z.discriminatedUnion("kind", [
     .object({ count: z.int(), kind: z.literal("variantsKept"), stepId: idSchema })
     .meta({
       description:
-        "The screen's versions for a field or tool keep their content; set them in the fix to change them",
+        "The screen's versions for a field keep their content; set them in the fix to change them",
     }),
   z
     .object({ id: idSchema, kind: z.literal("answerKeyChanged"), model: screenModelSchema })

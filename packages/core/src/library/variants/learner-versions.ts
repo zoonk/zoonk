@@ -56,8 +56,14 @@ export async function withLearnerVersionRows<
     kind: StepKind;
   },
 >({ lessonId, rows, userId }: { lessonId: string; rows: TRow[]; userId: string }): Promise<TRow[]> {
+  const challengeIds = rows.flatMap((row) => (row.kind === "challenge" ? [row.id] : []));
+
+  if (challengeIds.length === 0) {
+    return rows;
+  }
+
   const field = await loadLearnerField({ lessonId, userId });
-  const versions = await loadLearnerVersions({ field, stepIds: rows.map((row) => row.id) });
+  const versions = await loadLearnerVersions({ field, stepIds: challengeIds });
 
   if (versions.length === 0) {
     return rows;

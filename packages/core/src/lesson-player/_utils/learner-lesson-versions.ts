@@ -52,12 +52,14 @@ export async function withLearnerLessonVersions({
   lesson: PlayableLibraryLesson;
   userId: string;
 }): Promise<PlayableLibraryLesson> {
-  const field = await loadLearnerField({ lessonId: lesson.id, userId });
+  const challengeIds = lesson.steps.flatMap((step) => (step.kind === "challenge" ? [step.id] : []));
 
-  const versions = await loadLearnerVersions({
-    field,
-    stepIds: lesson.steps.map((step) => step.id),
-  });
+  if (challengeIds.length === 0) {
+    return lesson;
+  }
+
+  const field = await loadLearnerField({ lessonId: lesson.id, userId });
+  const versions = await loadLearnerVersions({ field, stepIds: challengeIds });
 
   if (versions.length === 0) {
     return lesson;
