@@ -1501,6 +1501,31 @@ export function readAlignment({
   }
 
   /**
+   * The rows a text can draw in: lines past a `line-clamp` or another hidden overflow are laid out
+   * but never seen, so they aren't read.
+   */
+  function clipBand(element: Element): { bottom: number; top: number } {
+    const { pixels } = globalThis.zoonkPage;
+    const band = { bottom: Number.POSITIVE_INFINITY, top: Number.NEGATIVE_INFINITY };
+
+    for (
+      let clip: Element | null = element;
+      clip && !clip.matches("body,html");
+      clip = clip.parentElement
+    ) {
+      const style = getComputedStyle(clip);
+
+      if (["hidden", "clip"].includes(style.overflowY) && !escapesClip(element, clip)) {
+        const box = clip.getBoundingClientRect();
+        band.top = Math.max(band.top, box.top + pixels(style.borderTopWidth));
+        band.bottom = Math.min(band.bottom, box.bottom - pixels(style.borderBottomWidth));
+      }
+    }
+
+    return band;
+  }
+
+  /**
    * Character ranges preserve the browser's actual line breaks, including breaks inside a text node.
    * `loneWordRoom` is false when a last line of one word is too wide to share a line with the word
    * before it, so no wrap could avoid it (a long German or Turkish word on a phone).
@@ -1593,7 +1618,17 @@ export function readAlignment({
       readNode(node);
     }
 
-    const sorted = lines.toSorted((a, b) => a.top - b.top).filter((line) => line.text.trim());
+    const band = clipBand(element);
+
+    const sorted = lines
+      .toSorted((a, b) => a.top - b.top)
+      .filter(
+        (line) =>
+          line.text.trim() &&
+          line.top + line.height / 2 >= band.top &&
+          line.top + line.height / 2 <= band.bottom,
+      );
+
     const last = sorted.at(-1);
     const before = sorted.findLast((line) => line !== last);
     const style = getComputedStyle(element);
