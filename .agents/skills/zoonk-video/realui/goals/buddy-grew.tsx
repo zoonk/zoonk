@@ -30,7 +30,7 @@ export function BuddyGrew({ lang, q }: { lang: Lang; q: URLSearchParams }) {
       <Story
         beats={[beat]}
         exitHref="/today"
-        facts={{ buddy, goalId: null, testedOut: false }}
+        facts={{ buddy, testedOut: false }}
         live
         onDone={async () => true}
         track={NOOP}

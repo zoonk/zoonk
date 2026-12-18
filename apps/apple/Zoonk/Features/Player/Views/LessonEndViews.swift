@@ -56,7 +56,7 @@ struct LessonCompletionView: View {
           from: completion.summary?.day,
           chapter: completion.summary?.finishedChapter.map { ($0.chapterId, $0.title) },
           id: "lesson:\(lesson?.id ?? "")"),
-        goalID: completion.summary?.finishedChapter?.goalId, soundsOverride: soundsEnabled
+        soundsOverride: soundsEnabled
       ) { page in
         ending.content(completion, correct, answered)
           .bottomBar {
@@ -119,8 +119,8 @@ struct LessonCompletionView: View {
   /// account) is its last page, and without any the last screen holds the way on.
   private func story(_ summary: LessonCompletionSummary) -> some View {
     Story(
-      beats: beats(summary), goalID: summary.finishedChapter?.goalId ?? summary.block?.goalId,
-      testedOut: completion.testedOut, live: true, soundsOverride: soundsEnabled,
+      beats: beats(summary), testedOut: completion.testedOut, live: true,
+      soundsOverride: soundsEnabled,
       end: hasLeads ? { end in AnyView(leads(end)) } : nil,
       lastActions: hasLeads ? nil : { AnyView(actionBar) })
   }

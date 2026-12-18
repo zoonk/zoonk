@@ -131,7 +131,7 @@
     static func blockDone(skips: Bool) -> StoryBeat {
       debugDecode(
         """
-        {"kind": "block", "id": "debug-block", "chapterId": null, "brainPower": \(skips ? 60 : 86),
+        {"kind": "block", "id": "debug-block", "brainPower": \(skips ? 60 : 86),
           "lessonsDone": \(skips ? 2 : 3), "nextKind": "lesson", "title": "How shares work",
           "stops": [{"kind": "lesson", "status": "done"},
             {"kind": "lesson", "status": "\(skips ? "known" : "done")"},

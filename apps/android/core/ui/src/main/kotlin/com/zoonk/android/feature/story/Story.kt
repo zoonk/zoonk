@@ -73,7 +73,6 @@ import kotlin.coroutines.cancellation.CancellationException
 /** Where no host is provided, the story still shows, silent, and marks nothing. */
 @Immutable
 class StoryHost(
-    val chapterMap: (@Composable (goalId: UUID, chapter: StoryBeat.Chapter) -> Unit)? = null,
     val upNext: (@Composable (UpNextStory) -> Unit)? = null,
     val learnerBuddy: @Composable () -> LearnerSummaryBuddy? = { null },
     val soundsOn: @Composable () -> Boolean = { true },
@@ -135,7 +134,6 @@ fun Story(
     onClose: () -> Unit,
     navigate: (AppRoute) -> Unit,
     modifier: Modifier = Modifier,
-    goalId: UUID? = null,
     testedOut: Boolean = false,
     openingSound: SoundCue? = null,
     headerActions: @Composable RowScope.() -> Unit = {},
@@ -340,13 +338,7 @@ fun Story(
                                 }
 
                                 is StoryBeat.Chapter -> {
-                                    ChapterScreen(
-                                        beat,
-                                        arrives,
-                                        (goalId ?: next?.goalId)?.let { goal ->
-                                            host.chapterMap?.let { { it(goal, beat) } }
-                                        },
-                                    )
+                                    ChapterScreen(beat, arrives)
                                 }
 
                                 is StoryBeat.Week -> {
@@ -354,13 +346,7 @@ fun Story(
                                 }
 
                                 is StoryBeat.Block -> {
-                                    val chapter = beat.chapterId?.let { StoryBeat.Chapter(beat.id, it, beat.title.orEmpty()) }
-                                    BlockDoneScreen(
-                                        beat,
-                                        (goalId ?: next?.goalId)?.let { goal ->
-                                            host.chapterMap?.let { map -> chapter?.let { { map(goal, it) } } }
-                                        },
-                                    )
+                                    BlockDoneScreen(beat)
                                 }
 
                                 is StoryBeat.StageWon -> {

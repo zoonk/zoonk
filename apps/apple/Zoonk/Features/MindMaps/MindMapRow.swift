@@ -1,14 +1,12 @@
 import SwiftUI
 
-/// Main's map row, the same wherever a chapter's map shows: on the chapter's page, where the
-/// chapter ends, and on the Mind maps page. Only a tap makes a map; one on its way is followed
+/// Main's map row, the same wherever a chapter's map shows: on the chapter's page and on the Mind
+/// maps page. Only a tap makes a map; one on its way is followed
 /// until it's done.
 struct MindMapRow: View {
   enum Place: Equatable {
     /// The chapter's page, where the row is the chapter's "Mind map".
     case chapter
-    /// Where the chapter ends, named after it.
-    case finish
     /// The Mind maps page's index, named after the chapter, with its number.
     case library
     /// The Mind maps page's "Not made yet" list. It mixes subjects without their headers, so a
@@ -19,7 +17,7 @@ struct MindMapRow: View {
     var isMindMapsPage: Bool {
       switch self {
       case .library, .notMade: true
-      case .chapter, .finish: false
+      case .chapter: false
       }
     }
   }
@@ -181,7 +179,7 @@ struct MindMapRow: View {
       Group {
         switch place {
         case .library, .notMade: FactSegments(lines)
-        case .chapter, .finish:
+        case .chapter:
           ForEach(lines, id: \.self) { Text($0) }
         }
       }
@@ -201,7 +199,7 @@ struct MindMapRow: View {
       }
 
       return Text("Mind map", tableName: "MindMaps")
-    case .finish, .library, .notMade:
+    case .library, .notMade:
       return Text(map.title)
     }
   }
@@ -210,18 +208,7 @@ struct MindMapRow: View {
     switch place {
     case .chapter:
       // Main's chapter row says no more than its name until there's a cost or a wait to tell.
-      return [waitDetail ?? stateLine(ready: nil)].compactMap(\.self)
-    case .finish:
-      if let waitLine, let waitDetail {
-        return [waitLine, waitDetail]
-      }
-
-      return [
-        stateLine(
-          ready: String(
-            localized: "Mind map ready", table: "MindMaps",
-            comment: "A finished chapter's map, drawn and ready to open"))
-      ].compactMap(\.self)
+      return [waitDetail ?? stateLine()].compactMap(\.self)
     case .library, .notMade:
       // The page says once what writing a chapter's lessons first means.
       let words: String? =
@@ -237,7 +224,7 @@ struct MindMapRow: View {
         case .create, .ready: nil
         // The list's spinner shows it, and the page says once that maps are on their way.
         case .writingLessons where place != .library, .drawing where place != .library: nil
-        default: waitLine ?? stateLine(ready: nil)
+        default: waitLine ?? stateLine()
         }
 
       let number =
@@ -251,13 +238,12 @@ struct MindMapRow: View {
     }
   }
 
-  /// What a row that isn't on its way says, with `ready` for a drawn map.
-  private func stateLine(ready: String?) -> String? {
+  /// What a row that isn't on its way says.
+  private func stateLine() -> String? {
     switch shown {
     case .create:
       if map.lessonsToWrite == 0 {
-        return place == .finish
-          ? String(localized: "A mind map of its main ideas", table: "MindMaps") : nil
+        return nil
       }
 
       return isPlus
@@ -278,7 +264,7 @@ struct MindMapRow: View {
           localized: "Its picture had mistakes, so here’s the mind map as text.", table: "MindMaps")
       }
 
-      return ready
+      return nil
     case .failed:
       return String(
         localized: "It couldn’t be made this time.", table: "MindMaps")
@@ -520,18 +506,9 @@ struct MindMapRowContent: View {
   let map: Resource<ChapterMindMap>
   let place: MindMapRow.Place
   let placeholder: Text
-  var loadsMap = false
-
-  var body: some View {
-    if loadsMap {
-      row.loads(map, refreshable: false)
-    } else {
-      row
-    }
-  }
 
   @ViewBuilder
-  private var row: some View {
+  var body: some View {
     if let value = map.value {
       MindMapRow(goalId: goalId, map: value, place: place)
     } else {

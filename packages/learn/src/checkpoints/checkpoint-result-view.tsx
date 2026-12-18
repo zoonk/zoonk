@@ -149,7 +149,7 @@ function DuelResult({ facts }: { facts: DuelShowdownFacts }) {
       <Story
         beats={beats}
         exitHref={hrefs.exit}
-        facts={{ buddy: buddy ?? null, goalId: null, rematch, testedOut: false }}
+        facts={{ buddy: buddy ?? null, rematch, testedOut: false }}
         lastActions={<ContinueLink />}
         live={false}
         menu={renderReview}

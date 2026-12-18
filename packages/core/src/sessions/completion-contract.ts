@@ -61,7 +61,7 @@ export const finishedChapterSchema = finishedChapterObjectSchema
   .nullable()
   .meta({
     description:
-      "The chapter this completion finished: it marked the chapter's last plan item done or tested out, outside a language. Its mind map is at GET /goals/{goalId}/chapters/{chapterId}/mind-map. Retries of the same completion return it again; null otherwise",
+      "The chapter this completion finished: it marked the chapter's last plan item done or tested out, outside a language. Retries of the same completion return it again; null otherwise",
   });
 
 export const activityBrainPowerSchema = z

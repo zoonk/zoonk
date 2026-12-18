@@ -273,7 +273,6 @@
         },
         {
           "brainPower": 55,
-          "chapterId": "676a46c1-7a4e-42da-9237-783839a55fff",
           "id": "block:chapter",
           "kind": "block",
           "lessonsDone": 3,
@@ -1092,8 +1091,7 @@
           "lessonsDone": 3,
           "brainPower": 86,
           "nextKind": "lesson",
-          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a32",
-          "chapterId": null
+          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a32"
         }
       ]
     },
@@ -1262,8 +1260,7 @@
           "lessonsDone": 2,
           "brainPower": 60,
           "nextKind": "lesson",
-          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a33",
-          "chapterId": null
+          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a33"
         }
       ]
     },
@@ -1325,8 +1322,7 @@
           "lessonsDone": 0,
           "brainPower": 40,
           "nextKind": null,
-          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a34",
-          "chapterId": null
+          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a34"
         },
         {
           "kind": "nextLevel",

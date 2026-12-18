@@ -93,7 +93,7 @@ function Told({ beats, live }: { beats: readonly StoryBeat[]; live: boolean }) {
     <Story
       beats={beats}
       exitHref="/kit"
-      facts={{ buddy: BUDDY, goalId: null, testedOut: false }}
+      facts={{ buddy: BUDDY, testedOut: false }}
       live={live}
       onDone={succeed}
       track={ignore}

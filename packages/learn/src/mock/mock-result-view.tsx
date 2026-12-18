@@ -286,7 +286,6 @@ function MockResultSteps({ result }: { result: MockResult }) {
       buddy={buddy}
       earned={earned}
       exitHref={hrefs.exit}
-      goalId={view.goalId}
       wayOn={<MockResultActions />}
       wayOnSecondary={<MockResultContinue />}
     >
