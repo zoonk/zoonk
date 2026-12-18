@@ -78,6 +78,48 @@ async function vectors() {
 }
 
 describe("preparing one view per revision", () => {
+  it("leaves out every excluded scene without a spec, replacement or new generation", async () => {
+    const { id: userId } = await userFixture();
+    const { id: goalId } = await goalFixture({ userId });
+    const { id: lessonId } = await libraryLessonFixture({ contentStatus: "completed" });
+    const image = { alt: "A park", prompt: "Draw a park" };
+
+    const steps = await Promise.all(
+      [0, 1].map((position) =>
+        libraryStepFixture({
+          content: { image, text: "An arrow shows direction." },
+          lessonId,
+          position,
+        }),
+      ),
+    );
+
+    const { id: sayingId } = await prisma.learnerSaying.create({
+      data: { goalId, source: "settings", text: "No cartoons", userId },
+    });
+
+    await prisma.goalLens.create({
+      data: {
+        entries: [{ facet: "form", sayingId, stance: "exclude", value: "scene" }],
+        goalId,
+        userId,
+      },
+    });
+
+    mockSession(userId);
+
+    await expect(getLessonPresentation({ goalId, lessonId })).resolves.toMatchObject({
+      available: [],
+      lead: null,
+      original: null,
+      suppressedPictureStepIds: steps.map((step) => step.id),
+    });
+
+    await expect(listPresentationTargets({ goalId, lessonIds: [lessonId] })).resolves.toStrictEqual(
+      [],
+    );
+  });
+
   it("charges one winner across learners and reuses a proved world take without exposing the saying", async () => {
     const [a, b, lesson] = await Promise.all([learner("culinária"), learner("cuisine"), vectors()]);
 

@@ -13,12 +13,15 @@ import { LessonStepPicture, useIsExploredPictureLost } from "../_components/less
 import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-step-text";
 import { CornerIcon, MarkedText, hasExampleFrame } from "../_components/marked-text";
 import { ExplainingScreenHelp } from "../controls/ask-buddy-offer";
+import { useLessonPlayerConfig } from "../lesson-player-context";
 import { ExampleLine } from "./example-line";
 import { LessonForms } from "./lesson-forms";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
 
 export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explanation">>) {
   const { content, marks } = step;
+  const { presentation } = useLessonPlayerConfig().adapters;
+  const suppressPicture = presentation?.view.suppressedPictureStepIds?.includes(step.id);
   const cornerIcon = hasExampleFrame({ marks, text: content.text }) ? null : marks?.icon;
   const exploredPictureLost = useIsExploredPictureLost(step);
   const ideaId = useId();
@@ -50,12 +53,14 @@ export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explan
       </div>
 
       <LessonForms stepId={step.id} idea={idea}>
-        <LessonStepPicture
-          className={explored ? undefined : "order-first"}
-          hero
-          priority
-          step={step}
-        />
+        {!suppressPicture && (
+          <LessonStepPicture
+            className={explored ? undefined : "order-first"}
+            hero
+            priority
+            step={step}
+          />
+        )}
         <LessonVisual visual={content.visual} />
         {explored && (
           <>
