@@ -324,7 +324,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             }
 
             is RunHint.InputPartlyRead -> {
-                pluralStringResource(R.plurals.activities_code_hint_input_partly_read, hint.count, hint.read, hint.count)
+                stringResource(R.string.activities_code_hint_input_partly_read, hint.read, hint.count)
             }
 
             is RunHint.Message -> {
