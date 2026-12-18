@@ -174,10 +174,12 @@ export function MockReview({
   }
 
   const { counts, unsure, views } = countViews(review);
+
   const first =
     (opensOn && views.includes(opensOn) ? opensOn : null) ??
     FIRST_VIEWS.find((view) => views.includes(view)) ??
     "right";
+
   const several = sections.filter((section) => section.questions > 0).length > 1;
   const sectionOf: Sectioned = (entry) => (several ? sections[entry.section] : undefined);
 
