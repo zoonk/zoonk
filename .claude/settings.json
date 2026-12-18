@@ -47,7 +47,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/scripts/agents/hold-unfinished-pr.mts"],
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/agents/hold-unfinished-handoff.mts"],
             "timeout": 60
           }
         ]

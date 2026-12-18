@@ -33,6 +33,7 @@ const childSchema = z.object({
 });
 
 const stopSchema = z.object({
+  last_assistant_message: z.string().optional(),
   stop_hook_active: z.boolean().optional(),
   transcript_path: z.string().optional(),
 });
@@ -52,7 +53,11 @@ function showArgs(threadId: string): string[] {
   return ["thread", "show", threadId, "--json", "--messages", "0"];
 }
 
-type ThreadFacts = { children: string[]; prs: { url: string; watching: boolean }[] };
+type ThreadFacts = {
+  child: boolean;
+  children: string[];
+  prs: { url: string; watching: boolean }[];
+};
 
 function readThread(threadId: string): ThreadFacts {
   const { thread } = threadSchema.parse(
@@ -67,10 +72,11 @@ function readThread(threadId: string): ThreadFacts {
 
   // T3 Code tells delegated children never to watch a PR; their lead does.
   if (thread.parentThreadId !== null) {
-    return { children: [], prs: [] };
+    return { child: true, children: [], prs: [] };
   }
 
   return {
+    child: false,
     children: thread.pendingBackgroundTasks.flatMap((task) =>
       task.kind === "subagent" && task.childThreadId ? [task.childThreadId] : [],
     ),
@@ -177,6 +183,19 @@ export function holdReason({
   ].join("\n");
 }
 
+const NAMED_FIND = /\b(?:own thread|needs? a (?:new |separate )?thread|un-?filed|not filed)\b/iu;
+
+export function unstartedFindReason(message: string): string | null {
+  if (!NAMED_FIND.test(message) || message.includes("t3-thread://")) {
+    return null;
+  }
+
+  return [
+    "Your message leaves a find outside the task for a thread but links none.",
+    "AGENTS.md's out-of-task rule is the owner's standing request for that thread, so it counts as the user asking for a new one. Search for a thread or PR that covers it (`t3_thread_search`, `gh pr list`), otherwise start it now with `t3_thread_launch` in a worktree from origin/main, and name its link in your handoff. If the message names no such find, end your turn.",
+  ].join("\n");
+}
+
 async function threadPullRequests(listed: ThreadFacts["prs"]): Promise<ThreadPr[]> {
   const reads = await Promise.allSettled(listed.map((pr) => readPrFacts(pr.url)));
 
@@ -229,10 +248,15 @@ if (import.meta.main) {
             })
           : [];
 
-      const reason = holdReason({ children, continued: stop.stop_hook_active === true, prs });
+      const continued = stop.stop_hook_active === true;
 
-      if (reason !== null) {
-        process.stderr.write(`${reason}\n`);
+      const reasons = [
+        holdReason({ children, continued, prs }),
+        continued || thread.child ? null : unstartedFindReason(stop.last_assistant_message ?? ""),
+      ].filter((reason) => reason !== null);
+
+      if (reasons.length > 0) {
+        process.stderr.write(`${reasons.join("\n")}\n`);
         process.exitCode = 2;
       }
     } catch {
