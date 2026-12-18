@@ -77,11 +77,13 @@ async function listSilentLines({
   const { targetLanguage: language } = lesson;
   const parsed = replyContentSchema.safeParse(content);
 
-  if (!language || !parsed.success) {
+  const latest = parsed.success ? parsed.data.thread.at(-1) : null;
+
+  if (!language || latest?.speaker !== "them") {
     return [];
   }
 
-  const texts = parsed.data.thread.flatMap(({ text }) => inEveryScript({ language, text }));
+  const texts = inEveryScript({ language, text: latest.text });
   const silent = await listUnvoicedTexts({ language, texts });
   return silent.map((text) => ({ language, text }));
 }

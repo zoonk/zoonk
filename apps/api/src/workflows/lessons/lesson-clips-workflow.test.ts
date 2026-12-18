@@ -31,20 +31,33 @@ const voiced = {
 /** A reply as its writer saved it, owing its clips, with lines no other test voices. */
 async function replyOwingClips() {
   const tag = crypto.randomUUID().slice(0, 8);
-  const heard = [`${tag} Buenos días.`, `${tag} Hola.`, `${tag} ¿Qué necesita?`];
-  const silent = [`${tag} Ask for help.`];
-  const thread = heard.map((text, index) => ({ speaker: index === 1 ? "you" : "them", text }));
+  const cue = `${tag} Ask for help.`;
+  const greeting = `${tag} Buenos días.`;
+  const reply = `${tag} Hola.`;
+  const question = `${tag} ¿Qué necesita?`;
+
+  const thread = [
+    { speaker: "them", text: greeting },
+    { speaker: "you", text: reply },
+    { speaker: "them", text: question },
+  ];
+
   const lesson = await libraryLessonFixture({ targetLanguage: "es" });
 
   const step = await libraryStepFixture({
     clipsOwedAt: new Date(Date.now() - 60_000),
-    content: { cue: silent[0]!, scene: "At the pharmacy", thread },
+    content: { cue, scene: "At the pharmacy", thread },
     kind: "reply",
     lessonId: lesson.id,
     position: 0,
   });
 
-  return { heard, lessonId: lesson.id, silent, stepId: step.id };
+  return {
+    heard: [question],
+    lessonId: lesson.id,
+    silent: [cue, greeting, reply],
+    stepId: step.id,
+  };
 }
 
 function findClips(texts: string[]) {
@@ -75,7 +88,7 @@ describe(lessonClipsWorkflow, () => {
     }));
   });
 
-  it("stores a shared clip for each line a learner can tap and clears what the screen owes", async () => {
+  it("voices only the current speaker’s latest line and clears what the screen owes", async () => {
     const { heard, lessonId, silent, stepId } = await replyOwingClips();
     vi.mocked(voiceClipWithModel).mockResolvedValue(voiced);
 
