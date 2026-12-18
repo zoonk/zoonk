@@ -170,7 +170,8 @@ private fun SlotSentence(
                 append(words)
                 append(space)
                 parts.forEachIndexed { index, part ->
-                    if (index > 0) append(" ")
+                    // Main's `me-2` between two slots, so their lines read as two.
+                    if (index > 0) append("\u2002")
                     val start = length
                     withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(part?.replace(' ', '\u00A0') ?: EMPTY_SLOT) }
                     addStringAnnotation(SLOT, "", start, length)
@@ -208,8 +209,8 @@ private fun SlotSentence(
 
 private const val SLOT = "zoonk.slot"
 
-/** Main's `min-w-16` blank: figure spaces about four characters wide. */
-private val EMPTY_SLOT = "\u2007".repeat(7)
+/** Main's `min-w-16` blank: figure spaces as wide as 64dp at body size. */
+private val EMPTY_SLOT = "\u2007".repeat(9)
 
 /** Main's `getSentenceSpace`: Chinese and Japanese put no space between a sentence's parts. */
 private val NO_SENTENCE_SPACE = setOf("zh", "ja")
