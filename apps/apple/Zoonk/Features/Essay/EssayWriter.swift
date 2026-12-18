@@ -98,7 +98,8 @@ final class EssayWriter {
       editsAfterGrading = kept
     }
 
-    keptByEditor = KeptWriting.offered(kept, admissionId: admissionId)
+    // The record as stored, so replacing it later finds it unchanged.
+    keptByEditor = KeptWriting.offered(kept, admissionId: admissionId) == nil ? nil : kept
     self.text = text
     // A cleared draft is still an answer being written.
     mode = view.draft != nil || view.drafts.isEmpty ? .question : .result
@@ -406,6 +407,12 @@ final class EssayWriter {
       }
 
       answers = [newer] + answers.filter { $0.attemptId != newer.attemptId }
+
+      // The newer answer already holds the edits kept here: there's nothing left to rewrite from.
+      if editsAfterGrading?.text == newer.text {
+        editsAfterGrading = nil
+        replaceKept(nil)
+      }
     case .done(.ready(let id)):
       admissionId = id
       admissionGraded = false
@@ -417,10 +424,14 @@ final class EssayWriter {
       writingSince = nil
       let edits = editsAfterGrading
       editsAfterGrading = nil
-      write(edits?.text ?? latest.text)
 
+      // Edits of an earlier answer: the learner picks which to rewrite, and until then the device
+      // keeps the edits as they were, so opening the block again asks again.
       if let edits, edits.over != latest.attemptId {
+        text = edits.text
         conflict = WritingDraft(admissionId: id, revision: 0, text: latest.text)
+      } else {
+        write(edits?.text ?? latest.text)
       }
 
       mode = .write

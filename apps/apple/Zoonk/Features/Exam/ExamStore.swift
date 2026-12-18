@@ -134,13 +134,13 @@ final class ExamStore {
     // Closed: the rewrite this joined was graded elsewhere before the save; nothing opens.
     guard case .done(let outcome) = saved, outcome != .closed else { return .failed }
 
-    if let edits {
-      if case .saved = outcome, ofThis != nil {
+    // Edits of an earlier answer stay as they were kept, so the block asks until the learner picks.
+    if let ofThis {
+      if case .saved = outcome {
         KeptWriting.clear(blockId, in: defaults)
       } else {
         KeptWriting.keep(
-          .init(admissionId: admissionId, base: 0, text: edits.text), blockId: blockId,
-          in: defaults)
+          .init(admissionId: admissionId, base: 0, text: ofThis), blockId: blockId, in: defaults)
       }
     }
 

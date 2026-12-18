@@ -625,10 +625,62 @@ final class WritingDraftTests: XCTestCase {
     XCTAssertEqual(reopened.text, "A, improved")
     XCTAssertEqual(reopened.conflict?.text, "B, written elsewhere")
 
-    await reopened.keepThisOne()
+    // The app is killed before the learner picks: the next rewrite asks again, and nothing saved.
+    await essay.refresh()
+    let again = EssayWriter(
+      store: store, view: essay.value!, admissionId: nil, defaults: defaults)
+
+    XCTAssertEqual(again.mode, .result)
+    XCTAssertEqual(
+      again.editsAfterGrading, .init(text: "A, improved", over: WritingServer.firstAttempt))
+
+    await again.rewrite()
+
+    XCTAssertEqual(again.text, "A, improved")
+    XCTAssertEqual(again.conflict?.text, "B, written elsewhere")
+    let saves = await server.saves.filter { $0.admissionId == WritingServer.thirdAdmission }
+    XCTAssertEqual(saves.count, 0, "Nothing saves before the learner picks")
+
+    await again.keepThisOne()
 
     let stored = await server.draft
     XCTAssertEqual(stored.text, "A, improved")
+  }
+
+  func testANewerAnswerThatAlreadyHoldsTheEditsKeptHereLeavesNothingToRewriteFrom() async {
+    let server = WritingServer(draft: .init(revision: 1, text: "Started."), losesFirstGrade: true)
+    let writer = makeWriter(server, draftRevision: 1, draftText: "Started.")
+
+    writer.write("A")
+    await writer.send()
+    await server.rewriteElsewhere(.graded("A, improved"))
+    writer.write("A, improved")
+    await writer.send()
+    XCTAssertEqual(writer.editsAfterGrading?.text, "A, improved")
+
+    await writer.rewrite()
+
+    XCTAssertEqual(writer.latest?.text, "A, improved")
+    XCTAssertNil(writer.editsAfterGrading, "No choice between two copies of one text")
+    XCTAssertNil(KeptWriting.read(blockId, in: defaults))
+  }
+
+  func testTakingTheOtherDeviceDraftOverEditsKeptAfterAGradeLeavesNothingToAskAgain() {
+    KeptWriting.keep(
+      .init(
+        admissionId: "00000000-0000-4000-8000-0000000000a0", base: 2, text: "Edited after A.",
+        graded: "attempt-a"), blockId: blockId, in: defaults)
+    let server = WritingServer(draft: .init(revision: 1, text: "Begun elsewhere."))
+    let writer = makeWriter(server, draftRevision: 1, draftText: "Begun elsewhere.")
+
+    XCTAssertEqual(writer.conflict?.text, "Begun elsewhere.")
+
+    writer.useTheOther()
+
+    XCTAssertNil(KeptWriting.read(blockId, in: defaults))
+    let reopened = makeWriter(server, draftRevision: 1, draftText: "Begun elsewhere.")
+    XCTAssertNil(reopened.conflict)
+    XCTAssertEqual(reopened.text, "Begun elsewhere.")
   }
 
   func testARetryWhileAnotherDeviceWritesItsRewriteJoinsItAndAsksBeforeReplacingItsDraft() async {
@@ -831,6 +883,7 @@ private actor WritingServer: ClientTransport {
 
   static let firstAttempt = "3674d948-e89d-8489-851c-fd3687fcb325"
   static let otherAttempt = "5b2f4a61-0c3e-4d7a-9e18-2f6b8c1d4e70"
+  static let thirdAdmission = "00000000-0000-4000-8000-0000000000a3"
 
   struct Submit: Decodable {
     let admissionId: String
@@ -842,6 +895,8 @@ private actor WritingServer: ClientTransport {
   private(set) var submitted: [Submit] = []
   private(set) var starts: [String?] = []
   private var graded: String?
+  /// A rewrite has no draft until its first save.
+  private var hasDraft = true
   private var elsewhere: Elsewhere?
   private var admission = "00000000-0000-4000-8000-0000000000a1"
   private var holdsSaves: Bool
@@ -939,6 +994,7 @@ private actor WritingServer: ClientTransport {
       }
 
       draft = Draft(revision: draft.revision + 1, text: save.text)
+      hasDraft = true
 
       if losesFirstAnswer {
         losesFirstAnswer = false
@@ -984,7 +1040,7 @@ private actor WritingServer: ClientTransport {
 
       let drafts = "[\(answers.joined(separator: ","))]"
       let current =
-        writing
+        writing && hasDraft
         ? #"{"admissionId":"\#(admission)","revision":\#(draft.revision),"text":\#(String(data: try JSONEncoder().encode(draft.text), encoding: .utf8)!)}"#
         : "null"
       return (
@@ -1013,9 +1069,9 @@ private actor WritingServer: ClientTransport {
         break
       default:
         admission =
-          elsewhere == nil
-          ? "00000000-0000-4000-8000-0000000000a2" : "00000000-0000-4000-8000-0000000000a3"
+          elsewhere == nil ? "00000000-0000-4000-8000-0000000000a2" : Self.thirdAdmission
         graded = nil
+        hasDraft = false
         draft = Draft(revision: 0, text: "")
       }
 
