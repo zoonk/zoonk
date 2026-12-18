@@ -432,6 +432,12 @@ describe(keepStoredFacts, () => {
       ]);
     });
 
+    it("keeps a rule once when a reading's quote stops before its example, without the final stop", () => {
+      const cut = convention("Form of the formula doesn't matter");
+
+      expect(keepConventions({ read: [], stored: [cut, full] })).toStrictEqual([full]);
+    });
+
     it("keeps a general rule beside its exception, and each accepted formula", () => {
       const stored = [
         convention("Ignore spelling errors."),
