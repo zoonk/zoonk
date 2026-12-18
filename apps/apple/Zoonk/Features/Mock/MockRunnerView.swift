@@ -3,6 +3,8 @@ import SwiftUI
 /// Like the exam room: one question at a time with no feedback.
 struct MockRunnerView: View {
   @Environment(\.stacksContent) private var isStacked
+  @Environment(\.windowWidth) private var windowWidth
+  @Environment(\.windowHeight) private var windowHeight
   /// Kept through folding and unfolding iPhone Duo, and never turned into a sheet over the question
   /// when the screen narrows.
   @State private var showsAnswerSheet = false
@@ -26,8 +28,10 @@ struct MockRunnerView: View {
       }
     }
     .onGeometryChange(for: Bool.self) {
-      [isStacked] proxy in
-      PaneSpace(proxy).panes(primaryShare: 0.5, stacked: isStacked) != nil
+      [isStacked, windowWidth, windowHeight] proxy in
+      PaneSpace(proxy).panes(
+        primaryShare: 0.5, stacked: isStacked,
+        window: CGSize(width: windowWidth, height: windowHeight)) != nil
     } action: {
       fitsTwoPages = $0
     }
