@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.player.language
 
 import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.AnswerResult.Right
 import com.zoonk.android.ui.components.AnswerResult.Wrong
 import org.junit.Assert.assertEquals
@@ -56,6 +57,15 @@ class LanguageTextTest {
         assertEquals(listOf(Wrong, Right, Right, Right), tileMarks(miss, listOf("b", "a", "b", "c"), listOf("a", "b", "c")))
         assertEquals(listOf(Wrong, Right), tileMarks(miss, listOf("b", "a"), listOf("a", "b")))
         assertEquals(List(5) { Right }, tileMarks(StepResult(isCorrect = true), built, rent))
+    }
+
+    @Test
+    fun aReplyTheServerDidNotCheckShowsNoMarks() {
+        val unchecked = StepResult(isCorrect = false, checked = false)
+        assertEquals(
+            emptyList<AnswerResult>(),
+            tileMarks(unchecked, listOf("near", "the", "station"), listOf("Is", "it", "near", "the", "station?")),
+        )
     }
 
     @Test

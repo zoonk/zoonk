@@ -269,8 +269,8 @@ data class SpokenHeard(
 )
 
 /**
- * A screen's verdict. [checked] is false for a typed answer the server didn't grade (shown with the
- * sample answer, not as wrong); [attemptId] ties a verdict given on the device to the server's word
+ * A screen's verdict. [checked] is false for a typed answer or a reply the server didn't grade (shown
+ * with the sample answer and no marks, not as wrong); [attemptId] ties a verdict given on the device to the server's word
  * on it, which adds [savedMistake] later. [disputeId] is set on a wrong spoken take that hasn't counted
  * yet, which the learner can say they said right; once they did, it is [disputed] and counts neither way.
  */

@@ -197,6 +197,7 @@ internal fun tileMarks(
     placed: List<String>,
     correctWords: List<String>,
 ): List<AnswerResult> {
+    if (!result.checked) return emptyList()
     if (result.isCorrect) return List(placed.size) { AnswerResult.Right }
     return diffWords(placed, correctWords, ::arrangeWordKey).mapNotNull { (kind, _) ->
         when (kind) {
