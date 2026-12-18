@@ -21,6 +21,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
@@ -32,6 +33,7 @@ import androidx.compose.material3.adaptive.allVerticalHingeBounds
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -43,7 +45,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layoutId
@@ -839,14 +846,29 @@ private fun AnswerField(
         onChange(field.text.toString().takeIf(String::isNotEmpty))
         actions.runPrimary()
     }
+    val typedEnter = remember { TypedEnter() }
+    LaunchedEffect(typedEnter.pressed) {
+        if (typedEnter.pressed) {
+            typedEnter.pressed = false
+            submit()
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         InterceptPlatformTextInput(if (writingLanguage != null) WithoutAutoCorrect else PassThrough) {
             OutlinedTextField(
                 state = field,
                 maxLength = MAX_TYPED_ANSWER_LENGTH,
                 modifier =
-                    (if (isNumber) Modifier.widthIn(min = 192.dp) else Modifier.fillMaxWidth().submitOnEnter(field, submit))
-                        .semantics { contentDescription = question.ifBlank { placeholder } },
+                    (
+                        if (isNumber) {
+                            Modifier.widthIn(
+                                min = 192.dp,
+                            )
+                        } else {
+                            Modifier.fillMaxWidth().then(typedEnter.keys).submitOnEnter(field, submit)
+                        }
+                    ).semantics { contentDescription = question.ifBlank { placeholder } },
+                inputTransformation = if (isNumber) null else typedEnter.transformation,
                 readOnly = readOnly,
                 placeholder = { Text(placeholder) },
                 lineLimits = if (isNumber) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minHeightInLines = 3),
@@ -869,6 +891,33 @@ private fun AnswerField(
         }
         if (!readOnly) AnswerHint(state, isNumber)
     }
+}
+
+/**
+ * Enter some keyboards type as a line break, in the text or as a key while a word is still composing, which
+ * [submitOnEnter] lets through so Japanese and Korean keyboards can confirm a word. A lone line break is Enter, as
+ * on iOS; a paste keeps its lines and Shift+Enter its line break.
+ */
+@Stable
+private class TypedEnter {
+    var pressed by mutableStateOf(false)
+    private var shiftEnter = false
+
+    val keys =
+        Modifier.onPreviewKeyEvent { event ->
+            if (event.type == KeyEventType.KeyDown) shiftEnter = event.isShiftPressed && event.key == Key.Enter
+            false
+        }
+
+    val transformation =
+        InputTransformation {
+            if (shiftEnter || changes.changeCount != 1) return@InputTransformation
+            val range = changes.getRange(0)
+            if (asCharSequence().subSequence(range.min, range.max).toString() == "\n") {
+                revertAllChanges()
+                pressed = true
+            }
+        }
 }
 
 private val PassThrough =

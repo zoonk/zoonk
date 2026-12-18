@@ -365,6 +365,45 @@ describe("lesson by keyboard", () => {
     });
   });
 
+  it("Enter a phone keyboard sends while still composing a word checks the answer, and Shift+Enter starts a new line", async () => {
+    await atViewport(DESKTOP, async () => {
+      const typedAnswer = teachingStep("typedAnswer");
+      const lesson = buildLesson([typedAnswer, teachingStep("summary")]);
+
+      renderLessonPlayer({
+        adapters: buildAdapters(lesson, { checkStep: acceptedAnswerCheck(typedAnswer) }),
+        lesson,
+      });
+
+      const answer = page.getByRole("textbox", {
+        name: "In your own words: why is the electron drawn as a cloud?",
+      });
+
+      await focusOn(answer);
+      await userEvent.keyboard(RIGHT_TYPED);
+      await userEvent.keyboard("{Shift>}{Enter}{/Shift}");
+
+      await expect.element(answer).toHaveValue(`${RIGHT_TYPED}\n`);
+
+      await press("Backspace");
+
+      const field = answer.element();
+      field.dispatchEvent(
+        new KeyboardEvent("keydown", { bubbles: true, isComposing: true, key: "Enter" }),
+      );
+      field.dispatchEvent(
+        new InputEvent("beforeinput", {
+          bubbles: true,
+          cancelable: true,
+          inputType: "insertLineBreak",
+        }),
+      );
+
+      await expect.element(verdict("Correct!")).toBeVisible();
+      await expect.element(answer).toHaveValue(RIGHT_TYPED);
+    });
+  });
+
   it("a turn keeps keyboard focus on the button pressed, or on Continue where the next screen has none, and leaves a pointer's focus alone", async () => {
     await atViewport(DESKTOP, async () => {
       openLesson({

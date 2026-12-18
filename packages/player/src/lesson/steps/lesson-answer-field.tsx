@@ -7,7 +7,7 @@ import { InputGroup, InputGroupInput } from "@zoonk/ui/components/input-group";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { ignoreHeldEnter } from "@zoonk/ui/hooks/use-keyboard";
 import { useExtracted } from "next-intl";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useEffectEvent, useId, useRef } from "react";
 import { EnterHint } from "../../components/enter-hint";
 import { focusLessonAfterTurn } from "../_utils/lesson-focus";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
@@ -61,19 +61,7 @@ export function LessonAnswerField({
     }
   }, [isChecking, isGraded]);
 
-  function handleKeyDown(event: React.KeyboardEvent) {
-    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) {
-      return;
-    }
-
-    ignoreHeldEnter(event);
-
-    if (event.defaultPrevented) {
-      return;
-    }
-
-    event.preventDefault();
-
+  function pressEnter() {
     if (!screen.primary || screen.primary.disabled) {
       // "Done" with nothing to check still puts the keyboard away.
       if (usesOnScreenKeyboard()) {
@@ -89,6 +77,45 @@ export function LessonAnswerField({
     }
 
     actions.continue();
+  }
+
+  const typeEnter = useEffectEvent(pressEnter);
+  const shiftEnter = useRef(false);
+
+  // A phone keyboard can send Enter while it's still composing the word, which keydown skips so
+  // Japanese and Korean keyboards can confirm a word with it. The line break it would type is Enter.
+  useEffect(() => {
+    const field = isNumber ? null : fieldRef.current?.querySelector("textarea");
+
+    function catchLineBreak(event: InputEvent) {
+      const isLineBreak =
+        event.inputType === "insertLineBreak" || event.inputType === "insertParagraph";
+
+      if (isLineBreak && !shiftEnter.current) {
+        event.preventDefault();
+        typeEnter();
+      }
+    }
+
+    field?.addEventListener("beforeinput", catchLineBreak);
+    return () => field?.removeEventListener("beforeinput", catchLineBreak);
+  }, [isNumber]);
+
+  function handleKeyDown(event: React.KeyboardEvent) {
+    shiftEnter.current = event.key === "Enter" && event.shiftKey;
+
+    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) {
+      return;
+    }
+
+    ignoreHeldEnter(event);
+
+    if (event.defaultPrevented) {
+      return;
+    }
+
+    event.preventDefault();
+    pressEnter();
   }
 
   return (
