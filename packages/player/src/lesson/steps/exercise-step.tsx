@@ -13,7 +13,8 @@ import { TranslationStep } from "../../components/translation-step";
 import { VocabularyStep } from "../../components/vocabulary-step";
 import { getPlayerStepAudioUrl } from "../../player-step";
 import { type SelectedAnswer, type StepResult } from "../../step-answer";
-import { useLessonPlayerConfig } from "../lesson-player-context";
+import { getSentReplies } from "../_utils/sent-replies";
+import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import {
   type LessonPlayerAnswer,
   type PlayableLanguageStep,
@@ -67,6 +68,7 @@ export function ExerciseStepView({
   const { lesson } = useLessonPlayerConfig();
   const targetLanguage = lesson.targetLanguage ?? lesson.language;
   const arrival = useScreenArrival();
+  const { played } = useLessonPlayer();
 
   const stepResult: StepResult | undefined = result
     ? {
@@ -98,6 +100,7 @@ export function ExerciseStepView({
           isLocked={isLocked}
           language={targetLanguage}
           result={stepResult}
+          sentReplies={getSentReplies(played)}
         />
       );
     case "alphabet":

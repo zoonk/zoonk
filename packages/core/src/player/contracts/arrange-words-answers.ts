@@ -53,16 +53,39 @@ export function buildAcceptedArrangeWordSequences(
   return { joiner, sequences: [...sequences.values()] };
 }
 
+function findAcceptedSequence(accepted: AcceptedArrangeWords, userWords: string[]): number {
+  const userSequenceKey = getSequenceKey({ joiner: accepted.joiner, words: userWords });
+
+  return accepted.sequences.findIndex(
+    (words) => getSequenceKey({ joiner: accepted.joiner, words }) === userSequenceKey,
+  );
+}
+
 /** Matching ignores punctuation, casing, and surrounding whitespace. */
 export function matchesAcceptedArrangeWords(
   accepted: AcceptedArrangeWords,
   userWords: string[],
 ): boolean {
-  const userSequenceKey = getSequenceKey({ joiner: accepted.joiner, words: userWords });
+  return findAcceptedSequence(accepted, userWords) !== -1;
+}
 
-  return accepted.sequences.some(
-    (words) => getSequenceKey({ joiner: accepted.joiner, words }) === userSequenceKey,
-  );
+/**
+ * The accepted answer the learner's words build, written as the accepted list writes it (its own
+ * capitals and punctuation), or null when they build none.
+ */
+export function getAcceptedArrangeWordsText(
+  params: ArrangeText & { otherOrders: string[][]; userWords: string[] },
+): string | null {
+  const accepted = buildAcceptedArrangeWordSequences(params);
+  const index = findAcceptedSequence(accepted, params.userWords);
+
+  if (index === -1) {
+    return null;
+  }
+
+  return index === 0
+    ? params.text
+    : (accepted.sequences[index]?.join(wordSeparator(params.text)) ?? null);
 }
 
 export function arrangedWordMarks(words: AnswerWords): boolean[] {

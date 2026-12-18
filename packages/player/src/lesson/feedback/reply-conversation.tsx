@@ -7,8 +7,10 @@ import { useHugLines } from "@zoonk/ui/hooks/use-hug-lines";
 import { useExtracted } from "next-intl";
 import { getTextDirection } from "../../components/_utils/text-direction";
 import { RomanizationText } from "../../components/romanization-text";
-import { useLessonPlayerConfig } from "../lesson-player-context";
+import { getSentReplies, getSentReply } from "../_utils/sent-replies";
+import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type PlayableLanguageStep } from "../lesson-player-types";
+import { type ShownVerdict } from "./lesson-verdict";
 
 type Line = {
   romanization?: string | null;
@@ -66,25 +68,47 @@ function ConversationLine({ language, line }: { language: string; line: Line }) 
   );
 }
 
-/** Explain holds the whole conversation so far, the learner's reply last, each line with its meaning. */
-export function ReplyConversation({ step }: { step: PlayableLanguageStep }) {
+/** The learner's line as they sent it; another reply's romanization would read wrong under it. */
+function sentLine(line: Line, sent: string | null | undefined): Line {
+  return sent && sent !== line.text ? { ...line, romanization: null, text: sent } : line;
+}
+
+/**
+ * Explain holds the whole conversation so far, the learner's reply last, each line with its
+ * meaning. The learner's lines show what they sent, where this device knows it.
+ */
+export function ReplyConversation({
+  shown,
+  step,
+}: {
+  shown: ShownVerdict;
+  step: PlayableLanguageStep;
+}) {
   const t = useExtracted();
   const { lesson } = useLessonPlayerConfig();
+  const sentReplies = getSentReplies(useLessonPlayer().played);
   const { sentence } = step.exercise;
   const { thread } = parseStepContent("reply", step.exercise.content);
   const language = lesson.targetLanguage ?? lesson.language;
 
+  const earlier = thread.map((line) =>
+    line.speaker === "you" ? sentLine(line, sentReplies.get(line.text)) : line,
+  );
+
   const lines: Line[] = sentence
     ? [
-        ...thread,
-        {
-          romanization: sentence.romanization,
-          speaker: "you",
-          text: sentence.sentence,
-          translation: sentence.translation,
-        },
+        ...earlier,
+        sentLine(
+          {
+            romanization: sentence.romanization,
+            speaker: "you",
+            text: sentence.sentence,
+            translation: sentence.translation,
+          },
+          getSentReply(shown),
+        ),
       ]
-    : thread;
+    : earlier;
 
   return (
     <div className="flex flex-col gap-2">

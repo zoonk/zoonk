@@ -1,0 +1,53 @@
+import { getAcceptedArrangeWordsText } from "@zoonk/core/player/contracts/arrange-words-answers";
+import { type LessonPlayerState } from "../lesson-player-state";
+import {
+  type LessonPlayerAnswer,
+  type LessonStepResult,
+  type PlayableLibraryStep,
+} from "../lesson-player-types";
+import { isLanguageStep } from "./lesson-steps";
+
+/** The reply the learner got right on a turn, as the accepted answer they built writes it. */
+export function getSentReply({
+  answer,
+  result,
+  step,
+}: {
+  answer: LessonPlayerAnswer | undefined;
+  result: LessonStepResult | undefined;
+  step: PlayableLibraryStep;
+}): string | null {
+  const sentence = isLanguageStep(step) ? step.exercise.sentence : null;
+
+  if (step.kind !== "reply" || answer?.kind !== "reply" || !result?.isCorrect || !sentence) {
+    return null;
+  }
+
+  return getAcceptedArrangeWordsText({
+    kind: "reply",
+    otherOrders: sentence.otherSentenceOrders,
+    text: sentence.sentence,
+    userWords: answer.arrangedWords,
+  });
+}
+
+/**
+ * What the learner sent on each turn this device has their right answer for, keyed by the reply
+ * the conversation writes for that turn, so a later turn's thread shows their own words.
+ */
+export function getSentReplies(
+  state: Pick<LessonPlayerState, "answers" | "results" | "steps">,
+): ReadonlyMap<string, string> {
+  const sent = new Map<string, string>();
+
+  for (const [id, step] of Object.entries(state.steps)) {
+    const reply = getSentReply({ answer: state.answers[id], result: state.results[id], step });
+    const sentence = isLanguageStep(step) ? step.exercise.sentence : null;
+
+    if (reply && sentence) {
+      sent.set(sentence.sentence, reply);
+    }
+  }
+
+  return sent;
+}

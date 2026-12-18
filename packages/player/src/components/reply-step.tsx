@@ -175,6 +175,7 @@ export function ReplyStep({
   onSelectAnswer,
   result,
   selectedAnswer,
+  sentReplies,
   step,
 }: {
   arrived: boolean;
@@ -184,6 +185,8 @@ export function ReplyStep({
   onSelectAnswer: (answer: SelectedAnswer | null) => void;
   result?: StepResult;
   selectedAnswer?: SelectedAnswer;
+  /** What the learner sent on earlier turns, keyed by the reply the thread writes for each. */
+  sentReplies: ReadonlyMap<string, string>;
   step: SerializedStep;
 }) {
   const t = useExtracted();
@@ -196,7 +199,12 @@ export function ReplyStep({
     reason: step.sentence?.explanation ?? "",
   });
 
-  const earlier = content.thread.slice(0, -1);
+  const earlier = content.thread
+    .slice(0, -1)
+    .map((line) =>
+      line.speaker === "you" ? { ...line, text: sentReplies.get(line.text) ?? line.text } : line,
+    );
+
   const newest = content.thread.at(-1);
 
   if (!step.sentence || !newest) {

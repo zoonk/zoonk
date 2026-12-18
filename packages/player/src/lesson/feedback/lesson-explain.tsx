@@ -272,7 +272,7 @@ export function LessonExplain({
 
       {hints && <WordHints hints={hints} />}
 
-      {step.kind === "reply" && <ReplyConversation step={step} />}
+      {step.kind === "reply" && <ReplyConversation shown={shown} step={step} />}
 
       {canAskWhy(shown) && result.answerText && (
         <ExplainAnswer answer={result.answerText} stepId={step.id} />

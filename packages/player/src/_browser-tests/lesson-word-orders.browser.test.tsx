@@ -1,12 +1,14 @@
 import { serializeExerciseSteps } from "@zoonk/core/player/contracts/prepare-lesson-data";
-import { describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { assert, describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { expectCount } from "../_test-utils/activity-player";
+import { atViewport } from "../_test-utils/browser-viewport";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import {
   type LessonPlayerAdapters,
   type PlayableLanguageStep,
 } from "../lesson/lesson-player-types";
+import { getPreviewEntry, previewLesson } from "../preview/preview-catalog";
 import { buildLesson, localAdapters } from "../preview/preview-lesson";
 import { spokenAnswerStep } from "../preview/preview-steps";
 
@@ -123,6 +125,36 @@ describe("word orders", () => {
 
 const CHECK_FAILED = "We couldn’t check your answer this time. Try again.";
 const WRONG_ORDER = ["pioveva", "Quando", "l'autobus", "è", "arrivato"];
+
+describe("a conversation's accepted reply", () => {
+  it("shows the reply the learner sent in Explain and on the next turn", async () => {
+    const conversation = getPreviewEntry("language-reply-conversation");
+    assert(conversation);
+
+    await atViewport({ height: 844, width: 390 }, async () => {
+      renderLessonPlayer({ lesson: previewLesson(conversation, "answering") });
+      const send = page.getByRole("button", { name: /^Send/u });
+      const sent = page.getByRole("listitem").filter({ hasText: "You said:" }).last();
+
+      await placeWords(["yes", "I", "saw", "it", "online"]);
+      await send.click();
+      await page.getByRole("button", { name: /^Continue/u }).click();
+
+      await placeWords(["near", "the", "station"]);
+      await send.click();
+      await feedback.getByRole("button", { name: "Explain" }).click();
+
+      await expect.element(page.getByText("Is it near the station?")).toBeVisible();
+      await expect.element(sent).toMatchTextContent("You said: Near the station?");
+
+      await userEvent.keyboard("{Escape}");
+      await page.getByRole("button", { name: /^Continue/u }).click();
+
+      await expect.element(sent).toMatchTextContent("You said: Near the station?");
+      await expect.element(page.getByText("Is it near the station?")).not.toBeInTheDocument();
+    });
+  });
+});
 
 describe("pending word orders", () => {
   it.each([
