@@ -6,13 +6,12 @@ import { useState } from "react";
 import { useWebHaptics } from "web-haptics/react";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
 import { useOptionAudio } from "../use-word-audio";
-import { type AnswerBubble, ArrangeWordsAnswerArea } from "./arrange-words-answer-area";
+import { ArrangeWordsAnswerArea } from "./arrange-words-answer-area";
 import { FILL_FOR_WORD_BANK_CLASS, InteractiveStepLayout } from "./step-layouts";
 import { type PlacedWord, WordBank, restoreWords } from "./word-bank";
 
 export function ArrangeWordsInteraction({
   answerKind,
-  bubble,
   children,
   correctWords,
   isLocked,
@@ -23,7 +22,6 @@ export function ArrangeWordsInteraction({
   wordBankOptions,
 }: {
   answerKind: "reading" | "listening" | "reply";
-  bubble?: AnswerBubble;
   children: React.ReactNode;
   correctWords: string[];
   isLocked: boolean;
@@ -101,7 +99,6 @@ export function ArrangeWordsInteraction({
       {children}
 
       <ArrangeWordsAnswerArea
-        bubble={bubble}
         correctWords={expected}
         isLocked={isLocked}
         language={tileLanguage}
@@ -114,7 +111,7 @@ export function ArrangeWordsInteraction({
 
       <WordBank
         disabled={isLocked}
-        fillsAnswer={placedWords.length + 1 === correctWords.length}
+        fillsAnswer={answerKind !== "reply" && placedWords.length + 1 === correctWords.length}
         language={tileLanguage}
         onPlace={handlePlace}
         options={wordBankOptions}

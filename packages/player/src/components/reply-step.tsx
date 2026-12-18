@@ -11,7 +11,7 @@ import { useHugLines } from "@zoonk/ui/hooks/use-hug-lines";
 import { cn } from "@zoonk/ui/lib/utils";
 import { UserRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useId, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { type PromptAudio } from "../player-audio-context";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
 import { getTextDirection } from "./_utils/text-direction";
@@ -163,8 +163,8 @@ function TheirLine({
 
 /**
  * A turn of a lesson's conversation: their line arrives as the one full-ink bubble, and the learner
- * builds their reply from tiles inside their own bubble, which the cue labels. Earlier lines stay
- * above, muted. `continues` is a turn that follows the last one, where the thread moves up instead
+ * builds their reply under the cue on the same answer row reading uses. Earlier lines stay above,
+ * muted. `continues` is a turn that follows the last one, where the thread moves up instead
  * of the screen sliding in.
  */
 export function ReplyStep({
@@ -190,7 +190,6 @@ export function ReplyStep({
   step: SerializedStep;
 }) {
   const t = useExtracted();
-  const cueId = useId();
   const content = useMemo(() => parseStepContent("reply", step.content), [step.content]);
 
   const stripRef = useLinesThatFit({
@@ -214,10 +213,6 @@ export function ReplyStep({
   return (
     <ArrangeWordsInteraction
       answerKind="reply"
-      bubble={{
-        labelledBy: cueId,
-        tall: step.wordBankOptions.some((option) => option.romanization),
-      }}
       correctWords={step.sentenceWordOptions.map((option) => option.word)}
       isLocked={isLocked}
       onSelectAnswer={onSelectAnswer}
@@ -253,9 +248,7 @@ export function ReplyStep({
         <TheirLine arrived={arrived} continues={continues} language={language} line={newest} />
       </div>
 
-      <p className="mt-2 w-4/5 self-end text-end text-sm text-balance" id={cueId}>
-        {content.cue}
-      </p>
+      <p className="mt-2 text-sm font-medium">{content.cue}</p>
     </ArrangeWordsInteraction>
   );
 }

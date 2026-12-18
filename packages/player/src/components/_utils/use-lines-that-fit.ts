@@ -65,11 +65,11 @@ export function useLinesThatFit({
     }
 
     const fit = () => {
-      const bubble = layout.querySelector("[data-slot=word-answer]");
+      const answerRow = layout.querySelector("[data-slot=word-answer]");
       const bank = layout.querySelector("[data-slot=word-bank]");
       const bar = document.querySelector("[data-slot=bottom-bar]");
 
-      if (!bubble || !bank || layout.getClientRects().length === 0) {
+      if (!answerRow || !bank || layout.getClientRects().length === 0) {
         return;
       }
 
@@ -91,7 +91,7 @@ export function useLinesThatFit({
       );
 
       let room =
-        shownBottom - bottomOf(bank) - padding + Math.max(0, bankTop - bottomOf(bubble) - gap);
+        shownBottom - bottomOf(bank) - padding + Math.max(0, bankTop - bottomOf(answerRow) - gap);
 
       measuredAtRest.current = atRest;
       const needed = atRest ? verdictRoom({ answer, reason, width: layout.clientWidth }) : 0;

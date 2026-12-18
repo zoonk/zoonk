@@ -4,11 +4,10 @@ import { type DraggableAttributes, type DraggableSyntheticListeners } from "@dnd
 import { arrangedWordMarks } from "@zoonk/core/player/contracts/arrange-words-answers";
 import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
-import { ANSWER_MARK_CLASS, ANSWER_TONE } from "@zoonk/learn/_components/answer-tone";
+import { ANSWER_TONE } from "@zoonk/learn/_components/answer-tone";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type StepResult } from "../step-answer";
 import { getTextDirection } from "./_utils/text-direction";
@@ -98,16 +97,8 @@ export function PlacedWordTile({
   );
 }
 
-/**
- * A reply in a conversation is built inside the learner's own bubble, which its cue labels. It holds
- * two rows of words from the start (`tall` for words with a reading under them), so it never grows
- * while the learner builds.
- */
-export type AnswerBubble = { labelledBy: string; tall: boolean };
-
 /** `language` is the tiles' own, so they flow the way it's read. */
 export type AnswerAreaProps = {
-  bubble?: AnswerBubble;
   correctWords: string[];
   isLocked: boolean;
   language?: string;
@@ -118,28 +109,7 @@ export type AnswerAreaProps = {
   result?: StepResult;
 };
 
-const BUBBLE_CLASS =
-  "flex flex-wrap content-start items-start gap-2 rounded-[0.75rem_0.75rem_0.25rem_0.75rem] border p-2 transition-colors";
-
-function bubbleClass({
-  bubble,
-  empty,
-  right,
-}: {
-  bubble: AnswerBubble;
-  empty: boolean;
-  right: boolean;
-}) {
-  return cn(
-    BUBBLE_CLASS,
-    bubble.tall ? "min-h-35" : "min-h-28",
-    empty && "border-dashed",
-    right ? "bg-success/9 border-success" : "border-input",
-  );
-}
-
 export function AnswerWords({
-  bubble,
   correctWords,
   isLocked,
   language,
@@ -164,18 +134,10 @@ export function AnswerWords({
     return marks && !marks[index] ? "incorrect" : "correct";
   }
 
-  const empty = placedWords.length === 0;
-  const right = Boolean(result?.result.isCorrect);
-
-  const words = (
+  return (
     <div
-      aria-label={bubble ? undefined : t("Your answer")}
-      aria-labelledby={bubble?.labelledBy}
-      className={
-        bubble
-          ? bubbleClass({ bubble, empty, right })
-          : "border-border flex min-h-16 flex-wrap items-start gap-2 border-b pb-3"
-      }
+      aria-label={t("Your answer")}
+      className="border-border flex min-h-16 flex-wrap items-start gap-2 border-b pb-3"
       data-arrives={arrives ? "" : undefined}
       data-bar-anchor=""
       data-slot="word-answer"
@@ -183,13 +145,11 @@ export function AnswerWords({
       lang={language}
       role="group"
     >
-      {empty && !bubble && (
+      {placedWords.length === 0 ? (
         <p className={cn("text-muted-foreground text-sm", isLocked && "invisible")}>
           {t("Pick words to build your answer")}
         </p>
-      )}
-
-      {!empty &&
+      ) : (
         placedWords.map((option, index) => (
           <Tile
             id={option.id}
@@ -200,31 +160,8 @@ export function AnswerWords({
             position={index}
             resultState={mark(index)}
           />
-        ))}
-    </div>
-  );
-
-  if (!bubble) {
-    return words;
-  }
-
-  // The check sits beside the bubble, in the room its tail leaves, so it never covers a word.
-  return (
-    <div
-      className="relative w-4/5 self-end"
-      data-arrives={arrives ? "" : undefined}
-      data-result={right ? "right" : undefined}
-    >
-      {right && (
-        <span
-          aria-hidden="true"
-          className={cn(ANSWER_MARK_CLASS, "text-success absolute -inset-s-7 bottom-2")}
-        >
-          <CheckIcon />
-        </span>
+        ))
       )}
-
-      {words}
     </div>
   );
 }
