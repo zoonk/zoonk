@@ -54,13 +54,27 @@ export function drawChallengePlan({ plan, tables }: { plan: ChallengePlan; table
 }
 
 function getSkillProblems({ given, plan }: { given: number; plan: BoundChallengePlan }): string[] {
-  const expected = given;
+  const declared = new Set(plan.skills.map((skill) => skill.id));
+  const trained = new Set(plan.decisions.flatMap((decision) => decision.skills));
 
-  return plan.skills.length < expected
-    ? [
-        `The plan trains ${plan.skills.length} of the ${expected} skills it must: \`skills\` needs one entry for each skill in SKILLS, in the same order, each trained by a decision`,
-      ]
-    : [];
+  const count =
+    plan.skills.length < given
+      ? [
+          `The plan trains ${plan.skills.length} of the ${given} skills it must: \`skills\` needs one entry for each skill in SKILLS, in the same order, each trained by a decision`,
+        ]
+      : [];
+
+  const unknown = plan.decisions.flatMap((decision) =>
+    decision.skills
+      .filter((id) => !declared.has(id))
+      .map((id) => `Decision "${decision.id}" trains skill "${id}", which \`skills\` doesn't list`),
+  );
+
+  const untrained = plan.skills
+    .filter((skill) => !trained.has(skill.id))
+    .map((skill) => `Skill "${skill.id}" is listed in \`skills\` but no decision trains it`);
+
+  return [...count, ...unknown, ...untrained];
 }
 
 /**

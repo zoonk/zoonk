@@ -89,6 +89,31 @@ describe(checkChallengePlan, () => {
     ]);
   });
 
+  it("finds a decision training an unlisted skill and a listed skill no decision trains", () => {
+    const base = plan();
+
+    const written = {
+      ...base,
+      decisions: base.decisions.map((decision) =>
+        decision.id === "report" ? { ...decision, skills: ["ghost"] } : decision,
+      ),
+      skills: [...base.skills, { id: "sample", name: "Sample size" }],
+    };
+
+    expect(
+      checkChallengePlan({
+        language: "en",
+        plan: written,
+        skills: ["chance", "sample"],
+        tables: [],
+        variant: "work",
+      }),
+    ).toStrictEqual([
+      'Decision "report" trains skill "ghost", which `skills` doesn\'t list',
+      'Skill "sample" is listed in `skills` but no decision trains it',
+    ]);
+  });
+
   it("refuses a what-if whose reveal depends on the guess", () => {
     expect(
       checkChallengePlan({
