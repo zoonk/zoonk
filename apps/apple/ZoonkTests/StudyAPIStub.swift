@@ -71,7 +71,7 @@ actor StudyAPIStub: StudyAPIClient {
     today: TodayContent = .goalNotActive, starts: [Result<StopStart, APIError>] = [],
     skips: StopSkip? = nil, prepared: GoalNext? = nil, blockStory: CompletionStory? = nil,
     readiness: Components.Schemas.LessonReadiness = .init(
-      alternative: nil, generationId: nil, kind: .lesson, setAside: false, status: .ready),
+      alternative: nil, generationId: nil, setAside: false, status: .ready),
     holdsStarts: Bool = false
   ) {
     self.today = today
