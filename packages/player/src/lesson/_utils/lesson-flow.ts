@@ -1,7 +1,7 @@
 import { isAnswerableStep, isRetryStep } from "@zoonk/core/lesson-player/lesson-run";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
-import { getChallengeProgress } from "./challenge-progress";
+import { isCaseUnderway, openChallengeEnding } from "./challenge-flow";
 import { hasAttemptAt } from "./lesson-attempts";
 import { finishScreens, isAtEnd } from "./lesson-end";
 import {
@@ -48,10 +48,12 @@ function getEntryNotice(state: LessonPlayerState, id: string): LessonPlayerState
 
 export function showPosition(state: LessonPlayerState, position: number): LessonPlayerState {
   const id = state.queue[position] ?? "";
-  const reviewing = hasAttemptAt(state, position);
+  const answered = hasAttemptAt(state, position);
+  const reviewing = answered || isCaseUnderway(state, id);
 
   return {
     ...state,
+    challengeBack: 0,
     checkFailed: false,
     checkIssue: null,
     failedTake: undefined,
@@ -60,7 +62,7 @@ export function showPosition(state: LessonPlayerState, position: number): Lesson
     passed: state.quickCheck
       ? state.passed
       : [...new Set([...state.passed, ...state.queue.slice(0, position)])],
-    phase: reviewing ? "feedback" : "playing",
+    phase: answered ? "feedback" : "playing",
     position,
     reviewing,
     stepStartedAt: Date.now(),
@@ -212,22 +214,6 @@ export function continueReading(state: LessonPlayerState): LessonPlayerState {
   return { ...state, revealed: { ...state.revealed, [step.id]: shown + 1 } };
 }
 
-export function continueChallenge(state: LessonPlayerState): LessonPlayerState {
-  const step = getCurrentStep(state);
-
-  if (step?.kind !== "challenge") {
-    return state;
-  }
-
-  const shown = state.revealed[step.id] ?? 0;
-  const progress = getChallengeProgress({ answer: state.answers[step.id], shown, step });
-
-  const canMove =
-    progress.stage === "intro" || (progress.stage === "deciding" && progress.pendingChoiceId);
-
-  return canMove ? { ...state, revealed: { ...state.revealed, [step.id]: shown + 1 } } : state;
-}
-
 function offerSelfCorrection({
   isFirst,
   result,
@@ -310,7 +296,7 @@ export function resolveCheck(
     retried: willRetry ? [...state.retried, stepId] : state.retried,
   };
 
-  return resolved;
+  return step?.kind === "challenge" ? openChallengeEnding(resolved, stepId) : resolved;
 }
 
 export function explainFirst(state: LessonPlayerState): LessonPlayerState {

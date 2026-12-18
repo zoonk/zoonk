@@ -146,35 +146,28 @@ export function stepResult(isCorrect: boolean): LessonStepResult {
   };
 }
 
-function note(kind: "good" | "improve", text: string) {
-  return [{ kind, skill: "judge", text }];
-}
-
 export function challengeStep(id: string): PlayableTeachingStepOf<"challenge"> {
   return teachingStep("challenge", id, {
     endings: [
       { id: "shipped", outcome: "It went out and worked." },
       { id: "stopped", outcome: "It never went out." },
     ],
-    meters: [{ goodWhen: "low", id: "risk", label: "Risk", start: 50 }],
     mission: "Decide whether to ship.",
     nodes: [
       {
         choices: [
           {
-            effects: [{ change: -30, meter: "risk" }],
             id: "ask",
             next: "ship-it",
-            notes: note("good", "You checked first."),
+            note: { text: "You checked first." },
             quality: "strong",
             replies: [{ from: "ai", text: "It looks safe." }],
             text: "Ask the AI to check",
           },
           {
-            effects: [{ change: 10, meter: "risk" }],
             id: "rush",
             next: "ship-it",
-            notes: note("improve", "You rushed."),
+            note: { text: "You rushed." },
             quality: "weak",
             replies: [],
             text: "Decide now",
@@ -187,19 +180,17 @@ export function challengeStep(id: string): PlayableTeachingStepOf<"challenge"> {
       {
         choices: [
           {
-            effects: [],
             id: "ship",
             next: "shipped",
-            notes: note("good", "You shipped with evidence."),
+            note: { text: "You shipped with evidence." },
             quality: "strong",
             replies: [],
             text: "Ship it",
           },
           {
-            effects: [],
             id: "stop",
             next: "stopped",
-            notes: note("improve", "You stopped a safe change."),
+            note: { text: "You stopped a safe change." },
             quality: "weak",
             replies: [],
             text: "Stop it",
@@ -212,13 +203,11 @@ export function challengeStep(id: string): PlayableTeachingStepOf<"challenge"> {
     ],
     panels: [],
     setting: "Day 1 at a shop",
-    skills: [{ id: "judge", name: "Judgment", practice: "Name one risk before you decide." }],
     startNodeId: "start",
     team: [
       { ai: false, expertise: "Wants to ship", id: "boss", role: "Manager" },
       { ai: true, expertise: "Runs checks", id: "ai", role: "AI assistant" },
     ],
     title: "Should we ship?",
-    variant: "work",
   });
 }
