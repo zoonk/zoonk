@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.activities.code
 
+import com.zoonk.android.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -43,30 +44,81 @@ class CodeRunnerProgramTest {
     }
 
     @Test
-    fun alignsNormalizedRowsIncludingABlankLineAndMarksEachDifferingSpanInUtf16() {
-        val rows = outputRows(expected = " 3  \n\n🍎5x\n8\n9", output = "3\n\n🍎12x\n18\n")
-
-        assertEquals(listOf(true, true, false, false, false), rows.map(OutputRow::matches))
-        assertEquals(OutputDifference(expected = 2 until 3, output = 2 until 4), rows[2].difference)
-        assertEquals(OutputDifference(expected = null, output = 0 until 1), rows[3].difference)
-        assertEquals("9", rows[4].expected)
-        assertNull(rows[4].output)
+    fun marksOnlyTheTypoInTheVisibleTextAfterAnIgnoredBlankPrefix() {
+        val output = "\r\n  A  \r\n😀comlpete"
+        val expected = "A\n😀complete"
+        val difference = checkNotNull(firstOutputDifference(output, expected))
+        assertEquals("lp", output.substring(checkNotNull(difference.actual)))
+        assertEquals("pl", expected.substring(checkNotNull(difference.expected)))
     }
 
     @Test
-    fun tellsNoRunFromNothingPrintedAndKeepsExtraOutput() {
-        assertNull(outputRows(expected = "a", output = null)[0].difference)
-        assertEquals(0 until 1, outputRows(expected = "a", output = "")[0].difference?.expected)
-
-        val extra = outputRows(expected = "a", output = "a\nb")[1]
-        assertNull(extra.expected)
-        assertFalse(extra.matches)
-        assertEquals("b", extra.output)
+    fun marksTheMissingLineInExpectedAndSkipsBlankActualOutput() {
+        assertEquals(OutputDifference(null, 2..7), firstOutputDifference("a", "a\nsecond"))
+        assertNull(firstOutputDifference("a  \n", "a"))
+        assertNull(firstOutputDifference("\n  ", "a"))
     }
 
     @Test
     fun marksSupplementaryCharactersWithoutSplittingASurrogatePair() {
-        assertEquals(OutputDifference(expected = 1..2, output = 1..2), outputRows(expected = "a😁b", output = "a😀b")[0].difference)
+        assertEquals(OutputDifference(1..2, 1..2), firstOutputDifference("a😀b", "a😁b"))
+    }
+
+    @Test
+    fun theExercisesFeedbackWinsEvenWhenTheInputWentUnread() {
+        val mistakes = listOf(Mistake(feedback = "Read the name.", output = "Botella"))
+        assertEquals(RunHint.Authored("Read the name."), runHint("Producto: Botella\nBotella", "Botella\n", listOf("Botella"), 0, mistakes))
+        assertNull(runHint("Botella", "Botella", listOf("Botella"), 0, mistakes))
+    }
+
+    @Test
+    fun pointsOutUnreadInputBeforeComparingLines() {
+        assertEquals(
+            RunHint.Message(R.string.activities_code_hint_input_not_read),
+            runHint("Producto: Botella\nBotella", "Botella", listOf("Botella"), 0),
+        )
+        assertEquals(
+            RunHint.InputPartlyRead(1, 2),
+            runHint("a\nb", "a", listOf("x", "y"), 1),
+        )
+        assertEquals(
+            RunHint.Message(R.string.activities_code_hint_spacing, listOf(1, "Producto:Botella", "Producto: Botella")),
+            runHint("Producto: Botella\nBotella", "Producto:Botella\nBotella", listOf("Botella"), 1),
+        )
+    }
+
+    @Test
+    fun showsTheFirstDifferentLineUsingTheGradersWhitespaceRules() {
+        val expected = "3\n5\n15\n8"
+        assertEquals(RunHint.Message(R.string.activities_code_hint_decimal, listOf(2, "5.0", "5")), runHint(expected, "3\n5.0\n15\n8.0"))
+        assertEquals(RunHint.Message(R.string.activities_code_hint_differs, listOf(3, "4", "15")), runHint(expected, "3\n5\n4\n8"))
+        assertEquals(RunHint.Message(R.string.activities_code_hint_letter_case, listOf(1, "hola", "Hola")), runHint("Hola", "hola"))
+        assertNull(runHint("x", "x"))
+        assertNull(runHint("x\ny", "\nx \t\ny\n"))
+        assertEquals(setOf(1, 3), matchingLines(expected, "3 \n5.0\n15\n8.0"))
+    }
+
+    @Test
+    fun distinguishesBlankLinesFromMissingAndExtraLines() {
+        assertEquals(RunHint.Message(R.string.activities_code_hint_missing, listOf(2, "b")), runHint("a\nb", "a"))
+        assertEquals(RunHint.Message(R.string.activities_code_hint_extra, listOf(2, "b")), runHint("a", "a\nb"))
+        assertEquals(RunHint.Message(R.string.activities_code_hint_blank, listOf(2, "b")), runHint("a\nb\nc", "a\n\nc"))
+        assertEquals(RunHint.Message(R.string.activities_code_hint_should_be_blank, listOf(2, "b")), runHint("a\n\nc", "a\nb\nc"))
+    }
+
+    @Test
+    fun distinguishesAWholeNumberPrintedWithDecimalsFromOtherFormats() {
+        assertEquals(RunHint.Message(R.string.activities_code_hint_decimal, listOf(1, "5.00", "5")), runHint("5", "5.00"))
+        assertEquals(RunHint.Message(R.string.activities_code_hint_number_format, listOf(1, "5.50", "5.5")), runHint("5.5", "5.50"))
+    }
+
+    @Test
+    fun keepsInlineCodeWholeWhenItShortensALongValue() {
+        val prefix = "😀".repeat(59)
+        assertEquals(
+            RunHint.Message(R.string.activities_code_hint_differs, listOf(1, "$prefix'…", "a'b")),
+            runHint("a`b", "$prefix`more"),
+        )
     }
 
     @Test

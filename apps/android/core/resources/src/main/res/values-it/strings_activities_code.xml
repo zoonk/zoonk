@@ -28,8 +28,6 @@
   "activities_code_hint_failed": "112f623bfff636069ddcaa862bfb4dc437f52e27f0baadbe45e426206ae4172b",
   "activities_code_hint_mistake": "46583f122a7bd1bf656aad10c4a61126fc208b3d0a56b5ec3ff78eb55018dac4",
   "activities_code_input": "d2c4e205ad1497dd328f50c30ade1b49cb7e52cde4ae31c5bbeb7b1708479905",
-  "activities_code_input_line_not_read": "7c23caa4d7b1ab8651b4151145641b897342060ddec20c93a3beb837c81a3e14",
-  "activities_code_input_line_read": "a52e87617a1b1cf0d5f718070a0304ad03224427efc40ac163907365da00645c",
   "activities_code_input_read": "312127a26dc75cfe46e033c417765d22f1c5376fa8bd12663cefb1d1685342ce",
   "activities_code_input_read_now": "1c5086553db5a7ed6b927afd8d6d4c54a15128491d6bd50f7fa767074f838ae3",
   "activities_code_line_yours": "921d6bba7660a296f903ec17f6eca49d3afcfeef960158776bf0502008dd81b5",
@@ -55,9 +53,7 @@
   "activities_code_reset_input": "89e7c772f19616bd5fc55e69c573c38f4d02e31f6b9c598e87a72c0e350ce4f1",
   "activities_code_result_no_rows": "621506111c69d786ce756cc2c6c9aa02c04f9368ae357227773116abcb2c004c",
   "activities_code_results_as_you_type": "2215a83902f44ca6a4b7cd96ff87079502fa1914a936b9f6f5e8a21797d83fed",
-  "activities_code_row_differs": "6d78edd473eaa26b2a0ed36e4f02b096a514ba513bced2656743826eec6b8720",
   "activities_code_row_extra": "b9729467a1d32c7d8b0b706dba1c719305ef8d923d0addd6537bd252ca4978ec",
-  "activities_code_row_matches": "2715a22651d69a5fa3a17035088ff9b8314817f5a87746d6408db31bd5efe7e1",
   "activities_code_row_missing": "413add69c8f3904c8abdc067d2213565c0ff18a715ce903d709e243e7b0610ee",
   "activities_code_run": "6892dfe4931ee1de588af53e3c4df07af680e30a08691f208e0869230b569f76",
   "activities_code_run_again": "512d4ff05b50fa4ff02d8987afeb1b1e150c0763792fc2db68519ed94d76f09d",
@@ -127,7 +123,7 @@
   "activities_code_your_result_rows": "40b776feeddab92735f65896b7c2e5e0b5d54ab85eddc7fadc9e5905922924a0"
 }
 -->
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="activities_code_runtime_failed">Non siamo riusciti a caricare %1$s. Controlla la connessione e riprova.</string>
     <string name="activities_code_run">Esegui</string>
     <string name="activities_code_run_again">Esegui di nuovo</string>
@@ -154,18 +150,12 @@
     <string name="activities_code_line_yours">Riga %1$d, modificabile</string>
     <string name="activities_code_output">Risultato</string>
     <string name="activities_code_expected">Atteso</string>
-    <string name="activities_code_row_matches">Corrisponde</string>
-    <string name="activities_code_row_differs">Non corrisponde</string>
     <string name="activities_code_run_to_see">Esegui il codice per vedere il risultato</string>
     <string name="activities_code_nothing_printed">Non è stato stampato nulla</string>
     <string name="activities_code_changed_code">Hai modificato il codice. Eseguilo di nuovo per vedere il nuovo risultato.</string>
     <!-- The label of the box that holds the lines a program reads, as if someone typed them. -->
     <string name="activities_code_input">Input</string>
     <string name="activities_code_reset_input">Reimposta l’input</string>
-    <!-- Beside a line of a code exercise's input once a run read it; the number is the line's, not a count. -->
-    <string name="activities_code_input_line_read" tools:ignore="PluralsCandidate">Riga %1$d letta</string>
-    <!-- Beside a line of a code exercise's input that the last run didn't read; the number is the line's, not a count. -->
-    <string name="activities_code_input_line_not_read" tools:ignore="PluralsCandidate">Riga %1$d non letta</string>
     <string name="activities_code_changed_input">Hai modificato l’input. Eseguilo di nuovo per vedere il nuovo output.</string>
     <string name="activities_code_own_input">Questo output corrisponde al tuo input. Reimposta l’input per controllare la tua risposta.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->

@@ -137,7 +137,7 @@ class HintsModelTest {
             answer(hint("The value is written into the code."))
             assertTrue(model.showsPrevious)
 
-            model.change(HintTarget.OutputRow, edited = false)
+            model.change(null, edited = false)
             assertTrue(model.showsPrevious)
 
             model.change(HintTarget.Line, 1)

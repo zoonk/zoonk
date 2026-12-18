@@ -1,27 +1,32 @@
 package com.zoonk.android.feature.activities.code
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
@@ -48,7 +54,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -56,9 +61,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
@@ -73,6 +80,7 @@ import com.zoonk.android.ui.code.CodeFrame
 import com.zoonk.android.ui.code.CodeLine
 import com.zoonk.android.ui.code.CodeLineText
 import com.zoonk.android.ui.code.CodeLineTone
+import com.zoonk.android.ui.code.ProgramOutput
 import com.zoonk.android.ui.code.codeColumnWidth
 import com.zoonk.android.ui.code.codeIndent
 import com.zoonk.android.ui.code.currentCodeLanguages
@@ -87,6 +95,7 @@ import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.hasWayOn
 import com.zoonk.android.ui.components.liveLimit
 import com.zoonk.android.ui.components.reservesRoom
@@ -169,8 +178,6 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val readSource by rememberUpdatedState(newValue = { currentSource() })
     val input = currentInput()
     val inputEdited = input != activityInput
-    // A run on the learner's own input can't print the expected output, so it's shown as it is.
-    val onOwnInput = inputEdited && !isExploring
     val edited = editors.any { (number, state) -> state.text.toString() != lines[number - 1] }
     val refusal = (server?.issue?.value as? ServerRunIssue.Limited)?.limit
     val limit = liveLimit(refusal)
@@ -197,14 +204,13 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             onComplete(outputAnswer(result.output, result.runId))
             return
         }
-        val rows = if (comparable) outputRows(expected, result.output) else emptyList()
-        currentHints?.finish(error = !done, matches = rows.filter(OutputRow::matches).map(OutputRow::number).toSet())
+        currentHints?.finish(error = !done, matches = if (comparable) matchingLines(expected, result.output) else emptySet())
     }
 
     fun runProgram() {
         if (isLocked || refused) return
         val source = readSource()
-        currentHints?.change(HintTarget.OutputRow, edited = false)
+        currentHints?.change(null, edited = false)
         if (server != null || interpreter == null) {
             server?.run(source, language.id)
             return
@@ -298,13 +304,37 @@ private fun CodeRunnerActivity(props: ActivityProps) {
         }
     val status = runStatus(isRunning, server?.phase ?: runtime?.status?.runPhase())
     val focus = hints?.focus.takeUnless { props.isChecked }
-    val revealed = props.isChecked && props.answer.isRevealed
     // The run shown answers for the input it ran on, which a change since doesn't move into the comparison.
     val ranOwnInput = (ran?.input ?: input) != activityInput && !isExploring
-    val authored =
-        run
-            ?.takeUnless { isExploring || matches || onOwnInput || editorRun.isStale || it.stop != ProgramStop.Done }
-            ?.let { mistakeFor(it.output, fields.mistakes)?.feedback }
+    val revealed = props.isChecked && props.answer.isRevealed
+    val compared = shownRun?.takeIf { expected != null && !ranOwnInput && !isRunning && !revealed && it.stop == ProgramStop.Done }
+    val outputMatches = remember(compared, expected) { compared?.let { sameOutput(it.output, fields.expectedOutput) } }
+    val hint =
+        remember(compared, fields) {
+            if (compared != null && outputMatches == false) {
+                runHint(fields.expectedOutput, compared.output, activityInput, compared.readLines, fields.mistakes)
+            } else {
+                null
+            }
+        }
+    val note =
+        when (hint) {
+            is RunHint.Authored -> {
+                hint.feedback
+            }
+
+            is RunHint.InputPartlyRead -> {
+                pluralStringResource(R.plurals.activities_code_hint_input_partly_read, hint.count, hint.read, hint.count)
+            }
+
+            is RunHint.Message -> {
+                stringResource(hint.resource, *hint.arguments.toTypedArray())
+            }
+
+            null -> {
+                null
+            }
+        }
 
     ActivityCanvas(description = summary) {
         CodePanel(
@@ -325,8 +355,6 @@ private fun CodeRunnerActivity(props: ActivityProps) {
                 if (showsSolution) solutionInput else inputField,
                 isLocked = props.isLocked,
                 onReset = if (inputEdited && !showsSolution) ::resetInput else null,
-                // The working code's input gets no marks, as no run of it shows, but keeps their room.
-                marks = if (server == null) InputMarks(count = input.size, readLines = shownRun?.readLines) else null,
                 focusedLine = focus?.takeIf { it.target == HintTarget.Input }?.index,
             )
         }
@@ -379,21 +407,19 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             if (refusal is Limit.SlowDown) ActivityAnnouncement(if (limit == null) stringResource(R.string.limit_try_again_now) else "")
         }
         CodeRunnerOutput(
-            expected,
+            expected?.withoutLastLineEnding(),
             language,
             run,
+            matches = outputMatches,
+            expectedOnly = showsSolution || (revealed && run == null),
             isStale = editorRun.isStale,
-            // A run answers the note, which says what changed since it.
             staleNote = if (ran?.code == program) R.string.activities_code_changed_input else R.string.activities_code_changed_code,
             isForOwnInput = ranOwnInput,
             isRunning = isRunning,
-            showsSolution = showsSolution,
-            isRevealed = revealed,
-            focusedRow = focus?.takeIf { it.target == HintTarget.OutputRow }?.index,
             status = status,
             problem = problem,
         )
-        HintNote(hints, authored, props.isChecked, props.navigator)
+        HintNote(hints, note, props.isChecked, props.navigator)
     }
 }
 
@@ -412,27 +438,15 @@ private fun ProgramStop.hintStop(): ActivityHintRequestWorkCodeRun.Stop? =
     }
 
 /**
- * Main's input marks: how many lines the field holds, and how many of them the shown run read, which an error after the
- * reading counts too; null before a run, which marks nothing.
- */
-private class InputMarks(
-    val count: Int,
-    val readLines: Int?,
-)
-
-/**
  * Main's `CodeRunnerInput`: the lines the program reads, one per row, which Run feeds to it, in a field outlined like a
  * code line the learner edits. Its header holds Reset input's room, and once checked the outline goes but its room
- * stays, so nothing moves. Where the runtime counts what a run read ([marks]), each line holds a mark's room, and once a run
- * ended each line it read shows a check and each it didn't a ring; a hint's mark ([focusedLine]) sits on its line inside the
- * outline.
+ * stays, so nothing moves.
  */
 @Composable
 private fun CodeRunnerInput(
     state: TextFieldState,
     isLocked: Boolean,
     onReset: (() -> Unit)?,
-    marks: InputMarks?,
     focusedLine: Int?,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -470,35 +484,32 @@ private fun CodeRunnerInput(
                 }
             }
         }
-        Row {
-            BasicTextField(
-                state = state,
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .then(if (isLocked) Modifier else Modifier.editableCode(focused))
-                        .drawBehind {
-                            val rows = layout?.invoke() ?: return@drawBehind
-                            val span = lineSpan(text, focusedLine ?: return@drawBehind, rows) ?: return@drawBehind
-                            val inset = 1.dp.toPx()
-                            val pad = INPUT_FIELD_PADDING.toPx()
-                            val top = if (span.first == 0) inset else pad + rows.getLineTop(span.first)
-                            val bottom = if (span.last == rows.lineCount - 1) size.height - inset else pad + rows.getLineBottom(span.last)
-                            val corner = CornerRadius(ZoonkRadius.md.toPx() - inset)
-                            drawRoundRect(soft, Offset(inset, top), Size(size.width - inset * 2, bottom - top), corner)
-                            drawRect(highlight, Offset(inset, top), Size(FOCUS_BAR.toPx(), bottom - top))
-                        }.padding(horizontal = INPUT_FIELD_INSET, vertical = INPUT_FIELD_PADDING)
-                        .focusRequester(focus)
-                        .onFocusChanged { focused = it.isFocused }
-                        .semantics { contentDescription = label },
-                readOnly = isLocked,
-                textStyle = MaterialTheme.zoonkType.code.copy(color = colors.onSurface),
-                keyboardOptions = codeKeyboard,
-                onTextLayout = { result -> layout = result },
-                cursorBrush = SolidColor(colors.primary),
-            )
-            if (marks != null) ReadMarks(text, marks, layout)
-        }
+        BasicTextField(
+            state = state,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .then(if (isLocked) Modifier else Modifier.editableCode(focused))
+                    .drawBehind {
+                        val rows = layout?.invoke() ?: return@drawBehind
+                        val span = lineSpan(text, focusedLine ?: return@drawBehind, rows) ?: return@drawBehind
+                        val inset = 1.dp.toPx()
+                        val pad = INPUT_FIELD_PADDING.toPx()
+                        val top = if (span.first == 0) inset else pad + rows.getLineTop(span.first)
+                        val bottom = if (span.last == rows.lineCount - 1) size.height - inset else pad + rows.getLineBottom(span.last)
+                        val corner = CornerRadius(ZoonkRadius.md.toPx() - inset)
+                        drawRoundRect(soft, Offset(inset, top), Size(size.width - inset * 2, bottom - top), corner)
+                        drawRect(highlight, Offset(inset, top), Size(FOCUS_BAR.toPx(), bottom - top))
+                    }.padding(horizontal = INPUT_FIELD_INSET, vertical = INPUT_FIELD_PADDING)
+                    .focusRequester(focus)
+                    .onFocusChanged { focused = it.isFocused }
+                    .semantics { contentDescription = label },
+            readOnly = isLocked,
+            textStyle = MaterialTheme.zoonkType.code.copy(color = colors.onSurface),
+            keyboardOptions = codeKeyboard,
+            onTextLayout = { result -> layout = result },
+            cursorBrush = SolidColor(colors.primary),
+        )
     }
 }
 
@@ -515,57 +526,12 @@ private fun lineSpan(
     return rows.getLineForOffset(start)..rows.getLineForOffset(end)
 }
 
-/** Main's read marks: after a run, a check on each line of input it read and a ring on each it didn't, level with its line. */
-@Composable
-private fun ReadMarks(
-    text: String,
-    marks: InputMarks,
-    layout: (() -> TextLayoutResult?)?,
-) {
-    val density = LocalDensity.current
-    val rows = layout?.invoke()
-    val readLines = marks.readLines
-    Box(Modifier.width(READ_MARK_COLUMN)) {
-        if (readLines == null) return@Box
-        (1..marks.count).forEach { number ->
-            val span = rows?.let { lineSpan(text, number, it) } ?: return@forEach
-            val top = with(density) { INPUT_FIELD_PADDING.roundToPx() + rows.getLineTop(span.first).toInt() }
-            val lineHeight = with(density) { (rows.getLineBottom(span.first) - rows.getLineTop(span.first)).toDp() }
-            val read = number <= readLines
-            Box(
-                Modifier
-                    .offset { IntOffset(0, top) }
-                    .size(READ_MARK_COLUMN, lineHeight),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (read) {
-                    Icon(
-                        painterResource(R.drawable.ic_check),
-                        contentDescription = stringResource(R.string.activities_code_input_line_read, number),
-                        modifier = Modifier.size(READ_MARK),
-                        tint = MaterialTheme.colorScheme.tertiary,
-                    )
-                } else {
-                    Icon(
-                        painterResource(R.drawable.ic_radio_button_unchecked),
-                        contentDescription = stringResource(R.string.activities_code_input_line_not_read, number),
-                        modifier = Modifier.size(READ_MARK),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-    }
-}
-
 /**
  * Half the box's inset: the field's outline reaches out to it on the start side, so its lines keep the label's edge,
  * and keeps the full inset on the end side, so it ends where the code's editable line does.
  */
 private val INPUT_FIELD_INSET = 6.dp
 private val INPUT_FIELD_PADDING = 10.dp
-private val READ_MARK_COLUMN = 24.dp
-private val READ_MARK = 14.dp
 private val FOCUS_BAR = 3.dp
 
 @Composable
@@ -706,3 +672,237 @@ private fun CodePanel(
         }
     }
 }
+
+/**
+ * Main's `CodeRunnerOutput`: what the program printed, beside what it should print when it has a target, then why it stopped.
+ * What a run is doing ([status]) takes the printed output's place, in its room, until the new one comes.
+ */
+@Composable
+private fun CodeRunnerOutput(
+    expectedOutput: String?,
+    language: ProgramLanguage,
+    run: ProgramRun?,
+    matches: Boolean?,
+    expectedOnly: Boolean,
+    isStale: Boolean,
+    @StringRes staleNote: Int,
+    isForOwnInput: Boolean,
+    isRunning: Boolean,
+    status: String?,
+    problem: RunProblem?,
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
+    val displayedOutput = run?.output?.withoutLastLineEnding()
+    val difference =
+        remember(matches, displayedOutput, expectedOutput) {
+            if (matches == false && displayedOutput != null && expectedOutput != null) {
+                firstOutputDifference(displayedOutput, expectedOutput)
+            } else {
+                null
+            }
+        }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val useColumns = with(LocalDensity.current) { REM.toDp() } * SIDE_BY_SIDE_REMS
+        BoxWithConstraints(
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .background(colors.surface)
+                .border(1.dp, colors.outlineVariant, shape),
+        ) {
+            val sideBySide = expectedOutput != null && maxWidth >= useColumns
+            val output: @Composable (Modifier) -> Unit = { modifier ->
+                OutputCell(
+                    stringResource(R.string.activities_code_output),
+                    modifier.alpha(
+                        if (isStale &&
+                            run != null
+                        ) {
+                            STALE_ALPHA
+                        } else {
+                            1f
+                        },
+                    ),
+                ) {
+                    Box {
+                        Box(if (status == null) Modifier else Modifier.reservesRoom()) {
+                            PrintedOutput(
+                                displayedOutput,
+                                matches,
+                                difference?.actual,
+                            )
+                        }
+                        if (status != null) {
+                            Text(
+                                status,
+                                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                color = colors.onSurfaceVariant,
+                                style = outputNoteStyle(),
+                            )
+                        }
+                    }
+                }
+            }
+            val expected: @Composable (Modifier) -> Unit = { modifier ->
+                if (expectedOutput != null) {
+                    OutputCell(stringResource(R.string.activities_code_expected), modifier) {
+                        ProgramOutput(expectedOutput, underlined = difference?.expected)
+                    }
+                }
+            }
+            if (expectedOnly) {
+                expected(Modifier.fillMaxWidth())
+            } else if (sideBySide) {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                    output(Modifier.weight(1f))
+                    VerticalDivider(Modifier.fillMaxHeight(), color = colors.outlineVariant)
+                    expected(Modifier.weight(1f))
+                }
+            } else {
+                Column(Modifier.fillMaxWidth()) {
+                    output(Modifier.fillMaxWidth())
+                    if (expectedOutput != null) HorizontalDivider(color = colors.outlineVariant)
+                    expected(Modifier.fillMaxWidth())
+                }
+            }
+        }
+
+        if (expectedOnly) return@Column
+        // A run answers the note, which comes back only if the code or input changes again after it.
+        if (isStale && run != null && !isRunning) {
+            Text(stringResource(staleNote), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        }
+        if (isForOwnInput && run != null && !isStale && !isRunning) {
+            Text(
+                stringResource(R.string.activities_code_own_input),
+                color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        if (problem != null) RunFailure(AnnotatedString(problem.text), mine = problem.mine)
+        if (run != null && !isStale && problem == null) StopNotice(language, run)
+        if (run != null && run.errorOutput.isNotEmpty() && run.error?.line == null && !isStale) {
+            Text(
+                run.errorOutput,
+                Modifier
+                    .fadingHorizontalScroll(rememberScrollState())
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+                color = colors.onSurfaceVariant,
+                softWrap = false,
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = GeistMono),
+            )
+        }
+    }
+}
+
+@Composable
+private fun OutputCell(
+    label: String,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    // The code box's inset, so both boxes start their words on one edge.
+    Column(modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+        content()
+    }
+}
+
+@Composable
+private fun PrintedOutput(
+    output: String?,
+    matches: Boolean?,
+    underlined: IntRange?,
+) {
+    val colors = MaterialTheme.colorScheme
+    val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+    when {
+        output == null -> {
+            Text(
+                stringResource(R.string.activities_code_run_to_see),
+                live,
+                color = colors.onSurfaceVariant,
+                style = outputNoteStyle(),
+            )
+        }
+
+        output.jsTrim().isEmpty() -> {
+            Text(
+                stringResource(R.string.activities_code_nothing_printed),
+                live,
+                color = colors.onSurfaceVariant,
+                style = outputNoteStyle(),
+            )
+        }
+
+        else -> {
+            val tone =
+                when (matches) {
+                    null -> colors.onSurface
+                    true -> colors.onTertiaryContainer
+                    false -> colors.error
+                }
+            ProgramOutput(output, live, tone, underlined)
+        }
+    }
+}
+
+@Composable
+private fun outputNoteStyle() = MaterialTheme.typography.bodyMedium.copy(lineHeight = MaterialTheme.zoonkType.code.lineHeight)
+
+/** Main's `StopNotice`: the error and its line, or why the run was stopped. */
+@Composable
+private fun StopNotice(
+    language: ProgramLanguage,
+    run: ProgramRun,
+) {
+    val error = run.error
+    val message =
+        when {
+            run.stop == ProgramStop.Error && error != null -> {
+                val syntaxHint = language.id == SandboxLanguage.Python.id && hasPythonPunctuationHint(error.message)
+                error.line?.let { lineError(it, error.message, syntaxHint) } ?: runText(error.message)
+            }
+
+            run.stop == ProgramStop.Timeout -> {
+                AnnotatedString(
+                    language.interpreter?.timeLimitSeconds?.let { pluralStringResource(R.plurals.activities_code_stopped_after, it, it) }
+                        ?: stringResource(R.string.activities_code_took_too_long),
+                )
+            }
+
+            run.stop == ProgramStop.TooMuchOutput -> {
+                AnnotatedString(stringResource(R.string.activities_code_too_much_output))
+            }
+
+            else -> {
+                return
+            }
+        }
+    RunFailure(message, mine = true)
+}
+
+@Composable
+private fun lineError(
+    line: Int,
+    message: String,
+    syntaxHint: Boolean,
+): AnnotatedString {
+    val format = if (syntaxHint) R.string.activities_code_syntax_hint else R.string.activities_code_error_line
+    val (before, after) = stringResource(format, line, ERROR_SLOT).split(ERROR_SLOT, limit = 2)
+    return buildAnnotatedString {
+        append(before)
+        append(runText(message))
+        append(after)
+    }
+}
+
+private const val ERROR_SLOT = "\u0000"
+
+/**
+ * Main's 28rem: the width at which Output and Expected fit side by side, in units of the root text size, converted
+ * small since Android scales large sizes in sp less than the text.
+ */
+private val REM = 16.sp
+private const val SIDE_BY_SIDE_REMS = 28

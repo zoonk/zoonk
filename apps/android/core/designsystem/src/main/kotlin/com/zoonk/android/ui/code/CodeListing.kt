@@ -445,7 +445,7 @@ fun Modifier.editableCode(
  * running now wears it, and so does the place a hint is about, inside an editable line's outline.
  */
 @Composable
-fun Modifier.codeFocus(shape: Shape = RoundedCornerShape(ZoonkRadius.md)): Modifier {
+private fun Modifier.codeFocus(shape: Shape): Modifier {
     val highlight = MaterialTheme.zoonk.vizHighlight
     return background(MaterialTheme.zoonk.vizHighlightSoft, shape).drawWithCache {
         val outline = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }

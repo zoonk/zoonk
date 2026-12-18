@@ -28,8 +28,6 @@
   "activities_code_hint_failed": "0a730d0cfaddfc3d6cd401379a4043b75fafa5172679b345d71a4e01d6c916d6",
   "activities_code_hint_mistake": "840ba775cc9a8323c053c54dbb1d2f017e3095cc5a819d1d5453cb78af82715f",
   "activities_code_input": "80c8426f3356a74668945145f83283b7accad520f1b3286410a3b8f227b51324",
-  "activities_code_input_line_not_read": "cc468c624d6edc2bc8f923ed8554ad0037c3b9be5be7f686df61fc1f05f8fbd8",
-  "activities_code_input_line_read": "911aca3867a7af02de60991286082e834617fc6223cfe675dee0841c214f8686",
   "activities_code_input_read": "3e1fd318c854ae9ae3347cf435f39386908cff0acdd8ba37db245c58461f6d76",
   "activities_code_input_read_now": "897a8ec6cbbf3f114aa05211b0ee6ba8fd36f899c1cc35caf29dbbcf4d956a92",
   "activities_code_line_yours": "72a5b293cb5d493821890c5cb12de204776600afb835c4c3bebb00509eaa73bb",
@@ -55,9 +53,7 @@
   "activities_code_reset_input": "a0e9fc86898cd6d5523b8e336424f8e166e8fefd88aced4aa804605903c97501",
   "activities_code_result_no_rows": "c2e1c255a7f6b0922c451b1f242b371c8583d5f67069e5da848930e3d23d0944",
   "activities_code_results_as_you_type": "f111348c457deac148ba7b36e41fd235bc57cb032d08d2d0244415c310195a97",
-  "activities_code_row_differs": "49c802f2b1af8f479d64bb7e800f281228f680d4bd4ea62499e3d84c74b45409",
   "activities_code_row_extra": "7763be36b42909ff232d5e668c67429882c8dc06e2f2dfa96c3ccb4440f83cc9",
-  "activities_code_row_matches": "694757019e2b78a2a41c71ba753da2948834a95feda6c83812750840fc9d9990",
   "activities_code_row_missing": "6c78961188369cb8aacfcb969223098c7aec5729ef90163144fa6ba9cb4cdd58",
   "activities_code_run": "696afaacc8efc5aee6a351a00ef778f87e1cc0107f456e00bc9427ccdab1fb19",
   "activities_code_run_again": "f04354e5e5a91898a854e47af5d9882c91663a01d85bb1c61a6b22bb406cad1d",
@@ -127,7 +123,7 @@
   "activities_code_your_result_rows": "8c8ac678081831a2f7a9db30bbf6db9e08162f6eccd802d41211f7707b024309"
 }
 -->
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="activities_code_runtime_failed">%1$s yüklenemedi. Bağlantını kontrol edip tekrar dene.</string>
     <string name="activities_code_run">Çalıştır</string>
     <string name="activities_code_run_again">Tekrar çalıştır</string>
@@ -153,18 +149,12 @@
     <string name="activities_code_line_yours">%1$d numaralı satırı düzenleyebilirsin</string>
     <string name="activities_code_output">Çıktı</string>
     <string name="activities_code_expected">Beklenen</string>
-    <string name="activities_code_row_matches">Eşleşiyor</string>
-    <string name="activities_code_row_differs">Eşleşmiyor</string>
     <string name="activities_code_run_to_see">Çıktıyı görmek için kodu çalıştır</string>
     <string name="activities_code_nothing_printed">Hiçbir şey yazdırılmadı</string>
     <string name="activities_code_changed_code">Kodu değiştirdin. Yeni çıktıyı görmek için tekrar çalıştır.</string>
     <!-- The label of the box that holds the lines a program reads, as if someone typed them. -->
     <string name="activities_code_input">Girdi</string>
     <string name="activities_code_reset_input">Girdiyi sıfırla</string>
-    <!-- Beside a line of a code exercise's input once a run read it; the number is the line's, not a count. -->
-    <string name="activities_code_input_line_read" tools:ignore="PluralsCandidate">%1$d. satır okundu</string>
-    <!-- Beside a line of a code exercise's input that the last run didn't read; the number is the line's, not a count. -->
-    <string name="activities_code_input_line_not_read" tools:ignore="PluralsCandidate">%1$d. satır okunmadı</string>
     <string name="activities_code_changed_input">Girdiyi değiştirdin. Yeni çıktıyı görmek için yeniden çalıştır.</string>
     <string name="activities_code_own_input">Bu çıktı girdin için. Cevabını kontrol etmek için girdiyi sıfırla.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->

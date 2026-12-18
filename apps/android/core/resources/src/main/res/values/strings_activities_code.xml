@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="activities_code_runtime_failed">%1$s didn’t load. Check your connection and try again.</string>
     <string name="activities_code_run">Run</string>
     <string name="activities_code_run_again">Run again</string>
@@ -7,6 +7,20 @@
     <string name="activities_code_hint">Hint</string>
     <string name="activities_code_solution">Solution</string>
     <string name="activities_code_hint_failed">We couldn’t get a hint. Try again in a moment.</string>
+    <string name="activities_code_hint_input_not_read">Your program never read the Input. Read it in your code instead of typing the value yourself.</string>
+    <plurals name="activities_code_hint_input_partly_read">
+        <item quantity="one">Your program read %1$d of the %2$d Input line.</item>
+        <item quantity="other">Your program read %1$d of the %2$d Input lines.</item>
+    </plurals>
+    <string name="activities_code_hint_missing">Output line %1$d is missing. `%2$s` is expected there.</string>
+    <string name="activities_code_hint_extra">Output line %1$d, `%2$s`, is one line more than expected.</string>
+    <string name="activities_code_hint_blank">Output line %1$d is blank, but `%2$s` is expected.</string>
+    <string name="activities_code_hint_should_be_blank">Output line %1$d should be blank, but it\'s `%2$s`.</string>
+    <string name="activities_code_hint_decimal">Output line %1$d is `%2$s`, but `%3$s` is expected. Same number with a decimal point: print it as a whole number.</string>
+    <string name="activities_code_hint_number_format">Output line %1$d is `%2$s`, but `%3$s` is expected. Same number, written another way.</string>
+    <string name="activities_code_hint_spacing">Output line %1$d is `%2$s`, but `%3$s` is expected. Only the spaces differ.</string>
+    <string name="activities_code_hint_letter_case">Output line %1$d is `%2$s`, but `%3$s` is expected. Only capital letters differ.</string>
+    <string name="activities_code_hint_differs">Output line %1$d is `%2$s`, but `%3$s` is expected.</string>
     <!-- In a code exercise's output box while the program is being started. -->
     <string name="activities_code_phase_starting">Starting…</string>
     <!-- In a code exercise's output box while the program is being compiled. -->
@@ -26,18 +40,12 @@
     <string name="activities_code_line_yours">Line %1$d, yours to edit</string>
     <string name="activities_code_output">Output</string>
     <string name="activities_code_expected">Expected</string>
-    <string name="activities_code_row_matches">Matches</string>
-    <string name="activities_code_row_differs">Doesn’t match</string>
     <string name="activities_code_run_to_see">Run the code to see it</string>
     <string name="activities_code_nothing_printed">Nothing printed</string>
     <string name="activities_code_changed_code">You changed the code. Run it again to see the new output.</string>
     <!-- The label of the box that holds the lines a program reads, as if someone typed them. -->
     <string name="activities_code_input">Input</string>
     <string name="activities_code_reset_input">Reset input</string>
-    <!-- Beside a line of a code exercise's input once a run read it; the number is the line's, not a count. -->
-    <string name="activities_code_input_line_read" tools:ignore="PluralsCandidate">Line %1$d read</string>
-    <!-- Beside a line of a code exercise's input that the last run didn't read; the number is the line's, not a count. -->
-    <string name="activities_code_input_line_not_read" tools:ignore="PluralsCandidate">Line %1$d not read</string>
     <string name="activities_code_changed_input">You changed the input. Run it again to see the new output.</string>
     <string name="activities_code_own_input">This output is for your input. Reset the input to check your answer.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->

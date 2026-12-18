@@ -42,7 +42,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -72,7 +71,6 @@ import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.activities.jsonSaver
 import com.zoonk.android.ui.code.CodeListing
-import com.zoonk.android.ui.code.codeFocus
 import com.zoonk.android.ui.code.rememberCodeScanner
 import com.zoonk.android.ui.components.arrowKeyScroll
 import com.zoonk.android.ui.components.fadingHorizontalScroll
@@ -163,7 +161,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
             return
         }
         if (!editorRun.start()) return
-        currentHints?.change(HintTarget.OutputRow, edited = false)
+        currentHints?.change(null, edited = false)
         val text = query.text.toString()
         scope.launch {
             val next = sandbox.runQuery(text, fields.tables)
@@ -207,7 +205,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
     LaunchedEffect(query) {
         snapshotFlow { query.text.toString() }.drop(1).collect { text ->
             if (!isLocked) {
-                currentHints?.change(HintTarget.OutputRow)
+                currentHints?.change(null)
                 settle(editorRun.edit(text))
             }
         }
@@ -284,7 +282,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
             }
         }
 
-        HintNote(hints, authored = null, isChecked = props.isChecked, navigator = props.navigator)
+        HintNote(hints, runHint = null, isChecked = props.isChecked, navigator = props.navigator)
 
         if (showsSolution) {
             if (result != null && expected != null) ExpectedSqlResult(expected)
@@ -313,7 +311,6 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
                     expected.takeIf { props.isChecked && !revealed },
                     editorRun.isStale,
                     status,
-                    focusedRow = hints?.focus?.takeIf { it.target == HintTarget.OutputRow && !props.isChecked }?.index,
                 )
             }
         }
@@ -483,7 +480,6 @@ private fun SqlRowsTable(
     modifier: Modifier = Modifier,
     rowStates: List<RowState>? = null,
     framed: Boolean = true,
-    focusedRow: Int? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(ZoonkRadius.xl)
@@ -544,8 +540,7 @@ private fun SqlRowsTable(
                                 RowState.Missing -> colors.tertiary.copy(alpha = SOFT_ALPHA)
                                 RowState.Plain -> colors.surface
                             },
-                        ).then(if (focusedRow == index + 1) Modifier.codeFocus(RectangleShape) else Modifier)
-                        .semantics(mergeDescendants = true) {
+                        ).semantics(mergeDescendants = true) {
                             when (state) {
                                 RowState.Extra -> stateDescription = extra
                                 RowState.Missing -> stateDescription = missing
@@ -595,7 +590,6 @@ private fun SqlResult(
     expected: ActivityExpectedRows?,
     isStale: Boolean,
     status: String?,
-    focusedRow: Int? = null,
 ) {
     val states =
         expected?.takeIf { sameColumns(result.columns, it.columns) }?.let {
@@ -621,7 +615,6 @@ private fun SqlResult(
                     result.columns,
                     result.rows,
                     rowStates = states,
-                    focusedRow = focusedRow,
                 )
             }
         }

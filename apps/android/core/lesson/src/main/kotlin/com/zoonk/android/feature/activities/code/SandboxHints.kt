@@ -75,15 +75,14 @@ internal data class HintFocus(
     val index: Int,
 )
 
-internal enum class HintTarget { Line, Input, OutputRow }
+internal enum class HintTarget { Line, Input }
 
 private fun ActivityHintFocus.shown(): HintFocus? {
     val target =
         when (kind) {
             ActivityHintFocus.Kind.LINE -> HintTarget.Line
             ActivityHintFocus.Kind.INPUT -> HintTarget.Input
-            ActivityHintFocus.Kind.OUTPUT_ROW -> HintTarget.OutputRow
-            ActivityHintFocus.Kind.UNKNOWN_DEFAULT_OPEN_API -> return null
+            else -> return null
         }
     return HintFocus(target, index.toInt())
 }
@@ -365,18 +364,18 @@ internal fun HintButton(
 
 /**
  * Main's `HintNote`: the hint's one row, under the comparison for code and under Run for a query: the screen's own note for
- * the output a run printed ([authored]), which a written hint replaces, or why no hint came. It holds its room once one was
+ * the output a run printed ([runHint]), which a written hint replaces, or why no hint came. It holds its room once one was
  * asked for, and once checked it keeps its room unseen, so nothing below it moves.
  */
 @Composable
 internal fun HintNote(
     model: HintsModel?,
-    authored: String?,
+    runHint: String?,
     isChecked: Boolean,
     navigator: AppNavigator?,
 ) {
     val problem = model?.problem
-    val hint = model?.previous?.takeIf { model.showsPrevious } ?: authored
+    val hint = model?.previous?.takeIf { model.showsPrevious } ?: runHint
     // A hint the work outgrew leaves, its room kept, so nothing below it moves.
     val outgrown = model?.previous.takeIf { hint == null }
     val held = model?.asked == true || model?.loading == true

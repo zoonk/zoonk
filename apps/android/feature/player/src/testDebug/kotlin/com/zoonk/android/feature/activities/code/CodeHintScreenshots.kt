@@ -83,14 +83,14 @@ private fun productStep(id: String) =
               "check": { "explanation": "input() asks for the product and returns what you type.", "kind": "interaction" },
               "fields": {
                 "editableLines": [1],
-                "expectedOutput": "Product: Bottle\nBottle",
-                "input": ["Bottle"],
+                "expectedOutput": "Producto: Botella\nBotella",
+                "input": ["Botella"],
                 "language": "python",
                 "mistakes": [],
-                "solution": "product = input(\"Product: \")\nprint(product)",
-                "starterCode": "product = \"\"\nprint(product)"
+                "solution": "producto = input(\"Producto: \")\nprint(producto)",
+                "starterCode": "producto = \"Pendiente\"\nprint(producto)"
               },
-              "prompt": "Change the first line so the store asks for a product and saves the answer in product.",
+              "prompt": "Change the first line so the store asks for a product and saves the answer in producto.",
               "template": "codeRunner"
             }
             """.trimIndent(),
@@ -98,11 +98,33 @@ private fun productStep(id: String) =
         id,
     )
 
-private const val HARDCODED = "product = \"Bottle\""
-private const val READS = "product = input(\"Product: \")"
-private const val UNFINISHED = "product ="
-private const val CONVERTS = "product = int(input(\"Product: \"))"
-private const val ANOTHER = "product = \"Cup\""
+private fun orderStep(id: String) =
+    ActivityFixtures.step(
+        ApiJson.parseToJsonElement(
+            """
+            {
+              "check": { "explanation": "Keep the price as a whole number.", "kind": "interaction" },
+              "fields": {
+                "editableLines": [2],
+                "expectedOutput": "3\n5\n15\n8",
+                "language": "python",
+                "mistakes": [],
+                "solution": "items = 3\nprice = 5\nprint(items)\nprint(price)\nprint(int(items * price))\nprint(items + price)",
+                "starterCode": "items = 3\nprice = 0\nprint(items)\nprint(price)\nprint(int(items * price))\nprint(items + price)"
+              },
+              "prompt": "Test an order of 3 items at $5 each.",
+              "template": "codeRunner"
+            }
+            """.trimIndent(),
+        ),
+        id,
+    )
+
+private const val HARDCODED = "producto = \"Botella\""
+private const val READS = "producto = input(\"Producto: \")"
+private const val UNFINISHED = "producto ="
+private const val CONVERTS = "producto = int(input(\"Producto: \"))"
+private const val ANOTHER = "producto = \"Taza\""
 
 private class HintScene(
     val name: String,
@@ -151,7 +173,7 @@ class CodeHintScreenshots {
 
     @Test
     @Config(qualifiers = "w390dp-h844dp-night-xxhdpi")
-    fun phoneDark() = capture("phone-dark", dark = true)
+    fun phoneDark() = capture("phone-dark", dark = true, moreContrast = true)
 
     @Test
     @Config(qualifiers = "w390dp-h1600dp-xxhdpi")
@@ -159,6 +181,14 @@ class CodeHintScreenshots {
         RuntimeEnvironment.setFontScale(2f)
         capture("phone-font200")
     }
+
+    @Test
+    @Config(qualifiers = "w700dp-h1000dp-xhdpi")
+    fun medium() = capture("medium", replaysOnly = true)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h1000dp-land-xhdpi")
+    fun tablet() = capture("tablet", replaysOnly = true)
 
     private fun type(text: String) {
         compose.onAllNodes(hasSetTextAction()).onFirst().performTextReplacement(text)
@@ -179,15 +209,19 @@ class CodeHintScreenshots {
 
     private val scenes =
         listOf(
-            HintScene("open", "product") {},
-            HintScene("stuck", "product") {
-                type(HARDCODED)
-                run()
+            HintScene("decimal", "order") {
+                type("price = float(5)")
                 run()
             },
+            HintScene("open", "product") {},
+            HintScene("unread", "product") {
+                type(HARDCODED)
+                run()
+            },
+            HintScene("stuck", "product") { run() },
             HintScene("first", "product") { hints ->
                 hints.queue +=
-                    hint("Your code prints Bottle itself. Which line should read the input instead?", ActivityHintFocus.Kind.INPUT)
+                    hint("Your code prints Botella itself. Which line should read the input instead?", ActivityHintFocus.Kind.INPUT)
                 tap(appString(R.string.activities_code_hint))
             },
             HintScene("hint2", "product") { hints ->
@@ -216,7 +250,7 @@ class CodeHintScreenshots {
             },
             HintScene("own-input", "own") {
                 type(READS)
-                typeInput("Cup")
+                typeInput("Taza")
                 run()
             },
             HintScene("stale", "own") { tap(appString(R.string.activities_code_reset_input)) },
@@ -228,7 +262,7 @@ class CodeHintScreenshots {
             HintScene("sql", "sql") { hints ->
                 type("SELECT name FROM countries")
                 run()
-                hints.queue += hint("Check which continent the third country is in.", ActivityHintFocus.Kind.OUTPUT_ROW, 3)
+                hints.queue += hint("Check which continent the third country is in.")
                 tap(appString(R.string.activities_code_hint))
             },
             HintScene("sql-reveal", "sql") {
@@ -254,6 +288,8 @@ class CodeHintScreenshots {
     private fun capture(
         size: String,
         dark: Boolean = false,
+        replaysOnly: Boolean = false,
+        moreContrast: Boolean = false,
     ) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
@@ -312,12 +348,16 @@ class CodeHintScreenshots {
                             .orEmpty()
                     val run =
                         when {
+                            "price = float(5)" in code -> {
+                                ProgramRun(null, "", "3\n5.0\n15\n8.0\n", ProgramStop.Done)
+                            }
+
                             // int() on a product name: the program read its line, then stopped on the conversion.
                             "int(input(" in code -> {
                                 ProgramRun(
                                     ProgramError(1, "ValueError: invalid literal for int() with base 10: '$read'"),
                                     "",
-                                    "Product: ",
+                                    "Producto: ",
                                     ProgramStop.Error,
                                     readLines = 1,
                                 )
@@ -325,7 +365,7 @@ class CodeHintScreenshots {
 
                             // Python's input() prints its prompt, then the program prints what it read.
                             "input(" in code -> {
-                                ProgramRun(null, "", "Product: $read\n$read\n", ProgramStop.Done, readLines = 1)
+                                ProgramRun(null, "", "Producto: $read\n$read\n", ProgramStop.Done, readLines = 1)
                             }
 
                             code
@@ -337,7 +377,8 @@ class CodeHintScreenshots {
                             }
 
                             else -> {
-                                ProgramRun(null, "", "Bottle\n", ProgramStop.Done, readLines = 0)
+                                val product = if (code.startsWith(ANOTHER)) "Taza" else "Botella"
+                                ProgramRun(null, "", "$product\n", ProgramStop.Done, readLines = 0)
                             }
                         }
                     sandboxJson.encodeToJsonElement(run)
@@ -353,21 +394,31 @@ class CodeHintScreenshots {
                 override fun replace(route: AppRoute) = Unit
             }
         var index by mutableIntStateOf(0)
-        val stepIds = scenes.map { it.step }.distinct()
+        val selected = if (replaysOnly) scenes.filter { it.name == "decimal" || it.name == "unread" } else scenes
+        val stepIds = selected.map { it.step }.distinct()
 
         compose.setContent {
-            ZoonkTheme(darkTheme = dark) {
+            ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
                 CompositionLocalProvider(
                     LocalSnackbarHostState provides SnackbarHostState(),
                     LocalCodeSandbox provides sandbox,
                     LocalCodeRuns provides runs,
                     LocalExerciseHelp provides ExerciseHelp(LESSON_ID, hints),
                 ) {
-                    val scene = scenes[index]
+                    val scene = selected[index]
                     key(scene.step) {
                         val id = "00000000-0000-4000-8000-%012d".format(Locale.ROOT, stepIds.indexOf(scene.step))
-                        val step = if (scene.step.startsWith("sql")) ActivityFixtures.step("sqlPlayground", id = id) else productStep(id)
-                        val lesson = remember { playable(listOf(step)) }
+                        val step =
+                            when {
+                                scene.step.startsWith("sql") -> ActivityFixtures.step("sqlPlayground", id = id)
+                                scene.step == "order" -> orderStep(id)
+                                else -> productStep(id)
+                            }
+                        val lesson =
+                            remember {
+                                val title = if (scene.step.startsWith("sql")) "SQL queries" else "Python basics"
+                                playable(listOf(step)).copy(title = title)
+                            }
                         val viewModel =
                             remember {
                                 val api =
@@ -408,7 +459,7 @@ class CodeHintScreenshots {
                 }
             }
         }
-        scenes.forEachIndexed { at, scene ->
+        selected.forEachIndexed { at, scene ->
             index = at
             compose.waitForIdle()
             scene.act(this, hints)

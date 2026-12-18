@@ -28,8 +28,6 @@
   "activities_code_hint_failed": "a30279383f9a25f4b9fb3aea1b7e0585634bf9073127c758247766c9c755f9ac",
   "activities_code_hint_mistake": "40560607a4b2dca42c6f218d9fa73a5904eb4481d310d6bca169d29b282e24e4",
   "activities_code_input": "a6d60aa5d38cb1cca1d2b8db6f2ad02bcea40244ef95c3a3f4e592b86b2ac8fe",
-  "activities_code_input_line_not_read": "28893807e5148b990ecca61feb81cd8f6d552a062be0cfd3d3c8e24368da7421",
-  "activities_code_input_line_read": "cbf6c320ec749b5733abc7cfc1459787d38de013e47b49e951bc78a95c092330",
   "activities_code_input_read": "4736bb307429d153b3f298e24f20e55846863e2daa0795a0930b2bfceede5859",
   "activities_code_input_read_now": "b48a79056e1898ebcc205d5d3f6b6be816bbb4a5968f780597f932384b8da7b1",
   "activities_code_line_yours": "49015406183f6ce66f2eb86c1ba5f905eebc4da8d5b3829953cd0443571dc50d",
@@ -55,9 +53,7 @@
   "activities_code_reset_input": "234abf33d4071f19253db20c4931e8fd7e3ef24d7423becf978544e562483687",
   "activities_code_result_no_rows": "3776be106c9219aae9cd44c28a830c72afa7ff5ff9d18a5c440542366ed86fb5",
   "activities_code_results_as_you_type": "df8a0e327dc4e80da4e861163b8f2358a31b49f7012edd2b439e101a082ad960",
-  "activities_code_row_differs": "264a48aa236d29f83058e45ed06d2f31cf9b614b046c950880fc33e1004d7675",
   "activities_code_row_extra": "f99829e45ab14d56659706921766b6df517f4c7e879adf907634666d58616ec8",
-  "activities_code_row_matches": "8fdfef77ac6ee03b38061174e033d2ae1327929d237015a8938a3bfff73d323f",
   "activities_code_row_missing": "155fb6809e55f91ebc463aee155641412e0ae24a0d7ce15e376a828e39fc5f4f",
   "activities_code_run": "89d1764a30cfdb1a0fd418c350d071dcda2665765f8560de7e27ac5175514486",
   "activities_code_run_again": "6e1b580294f19af115f16a5adfe8083172f19bc855ee2cd005aca153147838fb",
@@ -127,7 +123,7 @@
   "activities_code_your_result_rows": "6a0775414440fe18c3f7204064b6873c890775affbef0a9589439a73e899e6f2"
 }
 -->
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="activities_code_runtime_failed">%1$s konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.</string>
     <string name="activities_code_run">Ausführen</string>
     <string name="activities_code_run_again">Noch einmal ausführen</string>
@@ -153,18 +149,12 @@
     <string name="activities_code_line_yours">Zeile %1$d, die du bearbeiten kannst</string>
     <string name="activities_code_output">Ausgabe</string>
     <string name="activities_code_expected">Erwartet</string>
-    <string name="activities_code_row_matches">Stimmt überein</string>
-    <string name="activities_code_row_differs">Stimmt nicht überein</string>
     <string name="activities_code_run_to_see">Führ den Code aus, um die Ausgabe zu sehen</string>
     <string name="activities_code_nothing_printed">Keine Ausgabe</string>
     <string name="activities_code_changed_code">Du hast den Code geändert. Führ ihn noch einmal aus, um die neue Ausgabe zu sehen.</string>
     <!-- The label of the box that holds the lines a program reads, as if someone typed them. -->
     <string name="activities_code_input">Eingabe</string>
     <string name="activities_code_reset_input">Eingabe zurücksetzen</string>
-    <!-- Beside a line of a code exercise's input once a run read it; the number is the line's, not a count. -->
-    <string name="activities_code_input_line_read" tools:ignore="PluralsCandidate">Zeile %1$d gelesen</string>
-    <!-- Beside a line of a code exercise's input that the last run didn't read; the number is the line's, not a count. -->
-    <string name="activities_code_input_line_not_read" tools:ignore="PluralsCandidate">Zeile %1$d nicht gelesen</string>
     <string name="activities_code_changed_input">Du hast die Eingabe geändert. Führ sie noch einmal aus, um die neue Ausgabe zu sehen.</string>
     <string name="activities_code_own_input">Diese Ausgabe gehört zu deiner Eingabe. Setze die Eingabe zurück, um deine Antwort zu prüfen.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->
