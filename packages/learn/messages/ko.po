@@ -10530,6 +10530,11 @@ msgid "Your new plan couldn’t be made"
 msgstr "새 계획을 만들지 못했어요"
 
 #: src/plan/plan-rebuild-notice.tsx
+msgctxt "TQpkk0"
+msgid "Your new plan couldn’t be made today"
+msgstr "오늘은 새 계획을 만들 수 없어요"
+
+#: src/plan/plan-rebuild-notice.tsx
 msgctxt "UyJ0-k"
 msgid "Keep studying this one until then."
 msgstr "그동안은 지금 계획대로 계속 공부하세요."
@@ -10538,6 +10543,11 @@ msgstr "그동안은 지금 계획대로 계속 공부하세요."
 msgctxt "pTY-Gt"
 msgid "Getting your new plan ready"
 msgstr "새 계획을 준비하고 있어요"
+
+#: src/plan/plan-rebuild-notice.tsx
+msgctxt "Lkjujc"
+msgid "Your new plan needs a free account"
+msgstr "새 계획을 만들려면 무료 계정이 필요해요"
 
 #: src/plan/plan-rebuild-notice.tsx
 msgctxt "jvdY5E"

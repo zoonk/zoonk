@@ -10530,6 +10530,11 @@ msgid "Your new plan couldn’t be made"
 msgstr "Non siamo riusciti a creare il tuo nuovo piano"
 
 #: src/plan/plan-rebuild-notice.tsx
+msgctxt "TQpkk0"
+msgid "Your new plan couldn’t be made today"
+msgstr "Oggi non è stato possibile creare il tuo nuovo piano"
+
+#: src/plan/plan-rebuild-notice.tsx
 msgctxt "UyJ0-k"
 msgid "Keep studying this one until then."
 msgstr "Nel frattempo, continua a studiare con questo piano."
@@ -10538,6 +10543,11 @@ msgstr "Nel frattempo, continua a studiare con questo piano."
 msgctxt "pTY-Gt"
 msgid "Getting your new plan ready"
 msgstr "Stiamo preparando il tuo nuovo piano"
+
+#: src/plan/plan-rebuild-notice.tsx
+msgctxt "Lkjujc"
+msgid "Your new plan needs a free account"
+msgstr "Per creare il tuo nuovo piano serve un account gratuito"
 
 #: src/plan/plan-rebuild-notice.tsx
 msgctxt "jvdY5E"
