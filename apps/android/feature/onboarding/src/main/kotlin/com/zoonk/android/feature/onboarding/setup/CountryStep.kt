@@ -83,6 +83,7 @@ internal fun ColumnScope.CountryStep(
 
     StepForm(
         title = stringResource(if (exam) R.string.onboarding_country_title_exam else R.string.onboarding_country_title),
+        why = if (exam) stringResource(R.string.onboarding_why_country_exam) else null,
         description = if (exam) null else stringResource(R.string.onboarding_country_description),
         subject = subject,
         canContinue = picked != null,

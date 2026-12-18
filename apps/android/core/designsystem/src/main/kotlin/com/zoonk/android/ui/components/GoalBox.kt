@@ -586,7 +586,7 @@ private fun ActionBeside(
 }
 
 /** Mid-sentence, so the name keeps the language's own casing ("inglês", "Spanish"). */
-private fun spokenLanguage(locale: Locale): String {
+fun spokenLanguage(locale: Locale): String {
     val spoken = if (locale.language == "en") "es" else "en"
     return Locale.forLanguageTag(spoken).getDisplayLanguage(locale)
 }

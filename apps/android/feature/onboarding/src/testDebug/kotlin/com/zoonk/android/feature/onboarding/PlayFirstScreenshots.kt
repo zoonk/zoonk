@@ -23,9 +23,9 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.SignInResult
-import com.zoonk.android.feature.catalog.FakeSampleLessonApi
-import com.zoonk.android.feature.catalog.SampleLessonStore
-import com.zoonk.android.feature.catalog.sampleLessons
+import com.zoonk.android.feature.catalog.FakeReadyLessonApi
+import com.zoonk.android.feature.catalog.ReadyLessonStore
+import com.zoonk.android.feature.catalog.readyLessons
 import com.zoonk.android.feature.onboarding.setup.GoalSetupScreen
 import com.zoonk.android.feature.onboarding.setup.PlacementWaiting
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
@@ -35,6 +35,7 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.wait.SetupStrip
 import com.zoonk.android.feature.wait.SetupWait
 import com.zoonk.android.feature.wait.StoppedStrip
+import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
@@ -283,11 +284,12 @@ class PlayFirstScreenshots {
                 remember { OnboardingStore(api, cache, session) { SignInResult.SignedIn } },
                 remember { PlanStore(plans, cache) },
                 rememberAppNavigator(),
-                sampleLessons =
+                tries =
                     remember {
-                        SampleLessonStore(
-                            FakeSampleLessonApi(goalLessons = if (lessons) sampleLessons() else emptyList()),
-                            cache,
+                        TryLessons(
+                            ReadyLessonStore(FakeReadyLessonApi(if (lessons) readyLessons() else emptyList()), cache, session),
+                            play = {},
+                            goalId = GOAL_ID,
                         )
                     },
             )
@@ -309,7 +311,13 @@ class PlayFirstScreenshots {
                 sessionKey = if (visitor) null else "local-a",
                 canAttach = !visitor,
                 rememberAppNavigator(),
-                sampleLessons = if (lessons) sampleLessons() else emptyList(),
+                tries =
+                    remember {
+                        TryLessons(
+                            ReadyLessonStore(FakeReadyLessonApi(if (lessons) readyLessons() else emptyList()), cache, session),
+                            play = {},
+                        )
+                    },
             )
         }
     }

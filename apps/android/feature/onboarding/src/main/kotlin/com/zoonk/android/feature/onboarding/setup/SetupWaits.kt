@@ -1,14 +1,12 @@
 package com.zoonk.android.feature.onboarding.setup
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -18,24 +16,34 @@ import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.READING_RUN
 import com.zoonk.android.data.TrackVisibleWait
+import com.zoonk.android.feature.guide.GuideSteps
+import com.zoonk.android.feature.onboarding.guide.LessonWriting
+import com.zoonk.android.feature.onboarding.guide.guideSteps
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
 import com.zoonk.android.feature.wait.Announced
-import com.zoonk.android.feature.wait.LessonOneReadyStatus
+import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.feature.wait.SetupStrip
 import com.zoonk.android.feature.wait.SetupWait
-import com.zoonk.android.feature.wait.TryLessonRow
+import com.zoonk.android.feature.wait.StoppedStrip
 import com.zoonk.android.feature.wait.TryLessons
-import com.zoonk.android.feature.wait.WaitLessons
 import com.zoonk.android.feature.wait.WaitNotice
 import com.zoonk.android.feature.wait.WaitStop
+import com.zoonk.android.feature.wait.lessonOneSeconds
 import com.zoonk.android.feature.wait.pressGuard
+import com.zoonk.android.feature.wait.rememberEstimateShare
+import com.zoonk.android.feature.wait.rememberMinutesLeft
 import com.zoonk.android.feature.wait.rememberPressGuard
+import com.zoonk.android.feature.wait.startedAt
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.android.ui.scaffold.barNoteTextAlign
 import com.zoonk.api.models.ExamDocument
+import com.zoonk.api.models.OnboardingGuide
+import com.zoonk.api.models.OnboardingGuideLesson
+import com.zoonk.api.models.OnboardingGuideStepsInner
 import com.zoonk.api.models.PathGoal
 
 /** What the setup's waits stand on: the goal, its lesson 1 and the lessons to try meanwhile. */
@@ -47,6 +55,8 @@ internal data class SetupWaitContext(
     val lessons: TryLessons? = null,
     /** Lesson 1's own stop: its run's, or its reads' lost connection, whose Reconnect only reads again. */
     val lessonStop: WaitStop? = null,
+    /** The goal's way to its plan, which the wait shows with the step it's on. */
+    val guide: OnboardingGuide? = null,
 )
 
 internal val LocalSetupWait = compositionLocalOf { SetupWaitContext() }
@@ -67,89 +77,10 @@ internal fun waitNote(
         }
     }
 
-/** Main's `QuestionWait`: lesson 1 behind a question. On the Tailor path ([tailor]) the question keeps its bar; the strip plays it. */
-internal data class QuestionWait(
-    val wait: SetupWait,
-    val goalKind: PathGoal.Kind,
-    val run: GenerationRun,
-    val tailor: Boolean,
-    val offersLessons: Boolean,
-    val onTry: () -> Unit,
-    val onStartLesson: (String) -> Unit,
-) {
-    val startLessonId: String? get() = (wait as? SetupWait.LessonReady)?.lesson?.id?.takeUnless { tailor }
-}
-
-internal val LocalQuestionWait = compositionLocalOf<QuestionWait?> { null }
-
-/** Over a question: the strip, with "Try a lesson" in its panel until lesson 1 is ready on a new question. */
-@Composable
-internal fun QuestionWaitStrip() {
-    val value = LocalQuestionWait.current ?: return
-    val ready = value.wait is SetupWait.LessonReady
-    // The row keeps its place when lesson 1 becomes ready, so the question under it never moves.
-    val openedReady = remember { ready }
-    LessonOneReadyStatus(ready) {
-        SetupStrip(value.wait, value.goalKind, value.run, arrives = !openedReady, onStartLesson = value.onStartLesson) {
-            if (value.offersLessons && !openedReady) TryLessonRow(value.onTry)
-        }
-    }
-}
-
 /**
- * Main's `QuestionWaitActions`: the question's own actions, or "Start lesson 1" alone once lesson 1 is ready, until the
- * learner used the question's controls ([touched]). A press already on its way can't land on Start.
- */
-@Composable
-internal fun QuestionWaitActions(
-    touched: Boolean,
-    content: @Composable () -> Unit,
-) {
-    val value = LocalQuestionWait.current
-    val lessonId = value?.startLessonId?.takeUnless { touched }
-    val guard = rememberPressGuard(lessonId ?: "question", arrives = lessonId != null)
-    Box(Modifier.pressGuard(guard)) {
-        if (value == null || lessonId == null) {
-            content()
-            return@Box
-        }
-        val start = guard.guarded { value.onStartLesson(lessonId) }
-        TaskActions { main ->
-            Button(onClick = start, modifier = main) { Text(stringResource(R.string.onboarding_start_lesson_one)) }
-        }
-    }
-}
-
-/** The lessons to try in a question's place; Back returns to the question with its answer still there. */
-@Composable
-internal fun ColumnScope.QuestionWaitLessons(
-    subject: String,
-    value: QuestionWait,
-    lessons: TryLessons,
-) {
-    val opened = rememberSaveable { value.wait.key }
-    val wait = value.wait
-    SetupContent {
-        WaitLessons(
-            strip = { SetupStrip(wait, value.goalKind, value.run, arrives = wait.key != opened, onStartLesson = value.onStartLesson) },
-            title = subject,
-            lessons = lessons,
-        ) {}
-        if (wait is SetupWait.LessonReady) {
-            val guard = rememberPressGuard(wait.key, arrives = true)
-            PageActions {
-                Button(
-                    onClick = guard.guarded { value.onStartLesson(wait.lesson.id) },
-                    modifier = Modifier.fillMaxWidth().pressGuard(guard),
-                ) { Text(stringResource(R.string.onboarding_start_lesson_one)) }
-            }
-        }
-    }
-}
-
-/**
- * Main's `PlanWait`, the setup's last screen until the plan shows: nothing moves on by itself. With lessons to try,
- * the strip over them; without, the wait's own progress. Lesson 1 ready as this opens is all there is to show.
+ * Main's `PlanWait`, the setup's last screen until the plan shows (11, 13): the goal's name, the buddy's line and the way
+ * to the plan with the step it's on, lesson 1's ringed as it's written. Its one action is "Play a lesson now" while lesson
+ * 1 is written, "Start lesson 1" once it's ready, "See plan" once the plan is. Nothing moves on by itself.
  */
 @Composable
 internal fun ColumnScope.PlanWait(
@@ -166,16 +97,6 @@ internal fun ColumnScope.PlanWait(
     val guard = rememberPressGuard(wait.key, arrives = true)
     val reading = notice?.takeIf { wait.readingNotice }
     if (!ready) TrackVisibleWait(if (reading != null) "examNotice" else "planWait", "curriculum", context.goalId)
-    val strip = @Composable {
-        SetupStrip(
-            wait,
-            context.goalKind,
-            run,
-            arrives = wait.key != opened,
-            notice = notice,
-            onStartLesson = context.onStartLesson,
-        )
-    }
     val arrived =
         when {
             wait.key == opened -> null
@@ -183,26 +104,123 @@ internal fun ColumnScope.PlanWait(
             wait == SetupWait.PlanReady -> stringResource(R.string.wait_plan_ready)
             else -> null
         }
+    val guide = context.guide
     SetupContent {
-        // The announcement sits on what shows from the start, so its words change rather than appear with the bar.
-        val own: @Composable ColumnScope.() -> Unit = { OwnProgress(wait, run, reading, subject, arrived, strip, onRetry) }
-        if (opened == "lessonReady") own() else WaitLessons({ Announced(arrived, strip) }, subject, context.lessons, own)
-        if (ready) {
-            PageActions {
-                val lesson = (wait as? SetupWait.LessonReady)?.lesson
-                Button(
-                    onClick =
-                        guard.guarded {
-                            if (lesson != null) context.onStartLesson?.invoke(lesson.id) else onSeePlan()
-                        },
-                    modifier = Modifier.fillMaxWidth().pressGuard(guard),
-                ) {
-                    Text(stringResource(if (lesson != null) R.string.onboarding_start_lesson_one else R.string.onboarding_see_plan))
+        if (guide == null || reading != null) {
+            val strip = @Composable {
+                SetupStrip(
+                    wait,
+                    context.goalKind,
+                    run,
+                    arrives = wait.key != opened,
+                    notice = notice,
+                    onStartLesson = context.onStartLesson,
+                )
+            }
+            OwnProgress(wait, run, reading, subject, arrived, strip, onRetry)
+        } else {
+            Announced(arrived) {
+                StepHeading(
+                    subject,
+                    why =
+                        stringResource(
+                            when (wait) {
+                                is SetupWait.LessonReady -> R.string.onboarding_guide_why_ready
+                                is SetupWait.Plan, SetupWait.PlanReady -> R.string.onboarding_guide_why_plan
+                                else -> R.string.onboarding_guide_why_wait
+                            },
+                        ),
+                )
+            }
+            GuideSteps(guideSteps(guide.shownFor(wait), waitWriting(wait, context.goalKind, run)))
+            (wait as? SetupWait.Stopped)?.let { StoppedStrip(it.failure, it.retry) }
+        }
+        PageActions {
+            TaskActions { main ->
+                when {
+                    ready -> {
+                        val lesson = (wait as? SetupWait.LessonReady)?.lesson
+                        Button(
+                            onClick =
+                                guard.guarded {
+                                    if (lesson != null) context.onStartLesson?.invoke(lesson.id) else onSeePlan()
+                                },
+                            modifier = main.pressGuard(guard),
+                        ) {
+                            Text(stringResource(if (lesson != null) R.string.onboarding_start_lesson_one else R.string.onboarding_see_plan))
+                        }
+                    }
+
+                    context.lessons != null && wait !is SetupWait.Stopped -> {
+                        PlayLessonNow(context.lessons, main)
+                    }
                 }
             }
         }
     }
 }
+
+/** The guide as the wait shows it: the run reports lesson 1 and the plan before the goal's read says so. */
+private fun OnboardingGuide.shownFor(wait: SetupWait): OnboardingGuide {
+    fun state(
+        key: OnboardingGuideStepsInner.Key,
+        to: OnboardingGuideStepsInner.State,
+    ) = steps.map { if (it.key == key) it.copy(state = to) else it }
+    return when (wait) {
+        is SetupWait.LessonReady -> {
+            copy(
+                steps = state(OnboardingGuideStepsInner.Key.LESSON, OnboardingGuideStepsInner.State.CURRENT),
+                lesson = lesson.copy(state = OnboardingGuideLesson.State.READY, title = wait.lesson.title ?: lesson.title),
+            )
+        }
+
+        is SetupWait.Lesson -> {
+            copy(steps = state(OnboardingGuideStepsInner.Key.LESSON, OnboardingGuideStepsInner.State.CURRENT))
+        }
+
+        is SetupWait.Plan, SetupWait.PlanReady -> {
+            copy(
+                steps =
+                    steps.map {
+                        when (it.key) {
+                            OnboardingGuideStepsInner.Key.LESSON -> it.copy(state = OnboardingGuideStepsInner.State.DONE)
+                            OnboardingGuideStepsInner.Key.PLAN -> it.copy(state = OnboardingGuideStepsInner.State.CURRENT)
+                            else -> it
+                        }
+                    },
+            )
+        }
+
+        is SetupWait.Stopped -> {
+            this
+        }
+    }
+}
+
+/** Lesson 1's writing, or the plan's build, as its step's ring and the time left. */
+@Composable
+private fun waitWriting(
+    wait: SetupWait,
+    kind: PathGoal.Kind,
+    run: GenerationRun,
+): LessonWriting? =
+    when (wait) {
+        is SetupWait.Lesson -> {
+            val seconds = lessonOneSeconds(kind)
+            val since = run.startedAt()
+            val share = rememberEstimateShare(seconds, since)
+            LessonWriting(share, rememberMinutesLeft(seconds, share, since))
+        }
+
+        is SetupWait.Plan -> {
+            val share = rememberGenerationProgress(GenerationKind.Curriculum, run)
+            LessonWriting(share, null)
+        }
+
+        else -> {
+            null
+        }
+    }
 
 /** The wait's own progress where no lesson can be played meanwhile: its title and every step of the build. */
 @Composable

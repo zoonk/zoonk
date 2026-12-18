@@ -44,7 +44,6 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.LibraryLessonCompletion
-import com.zoonk.api.models.LibraryLessonCompletionPlanReveal
 
 @Composable
 internal fun LessonStory(
@@ -86,7 +85,7 @@ internal fun LessonStory(
             fallbackEnding =
                 offer?.let { draw ->
                     @Composable { story ->
-                        LessonEnd(story, lesson, ending, null, draw, exits, unsaved, mainAction = { main ->
+                        LessonEnd(story, lesson, ending, draw, exits, unsaved, mainAction = { main ->
                             Button(onClick = goOn, modifier = main) { Text(stringResource(R.string.steps_continue)) }
                         })
                     }
@@ -97,8 +96,7 @@ internal fun LessonStory(
     }
 
     val reveal = result.planReveal
-    // As on main, "See plan" ends the story on its last screen: the plan's own page shows it ready or being built.
-    val hasEnd = offer != null || (ending.guest && reveal == null)
+    val hasEnd = reveal != null || offer != null || ending.guest
     Story(
         beats = beats,
         live = true,
@@ -109,13 +107,17 @@ internal fun LessonStory(
         headerActions = unsaved,
         ending =
             if (hasEnd) {
-                { story -> LessonEnd(story, lesson, ending, reveal, offer, exits, unsaved, waiting = waiting) }
+                { story ->
+                    if (reveal != null) {
+                        LessonOneEnd(story, lesson.title, reveal, viewModel, exits, unsaved, offer)
+                    } else {
+                        LessonEnd(story, lesson, ending, offer, exits, unsaved, waiting = waiting)
+                    }
+                }
             } else {
                 null
             },
-        lastActions = { main ->
-            if (reveal != null) SeePlanButton(reveal, exits, main) else CompletionLinks(lesson, ending, exits, main)
-        },
+        lastActions = { main -> CompletionLinks(lesson, ending, exits, main) },
     )
 }
 
@@ -124,7 +126,6 @@ private fun LessonEnd(
     story: StoryEnd,
     lesson: PlayableLesson,
     ending: LessonEnding,
-    reveal: LibraryLessonCompletionPlanReveal?,
     offer: (@Composable () -> Unit)?,
     exits: LessonPlayerExits,
     unsaved: @Composable RowScope.() -> Unit,
@@ -132,12 +133,11 @@ private fun LessonEnd(
     waiting: WaitingGoal? = null,
 ) {
     // Tried in a goal's wait, it ends on that goal's lesson 1, never on the other course it's from.
-    val goal = waiting.takeIf { ending.guest && reveal == null && mainAction == null }
-    val guestActions = ending.guest && reveal == null && mainAction == null && goal == null
+    val goal = waiting.takeIf { ending.guest && mainAction == null }
+    val guestActions = ending.guest && mainAction == null && goal == null
     val readyLesson = (goal?.wait as? SetupWait.LessonReady)?.lesson
     val guard = rememberPressGuard(readyLesson?.id, arrives = true)
-    // Main's "See plan" stands alone in its bar; system back still steps to the story's earlier screens.
-    val back = story.back.takeUnless { reveal != null && mainAction == null }
+    val back = story.back
     TaskScaffold(
         onClose = story.onClose,
         title = { StoryDots(story) },
@@ -148,10 +148,6 @@ private fun LessonEnd(
                     when {
                         mainAction != null -> {
                             mainAction(main)
-                        }
-
-                        reveal != null -> {
-                            SeePlanButton(reveal, exits, main)
                         }
 
                         goal != null -> {
@@ -202,7 +198,7 @@ private fun LessonEnd(
             offer?.invoke()
             if (goal != null) {
                 WaitingGoalLesson(goal)
-            } else if (reveal == null && ending.guest) {
+            } else if (ending.guest) {
                 if (ending.fit != null) {
                     WhereItFits(ending.fit)
                 } else {
@@ -214,17 +210,6 @@ private fun LessonEnd(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SeePlanButton(
-    reveal: LibraryLessonCompletionPlanReveal,
-    exits: LessonPlayerExits,
-    modifier: Modifier,
-) {
-    Button(onClick = { exits.replace(AppRoute.GoalSetup(reveal.goalId.toString())) }, modifier = modifier) {
-        Text(stringResource(R.string.onboarding_see_plan))
     }
 }
 

@@ -240,6 +240,7 @@ internal fun PlayingLesson(
                 profile = app.learningProfile,
                 readingScripts = app.readingScripts,
                 takes = app.spokenTakes,
+                markPlanRevealed = app.onboarding::markPlanRevealed,
             )
         }
     VisitOf(viewModel.visit)

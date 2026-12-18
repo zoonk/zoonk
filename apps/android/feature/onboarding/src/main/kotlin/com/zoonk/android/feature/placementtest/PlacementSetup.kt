@@ -13,6 +13,8 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.focustest.Pressed
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.setup.FinishFailed
+import com.zoonk.android.feature.onboarding.setup.LevelTestOffer
 import com.zoonk.android.feature.onboarding.setup.LevelTestSteps
 import com.zoonk.android.feature.onboarding.setup.PlanAttempt
 import com.zoonk.android.feature.onboarding.setup.StepLoading
@@ -22,6 +24,8 @@ import com.zoonk.android.feature.plan.levelTestName
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.languageName
 import com.zoonk.api.models.OnboardingPlacement
 import com.zoonk.api.models.OnboardingPlacementTest
 import java.util.UUID
@@ -53,7 +57,6 @@ internal fun ColumnScope.PlacementSetup(
             language,
             targetLanguage,
             placement?.mode,
-            firstLesson,
             store,
             plans,
             navigator,
@@ -122,7 +125,6 @@ private fun ColumnScope.LanguageSetup(
     language: String,
     targetLanguage: String,
     mode: OnboardingPlacement.Mode?,
-    firstLesson: String?,
     store: OnboardingStore,
     plans: PlanStore,
     navigator: AppNavigator,
@@ -181,23 +183,14 @@ private fun ColumnScope.LanguageSetup(
     }
 
     val read = opened.value
-    TestOffer(
-        title = stringResource(R.string.placementtest_where_to_start),
-        sentence = stringResource(R.string.placementtest_choose_description),
-        cards =
-            listOf(
-                testCard(
-                    TestRow.Quick,
-                    levelTestName(targetLanguage),
-                    read?.total?.toInt(),
-                    read?.estimatedMinutes?.toInt(),
-                ),
-                firstLessonCard(firstLesson),
-            ),
-        initial = TestRow.Quick,
-        pressed = vm.pressed ?: Pressed.Main.takeIf { end.saving },
-        failed = vm.failed,
-        onChoose = { if (it == TestRow.FirstLesson) end.continueWith(null) else vm.start() },
-        test = languageTest(goalId, onboarding = true, read),
+    LevelTestOffer(
+        languageName = languageName(targetLanguage, currentLocale()),
+        targetLanguage = targetLanguage,
+        minutes = read?.estimatedMinutes?.toInt(),
+        questions = read?.total?.toInt(),
+        pending = end.saving || vm.pressed != null,
+        onSkip = { end.continueWith(null) },
+        onStart = vm::start,
     )
+    FinishFailed(vm.failed)
 }
