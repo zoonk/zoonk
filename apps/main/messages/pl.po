@@ -3374,7 +3374,7 @@ msgstr "Grzecznie poproś kierowcę, żeby zawiózł cię do Muzeum Historii Nat
 #: src/components/demo/demo-dialogue-story.ts
 msgctxt "marketing.uojlJf"
 msgid "Say where you’re going and please: polite with someone you don’t know."
-msgstr "Powiedz, dokąd jedziesz, i dodaj „proszę”: tak uprzejmie zwracasz się do osoby, której nie znasz."
+msgstr "Powiedz, dokąd jedziesz, i dodaj „proszę”: tak uprzejmie zwracasz się do osoby, której nie znasz."
 
 #. The translation of what a taxi driver says in an example language lesson on a public page.
 #: src/components/demo/demo-dialogue-story.ts
