@@ -1,7 +1,6 @@
 import { type BlueprintContent, type Citation, type ExamStructure } from "./blueprint-contract";
 import { keepOmittedDays } from "./blueprint-diff";
 import { fillGaps, saysMore } from "./reading-merge";
-import { keepStoredSubjectNames } from "./same-notice-subjects";
 import { keepStoredTasks } from "./stored-tasks";
 
 type Hashes = Record<string, string>;
@@ -119,14 +118,12 @@ export function isSameNotice({
 }
 
 function keepFromSameNotice({
-  read: reading,
+  read,
   stored,
 }: {
   read: BlueprintContent;
   stored: BlueprintContent;
 }): BlueprintContent {
-  const read = keepStoredSubjectNames({ read: reading, stored });
-
   return {
     ...read,
     edition: {
