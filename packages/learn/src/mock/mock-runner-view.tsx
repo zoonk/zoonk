@@ -265,7 +265,7 @@ function RunnerScreen({
   const [confirming, setConfirming] = useState(false);
   const handIn = () => setConfirming(true);
   useScreenAtTop(question.itemId);
-  const sheet = useMockSheetAside({ deadline, onHandIn: handIn });
+  const sheet = useMockSheetAside({ onHandIn: handIn });
 
   return (
     <MockPaceProvider>
@@ -279,7 +279,7 @@ function RunnerScreen({
         }}
         footer={<RunnerFooter onHandIn={handIn} />}
         headerEnd={<MockAnswerSheet onHandIn={handIn} />}
-        headerTitle={<ClockTitle clockBeside deadline={deadline} />}
+        headerTitle={<ClockTitle deadline={deadline} />}
         progress={{ bar: <RunnerProgress question={question} total={total} /> }}
       >
         <MockRecording key={question.set?.id ?? "none"} question={question} />

@@ -59,12 +59,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.mock.mockQuestionPlace
 import com.zoonk.android.feature.mock.mockSectionTitle
-import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.mock.rememberNow
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
@@ -136,13 +134,8 @@ internal fun MockRunnerView(
     TaskScaffold(
         onClose = onClose,
         modifier = Modifier.screenKeys { runnerKey(it, viewModel, run, picks, toggleUnsure) },
-        title = {
-            if (taskAsideBeside()) {
-                Text(mockTitle(run.view.number), Modifier.semantics { heading() }, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            } else {
-                SectionClock(current.deadline, pace)
-            }
-        },
+        // In the bar at every width, so the clock stays in sight however far the question or the sheet scrolls.
+        title = { SectionClock(current.deadline, pace) },
         actions = {
             if (!taskAsideBeside()) {
                 val label = stringResource(R.string.mock_answer_sheet)
@@ -168,7 +161,6 @@ internal fun MockRunnerView(
                     },
             ) {
                 SheetCounts(run)
-                SectionClock(current.deadline, pace, large = true)
                 AnswerSheet(run, onPick = viewModel::go)
             },
     ) { padding ->
@@ -407,7 +399,6 @@ internal fun writtenPlace(
 internal fun SectionClock(
     deadline: Instant,
     pace: State<MockPaceReading?>? = null,
-    large: Boolean = false,
 ) {
     val now by rememberNow(1.seconds)
     val remaining = (deadline - now).inWholeMilliseconds.coerceAtLeast(0)
@@ -420,14 +411,14 @@ internal fun SectionClock(
     Box {
         Column(
             Modifier.clearAndSetSemantics { contentDescription = listOfNotNull("$label $text", paceLine).joinToString(", ") },
-            horizontalAlignment = if (large) Alignment.Start else Alignment.CenterHorizontally,
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text,
-                style = (if (large) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge).withTabularFigures(),
+                style = MaterialTheme.typography.titleLarge.withTabularFigures(),
             )
             // At large fonts the top bar keeps only the time and a call to speed up; TalkBack still hears the rest.
-            if (large || LocalDensity.current.fontScale < LARGE_FONT_SCALE || reading?.speedUp == true) {
+            if (LocalDensity.current.fontScale < LARGE_FONT_SCALE || reading?.speedUp == true) {
                 Text(
                     paceLine ?: stringResource(R.string.mock_time_left_caption),
                     color = if (reading?.speedUp == true) MaterialTheme.zoonk.warningText else MaterialTheme.colorScheme.onSurfaceVariant,
