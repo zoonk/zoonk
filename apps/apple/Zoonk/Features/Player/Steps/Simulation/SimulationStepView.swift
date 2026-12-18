@@ -496,7 +496,8 @@ private struct SimulationPlanView: View {
 }
 
 /// The learner's rule as a sentence over the situation's chips, run on a separate practice case so
-/// they see what it does. Nothing here is graded, and "Not now" leaves it unsaved.
+/// they see what it does: a drawing draws that case as the rule leaves it. Nothing here is graded,
+/// and "Not now" leaves it unsaved.
 private struct SimulationRuleView: View {
   let step: LessonStep
   let content: SimulationContent
@@ -504,26 +505,44 @@ private struct SimulationRuleView: View {
   let part: LessonStepPart
   let words: SituationWords
 
+  @Environment(\.horizontalSizeClass) private var sizeClass
+
   var body: some View {
     if let slot = content.ruleSlot {
       switch part {
       case .screen:
         LessonQuestionText(text: slot.prompt)
+        SituationDrawingView(
+          situation: content.situation, shown: SituationEngine.shownAt(practice(slot)),
+          facts: slot.practice.facts)
       case .turn:
         turn(slot)
       }
     }
   }
 
-  private func turn(_ slot: Situation.RuleSlot) -> some View {
-    let draft = store.ruleDraft(step.id, situation: content.situation, slot: slot)
-    let action = slot.actions.first { $0.id == draft.action } ?? slot.actions.first
+  private func draft(_ slot: Situation.RuleSlot) -> SituationRuleDraft {
+    store.ruleDraft(step.id, situation: content.situation, slot: slot)
+  }
+
+  private func practice(_ slot: Situation.RuleSlot) -> SituationEngine.Result {
+    let draft = draft(slot)
     let rule = SituationEngine.Rule(
       action: draft.action, slot: slot.id, trigger: draft.trigger, value: draft.value)
-    let practice = SituationEngine.ended(
+    return SituationEngine.run(
       content.situation, slot.practice.choices,
       context: .init(facts: slot.practice.facts, rule: rule))
-    let readout = practice.flatMap { words.reading(slot.readout.reading, state: $0.state) }
+  }
+
+  private func turn(_ slot: Situation.RuleSlot) -> some View {
+    let draft = draft(slot)
+    let action = slot.actions.first { $0.id == draft.action } ?? slot.actions.first
+    let readout: (label: String, text: String)? =
+      if case .ended(_, _, let run) = practice(slot) {
+        words.reading(slot.readout.reading, state: run)
+      } else {
+        nil
+      }
     let update = { (change: (inout SituationRuleDraft) -> Void) in
       var next = draft
       change(&next)
@@ -531,45 +550,66 @@ private struct SimulationRuleView: View {
       store.setRuleDraft(next, for: step.id)
     }
 
+    let trigger = chip(
+      slot.words.beforeTrigger, options: slot.triggers.map { ($0.id, $0.label) },
+      value: draft.trigger
+    ) { id in
+      update { $0.trigger = id }
+    }
+
+    let actionChip = chip(
+      slot.words.beforeAction, options: slot.actions.map { ($0.id, $0.label) },
+      value: draft.action
+    ) { id in
+      update { draft in
+        draft.action = id
+        draft.value = slot.actions.first { $0.id == id }?.input.start ?? draft.value
+      }
+    }
+
+    let amount = action.map { action in
+      VStack(alignment: .leading, spacing: 8) {
+        SituationStepper(
+          input: action.input, value: draft.value,
+          text: words.value(draft.value, unit: action.input.unit), showsLabel: false
+        ) { value in
+          update { $0.value = value }
+        }
+        .fixedSize()
+
+        if let after = slot.words.afterAmount {
+          Text(verbatim: after).foregroundStyle(.mutedForeground)
+        }
+      }
+    }
+
     return VStack(alignment: .leading, spacing: 20) {
-      Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 16) {
-        GridRow {
-          Text(verbatim: slot.words.beforeTrigger).foregroundStyle(.mutedForeground)
-          chip(
-            slot.words.beforeTrigger, options: slot.triggers.map { ($0.id, $0.label) },
-            value: draft.trigger
-          ) { id in
-            update { $0.trigger = id }
+      Group {
+        // A compact width stacks each phrase over its control, so a long chip isn't cut off.
+        if sizeClass == .compact {
+          VStack(alignment: .leading, spacing: 8) {
+            phrase(slot.words.beforeTrigger)
+            trigger
+            phrase(slot.words.beforeAction).padding(.top, 12)
+            actionChip
+            amount
           }
-        }
-
-        GridRow {
-          Text(verbatim: slot.words.beforeAction).foregroundStyle(.mutedForeground)
-          chip(
-            slot.words.beforeAction, options: slot.actions.map { ($0.id, $0.label) },
-            value: draft.action
-          ) { id in
-            update { draft in
-              draft.action = id
-              draft.value = slot.actions.first { $0.id == id }?.input.start ?? draft.value
+        } else {
+          Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 16) {
+            GridRow {
+              phrase(slot.words.beforeTrigger)
+              trigger
             }
-          }
-        }
 
-        if let action {
-          GridRow {
-            Color.clear.frame(width: 1, height: 1)
-            VStack(alignment: .leading, spacing: 8) {
-              SituationStepper(
-                input: action.input, value: draft.value,
-                text: words.value(draft.value, unit: action.input.unit), showsLabel: false
-              ) { value in
-                update { $0.value = value }
-              }
-              .fixedSize()
+            GridRow {
+              phrase(slot.words.beforeAction)
+              actionChip
+            }
 
-              if let after = slot.words.afterAmount {
-                Text(verbatim: after).foregroundStyle(.mutedForeground)
+            if let amount {
+              GridRow {
+                Color.clear.frame(width: 1, height: 1)
+                amount
               }
             }
           }
@@ -587,6 +627,12 @@ private struct SimulationRuleView: View {
     }
   }
 
+  private func phrase(_ text: String) -> some View {
+    Text(verbatim: text).foregroundStyle(.mutedForeground)
+  }
+
+  /// One option is a fixed chip; more open a menu from a chip of the same outline, as main's
+  /// select sits beside its fixed chip.
   @ViewBuilder
   private func chip(
     _ label: String, options: [(id: String, label: String)], value: String,
@@ -595,19 +641,40 @@ private struct SimulationRuleView: View {
     if options.count == 1, let only = options.first {
       Text(verbatim: only.label)
         .typeStyle(.lessonText.weight(.semibold))
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .overlay { RoundedRectangle(cornerRadius: Radius.option).strokeBorder(.border) }
+        .chipOutline()
     } else {
-      Picker(selection: Binding(get: { value }, set: onChange)) {
-        ForEach(options, id: \.id) { option in
-          Text(verbatim: option.label).tag(option.id)
+      let selected = options.first { $0.id == value }?.label ?? ""
+
+      Menu {
+        Picker(selection: Binding(get: { value }, set: onChange)) {
+          ForEach(options, id: \.id) { option in
+            Text(verbatim: option.label).tag(option.id)
+          }
+        } label: {
+          Text(verbatim: label)
         }
+        .pickerStyle(.inline)
       } label: {
-        Text(verbatim: label)
+        HStack(spacing: 12) {
+          Text(verbatim: selected)
+          Image(systemName: "chevron.up.chevron.down")
+            .imageScale(.small)
+            .foregroundStyle(.mutedForeground)
+        }
+        .chipOutline()
+        .contentShape(.rect)
       }
-      .pickerStyle(.menu)
+      .buttonStyle(.plain)
+      .accessibilityLabel(Text(verbatim: label))
+      .accessibilityValue(Text(verbatim: selected))
     }
+  }
+}
+
+extension View {
+  fileprivate func chipOutline() -> some View {
+    padding(.horizontal, 20)
+      .padding(.vertical, 12)
+      .overlay { RoundedRectangle(cornerRadius: Radius.xxl).strokeBorder(.border) }
   }
 }

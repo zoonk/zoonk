@@ -229,7 +229,7 @@ struct SituationStepper: View {
 
         Text(verbatim: text)
           .typeStyle(.lessonText.weight(.semibold).monospacedDigit())
-          .frame(minWidth: 72)
+          .frame(minWidth: 80)
 
         Button {
           onChange(next(1))
@@ -248,8 +248,9 @@ struct SituationStepper: View {
       }
       .buttonStyle(.borderless)
       .padding(.horizontal, 4)
+      .frame(minHeight: 56)
       .overlay {
-        RoundedRectangle(cornerRadius: Radius.option).strokeBorder(.border)
+        RoundedRectangle(cornerRadius: Radius.xxl).strokeBorder(.border)
       }
     }
     .accessibilityElement(children: .contain)
