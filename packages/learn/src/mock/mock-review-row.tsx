@@ -247,7 +247,7 @@ function ReviewEntry({
             </ListRowIcon>
           </ListRowLeading>
           <ListRowContent>
-            <ListRowTitle className="line-clamp-2 font-normal text-wrap in-aria-expanded:line-clamp-none">
+            <ListRowTitle className="line-clamp-2 font-normal text-pretty in-aria-expanded:line-clamp-none">
               <ItemLine text={entry.question} />
               <span className="sr-only">{`, ${said.join(", ")}`}</span>
             </ListRowTitle>
