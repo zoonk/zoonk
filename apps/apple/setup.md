@@ -125,7 +125,7 @@ Release builds send crashes, hangs and errors to the `zoonk-ios` project in Sent
 
 Archiving uploads the app's debug symbols, so crash reports show our code instead of memory addresses. Before your first archive, run `brew install getsentry/tools/sentry-cli`, then `sentry-cli login`. Archiving stops with an error until both are done.
 
-Archiving also stops unless the app's API contract is the one production serves, the latest published release's, since a build from a newer contract can't read production's answers. Archive from that release's tag (`git checkout v<version>`), or from a later commit that leaves the contract alone; the check reads the release with `gh`, so sign in with `gh auth login` first.
+Archiving also stops unless the app's API contract is the one production serves, the release its last successful Production Release deployed (and any release still deploying), since a build from a newer contract can't read production's answers. Archive from that release's tag (`git checkout v<version>`), or from a later commit that leaves the contract alone; the check reads the deploys with `gh`, so sign in with `gh auth login` first.
 
 ## Usage analytics
 

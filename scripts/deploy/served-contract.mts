@@ -1,9 +1,9 @@
 import { execFileSync } from "node:child_process";
+import { possibleProductionReleases, releaseRunsSchema } from "./production-release.mts";
 
 /**
  * A store build reads the API with the contract it was built from. Built from a commit whose contract production doesn't
- * serve yet, it can't read an answer that lacks a field that commit added, and learners see screens that don't load.
- * Production runs the latest published release, so a store build's contract must be that release's.
+ * serve, it can't read an answer that lacks a field that commit added, and learners see screens that don't load.
  */
 export function readsServedContract({
   contract,
@@ -34,6 +34,22 @@ function run(command: string, args: string[], cwd?: string) {
   return execFileSync(command, args, { cwd, encoding: "utf8" }).trim();
 }
 
+/** Every release production may run: one once a release has deployed, more while one deploys or after one failed partway. */
+function productionReleases(root: string): string[] {
+  const runs = run(
+    "gh",
+    [
+      "api",
+      "repos/{owner}/{repo}/actions/workflows/production.yml/runs?event=release&per_page=100",
+    ],
+    root,
+  );
+
+  return possibleProductionReleases(releaseRunsSchema.parse(JSON.parse(runs)).workflow_runs).map(
+    ({ run: { head_branch } }) => head_branch,
+  );
+}
+
 if (import.meta.main) {
   const [contract] = process.argv.slice(2);
 
@@ -42,19 +58,26 @@ if (import.meta.main) {
   }
 
   const root = run("git", ["rev-parse", "--show-toplevel"]);
-  const release = run("gh", ["release", "view", "--json", "tagName", "--jq", ".tagName"], root);
+  const releases = productionReleases(root);
 
-  run(
-    "git",
-    ["fetch", "--quiet", "--no-tags", "origin", `refs/tags/${release}:refs/tags/${release}`],
-    root,
-  );
+  for (const release of releases) {
+    run(
+      "git",
+      ["fetch", "--quiet", "--no-tags", "origin", `refs/tags/${release}:refs/tags/${release}`],
+      root,
+    );
+  }
 
-  if (readsServedContract({ contract, release, root })) {
-    process.stdout.write(`${contract} matches ${release}, the release production runs.\n`);
+  const differing = releases.filter((release) => !readsServedContract({ contract, release, root }));
+  const served = releases.join(" or ");
+
+  if (releases.length > 0 && differing.length === 0) {
+    process.stdout.write(`${contract} matches ${served}, what production runs.\n`);
   } else {
     process.stderr.write(
-      `error: ${contract} differs from ${release}, the release production runs, so this build couldn't read production's answers. Build from ${release} (git checkout ${release}), or publish a release of this commit first.\n`,
+      releases.length === 0
+        ? "error: no Production Release has succeeded, so there's no contract production serves to build from.\n"
+        : `error: ${contract} differs from ${differing.join(" and ")}, and production ${releases.length === 1 ? "runs" : "may run"} ${served}, so this build couldn't read production's answers. Build from the release it last deployed (git checkout ${releases.at(-1)}), or release this commit first.\n`,
     );
 
     process.exitCode = 1;
