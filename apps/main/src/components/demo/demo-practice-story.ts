@@ -70,8 +70,11 @@ function entry(
     format: "multipleChoice",
     itemId: `00000000-0000-4000-8000-0000000006a${position}`,
     number: position,
+    options: null,
+    seconds: 0,
     section: 0,
     set: null,
+    topic: null,
     total: REVIEWED,
     // A review lists a right answer only when the learner marked it as a guess.
     unsure: fields.outcome === "right",

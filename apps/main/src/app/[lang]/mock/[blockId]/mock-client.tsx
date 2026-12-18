@@ -39,6 +39,20 @@ function isResult(body: unknown): body is MockView {
   );
 }
 
+const FILE_NAME = /filename="(?<name>[^"]+)"/u;
+
+/** The finished mock as the API's download, named as the API names it. */
+async function readExport(blockId: string): Promise<{ file: Blob; name: string } | null> {
+  const response = await getFromBrowser(`/v1/mocks/${encodeURIComponent(blockId)}/export`);
+
+  if (!response?.ok) {
+    return null;
+  }
+
+  const name = FILE_NAME.exec(response.headers.get("content-disposition") ?? "")?.groups?.name;
+  return { file: await response.blob(), name: name ?? "zoonk-mock.json" };
+}
+
 async function readResult(blockId: string): Promise<MockView | null> {
   const response = await getFromBrowser(`/v1/mocks/${encodeURIComponent(blockId)}`);
   const body: unknown = response?.ok ? await response.json() : null;
@@ -55,6 +69,7 @@ function MockVisit({ againHref, answersHrefs, continueHref, mock, tutor }: MockP
       adapt: () => adaptPlanFromMockAction(blockId, "skip", getLocalTimeZone()),
       answer: (input) => noteAppWrite(saveMockAnswerAction(blockId, input)),
       endBreak: () => noteAppWrite(endMockBreakAction(blockId)),
+      exportFile: () => readExport(blockId),
       finish: () => finishMockAction(blockId, getLocalTimeZone()),
       gradeEssays: () => gradeMockEssaysAction(blockId, getLocalTimeZone()),
       onEssayGraded: noteSettledAppWrite,
