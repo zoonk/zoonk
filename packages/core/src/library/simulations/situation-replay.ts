@@ -123,7 +123,7 @@ export function replaceSituationChoice(
   return completeChoices(situation, preferred, situation.paths.sound, context);
 }
 
-export const situationTwistAnswerSchema = z
+const situationTwistAnswerSchema = z
   .object({
     choices: situationChoicesSchema
       .optional()
@@ -133,6 +133,13 @@ export const situationTwistAnswerSchema = z
   .strict();
 
 export type SituationTwistAnswer = z.infer<typeof situationTwistAnswerSchema>;
+
+export const simulationStepAnswerSchema = situationTwistAnswerSchema
+  .extend({ kind: z.literal("simulation") })
+  .meta({
+    description:
+      "A situation's twist: the option picked (predict) or the moves made (plan). Only a twist screen records an answer",
+  });
 
 export type SituationTwistGrade = {
   /** Predict: the option whose value the run reads. Plan: null, since several plans pass. */
