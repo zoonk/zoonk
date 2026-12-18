@@ -90163,7 +90163,8 @@
           },
           "symbol": {
             "type": "string",
-            "maxLength": 12
+            "maxLength": 12,
+            "description": "Written after the number and the same for one and many (eV, km, °C); empty for a plain number, never a word like units"
           }
         },
         "required": [
@@ -91003,7 +91004,8 @@
           },
           "symbol": {
             "type": "string",
-            "maxLength": 12
+            "maxLength": 12,
+            "description": "Written after the number and the same for one and many (eV, km, °C); empty for a plain number, never a word like units"
           }
         },
         "required": [
@@ -91087,7 +91089,8 @@
           },
           "symbol": {
             "type": "string",
-            "maxLength": 12
+            "maxLength": 12,
+            "description": "Written after the number and the same for one and many (eV, km, °C); empty for a plain number, never a word like units"
           }
         },
         "required": [
@@ -91171,7 +91174,8 @@
           },
           "symbol": {
             "type": "string",
-            "maxLength": 12
+            "maxLength": 12,
+            "description": "Written after the number and the same for one and many (eV, km, °C); empty for a plain number, never a word like units"
           }
         },
         "required": [

@@ -51,7 +51,12 @@ export const unitSchema = z
       .object({
         decimals: z.int().min(0).max(MAX_DECIMALS),
         kind: z.literal("measure"),
-        symbol: z.string().max(MAX_SYMBOL_LENGTH),
+        symbol: z
+          .string()
+          .max(MAX_SYMBOL_LENGTH)
+          .describe(
+            "Written after the number and the same for one and many (eV, km, °C); empty for a plain number, never a word like units",
+          ),
       })
       .strict()
       .describe("A real measurement, compared only by a margin, never for equality"),
