@@ -115,11 +115,21 @@ extension CodeRunHint {
         localized: "Output line \(line) is missing. `\(expected)` is expected there.",
         table: "ActivitiesCode", locale: .appLanguage,
         comment: "Hint: the program printed fewer lines than expected")
+    case .missingBlank(let line):
+      String(
+        localized: "Output line \(line) is missing. A blank line is expected there.",
+        table: "ActivitiesCode", locale: .appLanguage,
+        comment: "Hint: the program stopped printing where a blank line was expected")
     case .extra(let line, let actual):
       String(
         localized: "Output line \(line), `\(actual)`, is one line more than expected.",
         table: "ActivitiesCode", locale: .appLanguage,
         comment: "Hint: the program printed more lines than expected")
+    case .extraBlank(let line):
+      String(
+        localized: "Output line \(line) is a blank line more than expected.",
+        table: "ActivitiesCode", locale: .appLanguage,
+        comment: "Hint: the program printed one more line than expected, and it's blank")
     case .blank(let line, let expected):
       String(
         localized: "Output line \(line) is blank, but `\(expected)` is expected.",

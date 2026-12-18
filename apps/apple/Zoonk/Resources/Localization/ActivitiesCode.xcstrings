@@ -6058,6 +6058,12 @@
           }
         }
       }
+    },
+    "Output line %lld is a blank line more than expected." : {
+      "comment" : "Hint: the program printed one more line than expected, and it's blank"
+    },
+    "Output line %lld is missing. A blank line is expected there." : {
+      "comment" : "Hint: the program stopped printing where a blank line was expected"
     }
   },
   "version" : "1.1"

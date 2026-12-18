@@ -7,7 +7,9 @@ public enum CodeRunHint: Equatable, Sendable {
   case inputNotRead
   case inputPartlyRead(read: Int, count: Int)
   case missing(line: Int, expected: String)
+  case missingBlank(line: Int)
   case extra(line: Int, actual: String)
+  case extraBlank(line: Int)
   case blank(line: Int, expected: String)
   case shouldBeBlank(line: Int, actual: String)
   case decimal(line: Int, actual: String, expected: String)
@@ -43,16 +45,17 @@ public enum CodeRunHint: Equatable, Sendable {
 
     let line = index + 1
     guard let actual = row(printed, index) else {
-      return .missing(line: line, expected: shown(wanted[index]))
+      return wanted[index].isEmpty
+        ? .missingBlank(line: line) : .missing(line: line, expected: shown(wanted[index]))
     }
-    guard let target = row(wanted, index) else { return .extra(line: line, actual: shown(actual)) }
+    guard let target = row(wanted, index) else {
+      return actual.isEmpty ? .extraBlank(line: line) : .extra(line: line, actual: shown(actual))
+    }
     if actual.isEmpty { return .blank(line: line, expected: shown(target)) }
     if target.isEmpty { return .shouldBeBlank(line: line, actual: shown(actual)) }
 
     let (printedValue, expectedValue) = (shown(actual), shown(target))
-    if let printedNumber = number(actual), let expectedNumber = number(target),
-      printedNumber == expectedNumber
-    {
+    if let printedNumber = number(actual), printedNumber == number(target) {
       return actual.contains(".") && !target.contains(".")
         ? .decimal(line: line, actual: printedValue, expected: expectedValue)
         : .numberFormat(line: line, actual: printedValue, expected: expectedValue)
@@ -60,7 +63,7 @@ public enum CodeRunHint: Equatable, Sendable {
     if withoutSpace(actual).isSameProgram(as: withoutSpace(target)) {
       return .spacing(line: line, actual: printedValue, expected: expectedValue)
     }
-    if actual.lowercased().isSameProgram(as: target.lowercased()) {
+    if lowercased(actual).isSameProgram(as: lowercased(target)) {
       return .letterCase(line: line, actual: printedValue, expected: expectedValue)
     }
     return .differs(line: line, actual: printedValue, expected: expectedValue)
@@ -70,10 +73,20 @@ public enum CodeRunHint: Equatable, Sendable {
     lines.indices.contains(index) ? lines[index] : nil
   }
 
-  /// A plain number, as `^-?\d+(\.\d+)?$` reads one.
-  private static func number(_ text: String) -> Double? {
-    guard text.wholeMatch(of: /-?[0-9]+(\.[0-9]+)?/) != nil else { return nil }
-    return Double(text)
+  /// A plain number, as `^-?\d+(\.\d+)?$` reads one, written one way for each value so any length
+  /// compares exactly: no leading zeros, no trailing fraction zeros, and `-0` is `0`.
+  private static func number(_ text: String) -> String? {
+    guard let match = text.wholeMatch(of: /(-?)([0-9]+)(?:\.([0-9]+))?/) else { return nil }
+    let whole = String(match.2).replacing(/^0+/, with: "")
+    let fraction = String(match.3 ?? "").replacing(/0+$/, with: "")
+    let value = (whole.isEmpty ? "0" : whole) + (fraction.isEmpty ? "" : "." + fraction)
+    return match.1.isEmpty || value == "0" ? value : "-" + value
+  }
+
+  /// JavaScript's `toLowerCase()`, which lowers a whole line at once (a word-final sigma included)
+  /// whatever the device's language.
+  private static func lowercased(_ text: String) -> String {
+    text.lowercased(with: Locale(identifier: "en_US_POSIX"))
   }
 
   private static func withoutSpace(_ text: String) -> String {
@@ -89,6 +102,6 @@ public enum CodeRunHint: Equatable, Sendable {
     let cut =
       scalars.count > longest
       ? String(String.UnicodeScalarView(scalars.prefix(longest))) + "…" : value
-    return cut.replacingOccurrences(of: "`", with: "'")
+    return cut.replacingOccurrences(of: "`", with: "'", options: .literal)
   }
 }
