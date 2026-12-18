@@ -33,7 +33,10 @@ struct FocusTestFlow: View {
   /// Leaves the test: onboarding saves its step, a plan goes back to itself.
   let onDone: () async throws -> Void
 
+  @Environment(MissionMomentInbox.self) private var moments
   @Environment(OnboardingStore.self) private var store
+  /// What this visit's finish ended: its moment plays once the checkpoint closes, whichever way.
+  @State private var finishedMissions: OnboardingMissions?
   @State private var opening: Resource<GoalPlacement>?
   /// Where the learner's saves and the wait took the test; until then it shows the opening read.
   @State private var reached: FocusTestPhase?
@@ -75,7 +78,11 @@ struct FocusTestFlow: View {
         opening = store.openingPlacement(goalID: goalID)
       }
     }
-    .onDisappear { tasks.cancel() }
+    .onDisappear {
+      tasks.cancel()
+      moments.hear(finishedMissions)
+      finishedMissions = nil
+    }
     .onChange(of: isChoosingFocus) {
       if !isChoosingFocus, case .checkpoint = phase {
         reached = nil
@@ -99,8 +106,9 @@ struct FocusTestFlow: View {
     } else if phase == .unavailable {
       ready
     } else {
+      // A test the learner already started opens once its questions are written.
       WaitHold(
-        surface: .placementWait, isReady: !phase.isWaiting,
+        isReady: !phase.isWaiting, holds: !startsTest,
         announcement: PlacementWaitScreen.questionsReady
       ) { stage in
         switch stage {
@@ -154,28 +162,19 @@ struct FocusTestFlow: View {
     let onboarding = host == .onboarding
 
     return TestOffer(
-      cards: onboarding
-        ? [test, TestCopy.firstLessonCard(title: self.onboarding?.firstLesson?.title)]
-        : [test],
-      title: onboarding
-        ? Text(TestCopy.whereToStart) : Text(FocusTestCopy.title(findsFocus: findsFocus)),
-      description: Text(FocusTestCopy.offerLine(findsFocus: findsFocus)),
+      cards: [test],
+      title: Text(FocusTestCopy.title(findsFocus: findsFocus)),
+      description: onboarding ? nil : Text(FocusTestCopy.offerLine(findsFocus: findsFocus)),
+      says: onboarding ? Text(FocusTestCopy.offerLine(findsFocus: findsFocus)) : nil,
       preselected: .quick, context: context(questions: focusTest.offer?.questions),
       isSaving: pressed != nil, failed: failed,
-      onNotNow: onboarding
-        ? nil
-        : {
-          UsageAnalytics.track(.testSkipped(context(questions: focusTest.offer?.questions)))
-          save(.other) { try await leave(closing: false) }
-        }
-    ) { row in
-      if row == .firstLesson {
+      onNotNow: {
+        UsageAnalytics.track(.testSkipped(context(questions: focusTest.offer?.questions)))
         // Onboarding saves its step's skip; the plan starts from the level the learner gave.
-        save(.main) { try await leave(closing: true) }
-      } else {
-        save(.main, start)
-      }
-    }
+        save(.other) { try await leave(closing: onboarding) }
+      },
+      isOnboarding: onboarding,
+      onStart: { _ in save(.main, start) })
   }
 
   private func context(questions: Int?, attemptID: String? = nil) -> AnalyticsEvent.TestContext {
@@ -321,7 +320,9 @@ struct FocusTestFlow: View {
   private func close(_ sitting: FocusTest.Sitting?) async throws {
     let focusTest: FocusTest?
     do {
-      focusTest = try await store.finishPlacement(goalID: goalID, sitting: sitting)
+      let finish = try await store.finishPlacement(goalID: goalID, sitting: sitting)
+      focusTest = finish.focusTest
+      finishedMissions = finish.missions
     } catch is CancellationError {
       throw CancellationError()
     } catch {

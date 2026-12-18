@@ -6,9 +6,9 @@ struct MissionsRing<Content: View>: View {
   let done: Int
   let total: Int
   var lineWidth = 2.0
+  /// Between two arcs: a ring drawn large needs less.
+  var gap = Angle.degrees(22)
   @ViewBuilder let content: Content
-
-  private static var gap: Angle { .degrees(22) }
 
   private var complete: Bool { total > 0 && done >= total }
 
@@ -24,11 +24,11 @@ struct MissionsRing<Content: View>: View {
           let center = CGPoint(x: size.width / 2, y: size.height / 2)
 
           for index in 0..<total {
-            let start = -90 + Double(index) * span + Self.gap.degrees / 2
+            let start = -90 + Double(index) * span + gap.degrees / 2
             var arc = Path()
             arc.addArc(
               center: center, radius: radius, startAngle: .degrees(start),
-              endAngle: .degrees(start + span - Self.gap.degrees), clockwise: false)
+              endAngle: .degrees(start + span - gap.degrees), clockwise: false)
 
             let color: Color =
               index >= done

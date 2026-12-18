@@ -1,8 +1,6 @@
 "use client";
 
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
-import { Button } from "@zoonk/ui/components/button";
-import { Input } from "@zoonk/ui/components/input";
 import { LearnerBubble } from "@zoonk/ui/components/message";
 import {
   MessageScroller,
@@ -10,14 +8,12 @@ import {
   MessageScrollerContent,
   MessageScrollerProvider,
   MessageScrollerViewport,
-  useMessageScroller,
 } from "@zoonk/ui/components/message-scroller";
-import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { ArrowDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { TaskHeaderTitle, useTaskAsideShown } from "../../_components/task-header";
 import { TaskBody } from "../../_components/task-layout";
 import { formatClock } from "../../_utils/clock";
@@ -28,6 +24,7 @@ import { CallGoalCount } from "./call-goal-count";
 import { CallGoalsSheet, CallObjectives, countMetGoals } from "./call-objectives";
 import { Phrases, PhrasesSheet } from "./call-phrases";
 import { CallEndedStatus } from "./call-problem";
+import { TypedReply } from "./call-reply";
 import { CharacterRow } from "./conversation-parts";
 import { type LiveCall } from "./use-live-call";
 
@@ -75,69 +72,6 @@ function Transcript({
         ),
       )}
     </MessageScrollerContent>
-  );
-}
-
-/**
- * It takes focus only in a call made by typing: otherwise speaking comes first, and a phone's
- * keyboard would cover the call.
- */
-function TypedReply({ call }: { call: LiveCall }) {
-  const t = useExtracted();
-  const [text, setText] = useState("");
-  const field = useRef<HTMLInputElement>(null);
-  const { scrollToEnd } = useMessageScroller();
-  const canSend = call.phase === "connecting" || call.phase === "live";
-  const typedCall = call.micBlocked;
-
-  useEffect(() => {
-    if (typedCall && document.activeElement === document.body) {
-      field.current?.focus();
-    }
-  }, [typedCall]);
-
-  const send = () => {
-    const trimmed = text.trim();
-
-    if (trimmed) {
-      call.sendText(trimmed);
-      setText("");
-    }
-  };
-
-  return (
-    <form
-      className="flex gap-2"
-      onSubmit={(event) => {
-        event.preventDefault();
-        send();
-      }}
-    >
-      <Input
-        aria-label={t("Type your reply")}
-        disabled={!canSend}
-        onChange={(event) => {
-          setText(event.target.value);
-          call.onTyping();
-        }}
-        // A phone's keyboard shrinks the view: the newest line stays in sight above it.
-        onFocus={() => scrollToEnd({ behavior: "instant" })}
-        placeholder={t("Or type your reply")}
-        ref={field}
-        value={text}
-      />
-      <Button
-        className="size-11"
-        data-slot="composer-send"
-        disabled={!canSend || !text.trim()}
-        focusableWhenDisabled
-        size="icon"
-        type="submit"
-      >
-        <SendIcon aria-hidden="true" />
-        <span className="sr-only">{t("Send")}</span>
-      </Button>
-    </form>
   );
 }
 
@@ -228,7 +162,7 @@ export function ConversationLive({
   const [phrasesOpen, setPhrasesOpen] = useState(false);
   const { remaining, ...progress } = useCallProgress({ call, conversation });
   const { character, examTask } = conversation;
-  const started = call.turn !== null;
+  const showClock = call.turn !== null && !ending;
   const goalsTitle = examTask ? t("Your task") : t("Call goals");
 
   const goalsMet = (
@@ -291,7 +225,7 @@ export function ConversationLive({
             announce={false}
             // The clock's line is kept while the call rings, so nothing moves when it connects.
             detail={
-              started ? (
+              showClock ? (
                 <>
                   <LiveDot live={call.phase === "live"} />
                   <span className="font-sans">
@@ -305,7 +239,7 @@ export function ConversationLive({
             title={conversation.title}
           />
         }
-        progress={started ? progress : undefined}
+        progress={showClock ? progress : undefined}
       >
         {!asideShown && (
           <CallGoalsSheet

@@ -12,15 +12,13 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.ShownFailure
-import com.zoonk.android.data.Written
 import com.zoonk.android.data.perform
-import com.zoonk.android.data.performWritten
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ExamChoiceInput
 import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.GoalAudience
-import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.GoalProgress
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -37,7 +35,6 @@ import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanAddition
 import com.zoonk.api.models.PlanCertificates
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanToolChoiceInput
 import com.zoonk.api.models.PlanWatch
 import com.zoonk.api.models.SkillOutline
 import com.zoonk.api.models.SkillOutlineGeneration
@@ -173,13 +170,6 @@ interface PlanApi {
         subjects: List<String>,
     ): PathChangeResult
 
-    /** A setup lesson nobody has needed yet answers with the run writing it; nothing is applied then. */
-    suspend fun chooseTools(
-        session: AuthenticatedSession,
-        goalId: UUID,
-        answer: ToolAnswer,
-    ): Written<PathChangeResult>
-
     /** Plans the goal with every prerequisite in depth, so only when the learner asks. Saves nothing. */
     suspend fun basesAdvice(
         session: AuthenticatedSession,
@@ -210,8 +200,10 @@ interface PlanApi {
     )
 }
 
+/** Every write here stays on its screen, so a mission it finished plays over it through [moments]. */
 class LivePlanApi(
     private val api: ApiClients,
+    private val moments: MissionMoments,
 ) : PlanApi {
     override suspend fun plan(
         session: AuthenticatedSession,
@@ -279,19 +271,27 @@ class LivePlanApi(
         goalId: UUID,
         audience: String,
     ) {
-        perform {
-            api.clients(session).plans.updateOwnLevel(
-                goalId,
-                OwnLevelChangeInput(audience = ApiJson.decodeFromJsonElement(JsonPrimitive(audience)), timeZone = deviceTimeZone()),
-            )
-        }
+        val changed =
+            perform {
+                api.clients(session).plans.updateOwnLevel(
+                    goalId,
+                    OwnLevelChangeInput(audience = ApiJson.decodeFromJsonElement(JsonPrimitive(audience)), timeZone = deviceTimeZone()),
+                )
+            }
+        moments.hear(changed.onboardingMissions)
     }
 
     override suspend fun change(
         session: AuthenticatedSession,
         goalId: UUID,
         operations: List<PlanOp>,
-    ) = perform { api.clients(session).plans.createPlanChange(goalId, changeInput(operations)) }
+    ) = perform {
+        api
+            .clients(
+                session,
+            ).plans
+            .createPlanChange(goalId, changeInput(operations))
+    }.also { moments.hear(it.onboardingMissions) }
 
     override suspend fun preview(
         session: AuthenticatedSession,
@@ -311,7 +311,7 @@ class LivePlanApi(
             changeId,
             PathPlanChangeDecisionInput(quote = quote, status = status, timeZone = deviceTimeZone()),
         )
-    }.asPlanChange()
+    }.also { moments.hear(it.onboardingMissions) }.asPlanChange()
 
     override suspend fun chooseExamOption(
         session: AuthenticatedSession,
@@ -319,22 +319,7 @@ class LivePlanApi(
         group: String,
         subjects: List<String>,
     ) = perform { api.clients(session).plans.createPlanExamChoice(goalId, ExamChoiceInput(group, subjects, deviceTimeZone())) }
-
-    override suspend fun chooseTools(
-        session: AuthenticatedSession,
-        goalId: UUID,
-        answer: ToolAnswer,
-    ) = performWritten {
-        api.clients(session).plans.createPlanToolChoice(
-            goalId,
-            PlanToolChoiceInput(
-                choice = PlanToolChoiceInput.Choice.valueOf(answer.choice.name),
-                tools = answer.tools,
-                system = answer.system?.let { PlanToolChoiceInput.System.valueOf(it.name) },
-                timeZone = deviceTimeZone(),
-            ),
-        )
-    }
+        .also { moments.hear(it.onboardingMissions) }
 
     override suspend fun basesAdvice(
         session: AuthenticatedSession,
@@ -357,7 +342,9 @@ class LivePlanApi(
         session: AuthenticatedSession,
         goalId: UUID,
         key: String,
-    ) = perform { api.clients(session).plans.addBackToPlan(goalId, PlanAddition(key)) }
+    ) {
+        moments.hear(perform { api.clients(session).plans.addBackToPlan(goalId, PlanAddition(key)) }.onboardingMissions)
+    }
 
     override suspend fun end(
         session: AuthenticatedSession,
@@ -467,6 +454,7 @@ class PlanStore(
                 contentCountry = it.contentCountry,
                 countryDependent = it.countryDependent,
                 examplesCountry = it.examplesCountry,
+                rebuild = LearnerSummaryGoal.Rebuild.valueOf(it.rebuild.name),
                 suggested = it.suggested,
             )
         }
@@ -483,20 +471,15 @@ class PlanStore(
                 audience =
                     current.copy(
                         choice = picked,
-                        rebuild = if (switches) GoalAudience.Rebuild.PREPARING else current.rebuild,
                         switching = if (switches) ApiJson.decodeFromJsonElement(JsonPrimitive(audience)) else null,
                     ),
+                rebuild = if (switches) LearnerSummaryGoal.Rebuild.PREPARING else rebuild,
             )
         }
 
-    /** Prepares the plan for the goal's country again after that failed: only from the learner's tap, since it runs models. */
-    suspend fun retryCountryRebuild(goalId: UUID): MutationResult<Unit> =
-        saveGoal(goalId, setOf(DataDomain.Goals), { api.rebuild(it, goalId) }) {
-            copy(
-                audience = audience?.copy(rebuild = GoalAudience.Rebuild.PREPARING),
-                contentCountry = contentCountry?.copy(rebuild = GoalContentCountry.Rebuild.PREPARING),
-            )
-        }
+    /** Writes the goal's new lessons again after they stopped: only from the learner's tap, since it runs models. */
+    suspend fun retryGoalRebuild(goalId: UUID): MutationResult<Unit> =
+        saveGoal(goalId, setOf(DataDomain.Goals), { api.rebuild(it, goalId) }) { copy(rebuild = LearnerSummaryGoal.Rebuild.PREPARING) }
 
     /** The summary shows what the server saved even when reading it again fails, so a pick never looks undone. */
     private suspend fun <T> saveGoal(
@@ -549,11 +532,6 @@ class PlanStore(
         group: String,
         subjects: List<String>,
     ): MutationResult<PathChangeResult> = write(goalId) { api.chooseExamOption(it, goalId, group, subjects) }
-
-    suspend fun chooseTools(
-        goalId: UUID,
-        answer: ToolAnswer,
-    ): MutationResult<Written<PathChangeResult>> = write(goalId) { api.chooseTools(it, goalId, answer) }
 
     suspend fun basesAdvice(goalId: UUID): MutationResult<PathBasesAdvice> = cache.request { api.basesAdvice(it, goalId) }
 

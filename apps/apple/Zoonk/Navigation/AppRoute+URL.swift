@@ -144,7 +144,8 @@ enum AppLink: Equatable {
     case (1, "start", _, _): return .route(.startGoal(goal: value("goal"), draftId: value("draft")))
     case (3, "start", "course", let courseId):
       return .route(.courseStart(courseId: courseId, chapterId: value("chapter")))
-    case (2, "start", let goalId, _): return .route(.goalSetup(goalId: goalId))
+    case (2, "start", let goalId, _):
+      return .route(.goalSetup(goalId: goalId, tailor: value("tailor") == "true"))
     case (2, "explain", let goalId, _): return .route(.explain(goalId: goalId))
     case (2, "plan-link", let planId, _): return .route(.planLink(planId: planId))
     case (1, "settings", _, _): return .sheet(.account())

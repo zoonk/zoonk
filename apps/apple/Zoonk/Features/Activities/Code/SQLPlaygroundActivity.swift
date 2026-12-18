@@ -25,24 +25,26 @@ struct SQLPlaygroundFields: Decodable, Sendable {
     /// Core's `gradeRows`: the same columns whatever their case, and the same rows, in order
     /// when order matters.
     func matches(_ result: SQLResult) -> Bool {
+      guard let difference = difference(from: result) else { return false }
+      return difference.extra.isEmpty && difference.missing.isEmpty
+        && (!orderMatters || result.rows == rows)
+    }
+
+    func difference(from result: SQLResult) -> (extra: IndexSet, missing: IndexSet)? {
       guard result.columns.map({ $0.lowercased() }) == columns.map({ $0.lowercased() }) else {
-        return false
+        return nil
       }
 
-      if orderMatters {
-        return result.rows == rows
-      }
-
-      var remaining = rows
-      for row in result.rows {
-        guard let index = remaining.firstIndex(of: row) else {
-          return false
+      var missing = IndexSet(rows.indices)
+      var extra = IndexSet()
+      for (index, row) in result.rows.enumerated() {
+        if let match = missing.first(where: { rows[$0] == row }) {
+          missing.remove(match)
+        } else {
+          extra.insert(index)
         }
-
-        remaining.remove(at: index)
       }
-
-      return remaining.isEmpty
+      return (extra, missing)
     }
   }
 
@@ -104,6 +106,8 @@ private struct SQLPlaygroundCanvas: View {
   let context: ActivityCanvasContext
   let fields: SQLPlaygroundFields
 
+  @Environment(CodeHints.self) private var hints: CodeHints?
+  @ActivityState("toggled") private var toggled = false
   @State private var runner = CodeSQLRunner()
   @State private var opensToAnswer = true
   @ActivityState private var source: EditorSource
@@ -133,11 +137,18 @@ private struct SQLPlaygroundCanvas: View {
     if case .checked = context.phase { true } else { false }
   }
 
+  private var revealed: Bool { isChecked && context.answer?.kind == "revealed" }
+  private var offersSolution: Bool {
+    context.phase == .checked(isCorrect: false) && (hints != nil || revealed)
+  }
+  private var showsSolution: Bool { offersSolution && (revealed != toggled) }
+
   private var query: String {
     get { source.text }
     nonmutating set {
       let next = EditorSource(newValue)
       guard source != next else { return }
+      hints?.change()
       source = next
       editorRun.edit(next.text)
       settle()
@@ -151,27 +162,33 @@ private struct SQLPlaygroundCanvas: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: 8) {
       ForEach(fields.tables, id: \.name) { table in
         SQLTableViewer(table: table)
       }
 
-      if opensToAnswer || !query.isEmpty { editor }
+      if opensToAnswer || !query.isEmpty || revealed { editor }
 
-      // What a run did, under Run, where its result appears.
-      if runtime == .failed {
-        RunProblem.runtimeFailed(Self.runtimeName)
-      } else if let statusLine, result == nil {
-        Text(verbatim: statusLine)
-          .typeStyle(.meta.weight(.medium))
-          .foregroundStyle(.mutedForeground)
-      } else if let errorLine, statusLine == nil {
-        RunFailure(errorLine, tone: .error)
-      }
+      CodeHintNote(checked: isChecked)
 
-      // The editor and the result stay as they were; what the query had to return is in Explain.
-      if let result {
-        resultView(result)
+      if showsSolution {
+        if let result {
+          ExpectedSQLResult(expected: fields.expected, result: revealed ? nil : result)
+        }
+      } else {
+        if runtime == .failed {
+          RunProblem.runtimeFailed(Self.runtimeName)
+        } else if let statusLine, result == nil {
+          Text(verbatim: statusLine)
+            .typeStyle(.meta.weight(.medium))
+            .foregroundStyle(.mutedForeground)
+        } else if let errorLine, statusLine == nil {
+          RunFailure(errorLine, tone: .error)
+        }
+
+        if let result {
+          resultView(result)
+        }
       }
     }
     .announcesStatus(errorLine.map { String($0.characters) })
@@ -209,10 +226,11 @@ private struct SQLPlaygroundCanvas: View {
 
       // A checked query stays as it was run, in the same field, as main's does, so nothing moves.
       MultilineTextField(
-        text: Binding(get: { query }, set: { query = $0 }),
+        text: Binding(
+          get: { showsSolution ? fields.solution : query }, set: { if !isChecked { query = $0 } }),
         selection: $selection, prompt: Text(verbatim: "SELECT"), label: editorLabel
       )
-      .codeColors(query, language: "sql")
+      .codeColors(showsSolution ? fields.solution : query, language: "sql")
       .lineLimit(1...)
       .typeStyle(.code)
       .textFieldStyle(.plain)
@@ -232,12 +250,23 @@ private struct SQLPlaygroundCanvas: View {
         snippet.insert(into: &query, selection: &selection)
       }
 
-      CodeRunBar(
-        status: runtime, hasRun: queryRun != nil,
-        isExploring: context.phase == .explore, isRunning: activeRun != nil,
-        canRun: !isChecked && !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-        run: runQuery, retry: { runtimeAttempt += 1 }, canRetry: !isChecked)
+      runBar
     }
+  }
+
+  private var runBar: some View {
+    let toggle = Binding<Bool>(get: { showsSolution }, set: { toggled = revealed != $0 })
+    let startOver: (() -> Void)? = !query.isEmpty || queryRun != nil ? { reset() } : nil
+    return CodeRunBar(
+      status: runtime, hasRun: queryRun != nil,
+      isExploring: context.phase == .explore, isRunning: activeRun != nil,
+      canRun: !isChecked && !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+      run: runQuery, retry: { runtimeAttempt += 1 }, canRetry: !isChecked,
+      reset: startOver, checked: isChecked,
+      showsWorkingCode: hints != nil || revealed ? toggle : nil,
+      offersWorkingCode: offersSolution,
+      work: { CodeHintRequest.sql(query: query, run: isStale ? nil : queryRun) },
+      complete: context.complete)
   }
 
   private static let runtimeName = "SQLite"
@@ -256,9 +285,7 @@ private struct SQLPlaygroundCanvas: View {
 
   @ViewBuilder
   private func resultView(_ result: SQLResult) -> some View {
-    let marks: [SQLRowsTable.Mark]? =
-      isChecked
-      ? compare(result.rows, with: fields.expected.rows).map { $0 ? .plain : .extra } : nil
+    let extra = isChecked && !revealed ? fields.expected.difference(from: result)?.extra : nil
 
     VStack(alignment: .leading, spacing: 6) {
       // Main's `ActivityCanvasLabel`, as the query's own label.
@@ -270,7 +297,10 @@ private struct SQLPlaygroundCanvas: View {
         SQLRowsTable(
           caption: Text(
             "Your result", tableName: "ActivitiesCode"),
-          columns: result.columns, rows: result.rows, marks: marks)
+          columns: result.columns, rows: result.rows,
+          marks: extra.map { indices in
+            result.rows.indices.map { indices.contains($0) ? .extra : .plain }
+          })
       }
     }
     .opacity(isStale ? 0.6 : 1)
@@ -280,14 +310,6 @@ private struct SQLPlaygroundCanvas: View {
         Text(
           "You changed the query. Run it again to see the new result.", tableName: "ActivitiesCode")
       )
-    }
-  }
-
-  /// Mirrors main's `compareRows`: row by row in order when order matters, as a set otherwise.
-  private func compare(_ rows: [[JSONValue]], with other: [[JSONValue]]) -> [Bool] {
-    rows.enumerated().map { index, row in
-      fields.expected.orderMatters
-        ? other.indices.contains(index) && other[index] == row : other.contains(row)
     }
   }
 
@@ -335,6 +357,15 @@ private struct SQLPlaygroundCanvas: View {
       locale: .appLanguage, comment: "How many rows a query returned")
   }
 
+  private func reset() {
+    hints?.change()
+    source = EditorSource("")
+    selection = nil
+    queryRun = nil
+    editorRun = EditorRun()
+    context.setAnswer(nil)
+  }
+
   private func runQuery() {
     guard !isChecked, activeRun == nil,
       !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -344,6 +375,7 @@ private struct SQLPlaygroundCanvas: View {
 
     let id = UUID()
     let sql = query
+    hints?.rerun()
     activeRun = id
     // As on main, where Run takes focus from the query, the keyboard goes so the rows show.
     isEditorFocused = false
@@ -363,6 +395,7 @@ private struct SQLPlaygroundCanvas: View {
         queryRun = run
       }
       editorRun.show(ran: sql, current: query)
+      hints?.progress.finish(error: result == nil, matches: [])
       // A worker a timeout ended reloads sql.js on the next run, which can fail offline.
       if run == .unavailable {
         runtime = .failed
@@ -624,6 +657,36 @@ private struct SQLCell: View {
   }
 }
 
+private struct ExpectedSQLResult: View {
+  let expected: SQLPlaygroundFields.Expected
+  let result: SQLResult?
+  var body: some View {
+    let missing = result.flatMap { expected.difference(from: $0)?.missing }
+    VStack(alignment: .leading, spacing: 6) {
+      Group {
+        if expected.orderMatters {
+          Text(
+            "Expected result, in this order", tableName: "ActivitiesCode")
+        } else {
+          Text(
+            "Expected result", tableName: "ActivitiesCode")
+        }
+      }
+      .typeStyle(.body.weight(.medium))
+      .foregroundStyle(.mutedForeground)
+
+      SQLRowsTable(
+        caption: Text(
+          "Expected result", tableName: "ActivitiesCode"),
+        columns: expected.columns, rows: expected.rows,
+        marks: missing.map { indices in
+          expected.rows.indices.map { indices.contains($0) ? .missing : .plain }
+        })
+    }
+
+  }
+}
+
 /// Main's `SqlPlaygroundExplain`: the rows the query had to return, the mistakes that miss them,
 /// and a query that works.
 private struct SQLPlaygroundExplain: View {
@@ -637,27 +700,7 @@ private struct SQLPlaygroundExplain: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
       if !isCorrect {
-        let expected = fields.expected
-
-        VStack(alignment: .leading, spacing: 6) {
-          Group {
-            if expected.orderMatters {
-              Text(
-                "Expected result, in this order", tableName: "ActivitiesCode")
-            } else {
-              Text(
-                "Expected result", tableName: "ActivitiesCode")
-            }
-          }
-          .typeStyle(.body.weight(.medium))
-          .foregroundStyle(.mutedForeground)
-
-          SQLRowsTable(
-            caption: Text(
-              "Expected result", tableName: "ActivitiesCode"),
-            columns: expected.columns, rows: expected.rows,
-            marks: found(expected.rows, in: result?.rows ?? []).map { $0 ? .plain : .missing })
-        }
+        ExpectedSQLResult(expected: fields.expected, result: result)
 
         if !fields.mistakes.isEmpty {
           ActivityExplainLines {
@@ -697,13 +740,5 @@ private struct SQLPlaygroundExplain: View {
       }
     }
     .onDisappear { runner.close() }
-  }
-
-  /// Main's `compareRows`: row by row in order when order matters, as a set otherwise.
-  private func found(_ rows: [[JSONValue]], in other: [[JSONValue]]) -> [Bool] {
-    rows.enumerated().map { index, row in
-      fields.expected.orderMatters
-        ? other.indices.contains(index) && other[index] == row : other.contains(row)
-    }
   }
 }

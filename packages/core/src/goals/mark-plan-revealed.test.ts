@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -16,9 +17,13 @@ describe(markPlanRevealed, () => {
       goalFixture({ planRevealedAt: null, userId: user.id }),
     ]);
 
+    await builtPlanFixture({ goalId: revealed.id });
     await learningProfileFixture({ activeGoalId: studying.id, userId: user.id });
 
-    await expect(markPlanRevealed(revealed.id)).resolves.toStrictEqual({ status: "ready" });
+    await expect(markPlanRevealed(revealed.id)).resolves.toStrictEqual({
+      onboardingMissions: null,
+      status: "ready",
+    });
 
     const profile = await prisma.userLearningProfile.findUniqueOrThrow({
       where: { userId: user.id },

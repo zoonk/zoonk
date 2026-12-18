@@ -19,11 +19,13 @@ import { useMockTitle } from "./mock-labels";
 import { MockResultView } from "./mock-result-view";
 import { MockRunnerView } from "./mock-runner-view";
 import { MockSpeakingView } from "./mock-speaking";
+import { usePreloadWrittenResult } from "./mock-written-result";
 import { useMockRunner } from "./use-mock-runner";
 
 export type {
   MockActions,
   MockEssayGrading,
+  MockHandIn,
   MockPlanOfferOutcome,
   MockPlayOutcome,
 } from "./mock-context";
@@ -168,6 +170,7 @@ export function MockScreen({
   mock: MockView;
 }) {
   const runner = useMockRunner({ actions, initial: mock });
+  usePreloadWrittenResult(runner.view.sections);
   // A result still settling when opened plays what it earned once it settles.
   const openedFinished = useFirstValue(mock.status === "finished" && !mock.settling);
 

@@ -1,16 +1,9 @@
+import SwiftUI
 import XCTest
 
 @testable import Zoonk
 
 final class GenerationWaitTests: XCTestCase {
-  func testPlanBuildBarStartsAReadyLessonEvenWhenThePlanStopped() {
-    let lesson = GenerationWait.FirstLesson(id: "lesson", title: "Dawn", isReady: true)
-
-    XCTAssertEqual(PlanBuildBarAction(stopped: true, firstLesson: lesson), .start(lesson.id))
-    XCTAssertEqual(PlanBuildBarAction(stopped: true, firstLesson: nil), .retry)
-    XCTAssertEqual(PlanBuildBarAction(stopped: false, firstLesson: lesson), .start(lesson.id))
-  }
-
   func testShowsTheExamDatesStepOnlyOnceTheRunReportsIt() {
     var wait = GenerationWait(kind: .understanding)
 
@@ -26,6 +19,30 @@ final class GenerationWaitTests: XCTestCase {
     wait.apply(GenerationEvent(status: "completed", step: "understandingReady"))
 
     XCTAssertTrue(wait.isDone)
+  }
+
+  /// A seeded goal names a run the API answers 404 for: Reconnect could never reach it, so the wait
+  /// offers Try again, which starts it again.
+  @MainActor
+  func testARunTheAPICantFindIsStartedAgainNotReconnected() {
+    XCTAssertTrue(GenerationFollower<EmptyView>.endsRun(APIError.notFound))
+    XCTAssertTrue(GenerationFollower<EmptyView>.endsRun(GenerationStopped()))
+    XCTAssertFalse(GenerationFollower<EmptyView>.endsRun(APIError.network))
+  }
+
+  /// Main's finding: a reconnect's own `Date` moved when the run began, and the time shown with it.
+  func testAReconnectsClockNeverMovesWhenTheRunBegan() {
+    let began = Date(timeIntervalSince1970: 1_760_000_000)
+    var wait = GenerationWait(kind: .curriculum)
+
+    wait.apply(
+      GenerationEvent(at: began, status: "started", step: "understandGoal", clockOffset: 0))
+    wait.apply(
+      GenerationEvent(
+        at: began.addingTimeInterval(20), status: "started", step: "buildSkillGraph",
+        clockOffset: 6))
+
+    XCTAssertEqual(wait.runStartedAt, began)
   }
 
   /// Onboarding's plan wait and Today's wait for the first lessons both end once the plan is saved.
@@ -132,15 +149,17 @@ final class GenerationWaitTests: XCTestCase {
   func testLessonOneIsReadyOnceTheRunOrTheReadSaysSo() {
     var wait = GenerationWait(kind: .curriculum)
     let writing = GenerationEvent(
-      lessonID: "lesson", lessonTitle: "Why birds sing at dawn", status: "started",
-      step: "writeFirstLesson")
+      lessonID: "lesson", lessonTitle: "Why birds sing at dawn", lessonMinutes: 3,
+      status: "started", step: "writeFirstLesson")
 
     wait.apply(writing)
     XCTAssertEqual(wait.firstLesson?.isReady, false)
 
     let ready = GenerationWait.FirstLesson(
-      id: "lesson", title: "Why birds sing at dawn", isReady: true)
+      id: "lesson", title: "Why birds sing at dawn", minutes: 2, isReady: true)
     XCTAssertEqual(wait.firstLesson(read: ready)?.isReady, true)
+    // The stream names the minutes planned; the written lesson's own are the read's.
+    XCTAssertEqual(wait.firstLesson(read: ready)?.minutes, 2)
 
     wait.apply(GenerationEvent(lessonID: "lesson", status: "completed", step: "firstLessonReady"))
     // A reconnection replays the lesson being picked after it was ready.
@@ -152,6 +171,24 @@ final class GenerationWaitTests: XCTestCase {
     var done = ready
     done.isDone = true
     XCTAssertEqual(wait.firstLesson(read: done)?.isDone, true)
+  }
+
+  func testOffersOnlyTheLessonTheGoalStillOpensOn() {
+    var wait = GenerationWait(kind: .curriculum)
+    wait.apply(
+      GenerationEvent(
+        lessonID: "beginner", lessonTitle: "Hello and thank you", status: "started",
+        step: "writeFirstLesson"))
+    wait.apply(GenerationEvent(lessonID: "beginner", status: "completed", step: "firstLessonReady"))
+
+    // "I know it well" cleared the beginner opening: until the read names it, it's never offered.
+    XCTAssertNil(wait.firstLesson(read: nil))
+
+    // The answer replaced it: the goal's own lesson 1 is the read's, written or not.
+    let replaced = GenerationWait.FirstLesson(
+      .init(id: "advanced", minutes: 4, status: .writing, title: "At the market"))
+    XCTAssertEqual(wait.firstLesson(read: replaced)?.id, "advanced")
+    XCTAssertEqual(wait.firstLesson(read: replaced)?.isReady, false)
   }
 
   func testIgnoresStepsItDoesntKnow() {
@@ -167,9 +204,11 @@ final class GenerationWaitTests: XCTestCase {
     wait.apply(
       GenerationEvent(
         lessonID: "lesson", lessonTitle: "Dawn", status: "started", step: "writeFirstLesson"))
-    let stopped = GenerationWait.FirstLesson(.init(id: "lesson", status: .stopped, title: "Dawn"))
+    let stopped = GenerationWait.FirstLesson(
+      .init(id: "lesson", minutes: 4, status: .stopped, title: "Dawn"))
     XCTAssertEqual(wait.firstLesson(read: stopped)?.isStopped, true)
-    let writing = GenerationWait.FirstLesson(.init(id: "lesson", status: .writing, title: "Dawn"))
+    let writing = GenerationWait.FirstLesson(
+      .init(id: "lesson", minutes: 4, status: .writing, title: "Dawn"))
     XCTAssertEqual(wait.firstLesson(read: writing)?.isStopped, false)
     wait.apply(GenerationEvent(lessonID: "lesson", status: "completed", step: "firstLessonReady"))
     XCTAssertEqual(wait.firstLesson(read: stopped)?.isReady, true)
@@ -181,7 +220,8 @@ final class GenerationWaitTests: XCTestCase {
     wait.apply(
       GenerationEvent(
         lessonID: "lesson", lessonTitle: "Dawn", status: "started", step: "writeFirstLesson"))
-    let read = GenerationWait.FirstLesson(.init(id: "lesson", status: .stopped, title: "Dawn"))
+    let read = GenerationWait.FirstLesson(
+      .init(id: "lesson", minutes: 4, status: .stopped, title: "Dawn"))
     XCTAssertEqual(
       wait.firstLesson(read: read, readGenerationID: "old", generationID: "old")?.isStopped, true)
     XCTAssertEqual(

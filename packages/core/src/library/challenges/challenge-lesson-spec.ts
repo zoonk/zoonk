@@ -1,16 +1,18 @@
 import { type CourseLevel } from "@zoonk/db";
 import { z } from "zod";
-import { CHAPTER_CASE_VARIANTS } from "../steps/contract/chapter-case-content";
 
+/** Stored specs written before the variant was derived still carry it; the schema ignores it. */
 const challengeLessonSpecSchema = z.object({
   kind: z.literal("challenge"),
   skills: z.array(z.object({ description: z.string().nullable(), name: z.string().min(1) })).min(1),
-  variant: z.enum(CHAPTER_CASE_VARIANTS),
 });
 
 export type ChallengeLessonSpec = z.infer<typeof challengeLessonSpecSchema>;
 
-export function getChallengeVariant(level: CourseLevel): ChallengeLessonSpec["variant"] {
+/** A work case feels like a real day at a job; a "What if" asks predictions about everyday life. */
+export type ChallengeVariant = "whatIf" | "work";
+
+export function getChallengeVariant(level: CourseLevel): ChallengeVariant {
   return level === "overview" ? "whatIf" : "work";
 }
 

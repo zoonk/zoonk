@@ -20,6 +20,12 @@ extension GoalOnboarding {
   var languageAimView: LanguageAimView? {
     languageAim.flatMap { try? PracticeJSON.recode($0, as: LanguageAimView.self) }
   }
+
+  /// A plan is revealed once: with nothing left to ask, its goal lives on Today. A question the
+  /// server still asks, such as a shared plan's country, keeps setup open, as on main.
+  func livesOnToday(tailor: Bool) -> Bool {
+    planRevealed && (steps.first ?? .plan) == .plan && !tailor
+  }
 }
 typealias OnboardingAnswer = Components.Schemas.PathOnboardingAnswerInput
 typealias GoalPlacement = Components.Schemas.Placement
@@ -297,6 +303,8 @@ enum WaitlistOutcome: Equatable {
 
 struct OnboardingAPI: Sendable {
   let clients: APIClientFactory
+  /// Starting a goal from a course or a shared plan is a step, which can finish its mission.
+  var moments: MissionMomentInbox?
 
   func startMaterial(token: String) async throws -> StartMaterial {
     let response = try await clients.perform(token: token) { client in
@@ -491,9 +499,13 @@ struct OnboardingAPI: Sendable {
     }
   }
 
-  func onboarding(goalID: String, token: String) async throws -> GoalOnboarding {
+  /// `tailor` lists every setup step still ahead, also once lesson 1 was started.
+  func onboarding(goalID: String, tailor: Bool = false, token: String) async throws
+    -> GoalOnboarding
+  {
     let output = try await clients.perform(token: token) { client in
-      try await client.getOnboarding(path: .init(goalId: goalID))
+      try await client.getOnboarding(
+        path: .init(goalId: goalID), query: .init(tailor: tailor ? ._true : nil))
     }
 
     switch output {
@@ -511,10 +523,13 @@ struct OnboardingAPI: Sendable {
   func answer(
     _ answer: OnboardingAnswer,
     goalID: String,
+    tailor: Bool = false,
     token: String
   ) async throws -> GoalOnboarding {
     let output = try await clients.perform(token: token) { client in
-      try await client.answerOnboardingQuestion(path: .init(goalId: goalID), body: .json(answer))
+      try await client.answerOnboardingQuestion(
+        path: .init(goalId: goalID), query: .init(tailor: tailor ? ._true : nil),
+        body: .json(answer))
     }
 
     switch output {
@@ -552,14 +567,15 @@ struct OnboardingAPI: Sendable {
     }
   }
 
-  func markPlanRevealed(goalID: String, token: String) async throws {
+  /// "See your plan" is done on this press: the missions it finished come back.
+  func markPlanRevealed(goalID: String, token: String) async throws -> OnboardingMissions? {
     let output = try await clients.perform(token: token) { client in
       try await client.markPlanRevealed(path: .init(goalId: goalID))
     }
 
     switch output {
-    case .noContent:
-      return
+    case .ok(let response):
+      return try response.body.json.onboardingMissions.flatMap { OnboardingMissions($0.value1) }
     case .unauthorized:
       throw APIError.unauthorized
     case .notFound:
@@ -676,7 +692,7 @@ struct OnboardingAPI: Sendable {
   func completePlacement(
     goalID: String, fromScratch: Bool, sitting: FocusTest.Sitting?, token: String
   ) async throws
-    -> FocusTest?
+    -> (focusTest: FocusTest?, missions: OnboardingMissions?)
   {
     let output = try await clients.perform(token: token) { client in
       try await client.completeGoalPlacement(
@@ -689,7 +705,11 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .ok(let response):
-      return try response.body.json.focusTest.map { try PracticeJSON.recode($0) }
+      let completion = try response.body.json
+      return (
+        try completion.focusTest.map { try PracticeJSON.recode($0) },
+        completion.onboardingMissions.flatMap { OnboardingMissions($0.value1) }
+      )
     case .unauthorized:
       throw APIError.unauthorized
     default:
@@ -883,9 +903,11 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .created(let response):
-      return try response.body.json.id
+      let started = try response.body.json
+      await moments?.hear(started.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
+      return started.goal.id
     case .ok(let response):
-      return try response.body.json.id
+      return try response.body.json.goal.id
     case .forbidden(let response):
       throw Self.error(try response.body.json)
     case .tooManyRequests(let response):
@@ -926,9 +948,11 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .created(let response):
-      return (try response.body.json.id, true)
+      let started = try response.body.json
+      await moments?.hear(started.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
+      return (started.goal.id, true)
     case .ok(let response):
-      return (try response.body.json.id, false)
+      return (try response.body.json.goal.id, false)
     case .forbidden(let response):
       throw Self.error(try response.body.json)
     case .tooManyRequests(let response):

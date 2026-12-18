@@ -10,7 +10,7 @@ import type * as Ai from "ai";
 vi.mock("server-only", () => ({}));
 
 vi.mock("./challenge-script.prompt.md", () => ({
-  default: "Replies.{{#meters}} Effects.{{/meters}}{{#timeJumps}} Panels.{{/timeJumps}}",
+  default: "Replies.{{#timeJumps}} Panels.{{/timeJumps}}",
 }));
 
 vi.mock("ai", async (importOriginal) => {
@@ -37,8 +37,11 @@ function withoutTimeJumps(plan: BoundChallengePlan): BoundChallengePlan {
   };
 }
 
-async function writeScript(plan: BoundChallengePlan) {
-  const { systemPrompt } = await generateChallengeScript({ ...params, plan });
+async function writeScript(
+  plan: BoundChallengePlan,
+  variant: (typeof params)["variant"] | "whatIf" = params.variant,
+) {
+  const { systemPrompt } = await generateChallengeScript({ ...params, plan, variant });
   const [options] = vi.mocked(generateText).mock.calls[0] ?? [];
   const format = await options?.output?.responseFormat;
   const schema = JSON.stringify(format?.type === "json" ? format.schema : null);
@@ -55,22 +58,23 @@ describe(generateChallengeScript, () => {
     );
   });
 
-  it("asks for meter effects and a time jump's panel when the plan has both", async () => {
-    const { schema, systemPrompt } = await writeScript(challengePlanFixture());
+  it("asks for a time jump's panel only when the plan lets time pass", async () => {
+    const withPanel = await writeScript(challengePlanFixture());
 
-    expect(systemPrompt).toContain("Replies. Effects. Panels.");
-    expect(schema).toContain('"effects"');
-    expect(schema).toContain('"panel"');
+    expect(withPanel.systemPrompt).toContain("Replies. Panels.");
+    expect(withPanel.schema).toContain('"panel"');
+
+    vi.mocked(generateText).mockClear();
+    const withoutPanel = await writeScript(withoutTimeJumps(challengePlanFixture()));
+
+    expect(withoutPanel.systemPrompt).toContain("Replies.\n");
+    expect(withoutPanel.schema).not.toContain('"panel"');
   });
 
-  it("asks for neither when the plan has no meter and lets no time pass", async () => {
-    const { schema, systemPrompt } = await writeScript({
-      ...withoutTimeJumps(challengePlanFixture()),
-      meters: [],
-    });
+  it("answers a what-if guess with its panel and no replies", async () => {
+    const { schema } = await writeScript(challengePlanFixture(), "whatIf");
 
-    expect(systemPrompt).toContain("Replies.\n");
-    expect(schema).not.toContain('"effects"');
-    expect(schema).not.toContain('"panel"');
+    expect(schema).toContain('"panel"');
+    expect(schema).not.toContain('"replies"');
   });
 });

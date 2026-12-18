@@ -64,8 +64,8 @@
   "profile_questions_watch_placeholder": "ff5a27209a5b7c6182d1b34bb5bec13d9b33bb0a10288e7bfd0587c895b5a425",
   "profile_questions_watch_title": "4e81aa55934a82febb20e5c2e7b872442b9aa3c90da2baa8a47f7b99a4752da5",
   "profile_questions_which_field": "670dd94c4a45d841b3f6b61dbba30e3f93bede64774afeed6ec0ad0c7d5b6a90",
-  "profile_questions_work_description": "6c575f2f295eccbf9a0851388ffc5eb54d41e108dab3554b8270e42e49fa5a1d",
-  "profile_questions_work_title": "a9c481b7da92b5887191ddcf469388ea0290009fc6e882c9011830487fa5a5e7",
+  "profile_questions_work_description": "901aa913275289a49daeaa3527c87fe30fd374b2d357defc9ed1e5196a093475",
+  "profile_questions_work_title": "64bbcad48044699b449c642426e3c10d6baa7e040f99df06a9a8ec6549157e62",
   "profile_questions_you_told_us": "9c67313be3b9af456abfc5a4c3e63ca105ef210c021efaf6944bd3b8da7e1d65",
   "profile_questions_your_day": "ed819a6e9686d30bc63bae7455252692f88c2dac69dacc4b56d948bce1f2ec87"
 }
@@ -77,8 +77,8 @@
     <string name="profile_questions_skip_all_label">自分についての残りの質問をすべてスキップする</string>
     <string name="profile_questions_never_ask">今後これらの質問を表示しない</string>
     <string name="profile_questions_never_ask_help">「設定」›「自分について」からいつでも回答できます。</string>
-    <string name="profile_questions_work_title">今はどんな仕事や活動をしていますか？</string>
-    <string name="profile_questions_work_description">普段の仕事や生活の場面を、学習で使う例に取り入れます。</string>
+    <string name="profile_questions_work_title">仕事や勉強をしていますか？</string>
+    <string name="profile_questions_work_description">興味を持てる例を選ぶために使います。</string>
     <string name="profile_questions_job">仕事（任意）</string>
     <string name="profile_questions_job_placeholder">例：ソフトウェアエンジニア、看護師</string>
     <string name="profile_questions_earlier_answer">前の回答を反映しています</string>

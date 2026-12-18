@@ -3,6 +3,7 @@
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { startTransition, useState } from "react";
 import { type GenerationRun } from "../generation/generation-run";
+import { useHeldMissions } from "../missions/mission-done-context";
 import { type PlacementAnswer, type PlacementOutcome } from "../onboarding/onboarding-actions";
 import { usePlacementQuestionPoll } from "../onboarding/steps/use-placement-question-poll";
 import { isRunStopped } from "../onboarding/steps/wait-run";
@@ -85,12 +86,14 @@ async function finishTest({
   answered,
   attempt,
   canStart,
+  hold,
   surface,
 }: {
   actions: PlacementTestActions;
   answered?: number;
   attempt: OpenAttempt;
   canStart: boolean;
+  hold: ReturnType<typeof useHeldMissions>["hold"];
   surface: PlacementTestHost["surface"];
 }): Promise<PlacementTestPhase | typeof LEFT | null> {
   const finished = await untilNavigation(actions.finish({ answered, attemptId: attempt.id }));
@@ -111,6 +114,7 @@ async function finishTest({
       : toPlacementTestPhase({ asked: true, attemptId: attempt.id, canStart, outcome, surface });
   }
 
+  hold(finished.onboardingMissions);
   return toFinishedPhase({ attemptId: attempt.id, finished });
 }
 
@@ -135,11 +139,12 @@ export function usePlacementTest({
 }) {
   const { surface } = host;
   const direct = host.surface === "onboarding" && host.mode === "direct";
+  const { goOn, hold } = useHeldMissions();
   const [phase, setPhase] = useState(() => getFirstPhase({ canStart, host, initial }));
   const waiting = phase.kind === "waiting" ? phase : null;
 
   const close = async (attempt: OpenAttempt, answered?: number) => {
-    const next = await finishTest({ actions, answered, attempt, canStart, surface });
+    const next = await finishTest({ actions, answered, attempt, canStart, hold, surface });
 
     if (next && next !== LEFT) {
       setPhase(next);
@@ -259,9 +264,9 @@ export function usePlacementTest({
       ),
     onFinish: (attempt: OpenAttempt) => save("main", () => close(attempt)),
     onLeave: (button: Exclude<TestPressed, null>, attemptId?: string) =>
-      save(button, () => onLeave(attemptId).catch(() => false)),
+      save(button, () => goOn(() => onLeave(attemptId))),
     onOpenLesson: (lessonId: string, openLesson?: (lessonId: string) => Promise<boolean>) =>
-      save("main", () => (openLesson ? openLesson(lessonId) : onLeave()).catch(() => false)),
+      save("main", () => goOn(() => openLesson?.(lessonId) ?? onLeave())),
     onRetake: () => setPhase({ kind: "offer" }),
     onRetryWait: () => {
       if (!isPending && waiting?.retry) {

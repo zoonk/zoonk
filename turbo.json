@@ -41,9 +41,12 @@
       "MAIN_CACHE_BYPASS_SECRET",
       "NODE_EXTRA_CA_CERTS",
       "PNPM_CONFIG_RUNTIME",
+      "STORE_REVIEW_CODE",
+      "STORE_REVIEW_EMAIL",
       "ZOONK_DEV_LAUNCHER_PID",
       "ZOONK_QUEUE_*",
-      "ZOONK_QUERY_LOG"
+      "ZOONK_QUERY_LOG",
+      "ZOONK_TURBOPACK_SEED"
     ],
     "cacheMaxAge": "7d",
     "cacheMaxSize": "10GB"

@@ -20,7 +20,6 @@ import com.zoonk.android.feature.player.DayChoices
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
-import com.zoonk.android.feature.player.engine.continueCase
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
@@ -431,10 +430,6 @@ class MistakePracticeViewModel(
                 it.copy(lesson = lesson.copy(answers = answers))
             }
         }
-    }
-
-    fun continueLesson() {
-        mutableState.update { state -> state?.copy(lesson = state.lesson?.continueCase()) }
     }
 
     fun retryLesson() = checkLesson(dontKnow = lessonSent != null && lessonSent?.first == null)

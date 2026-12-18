@@ -77,6 +77,21 @@ describe("audience changes", () => {
     });
   });
 
+  it("names the mission the choice finished, as any change to their plan does", async () => {
+    const { goal } = await setup();
+
+    await prisma.onboardingMissions.create({
+      data: {
+        done: ["askBuddy", "explain", "mindMap", "saveLesson", "upload"],
+        userId: goal.userId,
+      },
+    });
+
+    await expect(
+      changeOwnLevel({ goalId: goal.id, input: { audience: "practitioner", timeZone: TIME_ZONE } }),
+    ).resolves.toMatchObject({ onboardingMissions: { finished: ["studyTools"] } });
+  });
+
   it.each([
     { kind: "language", targetLanguage: "es" },
     { kind: "exam" },

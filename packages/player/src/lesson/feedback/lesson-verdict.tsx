@@ -29,7 +29,7 @@ import {
 import { useExtracted } from "next-intl";
 import { SourcedQuote } from "../../components/sourced-quote";
 import { usePromptAudio } from "../../player-audio-context";
-import { isCaseStep } from "../_utils/case-progress";
+import { isSolution } from "../_utils/lesson-steps";
 import { getVerdictCount } from "../_utils/verdict-count";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonPlayerState } from "../lesson-player-state";
@@ -58,12 +58,12 @@ export type ShownVerdict = {
   step: PlayableLibraryStep;
 };
 
-/** A chapter case ends on its own debrief, so it has no verdict in the bar. */
+/** A case's verdicts are its picks' (`challenge-verdict`), so its check shows none here. */
 export function useShownVerdict(): ShownVerdict | null {
   const { state } = useLessonPlayer();
   const step = usePresentedStep();
 
-  if (!step || isCaseStep(step)) {
+  if (!step || step.kind === "challenge") {
     return null;
   }
 
@@ -103,7 +103,7 @@ export function getVerdict({ result, step }: Pick<ShownVerdict, "result" | "step
 }
 
 export function getVerdictTone(shown: ShownVerdict): VerdictTone {
-  return VERDICT_TONE[getVerdict(shown)];
+  return isSolution(shown.answer) ? "neutral" : VERDICT_TONE[getVerdict(shown)];
 }
 
 /**
@@ -306,6 +306,20 @@ export function LessonVerdict({
 
   if (isSituationStep(shown.step)) {
     return <SituationOutcome shown={shown} />;
+  }
+
+  if (isSolution(shown.answer)) {
+    return (
+      <VerdictBar aria-label={t("Answer feedback")} tone="neutral">
+        {result.feedback && (
+          <VerdictBarReason className="block!">
+            <LessonRichText text={result.feedback} />
+          </VerdictBarReason>
+        )}
+        <ComesBack shown={shown} />
+        {explains && <VerdictExplainRow />}
+      </VerdictBar>
+    );
   }
 
   if (result.disputed) {

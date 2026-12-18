@@ -20,6 +20,7 @@ import { useReportTabMissions } from "@/lib/learn/tab-missions-provider";
 import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
 import { getMenu } from "@/lib/menu";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
+import { getTodayQuestionHref } from "@/lib/profile/today-question";
 import { getLessonAgainHref } from "@/lib/public/public-hrefs";
 import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
 import { answerMemoryInsightAction } from "@/lib/session/study-session-actions";
@@ -33,6 +34,7 @@ import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { type StopOpen } from "@zoonk/learn/_components/stop-row";
 import { SpeakingPracticeRow } from "@zoonk/learn/language/exam-speaking/speaking-practice-row";
 import { PronunciationNotice } from "@zoonk/learn/language/today/language-today-section";
+import { useHearMissions } from "@zoonk/learn/missions/mission-done-context";
 import { MockEntryRow } from "@zoonk/learn/mock/mock-entry";
 import {
   type StartStop,
@@ -194,11 +196,11 @@ export function TodayClient({
   const missionLinks = useMissionLinks({
     goalId,
     openStop: (request) => {
-      const { stopKey } = request;
+      const { goalId: target, stopKey } = request;
       const stop = getNextStops(next).find((item) => item.key === stopKey);
 
-      if (stop && opensUpNext(stop)) {
-        router.push(getSessionHref({ goalId, limit: null, stopKey }));
+      if (target !== goalId || (stop && opensUpNext(stop))) {
+        router.push(getSessionHref({ goalId: target, limit: null, stopKey }));
         return Promise.resolve(true);
       }
 
@@ -216,6 +218,7 @@ export function TodayClient({
     userId,
   });
 
+  const hear = useHearMissions();
   const refreshOnPlanChange = useRefreshOnPlanChange({ goalId, readAt, watch: "today" });
 
   return (
@@ -236,15 +239,15 @@ export function TodayClient({
 
             return outcome === "saved";
           },
-          chooseExamOption: (input) => chooseExamOptionAction(goalId, input),
+          chooseExamOption: (input) => hear(chooseExamOptionAction(goalId, input)),
           courseHref: getCourseHref,
           examHref: "/exam",
           keepStudying: async () => {
             const here = currentVisit();
 
-            const reply = await changePlanAction(goalId, [
-              { fullCourse: true, kind: "setFullCourse" },
-            ]);
+            const reply = await hear(
+              changePlanAction(goalId, [{ fullCourse: true, kind: "setFullCourse" }]),
+            );
 
             if (reply?.status === "applied" && here()) {
               refresh();
@@ -258,6 +261,7 @@ export function TodayClient({
           mistakesHref: "/mistakes",
           open: (stop) => toStopOpen({ start: taps.start, stop, today }),
           prepare: taps.prepare,
+          profileQuestionHref: getTodayQuestionHref,
           readLesson: readLessonReadiness,
           refresh: refreshOnPlanChange,
           reread: refresh,

@@ -40,10 +40,10 @@ function AddBackButton({ itemKey }: { itemKey: string }) {
   const addBack = () =>
     startTransition(async () => {
       keepFocus();
-      const added = await untilNavigation(actions.addBack(itemKey)).catch(() => false);
+      const added = await untilNavigation(actions.addBack(itemKey)).catch(() => null);
 
       if (added !== LEFT) {
-        setFailed(!added);
+        setFailed(added === null);
       }
     });
 

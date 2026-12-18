@@ -1,14 +1,11 @@
 "use client";
 
-import { MainActionInBar } from "@zoonk/learn/_components/main-action-slot";
-import { QuestionMainAction } from "@zoonk/learn/_components/question-actions";
 import { VerdictExplain, VerdictExplainPanel } from "@zoonk/learn/_components/verdict-explain";
 import { type LessonPracticeRenderer } from "@zoonk/learn/mistakes/mistake-practice-run";
 import { isDisputed } from "@zoonk/learn/speech/spoken-dispute";
 import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { useMemo, useState } from "react";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
-import { isCaseStep } from "./_utils/case-progress";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
 import { hasWordBank } from "./_utils/lesson-steps";
 import { BoardMissesContext } from "./feedback/board-misses";
@@ -16,12 +13,10 @@ import { LessonExplain, useExplains } from "./feedback/lesson-explain";
 import { LessonSpokenWords, localTake } from "./feedback/lesson-spoken-words";
 import { LessonVerdict, type ShownVerdict, getVerdictTone } from "./feedback/lesson-verdict";
 import { usePracticeVerdict } from "./feedback/practice-verdict";
-import { useRunPrimary } from "./lesson-action-bar";
 import {
   type LessonPlayerActions,
   LessonPlayerConfigContext,
   LessonPlayerRuntimeContext,
-  useLessonPlayer,
 } from "./lesson-player-context";
 import { LessonInteractionProvider } from "./lesson-player-interaction";
 import { getLessonScreen } from "./lesson-player-screen";
@@ -84,27 +79,6 @@ function getPhase({
   }
 
   return disabled ? "checking" : "playing";
-}
-
-function CasePracticeAction() {
-  const { primary } = useLessonPlayer().screen;
-  const runPrimary = useRunPrimary();
-
-  if (!primary) {
-    return null;
-  }
-
-  return (
-    <MainActionInBar>
-      <QuestionMainAction
-        action={primary.label}
-        busy={primary.busy}
-        disabled={primary.disabled}
-        id="case-practice-action"
-        onPress={runPrimary}
-      />
-    </MainActionInBar>
-  );
 }
 
 type Notebook = Pick<Props, "explainBar" | "notes" | "verdictEnd">;
@@ -173,7 +147,6 @@ function PracticeStepScreen({
           step={step}
         />
       </BoardMissesContext>
-      {isCaseStep(step) && !graded && <CasePracticeAction />}
       {graded?.heard && step.kind === "spokenAnswer" && !graded.disputed && (
         <LessonSpokenWords
           heard={graded.heard}
@@ -245,6 +218,7 @@ export function LessonPracticeStep(props: Props) {
     dontKnow: onDontKnow,
     engage: idle,
     goBack: idle,
+    hintShown: idle,
     knowThis: idle,
     restoreSkipped: idle,
     retryCompletion: idle,

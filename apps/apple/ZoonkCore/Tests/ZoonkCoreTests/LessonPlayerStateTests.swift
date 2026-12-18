@@ -100,11 +100,11 @@ final class LessonPlayerStateTests: XCTestCase {
     state.resync(answers: [runAnswer("second", isCorrect: true)])
 
     XCTAssertEqual(state.currentStep?.id, "check")
-    XCTAssertEqual(state.segments, [.read, .read, .current, .read, .right, .read])
+    XCTAssertEqual(state.segments, [.done, .done, .current, .done, .right, .done])
     XCTAssertEqual(state.progress, 5 / 6)
 
     try answerCheck(&state, optionId: "right")
-    XCTAssertEqual(state.segments, [.read, .read, .right, .read, .right, .read])
+    XCTAssertEqual(state.segments, [.done, .done, .right, .done, .right, .done])
     XCTAssertEqual(state.progress, 1)
     state.continueLesson()
     XCTAssertEqual(state.phase, .completed, "it ends where the bar does")
@@ -257,6 +257,9 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(state.currentStep?.id, "check")
     XCTAssertEqual(state.phase, .feedback)
     XCTAssertTrue(state.reviewing)
+    XCTAssertEqual(
+      state.segments, [.done, .done, .right, .done, .right, .ahead],
+      "the screens gone back over stay finished")
 
     state.continueLesson()
     state.continueLesson()
@@ -280,6 +283,7 @@ final class LessonPlayerStateTests: XCTestCase {
     state.goBack()
     state.goBack()
     XCTAssertEqual(state.currentStep?.id, "check")
+    XCTAssertEqual(state.segments, [.done, .done, .wrong, .done, .right])
     state.continueLesson()
     state.continueLesson()
 
@@ -550,7 +554,7 @@ final class LessonPlayerStateTests: XCTestCase {
     let steps = [try step(challenge), try step(summary)]
     var first = LessonPlayerState(lessonId: "lesson", steps: steps)
     first.continueLesson()
-    first.select(.simulation(choices: [pick("bad")], optionId: nil), for: "challenge")
+    first.select(.challenge(choiceIds: ["bad"]), for: "challenge")
     var resumed = LessonPlayerState(lessonId: "lesson", steps: steps)
     resumed.resume(from: [], place: first.place())
     XCTAssertEqual(resumed.revealed["challenge"], 1)
@@ -559,11 +563,12 @@ final class LessonPlayerStateTests: XCTestCase {
     first.continueLesson()
     let place = try XCTUnwrap(first.place())
     resumed.startRun(runId: "run", answers: [], place: place)
-    XCTAssertEqual(resumed.simulationChoices("challenge"), [pick("bad")])
+    XCTAssertEqual(resumed.challengePicks("challenge"), ["bad"])
     XCTAssertEqual(resumed.revealed["challenge"], 2)
+    XCTAssertTrue(resumed.reviewing)
     XCTAssertNil(resumed.currentResult)
     var stale = place
-    stale.cases[0].choices = [pick("gone")]
+    stale.challenges[0].choiceIds = ["gone"]
     resumed.startRun(runId: "run", answers: [], place: stale)
     XCTAssertNil(resumed.revealed["challenge"])
     let ending = LessonStepResult(
@@ -572,12 +577,25 @@ final class LessonPlayerStateTests: XCTestCase {
       runId: "run",
       answers: [
         LessonRunAnswer(
-          stepId: "challenge", answeredAt: .now,
-          answer: .simulation(choices: [pick("good")], optionId: nil),
+          stepId: "challenge", answeredAt: .now, answer: .challenge(choiceIds: ["good", "send"]),
           result: ending)
       ], place: place)
     XCTAssertEqual(resumed.currentResult, ending)
-    XCTAssertEqual(resumed.simulationChoices("challenge"), [pick("good")])
+    XCTAssertEqual(resumed.challengePicks("challenge"), ["good", "send"])
+
+    for ids in [["gone"], ["good"]] {
+      resumed.startRun(
+        runId: "run",
+        answers: [
+          LessonRunAnswer(
+            stepId: "challenge", answeredAt: .now, answer: .challenge(choiceIds: ids),
+            result: ending)
+        ], place: place)
+      XCTAssertEqual(resumed.challengeProgress, .intro)
+      XCTAssertNil(resumed.currentResult)
+      resumed.continueLesson()
+      XCTAssertEqual(resumed.challengeScreen, 1)
+    }
   }
 
   func testASampleReturnsAtTheSummaryAndARealAnswerReplacesIt() throws {
@@ -847,14 +865,17 @@ final class LessonPlayerStateTests: XCTestCase {
       runId: "run",
       answers: [
         LessonRunAnswer(
-          stepId: "challenge", answeredAt: .now,
-          answer: .simulation(choices: [pick("good")], optionId: nil),
+          stepId: "challenge", answeredAt: .now, answer: .challenge(choiceIds: ["good", "send"]),
           result: ending)
       ])
 
     XCTAssertEqual(state.currentStep?.id, "challenge")
     XCTAssertEqual(state.phase, .feedback)
-    XCTAssertEqual(state.revealed["challenge"], 2, "its one decision and the ending")
+    XCTAssertEqual(state.challengeScreen, 5)
+    guard case .ended(_, let figures) = state.challengeProgress else {
+      return XCTFail("opens on the ending")
+    }
+    XCTAssertEqual(figures.flatMap(\.metrics).map(\.value), ["0"])
     state.continueLesson()
     state.goBack()
     XCTAssertEqual(state.currentResult, ending)
@@ -1412,30 +1433,74 @@ final class LessonGradingTests: XCTestCase {
       LessonGrading.grade(answer, step: step, gradeActivity: { _, _ in true })?.isCorrect, true)
   }
 
-  func testChallengePathEndsAndScoresItsDecisions() throws {
+  func testBackKeepsConfirmedChoicesLockedAndTheNextPickEditable() throws {
+    var state = LessonPlayerState(lessonId: "lesson", steps: [try step(challenge)])
+    XCTAssertEqual(state.segments, [.ahead, .ahead, .ahead])
+    state.continueLesson()
+    state.continueLesson()
+    XCTAssertEqual(state.challengeScreen, 1)
+    state.select(.challenge(choiceIds: ["good"]), for: "challenge")
+    state.continueLesson()
+    XCTAssertEqual(state.segments, [.right, .ahead])
+    state.continueLesson()
+    let draft = LessonAnswer.challenge(choiceIds: ["good", "send"])
+    state.select(draft, for: "challenge")
+    XCTAssertNil(state.startChecking())
+    state.goBack()
+    state.goBack()
+    state.select(.challenge(choiceIds: ["bad"]), for: "challenge")
+    XCTAssertEqual(state.currentAnswer, draft)
+    XCTAssertEqual(state.segments, [.right, .current])
+    state.goBack()
+    XCTAssertFalse(state.canGoBack)
+    state.continueLesson()
+    state.continueLesson()
+    XCTAssertTrue(state.reviewing)
+    XCTAssertEqual(state.place()?.challenges.first?.choiceIds, ["good"])
+    state.continueLesson()
+    XCTAssertFalse(state.reviewing)
+    XCTAssertEqual(state.currentAnswer, draft)
+    state.select(.challenge(choiceIds: ["good", "wait"]), for: "challenge")
+    state.continueLesson()
+    XCTAssertEqual(state.segments, [.right, .almost])
+    XCTAssertEqual(state.place()?.challenges.first?.choiceIds, ["good", "wait"])
+  }
+
+  func testOnlyTheLastChallengeResultSubmitsAndARetryKeepsItsAttempt() throws {
     let step = try step(challenge)
-
-    guard case .chapterCase(let content) = step.content else {
-      return XCTFail("Expected a case")
+    var state = LessonPlayerState(lessonId: "lesson", steps: [step])
+    state.continueLesson()
+    for picks in [["bad"], ["bad", "fix"], ["bad", "fix", "send"]] {
+      state.select(.challenge(choiceIds: picks), for: step.id)
+      state.continueLesson()
+      if picks.count < 3 {
+        XCTAssertNil(state.startChecking())
+        state.continueLesson()
+      }
     }
-
-    let path = { (moves: [String]) in
-      LessonGrading.grade(.simulation(choices: moves.map(pick), optionId: nil), step: step)
-    }
-
-    XCTAssertEqual(path(["good"])?.isCorrect, true)
-    XCTAssertEqual(path(["bad"])?.isCorrect, false)
-    XCTAssertNil(path([]), "a path still deciding")
-
-    guard
-      case .deciding(_, _, _, let pending) = CaseProgress(
-        content: content, picks: [pick("good")], shown: 1)
-    else {
-      return XCTFail("Expected the first decision")
-    }
-
-    XCTAssertEqual(pending, "good")
-    XCTAssertEqual(CasePath.meters(content, choices: [pick("bad")]).first?.value, 30)
+    let place = try XCTUnwrap(state.place())
+    state = LessonPlayerState(lessonId: "lesson", steps: [step])
+    state.resume(from: [], place: place)
+    XCTAssertTrue(state.reviewing)
+    XCTAssertEqual(state.segments, [.wrong, .right, .right])
+    XCTAssertNil(LessonGrading.grade(try XCTUnwrap(state.currentAnswer), step: step))
+    let attempt = try XCTUnwrap(state.startChecking())
+    XCTAssertFalse(state.canGoBack)
+    state.failChecking()
+    XCTAssertTrue(state.checkFailed)
+    XCTAssertEqual(state.challengeScreen, 6)
+    XCTAssertEqual(state.startChecking(), attempt)
+    state.resolve(
+      step.id,
+      result: LessonStepResult(isCorrect: true, answerText: nil, correctAnswer: nil, feedback: nil))
+    state.goBack()
+    XCTAssertEqual(state.challengeScreen, 6)
+    XCTAssertTrue(state.reviewing)
+    XCTAssertNil(state.startChecking())
+    state.continueLesson()
+    XCTAssertEqual(state.phase, .feedback)
+    state.continueLesson()
+    XCTAssertEqual(state.phase, .completed)
   }
 }
 
@@ -1582,23 +1647,23 @@ private let interactionActivity = teaching(
     """#)
 
 private let challenge = teaching(
-  "challenge", kind: "simulation",
+  "challenge", kind: "challenge",
   content: #"""
-    {"screen": {"kind": "case"}, "case": {
-     "title": "Launch", "variant": "work", "setting": "Office", "mission": "Ship", "team": [],
-     "meters": [{"id": "trust", "label": "Trust", "start": 50, "goodWhen": "high"}],
-     "panels": [], "skills": [],
-     "beats": [{"id": "n1", "prompt": "What now?", "messages": [], "moves": [
-       {"id": "good", "label": "Ask", "quality": "strong", "replies": [], "notes": [],
-        "ops": [{"op": "end", "outcome": "end"}]},
-       {"id": "bad", "label": "Guess", "quality": "weak", "replies": [], "notes": [],
-        "ops": [{"op": "add", "quantity": "trust", "amount": "-20"}, {"op": "end", "outcome": "end"}]}]}],
-     "outcomes": [{"id": "end", "text": "Shipped."}]}}
+    {"title": "Launch", "setting": "Office", "mission": "Ship",
+     "team": [{"id": "qa", "role": "Tester", "ai": false, "expertise": "Tests"}],
+     "panels": [], "startNodeId": "n1",
+     "nodes": [{"id": "n1", "prompt": "What now?", "messages": [], "choices": [
+       {"id": "good", "text": "Ask", "next": "n2", "quality": "strong", "replies": [], "note": {"text": "Ready."},
+        "timeJump": {"label": "A week later", "panel": {"metrics": [{"label": "Errors", "value": "0"}]}}},
+       {"id": "bad", "text": "Guess", "next": "extra", "quality": "weak", "replies": [], "note": {"text": "Not ready."}}]},
+       {"id": "extra", "prompt": "A bug.", "messages": [], "choices": [
+       {"id": "fix", "text": "Fix", "next": "n2", "quality": "strong", "replies": [], "note": {"text": "Ready."}},
+       {"id": "skip", "text": "Skip", "next": "n2", "quality": "weak", "replies": [], "note": {"text": "Risky."}}]},
+       {"id": "n2", "prompt": "Ship?", "messages": [], "choices": [
+       {"id": "send", "text": "Send", "next": "end", "quality": "strong", "replies": [], "note": {"text": "Done."}},
+       {"id": "wait", "text": "Wait", "next": "end", "quality": "fair", "replies": [], "note": {"text": "Late.", "example": "Send"}}]}],
+     "endings": [{"id": "end", "outcome": "Shipped."}]}
     """#)
-
-private func pick(_ move: String) -> SituationChoice {
-  SituationChoice(beat: "n1", move: move)
-}
 
 final class LessonPlayerHelpTests: XCTestCase {
   func testIKnowThisPassingEveryCheckEndsTheLessonTestedOutWithoutTheMap() throws {
@@ -1824,7 +1889,7 @@ final class LessonPlayerHelpTests: XCTestCase {
     XCTAssertEqual(state.misses, [])
     XCTAssertEqual(state.results["say"]?.isDisputed, true)
     XCTAssertNil(state.countedVerdict("say"))
-    XCTAssertEqual(state.segments[2], .read)
+    XCTAssertEqual(state.segments[2], .done)
     XCTAssertEqual(state.queue, ["one", "two", "say", "three"], "never asked again")
 
     try answer(&state, right: true)
@@ -1868,7 +1933,7 @@ final class LessonPlayerHelpTests: XCTestCase {
 
     XCTAssertEqual(state.currentStep?.id, "three", "the sentence isn't asked again")
     XCTAssertEqual(state.firstVerdicts, ["one": true, "two": true])
-    XCTAssertEqual(state.segments[2], .read)
+    XCTAssertEqual(state.segments[2], .done)
     let result = try XCTUnwrap(state.results["say"])
     XCTAssertTrue(result.isDisputed)
 
@@ -2261,12 +2326,12 @@ final class LessonMapTests: XCTestCase {
     XCTAssertNil(state.completion, "nothing is saved yet")
     XCTAssertEqual(state.progress, 3 / 4, "the map is the last of four screens")
     XCTAssertEqual(
-      state.segments, [.read, .wrong, .right, .current], "the map has its own segment")
+      state.segments, [.done, .wrong, .right, .current], "the map has its own segment")
 
     state.continueLesson()
     XCTAssertEqual(state.phase, .completed)
     XCTAssertEqual(state.completion?.status, .saving)
-    XCTAssertEqual(state.segments.last, .read)
+    XCTAssertEqual(state.segments.last, .done)
   }
 
   func testPreviousFromTheMapShowsTheLastScreenWithItsResult() throws {

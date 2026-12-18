@@ -154,17 +154,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     let skippedActivities: [String]
   }
 
-  struct Tool: Decodable, Equatable, Identifiable, Sendable {
-    /// `have`, `setup` or `none`; nil until the learner answers.
-    let choice: String?
-    let essential: Bool
-    let later: Bool
-    let name: String
-    let system: String?
-
-    var id: String { name }
-  }
-
   struct WrittenPractice: Decodable, Equatable, Sendable {
     struct LessonsBetween: Decodable, Equatable, Sendable {
       let weekly: Int
@@ -191,14 +180,12 @@ struct GoalPlan: Decodable, Equatable, Sendable {
         let criteria: Criteria?
         let date: String
         let decimals: Int?
-        /// The server's count of the lines sent; nil on answers from before it was counted.
-        let estimatedLines: Int?
         let latestRewrite: Rewrite?
-        let lines: Int?
+        /// The question's most points; set with `range`.
+        let max: Double?
         let range: WritingRange?
         let taskKey: String
         let title: String
-        let versions: Int
 
         var id: String { attemptId }
       }
@@ -398,7 +385,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   let stages: [PlanStage]
   let state: State?
   let steering: Steering
-  let tools: [Tool]
   let writtenPractice: WrittenPractice?
 
   var libraryCourse: Course? {
@@ -445,12 +431,43 @@ struct PlanStage: Decodable, Equatable, Identifiable, Sendable {
   let end: PathStageEnd?
   /// Studied or known.
   let lessonsDone: Int
+  /// Of `lessonsDone`, the ones a test showed the learner already knew; nil when none.
+  var lessonsKnown: Int?
   let lessonsTotal: Int
   /// Its place in the plan, from 1.
   let number: Int
   let state: State
 
   var id: Int { number }
+
+  /// How a done stage is over: studied, or known before it was studied. Main's `getStageOver`.
+  enum Over {
+    case done
+    case known
+  }
+
+  var over: Over? {
+    guard state == .done else { return nil }
+    return lessonsKnown == lessonsTotal ? .known : .done
+  }
+
+  /// Spoken on a done stage, or a fold of them: skipped when a test found it known.
+  static func spokenOver(_ over: Over?) -> String {
+    switch over {
+    case .known:
+      String(
+        localized: "phaseSkipped", defaultValue: "Skipped", table: "Plan",
+        comment:
+          "[stage-status] Spoken on a stage of the plan whose lessons a test showed the learner already knew"
+      )
+    case .done:
+      String(
+        localized: "phaseDone", defaultValue: "Done", table: "Plan",
+        comment: "[completion-status] Spoken on a phase the learner finished")
+    case nil:
+      ""
+    }
+  }
 
   enum Progress {
     case finished
@@ -482,12 +499,14 @@ struct PlanChapter: Decodable, Equatable, Identifiable, Sendable {
     case upcoming
   }
 
-  /// A lesson of the current chapter: done, known, the one that comes next, or still to come.
+  /// A lesson of the current chapter: done, known, the one that comes next, still to come, or not
+  /// written yet.
   enum Cell: String, Decodable, Sendable {
     case done
     case known
     case next
     case todo
+    case writing
   }
 
   /// The current chapter's lessons in order; nil for every other chapter.

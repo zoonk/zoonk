@@ -7,6 +7,7 @@ import { setReadingScriptAction } from "@/lib/language/reading-script-action";
 import { sendLessonClock } from "@/lib/lessons/lesson-clock-request";
 import {
   getExampleLine,
+  requestActivityHint,
   requestAnswerExplanation,
   requestExampleLine,
 } from "@/lib/lessons/lesson-help-requests";
@@ -21,7 +22,7 @@ import { type Presentation } from "@zoonk/core/library/presentations/contract";
 import { type LessonPlayerAdapters } from "@zoonk/player/lesson/lesson-player-types";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { completeLibraryLessonAction, getLessonPicturesAction } from "./lesson-player-actions";
-import { startLibraryLesson } from "./start-library-lesson";
+import { type LessonStartDestination, startLibraryLesson } from "./start-library-lesson";
 
 /**
  * The address opened a stop of the goal's path. Once it's started the address names its session, so a
@@ -45,6 +46,7 @@ export function createAdapters({
   learnerId,
   lessonId,
   orderGoalId,
+  startsForGoalId,
   studySessionId,
   opening,
   onOpened,
@@ -56,9 +58,10 @@ export function createAdapters({
   /** The goal whose lesson order this lesson plays in; without it, a switch holds for this lesson. */
   orderGoalId: string | null;
   opening: LessonOpening;
-  onOpened: () => void;
+  onOpened: (destination: LessonStartDestination) => void;
   learnerId: string | null;
   lessonId: string;
+  startsForGoalId: string | null;
   studySessionId: string | null;
   targetLanguage: string | null;
 }): LessonPlayerAdapters {
@@ -98,6 +101,7 @@ export function createAdapters({
     getExampleLine,
     getLessonPictures: (stepIds) => getLessonPicturesAction(lessonId, stepIds),
     gradeSpokenAnswer: (input) => requestSpokenGrade({ ...input, studySessionId: visit.sessionId }),
+    hint: requestActivityHint,
     requestExampleLine,
     runCode: requestCodeRun,
     ...(goalId && { saveLesson: saveLessonIn(goalId) }),
@@ -112,6 +116,7 @@ export function createAdapters({
     spokenTakes: SPOKEN_TAKE_REQUESTS,
     startLesson: (input) =>
       startLibraryLesson({
+        goalId: startsForGoalId,
         lessonId,
         onOpened,
         onSession: (id) => {

@@ -71,7 +71,6 @@
   "mindmaps_own_failed_title": "f16f442d9ccf904a2548eeece55cc9461c34e432624b42d9fe1bed338163bd93",
   "mindmaps_previous": "27123de9afd189ff418ca64e7536938ccdc6f6e2340fc3fccb59e4fa985c9f69",
   "mindmaps_read_as_text": "f4510662a3da614c5b95871c50289652148988e287aa553b55f3fc683b3a1831",
-  "mindmaps_ready": "c1468b226423ee4a633779b0a25650600b6fb66e01012eeeadad86bb720fdb3e",
   "mindmaps_refused_line": "055d62f3c695b8775dd102c026c45a991a535f7850774cccfb2fb6297cb58979",
   "mindmaps_refused_title": "4d6eaa24f8be032f10fd6620f70e7045907c018cf44a874be438396b67ac3eac",
   "mindmaps_remove": "436ff8dbd38dde5b204ad490c226f783a5eb483486e422edcf62f305ea3b31fb",
@@ -79,7 +78,6 @@
   "mindmaps_remove_spoken": "0c12242bcfb92dc7c1d96151542d4a563a89def6007102a7b1e982b470f4d9a8",
   "mindmaps_review_empty": "4db9ccc0b99f3b7773f65552b79247daeb31d2319c90eb10a466b4beb4c43e66",
   "mindmaps_review_progress": "794a7b0778f0177c7d3e872d811392fdc4c00c258d5099af2d6d2ccf32940ea9",
-  "mindmaps_row_description_finish": "2f521f73af943fe3ac9c379b4ba87bc4576090e672d1fadbf77d1225f6aac770",
   "mindmaps_row_title": "16a68241507345d1bb983cb4d5495d1e5fa59d5cc4a1be7e67bf679d77a056a6",
   "mindmaps_save": "a8bb93ddd45668ef393c8e1291a365b42f6fc1c12c22da3e62cf5434719ca49e",
   "mindmaps_save_failed": "c13a7832f22425530aca4d0bddfdf23333e4d92aaf399da0f261c3d6058ad4e6",
@@ -152,8 +150,6 @@
     <!-- A button under a mind map's picture that shows the map's words written out below it, to read; pressed again, it hides them. -->
     <string name="mindmaps_read_as_text">Leggi come testo</string>
     <string name="mindmaps_row_title">Mappa mentale</string>
-    <!-- Under a finished chapter's name at a lesson's end. -->
-    <string name="mindmaps_row_description_finish">Una mappa mentale delle idee principali</string>
     <string name="mindmaps_shown_as_text">In formato testo</string>
     <!-- A chapter whose lessons aren't written yet, for a free learner or a guest. %1$s is how many. -->
     <plurals name="mindmaps_lessons_first_free">
@@ -178,8 +174,6 @@
     <string name="mindmaps_writing_lessons_wait">Ci vuole qualche minuto. Puoi uscire: la ritroverai qui.</string>
     <string name="mindmaps_drawing">Stiamo disegnando la mappa mentale…</string>
     <string name="mindmaps_drawing_wait">Circa mezzo minuto. Puoi uscire: la ritroverai qui.</string>
-    <!-- A finished chapter's mind map that's ready to open, where the chapter ends. -->
-    <string name="mindmaps_ready">Mappa mentale pronta</string>
     <string name="mindmaps_chapter_finished">Capitolo completato</string>
     <string name="mindmaps_create">Crea</string>
     <string name="mindmaps_open">Apri</string>

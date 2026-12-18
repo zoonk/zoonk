@@ -9,6 +9,7 @@ import { type RefusedUsage, isRefusedUsage } from "../../entitlements/contract";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getPrivateMindMapIdentityKey } from "../../library/identity/kinds/mind-map-identity";
+import { settleLearnerOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { isDrawnOrDrawing, releaseEndedDrawing } from "./standalone-map-run";
 
 /** A submit as the server reads it: `inputHash` is its identity, `sourceIds` the files it may read now. */
@@ -192,6 +193,8 @@ export async function admitRequest({
 
     return { id, status: "admitted" as const };
   });
+
+  await settleLearnerOnboardingMissions({ userId: viewer.userId });
 
   if (admitted.status === "admitted") {
     revalidateCacheTags([getAllowanceCacheTag(viewer.userId)]);

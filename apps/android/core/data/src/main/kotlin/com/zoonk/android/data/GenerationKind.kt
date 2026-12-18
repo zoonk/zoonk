@@ -343,23 +343,6 @@ enum class GenerationKind(
             ),
         steps = CALL_STEPS,
     ),
-    SetupLesson(
-        label = R.string.plan_tool_writing_setup,
-        phases =
-            listOf(
-                GenerationPhase(
-                    "write",
-                    15,
-                    R.string.plan_tool_writing_setup_phase,
-                ),
-            ),
-        steps =
-            mapOf(
-                "joinSetupLessons" to StepPlace.Join,
-                "setupLessonsReady" to StepPlace.Done,
-                "writeSetupLessons" to StepPlace.Phase("write"),
-            ),
-    ),
 
     /** The question a written task opens on (`apps/api/src/workflows/sessions/writing-prompt-workflow.ts`). */
     WritingPrompt(

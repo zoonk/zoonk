@@ -28,9 +28,11 @@ const OWNERS: Record<string, string> = {
   "Features/Country/CountryPickerSheet.swift: request":
     "The country sheet itself: closing it is leaving, and the pick saves anyway.",
   "Features/Courses/CatalogStartActions.swift: goalSwitch":
-    "The course, chapter and lesson pages' goal switch, attached to the view that holds their PaneSplit.",
+    "Today and the catalog pages hold the switch above the goal or pane it replaces.",
   "Features/Essay/EssayScreen.swift: closing, finishing":
     "A written task's screen has no split; closing it is leaving the task.",
+  "Features/Essay/WritingAnswerScreen.swift: rewriting":
+    "A past answer's screen has no split; leaving it drops a rewrite that hasn't opened.",
   "Features/Essay/WritingStartView.swift: asking":
     "The written question's wait has no split; closing it ends following the run, which goes on.",
   "Features/Exam/ExamScreen.swift: dateChange, resultSave":
@@ -56,7 +58,11 @@ const OWNERS: Record<string, string> = {
     "The Mind maps page, which holds its PaneBeside, above the box drawn in its list.",
   "Features/MindMaps/OwnMindMapScreen.swift: deleting, maker, sharing, stopping":
     "A learner's map, a task with no split; closing it is leaving the map.",
+  "Features/Missions/OnboardingMissionsRow.swift: request":
+    "The missions sheet, presented over Today; closing it ends its skips' outcome, and the write itself still saves.",
   "Features/Mock/MockChooserScreen.swift: starting": "The mock chooser, which holds its PaneSplit.",
+  "Features/Mock/MockResultView.swift: export":
+    "The mock report holds the export above its steps and split until the report closes.",
   "Features/Mock/MockScreen.swift: closing":
     "The learner's own close of the mock, held above its panes.",
   "Features/Onboarding/CourseStartScreen.swift: startTask": "A course's start has no split.",
@@ -69,15 +75,17 @@ const OWNERS: Record<string, string> = {
     "The aim's sheet itself: closing it is leaving, and the pick saves anyway.",
   "Features/Onboarding/LanguageFocus.swift: request":
     "The focus's sheet itself: closing it is leaving, and the pick saves anyway.",
+  "Features/Onboarding/LessonOneEnd.swift: seeing":
+    "Lesson 1's last page, inside the lesson task; leaving the lesson ends See plan's outcome.",
   "Features/Onboarding/PlacementStep.swift: tasks":
     "Placement is the onboarding aside's PaneBeside content, which keeps its identity.",
   "Features/Onboarding/PlanStep.swift: starting":
     "The plan reveal, which holds its onboarding pane column; Start's request is its own.",
+  "Features/Onboarding/UnderstoodView.swift: saving":
+    "Leaving the draft's buddy question ends its retry and continuation. The store finishes the write.",
   "Features/PlacementTest/LevelTestFlow.swift: tasks, undoRequest": "The level test has no split.",
   "Features/PlacementTest/PlacementTestFlow.swift: tasks, undoRequest":
     "The test taken from the plan has no split.",
-  "Features/Plan/AdjustPlanSections.swift: saving":
-    "A sheet of the Adjust plan sheet, presented above the Plan's split.",
   "Features/Plan/AdjustPlanSheet.swift: audience, editor, scriptSave":
     "The Adjust plan sheet, presented above the Plan's split.",
   "Features/Plan/ExamDateSheet.swift: editor":

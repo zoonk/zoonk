@@ -160,6 +160,21 @@ msgctxt "dgQ_kd"
 msgid "Don’t play this string"
 msgstr "이 줄은 연주하지 않음"
 
+#: src/activities/_sandbox/sandbox-hints.tsx
+msgctxt "_FQ6v7"
+msgid "We couldn’t get a hint. Try again in a moment."
+msgstr "힌트를 가져오지 못했어요. 잠시 후 다시 시도해 보세요."
+
+#: src/activities/_sandbox/sandbox-hints.tsx
+msgctxt "n6WpC1"
+msgid "Hint"
+msgstr "힌트"
+
+#: src/activities/_sandbox/sandbox-hints.tsx
+msgctxt "-37-LF"
+msgid "Solution"
+msgstr "해답"
+
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "sPp3x1"
 msgid "Running {runtime} code needs a connection."
@@ -199,9 +214,14 @@ msgid "Running…"
 msgstr "실행하고 있어요…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "처음부터 다시 시작하기"
+msgctxt "54HTeN"
+msgid "Show your code"
+msgstr "내 코드 보기"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "z13yBC"
+msgid "Show working code"
+msgstr "작동하는 코드 보기"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
@@ -224,6 +244,11 @@ msgstr "다시 실행"
 msgctxt "KiXNvz"
 msgid "Run"
 msgstr "실행"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "처음부터 다시 시작하기"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"
@@ -609,16 +634,6 @@ msgid "{span}: {change}."
 msgstr "{span}: {change}."
 
 #: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "54HTeN"
-msgid "Show your code"
-msgstr "내 코드 보기"
-
-#: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "z13yBC"
-msgid "Show working code"
-msgstr "작동하는 코드 보기"
-
-#: src/activities/code-runner/code-runner-activity.tsx
 msgctxt "-O566k"
 msgid "A {language} program of {count, plural, one {# line} other {# lines}}. Run it to see what it prints."
 msgstr "{language} 프로그램은 {count, plural, other {#줄}}로 되어 있어요. 실행해서 무엇이 출력되는지 확인해 보세요."
@@ -721,6 +736,71 @@ msgstr "코드가 바뀌었어요. 다시 실행해 새 출력을 확인해 보�
 msgctxt "lcg1gh"
 msgid "This output is for your input. Reset the input to check your answer."
 msgstr "이 결과는 입력한 내용에 대한 결과예요. 답을 확인하려면 입력을 초기화해 보세요."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "1z0tVO"
+msgid "Your program never read the Input. Read it in your code instead of typing the value yourself."
+msgstr "프로그램에서 입력을 전혀 읽지 않았어요. 값을 직접 입력하지 말고 코드에서 읽어 보세요."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "W-FdUY"
+msgid "Your program read {read} of the {count} Input lines."
+msgstr "프로그램이 입력 줄 {count}개 중 {read}개를 읽었어요."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "2ixyXZ"
+msgid "Output line {line} is missing. `{expected}` is expected there."
+msgstr "출력 {line}번째 줄이 없습니다. 해당 위치에 `{expected}`가 있어야 해요."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "CrTRxQ"
+msgid "Output line {line}, `{actual}`, is one line more than expected."
+msgstr "출력 {line}번째 줄의 `{actual}`은 예상보다 한 줄 더 많아요."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "T0Io5T"
+msgid "Output line {line} is missing. A blank line is expected there."
+msgstr "출력의 {line}번째 줄이 누락됐어요. 해당 위치에는 빈 줄이 있어야 해요."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "F-hvQp"
+msgid "Output line {line} is a blank line more than expected."
+msgstr "출력의 {line}번째 줄에 예상보다 빈 줄이 하나 더 있어요."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "P5oKgl"
+msgid "Output line {line} is blank, but `{expected}` is expected."
+msgstr "출력 {line}번째 줄이 비어 있지만 `{expected}`가 있어야 해요."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "21HeXh"
+msgid "Output line {line} should be blank, but it’s `{actual}`."
+msgstr "출력 {line}번째 줄은 비어 있어야 하지만 `{actual}`이 있어요."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "PC2VPH"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Same number with a decimal point: print it as a whole number."
+msgstr "출력 {line}번째 줄은 `{actual}`이지만 `{expected}`가 있어야 해요. 같은 숫자에 소수점이 있으니 정수로 출력해 보세요."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "2DoZH5"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Same number, written another way."
+msgstr "출력 {line}번째 줄은 `{actual}`이지만 `{expected}`가 있어야 해요. 같은 숫자를 다른 방식으로 썼어요."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "wiWjqi"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Only the spaces differ."
+msgstr "출력 {line}번째 줄은 `{actual}`이지만 `{expected}`가 있어야 해요. 공백만 달라요."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "_C56NG"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Only capital letters differ."
+msgstr "출력 {line}번째 줄은 `{actual}`이지만 `{expected}`가 있어야 해요. 대문자만 달라요."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "zBPdiB"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected."
+msgstr "출력 {line}번째 줄은 `{actual}`이지만 `{expected}`가 있어야 해요."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "JBfTsD"
@@ -2534,19 +2614,19 @@ msgid "Tables to query: {tables}. Write a SQL query, run it, and read the result
 msgstr "조회할 테이블: {tables}. SQL 쿼리를 쓰고 실행한 다음 결과를 확인하세요."
 
 #: src/activities/sql-playground/sql-playground-explain.tsx
+msgctxt "SIEvyK"
+msgid "A query that works"
+msgstr "올바른 결과를 내는 쿼리"
+
+#: src/activities/sql-playground/sql-result.tsx
 msgctxt "2L3mBS"
 msgid "Expected result, in this order"
 msgstr "예상 결과(이 순서대로)"
 
-#: src/activities/sql-playground/sql-playground-explain.tsx
+#: src/activities/sql-playground/sql-result.tsx
 msgctxt "anutRE"
 msgid "Expected result"
 msgstr "예상 결과"
-
-#: src/activities/sql-playground/sql-playground-explain.tsx
-msgctxt "SIEvyK"
-msgid "A query that works"
-msgstr "올바른 결과를 내는 쿼리"
 
 #: src/activities/sql-playground/sql-result.tsx
 msgctxt "M8ytsD"
@@ -2891,6 +2971,7 @@ msgctxt "tFFMkF"
 msgid "Pause"
 msgstr "일시 정지"
 
+#. [play-audio] Button that plays a recording.
 #: src/components/prompt-audio-button.tsx
 msgctxt "J3ca41"
 msgid "Play"
@@ -3066,24 +3147,46 @@ msgid "Back to chapter"
 msgstr "챕터로 돌아가기"
 
 #: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "WjqxOk"
-msgid "What’s next"
-msgstr "다음 할 일"
-
-#: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "Tezxsy"
-msgid "Your plan is ready"
-msgstr "계획이 준비됐어요"
-
-#: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "PBFmO0"
-msgid "Building your plan"
-msgstr "계획을 만들고 있어요"
-
-#: src/lesson/completion/lesson-completion-plan.tsx
 msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "계획 보기"
+
+#. [personalize] The button that asks the optional questions shaping the plan. Verb.
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "lnDCLk"
+msgid "Personalize"
+msgstr "맞춤 설정"
+
+#. [mission-step] The step of the first mission that asks the optional questions shaping the plan.
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "personalizeStep"
+msgid "Personalize"
+msgstr "맞춤 설정"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "yp1cB1"
+msgid "What to study next"
+msgstr "다음에 공부할 내용"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "SedhMm"
+msgid "See your plan"
+msgstr "계획 보기"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "m-4u6y"
+msgid "Lesson 1 done"
+msgstr "레슨 1 완료"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "rEyXO-"
+msgid "Tell me what you know so I can adjust the lessons ahead."
+msgstr "앞으로의 레슨을 조정할 수 있도록 이미 알고 있는 내용을 알려 주세요."
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "BuN4JR"
+msgid "Let’s see what comes after your first lesson."
+msgstr "첫 레슨 다음에 무엇이 있는지 볼게요."
 
 #. [finish-button] Completes an activity, submits answers, or closes the summary.
 #: src/lesson/completion/lesson-completion-ready.tsx
@@ -3129,6 +3232,12 @@ msgstr "레슨 개념도"
 msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "확인"
+
+#: src/lesson/feedback/challenge-verdict.tsx
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "답안 피드백"
 
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "OON40X"
@@ -3199,11 +3308,6 @@ msgstr "첫 시도"
 msgctxt "Tdwaid"
 msgid "This question comes back at the end of the lesson"
 msgstr "이 문제는 레슨 마지막에 다시 나와요"
-
-#: src/lesson/feedback/lesson-verdict.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "답안 피드백"
 
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "s0oKCO"
@@ -3385,6 +3489,11 @@ msgstr "오늘은 글로 답하는 문제 건너뛰기"
 msgctxt "JfMPi0"
 msgid "I already know this"
 msgstr "이미 알고 있어요"
+
+#: src/lesson/steps/challenge/challenge-parts.tsx
+msgctxt "hYkLAU"
+msgid "You:"
+msgstr "나:"
 
 #: src/lesson/steps/example-line.tsx
 msgctxt "ziwOEf"

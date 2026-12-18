@@ -1,4 +1,5 @@
 import { type WrittenChallengeCase } from "@zoonk/ai/tasks/challenge/challenge-schema";
+import { seededShuffle } from "@zoonk/utils/seeded-random";
 import { checkDrawnVisual } from "../quality/_utils/drawn-visuals";
 import { findUnboundSourceCredit } from "../quality/_utils/source-credit";
 import { type DataTables } from "../quality/_utils/table-cells";
@@ -8,14 +9,77 @@ import {
   pointsAtFigure,
 } from "../quality/_utils/visual-references";
 import { normalizeMapVisual } from "../quality/map-visuals";
-import { validateChapterCase } from "../simulations/chapter-case-validate";
-import { caseContentSchema } from "../steps/contract/chapter-case-content";
-import { type ChallengeVisual, describeContentIssues } from "../steps/contract/step-contract";
-import { toChallengeGraph, toChapterCase } from "./challenge-case";
+import { type ChallengeContent } from "../steps/contract/challenge-content";
+import {
+  type ChallengeVisual,
+  describeContentIssues,
+  safeParseStepContent,
+} from "../steps/contract/step-contract";
 import { getChallengeEditableTexts } from "./challenge-edits";
-import { type ChallengeLessonSpec } from "./challenge-lesson-spec";
+import { listChallengePaths } from "./challenge-graph";
+import { type ChallengeVariant } from "./challenge-lesson-spec";
 
 type WrittenPanel = WrittenChallengeCase["panels"][number];
+type WrittenNode = WrittenChallengeCase["nodes"][number];
+
+function optional<TValue>(value: TValue | null): TValue | undefined {
+  return value ?? undefined;
+}
+
+function toPanel(panel: WrittenPanel) {
+  return {
+    metrics: panel.metrics.map((metric) => ({
+      label: metric.label,
+      note: optional(metric.note),
+      value: metric.value,
+    })),
+    note: optional(panel.note),
+    title: optional(panel.title),
+  };
+}
+
+function toChoice(choice: WrittenNode["choices"][number]) {
+  return {
+    id: choice.id,
+    next: choice.next,
+    note: { example: optional(choice.note.example), text: choice.note.text },
+    quality: choice.quality,
+    replies: choice.replies,
+    text: choice.text,
+    timeJump: choice.timeJump
+      ? {
+          label: choice.timeJump.label,
+          panel: choice.timeJump.panel ? toPanel(choice.timeJump.panel) : undefined,
+        }
+      : undefined,
+  };
+}
+
+function toChoices({ node, title }: { node: WrittenNode; title: string }) {
+  return seededShuffle(
+    node.choices.map((choice) => toChoice(choice)),
+    `${title}:${node.id}`,
+  );
+}
+
+function toChallengeContent(written: WrittenChallengeCase) {
+  return {
+    endings: written.endings,
+    mission: written.mission,
+    nodes: written.nodes.map((node) => ({
+      choices: toChoices({ node, title: written.title }),
+      id: node.id,
+      messages: node.messages,
+      prompt: node.prompt,
+      visual: optional(node.visual),
+    })),
+    panels: written.panels.map((panel) => toPanel(panel)),
+    setting: written.setting,
+    startNodeId: written.startNodeId,
+    team: written.team,
+    title: written.title,
+  };
+}
 
 function listPanels(written: WrittenChallengeCase): WrittenPanel[] {
   const later = written.nodes.flatMap((node) =>
@@ -126,6 +190,93 @@ function getWrittenVisualProblems({
   ];
 }
 
+const WHAT_IF_PREDICTIONS = 2;
+
+/**
+ * A "What if" asks for predictions: the time jump's panel is the answer, so every guess reveals
+ * the same panel, with nothing said under it. One message sets each up, so the question and every
+ * guess fit one phone screen.
+ */
+function getPredictionProblems(written: WrittenChallengeCase): string[] {
+  return written.nodes.flatMap(({ choices, id, messages }) => {
+    const reveals = new Set(choices.map(({ timeJump }) => JSON.stringify(timeJump)));
+    const isSameReveal = reveals.size === 1 && choices.every(({ timeJump }) => timeJump);
+
+    return [
+      ...(isSameReveal
+        ? []
+        : [
+            `Prediction "${id}": give every choice the same time jump with the same panel, so what's revealed never depends on the guess`,
+          ]),
+      ...(choices.some(({ replies }) => replies.length > 0)
+        ? [`Prediction "${id}": the revealed panel is the answer, so its choices have no replies`]
+        : []),
+      ...(messages.length > 1
+        ? [`Prediction "${id}": one message before the guess, with the change and its inputs`]
+        : []),
+    ];
+  });
+}
+
+function normalizeShownText(text: string): string {
+  return text.toLowerCase().replaceAll(/\s+/gu, " ").trim();
+}
+
+/** "2" isn't said by "12" or "1.2": a figure matches only whole. */
+function saysFigure(line: string, figure: string): boolean {
+  return new RegExp(`(?<!\\p{N}[.,]?)${RegExp.escape(figure)}(?![.,]?\\p{N})`, "u").test(line);
+}
+
+function getPanelsAbove({ id, written }: { id: string; written: WrittenChallengeCase }) {
+  if (id === written.startNodeId) {
+    return written.panels;
+  }
+
+  return written.nodes.flatMap(({ choices }) =>
+    choices.flatMap(({ next, timeJump }) =>
+      next === id && timeJump?.panel ? [timeJump.panel] : [],
+    ),
+  );
+}
+
+/**
+ * A prediction is worth guessing only while its answer is off screen: not a value on the panel
+ * above it (the opening one, or the one the last wait revealed) and, for a number, not in its
+ * messages.
+ */
+function getShownAnswerProblems(written: WrittenChallengeCase): string[] {
+  return written.nodes.flatMap(({ choices, id, messages }) => {
+    const values = new Set(
+      getPanelsAbove({ id, written }).flatMap(({ metrics }) =>
+        metrics.map(({ value }) => normalizeShownText(value)),
+      ),
+    );
+
+    const said = messages.map(({ text }) => normalizeShownText(text));
+
+    return choices
+      .filter(({ quality, text }) => {
+        const answer = normalizeShownText(text);
+
+        return (
+          quality === "strong" &&
+          (values.has(answer) ||
+            (/\d/u.test(answer) && said.some((line) => saysFigure(line, answer))))
+        );
+      })
+      .map(
+        ({ text }) =>
+          `Prediction "${id}": its answer "${text}" is on screen before the pick, on the panel above it or in its messages: ask what happens in a changed or later situation, and show the answer only in this prediction's own reveal`,
+      );
+  });
+}
+
+function getPredictionCountProblems(content: ChallengeContent): string[] {
+  return listChallengePaths(content).every(({ steps }) => steps.length === WHAT_IF_PREDICTIONS)
+    ? []
+    : [`A "What if" asks exactly ${WHAT_IF_PREDICTIONS} predictions on every path`];
+}
+
 function normalizeChallengeMaps({
   language,
   written,
@@ -143,25 +294,6 @@ function normalizeChallengeMaps({
   };
 }
 
-/** What the conversion can't keep: a missing start, and moves on meters the case doesn't have. */
-function getGraphProblems(written: WrittenChallengeCase): string[] {
-  const meters = new Set(written.meters.map((meter) => meter.id));
-
-  return [
-    ...(written.nodes.some((node) => node.id === written.startNodeId)
-      ? []
-      : ["The case must start with a decision"]),
-    ...written.nodes.flatMap((node) =>
-      node.choices.flatMap((choice) =>
-        choice.effects
-          .filter((effect) => !meters.has(effect.meter))
-          .map((effect) => `Choice "${choice.id}" moves unknown meter "${effect.meter}"`),
-      ),
-    ),
-  ];
-}
-
-/** The written graph as a `simulation` step's case, or the problems that keep it from publishing. */
 export function checkWrittenChallenge({
   language,
   tables,
@@ -170,28 +302,28 @@ export function checkWrittenChallenge({
 }: {
   language: string;
   tables: DataTables;
-  variant: ChallengeLessonSpec["variant"];
+  variant: ChallengeVariant;
   written: WrittenChallengeCase;
 }) {
   const normalized = normalizeChallengeMaps({ language, written });
 
-  const parsed = caseContentSchema.safeParse({
-    case: toChapterCase(toChallengeGraph({ variant, written: normalized })),
-    screen: { kind: "case" },
-  });
+  const parsed = safeParseStepContent("challenge", toChallengeContent(normalized));
+
+  const isWhatIf = variant === "whatIf";
 
   const problems = [
-    ...getGraphProblems(normalized),
     ...getMultilineMetricProblems(normalized),
     ...getWrittenVisualProblems({ language, tables, written: normalized }),
+    ...(isWhatIf
+      ? [...getPredictionProblems(normalized), ...getShownAnswerProblems(normalized)]
+      : []),
   ];
 
   if (!parsed.success) {
     return { content: null, problems: [...describeContentIssues(parsed.error), ...problems] };
   }
 
-  const paths = validateChapterCase(parsed.data.case).map((issue) => issue.message);
-  const all = [...paths, ...problems];
+  const allProblems = [...problems, ...(isWhatIf ? getPredictionCountProblems(parsed.data) : [])];
 
-  return { content: all.length === 0 ? parsed.data : null, problems: all };
+  return { content: allProblems.length === 0 ? parsed.data : null, problems: allProblems };
 }

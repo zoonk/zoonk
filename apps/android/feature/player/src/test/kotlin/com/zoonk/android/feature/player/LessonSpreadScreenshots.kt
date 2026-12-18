@@ -70,10 +70,11 @@ class LessonSpreadScreenshots {
         open: Boolean = true,
         layoutDirection: LayoutDirection? = null,
         withTutor: Boolean = false,
+        before: List<LessonStep> = emptyList(),
         then: () -> Unit = {},
     ) {
         harness.play(
-            listOf(step, summaryStep("end")),
+            before + listOf(step, summaryStep("end")),
             pictures = loadingPictures(),
             layoutDirection = layoutDirection,
             withTutor = withTutor,
@@ -147,7 +148,7 @@ class LessonSpreadScreenshots {
 
     @Test
     @Config(qualifiers = BOOK)
-    fun bookCase() = capture("book-case", caseStep("case")) { tap(appString(R.string.player_action_start)) }
+    fun bookChallenge() = capture("book-challenge", challengeStep("challenge")) { tap(appString(R.string.player_action_start)) }
 
     @Test
     @Config(qualifiers = BOOK)
@@ -283,6 +284,29 @@ class LessonSpreadScreenshots {
     fun tabletPortraitCheck() = capture("tablet-portrait-check", checkStep("quiz"), open = false)
 
     @Test
+    @Config(qualifiers = LARGE_TABLET_PORTRAIT)
+    fun largeTabletPortraitCheck() =
+        capture("large-tablet-portrait-check", recappedCheck(), open = false, before = listOf(cloudExplanation())) {
+            tap(appString(R.string.player_action_continue))
+        }
+
+    @Test
+    @Config(qualifiers = LARGE_TABLET_PORTRAIT)
+    fun largeTabletPortraitCheckFeedback() =
+        capture("large-tablet-portrait-check-feedback", recappedCheck(), open = false, before = listOf(cloudExplanation())) {
+            tap(appString(R.string.player_action_continue))
+            tap(WRONG_OPTION)
+            tap(appString(R.string.player_action_check))
+        }
+
+    @Test
+    @Config(qualifiers = TABLET)
+    fun tabletRecappedCheck() =
+        capture("tablet-recapped-check", recappedCheck(), open = false, before = listOf(cloudExplanation())) {
+            tap(appString(R.string.player_action_continue))
+        }
+
+    @Test
     @Config(qualifiers = DESKTOP)
     fun desktopCheck() = capture("desktop-check", checkStep("quiz"), open = false)
 
@@ -323,6 +347,9 @@ class LessonSpreadScreenshots {
     private fun picturedExplanation() =
         explanationStep("idea").copy(image = StepImage("cloud", "https://blob.zoonk.test/cloud.png", "A cloud over a hill", 1024, 1280))
 
+    /** A check after [cloudExplanation], which it shows as "From the lesson". */
+    private fun recappedCheck() = checkStep("quiz").copy(position = 1)
+
     private fun cloudExplanation() =
         LessonStep(
             id = "cloud",
@@ -348,6 +375,9 @@ class LessonSpreadScreenshots {
         /** A Pixel Tablet, which has no fold. */
         const val TABLET = "w1280dp-h800dp-land-xhdpi"
         const val TABLET_PORTRAIT = "w800dp-h1280dp-port-xhdpi"
+
+        /** A tablet in portrait wide enough to be expanded, as a 13-inch one is. */
+        const val LARGE_TABLET_PORTRAIT = "w1032dp-h1376dp-port-xhdpi"
 
         /** A desktop window, wider than two of the lesson's columns. */
         const val DESKTOP = "w1920dp-h1080dp-land-mdpi"

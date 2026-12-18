@@ -1,20 +1,25 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { levelTestOutLevelSchema } from "../language/level-test/level-test-contract";
 import { answerDurationSchema, answerTimeZoneSchema } from "../learner/contract";
 import { activityAnswerSchema } from "../library/activities/activity-answer-schema";
 import { activityExpectedSchema } from "../library/activities/activity-expected-answer";
 import { situationTwistAnswerSchema } from "../library/simulations/situation-replay";
 import { MAX_STEP_ID_LENGTH } from "../library/steps/contract/content-schemas";
+import { onboardingMissionsSchema } from "../onboarding-missions/onboarding-missions-contract";
 import { selectedAnswerSchema } from "../player/contracts/_utils/selected-answer-schema";
 import { finishedChapterSchema, studyBlockCompletionSchema } from "../sessions/completion-contract";
 import { completionStorySchema } from "../sessions/completion-story-contract";
 import { progressCelebrationShape } from "../sessions/progress-celebration";
 import { disputedAnswerSchema } from "../spoken-takes/spoken-grade-contract";
+import { onboardingGuideSchema } from "../view-models/onboarding/onboarding-guide-contract";
 import { lessonRunIdSchema } from "./_utils/lesson-run-id";
 import { lessonPlaceSchema } from "./lesson-place-contract";
+import { lessonPlacementOfferSchema } from "./placement-offer-contract";
 
 export const MAX_TYPED_ANSWER_LENGTH = 1000;
+
+/** Leave room for malformed paths to reach semantic validation (422) instead of transport rejection (400). */
+const MAX_CHALLENGE_PICKS = 10;
 
 const typedTextSchema = z.string().trim().min(1).max(MAX_TYPED_ANSWER_LENGTH);
 
@@ -25,11 +30,19 @@ export const lessonStepAnswerSchema = z
     z.object({ kind: z.literal("typedAnswer"), text: typedTextSchema }),
     z.object({ kind: z.literal("spokenAnswer"), text: typedTextSchema }),
     z.object({ answer: activityAnswerSchema, kind: z.literal("activity") }),
+    z.object({
+      choiceIds: z
+        .array(z.string().min(1).max(MAX_STEP_ID_LENGTH))
+        .min(1)
+        .max(MAX_CHALLENGE_PICKS)
+        .meta({ description: "The choice picked at each decision of a challenge, in order" }),
+      kind: z.literal("challenge"),
+    }),
     situationTwistAnswerSchema
       .extend({ kind: z.literal("simulation") })
       .meta({
         description:
-          "A situation's twist: the option picked (predict) or the moves made (plan); a chapter case: the moves made, one per decision. Only these screens record an answer",
+          "A situation's twist: the option picked (predict) or the moves made (plan). Only a twist screen records an answer",
       }),
     ...selectedAnswerSchema.options,
   ])
@@ -51,7 +64,7 @@ export const lessonStepCheckInputSchema = z
       .optional()
       .meta({
         description:
-          "Ignored. Apps from before a lesson's order sent it when the learner read the explanation first; reading it first no longer changes how an answer counts",
+          "The learner opened a hint before answering. Reading the explanation first never sets it",
       }),
   })
   .strict()
@@ -61,6 +74,12 @@ export type LessonStepCheckInput = z.infer<typeof lessonStepCheckInputSchema>;
 
 export const libraryLessonStartInputSchema = z
   .object({
+    goalId: uuidSchema()
+      .optional()
+      .meta({
+        description:
+          "The learner's goal this lesson is opened from, such as one whose own first lesson is still being written: its study counts for that goal instead of the active one. Ignored for another learner's goal, and a `studySessionId`'s goal comes first",
+      }),
     runId: lessonRunIdSchema
       .optional()
       .describe("Refresh this open run, including after a long pause"),
@@ -216,7 +235,7 @@ export const libraryLessonRunSchema = z
     optionalStepIds: z
       .array(uuidSchema())
       .optional()
-      .describe("Questions with late numbered pictures"),
+      .describe("Screens to skip: late numbered pictures and answers no model checked"),
     place: lessonPlaceSchema.optional(),
     replay: z
       .boolean()
@@ -235,15 +254,6 @@ export const libraryLessonRunSchema = z
 
 export type LibraryLessonRun = z.infer<typeof libraryLessonRunSchema>;
 
-export const lessonPlacementOfferSchema = z.discriminatedUnion("kind", [
-  z.object({ goalId: uuidSchema(), kind: z.literal("quick") }),
-  z.object({
-    goalId: uuidSchema(),
-    kind: z.literal("levelTestOut"),
-    level: levelTestOutLevelSchema,
-  }),
-]);
-
 export const libraryLessonCompletionSchema = z
   .object({
     // Session lessons celebrate in studyBlock's moment, so completion itself reaches nothing.
@@ -258,17 +268,30 @@ export const libraryLessonCompletionSchema = z
       .meta({
         description: "False for a replay: it completes, but doesn't count as a new lesson learned",
       }),
+    onboardingMissions: onboardingMissionsSchema
+      .nullable()
+      .meta({
+        description:
+          "The onboarding missions after this lesson; `finished` names those it finished",
+      }),
     placementOffer: lessonPlacementOfferSchema.optional(),
-    planReveal: z
-      .object({
+    planReveal: onboardingGuideSchema
+      .pick({ planQuestions: true, testMinutes: true })
+      .extend({
         goalId: uuidSchema(),
         goalTitle: z.string().meta({ description: "The goal's name, as the learner sees it" }),
         planReady: z.boolean().meta({ description: "False while the plan is still being built" }),
+        questionsLater: z
+          .boolean()
+          .meta({
+            description:
+              "Lesson 1 came before the plan's questions; none answered since. The counts say what's left, and are 0 and null when false",
+          }),
       })
       .nullable()
       .meta({
         description:
-          "Set when this was the goal's first lesson, started before the learner saw their plan: the lesson end's one action is \"See plan\", which goes on with the goal's onboarding (`GET /goals/{goalId}/onboarding`), the plan's wait while it's built, then daily time when it's unanswered, then the reveal. Null otherwise",
+          "Set when this was the goal's first lesson, started before the learner saw their plan, whose onboarding (`GET /goals/{goalId}/onboarding`) goes on with the plan's wait while it's built, then the reveal. When several goals start with this lesson, it's the goal the run counted for. Null otherwise",
       }),
     seconds: z.int().min(0),
     story: completionStorySchema.optional(),

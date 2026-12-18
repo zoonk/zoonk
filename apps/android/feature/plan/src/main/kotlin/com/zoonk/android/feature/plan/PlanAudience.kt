@@ -5,16 +5,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
@@ -25,10 +21,8 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.ChoiceRow
 import com.zoonk.android.ui.components.ChoiceRows
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.GoalAudience
 
 private const val GENERAL = "general"
@@ -49,44 +43,38 @@ private val GoalAudience.shown: String
 
 /**
  * Under the pick, what it promises; while its lessons are written, or after writing them stopped, how that's going
- * instead, with Today's and Plan's mark for it, since the promise isn't true yet. A failed pick's Try again is a line
- * of its own in the pick's row, so it reads as the pick's.
+ * instead, with Today's and Plan's mark for it, since the promise isn't true yet. A stopped pick's way on (Try again, or
+ * an account for a guest) is a line of its own in the pick's row, so it reads as the pick's.
  */
 @Composable
 private fun AudienceLines(
     choice: AudienceChoice,
     audience: GoalAudience,
+    goalRebuild: PlanRebuild?,
     edits: PlanEdits,
 ) {
-    val rebuild = audience.rebuild.takeIf { choice.audience == audience.shown && audience.switching != null }
+    val rebuild = goalRebuild?.takeIf { choice.audience == audience.shown && audience.switching != null }
 
-    when (rebuild) {
-        GoalAudience.Rebuild.PREPARING -> {
-            MarkedLine(stringResource(R.string.country_rebuild_title)) {
+    when {
+        rebuild == null -> {
+            Text(stringResource(choice.detail))
+        }
+
+        !rebuild.stopped -> {
+            MarkedLine(stringResource(rebuild.title)) {
                 CircularProgressIndicator(Modifier.size(12.dp).semantics { hideFromAccessibility() }, strokeWidth = 1.5.dp)
             }
         }
 
-        GoalAudience.Rebuild.FAILED -> {
-            MarkedLine(stringResource(R.string.country_rebuild_failed_title)) {
-                Icon(painterResource(R.drawable.ic_warning), contentDescription = null, tint = MaterialTheme.zoonk.warning)
-            }
-            OutlinedButton(
-                onClick = edits.retryAudienceRebuild,
-                busy = edits.isPending(PlanPart.AudienceRebuild),
-                enabled = !edits.isPending(PlanPart.AudienceRebuild),
-                size = ButtonSize.Small,
-                leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
-                modifier = Modifier.padding(top = 8.dp),
-            ) {
-                Text(stringResource(R.string.plan_try_again))
-            }
-
-            if (edits.hasFailed(PlanPart.AudienceRebuild)) SaveFailedText()
-        }
-
         else -> {
-            Text(stringResource(choice.detail))
+            MarkedLine(stringResource(rebuild.title)) { StoppedRebuildMark(rebuild) }
+            StoppedRebuildAction(
+                rebuild,
+                retrying = edits.isPending(PlanPart.AudienceRebuild),
+                onRetry = edits.retryAudienceRebuild,
+                onCreateAccount = edits.createAccount,
+            )
+            if (edits.hasFailed(PlanPart.AudienceRebuild)) SaveFailedText()
         }
     }
 }
@@ -106,6 +94,7 @@ private fun MarkedLine(
 @Composable
 internal fun PlanAudienceChoice(
     audience: GoalAudience,
+    rebuild: PlanRebuild?,
     edits: PlanEdits,
     drafts: EditorDrafts,
     modifier: Modifier = Modifier,
@@ -121,7 +110,7 @@ internal fun PlanAudienceChoice(
                 selected = choice.audience == audience.shown,
                 onSelect = { if (choice.audience != audience.shown) drafts.audienceAsked = AudienceAsked(choice.audience) },
                 enabled = !pending,
-                supporting = { AudienceLines(choice, audience, edits) },
+                supporting = { AudienceLines(choice, audience, rebuild, edits) },
             )
         }
     }

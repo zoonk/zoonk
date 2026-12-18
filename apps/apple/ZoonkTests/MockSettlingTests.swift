@@ -89,12 +89,12 @@ final class MockSettlingTests: XCTestCase {
       handIn: SettlingTransport.view(.finished, settling: false))
     let run = try await open(transport)
 
-    XCTAssertEqual(run.view?.earned, [])
+    XCTAssertEqual(run.view?.earned(finishing: nil), [])
 
     await run.finish()
 
     XCTAssertEqual(
-      run.view?.earned.map(\.screen), ["week", "level"],
+      run.view?.earned(finishing: nil).map(\.screen), ["week", "level"],
       "The week's rings, then the level reached")
   }
 

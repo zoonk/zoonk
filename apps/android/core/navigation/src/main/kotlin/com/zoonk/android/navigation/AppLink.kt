@@ -309,7 +309,7 @@ object AppLink {
                     }
 
                     "start" -> {
-                        AppRoute.GoalSetup(goalId = second)
+                        AppRoute.GoalSetup(goalId = second, tailor = query["tailor"] == "true")
                     }
 
                     "worlds" -> {
@@ -327,6 +327,7 @@ object AppLink {
                                 firstAnswer = query["answer"],
                                 blockId = blockId,
                                 replay = query["replay"],
+                                tried = query["from"]?.let(::triedFrom),
                             )
                         }
                     }
@@ -395,12 +396,33 @@ object AppLink {
 
             3 -> {
                 when {
-                    first == "settings" && second == "about-you" -> AppRoute.ProfileQuestionEdit(third)
-                    first == "essay" && second == "answers" -> AppRoute.WritingAnswer(attemptId = third)
-                    first == "content" && second == "chapters" -> AppRoute.Chapter(chapterId = third)
-                    first == "content" && second == "units" -> AppRoute.LanguageUnit(chapterId = third)
-                    first == "start" && second == "course" -> courseStart(third, query)
-                    else -> null
+                    first == "settings" && second == "about-you" -> {
+                        AppRoute.ProfileQuestionEdit(
+                            third,
+                            fromToday =
+                                query["from"] == "/today",
+                        )
+                    }
+
+                    first == "essay" && second == "answers" -> {
+                        AppRoute.WritingAnswer(attemptId = third)
+                    }
+
+                    first == "content" && second == "chapters" -> {
+                        AppRoute.Chapter(chapterId = third)
+                    }
+
+                    first == "content" && second == "units" -> {
+                        AppRoute.LanguageUnit(chapterId = third)
+                    }
+
+                    first == "start" && second == "course" -> {
+                        courseStart(third, query)
+                    }
+
+                    else -> {
+                        null
+                    }
                 }
             }
 
@@ -431,6 +453,16 @@ object AppLink {
             "about-you" -> AppRoute.AboutYou
             else -> null
         }
+
+    /** Main's `from` on a lesson to try: the home page or Start, or the wait of a goal at `/start/{goalId}`. */
+    private fun triedFrom(origin: String): AppRoute.Lesson.Tried? {
+        val parts = origin.split('/').filter(String::isNotEmpty)
+        return when {
+            parts.isEmpty() || parts == listOf("start") -> AppRoute.Lesson.Tried()
+            parts.size == 2 && parts[0] == "start" -> AppRoute.Lesson.Tried(goalId = parts[1])
+            else -> null
+        }
+    }
 
     private fun courseStart(
         courseId: String,

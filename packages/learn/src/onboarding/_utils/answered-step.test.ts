@@ -6,6 +6,7 @@ import {
   EMPTY_QUEUE,
   type FlowState,
   answerStep,
+  askRequired,
   failAnswer,
   findAnswerToSend,
   findGivenAnswer,
@@ -20,7 +21,11 @@ import {
 } from "./answered-step";
 
 function viewWith(steps: PathOnboardingStep[], goalId = "goal"): PathOnboardingView {
-  return { goal: { id: goalId, language: "en" }, steps } as unknown as PathOnboardingView;
+  return {
+    goal: { id: goalId, language: "en" },
+    required: [],
+    steps,
+  } as unknown as PathOnboardingView;
 }
 
 function start(steps: PathOnboardingStep[]): FlowState {
@@ -103,6 +108,18 @@ describe("answering moves on before the answer is saved", () => {
 });
 
 describe("answers that change the questions ahead", () => {
+  it("takes the learner waiting for lesson 1 to a required question found meanwhile, Back only", () => {
+    const waiting = start(["plan"]);
+    const asked = askRequired({ required: ["examChoice"], state: waiting });
+
+    expect(asked).toMatchObject({ current: "examChoice", view: { required: ["examChoice"] } });
+    expect(asked.view.steps).toStrictEqual(["examChoice", "plan"]);
+
+    const onQuestion = start(["level", "plan"]);
+
+    expect(askRequired({ required: ["examChoice"], state: onQuestion }).current).toBe("level");
+  });
+
   it("asks the role a work purpose adds, at the first move after its reply lists it", () => {
     const work = { purpose: "work", question: "purpose" } as const;
     const onLevel = answer(start(["purpose", "level", "targetDate", "plan"]), work);

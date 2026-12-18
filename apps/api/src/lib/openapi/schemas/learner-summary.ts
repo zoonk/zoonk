@@ -1,5 +1,9 @@
 import { goalAudienceSchema } from "@zoonk/core/goals/audience-contract";
-import { countryCodeSchema, goalCountryFieldsSchema } from "@zoonk/core/goals/country-contract";
+import {
+  countryCodeSchema,
+  goalCountryFieldsSchema,
+  goalRebuildSchema,
+} from "@zoonk/core/goals/country-contract";
 import { regionChoiceSchema } from "@zoonk/core/goals/goal-contract";
 import { readerScriptFields } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { stopSchema } from "@zoonk/core/stops/goal-next-contract";
@@ -49,7 +53,7 @@ const learnerSummaryGoalSchema = z
       .boolean()
       .meta({
         description:
-          "Questions are left before the goal's plan is set, so continuing it opens its setup instead of Today",
+          "The goal's plan hasn't been shown yet, so continuing it opens its setup instead of Today",
       }),
     kind: z.enum(GoalKind),
     language: z
@@ -65,6 +69,7 @@ const learnerSummaryGoalSchema = z
         description:
           "A language goal's flag, as flag-icons names it: its `targetRegion`'s when set, else its language's, as a language course's (a country's two-letter code, or a region's: `es-ct`, `gb-wls`, `arab`); null for other goals",
       }),
+    rebuild: goalRebuildSchema,
     regionChoices: z
       .array(regionChoiceSchema)
       .meta({

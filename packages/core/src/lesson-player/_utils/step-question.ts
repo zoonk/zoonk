@@ -1,4 +1,3 @@
-import { isCaseContent } from "../../library/steps/contract/simulation-content";
 import { type SerializedStep } from "../../player/contracts/prepare-lesson-data";
 import { type PlayableLibraryStep } from "../playable-lesson";
 
@@ -62,16 +61,13 @@ export function getStepQuestion(step: PlayableLibraryStep): string | null {
         ? step.content.prompt
         : step.content.check.question;
     case "simulation": {
-      if (isCaseContent(step.content)) {
-        return null;
-      }
-
       const { screen, situation } = step.content;
 
       return screen.kind === "twist"
         ? (situation.twists.find((twist) => twist.id === screen.twist)?.prompt ?? null)
         : null;
     }
+    case "challenge":
     case "explanation":
     case "hook":
     case "summary":

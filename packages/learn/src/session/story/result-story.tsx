@@ -4,10 +4,11 @@ import { Button } from "@zoonk/ui/components/button";
 import { CelebrationScope, useCelebration } from "@zoonk/ui/hooks/use-celebration";
 import { playSound } from "@zoonk/ui/lib/sounds";
 import { useExtracted } from "next-intl";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { StepDots } from "../../_components/step-dots";
-import { useStepsShown } from "../../_components/steps";
+import { useStepsShown } from "../../_components/steps-context";
 import { TaskHeaderTitle } from "../../_components/task-header";
+import { type KeptStepsPlace, type StepsPlace } from "../../_components/use-steps-place";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../../learn-context";
 import { TaskMainButton } from "../../shell/task-frame";
@@ -31,14 +32,14 @@ function DoneSound() {
   return null;
 }
 
-function EarnedContinue({ next, skip }: { next: (shown: number) => void; skip?: boolean }) {
+function EarnedContinue({ next, quiet }: { next: (shown: number) => void; quiet?: string }) {
   const t = useExtracted();
   const shown = useStepsShown();
 
-  if (skip) {
+  if (quiet) {
     return (
       <Button size="xl" variant="outline" onClick={() => next(shown)}>
-        {t("Skip")}
+        {quiet}
       </Button>
     );
   }
@@ -51,10 +52,13 @@ export type ResultPage = {
   /** Goes on into what was earned, as `next`'s press does; null when nothing follows. */
   advance: ((shown: number) => void) | null;
   after: number;
+  /** Where the result's steps were left, so coming back from what it earned retraces the way in. */
+  kept: KeptStepsPlace;
   startAtEnd: boolean;
   /** Continue into what was earned, in place of the result's own way on; null when nothing follows. */
   next: ReactNode;
-  skip?: ReactNode;
+  /** `next` drawn quiet and named `label`, as `Steps` asks for its quiet way on. */
+  renderQuiet?: (label: string) => ReactNode;
 };
 
 /**
@@ -80,7 +84,6 @@ export function ResultStory({
   children,
   earned,
   exitHref,
-  goalId = null,
   headless = false,
   moment,
   openingSound = true,
@@ -91,7 +94,6 @@ export function ResultStory({
   children: (page: ResultPage) => ReactNode;
   earned: readonly StoryBeat[];
   exitHref: string;
-  goalId?: string | null;
   /** Under a header the host keeps, the earned screens draw none of their own. */
   headless?: boolean;
   moment?: StudyMomentView;
@@ -101,6 +103,7 @@ export function ResultStory({
   wayOnSecondary?: ReactNode;
 }) {
   const { track } = useLearnAnalytics();
+  const [keptPlace, setKeptPlace] = useState<StepsPlace | null>(null);
 
   const renderOpening = ({ after, next, returned }: StoryOpening) => (
     <CelebrationScope play={!returned}>
@@ -108,8 +111,9 @@ export function ResultStory({
       {children({
         advance: next ?? null,
         after,
+        kept: { keep: setKeptPlace, place: keptPlace },
         next: next ? <EarnedContinue next={next} /> : null,
-        skip: next ? <EarnedContinue next={next} skip /> : null,
+        renderQuiet: next ? (label) => <EarnedContinue next={next} quiet={label} /> : undefined,
         startAtEnd: returned,
       })}
     </CelebrationScope>
@@ -133,7 +137,7 @@ export function ResultStory({
     <Story
       beats={earned}
       exitHref={exitHref}
-      facts={{ buddy: buddy ?? null, goalId, testedOut: false }}
+      facts={{ buddy: buddy ?? null, testedOut: false }}
       headless={headless}
       lastActions={wayOn}
       lastSecondAction={wayOnSecondary}

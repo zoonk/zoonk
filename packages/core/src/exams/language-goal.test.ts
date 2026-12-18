@@ -201,7 +201,7 @@ describe("onboarding's reason answer", () => {
         goalId: goal.id,
         input: { question: "reason", reason: "certificate", words: "PLIDA" },
       }),
-    ).resolves.toStrictEqual({ movedTo: null, status: "saved" });
+    ).resolves.toStrictEqual({ movedTo: null, onboardingMissions: null, status: "saved" });
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       details: { reason: "PLIDA", targetScore: "B1" },
@@ -219,7 +219,7 @@ describe("onboarding's reason answer", () => {
         goalId: goal.id,
         input: { question: "reason", reason: "other", words: "meu chefe falou do IELTS" },
       }),
-    ).resolves.toStrictEqual({ movedTo: null, status: "saved" });
+    ).resolves.toStrictEqual({ movedTo: null, onboardingMissions: null, status: "saved" });
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       details: { reason: "meu chefe falou do IELTS", targetScore: "B1" },

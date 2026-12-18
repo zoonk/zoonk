@@ -3,20 +3,25 @@
 import { type LearnerApiResponse, postAsLearner } from "@/lib/api/learner-api";
 import { readRefusedLimit } from "@/lib/api/refused-limit";
 import { isBotGuest } from "@/lib/bot/is-bot-guest";
+import { sentOnboardingMissionsSchema } from "@/lib/onboarding-missions/sent-onboarding-missions";
 import { logRefusedInput } from "@/lib/refused-input";
 import { mindMapRequestInputSchema } from "@zoonk/core/mind-maps/own-map-contract";
+import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type MindMapLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
 export type MakeMindMapOutcome =
-  | { id: string; status: "made" }
+  | { id: string; onboardingMissions: OnboardingMissionsView | null; status: "made" }
   | { limit: MindMapLimit; status: "limitReached" }
   | { sourceIds: string[]; status: "materialUnavailable" }
   | { status: "failed" | "signUpRequired" };
 
-const madeSchema = z.object({ mindMap: z.object({ id: z.string() }) });
+const madeSchema = z.object({
+  mindMap: z.object({ id: z.string() }),
+  onboardingMissions: sentOnboardingMissionsSchema,
+});
 
 const unavailableSchema = z.object({
   error: z.object({
@@ -36,7 +41,7 @@ function readOutcome(response: LearnerApiResponse): MakeMindMapOutcome {
   const made = response.ok ? madeSchema.safeParse(response.json).data : null;
 
   if (made) {
-    return { id: made.mindMap.id, status: "made" };
+    return { id: made.mindMap.id, onboardingMissions: made.onboardingMissions, status: "made" };
   }
 
   const unavailable = unavailableSchema.safeParse(response.json).data;

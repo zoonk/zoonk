@@ -3,7 +3,7 @@
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
-import { LanguagesIcon, SkipForwardIcon } from "lucide-react";
+import { LanguagesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import {
@@ -54,7 +54,13 @@ export function AlphabetRow({
           <ListRowContent>
             <ListRowTitle>{alphabet.title}</ListRowTitle>
             <ListRowDescription>
-              {alphabet.pending ? t("Your first lesson") : t("Practice anytime")}
+              {alphabet.pending
+                ? t({
+                    description:
+                      "Under an alphabet's or script's name, such as Hangul: opens its lessons.",
+                    message: "Learn to read it",
+                  })
+                : t("Practice anytime")}
             </ListRowDescription>
           </ListRowContent>
         </ListRowLink>
@@ -62,13 +68,8 @@ export function AlphabetRow({
 
       {alphabet.pending && (
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            busy={isPending}
-            icon={<SkipForwardIcon aria-hidden="true" />}
-            size="sm"
-            onClick={skip}
-            variant="outline"
-          >
+          {/* Quiet, so the lesson leads and skipping it stays the learner's other choice. */}
+          <Button busy={isPending} edge="start" size="sm" onClick={skip} variant="ghost">
             {t("I can already read it")}
           </Button>
           {failed && <ChangeSaveError />}

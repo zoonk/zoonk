@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -56,11 +55,13 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.NOTICE_PADDING
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.TimeOfDayDialog
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.api.models.StudyReminder
@@ -173,7 +174,7 @@ fun RemindersScreen(
                 Column(
                     modifier =
                         Modifier.settingsColumn(),
-                    verticalArrangement = Arrangement.spacedBy(28.dp),
+                    verticalArrangement = Arrangement.spacedBy(PAGE_GAP),
                 ) {
                     PageTitleRow(stringResource(R.string.reminders_title), Modifier.padding(horizontal = LIST_ITEM_INSET))
                     ReminderSettings(value, app.reminders.isThisPhone(value), viewModel, navigator)

@@ -23,51 +23,17 @@ fun revealGuess(
     )
 }
 
-/**
- * Core's grading for the screens the device can grade at once, so feedback is instant and agrees
- * with the server's, which records it in the background. Null for answers only the server grades:
- * typed and spoken answers, activities (their checked state needs the server's expected answer) and
- * language exercises.
- */
 fun gradeOnDevice(
     step: LessonStep,
     answer: LessonAnswer,
-): StepResult? =
-    when (val content = step.content) {
-        is StepContent.Check -> {
-            val optionId = (answer as? LessonAnswer.Check)?.optionId
-            content.content.options.find { it.id == optionId }?.let { picked ->
-                StepResult(
-                    isCorrect = picked.isCorrect,
-                    answerText = picked.text,
-                    correctAnswer =
-                        if (picked.isCorrect) {
-                            null
-                        } else {
-                            content.content.options
-                                .find { it.isCorrect }
-                                ?.text
-                        },
-                    feedback = picked.reason,
-                )
-            }
-        }
-
-        is StepContent.Case -> {
-            val picks = answer as? LessonAnswer.Simulation
-            val ended = picks?.let { content.progress(it, it.choices.size + 1) } as? CaseProgress.Ended
-            ended?.let {
-                val score = it.score
-                StepResult(
-                    isCorrect = score >= 0.5,
-                    score = score,
-                    answerText = it.steps.joinToString(" → ") { step -> step.move.label },
-                    feedback = it.outcome,
-                )
-            }
-        }
-
-        else -> {
-            null
-        }
-    }
+): StepResult? {
+    val check = (step.content as? StepContent.Check)?.content ?: return null
+    val optionId = (answer as? LessonAnswer.Check)?.optionId ?: return null
+    val picked = check.options.find { it.id == optionId } ?: return null
+    return StepResult(
+        isCorrect = picked.isCorrect,
+        answerText = picked.text,
+        correctAnswer = if (picked.isCorrect) null else check.options.find { it.isCorrect }?.text,
+        feedback = picked.reason,
+    )
+}

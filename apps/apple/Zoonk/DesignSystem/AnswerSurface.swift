@@ -21,7 +21,7 @@ extension View {
   /// soft fill in the line's place, never a ring; checked, a ring in its verdict's color on that
   /// color's tint.
   func answerSurface(
-    _ tone: AnswerTone, cornerRadius: CGFloat = Radius.option, isPressed: Bool = false
+    _ tone: AnswerTone, cornerRadius: CGFloat = Radius.xl, isPressed: Bool = false
   )
     -> some View
   {

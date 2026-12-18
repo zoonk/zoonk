@@ -13,8 +13,6 @@
   "buddy_page_conversations_more_failed": "9a6bc45bd36529aeb54e49e0feea20a26d59f4315fcaba49d01e0b1d9514e6ee",
   "buddy_page_energy_named": "3867ff565ca0bd342e7561952129467c10402fb74f6a194fe9020c0b6675bf9b",
   "buddy_page_goal_greeting": "fdfb80dfe24e52edf3b6037a6b2556068754138b846fdc15d0745be9bd603447",
-  "buddy_page_goal_label": "878b315bcf3a52351a79c9740dbd0220b7a470e3c12169caf5b3eeada59f4084",
-  "buddy_page_goal_placeholder": "8854ecd07c7820c1550bf22ca3aabd7f5beae6e033a27e745a6908a951a2afe7",
   "buddy_page_greeting": "e90442647ed3c9be899fa91ea94077a1f669aa84c4b79a3ed9299ef93ad13297",
   "buddy_page_new_conversation": "c6e04d772a49a8613b6e1f1ebfe202e4bb62a23e389bb36250b904ccde625f14",
   "buddy_page_past_conversations": "13c7faf427cd19b1469f9ea5422c13a6d27d42fedcd0996de2eb5b314f890f04",
@@ -35,8 +33,6 @@
     <string name="buddy_page_past_conversations">Anciennes discussions</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="buddy_page_greeting">Salut ! Moi, c’est %1$s, ton binôme d’étude IA. Pose-moi toutes tes questions ou dis-moi ce que tu veux changer dans ton plan.</string>
-    <string name="buddy_page_goal_placeholder">Ce que tu veux apprendre</string>
-    <string name="buddy_page_goal_label">Ton objectif</string>
     <string name="buddy_page_goal_greeting">Salut ! Moi, c’est %1$s, ton binôme d’étude IA. Dis-moi ce que tu veux apprendre et je préparerai ton plan.</string>
     <string name="buddy_page_placeholder">Demande-moi ce que tu veux</string>
     <string name="buddy_page_suggest_next">Qu’est-ce que je devrais étudier ensuite ?</string>

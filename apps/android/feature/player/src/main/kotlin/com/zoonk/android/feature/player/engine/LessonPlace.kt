@@ -7,11 +7,10 @@ import com.zoonk.android.feature.player.model.Situation.Choice
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.api.models.LessonPlace
-import com.zoonk.api.models.LessonPlaceCase
+import com.zoonk.api.models.LessonPlaceChallenge
 import com.zoonk.api.models.LessonPlaceExample
 import com.zoonk.api.models.LessonPlaceGuess
 import com.zoonk.api.models.LessonPlaceMissing
-import com.zoonk.api.models.SituationChoice
 import java.util.UUID
 
 private fun String.stepUuid(): UUID? = runCatching { UUID.fromString(this) }.getOrNull()
@@ -44,11 +43,10 @@ internal fun LessonPlayerState.recordPlace(
     val guess = step.content is StepContent.Guess && (confirmed || (step.id in results && step.id !in before.results))
     val option = (answers[step.id] as? LessonAnswer.Hook)?.optionId
     val sample = action is LessonAction.DontKnow && step.id in skippedWritingStepIds
-    val case = step.content as? StepContent.Case
-    val path = (case?.progress(answers[step.id], revealed[step.id] ?: 0) as? CaseProgress.Playing)?.confirmed
+    val path = challengeProgress?.takeIf { it.screen > 0 }?.confirmed
     val guesses = localPlace?.guesses.orEmpty()
     val examples = localPlace?.examples.orEmpty()
-    val cases = localPlace?.cases.orEmpty()
+    val challenges = localPlace?.challenges.orEmpty()
     val samples = localPlace?.samples.orEmpty()
     val next =
         LessonPlace(
@@ -67,12 +65,11 @@ internal fun LessonPlayerState.recordPlace(
                 } else {
                     examples
                 },
-            cases =
+            challenges =
                 if (path != null && stepId != null) {
-                    cases.filterNot { it.stepId == stepId } +
-                        LessonPlaceCase(stepId = stepId, choices = path.map { SituationChoice(it.beat, it.inputs, it.move) })
+                    challenges.filterNot { it.stepId == stepId } + LessonPlaceChallenge(stepId = stepId, choiceIds = path)
                 } else {
-                    cases
+                    challenges
                 },
             samples = if (sample && stepId != null) samples + stepId else samples,
             missing =
@@ -124,14 +121,12 @@ internal fun LessonPlayerState.restorePlace(
                 ).toInt()
         shown[id] = maxOf(shown[id] ?: 1, count)
     }
-    for (case in saved.cases) {
-        val id = case.stepId.toString()
-        val content = steps[id]?.content as? StepContent.Case ?: continue
-        if (id in protected || id in feedback) continue
-        val choices = case.choices.map { Choice(it.beat, it.move, it.inputs) }
-        if (content.scene.runSituation(choices) == SituationRun.Invalid) continue
-        if (choices.isNotEmpty()) picks[id] = LessonAnswer.Simulation(choices)
-        shown[id] = choices.size + 1
+    for (challenge in saved.challenges) {
+        val id = challenge.stepId.toString()
+        val content = steps[id]?.content as? StepContent.Challenge ?: continue
+        if (id in protected || id in feedback || walkChallenge(content.content, challenge.choiceIds) == ChallengeWalk.Invalid) continue
+        if (challenge.choiceIds.isNotEmpty()) picks[id] = LessonAnswer.Challenge(challenge.choiceIds)
+        shown[id] = maxOf(1, challenge.choiceIds.size * 2)
     }
     for (sample in saved.samples) {
         val id = sample.toString()

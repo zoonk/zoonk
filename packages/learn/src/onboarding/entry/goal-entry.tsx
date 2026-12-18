@@ -4,6 +4,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { PageSectionTitle } from "../../_components/page";
+import { TryLessonRow } from "../../ready-lessons/ready-lessons-sheet";
 import { FreeStartNote } from "../free-start-note";
 import { type GoalError } from "../goal-errors";
 import {
@@ -38,7 +39,6 @@ export function GoalEntry({
   goal,
   hasAccount,
   material,
-  onPick,
   sending = false,
   signUpHref,
 }: {
@@ -48,8 +48,6 @@ export function GoalEntry({
   goal: ReturnType<typeof useGoalFieldAction>;
   hasAccount: boolean;
   material?: GoalEntryMaterial;
-  /** An example picked: written in the box and sent. */
-  onPick: (example: string) => void;
   /** Sent, and waiting for material still being added before it goes. */
   sending?: boolean;
   signUpHref: string;
@@ -70,7 +68,7 @@ export function GoalEntry({
         <PageSectionTitle className={host.titleClassName}>{t("Start a goal")}</PageSectionTitle>
       ) : (
         <OnboardingHeading>
-          <OnboardingTitle>{t("What’s your goal?")}</OnboardingTitle>
+          <OnboardingTitle>{t("What do you want to learn?")}</OnboardingTitle>
           {fromSharedPlan && (
             <OnboardingDescription>
               {t("Your plan starts from the plan someone shared with you.")}
@@ -102,11 +100,15 @@ export function GoalEntry({
 
       <GoalErrorAlert error={error} signUpHref={signUpHref} />
 
-      {!hasMaterial && (
+      {!hasMaterial && <TryLessonRow />}
+
+      {!hasMaterial && !section && (
         <GoalExamples
-          className={cn(section && "min-[72rem]:hidden")}
           disabled={sending}
-          onPick={onPick}
+          onPick={(words) => {
+            goal.replace(words);
+            goal.send(words);
+          }}
         />
       )}
     </OnboardingColumn>

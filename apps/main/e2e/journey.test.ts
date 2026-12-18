@@ -36,33 +36,22 @@ async function loadFocusAreas(goalId: string): Promise<unknown> {
 }
 
 test.describe("Journey", () => {
-  test("a saved tool choice can be undone from Adjust plan", async ({ browser }) => {
+  test("a plan built while setup is unfinished waits behind Continue setup", async ({
+    browser,
+  }) => {
     const user = await createE2EPersona(getBaseURL(), { persona: "hugeGoal" });
+
+    await prisma.goal.update({ data: { planRevealedAt: null }, where: { id: user.goalId } });
+
     const page = await openAs(browser, user);
-    const editor = await openEditor(page);
-    const laterTools = editor.getByText(/^\d+ more tools later/u);
-    await laterTools.click();
-    const calculator = editor.getByRole("button", { name: /^Graphing calculator/u });
-    const before = await calculator.innerText();
+    await page.goto("/plan");
 
-    await calculator.click();
-    const dialog = page.getByRole("dialog", { name: /Graphing calculator/u });
-    await dialog.getByRole("radio", { name: /I have it/u }).click();
-    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByRole("link", { name: "Continue setup" })).toHaveAttribute(
+      "href",
+      new RegExp(`/start/${user.goalId}$`, "u"),
+    );
 
-    const undo = editor.getByRole("button", { name: "Undo" });
-
-    await expect(undo).toHaveAccessibleDescription(/Graphing calculator/u);
-    await expect(calculator).toContainText("You have it");
-
-    await undo.click();
-
-    await expect(undo).toHaveCount(0);
-
-    await openEditor(page);
-    await laterTools.click();
-
-    await expect(calculator).toHaveText(before, { useInnerText: true });
+    await expect(page.getByRole("button", { name: "Adjust plan" })).toHaveCount(0);
   });
 
   test("practice taken out of the plan and weekly mocks stay as the learner set them", async ({

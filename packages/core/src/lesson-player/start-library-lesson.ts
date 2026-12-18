@@ -30,13 +30,15 @@ import { openLessonRun, reopenRunClock } from "./_utils/open-lesson-run";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
 import { readPlaces, savedPlace } from "./_utils/saved-place";
 import { getLatePictureStepIds } from "./_utils/screen-pictures";
+import { readUncheckedStepIds } from "./_utils/unchecked-answers";
 import { type LibraryLessonRun, type LibraryLessonStartInput } from "./contract";
 
 export type LibraryLessonStartOutcome =
   | Exclude<UsageDecision, { status: "allowed" }>
   | { run: LibraryLessonRun; status: "started" }
   | { status: "notFound" }
-  | { status: "retryable" };
+  | { status: "retryable" }
+  | { status: "setupRequired" };
 
 async function loadRunProgress({
   lessonId,
@@ -97,6 +99,7 @@ async function loadRunProgress({
     hyperdrive,
     optionalStepIds: [
       ...getLatePictureStepIds({ rows: lesson.steps, runStartedAt: run.startedAt }),
+      ...readUncheckedStepIds(runs.length > 0 ? runs : [run]),
     ],
   };
 }
@@ -197,6 +200,7 @@ export async function startLibraryLesson({
 
   const opened = await openLessonRun({
     askedRedoBlockId: askedRedo ? askedRedo.id : null,
+    goalId: input.goalId,
     lesson,
     now,
     studySessionId,

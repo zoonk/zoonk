@@ -2,6 +2,7 @@ import { type CallWait } from "./provider-options";
 
 /** For calls with several waits, compare models on the path the learner can be waiting for. */
 export const TASK_WAITS = {
+  "activity-hint": "learner",
   "alphabet-lesson": "learner",
   "alphabet-lesson-fix": "later",
   "answer-from-material": "learner",
@@ -118,7 +119,6 @@ export const TASK_WAITS = {
   "read-subject-topics": "learner",
   "read-written-grading": "learner",
   "research-plan": "soon",
-  "setup-lesson-outline": "learner",
   "skill-graph": "learner",
   "skill-levels": "later",
   "solve-items": "soon",
@@ -127,7 +127,6 @@ export const TASK_WAITS = {
   "speaking-mock-scenario": "soon",
   "speaking-score": "learner",
   "statute-drills": "soon",
-  "step-variant": "soon",
   "suggest-profile-tools": "soon",
   "teaching-chapters": "learner",
   "topic-skill-names": "learner",
@@ -136,8 +135,6 @@ export const TASK_WAITS = {
   "translate-exam-words": "learner",
   "understand-goal": "learner",
   "upload-visibility": "later",
-  "warm-up-cards": "learner",
-  "warm-up-check": "learner",
   "word-ipa": "soon",
   "work-field": "later",
   "world-take": "soon",

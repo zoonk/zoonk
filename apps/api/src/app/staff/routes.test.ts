@@ -14,6 +14,7 @@ import { POST as countRecords } from "./records/count/route";
 import { POST as getRecord } from "./records/get/route";
 import { POST as groupRecords } from "./records/groups/route";
 import { POST as listRecords } from "./records/list/route";
+import { POST as previewSampleOpenings } from "./sample-openings/route";
 import { POST as findUser } from "./users/find/route";
 import { POST as searchUsers } from "./users/search/route";
 
@@ -70,6 +71,10 @@ const routes = [
         staffRequest({ body: { maps: [exampleMap] }, path: "/staff/mind-map-examples" }),
       ),
     path: "/staff/mind-map-examples",
+  },
+  {
+    call: () => previewSampleOpenings(staffRequest({ body: {}, path: "/staff/sample-openings" })),
+    path: "/staff/sample-openings",
   },
   {
     call: () =>

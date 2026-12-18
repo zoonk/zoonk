@@ -15,18 +15,7 @@ export const MISSION_KINDS = [
   "weakSpot",
 ] as const;
 
-export const FIRST_STEP_KINDS = [
-  "somethingNew",
-  "review",
-  "askBuddy",
-  "essay",
-  "call",
-  "mock",
-  "challenge",
-] as const;
-
 export type MissionKind = (typeof MISSION_KINDS)[number];
-export type FirstStepKind = (typeof FIRST_STEP_KINDS)[number];
 
 const missionAnchorSchema = z.object({
   areaId: z.string().optional(),
@@ -62,7 +51,6 @@ const missionPickSchema = z.object({
   completedBy: z.object({ id: z.string(), kind: z.string() }).optional(),
   detail: missionDetailSchema.optional(),
   done: z.int().nonnegative().optional(),
-  firstStep: z.boolean().optional(),
   kind: z.enum(MISSION_KINDS),
   opens: missionOpensSchema.optional(),
   total: z.int().positive(),

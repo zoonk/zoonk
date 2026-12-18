@@ -17,7 +17,6 @@ struct AdjustPlanSheet: View {
   @Environment(PlanStore.self) private var plans
   @State private var editor: PlanEditor
   @State private var audience = PlanAudienceVisit()
-  @State private var choosingTool: GoalPlan.Tool?
   @State private var changingBases = false
   @State private var showsUndoNotice = false
   @State private var listHeight: CGFloat?
@@ -31,11 +30,17 @@ struct AdjustPlanSheet: View {
   let goal: LearnerGoal
   let plan: GoalPlan
   let section: Section
+  /// Closes the sheet, then opens sign-up.
+  let createAccount: () -> Void
 
-  init(goal: LearnerGoal, plan: GoalPlan, section: Section, store: PlanStore) {
+  init(
+    goal: LearnerGoal, plan: GoalPlan, section: Section, store: PlanStore,
+    createAccount: @escaping () -> Void
+  ) {
     self.goal = goal
     self.plan = plan
     self.section = section
+    self.createAccount = createAccount
     _editor = State(initialValue: PlanEditor(goalId: goal.id, store: store))
   }
 
@@ -43,7 +48,7 @@ struct AdjustPlanSheet: View {
     NavigationStack {
       ZoonkList {
         if section == .audience {
-          PlanAudienceSection(goal: goal, visit: audience)
+          PlanAudienceSection(goal: goal, visit: audience, createAccount: createAccount)
         }
 
         if let languageAim = plan.languageAim, !languageAim.choices.isEmpty {
@@ -62,7 +67,7 @@ struct AdjustPlanSheet: View {
 
         AdjustPlanSections(
           editor: editor, goal: goal, plan: plan, audience: section == .audience ? nil : audience,
-          changeBases: { changingBases = true }, chooseTool: { choosingTool = $0 }
+          changeBases: { changingBases = true }, createAccount: createAccount
         ) {
           AdjustPlanLanguageSections(
             goal: goal, open: { picker = $0 }, savingScript: savingScript, pickScript: saveScript)
@@ -118,10 +123,6 @@ struct AdjustPlanSheet: View {
       .reportsShownFailure(.change, when: showsUndoNotice && !editor.undoRefused)
     }
     .presentationDetents([listHeight.map { .height($0) } ?? .large])
-    .sheet(item: $choosingTool) { tool in
-      PlanToolChoiceSheet(editor: editor, goal: goal, tool: tool)
-        .zoonkSheet()
-    }
     .sheet(isPresented: $changingBases) {
       if let bases = plan.bases {
         NavigationStack {

@@ -168,7 +168,6 @@ function toContext({
     level: input.level,
     material: input.material,
     practitioner: input.practitioner,
-    setup: input.setup,
     shortAnswers: Boolean(input.shortAnswers),
     sources: input.sources,
     spec,

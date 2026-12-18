@@ -44,7 +44,6 @@ struct TaskSegments: View {
     case .wrong: shape.fill(.destructive)
     case .almost: shape.fill(.warning)
     case .returns: shape.strokeBorder(Color.destructive.opacity(0.6), lineWidth: 1)
-    case .read: shape.fill(Color(.foreground).opacity(0.25))
     case .current where segments.count == 1:
       shape.strokeBorder(Color.success.opacity(0.6), lineWidth: 1)
     case .current: shape.fill(Color.success.opacity(0.4))
@@ -65,11 +64,37 @@ extension View {
   }
 }
 
+extension View {
+  /// Main's `StoryFrame`: a story's dots in the bar's middle, on the ✕'s row. A vertical bar has no
+  /// middle, so there they keep their row under it.
+  func taskProgressBar(_ dots: StepDots?) -> some View {
+    modifier(StoryDotsToolbar(dots: dots))
+  }
+}
+
+private struct StoryDotsToolbar: ViewModifier {
+  let dots: StepDots?
+
+  @Environment(\.isToolbarVertical) private var isToolbarVertical
+
+  func body(content: Content) -> some View {
+    if let dots, !isToolbarVertical {
+      content.toolbar {
+        ToolbarItem(placement: .principal) { dots }
+      }
+    } else {
+      content.modifier(TaskProgressBar(progress: dots))
+    }
+  }
+}
+
 private struct TaskProgressBar<Progress: View>: ViewModifier {
   let progress: Progress?
 
   @State private var isSplit = false
 
+  // The page's own color behind the segments, so what scrolls under them never shows through, and
+  // no line: at rest the bar and the page are one surface, as main's header is.
   func body(content: Content) -> some View {
     content
       .onPreferenceChange(PaneSplitKey.self) { isSplit = $0 }
@@ -82,7 +107,6 @@ private struct TaskProgressBar<Progress: View>: ViewModifier {
             .padding(.bottom, 4)
             .frame(maxWidth: .infinity)
             .background(Color(.background))
-            .overlay(alignment: .bottom) { Divider() }
         }
       }
   }

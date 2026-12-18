@@ -10,6 +10,7 @@ const unsentAnswerSchema = z.object({
   isCorrect: z.boolean(),
   runId: z.string(),
   stepId: z.string(),
+  usedHelp: z.boolean(),
 });
 
 export type UnsentAnswer = z.infer<typeof unsentAnswerSchema>;

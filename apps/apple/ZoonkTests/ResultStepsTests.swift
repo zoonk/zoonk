@@ -18,28 +18,90 @@ final class ResultStepMovesTests: XCTestCase {
     XCTAssertEqual(last.position, 2)
   }
 
-  /// A mock's plan is a step on a phone and sits beside the steps where there are two panes, so
-  /// reaching it there shows the step before it, which is then the last.
-  func testAStepBesideThePanesIsNoStepThere() {
-    let beside = [false, false, true]
+  func testWideMockShowsAnswersInScoreAndPlanBesideTheSteps() {
+    let beside = [false, true, false, true]
 
-    let phone = ResultStepMoves(reached: 2, beside: beside, wide: false)
-    XCTAssertEqual(phone.current, 2)
-    XCTAssertEqual(phone.total, 3)
-    XCTAssertTrue(phone.isLast)
+    let phone = ResultStepMoves(reached: 1, beside: beside, wide: false)
+    XCTAssertEqual(phone.current, 1)
+    XCTAssertEqual(phone.back, 0)
+    XCTAssertEqual(phone.next, 2)
+    XCTAssertEqual(phone.total, 4)
 
-    let wide = ResultStepMoves(reached: 2, beside: beside, wide: true)
-    XCTAssertEqual(wide.current, 1)
-    XCTAssertEqual(wide.total, 2)
-    XCTAssertEqual(wide.position, 1)
-    XCTAssertEqual(wide.back, 0)
-    XCTAssertTrue(wide.isLast)
+    let answers = ResultStepMoves(reached: 1, beside: beside, wide: true)
+    XCTAssertEqual(answers.current, 0)
+    XCTAssertEqual(answers.next, 2)
+
+    let plan = ResultStepMoves(reached: 3, beside: beside, wide: true)
+    XCTAssertEqual(plan.current, 2)
+    XCTAssertEqual(plan.total, 2)
+    XCTAssertEqual(plan.position, 1)
+    XCTAssertEqual(plan.back, 0)
+    XCTAssertTrue(plan.isLast)
   }
 
   func testAPlacePastTheStepsShowsTheLast() {
     let moves = ResultStepMoves(reached: 5, beside: [false, false], wide: false)
     XCTAssertEqual(moves.current, 1)
     XCTAssertTrue(moves.isLast)
+  }
+}
+
+/// A mock's written answer is one step whose own steps ("See feedback") open in its place: the way
+/// on leaves them for the next answer, Back retraces into the screen the learner left from, and
+/// "All feedback" jumps to their end.
+final class ResultStepsPlaceTests: XCTestCase {
+  private let steps: [ResultStepsPlace.Step] = [
+    .init(id: "essay-1", inner: ["fix", "corrections", "everything"]),
+    .init(id: "essay-2", inner: ["everything"]),
+    .init(id: "plan", beside: true),
+  ]
+
+  func testOwnStepsOpenInPlaceAndTheirLastGoesOn() {
+    var place = ResultStepsPlace(reached: 0)
+    XCTAssertTrue(place.opens(steps, wide: false))
+    XCTAssertEqual(place.shownKey(steps, wide: false), "essay-1")
+
+    place.open()
+    XCTAssertFalse(place.opens(steps, wide: false))
+    XCTAssertEqual(place.shownKey(steps, wide: false), "essay-1/fix")
+    XCTAssertEqual(place.dots(steps, wide: false).position, 0)
+    XCTAssertEqual(place.dots(steps, wide: false).total, 3)
+    XCTAssertTrue(place.dots(steps, wide: false).isOwn)
+
+    XCTAssertTrue(place.next(steps, wide: false))
+    XCTAssertTrue(place.next(steps, wide: false))
+    XCTAssertEqual(place.shownKey(steps, wide: false), "essay-1/everything")
+
+    XCTAssertTrue(place.next(steps, wide: false))
+    XCTAssertEqual(place.shownKey(steps, wide: false), "essay-2")
+    XCTAssertEqual(place.dots(steps, wide: false).total, 3)
+
+    place.back(steps, wide: false)
+    XCTAssertEqual(place.shownKey(steps, wide: false), "essay-1/everything")
+    place.back(steps, wide: false)
+    place.back(steps, wide: false)
+    place.back(steps, wide: false)
+    XCTAssertEqual(place.shownKey(steps, wide: false), "essay-1")
+    XCTAssertFalse(place.hasBack(steps, wide: false))
+  }
+
+  func testTheQuietWayOnLeavesTheOwnStepsClosed() {
+    var place = ResultStepsPlace(reached: 0)
+    XCTAssertTrue(place.next(steps, wide: false))
+    place.back(steps, wide: false)
+    XCTAssertEqual(place.shownKey(steps, wide: false), "essay-1")
+  }
+
+  func testAllFeedbackJumpsToTheOwnStepsEnd() {
+    var place = ResultStepsPlace(reached: 0)
+    place.go(to: "everything", steps, wide: false)
+    XCTAssertEqual(place.shownKey(steps, wide: false), "essay-1/everything")
+    XCTAssertFalse(place.isLast(steps, wide: false))
+
+    var wide = ResultStepsPlace(reached: 1)
+    wide.open()
+    XCTAssertTrue(wide.isLast(steps, wide: true), "the plan sits beside the steps there")
+    XCTAssertFalse(wide.isLast(steps, wide: false))
   }
 }
 

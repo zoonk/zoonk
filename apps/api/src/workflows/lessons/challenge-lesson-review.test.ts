@@ -22,17 +22,15 @@ async function lesson(ownerId?: string) {
   return libraryLessonFixture({
     homeChapterId: chapter.id,
     ownerId,
-    spec: { kind: "challenge", skills: [{ description: null, name: "Chance" }], variant: "work" },
+    spec: { kind: "challenge", skills: [{ description: null, name: "Chance" }] },
     specStatus: "completed",
   });
 }
 
 async function fieldStep() {
   const { steps } = await playableLessonFixture({
-    lesson: {
-      spec: { kind: "challenge", skills: [{ description: null, name: "Chance" }], variant: "work" },
-    },
-    steps: ["simulation"],
+    lesson: { spec: { kind: "challenge", skills: [{ description: null, name: "Chance" }] } },
+    steps: ["challenge"],
   });
 
   return steps[0]?.id ?? "";
@@ -162,11 +160,7 @@ describe("challenge prepublication review", () => {
 
     const step = await prisma.step.findFirstOrThrow({ where: { lessonId: target.id } });
 
-    expect(step).toMatchObject({
-      content: { case: { setting: "Day 4 at Aurora Shop" } },
-      kind: "simulation",
-    });
-
+    expect(step.content).toMatchObject({ setting: "Day 4 at Aurora Shop" });
     expect(streamedSteps()).toStrictEqual([...DRAFT_STEPS, ...FIX_STEPS, ...READY_STEPS]);
   });
 
@@ -262,7 +256,7 @@ describe("challenge prepublication review", () => {
 
     const variant = await prisma.stepVariant.findFirstOrThrow({ where: { stepId } });
 
-    expect(variant.content).toMatchObject({ case: { setting: "Day 4 at Aurora Shop" } });
+    expect(variant.content).toMatchObject({ setting: "Day 4 at Aurora Shop" });
   });
 
   it("records a field draft's rejection when its fix would change the case's settings", async () => {

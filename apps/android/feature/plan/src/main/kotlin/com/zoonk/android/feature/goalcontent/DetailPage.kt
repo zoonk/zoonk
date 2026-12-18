@@ -28,11 +28,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.scaffold.BottomBar
+import com.zoonk.android.ui.scaffold.DETAIL_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.pageListMargin
@@ -92,13 +93,15 @@ private fun DetailPageContent(
 ) {
     val direction = LocalLayoutDirection.current
     val side = pageListMargin()
-    val listPadding =
+
+    fun listPadding(startInset: Dp) =
         PaddingValues(
-            start = padding.calculateStartPadding(direction) + side,
+            start = startInset + side,
             top = padding.calculateTopPadding() + 8.dp,
             end = padding.calculateEndPadding(direction) + side,
-            bottom = padding.calculateBottomPadding() + SECTION_GAP,
+            bottom = padding.calculateBottomPadding() + DETAIL_GAP,
         )
+    val mainPadding = listPadding(padding.calculateStartPadding(direction))
     val items: LazyListScope.(Boolean) -> Unit = { asideBeside ->
         item(key = "hero", contentType = "hero") { hero() }
         content(asideBeside)
@@ -106,7 +109,7 @@ private fun DetailPageContent(
 
     val page: @Composable (Boolean) -> Unit = { beside ->
         Column(Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, contentPadding = listPadding) { items(beside) }
+            LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, contentPadding = mainPadding) { items(beside) }
             if (action != null || ask != null) BottomBar { TaskActions(ask = ask) { main -> action?.invoke(main) } }
         }
     }
@@ -126,8 +129,8 @@ private fun DetailPageContent(
                         Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(listPadding.copyWithoutStart(direction)),
-                    verticalArrangement = Arrangement.spacedBy(SECTION_GAP),
+                            .padding(listPadding(0.dp)),
+                    verticalArrangement = Arrangement.spacedBy(DETAIL_GAP),
                     content = aside,
                 )
             }
@@ -172,6 +175,3 @@ internal fun PropertyRow(
         Text(text = value, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"))
     }
 }
-
-private fun PaddingValues.copyWithoutStart(direction: LayoutDirection) =
-    PaddingValues(top = calculateTopPadding(), end = calculateEndPadding(direction), bottom = calculateBottomPadding())

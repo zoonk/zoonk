@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -67,6 +68,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -184,13 +186,14 @@ internal fun ConversationLive(
         snapshotFlow { listState.layoutInfo.viewportSize }.drop(1).collect { if (following) listState.scrollToEnd(animate = false) }
     }
 
+    val transcript = Modifier.nestedScroll(scrolled)
     CallFrame(
         title = { CallTitle(conversation.title) },
         onClose = ended?.onClose ?: actions.onEnd,
         listState = listState,
         exitConfirmation = endFirst,
         header = {
-            CallClock(call, conversation.talkSeconds)
+            if (ended == null) CallClock(call, conversation.talkSeconds)
             if (examTask == null && !taskAsideBeside()) {
                 LiveGoals(conversation, call, metCount)
             }
@@ -203,7 +206,7 @@ internal fun ConversationLive(
                 }
             }
         },
-        listModifier = Modifier.nestedScroll(scrolled),
+        listModifier = if (call.phase == LiveCallPhase.Live) transcript.keepScreenOn() else transcript,
         bottomBar = { LiveBar(conversation, call, actions, ended, speech) },
         aside = {
             if (examTask == null) {
@@ -403,7 +406,7 @@ private fun LiveBar(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val goals = if (conversation.examTask == null) conversation.objectives.map { it.description } else emptyList()
         CallTurn(call, conversation.character.name, next?.description, goals)
-        TypedReply(call.isOpen, actions.onSend, actions.onTyping, focusOnStart = call.micBlocked)
+        TypedReply(call.isOpen, actions.onSend, actions.onTyping, focusOnStart = call.micBlocked, language = conversation.targetLanguage)
         CallControls(
             call,
             actions,
@@ -626,6 +629,7 @@ private fun TypedReply(
     onSend: (String) -> Unit,
     onTyping: () -> Unit,
     focusOnStart: Boolean,
+    language: String,
 ) {
     val field = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (focusOnStart) field.requestFocus() }
@@ -657,7 +661,8 @@ private fun TypedReply(
             }
         },
         lineLimits = TextFieldLineLimits.SingleLine,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+        // A keyboard in another language rewrites right words; one the learner has in this language opens instead.
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Send, hintLocales = LocaleList(language)),
         onKeyboardAction = { send() },
     )
 }

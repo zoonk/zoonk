@@ -1,4 +1,5 @@
 import { ownLevelSchema } from "@zoonk/core/learner/placement/placement-contract";
+import { onboardingMissionsSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type OwnLevelChange } from "@zoonk/core/plans/own-level-contract";
 import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { pathChangeViewSchema } from "@zoonk/core/plans/plan-path-view-contract";
@@ -26,6 +27,7 @@ export const ownLevelChangeSchema = z
         description:
           "The learner's level after the request; null when it set only the audience and the learner never said their level",
       }),
+    onboardingMissions: onboardingMissionsSchema.nullable(),
     testOuts: z
       .array(z.object({ chapterId: uuidSchema(), title: z.string() }))
       .meta({
@@ -40,6 +42,7 @@ export const planChangeResultSchema = z
     change: pathChangeViewSchema
       .nullable()
       .meta({ description: "Null when the plan isn't built yet, or when nothing changed" }),
+    onboardingMissions: onboardingMissionsSchema.nullable(),
     reason: z
       .enum(["alreadyIn", "cantMove"])
       .nullable()

@@ -5,7 +5,6 @@ import { TaskClose } from "@zoonk/learn/_components/task-close";
 import {
   TaskHeader,
   TaskHeaderBar,
-  TaskHeaderProgress,
   TaskHeaderSegments,
   TaskHeaderSide,
   TaskHeaderTitle,
@@ -23,7 +22,9 @@ import {
 import { CloudOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTutorBuddy } from "../questions/tutor-buddy";
-import { getCaseScreenProgress, isCaseStep } from "./_utils/case-progress";
+import { getChallengeSegments } from "./_utils/challenge-progress";
+import { showAttemptAt } from "./_utils/lesson-attempts";
+import { isSolution } from "./_utils/lesson-steps";
 import { useCompletionProps } from "./completion/use-completion-props";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
@@ -117,37 +118,37 @@ function LessonBookmark({ saves }: { saves: LessonSaves }) {
   );
 }
 
+function getProgressValue(segments: readonly string[], current: number): number {
+  return segments.length === 0 ? 0 : Math.round((current / segments.length) * 100);
+}
+
 function LessonProgress() {
   const t = useExtracted();
-  const { screen, state } = useLessonPlayer();
-  const { current, total } = screen.progress;
+  const { played, screen, state } = useLessonPlayer();
   const { step } = screen;
   const label = t("Lesson progress");
 
-  if (isCaseStep(step)) {
-    const progress = getCaseScreenProgress({
-      answer: state.answers[step.id],
-      shown: state.revealed[step.id] ?? 0,
-      step,
-    });
+  const segments =
+    step?.kind === "challenge"
+      ? getChallengeSegments(state, step)
+      : screen.segments.map((segment, index) => {
+          const id = played.queue[index];
 
-    const share = {
-      deciding:
-        progress.stage === "deciding"
-          ? progress.confirmed.length / step.content.case.beats.length
-          : 0,
-      ended: 1,
-      intro: 0,
-    }[progress.stage];
+          return segment === "wrong" && id && isSolution(showAttemptAt(played, index).answers[id])
+            ? "done"
+            : segment;
+        });
 
-    return <TaskHeaderProgress label={label} value={Math.round(share * 100)} />;
-  }
+  const current =
+    step?.kind === "challenge"
+      ? segments.filter((segment) => segment !== "ahead" && segment !== "current").length
+      : screen.progress.current;
 
   return (
     <TaskHeaderSegments
       label={label}
-      segments={screen.segments}
-      value={total === 0 ? 0 : Math.round((current / total) * 100)}
+      segments={segments}
+      value={getProgressValue(segments, current)}
     />
   );
 }

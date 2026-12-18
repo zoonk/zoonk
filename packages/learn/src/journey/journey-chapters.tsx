@@ -107,7 +107,7 @@ function ChapterContent({ chapter }: { chapter: PathChapterView }) {
             {title(chapter)}
           </ListRowTitle>
           {chapter.writing && !chapter.far && !chapter.chapterId && (
-            <ListRowDescription>
+            <ListRowDescription className={cn(!chapter.subject && "sr-only")}>
               {writingLine({ far: chapter.far, lessons: chapter.lessonsTotal })}
             </ListRowDescription>
           )}

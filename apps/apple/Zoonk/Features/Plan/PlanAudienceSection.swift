@@ -6,6 +6,8 @@ struct PlanAudienceSection: View {
 
   let goal: LearnerGoal
   let visit: PlanAudienceVisit
+  /// Closes the sheet this sits in, then opens sign-up.
+  let createAccount: () -> Void
 
   var body: some View {
     if let audience = goal.audience {
@@ -46,13 +48,13 @@ struct PlanAudienceSection: View {
   /// Under the pick, how its new lessons are going while they're written or after writing them
   /// stopped, since its promise isn't true yet; nil once they're in.
   private func rebuild(_ value: GoalAudience.Audience, audience: GoalAudience)
-    -> ContentCountry.Rebuild?
+    -> GoalRebuild?
   {
     guard value == audience.shown, audience.switching != nil else {
       return nil
     }
 
-    return audience.rebuild == .preparing || audience.rebuild == .failed ? audience.rebuild : nil
+    return goal.rebuild
   }
 
   @ViewBuilder
@@ -60,20 +62,18 @@ struct PlanAudienceSection: View {
     let state = rebuild(value, audience: audience)
     let words = AudiencePickWords(value: value, rebuild: state)
 
-    if state == .failed {
-      // Picked already, so the row itself does nothing; Try again is a line of its own inside the
+    if let state, state.isStopped {
+      // Picked already, so the row itself does nothing; its way on is a line of its own inside the
       // pick, so it reads as the pick's.
       VStack(alignment: .leading, spacing: 8) {
         ChoiceRowLabel(isPicked: true) { words }
           .choiceTraits(.one, isPicked: true)
 
-        BusyButton(isBusy: visit.retry.isRunning, icon: .retry) {
+        StoppedRebuildAction(
+          rebuild: state, isRetrying: visit.retry.isRunning, createAccount: createAccount
+        ) {
           visit.retry.run { await learner.retryRebuild(goalID: goal.id) }
-        } label: {
-          Text("Try again", tableName: "Plan", comment: "Starts preparing the new plan again")
         }
-        .buttonStyle(.outline)
-        .controlSize(.small)
         .audienceSaveAlert(visit.retry)
       }
       .paddedAsDividedRow()
@@ -117,7 +117,7 @@ extension View {
 /// written, or after writing them stopped, how that's going instead, with Today's and Plan's mark.
 private struct AudiencePickWords: View {
   let value: GoalAudience.Audience
-  let rebuild: ContentCountry.Rebuild?
+  let rebuild: GoalRebuild?
 
   var body: some View {
     let title = Text(AudienceWords.name(value))
@@ -130,18 +130,14 @@ private struct AudiencePickWords: View {
         .foregroundStyle(Color(.foreground))
 
       HStack(spacing: 6) {
-        switch rebuild {
-        case .preparing:
+        if rebuild == .preparing {
           ProgressView()
             .controlSize(.mini)
             .accessibilityHidden(true)
-        case .failed:
-          Image(systemName: "exclamationmark.triangle")
+        } else if let rebuild, rebuild.isStopped {
+          StoppedRebuildMark(rebuild: rebuild)
             .imageScale(.small)
-            .foregroundStyle(.warning)
             .accessibilityHidden(true)
-        default:
-          EmptyView()
         }
 
         detail
@@ -153,14 +149,7 @@ private struct AudiencePickWords: View {
   }
 
   private var line: String {
-    switch rebuild {
-    case .preparing:
-      String(localized: "Getting your new plan ready", table: "Plan")
-    case .failed:
-      String(localized: "Your new plan couldn’t be made", table: "Plan")
-    default:
-      PlanAudienceSection.detail(value)
-    }
+    rebuild?.words.map { String(localized: $0.title) } ?? PlanAudienceSection.detail(value)
   }
 }
 

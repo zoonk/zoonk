@@ -1,3 +1,4 @@
+import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import {
   type PlacementAnswer,
   type PlacementOutcome,
@@ -13,6 +14,8 @@ export type PlacementFinishOutcome =
       changeId: string | null;
       heldUntilTomorrow?: true;
       lessonsSkipped: number;
+      /** The onboarding missions after it, naming those the placement finished. */
+      onboardingMissions?: OnboardingMissionsView | null;
       result: PlacementResult | null;
       status: "finished";
     }

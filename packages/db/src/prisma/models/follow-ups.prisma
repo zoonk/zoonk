@@ -3,6 +3,7 @@ enum FollowUpKind {
   refreshPath                @map("refresh_path")
   prepareGoal                @map("prepare_goal")
   prepareGoalLessons         @map("prepare_goal_lessons")
+  /// Unused: no goal gets a quiz deck.
   prepareGoalWarmUp          @map("prepare_goal_warm_up")
   judgeGoalAudience          @map("judge_goal_audience")
   prepareMockSupply          @map("prepare_mock_supply")

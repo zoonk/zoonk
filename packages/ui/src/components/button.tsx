@@ -14,6 +14,17 @@ const buttonVariants = cva(
   {
     compoundVariants: [
       { className: "max-w-full", size: ["bar", "default", "lg", "sm", "xl", "xs"] },
+      // Its pull hangs it past its column, so its column's width alone would clip its label.
+      {
+        className: "max-w-[calc(100%+var(--edge-pull))]",
+        edge: "end",
+        size: ["bar", "default", "lg", "sm", "xl", "xs"],
+      },
+      {
+        className: "max-w-[calc(100%+var(--edge-start))]",
+        edge: "start",
+        size: ["bar", "default", "lg", "sm", "xl", "xs"],
+      },
     ],
     defaultVariants: { size: "default", variant: "default" },
     variants: {

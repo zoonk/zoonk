@@ -1,38 +1,39 @@
 import { describe, expect, it } from "vitest";
 import { compareRows } from "./sql-rows";
 
-const expected = [
-  ["India", 1451],
-  ["China", 1419],
-  ["Indonesia", 283],
-];
+const expected = {
+  columns: ["name", "population"],
+  rows: [
+    ["India", 1451],
+    ["China", 1419],
+    ["Indonesia", 283],
+  ],
+};
 
 describe(compareRows, () => {
-  it("marks extra and missing rows when order doesn't matter", () => {
+  it("pairs each shared row once even when an extra row shifts the rest", () => {
     expect(
       compareRows({
-        actual: [
-          ["China", 1419],
-          ["India", 1451],
-          ["Brazil", 212],
-        ],
+        actual: {
+          columns: ["Name", "population"],
+          rows: [
+            ["China", 1419],
+            ["China", 1419],
+            ["Brazil", 212],
+            ["India", 1451],
+          ],
+        },
         expected,
-        orderMatters: false,
       }),
-    ).toStrictEqual({ actualMatched: [true, true, false], expectedFound: [true, true, false] });
+    ).toStrictEqual({
+      actualMatched: [true, false, false, true],
+      expectedFound: [true, true, false],
+    });
   });
 
-  it("compares position by position when order matters", () => {
+  it("makes no claims about rows when the columns differ", () => {
     expect(
-      compareRows({
-        actual: [
-          ["China", 1419],
-          ["India", 1451],
-          ["Indonesia", 283],
-        ],
-        expected,
-        orderMatters: true,
-      }),
-    ).toStrictEqual({ actualMatched: [false, false, true], expectedFound: [false, false, true] });
+      compareRows({ actual: { ...expected, columns: ["name", "area"] }, expected }),
+    ).toBeNull();
   });
 });

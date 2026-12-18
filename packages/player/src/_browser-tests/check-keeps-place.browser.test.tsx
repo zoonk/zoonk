@@ -85,6 +85,13 @@ const MOVES_ON_PURPOSE: readonly {
     within: "[data-slot=timeline-track]",
   },
   {
+    entries: /^challenge/u,
+    reason:
+      "a case's Check replaces the decision with what the pick caused, so the learner sees it before the next question",
+    sizes: EVERY_SIZE,
+    within: "[data-slot=player-read-scene]",
+  },
+  {
     entries: /^activity-labeledDiagram$/u,
     grows: { rows: '[aria-label="Spots to label"] > li', wrong: ".line-through" },
     reason:
@@ -152,6 +159,13 @@ function readPlaces(): Place[] {
     top: node.getBoundingClientRect().bottom + scrolled,
   }));
 
+  // A line of code is drawn hidden from screen readers, which hear it spoken instead.
+  const code = [...stage.querySelectorAll("[data-slot=code-line]")].map((node, index) => ({
+    node,
+    text: `line ${index + 1} of the code`,
+    top: node.getBoundingClientRect().top + scrolled,
+  }));
+
   const pictures = [...stage.querySelectorAll("img")]
     .filter((picture) => isShown(picture))
     .map((node) => ({
@@ -160,7 +174,7 @@ function readPlaces(): Place[] {
       top: node.getBoundingClientRect().top + scrolled,
     }));
 
-  return [...places, ...boards, ...pictures];
+  return [...places, ...boards, ...code, ...pictures];
 }
 
 function signature(places: readonly Place[]) {
@@ -381,6 +395,7 @@ function adaptersFor(lesson: PlayableLibraryLesson, missed: boolean): LessonPlay
         status: "checked",
       };
     },
+    hint: async () => ({ status: "failed" }),
   };
 }
 
@@ -436,14 +451,9 @@ async function checkHeldAnswer({
 }
 
 /**
- * Misses that show more than the preview's own: the starter program's real output with the hint
- * written for it, and marks that need every entry in the key.
+ * Misses that show more than the preview's own: marks that need every entry in the key.
  */
 const MORE_MISSES: Readonly<Record<string, { held: LessonPlayerAnswer; try: string }>> = {
-  "activity-codeRunner": {
-    held: { answer: { kind: "output", output: "4950" }, kind: "activity" },
-    try: "a miss with the starter program's output",
-  },
   "activity-sourceComparison": {
     held: { answer: { ids: ["p2", "p1b"], kind: "selection" }, kind: "activity" },
     try: "a miss needing every key entry",

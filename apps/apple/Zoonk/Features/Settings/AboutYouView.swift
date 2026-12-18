@@ -203,8 +203,12 @@ private var aboutYouTitle: LocalizedStringResource {
 
 struct AboutYouQuestionView: View {
   let question: ProfileQuestion
+  /// Opened from Today for this goal: Skip saves it as skipped there, so Today asks the next one.
+  var skipsForGoal: String?
 
   @Environment(SettingsStore.self) private var settings
+  @Environment(OnboardingStore.self) private var onboarding
+  @Environment(TodayStore.self) private var today
   @Environment(\.dismiss) private var dismiss
   @State private var draft: ProfileDraft?
   @State private var saving = VisitRequest<Bool>()
@@ -229,7 +233,10 @@ struct AboutYouQuestionView: View {
         QuestionForm {
           ProfileQuestionSections(
             view: view,
-            context: ProfileScreenContext(memoryEnabled: profile.memoryEnabled, inSettings: true),
+            // As in onboarding, Skip is the answer that declines, so no row says the same.
+            context: ProfileScreenContext(
+              skipDeclines: skipsForGoal != nil, memoryEnabled: profile.memoryEnabled,
+              inSettings: true),
             draft: draft
           )
           .onSubmit {
@@ -241,10 +248,9 @@ struct AboutYouQuestionView: View {
           StepButtons(
             canContinue: canSave,
             continueLabel: Text(
-              "Save", tableName: "AboutYou", comment: "Saves an About you answer")
-          ) {
-            save(draft.wrappedValue)
-          }
+              "Save", tableName: "AboutYou", comment: "Saves an About you answer"),
+            onContinue: { save(draft.wrappedValue) },
+            onSkip: skipsForGoal.map { goalID in { skip(goalID: goalID) } })
         }
         .sendsAnswer(isSaving: saving.isRunning, failed: saving.outcome == false)
       } else {
@@ -265,8 +271,36 @@ struct AboutYouQuestionView: View {
     saving.run {
       await settings.answerProfileQuestion(draft)
     } then: { saved in
-      if saved == true { dismiss() }
+      if saved == true { leave() }
     }
+  }
+
+  /// Saved as skipped for the goal, so the row doesn't come back with the same question.
+  private func skip(goalID: String) {
+    guard
+      let data = try? JSONSerialization.data(
+        withJSONObject: ["question": question.rawValue, "answer": NSNull()]),
+      let answer = try? JSONDecoder().decode(OnboardingAnswer.self, from: data)
+    else { return }
+
+    saving.run {
+      do {
+        _ = try await onboarding.answer(answer, goalID: goalID)
+        return true
+      } catch {
+        return false
+      }
+    } then: { skipped in
+      if skipped == true { leave() }
+    }
+  }
+
+  private func leave() {
+    if skipsForGoal != nil {
+      Task { await today.today.refresh() }
+    }
+
+    dismiss()
   }
 }
 

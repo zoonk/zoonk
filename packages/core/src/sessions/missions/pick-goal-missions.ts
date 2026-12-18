@@ -1,12 +1,7 @@
 import { type PathItem } from "../../plans/path/path-items";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { type GoalAgenda, type GoalStop, type StopKind } from "../../stops/goal-next-contract";
-import {
-  FIRST_STEP_KINDS,
-  type FirstStepKind,
-  type MissionKind,
-  type MissionPick,
-} from "./catalog";
+import { type MissionKind, type MissionPick } from "./catalog";
 
 const MISSIONS_A_DAY = 3;
 const MAX_CHAPTER_LESSONS = 2;
@@ -34,8 +29,6 @@ const ROTATION: readonly MissionKind[] = [
 ];
 
 export type GoalMissionFacts = {
-  /** First steps the learner never took, such as their first question to the buddy. */
-  firstStepsLeft: readonly FirstStepKind[];
   items: readonly PathItem[];
   next: GoalAgenda;
   outside: readonly MissionPick[];
@@ -100,10 +93,6 @@ function listCandidates({ items, next, outside }: GoalMissionFacts): MissionPick
   ];
 }
 
-function getFirstStep(kind: MissionKind): FirstStepKind | undefined {
-  return kind === "finishChapter" ? "somethingNew" : FIRST_STEP_KINDS.find((step) => step === kind);
-}
-
 /** The kind offered longest ago comes first. */
 function rankRotation(recentPicks: GoalMissionFacts["recentPicks"]): MissionKind[] {
   const age = (kind: MissionKind) => {
@@ -130,15 +119,8 @@ export function pickGoalMissions(facts: GoalMissionFacts): MissionPick[] {
     ...lesson,
     ...find("review"),
     ...DISTINCTIVE.flatMap((kind) => find(kind)),
-    ...facts.firstStepsLeft.filter((kind) => kind !== "somethingNew").flatMap((kind) => find(kind)),
     ...rankRotation(facts.recentPicks).flatMap((kind) => find(kind)),
   ];
 
-  return withOnePractice([...new Set(ranked)])
-    .slice(0, MISSIONS_A_DAY)
-    .map((pick) =>
-      facts.firstStepsLeft.some((step) => step === getFirstStep(pick.kind))
-        ? { ...pick, firstStep: true }
-        : pick,
-    );
+  return withOnePractice([...new Set(ranked)]).slice(0, MISSIONS_A_DAY);
 }

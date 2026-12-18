@@ -7,11 +7,13 @@ import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { useLessonStorySlots } from "@/components/session/use-lesson-session-slots";
 import { redirect, useRouter } from "@/i18n/navigation";
+import { getTailorHref } from "@/lib/goals/goal-opens-href";
 import { useTutorConfig } from "@/lib/learn/tutor-config";
 import { useTutorCards } from "@/lib/learn/use-tutor-cards";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { takeStudyNavigation } from "@/lib/lessons/wait-for-user-activation";
 import { getLevelCheckHref } from "@/lib/placement-test/level-check-href";
+import { getGoalSetupHref } from "@/lib/public/public-hrefs";
 import { type LessonOpening } from "@/lib/session/lesson-opening";
 import { SESSION_BLOCK_PARAM } from "@/lib/session/session-block-param";
 import { type LessonSituations } from "@/lib/situations/load-lesson-situations";
@@ -21,6 +23,8 @@ import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-tea
 import { type Presentation } from "@zoonk/core/library/presentations/contract";
 import { type PlayerLessonOrder } from "@zoonk/core/profile/lens/lens-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { MissionDoneProvider } from "@zoonk/learn/missions/mission-done-layer";
+import { useLessonPlayerConfig } from "@zoonk/player/lesson/lesson-player-context";
 import {
   LessonPlayerProvider,
   type LessonPlayerProviderProps,
@@ -36,6 +40,7 @@ import { type LessonTutorWords } from "@zoonk/player/questions/tutor-suggestion-
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useMemo } from "react";
 import { createAdapters } from "./lesson-player-adapters";
+import { renderSeePlan } from "./see-plan-press";
 
 export type LessonRouting = Pick<LessonPlayerRoutes, "exit" | "exitTo" | "nextLesson">;
 
@@ -71,12 +76,23 @@ type LessonPlayerClientProps = {
   finishedBlockId?: string | null;
   opening?: LessonOpening;
   soundsEnabled: boolean;
+  startsForGoalId?: string | null;
   studySessionId: string | null;
   tutor: TutorViewer;
   /** The learner's goal asks one narrow question and this lesson settles part of it. */
   tutorAsksWhy?: boolean;
   tutorWords?: LessonTutorWords;
 };
+
+function LessonWithMissions() {
+  const { buddy, soundsEnabled } = useLessonPlayerConfig();
+
+  return (
+    <MissionDoneProvider buddy={buddy ?? null} soundsEnabled={soundsEnabled}>
+      <LessonPlayerShell />
+    </MissionDoneProvider>
+  );
+}
 
 function LessonPlayerVisit({
   goalId: lessonGoalId = null,
@@ -97,6 +113,7 @@ function LessonPlayerVisit({
   finishedBlockId = null,
   opening = null,
   soundsEnabled,
+  startsForGoalId = null,
   studySessionId,
   tutor: tutorViewer,
   tutorAsksWhy = false,
@@ -113,10 +130,17 @@ function LessonPlayerVisit({
         goalId: lessonGoalId,
         learnerId,
         lessonId: lesson.id,
-        onOpened: () => router.replace("/today"),
+        onOpened: (destination) => {
+          const setupGoalId = startsForGoalId ?? lessonGoalId;
+
+          router.replace(
+            destination === "setup" && setupGoalId ? getGoalSetupHref(setupGoalId) : "/today",
+          );
+        },
         opening,
         orderGoalId: order?.goalId ?? null,
         presentation,
+        startsForGoalId,
         studySessionId,
         targetLanguage: lesson.targetLanguage,
       }),
@@ -129,6 +153,7 @@ function LessonPlayerVisit({
       opening,
       order?.goalId,
       router,
+      startsForGoalId,
       studySessionId,
     ],
   );
@@ -151,7 +176,7 @@ function LessonPlayerVisit({
   });
 
   const slots = useMemo(
-    () => ({ ...LESSON_FEEDBACK_SLOTS, ...storySlots, ...endingSlots }),
+    () => ({ ...LESSON_FEEDBACK_SLOTS, ...storySlots, ...endingSlots, seePlan: renderSeePlan }),
     [endingSlots, storySlots],
   );
 
@@ -162,6 +187,7 @@ function LessonPlayerVisit({
       ...routing,
       checkLevel: getLevelCheckHref,
       mistakes: "/mistakes",
+      personalize: getTailorHref,
       seePlan: (planGoalId: string) => `/start/${planGoalId}`,
       signUp,
       upgrade: "/subscription",
@@ -209,7 +235,7 @@ function LessonPlayerVisit({
         tutor={tutor}
         viewer={{ guestRuns, learnerId }}
       >
-        <LessonPlayerShell />
+        <LessonWithMissions />
       </LessonPlayerProvider>
     </SituationHostProvider>
   );

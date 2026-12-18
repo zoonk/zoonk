@@ -12,10 +12,10 @@ import { type CallLength } from "./live-call-clock";
 import { type CallEndingEvent } from "./live-call-ending-event";
 import {
   type LiveCallError,
+  useCallLifecycle,
   useCallProblem,
   useCallRelease,
   useCallSession,
-  useEndCallOnLeave,
 } from "./live-call-lifecycle";
 import { type ReplyGapEvent } from "./live-call-report";
 import { type LiveCallSession } from "./live-call-session";
@@ -146,20 +146,13 @@ export function useLiveCall({
   const microphone = useCallMicrophone();
   const report = useCallReport({ getConnectionTurns, kind: conversation.kind });
 
-  const { hangUp, release } = useCallRelease({
+  const { endAs, release } = useCallRelease({
     endConnection: connection.end,
+    report,
     sessionRef,
     setPhase,
     stopAudio: microphone.stop,
   });
-
-  const endAs = useCallback(
-    (reason: CallEndReason) => {
-      report.send(reason);
-      hangUp();
-    },
-    [hangUp, report],
-  );
 
   const ending = useCallEnding({
     examCues: conversation.examTask?.cues,
@@ -261,18 +254,26 @@ export function useLiveCall({
 
   const finish = useCallFinish({ getCallSoFar, release, settle: connection.settle });
 
-  useEndCallOnLeave({ cancelStart, fail, phaseRef, release });
-
-  return {
-    /** The learner stopped a call that was still ringing. */
-    cancel: () => report.send("learnerEnded"),
+  const { end, leave } = useCallLifecycle({
     cancelStart,
     continuing: soFar.continuing,
+    endFromOutside,
+    endOnHide: connection.endOnHide,
+    fail,
+    phase,
+    phaseRef,
+    release,
+    report,
+  });
+
+  return {
+    continuing: soFar.continuing,
     elapsedSeconds: ending.elapsedSeconds,
+    end,
     error: problem.error,
     finish,
     getCallSoFar,
-    hangUp: () => endFromOutside("learnerEnded"),
+    leave,
     limit: problem.limit,
     markHelpUsed: soFar.markHelpUsed,
     metLabels,

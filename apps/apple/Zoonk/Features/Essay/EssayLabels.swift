@@ -88,10 +88,36 @@ enum WritingLabels {
   static func range(
     _ range: WritingRange, of max: Double, decimals: Int? = nil, headline: Bool = false
   ) -> String {
+    of(self.range(range, decimals: decimals, headline: headline), max: max)
+  }
+
+  /// Points already written out, of a question's total: "16–19 of 30", "2 → 21 of 30".
+  static func of(_ points: String, max: Double) -> String {
     String(
-      localized:
-        "\(self.range(range, decimals: decimals, headline: headline)) of \(partPoints(max))",
+      localized: "\(points) of \(partPoints(max))",
       table: "Essay", comment: "A range of points of a question's total, like '16–19 of 30'")
+  }
+
+  /// A grader's example after its label, without the label it may start with itself.
+  /// "For example", over a rewrite the grader suggests.
+  static var exampleLabel: String {
+    String(
+      localized: "For example", table: "Essay",
+      comment: "Over a sentence the grader suggests for a written answer.")
+  }
+
+  /// The grader's suggestion without its own "For example" lead.
+  static func exampleText(_ example: String) -> String {
+    let marks = CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: ",:，：、"))
+    let label = exampleLabel.trimmingCharacters(in: marks)
+
+    guard !label.isEmpty,
+      let repeated = example.range(of: label, options: [.anchored, .caseInsensitive]),
+      let next = example[repeated.upperBound...].first, !next.isLetter
+    else { return example }
+
+    return String(
+      example[repeated.upperBound...].drop { $0.unicodeScalars.allSatisfy(marks.contains) })
   }
 
   /// A count of language errors, which is often none.
@@ -113,14 +139,23 @@ enum WritingLabels {
 
     if task.distinctLines, let lines = task.lines {
       return String(
-        localized: "Write the \(String(lines))-line question", table: "Essay",
+        localized: "Answer the \(String(lines))-line question", table: "Essay",
         comment:
-          "A whole answer of an exam's written test, named by its line limit, such as 30 lines.")
+          "A task's name that asks the learner to write their whole answer to one question of an exam's written test, named by the answer's line limit, such as 30 lines. A verb, as in a to-do list."
+      )
     }
 
     return task.total > 1
-      ? String(localized: "Write question \(String(task.number))", table: "Essay")
-      : String(localized: "Write the question", table: "Essay")
+      ? String(
+        localized: "Answer question \(String(task.number))", table: "Essay",
+        comment:
+          "A task's name that asks the learner to write their whole answer to one question of an exam's written test whose questions share a line limit, named by its place in the test. A verb, as in a to-do list."
+      )
+      : String(
+        localized: "Answer the question", table: "Essay",
+        comment:
+          "A task's name that asks the learner to write their whole answer to the only question of an exam's written test. A verb, as in a to-do list."
+      )
   }
 
   static func choiceAction(_ choiceGroups: [String]) -> String {

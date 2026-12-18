@@ -37,7 +37,7 @@ private struct GoalPlanView: View {
           .loads(plan, syllabus, standing)
       }
     }
-    .task(id: goal.planRebuild) {
+    .task(id: goal.rebuild) {
       await learner.followRebuild(goalID: goal.id)
     }
   }
@@ -117,9 +117,9 @@ func daysLeftText(_ days: Int, estimated: Bool) -> (shown: String, spoken: Strin
   )
 }
 
-/// A plan is built while the questions are still answered, on a time the learner hasn't chosen
-/// yet, so the Plan leads back to them as Today does. Paused, nothing asks for them until the
-/// learner resumes the goal.
+/// Main's planless stages for a goal in setup: a test left halfway leads back to it, and otherwise
+/// the goal's name over the line its plan will fill, with the way back to setup. Never an error or
+/// a wait, whatever its build's lookup says. Paused, the bar resumes it.
 private struct PlanSetupLeft: View {
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(AppRouter.self) private var router
@@ -127,65 +127,87 @@ private struct PlanSetupLeft: View {
   let goal: LearnerGoal
 
   var body: some View {
+    let setup = onboarding.onboarding(goalID: goal.id)
+
     Group {
-      if goal.status == .paused {
-        paused
+      if goal.status != .paused, let test = setup.value?.returningTest {
+        testLeft(test)
+          .lonePage()
       } else {
-        let setup = onboarding.onboarding(goalID: goal.id)
-        questionsLeft(setup.value?.returningTest)
-          .loads(setup, refreshable: false)
+        inSetup
       }
     }
-    .lonePage()
+    .loads(setup, refreshable: false)
   }
 
-  private func questionsLeft(_ test: OnboardingTestStep?) -> some View {
+  /// Main's `JourneyInSetup`.
+  @ViewBuilder private var inSetup: some View {
+    if goal.status == .paused {
+      setupLine.resumeGoalBar()
+    } else {
+      setupLine.bottomBar {
+        Button {
+          router.open(.goalSetup(goalId: goal.id))
+        } label: {
+          Text(PlanBuildingView.continueSetup)
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+      }
+    }
+  }
+
+  private var setupLine: some View {
+    ZoonkList {
+      Section {
+        PageHeader(
+          LocalizedStringResource("Plan", table: "Plan", comment: "Title of the Plan tab"))
+      }
+      .sectionSpacing(0)
+
+      Section {
+        VStack(alignment: .leading, spacing: 24) {
+          // Capped at a phone's width, so on a wide screen the line stays by the title's edge.
+          ComingPlanLine()
+            .frame(maxWidth: 384, alignment: .leading)
+
+          VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: goal.displayName)
+              .typeStyle(.section)
+              .accessibilityAddTraits(.isHeader)
+
+            Text(
+              "Your lessons show here once your plan is ready.", tableName: "Plan",
+              comment: "On the Plan of a goal still in setup, under the goal's name"
+            )
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+          }
+        }
+      }
+      .listRowSeparator(.hidden)
+    }
+  }
+
+  private func testLeft(_ test: OnboardingTestStep) -> some View {
     StateMessage {
       Label {
-        if let test {
-          Text(test.resultReady ? TestCopy.resultReady : TestCopy.resume)
-        } else {
-          Text(
-            "Your plan comes after a few questions", tableName: "Plan",
-            comment: "The Plan of a goal whose setup questions are left")
-        }
+        Text(test.resultReady ? TestCopy.resultReady : TestCopy.resume)
       } icon: {
         Image(systemName: "list.bullet.clipboard")
-      }
-    } description: {
-      if test == nil {
-        Text(
-          "Answer them and we’ll plan your lessons until you reach your goal.", tableName: "Plan",
-          comment: "Why the Plan waits for the goal's setup questions")
       }
     }
     .bottomBar {
       Button {
         router.open(.goalSetup(goalId: goal.id))
       } label: {
-        Text(test?.resultReady == true ? TestCopy.seeResult : TestCopy.continueSetup)
+        Text(test.resultReady ? TestCopy.seeResult : TestCopy.continueSetup)
       }
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     }
   }
 
-  private var paused: some View {
-    StateMessage {
-      Label {
-        Text(
-          "This goal is paused", tableName: "Plan",
-          comment: "Title of the Plan's notice for a paused goal")
-      } icon: {
-        Image(systemName: "pause.circle")
-      }
-    } description: {
-      Text(
-        "Nothing is planned until you resume it.", tableName: "Plan",
-        comment: "Explains a paused goal")
-    }
-    .resumeGoalBar()
-  }
 }
 
 private struct PlanContent: View {
@@ -194,6 +216,8 @@ private struct PlanContent: View {
   @Environment(CertificatesStore.self) private var certificates
   @Environment(PlanStore.self) private var store
   @State private var adjusting: AdjustPlanSheet.Section?
+  /// Sign-up opens once the editor closed, since one sheet can't open under another.
+  @State private var signsUpNext = false
   @State private var sheet: PlanSheet?
   @Environment(TutorStore.self) private var tutor
   @Environment(\.lessonPlayer) private var player
@@ -255,7 +279,6 @@ private struct PlanContent: View {
     return GeometryReader { proxy in
       if PaneSpace(proxy).pages(primaryShare: 0.5, stacked: isStacked) != nil {
         ZoonkList {
-          rebuildNotice
           // Main's wide page: the plan in the column, and beside it the aside with the numbers,
           // the suggestion, the plan's settings and the other places.
           BlockGridSection(asideWidth: 300) {
@@ -267,6 +290,8 @@ private struct PlanContent: View {
                 EmptyView()
               }
 
+              rebuildNotice
+              planChanges
               structureSections(context: context, structure: structure)
             }
 
@@ -279,7 +304,6 @@ private struct PlanContent: View {
               } header: {
                 EmptyView()
               }
-              planChanges
               PlanSuggestionSection(context: context, answer: $slotAnswer, isInline: true)
               PlanMoreSection(
                 goal: goal, testRow: PlanTestRow(goalId: goal.id, plan: plan),
@@ -291,9 +315,16 @@ private struct PlanContent: View {
         .paneSplit(true)
       } else {
         ZoonkList {
-          header(context)
+          Section {
+            planTitle(context)
+          }
           rebuildNotice
           planChanges
+          Section {
+            PlanSummary(context: context)
+              .listRowSeparator(.hidden)
+              .listBlock()
+          }
           PlanSuggestionSection(context: context, answer: $slotAnswer)
           Section {
             PlanPausedRow(context: context)
@@ -312,14 +343,17 @@ private struct PlanContent: View {
       goal: goal, isShown: goal.status != .paused && goal.kind == .exam && plan.isExamOver(at: now)
     )
     .announcesStatus(rebuildStatus)
-    .onChange(of: goal.planRebuild) { old, new in
-      rebuildReady = old == .preparing && new == ContentCountry.Rebuild.none
+    .onChange(of: goal.rebuild) { old, new in
+      rebuildReady = old == .preparing && new == .none
     }
     .modifier(PlanToolbar(context: context))
     .planSheets($sheet, context: context, slotAnswer: $slotAnswer)
-    .sheet(item: $adjusting) { section in
-      AdjustPlanSheet(goal: goal, plan: plan, section: section, store: store)
-        .zoonkSheet()
+    .sheet(item: $adjusting, onDismiss: signUpAfterAdjusting) { section in
+      AdjustPlanSheet(goal: goal, plan: plan, section: section, store: store) {
+        signsUpNext = true
+        adjusting = nil
+      }
+      .zoonkSheet()
     }
     .onChange(of: opening) { slotChecks.leave(except: opening) }
     .onVisitEnd {
@@ -378,8 +412,8 @@ private struct PlanContent: View {
   }
 
   @ViewBuilder private var rebuildNotice: some View {
-    if let rebuild = goal.planRebuild, rebuild != .none {
-      PlanRebuildNotice(goalID: goal.id, failed: rebuild == .failed, retry: rebuildRetry)
+    if goal.rebuild != .none {
+      PlanRebuildNotice(goalID: goal.id, rebuild: goal.rebuild, retry: rebuildRetry)
     } else if rebuildReady {
       Section {
         Text(
@@ -391,20 +425,19 @@ private struct PlanContent: View {
     }
   }
 
-  private var rebuildStatus: String? {
-    switch goal.planRebuild {
-    case .preparing:
-      String(
-        localized: "Getting your new plan ready", table: "Plan")
-    case .failed:
-      String(
-        localized: "Your new plan couldn’t be made", table: "Plan")
-    case .some(.none), nil:
-      rebuildReady
-        ? String(
-          localized: "Your new plan is ready.", table: "Plan")
-        : nil
+  private func signUpAfterAdjusting() {
+    if signsUpNext {
+      signsUpNext = false
+      router.present(.signIn)
     }
+  }
+
+  private var rebuildStatus: String? {
+    if let words = goal.rebuild.words {
+      return String(localized: words.title)
+    }
+
+    return rebuildReady ? String(localized: "Your new plan is ready.", table: "Plan") : nil
   }
 
   private func planTitle(_ context: PlanContext) -> some View {
@@ -415,15 +448,6 @@ private struct PlanContent: View {
       supporting: product.map { Text($0.release.label()) }
     ) {
       PlanHeaderActions(context: context)
-    }
-  }
-
-  private func header(_ context: PlanContext) -> some View {
-    Section {
-      planTitle(context)
-        .listRowSeparator(.hidden)
-      PlanSummary(context: context)
-        .listRowSeparator(.hidden)
     }
   }
 
@@ -545,84 +569,4 @@ struct SuggestionOpening: Equatable {
   let inSheet: Bool
   /// The Plan's editor: the learner changes the plan by hand, and nothing lands under it.
   let editing: Bool
-}
-
-/// Main's notice above the roadmap while the plan is rebuilt for a new content country: the old plan
-/// stays usable meanwhile, and a failure keeps it.
-private struct PlanRebuildNotice: View {
-  @Environment(LearnerSummaryStore.self) private var learner
-
-  let goalID: String
-  let failed: Bool
-  /// The Plan's, above its panes; true once the new plan started again.
-  let retry: VisitRequest<Bool>
-
-  var body: some View {
-    Section {
-      HStack(alignment: .firstTextBaseline, spacing: 12) {
-        Group {
-          if failed {
-            Image(systemName: "exclamationmark.triangle")
-              .foregroundStyle(.warning)
-          } else {
-            ProgressView()
-          }
-        }
-        .accessibilityHidden(true)
-
-        VStack(alignment: .leading, spacing: 4) {
-          title
-            .typeStyle(.rowTitle)
-            .foregroundStyle(Color(.foreground))
-
-          description
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-
-          if failed {
-            BusyButton(isBusy: retry.isRunning, icon: .retry, action: startAgain) {
-              Text("Try again", tableName: "Plan", comment: "Starts preparing the new plan again")
-            }
-            .buttonStyle(.outline)
-            .controlSize(.small)
-            .padding(.top, 8)
-
-            if retry.outcome == false {
-              FailureLine(
-                message: LocalizedStringResource(
-                  "That didn’t save. Try again.", table: "Plan",
-                  comment: "Starting the new plan again failed")
-              )
-              .typeStyle(.note)
-            }
-          }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-      }
-      .noticeCard()
-      .listRowSeparator(.hidden)
-    }
-  }
-
-  private var title: Text {
-    failed
-      ? Text(
-        "Your new plan couldn’t be made", tableName: "Plan")
-      : Text(
-        "Getting your new plan ready", tableName: "Plan")
-  }
-
-  private var description: Text {
-    failed
-      ? Text(
-        "Your plan is as it was.", tableName: "Plan")
-      : Text(
-        "Keep studying this one until then.", tableName: "Plan")
-  }
-
-  private func startAgain() {
-    retry.run { [learner, goalID] in
-      await learner.retryRebuild(goalID: goalID)
-    }
-  }
 }

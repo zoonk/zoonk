@@ -32,6 +32,7 @@ export type GradeWritingExpected = {
   zero: boolean;
   minimumLevel?: "strong" | "complete";
   nextStepCriteria?: string[];
+  quotedSwapCriterion?: string;
   officialTotal?: number;
   officialContent?: number;
   officialCompetences?: Record<string, number>;

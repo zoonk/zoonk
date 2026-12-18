@@ -20,8 +20,7 @@ public enum LessonGrading {
   /// Past this, a check the server is still grading says so (main's `CHECK_BOUNDS.slowMs`).
   public static let slowCheck = Duration.seconds(15)
 
-  /// Nil for answers only the server grades (typed and spoken answers, an activity interaction its
-  /// renderer doesn't grade) and for an answer that doesn't fit the screen.
+  /// Nil for answers only the server grades and for an answer that doesn't fit the screen.
   public static func grade(
     _ answer: LessonAnswer,
     step: LessonStep,
@@ -44,8 +43,6 @@ public enum LessonGrading {
       return LocalGrade(
         isCorrect: grade?.isCorrect ?? true, answerText: grade?.answerText,
         correctAnswer: nil, feedback: grade?.feedback)
-    case (.chapterCase(let content), .simulation(let choices?, _)):
-      return CasePath.grade(content, choices: choices)
     case (.simulation(let content), .simulation(let choices, let optionId)):
       return gradeTwist(content, choices: choices, optionId: optionId, locale: locale)
     case (.spokenAnswer(_, let listening?), .listening):

@@ -8,7 +8,7 @@ import {
 import { type BeltColor } from "@zoonk/utils/belt-level";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { type GoalAudience } from "../../goals/audience-contract";
-import { type GoalCountryFields } from "../../goals/country-contract";
+import { type GoalCountryFields, type GoalRebuild } from "../../goals/country-contract";
 import { type PathGoalCreateInput } from "../../goals/goal-path-contract";
 import { type ReaderScriptView } from "../../language/reading-script/reading-script-contract";
 import { type GoalStop } from "../../stops/goal-next-contract";
@@ -38,7 +38,6 @@ export type LearnerSummaryGoal = GoalCountryFields &
     daysLeft: number | null;
     id: string;
     isActive: boolean;
-    /** Questions are left before its plan is set, so continuing it opens its setup instead of Today. */
     isSettingUp: boolean;
     kind: GoalKind;
     /** The language the goal is studied in: its country pickers name countries in it. */
@@ -54,6 +53,7 @@ export type LearnerSummaryGoal = GoalCountryFields &
     targetLanguage: string | null;
     /** Set only when the learner asked for a country. */
     targetRegion: string | null;
+    rebuild: GoalRebuild;
     title: string;
   };
 
@@ -127,6 +127,7 @@ export type LearnerSummary = {
   places: LearnerSummaryPlaces;
   /** Epoch milliseconds; later values identify newer snapshots. */
   readAt: number;
+  soundsEnabled: boolean;
   tier: LearnerTier;
   /** The active goal's saved time zone, or null when it has none yet. */
   timeZone: string | null;

@@ -1,6 +1,7 @@
 import "server-only";
 import { type DemoScreen } from "@/lib/public/demo-screens";
 import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
+import { type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
 import completionStories from "@zoonk/core/fixtures/completion-stories.json";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { type MemoryView } from "@zoonk/core/memory/memory-contract";
@@ -82,7 +83,8 @@ export type DemoStory =
   | { kind: "testOut"; testOut: DemoTestOutStory }
   | { kind: "tutor"; tutor: DemoTutorStory }
   | { kind: "understood"; understood: DemoUnderstoodStory }
-  | { kind: "writing"; writing: DemoWritingStory };
+  | { kind: "writing"; writing: DemoWritingStory }
+  | { kind: "writingCriterion"; grade: WritingResult };
 
 async function getMorePlanStory(slug: MorePlansSolution, index: 0 | 1): Promise<DemoStory> {
   const plans = await getMorePlans(slug);
@@ -117,15 +119,16 @@ async function getPercentLesson(screen: "chart" | "worked"): Promise<DemoLessonS
   return { presses: screen === "worked" ? 2 : undefined, steps: [screens[screen]], title, tutor };
 }
 
-async function getCriterionStory(id: string): Promise<DemoStory> {
-  const { cards } = await getWritingStory();
-  const card = cards.find((item) => item.id === id);
+/** Criteria of the example essay's result, as the result lists them: level, comment, passage and example. */
+async function getCriterionStory(ids: readonly string[]): Promise<DemoStory> {
+  const { grade } = await getWritingStory();
+  const criteria = grade.criteria.filter((item) => ids.includes(item.id));
 
-  if (!card) {
-    throw new Error(`No example criterion ${id}`);
+  if (criteria.length !== ids.length) {
+    throw new Error(`No example criteria ${ids.join(", ")}`);
   }
 
-  return { card, kind: "criterion" };
+  return { grade: { ...grade, criteria }, kind: "writingCriterion" };
 }
 
 const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
@@ -242,9 +245,9 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
     kind: "understood",
     understood: await getUnderstoodStory("school"),
   }),
-  "writing-arguments": () => getCriterionStory("arguments"),
+  "writing-arguments": () => getCriterionStory(["arguments"]),
   "writing-result": async () => ({ kind: "writing", writing: await getWritingStory() }),
-  "writing-structure": () => getCriterionStory("structure"),
+  "writing-structure": () => getCriterionStory(["structure", "language"]),
   "writing-target": async () => ({ card: await getTargetLanguageCard(), kind: "criterion" }),
 };
 

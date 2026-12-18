@@ -233,18 +233,22 @@ internal fun PlanPage(
     // Kept above the page's frames, so the sheet stays on top when turning the phone swaps them.
     var pickingExamDate by rememberSaveable(page.goal.id) { mutableStateOf(false) }
     val links = PlanLinks(navigator, page, farTopics::open, rememberWriteNow(app, page.goal.id, navigator))
-    val edits = planEdits(viewModel) { choosingFocus = true }
+    val edits =
+        planEdits(viewModel, onCreateAccount = {
+            editing = false
+            navigator.open(AppRoute.Login)
+        }) { choosingFocus = true }
     val report =
         rememberReportProblem(
             app,
             FeedbackTarget(screen = "plan", contentKind = FeedbackSubmissionContext.ContentKind.PLAN, contentId = page.plan.planId),
         )
 
-    val countryRebuild = rememberCountryRebuild(page.goal, app)
+    val rebuild = rememberRebuildNotice(page.goal, app)
 
     PlanContent(
         page = page,
-        countryRebuild = countryRebuild,
+        rebuild = rebuild,
         standing = standing,
         alphabet = alphabet?.let { shown -> skip?.let { { AlphabetRow(shown, page.goal.id, it, navigator::open) } } },
         focusTest =
@@ -373,7 +377,7 @@ internal fun PlanContent(
     alphabet: (@Composable () -> Unit)? = null,
     focusTest: (@Composable () -> Unit)? = null,
     worlds: List<SituationWorld> = emptyList(),
-    countryRebuild: CountryRebuild? = null,
+    rebuild: RebuildNotice? = null,
 ) {
     // A finished plan has nothing left to adjust: its offer is what comes next.
     val adjusts = onAdjust?.takeIf { page.plan.state != Plan.State.FINISHED }
@@ -427,9 +431,9 @@ internal fun PlanContent(
                                 examInMenu = asideBeside && !withoutDrawer,
                             )
                         }
-                        countryRebuild?.let { rebuild ->
-                            item(key = "country-rebuild", contentType = "notice") {
-                                CountryRebuildNotice(rebuild, edits.isPending(PlanPart.CountryRebuild), edits.retryCountryRebuild)
+                        rebuild?.let { notice ->
+                            item(key = "rebuild", contentType = "notice") {
+                                PlanRebuildNotice(notice, edits.isPending(PlanPart.Rebuild), edits.retryRebuild, edits.createAccount)
                             }
                         }
                         val decisions =

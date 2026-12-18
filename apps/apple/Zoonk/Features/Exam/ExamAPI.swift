@@ -47,6 +47,8 @@ struct MockStep: Sendable {
 
   let outcome: Outcome?
   let view: MockView
+  /// The onboarding missions after the step, naming those handing the mock in finished.
+  var onboardingMissions: OnboardingMissions?
 }
 
 enum MockPlanOfferOutcome: Equatable, Sendable {
@@ -55,7 +57,8 @@ enum MockPlanOfferOutcome: Equatable, Sendable {
 }
 
 enum EssaySubmission: Equatable, Sendable {
-  case graded(WritingResult)
+  /// The answer the admission saved: a retry gets the text sent first, whatever it carried.
+  case graded(WritingAnswer)
   case blockNotActive
 }
 
@@ -208,6 +211,13 @@ struct ExamAPI {
     }
   }
 
+  func exportMock(token: String, blockId: String) async throws -> MockExportFile {
+    let path = URL(filePath: "/mocks").appending(component: blockId).appending(path: "export")
+    let (name, data) = try await clients.attachment(
+      token: token, path: path.path(percentEncoded: true), operationID: "exportMock")
+    return try MockExportFile(name: name, data: data)
+  }
+
   func mock(token: String, blockId: String) async throws -> MockView? {
     try await clients.perform(token: token) { client in
       switch try await client.getMock(path: .init(blockId: blockId)) {
@@ -266,7 +276,8 @@ struct ExamAPI {
   private static func step(_ step: Components.Schemas.MockStep) throws -> MockStep {
     MockStep(
       outcome: MockStep.Outcome(rawValue: step.status.rawValue),
-      view: try PracticeJSON.recode(step.mock))
+      view: try PracticeJSON.recode(step.mock),
+      onboardingMissions: step.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
   }
 
   func endBreak(token: String, blockId: String) async throws {
@@ -426,7 +437,7 @@ struct ExamAPI {
   }
 
   /// Only from a learner's tap, under the admission its start issued. Sending the same admission
-  /// again replays its grade.
+  /// again replays the answer it saved.
   func submitEssay(
     token: String, blockId: String, admissionId: String, text: String, durationMs: Int
   ) async throws -> EssaySubmission {

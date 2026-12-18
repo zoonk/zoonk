@@ -11,7 +11,7 @@ import { readBreadth, readGoalPurpose } from "../../goals/goal-breadth";
 import { loadGoalLevelDetails } from "../../language/levels/current-language-level";
 import { getKnownSubjects, getOwnLevel } from "../../learner/placement/placement-contract";
 import { isOwnMaterialTest } from "../../learner/placement/placement-material";
-import { usesTools } from "../../plans/_utils/plan-tools";
+import { usesTools } from "../../plans/_utils/goal-uses-tools";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { type OnboardingQuestion } from "../../view-models/onboarding/onboarding-contract";
@@ -19,6 +19,7 @@ import {
   getFollowUpQuestions,
   getMissingQuestions,
   isClassTest,
+  isPlanQuestion,
 } from "../../view-models/onboarding/onboarding-steps";
 import { getContentCountryScope } from "../content-country";
 import { type CandidateExam, toGoalCandidateExams } from "../exams/candidate-exams";
@@ -166,25 +167,28 @@ function toLessonBudget({
   });
 }
 
+/** A learner who went to lesson 1 first leaves the plan's questions for later: none is waited on. */
 function getUnansweredQuestions(
-  goal: Pick<Goal, "kind" | "targetDate">,
+  goal: Pick<Goal, "kind" | "targetDate"> & Partial<Pick<Goal, "questionsLaterAt">>,
   details: Details,
 ): OnboardingQuestion[] {
   if (typeof details.onboardingId !== "string") {
     return [];
   }
 
-  return getMissingQuestions({
+  const missing = getMissingQuestions({
     details,
     kind: goal.kind,
     targetDate: goal.targetDate ? toIsoDate(goal.targetDate) : null,
   });
+
+  return goal.questionsLaterAt ? missing.filter((question) => !isPlanQuestion(question)) : missing;
 }
 
 export type ReferenceSyllabusNeed = "awaitingPurpose" | "needed" | "notNeeded";
 
 export function getReferenceSyllabusNeed(
-  goal: Pick<Goal, "details" | "kind" | "targetDate">,
+  goal: Pick<Goal, "details" | "kind" | "targetDate"> & Partial<Pick<Goal, "questionsLaterAt">>,
 ): ReferenceSyllabusNeed {
   if (goal.kind !== "learn") {
     return "notNeeded";

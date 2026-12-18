@@ -1,5 +1,8 @@
 import { prisma } from "@zoonk/db";
-import { CASE_STRONG_PATH, CASE_WEAK_PATH } from "@zoonk/testing/fixtures/chapter-case";
+import {
+  CHALLENGE_STRONG_PATH,
+  CHALLENGE_WEAK_PATH,
+} from "@zoonk/testing/fixtures/challenge-contents";
 import { describe, expect, it } from "vitest";
 import {
   setupPlayableLesson,
@@ -11,10 +14,8 @@ import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 
 const TIME_ZONE = "UTC";
 
-type Choices = typeof CASE_STRONG_PATH;
-
-async function playChallenge(choices: Choices) {
-  const setup = await setupPlayableLesson({ steps: ["simulation"] });
+async function playChallenge(choiceIds: string[]) {
+  const setup = await setupPlayableLesson({ steps: ["challenge"] });
 
   const started = await startLibraryLesson({
     input: { timeZone: TIME_ZONE },
@@ -26,11 +27,11 @@ async function playChallenge(choices: Choices) {
   }
 
   const { runId } = started.run;
-  const step = stepOfKind(setup.steps, "simulation");
+  const step = stepOfKind(setup.steps, "challenge");
 
   const checked = await checkLessonStep({
     input: {
-      answer: { choices, kind: "simulation" },
+      answer: { choiceIds, kind: "challenge" },
       durationMs: 120_000,
       runId,
       timeZone: TIME_ZONE,
@@ -43,7 +44,7 @@ async function playChallenge(choices: Choices) {
 
 describe("playing a challenge lesson", () => {
   it("records a strong path as right with its score and the ending as the why", async () => {
-    const { checked, lesson, runId, step, user } = await playChallenge(CASE_STRONG_PATH);
+    const { checked, lesson, runId, step, user } = await playChallenge(CHALLENGE_STRONG_PATH);
 
     expect(checked).toMatchObject({
       result: {
@@ -58,7 +59,7 @@ describe("playing a challenge lesson", () => {
     await expect(
       prisma.attempt.findFirstOrThrow({ where: { stepId: step.id, userId: user.id } }),
     ).resolves.toMatchObject({
-      answer: { choices: CASE_STRONG_PATH, kind: "simulation" },
+      answer: { choiceIds: CHALLENGE_STRONG_PATH, kind: "challenge" },
       isCorrect: true,
       score: 1,
     });
@@ -72,7 +73,7 @@ describe("playing a challenge lesson", () => {
   });
 
   it("lets a weak path finish the lesson without a mistakes notebook entry", async () => {
-    const { checked, lesson, runId, user } = await playChallenge(CASE_WEAK_PATH);
+    const { checked, lesson, runId, user } = await playChallenge(CHALLENGE_WEAK_PATH);
 
     expect(checked).toMatchObject({ result: { isCorrect: false, savedMistake: false, score: 0 } });
 
@@ -87,7 +88,7 @@ describe("playing a challenge lesson", () => {
   });
 
   it("refuses a path that doesn't end", async () => {
-    const { checked } = await playChallenge(CASE_STRONG_PATH.slice(0, 1));
+    const { checked } = await playChallenge(["keep-testing"]);
 
     expect(checked).toStrictEqual({ status: "invalid" });
   });

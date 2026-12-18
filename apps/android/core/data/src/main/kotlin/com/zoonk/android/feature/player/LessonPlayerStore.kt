@@ -81,16 +81,18 @@ interface LessonPlayerApi {
         lessonId: String,
     ): LessonLoad
 
-    suspend fun caseTeam(
+    suspend fun challengeTeam(
         session: AuthenticatedSession,
         lessonId: String,
     ): List<String>
 
+    /** [goalId] is the learner's goal whose wait this lesson was tried from: it counts for that goal. */
     suspend fun start(
         session: AuthenticatedSession,
         lessonId: String,
         studySessionId: String?,
         runId: String?,
+        goalId: String? = null,
     ): LessonStart
 
     suspend fun check(
@@ -264,7 +266,7 @@ class LiveLessonPlayerApi(
         return if (carry) perform { learner.keepSituationRun(goal, input) } else null
     }
 
-    override suspend fun caseTeam(
+    override suspend fun challengeTeam(
         session: AuthenticatedSession,
         lessonId: String,
     ) = perform { api.clients(session).libraryLessons.getChallengeTeam(UUID.fromString(lessonId)) }.members.map { it.name }
@@ -274,12 +276,14 @@ class LiveLessonPlayerApi(
         lessonId: String,
         studySessionId: String?,
         runId: String?,
+        goalId: String?,
     ): LessonStart {
         val response =
             perform {
                 api.clients(session).libraryLessons.createLibraryLessonStart(
                     UUID.fromString(lessonId),
                     LibraryLessonStartInput(
+                        goalId = goalId?.let(UUID::fromString),
                         runId = runId?.let(UUID::fromString),
                         studySessionId = studySessionId?.let(UUID::fromString),
                         timeZone = timeZone(),
@@ -411,16 +415,17 @@ class LessonPlayerStore(
 ) {
     val places = LessonPlaceSaves(api, cache)
 
-    // A language lesson leaves out what the learner's goals for that language skip, and its field and tool versions
+    // A language lesson leaves out what the learner's goals for that language skip, and its field versions
     // follow the plan it's in, or the active goal's plan for one in none, so it follows their goals and active goal.
     private val lessons =
         cache.keyed<String, LessonLoad>(Audience.Viewer, setOf(DataDomain.Goals, DataDomain.LearningProfile)) { session, id ->
             api.lesson(session, id)
         }
 
+    // A case's team follows the plan its lesson is in, like the lesson's field versions.
     private val teams =
-        cache.keyed<String, List<String>>(Audience.SignedIn) { session, id ->
-            session?.let { api.caseTeam(it, id) }
+        cache.keyed<String, List<String>>(Audience.SignedIn, setOf(DataDomain.Goals, DataDomain.LearningProfile)) { session, id ->
+            session?.let { api.challengeTeam(it, id) }
         }
 
     // A line is built from the facts the learner shared and their goal, so it follows them.
@@ -437,8 +442,8 @@ class LessonPlayerStore(
     /** The learner's own example on an explanation screen; empty when none fits or none is written yet. */
     fun exampleLine(stepId: String) = exampleLines[stepId]
 
-    /** The colleagues' names a case's `{{slot}}`s stand for, in slot order. */
-    fun caseTeam(lessonId: String) = teams[lessonId]
+    /** The colleagues' names a challenge's `{{slot}}`s stand for, in slot order. */
+    fun challengeTeam(lessonId: String) = teams[lessonId]
 }
 
 internal fun SituationWorld.lessonStart(lessonId: String): SituationCarriedWorld? {

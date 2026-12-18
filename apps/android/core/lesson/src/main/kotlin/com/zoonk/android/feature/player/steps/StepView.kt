@@ -13,16 +13,16 @@ import com.zoonk.android.data.Resource
 import com.zoonk.android.feature.activities.choiceAnswer
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.VoiceRecording
-import com.zoonk.android.feature.player.engine.CaseProgress
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
+import com.zoonk.android.feature.player.engine.challengeProgress
 import com.zoonk.android.feature.player.engine.isLanguageStep
 import com.zoonk.android.feature.player.engine.isOwnPictureDrawing
 import com.zoonk.android.feature.player.engine.isRequiredPictureDrawing
 import com.zoonk.android.feature.player.engine.lastMoveId
 import com.zoonk.android.feature.player.engine.lessonMap
-import com.zoonk.android.feature.player.engine.progress
+import com.zoonk.android.feature.player.engine.pickChallengeChoice
 import com.zoonk.android.feature.player.language.ExerciseContent
 import com.zoonk.android.feature.player.language.LanguageStepView
 import com.zoonk.android.feature.player.language.LessonLanguage
@@ -129,20 +129,61 @@ fun StepView(
     val checked = state.phase == LessonPhase.Feedback
     CompositionLocalProvider(LocalStepChecked provides checked) {
         when (val content = step.content) {
-            is StepContent.Guess -> GuessHookView(step, content, answer, result, locked, actions, part, marking, state.lastMoveId(step))
-            is StepContent.Fact -> FactHookView(step, content, part, marking)
-            is StepContent.Explanation -> ExplanationView(step, content, actions, navigator, part, marking)
-            is StepContent.WorkedExample -> WorkedExampleView(step, content, revealed = state.revealed[step.id] ?: 1, part, marking)
-            is StepContent.Check -> CheckView(content, answer, result, locked, screen, actions, part, marking)
-            is StepContent.Summary -> if (part.showsScreen) SummaryView(content)
-            is StepContent.Map -> if (part.showsScreen) LessonMapStepView(content)
-            is StepContent.TypedAnswer -> TypedAnswerView(step, content, answer, state, actions, part, marking)
-            is StepContent.SpokenAnswer -> SpokenAnswerView(step, content, answer, state, actions, navigator, language, part)
-            is StepContent.Simulation -> SimulationView(step.id, content, state, actions, part, locked)
-            is StepContent.Activity -> ActivityView(step, content, answer, result, locked, actions, navigator, part, state.lastMoveId(step))
-            is StepContent.Case -> CaseView(step, content, answer, result, state, actions, part)
-            is StepContent.Language -> LanguageStepView(content, answer, result ?: state.missedTry, locked, language, actions, part)
-            is StepContent.Unsupported -> if (part.showsScreen) UnsupportedStepView()
+            is StepContent.Guess -> {
+                GuessHookView(step, content, answer, result, locked, actions, part, marking, state.lastMoveId(step))
+            }
+
+            is StepContent.Fact -> {
+                FactHookView(step, content, part, marking)
+            }
+
+            is StepContent.Explanation -> {
+                ExplanationView(step, content, actions, navigator, part, marking)
+            }
+
+            is StepContent.WorkedExample -> {
+                WorkedExampleView(step, content, revealed = state.revealed[step.id] ?: 1, part, marking)
+            }
+
+            is StepContent.Check -> {
+                CheckView(content, answer, result, locked, screen, actions, part, marking)
+            }
+
+            is StepContent.Summary -> {
+                if (part.showsScreen) SummaryView(content)
+            }
+
+            is StepContent.Map -> {
+                if (part.showsScreen) LessonMapStepView(content)
+            }
+
+            is StepContent.TypedAnswer -> {
+                TypedAnswerView(step, content, answer, state, actions, part, marking, language)
+            }
+
+            is StepContent.SpokenAnswer -> {
+                SpokenAnswerView(step, content, answer, state, actions, navigator, language, part)
+            }
+
+            is StepContent.Simulation -> {
+                SimulationView(step.id, content, state, actions, part, locked)
+            }
+
+            is StepContent.Activity -> {
+                ActivityView(step, content, answer, result, state, actions, navigator, part, state.lastMoveId(step))
+            }
+
+            is StepContent.Challenge -> {
+                ChallengeView(content.content, state, actions, part)
+            }
+
+            is StepContent.Language -> {
+                LanguageStepView(content, answer, result ?: state.missedTry, locked, language, actions, part)
+            }
+
+            is StepContent.Unsupported -> {
+                if (part.showsScreen) UnsupportedStepView()
+            }
         }
         if (part.showsScreen && step.content !is StepContent.Explanation) {
             LocalLessonForms.current?.applied(step.id)?.let { drawing ->
@@ -151,9 +192,7 @@ fun StepView(
         }
     }
 
-    // Once checked, the source moves into Explain with the rest of what the verdict leaves out; a case's debrief keeps it.
-    val explained = checked && step.content !is StepContent.Case
-    if (part.showsScreen && !explained && !step.isLanguageStep) step.citation?.let { LessonCitation(it) }
+    if (part.showsScreen && !checked && step.kind != StepKind.Challenge && !step.isLanguageStep) step.citation?.let { LessonCitation(it) }
 }
 
 val LessonStep.hasPassage: Boolean
@@ -257,10 +296,11 @@ fun keyPick(
     if (step.isRequiredPictureDrawing) return null
 
     val content = step.content
-    if (content is StepContent.Case) {
-        val progress = content.progress(state.answers[step.id], state.revealed[step.id] ?: 0) as? CaseProgress.Deciding ?: return null
-        val move = progress.beat.moves.getOrNull(index) ?: return null
-        return KeyPick(progress.pick(move.id.takeUnless { it == progress.pendingMoveId }))
+    if (content is StepContent.Challenge) {
+        if (state.challengeBack > 0) return null
+        val progress = state.challengeProgress ?: return null
+        val choice = progress.node?.choices?.getOrNull(index) ?: return null
+        return KeyPick(pickChallengeChoice(choice.id.takeUnless { it == progress.pick?.id }, progress.confirmed))
     }
 
     val answer =

@@ -101,7 +101,7 @@ const USAGE_RULES: Record<EntitlementTier, Record<UsageKind, UsageRule>> = {
     conversation: { total: 0 },
     explanation: { day: 5, rolling30Days: 10 },
     goal: { total: 1 },
-    lessonStart: { generatedTotal: 1, total: 3 },
+    lessonStart: { generatedTotal: 1, total: 5 },
     mindMap: { total: 1 },
     outline: { total: 1 },
     tutorMessage: { total: 0 },

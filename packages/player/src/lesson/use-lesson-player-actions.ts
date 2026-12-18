@@ -173,6 +173,7 @@ export function useLessonPlayerActions({
     dispatch,
     ensureRun: lessonRun.ensureRunForAnswer,
     hold: lessonRun.hold,
+    helped: state.helped,
     stepStartedAt: state.stepStartedAt,
   });
 
@@ -288,6 +289,7 @@ export function useLessonPlayerActions({
         writeExampleLines();
         dispatch({ direction: "prev", type: "navigate" });
       },
+      hintShown: (stepId) => dispatch({ stepId, type: "hintShown" }),
       knowThis: () => dispatch({ type: "knowThis" }),
       restoreSkipped: () => {
         const choice = state.notice === "speakingSkipped" ? CANT_TALK_TODAY : CANT_WRITE_TODAY;

@@ -6,7 +6,6 @@ import {
   type GoalUnderstandingStepName,
   type LevelTestBankStepName,
   type MockPaperStepName,
-  type SetupLessonStepName,
   type TestOutQuestionsStepName,
   WRITING_PROMPT_KIND,
   type WritingPromptStepName,
@@ -45,8 +44,6 @@ const GOAL_STEPS = {
   joinRunningGoal: "join",
   readExamNotice: "notice",
   understandGoal: "goal",
-  warmUpFailed: "aside",
-  warmUpReady: "aside",
   writeFirstLesson: "aside",
 } as const;
 
@@ -136,8 +133,6 @@ const courseOutline = {
     readExamNotice: "skills",
     saveSkills: "plan",
     understandGoal: "skills",
-    warmUpFailed: "aside",
-    warmUpReady: "aside",
     writeFirstLesson: "aside",
   },
 } as const satisfies GenerationKindDefinition<GoalContentStepName, "outline" | "plan" | "skills">;
@@ -230,11 +225,6 @@ const speakingPaper = {
   steps: CALL_STEPS,
 } as const satisfies GenerationKindDefinition<CallWritingStepName, "write">;
 
-const setupLesson = {
-  phases: [{ id: "write", seconds: 15 }],
-  steps: { joinSetupLessons: "join", setupLessonsReady: "done", writeSetupLessons: "write" },
-} as const satisfies GenerationKindDefinition<SetupLessonStepName, "write">;
-
 const GENERATION_KINDS = {
   [WRITING_PROMPT_KIND]: writingPrompt,
   challenge,
@@ -250,7 +240,6 @@ const GENERATION_KINDS = {
   mockPaper,
   placement,
   placementQuestions,
-  setupLesson,
   speakingMock,
   speakingPaper,
   testOutQuestions,
@@ -266,6 +255,13 @@ export type GenerationPhase<TKind extends GenerationKind> =
 
 export function getGenerationKind(kind: GenerationKind): GenerationKindDefinition<string, string> {
   return GENERATION_KINDS[kind];
+}
+
+/** How long it usually takes, from its phases' usual durations; a phase not every run has is left out. */
+export function getGenerationSeconds(kind: GenerationKind): number {
+  return getGenerationKind(kind)
+    .phases.filter((phase) => !phase.optional)
+    .reduce((sum, phase) => sum + phase.seconds, 0);
 }
 
 export function getStepMeaning({

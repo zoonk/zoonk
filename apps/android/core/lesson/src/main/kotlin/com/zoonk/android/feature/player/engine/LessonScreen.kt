@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.player.engine
 
 import androidx.compose.runtime.Immutable
+import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
@@ -45,6 +46,12 @@ val LessonStep.isMatchBoard: Boolean
 
 private const val MATCH_PAIRS = "matchPairs"
 
+/** Main's self-checking screens: a match board checks each pair as it's made, and a code runner the run that prints its output. */
+private val LessonStep.checksItself: Boolean
+    get() = isMatchBoard || (content as? StepContent.Activity)?.frame?.template == CODE_RUNNER
+
+private const val CODE_RUNNER = "codeRunner"
+
 private fun LessonAnswer?.isReady(): Boolean =
     when (this) {
         null -> false
@@ -78,30 +85,29 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
     }
     if (step.isReadStep) return PrimaryAction(isCheck = false, label = readLabel(step))
 
-    val case = step.content as? StepContent.Case
-    if (case != null) {
-        return when (val progress = case.progress(answers[step.id], revealed[step.id] ?: 0)) {
-            CaseProgress.Intro -> {
+    challengeProgress?.let { progress ->
+        return when {
+            progress.screen == 0 -> {
                 PrimaryAction(isCheck = false, label = PrimaryLabel.Start)
             }
 
-            is CaseProgress.Ended -> {
-                PrimaryAction(isCheck = true, label = PrimaryLabel.SeeHowItWent)
-            }
-
-            is CaseProgress.Deciding -> {
+            progress.node != null && challengeBack == 0 -> {
                 PrimaryAction(
                     isCheck = false,
-                    label = PrimaryLabel.SeeHowItWent,
+                    label = PrimaryLabel.Check,
                     enabled =
-                        progress.pendingMoveId != null,
+                        progress.pick != null,
                 )
+            }
+
+            else -> {
+                PrimaryAction(isCheck = progress.lastResult, label = PrimaryLabel.Continue)
             }
         }
     }
 
-    // A match board checks each pair as it's made and sends its last one by itself: there's nothing to check by hand.
-    if (step.isMatchBoard) {
+    // A match board sends its last pair by itself, and a code runner its matching run: there's nothing to check by hand.
+    if (step.checksItself) {
         return PrimaryAction(isCheck = true, label = PrimaryLabel.Continue, enabled = answers[step.id].isReady())
     }
 
@@ -123,19 +129,29 @@ private fun LessonPlayerState.passedSegment(index: Int): TaskSegment {
     val isFirstCopy = queue.indexOf(stepId) == index
     val verdict = if (isFirstCopy) firstVerdicts[stepId] else results[stepId]?.isCorrect
     val shown = if (isFirstCopy) firstAttempts[stepId]?.result ?: results[stepId] else results[stepId]
+    val answer = if (isFirstCopy) firstAttempts[stepId]?.answer ?: answers[stepId] else answers[stepId]
+    // A Solution the learner asked for counts as a miss, but reads as a reveal, like a guess they didn't make.
+    if (verdict == false && (answer as? LessonAnswer.Activity)?.answer.isRevealed) return TaskSegment.Done
 
     return when (verdict) {
-        null -> TaskSegment.Read
+        null -> TaskSegment.Done
         true -> TaskSegment.Right
         false -> if ((shown?.score ?: 0.0) > 0.0) TaskSegment.Almost else TaskSegment.Wrong
     }
+}
+
+/** Main's `wasPassed`: a screen Previous went back over, or a retry answered before going back, is still finished. */
+private fun LessonPlayerState.wasPassed(index: Int): Boolean {
+    val id = queue[index]
+    if (quickCheck != null) return false
+    return if (queue.indexOf(id) == index) id in passed else id in firstAttempts && id in results
 }
 
 private fun LessonPlayerState.segment(index: Int): TaskSegment {
     val id = queue[index]
     val inView = index == position && (phase == LessonPhase.Playing || phase == LessonPhase.Checking)
     val answered = quickCheck == null && queue.indexOf(id) == index && (id in results || id in firstVerdicts)
-    val toPlay = index > position && phase != LessonPhase.Completed && !answered && continueStopsAt(index)
+    val toPlay = index > position && phase != LessonPhase.Completed && !answered && !wasPassed(index) && continueStopsAt(index)
 
     return when {
         inView -> TaskSegment.Current
@@ -155,11 +171,11 @@ fun LessonPlayerState.screen(): LessonScreen {
     return LessonScreen(
         step = step,
         primary = step?.let(::primaryAction),
-        segments = segments(),
+        segments = challengeProgress?.segments() ?: segments(),
         canGoBack = step != null && canGoBack,
         canGoForward =
             step != null && run !is LessonRun.Refused &&
-                (phase == LessonPhase.Feedback || (phase == LessonPhase.Playing && step.isReadStep)),
+                (phase == LessonPhase.Feedback || challengeBack > 0 || (phase == LessonPhase.Playing && step.isReadStep)),
         canKnowThis = isPlaying && quickCheck == null && step?.content is StepContent.Explanation && quickCheckQueue().isNotEmpty(),
         hyperdriveStreak = if (phase == LessonPhase.Feedback && step != null) hyperdriveStreak(step.id) else null,
         quickCheck = quickCheck?.let { position to queue.size },

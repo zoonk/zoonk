@@ -16,7 +16,7 @@ import { ChoiceList } from "../choice-list";
 import { type OnboardingAnswer } from "../onboarding-actions";
 import { StepForm } from "./step-form";
 
-type StepProps = { onAnswer: (input: OnboardingAnswer) => void; pending: boolean; subject: string };
+type StepProps = { onAnswer: (input: OnboardingAnswer) => void; pending: boolean };
 
 type FoundExamDays = { choices: string[]; days: string[]; estimated: boolean };
 
@@ -27,7 +27,6 @@ function SittingChoiceStep({
   onAnswer,
   onOtherDate,
   pending,
-  subject,
 }: StepProps & {
   choices: string[];
   estimated: boolean;
@@ -56,7 +55,6 @@ function SittingChoiceStep({
       pending={pending}
       skipIcon={<CalendarIcon aria-hidden="true" />}
       skipLabel={t("Another date")}
-      subject={subject}
       title={t("Which date is yours?")}
     >
       <ChoiceList
@@ -78,7 +76,6 @@ function FoundDateStep({
   onAnswer,
   onOtherDate,
   pending,
-  subject,
   today,
 }: StepProps & { exam: FoundExamDays; onOtherDate: () => void; today: string }) {
   const t = useExtracted();
@@ -95,7 +92,6 @@ function FoundDateStep({
       pending={pending}
       skipIcon={<CalendarIcon aria-hidden="true" />}
       skipLabel={t("Another date")}
-      subject={subject}
       title={t(
         "{count, plural, one {Is this your exam date?} other {Are these your exam dates?}}",
         { count: exam.days.length },
@@ -171,7 +167,6 @@ function DateFieldStep({
   noSitting,
   onAnswer,
   pending,
-  subject,
   today,
 }: StepProps & {
   booked: boolean;
@@ -205,7 +200,6 @@ function DateFieldStep({
       onSkip={() => onAnswer({ question: "targetDate", targetDate: null })}
       pending={pending}
       skipLabel={booked ? t("Not booked yet") : t("I don’t know yet")}
-      subject={subject}
       title={t("When is your exam?")}
     >
       <div className="flex flex-col gap-2">

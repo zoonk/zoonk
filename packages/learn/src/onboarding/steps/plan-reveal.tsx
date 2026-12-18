@@ -1,18 +1,23 @@
 "use client";
 
+import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
+import { type OnboardingGuide } from "@zoonk/core/view-models/onboarding/onboarding-guide-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useEffectEvent, useState } from "react";
+import { usePageVisit } from "../../_utils/use-page-visit";
 import { usePoll } from "../../_utils/use-poll";
-import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { type GenerationFirstLesson, type GenerationRun } from "../../generation/generation-run";
+import { usePlayMissionDone } from "../../missions/mission-done-context";
 import { type OnboardingActions, type OpenStop, type RevealedPlan } from "../onboarding-actions";
-import { type LibraryCourseLink, PlanWait } from "./plan-wait";
+import { PlanWait } from "./plan-wait";
 import { RevealBody, getFirstSet } from "./reveal-body";
+import { getSetupWait } from "./setup-wait";
 import { StepLoading } from "./step-parts";
 import {
   WAITING_RUN,
+  type WaitStop,
   getNoticeStop,
-  getRevealWait,
+  getRunStop,
   getWaitRun,
   isPlanMade,
   isRunStopped,
@@ -25,51 +30,46 @@ function isFirstSetComing(next: RevealedPlan["next"]): boolean {
   return next?.status === "preparing" || getFirstSet(next)?.stop.wait === "writing";
 }
 
-export function PlanReveal({
+function useRevealedPlan({
   actions,
-  buddy,
   builtAudience,
-  firstLesson,
   goalId,
-  goalName,
   initialPlan,
-  lessonHref,
-  library,
-  openStop,
   run,
-  toToday,
 }: {
-  actions: Pick<OnboardingActions, "getPlan" | "markPlanRevealed" | "readWarmUp">;
-  buddy?: LearnBuddy | null;
-  /** Whom the plan's lessons are written for; the plan is read again when it changes. */
+  actions: Pick<OnboardingActions, "getPlan">;
   builtAudience?: string;
-  firstLesson: GenerationFirstLesson | null;
   goalId: string;
-  goalName: string;
   initialPlan: RevealedPlan | null;
-  lessonHref: (lessonId: string) => string;
-  library: LibraryCourseLink | null;
-  openStop: OpenStop;
   run: GenerationRun | null;
-  toToday: () => void;
 }) {
   const [revealed, setRevealed] = useState(initialPlan);
   const plan = revealed?.plan ?? null;
 
-  const refresh = async () => {
+  const { here } = usePageVisit();
+
+  const active =
+    (!plan?.ready && !isRunStopped(run)) ||
+    plan?.notice === "reading" ||
+    isFirstSetComing(revealed?.next ?? null);
+
+  const readPlan = async (signal?: AbortSignal) => {
+    const stayed = here.current;
     const outcome = await actions.getPlan(goalId);
 
     if (outcome.status !== "ready") {
       throw new Error("The plan couldn't be read");
     }
 
-    setRevealed(outcome);
+    if (!signal?.aborted && stayed()) {
+      setRevealed(outcome);
+    }
   };
 
   // The first plan read can predate placement's answers.
   const readAgain = useEffectEvent((hasAudience: boolean) => {
-    if (plan?.ready && (initialPlan?.plan.ready || hasAudience)) {
-      void safeAsync(refresh);
+    if (!active && plan?.ready && (initialPlan?.plan.ready || hasAudience) && here.current()) {
+      void safeAsync(readPlan);
     }
   });
 
@@ -78,15 +78,75 @@ export function PlanReveal({
   }, [builtAudience]);
 
   const poll = usePoll({
-    active:
-      (!plan?.ready && !isRunStopped(run)) ||
-      plan?.notice === "reading" ||
-      isFirstSetComing(revealed?.next ?? null),
+    active,
+    here,
     intervalMs: POLL_MS,
-    key: String(isPlanMade(run)),
-    onPoll: refresh,
+    key: `${plan?.ready || isPlanMade(run)}:${builtAudience}`,
+    onPoll: readPlan,
     timeoutMs: Infinity,
   });
+
+  return { plan, poll, revealed };
+}
+
+type PlanRevealGoal = Pick<GoalPathView, "displayName" | "id" | "kind">;
+
+export function PlanReveal({
+  actions,
+  builtAudience,
+  firstLesson,
+  goal,
+  guide,
+  initialPlan,
+  lessonHref,
+  lessonStop = null,
+  onTailor,
+  openStop,
+  planRevealed,
+  run,
+  subject,
+  toToday,
+}: {
+  actions: Pick<OnboardingActions, "getPlan" | "markPlanRevealed">;
+  /** Whom the plan's lessons are written for; the plan is read again when it changes. */
+  builtAudience?: string;
+  firstLesson: GenerationFirstLesson | null;
+  goal: PlanRevealGoal;
+  guide: OnboardingGuide;
+  initialPlan: RevealedPlan | null;
+  lessonHref: (lessonId: string) => string;
+  /** Lesson 1's reads stopped, so a lesson 1 still being written may be ready already. */
+  lessonStop?: WaitStop | null;
+  onTailor?: () => void;
+  openStop: OpenStop;
+  planRevealed?: boolean;
+  run: GenerationRun | null;
+  subject: string;
+  toToday: () => void;
+}) {
+  const { plan, poll, revealed } = useRevealedPlan({
+    actions,
+    builtAudience,
+    goalId: goal.id,
+    initialPlan,
+    run,
+  });
+
+  const [shows, setShows] = useState<"plan" | "wait" | null>(null);
+  const playMissionDone = usePlayMissionDone();
+
+  const followed = getWaitRun({ poll, run: run ?? WAITING_RUN });
+
+  const wait = getSetupWait({
+    firstLesson,
+    plan: { readingNotice: plan?.notice === "reading", ready: plan?.ready ?? false },
+    planRevealed,
+    stop: (plan?.ready ? getNoticeStop({ poll, run }) : getRunStop(followed)) ?? lessonStop,
+  });
+
+  if (shows === null && plan) {
+    setShows(wait.kind === "planReady" ? "plan" : "wait");
+  }
 
   if (!revealed && poll.status === "polling") {
     return <StepLoading />;
@@ -94,39 +154,40 @@ export function PlanReveal({
 
   // Today waits for this: until it's saved, Today sends the learner back here.
   const markRevealed = async (): Promise<boolean> => {
-    const { data: saved } = await safeAsync(() => actions.markPlanRevealed(goalId));
-    return saved === true;
+    const { data: saved } = await safeAsync(() => actions.markPlanRevealed(goal.id));
+    return Boolean(saved);
   };
+
+  if (revealed && shows === "plan") {
+    return (
+      <RevealBody
+        goalId={goal.id}
+        goalName={goal.displayName}
+        markRevealed={markRevealed}
+        onTailor={onTailor}
+        openStop={openStop}
+        revealed={revealed}
+        toToday={toToday}
+      />
+    );
+  }
 
   return (
     <PlanWait
-      buddy={buddy}
-      firstLesson={firstLesson}
+      goalKind={goal.kind}
+      guide={guide}
       lessonHref={lessonHref}
-      library={library}
       notice={
-        plan
-          ? {
-              document: plan.examDocument,
-              lastNotice: plan.examDate?.earlierNotice ?? false,
-              stopped: getNoticeStop({ poll, run }),
-            }
-          : undefined
+        plan && { document: plan.examDocument, lastNotice: plan.examDate?.earlierNotice ?? false }
       }
-      readWarmUp={actions.readWarmUp}
-      run={getWaitRun({ poll, run: run ?? WAITING_RUN })}
-      wait={getRevealWait(plan)}
-    >
-      {revealed && (
-        <RevealBody
-          goalId={goalId}
-          goalName={goalName}
-          markRevealed={markRevealed}
-          openStop={openStop}
-          revealed={revealed}
-          toToday={toToday}
-        />
-      )}
-    </PlanWait>
+      onSeePlan={async () => {
+        // See plan is the press that counts "See your plan": its mission plays before the plan.
+        const { data: saved } = await safeAsync(() => actions.markPlanRevealed(goal.id));
+        playMissionDone(saved?.onboardingMissions, () => setShows("plan"));
+      }}
+      run={followed}
+      subject={subject}
+      wait={wait}
+    />
   );
 }

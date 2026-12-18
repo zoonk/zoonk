@@ -15,9 +15,12 @@ import {
 import { claimUsageInWrite } from "../../entitlements/claim-usage";
 import { type UsageDecision } from "../../entitlements/contract";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
+import { markOpeningStarted } from "../../goals/_utils/ready-opening";
 import { adoptStudyZone } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { pauseRunBlockClocks } from "../../sessions/_utils/block-timing";
 import { startLearningEvent } from "../../stats/record-learning-event";
+import { readPathOnboarding } from "../../view-models/onboarding/get-onboarding";
 import { startLessonClock } from "./lesson-clock";
 import { isOwnExplanation } from "./lesson-rows";
 import { findResumableRun, getRunStudySessionId } from "./lesson-runs";
@@ -25,12 +28,18 @@ import { findResumableRun, getRunStudySessionId } from "./lesson-runs";
 const LIBRARY_LESSON_KIND = "library";
 
 type StartClaim = { lessonId: string; viewer: EntitlementViewer } | null;
-type RefusedStart = { refused: Exclude<UsageDecision, { status: "allowed" }> };
+
+type RefusedStart = {
+  refused: Exclude<UsageDecision, { status: "allowed" }> | { status: "setupRequired" };
+};
+
 type OpenedRun = { clockId: string | null; isNew: boolean; run: LearningEvent };
 type ReopenedRun = Omit<OpenedRun, "isNew"> | { stale: true };
 
 type RunSource = {
   askedRedoBlockId: string | null;
+  /** A claim from the client, checked against the learner's own goals. */
+  goalId?: string;
   lesson: { homeChapterId: string | null; id: string; planItems: unknown[]; title: string };
   now: Date;
   studySessionId: string | null;
@@ -38,22 +47,84 @@ type RunSource = {
   userId: string;
 };
 
-/** A lesson played in a goal's study session is that goal's study, whichever goal is active. */
-async function findRunGoalId({
+/**
+ * A lesson opened from no goal counts for the active one without moving a run it already has,
+ * unless it is that goal's lesson 1 before the reveal: the visit that starts a goal is that goal's,
+ * so its "See plan" opens it.
+ */
+async function findRunGoal({
+  goalId,
+  lessonId,
   studySessionId,
   userId,
 }: {
+  goalId?: string;
+  lessonId: string;
   studySessionId: string | null;
   userId: string;
-}): Promise<string | null> {
-  const session = studySessionId
-    ? await prisma.studySession.findFirst({
-        select: { goalId: true },
-        where: { id: studySessionId, userId },
-      })
-    : null;
+}): Promise<{ chosen: boolean; goalId: string | null }> {
+  const [session, opened] = await Promise.all([
+    studySessionId
+      ? prisma.studySession.findFirst({
+          select: { goalId: true },
+          where: { id: studySessionId, userId },
+        })
+      : null,
+    goalId ? prisma.goal.findFirst({ select: { id: true }, where: { id: goalId, userId } }) : null,
+  ]);
 
-  return session?.goalId ?? findActiveGoalId(userId);
+  const chosen = session?.goalId ?? opened?.id;
+
+  if (chosen) {
+    return { chosen: true, goalId: chosen };
+  }
+
+  const active = await findActiveGoalId(userId);
+
+  const opens =
+    active !== null &&
+    (await prisma.goal.count({
+      where: { id: active, openingLessonId: lessonId, planRevealedAt: null },
+    })) > 0;
+
+  return { chosen: opens, goalId: active };
+}
+
+/** A goal's lesson 1 waits for the questions its plan can't be made without, however it was offered. */
+async function waitsForRequiredSetup({
+  goalId,
+  lessonId,
+  userId,
+}: {
+  goalId: string;
+  lessonId: string;
+  userId: string;
+}): Promise<boolean> {
+  const goal = await prisma.goal.findFirst({
+    where: { id: goalId, openingLessonId: lessonId, openingStartedAt: null, userId },
+  });
+
+  if (!goal) {
+    return false;
+  }
+
+  const read = await readPathOnboarding({ owned: { goal, status: "ready", userId } });
+  return read.status === "ready" && read.onboarding.required.length > 0;
+}
+
+/** Opening the goal's lesson 1 for it is the goal's start, even when the learner tried it before. */
+function markGoalStart({
+  goalId,
+  lessonId,
+  now,
+  tx,
+}: {
+  goalId: string | null;
+  lessonId: string;
+  now: Date;
+  tx: TransactionClient;
+}): Promise<boolean> {
+  return goalId ? markOpeningStarted(tx, { goalId, lessonId, now }) : Promise.resolve(false);
 }
 
 /**
@@ -83,21 +154,26 @@ async function claimStart({
 
 export async function reopenRunClock({
   claim,
+  goalId = null,
+  isPlaced = () => true,
   lessonId,
+  now = new Date(),
   run,
-  studySessionId,
   userId,
 }: {
   claim: StartClaim;
+  /** The goal this start is for, which it starts when the lesson is that goal's lesson 1. */
+  goalId?: string | null;
+  isPlaced?: (run: LearningEvent) => boolean;
   lessonId: string;
+  now?: Date;
   run: LearningEvent;
-  studySessionId?: string | null;
   userId: string;
 }): Promise<ReopenedRun | RefusedStart> {
   return writeLearnerChange<ReopenedRun | RefusedStart>({ userId }, async (tx) => {
     const current = await tx.learningEvent.findUniqueOrThrow({ where: { id: run.id } });
 
-    if (current.endedAt || (studySessionId && getRunStudySessionId(current) !== studySessionId)) {
+    if (current.endedAt || !isPlaced(current)) {
       return unchanged({ stale: true });
     }
 
@@ -108,31 +184,82 @@ export async function reopenRunClock({
     }
 
     const clockId = await startLessonClock({ lessonId, run: current, tx, userId });
+    const started = await markGoalStart({ goalId, lessonId, now, tx });
     const result = { clockId, run: current };
-    return clockId || usage.recorded ? result : unchanged(result);
+    return clockId || usage.recorded || started ? result : unchanged(result);
+  });
+}
+
+/**
+ * A run opened from a goal outside its study session leaves the session: the session's block keeps
+ * the time studied there and stops counting, and the run's own clock counts from here.
+ */
+async function moveRun({
+  goalId,
+  now,
+  run,
+  studySessionId,
+  tx,
+  userId,
+}: {
+  goalId: string | null;
+  now: Date;
+  run: LearningEvent;
+  studySessionId: string | null;
+  tx: TransactionClient;
+  userId: string;
+}): Promise<LearningEvent> {
+  const content = isJsonObject(run.contentIds) ? run.contentIds : {};
+  const leaves = !studySessionId && getRunStudySessionId(run) !== null;
+
+  if (leaves) {
+    await pauseRunBlockClocks({ now, runId: run.id, tx, userId });
+  }
+
+  const { clockBlockId: _block, studySessionId: _session, ...outside } = content;
+
+  return tx.learningEvent.update({
+    data: {
+      contentIds: leaves
+        ? { ...outside, timing: { activeAt: null, elapsedMs: 0 } }
+        : { ...content, ...(studySessionId && { studySessionId }) },
+      goalId,
+    },
+    where: { id: run.id },
   });
 }
 
 async function openRun({
   askedRedoBlockId,
   claim,
+  goalId: openedFrom,
   lesson,
   now,
   studySessionId,
   timeZone,
   userId,
 }: RunSource & { claim: StartClaim }): Promise<OpenedRun | RefusedStart> {
-  const [goalId, existing] = await Promise.all([
-    findRunGoalId({ studySessionId, userId }),
+  const [{ chosen, goalId }, existing] = await Promise.all([
+    findRunGoal({ goalId: openedFrom, lessonId: lesson.id, studySessionId, userId }),
     findResumableRun(prisma, { askedRedoBlockId, lessonId: lesson.id, now, userId }),
   ]);
 
-  if (existing && (!studySessionId || getRunStudySessionId(existing) === studySessionId)) {
+  if (chosen && goalId && (await waitsForRequiredSetup({ goalId, lessonId: lesson.id, userId }))) {
+    return { refused: { status: "setupRequired" } };
+  }
+
+  const isPlaced = (run: LearningEvent) =>
+    (!chosen || run.goalId === goalId) &&
+    (!studySessionId || getRunStudySessionId(run) === studySessionId);
+
+  if (existing && isPlaced(existing)) {
     const reopened = await reopenRunClock({
       claim,
+      goalId,
+      isPlaced,
       lessonId: lesson.id,
+      now,
       run: existing,
-      studySessionId,
       userId,
     });
 
@@ -154,6 +281,8 @@ async function openRun({
       return usage;
     }
 
+    await markGoalStart({ goalId, lessonId: lesson.id, now, tx });
+
     const resumable = await findResumableRun(tx, {
       askedRedoBlockId,
       lessonId: lesson.id,
@@ -161,7 +290,7 @@ async function openRun({
       userId,
     });
 
-    if (resumable && (!studySessionId || getRunStudySessionId(resumable) === studySessionId)) {
+    if (resumable && isPlaced(resumable)) {
       const clockId = await startLessonClock({ lessonId: lesson.id, run: resumable, tx, userId });
       return { clockId, isNew: false, run: resumable };
     }
@@ -169,16 +298,7 @@ async function openRun({
     await markLockedPlanInputsChanged(tx, { planIds });
 
     if (resumable) {
-      const run = await tx.learningEvent.update({
-        data: {
-          contentIds: {
-            ...(isJsonObject(resumable.contentIds) ? resumable.contentIds : {}),
-            studySessionId,
-          },
-          goalId,
-        },
-        where: { id: resumable.id },
-      });
+      const run = await moveRun({ goalId, now, run: resumable, studySessionId, tx, userId });
 
       return {
         clockId: await startLessonClock({ lessonId: lesson.id, run, tx, userId }),

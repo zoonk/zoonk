@@ -12,12 +12,13 @@ import { reasonAnswerSchema } from "../../language/aims/language-aim-schemas";
 import { type OnboardingLanguageAim } from "../../language/aims/language-aims";
 import { answerTimeZoneSchema as timeZoneSchema } from "../../learner/contract";
 import { type SourceReadStatus } from "../../library/sources/source-contract";
-import { type GoalWarmUp } from "../../library/warm-ups/warm-up-contract";
 import { type NoSitting } from "../../plans/plan-view-contract";
 import { learningProfileUpdateSchema } from "../../profile/learning-profile-contract";
 import { profileOnboardingAnswerSchemas } from "../../profile/questions/profile-onboarding-contract";
 import { type ProfileQuestionsView } from "../../profile/questions/profile-question-contract";
+import { type DraftOpening } from "./draft-opening-contract";
 import { learnerLanguageSchema } from "./learner-language-schema";
+import { type OnboardingGuide } from "./onboarding-guide-contract";
 import { MAX_ONBOARDING_ANSWER_LENGTH } from "./onboarding-limits";
 import { type OnboardingPlacement } from "./onboarding-placement-contract";
 import { type GoalUnderstandingView } from "./understood-goal-contract";
@@ -118,7 +119,7 @@ export type StartMaterialInput = z.infer<typeof startMaterialInputSchema>;
 export type StartMaterial = { revision: string | null; sources: DraftSource[] };
 
 /** understanding retains learner edits; goalId identifies the main confirmed goal and generationId follows live progress. */
-export type OnboardingDraftView = {
+export type OnboardingDraftView = DraftOpening & {
   /**
    * How many more goals the learner's plan follows now: its cap less the active goals they follow,
    * read with this view; null on Plus. Only this many of the card's first goals can start now; the
@@ -166,25 +167,18 @@ export type OnboardingQuestion = (typeof ONBOARDING_QUESTIONS)[number];
 /** Buddy choice follows goal questions because it belongs to the learner profile. */
 export type OnboardingStep = OnboardingQuestion | ProfileQuestion | "buddy" | "placement" | "plan";
 
-export type OnboardingLibraryCourse = {
-  brandSlug: string;
-  chapterCount: number;
-  courseId: string;
-  courseSlug: string;
-  title: string;
-};
-
 /** Why the goal's date can't be planned as it stands: it's today or earlier, or its exam has no sitting that month. */
 export type OnboardingDateProblem =
   | { kind: "passed" | "today" }
   | ({ kind: "noSitting" } & NoSitting);
 
 /**
- * A learn goal's first lesson, picked before the plan: the learner can start it once it's `ready`,
- * and it's `done` once they finished it, which outranks a `ready` the run's stream reports.
+ * The goal's first lesson: the learner can start it once it's `ready`, and it's `done` once they
+ * finished it, which outranks a `ready` the run's stream reports.
  */
 export type OnboardingFirstLesson = {
   id: string;
+  minutes: number;
   status: "done" | "ready" | "stopped" | "writing";
   title: string;
 };
@@ -192,6 +186,7 @@ export type OnboardingFirstLesson = {
 export type OnboardingView = {
   /** An exam each candidate books their own day for: its date is the day they booked, or none while they haven't booked it yet. */
   bookedExam: boolean;
+  canTailor: boolean;
   /** `defaultCountry` is null for an exam: only the learner's words or pick say whose exam it is. */
   contentCountry: {
     defaultCountry: { code: string; name: string } | null;
@@ -209,16 +204,14 @@ export type OnboardingView = {
   examDays: { choices: string[]; days: string[]; estimated: boolean } | null;
   /** knownSubjects must send notice names, not display short names. */
   examSubjects: { name: string; shortName: string | null }[];
-  /** Null until it's picked, and for goals whose first lesson comes from the plan. */
   firstLesson: OnboardingFirstLesson | null;
   followUps: string[];
   /** Follow via GET /v1/generations/{id}/events; null until the run starts. */
   generationId: string | null;
   goal: GoalView;
   goalIds: string[];
+  guide: OnboardingGuide;
   languageAim: OnboardingLanguageAim | null;
-  /** Searched again after all questions; null before then or when no public course fits. */
-  libraryCourse: OnboardingLibraryCourse | null;
   /** As the time answers say it, so the time question opens on its wait while the plan can't answer. */
   planReadiness: { ready: boolean; readingNotice: boolean };
   /** The learner pressed the reveal's action. Until then resume brings the reveal back, and a reveal an action opened plays its moment. */
@@ -226,14 +219,9 @@ export type OnboardingView = {
   placement: OnboardingPlacement | null;
   /** How long the level question's quick test takes: a language goal's is its level test. */
   quickTestMinutes: number;
-  /** Onboarding screens still ahead, in order, ending with the plan. */
+  /** Steps in `steps` the goal can't be planned without: no Skip, and lesson 1 and the plan wait for them. */
+  required: OnboardingStep[];
   steps: OnboardingStep[];
-  /**
-   * The goal's deck for its waits: `writing` once a run claimed it, so a wait opens on the quiz with
-   * its card still coming, and `ready` once its cards can be read. Null when none is coming (a
-   * private goal, a failed deck), so a wait opens on its progress.
-   */
-  warmUp: GoalWarmUp | null;
 };
 
 const nullableAnswer = z.string().trim().min(1).max(MAX_ONBOARDING_ANSWER_LENGTH).nullable();
@@ -339,6 +327,13 @@ export const onboardingAnswerInputSchema = z
         question: z.literal("skipProfile"),
       })
       .strict(),
+    z
+      .object({ question: z.literal("questionsLater") })
+      .strict()
+      .meta({
+        description:
+          "The learner goes to lesson 1 before the questions that shape the plan: the plan is built from what the goal already says, and answering one of them later takes this back. Required questions stay",
+      }),
   ])
   .meta({ id: "OnboardingAnswerInput" });
 

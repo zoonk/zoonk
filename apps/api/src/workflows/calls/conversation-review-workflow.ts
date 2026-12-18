@@ -55,7 +55,7 @@ export async function conversationReviewWorkflow(
   const claim = await claimReviewStep({ ...input, runId });
 
   if (claim.status === "settled") {
-    return { progress: null, status: "completed", won: false };
+    return { onboardingFinished: [], progress: null, status: "completed", won: false };
   }
 
   if (claim.status !== "owner") {

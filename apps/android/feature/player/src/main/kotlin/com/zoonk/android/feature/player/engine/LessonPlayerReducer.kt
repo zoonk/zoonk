@@ -40,6 +40,11 @@ sealed interface LessonAction {
 
     data object SwitchOrder : LessonAction
 
+    /** A hint showed on a code exercise's step, so its check says the learner had help. */
+    data class Hinted(
+        val stepId: String,
+    ) : LessonAction
+
     data object TryAgain : LessonAction
 
     data object KnowThis : LessonAction
@@ -152,6 +157,10 @@ fun reduce(
             state.switchOrder(now)
         }
 
+        is LessonAction.Hinted -> {
+            if (action.stepId in state.helped) state else state.copy(helped = state.helped + action.stepId)
+        }
+
         LessonAction.TryAgain -> {
             state.copy(missedTry = null)
         }
@@ -217,13 +226,15 @@ fun reduce(
 
 /** Under a first miss, the learner's first change to their answer does what Try again does. */
 private fun LessonPlayerState.selectAnswer(action: LessonAction.SelectAnswer): LessonPlayerState {
-    if (phase != LessonPhase.Playing || (steps[action.stepId]?.decision != null && action.stepId in revealed)) return this
+    if (phase != LessonPhase.Playing || challengeBack > 0 || (steps[action.stepId]?.decision != null && action.stepId in revealed)) return this
+    if (currentStep?.content is StepContent.Challenge && challengeProgress?.node == null) return this
     val changed = if (answers[action.stepId] == action.answer) this else copy(missedTry = null)
     val answer = action.answer ?: return changed.copy(answers = answers - action.stepId, checkFailed = false, checkIssue = null)
     return changed.copy(answers = answers + (action.stepId to answer))
 }
 
 private fun LessonPlayerState.continueFrom(now: Long): LessonPlayerState {
+    if (challengeBack > 0) return continueChallenge()
     if (phase == LessonPhase.Feedback) return advance(now)
 
     val step = currentStep ?: return this
@@ -237,7 +248,7 @@ private fun LessonPlayerState.continueFrom(now: Long): LessonPlayerState {
         }
         return advance(now)
     }
-    if (step.content is StepContent.Case) return continueCase()
+    if (step.kind == StepKind.Challenge) return continueChallenge()
     if (step.content is StepContent.Simulation && screen().primary?.label == PrimaryLabel.SeeHowItWent) {
         if (screen().primary?.enabled != true) return this
         return copy(revealed = revealed + (step.id to ((revealed[step.id] ?: 0) + 1)))

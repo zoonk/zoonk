@@ -2,6 +2,7 @@ import {
   finishFieldChallengeDraft,
   prepareFieldChallengeDraft,
 } from "@zoonk/core/library/challenges/field-challenge";
+import { listFieldChallengeTargets } from "@zoonk/core/library/challenges/field-challenge-targets";
 
 export async function prepareFieldChallengeDraftStep(
   input: Parameters<typeof prepareFieldChallengeDraft>[0],
@@ -15,4 +16,9 @@ export async function finishFieldChallengeDraftStep(
 ) {
   "use step";
   return finishFieldChallengeDraft(input);
+}
+
+export async function listFieldChallengeTargetsStep(input: { field: string; lessonIds: string[] }) {
+  "use step";
+  return listFieldChallengeTargets(input);
 }

@@ -15,7 +15,6 @@ struct CodeLineField: UIViewRepresentable {
   let label: String
   var deepest = 0
   let onSubmit: () -> Void
-  let onCheck: () -> Void
 
   static func verticalInset(_ size: DynamicTypeSize, legibility: LegibilityWeight?) -> CGFloat {
     let font = TypeStyle.code.uiFont(dynamicTypeSize: size, legibility: legibility)
@@ -38,7 +37,7 @@ struct CodeLineField: UIViewRepresentable {
     field.inlinePredictionType = .no
     field.keyboardType = .asciiCapable
     field.returnKeyType = .go
-    field.onCheck = { [weak coordinator = context.coordinator] in coordinator?.parent.onCheck() }
+    field.onSubmit = { [weak coordinator = context.coordinator] in coordinator?.parent.onSubmit() }
     field.setContentHuggingPriority(.defaultLow, for: .horizontal)
     field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     field.widthChanged = { [weak coordinator = context.coordinator, weak field] in
@@ -255,7 +254,7 @@ struct CodeLineField: UIViewRepresentable {
 /// keeps the start of its first word, which breaks inside itself when it can't fit.
 final class CodeLineTextView: UITextView, NSLayoutManagerDelegate {
   var widthChanged: (() -> Void)?
-  var onCheck: (() -> Void)?
+  var onSubmit: (() -> Void)?
   private var laidOutWidth: CGFloat = 0
 
   init() {
@@ -297,14 +296,14 @@ final class CodeLineTextView: UITextView, NSLayoutManagerDelegate {
   }
 
   override var keyCommands: [UIKeyCommand]? {
-    let check = UIKeyCommand(
-      input: "\r", modifierFlags: .command, action: #selector(checkProgram))
-    check.wantsPriorityOverSystemBehavior = true
-    return (super.keyCommands ?? []) + [check]
+    let run = UIKeyCommand(
+      input: "\r", modifierFlags: .command, action: #selector(runProgram))
+    run.wantsPriorityOverSystemBehavior = true
+    return (super.keyCommands ?? []) + [run]
   }
 
-  @objc private func checkProgram() {
-    onCheck?()
+  @objc private func runProgram() {
+    onSubmit?()
   }
 }
 

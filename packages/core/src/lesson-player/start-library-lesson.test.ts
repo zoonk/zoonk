@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
-import { CASE_STRONG_PATH } from "@zoonk/testing/fixtures/chapter-case";
+import { CHALLENGE_STRONG_PATH } from "@zoonk/testing/fixtures/challenge-contents";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -25,6 +25,7 @@ import {
 } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
 import { trackServerEvent } from "../analytics/server";
+import { readGoalOpening } from "../goals/read-goal-opening";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
 import { readBlockPayload } from "../sessions/block-payload";
 import { startStudyBlock } from "../sessions/start-study-block";
@@ -55,6 +56,10 @@ function timelineAnswer(moon: number, cleo: number): LessonStepAnswer {
   };
 }
 
+async function opening(goalId: string) {
+  return readGoalOpening(await prisma.goal.findUniqueOrThrow({ where: { id: goalId } }));
+}
+
 describe(startLibraryLesson, () => {
   it("needs a session", async () => {
     mockSession(null);
@@ -82,6 +87,76 @@ describe(startLibraryLesson, () => {
     });
 
     expect(outcome.status === "started" && outcome.run.startedAt).toBe(run.startedAt.toISOString());
+  });
+
+  it("counts a lesson opened from a goal for that goal, not for the active one or a stranger's", async () => {
+    const [{ lesson, user }, stranger] = await Promise.all([setupPlayableLesson(), userFixture()]);
+
+    const [active, waiting, foreign] = await Promise.all([
+      goalFixture({ userId: user.id }),
+      goalFixture({ userId: user.id }),
+      goalFixture({ userId: stranger.id }),
+    ]);
+
+    await learningProfileFixture({ activeGoalId: active.id, userId: user.id });
+
+    const startFrom = async (goalId?: string) => {
+      const outcome = await startLibraryLesson({
+        input: { goalId, timeZone: TIME_ZONE },
+        lessonId: lesson.id,
+      });
+
+      const id = outcome.status === "started" ? outcome.run.runId : "";
+      return prisma.learningEvent.findUniqueOrThrow({ where: { id } });
+    };
+
+    const first = await startFrom(foreign.id);
+    const resumed = await startFrom(waiting.id);
+
+    expect(first.goalId).toBe(active.id);
+    expect(resumed).toMatchObject({ goalId: waiting.id, id: first.id });
+    await expect(startFrom()).resolves.toMatchObject({ goalId: waiting.id, id: first.id });
+  });
+
+  it("counts a lesson tried before its goals existed as each goal's start once that goal opens it", async () => {
+    const { lesson, user } = await setupPlayableLesson();
+    const tried = await start(lesson.id);
+    const triedId = tried.status === "started" ? tried.run.runId : "";
+    const triedRun = await prisma.learningEvent.findUniqueOrThrow({ where: { id: triedId } });
+
+    const goal = { openingLessonId: lesson.id, planRevealedAt: null, userId: user.id };
+    const [first, second] = await Promise.all([goalFixture(goal), goalFixture(goal)]);
+
+    const openFor = async (goalId: string) => {
+      await prisma.userLearningProfile.upsert({
+        create: { activeGoalId: goalId, userId: user.id },
+        update: { activeGoalId: goalId },
+        where: { userId: user.id },
+      });
+
+      const opened = await start(lesson.id);
+      return opened.status === "started" ? opened.run.runId : "";
+    };
+
+    await expect(opening(first.id)).resolves.toMatchObject({ started: false });
+
+    await expect(openFor(first.id)).resolves.toBe(triedId);
+    await expect(opening(first.id)).resolves.toMatchObject({ started: true });
+    await expect(opening(second.id)).resolves.toMatchObject({ started: false });
+
+    await expect(openFor(second.id)).resolves.toBe(triedId);
+    await expect(opening(second.id)).resolves.toMatchObject({ started: true });
+    await expect(opening(first.id)).resolves.toMatchObject({ started: true });
+
+    const [run, usage] = await Promise.all([
+      prisma.learningEvent.findUniqueOrThrow({ where: { id: triedId } }),
+      prisma.usageRecord.count({
+        where: { kind: "lessonStart", targetId: lesson.id, userId: user.id },
+      }),
+    ]);
+
+    expect(run).toMatchObject({ goalId: second.id, startedAt: triedRun.startedAt });
+    expect(usage).toBe(1);
   });
 
   it("resumes one run across concurrent starts and counts the lesson once", async () => {
@@ -266,7 +341,7 @@ describe(startLibraryLesson, () => {
 
   it("brings back each answer with what the learner answered and the result it was saved with", async () => {
     const { lesson, steps, user } = await setupPlayableLesson({
-      steps: ["check", "activity", "simulation", "typedAnswer", "spokenAnswer", "summary"],
+      steps: ["check", "activity", "challenge", "typedAnswer", "spokenAnswer", "summary"],
     });
 
     const first = await start(lesson.id);
@@ -292,8 +367,9 @@ describe(startLibraryLesson, () => {
     const rightCheck = await answer(checkId, { kind: "check", optionId: "likely" });
     const numeric = { answer: { kind: "numeric", value: 5 }, kind: "activity" } as const;
     const activity = await answer(stepOfKind(steps, "activity").id, numeric);
-    const path = { choices: [...CASE_STRONG_PATH], kind: "simulation" as const };
-    const challenge = await answer(stepOfKind(steps, "simulation").id, path);
+    const choiceIds = [...CHALLENGE_STRONG_PATH];
+    const path = { choiceIds, kind: "challenge" } as const;
+    const challenge = await answer(stepOfKind(steps, "challenge").id, path);
     const missedText = "It's where the electron is";
     const missedTyped = { kind: "typedAnswer", text: missedText } as const;
     await answer(typedId, missedTyped, typedAttemptId);
@@ -365,9 +441,9 @@ describe(startLibraryLesson, () => {
           ...challenge,
           ...restored,
           answerText:
-            "Ask the AI to check if the difference is real → A gap this small shows up by chance all the time. One more week will tell us. → Launch B for everyone",
+            "Not yet: 1,200 visits can't tell 3.1% from 3.4%. Keep testing. → A gap this small shows up by chance all the time. One more week will tell us. → Launch B for everyone",
         },
-        stepId: stepOfKind(steps, "simulation").id,
+        stepId: stepOfKind(steps, "challenge").id,
       },
       {
         answer: missedTyped,
@@ -690,6 +766,127 @@ describe(startLibraryLesson, () => {
     expect(claims).toBe(1);
   });
 
+  it("moves a lesson left open in one goal's session to the goal whose setup reopens it, and back", async () => {
+    freezeClock();
+    vi.setSystemTime(new Date("2026-11-08T12:00:00Z"));
+    const { lesson, user } = await setupPlayableLesson();
+
+    const [inSession, fromSetup] = await Promise.all([
+      goalFixture({ userId: user.id }),
+      goalFixture({ userId: user.id }),
+    ]);
+
+    const session = await studySessionFixture({ goalId: inSession.id, userId: user.id });
+
+    const [block] = await Promise.all([
+      studySessionBlockFixture({ lessonId: lesson.id, sessionId: session.id }),
+      planFixture({ goalId: inSession.id }),
+    ]);
+
+    const blockTiming = async () =>
+      readBlockPayload(
+        await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      ).timing;
+
+    await start(lesson.id);
+
+    await startStudyBlock({
+      blockId: block.id,
+      input: { timeZone: TIME_ZONE },
+      sessionId: session.id,
+    });
+
+    await start(lesson.id, session.id);
+    vi.advanceTimersByTime(60_000);
+
+    const moved = await startLibraryLesson({
+      input: { goalId: fromSetup.id, timeZone: TIME_ZONE },
+      lessonId: lesson.id,
+    });
+
+    if (moved.status !== "started" || !moved.run.clockId) {
+      throw new Error("Expected a running lesson clock");
+    }
+
+    const { clockId, runId } = moved.run;
+    vi.advanceTimersByTime(60_000);
+
+    expect(moved.run.sessionId).toBeNull();
+    await expect(blockTiming()).resolves.toMatchObject({ activeAt: null, elapsedMs: 60_000 });
+
+    const run = await prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } });
+
+    expect(run.goalId).toBe(fromSetup.id);
+    expect(run.contentIds).not.toHaveProperty("studySessionId");
+    expect(run.contentIds).not.toHaveProperty("clockBlockId");
+
+    await expect(
+      updateLessonClock({
+        input: { clockId, runId, sequence: 1, state: "paused" },
+        lessonId: lesson.id,
+      }),
+    ).resolves.toMatchObject({ status: "updated" });
+
+    const back = await start(lesson.id, session.id);
+
+    expect(back).toMatchObject({ run: { runId, sessionId: session.id }, status: "started" });
+    await expect(blockTiming()).resolves.toMatchObject({ elapsedMs: 120_000 });
+
+    await expect(
+      prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
+    ).resolves.toMatchObject({
+      contentIds: { clockBlockId: block.id, studySessionId: session.id },
+      goalId: inSession.id,
+    });
+  });
+
+  it("keeps a goal's setup start in that goal when a session start moves the lesson first", async () => {
+    const { lesson, user } = await setupPlayableLesson();
+
+    const [inSession, fromSetup] = await Promise.all([
+      goalFixture({ userId: user.id }),
+      goalFixture({ userId: user.id }),
+    ]);
+
+    const session = await studySessionFixture({ goalId: inSession.id, userId: user.id });
+    await studySessionBlockFixture({ lessonId: lesson.id, sessionId: session.id });
+
+    const fromGoal = () =>
+      startLibraryLesson({
+        input: { goalId: fromSetup.id, timeZone: TIME_ZONE },
+        lessonId: lesson.id,
+      });
+
+    const begun = await fromGoal();
+
+    // The setup start reads the run still in its goal, then waits behind the session start.
+    async function queueStarts() {
+      const held = holdLearnerLock({ userId: user.id });
+      const pid = await held.pid;
+
+      try {
+        const inA = start(lesson.id, session.id);
+        await waitForBlockedStatement(pid, LEARNER_LOCK);
+        const inB = fromGoal();
+        await waitForBlockedStatement(pid, LEARNER_LOCK, 2);
+        return [inA, inB] as const;
+      } finally {
+        held.release();
+        await held.done;
+      }
+    }
+
+    const [inA, inB] = await Promise.all(await queueStarts());
+    const runId = begun.status === "started" ? begun.run.runId : "";
+
+    expect(inA).toMatchObject({ run: { runId, sessionId: session.id }, status: "started" });
+    expect(inB).toMatchObject({ run: { runId, sessionId: null }, status: "started" });
+
+    await expect(
+      prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
+    ).resolves.toMatchObject({ goalId: fromSetup.id });
+  });
+
   it("plays outside a session the lesson isn't part of, or someone else's", async () => {
     const { lesson, user } = await setupPlayableLesson();
     const stranger = await userFixture();
@@ -745,10 +942,10 @@ describe(startLibraryLesson, () => {
     });
   });
 
-  it("asks a guest to sign up after their three lessons", async () => {
+  it("asks a guest to sign up after their five lessons", async () => {
     const { lesson, user } = await setupPlayableLesson({ guest: true });
     const goal = await goalFixture({ timezone: "Europe/London", userId: user.id });
-    await usageRecordsFixture({ count: 3, kind: "lessonStart", userId: user.id });
+    await usageRecordsFixture({ count: 5, kind: "lessonStart", userId: user.id });
 
     const outcome = await start(lesson.id);
 
@@ -771,7 +968,7 @@ describe(startLibraryLesson, () => {
 
     await Promise.all([
       planItemFixture({ kind: "lesson", lessonId: lesson.id, planId: plan.id }),
-      usageRecordsFixture({ count: 3, kind: "lessonStart", userId: user.id }),
+      usageRecordsFixture({ count: 5, kind: "lessonStart", userId: user.id }),
     ]);
 
     await expect(start(lesson.id)).resolves.toMatchObject({ status: "started" });
@@ -792,7 +989,7 @@ describe(startLibraryLesson, () => {
 
     await Promise.all([
       planItemFixture({ kind: "lesson", lessonId: lesson.id, planId: plan.id }),
-      usageRecordsFixture({ count: 3, kind: "lessonStart", userId: user.id }),
+      usageRecordsFixture({ count: 5, kind: "lessonStart", userId: user.id }),
     ]);
 
     await expect(start(lesson.id)).resolves.toMatchObject({ status: "limitReached" });

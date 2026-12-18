@@ -8,6 +8,7 @@ import { readLessonWritingRequest } from "@/lib/lessons/lesson-writing-href";
 import { type LessonRequest } from "@/lib/lessons/use-lesson-writing";
 import {
   FIRST_ANSWER_PARAM,
+  LESSON_GOAL_PARAM,
   type LessonOrigin,
   ORIGIN_PARAM,
   readLessonOrigin,
@@ -24,12 +25,7 @@ import {
   getLibraryLessonOutline,
   getPlayableLibraryLesson,
 } from "@zoonk/core/lesson-player/get-playable-library-lesson";
-import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
-import { getChallengeTeam } from "@zoonk/core/library/challenges/get-challenge-team";
 import { getLessonPresentation } from "@zoonk/core/library/presentations/lesson-presentation";
-import { isCaseContent } from "@zoonk/core/library/steps/contract/simulation-content";
-import { getWarmUp } from "@zoonk/core/library/warm-ups/get-warm-up";
-import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { getLessonGoalConnection } from "@zoonk/core/plans/get-lesson-goal-connection";
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { getLessonOrder } from "@zoonk/core/profile/lens/get-lesson-order";
@@ -40,13 +36,22 @@ import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { wordLessonTutor } from "@zoonk/player/questions/tutor-suggestion-words";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { safeAsync } from "@zoonk/utils/error";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
-import { Suspense } from "react";
-import { LazyGuestLessonPlayer, LazyLessonGuestGate } from "./lazy-lesson-states";
-import { type LessonRouting } from "./lesson-player-client";
-import { getLessonRouting } from "./lesson-routing";
+import { type ComponentProps, Suspense } from "react";
+import {
+  LazyGuestLessonPlayer,
+  LazyLessonGuestGate,
+  LazyWaitLessonPlayer,
+} from "./lazy-lesson-states";
+import {
+  getLessonChallengeTeam,
+  getRouting,
+  isGuestLesson,
+  isTriedLesson,
+  loadWaiting,
+  readOpenedFrom,
+} from "./lesson-page-reads";
 import { LessonWaitingView } from "./lesson-waiting-view";
 
 type Props = PageProps<"/[lang]/learn/[lessonId]">;
@@ -80,36 +85,10 @@ function readPlayerQuery(query: Awaited<Props["searchParams"]>) {
   return {
     firstAnswer: typeof firstAnswer === "string" ? firstAnswer : null,
     inSession: opening !== null || isUuid(sessionParam),
+    openedFrom: readLessonOrigin(query[ORIGIN_PARAM], query[LESSON_GOAL_PARAM]),
     opening,
-    origin: readLessonOrigin(query[ORIGIN_PARAM]),
     studySessionId: isUuid(sessionParam) ? sessionParam : null,
   };
-}
-
-async function getLessonChallengeTeam(played: { lesson: PlayableLibraryLesson } | null) {
-  const lesson = played?.lesson;
-
-  if (!lesson?.steps.some((step) => step.kind === "simulation" && isCaseContent(step.content))) {
-    return null;
-  }
-
-  const outcome = await getChallengeTeam({ lessonId: lesson.id });
-  return outcome.status === "ready" ? outcome.team : null;
-}
-
-/** The goal's first lesson's warm-up deck is read with the page, so its card paints with it. */
-async function loadWaiting(result: PlayableLibraryLessonResult | null) {
-  const waiting =
-    result?.status === "notGenerated"
-      ? await getLessonWaitingState({ lessonId: result.lesson.id })
-      : null;
-
-  const warmUpId = waiting?.status === "ready" ? waiting.state.warmUpId : null;
-
-  // The card is optional: a deck that can't be read leaves the wait without it.
-  const { data: warmUp } = warmUpId ? await safeAsync(() => getWarmUp(warmUpId)) : { data: null };
-
-  return { waiting, warmUp: warmUp?.status === "ready" ? warmUp.deck : null };
 }
 
 function LessonWithoutScreens({
@@ -138,66 +117,52 @@ function LessonWithoutScreens({
       initialRequest={initialRequest}
       lesson={result.lesson}
       origin={origin?.path ?? null}
+      readyLessons={waiting.readyLessons}
       waiting={waiting.waiting}
-      warmUp={waiting.warmUp}
     />
   );
 }
 
-const SESSION_ROUTING: LessonRouting = { exit: "/today", exitTo: null, nextLesson: null };
+type PlayerProps = ComponentProps<typeof LazyLessonPlayer>;
 
-/** A catalog page is gone back to only for a lesson without a chapter; an app place always. */
-async function getRouting({
-  inSession,
-  isGuest,
-  lesson,
-  origin,
-}: {
-  inSession: boolean;
-  isGuest: boolean;
-  lesson: PlayableLibraryLesson | null;
-  origin: LessonOrigin | null;
-}): Promise<LessonRouting | undefined> {
-  if (inSession) {
-    return SESSION_ROUTING;
-  }
-
-  const fromPage = origin ? { exit: origin.path, exitTo: null, nextLesson: null } : undefined;
-
-  if (isGuest || !lesson || origin?.kind === "app") {
-    return fromPage;
-  }
-
-  const routing = await getLessonRouting({
-    chapterId: lesson.chapter?.id ?? null,
-    lessonId: lesson.id,
-  });
-
-  return routing.exitTo === null && fromPage ? fromPage : routing;
-}
-
-/**
- * The visitor's ending ("Build my plan") is only for a lesson opened from a public catalog page; a
- * guest who opened it inside the app (Today, Your lessons, their chapters) already has a goal.
- */
-function isGuestLesson({
-  origin,
+function PlayedLesson({
+  guest,
+  learner,
+  played,
   session,
-  studySessionId,
+  waitingGoal,
 }: {
-  origin: LessonOrigin | null;
-  session: Awaited<ReturnType<typeof getSession>>;
-  studySessionId: string | null;
-}): boolean {
-  return (
-    Boolean(session?.user.isAnonymous) && studySessionId === null && origin?.kind === "catalog"
+  guest: Pick<ComponentProps<typeof LazyGuestLessonPlayer>, "fit" | "tried"> | null;
+  learner: Pick<
+    PlayerProps,
+    | "goalId"
+    | "guestRuns"
+    | "order"
+    | "presentation"
+    | "saved"
+    | "situations"
+    | "startsForGoalId"
+    | "tutorWords"
+  >;
+  played: Omit<PlayerProps, "studySessionId">;
+  session: Pick<PlayerProps, "finishedBlockId" | "opening" | "studySessionId" | "tutorAsksWhy">;
+  waitingGoal: ComponentProps<typeof LazyWaitLessonPlayer>["goal"] | null;
+}) {
+  if (guest) {
+    return <LazyGuestLessonPlayer {...played} {...guest} studySessionId={null} />;
+  }
+
+  return waitingGoal ? (
+    <LazyWaitLessonPlayer {...played} {...learner} goal={waitingGoal} studySessionId={null} />
+  ) : (
+    <LazyLessonPlayer {...played} {...learner} {...session} />
   );
 }
 
 async function LessonPlayerContent({ params, searchParams }: Props) {
   const [{ lessonId }, query] = await Promise.all([params, searchParams]);
 
-  const { firstAnswer, inSession, opening, origin, studySessionId } = readPlayerQuery(query);
+  const { firstAnswer, inSession, opening, openedFrom, studySessionId } = readPlayerQuery(query);
 
   const skipRead = inSession
     ? readStopSkip((stop) => stop.lessonId === lessonId)
@@ -205,6 +170,8 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
 
   const lessonRead = getPlayableLibraryLesson({ lessonId });
   const sessionRead = getSession();
+  const goalRead = getActiveGoalId();
+  const originRead = readOpenedFrom({ lessonId, origin: openedFrom });
 
   const finishedBlockRead = getFinishedLessonStudyBlock({ lessonId, sessionId: studySessionId });
 
@@ -219,13 +186,19 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     ]);
   });
 
-  const routingRead = Promise.all([lessonRead, sessionRead]).then(([lessonResult, lessonSession]) =>
-    getRouting({
-      inSession,
-      isGuest: isGuestLesson({ origin, session: lessonSession, studySessionId }),
-      lesson: lessonResult?.status === "ready" ? lessonResult.lesson : null,
-      origin,
-    }),
+  const routingRead = Promise.all([lessonRead, sessionRead, goalRead, originRead]).then(
+    ([lessonResult, lessonSession, activeGoalId, { origin: from }]) =>
+      getRouting({
+        inSession,
+        isGuest: isGuestLesson({
+          goalId: activeGoalId,
+          origin: from,
+          session: lessonSession,
+          studySessionId,
+        }),
+        lesson: lessonResult?.status === "ready" ? lessonResult.lesson : null,
+        origin: from,
+      }),
   );
 
   const [
@@ -240,6 +213,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     [challengeTeam, tutorWords, waiting, goalConnection],
     routing,
     skip,
+    { origin, waitingGoal },
     order,
     situations,
     presentation,
@@ -247,7 +221,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     lessonRead,
     sessionRead,
     getLearningProfile(),
-    getActiveGoalId(),
+    goalRead,
     getLessonFit({ lessonId }),
     finishedBlockRead,
     getLessonVisit({ lessonId }),
@@ -255,84 +229,78 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     lessonDetailsRead,
     routingRead,
     skipRead,
+    originRead,
     getLessonOrder(),
-    Promise.all([lessonRead, getActiveGoalId()]).then(([lessonResult, activeGoalId]) =>
+    Promise.all([lessonRead, goalRead]).then(([lessonResult, activeGoalId]) =>
       loadLessonSituations({
         goalId: activeGoalId,
         lesson: lessonResult?.status === "ready" ? lessonResult.lesson : null,
       }),
     ),
-    Promise.all([lessonRead, getActiveGoalId()]).then(([lessonResult, active]) =>
-      active && lessonResult?.status === "ready"
-        ? getLessonPresentation({ goalId: active, lessonId })
+    Promise.all([lessonRead, goalRead]).then(([lessonResult, activeGoalId]) =>
+      activeGoalId && lessonResult?.status === "ready"
+        ? getLessonPresentation({ goalId: activeGoalId, lessonId })
         : null,
     ),
   ]);
-
-  const isGuest = isGuestLesson({ origin, session, studySessionId });
-  const soundsEnabled = profile?.soundsEnabled ?? true;
-
-  const played = result?.status === "ready" ? { lesson: result.lesson } : null;
-  const replayPlace = played && getReplayPlace(played.lesson, query[REPLAY_STEP_PARAM]);
 
   if (!result) {
     return <TaskNotFound />;
   }
 
+  if (result.status !== "ready") {
+    return (
+      <TaskStudyBlockSkip offer={skip}>
+        <LessonWithoutScreens
+          goalId={goalId}
+          inSession={inSession}
+          initialRequest={readLessonWritingRequest(query)}
+          origin={origin}
+          result={result}
+          waiting={waiting}
+        />
+      </TaskStudyBlockSkip>
+    );
+  }
+
   return (
     <TaskStudyBlockSkip offer={skip}>
-      <DrawnMath content={played?.lesson}>
-        {result.status === "ready" && isGuest && (
-          <LazyGuestLessonPlayer
-            challengeTeam={challengeTeam}
-            firstAnswer={firstAnswer}
-            fit={fit}
-            learnerId={session?.user.id ?? null}
-            lesson={result.lesson}
-            place={place}
-            resume={resume}
-            routing={routing}
-            soundsEnabled={soundsEnabled}
-            studySessionId={null}
-            tutor={tutor}
-          />
-        )}
-
-        {played && !isGuest && (
-          <LazyLessonPlayer
-            guestRuns={guestRuns}
-            goalId={goalId}
-            challengeTeam={challengeTeam}
-            firstAnswer={firstAnswer}
-            learnerId={session?.user.id ?? null}
-            lesson={played.lesson}
-            order={order}
-            place={replayPlace ?? place}
-            resume={resume}
-            saved={saved}
-            routing={routing}
-            presentation={presentation}
-            situations={situations}
-            finishedBlockId={finishedBlockId}
-            opening={opening}
-            soundsEnabled={soundsEnabled}
-            studySessionId={studySessionId}
-            tutor={tutor}
-            tutorAsksWhy={goalConnection !== null}
-            tutorWords={tutorWords}
-          />
-        )}
-
-        {result.status !== "ready" && (
-          <LessonWithoutScreens
-            goalId={goalId}
-            inSession={inSession}
-            initialRequest={readLessonWritingRequest(query)}
-            origin={origin}
-            result={result}
-            waiting={waiting}
-          />
-        )}
+      <DrawnMath content={result.lesson}>
+        <PlayedLesson
+          guest={
+            isGuestLesson({ goalId, origin, session, studySessionId })
+              ? { fit, tried: isTriedLesson(origin, goalId) }
+              : null
+          }
+          learner={{
+            goalId,
+            guestRuns,
+            order,
+            presentation,
+            saved,
+            situations,
+            startsForGoalId: origin?.kind === "wait" ? origin.goalId : null,
+            tutorWords,
+          }}
+          played={{
+            challengeTeam,
+            firstAnswer,
+            learnerId: session?.user.id ?? null,
+            lesson: result.lesson,
+            place: getReplayPlace(result.lesson, query[REPLAY_STEP_PARAM]) ?? place,
+            resume,
+            routing,
+            soundsEnabled: profile?.soundsEnabled ?? true,
+            tutor,
+          }}
+          session={{
+            finishedBlockId,
+            opening,
+            studySessionId,
+            tutorAsksWhy: goalConnection !== null,
+          }}
+          waitingGoal={waitingGoal}
+        />
       </DrawnMath>
     </TaskStudyBlockSkip>
   );

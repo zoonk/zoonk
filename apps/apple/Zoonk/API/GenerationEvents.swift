@@ -7,11 +7,12 @@ struct GenerationEvent: Decodable, Hashable, Sendable {
   let entityID: String?
   let lessonID: String?
   let lessonTitle: String?
+  /// How long lesson 1 takes, on `writeFirstLesson`.
+  let lessonMinutes: Int?
   let reason: String?
   let skillName: String?
   let status: String
   let step: String
-  let warmUpID: String?
   /// This device's clock minus the server's, from the `Date` of the stream connection that brought
   /// the event: the step's `at` on this device is `at` plus this.
   var clockOffset: TimeInterval?
@@ -21,27 +22,27 @@ struct GenerationEvent: Decodable, Hashable, Sendable {
     case entityID = "entityId"
     case lessonID = "lessonId"
     case lessonTitle
+    case lessonMinutes
     case reason
     case skillName
     case status
     case step
-    case warmUpID = "warmUpId"
   }
 
   init(
     at: Date? = nil, entityID: String? = nil, lessonID: String? = nil, lessonTitle: String? = nil,
-    reason: String? = nil, skillName: String? = nil, status: String, step: String,
-    warmUpID: String? = nil, clockOffset: TimeInterval? = nil
+    lessonMinutes: Int? = nil, reason: String? = nil, skillName: String? = nil, status: String,
+    step: String, clockOffset: TimeInterval? = nil
   ) {
     self.at = at
     self.entityID = entityID
     self.lessonID = lessonID
     self.lessonTitle = lessonTitle
+    self.lessonMinutes = lessonMinutes
     self.reason = reason
     self.skillName = skillName
     self.status = status
     self.step = step
-    self.warmUpID = warmUpID
     self.clockOffset = clockOffset
   }
 
@@ -51,11 +52,11 @@ struct GenerationEvent: Decodable, Hashable, Sendable {
     entityID = try container.decodeIfPresent(String.self, forKey: .entityID)
     lessonID = try container.decodeIfPresent(String.self, forKey: .lessonID)
     lessonTitle = try container.decodeIfPresent(String.self, forKey: .lessonTitle)
+    lessonMinutes = try container.decodeIfPresent(Int.self, forKey: .lessonMinutes)
     reason = try container.decodeIfPresent(String.self, forKey: .reason)
     skillName = try container.decodeIfPresent(String.self, forKey: .skillName)
     status = try container.decode(String.self, forKey: .status)
     step = try container.decode(String.self, forKey: .step)
-    warmUpID = try container.decodeIfPresent(String.self, forKey: .warmUpID)
   }
 }
 
@@ -80,14 +81,14 @@ extension APIClientFactory {
   /// naming the run already doing the same work.
   private static let readySteps: Set<String> = [
     "callReady", "challengeQuestionsReady", "explanationReady", "goalReady", "lessonReady",
-    "levelTestBankReady", "mockPaperReady", "ready", "setupLessonsReady", "signUpRequired",
+    "levelTestBankReady", "mockPaperReady", "ready", "signUpRequired",
     "testOutQuestionsReady", "understandingReady", "writeWritingPrompt",
   ]
 
   private static let joinSteps: Set<String> = [
     "joinChallengeQuestions", "joinLevelTestBank", "joinRunningCall",
     "joinRunningExplanation", "joinRunningGoal", "joinRunningLesson",
-    "joinRunningUnderstanding", "joinSetupLessons", "joinTestOutQuestions",
+    "joinRunningUnderstanding", "joinTestOutQuestions",
   ]
 
   private struct GoalProgress {

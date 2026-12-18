@@ -662,9 +662,10 @@ msgid "Quick explanation"
 msgstr "クイック解説"
 
 #: src/app/[lang]/(app)/(learn)/today/page.tsx
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+#: src/app/[lang]/learn/[lessonId]/wait-lesson-player.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "続ける"
@@ -695,39 +696,17 @@ msgctxt "C2iTEH"
 msgid "Paused"
 msgstr "一時停止中"
 
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
 msgctxt "1OPoDO"
 msgid "Your test result is ready"
 msgstr "テスト結果が出ました"
 
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
 msgctxt "G9nQHt"
 msgid "Continue your test"
 msgstr "テストを続ける"
 
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-#: src/components/public/course-start-failure.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "学習計画を見る"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "Tezxsy"
-msgid "Your plan is ready"
-msgstr "学習計画ができました"
-
-#. [setup-heading] Today's title while the learner still has questions to answer before their plan is made.
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "Bk6B6r"
-msgid "Almost there"
-msgstr "もう少しです"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "8hg4ei"
-msgid "{count, plural, one {# question left} other {# questions left}}"
-msgstr "{count, plural, other {残り#問}}"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
 msgctxt "TZTNNl"
 msgid "See your result"
 msgstr "結果を見る"
@@ -1918,11 +1897,6 @@ msgctxt "E_i2ap"
 msgid "What’s your <em>goal?</em>"
 msgstr "<em>目標</em>は何ですか？"
 
-#: src/app/[lang]/(home)/page.tsx
-msgctxt "3GLH-d"
-msgid "Examples"
-msgstr "例"
-
 #. The home page's statement under the first screen. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "45UKci"
@@ -2262,6 +2236,11 @@ msgctxt "xuyfqZ"
 msgid "I want to understand {topic} in depth"
 msgstr "{topic}を深く理解したいです"
 
+#: src/app/[lang]/learn/[lessonId]/guest-lesson-player.tsx
+msgctxt "iRb1ZD"
+msgid "Learn something else"
+msgstr "ほかのことを学ぶ"
+
 #: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 #: src/app/auth/callback/route.ts
@@ -2315,7 +2294,9 @@ msgid "Your challenge is ready"
 msgstr "チャレンジの準備ができました"
 
 #. [start-button] Button to start a lesson or challenge once it is ready.
+#. [start-button] Button that starts a learning activity.
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
+#: src/app/[lang]/learn/[lessonId]/wait-lesson-player.tsx
 msgctxt "mOFG3K"
 msgid "Start"
 msgstr "始める"
@@ -2359,6 +2340,17 @@ msgstr "この画面を離れても準備は続きます。"
 msgctxt "SSl2nr"
 msgid "Prepare"
 msgstr "準備する"
+
+#: src/app/[lang]/learn/[lessonId]/lesson-waiting.tsx
+msgctxt "iCO2M8"
+msgid "Writing lesson 1"
+msgstr "レッスン1を作成しています…"
+
+#: src/app/[lang]/learn/[lessonId]/see-plan-press.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "学習計画を見る"
 
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
@@ -3096,6 +3088,12 @@ msgstr "所要時間"
 msgctxt "4NMpnC"
 msgid "Start the lesson"
 msgstr "レッスンを始める"
+
+#. On a course's outline, marks the chapter or level the learner's plan is at
+#: src/components/catalog-site/outline-here.tsx
+msgctxt "mElWfu"
+msgid "You are here"
+msgstr "現在地"
 
 #. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
@@ -5342,6 +5340,12 @@ msgctxt "DJPPMA"
 msgid "Type a goal, see the plan"
 msgstr "目標を入力して学習計画を見る"
 
+#. Over a short list of real lessons anyone can play now, to see how Zoonk works. One lesson each, never a whole course.
+#: src/components/marketing/home-lessons.tsx
+msgctxt "SFqn9B"
+msgid "Try a lesson"
+msgstr "レッスンを試す"
+
 #. The Career change page's headline, as a visitor changing careers would ask it.
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.OWvbBp"
@@ -7166,9 +7170,9 @@ msgid "How to fix it, with an example"
 msgstr "例を使った直し方"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.JKlHTh"
-msgid "One criterion’s comment: say where the essay is going, with the learner’s sentence and an example."
-msgstr "評価基準ごとのコメント：書き手の文と例を使って、小論文の展開を伝える"
+msgctxt "marketing.FUKIDg"
+msgid "Two criteria with their levels, Structure (Good) and Language (Good), each with a comment, the learner’s sentence and an example."
+msgstr "評価とコメント、学習者の文、例が付いた2つの評価項目：「構成（良好）」と「言語（良好）」"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.u4ti40"
@@ -7187,9 +7191,9 @@ msgid "The criteria depend on the exam. In this example, see how to back up an a
 msgstr "評価項目は試験によって異なります。この例では、根拠を示して主張を裏付ける方法を確認できます。"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.JA3xcD"
-msgid "The comment on arguments and evidence: back up the answer to the objection, with the learner’s sentence."
-msgstr "主張と根拠へのコメント：反論への答えを補強するための、書き手の文"
+msgctxt "marketing.XKVxO6"
+msgid "The Arguments and evidence criterion, rated Partial: a comment, the learner’s sentence and an example of how to back it up."
+msgstr "評価が「一部」の「主張と根拠」の項目：コメント、学習者の文、根拠を補う例"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.HytGnz"

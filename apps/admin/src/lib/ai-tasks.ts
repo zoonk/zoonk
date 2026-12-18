@@ -5,6 +5,7 @@ import { toWords } from "@/lib/format";
  * is logged under. A task missing here shows its name alone, so add its line when a task is added.
  */
 const AI_TASK_DESCRIPTIONS: Record<string, string> = {
+  "activity-hint": "Hints at the next move on a code exercise",
   "alphabet-lesson": "Writes the first lesson of a new alphabet",
   "alphabet-lesson-fix": "Fixes what a reviewer flagged in an alphabet lesson",
   "answer-from-material": "Answers a question from the learner's own material",
@@ -103,7 +104,6 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "quick-explanation": "Answers a question in a few short screens",
   "read-product-pages": "Reads a product's pages into its facts",
   "research-plan": "Names the exam and where its notice is published",
-  "setup-lesson-outline": "Outlines the lesson that sets up a tool",
   "skill-graph": "Turns a goal into its skills and their order",
   "skill-levels": "Places a language skill within its level",
   "solve-items": "Solves questions without their keys to catch wrong ones",
@@ -112,7 +112,6 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "speaking-mock-scenario": "Writes a practice mock of a speaking test",
   "speaking-score": "Scores a speaking mock on the exam's criteria",
   "statute-drills": "Turns a law's text into drills",
-  "step-variant": "Rewrites a screen for the learner's field",
   "teaching-chapters": "Finds the chapter that already teaches a skill",
   "topic-skill-names": "Names the topics a learner adds as skills",
   "transcribe-material": "Writes down a learner's photo or scanned page",
@@ -120,8 +119,6 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "translate-exam-words": "Writes an exam's text in a learner's language",
   "understand-goal": "Reads a goal typed in the learner's own words",
   "upload-visibility": "Decides whether an upload is public or private",
-  "warm-up-cards": "Writes the guess cards shown while a plan is built",
-  "warm-up-check": "Checks the warm-up guess cards",
   "word-ipa": "Writes how a word sounds",
   "work-field": "Sorts a learner's job into a field",
   "write-item-set": "Writes a question set around one passage",

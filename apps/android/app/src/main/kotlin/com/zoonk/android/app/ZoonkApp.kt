@@ -102,6 +102,7 @@ import com.zoonk.android.feature.country.LocalCountryCatalog
 import com.zoonk.android.feature.feedback.rememberSendFeedback
 import com.zoonk.android.feature.maps.LocalBaseMaps
 import com.zoonk.android.feature.player.steps.ExploredActivityCanvas
+import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.search.DrawerSearchBar
 import com.zoonk.android.feature.search.LocalAppSearch
 import com.zoonk.android.feature.search.SearchHost
@@ -182,6 +183,8 @@ fun ZoonkApp(
     }
 
     LaunchedEffect(navigator) { snapshotFlow { navigator.currentRoute.screen }.collect { ShownFailures.screen = it } }
+
+    LaunchedEffect(navigator) { for (missions in app.missionMoments.finished) navigator.celebrate(missions) }
 
     LaunchedEffect(link) {
         if (link != null) {
@@ -839,10 +842,14 @@ private val BAR_ITEM_GAP = 8.dp
 /** The room under a rail item's icon for its label. */
 private val RAIL_LABEL_WIDTH = 72.dp
 
-/** Pages main's sidebar marks no tab for: the statistics, and the collection and certificates its menus open. */
+/**
+ * Pages main's sidebar marks no tab for: the statistics, onboarding (a goal's start and setup), and the collection and
+ * certificates its menus open.
+ */
 private val AppRoute.isOutsideTabs: Boolean
     get() =
         section == AppSection.Statistics ||
+            section == AppSection.Onboarding ||
             this == AppRoute.Collection ||
             this == AppRoute.Certificates ||
             this is AppRoute.Certificate ||

@@ -160,6 +160,21 @@ msgctxt "dgQ_kd"
 msgid "Don’t play this string"
 msgstr "Don’t play this string"
 
+#: src/activities/_sandbox/sandbox-hints.tsx
+msgctxt "_FQ6v7"
+msgid "We couldn’t get a hint. Try again in a moment."
+msgstr "We couldn’t get a hint. Try again in a moment."
+
+#: src/activities/_sandbox/sandbox-hints.tsx
+msgctxt "n6WpC1"
+msgid "Hint"
+msgstr "Hint"
+
+#: src/activities/_sandbox/sandbox-hints.tsx
+msgctxt "-37-LF"
+msgid "Solution"
+msgstr "Solution"
+
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 msgctxt "sPp3x1"
 msgid "Running {runtime} code needs a connection."
@@ -199,9 +214,14 @@ msgid "Running…"
 msgstr "Running…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "Start over"
+msgctxt "54HTeN"
+msgid "Show your code"
+msgstr "Show your code"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "z13yBC"
+msgid "Show working code"
+msgstr "Show working code"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
@@ -224,6 +244,11 @@ msgstr "Run again"
 msgctxt "KiXNvz"
 msgid "Run"
 msgstr "Run"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "Start over"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"
@@ -609,16 +634,6 @@ msgid "{span}: {change}."
 msgstr "{span}: {change}."
 
 #: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "54HTeN"
-msgid "Show your code"
-msgstr "Show your code"
-
-#: src/activities/code-runner/code-runner-activity.tsx
-msgctxt "z13yBC"
-msgid "Show working code"
-msgstr "Show working code"
-
-#: src/activities/code-runner/code-runner-activity.tsx
 msgctxt "-O566k"
 msgid "A {language} program of {count, plural, one {# line} other {# lines}}. Run it to see what it prints."
 msgstr "A {language} program of {count, plural, one {# line} other {# lines}}. Run it to see what it prints."
@@ -721,6 +736,71 @@ msgstr "You changed the code. Run it again to see the new output."
 msgctxt "lcg1gh"
 msgid "This output is for your input. Reset the input to check your answer."
 msgstr "This output is for your input. Reset the input to check your answer."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "1z0tVO"
+msgid "Your program never read the Input. Read it in your code instead of typing the value yourself."
+msgstr "Your program never read the Input. Read it in your code instead of typing the value yourself."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "W-FdUY"
+msgid "Your program read {read} of the {count} Input lines."
+msgstr "Your program read {read} of the {count} Input lines."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "2ixyXZ"
+msgid "Output line {line} is missing. `{expected}` is expected there."
+msgstr "Output line {line} is missing. `{expected}` is expected there."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "CrTRxQ"
+msgid "Output line {line}, `{actual}`, is one line more than expected."
+msgstr "Output line {line}, `{actual}`, is one line more than expected."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "T0Io5T"
+msgid "Output line {line} is missing. A blank line is expected there."
+msgstr "Output line {line} is missing. A blank line is expected there."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "F-hvQp"
+msgid "Output line {line} is a blank line more than expected."
+msgstr "Output line {line} is a blank line more than expected."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "P5oKgl"
+msgid "Output line {line} is blank, but `{expected}` is expected."
+msgstr "Output line {line} is blank, but `{expected}` is expected."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "21HeXh"
+msgid "Output line {line} should be blank, but it’s `{actual}`."
+msgstr "Output line {line} should be blank, but it’s `{actual}`."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "PC2VPH"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Same number with a decimal point: print it as a whole number."
+msgstr "Output line {line} is `{actual}`, but `{expected}` is expected. Same number with a decimal point: print it as a whole number."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "2DoZH5"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Same number, written another way."
+msgstr "Output line {line} is `{actual}`, but `{expected}` is expected. Same number, written another way."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "wiWjqi"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Only the spaces differ."
+msgstr "Output line {line} is `{actual}`, but `{expected}` is expected. Only the spaces differ."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "_C56NG"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Only capital letters differ."
+msgstr "Output line {line} is `{actual}`, but `{expected}` is expected. Only capital letters differ."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "zBPdiB"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected."
+msgstr "Output line {line} is `{actual}`, but `{expected}` is expected."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "JBfTsD"
@@ -2534,19 +2614,19 @@ msgid "Tables to query: {tables}. Write a SQL query, run it, and read the result
 msgstr "Tables to query: {tables}. Write a SQL query, run it, and read the result."
 
 #: src/activities/sql-playground/sql-playground-explain.tsx
+msgctxt "SIEvyK"
+msgid "A query that works"
+msgstr "A query that works"
+
+#: src/activities/sql-playground/sql-result.tsx
 msgctxt "2L3mBS"
 msgid "Expected result, in this order"
 msgstr "Expected result, in this order"
 
-#: src/activities/sql-playground/sql-playground-explain.tsx
+#: src/activities/sql-playground/sql-result.tsx
 msgctxt "anutRE"
 msgid "Expected result"
 msgstr "Expected result"
-
-#: src/activities/sql-playground/sql-playground-explain.tsx
-msgctxt "SIEvyK"
-msgid "A query that works"
-msgstr "A query that works"
 
 #: src/activities/sql-playground/sql-result.tsx
 msgctxt "M8ytsD"
@@ -2891,6 +2971,7 @@ msgctxt "tFFMkF"
 msgid "Pause"
 msgstr "Pause"
 
+#. [play-audio] Button that plays a recording.
 #: src/components/prompt-audio-button.tsx
 msgctxt "J3ca41"
 msgid "Play"
@@ -3066,24 +3147,46 @@ msgid "Back to chapter"
 msgstr "Back to chapter"
 
 #: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "WjqxOk"
-msgid "What’s next"
-msgstr "What’s next"
-
-#: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "Tezxsy"
-msgid "Your plan is ready"
-msgstr "Your plan is ready"
-
-#: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "PBFmO0"
-msgid "Building your plan"
-msgstr "Building your plan"
-
-#: src/lesson/completion/lesson-completion-plan.tsx
 msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "See plan"
+
+#. [personalize] The button that asks the optional questions shaping the plan. Verb.
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "lnDCLk"
+msgid "Personalize"
+msgstr "Personalize"
+
+#. [mission-step] The step of the first mission that asks the optional questions shaping the plan.
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "personalizeStep"
+msgid "Personalize"
+msgstr "Personalize"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "yp1cB1"
+msgid "What to study next"
+msgstr "What to study next"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "SedhMm"
+msgid "See your plan"
+msgstr "See your plan"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "m-4u6y"
+msgid "Lesson 1 done"
+msgstr "Lesson 1 done"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "rEyXO-"
+msgid "Tell me what you know so I can adjust the lessons ahead."
+msgstr "Tell me what you know so I can adjust the lessons ahead."
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "BuN4JR"
+msgid "Let’s see what comes after your first lesson."
+msgstr "Let’s see what comes after your first lesson."
 
 #. [finish-button] Completes an activity, submits answers, or closes the summary.
 #: src/lesson/completion/lesson-completion-ready.tsx
@@ -3129,6 +3232,12 @@ msgstr "Lesson map"
 msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Got it"
+
+#: src/lesson/feedback/challenge-verdict.tsx
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "Answer feedback"
 
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "OON40X"
@@ -3199,11 +3308,6 @@ msgstr "First try"
 msgctxt "Tdwaid"
 msgid "This question comes back at the end of the lesson"
 msgstr "This question comes back at the end of the lesson"
-
-#: src/lesson/feedback/lesson-verdict.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "Answer feedback"
 
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "s0oKCO"
@@ -3385,6 +3489,11 @@ msgstr "Skip writing questions today"
 msgctxt "JfMPi0"
 msgid "I already know this"
 msgstr "I already know this"
+
+#: src/lesson/steps/challenge/challenge-parts.tsx
+msgctxt "hYkLAU"
+msgid "You:"
+msgstr "You:"
 
 #: src/lesson/steps/example-line.tsx
 msgctxt "ziwOEf"

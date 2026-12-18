@@ -18,6 +18,7 @@ import {
   PROFILE_QUESTIONS,
   PROFILE_QUESTION_VERSIONS,
   getProfileSteps,
+  getUnansweredProfileQuestions,
 } from "../profile-question-rules";
 import { getProfileQuestionOptions } from "./profile-question-options";
 
@@ -254,6 +255,13 @@ export function toProfileQuestionsView({
   };
 }
 
+function readAnswered(state: Pick<ProfileQuestionState, "answers" | "profile">) {
+  return {
+    answered: Object.fromEntries(state.answers.map((answer) => [answer.question, answer.version])),
+    memoryEnabled: state.profile?.memoryEnabled ?? true,
+  };
+}
+
 export function getStateProfileSteps({
   goal,
   state,
@@ -261,9 +269,15 @@ export function getStateProfileSteps({
   goal: Parameters<typeof getProfileSteps>[0]["goal"];
   state: ProfileQuestionState;
 }) {
-  return getProfileSteps({
-    answered: Object.fromEntries(state.answers.map((answer) => [answer.question, answer.version])),
-    goal,
-    memoryEnabled: state.profile?.memoryEnabled ?? true,
-  });
+  return getProfileSteps({ ...readAnswered(state), goal });
+}
+
+export function getNextProfileQuestion({
+  goal,
+  state,
+}: {
+  goal: Parameters<typeof getUnansweredProfileQuestions>[0]["goal"];
+  state: ProfileQuestionState;
+}): ProfileQuestion | null {
+  return getUnansweredProfileQuestions({ ...readAnswered(state), goal })[0] ?? null;
 }

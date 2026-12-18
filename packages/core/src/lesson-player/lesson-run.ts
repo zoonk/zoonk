@@ -1,8 +1,7 @@
-import { type StepKind } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type PlayableLibraryStep } from "./playable-lesson";
 
-const READ_ONLY_KINDS = new Set<StepKind>([
+const READ_ONLY_KINDS = new Set<PlayableLibraryStep["kind"]>([
   "alphabet",
   "explanation",
   "hook",
@@ -11,8 +10,7 @@ const READ_ONLY_KINDS = new Set<StepKind>([
   "workedExample",
 ]);
 
-/** A twist is a situation's graded check; a case's run is scored. */
-function isScoredScreen(content: unknown): boolean {
+function isTwistScreen(content: unknown): boolean {
   if (typeof content !== "object" || content === null || !("screen" in content)) {
     return false;
   }
@@ -20,15 +18,14 @@ function isScoredScreen(content: unknown): boolean {
   const { screen } = content;
 
   return (
-    typeof screen === "object" &&
-    screen !== null &&
-    "kind" in screen &&
-    (screen.kind === "twist" || screen.kind === "case")
+    typeof screen === "object" && screen !== null && "kind" in screen && screen.kind === "twist"
   );
 }
 
 /** A stored row's kind and content, or a playable step (a language step has no content). */
-type KindAndContent = PlayableLibraryStep | { content: unknown; kind: StepKind };
+type KindAndContent =
+  | PlayableLibraryStep
+  | (Pick<PlayableLibraryStep, "kind"> & { content: unknown });
 
 function contentOf(step: KindAndContent): unknown {
   return "content" in step ? step.content : null;
@@ -45,12 +42,11 @@ export function isSituationStep(step: KindAndContent): boolean {
 
 /**
  * Every answerable step is required to finish unless an explicit completion exception applies. A
- * situation's decisions, way back and rule never count, so only its twist screen is answerable; a
- * chapter case's screen is answered with the learner's path.
+ * situation's decisions, way back and rule never count, so only its twist screen is answerable.
  */
 export function isAnswerableStep(step: KindAndContent): boolean {
   if (step.kind === "simulation") {
-    return isScoredScreen(contentOf(step));
+    return isTwistScreen(contentOf(step));
   }
 
   return !READ_ONLY_KINDS.has(step.kind) && !isSituationStep(step);

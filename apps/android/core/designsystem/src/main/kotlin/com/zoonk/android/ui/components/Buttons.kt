@@ -65,6 +65,12 @@ val LocalButtonSize = staticCompositionLocalOf { ButtonSize.Medium }
 /** The edge a bare button's ink sits on: the start or the end of its column, row or bar. */
 enum class ButtonEdge { Start, End }
 
+/**
+ * How far inside a bar's actions its end edge is: a bar lines its actions up by an icon button's glyph, whose blank
+ * already covers that much of an end button's pull.
+ */
+internal val LocalBarEndBlank = staticCompositionLocalOf { 0.dp }
+
 /** A Material Symbol for a button's `leadingIcon` or `trailingIcon`, sized by its slot. */
 @Composable
 fun ButtonIcon(
@@ -445,23 +451,26 @@ fun Modifier.iconButtonEdge(edge: ButtonEdge): Modifier =
 internal val ICON_BUTTON_BLANK = (48.dp - 24.dp) / 2
 
 /** The box gives up the padding on [edge]'s side and the button draws past it there, so the ink starts or ends the box. */
+@Composable
 private fun Modifier.onEdge(
     edge: ButtonEdge?,
     padding: PaddingValues,
-): Modifier =
-    if (edge == null) {
+): Modifier {
+    val barBlank = LocalBarEndBlank.current
+    return if (edge == null) {
         this
     } else {
         layout { measurable, constraints ->
             val pull =
                 when (edge) {
                     ButtonEdge.Start -> padding.calculateStartPadding(layoutDirection)
-                    ButtonEdge.End -> padding.calculateEndPadding(layoutDirection)
+                    ButtonEdge.End -> (padding.calculateEndPadding(layoutDirection) - barBlank).coerceAtLeast(0.dp)
                 }.roundToPx()
             val placeable = measurable.measure(constraints)
             layout(placeable.width - pull, placeable.height) { placeable.placeRelative(if (edge == ButtonEdge.Start) -pull else 0, 0) }
         }
     }
+}
 
 private fun ButtonSize.iconSize(): Dp = if (this == ButtonSize.Small) 16.dp else ButtonDefaults.IconSize
 

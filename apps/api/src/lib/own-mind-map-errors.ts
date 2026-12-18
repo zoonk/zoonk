@@ -21,10 +21,10 @@ export function mindMapRequestResponse(result: MindMapRequestResult) {
     case "refused":
       return usageDecisionError(result.decision);
     case "ready": {
-      const { mindMap } = result;
+      const { mindMap, onboardingMissions } = result;
       const waiting = mindMap.status === "reading" || mindMap.status === "drawing";
 
-      return NextResponse.json(withApiImageUrls({ mindMap }), {
+      return NextResponse.json(withApiImageUrls({ mindMap, onboardingMissions }), {
         headers: mindMap.generationId
           ? { Location: `/v1/generations/${encodeURIComponent(mindMap.generationId)}` }
           : undefined,

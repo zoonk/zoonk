@@ -3,6 +3,7 @@ import { type TypedAnswerCorrection } from "@zoonk/ai/tasks/grading/grade-typed-
 import { matchTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { isWrittenInLatin } from "@zoonk/utils/languages";
 import { inReadingScript } from "@zoonk/utils/reading-script";
+import { gradeChallengePath } from "../../library/challenges/challenge-run";
 import { matchSpokenAnswer } from "../../library/language/spoken-answer-match";
 import { type LessonStepAnswer } from "../contract";
 import { type GradedStepAnswer, gradeStepAnswer } from "../grade-step-answer";
@@ -164,6 +165,14 @@ function gradeSpokenFallback({ answer, step }: OpenAnswerGrade): LessonAnswerVer
   };
 }
 
+function getChallengeScore({ answer, step }: OpenAnswerGrade): number | null {
+  if (step.kind !== "challenge" || answer.kind !== "challenge") {
+    return null;
+  }
+
+  return gradeChallengePath(step.content, answer.choiceIds)?.score ?? null;
+}
+
 /** Returns null when the answer does not fit the screen; typed answers may call a model. */
 export async function gradeLessonAnswer(
   input: OpenAnswerGrade,
@@ -189,7 +198,7 @@ export async function gradeLessonAnswer(
         checked: true,
         corrections: [],
         keyPoints: null,
-        score: graded.score ?? null,
+        score: graded.score ?? getChallengeScore(input),
         spelling: null,
       }
     : null;

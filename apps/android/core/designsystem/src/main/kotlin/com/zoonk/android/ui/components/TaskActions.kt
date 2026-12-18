@@ -4,9 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
@@ -281,3 +284,29 @@ fun isWideBar(): Boolean {
 }
 
 private val WIDE_BAR_WIDTH = 1024.dp
+
+/**
+ * The one other action beside a screen's main one (Skip, "Later, in Settings", "Play lesson 1"): quiet words, on their own
+ * line above the main action on a phone and before it on a wide bar, so the main action is always last.
+ */
+@Composable
+fun QuietAction(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    busy: Boolean = false,
+    focusableWhenDisabled: Boolean = false,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
+    TextButton(
+        onClick = onClick,
+        modifier = modifier.taskOption(),
+        enabled = enabled,
+        busy = busy,
+        focusableWhenDisabled = focusableWhenDisabled,
+        leadingIcon = leadingIcon,
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+        content = content,
+    )
+}

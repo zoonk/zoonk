@@ -17,7 +17,6 @@ import {
   withTileWords,
 } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { DRAWN_PICTURE_SIZE } from "@zoonk/learn/_components/picture-box";
-import { chapterCaseChartFixture } from "@zoonk/testing/fixtures/chapter-case";
 import {
   numberedCheckContent,
   pictureCheckContent,
@@ -129,15 +128,6 @@ export function teachingStep<TKind extends ScreenKind>(
   options: StepOptions = {},
 ): PlayableTeachingStepOf<TKind> {
   return contentStep(kind, { content: playableStepContent[kind], ...options });
-}
-
-export function caseStep(options: StepOptions = {}): PlayableTeachingStepOf<"simulation"> {
-  return contentStep("simulation", { content: playableStepContent.simulation, ...options });
-}
-
-export function chartCaseStep(options: StepOptions = {}): PlayableTeachingStepOf<"simulation"> {
-  const content = { case: chapterCaseChartFixture(), screen: { kind: "case" } };
-  return contentStep("simulation", { content, ...options });
 }
 
 /** @internal */

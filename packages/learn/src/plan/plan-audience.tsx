@@ -6,7 +6,7 @@ import {
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
-import { BriefcaseIcon, TriangleAlertIcon } from "lucide-react";
+import { BriefcaseIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { type LessonAudience, useAudienceNames } from "../_components/audience-mark";
@@ -20,12 +20,18 @@ import {
 import { PageSectionTitle } from "../_components/page";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { usePageVisit } from "../_utils/use-page-visit";
+import { useHearMissions } from "../missions/mission-done-context";
 import { ChoiceList } from "../onboarding/choice-list";
 import { useAudienceText } from "../plan-diff/use-audience-text";
 import { useAudienceSwitchWords } from "./audience-words";
 import { PlanChangeDialog } from "./plan-change-dialog";
-import { type PlanAudience, usePlanScreen } from "./plan-context";
-import { RebuildRetryButton, useRebuildWords } from "./plan-rebuild-notice";
+import { usePlanScreen } from "./plan-context";
+import {
+  StoppedRebuildAction,
+  StoppedRebuildMark,
+  isStoppedRebuild,
+  useRebuildWords,
+} from "./plan-rebuild-notice";
 
 /** The section's title, which Plan's row also opens it by. */
 function useAudienceSectionTitle(): string {
@@ -76,10 +82,12 @@ function ChangeAudienceDialog({
  * Under the pick, what it promises; while its lessons are written, or after writing them stopped,
  * how that's going instead, with Today's and Plan's mark for it, since the promise isn't true yet.
  */
-function usePickedLine(audience: PlanAudience | null | undefined) {
+function usePickedLine() {
   const words = useRebuildWords();
+  const { audience, rebuild: owed } = usePlanScreen().goal;
+  const rebuild = owed?.state ?? "none";
 
-  if (audience?.switching && audience.rebuild === "preparing") {
+  if (audience?.switching && rebuild === "preparing") {
     return (
       <span className="flex items-center gap-1.5">
         <Spinner className="size-3" />
@@ -88,11 +96,11 @@ function usePickedLine(audience: PlanAudience | null | undefined) {
     );
   }
 
-  if (audience?.switching && audience.rebuild === "failed") {
+  if (audience?.switching && isStoppedRebuild(rebuild)) {
     return (
       <span className="flex items-center gap-1.5">
-        <TriangleAlertIcon aria-hidden="true" className="text-warning size-3 shrink-0" />
-        {words.failed.title}
+        <StoppedRebuildMark className="size-3 shrink-0" rebuild={rebuild} />
+        {words[rebuild].title}
       </span>
     );
   }
@@ -102,7 +110,7 @@ function usePickedLine(audience: PlanAudience | null | undefined) {
 
 export function usePlanAudienceChoice(open: boolean) {
   const { isCurrent, visit } = usePageVisit(open);
-  const audience = usePlanScreen().goal.audience;
+  const { audience, rebuild } = usePlanScreen().goal;
 
   const [request, setRequest] = useState<{
     audience: LessonAudience;
@@ -110,6 +118,7 @@ export function usePlanAudienceChoice(open: boolean) {
     visit: number;
   } | null>(null);
 
+  const hear = useHearMissions();
   const [saving, startSaving] = useTransition();
   const [retrying, startRetry] = useTransition();
   const saveFailed = useChangeSaveFailed();
@@ -125,7 +134,9 @@ export function usePlanAudienceChoice(open: boolean) {
     const picked = asking.audience;
 
     startSaving(async () => {
-      const { data: saved } = await safeAsync(() => untilNavigation(audience.onChange(picked)));
+      const { data: saved } = await safeAsync(() =>
+        untilNavigation(hear(audience.onChange(picked))),
+      );
 
       if (saved === LEFT) {
         return;
@@ -135,7 +146,7 @@ export function usePlanAudienceChoice(open: boolean) {
         startSaving(() => {
           cancel();
 
-          if (!saved) {
+          if (saved === null) {
             saveFailed();
           }
         });
@@ -144,12 +155,12 @@ export function usePlanAudienceChoice(open: boolean) {
   };
 
   const retry = () => {
-    if (!audience) {
+    if (!rebuild) {
       return;
     }
 
     startRetry(async () => {
-      const { data: started } = await safeAsync(() => untilNavigation(audience.onRetry()));
+      const { data: started } = await safeAsync(() => untilNavigation(rebuild.onRetry()));
 
       if (started === LEFT) {
         return;
@@ -185,8 +196,9 @@ export function PlanAudienceChoice({
   const labelId = useId();
   const names = useAudienceNames();
   const title = useAudienceSectionTitle();
-  const audience = usePlanScreen().goal.audience;
-  const pickedLine = usePickedLine(audience);
+  const { audience, rebuild: owed } = usePlanScreen().goal;
+  const rebuild = owed?.state ?? "none";
+  const pickedLine = usePickedLine();
 
   if (!audience) {
     return null;
@@ -198,8 +210,8 @@ export function PlanAudienceChoice({
     value === shown && pickedLine ? pickedLine : promise;
 
   const retryButton =
-    audience.switching && audience.rebuild === "failed" ? (
-      <RebuildRetryButton onRetry={retry} retrying={retrying} />
+    audience.switching && isStoppedRebuild(rebuild) ? (
+      <StoppedRebuildAction onRetry={retry} rebuild={rebuild} retrying={retrying} />
     ) : undefined;
 
   return (

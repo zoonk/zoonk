@@ -33,7 +33,6 @@ import { PlanLanguage } from "./plan-language";
 import { PlanLanguageFocus } from "./plan-language-focus";
 import { PlanPractice } from "./plan-practice";
 import { PlanReadingScript } from "./plan-reading-script";
-import { PlanTools } from "./plan-tools";
 
 type AudienceChoice = ReturnType<typeof usePlanAudienceChoice>;
 
@@ -65,9 +64,6 @@ function EditorSections({ audience }: { audience: AudienceChoice }) {
       <PlanPractice />
       <RequestScope name="practice">
         <PlanActivities />
-      </RequestScope>
-      <RequestScope name="tools">
-        <PlanTools />
       </RequestScope>
     </>
   );
@@ -107,7 +103,7 @@ function EditorPanel({ audience, initialFocus, onOpenChange, open }: EditorFrame
   );
 }
 
-// Let the learner unfold more tools without a save or its note moving the settings.
+// Keep the settings in place while a save or its note changes the drawer's height.
 function holdSettingsHeight(settings: HTMLDivElement) {
   const scroll = settings.parentElement;
 

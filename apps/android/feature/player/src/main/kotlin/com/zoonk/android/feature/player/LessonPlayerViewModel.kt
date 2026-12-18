@@ -32,6 +32,8 @@ import com.zoonk.android.feature.audio.toGradeOutcome
 import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.goalcontent.GoalContentStore
 import com.zoonk.android.feature.language.ReadingScriptStore
+import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.player.engine.ChallengeWalk
 import com.zoonk.android.feature.player.engine.CheckIssue
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.DaySkill
@@ -48,7 +50,6 @@ import com.zoonk.android.feature.player.engine.abandonEvent
 import com.zoonk.android.feature.player.engine.enterPosition
 import com.zoonk.android.feature.player.engine.gradeOnDevice
 import com.zoonk.android.feature.player.engine.hasExampleLineSlot
-import com.zoonk.android.feature.player.engine.isServerGradedAnswer
 import com.zoonk.android.feature.player.engine.isWaitingForPicture
 import com.zoonk.android.feature.player.engine.keptChoices
 import com.zoonk.android.feature.player.engine.playedSteps
@@ -60,6 +61,7 @@ import com.zoonk.android.feature.player.engine.revealGuess
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.ruleDraft
 import com.zoonk.android.feature.player.engine.unplayableStepIds
+import com.zoonk.android.feature.player.engine.walkChallenge
 import com.zoonk.android.feature.player.language.isDictation
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
@@ -90,6 +92,7 @@ import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.LibraryLessonRunAnswer
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.ReadingScript
 import com.zoonk.api.models.SaveSituationRuleInput
 import com.zoonk.api.models.SituationChoice
@@ -129,6 +132,8 @@ data class LessonEnding(
     val guest: Boolean = false,
     val fit: LessonFit? = null,
     val inSession: Boolean = false,
+    /** A lesson to try: its end offers something else to learn, never an account. */
+    val tried: Boolean = false,
 )
 
 /** An answer on its way to the server, sent again under the same attempt until the server has it. */
@@ -193,6 +198,8 @@ private sealed interface CheckOutcome {
 }
 
 private sealed interface StartOutcome {
+    data object SetupRequired : StartOutcome
+
     data class Started(
         val run: LibraryLessonRun,
     ) : StartOutcome
@@ -252,6 +259,12 @@ class LessonPlayerViewModel(
     private val takes: SpokenTakes? = null,
     /** A world's kept decision to replay: the lesson opens on the screen where it's made, until its run starts there. */
     private var replayStep: String? = null,
+    /** The goal whose place opened this lesson (its lesson 1, or one tried in its wait): the lesson counts for it. */
+    private val startsForGoalId: String? = null,
+    /** A lesson to try, from a goal box or a goal's wait. */
+    private val tried: Boolean = false,
+    /** Counts "See your plan" on lesson 1's "See plan", answering with the missions it finished. */
+    private val markPlanRevealed: (suspend (goalId: String) -> WriteOutcome<OnboardingMissions?>)? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<LessonPlayerState?>(null)
     val blockSessionId: String? get() = studySessionId
@@ -924,7 +937,7 @@ class LessonPlayerViewModel(
         val attemptId = unverdicted[step.id]?.takeIf { it.first == answer }?.second ?: UUID.randomUUID()
         val durationMs = state.answerDurationMs()
         val answeredAt = Instant.fromEpochMilliseconds(now())
-        val local = if (isServerGradedAnswer(answer, step)) null else gradeOnDevice(step, answer)
+        val local = gradeOnDevice(step, answer)
         if (local != null) {
             countActivity(step)
             dispatch(LessonAction.CheckResolved(step.id, local.copy(attemptId = attemptId.toString()), counts = true))
@@ -1081,6 +1094,7 @@ class LessonPlayerViewModel(
     private fun startRun() {
         if (!activated) return
         val opened = lesson ?: return
+        val asked = visit.number
         mutableState.update { state -> state?.takeUnless { it.run is LessonRun.Refused } ?: state?.copy(run = LessonRun.Idle) }
         starting =
             work.launch {
@@ -1120,6 +1134,11 @@ class LessonPlayerViewModel(
                         work.launch { followLatePictures() }
                     }
 
+                    StartOutcome.SetupRequired -> {
+                        val goalId = startsForGoalId ?: activeGoalId()
+                        openElsewhere.send(asked, goalId?.let { AppRoute.GoalSetup(it) } ?: AppRoute.Today)
+                    }
+
                     is StartOutcome.Refused -> {
                         val current =
                             mutableState.value
@@ -1136,12 +1155,16 @@ class LessonPlayerViewModel(
             cache.request { session ->
                 if (session != owner) return@request null
                 try {
-                    val result = store.api.start(session, lessonId, studySessionId, runId)
+                    val result = store.api.start(session, lessonId, studySessionId, runId, startsForGoalId)
                     when (result) {
                         is LessonStart.Started -> StartOutcome.Started(result.run)
                     }
                 } catch (e: ApiException) {
-                    e.toLessonRefusal()?.let(StartOutcome::Refused) ?: throw e
+                    if (e.status == 409 && e.code == "SETUP_REQUIRED") {
+                        StartOutcome.SetupRequired
+                    } else {
+                        e.toLessonRefusal()?.let(StartOutcome::Refused) ?: throw e
+                    }
                 }
             }
 
@@ -1202,13 +1225,21 @@ class LessonPlayerViewModel(
                     ApiJson.decodeFromString(LessonAnswer.serializer(), json)
                 }.filterKeys { it !in workedHere }
         val resumed = state.withFirstAnswer(started)
-        val unanswered = { id: String -> id !in resumed.results && id in resumed.steps && id !in resumed.revealed }
+        val unanswered = { id: String ->
+            val challenge = resumed.steps[id]?.content as? StepContent.Challenge
+            val picks = (answers[id] as? LessonAnswer.Challenge)?.choiceIds.orEmpty()
+            id !in resumed.results && id in resumed.steps && id !in resumed.revealed &&
+                (challenge == null || walkChallenge(challenge.content, picks) != ChallengeWalk.Invalid)
+        }
+        val shown = revealed.filterKeys(unanswered)
         val edited = resumed.currentStep?.id?.let { it in answers && answers[it] != resumed.answers[it] } == true
         val runAnswered = resumed.results.keys - workedHere
         return resumed.copy(
             answers = resumed.answers + answers.filterKeys(unanswered),
             missedTry = resumed.missedTry.takeUnless { edited },
-            revealed = revealed.filterKeys(unanswered) + resumed.revealed,
+            revealed = shown + resumed.revealed,
+            reviewing =
+                resumed.reviewing || (resumed.currentStep?.content is StepContent.Challenge && (shown[resumed.currentStep?.id] ?: 0) > 1),
             rounds = resumed.rounds + rounds + runAnswered.associateWith { (rounds[it] ?: 0) + 1 },
         )
     }
@@ -1460,6 +1491,44 @@ class LessonPlayerViewModel(
         }
     }
 
+    /** Lesson 1's "See plan" is counting the plan seen. */
+    var seeingPlan by mutableStateOf(false)
+        private set
+
+    /** Where "See plan" leads once counted: the plan's reveal, with a mission it finished over it. */
+    val planSeen = visit.outcome<PlanSeen>()
+
+    private val planSeenFailure = visit.outcome<Unit>()
+
+    val seePlanFailed get() = planSeenFailure.value != null
+
+    /**
+     * Lesson 1's "See plan": with the plan ready it counts the first mission's last step, so a mission it finishes plays
+     * before the plan; while the plan is built it leads to its wait, whose own "See plan" counts it.
+     */
+    fun seePlan(
+        goalId: String,
+        planReady: Boolean,
+    ) {
+        if (seeingPlan) return
+        val asked = visit.number
+        val mark = markPlanRevealed
+        if (!planReady || mark == null) {
+            planSeen.send(asked, PlanSeen(AppRoute.GoalSetup(goalId)))
+            return
+        }
+        seeingPlan = true
+        planSeenFailure.clear()
+        viewModelScope.launch {
+            when (val marked = mark(goalId)) {
+                is WriteOutcome.Done -> planSeen.send(asked, PlanSeen(AppRoute.GoalSetup(goalId, reveal = true), marked.value))
+                WriteOutcome.Obsolete -> Unit
+                else -> planSeenFailure.send(asked, Unit)
+            }
+            seeingPlan = false
+        }
+    }
+
     private fun saveCompletion() {
         if (completing?.isActive != true) completing = work.launch { complete() }
     }
@@ -1560,12 +1629,12 @@ class LessonPlayerViewModel(
         val ending =
             try {
                 if (endsAsGuest()) {
-                    LessonEnding(guest = true, fit = store.api.fit(session, lessonId))
+                    LessonEnding(guest = true, fit = store.api.fit(session, lessonId), tried = tried)
                 } else {
                     LessonEnding(nextLessonId = lesson?.chapterId?.takeUnless { replay }?.let { nextLessonIn(it) })
                 }
             } catch (e: ApiException) {
-                LessonEnding(guest = endsAsGuest())
+                LessonEnding(guest = endsAsGuest(), tried = tried)
             }
 
         if (sessions.current == session) mutableEnding.value = ending
@@ -1619,3 +1688,8 @@ private fun LibraryLessonRunAnswer.toRunAnswer() =
 private fun List<LessonStep>.pictures(): Map<String, StepImage> = mapNotNull { step -> step.image?.let { step.id to it } }.toMap()
 
 private fun PlayableLesson.playOrder() = PlayOrder(goal = order?.value ?: LessonOrder.TRY_FIRST, noticeOwed = order?.noticeOwed == true)
+/** Where lesson 1's "See plan" leads, and the missions counting it finished, played over it. */
+class PlanSeen(
+    val route: AppRoute,
+    val missions: OnboardingMissions? = null,
+)

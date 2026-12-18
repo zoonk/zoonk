@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { noSittingSchema, noticeDaySchema } from "../exams/notice-date-schemas";
 import { pathNextLevelOfferSchema } from "../goals/next-level-offer-contract";
+import { onboardingMissionsSchema } from "../onboarding-missions/onboarding-missions-contract";
 import { pathOperationSchema } from "./path-plan-contract";
 import { pathCloserSchema, pathStageSchema } from "./path-stage-contract";
 import { pathEffectSchema } from "./path/path-effect-contract";
@@ -31,11 +32,11 @@ const unitCallSchema = z
 const chapterSchema = z
   .object({
     cells: z
-      .array(z.enum(["done", "known", "next", "todo"]))
+      .array(z.enum(["done", "known", "next", "todo", "writing"]))
       .nullable()
       .meta({
         description:
-          "The current chapter's lessons of this stage in order; `next` is the one that comes next. Null for every other chapter",
+          "The current chapter's lessons of this stage in order; `next` is the one that comes next, `writing` one not outlined yet. Null for every other chapter",
       }),
     chapterId: uuidSchema()
       .nullable()
@@ -101,6 +102,12 @@ const planStageSchema = pathStageSchema
     chapters: z
       .array(chapterSchema)
       .meta({ description: "In path order, each with its part in this stage" }),
+    lessonsKnown: countSchema
+      .optional()
+      .meta({
+        description:
+          "Of lessonsDone, the lessons a test showed the learner already knew. Absent when zero",
+      }),
     state: pathStateSchema.meta({
       description:
         "`done`: its lessons are studied or known and everything that closes its blocks is over, a lost fight included. `current`: it holds what comes next",
@@ -253,6 +260,13 @@ export const pathChangeViewSchema = z
     kind: z.string(),
     lessonsKnown: countSchema,
     officialDate: z.object({ date: z.iso.date(), source: z.string().nullable() }).nullable(),
+    onboardingMissions: onboardingMissionsSchema
+      .nullable()
+      .optional()
+      .meta({
+        description:
+          "Only on a decision's response (POST /goals/{goalId}/plan/changes/{changeId}): the learner's onboarding missions after it, `finished` naming those an accepted change finished. Absent everywhere else",
+      }),
     operations: z.array(pathOperationSchema),
     quote: quoteSeenSchema,
     reason: z.string().nullable(),

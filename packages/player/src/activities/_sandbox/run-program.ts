@@ -14,6 +14,7 @@ export type ProgramRun = {
   error: { line: number | null; message: string } | null;
   errorOutput: string;
   output: string;
+  readLines: number | null;
   stop: ProgramStop;
 };
 
@@ -38,7 +39,7 @@ export async function runProgram({
   if (language === "html") {
     const { htmlTree } = await import("@zoonk/core/library/activities/programs/html-tree");
     const { status, output } = htmlTree(code);
-    return { error: null, errorOutput: "", output, stop: status };
+    return { error: null, errorOutput: "", output, readLines: null, stop: status };
   }
 
   const streams = { stderr: "", stdout: "" };
@@ -61,6 +62,7 @@ export async function runProgram({
   const base = {
     errorOutput: capProgramText(streams.stderr),
     output: capProgramText(streams.stdout),
+    readLines: "readLines" in outcome ? (outcome.readLines ?? null) : null,
   };
 
   if (outcome.status === "error") {

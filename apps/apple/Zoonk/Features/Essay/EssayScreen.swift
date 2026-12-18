@@ -198,6 +198,9 @@ private struct EssayContent: View {
   @State private var finishFailures = 0
   @State private var sheet: Sheet?
   @State private var showsSaveReport = false
+  @State private var openedRows: Set<String> = []
+  /// Graded in this editor just now, so its walk starts at the score even on a finished block.
+  @State private var gradedHere = false
   /// A close whose save didn't get through asks first: the text is kept on this device.
   @State private var asksToLeave = false
 
@@ -222,12 +225,17 @@ private struct EssayContent: View {
 
   var body: some View {
     content
-      .studySkipOptions(
-        writer.answers.isEmpty && writer.status != .grading
+      .questionOptions(
+        reported.map { .written(itemId: essay.itemId, screen: $0) },
+        skip: writer.answers.isEmpty && writer.status != .grading
           ? .task(blockID: essay.blockId) : nil,
         beforeSkip: { await writer.flush() }
       )
-      .taskTitle(Text(WritingLabels.header))
+      .taskTitle(
+        writer.mode == .refused ? nil : Text(WritingLabels.header),
+        name: Text(WritingLabels.header)
+      )
+      .toolbar(removing: writer.mode == .refused ? .title : nil)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(role: .close) {
@@ -268,7 +276,7 @@ private struct EssayContent: View {
             WritingQuestionBody(essay: essay)
             WritingCriteriaList(writing: essay.writing)
           case .criteria:
-            WritingCriteriaList(writing: essay.writing, detail: true)
+            WritingCriteriaList(writing: essay.writing, titled: false)
           }
         }
       }
@@ -300,10 +308,25 @@ private struct EssayContent: View {
         Text("It’s kept on this device and saves when you’re back online.", tableName: "Essay")
       }
       .task { writer.resumeSaving() }
+      // Another answer's walk opens as its own: nothing the learner opened on the last one.
+      .onChange(of: writer.latest?.attemptId) {
+        gradedHere = true
+        openedRows = []
+      }
       .onDisappear {
         finishing.leave()
         closing.leave()
       }
+  }
+
+  private var reported: FeedbackContext.WrittenScreen? {
+    switch writer.mode {
+    case .question: .question
+    case .write: .answer
+    // The result's own screens carry its menu, with the jump to all of its feedback.
+    case .result: writer.latest == nil ? .question : nil
+    case .refused: nil
+    }
   }
 
   @ViewBuilder
@@ -325,7 +348,8 @@ private struct EssayContent: View {
           title: WritingLabels.taskTitle(task: essay.writingTask, fallback: essay.writing.title)
             ?? essay.writing.title,
           minutes: essay.pacing.minutes),
-        isBusy: finishing.isRunning, onContinue: finish)
+        isBusy: finishing.isRunning,
+        onContinue: essay.isClosed ? { writer.mode = .result } : finish)
     }
   }
 
@@ -343,17 +367,17 @@ private struct EssayContent: View {
         Button {
           sheet = .criteria
         } label: {
-          ListRow(
-            Text("Grading criteria", tableName: "Essay"),
-            description: Text(WritingCriteriaList.summary(essay.writing))
-          )
-          .disclosureChevron()
+          ListRow(Text("Grading criteria", tableName: "Essay"))
+            .disclosureChevron()
         }
       }
     }
     .bottomBar {
-      if essay.isClosed {
+      // A finished task's answer can still be rewritten, from its own page.
+      if essay.isClosed, essay.draft == nil, !writer.hasDraft {
         todayButton
+          .buttonStyle(.mainAction)
+          .keyboardShortcut(.defaultAction)
       } else {
         Button {
           writer.mode = .write
@@ -369,47 +393,86 @@ private struct EssayContent: View {
     .lonePage()
   }
 
+  /// The grade's walk, one screen at a time; only the last one's Continue finishes the block, and
+  /// a closed block opens on it.
   private func resultPage(_ answer: WritingAnswer) -> some View {
-    ZoonkList {
-      WritingResultSections(
-        grade: answer.grade, prompt: essay.writing, text: answer.text,
-        firstDraft: writer.answers.count > 1 ? writer.answers.last?.grade : nil)
-    }
-    .bottomBar(note: resultNote) {
-      if essay.isClosed {
-        todayButton
-      } else if WritingNextStep(grade: answer.grade, text: answer.text) == .done,
-        writer.editsAfterGrading == nil
-      {
-        // Nothing left to rewrite: the one way on.
-        BusyButton(isBusy: finishing.isRunning) {
-          finish()
-        } label: {
-          Text(
-            "Continue", tableName: "Essay")
-        }
-        .buttonStyle(.mainAction)
-        .keyboardShortcut(.defaultAction)
-      } else {
-        Button {
-          finish()
-        } label: {
-          Text("Skip", tableName: "Essay", comment: "Goes on without rewriting")
-        }
-        .buttonStyle(.outline)
-        .disabled(finishing.isRunning || writer.isRewriting)
+    let walk = WritingWalk(
+      grade: answer.grade, prompt: essay.writing, text: answer.text,
+      question: WritingQuestion(context: essay.context, text: essay.question),
+      firstDraft: writer.answers.count > 1 ? writer.answers.last?.grade : nil,
+      goalId: essay.goalId,
+      rewritable: essay.status != .skipped
+        && answer.grade.canRewrite(unsent: hasUnsentEdits),
+      itemId: essay.itemId, reported: .result, opened: $openedRows)
 
-        BusyButton(isBusy: writer.isRewriting) {
-          Task { await writer.rewrite() }
-        } label: {
-          Text("Rewrite", tableName: "Essay", comment: "Rewrites the answer")
-        }
-        .buttonStyle(.mainAction)
-        .keyboardShortcut(.defaultAction)
-        .disabled(finishing.isRunning)
-      }
+    return ResultSteps(
+      page: ResultPage(after: 0, into: nil, returned: essay.isClosed && !gradedHere),
+      steps: walk.steps(),
+      note: resultNote
+    ) {
+      resultActions(answer)
     }
+    .id(answer.attemptId)
     .lonePage()
+  }
+
+  @ViewBuilder
+  private func resultActions(_ answer: WritingAnswer) -> some View {
+    // A finished block is done again, never finished twice.
+    if essay.isClosed {
+      if hasUnsentEdits || (essay.status != .skipped && answer.grade.isUngraded) {
+        todayButton
+          .buttonStyle(.outline)
+          .disabled(writer.isRewriting)
+
+        rewriteButton
+      } else {
+        todayButton
+          .buttonStyle(.mainAction)
+          .keyboardShortcut(.defaultAction)
+      }
+    } else if onlyContinues(from: answer) {
+      BusyButton(isBusy: finishing.isRunning) {
+        finish()
+      } label: {
+        Text("Continue", tableName: "Essay")
+      }
+      .buttonStyle(.mainAction)
+      .keyboardShortcut(.defaultAction)
+    } else {
+      BusyButton(isBusy: finishing.isRunning, icon: hasUnsentEdits ? .skip : nil) {
+        finish()
+      } label: {
+        hasUnsentEdits
+          ? Text("Skip", tableName: "Essay", comment: "Goes on without rewriting")
+          : Text("Continue", tableName: "Essay")
+      }
+      .buttonStyle(.outline)
+      .disabled(writer.isRewriting)
+
+      rewriteButton
+        .disabled(finishing.isRunning)
+    }
+  }
+
+  private var rewriteButton: some View {
+    RewriteButton(isBusy: writer.isRewriting, needsAccount: writer.needsAccount) {
+      Task { await writer.rewrite() }
+    }
+  }
+
+  /// A skipped task's answer can't be rewritten.
+  private var hasUnsentEdits: Bool {
+    writer.editsAfterGrading != nil && essay.status != .skipped
+  }
+
+  /// A whole answer is an hour's work, so its rewrite waits for another day (the answer's own page
+  /// offers it) unless it got no grade to learn from: too short, or zeroed. Edits this device still
+  /// holds keep the bar that brings them back.
+  private func onlyContinues(from answer: WritingAnswer) -> Bool {
+    guard !hasUnsentEdits else { return false }
+
+    return !answer.grade.isUngraded
   }
 
   private var todayButton: some View {
@@ -418,18 +481,14 @@ private struct EssayContent: View {
     } label: {
       Text("Done", tableName: "Essay", comment: "[button] Leaves a finished written task for Today")
     }
-    .buttonStyle(.mainAction)
-    .keyboardShortcut(.defaultAction)
   }
 
   private var resultNote: BarNote? {
     guard finishFailures > 0 || writer.failures > 0, !finishing.isRunning else {
-      return writer.editsAfterGrading == nil
-        ? nil
-        : BarNote(
-          LocalizedStringResource(
-            "This grade is for the version you sent first. Your changes are kept for your rewrite.",
-            table: "Essay"), tone: .status)
+      if writer.needsAccount { return .rewriteNeedsAccount }
+
+      return hasUnsentEdits && writer.editsAfterGrading?.over == writer.latest?.attemptId
+        ? .editsKeptForRewrite : nil
     }
 
     return BarNote(
@@ -455,7 +514,6 @@ private struct EssayContent: View {
 
       switch result {
       case .done(let completion):
-        writer.discardKeptDraft()
         return .finished(try? StudyJSON.recode(completion, as: BlockMoment.self))
       case .failed: return .failed
       case .obsolete: return nil
@@ -509,14 +567,6 @@ struct WritingEditorPage: View {
       }
       .fieldBorder(isFocused: isFocused, holdsFocus: true)
       .frame(maxHeight: .infinity)
-
-      // The bar's note floats over the page: the field gives it room.
-      if let note {
-        note.barNoteLines(isWide: false)
-          .barNoteBackdrop()
-          .hidden()
-          .accessibilityHidden(true)
-      }
     }
     .listMarginsPadding()
     .padding(.top, 8)
@@ -617,7 +667,8 @@ struct WritingQuestionBody: View {
   var body: some View {
     if let context = essay.context, !context.isEmpty {
       Section {
-        QuotedPassage(context, isItalic: false)
+        QuotedPassage(context, isItalic: false, style: .smallPassage)
+          .layoutBlock(.readout)
       } header: {
         SectionTitle(
           Text("Support text", tableName: "Essay"))
@@ -626,27 +677,19 @@ struct WritingQuestionBody: View {
 
     Section {
       LessonTextBlocks(essay.question)
-        .typeStyle(.reading)
+        .typeStyle(.passage)
+        .layoutBlock(.readout)
     } header: {
       SectionTitle(Text("What to write", tableName: "Essay"))
     }
   }
 }
 
-/// How the question's points are split, one row away from it.
+/// How the question's points are split, one row away from it. In its own sheet, the sheet's title
+/// names it.
 struct WritingCriteriaList: View {
   let writing: WritingPrompt
-  var detail = false
-
-  static func summary(_ writing: WritingPrompt) -> String {
-    if writing.criteria.contains(where: { $0.points != nil }), let points = writing.points {
-      return String(
-        localized: "How the \(WritingLabels.points(points)) points are split", table: "Essay")
-    }
-
-    return String(
-      localized: "What the answer is judged on", table: "Essay")
-  }
+  var titled = true
 
   var body: some View {
     Section {
@@ -654,16 +697,17 @@ struct WritingCriteriaList: View {
         LabeledContent {
           if let points = criterion.points {
             Text(verbatim: WritingLabels.points(points))
+              .layoutPart(.value)
               .typeStyle(.data)
           }
         } label: {
           Text(criterion.name)
+            .layoutPart(.label)
         }
+        .layoutRow(.listGroup)
       }
     } header: {
-      if detail {
-        SectionTitle(Text(Self.summary(writing)))
-      } else {
+      if titled {
         SectionTitle(Text("Grading criteria", tableName: "Essay"))
       }
     } footer: {

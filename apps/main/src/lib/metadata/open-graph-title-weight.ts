@@ -11,7 +11,7 @@ const GEIST_DRAWS =
  */
 export function getOpenGraphTitleWeight(
   title: string,
-  weight: number = FONT_WEIGHTS.brand,
+  weight: number = FONT_WEIGHTS.title,
 ): number {
   return GEIST_DRAWS.test(title) ? weight : REGULAR_WEIGHT;
 }

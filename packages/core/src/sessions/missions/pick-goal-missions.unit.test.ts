@@ -19,7 +19,6 @@ function readNext(state: keyof typeof fixtures) {
 
 function pick(state: keyof typeof fixtures, facts: Partial<GoalMissionFacts> = {}) {
   return pickGoalMissions({
-    firstStepsLeft: [],
     items: [],
     next: readNext(state),
     outside: ["askBuddy", "weakSpot", "pronunciation"].map((kind) => outside(kind as MissionKind)),
@@ -85,7 +84,7 @@ describe(pickGoalMissions, () => {
     ).toBe("somethingNew");
   });
 
-  it("gives turns to what wasn't offered lately, after a first step never taken", () => {
+  it("gives turns to what wasn't offered lately", () => {
     const recentPicks: MissionKind[][] = [["pronunciation"], ["weakSpot"]];
 
     expect(kinds("first-block", { recentPicks })).toStrictEqual([
@@ -93,11 +92,6 @@ describe(pickGoalMissions, () => {
       "practice",
       "askBuddy",
     ]);
-
-    expect(pick("first-block", { firstStepsLeft: ["askBuddy"] })[1]).toMatchObject({
-      firstStep: true,
-      kind: "askBuddy",
-    });
   });
 
   it("never offers the block's practice and a weak topic's on the same day", () => {

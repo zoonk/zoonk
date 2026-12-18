@@ -2,12 +2,12 @@
 
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { fillBlankSentence } from "@zoonk/core/player/contracts/check-answer";
-import { VerdictBarFix, VerdictBarStruck } from "@zoonk/learn/_components/verdict-bar";
+import { type AnswerDiffPart, AnswerDiffParts } from "@zoonk/learn/_components/answer-diff-parts";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
-import { Fragment, useEffect, useState } from "react";
-import { type AnswerDiffPart, diffAnswer, placeCorrections } from "../_utils/answer-diff";
+import { useEffect, useState } from "react";
+import { diffAnswer, placeCorrections } from "../_utils/answer-diff";
 import { LESSON_CONTENT_ID } from "../_utils/lesson-focus";
-import { type PlayableLibraryStep } from "../lesson-player-types";
+import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 import { type ShownVerdict } from "./lesson-verdict";
 
 export function getPickedText(shown: ShownVerdict) {
@@ -174,14 +174,19 @@ export type BarAnswer =
   | { kind: "missing"; text: string }
   | { kind: "text"; text: string };
 
-function getMissAnswer(shown: ShownVerdict): BarAnswer | null {
+function getPlacedCorrections(shown: ShownVerdict): AnswerDiffPart[] | null {
   const { result, step } = shown;
   const written = SENTENCE_KINDS.has(step.kind) ? getWrittenAnswer(shown) : null;
 
-  const placed =
-    written && result.corrections.length > 0
-      ? placeCorrections({ answer: written, corrections: result.corrections })
-      : null;
+  return written && result.corrections.length > 0
+    ? placeCorrections({ answer: written, corrections: result.corrections })
+    : null;
+}
+
+function getMissAnswer(shown: ShownVerdict): BarAnswer | null {
+  const { result } = shown;
+  const written = SENTENCE_KINDS.has(shown.step.kind) ? getWrittenAnswer(shown) : null;
+  const placed = getPlacedCorrections(shown);
 
   if (placed) {
     return { kind: "diff", parts: placed };
@@ -220,37 +225,15 @@ export function getBarAnswer(shown: ShownVerdict): BarAnswer | null {
   return getMissAnswer(shown);
 }
 
-function AnswerParts({ parts }: { parts: AnswerDiffPart[] }) {
-  return parts.map((part, index) => {
-    const next = parts[index + 1];
-    const gap = next && next.kind !== "same" && part.kind !== "same" ? " " : null;
-    const key = `${index}-${part.kind}`;
-
-    if (part.kind === "wrong") {
-      return (
-        <Fragment key={key}>
-          <VerdictBarStruck>{part.text}</VerdictBarStruck>
-          {gap}
-        </Fragment>
-      );
-    }
-
-    if (part.kind === "right") {
-      return (
-        <Fragment key={key}>
-          <VerdictBarFix>{part.text}</VerdictBarFix>
-          {gap}
-        </Fragment>
-      );
-    }
-
-    return <Fragment key={key}>{part.text}</Fragment>;
-  });
+/** The corrections the answer doesn't already show in the learner's own sentence. */
+export function getUnplacedCorrections(shown: ShownVerdict): LessonStepResult["corrections"] {
+  const placed = getBarAnswer(shown)?.kind === "diff" && getPlacedCorrections(shown);
+  return placed ? [] : shown.result.corrections;
 }
 
 export function BarAnswerText({ answer }: { answer: BarAnswer }) {
   return answer.kind === "diff" ? (
-    <AnswerParts parts={answer.parts} />
+    <AnswerDiffParts parts={answer.parts} />
   ) : (
     <LessonRichText text={answer.text} />
   );

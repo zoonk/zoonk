@@ -4,7 +4,7 @@
   /// `ZOONK_DEBUG_GALLERY=1` opens every color role and shared piece in one scroll, the native side
   /// of main's `/design` and Android's `GalleryActivity`, to check light, dark, more contrast,
   /// accessibility sizes and right to left in a few screenshots. `=buttons`, `=lists` and the other
-  /// section names open at that section; `=composer` opens
+  /// section names open at that section; `=challenge` plays a prediction case; `=composer` opens
   /// the buddy's composer, ready to type in; `=today` a goal's set, its review, the missions and the
   /// week as Today lists them; `=unitPlan` (`=unitPlanDone`) a unit whose plan leaves
   /// lessons out (one of them done); `=plainResult` a set of questions with no duel, just finished.
@@ -105,12 +105,13 @@
           GallerySection(id: "questionBar", title: "Question bar") { QuestionBar() }
           GallerySection(id: "code", title: "Code") { Code() }
           GallerySection(id: "fields", title: "Fields") { Fields() }
-          GoalEntrySections(words: $goal, showsExamples: false) { _ in }
+          GoalEntrySections(words: $goal, showsLessons: false) { _ in }
           GallerySection(id: "mindMaps", title: "Mind map rows") { MindMapRows() }
           GallerySection(id: "charts", title: "Lesson charts") { LessonCharts() }
           GallerySection(id: "maps", title: "Lesson maps") { LessonMaps() }
         }
         .navigationTitle(Text(verbatim: "Design system"))
+        .navigationDestination(for: String.self) { Text(verbatim: $0) }
         .barTitleAfterHero("Design system")
         .onAppear {
           proxy.scrollTo(start, anchor: .top)
@@ -583,9 +584,7 @@
           DisclosureChevron(foldIsOpen: true)
         }
 
-        NavigationLink {
-          Text(verbatim: "Memory")
-        } label: {
+        RowLink(value: "Memory") {
           ListRow(Text(verbatim: "Memory"), description: Text(verbatim: "4 things Zu knows"))
         }
 
@@ -615,9 +614,7 @@
     }
 
     private func row(_ title: Text, description: Text? = nil, value: String) -> some View {
-      NavigationLink {
-        title
-      } label: {
+      RowLink(value: value) {
         ListRow(title, description: description) {
         } trailing: {
           Text(verbatim: value)
@@ -700,7 +697,11 @@
               spoken: "J'ai faim")
           }
 
-          VerdictBarReason { Text(verbatim: "Hunger is something you have in French.") }
+          VerdictBarReason {
+            Text(
+              verbatim:
+                "Hunger is something you have in French: you say j'ai faim, never je suis faim.")
+          }
           VerdictExplainRow {}
         }
         .padding(16)
@@ -748,8 +749,6 @@
           MindMapRow(goalId: "debug", map: map, place: .chapter)
         }
 
-        MindMapRow(goalId: "debug", map: Self.map(.drawing, id: "finish"), place: .finish)
-        MindMapRow(goalId: "debug", map: Self.map(.ready, id: "finish-text"), place: .finish)
         MindMapRow(
           goalId: "debug", map: Self.map(.available, id: "library", lessons: 3), place: .library)
         MindMapRow(goalId: "debug", map: Self.map(.ready, id: "library-text"), place: .library)
@@ -949,7 +948,7 @@
   }
 
   /// `ZOONK_DEBUG_GALLERY=rowStack` draws rows in a scroll's stack with hairlines between them, as
-  /// a lesson's end and a challenge's topics do, outside any list.
+  /// a lesson's end does, outside any list.
   private struct DebugRowStack: View {
     var body: some View {
       ScrollView {
@@ -1175,7 +1174,7 @@
           .done, .done, .current, .ahead, .ahead, .ahead,
         ])
         TaskSegments(
-          segments: [.right, .wrong, .read, .current, .ahead, .ahead],
+          segments: [.right, .wrong, .done, .current, .ahead, .ahead],
           label: Text(verbatim: "Lesson progress"))
 
         BigQuantity("38 min left")

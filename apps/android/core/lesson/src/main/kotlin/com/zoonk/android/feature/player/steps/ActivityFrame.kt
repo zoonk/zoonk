@@ -203,7 +203,6 @@ internal fun ActivityView(
             stepId = step.id,
             navigator = navigator,
             codeLanguage = content.codeLanguage,
-            onCheck = actions::runPrimary,
         )
 
     // On a spread, a canvas the question asks about sits under its prompt; an interaction's canvas is the answer, so it stays

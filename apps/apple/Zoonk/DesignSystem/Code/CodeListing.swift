@@ -89,6 +89,7 @@ struct CodeLine<Content: View>: View {
   /// How many digits the program's last line number has, so every number takes the same width.
   let digits: Int
   var tone = Tone.plain
+  var highlighted = false
   var spoken: String?
   var field = false
   @ViewBuilder let content: Content
@@ -130,7 +131,7 @@ struct CodeLine<Content: View>: View {
         .padding(.horizontal, 6)
         .background(background, in: .rect(cornerRadius: Radius.sm))
         .overlay(alignment: .leading) {
-          if tone == .current {
+          if tone == .current || highlighted {
             Rectangle().fill(.vizHighlight).frame(width: 3)
           }
         }
@@ -161,7 +162,8 @@ struct CodeLine<Content: View>: View {
   }
 
   private var background: Color {
-    switch tone {
+    if highlighted { return .vizHighlightSoft }
+    return switch tone {
     case .plain: .clear
     case .current: .vizHighlight.opacity(0.15)
     case .editable: .boxBackground

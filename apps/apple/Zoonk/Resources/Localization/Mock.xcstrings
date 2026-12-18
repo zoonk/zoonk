@@ -4758,6 +4758,65 @@
         }
       }
     },
+    "Answer key: %@" : {
+      "comment" : "Under a true-or-false question in a mock exam's review: the answer the exam expected, like “Answer key: False”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lösung: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuesta esperada: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réponse attendue : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soluzione: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正答：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정답: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klucz odpowiedzi: %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gabarito: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cevap anahtarı: %@"
+          }
+        }
+      }
+    },
     "Answer sheet" : {
       "localizations" : {
         "de" : {
@@ -4875,6 +4934,7 @@
       }
     },
     "Answers" : {
+      "comment" : "The answers in a mock exam's report",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5103,65 +5163,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu oturumda %@ puanın altında kalırsan sınavı geçmiş sayılmazsın."
-          }
-        }
-      }
-    },
-    "blank" : {
-      "comment" : "After a count of a mock exam's answers, like “3 blank”.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "nicht beantwortet"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "en blanco"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "sans réponse"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "senza risposta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未回答"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "미응답"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "puste"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "em branco"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "boş"
           }
         }
       }
@@ -6523,6 +6524,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tüm bölümler tamamlandı. Devam etmek için bu oturumu teslim et."
+          }
+        }
+      }
+    },
+    "Export" : {
+      "comment" : "Shares a mock exam report as a file",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esporta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エクスポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내보내기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksportuj"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dışa aktar"
           }
         }
       }
@@ -8305,7 +8365,7 @@
       }
     },
     "mockReviewBlank" : {
-      "comment" : "How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
+      "comment" : "[answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -8371,7 +8431,7 @@
       }
     },
     "mockReviewPartlyRight" : {
-      "comment" : "How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
+      "comment" : "[answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -9406,65 +9466,6 @@
         }
       }
     },
-    "partly right" : {
-      "comment" : "After a count of a mock exam's answers, like “2 partly right”.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "teilweise richtig"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "parcialmente correctas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "partiellement justes"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "parzialmente corrette"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一部正解"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "부분 정답"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "częściowo poprawne"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "parcialmente certas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kısmen doğru"
-          }
-        }
-      }
-    },
     "Points" : {
       "comment" : "Label of a mock's score in points",
       "localizations" : {
@@ -10131,31 +10132,31 @@
         }
       }
     },
-    "right" : {
-      "comment" : "After a count of a mock exam's answers, like “22 right”.",
+    "Right answer" : {
+      "comment" : "The correct answer to a mock exam question",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "richtig"
+            "value" : "Richtige Antwort"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "correctas"
+            "value" : "Respuesta correcta"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "justes"
+            "value" : "Bonne réponse"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "corrette"
+            "value" : "Risposta corretta"
           }
         },
         "ja" : {
@@ -10173,19 +10174,19 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "poprawne"
+            "value" : "Prawidłowa odpowiedź"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "certas"
+            "value" : "Resposta correta"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "doğru"
+            "value" : "Doğru cevap"
           }
         }
       }
@@ -10427,7 +10428,7 @@
       }
     },
     "See feedback" : {
-      "comment" : "Opens a speaking task's result",
+      "comment" : "Opens a speaking task's result\nOpens the feedback on one written answer of a mock exam, one part at a time.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13751,65 +13752,6 @@
         }
       }
     },
-    "To review" : {
-      "comment" : "The mock's questions to review",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zum Wiederholen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por repasar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À revoir"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da ripassare"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要復習"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "복습 필요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Do powtórki"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para revisar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tekrar edilecek"
-          }
-        }
-      }
-    },
     "Try again" : {
       "localizations" : {
         "de" : {
@@ -14569,65 +14511,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yazılı bölüm"
-          }
-        }
-      }
-    },
-    "wrong" : {
-      "comment" : "After a count of a mock exam's answers, like “9 wrong”.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "falsch"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "incorrectas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "fausses"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "sbagliate"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不正解"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오답"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "błędne"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "erradas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "yanlış"
           }
         }
       }

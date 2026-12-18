@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.ui.code.CodeBlock
 import com.zoonk.android.ui.code.CodeSnippet
 import com.zoonk.android.ui.components.ReadingText
@@ -145,7 +146,7 @@ fun QuestionTitle(
     graded: Boolean = false,
     translation: String = "",
 ) {
-    val style = MaterialTheme.typography.titleLarge
+    val style = MaterialTheme.typography.titleLarge.copy(lineHeight = 27.sp)
     Column(modifier.keptWhole(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         RichText(
             text = text,

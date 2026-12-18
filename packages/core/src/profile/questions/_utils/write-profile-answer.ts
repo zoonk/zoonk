@@ -3,8 +3,8 @@ import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type EntitlementViewer } from "../../../entitlements/_utils/entitlement-viewer";
 import {
   changesAudienceAnswers,
-  releaseGoalAudienceWaits,
-} from "../../../goals/_utils/release-goal-audience-waits";
+  oweAudienceJudgments,
+} from "../../../goals/_utils/owe-audience-judgments";
 import { changeSaying, writeSaying } from "../../sayings/_utils/saying-writes";
 import { type ProfileAnswerInput } from "../profile-question-contract";
 import { PROFILE_QUESTION_VERSIONS, isBiographyQuestion } from "../profile-question-rules";
@@ -97,6 +97,7 @@ export async function writeProfileAnswer({
 
   const data = {
     answeredAt: new Date(),
+    origin: origin ?? "said",
     outcome: input.answer.declined ? ("declined" as const) : ("answered" as const),
     version: PROFILE_QUESTION_VERSIONS[input.question],
   };
@@ -108,7 +109,7 @@ export async function writeProfileAnswer({
   });
 
   if (changesAudienceAnswers([input.question])) {
-    await releaseGoalAudienceWaits({ tx, userId });
+    await oweAudienceJudgments({ tx, userId });
   }
 
   await oweProfileTools({ changedQuestions: [input.question], locale, memoryEnabled, tx, userId });

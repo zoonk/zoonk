@@ -7,6 +7,10 @@ import {
   unshownCertificatesSchema,
 } from "../certificates/certificate-contract";
 import { type CheckpointOutcome } from "../checkpoints/_utils/checkpoint-outcome";
+import {
+  type OnboardingMissionsView,
+  onboardingMissionsSchema,
+} from "../onboarding-missions/onboarding-missions-contract";
 import { type GoalNext, goalNextSchema } from "../stops/goal-next-contract";
 import { WEEKLY_ACTIVITIES } from "./brain-power";
 import { type CompletionStory, completionStorySchema } from "./completion-story-contract";
@@ -38,6 +42,7 @@ export type StudyBlockCompletion = {
   held: HeldStart | null;
   milestones: Milestone[];
   missions: Mission[];
+  onboardingMissions: OnboardingMissionsView | null;
   /** Right minus wrong for net-scored swipe capsules; null for other blocks. */
   netScore: number | null;
   /** Only the settling request reports newly reached levels; retries report none. */
@@ -61,7 +66,7 @@ export const finishedChapterSchema = finishedChapterObjectSchema
   .nullable()
   .meta({
     description:
-      "The chapter this completion finished: it marked the chapter's last plan item done or tested out, outside a language. Its mind map is at GET /goals/{goalId}/chapters/{chapterId}/mind-map. Retries of the same completion return it again; null otherwise",
+      "The chapter this completion finished: it marked the chapter's last plan item done or tested out, outside a language. Retries of the same completion return it again; null otherwise",
   });
 
 export const activityBrainPowerSchema = z
@@ -105,6 +110,12 @@ export const missionMomentSchema = z
   });
 
 export type MissionMomentView = z.infer<typeof missionMomentSchema>;
+
+/** What an activity outside the day's blocks did to the day's missions and the onboarding ones. */
+export const activityMissionsShape = {
+  missionMoment: missionMomentSchema.nullable(),
+  onboardingMissions: onboardingMissionsSchema.nullable(),
+};
 
 export const milestoneSchema = z
   .object({
@@ -187,6 +198,12 @@ export const studyBlockCompletionSchema = z
       .nullable()
       .meta({
         description: "Right minus wrong, for net-scored (Cebraspe) swipe capsules and practice",
+      }),
+    onboardingMissions: onboardingMissionsSchema
+      .nullable()
+      .meta({
+        description:
+          "The learner's onboarding missions after this block; `finished` names those it finished",
       }),
     reached: reachedSchema.meta({
       description:

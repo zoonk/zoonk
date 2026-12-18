@@ -196,13 +196,8 @@ struct MockResult: Hashable, Decodable, Sendable {
   }
 
   struct Net: Hashable, Decodable, Sendable {
-    var blank: Int
     var max: Int
     var net: Double
-    var partial: Int
-    var penalty: Double
-    var right: Int
-    var wrong: Int
   }
 
   struct Preparation: Hashable, Decodable, Sendable {
@@ -249,16 +244,6 @@ struct MockResult: Hashable, Decodable, Sendable {
 
     let change = Int((current - previous + 0.5).rounded(.down))
     return change == 0 ? nil : change
-  }
-
-  /// What the answers were: nil where the score already is the count of right ones.
-  var answerCounts: (right: Double, wrong: Double, partial: Int, blank: Int)? {
-    if let net {
-      return (Double(net.right), Double(net.wrong), net.partial, net.blank)
-    }
-
-    guard irt != nil else { return nil }
-    return (correct, Double(total) - correct - Double(blank), 0, blank)
   }
 }
 
@@ -367,6 +352,7 @@ struct MockEssay: Hashable, Decodable, Sendable, Identifiable {
   }
 
   var area: String?
+  var context: String?
   var grade: WritingResult?
   var grading: Bool?
   var itemId: String
@@ -394,6 +380,7 @@ struct MockReviewItem: Hashable, OmittableAPIContent, Sendable, Identifiable {
   var correctAnswer: String?
   var explanation: String?
   var format: String
+  var image: PracticeImage?
   var itemId: String
   var learnerAnswer: String?
   var number: Int
@@ -402,8 +389,9 @@ struct MockReviewItem: Hashable, OmittableAPIContent, Sendable, Identifiable {
   var section: Int?
   var set: PracticeItemSet?
   var total: Int?
-  /// The learner marked it "Not sure"; a right answer is reviewed only when marked.
+  var topic: String?
   var unsure: Bool
+  var visual: LessonVisual?
 
   var id: String { itemId }
 }
@@ -573,7 +561,6 @@ extension MockView {
 }
 
 struct MockView: Hashable, Decodable, Sendable {
-  var examName: String?
   enum Status: String, Decodable, Sendable {
     case ready
     case running
@@ -672,9 +659,12 @@ struct MockView: Hashable, Decodable, Sendable {
     status == .handedIn || settling
   }
 
-  /// What it earned, one screen each, once it's recorded.
-  var earned: [StoryBeat] {
-    settling ? [] : StoryBeat.earned(from: day, week: week, id: "mock:\(blockId)")
+  /// What it earned, one screen each, once it's recorded, with the onboarding missions this
+  /// device's hand-in finished.
+  func earned(finishing missions: OnboardingMissions?) -> [StoryBeat] {
+    settling
+      ? []
+      : StoryBeat.earned(from: day, week: week, id: "mock:\(blockId)").telling(missions)
   }
 }
 

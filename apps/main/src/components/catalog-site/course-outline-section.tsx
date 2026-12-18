@@ -74,7 +74,13 @@ export async function CourseOutlineSection({
       {description && <p className="st-lead st-odesc">{description}</p>}
 
       {kind !== "new" && (
-        <CourseOutline areas={areas} format={course.format} outline={outline} params={params} />
+        <CourseOutline
+          areas={areas}
+          courseId={course.id}
+          format={course.format}
+          outline={outline}
+          params={params}
+        />
       )}
     </section>
   );

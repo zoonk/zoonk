@@ -5,7 +5,13 @@ import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { daysAfterLearnerToday, goalFixture } from "@zoonk/testing/fixtures/goals";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { expect, test } from "./fixtures";
-import { ANSWERED, createMappedGoal, mapGoalSkills, planReveal } from "./onboarding-fixtures";
+import {
+  ANSWERED,
+  createMappedGoal,
+  mapGoalSkills,
+  planReveal,
+  reachProfileQuestion,
+} from "./onboarding-fixtures";
 
 const BEFORE_ABOUT_YOU = ["purpose", "level", "buddy"];
 
@@ -53,7 +59,7 @@ test("shows the next question while an answer saves, and saves the answers in th
 
   await page.goto(`/start/${goal.id}`);
 
-  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+  await reachProfileQuestion(page, "Do you work or study?");
 
   await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
@@ -85,7 +91,7 @@ test("a second tap on the button that moved on answers nothing on the next quest
 
   await page.goto(`/start/${goal.id}`);
 
-  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+  await reachProfileQuestion(page, "Do you work or study?");
 
   await page.getByRole("button", { exact: true, name: "Skip" }).dblclick();
 
@@ -106,7 +112,7 @@ test("Finish later between follow-ups keeps the first answer without skipping th
 
   const goal = await goalFixture({
     details: {
-      answered: ["purpose", "level"],
+      answered: ["buddy", "purpose", "level"],
       followUps: questions.map((question) => ({ answer: null, question })),
       level: "basic",
       purpose: "deep",
@@ -159,6 +165,7 @@ test("Finish later waits for both answers and resumes after them", async ({
   await page.goto(`/start/${goal.id}`);
 
   try {
+    await reachProfileQuestion(page, "Do you work or study?");
     const skip = page.getByRole("button", { exact: true, name: "Skip" });
 
     await skip.click();
@@ -201,7 +208,7 @@ test("skipping the role opens the next question while the declined answer saves"
   userWithoutProgress: page,
 }) => {
   const goal = await goalFixture({
-    details: { answered: ["purpose", "level"], level: "basic", purpose: "careerChange" },
+    details: { answered: ["buddy", "purpose", "level"], level: "basic", purpose: "careerChange" },
     planRevealedAt: null,
     userId: noProgressUser.id,
   });
@@ -223,7 +230,7 @@ test("skipping the role opens the next question while the declined answer saves"
     await page.getByRole("button", { exact: true, name: "Skip" }).click();
     await held.promise;
 
-    await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+    await reachProfileQuestion(page, "Do you work or study?");
   } finally {
     release.resolve(null);
   }
@@ -232,7 +239,7 @@ test("skipping the role opens the next question while the declined answer saves"
 
   await expect
     .poll(readGoal)
-    .toMatchObject({ details: { answered: ["purpose", "level", "role"] } });
+    .toMatchObject({ details: { answered: ["buddy", "purpose", "level", "role"] } });
 
   const saved = await readGoal();
 
@@ -264,11 +271,10 @@ test("a school exam goes on without a date from I don't know yet, and isn't aske
   userWithoutProgress: page,
 }) => {
   const goal = await openExamDateQuestion(page, noProgressUser.id);
-  const nextQuestion = page.getByRole("heading", { name: "What do you do now?" });
 
   await page.getByRole("button", { exact: true, name: "I don’t know yet" }).click();
 
-  await expect(nextQuestion).toBeVisible();
+  await reachProfileQuestion(page, "Do you work or study?");
 
   await expect
     .poll(() => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }))
@@ -279,7 +285,7 @@ test("a school exam goes on without a date from I don't know yet, and isn't aske
 
   await page.reload();
 
-  await expect(nextQuestion).toBeVisible();
+  await reachProfileQuestion(page, "Do you work or study?");
 });
 
 test("a school exam keeps the date picked, and today's counts as none", async ({
@@ -297,7 +303,7 @@ test("a school exam keeps the date picked, and today's counts as none", async ({
 
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+  await reachProfileQuestion(page, "Do you work or study?");
 
   await expect
     .poll(readGoal)
@@ -350,7 +356,7 @@ test("Finish later waits for the last save and stays on failure so it can be ret
   const setupURL = new RegExp(`/start/${goal.id}$`, "u");
 
   try {
-    await expect(page.getByRole("heading", { name: "How do you learn best?" })).toBeVisible();
+    await reachProfileQuestion(page, "How do you learn best?");
 
     await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
@@ -403,7 +409,7 @@ test("an answer that doesn't reach the server says so where the learner is, and 
 
   await page.goto(`/start/${goal.id}`);
 
-  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+  await reachProfileQuestion(page, "Do you work or study?");
 
   await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
@@ -434,7 +440,7 @@ test("leaving after an answer didn't go through goes at once and asks it again n
 
   await page.goto(`/start/${goal.id}`);
 
-  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+  await reachProfileQuestion(page, "Do you work or study?");
 
   await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
@@ -448,7 +454,7 @@ test("leaving after an answer didn't go through goes at once and asks it again n
   await page.unroute(answersOf(goal.id));
   await page.goto(`/start/${goal.id}`);
 
-  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+  await reachProfileQuestion(page, "Do you work or study?");
 });
 
 test("a guest whose goal is still being set up gets it back from the start page", async ({
@@ -461,7 +467,9 @@ test("a guest whose goal is still being set up gets it back from the start page"
   await page.goto("/start");
 
   await expect(page).toHaveURL(new RegExp(`/start/${goal.id}$`, "u"));
-  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+
+  await reachProfileQuestion(page, "Do you work or study?");
+
   await expect(page.getByText("Create a free account to start another goal")).toBeHidden();
 });
 
@@ -470,7 +478,7 @@ test("Back reopens an answered question with the learner's answer, before and af
   userWithoutProgress: page,
 }) => {
   const goal = await goalFixture({
-    details: { answered: [] },
+    details: { answered: ["buddy"] },
     planRevealedAt: null,
     prompt: `learn algebra ${randomUUID()}`,
     title: "Learn algebra",
@@ -480,30 +488,30 @@ test("Back reopens an answered question with the learner's answer, before and af
   await mapGoalSkills({ goalId: goal.id });
   await page.goto(`/start/${goal.id}`);
 
-  const back = page.getByRole("button", { name: "Back to What you want from it" });
-  const overview = page.getByRole("radio", { name: "Get an overview" });
-  const level = page.getByRole("heading", { name: "How much do you already know?" });
+  const back = page.getByRole("button", { name: "Back to Your level" });
+  const basics = page.getByRole("radio", { name: /^The basics/u });
+  const purpose = page.getByRole("heading", { name: "What do you want from it?" });
 
-  await overview.click();
+  await basics.click();
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-  await expect(level).toBeVisible();
+  await expect(purpose).toBeVisible();
 
   await back.click();
 
-  await expect(overview).toBeChecked();
+  await expect(basics).toBeChecked();
 
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
   await expect
     .poll(() => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }))
-    .toMatchObject({ details: { purpose: "overview" } });
+    .toMatchObject({ details: { level: "basic" } });
 
   await page.goto(`/start/${goal.id}`);
 
-  await expect(level).toBeVisible();
+  await expect(purpose).toBeVisible();
 
   await back.click();
 
-  await expect(overview).toBeChecked();
+  await expect(basics).toBeChecked();
 });

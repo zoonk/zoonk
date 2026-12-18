@@ -1,4 +1,5 @@
 import { aimForCharacters } from "@zoonk/utils/character-target";
+import { normalizeProgramOutput } from "@zoonk/utils/program-output";
 import { z } from "zod";
 import {
   explanationSchema,
@@ -20,7 +21,6 @@ import {
   solutionIssues,
 } from "./_utils/program-fields";
 import { answerCapacityIssues, duplicateIssues, issue } from "./_utils/template-helpers";
-import { normalizeProgramOutput } from "./_utils/text-normalizers";
 
 const EDITABLE_LINES_TARGET = 10;
 const OUTPUT_TARGET = 500;
@@ -69,7 +69,7 @@ const codeRunnerFields = z
 
 export const codeRunnerTemplate = defineActivityTemplate({
   checks: ["interaction"],
-  description: `Run and fix real code, like an off-by-one loop. Use a single file, the standard library and no network. Runnable languages: ${runnerLanguageConventions.join(", ")}. ${INPUT_RULES} Other languages read \`input\` on standard input (Scanner, scanf, readLine and the like), and what they read doesn't appear in the output. The learner's program output must equal the expected output. \`solution\` is the starter code with only the editable lines fixed. The checker runs it before publishing, and \`expectedOutput\` must be exactly what it prints. Keep output the same on every run and every device: no randomness, clock, time zone or locale formatting. Fills: the language, starter code, editable lines, the input it reads if any, solution, expected output and feedback keyed by the output of each likely mistake.`,
+  description: `Run and fix real code, like an off-by-one loop. Use a single file, the standard library and no network. Runnable languages: ${runnerLanguageConventions.join(", ")}. ${INPUT_RULES} Other languages read \`input\` on standard input (Scanner, scanf, readLine and the like), and what they read doesn't appear in the output. The learner's program output must equal the expected output. \`solution\` is the starter code with only the editable lines fixed. The checker runs it before publishing, and \`expectedOutput\` must be exactly what it prints. Keep output the same on every run and every device: no randomness, clock, time zone or locale formatting. Fills: the language, starter code, editable lines, the input it reads if any, solution, expected output and, for the output each likely mistake prints, feedback that says what that output shows (another program can print the same output, so never what the code must contain).`,
   expected: (fields) => ({ kind: "output", output: normalizeProgramOutput(fields.expectedOutput) }),
   family: "make",
   fields: codeRunnerFields,

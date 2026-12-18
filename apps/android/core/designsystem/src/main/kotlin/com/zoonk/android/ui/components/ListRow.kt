@@ -328,6 +328,12 @@ fun ListRowPlus() {
     EndGlyph(R.drawable.ic_row_plus, MaterialTheme.zoonk.faint)
 }
 
+/** Main's `RowPlay`: what a row that plays a lesson at once ends with, in the chevron's slot; a chevron would promise a page to read first. */
+@Composable
+fun ListRowPlay() {
+    EndGlyph(R.drawable.ic_row_play, MaterialTheme.colorScheme.onSurface)
+}
+
 /** Main's `ListRowChevronSpace`: the chevron's empty slot, so a header's words end where the rows' values do. */
 @Composable
 fun ListRowChevronSpace() {

@@ -12,13 +12,11 @@ export function SubjectsLevelStep({
   initialKnown,
   onAnswer,
   pending,
-  subject,
   subjects,
 }: {
   initialKnown: readonly string[];
   onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
-  subject: string;
   subjects: ExamSubject[];
 }) {
   const t = useExtracted();
@@ -32,9 +30,8 @@ export function SubjectsLevelStep({
       canContinue={known.length > 0}
       description={t("Your plan skips their basics.")}
       onContinue={() => onAnswer({ knownSubjects: known, level: null, question: "level" })}
-      onSkip={() => onAnswer({ level: "none", question: "level" })}
+      onSkip={() => onAnswer({ level: null, question: "level" })}
       pending={pending}
-      subject={subject}
       title={t("Which subjects do you already know well?")}
     >
       <CheckList

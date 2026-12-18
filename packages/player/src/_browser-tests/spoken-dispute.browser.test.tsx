@@ -255,7 +255,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     await expect.element(verdict("Not counted")).toBeVisible();
     await expect.element(page.getByText(REASON)).not.toBeInTheDocument();
     await expect.element(page.getByText("What we heard")).not.toBeInTheDocument();
-    expect(segments()[0]).toBe("read");
+    expect(segments()[0]).toBe("done");
 
     // Read once, from focus: its line is out of the bar's live region.
     const notCounted = page.getByRole("heading", { name: "Not counted" });
@@ -393,7 +393,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     await expect.element(page.getByText("Not checked this time")).not.toBeInTheDocument();
     await expect.element(iSaidItRight()).not.toBeInTheDocument();
     expect(page.getByRole("button", { name: "Send recording" }).query()).toBeNull();
-    expect(segments()[0]).toBe("read");
+    expect(segments()[0]).toBe("done");
   });
 
   it("isn't offered on a take the server doesn't hold open", async () => {
@@ -494,7 +494,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     await expect.element(page.getByText(/steel/u)).not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Send recording" })).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
-    expect(segments()).toStrictEqual(["read"]);
+    expect(segments()).toStrictEqual(["done"]);
 
     await expect.element(page.getByRole("button", { name: "See result" })).not.toBeInTheDocument();
 
@@ -594,7 +594,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
 
     answer.resolve({ recording: "notWanted", status: "disputed" });
 
-    await expect.poll(segments).toStrictEqual(["read", "right"]);
+    await expect.poll(segments).toStrictEqual(["done", "right"]);
 
     await page.getByRole("button", { name: "See result" }).click();
 

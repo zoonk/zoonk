@@ -8,6 +8,7 @@ import {
   publicMindMapSchema,
   sharedMindMapSchema,
 } from "@zoonk/core/mind-maps/own-map-contract";
+import { onboardingMissionsSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -38,6 +39,10 @@ const STRUCTURE = {
 };
 
 const savedSchema = z.object({ mindMap: ownMindMapSchema });
+
+const requestedSchema = savedSchema.extend({
+  onboardingMissions: onboardingMissionsSchema.nullable(),
+});
 
 /** A finished map as a drawing run leaves it; its picture is never read, so no Blob store is needed. */
 function drawnMap({ ownerId, title }: { ownerId?: string; title: string }) {
@@ -104,12 +109,12 @@ test.describe("Standalone mind maps API", () => {
 
     const made = await readBody({
       response: await learner.api.post("/v1/mind-maps", { data: submit }),
-      schema: savedSchema,
+      schema: requestedSchema,
     });
 
     const again = await readBody({
       response: await learner.api.post("/v1/mind-maps", { data: submit }),
-      schema: savedSchema,
+      schema: requestedSchema,
     });
 
     const conflict = await learner.api.post("/v1/mind-maps", {

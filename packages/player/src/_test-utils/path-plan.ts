@@ -55,7 +55,6 @@ export const PATH_PLAN: PlanPathView = {
     review: { off: false, until: null },
     skippedActivities: [],
   },
-  tools: [],
   writtenPractice: null,
 };
 
@@ -79,11 +78,10 @@ export function holdPlanChange(overrides: Partial<PlanActions> = {}) {
   const change = vi.fn<PlanActions["change"]>(() => held.promise);
 
   const actions: PlanActions = {
-    addBack: async () => true,
+    addBack: async () => ({ onboardingMissions: null }),
     adviseOnBases: async () => null,
     change,
     chooseExamOption: async () => null,
-    chooseTools: async () => null,
     decide: async () => null,
     preview: async () => null,
     ...overrides,

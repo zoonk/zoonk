@@ -16,6 +16,10 @@ import {
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { type LessonClockOutcome } from "@zoonk/core/lesson-player/update-lesson-clock";
 import { type LessonPlaceOutcome } from "@zoonk/core/lesson-player/update-lesson-place";
+import {
+  type ActivityHint,
+  type ActivityHintInput,
+} from "@zoonk/core/library/activities/hints/activity-hint-contract";
 import { type SandboxLanguage } from "@zoonk/core/library/activities/programs/program-languages";
 import {
   type CodeRunPhase,
@@ -135,6 +139,12 @@ export type SpokenAnswerOutcome =
   | { status: "noSpeech" }
   | { retryAfterSeconds: number; status: "slowDown" };
 
+export type ActivityHintOutcome =
+  | ({ status: "hinted" } & ActivityHint)
+  | { status: "alreadyAsked" }
+  | { status: "failed" }
+  | HelpLimit;
+
 /**
  * `offline`: the request or its stream broke off; `serverError`: the server failed before it
  * answered. Either way the same `requestId` may still have run, so it is sent again to retry, and
@@ -189,6 +199,7 @@ export type LessonPlayerAdapters = {
     durationMs: number;
     runId: string;
     stepId: string;
+    usedHelp: boolean;
   }) => Promise<LessonCheckOutcome>;
   /** `dismissPlacementOffer`: the learner's "Not now" on a finished lesson's offer to check their level. */
   completeLesson: (input: {
@@ -216,6 +227,7 @@ export type LessonPlayerAdapters = {
     micStartupMs?: number;
     stepId: string;
   }) => Promise<SpokenAnswerOutcome>;
+  hint?: (input: ActivityHintInput & { stepId: string }) => Promise<ActivityHintOutcome>;
   runCode?: RunCode;
   /** "I said it right" on a wrong spoken verdict, and sending that take; without them it isn't offered. */
   spokenTakes?: SpokenTakeRequests;
@@ -247,6 +259,8 @@ export type LessonPlayerRoutes = {
   /** Set when `exit` points to the lesson's chapter or language unit. */
   exitTo: "chapter" | "unit" | null;
   nextLesson: string | null;
+  /** The goal's questions, which lesson 1's end offers once when they were put off. */
+  personalize?: (goalId: string) => string;
   /** The goal's setup, ending on its plan's reveal. */
   seePlan: (goalId: string) => string;
   signUp: string;

@@ -6,8 +6,8 @@ import { useExtracted } from "next-intl";
 type ZeroKind = NonNullable<WritingResult["zeroKind"]>;
 
 /**
- * A zeroed answer's next step, by the rule it broke. The notice's rule shows above it, so the step
- * is the one action, with no line restating it.
+ * A zeroed answer's next step, by the rule it broke: the one action, since the notice's rule shows
+ * above it. What to start with comes from the grade.
  */
 export function useZeroStepTitle() {
   const t = useExtracted();

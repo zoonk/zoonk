@@ -21,7 +21,6 @@ import { TaskHeaderAction } from "../_components/task-header";
 import { FactSegments } from "../_components/task-meta";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { countsTowardMockProgress } from "./mock-answer-progress";
-import { SectionClock } from "./mock-clock";
 import { useMockScreen } from "./mock-context";
 import { UnsureMark, WrittenMark } from "./mock-labels";
 import { MovesNote } from "./mock-moves";
@@ -266,23 +265,12 @@ function SheetHandIn({ onHandIn }: { onHandIn: () => void }) {
   );
 }
 
-export function useMockSheetAside({
-  deadline,
-  onHandIn,
-}: {
-  deadline: string;
-  onHandIn: () => void;
-}): TaskFrameAside {
+export function useMockSheetAside({ onHandIn }: { onHandIn: () => void }): TaskFrameAside {
   const t = useExtracted();
   const { runner } = useMockScreen();
 
   return {
-    children: (
-      <>
-        <SectionClock deadline={deadline} place="aside" />
-        <MockSheetContent onPick={runner.go} withCount />
-      </>
-    ),
+    children: <MockSheetContent onPick={runner.go} withCount />,
     footer: runner.lastQuestion ? null : <SheetHandIn onHandIn={onHandIn} />,
     label: t("Answer sheet"),
     title: t("Answer sheet"),

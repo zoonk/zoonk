@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -46,12 +47,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextGeometricTransform
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -306,14 +309,13 @@ fun VerdictAnswer(
     /** What a screen reader says in place of "Right answer" and the right sentence, such as what a take was heard as. */
     spoken: String? = null,
 ) {
-    val description = spoken ?: stringResource(R.string.questions_right_answer, parts.spoken())
+    val description = spoken ?: answerDiffDescription(parts)
     AnswerDiffText(
         parts,
         modifier.padding(top = 12.dp).clearAndSetSemantics {
             contentDescription = description
         },
         style = verdictAnswerStyle(),
-        maxLines = ANSWER_LINES,
     )
 }
 
@@ -326,24 +328,76 @@ fun AnswerDiffText(
     parts: List<AnswerDiffPart>,
     modifier: Modifier = Modifier,
     style: TextStyle = LocalTextStyle.current,
-    maxLines: Int = Int.MAX_VALUE,
 ) {
     val fixes = remember(parts) { parts.fixes() }
     val text = withWordBoxRoom(answerDiffText(parts), fixes)
     val band = MaterialTheme.colorScheme.tertiary.copy(alpha = FIX_TINT)
-    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    Text(
-        text = text,
-        modifier =
-            modifier.drawBehind {
-                val laid = layout ?: return@drawBehind
-                fixes.forEach { (start, end) -> drawWordBox(laid, start, end, band) }
-            },
-        style = style,
-        maxLines = maxLines,
-        overflow = TextOverflow.Ellipsis,
-        onTextLayout = { layout = it },
-    )
+    BoxWithConstraints(modifier) {
+        val measurer = rememberTextMeasurer()
+        val width = constraints.maxWidth
+        val wrapped =
+            remember(text, parts, style, measurer, width) {
+                val paired = text.keepShortPairs(parts) { measurer.measure(it, style).size.width <= width }
+                measurer.fitWords(paired, style, width)
+            }
+        var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+        Text(
+            text = wrapped,
+            modifier =
+                Modifier.drawBehind {
+                    val laid = layout ?: return@drawBehind
+                    fixes.forEach { (start, end) -> drawWordBox(laid, start, end, band) }
+                },
+            style = style,
+            onTextLayout = { layout = it },
+        )
+    }
+}
+
+private fun AnnotatedString.keepShortPairs(
+    parts: List<AnswerDiffPart>,
+    fits: (AnnotatedString) -> Boolean,
+): AnnotatedString {
+    val result = StringBuilder(text)
+    var offset = 0
+    parts.forEachIndexed { index, part ->
+        val start = offset
+        offset += part.text.length
+        if (part.kind != AnswerDiffKind.Wrong || parts.getOrNull(index + 1)?.text != " ") return@forEachIndexed
+        val fix = parts.getOrNull(index + 2) ?: return@forEachIndexed
+        if (fix.kind != AnswerDiffKind.Right || part.text.length + fix.text.length > SHORT_PAIR) return@forEachIndexed
+        val end = offset + 1 + fix.text.length
+        val pair = subSequence(start, end)
+        val joined = AnnotatedString(pair.text.replace(' ', '\u00a0'), pair.spanStyles)
+        if (fits(joined)) result.replace(start, end, joined.text)
+    }
+    return AnnotatedString(result.toString(), spanStyles)
+}
+
+private fun TextMeasurer.fitWords(
+    text: AnnotatedString,
+    style: TextStyle,
+    width: Int,
+): AnnotatedString {
+    if (width <= 0) return text
+    val layout = measure(text, style, constraints = Constraints(maxWidth = width))
+    val fitted = AnnotatedString.Builder(text)
+    var last = 0
+    for (line in 0 until layout.lineCount) {
+        val end = layout.getLineEnd(line, visibleEnd = true)
+        if (end <= last) continue
+        val overflow = layout.getLineRight(line) - layout.getLineLeft(line) - width
+        val word = layout.getWordBoundary(end - 1)
+        if (word.end <= end && overflow <= 0) continue
+        val needed = measure(text.subSequence(word.start, word.end), style).size.width
+        val room = if (word.end > end) width.toFloat() else needed - overflow
+        if (room > 0 && needed > room) {
+            val fit = TextGeometricTransform(scaleX = WORD_FIT * room / needed)
+            fitted.addStyle(SpanStyle(textGeometricTransform = fit), word.start, word.end)
+            last = word.end
+        }
+    }
+    return fitted.toAnnotatedString()
 }
 
 /** Where each fix's words start and end in [answerDiffText], without the spaces around them. */
@@ -359,7 +413,23 @@ private fun List<AnswerDiffPart>.fixes(): List<Pair<Int, Int>> {
     }
 }
 
-/** What a screen reader says for a diff: the right sentence, which is what the learner needs to hear. */
+/** What a screen reader says for a diff: the right sentence, then each part the learner wrote that it strikes and what replaces it. */
+@Composable
+fun answerDiffDescription(parts: List<AnswerDiffPart>): String {
+    val yours = stringResource(R.string.player_correction_yours)
+    val correct = stringResource(R.string.player_correction_right)
+    val changes =
+        parts.mapNotNull { part ->
+            val words = part.text.trim().takeIf(String::isNotEmpty) ?: return@mapNotNull null
+            when (part.kind) {
+                AnswerDiffKind.Same -> null
+                AnswerDiffKind.Wrong -> stringResource(R.string.diff_line_spoken, yours, words)
+                AnswerDiffKind.Right -> stringResource(R.string.diff_line_spoken, correct, words)
+            }
+        }
+    return (listOf(stringResource(R.string.questions_right_answer, parts.spoken())) + changes).joinToString(". ")
+}
+
 private fun List<AnswerDiffPart>.spoken(): String =
     filter {
         it.kind != AnswerDiffKind.Wrong
@@ -373,9 +443,17 @@ private fun answerDiffText(parts: List<AnswerDiffPart>): AnnotatedString {
     return buildAnnotatedString {
         parts.forEach { part ->
             when (part.kind) {
-                AnswerDiffKind.Same -> append(part.text)
-                AnswerDiffKind.Wrong -> withStyle(struck) { append(part.text) }
-                AnswerDiffKind.Right -> withStyle(fix) { append(part.text) }
+                AnswerDiffKind.Same -> {
+                    append(part.text)
+                }
+
+                AnswerDiffKind.Wrong -> {
+                    withStyle(struck) { append(part.text) }
+                }
+
+                AnswerDiffKind.Right -> {
+                    withStyle(fix) { append(part.text) }
+                }
             }
         }
     }
@@ -383,6 +461,10 @@ private fun answerDiffText(parts: List<AnswerDiffPart>): AnnotatedString {
 
 /** Main's `bg-success/15` behind a fix. */
 private const val FIX_TINT = 0.15f
+private const val SHORT_PAIR = 32
+
+/** Leave room for Android to round glyph widths when a single word exceeds a line at large text sizes. */
+private const val WORD_FIT = 0.98f
 
 @Composable
 private fun verdictAnswerStyle(): TextStyle =
@@ -477,8 +559,9 @@ fun FeedbackTone.markColor(): Color =
         FeedbackTone.Wrong -> MaterialTheme.zoonk.destructive
     }
 
+/** The verdict word's color, and a verdict mark's that sits in running text, as main's `text-*-text`. */
 @Composable
-private fun FeedbackTone.wordColor(): Color =
+fun FeedbackTone.wordColor(): Color =
     when (this) {
         FeedbackTone.Almost -> MaterialTheme.zoonk.warningText
         FeedbackTone.Neutral -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -487,7 +570,7 @@ private fun FeedbackTone.wordColor(): Color =
     }
 
 @DrawableRes
-private fun FeedbackTone.glyph(): Int =
+fun FeedbackTone.glyph(): Int =
     when (this) {
         FeedbackTone.Right -> R.drawable.ic_check
         FeedbackTone.Almost -> R.drawable.ic_remove

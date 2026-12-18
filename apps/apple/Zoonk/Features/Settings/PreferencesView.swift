@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// Light, dark and reduced motion follow the device, so there's no theme picker.
+/// Light, dark and reduced motion follow the device, so there's no theme picker. A visitor gets only
+/// the app language, as on main.
 struct PreferencesView: View {
   @Environment(\.openURL) private var openURL
+  @Environment(SessionStore.self) private var session
   @Environment(SettingsStore.self) private var settings
   @State private var isEditingBuddy = false
   /// One per control, so a later change to one never hides another's failure: false when it didn't
@@ -89,9 +91,11 @@ struct PreferencesView: View {
         comment: "[app-settings] Title of the Preferences page")
     )
     .overlay {
-      SettingsLoadingState(state: settings.preferences.state) {
-        Task {
-          await settings.preferences.refresh()
+      if !session.state.isSignedOut {
+        SettingsLoadingState(state: settings.preferences.state) {
+          Task {
+            await settings.preferences.refresh()
+          }
         }
       }
     }

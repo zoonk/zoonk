@@ -1,5 +1,4 @@
 import { withLearnerVisual } from "../../library/quality/learner-visual";
-import { isCaseContent } from "../../library/steps/contract/simulation-content";
 import { hideMatchPairs } from "../../player/contracts/match-order";
 import { withTileWords } from "../../player/contracts/prepare-lesson-data";
 import { hideAnswerOrder } from "../../player/contracts/word-bank-order";
@@ -104,17 +103,13 @@ function showScreen({ lesson, opener = false, seed, step }: Showing) {
     return showActivity({ language, seed, step });
   }
 
-  if (step.kind === "simulation" && isCaseContent(step.content)) {
-    const beats = step.content.case.beats.map((beat) => ({
-      ...withLearnerVisual(beat),
-      moves: showChoices({
-        items: beat.moves.map((move, index) => ({ index, text: move.label })),
-        language,
-        seed: `${seed}:${beat.id}`,
-      }).flatMap(({ index }) => beat.moves[index] ?? []),
+  if (step.kind === "challenge") {
+    const nodes = step.content.nodes.map((node) => ({
+      ...withLearnerVisual(node),
+      choices: showChoices({ items: node.choices, language, seed: `${seed}:${node.id}` }),
     }));
 
-    return { ...step, content: { ...step.content, case: { ...step.content.case, beats } } };
+    return { ...step, content: { ...step.content, nodes } };
   }
 
   if (step.kind === "spokenAnswer" && step.listening) {

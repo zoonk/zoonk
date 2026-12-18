@@ -55,31 +55,31 @@ function ActivityCheckWords({ check }: { check: Fields }) {
   );
 }
 
-function CaseWords({ content }: { content: Fields }) {
-  const beats = jsonObjects(content.beats);
-  const outcomes = jsonObjects(content.outcomes);
+function ChallengeWords({ content }: { content: Fields }) {
+  const nodes = jsonObjects(content.nodes);
+  const endings = jsonObjects(content.endings);
 
   return (
     <>
       <ContentAnswer label="Setting">{textOf(content.setting)}</ContentAnswer>
       <ContentAnswer label="Deadline">{textOf(content.deadline)}</ContentAnswer>
-      {beats.map((beat) => (
-        <div className="flex flex-col gap-2" key={String(beat.id)}>
-          {jsonObjects(beat.messages).map((message) => (
+      {nodes.map((node) => (
+        <div className="flex flex-col gap-2" key={String(node.id)}>
+          {jsonObjects(node.messages).map((message) => (
             <Prose key={JSON.stringify(message)} quiet>
               {textOf(message.text)}
             </Prose>
           ))}
-          <Prose>{textOf(beat.prompt)}</Prose>
+          <Prose>{textOf(node.prompt)}</Prose>
           <ul className="flex flex-col gap-2">
-            {jsonObjects(beat.moves).map((move) => (
-              <li key={String(move.id)}>{textOf(move.label)}</li>
+            {jsonObjects(node.choices).map((choice) => (
+              <li key={String(choice.id)}>{textOf(choice.text)}</li>
             ))}
           </ul>
         </div>
       ))}
-      {outcomes.map((outcome) => (
-        <Prose key={String(outcome.id)}>{textOf(outcome.text)}</Prose>
+      {endings.map((ending) => (
+        <Prose key={String(ending.id)}>{textOf(ending.outcome)}</Prose>
       ))}
     </>
   );
@@ -193,7 +193,7 @@ export function ScreenWords({
       {kind === "activity" && isJsonObject(fields.check) && (
         <ActivityCheckWords check={fields.check} />
       )}
-      {kind === "simulation" && isJsonObject(fields.case) && <CaseWords content={fields.case} />}
+      {kind === "challenge" && <ChallengeWords content={fields} />}
       {kind === "spokenAnswer" && (
         <ContentAnswer label="Romanization">{textOf(fields.romanization)}</ContentAnswer>
       )}

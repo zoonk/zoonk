@@ -1,8 +1,10 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { settlePlanOpening } from "../../goals/_utils/plan-opening";
 import { clearChangedTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { keepSummaryCurrent } from "../../learner/placement/_utils/test-sitting";
+import { settleOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { oweDatedPapers, settlePracticeChange } from "../../stops/_utils/study-choice-writes";
 import { markPlanWrite } from "../_utils/mark-plan-write";
 import {
@@ -202,8 +204,11 @@ export async function commitPath({
     }
 
     await extraWrites?.(tx);
+    await settlePlanOpening(tx, { goal: context.goal, items: computed.built.items });
 
+    // An accepted proposal is applied by `extraWrites`, so its steps settle here too.
     if (!change) {
+      await settleOnboardingMissions(tx, { userId: context.goal.userId });
       return null;
     }
 
@@ -219,6 +224,7 @@ export async function commitPath({
     });
 
     await afterChange?.(tx, created.id);
+    await settleOnboardingMissions(tx, { userId: context.goal.userId });
 
     if (isUndoableChange(created)) {
       await savePlanSnapshot({ changeId: created.id, context, tx });

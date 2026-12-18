@@ -74,12 +74,6 @@ export const duelOutcomeBeatSchema = beat.extend({
 
 export const blockBeatSchema = beat.extend({
   brainPower: count.meta({ description: "Brain Power the block's stops earned, added up" }),
-  chapterId: uuidSchema()
-    .nullable()
-    .meta({
-      description:
-        "The chapter the block finished, whose mind map is ready; null while it has lessons left",
-    }),
   kind: z.literal("block"),
   lessonsDone: count.meta({ description: "Lessons studied in it, without the known ones" }),
   nextKind: stopKindSchema
@@ -132,7 +126,7 @@ export const weekBeatSchema = beat.extend({
     .nullable()
     .meta({
       description:
-        "The daily reminder this learner can be asked about: no channel is on and none was ever offered. `POST /me/study-reminder/offer` marks it offered. Null otherwise",
+        "The daily reminder this learner can be asked about: no channel is on, none was ever offered and the lesson belongs to a plan of theirs. `POST /me/study-reminder/offer` marks it offered. Null otherwise",
     }),
   today: z.iso.date().meta({ description: "The day the activity was finished on" }),
 });

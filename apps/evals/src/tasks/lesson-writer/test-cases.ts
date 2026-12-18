@@ -27,7 +27,6 @@ import { NOVICE_LESSON_SPECS } from "./novice-lesson-specs";
 import { RECORDED_POWERS_OF_TEN_SPEC, SCIENTIFIC_NOTATION_SPEC } from "./number-lesson-spec";
 import { PORTUGAL_PAYSLIP_SPEC } from "./portugal-lesson-spec";
 import { PRACTITIONER_LESSON_SPECS } from "./practitioner-lesson-specs";
-import { SETUP_LESSON_SPEC } from "./setup-lesson-spec";
 import { SHARED_COMMERCIAL_EMAIL_SPEC } from "./shared-course-lesson-spec";
 import { SITUATION_LESSONS } from "./situation-lesson-specs";
 import { SOURCED_LESSONS } from "./sourced-lesson-specs";
@@ -559,27 +558,6 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
       language: "pt",
       level: "overview",
       spec: LESSON_SPECS["pt-eletron-nucleo-overview"],
-    }),
-  },
-  {
-    expectations: `
-      - MUST be in US English, for a beginner setting up Python on Windows before a chapter that uses it
-      - The hook says in one sentence when these steps were written, as a month and year (the day the lesson was written, 2026 or later), and that screens may look a little different later; no other screen needs the date
-      - The steps are right for Windows: the free installer from python.org, ticking "Add python.exe to PATH", opening Terminal from the Start menu, python --version, then a print line and exit()
-      - PATH is explained in everyday words when it first appears
-      - Checks ask what went wrong or what a result means, with the planned tempting wrong answers and a reason on every option
-      - It stays on the setup: no lessons on writing Python itself
-
-      ${SHARED_EXPECTATIONS}
-    `,
-    id: "en-set-up-python-windows",
-    userInput: toInput({
-      chapterTitle: "Set up Python on Windows",
-      courseTitle: "Set up Python on Windows",
-      language: "en",
-      level: "beginner",
-      setup: true,
-      spec: SETUP_LESSON_SPEC,
     }),
   },
   {

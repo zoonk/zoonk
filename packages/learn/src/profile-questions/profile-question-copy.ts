@@ -8,7 +8,7 @@ export function useProfileQuestionTitle(question: ProfileQuestion): string {
 
   switch (question) {
     case "work":
-      return t("What do you do now?");
+      return t("Do you work or study?");
     case "tools":
       return t("Which apps and tools do you use most?");
     case "studies":

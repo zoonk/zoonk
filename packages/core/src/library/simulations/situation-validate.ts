@@ -320,7 +320,7 @@ function twistIssues(situation: Situation): SituationIssue[] {
 }
 
 /**
- * The lesson gate's check before a situation publishes. Exhaustive over every move, input,
+ * @public The lesson gate's check before a situation publishes. Exhaustive over every move, input,
  * carried start and rule value, so a situation too big to run whole is refused, never sampled.
  */
 export function validateSituation(situation: Situation): SituationIssue[] {

@@ -78,6 +78,7 @@ const SUMMARY: MistakePracticeSummary = {
   correct: 2,
   hasMorePractice: false,
   missionMoment: null,
+  onboardingMissions: null,
   reached: NOTHING_REACHED,
   seconds: 60,
   story: { beats: [], completionId: COMPLETION_ID, version: 1 as const },
@@ -267,7 +268,7 @@ describe(canPracticeAgain, () => {
     expect(state.phase.kind).toBe("answering");
     expect(state.index).toBe(3);
     expect(state.answerIds).toStrictEqual(["first", "take"]);
-    expect(getPracticeSegments(state)).toStrictEqual(["right", "read", "read", "current"]);
+    expect(getPracticeSegments(state)).toStrictEqual(["right", "done", "done", "current"]);
     expect(getPracticeScore(state)).toStrictEqual({ answered: 1, correct: 1, fixed: 1 });
   });
 

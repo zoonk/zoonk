@@ -75,6 +75,8 @@ class TodaySetScreenshots {
             "under-way" to State("mid-block", next = "lesson-under-way"),
             "lesson-held" to State("mid-block", next = "lesson-held"),
             "being-written" to State("mid-block", next = "lesson-being-written"),
+            "rebuild-limit" to State("mid-block", rebuild = "limitReached"),
+            "rebuild-sign-up" to State("mid-block", rebuild = "signUpRequired"),
             "long-task" to State("mock-next"),
             "dated-mock" to State("mock-next", next = "dated-mock"),
             "dated-mock-preparing" to State("mock-next", next = "dated-mock-preparing"),
@@ -97,6 +99,7 @@ class TodaySetScreenshots {
         val exam: Boolean = false,
         val eve: Boolean = false,
         val examOver: Boolean = false,
+        val rebuild: String? = null,
         /** Core's scenario has none; the day's missions stay on Today while lessons are prepared. */
         val missions: Boolean = false,
     ) {
@@ -107,6 +110,8 @@ class TodaySetScreenshots {
                     ("missions" to todayJson("mid-block").getValue("missions")).takeIf { missions },
                     ("exam" to fixture("exam-moment", "stage" to "dayBefore", "examName" to "CGU")).takeIf { eve },
                     ("notice" to "exam").takeIf { eve },
+                    ("notice" to "rebuild").takeIf { rebuild != null },
+                    rebuild?.let { "rebuild" to it },
                 )
             return todayRead(today, *overrides.toTypedArray())
         }
@@ -196,6 +201,7 @@ class TodaySetScreenshots {
                             AppSnackbars(),
                             { false },
                             {},
+                            openStep = {},
                             examOver = shown.examOver,
                             practice = {
                                 TodayPracticeRows(4, null, false, lessons = true) {}

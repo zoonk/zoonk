@@ -11,21 +11,17 @@ final class LessonPlayerStore {
     case failed
     case notFound
     case sessionRequired(LessonOutline?)
+    case setupRequired(String?)
     /// The screens are being written, or wait for the learner to ask for them.
     case waiting(LessonOutline, LessonWriting)
     case playing
-  }
-
-  struct WarmUp: Equatable {
-    let deckID: String
-    let outline: LessonOutline
   }
 
   enum LessonWriting: Equatable {
     /// Nothing writes it yet: "Write this lesson" on a tap.
     case notStarted
     case writing
-    /// Written while its wait dealt warm-up cards: it opens once that wait moves on.
+    /// Written while its wait offered lessons to try: it opens on the learner's Start.
     case written
     case failed
     case setAside
@@ -71,6 +67,11 @@ final class LessonPlayerStore {
   /// main's catalog answer, and a guest's lesson ends with "Build my plan". Opened anywhere else in
   /// the app, a guest's lesson ends as a learner's.
   private let fromCatalog: Bool
+  /// A lesson to try, and where: it ends on that place's own ending.
+  let tried: TriedLesson?
+  /// The goal whose place opened the lesson (its lesson 1, or one tried in its wait): it counts for
+  /// that goal.
+  private let startsForGoalID: String?
   private var firstAnswer: String?
   /// A world's kept decision the lesson opens on, once: the screen it's made on, which the run
   /// places the learner at in place of its own, as main's page does.
@@ -82,7 +83,9 @@ final class LessonPlayerStore {
   private var progressRun: String?
   /// Reads of a lesson readiness says is written, while the lesson read still trails it.
   private var openTries = 0
-  private(set) var warmUp: WarmUp?
+  /// A goal's lesson 1 written while lessons to try are offered waits for the learner's Start, so
+  /// nothing opens over the one they're about to pick.
+  var holdsWritten = false
   /// What's ready to do while the lesson is written, or instead of it.
   private(set) var alternative: Components.Schemas.ReadyAlternative?
   private(set) var lesson: PlayableLesson?
@@ -99,7 +102,16 @@ final class LessonPlayerStore {
   private(set) var savingSounds = false
   var settingSaveFailed = false
   private var scriptSwitch: Task<Void, Never>?
-  private(set) var challengeTeam: [String] = []
+  /// Read as the lesson shows, so a case's intro names its people before the learner acts.
+  let challengeTeamResource: Resource<[String]>?
+  var challengeTeam: [String] { challengeTeamResource?.value ?? [] }
+  /// Only a lesson with a case reads its team.
+  var readsChallengeTeam: [any CachedResource] {
+    guard let challengeTeamResource,
+      lesson?.steps.contains(where: { $0.kind == .challenge }) == true
+    else { return [] }
+    return [challengeTeamResource]
+  }
   private(set) var explanations: [String: Explanation] = [:]
   /// Each spoken screen's wrong take that "I said it right" can take back, kept while the run is.
   private(set) var spokenDisputes: [String: SpokenTakeDispute] = [:]
@@ -109,6 +121,8 @@ final class LessonPlayerStore {
   /// The learner's active goal, whose clock this visit's first scene and first answer join.
   var goalID: String?
   var endsAsGuest: Bool { isGuest && fromCatalog }
+  /// A lesson tried where a goal is typed ends on the course it's part of, as a guest's does.
+  var endsAsTried: Bool { tried == .entry }
   /// From a send that failed until every held answer is saved, so a lesson that opens with answers
   /// held and sends them at once never shows it.
   var hasUnsavedAnswers: Bool { sendFailed && !held.isEmpty }
@@ -151,16 +165,15 @@ final class LessonPlayerStore {
   var touches = 0
   var isAsking = false
   private var askingOffer: LessonTutorOffer?
-  /// The lesson shows as a spread, where Ask opens beside it; elsewhere Ask is a sheet. Kept by the
-  /// stage, which measures it. Once Ask is beside the lesson, closing iPhone Duo doesn't bring its
-  /// sheet back.
+  /// The lesson shows as a spread, where Ask and Explain open beside it; elsewhere they're sheets.
+  /// Kept by the stage, which measures it. One open as a sheet moves beside the lesson when it
+  /// spreads, as rotating an iPad does; once beside it, closing iPhone Duo or rotating back doesn't
+  /// bring its sheet back.
   var isSpread = false {
     didSet {
       if isSpread {
         isAskingInSheet = false
-      }
-
-      if isSpread != oldValue {
+      } else if oldValue {
         explaining = nil
       }
     }
@@ -221,7 +234,8 @@ final class LessonPlayerStore {
 
   init(
     lessonId: String, studySessionId: String?, fromCatalog: Bool = false,
-    firstAnswer: String? = nil, replay: String? = nil, activated: Bool = false,
+    tried: TriedLesson? = nil, startsForGoalID: String? = nil, firstAnswer: String? = nil,
+    replay: String? = nil, activated: Bool = false,
     api: LessonPlayerAPI,
     cache: AppCache,
     preferences: Resource<LearningPreferences>,
@@ -230,6 +244,7 @@ final class LessonPlayerStore {
       false
     },
     lessonResource: Resource<LessonLoad>,
+    challengeTeam: Resource<[String]>? = nil,
     choices: LessonTodayChoices = .standard,
     canRecord: Bool = true,
     defaults: UserDefaults = .standard,
@@ -247,6 +262,8 @@ final class LessonPlayerStore {
     self.opensStop = opensStop
     self.opensElsewhere = opensElsewhere
     self.fromCatalog = fromCatalog
+    self.tried = tried
+    self.startsForGoalID = startsForGoalID
     self.firstAnswer = firstAnswer
     self.replay = replay
     self.activated = activated
@@ -256,6 +273,7 @@ final class LessonPlayerStore {
     self.saveSounds = saveSounds
     self.saveReadingScript = saveReadingScript
     self.lessonResource = lessonResource
+    self.challengeTeamResource = challengeTeam
     self.choices = choices
     self.canRecord = canRecord
     self.defaults = defaults
@@ -344,7 +362,9 @@ final class LessonPlayerStore {
     hasLeft = false
     let identity = session.authenticatedSession
 
-    if fromCatalog, case .signedOut(sessionEnded: false) = session.state, self.identity == nil {
+    if fromCatalog || endsAsTried, case .signedOut(sessionEnded: false) = session.state,
+      self.identity == nil
+    {
       screen = .sessionRequired(nil)
       return
     }
@@ -532,7 +552,8 @@ final class LessonPlayerStore {
       let studySessionId = self.studySessionId
       let restarted = await self.write { token in
         try await api.startLesson(
-          id: lessonId, studySessionId: studySessionId, runId: input.runId, token: token)
+          id: lessonId, studySessionId: studySessionId, runId: input.runId, goalID: startsForGoalID,
+          token: token)
       }
 
       guard self.isCurrent(identity), self.clock?.input.clockId == input.clockId else { return }
@@ -639,15 +660,11 @@ final class LessonPlayerStore {
     }
 
     guard await openedStop(), isCurrent(identity) else { return }
-    let token = identity.bearerToken
 
     let api = api
     let studySessionId = studySessionId
     let preferences = preferences
     async let sounds: Void = preferences.load()
-    async let team =
-      lesson.steps.contains(where: \.isChapterCase)
-      ? api.getChallengeTeam(lessonId: lesson.id, token: token) : []
 
     // Answers held from an earlier visit go first, so the run they place the learner by has them;
     // the run starts whatever happened to them.
@@ -667,10 +684,10 @@ final class LessonPlayerStore {
     let started = await write(invalidating: []) {
       token in
       try await api.startLesson(
-        id: lesson.id, studySessionId: studySessionId, token: token)
+        id: lesson.id, studySessionId: studySessionId, goalID: startsForGoalID, token: token)
     }
 
-    let (_, challengeTeam) = await (sounds, team)
+    await sounds
     guard isCurrent(identity) else { return }
 
     let run: LessonStartOutcome
@@ -700,6 +717,9 @@ final class LessonPlayerStore {
         placeSaves?.keep(localPlace, runId: run.runId)
       }
       sendUnsaved()
+    case .setupRequired:
+      screen = .setupRequired(startsForGoalID ?? goalID)
+      return
     case .failure(let refusal): self.state?.refuseRun(refusal)
     }
     guard var state = self.state else { return }
@@ -716,7 +736,6 @@ final class LessonPlayerStore {
     self.state = state
     openRecap = nil
     soundsEnabled = preferences.value?.soundsEnabled ?? true
-    self.challengeTeam = challengeTeam
     screen = .playing
   }
 
@@ -825,10 +844,6 @@ final class LessonPlayerStore {
     let lesson = await readiness(outline.id, identity: identity)
     guard isCurrent(identity) else { return }
 
-    if let deckID = lesson?.warmUpId {
-      warmUp = WarmUp(deckID: deckID, outline: outline)
-    }
-
     alternative = lesson?.alternative?.value1
     writingKind = lesson.map(GenerationWait.Kind.init) ?? .lesson
 
@@ -905,7 +920,7 @@ final class LessonPlayerStore {
     }
 
     switch lesson?.status {
-    case .ready where warmUp != nil: screen = .waiting(outline, .written)
+    case .ready where holdsWritten: screen = .waiting(outline, .written)
     case .ready: await load(refresh: true)
     case .failed, .unrecognized, nil: screen = .waiting(outline, .failed)
     // The follow returns only once no run writes it.
@@ -1120,7 +1135,7 @@ final class LessonPlayerStore {
     sendUnsaved()
     leaveSpokenTake()
     let quick = state?.quickCheck != nil
-    if let step = state?.currentStep, step.isChapterCase || step.kind == .workedExample {
+    if let step = state?.currentStep, step.kind == .challenge || step.kind == .workedExample {
       workedHere.insert(step.id)
     }
     leaveSituation()
@@ -1350,8 +1365,7 @@ final class LessonPlayerStore {
     }
   }
 
-  /// Device-graded answers show their verdict at once and are recorded in the background; typed and
-  /// spoken answers (and activities graded only by the server) wait for the server.
+  /// Device-graded answers show their verdict at once and are recorded in the background.
   func check(gradeActivity: ((ActivityStepContent, ActivityAnswer) -> Bool)? = nil) async {
     guard let state, state.phase == .playing, let step = state.currentStep,
       let answer = state.answers[step.id]
@@ -1550,7 +1564,26 @@ final class LessonPlayerStore {
     }
   }
 
+  func usedHint(on stepId: String) {
+    state?.usedHint(on: stepId)
+  }
+
   /// Only on the learner's tap: it may run AI.
+  func hint(stepId: String, request: CodeHintRequest) async -> CodeHintOutcome? {
+    guard state?.currentStep?.id == stepId, state?.phase == .playing, state?.quickCheck == nil
+    else { return nil }
+    let api = api
+    let result = await write(invalidating: [.allowance]) { token in
+      try await api.hint(stepId: stepId, request: request, token: token)
+    }
+    guard state?.currentStep?.id == stepId, state?.phase == .playing else { return nil }
+    switch result {
+    case .done(let outcome): return outcome
+    case .failed: return .failed
+    case .obsolete: return nil
+    }
+  }
+
   func explainAnswer() async {
     guard let step = state?.currentStep, case .typedAnswer(let text) = state?.answers[step.id]
     else {
@@ -1665,7 +1698,7 @@ final class LessonPlayerStore {
         blockFinished(studySessionId, block)
       }
 
-      if endsAsGuest {
+      if endsAsGuest || endsAsTried {
         fit = await api.getLessonFit(id: lessonId, token: token)
       }
     case .done(.incomplete):
@@ -1674,7 +1707,8 @@ final class LessonPlayerStore {
       async let pictures: Void = lessonResource.refresh()
       let restarted = await write { token in
         try await api.startLesson(
-          id: lessonId, studySessionId: studySessionId, runId: runId, token: token)
+          id: lessonId, studySessionId: studySessionId, runId: runId, goalID: startsForGoalID,
+          token: token)
       }
       await pictures
       guard isCurrent(identity) else { return }

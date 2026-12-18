@@ -65,7 +65,7 @@
     <string name="catalog_loading_more">Loading more courses…</string>
     <string name="catalog_load_more_failed">Something went wrong. Please try again.</string>
 
-    <string name="catalog_edition_notice">This course is also available in your language.</string>
+    <string name="catalog_edition_notice">This course is also in %1$s.</string>
     <string name="catalog_plan_line">A plan of short lessons, starting at your level</string>
     <plurals name="catalog_at_level">
         <item quantity="one">%1$d lesson, starting at your level</item>

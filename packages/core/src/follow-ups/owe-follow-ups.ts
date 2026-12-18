@@ -17,7 +17,6 @@ function getFollowUpKey(followUp: FollowUp): string {
     case "compileGoalLens":
     case "judgeGoalAudience":
     case "prepareGoal":
-    case "prepareGoalWarmUp":
     case "prepareMockSupply":
     case "catchUpMockReplan":
     case "rebuildGoalCurriculum":

@@ -23,6 +23,7 @@ import {
   createDocument,
 } from "zod-openapi";
 import { accountPaths } from "./paths/account";
+import { activityHintPaths } from "./paths/activity-hints";
 import { appAttestPaths } from "./paths/app-attest";
 import { baseMapPaths } from "./paths/base-maps";
 import { buddyTeachingPaths } from "./paths/buddy-teaching";
@@ -67,6 +68,7 @@ import { mistakePaths } from "./paths/mistakes";
 import { mockSittingPaths } from "./paths/mock-sitting";
 import { mockPaths } from "./paths/mocks";
 import { onboardingPaths } from "./paths/onboarding";
+import { onboardingMissionPaths } from "./paths/onboarding-missions";
 import { ownMindMapPaths } from "./paths/own-mind-maps";
 import { placementPaths } from "./paths/placement";
 import { planAdvicePaths } from "./paths/plan-advice";
@@ -90,7 +92,6 @@ import { subscriptionPaths } from "./paths/subscriptions";
 import { testOutPaths } from "./paths/test-outs";
 import { todayPaths } from "./paths/today";
 import { usernamePaths } from "./paths/usernames";
-import { warmUpPaths } from "./paths/warm-ups";
 import { writingGradePaths } from "./paths/writing-grades";
 import { writingPracticePaths } from "./paths/writing-practice";
 import { internalErrorResponse } from "./schemas/responses";
@@ -159,6 +160,7 @@ const paths = withInternalErrorResponses({
   ...howYouLearnPaths,
   ...learnerSummaryPaths,
   ...libraryLessonPaths,
+  ...activityHintPaths,
   ...lessonRegenerationPaths,
   ...reviewFlagPaths,
   ...lessonPresentationPaths,
@@ -194,11 +196,11 @@ const paths = withInternalErrorResponses({
   ...mockPaths,
   ...mockSittingPaths,
   ...onboardingPaths,
+  ...onboardingMissionPaths,
   ...researchSourcePaths,
   ...studyReminderPaths,
   ...studySessionPaths,
   ...todayPaths,
-  ...warmUpPaths,
   ...writingGradePaths,
   ...writingPracticePaths,
 });

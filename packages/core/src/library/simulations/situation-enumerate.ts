@@ -1,7 +1,6 @@
 import {
   type Situation,
   type SituationChoice,
-  type SituationEngine,
   type SituationInput,
 } from "../steps/contract/simulation-content";
 import {
@@ -13,10 +12,7 @@ import {
   seededPending,
 } from "./situation-run";
 
-export type Ended<TSituation extends SituationEngine = Situation> = Extract<
-  SituationRunResult<TSituation>,
-  { status: "ended" }
->;
+export type Ended = Extract<SituationRunResult, { status: "ended" }>;
 
 function grid(input: Pick<SituationInput, "max" | "min" | "step">): number[] {
   const count = Math.round((input.max - input.min) / input.step);
@@ -33,7 +29,7 @@ function product(sets: readonly (readonly Record<string, number>[])[]): Record<s
   );
 }
 
-function beatOptions(situation: SituationEngine, beatId: string): SituationChoice[] {
+function beatOptions(situation: Situation, beatId: string): SituationChoice[] {
   const beat = situation.beats.find((item) => item.id === beatId);
 
   return (beat?.moves ?? []).flatMap((move) =>
@@ -108,20 +104,20 @@ export function ruleOptions(situation: Situation): (SituationRule | null)[] {
   ];
 }
 
-export type Enumeration<TSituation extends SituationEngine = Situation> = {
+export type Enumeration = {
   budget: { left: number };
   context: SituationRunContext;
   onAwait?: (
-    awaiting: Extract<SituationRunResult<TSituation>, { status: "awaiting" }>,
+    awaiting: Extract<SituationRunResult, { status: "awaiting" }>,
     choices: SituationChoice[],
   ) => void;
-  onEnd: (run: Ended<TSituation>, choices: SituationChoice[]) => void;
+  onEnd: (run: Ended, choices: SituationChoice[]) => void;
 };
 
-export function enumerate<TSituation extends SituationEngine>(
-  situation: TSituation,
+export function enumerate(
+  situation: Situation,
   prefix: SituationChoice[],
-  enumeration: Enumeration<TSituation>,
+  enumeration: Enumeration,
   invalid: string[],
 ): boolean {
   const result = runSituation(situation, prefix, enumeration.context);

@@ -7,24 +7,24 @@ plugins {
 
 fun environment(name: String) = "\"${providers.environmentVariable(name).getOrElse("")}\""
 
+fun property(name: String) = "\"${providers.gradleProperty(name).get()}\""
+
 android {
     namespace = "com.zoonk.android.data"
 
-    defaultConfig {
-        // Google's Web client, the audience Zoonk's API accepts; without it there's no Google button.
-        buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", environment("GOOGLE_SERVER_CLIENT_ID"))
-        buildConfigField("String", "APPLE_CLIENT_ID", environment("APPLE_CLIENT_ID"))
-    }
-
     buildTypes {
         debug {
+            buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", environment("GOOGLE_SERVER_CLIENT_ID"))
+            buildConfigField("String", "APPLE_CLIENT_ID", environment("APPLE_CLIENT_ID"))
             // The API refuses tokens for `com.zoonk.debug`, so a debug build sends none rather than spend Google decodes.
             buildConfigField("String", "PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER", "\"\"")
             buildConfigField("String", "VERSION_NAME", "\"${providers.gradleProperty("zoonk.versionName").get()}-debug\"")
         }
 
         release {
-            buildConfigField("String", "PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER", environment("PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER"))
+            buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", property("googleServerClientId"))
+            buildConfigField("String", "APPLE_CLIENT_ID", property("appleClientId"))
+            buildConfigField("String", "PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER", property("playIntegrityCloudProjectNumber"))
             buildConfigField("String", "VERSION_NAME", "\"${providers.gradleProperty("zoonk.versionName").get()}\"")
         }
     }

@@ -73,6 +73,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.zoonkType
 
 /**
  * One way to start (main's `TestOfferCard`): a test with its kind's mark, the most it asks and its minutes as the
@@ -177,7 +178,7 @@ private fun OfferCardFace(
     val tone = answerTone(picked = picked, result = null)
     val choosable = onPick != null || picked
     Surface(
-        shape = RoundedCornerShape(ZoonkRadius.option),
+        shape = RoundedCornerShape(ZoonkRadius.xl),
         color = if (picked) tone.container else Color.Transparent,
         border = if (picked) tone.border else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier =
@@ -202,7 +203,7 @@ private fun OfferCardFace(
         ) {
             KindMark(card.kind)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(card.label, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium))
+                Text(card.label, style = MaterialTheme.zoonkType.shortReading.copy(fontWeight = FontWeight.Medium))
                 card.line?.let {
                     Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 }

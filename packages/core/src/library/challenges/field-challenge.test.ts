@@ -17,10 +17,8 @@ import { getFieldChallengeToken } from "./field-challenge-token";
 
 async function step() {
   const { steps } = await playableLessonFixture({
-    lesson: {
-      spec: { kind: "challenge", skills: [{ description: null, name: "Chance" }], variant: "work" },
-    },
-    steps: ["simulation"],
+    lesson: { spec: { kind: "challenge", skills: [{ description: null, name: "Chance" }] } },
+    steps: ["challenge"],
   });
 
   return steps[0]?.id ?? "";
@@ -72,13 +70,9 @@ describe("field challenge admission", () => {
         contentStatus: "running",
         homeChapterId: chapter.id,
         language: "pt",
-        spec: {
-          kind: "challenge",
-          skills: [{ description: null, name: "Chance" }],
-          variant: "work",
-        },
+        spec: { kind: "challenge", skills: [{ description: null, name: "Chance" }] },
       },
-      steps: ["simulation"],
+      steps: ["challenge"],
     });
 
     await expect(

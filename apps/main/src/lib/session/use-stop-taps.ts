@@ -171,7 +171,7 @@ function useOfferUndo() {
         {
           label: t("Undo"),
           onClick: () => {
-            void addBackToPlanAction(goalId, stop.key).then((added) => added || saveFailed());
+            void addBackToPlanAction(goalId, stop.key).then((added) => added ?? saveFailed());
           },
         },
       );

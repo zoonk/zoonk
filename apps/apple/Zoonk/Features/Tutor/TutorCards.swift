@@ -272,15 +272,25 @@ struct TutorMemoryUpdate: View {
   }
 }
 
+/// A mission the learner just finished here, said in the chat's own line so the buddy's answer is
+/// never covered: one of the day's, or a whole onboarding mission by its name.
 struct TutorMissionMoment: View {
-  let moment: Components.Schemas.StudyMissionMoment
+  let detail: String
+
+  init(moment: Components.Schemas.StudyMissionMoment) {
+    detail = Self.progress(moment)
+  }
+
+  init(finished mission: OnboardingMissions.MissionKey) {
+    detail = String(localized: mission.name)
+  }
 
   var body: some View {
     Label {
       VStack(alignment: .leading, spacing: 2) {
         Text(Self.title)
           .typeStyle(.body.weight(.semibold))
-        Text(Self.progress(moment))
+        Text(detail)
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
       }
@@ -293,6 +303,11 @@ struct TutorMissionMoment: View {
 
   static func said(_ moment: Components.Schemas.StudyMissionMoment) -> String {
     [title, progress(moment)].joinedSentences()
+  }
+
+  static func said(_ finished: [OnboardingMissions.MissionKey]) -> String? {
+    finished.isEmpty
+      ? nil : ([title] + finished.map { String(localized: $0.name) }).joinedSentences()
   }
 
   private static var title: String {

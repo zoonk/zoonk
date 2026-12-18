@@ -7,7 +7,6 @@ import { generatePlacementItems } from "@zoonk/ai/tasks/items/placement-items";
 import { classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
 import { checkChallengeQuality } from "@zoonk/ai/tasks/quality/challenge-quality-check";
-import { generateStepVariant } from "@zoonk/ai/tasks/variants/step-variant";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -38,45 +37,24 @@ import { sessionPreparationWorkflow } from "./session-preparation-workflow";
 async function nurseWithWrittenLessons() {
   const user = await userFixture();
 
-  const [goal, chapter, skill] = await Promise.all([
+  const [goal, skill] = await Promise.all([
     goalFixture({ details: { purpose: "work", role: "ICU nurse" }, userId: user.id }),
-    libraryChapterFixture({ tools: [{ essential: true, name: "Python" }] }),
     skillFixture(),
   ]);
 
   const [plan, taught, challenge] = await Promise.all([
-    planFixture({
-      goalId: goal.id,
-      inputsKey: "stages:preparation-test",
-      settings: { tools: [{ choice: "none", name: "Python" }] },
-    }),
+    planFixture({ goalId: goal.id, inputsKey: "stages:preparation-test" }),
     playableLessonFixture({ steps: ["explanation"] }),
     playableLessonFixture({
-      lesson: {
-        spec: {
-          kind: "challenge",
-          skills: [{ description: null, name: "Doses" }],
-          variant: "work",
-        },
-      },
-      steps: ["simulation"],
+      lesson: { spec: { kind: "challenge", skills: [{ description: null, name: "Doses" }] } },
+      steps: ["challenge"],
     }),
   ]);
 
   await Promise.all([
     lessonSkillFixture({ lessonId: taught.lesson.id, skillId: skill.id }),
-    planItemFixture({
-      chapterId: chapter.id,
-      lessonId: taught.lesson.id,
-      planId: plan.id,
-      position: 0,
-    }),
-    planItemFixture({
-      chapterId: chapter.id,
-      lessonId: challenge.lesson.id,
-      planId: plan.id,
-      position: 1,
-    }),
+    planItemFixture({ lessonId: taught.lesson.id, planId: plan.id, position: 0 }),
+    planItemFixture({ lessonId: challenge.lesson.id, planId: plan.id, position: 1 }),
   ]);
 
   vi.mocked(classifyWorkField).mockResolvedValue(taskResult({ field: "nursing" as const }));
@@ -87,18 +65,6 @@ async function nurseWithWrittenLessons() {
   );
 
   vi.mocked(checkChallengeQuality).mockResolvedValue(taskResult({ findings: [] }));
-
-  vi.mocked(generateStepVariant).mockResolvedValue(
-    taskResult({
-      everydayExample: null,
-      explore: null,
-      image: null,
-      kind: "explanation" as const,
-      text: "Here's what `python --version` prints: `Python 3.13.1`.",
-      title: "What the terminal shows",
-      visual: null,
-    }),
-  );
 
   vi.mocked(generateItems).mockResolvedValue(
     taskResult({
@@ -132,17 +98,16 @@ async function nurseWithWrittenLessons() {
 async function personalLayer({
   challenge,
   skill,
-  taught,
 }: Awaited<ReturnType<typeof nurseWithWrittenLessons>>) {
   const [versions, fieldItems] = await Promise.all([
     prisma.stepVariant.findMany({
       select: { key: true, kind: true, stepId: true },
-      where: { stepId: { in: [taught.steps[0]?.id ?? "", challenge.steps[0]?.id ?? ""] } },
+      where: { stepId: challenge.steps[0]?.id ?? "" },
     }),
     prisma.item.count({ where: { field: "nursing", skillId: skill.id } }),
   ]);
 
-  return { fieldItems, versions: versions.toSorted((a, b) => a.kind.localeCompare(b.kind)) };
+  return { fieldItems, versions };
 }
 
 describe(sessionPreparationWorkflow, () => {
@@ -229,26 +194,19 @@ describe(sessionPreparationWorkflow, () => {
 
   it("writes the learner's personal layer over the block's written lessons", async () => {
     const nurse = await nurseWithWrittenLessons();
-    const { challenge, goal, taught, user } = nurse;
+    const { challenge, goal, user } = nurse;
 
     await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
 
-    expect(generateStepVariant).toHaveBeenCalledWith(
-      expect.objectContaining({ key: "no-install" }),
-    );
-
     expect(generateChallengePlan).toHaveBeenCalledWith(
-      expect.objectContaining({ field: "nursing", variant: "work" }),
+      expect.objectContaining({ field: "nursing" }),
     );
 
     expect(generateItems).toHaveBeenCalledWith(expect.objectContaining({ field: "nursing" }));
 
     await expect(personalLayer(nurse)).resolves.toStrictEqual({
       fieldItems: 1,
-      versions: [
-        { key: "nursing", kind: "field", stepId: challenge.steps[0]?.id },
-        { key: "no-install", kind: "tool", stepId: taught.steps[0]?.id },
-      ],
+      versions: [{ key: "nursing", kind: "field", stepId: challenge.steps[0]?.id }],
     });
   });
 
@@ -272,11 +230,7 @@ describe(sessionPreparationWorkflow, () => {
       sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id }),
     ).resolves.toMatchObject({ lessonIds: [taught.lesson.id], status: "prepared" });
 
-    await expect(personalLayer(nurse)).resolves.toMatchObject({
-      versions: expect.arrayContaining([
-        { key: "no-install", kind: "tool", stepId: taught.steps[0]?.id },
-      ]),
-    });
+    await expect(personalLayer(nurse)).resolves.toMatchObject({ fieldItems: 1 });
   });
 
   it("starts the lessons while another preparation is writing the learner's personal layer", async () => {
@@ -309,12 +263,12 @@ describe(sessionPreparationWorkflow, () => {
       expect.objectContaining({ lessonId: taught.lesson.id }),
     ]);
 
-    expect(generateStepVariant).not.toHaveBeenCalled();
+    expect(generateItems).not.toHaveBeenCalled();
   });
 
   it("still writes the rest of the personal layer when one part of it fails", async () => {
     const nurse = await nurseWithWrittenLessons();
-    const { challenge, goal, taught, user } = nurse;
+    const { challenge, goal, user } = nurse;
     vi.mocked(generateItems).mockRejectedValue(new Error("Provider unavailable"));
 
     await expect(
@@ -323,10 +277,7 @@ describe(sessionPreparationWorkflow, () => {
 
     await expect(personalLayer(nurse)).resolves.toStrictEqual({
       fieldItems: 0,
-      versions: [
-        { key: "nursing", kind: "field", stepId: challenge.steps[0]?.id },
-        { key: "no-install", kind: "tool", stepId: taught.steps[0]?.id },
-      ],
+      versions: [{ key: "nursing", kind: "field", stepId: challenge.steps[0]?.id }],
     });
   });
 

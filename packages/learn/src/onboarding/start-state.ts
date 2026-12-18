@@ -8,7 +8,26 @@ export type StartState =
   /** `firstQuestion`: words the learner sent with their material, asked of it as they wrote them. */
   | { firstQuestion?: string; kind: "questions" }
   | { attemptId?: string; goal: string; kind: "sending"; sentAt: number; words: string }
-  | { draft: OnboardingDraftView; kind: "draft"; sentAt?: number };
+  /** `editing`: the learner opened what was read of their goal, over the choice of how to start. */
+  | { draft: OnboardingDraftView; editing?: boolean; kind: "draft"; sentAt?: number };
+
+function hasUnreadMaterial({ materialMissing, sources }: OnboardingDraftView): boolean {
+  return materialMissing || sources.some((source) => source.readStatus === "unreadable");
+}
+
+/** One goal the learner can start now is started from its choice; anything else from its card. */
+export function offersChoice({
+  activeGoalsLeft,
+  status,
+  understanding,
+}: OnboardingDraftView): boolean {
+  return (
+    status === "understood" &&
+    understanding?.status === "goals" &&
+    understanding.goals.length === 1 &&
+    activeGoalsLeft !== 0
+  );
+}
 
 export function getInitialState({
   defaultGoal,
@@ -20,7 +39,12 @@ export function getInitialState({
   takesHandedOffGoal: boolean;
 }): StartState {
   if (initialDraft) {
-    return { draft: initialDraft, kind: "draft", sentAt: getSentGoal(initialDraft.id)?.sentAt };
+    return {
+      draft: initialDraft,
+      editing: hasUnreadMaterial(initialDraft),
+      kind: "draft",
+      sentAt: getSentGoal(initialDraft.id)?.sentAt,
+    };
   }
 
   const handedOff = takesHandedOffGoal ? getHandedOffGoal() : null;
@@ -49,7 +73,14 @@ export function toDraftState({
       ? current.sentAt
       : undefined;
 
-  return { draft, kind: "draft", sentAt };
+  const editing =
+    current.kind === "draft" &&
+    current.draft.id === draft.id &&
+    current.draft.status === "understood"
+      ? current.editing
+      : hasUnreadMaterial(draft);
+
+  return { draft, editing, kind: "draft", sentAt };
 }
 
 /** A read whose screen hasn't loaded still shows the wait. */
@@ -61,7 +92,8 @@ export function getScreenKey({
   state: StartState;
 }): string {
   if (state.kind === "draft") {
-    return readShown && state.draft.status === "understood" ? `${state.draft.id}:read` : "wait";
+    const shown = state.editing ? "card" : "read";
+    return readShown && state.draft.status === "understood" ? `${state.draft.id}:${shown}` : "wait";
   }
 
   return state.kind === "sending" ? "wait" : state.kind;
@@ -91,26 +123,4 @@ export function getBack({
   }
 
   return state.kind === "draft" ? () => editDraft(state.draft) : undefined;
-}
-
-/** Attached material can lead straight to questions instead of a plan. */
-export function showsRail({
-  atGoalLimit,
-  hasMaterial,
-  state,
-}: {
-  atGoalLimit: boolean;
-  hasMaterial: boolean;
-  state: StartState;
-}): boolean {
-  if (atGoalLimit || (hasMaterial && state.kind !== "draft")) {
-    return false;
-  }
-
-  const offersExplanation =
-    state.kind === "draft" &&
-    state.draft.status === "understood" &&
-    state.draft.understanding?.status === "explain";
-
-  return !offersExplanation && state.kind !== "questions" && state.kind !== "choose";
 }

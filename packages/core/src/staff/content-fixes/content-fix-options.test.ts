@@ -1,6 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
-import { chapterCaseContentFixture } from "@zoonk/testing/fixtures/chapter-case";
+import { challengeCaseFixture } from "@zoonk/testing/fixtures/challenge-contents";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
   libraryStepFixture,
@@ -252,18 +252,18 @@ describe("option pictures", () => {
   });
 });
 
-const chapterCase = chapterCaseContentFixture();
+const challenge = challengeCaseFixture();
 const activity = activityContentFixtures.areaModel;
 const hook = playableStepContent.hook;
 const exercise = playableStepContent.multipleChoice;
-const firstBeat = chapterCase.case.beats[0];
-const firstMove = firstBeat?.moves[0];
+const firstNode = challenge.nodes[0];
+const firstChoice = firstNode?.choices[0];
 
-if (!firstBeat || !firstMove) {
-  throw new Error("Expected case moves");
+if (!firstNode || !firstChoice) {
+  throw new Error("Expected challenge choices");
 }
 
-const { id: _moveId, ...newMove } = firstMove;
+const { id: _choiceId, ...newChoice } = firstChoice;
 
 describe("setOptions kind coverage", () => {
   it.each([
@@ -289,24 +289,21 @@ describe("setOptions kind coverage", () => {
     },
     {
       after: {
-        ...chapterCase,
-        case: {
-          ...chapterCase.case,
-          beats: chapterCase.case.beats.map((beat, index) =>
-            index === 0
-              ? {
-                  ...beat,
-                  moves: [
-                    ...beat.moves,
-                    { ...newMove, label: "Another way to make the same decision" },
-                  ],
-                }
-              : beat,
-          ),
-        },
+        ...challenge,
+        nodes: challenge.nodes.map((node, index) =>
+          index === 0
+            ? {
+                ...node,
+                choices: [
+                  ...node.choices,
+                  { ...newChoice, text: "Another way to make the same decision" },
+                ],
+              }
+            : node,
+        ),
       },
-      before: chapterCase,
-      kind: "simulation" as const,
+      before: challenge,
+      kind: "challenge" as const,
     },
   ])("applies $kind collections with the kind's validators", async ({ after, before, kind }) => {
     const lesson = await libraryLessonFixture({ contentStatus: "completed" });

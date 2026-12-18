@@ -19,8 +19,8 @@ import { SECOND_TAKE_KEY_WHERE } from "../../library/second-takes/second-take-id
 import { type PlanGraph } from "../path/plan-state";
 import { type PlannerLesson } from "../path/plan-units";
 import { withCourseLessonOrder } from "./course-lesson-order";
+import { goalUsesTools } from "./goal-uses-tools";
 import { resolveMixedLessons } from "./mixed-chapter";
-import { goalUsesTools } from "./plan-tools";
 import { type SkillCourses, getSkillCourses, pickSkillPlaces } from "./skill-courses";
 
 async function loadLessons({

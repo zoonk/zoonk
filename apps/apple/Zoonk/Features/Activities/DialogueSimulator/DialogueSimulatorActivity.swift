@@ -128,6 +128,7 @@ private struct DialogueCanvas: View {
           .accessibilityHidden(true)
 
         words
+          .typeStyle(.smallPassage)
           .padding(.horizontal, 14)
           .padding(.vertical, 10)
           .background(.boxBackground, in: Self.theirBubble)

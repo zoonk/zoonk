@@ -1,7 +1,7 @@
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
 import { describe, expect, it } from "vitest";
 import {
-  caseStep,
+  challengeStep,
   checkStep,
   explanationStep,
   fillBlankStep,
@@ -85,11 +85,8 @@ function play(steps: PlayableLibraryStep[], actions: LessonPlayerAction[]): Less
   return playOn(createInitialState({ hasMap: false, id: "lesson", steps }), actions);
 }
 
-const BEATS = ["start", "ship-it"];
-
-function pickChallenge(moves: string[]): LessonPlayerAction {
-  const choices = moves.map((move, index) => ({ beat: BEATS[index] ?? "", inputs: {}, move }));
-  return { answer: { choices, kind: "simulation" }, stepId: "case", type: "selectAnswer" };
+function pickChallenge(choiceIds: string[]): LessonPlayerAction {
+  return { answer: { choiceIds, kind: "challenge" }, stepId: "case", type: "selectAnswer" };
 }
 
 function answerCheck(
@@ -184,7 +181,7 @@ describe(lessonPlayerReducer, () => {
 
     expect(disputed.firstVerdicts).toStrictEqual({ quiz: false });
     expect(disputed.misses.map((miss) => miss.stepId)).toStrictEqual(["quiz"]);
-    expect(getLessonScreen(disputed).segments.slice(0, 2)).toStrictEqual(["wrong", "read"]);
+    expect(getLessonScreen(disputed).segments.slice(0, 2)).toStrictEqual(["wrong", "done"]);
     expect(disputed.results.say?.dispute?.audio).toBe(audio);
 
     const left = lessonPlayerReducer(disputed, { type: "continue" });
@@ -279,7 +276,7 @@ describe(lessonPlayerReducer, () => {
     expect(resumed.firstVerdicts).toStrictEqual({ quiz: true });
     expect(getCurrentStep(resumed)?.id).toBe("tip");
     expect(resumed.results.say).toMatchObject({ disputed: true, isCorrect: false });
-    expect(getLessonScreen(resumed).segments.slice(0, 2)).toStrictEqual(["right", "read"]);
+    expect(getLessonScreen(resumed).segments.slice(0, 2)).toStrictEqual(["right", "done"]);
   });
 
   it("keeps a spoken verdict the server already counted, saying so until it's dismissed", () => {
@@ -536,22 +533,23 @@ describe(lessonPlayerReducer, () => {
     expect(getLessonScreen(again).primary).toMatchObject({ action: "check" });
   });
 
-  it("goes on with a case left halfway when the learner comes back to it", () => {
+  it("goes on with a challenge left halfway when the learner comes back to it", () => {
     const halfway = play(
-      [explanationStep("tip"), caseStep("case")],
+      [explanationStep("tip"), challengeStep("case")],
       [
         { type: "continue" },
         { type: "continue" },
-        pickChallenge(["ask"]),
+        pickChallenge(["check"]),
         { type: "continue" },
-        pickChallenge(["ask", "ship"]),
-        { direction: "prev", type: "navigate" },
+        { type: "continue" },
+        pickChallenge(["check", "ship"]),
+        ...Array.from({ length: 4 }, () => ({ direction: "prev", type: "navigate" }) as const),
         { type: "continue" },
       ],
     );
 
     expect(getCurrentStep(halfway)?.id).toBe("case");
-    expect(getLessonScreen(halfway).primary).toMatchObject({ disabled: false, label: "seeResult" });
+    expect(getLessonScreen(halfway).primary).toMatchObject({ disabled: false, label: "check" });
   });
 
   it("skips the rest of a skipped activity's screens and goes on from where the learner is", () => {
@@ -930,7 +928,7 @@ describe(lessonPlayerReducer, () => {
 
     expect(getLessonScreen(back)).toMatchObject({
       secondTry: true,
-      segments: ["wrong", "read", "current"],
+      segments: ["wrong", "done", "current"],
       step: { id: "quiz" },
     });
   });
@@ -1367,15 +1365,58 @@ describe(lessonPlayerReducer, () => {
 
     expect(getLessonScreen(recovered)).toMatchObject({
       progress: { current: 6, total: 8 },
-      segments: ["read", "right", "read", "current", "read", "wrong", "read", "returns"],
+      segments: ["done", "right", "done", "current", "done", "wrong", "done", "returns"],
     });
 
     const retry = playOn(recovered, [...answerCheck("q2", true), { type: "continue" }]);
 
     expect(getLessonScreen(retry)).toMatchObject({
       progress: { current: 7, total: 8 },
-      segments: ["read", "right", "read", "right", "read", "wrong", "read", "current"],
+      segments: ["done", "right", "done", "right", "done", "wrong", "done", "current"],
     });
+  });
+
+  it("keeps the screens Previous goes back over finished", () => {
+    const steps = [checkStep("q1"), explanationStep("e1"), checkStep("q2"), summaryStep("sum")];
+    const back: LessonPlayerAction = { direction: "prev", type: "navigate" };
+
+    const read = play(steps, [
+      ...answerCheck("q1", true),
+      { type: "continue" },
+      { type: "continue" },
+      ...answerCheck("q2", true),
+      back,
+      back,
+    ]);
+
+    expect(getLessonScreen(read)).toMatchObject({
+      progress: { current: 3, total: 4 },
+      segments: ["right", "done", "right", "ahead"],
+    });
+
+    const retried = play(steps, [
+      ...answerCheck("q1", false),
+      { type: "continue" },
+      { type: "continue" },
+      ...answerCheck("q2", true),
+      { type: "continue" },
+      { type: "continue" },
+      ...answerCheck("q1", true),
+      back,
+      back,
+      back,
+      back,
+    ]);
+
+    expect(getCurrentStep(retried)?.id).toBe("q1");
+
+    expect(getLessonScreen(retried).segments).toStrictEqual([
+      "wrong",
+      "done",
+      "right",
+      "done",
+      "right",
+    ]);
   });
 
   it('asks every question of "I know this" while a finished lesson comes back to a screen it still needs, and brings back what it missed', () => {
@@ -1506,7 +1547,7 @@ describe(lessonPlayerReducer, () => {
       checkStep("q1"),
       explanationStep("e2"),
       typedAnswerStep("typed"),
-      caseStep("case"),
+      challengeStep("case"),
     ];
 
     const typed: LessonRunAnswers[number] = {
@@ -1518,13 +1559,7 @@ describe(lessonPlayerReducer, () => {
     };
 
     const challenge: LessonRunAnswers[number] = {
-      answer: {
-        choices: [
-          { beat: "start", inputs: {}, move: "ask" },
-          { beat: "ship-it", inputs: {}, move: "ship" },
-        ],
-        kind: "simulation",
-      },
+      answer: { choiceIds: ["check", "ship"], kind: "challenge" },
       answeredAt: ANSWERED_AT,
       isCorrect: true,
       result: stepResult(true),
@@ -1556,7 +1591,7 @@ describe(lessonPlayerReducer, () => {
 
     const atCase = lessonPlayerReducer(atTyped, { type: "continue" });
 
-    expect(atCase).toMatchObject({ phase: "feedback", revealed: { case: 3 }, reviewing: true });
+    expect(atCase).toMatchObject({ phase: "feedback", revealed: { case: 5 }, reviewing: true });
     expect(getLessonScreen(atCase).primary).toMatchObject({ label: "continue" });
     expect(lessonPlayerReducer(atCase, { type: "continue" }).phase).toBe("completed");
   });
@@ -1953,6 +1988,7 @@ describe(lessonPlayerReducer, () => {
         durationMs: 1000,
         isCorrect: false,
         stepId: "q1",
+        usedHelp: false,
       },
       lesson: { id: "lesson", language: "en", steps },
     });

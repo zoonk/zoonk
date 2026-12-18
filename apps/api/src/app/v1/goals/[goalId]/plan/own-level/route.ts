@@ -21,7 +21,7 @@ async function updateOwnLevel(
     return accessError(result.status);
   }
 
-  return NextResponse.json(result.ownLevel);
+  return NextResponse.json({ ...result.ownLevel, onboardingMissions: result.onboardingMissions });
 }
 
 export const POST = withApiErrorBoundary("/v1/goals/[goalId]/plan/own-level", updateOwnLevel);

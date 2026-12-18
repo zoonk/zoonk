@@ -56,23 +56,30 @@ import com.zoonk.android.data.isSaved
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.AccountFailure
 import com.zoonk.android.feature.account.accountFailure
+import com.zoonk.android.feature.activities.code.ExerciseHelp
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
+import com.zoonk.android.feature.activities.code.LocalExerciseHelp
+import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.audio.rememberAnswerSounds
 import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.mindmaps.item
+import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonRefusal
+import com.zoonk.android.feature.player.engine.challengeProgress
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.showAttemptInView
+import com.zoonk.android.feature.player.engine.verdict
+import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonOutline
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.LessonForms
-import com.zoonk.android.feature.player.steps.LocalCaseTeam
+import com.zoonk.android.feature.player.steps.LocalChallengeTeam
 import com.zoonk.android.feature.player.steps.LocalLessonForms
 import com.zoonk.android.feature.savedlessons.LessonBookmark
 import com.zoonk.android.feature.savedlessons.rememberLessonSaves
@@ -89,6 +96,8 @@ import com.zoonk.android.feature.tutor.lessonTutorResources
 import com.zoonk.android.feature.tutor.lessonTutorSuggestions
 import com.zoonk.android.feature.tutor.rememberTutorAccess
 import com.zoonk.android.feature.tutor.tutorIdentity
+import com.zoonk.android.feature.wait.rememberFirstLessonTries
+import com.zoonk.android.feature.wait.rememberWaitingGoal
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -210,6 +219,8 @@ internal fun PlayingLesson(
                 studySessionId = route.sessionId,
                 firstAnswer = route.firstAnswer,
                 replayStep = route.replay,
+                startsForGoalId = route.goalId ?: route.tried?.goalId,
+                tried = route.tried != null,
                 tapped = navigator.takeLessonTap(route),
                 openStop =
                     route.stop?.let {
@@ -221,8 +232,9 @@ internal fun PlayingLesson(
                 sessions = app.sessions,
                 choices = app.todayChoices,
                 drafts = app.drafts,
+                // A lesson to try ends saying where it fits, for anyone.
                 endsAsGuest = {
-                    route.fromCatalog && (app.sessions.state.value as? SessionState.SignedIn)?.isGuest == true
+                    route.tried != null || (route.fromCatalog && (app.sessions.state.value as? SessionState.SignedIn)?.isGuest == true)
                 },
                 activeGoalId = {
                     app.learnerSummary.summary.state.value.value
@@ -238,6 +250,7 @@ internal fun PlayingLesson(
                 profile = app.learningProfile,
                 readingScripts = app.readingScripts,
                 takes = app.spokenTakes,
+                markPlanRevealed = app.onboarding::markPlanRevealed,
             )
         }
     VisitOf(viewModel.visit)
@@ -293,11 +306,11 @@ internal fun PlayingLesson(
             },
         )
 
-    val hasCase = remember(load.lesson) { load.lesson.steps.any { it.content is StepContent.Case } }
+    val hasChallenge = remember(load.lesson) { load.lesson.steps.any { it.content is StepContent.Challenge } }
     val team =
-        if (hasCase) {
+        if (hasChallenge) {
             app.lessonPlayer
-                .caseTeam(route.lessonId)
+                .challengeTeam(route.lessonId)
                 .collectShown()
                 .value.value
         } else {
@@ -305,6 +318,7 @@ internal fun PlayingLesson(
         }
 
     val active = state?.takeUnless { it.reviewing }
+    val challenge = active?.challengeProgress
     val missedTry = active?.missedTry
     val result =
         missedTry ?: active?.takeIf { it.phase == LessonPhase.Feedback }?.let { shown ->
@@ -312,14 +326,29 @@ internal fun PlayingLesson(
         }
     val checkKey =
         result?.attemptId ?: active?.let { shown -> shown.currentStep?.id?.let { Triple(it, shown.round(it), missedTry != null) } }
-    val pickSound = rememberAnswerSounds(result?.isCorrect, checkKey)
+    // The Solution a learner asked for is no miss to hear, though it counts as one.
+    val revealed = (active?.currentStep?.id?.let(active.answers::get) as? LessonAnswer.Activity)?.answer.isRevealed
+    val pickSound =
+        rememberAnswerSounds(
+            if (challenge == null) {
+                result?.isCorrect?.takeUnless { revealed }
+            } else {
+                challenge.result?.let { it.verdict == Verdict.Correct }
+            },
+            if (challenge == null) checkKey else active.currentStep?.id to challenge.screen,
+        )
     CompositionLocalProvider(
         LocalLessonForms provides forms,
         LocalTutorResources provides resources,
         LocalLessonSpeech provides app.speech,
         LocalCodeSandbox provides app.codeSandbox,
         LocalCodeRuns provides app.codeRuns,
-        LocalCaseTeam provides team,
+        // Main offers hints only in a lesson's own player, and never in its quick check.
+        LocalExerciseHelp provides
+            ExerciseHelp(route.lessonId, app.activityHints.takeIf { state?.quickCheck == null }) {
+                viewModel.dispatch(LessonAction.Hinted(it))
+            },
+        LocalChallengeTeam provides team,
         LocalAnswerPick provides pickSound,
     ) {
         val saveReport = rememberSaveFailureReport(app, "lesson-end")
@@ -334,11 +363,12 @@ internal fun PlayingLesson(
             viewModel,
             exits,
             navigator,
+            tutor,
             endSlot,
+            waitingGoal = route.tried?.goalId?.let { rememberWaitingGoal(app, it) },
             buddy = summary.value?.buddy,
             freeLessons = { freeLessons(app) },
             onReportSaveFailure = saveReport::open,
-            tutor = tutor,
             bookmark = bookmark,
             blockSkip = if (endSlot == null) lessonBlockSkip(route, app, navigator, viewModel.blockSessionId) else StudyBlockSkipAction(),
             stepReport = stepReport.takeIf { endSlot == null && stepId != null },
@@ -529,16 +559,17 @@ private fun WaitingLesson(
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.followReadiness() }
     }
 
+    val goalId = summary.value?.activeGoalId?.toString()
     LessonWaitingScreen(
         outline,
         viewModel,
-        app.warmUps,
         exits,
         readLesson = resource::refresh,
-        goalId = summary.value?.activeGoalId?.toString(),
+        goalId = goalId,
         blockSkip = blockSkip,
         buddy = summary.value?.buddy,
         freeLessons = { freeLessons(app) },
+        lessons = rememberFirstLessonTries(app, goalId, route.lessonId, exits::open),
     )
 }
 

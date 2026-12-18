@@ -18,11 +18,12 @@ struct PaneSplit<Primary: View, Secondary: View, Single: View>: View {
   /// The primary pane's share of the width where there's no hinge.
   let primaryShare: CGFloat
   /// A question and the learner's turn read as one screen, so text too large for two pages makes
-  /// it one column, even at a hinge (`PaneSpace.panes(primaryShare:stacked:)`).
+  /// it one column, even at a hinge (`PaneSpace.panes(primaryShare:stacked:window:hasPassage:)`).
   let isSpread: Bool
   /// Only where a hinge makes two pages, as `PaneBeside`'s: elsewhere it's one column.
   let atHingeOnly: Bool
   let hasPassage: Bool
+  @Environment(\.windowWidth) private var windowWidth
   @Environment(\.windowHeight) private var windowHeight
   let primary: Primary
   let secondary: Secondary
@@ -55,7 +56,7 @@ struct PaneSplit<Primary: View, Secondary: View, Single: View>: View {
         isSpread
         ? space.panes(
           primaryShare: primaryShare, stacked: isStacked,
-          passageHeight: hasPassage ? windowHeight : nil)
+          window: CGSize(width: windowWidth, height: windowHeight), hasPassage: hasPassage)
         : space.pages(primaryShare: primaryShare, stacked: isStacked, atHingeOnly: atHingeOnly)
 
       Group {
@@ -190,10 +191,15 @@ struct PaneSpace: Equatable {
   }
 
   /// A spread: a question and the learner's turn. One column where content stacks
-  /// (`stacksContent`), whose text is too large for the two halves to read as one screen.
-  func panes(primaryShare: CGFloat, stacked: Bool, passageHeight: CGFloat? = nil) -> Panes? {
+  /// (`stacksContent`), whose text is too large for the two halves to read as one screen. Without
+  /// a hinge, only a window wider than it's tall spreads: in portrait the turn fits under the
+  /// question, and two halves would leave the bottom of both blank.
+  func panes(primaryShare: CGFloat, stacked: Bool, window: CGSize, hasPassage: Bool = false)
+    -> Panes?
+  {
     guard !stacked else { return nil }
-    if let passageHeight, passageHeight > 0, passageHeight < 480, width >= 560, hinge == nil {
+    guard hinge != nil || window.width > window.height else { return nil }
+    if hasPassage, window.height > 0, window.height < 480, width >= 560, hinge == nil {
       return Panes(primary: width / 2, gap: 0, passageBeside: true)
     }
     return panes(primaryShare: primaryShare)

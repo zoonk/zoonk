@@ -155,7 +155,7 @@ private fun StepContent.quoteText(): String? =
 
         is StepContent.WorkedExample -> content.title
 
-        is StepContent.Fact, is StepContent.Language, is StepContent.Simulation, is StepContent.Case, is StepContent.Summary,
+        is StepContent.Fact, is StepContent.Language, is StepContent.Simulation, is StepContent.Challenge, is StepContent.Summary,
         is StepContent.Map, is StepContent.Unsupported,
         -> null
     }

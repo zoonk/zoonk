@@ -13,6 +13,7 @@ import { WeekDaysRow, WeekDaysSection } from "../_components/week-days-row";
 import { useLearnRoutes } from "../learn-context";
 import { MissionsRow } from "../missions/missions-row";
 import { MissionsSection } from "../missions/missions-section";
+import { DailyMissionsTomorrow, OnboardingMissionsRow } from "../missions/onboarding-missions-row";
 import { getLessonAllowance } from "./today-cap";
 import { useTodayScreen } from "./today-context";
 import { TodayWeekSheet } from "./today-week-sheet";
@@ -74,17 +75,43 @@ function TodayLimitRow() {
  * sheet while the page is one column; beside the page, the missions and the week are drawn in full.
  * Today's notice leads them, and joins their list when it's a row.
  */
-export function TodayStatusRows({ notice }: { notice: React.ReactNode }) {
+/** The onboarding missions while they last, the day they end, then the day's three. */
+function TodayMissions({ full }: { full: boolean }) {
   const { actions, buddy, today } = useTodayScreen();
-  const { days, today: localDate } = today.week;
   const missions = { buddy, links: actions.missionLinks, missions: today.missions };
+  const onboarding = actions.missionLinks.onboarding;
+
+  if (today.onboardingMissions && onboarding) {
+    const row = (
+      <OnboardingMissionsRow buddy={buddy} links={onboarding} missions={today.onboardingMissions} />
+    );
+
+    return full ? <ListGroup>{row}</ListGroup> : row;
+  }
+
+  if (today.dailyMissionsTomorrow) {
+    return full ? (
+      <ListGroup>
+        <DailyMissionsTomorrow />
+      </ListGroup>
+    ) : (
+      <DailyMissionsTomorrow />
+    );
+  }
+
+  return full ? <MissionsSection {...missions} /> : <MissionsRow {...missions} />;
+}
+
+export function TodayStatusRows({ notice }: { notice: React.ReactNode }) {
+  const { today } = useTodayScreen();
+  const { days, today: localDate } = today.week;
 
   return (
     <div className="flex flex-col gap-7 has-data-[slot=suggestion-row]:gap-0 min-[72rem]:gap-9 min-[72rem]:has-data-[slot=suggestion-row]:gap-9">
       {notice}
       <ListGroup className={cn(STATUS_LIST_CLASS, "min-[72rem]:hidden")} data-slot="today-status">
         <TodayLimitRow />
-        <MissionsRow {...missions} />
+        <TodayMissions full={false} />
         <WeekDaysRow days={days} today={localDate}>
           <TodayWeekSheet />
         </WeekDaysRow>
@@ -93,7 +120,7 @@ export function TodayStatusRows({ notice }: { notice: React.ReactNode }) {
         <ListGroup className="empty:hidden">
           <TodayLimitRow />
         </ListGroup>
-        <MissionsSection {...missions} />
+        <TodayMissions full />
         <WeekDaysSection days={days} today={localDate}>
           <TodayWeekSheet />
         </WeekDaysSection>

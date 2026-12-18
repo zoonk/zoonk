@@ -5,7 +5,9 @@ import { useRouter } from "@/i18n/navigation";
 import { useWriteNow } from "@/lib/essays/use-write-now";
 import { useTopicOutlineActions } from "@/lib/topic-outlines/use-topic-outline-actions";
 import { type PathLearnerOperation } from "@zoonk/core/plans/path-plan-contract";
+import { findSubjectPage } from "@zoonk/core/view-models/syllabus/written-subject-page";
 import { buildSubjectMindMapsHref } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
+import { useHearMissions } from "@zoonk/learn/missions/mission-done-context";
 import { namesModules } from "@zoonk/learn/syllabus/names-modules";
 import { SubjectScreen, type SubjectSyllabus } from "@zoonk/learn/syllabus/subject-screen";
 import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-actions";
@@ -47,8 +49,12 @@ export function SubjectScreenClient() {
   }
 
   const { subjects, missing, fallbackTitle, ...props } = data;
-  const subjectKey = decodeURIComponent(key);
-  const subject = subjects.find((item) => item.key === subjectKey);
+
+  const subject = findSubjectPage({
+    name: decodeURIComponent(key),
+    subjects,
+    writtenPractice: props.syllabus.writtenPractice,
+  });
 
   return (
     <>
@@ -72,6 +78,7 @@ function ChosenSubject({
 }: SharedProps & { subject: Subject }) {
   const router = useRouter();
   const writeNow = useWriteNow();
+  const hear = useHearMissions();
   const outlineActions = useTopicOutlineActions(goalId);
   const subjectKey = subject.key;
 
@@ -81,7 +88,7 @@ function ChosenSubject({
   );
 
   const change = async (operations: PathLearnerOperation[]) => {
-    const outcome = await changePlanAction(goalId, operations);
+    const outcome = await hear(changePlanAction(goalId, operations));
     const changed = outcome !== null && outcome.status !== "refused";
 
     if (changed) {

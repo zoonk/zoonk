@@ -175,7 +175,7 @@ test.describe("Study sessions API", () => {
 
     const added = await api.post(`${path}/plan/additions`, { data: { key: row?.key } });
 
-    expect(added.status()).toBe(204);
+    expect(added.status()).toBe(200);
 
     const restored = await readPlan();
 

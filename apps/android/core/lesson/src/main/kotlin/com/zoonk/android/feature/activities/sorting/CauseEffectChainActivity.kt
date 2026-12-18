@@ -253,7 +253,7 @@ private fun NodeCard(
     onCancel: () -> Boolean,
     modifier: Modifier,
 ) {
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     val highlight = MaterialTheme.zoonk.vizHighlight
     val colors = MaterialTheme.colorScheme
     val locale = currentLocale()
@@ -324,7 +324,7 @@ private fun LinkList(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         results.forEach { (link, state) ->
-            val shape = RoundedCornerShape(ZoonkRadius.option)
+            val shape = RoundedCornerShape(ZoonkRadius.xl)
             val tone =
                 when (state) {
                     LinkState.Correct -> answerTone(picked = true, result = AnswerResult.Right)

@@ -9,7 +9,6 @@ import { useTopicNames } from "../plan-diff/change-names";
 import { useAudienceSwitchWords } from "./audience-words";
 import { useActivityNames, useAreaNames } from "./use-operation-names";
 import { useStudyWords } from "./use-study-words";
-import { useToolSentence } from "./use-tool-sentence";
 import { useWrittenCadenceWords } from "./written-cadence";
 
 type DifficultyBias = PlanPathView["steering"]["difficultyBias"];
@@ -180,7 +179,6 @@ function useSettingStatement() {
   const format = useFormatter();
   const baseChoicesStatement = useBaseChoicesStatement();
   const writtenCadence = useWrittenCadenceWords();
-  const toolSentence = useToolSentence();
 
   return function settingStatement(operation: PathOperation): string | null {
     if (operation.kind === "setBaseChoices") {
@@ -199,10 +197,6 @@ function useSettingStatement() {
 
     if (operation.kind === "setWrittenCadence") {
       return writtenCadence.changed(operation.cadence);
-    }
-
-    if (operation.kind === "setTools") {
-      return toolSentence(operation.tools);
     }
 
     if (operation.kind === "setExtras") {

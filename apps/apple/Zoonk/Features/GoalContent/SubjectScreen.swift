@@ -9,7 +9,7 @@ struct SubjectScreen: View {
   var body: some View {
     if let goal = learner.summary.value?.shownGoal {
       let syllabus = plans.syllabus(goalId: goal.id)
-      let subject = syllabus.value?.subjects.first { $0.key == subjectKey }
+      let subject = syllabus.value?.subject(named: subjectKey)
 
       Group {
         if let view = syllabus.value, let subject {
@@ -109,6 +109,8 @@ private struct SubjectContent: View {
     } content: { beside in
       ZoonkList {
         header
+          // A written part's estimate reads with its title, as main's does.
+          .sectionSpacing(written != nil && !beside ? 0 : detailSectionGap)
         if !beside { writtenSections }
         coversSection
         chaptersSection
@@ -394,7 +396,7 @@ private struct SubjectContent: View {
         SectionTitle(
           Text("Chapters", tableName: "Plan", comment: "Section of a subject's chapters"))
       }
-      .sectionSpacing(listSectionGap)
+      .sectionSpacing(detailSectionGap)
     }
   }
 
@@ -464,14 +466,12 @@ private struct SubjectChapterRow: View {
   var body: some View {
     Group {
       if let chapterId = chapter.chapterId {
-        NavigationLink(
+        RowLink(
           value: goal.kind == .language
             ? AppRoute.languageUnit(chapterId: chapterId) : AppRoute.chapter(chapterId: chapterId)
         ) {
           content
-            .disclosureChevron()
         }
-        .navigationLinkIndicatorVisibility(.hidden)
       } else if let showFar, let far = FarTopic(chapter) {
         Button {
           showFar(far)

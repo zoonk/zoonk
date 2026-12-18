@@ -43,13 +43,15 @@ enum class PollStatus { Idle, Polling, Failed }
 /**
  * [read] every few seconds after the screen's own load while [active] and the screen is on, until
  * three reads in a row fail or [timeout] passes, which stops it until a new [key] or [Poll.restart],
- * whose Try again reads at once.
+ * whose Try again reads at once. With [readsAtOnce], what it waits on may have changed since that
+ * load, so it reads at once too.
  */
 @Composable
 fun rememberPoll(
     active: Boolean,
     key: Any? = null,
     timeout: Duration = POLL_TIMEOUT,
+    readsAtOnce: Boolean = false,
     read: suspend () -> Boolean,
 ): Poll {
     val poll = remember { Poll() }
@@ -59,6 +61,7 @@ fun rememberPoll(
     LaunchedEffect(active, key, poll.round, lifecycle, timeout) {
         poll.stopped = false
         if (!active) return@LaunchedEffect
+        if (readsAtOnce) poll.readsAtOnce = true
         var failures = 0
         withTimeoutOrNull(timeout) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {

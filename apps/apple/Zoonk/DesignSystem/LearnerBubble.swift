@@ -9,7 +9,6 @@ struct LearnerBubble: View {
       ShareRow(share: 0.85, edge: .trailing) {
         Text(verbatim: words)
           .accessibilityLabel(spokenLabel ?? Text(verbatim: words))
-          .typeStyle(.body)
           .learnerBubble()
           .textSelection(.enabled)
       }
@@ -18,15 +17,17 @@ struct LearnerBubble: View {
 }
 
 extension View {
-  /// Main's `LearnerBubble`: what the learner said, on `muted` with its corner by them tucked in.
+  /// Main's `LearnerBubble`: what the learner said, at `.sheetText` on `muted` with its corner by
+  /// them tucked in.
   func learnerBubble() -> some View {
-    padding(.horizontal, 12)
+    typeStyle(.sheetText)
+      .padding(.horizontal, 12)
       .padding(.vertical, 8)
       .background(
         Color.muted,
         in: UnevenRoundedRectangle(
-          topLeadingRadius: Radius.option, bottomLeadingRadius: Radius.option,
-          bottomTrailingRadius: Radius.sm, topTrailingRadius: Radius.option)
+          topLeadingRadius: 12, bottomLeadingRadius: 12,
+          bottomTrailingRadius: 4, topTrailingRadius: 12)
       )
   }
 }

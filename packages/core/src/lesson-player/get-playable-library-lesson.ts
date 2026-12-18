@@ -18,7 +18,6 @@ import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { getLearnerLessonPlanCacheTags } from "../library/_utils/learner-lesson-plan";
 import { canViewLibraryRow } from "../library/_utils/library-visibility";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
-import { isCaseContent } from "../library/steps/contract/simulation-content";
 import { getSession } from "../users/get-session";
 import { withLearnerLessonVersions } from "./_utils/learner-lesson-versions";
 import { withLessonMarks } from "./_utils/lesson-marks";
@@ -83,8 +82,7 @@ async function toLoadedPlayableLesson(lesson: PlayableLessonRow): Promise<Loaded
   }
 
   const endsOnItsOwn = playable.some(
-    (step) =>
-      step.kind === "summary" || (step.kind === "simulation" && isCaseContent(step.content)),
+    (step) => step.kind === "summary" || step.kind === "challenge",
   );
 
   const { steps, summary } = await withLessonMarks({

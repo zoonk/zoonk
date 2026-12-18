@@ -38,7 +38,13 @@ function useCloserState() {
       return t(", done");
     }
 
-    return state === "skipped" ? t(", skipped") : "";
+    return state === "skipped"
+      ? t({
+          description:
+            "[block-status] Read aloud after a study block's title: the learner passed it over.",
+          message: ", skipped",
+        })
+      : "";
   };
 }
 

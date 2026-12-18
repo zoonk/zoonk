@@ -1,10 +1,11 @@
 "use client";
 
+import { type GoalRebuild } from "@zoonk/core/goals/country-contract";
+import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type PathLearnerOperation } from "@zoonk/core/plans/path-plan-contract";
 import { type PathBasesAdvice } from "@zoonk/core/plans/plan-bases-advice-contract";
 import { type PlanChangeAnswer } from "@zoonk/core/plans/plan-decision-contract";
 import { type PathChangeView, type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
-import { type ToolChoice, type ToolSystem } from "@zoonk/core/plans/plan-tools-contract";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { type ReadingScript, type ScriptChoice } from "@zoonk/utils/reading-script";
 import { createContext, use, useMemo } from "react";
@@ -16,13 +17,18 @@ import { type BasesAdviceStore, useBasesAdviceStore } from "./bases-advice-store
 import { LayoutSharedProvider } from "./layout-shared";
 import { getPlanAdviceRevision } from "./plan-advice-revision";
 
+/** The onboarding missions after a plan write, naming those it finished. */
+export type PlanMissions = { onboardingMissions?: OnboardingMissionsView | null };
+
 /**
  * `change` is null while the plan isn't built yet. `alreadyIn`: the plan already serves the subjects
  * a focus asks for as early as it can.
  */
-export type PlanChangeOutcome =
-  | { change: PathChangeView | null; status: "applied" }
-  | { reason: "alreadyIn" | null; status: "unchanged" };
+export type PlanChangeOutcome = PlanMissions &
+  (
+    | { change: PathChangeView | null; status: "applied" }
+    | { reason: "alreadyIn" | null; status: "unchanged" }
+  );
 
 /** `refused`: the plan as it now is doesn't allow it, and the page reads the plan again. */
 export type PlanChangeReply = PlanChangeOutcome | { status: "refused" };
@@ -39,8 +45,8 @@ export type PathChangePreview = {
 
 /** Each action resolves to what it did, or null when it didn't work. */
 export type PlanActions = {
-  /** Brings back one row of what the plan leaves out, or one lesson of it. */
-  addBack: (key: string) => Promise<boolean>;
+  /** Brings back one row of what the plan leaves out, or one lesson of it; null when it didn't save. */
+  addBack: (key: string) => Promise<PlanMissions | null>;
   change: (operations: PathLearnerOperation[]) => Promise<PlanChangeReply | null>;
   /** Nothing is saved. */
   preview: (operations: PathLearnerOperation[]) => Promise<PathChangePreview | null>;
@@ -50,13 +56,7 @@ export type PlanActions = {
   chooseExamOption: (input: {
     group: string;
     subjects: string[];
-  }) => Promise<{ change: PathChangeView | null } | null>;
-  /** The run writing the setup lessons it needs, when they aren't written yet. */
-  chooseTools: (input: {
-    choice: ToolChoice;
-    system: ToolSystem | null;
-    tools: string[];
-  }) => Promise<{ change: PathChangeView | null } | { generationId: string } | null>;
+  }) => Promise<(PlanMissions & { change: PathChangeView | null }) | null>;
 };
 
 /** A null `buddy` uses the default buddy. */
@@ -95,19 +95,22 @@ export type PlanContentCountry = {
   name: string;
   /** Resolves to whether it saved; a saved country rebuilds the plan in the background. */
   onChange: (code: string) => Promise<boolean>;
-  /** Starts the failed rebuild again; resolves to whether it started. */
-  onRetry: () => Promise<boolean>;
-  rebuild: "failed" | "none" | "preparing";
   suggested: readonly SuggestedCountry[];
 };
 
-export type PlanAudience = {
+type PlanAudience = {
   built: "general" | "practitioner";
   choice: "general" | "practitioner" | null;
-  onChange: (audience: "general" | "practitioner") => Promise<boolean>;
-  onRetry: () => Promise<boolean>;
-  rebuild: "failed" | "none" | "preparing";
+  /** Null when it didn't save. */
+  onChange: (audience: "general" | "practitioner") => Promise<PlanMissions | null>;
   switching: "general" | "practitioner" | null;
+};
+
+/** The goal's new lessons, from a country, an audience or an onboarding answer, while they're on their way. */
+type PlanRebuild = {
+  /** Starts the stopped rebuild again; resolves to whether it started. */
+  onRetry: () => Promise<boolean>;
+  state: GoalRebuild;
 };
 
 export type PlanGoal = {
@@ -119,6 +122,7 @@ export type PlanGoal = {
   displayName: string;
   kind: "exam" | "explain" | "language" | "learn";
   readingScript?: PlanReadingScript | null;
+  rebuild?: PlanRebuild | null;
   /** Where the learner's days start and end for this goal; null counts them in UTC, as core does. */
   timeZone: string | null;
 };

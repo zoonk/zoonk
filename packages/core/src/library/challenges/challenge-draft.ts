@@ -116,10 +116,8 @@ export async function reviewChallenge({
     field: params.field,
     language: params.language,
     level: params.level,
-    renderedCase: renderChallengeMap({
-      summary: scripted.written.summary,
-      value: scripted.content.case,
-    }).text,
+    renderedCase: renderChallengeMap({ ...scripted.content, summary: scripted.written.summary })
+      .text,
     serviceTier: params.serviceTier,
     skills: params.skills,
     writerModels: scripted.writerModels,

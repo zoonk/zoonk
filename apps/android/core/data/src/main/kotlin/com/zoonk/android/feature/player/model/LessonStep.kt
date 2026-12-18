@@ -19,6 +19,13 @@ import com.zoonk.api.models.LessonStepCitation
 import com.zoonk.api.models.PlayableLibraryStepActivityContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelImage
 import com.zoonk.api.models.PlayableLibraryStepActivityMinTolerance
+import com.zoonk.api.models.PlayableLibraryStepChallengeContent
+import com.zoonk.api.models.PlayableLibraryStepChallengeContentEndingsInner
+import com.zoonk.api.models.PlayableLibraryStepChallengeContentNodesInner
+import com.zoonk.api.models.PlayableLibraryStepChallengeContentNodesInnerChoicesInner
+import com.zoonk.api.models.PlayableLibraryStepChallengeContentNodesInnerChoicesInnerRepliesInner
+import com.zoonk.api.models.PlayableLibraryStepChallengeContentNodesInnerChoicesInnerTimeJumpPanel
+import com.zoonk.api.models.PlayableLibraryStepChallengeContentTeamInner
 import com.zoonk.api.models.PlayableLibraryStepCheckContent
 import com.zoonk.api.models.PlayableLibraryStepCheckContentBasis
 import com.zoonk.api.models.PlayableLibraryStepCheckContentOptionsInner
@@ -28,15 +35,6 @@ import com.zoonk.api.models.PlayableLibraryStepHookContentGuess
 import com.zoonk.api.models.PlayableLibraryStepHookContentGuessOptionsInner
 import com.zoonk.api.models.PlayableLibraryStepHookContentText
 import com.zoonk.api.models.PlayableLibraryStepLanguageExerciseWordHints
-import com.zoonk.api.models.PlayableLibraryStepSimulationContentCaseScreenCase
-import com.zoonk.api.models.PlayableLibraryStepSimulationContentCaseScreenCaseBeatsInner
-import com.zoonk.api.models.PlayableLibraryStepSimulationContentCaseScreenCaseBeatsInnerMessagesInner
-import com.zoonk.api.models.PlayableLibraryStepSimulationContentCaseScreenCaseBeatsInnerMovesInner
-import com.zoonk.api.models.PlayableLibraryStepSimulationContentCaseScreenCaseBeatsInnerMovesInnerNotesInner
-import com.zoonk.api.models.PlayableLibraryStepSimulationContentCaseScreenCaseBeatsInnerMovesInnerTimeJumpPanel
-import com.zoonk.api.models.PlayableLibraryStepSimulationContentCaseScreenCaseMetersInner
-import com.zoonk.api.models.PlayableLibraryStepSimulationContentCaseScreenCaseSkillsInner
-import com.zoonk.api.models.PlayableLibraryStepSimulationContentCaseScreenCaseTeamInner
 import com.zoonk.api.models.PlayableLibraryStepSpokenAnswerContent
 import com.zoonk.api.models.PlayableLibraryStepSummaryContent
 import com.zoonk.api.models.PlayableLibraryStepTypedAnswerContent
@@ -54,15 +52,13 @@ typealias ChoiceCheck = ActivityCheckChoice
 typealias InteractionCheck = ActivityCheckInteraction
 typealias NumericCheck = ActivityCheckNumeric
 typealias ActivityTolerance = PlayableLibraryStepActivityMinTolerance
-typealias ChapterCase = PlayableLibraryStepSimulationContentCaseScreenCase
-typealias CaseBeat = PlayableLibraryStepSimulationContentCaseScreenCaseBeatsInner
-typealias CaseMove = PlayableLibraryStepSimulationContentCaseScreenCaseBeatsInnerMovesInner
-typealias CaseMeter = PlayableLibraryStepSimulationContentCaseScreenCaseMetersInner
-typealias CaseNote = PlayableLibraryStepSimulationContentCaseScreenCaseBeatsInnerMovesInnerNotesInner
-typealias CaseSkill = PlayableLibraryStepSimulationContentCaseScreenCaseSkillsInner
-typealias CaseSlot = PlayableLibraryStepSimulationContentCaseScreenCaseTeamInner
-typealias CaseMessage = PlayableLibraryStepSimulationContentCaseScreenCaseBeatsInnerMessagesInner
-typealias CasePanel = PlayableLibraryStepSimulationContentCaseScreenCaseBeatsInnerMovesInnerTimeJumpPanel
+typealias ChallengeStepContent = PlayableLibraryStepChallengeContent
+typealias ChallengeNode = PlayableLibraryStepChallengeContentNodesInner
+typealias ChallengeChoice = PlayableLibraryStepChallengeContentNodesInnerChoicesInner
+typealias ChallengeEnding = PlayableLibraryStepChallengeContentEndingsInner
+typealias ChallengeSlot = PlayableLibraryStepChallengeContentTeamInner
+typealias ChallengeMessage = PlayableLibraryStepChallengeContentNodesInnerChoicesInnerRepliesInner
+typealias ChallengePanel = PlayableLibraryStepChallengeContentNodesInnerChoicesInnerTimeJumpPanel
 typealias CheckStepContent = PlayableLibraryStepCheckContent
 typealias CheckOption = PlayableLibraryStepCheckContentOptionsInner
 typealias ExplanationStepContent = PlayableLibraryStepExplanationContent
@@ -87,6 +83,7 @@ typealias PictureDescription = PlayableLibraryStepActivityContentFormulaModelIma
 
 enum class StepKind {
     Activity,
+    Challenge,
     Simulation,
     Check,
     Explanation,
@@ -142,11 +139,10 @@ sealed interface StepContent {
         override val kind get() = StepKind.Simulation
     }
 
-    data class Case(
-        val content: ChapterCase,
+    data class Challenge(
+        val content: ChallengeStepContent,
     ) : StepContent {
-        override val kind get() = StepKind.Simulation
-        val scene = content.caseSituation()
+        override val kind get() = StepKind.Challenge
     }
 
     data class Check(

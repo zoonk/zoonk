@@ -1,8 +1,7 @@
 import SwiftUI
 
 /// Every `DisclosureGroup` ends its label with the app's fold `DisclosureChevron`, down and turned
-/// up while open, where the system's points forward in the ink tint, heavier than a
-/// `NavigationLink` row's.
+/// up while open, where the system's points forward in the ink tint, heavier than a `RowLink`'s.
 /// What it opens follows indented, as the system's does; in a list, as rows of their own, whose
 /// hairlines start at the indent under a row with a mark.
 struct FoldDisclosureGroupStyle: DisclosureGroupStyle {
@@ -57,6 +56,7 @@ private struct Fold: View {
   @Environment(\.hidesRowSeparators) private var hidesRowSeparators
   @ScaledMetric private var indent = 20
   @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
+  @State private var nest = UUID()
 
   private var contentIndent: CGFloat {
     if let fixedIndent {
@@ -103,6 +103,7 @@ private struct Fold: View {
       let content = configuration.content
         .disclosureGroupStyle(.fold)
         .environment(\.rowIndent, rowIndent + contentIndent)
+        .layoutNest(nest)
 
       if fixedIndent != nil {
         // Its rows' hairlines start at the indent, and the last one's spans the column, closing
@@ -124,6 +125,5 @@ private struct Fold: View {
     content
       .padding(.leading, contentIndent)
       .alignmentGuide(.rowSeparatorStart) { $0[explicit: .rowSeparatorStart] ?? separatorStart }
-      .layoutNest()
   }
 }

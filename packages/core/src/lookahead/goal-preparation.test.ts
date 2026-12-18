@@ -1,13 +1,9 @@
 import { prisma } from "@zoonk/db";
+import { studiedLessonsFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
-import {
-  PATH_NOW,
-  pathGoalFixture,
-  pick,
-  studiedLessonsFixture,
-} from "../stops/_test-utils/path-goal";
+import { PATH_NOW, pathGoalFixture, pick } from "../stops/_test-utils/path-goal";
 import { startedStop } from "../stops/_test-utils/play-stop";
 import { listGoalPreparation } from "./goal-preparation";
 
@@ -91,14 +87,14 @@ describe(listGoalPreparation, () => {
       data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
     });
 
-    await studiedLessonsFixture({ count: 11, goalId: goal.id });
+    await studiedLessonsFixture({ completedAt: PATH_NOW, count: 11, goalId: goal.id });
 
     await expect(
       listGoalPreparation({ goalId: goal.id, userId: goal.userId }),
     ).resolves.toMatchObject({ forExam: true, mockAhead: false });
 
     await prisma.planItem.deleteMany({ where: { plan: { goalId: goal.id }, stage: 0 } });
-    await studiedLessonsFixture({ count: 12, goalId: goal.id });
+    await studiedLessonsFixture({ completedAt: PATH_NOW, count: 12, goalId: goal.id });
 
     await expect(
       listGoalPreparation({ goalId: goal.id, userId: goal.userId }),

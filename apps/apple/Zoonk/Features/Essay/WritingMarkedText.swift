@@ -1,8 +1,6 @@
 import SwiftUI
 
-/// The learner's text as sent, each language error marked and numbered, the passage to rewrite
-/// underlined, and what graders wouldn't read set apart (main's `WritingMarkedText`).
-struct WritingMarkedTextSection: View {
+struct WritingMarkedText: View {
   let grade: WritingResult
   let lines: Int?
   let text: String
@@ -10,42 +8,14 @@ struct WritingMarkedTextSection: View {
   @Environment(\.self) private var environment
 
   var body: some View {
-    Section {
-      Text(
-        WritingMarks.attributed(
-          grade: grade, lines: lines, text: text,
-          noteFont: TypeStyle.data.font(in: environment),
-          numberFont: TypeStyle.small.font(in: environment))
-      )
-      .typeStyle(.reading)
-      .textSelection(.enabled)
-
-      ForEach(Array(grade.errors.enumerated()), id: \.offset) { index, error in
-        ListRow(
-          Text(error.correction),
-          description: Text(
-            "You wrote “\(error.quote)” (\(error.kind))", tableName: "Essay",
-            comment:
-              "Under a correction: what the learner wrote, then the kind of error, like \"grammar\"."
-          ),
-          alignment: .firstTextBaseline
-        ) {
-          Text(verbatim: "\(index + 1)")
-            .typeStyle(.data)
-            .frame(minWidth: 20, minHeight: 20)
-            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(.border))
-        } trailing: {
-          EmptyView()
-        }
-      }
-    } header: {
-      SectionTitle(Text("Your text", tableName: "Essay")) {
-        if !grade.errors.isEmpty {
-          Text(WritingLabels.errors(grade.errors.count))
-            .typeStyle(.data)
-        }
-      }
-    }
+    Text(
+      WritingMarks.attributed(
+        grade: grade, lines: lines, text: text, noteFont: TypeStyle.data.font(in: environment))
+    )
+    .typeStyle(.passage)
+    .textSelection(.enabled)
+    .accessibilityLabel(
+      Text(verbatim: WritingMarks.spoken(grade: grade, lines: lines, text: text)))
   }
 }
 
@@ -65,7 +35,7 @@ enum WritingMarks {
   static func pieces(grade: WritingResult, text: String) -> [Piece] {
     let edges = characterEdges(text)
     let length = text.utf16.count
-    let stepQuote = WritingNextStep(grade: grade, text: text).quote
+    let stepQuote = grade.stepQuote
     let step = stepQuote.flatMap { quote in
       text.range(of: quote).map {
         (
@@ -77,10 +47,9 @@ enum WritingMarks {
     let ignoredFrom =
       grade.ignoredFrom.map { snap(min(max($0, 0), length), edges, up: false) }
       ?? length
-    let errors = grade.errors.map { error -> (start: Int, end: Int)? in
-      let end = error.start + error.quote.utf16.count
-      guard error.start >= 0, end <= length, end > error.start else { return nil }
-      return (snap(error.start, edges, up: false), snap(end, edges, up: true))
+    let errors = grade.errors.flatMap(wrongWords).map { span -> (start: Int, end: Int)? in
+      guard span.start >= 0, span.end <= length, span.end > span.start else { return nil }
+      return (snap(span.start, edges, up: false), snap(span.end, edges, up: true))
     }
     var cuts: Set<Int> = [0, length, ignoredFrom]
 
@@ -105,6 +74,35 @@ enum WritingMarks {
     }
   }
 
+  /// The words a correction changes, where they are in the text; its whole passage when it only adds
+  /// (main's `findWrongWords`).
+  private static func wrongWords(_ error: WritingResult.LanguageError) -> [(start: Int, end: Int)] {
+    let quote = error.quote
+    var spans: [(start: Int, end: Int)] = []
+    var from = quote.startIndex
+
+    // Every word of the passage in order, so a short one is never found inside another.
+    for part in AnswerDiff.correct(quote, to: error.correction) where part.kind != .right {
+      for word in part.text.split(whereSeparator: \.isWhitespace) {
+        guard
+          let range = quote.range(of: word, options: .literal, range: from..<quote.endIndex)
+        else { continue }
+
+        from = range.upperBound
+
+        if part.kind == .wrong {
+          spans.append(
+            (
+              error.start + quote.utf16.distance(from: quote.startIndex, to: range.lowerBound),
+              error.start + quote.utf16.distance(from: quote.startIndex, to: range.upperBound)
+            ))
+        }
+      }
+    }
+
+    return spans.isEmpty ? [(error.start, error.start + quote.utf16.count)] : spans
+  }
+
   /// Where each character of `text` starts, in UTF-16 code units, and where the text ends.
   private static func characterEdges(_ text: String) -> [Int] {
     var edges = [0]
@@ -127,21 +125,14 @@ enum WritingMarks {
   }
 
   static func attributed(
-    grade: WritingResult, lines: Int?, text: String, noteFont: Font, numberFont: Font
+    grade: WritingResult, lines: Int?, text: String, noteFont: Font
   ) -> AttributedString {
     let pieces = pieces(grade: grade, text: text)
     var result = AttributedString()
 
     for (index, piece) in pieces.enumerated() {
-      if piece.ignored, index == 0 || !pieces[index - 1].ignored {
-        var note = AttributedString(
-          "\n"
-            + (lines.map {
-              String(
-                localized: "Past line \(String($0)): graders stop reading here", table: "Essay")
-            }
-              ?? String(localized: "Past the limit: graders stop reading here", table: "Essay"))
-            + "\n")
+      if startsIgnored(pieces, index) {
+        var note = AttributedString("\n\(limitNote(lines))\n")
         note.foregroundColor = .warningText
         note.font = noteFont
         result += note
@@ -150,8 +141,8 @@ enum WritingMarks {
       var part = AttributedString(slice(text, piece.start, piece.end))
 
       if piece.error != nil {
-        part.backgroundColor = Color.destructive.opacity(0.1)
-        part.underlineStyle = Text.LineStyle(pattern: .solid, color: .destructive)
+        part.underlineStyle = Text.LineStyle(
+          pattern: .solid, color: Color(.foreground).opacity(0.6))
       } else if piece.step {
         part.underlineStyle = Text.LineStyle(pattern: .dot, color: .warning)
       }
@@ -162,17 +153,41 @@ enum WritingMarks {
       }
 
       result += part
-
-      if let error = piece.error, index == pieces.count - 1 || pieces[index + 1].error != error {
-        var number = AttributedString("\(error + 1)")
-        number.foregroundColor = .destructiveText
-        number.font = numberFont
-        number.baselineOffset = 6
-        result += number
-      }
     }
 
     return result
+  }
+
+  static func spoken(grade: WritingResult, lines: Int?, text: String) -> String {
+    let pieces = pieces(grade: grade, text: text)
+
+    return pieces.enumerated().reduce(into: "") { spoken, next in
+      let (index, piece) = next
+
+      if startsIgnored(pieces, index) { spoken += "\n\(limitNote(lines))\n" }
+
+      spoken += slice(text, piece.start, piece.end)
+
+      if let error = piece.error,
+        index == pieces.count - 1 || pieces[index + 1].error != error
+      {
+        spoken += String(
+          localized: ", language error", table: "Essay",
+          comment:
+            "Read by screen readers right after a word of the learner's own text that has a language error."
+        )
+      }
+    }
+  }
+
+  private static func startsIgnored(_ pieces: [Piece], _ index: Int) -> Bool {
+    pieces[index].ignored && (index == 0 || !pieces[index - 1].ignored)
+  }
+
+  private static func limitNote(_ lines: Int?) -> String {
+    lines.map {
+      String(localized: "Past line \(String($0)): graders stop reading here", table: "Essay")
+    } ?? String(localized: "Past the limit: graders stop reading here", table: "Essay")
   }
 
   /// `start` and `end` fall between characters, as every piece's do.

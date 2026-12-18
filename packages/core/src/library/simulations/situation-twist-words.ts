@@ -32,7 +32,6 @@ function amounts(operation: SituationOperation): string[] {
       return [operation.amount, operation.count];
     case "reveal":
     case "goto":
-    case "end":
       return [];
     default:
       return operation satisfies never;

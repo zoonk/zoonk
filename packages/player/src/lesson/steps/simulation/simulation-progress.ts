@@ -8,18 +8,14 @@ import {
   runSituation,
 } from "@zoonk/core/library/simulations/situation-run";
 import {
+  type SimulationContent,
   type Situation,
   type SituationBeat,
   type SituationChoice,
-  type SituationContent,
-  isCaseContent,
 } from "@zoonk/core/library/steps/contract/simulation-content";
 import { type LessonPlayerAnswer, type PlayableLibraryStep } from "../../lesson-player-types";
 
-/** A lesson situation's screen; a chapter case is the `case` screen (`case-progress.ts`). */
-export type SimulationStep = Extract<PlayableLibraryStep, { kind: "simulation" }> & {
-  content: SituationContent;
-};
+export type SimulationStep = Extract<PlayableLibraryStep, { kind: "simulation" }>;
 type Ended = Extract<SituationRunResult, { status: "ended" }>;
 export type Carried = Pick<SituationRunContext, "pending" | "starts">;
 
@@ -35,10 +31,10 @@ export type RunProgress =
 export function isSimulationStep(
   step: PlayableLibraryStep | null | undefined,
 ): step is SimulationStep {
-  return step?.kind === "simulation" && !isCaseContent(step.content);
+  return step?.kind === "simulation";
 }
 
-function screenOf(step: SimulationStep): SituationContent["screen"]["kind"] {
+function screenOf(step: SimulationStep): SimulationContent["screen"]["kind"] {
   return step.content.screen.kind;
 }
 

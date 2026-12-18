@@ -6,7 +6,6 @@ import {
 } from "@zoonk/core/library/activities/programs/program-languages";
 import { PROGRAM_TIME_LIMIT_MS } from "@zoonk/core/library/activities/programs/program-limits";
 import { type OutputRange, ProgramOutput } from "@zoonk/learn/code/program-output";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
@@ -15,7 +14,12 @@ import { ACTIVITY_BOX_CLASS } from "../_components/activity-canvas";
 import { RunFailure, RunText } from "../_sandbox/run-failure";
 import { type ProgramRun } from "../_sandbox/run-program";
 import { type RunProblem } from "../_sandbox/sandbox-run-bar";
-import { displayedOutput, hasPythonSyntaxHint, outputDifference } from "./code-runner-program";
+import {
+  displayedOutput,
+  hasPythonSyntaxHint,
+  outputDifference,
+  sameOutput,
+} from "./code-runner-program";
 
 /**
  * What a run is doing (`status`) covers the last output, in its room, until the new one comes, and
@@ -149,24 +153,29 @@ function ErrorOutput({ run }: { run: ProgramRun }) {
   );
 }
 
+/**
+ * `hidesOutput` keeps the output's room with nothing in it: the working code didn't print it, and a
+ * solution revealed before any run has no output of the learner's to show.
+ */
 function OutputComparison({
   expected,
+  hidesOutput,
   isNeutral,
   isStale,
-  matches,
   run,
   showsDifference,
   status,
 }: {
   expected: string | null;
+  hidesOutput: boolean;
   isNeutral: boolean;
   isStale: boolean;
-  matches: boolean;
   run: ProgramRun | null;
   showsDifference: boolean;
   status: string | null;
 }) {
   const t = useExtracted();
+  const comparesCells = expected !== null;
 
   const difference =
     showsDifference && run?.stop === "done" && expected !== null
@@ -178,7 +187,7 @@ function OutputComparison({
       className={cn(
         ACTIVITY_BOX_CLASS,
         "grid grid-cols-1 overflow-hidden",
-        expected !== null && "@md:grid-cols-2",
+        comparesCells && "@md:grid-cols-2",
       )}
     >
       <OutputCell
@@ -186,16 +195,21 @@ function OutputComparison({
         label={t("Output")}
         status={status}
       >
-        <PrintedOutput
-          difference={difference?.output}
-          hasTarget={expected !== null && !isNeutral}
-          matches={matches}
-          run={run}
-        />
+        <div className={cn(hidesOutput && "invisible")}>
+          <PrintedOutput
+            difference={difference?.output}
+            hasTarget={expected !== null && !isNeutral}
+            matches={run?.stop === "done" && expected !== null && sameOutput(run.output, expected)}
+            run={run}
+          />
+        </div>
       </OutputCell>
 
       {expected !== null && (
-        <OutputCell className="border-t @md:border-t-0 @md:border-l" label={t("Expected")}>
+        <OutputCell
+          className={cn(comparesCells && "border-t @md:border-t-0 @md:border-l")}
+          label={t("Expected")}
+        >
           <ProgramOutput difference={difference?.expected} text={expected} />
         </OutputCell>
       )}
@@ -203,13 +217,19 @@ function OutputComparison({
   );
 }
 
-/** A run answers the note, which comes back only if the code or input changes again after it. */
+/**
+ * A run answers the note, which comes back only if the code or input changes again after it. Once
+ * the solution is revealed there's no Run or input reset to point at, so it keeps its room
+ * `hidden`.
+ */
 function RunNote({
   changed,
+  hidden,
   isForOwnInput,
   isStale,
 }: {
   changed: "code" | "input";
+  hidden: boolean;
   isForOwnInput: boolean;
   isStale: boolean;
 }) {
@@ -227,75 +247,77 @@ function RunNote({
       : null;
   })();
 
-  return note && <p className="text-muted-foreground text-xs">{note}</p>;
+  return (
+    note && <p className={cn("text-muted-foreground text-xs", hidden && "invisible")}>{note}</p>
+  );
 }
 
 /**
  * `changed` is what the learner changed since the last run. A run on their own input
- * (`isForOwnInput`) is shown as it is, never against the expected output.
+ * (`isForOwnInput`) is shown as it is, never against the expected output, and so is everything once
+ * the learner asked for the solution (`revealed`) or while it shows (`showsSolution`).
  */
 export function CodeRunnerOutput({
   changed,
-  comparesOutput,
   expectedOutput,
   isForOwnInput,
   isRunning,
   isStale,
   language,
-  matches,
-  hint,
   problem,
+  revealed,
   run,
+  showsSolution,
   status,
 }: {
   changed: "code" | "input";
-  comparesOutput: boolean;
   expectedOutput: string | null;
   isForOwnInput: boolean;
   isRunning: boolean;
   isStale: boolean;
   language: ProgramLanguage;
-  matches: boolean;
-  hint: string | null;
   problem: RunProblem | null;
+  revealed: boolean;
   run: ProgramRun | null;
+  showsSolution: boolean;
   status: string | null;
 }) {
   const expected = expectedOutput === null ? null : displayedOutput(expectedOutput);
-
-  const settled = !isStale && !isRunning;
+  const failed = run !== null && run.stop !== "done";
+  const isNeutral = isStale || isForOwnInput || revealed || showsSolution || failed;
 
   return (
     <div className="@container flex flex-col gap-3">
       <OutputComparison
         expected={expected}
-        isNeutral={isStale || isForOwnInput}
+        hidesOutput={showsSolution || (revealed && run === null)}
+        isNeutral={isNeutral}
         isStale={isStale}
-        matches={matches}
         run={run}
-        showsDifference={comparesOutput && !hint && settled}
+        showsDifference={!isNeutral && !isRunning}
         status={status}
       />
 
-      {run && !isRunning && (
-        <RunNote changed={changed} isForOwnInput={isForOwnInput} isStale={isStale} />
-      )}
+      <div className={cn("contents", showsSolution && "invisible")}>
+        {run && !isRunning && (
+          <RunNote
+            changed={changed}
+            hidden={revealed}
+            isForOwnInput={isForOwnInput}
+            isStale={isStale}
+          />
+        )}
 
-      {problem && (
-        <RunFailure role="alert" tone={problem.tone}>
-          {problem.text}
-        </RunFailure>
-      )}
+        {problem && (
+          <RunFailure role="alert" tone={problem.tone}>
+            {problem.text}
+          </RunFailure>
+        )}
 
-      {run && !isStale && !problem && <StopNotice language={language} run={run} />}
+        {run && !isStale && !problem && <StopNotice language={language} run={run} />}
 
-      {run && !isStale && <ErrorOutput run={run} />}
-
-      {hint && settled && (
-        <p className="text-muted-foreground text-sm" role="status">
-          <LessonRichText text={hint} />
-        </p>
-      )}
+        {run && !isStale && <ErrorOutput run={run} />}
+      </div>
     </div>
   );
 }

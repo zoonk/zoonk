@@ -1,6 +1,6 @@
 import {
+  type Situation,
   type SituationChoice,
-  type SituationEngine,
   type SituationMove,
   type SituationOperation,
 } from "../steps/contract/simulation-content";
@@ -13,15 +13,11 @@ const MAX_OPERATIONS_PER_RUN = 2000;
 export type Apply = {
   context: SituationRunContext;
   extra?: Readonly<Record<string, number>>;
-  situation: SituationEngine;
+  situation: Situation;
   state: RunState;
 };
 
-type Jump = { beat: string } | { outcome: string };
-
-export type BeatPlayed = { end: string } | { next: number };
-
-function quantityOf(situation: SituationEngine, id: string) {
+function quantityOf(situation: Situation, id: string) {
   const quantity = situation.quantities.find((item) => item.id === id);
 
   if (!quantity) {
@@ -93,7 +89,7 @@ function countOperation(state: RunState) {
   }
 }
 
-export function applyOperation(operation: SituationOperation, apply: Apply): Jump | null {
+export function applyOperation(operation: SituationOperation, apply: Apply): string | null {
   const { context, extra, situation, state } = apply;
   countOperation(state);
   const scope = scopeOf(situation, state, context, extra);
@@ -129,9 +125,7 @@ export function applyOperation(operation: SituationOperation, apply: Apply): Jum
       state.revealed.add(operation.fact);
       return null;
     case "goto":
-      return { beat: operation.beat };
-    case "end":
-      return { outcome: operation.outcome };
+      return operation.beat;
     default:
       return operation satisfies never;
   }
@@ -152,9 +146,7 @@ export function applyPending(apply: Apply) {
   state.pending = state.pending.filter((item) => item.remaining > 0);
 }
 
-type EngineMove = Pick<SituationMove, "id" | "inputs" | "ops">;
-
-function inputValues(move: EngineMove, choice: SituationChoice): Record<string, number> {
+function inputValues(move: SituationMove, choice: SituationChoice): Record<string, number> {
   const unknown = Object.keys(choice.inputs).find(
     (key) => !move.inputs.some((input) => input.id === key),
   );
@@ -176,7 +168,7 @@ function inputValues(move: EngineMove, choice: SituationChoice): Record<string, 
   );
 }
 
-function applyRule(move: EngineMove, apply: Apply) {
+function applyRule(move: SituationMove, apply: Apply) {
   const { rule } = apply.context;
 
   if (!rule) {
@@ -204,7 +196,7 @@ function applyRule(move: EngineMove, apply: Apply) {
   }
 }
 
-export function playBeat(beatIndex: number, choice: SituationChoice, apply: Apply): BeatPlayed {
+export function playBeat(beatIndex: number, choice: SituationChoice, apply: Apply): number {
   const beat = apply.situation.beats[beatIndex];
 
   if (!beat || choice.beat !== beat.id) {
@@ -218,18 +210,10 @@ export function playBeat(beatIndex: number, choice: SituationChoice, apply: Appl
   }
 
   const extra = inputValues(move, choice);
-  const jumps = move.ops.map((operation) => applyOperation(operation, { ...apply, extra }));
-  const jump = jumps.findLast((item) => item !== null);
+  const targets = move.ops.map((operation) => applyOperation(operation, { ...apply, extra }));
+  const target = targets.findLast((item) => item !== null);
 
   applyRule(move, apply);
 
-  if (!jump) {
-    return { next: beatIndex + 1 };
-  }
-
-  if ("outcome" in jump) {
-    return { end: jump.outcome };
-  }
-
-  return { next: apply.situation.beats.findIndex((item) => item.id === jump.beat) };
+  return target ? apply.situation.beats.findIndex((item) => item.id === target) : beatIndex + 1;
 }

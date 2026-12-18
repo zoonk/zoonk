@@ -63,6 +63,7 @@ import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.scaffold.DETAIL_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.scaffold.pageTitle
@@ -98,9 +99,9 @@ fun SubjectScreen(
             plans = app.plans,
             navigator = navigator,
             menu = { ReportProblemMenu(report) },
-            ask = {
+            ask = { key ->
                 TutorAskButton(
-                    TutorScope.Subject(goal.id.toString(), route.subjectKey, module = goal.kind != LearnerSummaryGoal.Kind.EXAM),
+                    TutorScope.Subject(goal.id.toString(), key, module = goal.kind != LearnerSummaryGoal.Kind.EXAM),
                     app,
                     navigator,
                 )
@@ -111,6 +112,12 @@ fun SubjectScreen(
     }
 }
 
+private fun PathSyllabus.subjectPage(key: String): PathSyllabusSubject? {
+    subjects.firstOrNull { it.key == key }?.let { return it }
+    val part = writtenPractice?.subjects?.firstOrNull { subject -> subject.points.tasks.any { it.key == key } } ?: return null
+    return subjects.firstOrNull { it.writtenPart == part.points.name }
+}
+
 @Composable
 internal fun SubjectContent(
     goalId: UUID,
@@ -119,7 +126,7 @@ internal fun SubjectContent(
     plans: PlanStore,
     navigator: AppNavigator,
     menu: (@Composable () -> Unit)? = null,
-    ask: (@Composable () -> Unit)? = null,
+    ask: @Composable (String) -> Unit,
     mindMaps: Boolean = false,
     writeNow: WriteNow? = null,
 ) {
@@ -133,7 +140,7 @@ internal fun SubjectContent(
         onRetry = { scope.launch { syllabus.refresh() } },
         onGoHome = { navigator.showRoot(AppTab.Today) },
     ) { value ->
-        val subject = value.subjects.firstOrNull { it.key == subjectKey }
+        val subject = value.subjectPage(subjectKey)
         if (subject == null) {
             PageScaffold(onBack = back) { NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) }, Modifier.padding(it)) }
         } else {
@@ -145,7 +152,7 @@ internal fun SubjectContent(
                 subject = subject,
                 writes = writes.state,
                 menu = menu,
-                ask = ask,
+                ask = { ask(subject.key) },
                 actions =
                     SubjectActions(
                         back = back,
@@ -493,7 +500,7 @@ internal fun LazyListScope.sectionTitle(
     detail: @Composable () -> String? = { null },
 ) {
     item(key = key, contentType = "section-title") {
-        SectionHeader(title(), Modifier.padding(horizontal = PAGE_PADDING).padding(top = SECTION_GAP, bottom = 4.dp), detail = detail())
+        SectionHeader(title(), Modifier.padding(horizontal = PAGE_PADDING).padding(top = DETAIL_GAP, bottom = 4.dp), detail = detail())
     }
 }
 

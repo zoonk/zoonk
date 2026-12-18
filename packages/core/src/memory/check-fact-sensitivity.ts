@@ -3,7 +3,7 @@ import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
 import { prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../cache/tags";
-import { oweAudienceBackgroundReview } from "../goals/_utils/release-goal-audience-waits";
+import { oweAudienceBackgroundReview } from "../goals/_utils/owe-audience-judgments";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 
 /**

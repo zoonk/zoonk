@@ -69,7 +69,7 @@ export function useCallConnection(actions: CallConnectionActions) {
       .end(id)
       .then(
         (result) => {
-          confirmed.current = result.status === "closed";
+          confirmed.current ||= result.status === "closed";
           endedAtDeadline.current = result.status === "closed" && result.endedAtDeadline;
           return confirmed.current;
         },
@@ -81,6 +81,29 @@ export function useCallConnection(actions: CallConnectionActions) {
 
     return ending.current;
   }, []);
+
+  // A tab can close with End still queued behind a Server Action. Send the keepalive once even then.
+  const endOnHide = () => {
+    const url = sessionUrl.current;
+
+    if (!url || confirmed.current) {
+      return;
+    }
+
+    sessionUrl.current = null;
+
+    const sent = fetch(url, { keepalive: true, method: "DELETE" }).then(
+      (response) => {
+        confirmed.current ||= response.ok;
+        return confirmed.current;
+      },
+      () => false,
+    );
+
+    ending.current ??= sent.finally(() => {
+      ending.current = null;
+    });
+  };
 
   const reserving = useRef<Promise<unknown>>(Promise.resolve());
 
@@ -135,19 +158,6 @@ export function useCallConnection(actions: CallConnectionActions) {
     [reserveOnce],
   );
 
-  // A closing tab can't wait for a Server Action: a keepalive request to the call's own route ends
-  // it, so the learner is charged only what it ran and the session stops at once.
-  useEffect(() => {
-    const endOnPageHide = () => {
-      if (sessionUrl.current && !confirmed.current) {
-        void fetch(sessionUrl.current, { keepalive: true, method: "DELETE" }).catch(() => null);
-      }
-    };
-
-    window.addEventListener("pagehide", endOnPageHide);
-    return () => window.removeEventListener("pagehide", endOnPageHide);
-  }, []);
-
   const getConnectionId = useCallback(() => connectionId.current, []);
 
   /** Resolves once a reservation still on its way has answered, so its connection is known. */
@@ -155,5 +165,5 @@ export function useCallConnection(actions: CallConnectionActions) {
 
   const endedByServer = useCallback(async () => (await end()) && endedAtDeadline.current, [end]);
 
-  return { end, endedByServer, getConnectionId, reconnecting, reserve, settle };
+  return { end, endOnHide, endedByServer, getConnectionId, reconnecting, reserve, settle };
 }

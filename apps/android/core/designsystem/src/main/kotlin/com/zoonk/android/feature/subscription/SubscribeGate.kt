@@ -64,10 +64,12 @@ fun SubscribeButton(
 @Composable
 fun CreateAccountButton(
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     size: ButtonSize = ButtonSize.Small,
 ) {
     OutlinedButton(
         onClick = onClick,
+        modifier = modifier,
         size = size,
         leadingIcon = { ButtonIcon(R.drawable.ic_person_add) },
     ) { Text(stringResource(R.string.limit_create_account)) }

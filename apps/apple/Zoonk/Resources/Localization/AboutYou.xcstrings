@@ -693,6 +693,65 @@
         }
       }
     },
+    "Do you work or study?" : {
+      "comment" : "About you question",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitest du oder lernst du?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Trabajas o estudias?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu travailles ou tu étudies ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavori o studi?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仕事や勉強をしていますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일하거나 공부하고 있나요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pracujesz czy się uczysz?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você trabalha ou estuda?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çalışıyor musun, okuyor musun?"
+          }
+        }
+      }
+    },
     "Don’t ask me these again" : {
       "comment" : "Declines every About you question not answered yet",
       "localizations" : {
@@ -2759,7 +2818,7 @@
       }
     },
     "We use this to pick examples you’ll care about." : {
-      "comment" : "Under What do you do now?",
+      "comment" : "Under Do you work or study?",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2813,65 +2872,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buna göre ilgini çekecek örnekler seçiyoruz."
-          }
-        }
-      }
-    },
-    "What do you do now?" : {
-      "comment" : "About you question",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was machst du zurzeit?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿A qué te dedicas ahora?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Que fais-tu dans la vie actuellement ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Di cosa ti occupi ora?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今はどんな仕事や活動をしていますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지금은 어떤 일을 하고 있나요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Czym się teraz zajmujesz?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que você faz atualmente?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Şu sıralar ne yapıyorsun?"
           }
         }
       }

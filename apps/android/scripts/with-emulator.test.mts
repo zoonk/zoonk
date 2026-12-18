@@ -3,15 +3,11 @@ import net from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { androidDeviceClaims } from "./android-device-claims.mts";
 import { tuneAvdConfigContent, tuneInstalledAvdConfigs } from "./avd-config.mts";
 import { startConsolePortListener } from "./console-port-listener.mts";
-import { claimEmulatorBootSlot, getMaxRunningEmulators } from "./emulator-locks.mts";
-import {
-  androidDeviceClaims,
-  isAtdAvd,
-  selectInteractiveEmulator,
-  selectTestAvd,
-} from "./emulator-selection.mts";
+import { claimEmulatorBootSlot } from "./emulator-locks.mts";
+import { isAtdAvd, selectInteractiveEmulator, selectTestAvd } from "./emulator-selection.mts";
 import {
   buildGradleCommand,
   filterPrebuildGradleArgs,
@@ -157,7 +153,6 @@ describe(claimEmulatorBootSlot, () => {
     try {
       const first = await claimEmulatorBootSlot({
         countRunning: () => 1,
-        getLimit: () => 2,
         lockDirectory,
         maxWaitMs: 200,
         pollIntervalMs: 20,
@@ -166,7 +161,6 @@ describe(claimEmulatorBootSlot, () => {
       await expect(
         claimEmulatorBootSlot({
           countRunning: () => 1,
-          getLimit: () => 2,
           lockDirectory,
           maxWaitMs: 80,
           pollIntervalMs: 20,
@@ -177,7 +171,6 @@ describe(claimEmulatorBootSlot, () => {
 
       const second = await claimEmulatorBootSlot({
         countRunning: () => 1,
-        getLimit: () => 2,
         lockDirectory,
         maxWaitMs: 200,
         pollIntervalMs: 20,
@@ -187,13 +180,6 @@ describe(claimEmulatorBootSlot, () => {
     } finally {
       rmSync(lockDirectory, { force: true, recursive: true });
     }
-  });
-});
-
-describe(getMaxRunningEmulators, () => {
-  it("caps at 2 when busy and 4 when quiet", () => {
-    expect(getMaxRunningEmulators({ cpus: 16, loadAverage: 20 })).toBe(2);
-    expect(getMaxRunningEmulators({ cpus: 16, loadAverage: 8 })).toBe(4);
   });
 });
 

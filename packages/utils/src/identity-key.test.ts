@@ -4,10 +4,8 @@ import {
   buildChapterIdentityKey,
   buildImageReuseKey,
   buildLessonIdentityKey,
-  buildSetupSkillIdentityKey,
   buildSkillIdentityKey,
   buildSourceIdentityKey,
-  isSetupSkillIdentityKey,
   normalizeIdentityText,
   scopeIdentityKey,
 } from "./identity-key";
@@ -51,28 +49,6 @@ describe(buildSkillIdentityKey, () => {
     ].map((name) => buildSkillIdentityKey({ name, targetLanguage: null }));
 
     expect(new Set(keys).size).toBe(3);
-  });
-});
-
-describe(isSetupSkillIdentityKey, () => {
-  it("tells setup skills apart, shared or private", () => {
-    const setupKey = buildSetupSkillIdentityKey({ system: "windows", tool: "Python" });
-
-    expect(isSetupSkillIdentityKey(setupKey)).toBe(true);
-
-    expect(isSetupSkillIdentityKey(scopeIdentityKey({ key: setupKey, ownerId: "user-1" }))).toBe(
-      true,
-    );
-
-    expect(
-      isSetupSkillIdentityKey(
-        buildSkillIdentityKey({ name: "Set up Python", targetLanguage: null }),
-      ),
-    ).toBe(false);
-
-    expect(
-      isSetupSkillIdentityKey(buildSkillIdentityKey({ name: "setup", targetLanguage: "en" })),
-    ).toBe(false);
   });
 });
 

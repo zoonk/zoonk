@@ -6,6 +6,8 @@ import { getUserProgressCacheTag } from "../cache/tags";
 import { findGoalFor } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { celebrateProgress } from "../milestones/celebrate-progress";
+import { settleActivityOnboardingMissions } from "../onboarding-missions/activity-onboarding-missions";
+import { trackActivityMissions } from "../onboarding-missions/settle-onboarding-missions";
 import { assembleStory, withLiveAwards } from "../sessions/_utils/completion-story";
 import { type MissionMomentView } from "../sessions/completion-contract";
 import { type CompletionStory } from "../sessions/completion-story-contract";
@@ -15,9 +17,9 @@ import { settleLearnerMissions } from "../sessions/missions/settle-learner-missi
 import { type ProgressCelebration } from "../sessions/progress-celebration";
 import { type GoalNext } from "../stops/goal-next-contract";
 import { getSession } from "../users/get-session";
-import { findPracticeMock, mockMistakeWhere } from "./_utils/mock-practice";
+import { findPracticeMock } from "./_utils/mock-practice";
+import { answersMatchScope } from "./_utils/practice-answers-match";
 import { findPracticeBlock, markUncheckedBlockMistakes } from "./_utils/practice-block";
-import { readPracticeMistakeId } from "./_utils/practice-claim";
 import { hasPracticeRemaining } from "./_utils/practice-entries";
 import { closePracticeRound, completionRound } from "./_utils/practice-round";
 import {
@@ -29,7 +31,6 @@ import {
 import { loadPracticeUpNext } from "./_utils/practice-up-next";
 import { resolveHeldAnswers } from "./_utils/resolve-held-answers";
 import { getPracticeStoryOpening, settleLockedPracticeRun } from "./_utils/settle-practice-run";
-import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakePracticeFinishInput } from "./contract";
 import { getPracticeTimeZone } from "./mistake-availability";
 
@@ -41,6 +42,7 @@ type MistakePracticeSummary = ProgressCelebration & {
   hasMorePractice: boolean;
   /** The missions the run completed, for the end of its screen; null when it completed none. */
   missionMoment: MissionMomentView | null;
+  onboardingMissions: Awaited<ReturnType<typeof settleActivityOnboardingMissions>>;
   seconds: number;
   story: CompletionStory;
   total: number;
@@ -81,38 +83,6 @@ function settlePracticeRun({
     const result = await settleLockedPracticeRun(tx, { ...input, answers });
     return result.counted ? result : unchanged(result);
   });
-}
-
-async function answersMatchScope({
-  answers,
-  block,
-  mockId,
-  userId,
-}: {
-  answers: NonNullable<Awaited<ReturnType<typeof loadPracticeAnswers>>>;
-  block: Awaited<ReturnType<typeof findPracticeBlock>>;
-  mockId?: string;
-  userId: string;
-}) {
-  const answerMistakes = new Set(answers.map(({ answer }) => readPracticeMistakeId(answer) ?? ""));
-
-  if (block && [...answerMistakes].some((id) => !block.mistakeIds.includes(id))) {
-    return false;
-  }
-
-  if (mockId) {
-    const matches = await prisma.mistake.count({
-      where: {
-        ...visibleMistakeWhere,
-        ...(await mockMistakeWhere({ mockId, userId })),
-        id: { in: [...answerMistakes] },
-      },
-    });
-
-    return matches === answerMistakes.size;
-  }
-
-  return true;
 }
 
 /** A run whose every answer counted as nothing, disputed or dropped, still finishes empty. */
@@ -292,7 +262,7 @@ export async function settleMistakePractice(
   const celebration = await celebrateProgress({
     brainPowerRewards: storyProgress.map(({ brainPower }) => brainPower),
     progress,
-    settleDay: source ? () => settleLearnerMissions({ source, timeZone, userId }) : undefined,
+    settleDay: () => settleLearnerMissions({ source: source ?? undefined, timeZone, userId }),
     userId,
   });
 
@@ -329,14 +299,17 @@ export async function settleMistakePractice(
     return { status: "invalid" };
   }
 
+  const onboardingMissions = await settleActivityOnboardingMissions({ goalId: goal?.id, userId });
+  const missions = { missionMoment, onboardingMissions };
+
   return {
-    result: { ...result, ...celebration, ...upNext, hasMorePractice, missionMoment, story },
+    result: { ...result, ...celebration, ...upNext, ...missions, hasMorePractice, story },
     status: "ready",
   };
 }
 
 /** Send every answer so far after each answer and once more with ended=true on stop; retries count only fresh answers. */
-export async function finishMistakePractice(
+async function runFinishMistakePractice(
   input: MistakePracticeFinishInput,
 ): Promise<FinishMistakePracticeResult> {
   const session = await getSession();
@@ -358,4 +331,9 @@ function validScope(
   return (
     !input.blockId || Boolean(block && (!input.goalId || block.session.goalId === input.goalId))
   );
+}
+
+/** Names every mission the activity finished, whichever of its writes settled it. */
+export function finishMistakePractice(input: Parameters<typeof runFinishMistakePractice>[0]) {
+  return trackActivityMissions(() => runFinishMistakePractice(input));
 }

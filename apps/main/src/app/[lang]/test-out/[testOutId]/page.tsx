@@ -1,4 +1,3 @@
-import { MainFinishedChapterMaps } from "@/components/learn/main-finished-chapter-map";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { StoryHostView } from "@/components/session/story-host-view";
@@ -163,10 +162,7 @@ function TestOutSkeleton() {
       progress
       title={<Skeleton className="h-4 w-40" />}
     >
-      <div className="flex items-center gap-3">
-        <Skeleton className="h-5.5 w-48 rounded-sm lg:hidden" />
-        <Skeleton className="ml-auto h-3 w-10" />
-      </div>
+      <Skeleton className="h-5.5 w-48 rounded-sm" />
       <QuestionSkeleton />
     </TaskSkeleton>
   );
@@ -176,9 +172,7 @@ export default function TestOutPage(props: Props) {
   return (
     <Suspense fallback={<TestOutSkeleton />}>
       <MainLearnProvider>
-        <MainFinishedChapterMaps>
-          <TestOutBody {...props} />
-        </MainFinishedChapterMaps>
+        <TestOutBody {...props} />
       </MainLearnProvider>
     </Suspense>
   );

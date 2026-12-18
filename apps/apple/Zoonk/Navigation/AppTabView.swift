@@ -11,6 +11,7 @@ struct AppTabView: View {
   var body: some View {
     frame
       .landsActsOnInput()
+      .playsMissionMoments()
       .environment(\.isCoveredByTask, !router.tasks.isEmpty)
       .environment(\.topTabsWidth, topTabsWidth)
       .fullScreenCover(item: router.task(at: 0)) { route in

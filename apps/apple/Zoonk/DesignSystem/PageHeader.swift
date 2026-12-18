@@ -101,8 +101,8 @@ struct PageHeader<Mark: View, Beside: View, Trailing: View>: View {
       }
     }
     .fixedSize(horizontal: false, vertical: true)
-    .padding(.bottom, 8)
     .listRowSeparator(.hidden)
+    .listBlock()
   }
 
   /// The largest text size, up to the learner's, at which the title's longest word fits its line.
@@ -232,6 +232,14 @@ extension View {
       WholeWords(
         words: words, style: style, alignment: alignment, balanced: balanced,
         trailingWidth: trailingWidth))
+  }
+}
+
+extension View {
+  /// `wholeWords` for running text, which can be in a script written without spaces.
+  func wholeWords(of text: AttributedString, in style: TypeStyle) -> some View {
+    wholeWords(
+      LineBreaks.pieces(of: String(text.characters)).joined(separator: " "), in: style)
   }
 }
 

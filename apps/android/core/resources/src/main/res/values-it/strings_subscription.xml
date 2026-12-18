@@ -60,7 +60,7 @@
   "subscription_per_year": "b33194146081ed5d46d8c211d927fce8216c5bc98b8dc051b3401bbb5a0b7b35",
   "subscription_period_ends_on": "ccd174825fa40da0f55868b14059636ac10f3f7b6dd72dfc876117a1c99e3750",
   "subscription_plus": "b1d4d18bb5a29c0078a429b7652432ce3313715a6b7b479b3c6ff1be51b96029",
-  "subscription_purchase_confirm_failed": "7d1e413c2ff8ceb64cbe944c0a60bbd6105bc3ab4e0a376e1043739d9d20c514",
+  "subscription_purchase_confirm_failed": "364f2b6c5aa0e88fc4e7fab9001a342ecac9cd4e2de28862bf09c9cb88ea1c63",
   "subscription_purchase_confirming": "ba479bd759df7a781fa613847af4744c1ac59232d1366666499948fca02fbe6f",
   "subscription_purchase_other_account": "9ec5950bdb0a538dad6357eaf139dba47ac29051c77e35a032835071b9e855bf",
   "subscription_purchase_pending": "a57e052e42d37343d2b3f66a16beb359f5a22cce35eb8ba71f895411e33e90c0",
@@ -128,7 +128,8 @@
     <string name="subscription_purchase_confirming">Stiamo attivando Plus…</string>
     <string name="subscription_purchase_other_account">Questo abbonamento Google Play appartiene a un altro account Zoonk. Accedi a quell’account per usarlo.</string>
     <string name="subscription_purchase_play_failed">Google Play non ha potuto completare l’acquisto. Riprova.</string>
-    <string name="subscription_purchase_confirm_failed">L’acquisto è andato a buon fine, ma non abbiamo ancora potuto confermarlo. Riproveremo quando tornerai.</string>
+    <!-- Zoonk couldn't record a purchase Google Play completed, whether the connection or Zoonk failed; the app retries when it's opened again. -->
+    <string name="subscription_purchase_confirm_failed">L’acquisto è andato a buon fine, ma Plus non è ancora attivo. Riproveremo quando tornerai.</string>
     <!-- Shown instead of a second purchase when the learner tries to subscribe but already has Plus. -->
     <string name="subscription_already_plus">Hai già Plus.</string>
     <string name="subscription_already_plus_apple">Hai già Plus tramite l’App Store.</string>

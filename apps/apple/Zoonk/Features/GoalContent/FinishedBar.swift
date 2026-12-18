@@ -10,7 +10,9 @@ struct LessonListHeader: View {
       VStack(alignment: .leading, spacing: 4) {
         PageHeader(title)
         if !lessons.isEmpty {
+          // Main's meter keeps 12pt of its own over it.
           LessonsMeter(lessons: lessons, place: place)
+            .padding(.top, 12)
         } else if let place {
           Text(verbatim: place)
             .typeStyle(.data)
@@ -18,9 +20,8 @@ struct LessonListHeader: View {
         }
       }
       .listRowSeparator(.hidden)
-      .rowInsets(.bottom, 0)
+      .listBlock()
     }
-    .sectionSpacing(0)
   }
 }
 

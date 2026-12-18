@@ -1,4 +1,5 @@
 import { type RegisteredTask } from "@/lib/types";
+import { activityHintTask } from "./activity-hint/task";
 import { alphabetLessonFixTask } from "./alphabet-lesson-fix/task";
 import { alphabetLessonTask } from "./alphabet-lesson/task";
 import { answerFromMaterialTask } from "./answer-from-material/task";
@@ -113,7 +114,6 @@ import { readProductPagesTask } from "./read-product-pages/task";
 import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
 import { researchPlanTask } from "./research-plan/task";
-import { setupLessonOutlineTask } from "./setup-lesson-outline/task";
 import { skillGraphTask } from "./skill-graph/task";
 import { skillLevelsTask } from "./skill-levels/task";
 import { solveItemsTask } from "./solve-items/task";
@@ -122,7 +122,6 @@ import { sourceResearchPlanTask } from "./source-research-plan/task";
 import { speakingMockScenarioTask } from "./speaking-mock-scenario/task";
 import { speakingScoreTask } from "./speaking-score/task";
 import { statuteDrillsTask } from "./statute-drills/task";
-import { stepVariantTask } from "./step-variant/task";
 import { suggestProfileToolsTask } from "./suggest-profile-tools/task";
 import { teachingChaptersTask } from "./teaching-chapters/task";
 import { topicSkillNamesTask } from "./topic-skill-names/task";
@@ -131,8 +130,6 @@ import { transcribeSpeechTask } from "./transcribe-speech/task";
 import { translateExamWordsTask } from "./translate-exam-words/task";
 import { understandGoalTask } from "./understand-goal/task";
 import { uploadVisibilityTask } from "./upload-visibility/task";
-import { warmUpCardsTask } from "./warm-up-cards/task";
-import { warmUpCheckTask } from "./warm-up-check/task";
 import { wordIpaTask } from "./word-ipa/task";
 import { workFieldTask } from "./work-field/task";
 import { writeItemSetTask } from "./write-item-set/task";
@@ -156,8 +153,6 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       topicSkillNamesTask,
       planEditIntentTask,
       workFieldTask,
-      warmUpCardsTask,
-      warmUpCheckTask,
     ],
   },
   {
@@ -213,9 +208,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       lessonFixTask,
       lessonActivityPlanTask,
       lessonActivitiesTask,
-      stepVariantTask,
       exampleLinesTask,
-      setupLessonOutlineTask,
       challengeCaseTask,
       challengeFixTask,
       challengeReviewTask,
@@ -256,6 +249,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       gradeTypedAnswerTask,
       gradeEssayTask,
       explainWrongAnswerTask,
+      activityHintTask,
       mistakeCauseTask,
     ],
   },

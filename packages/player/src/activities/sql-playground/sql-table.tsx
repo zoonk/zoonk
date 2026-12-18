@@ -11,7 +11,7 @@ import { useExtracted } from "next-intl";
 import { ACTIVITY_BOX_CLASS } from "../_components/activity-canvas";
 import { keyedByPosition } from "../_utils/position-keys";
 
-type RowState = "extra" | "missing" | "plain" | "right";
+type RowState = "extra" | "missing" | "plain";
 
 /** SQL's own word, never translated. */
 const NULL_TEXT = "NULL";
@@ -89,7 +89,7 @@ function SqlRow({
       {cells.map(({ item, key }, position) => (
         <td
           className={cn(
-            "px-3.5 py-2 whitespace-nowrap",
+            "px-3.5 py-1.5 whitespace-nowrap",
             formats[position] && "text-right tabular-nums",
           )}
           key={key}

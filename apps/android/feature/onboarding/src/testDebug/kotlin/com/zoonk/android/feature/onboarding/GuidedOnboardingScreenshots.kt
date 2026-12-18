@@ -1,0 +1,265 @@
+package com.zoonk.android.feature.onboarding
+
+import android.graphics.Bitmap
+import androidx.activity.ComponentActivity
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
+import com.zoonk.android.data.AppCache
+import com.zoonk.android.data.Audience
+import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.SignInResult
+import com.zoonk.android.feature.catalog.FakeReadyLessonApi
+import com.zoonk.android.feature.catalog.ReadyLessonStore
+import com.zoonk.android.feature.onboarding.setup.GoalSetupScreen
+import com.zoonk.android.feature.onboarding.start.StartGoalScreen
+import com.zoonk.android.feature.plan.FakePlanApi
+import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.wait.TryLessons
+import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
+import com.zoonk.android.ui.testing.writeRender
+import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.ApiJson
+import com.zoonk.api.models.LearningProfile
+import com.zoonk.api.models.PathOnboarding
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/**
+ * Review screenshots of the guided first goal, from its start page to its wait, written only on demand:
+ * `./gradlew :feature:onboarding:testDebugUnitTest --tests '*GuidedOnboardingScreenshots*' --rerun -Pzoonk.shots=<folder>`.
+ * Each is named after the approved mockup it builds.
+ */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = PHONE)
+class GuidedOnboardingScreenshots {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val folder = System.getProperty("zoonk.shots").orEmpty()
+
+    @Before
+    fun onlyOnDemand() = assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
+
+    @Test
+    fun start() = shot("01-start") { Start(FakeOnboardingApi(), AppRoute.StartGoal(), visitor = true) }
+
+    @Test
+    @Config(qualifiers = LAPTOP)
+    fun laptopStart() = shot("22-laptop-start") { Start(FakeOnboardingApi(), AppRoute.StartGoal(), visitor = true) }
+
+    @Test
+    fun unclear() =
+        shot("02-goal-unclear") {
+            Start(drafted(understoodDraft(prompt = "get better at work", understanding = UNCLEAR, guide = "null")))
+        }
+
+    @Test
+    fun buddy() = shot("03-buddy") { Start(drafted(courseDraft()), buddyPicked = false) }
+
+    @Test
+    fun examRequired() =
+        shot("04-exam-required") {
+            Setup(
+                setupOf(
+                    setupView(
+                        listOf("contentCountry", "level", "plan"),
+                        kind = "exam",
+                        guide = draftGuide(steps = listOf("current", "todo", "todo", "todo")),
+                        required = listOf("contentCountry"),
+                    ),
+                ),
+            )
+        }
+
+    @Test
+    fun overviewCourse() = shot("05-overview-course") { Start(drafted(courseDraft())) }
+
+    @Test
+    @Config(qualifiers = LAPTOP)
+    fun laptopOverview() = shot("23-laptop-overview") { Start(drafted(courseDraft())) }
+
+    @Test
+    fun overviewLanguage() =
+        shot("06-overview-language") {
+            Start(
+                drafted(
+                    understoodDraft(
+                        understanding = LANGUAGE,
+                        guide = draftGuide(preparationMinutes = null, testMinutes = 4, lessonTitle = "Hello and thank you"),
+                    ),
+                ),
+            )
+        }
+
+    @Test
+    fun question() = shot("08-question") { Setup(setupOf(setupView(listOf("level", "purpose", "plan"), guide = draftGuide()))) }
+
+    @Test
+    fun levelTestOffer() =
+        shot("09-language-level-test") {
+            Setup(
+                setupOf(
+                    setupView(
+                        listOf("placement", "plan"),
+                        kind = "language",
+                        targetLanguage = "he",
+                        placement = """{"mode":"offer","test":{"kind":"language"}}""",
+                        guide = draftGuide(testMinutes = 4),
+                    ),
+                ).apply { levelTest = levelTestOf() },
+            )
+        }
+
+    @Test
+    fun aboutYou() = shot("10-about-you") { Setup(setupOf(setupView(listOf("work", "plan"), guide = draftGuide(aboutYouQuestions = 10)))) }
+
+    @Test
+    fun waitLessonOne() = shot("11-wait-lesson-1") { Setup(waitSetup(WRITING)) }
+
+    @Test
+    fun readyLessons() {
+        compose.setContent { ZoonkTheme { Surface { Setup(waitSetup(WRITING)) } } }
+        compose.waitForIdle()
+        compose.onNode(hasText(appString(R.string.wait_play_lesson_now)) and hasClickAction()).tapForRender()
+        compose.waitForIdle()
+        write("12-ready-lessons", compose.onNode(isDialog()).captureRender().asAndroidBitmap())
+    }
+
+    @Test
+    fun lessonOneReady() = shot("13-lesson-1-ready") { Setup(waitSetup(READY)) }
+
+    @Test
+    fun secondGoal() =
+        shot("21-second-goal") {
+            Start(
+                drafted(
+                    understoodDraft(
+                        understanding = LANGUAGE,
+                        guide =
+                            draftGuide(
+                                preparationMinutes = null,
+                                testMinutes = 4,
+                                firstGoal = false,
+                                lessonTitle = "Hello and thank you",
+                            ),
+                    ),
+                ),
+            )
+        }
+
+    private fun shot(
+        name: String,
+        screen: @Composable () -> Unit,
+    ) {
+        compose.setContent { ZoonkTheme { Surface { screen() } } }
+        compose.waitForIdle()
+        write(name, compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
+    private fun write(
+        name: String,
+        bitmap: Bitmap,
+    ) {
+        val file = File(folder, "$name.png").apply { parentFile?.mkdirs() }
+        writeRender(file, bitmap)
+        println("Screenshot ${file.path}")
+    }
+
+    @Composable
+    private fun Setup(
+        api: FakeOnboardingApi,
+        plans: FakePlanApi = FakePlanApi().apply { shownPlan = planOf(ready = false) },
+    ) {
+        val session = remember { FakeSession(AuthenticatedSession("ana", "token-a", "local-a")) }
+        val cache = remember { AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)) }
+        GoalSetupScreen(
+            AppRoute.GoalSetup(GOAL_ID, personalize = true),
+            remember { OnboardingStore(api, cache, session) { SignInResult.SignedIn } },
+            remember { PlanStore(plans, cache) },
+            rememberAppNavigator(),
+            tries = remember { TryLessons(ReadyLessonStore(FakeReadyLessonApi(), cache, session), play = {}, goalId = GOAL_ID) },
+        )
+    }
+
+    @Composable
+    private fun Start(
+        api: FakeOnboardingApi,
+        route: AppRoute.StartGoal = AppRoute.StartGoal(draftId = DRAFT_ID),
+        visitor: Boolean = false,
+        buddyPicked: Boolean = true,
+    ) {
+        val session = remember { FakeSession(AuthenticatedSession("ana", "token-a", "local-a")) }
+        val cache = remember { AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)) }
+        StartGoalScreen(
+            route,
+            remember { OnboardingStore(api, cache, session) { SignInResult.SignedIn } },
+            remember { cache.noAllowance() },
+            sessionKey = if (visitor) null else "local-a",
+            canAttach = !visitor,
+            rememberAppNavigator(),
+            tries = remember { TryLessons(ReadyLessonStore(FakeReadyLessonApi(), cache, session), play = {}) },
+            profile = remember { cache.resource<LearningProfile>(Audience.SignedIn) { profileOf(buddyPicked) } },
+        )
+    }
+
+    private companion object {
+        const val LESSON_ONE = """"id":"3d4e5f6a-7b8c-4d9e-8f0a-2b3c4d5e6f7a","title":"The Byzantine Empire","minutes":4"""
+        const val WRITING = """{$LESSON_ONE,"status":"writing"}"""
+        const val READY = """{$LESSON_ONE,"status":"ready"}"""
+        const val UNCLEAR = """{"status":"unclear","unclearReason":"vague"}"""
+
+        /** A whole subject read from the learner's words, as a course goal. */
+        val COURSE = goalsUnderstanding(title = "Byzantine history").replace("\"kind\":\"exam\"", "\"kind\":\"learn\"")
+        val LANGUAGE = goalsUnderstanding(title = "Hebrew").replace("\"kind\":\"exam\"", "\"kind\":\"language\"")
+
+        fun courseDraft() = understoodDraft(understanding = COURSE, guide = draftGuide(preparationMinutes = 2))
+
+        fun drafted(draft: com.zoonk.api.models.PathOnboardingDraft) = FakeOnboardingApi().apply { this.draft = draft }
+
+        fun setupOf(view: PathOnboarding) = FakeOnboardingApi().apply { setup = { view } }
+
+        fun waitSetup(firstLesson: String) =
+            setupOf(
+                setupView(
+                    listOf("plan"),
+                    planReady = false,
+                    firstLesson = firstLesson,
+                    guide = draftGuide(steps = listOf("done", "later", "current", "todo"), questionsLater = true),
+                ).copy(goal = setupView(listOf("plan")).goal.copy(displayName = "Byzantine history")),
+            ).apply { generationId = { "run-1" } }
+
+        fun profileOf(picked: Boolean): LearningProfile =
+            ApiJson.decodeFromString(
+                """{"activeGoalId":null,"availableGlasses":["round"],""" +
+                    """"buddy":{"glasses":"round","kind":"zu","name":null,"picked":$picked},""" +
+                    """"homeCountry":null,"homeCountryName":null,"shareUsageData":null,"soundsEnabled":true,"suggested":[]}""",
+            )
+    }
+}
+
+private const val PHONE = "w411dp-h891dp-xxhdpi"
+private const val LAPTOP = "w1280dp-h800dp-land-xhdpi"

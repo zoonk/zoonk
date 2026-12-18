@@ -6,15 +6,15 @@ What a learner meets in every task, on web, iOS and Android: a check's verdict, 
 
 The bottom bar answers a check: it grows upward, in the layout, in the verdict's tint, and its buttons stay where they were. The band is `VerdictBar`, passed as the bar's `band` (or `BottomBarBand` where a screen checks away from its bar). It takes at most half a phone and scrolls past that.
 
-- **The strongest line is what the learner reads to learn.** On a miss the right answer is the bar's heaviest line (`VerdictBarAnswer`), plain text with no ✓ or ✕ before it; a sentence the learner typed, built or said shows where it went wrong as a diff (`VerdictBarStruck`, `VerdictBarFix`). Then one reason, a whole sentence at reading size (`VerdictBarReason`).
+- **The strongest line is what the learner reads to learn.** On a miss the right answer is the bar's heaviest line (`VerdictBarAnswer`), plain text with no ✓ or ✕ before it; a sentence the learner typed, built or said shows where it went wrong as a diff (`AnswerDiffStruck`, `AnswerDiffFix`). Then one reason, a whole sentence at reading size (`VerdictBarReason`).
 - **The verdict's word is a small label** (`VerdictBarVerdict`): the tone's mark at 20px and the word at `text-sm`, with a count, a streak or the notebook's mark ending its line. Never a title, never a disc. The bar's tint and rise, the marks on the learner's own answer, the sound and the haptic say the check is done.
 - **One row, Explain** (`VerdictExplainRow`), holds everything longer: worked steps, "From the lesson", hints, the citation. It opens as a full-height sheet on a phone and in the aside's place from `lg`, where the aside is empty until asked. Its foot is the task's own bar. On a short screen the reason leaves the bar only when Explain is there to hold it.
 - **Nothing above the bar moves, arrives or leaves** when a verdict comes or goes: a chip, a notice, a hint and "Turn back on" keep their room. Nothing is appended under a question and nothing scrolls to a result. A mark drawing on an answer and a missed pick's dip happen in place and change no box.
-- **Every option stays** after a check, in every list, with its mark on the thing it judges (the pick, the right one).
+- **Every option stays** after a check, in every list, with its mark on the thing it judges (the pick, the right one). Only a challenge case's Check swaps the question for its result.
 - **A board draws the right state in place:** marks, positions and color on what is already there, with the learner's miss still visible where that teaches. Words a check used to add in the board go to the bar's reason or to Explain. The board holds its box: what must appear takes room the board held before the check.
 - Focus stays on the main action as it turns from Check to Continue, and a screen reader hears one announcement per accepted answer: the word, then the answer and the reason.
 
-A new step or board gets an entry in the player's preview catalog (`packages/player/src/preview`) with a right and a missed answer; the keeps-place sweep then checks it at 390 and 1280. A board that must move something names it in the sweep's `MOVES_ON_PURPOSE` with its reason.
+A new step or board gets an entry in the player's preview catalog (`packages/player/src/preview`) with a right and a missed answer; the keeps-place sweep then checks it. A board that must move something names it in the sweep's `MOVES_ON_PURPOSE` with its reason.
 
 ## A task's end is a story
 
@@ -28,9 +28,9 @@ Every task ends with one full screen per reward. `Story` draws each in turn, nev
 - **Once.** A screen plays its beat, sound and haptic when Continue first opens it. Back, a reload, a revisit and another device show it still and silent, opening on the last screen. Sound waits for the learner's Sounds setting and motion for Reduce Motion ([sound](../../zoonk-motion/references/sound.md)).
 - While the result saves, the last button is busy and the story waits; a failed save says so in the bar's note with "Try again".
 
-**The week** (`WeekScreen`) plays after the day's first finished activity in any goal. After the learner's first finished lesson it carries the reminder's ask, once per learner: "Same time tomorrow?" with a bell on tomorrow's ring, one channel (push on the phones, email on the web), "Not now" and "Remind me". The phone's permission dialog shows only after "Remind me".
+**The week** (`WeekScreen`) plays after the day's first finished activity in any goal. After their own plan's first lesson (never a tried one) it asks about the reminder once: "Same time tomorrow?" with a bell on tomorrow's ring, one channel (push on the phones, email on the web), "Not now" and "Remind me". The phone's permission dialog shows only after "Remind me".
 
-**A finished block** shows its chapter title, checks running on to the next stop, lessons done and Brain Power. A skipped stop stays an open ring. When the stage ends, show its number, lessons done and Brain Power with the next stage's number, first chapter and length if one follows. The buddy celebrates unless the showdown already shows the win.
+**A finished block** shows its chapter title, checks running on to the next stop, lessons done and Brain Power. A skipped stop stays an open ring. When the stage ends, show its number, lessons done and Brain Power with the next stage's number, first chapter and length if one follows. The buddy celebrates unless the showdown already shows the win. A chapter's end offers no mind map: one takes minutes, so it waits on Mind maps.
 
 **Up next** (`NextStopScreen`) shows one stop's tile, title and a line of facts. Keep Start in place and disabled while the stop is being written. Name what's being written. If writing fails, put Skip beside Try again. Show a [limit](limits.md#a-cap) in the stop's place.
 
@@ -61,4 +61,4 @@ His fights come where [challenges](plan-and-progress.md#the-path-stages-and-chal
 | The buddy through `ask`                         | lint `zoonk/buddy-in-ask`                                                |
 | The beats' order, on every platform             | core's `completion-stories.json` fixtures, decoded by each app's tests   |
 
-A verdict drawn outside the band, a result off the stage and a drawing that contradicts its fact can't be read from one file: `pnpm verify:diff` asks about each where a change touches them, and the playground's pieces are the reference.
+A verdict drawn outside the band, a result off the stage and a drawing that contradicts its fact can't be read from one file: `pnpm verify:diff` asks about each where a change touches them.

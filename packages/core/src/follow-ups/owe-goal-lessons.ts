@@ -62,3 +62,32 @@ export async function owePlanStartLessons({
 
   await oweGoalLessons({ also: await getFirstLessonWrite({ db, goalId }), db, goalId, userId });
 }
+
+/**
+ * A block's end asks for the lessons after it. Lesson 1 ends no block when it's played before the
+ * plan exists or on its own, so its goal's next lessons are asked for here, or the first block would
+ * wait for Today to ask. Without `lessonId`, every active goal of these plans.
+ */
+export async function oweOpeningLessons(
+  db: TransactionClient,
+  { lessonId, planIds }: { lessonId?: string; planIds: readonly string[] },
+): Promise<void> {
+  if (planIds.length === 0) {
+    return;
+  }
+
+  const goals = await db.goal.findMany({
+    select: { id: true, userId: true },
+    where: {
+      kind: { not: "explain" },
+      ...(lessonId && { openingLessonId: lessonId }),
+      plan: { id: { in: [...planIds] } },
+      status: "active",
+    },
+  });
+
+  for (const goal of goals) {
+    // oxlint-disable-next-line no-await-in-loop -- Each goal's ask is written in turn on the transaction's one connection.
+    await oweGoalLessons({ db, goalId: goal.id, userId: goal.userId });
+  }
+}

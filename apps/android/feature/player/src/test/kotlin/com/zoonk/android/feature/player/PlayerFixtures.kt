@@ -4,7 +4,7 @@ import com.zoonk.android.feature.player.engine.LESSON_MAP_STEP_ID
 import com.zoonk.android.feature.player.language.dictation
 import com.zoonk.android.feature.player.model.ActivityFrame
 import com.zoonk.android.feature.player.model.ActivityStepContent
-import com.zoonk.android.feature.player.model.ChapterCase
+import com.zoonk.android.feature.player.model.ChallengeStepContent
 import com.zoonk.android.feature.player.model.CheckOption
 import com.zoonk.android.feature.player.model.CheckStepContent
 import com.zoonk.android.feature.player.model.ExplanationStepContent
@@ -20,6 +20,8 @@ import com.zoonk.android.feature.player.model.StepVisual
 import com.zoonk.android.feature.player.model.SummaryStepContent
 import com.zoonk.android.feature.player.model.TypedAnswerStepContent
 import com.zoonk.android.feature.player.model.WorkedExampleStepContent
+import com.zoonk.android.feature.tutor.TutorIdentity
+import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.LessonMap
@@ -29,6 +31,9 @@ import com.zoonk.api.models.PlayableLibraryStepSummaryContentIdeasInner
 import com.zoonk.api.models.PlayableLibraryStepWorkedExampleContentStepsInner
 import com.zoonk.api.models.PlayableLibraryStepActivityContentLabeledDiagramFieldsPicture as OptionPicture
 import com.zoonk.api.models.PlayableLibraryStepExplanationContentExampleLineSlot as ExampleLineSlot
+
+/** The learner's buddy, as every lesson has one: its ask holds the bar's end. */
+val testTutor = LessonTutor(TutorIdentity("Sam", BuddyLook())) { _, _, _, _, _ -> }
 
 fun explanationStep(
     id: String,
@@ -227,24 +232,24 @@ fun activityStep(
     return LessonStep(id, null, StepContent.Activity(content, frame))
 }
 
-private const val CASE =
+private const val CHALLENGE =
     """
-    {"variant":"work","setting":"Customer support","title":"A refund gone wrong","mission":"Calm the customer {{c1}} called about.",
+    {"setting":"Customer support","title":"A refund gone wrong","mission":"Calm the customer {{c1}} called about.",
      "team":[{"id":"c1","ai":false,"expertise":"support","role":"Support lead"},{"id":"ai","ai":true,"expertise":"policy","role":"Policy assistant"}],
-     "meters":[{"id":"trust","goodWhen":"high","label":"Customer trust","start":80}],"panels":[],
-     "skills":[{"id":"listen","name":"Listening","practice":"Repeat back what you heard."},{"id":"policy","name":"Policy","practice":"Read the policy."}],
-      "beats":[{"id":"n1","prompt":"What do you say first?","messages":[{"from":"c1","text":"The customer is upset."}],
-       "moves":[
-         {"id":"ask","label":"Ask what happened","quality":"strong","ops":[{"op":"add","quantity":"trust","amount":"min(30, 100 - trust)"},{"op":"end","outcome":"end"}],
-          "notes":[{"kind":"good","skill":"listen","text":"You listened first."}],"replies":[{"from":"c1","text":"That calmed them."}]},
-         {"id":"quote","label":"Quote the policy","quality":"weak","ops":[{"op":"add","quantity":"trust","amount":"-10"},{"op":"end","outcome":"end"}],
-          "notes":[{"kind":"improve","skill":"listen","text":"Listen before quoting rules.","example":"Tell me what happened."}],"replies":[]}]}],
-     "outcomes":[{"id":"end","text":"The customer left calmer."}]}
+     "panels":[],
+     "startNodeId":"n1",
+     "nodes":[{"id":"n1","prompt":"What do you say first?","messages":[{"from":"c1","text":"The customer is upset."}],
+       "choices":[
+         {"id":"ask","text":"Ask what happened","next":"end","quality":"strong",
+          "note":{"text":"You listened first."},"replies":[{"from":"c1","text":"That calmed them."}]},
+         {"id":"quote","text":"Quote the policy","next":"end","quality":"weak",
+          "note":{"text":"Listen before quoting rules.","example":"Tell me what happened."},"replies":[]}]}],
+     "endings":[{"id":"end","outcome":"The customer left calmer."}]}
     """
 
-fun caseContent(): ChapterCase = ApiJson.decodeFromString(ChapterCase.serializer(), CASE)
+fun challengeContent(): ChallengeStepContent = ApiJson.decodeFromString(ChallengeStepContent.serializer(), CHALLENGE)
 
-fun caseStep(id: String) = LessonStep(id, null, StepContent.Case(caseContent()))
+fun challengeStep(id: String) = LessonStep(id, null, StepContent.Challenge(challengeContent()))
 
 private const val DETECTOR_SCAN =
     """
@@ -263,45 +268,46 @@ private const val FINE_SCAN =
      "references":[{"label":"Needed tonight","y":960}],"source":null}
     """
 
-private val CHART_CASE =
+private val CHART_CHALLENGE =
     """
-    {"variant":"work","setting":"Beamline 4, 6 pm","title":"Where should the detector sit tonight?",
+    {"setting":"Beamline 4, 6 pm","title":"Where should the detector sit tonight?",
      "mission":"Pick **one spot** for the detector so tonight's run gets the strongest signal.",
      "team":[{"id":"lead","ai":false,"expertise":"Runs the beamline schedule","role":"Lab lead"},
        {"id":"postdoc","ai":false,"expertise":"Set up the detector","role":"Postdoc"},
        {"id":"ai","ai":true,"expertise":"Runs scans when asked","role":"AI assistant"}],
-     "meters":[{"id":"beam","goodWhen":"high","label":"Beam time left","start":90},{"id":"signal","goodWhen":"high","label":"Signal quality","start":50}],
      "panels":[{"title":"Previous run","metrics":[{"label":"Run length","value":"8 hours"}]}],
-     "skills":[{"id":"reading","name":"Reading a scan","practice":"Before trusting the highest point, ask what happens between the points."}],
-      "beats":[
+     "startNodeId":"start",
+     "nodes":[
        {"id":"start","prompt":"Where do you put the detector for the night?",
         "messages":[{"from":"lead","text":"Scan's done. We get one night of beam, so the detector stays in one spot."},
           {"from":"postdoc","text":"C has the highest count. I'd park it there and go home."}],
         "visual":$DETECTOR_SCAN,
-        "moves":[
-          {"id":"park-c","label":"Park it at C, where the count peaks","quality":"weak","ops":[{"op":"add","quantity":"signal","amount":"-20"},{"op":"goto","beat":"fine"}],
-           "notes":[{"kind":"improve","skill":"reading","text":"Five points 1 mm apart can't show where the real peak is."}],
-           "replies":[{"from":"lead","text":"Before we lock it at C, let the AI scan finer between B and D."}]},
-          {"id":"fine-scan","label":"Scan again in finer steps from B to D","quality":"strong","ops":[{"op":"add","quantity":"beam","amount":"-10"},{"op":"add","quantity":"signal","amount":"20"},{"op":"goto","beat":"fine"}],
-           "notes":[{"kind":"good","skill":"reading","text":"You checked between the points before trusting the highest one."}],
+        "choices":[
+          {"id":"park-c","text":"Park it at C, where the count peaks","next":"missed-peak","quality":"weak",
+           "note":{"text":"Five points 1 mm apart can't show where the real peak is."},
+           "replies":[{"from":"lead","text":"We locked it at C, but the signal is too weak."}]},
+          {"id":"fine-scan","text":"Scan again in finer steps from B to D","next":"fine","quality":"strong",
+           "note":{"text":"You checked between the points before trusting the highest one."},
+           "timeJump":{"label":"After the scan","panel":{"metrics":[{"label":"New peak","value":"992 counts/s"}]}},
            "replies":[{"from":"ai","text":"Done. Here's the finer scan between B and D."}]},
-          {"id":"park-a","label":"Park it at A, where the noise is lowest","quality":"weak","ops":[{"op":"add","quantity":"signal","amount":"-30"},{"op":"goto","beat":"fine"}],
-           "notes":[{"kind":"improve","skill":"reading","text":"A has the lowest count on the chart, so it gives the weakest signal."}],
+          {"id":"park-a","text":"Park it at A, where the noise is lowest","next":"fine","quality":"weak",
+           "note":{"text":"A has the lowest count on the chart, so it gives the weakest signal."},
            "replies":[{"from":"lead","text":"A is our weakest spot. Let the AI scan finer between B and D first."}]}]},
        {"id":"fine","prompt":"Where does the detector go?",
         "messages":[{"from":"lead","text":"We need at least 960 counts a second for a clean run."}],
         "visual":$FINE_SCAN,
-        "moves":[
-          {"id":"park-peak","label":"Park it at the new peak, at 2.5 mm","quality":"strong","ops":[{"op":"add","quantity":"signal","amount":"20"},{"op":"end","outcome":"clean-run"}],
-           "notes":[{"kind":"good","skill":"reading","text":"You read the peak off the finer scan, not the coarse one."}],
+        "choices":[
+          {"id":"park-peak","text":"Park it at the new peak, at 2.5 mm","next":"clean-run","quality":"strong",
+           "note":{"text":"You read the peak off the finer scan, not the coarse one."},
            "replies":[{"from":"lead","text":"2.5 mm it is. Good catch."}]},
-          {"id":"park-c-anyway","label":"Stay with C at 3 mm","quality":"fair","ops":[{"op":"add","quantity":"signal","amount":"-10"},{"op":"end","outcome":"missed-peak"}],
-           "notes":[{"kind":"improve","skill":"reading","text":"The finer scan peaks at 2.5 mm, and C falls under the count you needed."}],"replies":[]}]}],
-     "outcomes":[{"id":"clean-run","text":"The run hit 990 counts a second all night: a clean data set."},
-       {"id":"missed-peak","text":"The detector sat off the peak. The night's data came out too thin to publish."}]}
+          {"id":"park-c-anyway","text":"Stay with C at 3 mm","next":"missed-peak","quality":"fair",
+           "note":{"text":"The finer scan peaks at 2.5 mm, and C falls under the count you needed.","example":"Park it at 2.5 mm."},"replies":[]}]}],
+     "endings":[{"id":"clean-run","outcome":"The run hit 990 counts a second all night: a clean data set."},
+       {"id":"missed-peak","outcome":"The detector sat off the peak. The night's data came out too thin to publish."}]}
     """
 
-fun chartCaseStep(id: String) = LessonStep(id, null, StepContent.Case(ApiJson.decodeFromString(ChapterCase.serializer(), CHART_CASE)))
+fun chartChallengeStep(id: String) =
+    LessonStep(id, null, StepContent.Challenge(ApiJson.decodeFromString(ChallengeStepContent.serializer(), CHART_CHALLENGE)))
 
 /** A check whose options are pictures: their names show only once it's checked. */
 fun pictureCheckStep(id: String): LessonStep {

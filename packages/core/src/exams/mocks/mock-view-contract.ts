@@ -7,8 +7,8 @@ import { type ItemSetView } from "../../library/items/item-set-view";
 import { type ItemCitation } from "../../library/sources/source-citation";
 import {
   type WritingPrompt,
+  type WritingResult,
   writingNeedsChoiceSchema,
-  type writtenAnswerSchema,
   writtenTasksSchema,
 } from "../essays/writing-contract";
 import { type ExamAreaColorKey } from "../exam-area-colors";
@@ -82,21 +82,29 @@ export type MockReviewEntry = {
   correctAnswer: string | null;
   explanation: string | null;
   format: MockQuestionFormat;
+  image: ItemImage | null;
   itemId: string;
   learnerAnswer: string | null;
   number: number;
+  /** A multiple-choice question's options in the order the mock showed them; null for other formats. */
+  options: string[] | null;
   outcome: (typeof MOCK_REVIEW_OUTCOMES)[number];
   question: string;
+  /** Time spent on the question, in whole seconds. */
+  seconds: number;
   section: number;
+  /** The topic (skill) the question tests. */
+  topic: string | null;
   total: number;
   unsure: boolean;
+  visual: LessonVisual | null;
 };
 
 export type MockEssayView = {
   writing: WritingPrompt;
   area: string | null;
   context: string | null;
-  grade: z.infer<typeof writtenAnswerSchema>["grade"] | null;
+  grade: WritingResult | null;
   grading?: boolean;
   itemId: string;
   question: string;

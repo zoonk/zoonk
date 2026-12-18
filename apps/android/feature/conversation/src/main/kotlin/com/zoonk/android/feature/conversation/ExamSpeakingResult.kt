@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.recode
+import com.zoonk.android.feature.result.ResultStep
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.ui.components.BandScale
 import com.zoonk.android.ui.components.Eyebrow
@@ -79,20 +80,20 @@ internal fun ExamSpeakingResult(
     val steps =
         buildList {
             if (feedback != null && graded.isNotEmpty()) {
-                add(ResultStep(null) { CriteriaStep(task, feedback) })
+                add(ResultStep("criteria") { CriteriaStep(task, feedback) })
                 focus?.let { (criterion, grade) ->
                     add(
-                        ResultStep(null) {
+                        ResultStep("focus") {
                             FocusStep(criterionGloss(criterion.key, criterion.name), grade.evidence, grade.tip)
                         },
                     )
                 }
             } else {
-                add(ResultStep(null) { NoGradeStep(R.string.conversation_no_estimate_title) })
+                add(ResultStep("estimate") { NoGradeStep(R.string.conversation_no_estimate_title) })
             }
         }
     val nextTask = actions.nextTask
-    ResultSteps(
+    CallResultSteps(
         steps = steps,
         page = page,
         onClose = actions.onClose,
@@ -352,20 +353,20 @@ internal fun SpeakingMockResult(
     val steps =
         buildList {
             if (feedback == null) {
-                add(ResultStep(null) { NoGradeStep(R.string.conversation_no_score_title, R.string.conversation_no_score) })
+                add(ResultStep("no-score") { NoGradeStep(R.string.conversation_no_score_title, R.string.conversation_no_score) })
                 return@buildList
             }
-            add(ResultStep(null) { BandStep(title, feedback) })
+            add(ResultStep("band") { BandStep(title, feedback) })
             if (feedback.criteria.isNotEmpty()) {
-                add(ResultStep(null) { MockCriteriaStep(feedback, typed = conversation.result?.spokenSeconds == 0L) })
+                add(ResultStep("criteria") { MockCriteriaStep(feedback, typed = conversation.result?.spokenSeconds == 0L) })
             }
             focus?.let {
                 add(
-                    ResultStep(null) { FocusStep(mockCriterionName(it.criterion), it.evidence, it.tip) },
+                    ResultStep("focus") { FocusStep(mockCriterionName(it.criterion), it.evidence, it.tip) },
                 )
             }
         }
-    ResultSteps(
+    CallResultSteps(
         steps = steps,
         page = page,
         onClose = actions.onClose,

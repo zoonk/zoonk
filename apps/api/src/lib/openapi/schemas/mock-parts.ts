@@ -8,7 +8,7 @@ import { MOCK_REVIEW_OUTCOMES } from "@zoonk/core/exams/mocks/mock-view-contract
 import { sectionNavigationSchema } from "@zoonk/core/library/exams/blueprint-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { itemCitationSchema } from "./common";
+import { itemCitationSchema, questionImageSchema, questionVisualSchema } from "./common";
 import { itemSetSchema } from "./item-set";
 
 export const mockResultViewSchema = mockResultSchema
@@ -234,18 +234,28 @@ export const mockReviewSchema = z.object({
   correctAnswer: z.string().nullable(),
   explanation: z.string().nullable(),
   format: z.enum(MOCK_QUESTION_FORMATS),
+  image: questionImageSchema,
   itemId: uuidSchema(),
   learnerAnswer: z.string().nullable(),
   number: z.number().int().min(1).meta({ description: "The question's position in its section" }),
+  options: z
+    .array(z.string())
+    .nullable()
+    .meta({
+      description:
+        "A multiple-choice question's options in the order the mock showed them; null for other formats",
+    }),
   outcome: z
     .enum(MOCK_REVIEW_OUTCOMES)
     .meta({
       description:
-        "`partial`: a question with several picks that earned part of its points, where the notice gives partial credit. `right`: answered correctly and marked as unsure",
+        "`partial`: a question with several picks that earned part of its points, where the notice gives partial credit. `blank`: left unanswered",
     }),
   question: z.string(),
+  seconds: z.number().int().min(0).meta({ description: "Time spent on the question, in seconds" }),
   section: z.number().int().min(0).optional().meta({ description: "The zero-based section index" }),
   set: itemSetSchema.nullable(),
+  topic: z.string().nullable().meta({ description: "The topic the question tests" }),
   total: z
     .number()
     .int()
@@ -253,4 +263,5 @@ export const mockReviewSchema = z.object({
     .optional()
     .meta({ description: "The number of numbered questions in this section" }),
   unsure: z.boolean().meta({ description: "Whether the learner marked the question as unsure" }),
+  visual: questionVisualSchema,
 });

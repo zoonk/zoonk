@@ -662,9 +662,10 @@ msgid "Quick explanation"
 msgstr "Szybkie wyjaśnienie"
 
 #: src/app/[lang]/(app)/(learn)/today/page.tsx
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+#: src/app/[lang]/learn/[lessonId]/wait-lesson-player.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Kontynuuj"
@@ -695,39 +696,17 @@ msgctxt "C2iTEH"
 msgid "Paused"
 msgstr "Wstrzymano"
 
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
 msgctxt "1OPoDO"
 msgid "Your test result is ready"
 msgstr "Wynik testu jest gotowy"
 
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
 msgctxt "G9nQHt"
 msgid "Continue your test"
 msgstr "Kontynuuj test"
 
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-#: src/components/public/course-start-failure.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "Zobacz plan"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "Tezxsy"
-msgid "Your plan is ready"
-msgstr "Twój plan jest gotowy"
-
-#. [setup-heading] Today's title while the learner still has questions to answer before their plan is made.
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "Bk6B6r"
-msgid "Almost there"
-msgstr "Już prawie"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "8hg4ei"
-msgid "{count, plural, one {# question left} other {# questions left}}"
-msgstr "{count, plural, one {# pytanie pozostało} few {# pytania pozostały} many {# pytań pozostało} other {# pytania pozostało}}"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
 msgctxt "TZTNNl"
 msgid "See your result"
 msgstr "Zobacz swój wynik"
@@ -1918,11 +1897,6 @@ msgctxt "E_i2ap"
 msgid "What’s your <em>goal?</em>"
 msgstr "Jaki masz <em>cel?</em>"
 
-#: src/app/[lang]/(home)/page.tsx
-msgctxt "3GLH-d"
-msgid "Examples"
-msgstr "Przykłady"
-
 #. The home page's statement under the first screen. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "45UKci"
@@ -2262,6 +2236,11 @@ msgctxt "xuyfqZ"
 msgid "I want to understand {topic} in depth"
 msgstr "Chcę dogłębnie zrozumieć temat: {topic}"
 
+#: src/app/[lang]/learn/[lessonId]/guest-lesson-player.tsx
+msgctxt "iRb1ZD"
+msgid "Learn something else"
+msgstr "Naucz się czegoś innego"
+
 #: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 #: src/app/auth/callback/route.ts
@@ -2315,7 +2294,9 @@ msgid "Your challenge is ready"
 msgstr "Twoje wyzwanie jest gotowe"
 
 #. [start-button] Button to start a lesson or challenge once it is ready.
+#. [start-button] Button that starts a learning activity.
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
+#: src/app/[lang]/learn/[lessonId]/wait-lesson-player.tsx
 msgctxt "mOFG3K"
 msgid "Start"
 msgstr "Zacznij"
@@ -2359,6 +2340,17 @@ msgstr "Pracujemy dalej, nawet jeśli wyjdziesz."
 msgctxt "SSl2nr"
 msgid "Prepare"
 msgstr "Przygotuj"
+
+#: src/app/[lang]/learn/[lessonId]/lesson-waiting.tsx
+msgctxt "iCO2M8"
+msgid "Writing lesson 1"
+msgstr "Przygotowujemy lekcję 1"
+
+#: src/app/[lang]/learn/[lessonId]/see-plan-press.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "Zobacz plan"
 
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
@@ -3096,6 +3088,12 @@ msgstr "Czas trwania"
 msgctxt "4NMpnC"
 msgid "Start the lesson"
 msgstr "Zacznij lekcję"
+
+#. On a course's outline, marks the chapter or level the learner's plan is at
+#: src/components/catalog-site/outline-here.tsx
+msgctxt "mElWfu"
+msgid "You are here"
+msgstr "Tu jesteś"
 
 #. A subject page's example goal, shown greyed out in the goal box after its lead “I want to”, as something a visitor could type. Write a goal a real learner of this subject would type there, reading naturally after your language's own “I want to” (same verb form, lowercase where your language allows), in plain words with no deadline. It doesn't have to be a word-for-word translation.
 #: src/components/catalog-site/subject-goals.ts
@@ -5342,6 +5340,12 @@ msgctxt "DJPPMA"
 msgid "Type a goal, see the plan"
 msgstr "Wpisz cel i zobacz plan"
 
+#. Over a short list of real lessons anyone can play now, to see how Zoonk works. One lesson each, never a whole course.
+#: src/components/marketing/home-lessons.tsx
+msgctxt "SFqn9B"
+msgid "Try a lesson"
+msgstr "Wypróbuj lekcję"
+
 #. The Career change page's headline, as a visitor changing careers would ask it.
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.OWvbBp"
@@ -7166,9 +7170,9 @@ msgid "How to fix it, with an example"
 msgstr "Jak to poprawić, z przykładem"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.JKlHTh"
-msgid "One criterion’s comment: say where the essay is going, with the learner’s sentence and an example."
-msgstr "Komentarz do jednego kryterium: wskazówka, w jakim kierunku zmierza wypracowanie, z twoim zdaniem i przykładem."
+msgctxt "marketing.FUKIDg"
+msgid "Two criteria with their levels, Structure (Good) and Language (Good), each with a comment, the learner’s sentence and an example."
+msgstr "Dwa kryteria wraz z poziomami: Struktura (dobrze) i Język (dobrze). Każde zawiera komentarz, zdanie ucznia i przykład."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.u4ti40"
@@ -7187,9 +7191,9 @@ msgid "The criteria depend on the exam. In this example, see how to back up an a
 msgstr "Kryteria zależą od egzaminu. W tym przykładzie zobacz, jak poprzeć argument dowodami."
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.JA3xcD"
-msgid "The comment on arguments and evidence: back up the answer to the objection, with the learner’s sentence."
-msgstr "Komentarz do argumentów i dowodów: jak poprzeć odpowiedź na zarzut, z wykorzystaniem zdania ucznia."
+msgctxt "marketing.XKVxO6"
+msgid "The Arguments and evidence criterion, rated Partial: a comment, the learner’s sentence and an example of how to back it up."
+msgstr "Kryterium Argumenty i dowody, ocenione jako częściowo spełnione: komentarz, zdanie ucznia i przykład, jak je uzasadnić."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.HytGnz"

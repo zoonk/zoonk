@@ -12,7 +12,7 @@ import { type ChallengeVisual, type LessonVisual } from "@zoonk/ai/tasks/visuals
 import { drawWrittenVisual } from "../quality/_utils/drawn-visuals";
 import { type DataTables } from "../quality/_utils/table-cells";
 import { checkWrittenChallenge } from "./challenge-case-content";
-import { type ChallengeLessonSpec } from "./challenge-lesson-spec";
+import { type ChallengeVariant } from "./challenge-lesson-spec";
 
 function toChallengeVisual(visual: LessonVisual | null): ChallengeVisual | null {
   return visual === null || visual.kind === "timeline" ? null : visual;
@@ -54,13 +54,51 @@ export function drawChallengePlan({ plan, tables }: { plan: ChallengePlan; table
 }
 
 function getSkillProblems({ given, plan }: { given: number; plan: BoundChallengePlan }): string[] {
-  const expected = given;
+  const declared = new Set(plan.skills.map((skill) => skill.id));
+  const trained = new Set(plan.decisions.flatMap((decision) => decision.skills));
 
-  return plan.skills.length < expected
-    ? [
-        `The plan trains ${plan.skills.length} of the ${expected} skills it must: \`skills\` needs one entry for each skill in SKILLS, in the same order, each trained by a decision`,
-      ]
-    : [];
+  const count =
+    plan.skills.length < given
+      ? [
+          `The plan trains ${plan.skills.length} of the ${given} skills it must: \`skills\` needs one entry for each skill in SKILLS, in the same order, each trained by a decision`,
+        ]
+      : [];
+
+  const unknown = plan.decisions.flatMap((decision) =>
+    decision.skills
+      .filter((id) => !declared.has(id))
+      .map((id) => `Decision "${decision.id}" trains skill "${id}", which \`skills\` doesn't list`),
+  );
+
+  const untrained = plan.skills
+    .filter((skill) => !trained.has(skill.id))
+    .map((skill) => `Skill "${skill.id}" is listed in \`skills\` but no decision trains it`);
+
+  return [...count, ...unknown, ...untrained];
+}
+
+/**
+ * A "What if" guess is answered by what its wait reveals, so every choice of a prediction waits as
+ * long and makes the same facts known.
+ */
+function getPredictionPlanProblems(plan: BoundChallengePlan): string[] {
+  return plan.decisions.flatMap(({ choices, id }) => {
+    const reveals = new Set(
+      choices.map(({ establishes, timePasses }) =>
+        JSON.stringify([timePasses, establishes.toSorted()]),
+      ),
+    );
+
+    const isSameReveal =
+      reveals.size === 1 &&
+      choices.every(({ establishes, timePasses }) => timePasses && establishes.length > 0);
+
+    return isSameReveal
+      ? []
+      : [
+          `Prediction "${id}": every choice needs the same \`timePasses\` and \`establishes\` the same facts, the answer the wait reveals, whatever the guess`,
+        ];
+  });
 }
 
 export function checkChallengePlan({
@@ -74,7 +112,7 @@ export function checkChallengePlan({
   plan: BoundChallengePlan;
   skills: readonly unknown[];
   tables: DataTables;
-  variant: ChallengeLessonSpec["variant"];
+  variant: ChallengeVariant;
 }): string[] {
   const { written } = assembleChallengeCase({ plan, script: draftEmptyScript(plan) });
 
@@ -82,5 +120,6 @@ export function checkChallengePlan({
     ...checkWrittenChallenge({ language, tables, variant, written }).problems,
     ...getSkillProblems({ given: skills.length, plan }),
     ...getPlanFactProblems(plan),
+    ...(variant === "whatIf" ? getPredictionPlanProblems(plan) : []),
   ];
 }

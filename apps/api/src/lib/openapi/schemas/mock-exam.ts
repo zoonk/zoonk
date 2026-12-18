@@ -11,6 +11,7 @@ import {
 import { speakingSectionViewSchema } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { passMarksSchema } from "@zoonk/core/library/exams/pass-marks";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
+import { onboardingMissionsSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { milestoneSchema, missionMomentSchema } from "@zoonk/core/sessions/completion-contract";
 import { reachedSchema } from "@zoonk/core/sessions/reached-schema";
 import { MistakeCause } from "@zoonk/db";
@@ -284,6 +285,12 @@ export const mockStepResponseSchema = z
     mock: mockViewResponseSchema.meta({
       description: "The mock as the step left it, the same as GET /v1/mocks/{blockId}",
     }),
+    onboardingMissions: onboardingMissionsSchema
+      .nullable()
+      .meta({
+        description:
+          "The learner's onboarding missions after the step; handing the mock in can finish one, named in `finished`",
+      }),
     status: z
       .enum(["next", "finished", "expired"])
       .meta({

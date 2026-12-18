@@ -27,6 +27,7 @@ function unsentAnswer(overrides: Partial<UnsentAnswer> = {}): UnsentAnswer {
     isCorrect: true,
     runId: "run",
     stepId: "quiz",
+    usedHelp: false,
     ...overrides,
   };
 }

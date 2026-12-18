@@ -1,6 +1,7 @@
 import { type StepKind } from "@zoonk/db";
 import { z } from "zod";
 import { activityContentSchema } from "../../activities/activity-templates";
+import { challengeContentSchema, readLegacyChallenge } from "./challenge-content";
 import {
   alphabetContentSchema,
   fillBlankContentSchema,
@@ -34,13 +35,10 @@ export const STEP_CONTRACT_VERSION = 1;
 
 const relationContentSchema = z.object({}).strict();
 
-/** A kind no step holds anymore: its rows were converted, so nothing parses as one. */
-const unusedContentSchema = z.never();
-
 export const stepContentSchemas = {
   activity: activityContentSchema,
   alphabet: alphabetContentSchema,
-  challenge: unusedContentSchema,
+  challenge: challengeContentSchema,
   check: checkContentSchema,
   explanation: explanationContentSchema,
   fillBlank: fillBlankContentSchema,
@@ -70,13 +68,13 @@ export type StepContentByKind = { [TKind in StepKind]: z.output<StepContentSchem
 const contentSchemaByKind: { [TKind in StepKind]: z.ZodType<StepContentByKind[TKind]> } =
   stepContentSchemas;
 
-function parseNormalized<TSchema extends z.ZodType>(schema: TSchema, value: unknown) {
-  return schema.safeParse(normalizeStepContentValue(value));
-}
-
 /** Returns a validation result; use `parseStepContent` when invalid stored content must throw. */
 export function safeParseStepContent<TKind extends StepKind>(kind: TKind, content: unknown) {
-  return parseNormalized(contentSchemaByKind[kind], content);
+  const normalized = normalizeStepContentValue(content);
+
+  return contentSchemaByKind[kind].safeParse(
+    kind === "challenge" ? readLegacyChallenge(normalized) : normalized,
+  );
 }
 
 /** Throws on invalid stored content, which indicates corrupted data. */

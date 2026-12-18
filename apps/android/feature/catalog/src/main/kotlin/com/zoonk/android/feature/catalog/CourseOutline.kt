@@ -114,7 +114,6 @@ internal fun CourseOutline(
 
                 val levels = CourseChapter.Level.entries.filter { it in written || it.value in covered }
                 if (levels.size == 1) {
-                    if (hereLevel == levels.single().value) HereMark()
                     ChapterRows(navigator, courseId, chapters, numbers, hereChapter, disclosures)
                 } else {
                     levels.forEach { level ->
@@ -331,13 +330,16 @@ private fun OutlineChapterRow(
     ListRow(
         headline = { Text(chapter.title, modifier = Modifier.semantics { heading() }, fontWeight = FontWeight.SemiBold) },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
-        lead = { Text(formatNumber(number.toDouble(), locale), style = MaterialTheme.zoonkType.data) },
+        lead = {
+            if (isHere) {
+                HereMark()
+            } else {
+                Text(formatNumber(number.toDouble(), locale), style = MaterialTheme.zoonkType.data)
+            }
+        },
         supporting =
-            if (isHere || chapter.lessons.isNotEmpty()) {
-                {
-                    if (isHere) HereMark()
-                    if (chapter.lessons.isNotEmpty()) Text(chapter.lessons.map { it.title }.factsLine())
-                }
+            if (chapter.lessons.isNotEmpty()) {
+                { Text(chapter.lessons.map { it.title }.factsLine()) }
             } else {
                 null
             },
@@ -345,17 +347,13 @@ private fun OutlineChapterRow(
     )
 }
 
-/** Main's `CourseHere`: the chapter of the next lesson in the learner's plan, or its level while no chapter holds it. */
+/**
+ * Main's `OutlineChapterNumber`: the plan's mark for where the learner is, on the chapter of the next lesson in their
+ * plan, or on its level while no chapter holds it. Its words are only spoken, as the plan's are.
+ */
 @Composable
 private fun HereMark() {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        StatusMark(MarkStatus.Next, Modifier.size(16.dp))
-        Text(
-            stringResource(R.string.catalog_you_are_here),
-            color = MaterialTheme.colorScheme.tertiary,
-            style = MaterialTheme.typography.labelMedium,
-        )
-    }
+    StatusMark(MarkStatus.Next, contentDescription = stringResource(R.string.catalog_you_are_here))
 }
 
 /** A level the course covers with no chapter written yet: a still row, so the outline shows the whole course. */

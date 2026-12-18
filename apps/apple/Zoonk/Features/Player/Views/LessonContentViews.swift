@@ -166,7 +166,7 @@ struct LessonContextText: View {
   }
 
   var body: some View {
-    ItemSupportView(context: text, image: nil, visual: nil)
+    ItemSupportView(context: text, image: nil, visual: nil, style: .lessonContext)
   }
 }
 
@@ -193,6 +193,7 @@ struct LessonQuestionText: View {
 
 extension EnvironmentValues {
   @Entry var highlightsLessonTerms = false
+  @Entry var isLanguageLesson = false
   @Entry var lessonScreenHeight: CGFloat = .infinity
   /// Between the lesson's bars: what a screen and its action bar share.
   @Entry var lessonPageHeight: CGFloat = .infinity

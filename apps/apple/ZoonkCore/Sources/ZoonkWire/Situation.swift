@@ -207,15 +207,13 @@ public struct SituationOperation: Codable, Hashable, Sendable {
     case schedule(record: String, amount: String, count: String)
     case reveal(fact: String)
     case goto(beat: String)
-    /// Plays no more beats: the run ends with this outcome once the turn closes.
-    case end(outcome: String)
   }
 
   public let kind: Kind
   public let when: SituationPredicate?
 
   private enum CodingKeys: String, CodingKey {
-    case amount, beat, count, fact, from, op, outcome, quantity, record, to, value, when
+    case amount, beat, count, fact, from, op, quantity, record, to, value, when
   }
 
   public init(from decoder: any Decoder) throws {
@@ -233,7 +231,6 @@ public struct SituationOperation: Codable, Hashable, Sendable {
         record: try text(.record), amount: try text(.amount), count: try text(.count))
     case "reveal": kind = .reveal(fact: try text(.fact))
     case "goto": kind = .goto(beat: try text(.beat))
-    case "end": kind = .end(outcome: try text(.outcome))
     case let op:
       throw DecodingError.dataCorruptedError(
         forKey: .op, in: container, debugDescription: "Unknown op \(op)")
@@ -269,9 +266,6 @@ public struct SituationOperation: Codable, Hashable, Sendable {
     case .goto(let beat):
       try container.encode("goto", forKey: .op)
       try container.encode(beat, forKey: .beat)
-    case .end(let outcome):
-      try container.encode("end", forKey: .op)
-      try container.encode(outcome, forKey: .outcome)
     }
   }
 }

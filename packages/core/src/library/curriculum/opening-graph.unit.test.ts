@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type GoalOpeningSkill, keepOpeningFirst } from "./opening-graph";
+import { type GoalOpeningSkill, keepOpeningFirst, openCurriculum } from "./opening-graph";
 import { type GoalSkillGraph } from "./save-goal-skills";
 
 type GraphSkill = GoalSkillGraph["skills"][number];
@@ -129,5 +129,35 @@ describe(keepOpeningFirst, () => {
       ["vaccines", 1, ["pathogens"]],
       ["tissues", 2, ["cells"]],
     ]);
+  });
+});
+
+describe(openCurriculum, () => {
+  const curriculum = {
+    courseIdsByKey: { travel: "travel-course" } as Record<string, string>,
+    graph: {
+      courses: [{ countrySpecific: false, key: "travel", levels: ["beginner"], title: "Travel" }],
+      estimatedHours: 5,
+      phases: [{ estimatedHours: 5, milestone: "", title: "First steps" }],
+      skills: [
+        skill({ course: "travel", key: "menus", name: "Read a menu" }),
+        skill({ course: "travel", key: "greet", name: "Greet someone", phase: 2, topics: ["Hi"] }),
+      ],
+    } satisfies GoalSkillGraph,
+    idsByKey: { greet: "skill-id", menus: "menus-id" } as Record<string, string>,
+  };
+
+  it("moves a skill the shared graph has to the front with its topics, and leaves that graph as it was", () => {
+    const before = structuredClone(curriculum);
+    const opened = openCurriculum({ curriculum, opening });
+
+    expect(opened.graph.skills).toMatchObject([
+      { key: "greet", name: "Greet someone", phase: 1, topics: ["Hi"] },
+      { key: "menus" },
+    ]);
+
+    expect(opened.courseIdsByKey[opened.graph.skills[0]?.course ?? ""]).toBe("course-id");
+    expect(opened.idsByKey).toStrictEqual(curriculum.idsByKey);
+    expect(curriculum).toStrictEqual(before);
   });
 });

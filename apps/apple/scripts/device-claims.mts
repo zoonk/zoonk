@@ -23,7 +23,9 @@ function installedAgentDevice() {
 
 let agentDevice = process.env.AGENT_DEVICE_BIN || "agent-device";
 
-export function deviceClaims(): Map<string, string> {
+export type DeviceClaimDetail = { description: string; workspaceGone: boolean };
+
+export function deviceClaimDetails(): Map<string, DeviceClaimDetail> {
   if (process.env.CI) {
     return new Map();
   }
@@ -64,8 +66,18 @@ export function deviceClaims(): Map<string, string> {
   return new Map(
     status.data.devices
       .filter(({ acquirable }) => !acquirable)
-      .map((claim) => [claim.device.id.toUpperCase(), describeClaim(claim)]),
+      .map((claim) => [
+        claim.device.id.toUpperCase(),
+        {
+          description: describeClaim(claim),
+          workspaceGone: Boolean(claim.owner?.workspace && !existsSync(claim.owner.workspace)),
+        },
+      ]),
   );
+}
+
+export function deviceClaims(): Map<string, string> {
+  return new Map([...deviceClaimDetails()].map(([udid, detail]) => [udid, detail.description]));
 }
 
 function describeClaim({ blockedBy, owner }: Claim) {

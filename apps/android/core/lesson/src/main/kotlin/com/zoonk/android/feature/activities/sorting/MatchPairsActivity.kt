@@ -130,7 +130,7 @@ private fun MissNote(
     explanation: String,
     miss: MatchTry,
 ) {
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     Row(
         Modifier
             .fillMaxWidth()

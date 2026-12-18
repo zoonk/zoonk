@@ -6,8 +6,8 @@
     <string name="profile_questions_skip_all_label">Skip the rest of the questions about you</string>
     <string name="profile_questions_never_ask">Don’t ask me these again</string>
     <string name="profile_questions_never_ask_help">You can still answer them anytime in Settings › About you.</string>
-    <string name="profile_questions_work_title">What do you do now?</string>
-    <string name="profile_questions_work_description">We’ll use situations from your day in your examples.</string>
+    <string name="profile_questions_work_title">Do you work or study?</string>
+    <string name="profile_questions_work_description">We use this to pick examples you’ll care about.</string>
     <string name="profile_questions_job">Your job (optional)</string>
     <string name="profile_questions_job_placeholder">E.g., software engineer, nurse</string>
     <string name="profile_questions_earlier_answer">From your earlier answer</string>

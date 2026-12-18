@@ -1,15 +1,12 @@
 package com.zoonk.android.feature.mock.result
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,10 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -30,49 +25,49 @@ import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.audio.SoundCue
+import com.zoonk.android.feature.essay.WritingFeedbackMenu
+import com.zoonk.android.feature.essay.answersAction
+import com.zoonk.android.feature.essay.writingReport
 import com.zoonk.android.feature.mock.mockTitle
-import com.zoonk.android.feature.mock.runner.EssayGrading
 import com.zoonk.android.feature.mock.runner.MockRun
 import com.zoonk.android.feature.mock.runner.MockRunStore
 import com.zoonk.android.feature.mock.runner.MockRunnerViewModel
-import com.zoonk.android.feature.mock.runner.StepColumn
 import com.zoonk.android.feature.mock.runner.unsettled
+import com.zoonk.android.feature.result.ResultStep
+import com.zoonk.android.feature.result.rememberResultPlace
+import com.zoonk.android.feature.result.rememberResultSteps
 import com.zoonk.android.feature.story.Earned
 import com.zoonk.android.feature.story.Story
+import com.zoonk.android.feature.story.doneBeats
 import com.zoonk.android.feature.story.earnedBeats
 import com.zoonk.android.feature.story.storyMissions
+import com.zoonk.android.feature.story.withMissionsDone
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.CelebrationScope
-import com.zoonk.android.ui.components.LocalStepHeading
 import com.zoonk.android.ui.components.MeterSkeleton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.StepPagerActions
+import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
+import com.zoonk.android.ui.components.screenKeys
+import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
-import com.zoonk.api.models.MockEssay
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockResult
 import com.zoonk.api.models.MockResultPreparation
 import com.zoonk.api.models.MockScoreNotes
-
-private class ResultStep(
-    val id: String,
-    val beside: Boolean,
-    val skippable: Boolean = false,
-    val content: @Composable () -> Unit,
-)
 
 /** Main's `MockResultView`. A result opened again never celebrates. */
 @Composable
@@ -105,11 +100,11 @@ internal fun MockResult(
     val has =
         buildSet {
             if (result != null && (result.total > 0 || (essays.isEmpty() && speaking == null))) add(MockResultPart.Score)
+            if (view.review.isNotEmpty()) add(MockResultPart.Answers)
             if (essays.isNotEmpty()) add(MockResultPart.Essays)
             if (speaking != null) add(MockResultPart.Speaking)
             if (planned) add(MockResultPart.Plan)
         }
-    val about = result?.let { mockAboutLines(view) }.orEmpty()
     val onContinue = { navigator.continueAfter(route) }
     // A result opened again was celebrated then: it tells what it earned no more. What it earned is only known once settled.
     val earned =
@@ -117,27 +112,30 @@ internal fun MockResult(
             if (viewModel.openedFinished || view.unsettled) {
                 emptyList()
             } else {
-                earnedBeats(
-                    Earned(
-                        id = blockId,
-                        ceremony = view.ceremony,
-                        certificates = view.certificates,
-                        level = view.reached.level,
-                        energy = view.reached.energy,
-                        missions = view.missionMoment?.storyMissions(blockId),
-                        week = view.week,
+                withMissionsDone(
+                    earnedBeats(
+                        Earned(
+                            id = blockId,
+                            ceremony = view.ceremony,
+                            certificates = view.certificates,
+                            level = view.reached.level,
+                            energy = view.reached.energy,
+                            missions = view.missionMoment?.storyMissions(blockId),
+                            week = view.week,
+                        ),
                     ),
+                    store.earnedMissions(blockId).doneBeats(blockId),
                 )
             }
         }
     val secondary = stringResource(R.string.mock_result_continue).takeIf { practice != null }
 
+    val place = rememberResultPlace()
     Story(
         beats = earned,
         live = !viewModel.openedFinished,
         onClose = navigator::closeTask,
         navigate = navigator::open,
-        goalId = view.goalId,
         lastActions = { main ->
             secondary?.let { OutlinedButton(onClick = onContinue) { Text(it) } }
             MainAction(practice, navigator, onContinue, main)
@@ -149,17 +147,24 @@ internal fun MockResult(
             var opened by rememberSaveable { mutableStateOf(emptyList<String>()) }
             val toggle = { key: String -> opened = if (key in opened) opened - key else opened + key }
             var detailsOpen by rememberSaveable { mutableStateOf(false) }
+            var answersTab by rememberSaveable { mutableStateOf<String?>(null) }
+            val answers: @Composable () -> Unit = {
+                AnswersReview(view, app, review, opened, toggle, answersTab) { answersTab = it }
+            }
+            val answersSection: @Composable () -> Unit = {
+                if (view.review.isNotEmpty()) ResultSection(stringResource(R.string.mock_result_answers)) { answers() }
+            }
 
             BoxWithConstraints {
                 val fold = pageFold(maxWidth)
                 val asideFits = supportingPaneBeside(maxWidth, panesTouch = true)
-                // An open book reads how it went before the fold, and what's next after it, with the way on.
+                // An open book reads how it went before the fold, and what's next after it, with the way on and the answers.
                 val nextAfterFold = MockResultPart.Score in has && fold != null && asideFits
                 val mainAside = planned
-                val hasSummary = result != null && MockResultPart.Score in has && (hasAnswerCounts(result) || hasBreakdown(result))
-                val hasAside = mainAside || nextAfterFold || hasSummary
-                val asideTitle = stringResource(R.string.mock_result_after).takeIf { mainAside && (!hasSummary || nextAfterFold) }
-                // Main's `lg`: the aside beside the steps, or a window as wide without one; the review then sits in the score step.
+                val hasSubjects = result != null && MockResultPart.Score in has && hasBreakdown(result)
+                val hasAside = mainAside || nextAfterFold || hasSubjects
+                val asideTitle = stringResource(R.string.mock_result_after).takeIf { mainAside && (!hasSubjects || nextAfterFold) }
+                // Main's `lg`: the aside beside the steps, or a window as wide without one; the answers then sit in the score step.
                 val wide =
                     if (hasAside) {
                         asideFits
@@ -180,30 +185,23 @@ internal fun MockResult(
                                                 it,
                                                 // An open book keeps the numbers the score is made of on the page before the fold.
                                                 summary =
-                                                    if (hasSummary &&
-                                                        (!wide || nextAfterFold)
-                                                    ) {
-                                                        ({ ResultSummary(view, it, opened, toggle) })
-                                                    } else {
-                                                        null
+                                                    subjects(view, it, opened, toggle).takeIf {
+                                                        hasSubjects &&
+                                                            (!wide || nextAfterFold)
                                                     },
-                                                review =
-                                                    if (nextAfterFold) {
-                                                        null
-                                                    } else {
-                                                        (
-                                                            {
-                                                                ReviewSection(
-                                                                    view,
-                                                                    app,
-                                                                    review,
-                                                                    opened,
-                                                                    toggle,
-                                                                )
-                                                            }
-                                                        )
-                                                    },
+                                                review = answersSection.takeIf { wide && !nextAfterFold },
                                             )
+                                        }
+                                    },
+                                )
+                            }
+
+                            MockResultPart.Answers -> {
+                                listOf(
+                                    ResultStep(ANSWERS, part.beside) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                                            StepTitle(stringResource(R.string.mock_result_answers), Modifier.stepHeading())
+                                            answers()
                                         }
                                     },
                                 )
@@ -211,11 +209,11 @@ internal fun MockResult(
 
                             MockResultPart.Essays -> {
                                 essays.map { step ->
-                                    ResultStep(
-                                        step.id,
-                                        part.beside,
-                                        skippable = step.essay.status == MockEssay.Status.PENDING && grading != EssayGrading.Grading,
-                                    ) { EssayStepContent(step, grading, viewModel::gradeEssays) }
+                                    step.resultStep(
+                                        grading,
+                                        viewModel::gradeEssays,
+                                        answersAction(app, navigator, step.essay.writing.taskKey, view.goalId),
+                                    )
                                 }
                             }
 
@@ -241,57 +239,42 @@ internal fun MockResult(
                         }
                     }
 
-                var reachedId by rememberSaveable { mutableStateOf(steps.lastOrNull()?.id?.takeIf { page.returned }) }
                 var left by rememberSaveable { mutableStateOf(listOf<String>()) }
                 // Continue pressed before what the mock earned is recorded: it goes on by itself once it is.
-                var continuing by rememberSaveable { mutableStateOf(false) }
-                val shown = if (wide) steps.filterNot { it.beside } else steps
-                val reached = steps.indexOfFirst { it.id == reachedId }.coerceAtLeast(0)
-                // Where the step reached is beside, the step before it shows with the aside.
-                val current = shown.lastOrNull { steps.indexOf(it) <= reached } ?: shown.firstOrNull()
-                val position = shown.indexOf(current).coerceAtLeast(0)
+                var queuedCount by rememberSaveable { mutableStateOf<Int?>(null) }
+                val pager =
+                    rememberResultSteps(steps, startAtEnd = false, wide = wide, place = place) { id ->
+                        if (id !in left) left = left + id
+                        queuedCount = null
+                    }
+                val current = pager.outer
                 val asking =
                     view.adapt
                         ?.let { adapt -> offers.open(adapt)?.let { offerCopy(it, adapt) to it } }
-                        ?.takeIf { current?.id == PLAN && position == shown.lastIndex }
-                val heading = remember { FocusRequester() }
-                var announced by rememberSaveable { mutableStateOf(current?.id) }
+                        ?.takeIf { current.id == PLAN && pager.atEnd }
                 // The earned screens count on from the report's steps, as Main's do.
-                val goOn = { page.next?.invoke(shown.size) ?: onContinue() }
+                val goOn = { count: Int -> page.next?.invoke(count) ?: onContinue() }
+                val advance = { if (view.settling) queuedCount = pager.count else goOn(pager.count) }
 
-                LaunchedEffect(continuing, view.settling) {
-                    if (!continuing || view.settling) return@LaunchedEffect
-                    continuing = false
-                    if (asking == null) goOn()
-                }
-
-                // Main's `focusStepTitle`: a new step takes TalkBack to its heading, never on the first one.
-                LaunchedEffect(current?.id) {
-                    if (current?.id != announced) {
-                        announced = current?.id
-                        heading.requestFocus()
-                    }
+                LaunchedEffect(queuedCount, view.settling) {
+                    val count = queuedCount ?: return@LaunchedEffect
+                    if (view.settling) return@LaunchedEffect
+                    queuedCount = null
+                    if (asking == null) goOn(count)
                 }
 
                 val actions: @Composable () -> Unit = {
                     TaskActionBar {
-                        val skip = if (current?.skippable == true) stringResource(R.string.essay_skip_rewrite) else null
-                        StepPagerActions(
-                            skipLabel = skip,
-                            count = shown.size,
-                            index = position,
-                            onIndexChange = { to ->
-                                current?.let { if (it.id !in left) left = left + it.id }
-                                continuing = false
-                                reachedId = shown[to].id
-                            },
+                        val skip = current.skipLabel
+                        pager.Actions(
                             ask = { TutorAskButton(TutorScope.Mock(blockId), app, navigator) },
                         ) { main ->
-                            if (skip != null) {
+                            if (pager.opens || skip != null) {
                                 OutlinedButton(
-                                    onClick = { page.next?.invoke(shown.size) ?: onContinue() },
+                                    busy = queuedCount != null,
+                                    onClick = advance,
                                     modifier = main,
-                                ) { Text(skip) }
+                                ) { Text(skip ?: stringResource(R.string.steps_continue)) }
                                 if (page.next == null && practice != null) {
                                     OutlinedButton(onClick = { navigator.open(practice) }) {
                                         Text(stringResource(R.string.mistakes_practice))
@@ -313,8 +296,8 @@ internal fun MockResult(
                                 ) { Text(copy.accept) }
                             } else if (page.next != null || view.settling) {
                                 Button(
-                                    busy = continuing,
-                                    onClick = { if (view.settling) continuing = true else goOn() },
+                                    busy = queuedCount != null,
+                                    onClick = advance,
                                     modifier = main,
                                 ) { Text(stringResource(R.string.steps_continue)) }
                             } else {
@@ -324,45 +307,40 @@ internal fun MockResult(
                         }
                     }
                 }
-                val step: @Composable () -> Unit = {
-                    current?.let {
-                        CompositionLocalProvider(LocalStepHeading provides heading) {
-                            StepColumn(step = it.id) {
-                                CelebrationScope(play = it.id !in left) {
-                                    it.content()
-                                }
-                            }
-                        }
-                    }
-                }
                 CelebrationScope(play = !viewModel.openedFinished && !page.returned) {
                     TaskScaffold(
                         onClose = navigator::closeTask,
-                        title = { StepsTitle(mockTitle(view.number), shown.size, position) },
+                        modifier = Modifier.screenKeys(pager::onKey),
+                        title = { StepsTitle(mockTitle(view.number), pager.dots, pager.position) },
                         actions = {
-                            if (result != null && hasDetails(view, result, about)) {
-                                TextButton(onClick = { detailsOpen = true }) { Text(stringResource(R.string.mock_result_details)) }
+                            TextButton(
+                                onClick = { detailsOpen = true },
+                                edge = ButtonEdge.End,
+                            ) { Text(stringResource(R.string.mock_result_details)) }
+                            essays.firstOrNull { it.id == current.id && it.essay.grade != null }?.let {
+                                WritingFeedbackMenu(
+                                    writingReport(app, "mock-result", it.essay.itemId),
+                                    if (pager.canJumpInside) pager::end else null,
+                                )
                             }
                         },
                         bottomBar = actions.takeUnless { nextAfterFold },
                         aside =
                             if (hasAside) {
                                 TaskAside(
-                                    // Its blocks name themselves once the answers lead it, so the rail's own line would repeat them.
+                                    // Its blocks name themselves once the subjects lead it, so the rail's own line would repeat them.
                                     title = asideTitle,
                                     footer = actions.takeIf { nextAfterFold },
                                 ) {
                                     ResultAside(
                                         summary =
-                                            result?.takeIf { hasSummary && !nextAfterFold }?.let {
-                                                {
-                                                    ResultSummary(
-                                                        view,
-                                                        it,
-                                                        opened,
-                                                        toggle,
-                                                    )
-                                                }
+                                            result?.takeIf { hasSubjects && !nextAfterFold }?.let {
+                                                subjects(
+                                                    view,
+                                                    it,
+                                                    opened,
+                                                    toggle,
+                                                )
                                             },
                                         preparation,
                                         measuring = measuring,
@@ -384,20 +362,29 @@ internal fun MockResult(
                                                 }
                                             }
                                         }
-                                        if (nextAfterFold) ReviewSection(view, app, review, opened, toggle)
+                                        if (nextAfterFold) answersSection()
                                     }
                                 }
                             } else {
                                 null
                             },
-                    ) { padding -> Box(Modifier.padding(padding)) { step() } }
+                    ) { padding ->
+                        CelebrationScope(play = current.id !in left) {
+                            pager.Content(Modifier.padding(padding))
+                        }
+                    }
                 }
 
-                if (detailsOpen && result != null) {
+                if (detailsOpen) {
+                    val exportViewModel =
+                        viewModel(key = "mock-export-$blockId-${app.sessions.current?.localId}") { MockExportViewModel(store, blockId) }
                     TitledSheet(
                         stringResource(R.string.mock_result_details),
                         onDismiss = { detailsOpen = false },
-                    ) { ScoreDetails(view, result, about) }
+                        footer = { ExportButton(exportViewModel) },
+                    ) {
+                        if (result != null) ScoreDetails(view, result)
+                    }
                 }
             }
         },
@@ -431,19 +418,14 @@ private fun AppNavigator.continueAfter(route: AppRoute.Mock) {
     }
 }
 
-/** Main's `MockResultSummary`: how the answers went, then each subject or topic. */
-@Composable
-private fun ResultSummary(
+/** Each subject or topic: beside the score where there's an aside, under it on a phone and before an open book's fold. */
+private fun subjects(
     view: MockExam,
     result: MockResult,
     opened: List<String>,
     onToggle: (String) -> Unit,
-) {
-    if (hasAnswerCounts(result)) {
-        ResultSection(stringResource(R.string.mock_result_answers)) { AnswerMeter(result) }
-    }
-    if (hasBreakdown(result)) Breakdown(result, inPoints = view.scoreNotes.counts != MockScoreNotes.Counts.RIGHT_ANSWERS, opened, onToggle)
-}
+): @Composable () -> Unit =
+    { Breakdown(result, inPoints = view.scoreNotes.counts != MockScoreNotes.Counts.RIGHT_ANSWERS, opened, onToggle) }
 
 /** [preparation] shows even when it didn't move, as its single value; while [measuring], its section holds its places. */
 @Composable
@@ -486,5 +468,6 @@ private fun AsideSection(
 }
 
 private const val SCORE = "score"
+private const val ANSWERS = "answers"
 private const val SPEAKING = "speaking"
 private const val PLAN = "plan"

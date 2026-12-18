@@ -4,7 +4,6 @@ import {
 } from "@zoonk/testing/fixtures/challenge-written-case";
 import { brazilRegionsMapFixture } from "@zoonk/testing/fixtures/map-visuals";
 import { describe, expect, it } from "vitest";
-import { isCaseContent } from "../steps/contract/simulation-content";
 import { safeParseStepContent } from "../steps/contract/step-contract";
 import { checkWrittenChallenge } from "./challenge-case-content";
 
@@ -22,7 +21,7 @@ function withStrongestFirst(written: WrittenCase): WrittenCase {
   };
 }
 
-function choiceIdsByNode(written: WrittenCase): Record<string, string[]> {
+function choiceIdsByNode(written: WrittenCase): string[][] {
   const { content } = checkWrittenChallenge({
     language: "en",
     tables: [],
@@ -30,12 +29,85 @@ function choiceIdsByNode(written: WrittenCase): Record<string, string[]> {
     written,
   });
 
-  return Object.fromEntries(
-    content?.case.beats.map((beat) => [beat.id, beat.moves.map((move) => move.id)]) ?? [],
-  );
+  return content?.nodes.map((node) => node.choices.map((choice) => choice.id)) ?? [];
 }
 
 describe(checkWrittenChallenge, () => {
+  it("refuses a what-if whose reveal depends on the guess, has replies or runs past two predictions", () => {
+    const { content, problems } = checkWrittenChallenge({
+      language: "en",
+      tables: [],
+      variant: "whatIf",
+      written: writtenChallengeCaseFixture(),
+    });
+
+    expect(content).toBeNull();
+
+    expect(problems).toStrictEqual(
+      expect.arrayContaining([
+        expect.stringContaining('Prediction "start": give every choice the same time jump'),
+        expect.stringContaining('Prediction "start": the revealed panel is the answer'),
+        'A "What if" asks exactly 2 predictions on every path',
+      ]),
+    );
+  });
+
+  it("refuses a prediction whose answer is already on the panel above it", () => {
+    const written = writtenChallengeCaseFixture();
+
+    const { problems } = checkWrittenChallenge({
+      language: "en",
+      tables: [],
+      variant: "whatIf",
+      written: {
+        ...written,
+        nodes: written.nodes.map((node) => ({
+          ...node,
+          choices: node.choices.map((choice) =>
+            node.id === written.startNodeId && choice.quality === "strong"
+              ? { ...choice, text: "3.4%" }
+              : choice,
+          ),
+        })),
+      },
+    });
+
+    expect(problems).toContainEqual(
+      expect.stringContaining('Prediction "start": its answer "3.4%" is on screen before the pick'),
+    );
+
+    expect(
+      checkWrittenChallenge({ language: "en", tables: [], variant: "whatIf", written }).problems,
+    ).not.toContainEqual(expect.stringContaining("is on screen before the pick"));
+
+    const twelve = checkWrittenChallenge({
+      language: "en",
+      tables: [],
+      variant: "whatIf",
+      written: {
+        ...written,
+        nodes: written.nodes.map((node) =>
+          node.id === written.startNodeId
+            ? {
+                ...node,
+                choices: node.choices.map((choice) =>
+                  choice.quality === "strong" ? { ...choice, text: "2" } : choice,
+                ),
+                messages: node.messages.map((message) => ({
+                  ...message,
+                  text: "12 came, 1.2 kg each.",
+                })),
+              }
+            : node,
+        ),
+      },
+    });
+
+    expect(twelve.problems).not.toContainEqual(
+      expect.stringContaining("is on screen before the pick"),
+    );
+  });
+
   it("refuses a source credit on a challenge without a visual", () => {
     const written = { ...writtenChallengeCaseFixture(), summary: ["Quelle: IBGE"] };
 
@@ -62,16 +134,10 @@ describe(checkWrittenChallenge, () => {
     });
 
     const payload = JSON.stringify(content);
-    const restored = safeParseStepContent("simulation", JSON.parse(payload)).data;
-    const beats = restored && isCaseContent(restored) ? restored.case.beats : [];
+    const restored = safeParseStepContent("challenge", JSON.parse(payload));
 
-    expect(Object.fromEntries(beats.map((beat) => [beat.id, beat.visual]))).toStrictEqual(
-      Object.fromEntries(
-        written.nodes.map((node) => [
-          node.id,
-          node.id === written.startNodeId ? visual : undefined,
-        ]),
-      ),
+    expect(restored.success && restored.data.nodes.map((node) => node.visual)).toStrictEqual(
+      written.nodes.map((node) => (node.id === written.startNodeId ? visual : undefined)),
     );
   });
 
@@ -174,7 +240,7 @@ describe(checkWrittenChallenge, () => {
     expect(checked.problems).toStrictEqual([]);
 
     expect(
-      checked.content?.case.beats.find((beat) => beat.id === written.startNodeId)?.visual,
+      checked.content?.nodes.find((node) => node.id === written.startNodeId)?.visual,
     ).toStrictEqual(map);
 
     const unknown = {
@@ -244,7 +310,7 @@ describe(checkWrittenChallenge, () => {
 
     expect(written.nodes.every((node) => node.choices[0]?.quality === "strong")).toBe(true);
 
-    const firstQualities = content?.case.beats.map((beat) => beat.moves[0]?.quality) ?? [];
+    const firstQualities = content?.nodes.map((node) => node.choices[0]?.quality) ?? [];
 
     expect(firstQualities.length).toBeGreaterThan(1);
     expect(firstQualities.every((quality) => quality === "strong")).toBe(false);
@@ -256,12 +322,8 @@ describe(checkWrittenChallenge, () => {
 
     expect(ids).toStrictEqual(choiceIdsByNode(written));
 
-    expect(
-      Object.fromEntries(Object.entries(ids).map(([id, choices]) => [id, choices.toSorted()])),
-    ).toStrictEqual(
-      Object.fromEntries(
-        written.nodes.map((node) => [node.id, node.choices.map((choice) => choice.id).toSorted()]),
-      ),
+    expect(ids.map((choices) => choices.toSorted())).toStrictEqual(
+      written.nodes.map((node) => node.choices.map((choice) => choice.id).toSorted()),
     );
   });
 

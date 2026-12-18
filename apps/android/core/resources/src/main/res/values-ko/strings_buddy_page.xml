@@ -13,8 +13,6 @@
   "buddy_page_conversations_more_failed": "140249cd4147cdb17f086385837703373ec456559531f81ef0dfaf148bfd86fd",
   "buddy_page_energy_named": "619f1db070eded03d3cfa3aa3d6ca6dc286951c106a74f57ff99453528d8b5f7",
   "buddy_page_goal_greeting": "ccaac419d5d962e01a40ca8b133c5326cc23827e4a1daae521141c5933f24280",
-  "buddy_page_goal_label": "eb875645e31391b6e3405b746d7945e98d0d361bb62e19e732824e0c30d0fb26",
-  "buddy_page_goal_placeholder": "782e3def5ee378111ae28f798db33a2c9d47f399af408ec522ef4aa897020f47",
   "buddy_page_greeting": "8a5618e4dd4f0067625cc18db5c111f7ab68ac0d503e43f6fd0a5909580ff9ed",
   "buddy_page_new_conversation": "ed23d73cc7dfc80b8a3ae950582c4c604daa20f48f03885f824397dd4b5e6e1b",
   "buddy_page_past_conversations": "5a9ebc9f36374fdc1296a95cc9da047fd1283a3f0b7ac1a12b3543a6d3b93bdc",
@@ -35,8 +33,6 @@
     <string name="buddy_page_past_conversations">지난 채팅</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="buddy_page_greeting">안녕하세요! 저는 AI 공부 짝꿍 %1$s(이)라고 해요. 무엇이든 물어보거나 계획에서 바꾸고 싶은 점을 알려 주세요.</string>
-    <string name="buddy_page_goal_placeholder">배우고 싶은 것</string>
-    <string name="buddy_page_goal_label">내 목표</string>
     <string name="buddy_page_goal_greeting">안녕하세요! 저는 AI 공부 짝꿍 %1$s(이)라고 해요. 배우고 싶은 걸 알려 주시면 계획을 세워 드릴게요.</string>
     <string name="buddy_page_placeholder">무엇이든 물어보세요</string>
     <string name="buddy_page_suggest_next">다음엔 뭘 공부하면 좋을까요?</string>

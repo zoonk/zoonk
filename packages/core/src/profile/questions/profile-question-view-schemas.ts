@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { onboardingMissionsSchema } from "../../onboarding-missions/onboarding-missions-contract";
 import {
   type ProfileQuestionView,
   type ProfileQuestionsView,
@@ -77,5 +78,8 @@ export const profileQuestionsResponseSchema = z
   })
   .meta({ id: "ProfileQuestions" }) satisfies z.ZodType<ProfileQuestionsView>;
 export const profileAnswerResponseSchema = z
-  .object({ question: profileQuestionViewSchema })
+  .object({
+    onboardingMissions: onboardingMissionsSchema.nullable(),
+    question: profileQuestionViewSchema,
+  })
   .meta({ id: "ProfileAnswerResponse" });

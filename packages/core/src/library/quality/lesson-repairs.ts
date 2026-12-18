@@ -31,6 +31,7 @@ function repairText({ layout, text }: { layout: TextLayout; text: string }): str
   return wrapBareLatex({ layout, text: repairProse({ layout, text }) });
 }
 
+/** @internal Its tests repair one screen. */
 export function repairScreenText(screen: WrittenScreen): WrittenScreen {
   return mapScreenTexts(screen, ({ layout, text }) =>
     layout ? repairText({ layout, text }) : text,

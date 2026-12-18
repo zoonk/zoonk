@@ -27,7 +27,7 @@ import {
   useLessonPlayerConfig,
 } from "../lesson-player-context";
 import { useSituationHost } from "../steps/simulation/situation-host";
-import { LessonCompletionPlan, SeePlanAction } from "./lesson-completion-plan";
+import { LessonOneEnd, SeePlanAction, SeePlanLink } from "./lesson-completion-plan";
 
 function useNextLessonHref(): string | null {
   const { routes } = useLessonPlayerConfig();
@@ -120,8 +120,8 @@ function EndBar({
 }
 
 /**
- * What a lesson outside the day's session offers once its story is told (the plan it opened, a
- * level check, a host's own), as the story's last screen.
+ * What a lesson outside the day's session offers once its story is told (a level check, a host's
+ * own), as the story's last screen.
  */
 function LessonEnd({
   children,
@@ -146,6 +146,16 @@ function LessonEnd({
       <TaskBody data-slot="lesson-completion">{children}</TaskBody>
     </StoryFrame>
   );
+}
+
+type PlanReveal = ComponentProps<typeof SeePlanAction>["reveal"];
+
+/** The plan is one press away from the story's last screen, which its own page shows ready or being built. */
+function getPlanEnd(reveal: PlanReveal | null) {
+  return {
+    lastAction: reveal ? <SeePlanLink reveal={reveal} /> : <NextLessonLink />,
+    secondAction: reveal ? null : <ChapterLink />,
+  };
 }
 
 /** A lesson's end outside the day's session: the wait until it's saved, then its story. */
@@ -174,8 +184,6 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
     return <PendingMoment action={next} />;
   }
 
-  // A lesson that settled one of the day's stops carries what it earned on that stop's result.
-  const block = result.studyBlock;
   const planReveal = result.planReveal ?? null;
   const details = slots.completionDetails?.(props);
 
@@ -195,6 +203,7 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
     />
   );
 
+  const plan = getPlanEnd(planReveal);
   const hasEnd = Boolean(planReveal || offer || details || keptWorld || slots.completionActions);
 
   return (
@@ -208,7 +217,7 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
         hasEnd
           ? (story) => (
               <LessonEnd {...props} planReveal={planReveal} story={story}>
-                {planReveal && <LessonCompletionPlan reveal={planReveal} />}
+                {planReveal && <LessonOneEnd reveal={planReveal} />}
                 {offer}
                 {details}
                 {keptWorld && <KeptWorlds />}
@@ -217,14 +226,10 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
           : undefined
       }
       exitHref={routes.exit}
-      facts={{
-        buddy: buddy ?? null,
-        goalId: (block?.finishedChapter ?? result.finishedChapter)?.goalId ?? null,
-        testedOut: completion.testedOut,
-      }}
+      facts={{ buddy: buddy ?? null, testedOut: completion.testedOut }}
       hosted
-      lastActions={<NextLessonLink />}
-      lastSecondAction={<ChapterLink />}
+      lastActions={plan.lastAction}
+      lastSecondAction={plan.secondAction}
       link={LinkComponent}
       live
       openingSound={false}

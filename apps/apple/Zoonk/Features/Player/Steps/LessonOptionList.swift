@@ -334,7 +334,7 @@ struct LessonOptionStyle: ButtonStyle {
       .padding(.horizontal, holdsPicture ? 8 : 14)
       .padding(.vertical, holdsPicture ? 8 : 12)
       .answerSurface(
-        tone, cornerRadius: holdsPicture ? Radius.xl : Radius.option,
+        tone, cornerRadius: holdsPicture ? Radius.xl : Radius.xl,
         isPressed: configuration.isPressed)
   }
 

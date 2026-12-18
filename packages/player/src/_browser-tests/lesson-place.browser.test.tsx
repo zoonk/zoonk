@@ -1,5 +1,4 @@
 import { type LessonPlaceInput } from "@zoonk/core/lesson-player/lesson-place-contract";
-import { CASE_WEAK_PATH } from "@zoonk/testing/fixtures/chapter-case";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import {
@@ -9,7 +8,7 @@ import {
   startedRun,
 } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
-import { caseStep, teachingStep } from "../preview/preview-steps";
+import { teachingStep } from "../preview/preview-steps";
 
 function next() {
   return page.getByRole("button", { name: /^Continue/u }).click();
@@ -110,8 +109,8 @@ describe("remembering a lesson's place", () => {
     expect(adapters.checkStep).toHaveBeenCalledOnce();
   });
 
-  it("returns to the confirmed decision, then to the saved case debrief", async () => {
-    const challenge = caseStep();
+  it("returns to the last result a case showed, then to its ending once checked", async () => {
+    const challenge = teachingStep("challenge");
     const lesson = buildLesson([challenge]);
     const updateLessonPlace = saves();
     const adapters = buildAdapters(lesson, { updateLessonPlace });
@@ -119,19 +118,20 @@ describe("remembering a lesson's place", () => {
 
     await page.getByRole("button", { name: /^Start/u }).click();
     await page.getByRole("radio", { name: "Go ahead and launch" }).click();
-    await page.getByRole("button", { name: /^See result/u }).click();
+    await page.getByRole("button", { name: /^Check/u }).click();
+    await next();
     await page.getByRole("radio", { name: "Keep it live" }).click();
     first.unmount();
 
     const place = updateLessonPlace.mock.lastCall?.[0].place;
     const again = renderLessonPlayer({ adapters, lesson, place });
 
-    await expect.element(page.getByRole("radio", { name: "Keep it live" })).not.toBeChecked();
-    await expect.element(page.getByRole("button", { name: /^See result/u })).toBeDisabled();
+    await expect.element(page.getByText("Great, shipping it now!")).toBeVisible();
+    await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
 
     again.unmount();
 
-    const answer = { choices: CASE_WEAK_PATH, kind: "simulation" as const };
+    const answer = { choiceIds: ["launch", "keep-live"], kind: "challenge" as const };
 
     renderLessonPlayer({
       adapters,

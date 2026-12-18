@@ -1,5 +1,4 @@
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
-import { CASE_STRONG_PATH, CASE_WEAK_PATH } from "@zoonk/testing/fixtures/chapter-case";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { getActivityAnswerRules } from "../library/activities/activity-answers";
@@ -287,28 +286,27 @@ describe(gradeStepAnswer, () => {
     ).toMatchObject({ answerText: "The electron is drawn as a cloud.", isCorrect: true });
   });
 
-  it("grades a case by its path: the ending reached, and right when half or more was good", () => {
-    const challenge = teachingStep("simulation", playableStepContent.simulation);
+  it("grades a challenge by its path: the ending reached, and right when half or more was good", () => {
+    const challenge = teachingStep("challenge", playableStepContent.challenge);
 
     expect(
       gradeStepAnswer({
-        answer: { choices: CASE_STRONG_PATH, kind: "simulation" },
+        answer: { choiceIds: ["keep-testing", "explain-plain", "ship"], kind: "challenge" },
         language: "en",
         step: challenge,
       }),
     ).toStrictEqual({
       answerText:
-        "Ask the AI to check if the difference is real → A gap this small shows up by chance all the time. One more week will tell us. → Launch B for everyone",
+        "Not yet: 1,200 visits can't tell 3.1% from 3.4%. Keep testing. → A gap this small shows up by chance all the time. One more week will tell us. → Launch B for everyone",
       correctAnswer: null,
       expected: null,
       feedback: "Version B went to everyone: 3.1% → 3.7%, or 19% more purchases per visit.",
       isCorrect: true,
-      score: 1,
     });
 
     expect(
       gradeStepAnswer({
-        answer: { choices: CASE_WEAK_PATH, kind: "simulation" },
+        answer: { choiceIds: ["launch", "keep-live"], kind: "challenge" },
         language: "en",
         step: challenge,
       }),
@@ -316,7 +314,7 @@ describe(gradeStepAnswer, () => {
 
     expect(
       gradeStepAnswer({
-        answer: { choices: CASE_STRONG_PATH.slice(0, 1), kind: "simulation" },
+        answer: { choiceIds: ["keep-testing"], kind: "challenge" },
         language: "en",
         step: challenge,
       }),

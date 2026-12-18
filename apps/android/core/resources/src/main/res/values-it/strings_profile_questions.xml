@@ -64,8 +64,8 @@
   "profile_questions_watch_placeholder": "279131d6ba78f98111461ddaa7c655e601d8ba628eaf2e15b91bfff3184bfa01",
   "profile_questions_watch_title": "b9a4029439b4b38d20d0e0de75283841c4105dc1184b14ed16425178bab5639f",
   "profile_questions_which_field": "b3b431d35f9dfaeb43b55b9db5ea623c6ee694a71e2d81ab101fd533fcbae80b",
-  "profile_questions_work_description": "6711836e6167f36c426480fbe3f486046198cd05d1ce66f2c37326ece591f2a9",
-  "profile_questions_work_title": "0947bb98aebc85f3e6ea2a302a809a4a100cb8241cdcd5d0f8c88feefd3ada45",
+  "profile_questions_work_description": "243cbfdd15a525aa546be0d5afc44cda93a6fc727cc9f363e551ee6129c72e51",
+  "profile_questions_work_title": "8eb184a2329611d1360057257c22e85efdffec47b542989391bb52a1dd546088",
   "profile_questions_you_told_us": "d0409bcc78fd41cf1b87badc04b87c1e5dd75241df6a05e5f5385d1a583e6e5b",
   "profile_questions_your_day": "5bb5506ec22472eea6e0098607062b442e03c6009e8e21dfe3d8a69eca18aabc"
 }
@@ -77,8 +77,8 @@
     <string name="profile_questions_skip_all_label">Salta le altre domande su di te</string>
     <string name="profile_questions_never_ask">Non farmi più queste domande</string>
     <string name="profile_questions_never_ask_help">Puoi comunque rispondere quando vuoi in Impostazioni › Su di te.</string>
-    <string name="profile_questions_work_title">Di cosa ti occupi ora?</string>
-    <string name="profile_questions_work_description">Useremo situazioni della tua giornata negli esempi.</string>
+    <string name="profile_questions_work_title">Lavori o studi?</string>
+    <string name="profile_questions_work_description">Ci serve per scegliere esempi che ti interessano.</string>
     <string name="profile_questions_job">Il tuo lavoro (facoltativo)</string>
     <string name="profile_questions_job_placeholder">Ad es., ingegnere informatico, infermiere</string>
     <string name="profile_questions_earlier_answer">Dalla tua risposta precedente</string>

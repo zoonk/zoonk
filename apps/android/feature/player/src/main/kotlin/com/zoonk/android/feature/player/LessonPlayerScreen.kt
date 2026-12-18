@@ -86,6 +86,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
+import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.audio.SpeechState
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.disputeNote
@@ -102,6 +103,7 @@ import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.PrimaryLabel
 import com.zoonk.android.feature.player.engine.canSwitchOrder
+import com.zoonk.android.feature.player.engine.challengeProgress
 import com.zoonk.android.feature.player.engine.hasWordBank
 import com.zoonk.android.feature.player.engine.isMatchBoard
 import com.zoonk.android.feature.player.engine.isNumberAnswer
@@ -111,6 +113,7 @@ import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.engine.showOrderNotice
 import com.zoonk.android.feature.player.engine.shownStep
+import com.zoonk.android.feature.player.engine.verdict
 import com.zoonk.android.feature.player.language.LessonLanguage
 import com.zoonk.android.feature.player.language.PromptAudio
 import com.zoonk.android.feature.player.language.PromptAudioBarButton
@@ -153,6 +156,7 @@ import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorOffer
 import com.zoonk.android.feature.tutor.thread
+import com.zoonk.android.feature.wait.WaitingGoalRead
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
@@ -232,10 +236,12 @@ fun LessonPlayer(
     viewModel: LessonPlayerViewModel,
     exits: LessonPlayerExits,
     navigator: AppNavigator,
+    tutor: LessonTutor,
     endSlot: LessonEndSlot? = null,
+    /** The learner's goal this lesson was tried from, whose lesson 1 its end offers. */
+    waitingGoal: WaitingGoalRead? = null,
     buddy: LearnerSummaryBuddy? = null,
     freeLessons: FreeLessons? = null,
-    tutor: LessonTutor? = null,
     onReportSaveFailure: () -> Unit = {},
     bookmark: (@Composable () -> Unit)? = null,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
@@ -341,21 +347,21 @@ fun LessonPlayer(
     var pending by remember(stepId) { mutableStateOf<TutorOffer?>(null) }
     var closedOffers by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val closeOffer = { if (stepId != null) closedOffers = closedOffers + stepId }
-    val simpler = tutor?.suggestions?.firstOrNull { it.id == SIMPLER_SUGGESTION }
+    val simpler = tutor.suggestions.firstOrNull { it.id == SIMPLER_SUGGESTION }
     val nudge = simpler?.takeIf { screen?.struggleOffer != null && stepId !in closedOffers }
     val ask = { suggestion: TutorOffer? ->
-        pending = suggestion.takeIf { tutor?.canAsk == true }
+        pending = suggestion.takeIf { tutor.canAsk }
         asking = true
         closeOffer()
     }
     val touches = remember { mutableIntStateOf(0) }
     val offer: (@Composable () -> Unit)? =
-        if (tutor == null || simpler == null || stepId in closedOffers) {
+        if (simpler == null || stepId in closedOffers) {
             null
         } else {
             { AskBuddyOffer(tutor.identity, onAsk = { ask(TutorOffer(simpler)) }, onDismiss = closeOffer) }
         }
-    val beside = tutor?.canAsk == true && shownStep?.teachesInText == true
+    val beside = tutor.canAsk && shownStep?.teachesInText == true
     val unsent = screen?.unsentAnswer == true
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     // Escape leaves as back does, so leaving with an unsent answer asks first.
@@ -370,6 +376,7 @@ fun LessonPlayer(
         shownStep?.takeIf { it.decision != null && state != null && it.id in state.revealed }?.let { step ->
             state?.answers?.get(step.id)?.let { answer -> { DecisionOutcome(step, answer) } }
         }
+    val challenge = state?.takeIf { screen?.primary != null }?.challengeProgress
     val screenKey = screen?.step?.let { "${it.id}:${state?.position}" }
     val visibleAnswer = remember(screenKey, shown != null) { mutableStateOf<String?>(null) }
     val boardMisses = rememberBoardMisses(screenKey.orEmpty())
@@ -388,7 +395,7 @@ fun LessonPlayer(
         explainRow.requestFocus()
     }
     val askButton: @Composable () -> Unit = {
-        if (context != null && tutor != null && !(beside && spreadShows())) {
+        if (context != null && !(beside && spreadShows())) {
             TutorAskButton(context.scope, tutor.identity, nudged = nudge != null) {
                 ask(nudge?.let { TutorOffer(it) })
             }
@@ -404,7 +411,7 @@ fun LessonPlayer(
         if (ownEnd ==
             null
         ) {
-            LessonStory(lesson, told, result, ending, viewModel, exits, unsaved)
+            LessonStory(lesson, told, result, ending, viewModel, exits, navigator, unsaved, (waitingGoal as? WaitingGoalRead.Shown)?.goal)
         } else {
             OwnEndStory(lesson, told, result, ownEnd, exits)
         }
@@ -436,7 +443,7 @@ fun LessonPlayer(
             }
         if (docked && asking) {
             SideEffect { asking = false }
-        } else if (asking && context != null && tutor != null) {
+        } else if (asking && context != null) {
             tutor.conversation(context, tutor.suggestions, pending, { pending = null }) { asking = false }
         }
         TaskScaffold(
@@ -521,7 +528,9 @@ fun LessonPlayer(
                 state?.takeIf { screen?.primary != null }?.let { lessonBarNote(screen?.step, it, actions) }
                     ?: disputeNote(shown?.let { viewModel.disputeFor(it.step.id) }),
             barBand =
-                outcome ?: shown?.let { verdict ->
+                outcome ?: challenge?.result?.let { choice ->
+                    { ChallengeVerdict(choice, challenge.content) }
+                } ?: shown?.let { verdict ->
                     {
                         val prompt = language.prompt
                         val exercise = verdict.step.content as? StepContent.Language
@@ -542,7 +551,7 @@ fun LessonPlayer(
                         )
                     }
                 },
-            barTone = if (outcome != null) FeedbackTone.Neutral else shown?.tone,
+            barTone = if (outcome != null) FeedbackTone.Neutral else challenge?.result?.verdict?.tone ?: shown?.tone,
             barArrives = state?.reviewing == false,
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).onLessonInput(viewModel::act)) {
@@ -756,7 +765,8 @@ private fun Content(
 
             // A new screen starts at its top; the same one recreated (the book folding, a rotation) stays where it was.
             var scrolledTo by rememberSaveable { mutableStateOf<String?>(null) }
-            val screenKey = "${step.id}:${state.position}"
+            val challenge = state.challengeProgress
+            val screenKey = "${step.id}:${state.position}:${challenge?.screen}"
             // "From the lesson" sits in the one column or on the page before the fold, so the screens it's open on are kept
             // here, each for its round.
             var openRecaps by rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -821,11 +831,13 @@ private fun Content(
                     LaunchedEffect(checkedBoard) {
                         if (checkedBoard && !state.reviewing) turnPageScroll.scrollTo(0)
                     }
+                    // A Solution the learner asked for isn't an answer at the board's foot, so its band covers what it covers.
+                    val revealed = (state.answers[step.id] as? LessonAnswer.Activity)?.answer.isRevealed
                     AnswerAboveBar(
                         turnPageScroll,
                         barHeight,
                         arriving =
-                            !state.reviewing && !checkedBoard &&
+                            !state.reviewing && !checkedBoard && !revealed &&
                                 (state.phase == LessonPhase.Feedback || state.missedTry != null) &&
                                 !state.shownStep(step, actions.cantTalk, actions.cantListen).hasWordBank,
                     )

@@ -1,4 +1,5 @@
 import { type Page } from "@playwright/test";
+import { deliverWritingGrade } from "@zoonk/core/exams/essays/writing-guide";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "./fixtures";
 import { openAs } from "./study-flow";
@@ -265,7 +266,7 @@ test.describe("Written answer drafts", () => {
     }
   });
 
-  test("a complete grade replayed for the first answer keeps the edits through leaving and rewriting", async ({
+  test("a grade replayed for the first answer keeps later edits until its rewrite, which opens to write even when emptied", async ({
     browser,
   }) => {
     const learner = await createWrittenExamGoal();
@@ -334,9 +335,18 @@ test.describe("Written answer drafts", () => {
 
       const heading = page.getByRole("heading", { level: 1 });
 
+      const walkOn = page.getByRole("button", { exact: true, name: "Continue" });
+
+      // The result walks one screen at a time; the unsent edits stay in the bar's note on each,
+      // and the last one offers the rewrite that brings them back.
       await expect(note).toBeVisible();
-      await expect(heading).toHaveAccessibleName("Your answer 30 of 30");
+      await expect(heading).toHaveAccessibleName("Estimated score 30 of 30");
       await expect(heading).toBeFocused();
+      await expect(rewrite).toBeHidden();
+
+      await walkOn.click();
+
+      await expect(note).toBeVisible();
       await expect(rewrite).toBeVisible();
       await expect(page.getByRole("button", { exact: true, name: "Skip" })).toBeVisible();
 
@@ -352,9 +362,264 @@ test.describe("Written answer drafts", () => {
       expect(lateSaves).toBe(savesBeforeLeaving);
 
       await page.unroute("**/draft");
+      await walkOn.click();
+      await page.getByRole("button", { exact: true, name: "Skip" }).click();
+
+      await expect
+        .poll(async () => {
+          const block = await prisma.studySessionBlock.findUniqueOrThrow({
+            where: { id: blockId },
+          });
+
+          return block.status;
+        })
+        .toBe("completed");
+
+      await page.goto(`/essay/${blockId}`);
+
+      await expect(note).toBeVisible();
+      await expect(rewrite).toBeVisible();
+
+      const attempt = await prisma.attempt.findFirstOrThrow({ where: { userId: learner.user.id } });
+      await page.goto(`/essay/answers/${attempt.id}`);
+
+      await expect(note).toBeVisible();
+
       await rewrite.click();
+      await page.getByRole("button", { exact: true, name: "Continue" }).click();
+      const rewritten = page.getByLabel("Rewrite what needs work");
+
+      await expect(rewritten).toHaveValue(changed);
+
+      await rewritten.fill("");
+
+      await expect.poll(() => savedDraftText(blockId)).toBe("");
+
+      await page.goto(`/essay/${blockId}`);
+      await page.getByRole("button", { exact: true, name: "Write" }).click();
+
+      await expect(rewritten).toHaveValue("");
+
+      // The rewrite of a finished block, graded here, walks from its score; Done leaves it finished.
+      await rewritten.fill(changed);
+      await page.unroute("**/submissions");
+
+      await page.route("**/submissions", (route) =>
+        route.fulfill({
+          json: {
+            attemptId: crypto.randomUUID(),
+            grade: deliverWritingGrade({ grade: POINTS_GRADE, previous: null, text: changed }),
+            submittedAt: new Date().toISOString(),
+            text: changed,
+          },
+        }),
+      );
+
+      await page.getByRole("button", { name: "Grade rewrite" }).click();
+
+      await expect(heading).toHaveAccessibleName(/^After feedback .+ of 30$/u);
+      await expect(heading).toBeFocused();
+
+      const done = page.getByRole("link", { exact: true, name: "Done" });
+
+      // Score, fix, corrections, then everything, where Done is.
+      await expect(done).toBeHidden();
+
+      await walkOn.click();
+      await walkOn.click();
+      await walkOn.click();
+
+      await expect(done).toBeVisible();
+      await expect(rewrite).toBeHidden();
+    } finally {
+      await page.context().close();
+    }
+  });
+
+  test("with nothing kept on the device, edits typed after a replayed grade still open its rewrite in the same visit", async ({
+    browser,
+  }) => {
+    const learner = await createWrittenExamGoal();
+    const page = await openAs(browser, learner.user);
+    const first = "The version sent first";
+    const changed = "The version sent first, then edited";
+
+    try {
+      const { blockId, field, sessionId } = await openEditor(page);
+      await field.fill(first);
+      const admissionId = await admissionOf(blockId);
+
+      const admission = await prisma.writingAdmission.findUniqueOrThrow({
+        where: { id: admissionId },
+      });
+
+      const graded = await addGradedAnswer({
+        admissionId,
+        blockId,
+        itemId: admission.itemIds[0]!,
+        sessionId,
+        text: first,
+        userId: learner.user.id,
+      });
+
+      await page.route("**/submissions", (route) => route.fulfill({ json: graded }));
+
+      // A full store: the device keeps no writing from here on.
+      await page.evaluate((key) => {
+        localStorage.removeItem(key);
+        let size = 4_194_304;
+        let index = 0;
+
+        while (size > 0) {
+          try {
+            localStorage.setItem(`fill:${index}`, "x".repeat(size));
+            index += 1;
+          } catch {
+            size = Math.floor(size / 2);
+          }
+        }
+      }, `writing:${blockId}`);
+
+      await field.fill(changed);
+      await page.getByRole("button", { name: "Grade answer" }).click();
+
+      await expect(
+        page.getByText(
+          "This grade is for the version you sent first. Your changes are kept for your rewrite.",
+        ),
+      ).toBeVisible();
+
+      const walkOn = page.getByRole("button", { exact: true, name: "Continue" });
+
+      await walkOn.click();
+      await walkOn.click();
+      await walkOn.click();
+      await page.getByRole("button", { exact: true, name: "Rewrite" }).click();
 
       await expect(page.getByLabel("Rewrite what needs work")).toHaveValue(changed);
+    } finally {
+      await page.context().close();
+    }
+  });
+
+  test("rewriting a replayed answer that another device rewrote and graded since shows that newer answer, and its own rewrite offers the edits made here", async ({
+    browser,
+  }) => {
+    const learner = await createWrittenExamGoal();
+    const page = await openAs(browser, learner.user);
+    const first = "The version sent first";
+    const changed = "The version sent first, then edited here";
+    const elsewhere = "The version rewritten on another device";
+
+    try {
+      const { blockId, field, sessionId } = await openEditor(page);
+      await field.fill(first);
+      const admissionId = await admissionOf(blockId);
+
+      const admission = await prisma.writingAdmission.findUniqueOrThrow({
+        where: { id: admissionId },
+      });
+
+      const graded = await addGradedAnswer({
+        admissionId,
+        blockId,
+        itemId: admission.itemIds[0]!,
+        sessionId,
+        text: first,
+        userId: learner.user.id,
+      });
+
+      // The first send's answer was lost; sent again with edits, it replays the first grade.
+      await page.route("**/submissions", (route) => route.fulfill({ json: graded }));
+      await field.fill(changed);
+      await page.getByRole("button", { name: "Grade answer" }).click();
+
+      const note = page.getByText(
+        "This grade is for the version you sent first. Your changes are kept for your rewrite.",
+      );
+
+      await expect(note).toBeVisible();
+
+      // Meanwhile another device rewrote that answer and had it graded.
+      await addGradedAnswer({
+        blockId,
+        itemId: admission.itemIds[0]!,
+        sessionId,
+        text: elsewhere,
+        userId: learner.user.id,
+      });
+
+      const starts: unknown[] = [];
+
+      page.on("request", (request) => {
+        if (request.method() === "POST" && request.url().endsWith("/starts")) {
+          starts.push(request.postDataJSON());
+        }
+      });
+
+      const admissions = await prisma.writingAdmission.count({
+        where: { userId: learner.user.id },
+      });
+
+      const rewrite = page.getByRole("button", { exact: true, name: "Rewrite" });
+      const walkOn = page.getByRole("button", { exact: true, name: "Continue" });
+
+      // Score, fix, corrections, then everything, where the rewrite is.
+      await walkOn.click();
+      await walkOn.click();
+      await walkOn.click();
+      await rewrite.click();
+
+      // Nothing starts: the newer answer shows instead, from its score, which takes the focus.
+      await expect(note).toBeHidden();
+      await expect(walkOn).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+
+      expect(starts).toStrictEqual([{ previousAttemptId: graded.attemptId }]);
+
+      await expect(
+        prisma.writingAdmission.count({ where: { userId: learner.user.id } }),
+      ).resolves.toBe(admissions);
+
+      // Leaving and coming back, the newer answer's rewrite asks which version to rewrite.
+      await page.goto("/today");
+      await page.goto(`/essay/${blockId}`);
+
+      await walkOn.click();
+      await walkOn.click();
+      await walkOn.click();
+      await rewrite.click();
+
+      const dialog = page.getByRole("alertdialog", {
+        name: "This answer changed on another device",
+      });
+
+      await expect(dialog.getByRole("definition")).toHaveText([changed, elsewhere]);
+
+      let draftSaves = 0;
+
+      page.on("request", (request) => {
+        if (request.method() === "PUT" && request.url().endsWith("/draft")) {
+          draftSaves += 1;
+        }
+      });
+
+      // Reloaded before answering, the rewrite asks again, and nothing was saved meanwhile.
+      await page.reload();
+
+      await walkOn.click();
+      await walkOn.click();
+      await walkOn.click();
+      await rewrite.click();
+
+      await expect(dialog.getByRole("definition")).toHaveText([changed, elsewhere]);
+      expect(draftSaves).toBe(0);
+      await expect(savedDraftText(blockId)).resolves.toBeNull();
+
+      await dialog.getByRole("button", { name: "Keep this one" }).click();
+
+      await expect(page.getByLabel("Rewrite what needs work")).toHaveValue(changed);
+      await expect.poll(() => savedDraftText(blockId)).toBe(changed);
     } finally {
       await page.context().close();
     }

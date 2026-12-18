@@ -99,11 +99,11 @@ struct MistakePracticeState: Equatable {
     answerIds = progress.compactMap(\.answerId)
     notCountedAnswerIds = Set(progress.filter(\.disputed).compactMap(\.answerId))
     verdicts = progress.map { result in
-      if result.disputed { return .read }
+      if result.disputed { return .done }
       switch result.verdict {
       case .right: return .right
       case .wrong: return .wrong
-      case .read, .unrecognized: return .read
+      case .read, .unrecognized: return .done
       }
     }
     steps = entries.flatMap { entry in
@@ -179,7 +179,7 @@ struct MistakePracticeState: Equatable {
 
     record(
       grade,
-      verdict: answer.isDontKnow ? .read : (grade.isCorrect ? .right : .wrong))
+      verdict: answer.isDontKnow ? .done : (grade.isCorrect ? .right : .wrong))
     phase = .feedback(answer: answer, grade: grade, sender: sender)
   }
 
@@ -191,14 +191,14 @@ struct MistakePracticeState: Equatable {
     record(
       grade,
       verdict: grade.lessonResult?.checked == false
-        ? .read : (grade.isCorrect ? .right : .wrong))
+        ? .done : (grade.isCorrect ? .right : .wrong))
     phase = .lessonFeedback
   }
 
   /// "I said it right" took a wrong spoken answer back: it counts neither way.
   mutating func notCounted(_ answerId: String) {
     guard let position = answerPositions[answerId], verdicts[position] == .wrong else { return }
-    verdicts[position] = .read
+    verdicts[position] = .done
     notCountedAnswerIds.insert(answerId)
   }
 

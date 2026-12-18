@@ -88,7 +88,7 @@ internal const val IRT = """"irt":{"high":680,"low":610,"scale":$IRT_SCALE,"scor
 internal const val MISSED =
     """{"area":"Languages","citation":null,"context":null,"correctAnswer":"house","explanation":"A noun names a thing.",
     "format":"multipleChoice","itemId":"$ITEM_THREE","learnerAnswer":"run","number":3,"outcome":"wrong",
-    "question":"Which word is a noun?","set":null,"unsure":false}"""
+    "question":"Which word is a noun?","options":null,"seconds":0,"set":null,"topic":null,"unsure":false}"""
 
 private const val ESSAY_WRITING =
     """{"charactersPerLine":87,"keySource":"practiceKey","lines":30,"maxCharactersPerLine":160,"minimumWords":30,"points":null,
@@ -107,7 +107,7 @@ internal fun gradedEssay(unsure: Boolean = false) =
     """{"area":"Writing","context":null,"itemId":"$ESSAY_ONE","question":"Write about cities.","status":"graded","unsure":$unsure,
     "text":"Cities grow and that is it. Transport must follow them.",
     "writing":$ESSAY_WRITING,
-    "grade":{"kind":"levels","errors":[],"ignoredFrom":null,"progress":null,
+    "grade":{"kind":"levels","guide":{"steps":[{"kind":"fix"}]},"errors":[],"ignoredFrom":null,"progress":null,
      "criteria":[{"comment":"Loose.","id":"c1","level":"partial","name":"Argument","quote":"Cities grow and that is it."},
       {"comment":"Linked.","id":"c2","level":"strong","name":"Cohesion","quote":null}],
      "nextStep":{"criterionId":"c1","kind":"criterion","title":"Tie your argument to the thesis",

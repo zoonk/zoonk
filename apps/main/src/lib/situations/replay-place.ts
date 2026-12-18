@@ -25,7 +25,7 @@ export function getReplayPlace(
   return decision
     ? {
         atMap: false,
-        cases: [],
+        challenges: [],
         examples: [],
         guesses: [],
         missing: [],

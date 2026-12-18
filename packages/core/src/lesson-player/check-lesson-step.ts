@@ -13,14 +13,14 @@ import {
   recordAnswerOnce,
 } from "../learner/_utils/answer-once";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
-import { claimModelGrade } from "../learner/_utils/model-grading";
 import { recordLessonWindowAnswer } from "../sessions/_utils/record-lesson-window";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
 import { findClosingAnswer } from "./_utils/answer-recording";
 import { checkSaved, toCheckResult } from "./_utils/check-results";
 import { excuseFixedAnswer, loadStepToCheck } from "./_utils/fixed-screens";
-import { type LessonAnswerVerdict, gradeLessonAnswer } from "./_utils/grade-lesson-answer";
+import { type LessonAnswerVerdict } from "./_utils/grade-lesson-answer";
+import { gradeRunAnswer } from "./_utils/grade-run-answer";
 import { getAnsweredKind, lessonMistakeSnapshot } from "./_utils/lesson-mistake-snapshot";
 import { findPlayableStepRow, getAnswerSkillId } from "./_utils/lesson-rows";
 import {
@@ -95,6 +95,7 @@ async function recordCheck({
         expectedDurationMs: EXPECTED_ANSWER_MS[answeredKind],
         isCorrect: verdict.isCorrect,
         score: verdict.score,
+        usedHint: input.usedHelp ?? false,
       },
       itemId: row.itemId,
       language: row.lesson.language,
@@ -278,17 +279,13 @@ async function checkRunStep({
       userId,
     })) === null;
 
-  const useModel =
-    step.kind === "typedAnswer" &&
-    isRecorded &&
-    (await claimModelGrade({ question: { stepId: step.id }, userId }));
-
-  const verdict = await gradeLessonAnswer({
+  const verdict = await gradeRunAnswer({
     answer,
-    lesson: row.lesson,
+    isRecorded,
+    row,
+    run,
     savedIsCorrect: saved?.isCorrect,
     step,
-    useModel,
     userId,
   });
 

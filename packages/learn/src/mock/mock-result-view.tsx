@@ -3,18 +3,23 @@
 import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { PendingMeter } from "../_components/pending-readout";
-import { StepCard } from "../_components/step-card";
+import { StepCard, StepHeader, StepTitle } from "../_components/step-card";
 import { Steps, type StepsItem } from "../_components/steps";
 import { TaskAsideSection } from "../_components/task-layout";
-import { ResultStory } from "../session/story/result-story";
+import { type ResultPage, ResultStory } from "../session/story/result-story";
 import { getEarnedBeats } from "../session/story/story-beats";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { useMockScreen } from "./mock-context";
 import { useMockTitle } from "./mock-labels";
-import { MockFinalAction, MockResultActions, MockResultContinue } from "./mock-result-actions";
-import { MockResultAnswers, hasAnswerCounts } from "./mock-result-answers";
+import {
+  MockFinalAction,
+  MockResultActions,
+  MockResultContinue,
+  QueuedWayOn,
+  cancelOnMove,
+} from "./mock-result-actions";
 import { MockResultBreakdown, hasBreakdown } from "./mock-result-breakdown";
 import { MockResultDetails } from "./mock-result-details";
 import { useEssayItems } from "./mock-result-essays";
@@ -38,38 +43,13 @@ import { useMockVerdict } from "./use-mock-verdict";
 
 type MockResult = NonNullable<MockView["result"]>;
 
-function hasSummary(result: MockResult): boolean {
-  return hasAnswerCounts(result) || hasBreakdown(result);
-}
-
-function MockResultSummary({
-  counts,
-  result,
-}: {
-  counts: MockView["scoreNotes"]["counts"];
-  result: MockResult;
-}) {
-  const t = useExtracted();
-
-  return (
-    <>
-      {hasAnswerCounts(result) && (
-        <ResultSection title={t("Answers")}>
-          <MockResultAnswers result={result} />
-        </ResultSection>
-      )}
-      {hasBreakdown(result) && <MockResultBreakdown counts={counts} result={result} />}
-    </>
-  );
-}
-
 /**
- * A mock's score, its verdict, its answers and each subject's or topic's rows: the result's first
- * card. `counts` is the unit the score is in, so the rows under it add up to it.
+ * A mock's score, its verdict and each subject's or topic's rows: the result's first card. `counts`
+ * is the unit the score is in, so the rows under it add up to it. On a wide screen the subjects sit
+ * beside it and the answers under it.
  */
 export function MockScoreCard({
   children,
-  examName,
   counts,
   result,
   scale,
@@ -78,7 +58,6 @@ export function MockScoreCard({
   verdict,
 }: {
   children?: React.ReactNode;
-  examName?: string | null;
   counts: MockView["scoreNotes"]["counts"];
   result: MockResult;
   scale?: MockView["scoreNotes"]["scale"];
@@ -89,14 +68,7 @@ export function MockScoreCard({
   return (
     <StepCard className="gap-8">
       <div className="flex w-full flex-col items-start gap-6">
-        <ScoreHeading
-          examName={examName}
-          counts={counts}
-          result={result}
-          scale={scale}
-          title={title}
-          total={total}
-        />
+        <ScoreHeading counts={counts} result={result} scale={scale} title={title} total={total} />
 
         {verdict && (
           <p className="text-reading font-medium" data-slot="mock-verdict">
@@ -106,9 +78,9 @@ export function MockScoreCard({
         <ScoreTests counts={counts} result={result} total={total} />
       </div>
 
-      {hasSummary(result) && (
-        <div className="flex w-full flex-col gap-8" data-slot="mock-summary">
-          <MockResultSummary counts={counts} result={result} />
+      {hasBreakdown(result) && (
+        <div className="with-aside:hidden flex w-full flex-col gap-8" data-slot="mock-summary">
+          <MockResultBreakdown counts={counts} result={result} />
         </div>
       )}
 
@@ -129,14 +101,28 @@ function ResultReview() {
   );
 }
 
+/** On a phone the answers are a step of their own, after the score. */
+function AnswersStep() {
+  const t = useExtracted();
+
+  return (
+    <StepCard className="gap-6">
+      <StepHeader>
+        <StepTitle>{t("Answers")}</StepTitle>
+      </StepHeader>
+      <ResultReview />
+    </StepCard>
+  );
+}
+
 function ScoreStep({ result }: { result: MockResult }) {
+  const t = useExtracted();
   const title = useMockTitle();
   const { runner } = useMockScreen();
   const verdict = useMockVerdict({ result, verdict: runner.view.verdict });
 
   return (
     <MockScoreCard
-      examName={runner.view.examName}
       counts={runner.view.scoreNotes.counts}
       result={result}
       scale={runner.view.scoreNotes.scale}
@@ -144,9 +130,13 @@ function ScoreStep({ result }: { result: MockResult }) {
       total={runner.view.scoreNotes.total}
       verdict={verdict}
     >
-      <div className="with-aside:hidden w-full">
-        <ResultReview />
-      </div>
+      {runner.view.review.length > 0 && (
+        <div className="without-aside:hidden w-full">
+          <ResultSection title={t("Answers")}>
+            <ResultReview />
+          </ResultSection>
+        </div>
+      )}
     </MockScoreCard>
   );
 }
@@ -165,17 +155,17 @@ function useResultAside({
   const t = useExtracted();
   const title = useMockTitle();
   const { runner } = useMockScreen();
-  const review = has.score && runner.view.review.length > 0;
+  const subjects = has.score && hasBreakdown(result);
   const after = getResultAsideParts(has).length > 0;
 
-  if (!review && !after) {
+  if (!subjects && !after) {
     return null;
   }
 
   return {
     children: (
       <>
-        {review && <ResultReview />}
+        {subjects && <MockResultBreakdown counts={runner.view.scoreNotes.counts} result={result} />}
 
         {runner.view.settling && runner.view.goalId && (
           <TaskAsideSection title={t("Your preparation")}>
@@ -201,9 +191,9 @@ function useResultAside({
         )}
       </>
     ),
-    // Its blocks name themselves once the answers lead it, so the rail's own line would repeat them.
-    label: review ? title(runner.view) : t("After this mock exam"),
-    title: review ? undefined : t("After this mock exam"),
+    // Its blocks name themselves once the subjects lead it, so the rail's own line would repeat them.
+    label: subjects ? title(runner.view) : t("After this mock exam"),
+    title: subjects ? undefined : t("After this mock exam"),
   };
 }
 
@@ -222,6 +212,7 @@ function useResultSteps(result: MockResult) {
   const planChanged = hasPlanChange(change) || Boolean(result.movedTopics);
 
   const has: Record<MockResultPart, boolean> = {
+    answers: view.review.length > 0,
     essays: essays.length > 0,
     plan: view.goalId !== null || planChanged,
     score: result.total > 0 || (essays.length === 0 && speaking.length === 0),
@@ -233,6 +224,7 @@ function useResultSteps(result: MockResult) {
   const aside = useResultAside({ change, has, preparation: result.preparation, result });
 
   const parts: Record<MockResultPart, StepsItem[]> = {
+    answers: [{ content: <AnswersStep />, id: "answers" }],
     essays,
     plan: [
       {
@@ -267,7 +259,8 @@ function MockResultSteps({ result }: { result: MockResult }) {
   const { ask, buddy, hrefs, runner } = useMockScreen();
   const { aside, items } = useResultSteps(result);
   const { view } = runner;
-  const [queued, setQueued] = useState(false);
+  const [queued, setQueued] = useState<number | null>(null);
+  const exit = useRef<HTMLAnchorElement>(null);
 
   // What it earned is known once it settles; until then the report has nothing after it.
   const earned = view.settling
@@ -277,36 +270,50 @@ function MockResultSteps({ result }: { result: MockResult }) {
         certificates: view.certificates,
         id: view.blockId,
         missions: view.missionMoment,
+        onboardingMissions: runner.onboardingMissions,
         reached: view.reached,
         week: view.week,
       });
+
+  const wayOn = (page: ResultPage, quiet?: string) => (
+    <MockFinalAction
+      exit={exit}
+      onQueue={setQueued}
+      page={page}
+      queued={queued !== null}
+      quiet={quiet}
+    />
+  );
 
   return (
     <ResultStory
       buddy={buddy}
       earned={earned}
       exitHref={hrefs.exit}
-      goalId={view.goalId}
       wayOn={<MockResultActions />}
       wayOnSecondary={<MockResultContinue />}
     >
       {(page) => (
-        <Steps
-          // The report counts its own steps; what it earned counts itself after Continue.
-          after={0}
-          aside={aside}
-          ask={ask}
-          exitHref={hrefs.exit}
-          finalAction={
-            <MockFinalAction onQueue={() => setQueued(true)} page={page} queued={queued} />
-          }
-          finalSecondAction={page.next || view.settling || queued ? null : <MockResultContinue />}
-          headerEnd={<MockResultDetails result={result} />}
-          items={items}
-          skipFinalAction={page.skip ?? <MockResultActions skip />}
-          startAtEnd={page.startAtEnd}
-          title={title(runner.view)}
-        />
+        <>
+          <QueuedWayOn exit={exit} onDone={() => setQueued(null)} page={page} queued={queued} />
+          <Steps
+            // The report counts its own steps; what it earned counts itself after Continue.
+            after={0}
+            aside={aside}
+            ask={ask}
+            exitHref={hrefs.exit}
+            finalAction={wayOn(page)}
+            finalSecondAction={
+              page.next || view.settling || queued !== null ? null : <MockResultContinue />
+            }
+            headerEnd={<MockResultDetails result={result} />}
+            items={items}
+            kept={cancelOnMove(page.kept, () => setQueued(null))}
+            renderQuietFinal={(label) => wayOn(page, label)}
+            startAtEnd={page.startAtEnd}
+            title={title(runner.view)}
+          />
+        </>
       )}
     </ResultStory>
   );

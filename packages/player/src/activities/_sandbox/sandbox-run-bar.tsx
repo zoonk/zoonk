@@ -4,7 +4,7 @@ import { type CodeRunPhase } from "@zoonk/core/library/activities/programs/sandb
 import { Button } from "@zoonk/ui/components/button";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { cn } from "@zoonk/ui/lib/utils";
-import { Play, RotateCcw } from "lucide-react";
+import { Code, Play, RotateCcw } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 import { type SandboxRuntimeStatus } from "./use-sandbox-runtime";
@@ -112,72 +112,35 @@ export function useRunStatus({
   }
 }
 
-/** What takes Start over's place once the answer is checked, such as the working code after a miss. */
-export type RunBarSwap = { content: ReactNode; isShown: boolean };
-
-/**
- * Start over's place, laid out with what can take it, each unseen and out of reach while the other
- * shows, so the place keeps the room of the taller one and nothing moves when they trade.
- */
-function ResetPlace({
-  isLocked,
-  isRunning,
-  onReset,
-  swap,
+function SolutionToggle({
+  onToggle,
+  showsSolution,
 }: {
-  isLocked: boolean;
-  isRunning: boolean;
-  onReset?: () => void;
-  swap?: RunBarSwap;
+  onToggle: () => void;
+  showsSolution: boolean;
 }) {
   const t = useExtracted();
-  const isSwapped = swap?.isShown ?? false;
-
-  if (!onReset && !isSwapped) {
-    return null;
-  }
 
   return (
-    <div className="grid max-w-full *:col-start-1 *:row-start-1 *:self-start *:justify-self-stretch [&>div>button]:w-full">
-      {onReset && (
-        <Button
-          aria-hidden={isSwapped || undefined}
-          className={cn(isSwapped && "invisible")}
-          disabled={isLocked || isRunning}
-          focusableWhenDisabled
-          icon={<RotateCcw aria-hidden="true" />}
-          inert={isSwapped}
-          onClick={onReset}
-          size="lg"
-          variant="outline"
-        >
-          {t("Start over")}
-        </Button>
-      )}
-
-      {swap && (
-        <div
-          aria-hidden={!isSwapped || undefined}
-          className={cn("max-w-full", !isSwapped && "invisible")}
-          inert={!isSwapped}
-        >
-          {swap.content}
-        </div>
-      )}
-    </div>
+    <Button
+      className="w-full"
+      icon={<Code aria-hidden="true" />}
+      onClick={onToggle}
+      size="lg"
+      variant="outline"
+    >
+      <span className="grid *:col-start-1 *:row-start-1">
+        <span className={cn(!showsSolution && "invisible")}>{t("Show your code")}</span>
+        <span className={cn(showsSolution && "invisible")}>{t("Show working code")}</span>
+      </span>
+    </Button>
   );
 }
 
-/**
- * Run, then Start over once there's something to undo, so Run never moves. A checked board keeps
- * the bar it had, Try again included, locked, so the bar keeps its rows at any text size; `swap`
- * takes Start over's place then. What a run does and why one didn't happen read below the bar,
- * where its result appears.
- */
 export function SandboxRunBar({
   canRun = true,
   hasRun,
-  isLocked = false,
+  isLocked,
   isRunning,
   isExploring,
   onReset,
@@ -185,11 +148,14 @@ export function SandboxRunBar({
   onRun,
   problem = null,
   runtimeStatus,
-  swap,
+  hint,
+  solution,
+  primary = false,
+  notice,
 }: {
   canRun?: boolean;
   hasRun: boolean;
-  isLocked?: boolean;
+  isLocked: boolean;
   isRunning: boolean;
   isExploring: boolean;
   onReset?: () => void;
@@ -197,36 +163,64 @@ export function SandboxRunBar({
   onRun: () => void;
   problem?: ServerRunProblem | null;
   runtimeStatus: SandboxRuntimeStatus;
-  swap?: RunBarSwap;
+  hint: ReactNode;
+  primary?: boolean;
+  notice?: ReactNode;
+  solution?: { available: boolean; showsSolution: boolean; onToggle: () => void };
 }) {
   const t = useExtracted();
 
-  return (
-    <div className="flex flex-wrap items-center gap-2 *:grow">
-      {needsRetry({ problem, runtimeStatus }) ? (
-        <Button
-          disabled={isLocked}
-          icon={<RotateCcw aria-hidden="true" />}
-          onClick={onRetry}
-          size="lg"
-          variant="outline"
-        >
-          {t("Try again")}
-        </Button>
-      ) : (
-        <Button
-          busy={isRunning}
-          disabled={isLocked || !canRun || isRunning}
-          icon={<Play aria-hidden="true" />}
-          onClick={onRun}
-          size="lg"
-          variant="outline"
-        >
-          {isExploring && hasRun ? t("Run again") : t("Run")}
-        </Button>
-      )}
+  const swapped = Boolean(solution?.available);
 
-      <ResetPlace isLocked={isLocked} isRunning={isRunning} onReset={onReset} swap={swap} />
+  return (
+    <div className="grid grid-cols-1 *:col-start-1 *:row-start-1">
+      <div
+        className={cn("flex flex-wrap items-center gap-2", swapped && "invisible")}
+        inert={swapped}
+      >
+        {notice ??
+          (needsRetry({ problem, runtimeStatus }) ? (
+            <Button
+              className="flex-1"
+              disabled={isLocked}
+              icon={<RotateCcw aria-hidden="true" />}
+              onClick={onRetry}
+              size="lg"
+              variant="outline"
+            >
+              {t("Try again")}
+            </Button>
+          ) : (
+            <Button
+              className="flex-1"
+              busy={isRunning}
+              disabled={isLocked || !canRun || isRunning}
+              icon={<Play aria-hidden="true" />}
+              onClick={onRun}
+              size="lg"
+              variant={primary && !isLocked ? "default" : "outline"}
+            >
+              {isExploring && hasRun ? t("Run again") : t("Run")}
+            </Button>
+          ))}
+        {hint}
+        {solution && !notice && (
+          <Button
+            aria-label={t("Start over")}
+            disabled={isLocked || isRunning || !onReset}
+            onClick={onReset}
+            size="icon-lg"
+            variant="outline"
+          >
+            <RotateCcw aria-hidden="true" />
+          </Button>
+        )}
+      </div>
+      {solution && (
+        <div className={cn(!swapped && "invisible")} inert={!swapped}>
+          <SolutionToggle {...solution} />
+        </div>
+      )}
     </div>
   );
 }

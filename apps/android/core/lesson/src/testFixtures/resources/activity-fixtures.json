@@ -1082,7 +1082,7 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
-    "missed": { "kind": "output", "output": "0" },
+    "missed": { "kind": "revealed" },
     "missedCheck": {
       "correctAnswer": null,
       "feedback": "range(1, 101) stops before 101, so the loop adds 1 through 100 and prints 5050."
@@ -3505,7 +3505,7 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
-    "missed": { "kind": "output", "output": "0" },
+    "missed": { "kind": "revealed" },
     "missedCheck": {
       "correctAnswer": null,
       "feedback": "f-strings put each value where its name sits, so quantity comes first."

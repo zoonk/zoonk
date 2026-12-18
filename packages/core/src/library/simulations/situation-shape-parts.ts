@@ -4,7 +4,7 @@ import {
 } from "../activities/expression/expression-functions";
 import { parseExpression } from "../activities/expression/parse-expression";
 import {
-  type SituationEngine,
+  type Situation,
   type SituationInput,
   type SituationOperation,
   type SituationPredicate,
@@ -58,7 +58,7 @@ export function predicateIssues(
   return [...expressionIssues(predicate.left, scope), ...expressionIssues(predicate.right, scope)];
 }
 
-function knownQuantity(situation: SituationEngine, id: string, path: Scope["path"]) {
+function knownQuantity(situation: Situation, id: string, path: Scope["path"]) {
   return need(
     situation.quantities.some((item) => item.id === id),
     `Unknown quantity "${id}"`,
@@ -66,7 +66,7 @@ function knownQuantity(situation: SituationEngine, id: string, path: Scope["path
   );
 }
 
-function sameUnit(situation: SituationEngine, from: string, to: string): boolean {
+function sameUnit(situation: Situation, from: string, to: string): boolean {
   const unit = (id: string) => situation.quantities.find((item) => item.id === id)?.unit;
   return JSON.stringify(unit(from)) === JSON.stringify(unit(to));
 }
@@ -74,7 +74,7 @@ function sameUnit(situation: SituationEngine, from: string, to: string): boolean
 function bodyIssues(
   operation: SituationOperation,
   scope: Scope,
-  situation: SituationEngine,
+  situation: Situation,
 ): SituationShapeIssue[] {
   const { path } = scope;
 
@@ -118,12 +118,6 @@ function bodyIssues(
       );
     case "goto":
       return [];
-    case "end":
-      return need(
-        situation.outcomes.some((outcome) => outcome.id === operation.outcome),
-        `Unknown outcome "${operation.outcome}"`,
-        path,
-      );
     default:
       return operation satisfies never;
   }
@@ -138,16 +132,12 @@ export function operationIssues({
   inMove: boolean;
   operation: SituationOperation;
   scope: Scope;
-  situation: SituationEngine;
+  situation: Situation;
 }): SituationShapeIssue[] {
   return [
     ...(operation.when ? predicateIssues(operation.when, scope) : []),
     ...bodyIssues(operation, scope, situation),
-    ...need(
-      inMove || (operation.op !== "goto" && operation.op !== "end"),
-      "Only a move can go to another beat or end the run",
-      scope.path,
-    ),
+    ...need(inMove || operation.op !== "goto", "Only a move can go to another beat", scope.path),
   ];
 }
 
@@ -180,7 +170,7 @@ export function placeholders(text: string): string[] {
   return [...text.matchAll(/\{(?<name>[A-Za-z_]\w*)\}/gu)].map((match) => match.groups?.name ?? "");
 }
 
-export function baseNames(situation: Pick<SituationEngine, "facts" | "quantities">): string[] {
+export function baseNames(situation: Situation): string[] {
   return [
     ...situation.quantities.map((item) => item.id),
     ...situation.facts.map((item) => item.id),

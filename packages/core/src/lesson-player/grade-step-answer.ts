@@ -9,10 +9,8 @@ import { getActivityExpected } from "../library/activities/activity-expected";
 import { type ActivityExpected } from "../library/activities/activity-expected-answer";
 import { matchActivityCredit } from "../library/activities/match-attempts";
 import { timelineOrder } from "../library/activities/templates/_utils/timeline";
-import { gradeCasePath } from "../library/simulations/chapter-case-run";
+import { gradeChallengePath } from "../library/challenges/challenge-run";
 import { gradeSimulationTwist } from "../library/simulations/situation-twist-grade";
-import { type CaseContent } from "../library/steps/contract/chapter-case-content";
-import { isCaseContent } from "../library/steps/contract/simulation-content";
 import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-schema";
 import { fillBlankSentence } from "../player/contracts/check-answer";
 import { checkStepAnswer } from "../player/contracts/check-step-answer";
@@ -147,24 +145,22 @@ function gradeActivity({
   };
 }
 
-/** A case's path scores the mean of its moves' quality: the server replays the moves it was sent. */
-function gradeCase({
+function gradeChallenge({
   answer,
-  content,
-}: Grade<"simulation"> & { content: CaseContent }): GradedStepAnswer | null {
-  const result = answer.choices ? gradeCasePath(content.case, answer.choices) : null;
+  step,
+}: Grade<"challenge"> & { step: PlayableTeachingStepOf<"challenge"> }): GradedStepAnswer | null {
+  const result = gradeChallengePath(step.content, answer.choiceIds);
 
   if (!result) {
     return null;
   }
 
   return {
-    answerText: result.steps.map((item) => item.move.label).join(" → "),
+    answerText: result.steps.map((item) => item.choice.text).join(" → "),
     correctAnswer: null,
     expected: null,
-    feedback: result.outcome.text,
+    feedback: result.ending.outcome,
     isCorrect: result.isCorrect,
-    score: result.score,
   };
 }
 
@@ -208,7 +204,9 @@ function describeExerciseAnswer({
 }
 
 function isExerciseAnswer(answer: LessonStepAnswer): answer is SelectedAnswer & LessonStepAnswer {
-  return !["activity", "check", "simulation", "spokenAnswer", "typedAnswer"].includes(answer.kind);
+  return !["activity", "challenge", "check", "simulation", "spokenAnswer", "typedAnswer"].includes(
+    answer.kind,
+  );
 }
 
 function gradeExercise({
@@ -302,14 +300,14 @@ export function gradeStepAnswer({
     return gradeActivity({ answer, language, step });
   }
 
-  if (step.kind === "simulation") {
-    if (answer.kind !== "simulation") {
-      return null;
-    }
+  if (step.kind === "challenge") {
+    return answer.kind === "challenge" ? gradeChallenge({ answer, step }) : null;
+  }
 
-    return isCaseContent(step.content)
-      ? gradeCase({ answer, content: step.content })
-      : gradeSimulationTwist({ answer, content: step.content, locale: language });
+  if (step.kind === "simulation") {
+    return answer.kind === "simulation"
+      ? gradeSimulationTwist({ answer, content: step.content, locale: language })
+      : null;
   }
 
   if (step.kind === "spokenAnswer") {

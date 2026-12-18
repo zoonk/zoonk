@@ -152,7 +152,6 @@ export type LessonSpecParams = {
   product?: PromptProduct | null;
   /** Built for one learner's own goal and never shared, so its pictures aren't reused. */
   isPrivate?: boolean;
-  setup?: boolean;
   /** Otherwise the lesson plans only checks learners answer by picking. */
   shortAnswers?: boolean;
   /** One short lesson summing up a skill's core ideas, which is never split. */
@@ -176,9 +175,9 @@ function formatList(items: readonly string[]): string {
   return items.length === 0 ? "none" : items.map((item) => `\n- ${item}`).join("");
 }
 
-/** Quick lessons, second takes, follow-ups and setup lessons stay explanation lessons. */
+/** Quick lessons, second takes and follow-ups stay explanation lessons. */
 function plansSituations(params: LessonSpecParams): boolean {
-  return !params.quick && !params.secondTake && !params.deepening && !params.setup;
+  return !params.quick && !params.secondTake && !params.deepening;
 }
 
 function formatLens(lens: LessonLens): string {
@@ -214,7 +213,6 @@ function selectSystemPrompt(params: LessonSpecParams): string {
       practitioner: Boolean(params.practitioner),
       private: Boolean(params.isPrivate || params.material),
       product: Boolean(params.product),
-      setup: Boolean(params.setup),
       shortAnswers: Boolean(params.shortAnswers),
       situations: plansSituations(params),
       sources: Boolean(params.sources),

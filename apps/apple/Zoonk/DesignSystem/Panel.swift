@@ -21,7 +21,7 @@ extension View {
   }
 
   /// Main's `bg-muted/50 rounded-xl`: a quiet filled well, with no line, for supporting content
-  /// inside a step (a picture's caption, a challenge's meters and outcome).
+  /// inside a step (a picture's caption).
   func well() -> some View {
     background(Color.muted.opacity(0.5), in: .rect(cornerRadius: Radius.xl, style: .continuous))
   }

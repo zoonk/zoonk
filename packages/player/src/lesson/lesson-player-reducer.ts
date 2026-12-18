@@ -1,10 +1,9 @@
-import { isCaseStep } from "./_utils/case-progress";
+import { continueChallenge, goBackInChallenge } from "./_utils/challenge-flow";
 import { goBack } from "./_utils/lesson-back";
 import { changeDispute, dropLeftTake } from "./_utils/lesson-disputes";
 import { isAtEnd, leaveMap, setCompletionStatus } from "./_utils/lesson-end";
 import {
   advance,
-  continueCase,
   continueReading,
   continueSimulationRun,
   resolveCheck,
@@ -58,18 +57,18 @@ function selectAnswer(
 }
 
 function continueFrom(state: LessonPlayerState): LessonPlayerState {
+  const step = getCurrentStep(state);
+
+  if (step?.kind === "challenge" && (state.phase === "playing" || state.challengeBack > 0)) {
+    return continueChallenge(state);
+  }
+
   if (state.phase === "feedback") {
     return advance(state);
   }
 
   if (state.phase === "map") {
     return leaveMap(state);
-  }
-
-  const step = getCurrentStep(state);
-
-  if (state.phase === "playing" && isCaseStep(step)) {
-    return continueCase(state);
   }
 
   if (
@@ -88,7 +87,11 @@ function continueFrom(state: LessonPlayerState): LessonPlayerState {
 }
 
 function navigate(state: LessonPlayerState, action: ActionOf<"navigate">): LessonPlayerState {
-  return action.direction === "prev" ? goBack(state) : continueFrom(state);
+  if (action.direction === "prev") {
+    return goBackInChallenge(state) ?? goBack(state);
+  }
+
+  return continueFrom(state);
 }
 
 /** The server's word on a saved miss goes to the attempt it answers, set aside by a retry or not. */
@@ -219,6 +222,7 @@ function reduceServerAction(state: LessonPlayerState, action: ServerAction): Les
 const LEARNER_WORK = new Set<LessonPlayerAction["type"]>([
   "checkResolved",
   "checkStarted",
+  "hintShown",
   "knowThis",
   "selectAnswer",
   "skipRestored",
@@ -251,15 +255,13 @@ function markActedOn({
 
 function reduceLearnerAction(
   state: LessonPlayerState,
-  action: Exclude<LessonPlayerAction, ServerAction>,
+  action: Exclude<LessonPlayerAction, ServerAction | { type: "engaged" }>,
 ): LessonPlayerState {
   switch (action.type) {
     case "selectAnswer":
       return selectAnswer(state, action);
     case "continue":
       return dropLeftTake(state, continueFrom(state));
-    case "engaged":
-      return state.engaged ? state : { ...state, engaged: true };
     case "skipWriting":
       return skipWriting(state, action);
     case "skipSpeaking":
@@ -272,6 +274,10 @@ function reduceLearnerAction(
       return dropLeftTake(state, navigate(state, action));
     case "switchOrder":
       return switchOrder(state);
+    case "hintShown":
+      return state.helped.includes(action.stepId)
+        ? state
+        : { ...state, helped: [...state.helped, action.stepId] };
     case "knowThis":
       return startQuickCheck(state);
     case "checkStarted":
@@ -299,6 +305,10 @@ export function lessonPlayerReducer(
 ): LessonPlayerState {
   if (isServerAction(action)) {
     return reduceServerAction(state, action);
+  }
+
+  if (action.type === "engaged") {
+    return state.engaged ? state : { ...state, engaged: true };
   }
 
   const next = reduceLearnerAction(state, action);

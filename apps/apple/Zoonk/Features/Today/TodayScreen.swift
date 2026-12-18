@@ -9,9 +9,15 @@ struct TodayScreen: View {
 
   var body: some View {
     content
+      .pageGoalSwitch()
       .environment(\.revealStart, revealStart)
       .onVisitEnd { revealStart.leave() }
-      .barTitleAfterHero(String(localized: "Today", table: "Today", comment: "Today tab's title"))
+      .barTitleAfterHero(String(localized: title))
+  }
+
+  /// A visitor's Today is the app's front door, titled as main's `/start` is.
+  private var title: LocalizedStringResource {
+    session.state == .signedOut(sessionEnded: false) ? TodayTitle.visitor : TodayTitle.today
   }
 
   @ViewBuilder
@@ -29,7 +35,7 @@ struct TodayScreen: View {
         .lonePage()
     case .signedOut(sessionEnded: false):
       // Signed out, Today is the app's front door, as main's home page is the web's.
-      TodayStartGoal()
+      TodayStartGoal(isVisitor: true)
         .onAppear {
           UsageAnalytics.track(.homeViewed)
         }
@@ -90,38 +96,38 @@ struct TodayScreen: View {
 
 /// A goal typed and not confirmed yet, on the web or here, comes back where it was left.
 private struct TodayStartGoal: View {
+  var isVisitor = false
+
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
-  @Environment(SessionStore.self) private var session
   @State private var goal = SentGoal(words: "")
   @State private var composer = MaterialComposer()
 
   var body: some View {
-    // The box keeps what's typed or pasted in it, and an open editor, as the examples come and go.
-    PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
-      ZoonkList {
-        GoalStartEntry(part: .examples, goal: $goal, composer: composer)
+    ZoonkList {
+      TodayTitle(title: isVisitor ? TodayTitle.visitor : TodayTitle.today)
+      resume
+      if showsPractice {
+        TodayPracticeSection(goalID: nil)
       }
-    } content: { isBeside in
-      ZoonkList {
-        resume
-        if let summary = learner.summary.value, summary.activeGoalID == nil,
-          summary.places.lessons || summary.places.readyMistakes > 0
-        {
-          TodayPracticeSection(goalID: nil)
-        }
-        GoalStartEntry(
-          part: isBeside ? .form : .whole, showsFreeNote: hasNoAccount, goal: $goal,
-          composer: composer)
-      }
+      GoalStartEntry(
+        keepsTitle: hasExplanation || showsPractice,
+        notesFreeStart: isVisitor || learner.summary.value?.identity.isAnonymous == true,
+        goal: $goal, composer: composer)
     }
+    .lonePage()
     .loads(onboarding.resume, refreshable: false)
     .onDisappear { composer.leave() }
   }
 
-  private var hasNoAccount: Bool {
-    session.state.isSignedOut || learner.summary.value?.identity.isAnonymous == true
+  private var showsPractice: Bool {
+    guard let summary = learner.summary.value, summary.activeGoalID == nil else { return false }
+    return summary.places.lessons || summary.places.readyMistakes > 0
+  }
+
+  private var hasExplanation: Bool {
+    learner.summary.value?.openExplanations.isEmpty == false
   }
 
   @ViewBuilder
@@ -137,6 +143,7 @@ private struct TodayStartGoal: View {
           ) {
             Image(systemName: "play")
           }
+          .disclosureChevron()
         }
         .tint(.primary)
         .currentRow()
@@ -212,8 +219,8 @@ private struct UnfinishedGoalCard: View {
   }
 }
 
-/// A goal left halfway through its questions has no plan coming until they're answered, so Today
-/// says what's missing and leads back to them.
+/// Main's `TodaySetup`: before a plan is revealed, Today offers lesson 1 by name or its strip, with
+/// the lessons to try meanwhile, and never sends the learner back to questions.
 private struct TodayPreparing: View {
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
@@ -226,40 +233,26 @@ private struct TodayPreparing: View {
 
   var body: some View {
     let setup = onboarding.onboarding(goalID: goalID)
-    let answersLeft = setup.value?.steps.hasSetupQuestions == true
-    // A made plan is shown once before lesson 1: Today shows it, so lesson 1 is one press away.
-    // It stays while its start ends the reveal and opens the step.
+    // A made plan is shown once before Start: Today shows it, with "Tailor my plan" while questions
+    // are left. It stays while its start ends the reveal and opens the step.
     let revealLeft =
       setup.value.map { $0.planReadiness.ready && !$0.planRevealed } == true
       || revealStart?.isRunning == true
 
     Group {
-      if !answersLeft, revealLeft, let view = setup.value {
+      if let view = setup.value, !view.required.isEmpty {
+        setupLeft(title: Text(verbatim: displayName), action: Text(TestCopy.continueSetup))
+      } else if revealLeft, let view = setup.value {
         PlanStep(view: view)
       } else if let test = setup.value?.returningTest {
         setupLeft(
           title: Text(test.resultReady ? TestCopy.resultReady : TestCopy.resume),
           action: test.resultReady ? Text(TestCopy.seeResult) : Text(TestCopy.continueSetup))
-      } else if answersLeft, let steps = setup.value?.steps {
-        setupLeft(
-          title: Text(
-            "Almost there", tableName: "Today",
-            comment:
-              "[setup-heading] Today's title while the learner still has questions to answer before their plan is made."
-          ),
-          line: Text(
-            "\(steps.setupQuestionsLeft) questions left", tableName: "Today",
-            comment: "Under Today's title, how many setup questions the learner still has to answer"
-          ),
-          action: Text("Continue", tableName: "Today", comment: "Opens the goal's questions"))
-      } else {
-        // Main's `TodayPreparing`: the goal's run until its first lessons are planned.
-        GenerationWaitView(
-          title: LocalizedStringResource(
-            "Building your \(displayName) plan", table: "Today",
-            comment: "A plan is being built for the goal"),
-          generationID: nil,
-          kind: .firstLesson,
+      } else if let view = setup.value {
+        GenerationFollower(
+          generationID: view.generationId,
+          kind: .curriculum,
+          announces: false,
           readGenerationID: { [plans, goalID] in
             guard let token = plans.cache.session.authenticatedSession?.bearerToken else {
               return nil
@@ -268,14 +261,27 @@ private struct TodayPreparing: View {
             return try? await plans.api.goalGenerationId(token: token, goalId: goalID)
           },
           restart: { [onboarding, goalID] in try await onboarding.writeGoal(goalID: goalID) },
-          readResult: readUntilShown,
-          leading: { EmptyView() })
+          readResult: readUntilShown
+        ) { run in
+          FirstLessonPoll(run: run, read: view) {
+            TodaySetupWait(view: view, run: $0, firstLesson: $1)
+          }
+        }
+      } else if case .failed = setup.state {
+        GoalLoadFailure { await setup.refresh() }
+      } else {
+        PageLoading()
       }
     }
     .loads(setup, refreshable: false)
+    .onChange(of: setup.value?.required.isEmpty) { previous, empty in
+      if previous == true, empty == false, router.tasks.isEmpty {
+        router.open(.goalSetup(goalId: goalID))
+      }
+    }
   }
 
-  /// Main's `TodayOnboardingLeft`.
+  /// Main's `TodayTest`: a test left halfway leads back to it.
   private func setupLeft(title: Text, line: Text? = nil, action: Text) -> some View {
     ZoonkList {
       Section {
@@ -332,6 +338,67 @@ private struct TodayPreparing: View {
 
     let setup = onboarding.onboarding(goalID: goalID).value
     return setup.map { !$0.planReadiness.ready || $0.planRevealed } ?? true
+  }
+}
+
+/// Main's `TodayPreparing`: lesson 1's strip with "Play a lesson now" while it's written, or lesson 1
+/// ready with "Start lesson 1". Nothing opens by itself.
+private struct TodaySetupWait: View {
+  let view: GoalOnboarding
+  let run: FollowedRun
+  let firstLesson: GenerationWait.FirstLesson?
+
+  @Environment(AppRouter.self) private var router
+  @State private var openedReady: Bool?
+  @State private var arrivedAt: Date?
+
+  var body: some View {
+    let wait = SetupWait(firstLesson: firstLesson, plan: .none, stop: run.failure)
+    let ready: GenerationWait.FirstLesson? =
+      if case .lessonReady(let lesson) = wait { lesson } else { nil }
+
+    ZoonkList {
+      TodayTitle()
+
+      if let ready {
+        TodayLessonOne(lesson: ready)
+      } else {
+        Section {
+          SetupStrip(wait: wait, goalKind: view.goal.kind, run: run, startLesson: start)
+        }
+        .listRowSeparator(.hidden)
+      }
+    }
+    .bottomBar {
+      if let ready {
+        Button {
+          start(ready)
+        } label: {
+          Text("Start lesson 1", tableName: "Onboarding")
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+      } else {
+        PlayLessonNowButton(goalID: view.goal.id)
+      }
+    }
+    .onAppear {
+      if openedReady == nil { openedReady = ready != nil }
+    }
+    .onChange(of: ready != nil) { _, isReady in
+      guard isReady, openedReady == false else { return }
+      arrivedAt = .now
+      announcePolitely(String(localized: .lessonOneReady))
+    }
+  }
+
+  /// A press made before "Start lesson 1" could be seen was meant for what was there.
+  private func start(_ lesson: GenerationWait.FirstLesson) {
+    if let arrivedAt, Date.now.timeIntervalSince(arrivedAt) < 0.4 {
+      return
+    }
+
+    router.open(.lesson(lessonId: lesson.id, goalId: view.goal.id))
   }
 }
 
@@ -459,5 +526,53 @@ enum TodayRest: Equatable {
     case nil:
       self = .startGoal
     }
+  }
+}
+
+/// Main's `TodayPageHeader`: Today's title, on every state of the tab but a plan's reveal.
+struct TodayTitle: View {
+  var title = Self.today
+  var supporting: Text?
+
+  var body: some View {
+    Section {
+      PageHeader(title, supporting: supporting)
+    }
+  }
+
+  static let today = LocalizedStringResource("Today", table: "Today", comment: "Today tab's title")
+
+  static let visitor = LocalizedStringResource("What’s your goal?", table: "Onboarding")
+}
+
+/// Main's `LessonOne` on Today before the plan: lesson 1 as the start of the line it leads into,
+/// the way Today draws the lessons up next, its title and minutes under it.
+private struct TodayLessonOne: View {
+  let lesson: GenerationWait.FirstLesson
+
+  var body: some View {
+    Section {
+      VStack(alignment: .leading, spacing: 24) {
+        StopsLine(
+          stops: [.init(.later), .init(.later), .init(.later)], next: 0, state: .ready,
+          runsOn: true, label: Text(verbatim: lesson.title)
+        )
+        .accessibilityHidden(true)
+        // Capped at a phone's width, so on a wide screen its ring stays by the title's edge.
+        .frame(maxWidth: 384, alignment: .leading)
+        .padding(.top, 20)
+
+        VStack(alignment: .leading, spacing: 4) {
+          Text(verbatim: lesson.title)
+            .typeStyle(.section)
+            .accessibilityAddTraits(.isHeader)
+
+          if let minutes = lesson.minutes {
+            LessonOneFacts(minutes: minutes)
+          }
+        }
+      }
+    }
+    .listRowSeparator(.hidden)
   }
 }

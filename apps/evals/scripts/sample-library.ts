@@ -2,7 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { parseArgs } from "node:util";
-import { holdsCase } from "@zoonk/core/library/steps/contract/chapter-case-content";
+import { getChallengeVariant } from "@zoonk/core/library/challenges/challenge-lesson-spec";
+import { type CourseLevel } from "@zoonk/db";
 import { type TestCase } from "../src/lib/types";
 import { isoDate, staffList, wholeNumber } from "./_utils/staff";
 
@@ -14,7 +15,7 @@ type Lesson = Candidate &
     canDo: string | null;
     description: string;
     homeChapterId: string | null;
-    level: string;
+    level: CourseLevel;
     spec: Record<string, unknown> | null;
     summary: unknown;
     title: string;
@@ -81,7 +82,7 @@ function sampleOrder(candidates: Candidate[], firstSteps: FirstStep[]) {
       lesson?.language,
       lesson?.targetLanguage,
       step.model,
-      step.kind === "simulation",
+      step.kind === "challenge",
     ]);
 
     const group = groups.get(key) ?? [];
@@ -149,7 +150,7 @@ function getInput(lesson: Lesson, steps: Step[]) {
     level: lesson.level,
   };
 
-  if (steps.some((step) => holdsCase(step))) {
+  if (steps.some((step) => step.kind === "challenge")) {
     return {
       completeness: lesson.spec ? "partial" : "missingSpec",
       kind: "challenge",
@@ -157,7 +158,7 @@ function getInput(lesson: Lesson, steps: Step[]) {
         ...context,
         chapterDescription,
         skills: lesson.spec?.skills,
-        variant: lesson.spec?.variant,
+        variant: getChallengeVariant(lesson.level),
       },
     };
   }

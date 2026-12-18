@@ -1,4 +1,4 @@
-import { chapterCaseContentFixture } from "@zoonk/testing/fixtures/chapter-case";
+import { challengeCaseFixture } from "@zoonk/testing/fixtures/challenge-contents";
 import { numberedCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { goldenSituations } from "../../simulations/situation-fixtures";
@@ -13,8 +13,7 @@ function many<ITEM>(count: number, item: (index: number) => ITEM): ITEM[] {
   return Array.from({ length: count }, (_, index) => item(index + 1));
 }
 
-/** `challenge` is only the database enum value stored steps were converted from. */
-const contents: Omit<StepContentByKind, "challenge"> = {
+const contents: StepContentByKind = {
   activity: {
     check: { explanation: "Each jump is drawn.", kind: "interaction" },
     fields: {
@@ -35,6 +34,7 @@ const contents: Omit<StepContentByKind, "challenge"> = {
     readingAid: "a",
     symbol: "ا",
   },
+  challenge: challengeCaseFixture(),
   check: {
     basis: null,
     context: "A $60 jacket is 25% off.",
@@ -95,17 +95,10 @@ const contents: Omit<StepContentByKind, "challenge"> = {
 
 describe("step contract", () => {
   it.each(Object.keys(contents))("round-trips %s content unchanged", (kind) => {
-    const key = kind as keyof typeof contents;
+    const key = kind as keyof StepContentByKind;
     const stored = structuredClone(contents[key]);
 
     expect(parseStepContent(key, stored)).toStrictEqual(contents[key]);
-  });
-
-  it("round-trips a chapter case and refuses any content stored as a challenge", () => {
-    const chapterCase = chapterCaseContentFixture();
-
-    expect(parseStepContent("simulation", structuredClone(chapterCase))).toStrictEqual(chapterCase);
-    expect(safeParseStepContent("challenge", chapterCase).success).toBe(false);
   });
 
   it("repairs malformed LaTeX escapes and removes NULs", () => {

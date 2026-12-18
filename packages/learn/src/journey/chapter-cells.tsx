@@ -2,6 +2,7 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { AHEAD_STEP_CLASS } from "../today/day-segments";
 import { type PathChapterView } from "./path-stages";
 
 type Cell = NonNullable<PathChapterView["cells"]>[number];
@@ -10,10 +11,15 @@ const CELL_CLASS: Record<Cell, string> = {
   done: "bg-success",
   known: "bg-success",
   next: "ring-success ring-[1.5px] ring-inset",
-  todo: "bg-surface-3",
+  todo: AHEAD_STEP_CLASS,
+  writing: "border-muted-foreground border border-dashed",
 };
 
-/** The current chapter's lessons in this stage as a cell each: done in blue, the next one outlined. */
+/**
+ * The current chapter's lessons in this stage as a cell each: done in blue, the next one outlined,
+ * the rest as lessons ahead, which hold on the current row's fill, and one not written yet
+ * dashed, as a mind map not drawn yet is.
+ */
 export function ChapterCells({ cells }: { cells: readonly Cell[] }) {
   const t = useExtracted();
   const done = cells.filter((cell) => cell === "done" || cell === "known").length;

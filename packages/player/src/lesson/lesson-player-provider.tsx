@@ -106,7 +106,11 @@ function createStartingState({
     return resumeLesson(state, resume);
   }
 
-  const selected = lessonPlayerReducer(state, { answer, stepId: first.id, type: "selectAnswer" });
+  const picked = lessonPlayerReducer(state, { answer, stepId: first.id, type: "selectAnswer" });
+
+  // A case's held pick waits on its first decision, for Check.
+  const selected =
+    first.kind === "challenge" ? lessonPlayerReducer(picked, { type: "continue" }) : picked;
 
   const result =
     answer.kind === "hook" ? revealGuess({ optionId: answer.optionId, step: first }) : null;

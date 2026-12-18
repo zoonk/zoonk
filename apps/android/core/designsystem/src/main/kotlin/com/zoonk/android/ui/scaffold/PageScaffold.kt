@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.takeOrElse
 import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.ui.components.ICON_BUTTON_BLANK
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LocalBarEndBlank
 import com.zoonk.android.ui.components.WithStatusAction
 import com.zoonk.android.ui.components.layoutPageMargin
 import com.zoonk.android.ui.theme.TextStartsOnLayoutStart
@@ -174,10 +175,15 @@ fun PageScaffold(
     }
 }
 
-/** A page's top bar actions, which end where its column does: a bare icon button's glyph on the page's margin at every width. */
+/**
+ * A page's top bar actions, which end where its column does: a bare icon button's glyph, or the words of a text button
+ * that passes `edge = ButtonEdge.End`, on the page's margin at every width.
+ */
 @Composable
 fun PageBarActions(content: @Composable RowScope.() -> Unit) {
-    Row(Modifier.offset(x = BAR_GLYPH_END - pageMargin()), verticalAlignment = Alignment.CenterVertically, content = content)
+    CompositionLocalProvider(LocalBarEndBlank provides ICON_BUTTON_BLANK) {
+        Row(Modifier.offset(x = BAR_GLYPH_END - pageMargin()), verticalAlignment = Alignment.CenterVertically, content = content)
+    }
 }
 
 /** A page's column of at most [width], centered where the page is wider: the column a [PageScaffold]'s `columnWidth` names. */
@@ -225,6 +231,12 @@ private val BAR_INSET = 4.dp
 
 /** Where Material's bar puts a bare icon button's glyph: its actions end 4dp from the window, the button 12dp past its glyph. */
 private val BAR_GLYPH_END = 4.dp + ICON_BUTTON_BLANK
+
+/** The room between a page's blocks (its title, a readout, a list, a section): main's `Page` gap (`gap-7`). */
+val PAGE_GAP = 28.dp
+
+/** The room between a detail page's blocks (a chapter, a subject, a unit, a collection): main's `DetailLayout` gap (`gap-8`). */
+val DETAIL_GAP = 32.dp
 
 private val PAGE_TOP = 8.dp
 private val PAGE_BOTTOM = 24.dp

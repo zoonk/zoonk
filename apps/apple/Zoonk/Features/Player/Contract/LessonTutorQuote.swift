@@ -48,7 +48,7 @@ extension LessonStep {
         case .rule: simulation.ruleSlot?.prompt
         case .twist: simulation.twist?.prompt
         }
-    case .chapterCase, .summary, .language, .unsupported: return nil
+    case .challenge, .summary, .language, .unsupported: return nil
     }
 
     guard let line = text?.split(whereSeparator: \.isWhitespace).joined(separator: " "),

@@ -5,7 +5,6 @@ import {
   toReadingSpec,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type CourseLevel, type Skill, prisma } from "@zoonk/db";
-import { isSetupSkillIdentityKey } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
 import {
   type WriterActivityTemplate,
@@ -43,7 +42,6 @@ export type LessonWritingInputs = {
   spec: LessonSpec;
   material: MaterialPage[];
   ownerId: string | null;
-  setup: boolean;
   sources: MaterialPage[];
   shortAnswers: boolean;
 };
@@ -137,7 +135,6 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       material,
       ownerId: lesson.ownerId,
       practitioner: getLessonAudience(place) === "practitioner",
-      setup: lesson.skills.some(({ skill }) => isSetupSkillIdentityKey(skill.identityKey)),
       shortAnswers,
       skillIds: matchSpecSkills({
         lessonSkills: lesson.skills.map((item) => item.skill),
@@ -183,7 +180,6 @@ export function toWritingContext(inputs: LessonWritingInputs): LessonWritingCont
     level: inputs.level,
     material: inputs.material.length > 0 ? formatMaterialPages(inputs.material) : undefined,
     practitioner: inputs.practitioner,
-    setup: inputs.setup,
     shortAnswers: inputs.shortAnswers,
     sources: inputs.sources.length > 0 ? formatMaterialPages(inputs.sources) : undefined,
     spec: inputs.spec,

@@ -264,6 +264,8 @@ private struct CallReply: View {
         Text(replyPlaceholder)
       }
       .textFieldStyle(.plain)
+      // The learner's keyboard may speak another language, whose corrections rewrite right words.
+      .autocorrectionDisabled()
       .fieldBorder(isFocused: isFocused)
       .focused($isFocused)
       // The learner chose to type: the field takes the place of "Type instead", focus included.
@@ -362,7 +364,7 @@ private struct CallHeader: View {
   let call: LiveCall
 
   var body: some View {
-    if call.liveSince != nil {
+    if call.phase == .live {
       TimelineView(.periodic(from: .now, by: 1)) { context in
         let elapsed = call.elapsed(at: context.date)
         let talk = TimeInterval(max(call.callSeconds, 1))

@@ -8,7 +8,6 @@ const RADIUS_TOKENS = [
   ["sm", "sm"],
   ["md", "md"],
   ["lg", "lg"],
-  ["option", "option"],
   ["xl", "xl"],
   ["xxl", "2xl"],
 ] as const;

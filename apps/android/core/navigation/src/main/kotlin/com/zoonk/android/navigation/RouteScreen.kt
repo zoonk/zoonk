@@ -100,5 +100,7 @@ val AppRoute.screen: String
 
             AppRoute.Login -> "login"
 
+            is AppRoute.MissionDone -> "mission-done"
+
             is AppRoute.WebPage -> path.trimStart('/').substringBefore('#').substringBefore('/')
         }

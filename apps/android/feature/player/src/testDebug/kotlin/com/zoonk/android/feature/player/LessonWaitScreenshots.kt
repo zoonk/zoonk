@@ -19,11 +19,11 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.feature.account.AccountFailure
+import com.zoonk.android.feature.catalog.FakeReadyLessonApi
+import com.zoonk.android.feature.catalog.ReadyLessonStore
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonOutline
-import com.zoonk.android.feature.warmup.WARM_UP_ID
-import com.zoonk.android.feature.warmup.WarmUpStore
-import com.zoonk.android.feature.warmup.beekeepingDeck
+import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
@@ -63,10 +63,10 @@ class LessonWaitScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun compact() = capture("compact")
 
-    /** A lesson that isn't a goal's first has no deck, and its wait stays as it was. */
+    /** A lesson that isn't a goal's first has no lessons to try, and its wait stays as it was. */
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun compactWithoutDeck() = capture("without-deck-compact", deck = false)
+    fun compactWithoutDeck() = capture("without-lessons-compact", deck = false)
 
     /** Written, with its marks and pictures still on their way. */
     @Test
@@ -163,6 +163,7 @@ class LessonWaitScreenshots {
         name: String,
         dark: Boolean = false,
         moreContrast: Boolean = false,
+        /** The goal's own lesson 1, with lessons to try meanwhile. */
         deck: Boolean = true,
         written: Boolean = false,
         notStarted: Boolean = false,
@@ -176,7 +177,6 @@ class LessonWaitScreenshots {
         val api =
             FakeLessonPlayerApi(LessonLoad.NotGenerated(outline)).apply {
                 readinessStates += if (notStarted) "notStarted" else "generating"
-                warmUpId = WARM_UP_ID.takeIf { deck }
                 readinessKind = if (challengeFix) "challenge" else "lesson"
             }
         val events = MutableSharedFlow<GenerationEvent>(replay = 10)
@@ -205,7 +205,6 @@ class LessonWaitScreenshots {
                 override suspend fun status(id: String) = Generation.Status.RUNNING
             }
         val viewModel = LessonWritingViewModel("lesson-1", LessonPlayerStore(api, cache), { generations }, cache, session)
-        val warmUps = WarmUpStore({ _, _ -> beekeepingDeck() }, cache, session)
         val exits =
             object : LessonPlayerExits {
                 override fun close() = Unit
@@ -215,12 +214,17 @@ class LessonWaitScreenshots {
                 override fun replace(route: AppRoute) = Unit
             }
 
-        if (deck) kotlinx.coroutines.runBlocking { warmUps.decks[WARM_UP_ID].prepare() }
         viewModel.open()
         compose.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
                 CompositionLocalProvider(LocalLayoutDirection provides if (rightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-                    LessonWaitingScreen(outline, viewModel, warmUps, exits, readLesson = {})
+                    LessonWaitingScreen(
+                        outline,
+                        viewModel,
+                        exits,
+                        readLesson = {},
+                        lessons = TryLessons(ReadyLessonStore(FakeReadyLessonApi(), cache, session), play = {}).takeIf { deck },
+                    )
                     LaunchedEffect(viewModel) { viewModel.followReadiness() }
                 }
             }
@@ -230,7 +234,6 @@ class LessonWaitScreenshots {
         write("lesson-wait-$name")
         if (!deck) return
 
-        compose.onNodeWithText("To hide the bees' alarm scent").performScrollTo().tapForRender()
         events.tryEmit(GenerationEvent(at = 40_000, status = "completed", step = "lessonReady"))
         compose.waitForIdle()
         write("lesson-wait-ready-$name")

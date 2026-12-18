@@ -40,13 +40,7 @@ type OpenMistake = Pick<Mistake, "id" | "itemId" | "snapshot" | "stepId" | "user
 };
 
 /** Their content is the whole question; other screens draw it from words or sentences. */
-const CONTENT_KINDS = new Set<StepKind>([
-  "activity",
-  "check",
-  "simulation",
-  "spokenAnswer",
-  "typedAnswer",
-]);
+const CONTENT_KINDS = new Set<StepKind>(["activity", "check", "spokenAnswer", "typedAnswer"]);
 
 function sameJson(left: unknown, right: unknown): boolean {
   const leftJson = JSON.stringify(left);

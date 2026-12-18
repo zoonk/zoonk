@@ -232,7 +232,6 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "findMistakePattern":
     case "judgeGoalAudience":
     case "prepareContentFixMedia":
-    case "prepareGoalWarmUp":
     case "rememberOnboarding":
     case "suggestProfileTools":
     case "updateLessonsShowing": {

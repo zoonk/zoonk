@@ -13,9 +13,11 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.Written
+import com.zoonk.android.data.apiRefusal
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.performWritten
 import com.zoonk.android.data.recode
+import com.zoonk.android.data.withBearer
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.plan.PlanStore
@@ -29,9 +31,15 @@ import com.zoonk.api.models.MockPlanOfferInput
 import com.zoonk.api.models.MockPlanOfferResult
 import com.zoonk.api.models.MockPlayInput
 import com.zoonk.api.models.MockTimeZoneInput
+import com.zoonk.api.models.OnboardingMissions
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
+import okhttp3.Request
 import retrofit2.Response
+import java.io.File
+import java.io.IOException
 import java.util.UUID
 
 /** What a mock answer's save came to: kept, or refused (time up, a locked answer); a failure to reach the server throws. */
@@ -65,7 +73,7 @@ interface MockRunApi {
         blockId: String,
         section: Int,
         timeZone: String,
-    ): MockExam?
+    ): HandedIn?
 
     suspend fun endBreak(
         session: AuthenticatedSession,
@@ -89,7 +97,7 @@ interface MockRunApi {
         session: AuthenticatedSession,
         blockId: String,
         timeZone: String,
-    ): MockExam?
+    ): HandedIn?
 
     /** The sitting's one admission covers every answer, so grading is never refused for the day. */
     suspend fun gradeEssays(
@@ -104,11 +112,19 @@ interface MockRunApi {
         offer: MockPlanOfferInput.Offer,
         timeZone: String,
     ): MockPlanOfferResult
+
+    /** The finished mock as the API's download, saved as it came under the name the API gives it. */
+    suspend fun export(
+        session: AuthenticatedSession,
+        blockId: String,
+    ): File
 }
 
+/** [exports] is the cache folder the app's file provider shares a mock's download from. */
 class LiveMockRunApi(
     private val api: ApiClients,
     private val maps: BaseMaps,
+    private val exports: File,
 ) : MockRunApi {
     override suspend fun mock(
         session: AuthenticatedSession,
@@ -150,7 +166,7 @@ class LiveMockRunApi(
         section: Int,
         timeZone: String,
     ) = stepping { api.clients(session).exams.submitMockSection(UUID.fromString(blockId), section.toLong(), MockTimeZoneInput(timeZone)) }
-        ?.let { maps.prepareFor(it.mock) }
+        ?.let { HandedIn(maps.prepareFor(it.mock), it.onboardingMissions) }
 
     override suspend fun endBreak(
         session: AuthenticatedSession,
@@ -185,7 +201,7 @@ class LiveMockRunApi(
         blockId: String,
         timeZone: String,
     ) = stepping { api.clients(session).exams.finishMock(UUID.fromString(blockId), MockTimeZoneInput(timeZone)) }
-        ?.let { maps.prepareFor(it.mock) }
+        ?.let { HandedIn(maps.prepareFor(it.mock), it.onboardingMissions) }
 
     override suspend fun gradeEssays(
         session: AuthenticatedSession,
@@ -203,6 +219,38 @@ class LiveMockRunApi(
     ): MockPlanOfferResult =
         perform { api.clients(session).exams.adaptPlanFromMock(UUID.fromString(blockId), MockPlanOfferInput(offer, timeZone)) }
 
+    override suspend fun export(
+        session: AuthenticatedSession,
+        blockId: String,
+    ): File {
+        val url =
+            api.baseUrl
+                .newBuilder()
+                .addPathSegments("mocks")
+                .addPathSegment(blockId)
+                .addPathSegment("export")
+                .build()
+        return withContext(Dispatchers.IO) {
+            try {
+                api.http.withBearer(session.bearerToken).newCall(Request.Builder().url(url).build()).execute().use { response ->
+                    if (!response.isSuccessful) throw apiRefusal(response.code) { response.body.string() }
+                    exports.mkdirs()
+                    val file = File(exports, exportName(response.header("Content-Disposition")))
+                    val partial = File.createTempFile("export", ".part", exports)
+                    try {
+                        partial.outputStream().use { response.body.byteStream().copyTo(it) }
+                        if (!partial.renameTo(file)) throw ApiException(ApiError.Unavailable)
+                    } finally {
+                        partial.delete()
+                    }
+                    file
+                }
+            } catch (_: IOException) {
+                throw ApiException(ApiError.Network)
+            }
+        }
+    }
+
     /** A step another device already took (409) leaves the mock as it stands, which a read then shows. */
     private suspend inline fun <reified T> stepping(noinline call: suspend () -> Response<T>): T? =
         try {
@@ -213,6 +261,17 @@ class LiveMockRunApi(
         }
 
     private companion object {
+        val FILE_NAME = Regex("filename=\"([^\"/\\\\]+)\"")
+
+        /** Main's fallback when the answer names no file. */
+        const val EXPORT_NAME = "zoonk-mock.md"
+
+        fun exportName(disposition: String?): String =
+            disposition
+                ?.let { FILE_NAME.find(it)?.groupValues?.get(1) }
+                ?.takeUnless { it.isBlank() || it.startsWith(".") }
+                ?: EXPORT_NAME
+
         const val CONFLICT = 409
         val REFUSALS = setOf(400, CONFLICT, 422)
         const val PLAYS_USED = "MOCK_PLAYS_USED"
@@ -223,6 +282,12 @@ class LiveMockRunApi(
 data class OpenedMock(
     val view: MockExam,
     val unsent: List<MockDraft>,
+)
+
+/** The mock as a hand-in left it, and the onboarding missions that hand-in finished. */
+class HandedIn(
+    val mock: MockExam,
+    val missions: OnboardingMissions?,
 )
 
 /** A running mock's reads and writes; its unsent answers wait on the device until the server has them. */
@@ -276,7 +341,7 @@ class MockRunStore(
     suspend fun submitSection(
         blockId: String,
         section: Int,
-    ): MutationResult<MockExam?> = step(blockId, FINISHING) { api.submitSection(it, blockId, section, timeZone()) }
+    ): MutationResult<MockExam?> = step(blockId, FINISHING) { handedIn(blockId, api.submitSection(it, blockId, section, timeZone())) }
 
     /** Ending a break answers with nothing, so the mock is read again. */
     suspend fun endBreak(blockId: String): MutationResult<MockExam?> =
@@ -292,7 +357,23 @@ class MockRunStore(
                 ?: Written.Ready(readMock(session, blockId))
         }
 
-    suspend fun finish(blockId: String): MutationResult<MockExam?> = step(blockId, FINISHING) { api.finish(it, blockId, timeZone()) }
+    suspend fun finish(blockId: String): MutationResult<MockExam?> =
+        step(blockId, FINISHING) {
+            handedIn(blockId, api.finish(it, blockId, timeZone()))
+        }
+
+    private val earned = mutableMapOf<String, OnboardingMissions>()
+
+    /** The onboarding missions this device's hand-ins of [blockId] finished, for its result's story. */
+    fun earnedMissions(blockId: String): OnboardingMissions? = earned[blockId]
+
+    private fun handedIn(
+        blockId: String,
+        handedIn: HandedIn?,
+    ): MockExam? {
+        handedIn?.missions?.takeIf { it.finished.isNotEmpty() }?.let { earned[blockId] = it }
+        return handedIn?.mock
+    }
 
     fun gradesReceived() = cache.invalidate(setOf(DataDomain.LearnerModel))
 
@@ -312,6 +393,9 @@ class MockRunStore(
         offer: MockPlanOfferInput.Offer,
     ): MutationResult<MockPlanOfferResult> =
         cache.mutate(invalidating = PlanStore.WRITE_DOMAINS) { api.adapt(it, blockId, offer, timeZone()) }
+
+    /** The finished mock as a file for the learner's own tools: a read, so it writes nothing on the server. */
+    suspend fun export(blockId: String): MutationResult<File> = cache.request(shows = null) { api.export(it, blockId) }
 
     /** [write] answers with the mock as it left it, or null for a read of it. */
     private suspend fun step(

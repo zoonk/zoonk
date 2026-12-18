@@ -40,24 +40,24 @@ import com.zoonk.android.feature.player.engine.LESSON_MAP_STEP_ID
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonRefusal
+import com.zoonk.android.feature.player.engine.recordPlace
 import com.zoonk.android.feature.player.engine.reduce
+import com.zoonk.android.feature.player.engine.resume
 import com.zoonk.android.feature.player.engine.revealGuess
+import com.zoonk.android.feature.player.model.AnswerCorrection
 import com.zoonk.android.feature.player.model.ExplanationStepContent
 import com.zoonk.android.feature.player.model.GuessOption
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
-import com.zoonk.android.feature.player.model.Situation.Choice
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepImage
 import com.zoonk.android.feature.player.model.StepVisual
 import com.zoonk.android.feature.player.model.toStepResult
-import com.zoonk.android.feature.player.steps.LocalCaseTeam
+import com.zoonk.android.feature.player.steps.LocalChallengeTeam
 import com.zoonk.android.feature.savedlessons.LessonBookmark
-import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
-import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
@@ -157,7 +157,7 @@ class LessonPlayerScreenshots {
             typedAnswerStep("why"),
             spokenStep("say", targetText = "Tengo mucha hambre", translation = "I'm very hungry"),
             activityStep("act"),
-            caseStep("case"),
+            challengeStep("case"),
             summaryStep("end"),
         )
 
@@ -279,31 +279,66 @@ class LessonPlayerScreenshots {
                     LessonAction.CheckResolved("act", checkResult(false, correctAnswer = "Line A").toStepResult(null), counts = true),
                 )
             },
-            "case-intro" to { at(*toQuiz(), LessonAction.SkipSteps(listOf("quiz", "why", "say", "act"))) },
-            "case-deciding" to {
+            "challenge-intro" to { played(listOf(CHART_CASE)) },
+            "challenge-deciding" to {
                 at(
                     *toQuiz(),
                     LessonAction.SkipSteps(listOf("quiz", "why", "say", "act")),
                     LessonAction.Continue,
-                    LessonAction.SelectAnswer("case", LessonAnswer.Simulation(listOf(Choice("n1", "ask")))),
+                    LessonAction.SelectAnswer("case", LessonAnswer.Challenge(listOf("ask"))),
                 )
             },
-            "case-debrief" to {
+            "challenge-ending" to {
                 at(
                     *toQuiz(),
                     LessonAction.SkipSteps(listOf("quiz", "why", "say", "act")),
                     LessonAction.Continue,
-                    LessonAction.SelectAnswer("case", LessonAnswer.Simulation(listOf(Choice("n1", "quote")))),
+                    LessonAction.SelectAnswer("case", LessonAnswer.Challenge(listOf("quote"))),
                     LessonAction.Continue,
                     LessonAction.CheckResolved("case", stepResult(false), counts = true),
                 )
             },
-            "case-chart-deciding" to { played(listOf(CHART_CASE), LessonAction.Continue) },
-            "case-chart-second" to {
+            "challenge-chart-deciding" to { played(listOf(CHART_CASE), LessonAction.Continue) },
+            "challenge-result-wrong" to {
+                played(
+                    listOf(challengeStep("case")),
+                    LessonAction.Continue,
+                    LessonAction.SelectAnswer("case", LessonAnswer.Challenge(listOf("quote"))),
+                    LessonAction.Continue,
+                )
+            },
+            "challenge-result-right" to {
                 played(
                     listOf(CHART_CASE),
                     LessonAction.Continue,
-                    LessonAction.SelectAnswer("chart", LessonAnswer.Simulation(listOf(Choice("start", "fine-scan")))),
+                    LessonAction.SelectAnswer("chart", LessonAnswer.Challenge(listOf("fine-scan"))),
+                    LessonAction.Continue,
+                )
+            },
+            "challenge-result-fair" to {
+                played(
+                    listOf(CHART_CASE),
+                    LessonAction.Continue,
+                    LessonAction.SelectAnswer("chart", LessonAnswer.Challenge(listOf("fine-scan"))),
+                    LessonAction.Continue,
+                    LessonAction.Continue,
+                    LessonAction.SelectAnswer("chart", LessonAnswer.Challenge(listOf("fine-scan", "park-c-anyway"))),
+                    LessonAction.Continue,
+                )
+            },
+            "challenge-result-resumed" to {
+                val step = chartChallengeStep("00000000-0000-4000-8000-000000000202")
+                val before = played(listOf(step), LessonAction.Continue)
+                val picked = reduce(before, LessonAction.SelectAnswer(step.id, LessonAnswer.Challenge(listOf("fine-scan"))), 0)
+                val result = reduce(picked, LessonAction.Continue, 0).recordPlace(picked, LessonAction.Continue)
+                played(listOf(step)).resume(emptyList(), 0, result.localPlace)
+            },
+            "challenge-chart-second" to {
+                played(
+                    listOf(CHART_CASE),
+                    LessonAction.Continue,
+                    LessonAction.SelectAnswer("chart", LessonAnswer.Challenge(listOf("fine-scan"))),
+                    LessonAction.Continue,
                     LessonAction.Continue,
                 )
             },
@@ -343,6 +378,26 @@ class LessonPlayerScreenshots {
                             """"reached":{"energy":null,"level":null}""",
                             """"reached":{"energy":80,"level":{"brainPower":3501,"color":"yellow","level":3}}""",
                         ).replace(""""totalBrainPower":130""", """"totalBrainPower":3501"""),
+                )
+            },
+            "typed-corrected" to {
+                val answer = "There is two bedroom and there are a big kitchen."
+                val graded =
+                    checkResult(false, "Use there are for more than one thing and there is for one.")
+                        .toStepResult(answer)
+                        .copy(
+                            corrections =
+                                listOf(
+                                    AnswerCorrection(wrong = "There is two bedroom", right = "There are two bedrooms"),
+                                    AnswerCorrection(wrong = "there are a big kitchen", right = "there is a big kitchen"),
+                                ),
+                        )
+                at(
+                    *toQuiz(),
+                    LessonAction.SkipSteps(listOf("quiz")),
+                    LessonAction.SelectAnswer("why", LessonAnswer.Typed(answer)),
+                    LessonAction.CheckStarted("why"),
+                    LessonAction.CheckResolved("why", graded, counts = true),
                 )
             },
         )
@@ -418,7 +473,6 @@ class LessonPlayerScreenshots {
             )
         val lesson = playable(steps)
         var index by mutableIntStateOf(0)
-        val tutor = LessonTutor(TutorIdentity("Sam", look = BuddyLook())) { _, _, _, _, _ -> }
         val exits =
             object : LessonPlayerExits {
                 override fun close() = Unit
@@ -436,7 +490,7 @@ class LessonPlayerScreenshots {
                     LocalSnackbarHostState provides SnackbarHostState(),
                     LocalPrivatePictures provides pictures,
                     LocalBaseMaps provides FixtureBaseMaps,
-                    LocalCaseTeam provides listOf("Priya"),
+                    LocalChallengeTeam provides listOf("Priya"),
                     LocalLessonSpeech provides previewSpeech(),
                 ) {
                     key(index) {
@@ -454,7 +508,7 @@ class LessonPlayerScreenshots {
                             viewModel,
                             exits,
                             rememberAppNavigator(),
-                            tutor = tutor,
+                            tutor = testTutor,
                             bookmark = { LessonBookmark(saved = index % 2 == 1) {} },
                         )
                     }
@@ -508,7 +562,7 @@ class LessonPlayerScreenshots {
     }
 }
 
-private val CHART_CASE = chartCaseStep("chart")
+private val CHART_CASE = chartChallengeStep("chart")
 
 private const val NESTED_TITLE = "Níveis de organização ecológica"
 

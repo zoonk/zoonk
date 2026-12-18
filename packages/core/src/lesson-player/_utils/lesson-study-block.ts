@@ -24,6 +24,7 @@ export type RunCompletion = Omit<
   | "ceremony"
   | "certificates"
   | "finishedChapter"
+  | "onboardingMissions"
   | "planReveal"
   | "reached"
   | "story"
@@ -235,7 +236,7 @@ export async function withStudyBlock({
   run: LearningEvent;
   timeZone: string;
   userId: string;
-}): Promise<Omit<LibraryLessonCompletion, "planReveal">> {
+}): Promise<Omit<LibraryLessonCompletion, "onboardingMissions" | "planReveal">> {
   const runId = run.id;
   const blockId = getString(run.contentIds, "studySessionBlockId");
   const finishedChapter = await readFinishedChapter(run.contentIds);

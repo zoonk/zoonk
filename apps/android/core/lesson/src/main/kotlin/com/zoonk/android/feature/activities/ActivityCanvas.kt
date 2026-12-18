@@ -213,7 +213,7 @@ fun RowScope.ActivityTile(
     val tone = answerTone(picked, result)
     // A tile has no mark of its own, so its pick also takes the text color's line.
     val border = if (picked && result == null) BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface) else tone.border
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     val choice =
         when (role) {
             Role.Checkbox -> Modifier.toggleable(value = picked, enabled = enabled, role = role, onValueChange = { onClick() })

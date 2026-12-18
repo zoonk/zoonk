@@ -7,9 +7,9 @@ __build((Z) => {
   const brand = div(
     "abs row",
     L,
-    `<span style="width:64px;height:64px;color:var(--ink);display:block">${K.LOGO}</span><span style="font-weight:650;font-size:52px;letter-spacing:-0.035em">Zoonk <span style="color:var(--muted-fg);font-weight:500">2.0</span></span>`,
+    `<span style="width:72px;height:72px;color:var(--ink);display:block">${K.LOGO}</span>`,
   );
-  brand.style.cssText += ";left:110px;top:250px;gap:18px";
+  brand.style.cssText += ";left:110px;top:250px";
   const h = div("abs hero", L, Z.C.thumbTitle);
   h.style.cssText += ";left:110px;top:360px;font-size:132px;text-align:left";
   K.fit(h, 880, 80);

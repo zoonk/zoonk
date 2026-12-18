@@ -342,6 +342,25 @@ async function writeChapter(context: CourseContext, chapter: SeedChapter) {
   );
 }
 
+/** Only the chapter a beginner opens on, since tagging them all would move the personas' plans. */
+async function writeOpeningSkills({ course, language, prisma, skillIds }: CourseContext) {
+  const chapter = course.chapters.find(({ level }) => level === "beginner");
+
+  if (!chapter) {
+    return;
+  }
+
+  const keys = new Set(chapter.lessons.flatMap((lesson) => lesson.skills));
+
+  await prisma.chapterSkill.createMany({
+    data: [...keys].map((key) => ({
+      chapterId: libraryIds.chapter(course.key, chapter.key, language),
+      skillId: skillIdOf(course, skillIds, key),
+    })),
+    skipDuplicates: true,
+  });
+}
+
 async function writeCourseRow({
   course,
   language,
@@ -481,7 +500,11 @@ export async function writeLibraryCourse({
 
       await writeOutline(context);
 
-      await Promise.all([writeItems({ ...base, skillIds }), writeLevelTest(base)]);
+      await Promise.all([
+        writeItems({ ...base, skillIds }),
+        writeLevelTest(base),
+        writeOpeningSkills(context),
+      ]);
     }),
   );
 }

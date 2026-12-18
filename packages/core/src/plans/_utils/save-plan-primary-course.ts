@@ -2,7 +2,7 @@ import "server-only";
 import { DbNull, type Goal, type TransactionClient } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { courseContentLanguage } from "../../courses/_utils/course-edition-family";
-import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { isOpeningStarted } from "../../goals/_utils/ready-opening";
 import { unpinnedCourseSourceId } from "../../goals/course-start-details";
 import { getSinglePlanCourseId } from "../../library/curriculum/goal-plan-graph";
 import { type AudienceOpening } from "../../library/curriculum/opening-graph";
@@ -59,6 +59,40 @@ async function getLocalizedCourseGoalName({
   };
 }
 
+async function getNewOpening({
+  changesStart,
+  goal,
+  replacementAudience,
+  replacementOpening,
+  tx,
+}: {
+  changesStart: boolean;
+  goal: Goal;
+  replacementAudience: Goal["audience"];
+  replacementOpening?: AudienceOpening;
+  tx: TransactionClient;
+}) {
+  if (!(changesStart || replacementOpening)) {
+    return {};
+  }
+
+  const current = await tx.goal.findUniqueOrThrow({
+    select: { openingStartedAt: true },
+    where: { id: goal.id },
+  });
+
+  if (isOpeningStarted(current)) {
+    return {};
+  }
+
+  return replacementOpening
+    ? {
+        openingLessonId: replacementOpening.lessonId,
+        openingSkill: { ...replacementOpening.skill, audience: replacementAudience },
+      }
+    : { openingLessonId: null, openingSkill: DbNull };
+}
+
 export async function savePlanPrimaryCourse({
   goal,
   graph,
@@ -104,27 +138,17 @@ export async function savePlanPrimaryCourse({
                 Object.entries(goal.details).filter(([key]) => key !== "courseStart"),
               )
             : undefined,
-          openingLessonId: null,
-          openingSkill: DbNull,
-          warmUpId: null,
         }),
-        ...(replacementOpening && {
-          openingLessonId: replacementOpening.lessonId,
-          openingSkill: { ...replacementOpening.skill, audience: replacementAudience },
-          sourceCourseId: null,
-          warmUpId: null,
-        }),
+        ...(replacementOpening && { sourceCourseId: null }),
+        ...(await getNewOpening({
+          changesStart: Boolean(changesStart),
+          goal,
+          replacementAudience,
+          replacementOpening,
+          tx,
+        })),
       },
       where: { id: goal.id },
-    });
-  }
-
-  // The cleared deck quizzed the old course, so the goal gets one for what it now starts with.
-  if (changesStart || replacementOpening) {
-    await oweFollowUps({
-      db: tx,
-      followUps: [{ input: { goalId: goal.id }, kind: "prepareGoalWarmUp" }],
-      userId: goal.userId,
     });
   }
 }

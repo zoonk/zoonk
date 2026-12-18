@@ -22,7 +22,6 @@
   "session_next_lesson_ready": "ce9735361a0434fb41aaacffa5e1b0de7c50ff0ef3c13a8461ea42f86b1da322",
   "session_next_review_now": "ed691cd6c53e326431ba57db17742a9f2cc275105f4e6e7e6409fcfc04cac5cd",
   "session_next_start": "eb0fc9fdd7114344faa03d1ccb592d4c37d3f529fa65d72c7283555f2950961f",
-  "session_next_writing_note": "0cfdf86b2b0c06edc13ca84cb60c9043bc03e7800a6ff7bb679e3bce1ba1bfb0",
   "session_opening_slow": "aa37c18d87444b6d187057ed23d13daddf917d98b2b45364680e2aeaa09f1cb2",
   "session_opening_very_slow": "cee7800de1e4d8ac3da786bbcfbe4406d4d91bfeed7dbdfee9d35a957a8f2c74",
   "session_review_intro_forget": "b6a1bacaf8f43a073210d35f72c01f132e0c2401e288aa23e08ec3029f900a4d",
@@ -85,7 +84,6 @@
     <string name="session_review_intro_spacing">Doğru cevapladıkça tekrarlar arasındaki süre günlerden haftalara, sonra aylara uzar. Yanlış cevaplarsan daha erken karşına çıkar.</string>
     <string name="session_review_intro_short_title">Her zaman kısa</string>
     <string name="session_review_intro_short">Aradan günler geçse bile en fazla 10 soru.</string>
-    <string name="session_next_writing_note">Dersin genellikle birkaç dakika içinde hazır olur.</string>
     <string name="session_next_lesson_ready">Dersin hazır.</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->
     <string name="session_next_review_now">Şimdi tekrar yap</string>

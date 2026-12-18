@@ -64,14 +64,6 @@ extension LessonStep {
     }
   }
 
-  public var showsOwnResult: Bool {
-    isChapterCase
-  }
-
-  public var isChapterCase: Bool {
-    if case .chapterCase = content { true } else { false }
-  }
-
   public func spokenAnswerMode(
     canSpeak: Bool, cantTalk: Bool, cantListen: Bool, answer: LessonAnswer?,
     heard: SpokenHeard?

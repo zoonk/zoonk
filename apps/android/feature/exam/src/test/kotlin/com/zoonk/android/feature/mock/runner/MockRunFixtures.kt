@@ -3,6 +3,7 @@ package com.zoonk.android.feature.mock.runner
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.feature.mock.runner.HandedIn
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockPlanOfferInput
@@ -11,6 +12,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
+import java.io.File
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 
@@ -160,10 +162,10 @@ internal class FakeMockRunApi(
         blockId: String,
         section: Int,
         timeZone: String,
-    ): MockExam {
+    ): HandedIn {
         stepGate?.await()
         stepFailure?.let { throw it }
-        return mock
+        return HandedIn(mock, null)
     }
 
     override suspend fun endBreak(
@@ -198,10 +200,10 @@ internal class FakeMockRunApi(
         session: AuthenticatedSession,
         blockId: String,
         timeZone: String,
-    ): MockExam {
+    ): HandedIn {
         finishes++
         afterFinish?.let { mock = it }
-        return mock
+        return HandedIn(mock, null)
     }
 
     override suspend fun gradeEssays(
@@ -225,6 +227,18 @@ internal class FakeMockRunApi(
         offers += offer
         afterOffer?.invoke()
         return MockPlanOfferResult(changeId = null, lessonsSkipped = 3, status = MockPlanOfferResult.Status.APPLIED)
+    }
+
+    /** The file an export answers with, none a failure to prepare it; [exportGate] holds it until completed. */
+    var exported: File? = null
+    var exportGate: CompletableDeferred<Unit>? = null
+
+    override suspend fun export(
+        session: AuthenticatedSession,
+        blockId: String,
+    ): File {
+        exportGate?.await()
+        return exported ?: throw ApiException(ApiError.Unavailable)
     }
 }
 

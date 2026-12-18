@@ -26,7 +26,7 @@ import {
   stepCitationSet,
   stepSourcesSet,
 } from "./shared-sources";
-import { mediaAltSet, scenarioSet, skillSet, tutorAnswerSet, warmUpSet } from "./shared-text";
+import { mediaAltSet, scenarioSet, skillSet, tutorAnswerSet } from "./shared-text";
 import { standaloneMindMapSet } from "./standalone-mind-map";
 import { examGraph, languageGraph } from "./structure-graphs";
 import { chapterLessons, courseChapters } from "./structure-placements";
@@ -47,7 +47,6 @@ import { sentenceSet, wordSet } from "./vocabulary-rows";
  */
 export const FIX_HANDLERS = [
   skillSet,
-  warmUpSet,
   scenarioSet,
   tutorAnswerSet,
   mediaAltSet,

@@ -18,7 +18,7 @@ enum RowValuePart {
 
 /// Main's `ListRow`: a leading mark, a title over an optional description, and quiet data at its
 /// end, which goes under the words once content stacks, as main's and Android's rows wrap it. It's
-/// a row's content, so a `NavigationLink` or a `Button` around it keeps the row's chevron and press.
+/// a row's content, so a `RowLink` or a `Button` around it keeps the row's chevron and press.
 struct ListRow<Leading: View, Trailing: View>: View {
   let title: Text
   let titleWords: String?
@@ -133,6 +133,7 @@ struct RowLayout<Mark: View, Words: View, Value: View>: View {
   /// mark is styled, and a styled `EmptyView` is another type.
   var hasMark = Mark.self != EmptyView.self
   var stackedMarkSpacing: CGFloat?
+  var stacksValue = true
   var piece = LayoutPiece.listGroup
   var valuePart = RowValuePart.inferred
   @ViewBuilder let mark: Mark
@@ -159,13 +160,13 @@ struct RowLayout<Mark: View, Words: View, Value: View>: View {
           .frame(maxWidth: .infinity, alignment: .leading)
       }
 
-      if !isStacked {
+      if !isStacked || !stacksValue {
         shownValue
           .fixedSize()
       }
     }
     .modifier(ListRowTrailing())
-    .layoutStacks(isStacked)
+    .layoutStacks(isStacked && stacksValue)
     .layoutRow(piece)
   }
 
@@ -173,7 +174,7 @@ struct RowLayout<Mark: View, Words: View, Value: View>: View {
     VStack(alignment: .leading, spacing: 1) {
       words
 
-      if isStacked {
+      if isStacked && stacksValue {
         shownValue
       }
     }

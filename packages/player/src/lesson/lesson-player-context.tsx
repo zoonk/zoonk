@@ -2,6 +2,7 @@
 
 import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { type ReaderScriptView } from "@zoonk/core/language/reading-script/reading-script-contract";
+import { type LibraryLessonCompletion } from "@zoonk/core/lesson-player/contract";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { type ReactNode, createContext, use } from "react";
@@ -26,6 +27,7 @@ export type LessonPlayerActions = {
   /** Any press or key in the player: a canvas can hold work it hasn't reported yet. */
   engage: () => void;
   goBack: () => void;
+  hintShown: (stepId: string) => void;
   knowThis: () => void;
   /** Undoes the skip the notice names and turns that kind of question back on for today. */
   restoreSkipped: () => void;
@@ -80,6 +82,8 @@ export type LessonPlayerSlots = {
   /** More under a saved lesson's end, above its bar. */
   completionDetails?: (props: LessonCompletionSlotProps) => ReactNode;
   reportMenuItem?: (target: LessonReportTarget) => ReactNode;
+  /** Lesson 1's See plan, the host's own: it counts the plan seen and plays a mission it finished. */
+  seePlan?: (reveal: NonNullable<LibraryLessonCompletion["planReveal"]>) => ReactNode;
 };
 
 type LessonPlayerConfig = {

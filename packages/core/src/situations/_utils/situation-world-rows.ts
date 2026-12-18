@@ -11,7 +11,7 @@ import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import {
   type Situation,
-  situationContentSchema,
+  simulationContentSchema,
 } from "../../library/steps/contract/simulation-content";
 import { type SituationWorld, situationWorldSchema } from "../contract";
 
@@ -48,7 +48,7 @@ function toSituationStep(step: {
   id: string;
   lesson: { id: string; title: string } | null;
 }): SituationStep | null {
-  const content = situationContentSchema.safeParse(step.content);
+  const content = simulationContentSchema.safeParse(step.content);
 
   if (!step.lesson || !content.success) {
     return null;

@@ -127,7 +127,7 @@ export function getSheetOverflow({
   titleHeight: number;
 }): number {
   const height = [
-    lineBox(SHEET.brand.size),
+    SHEET.logo,
     SHEET.kind.above + lineBox(SHEET.kind.size, SHEET.kind.lineHeight),
     SHEET.name.above + nameHeight,
     SHEET.title.above + titleHeight,
@@ -172,7 +172,7 @@ export function getLinkOverflow({
       : 0;
 
   const height = [
-    Math.max(link.brand.logo, lineBox(link.brand.size), lineBox(link.kind.size)),
+    Math.max(link.logo, lineBox(link.kind.size)),
     nameHeight,
     link.title.above + titleHeight,
     ladder,
@@ -216,7 +216,7 @@ export function getPostOverflow({
     post.bottom.above + post.bottom.rule + post.bottom.ruleGap + lineBox(post.bottom.size);
 
   const height = [
-    lineBox(post.brand.size),
+    post.logo,
     lineBox(post.kind.size),
     post.name.above + nameHeight,
     post.title.above + titleHeight,

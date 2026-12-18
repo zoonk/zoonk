@@ -1,37 +1,25 @@
 "use client";
 
-import { isCaseStep } from "../../_utils/case-progress";
-import { type LessonStepViewProps, type StepOf } from "../lesson-step-view-props";
-import { CaseScreenView } from "./case/case-screen";
-import { isSimulationStep } from "./simulation-progress";
+import { type LessonStepViewProps } from "../lesson-step-view-props";
+import { type SimulationStep } from "./simulation-progress";
 import { SimulationRuleView } from "./simulation-rule";
 import { SimulationRunView } from "./simulation-run";
 import { SimulationTwistView } from "./simulation-twist";
 import { SimulationWayBackView } from "./simulation-way-back";
 
-export function SimulationStepView(props: LessonStepViewProps<StepOf<"simulation">>) {
-  const { step } = props;
+export function SimulationStepView(props: LessonStepViewProps<SimulationStep>) {
+  const { screen } = props.step.content;
 
-  if (isCaseStep(step)) {
-    return <CaseScreenView {...props} step={step} />;
-  }
-
-  if (!isSimulationStep(step)) {
-    return null;
-  }
-
-  const situationProps = { ...props, step };
-
-  switch (step.content.screen.kind) {
+  switch (screen.kind) {
     case "run":
-      return <SimulationRunView {...situationProps} />;
+      return <SimulationRunView {...props} />;
     case "wayBack":
-      return <SimulationWayBackView {...situationProps} />;
+      return <SimulationWayBackView {...props} />;
     case "rule":
-      return <SimulationRuleView {...situationProps} />;
+      return <SimulationRuleView {...props} />;
     case "twist":
-      return <SimulationTwistView {...situationProps} />;
+      return <SimulationTwistView {...props} />;
     default:
-      return step.content.screen satisfies never;
+      return screen satisfies never;
   }
 }

@@ -4,7 +4,9 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { examChoiceViewSchema } from "../../exams/choices/exam-choice-contract";
 import { examDocumentSchema } from "../../exams/exam-document-schema";
+import { goalRebuildSchema } from "../../goals/country-contract";
 import { todayFocusTestSchema } from "../../learner/placement/focus-test-contract";
+import { onboardingMissionsSchema } from "../../onboarding-missions/onboarding-missions-contract";
 import { lessonGenerationStatusSchema } from "../../sessions/block-view-contract";
 import { goalMissionSchema } from "../../sessions/mission-contract";
 import { goalNextSchema } from "../../stops/goal-next-contract";
@@ -36,6 +38,12 @@ export const weekSchema = z
 
 /** The fields core owns; the API adds the ones whose instants it serializes. */
 export const todayViewSchema = z.object({
+  dailyMissionsTomorrow: z
+    .boolean()
+    .meta({
+      description:
+        "Every onboarding mission ended on this local day, so the daily missions start tomorrow",
+    }),
   dayEndsAt: z
     .int()
     .optional()
@@ -65,13 +73,19 @@ export const todayViewSchema = z.object({
       description:
         "Whether each lesson of the block is written, and the one that came back, by the lesson's id",
     }),
-  missions: z.array(goalMissionSchema),
+  missions: z
+    .array(goalMissionSchema)
+    .meta({
+      description:
+        "The day's missions; empty while `onboardingMissions` is set and on the day it ends",
+    }),
   next: goalNextSchema,
   notice: z
     .enum(TODAY_NOTICE_KINDS)
 
     .nullable()
     .meta({ description: "The most pressing of the goal's notices; null when none applies" }),
+  onboardingMissions: onboardingMissionsSchema.nullable(),
   progress: z
     .discriminatedUnion("measure", [
       z.object({
@@ -92,12 +106,12 @@ export const todayViewSchema = z.object({
     ])
     .nullable()
     .meta({ description: "The goal's measure. Null for a quick explanation" }),
-  rebuild: z
-    .enum(["preparing", "failed"])
+  rebuild: goalRebuildSchema
+    .exclude(["none"])
     .nullable()
     .meta({
       description:
-        "New lessons the learner asked for (another content country or audience) while they're written, or `failed` when writing them stopped. Null when none are owed",
+        "New lessons for the goal (another content country or audience, or an onboarding answer) while they're written, `failed` when writing them stopped, `limitReached` when the day's AI allowance refused them, or `signUpRequired` when a guest needs an account for them. Null when none are owed",
     }),
   sourceChange: z
     .string()

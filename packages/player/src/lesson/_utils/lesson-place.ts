@@ -1,10 +1,10 @@
 import { mergeLessonPlaces } from "@zoonk/core/lesson-player/lesson-place";
 import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
-import { getCaseProgress } from "@zoonk/core/library/simulations/chapter-case-run";
+import { walkChallenge } from "@zoonk/core/library/challenges/challenge-graph";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type PlayableLibraryStep } from "../lesson-player-types";
-import { getCaseScreenProgress, isCaseStep } from "./case-progress";
+import { getChallengeScreen, getConfirmedScreen } from "./challenge-progress";
 import { revealGuess } from "./lesson-results";
 import { fromSampleAnswer } from "./sample-answer";
 import { isWritingStep } from "./today-skips";
@@ -22,18 +22,18 @@ function restoreStages({
 }) {
   const revealed = { ...state.revealed };
 
-  for (const { stepId, choices } of place.cases) {
+  for (const { stepId, choiceIds } of place.challenges) {
     const step = state.steps[stepId];
 
     if (
-      isCaseStep(step) &&
+      step?.kind === "challenge" &&
       untouched(stepId) &&
-      getCaseProgress(step.content.case, choices).status !== "invalid"
+      walkChallenge(step.content, choiceIds).status !== "invalid"
     ) {
-      revealed[stepId] = choices.length + 1;
+      revealed[stepId] = getConfirmedScreen(choiceIds.length);
 
-      if (choices.length > 0) {
-        answers[stepId] = { choices, kind: "simulation" };
+      if (choiceIds.length > 0) {
+        answers[stepId] = { choiceIds, kind: "challenge" };
       }
     }
   }
@@ -115,11 +115,14 @@ function getScreenPlace(state: LessonPlayerState, step: PlayableLibraryStep): Le
   const guess = step.kind === "hook" && state.results[stepId];
   const sample = state.skippedWritingStepIds.includes(stepId) && state.results[stepId];
 
-  const path = isCaseStep(step) && shown ? getCaseScreenProgress({ answer, shown, step }) : null;
+  const path =
+    step.kind === "challenge" && shown
+      ? getChallengeScreen({ answer, reached: shown, step })
+      : null;
 
   return {
     atMap,
-    cases: path && path.stage !== "intro" ? [{ choices: path.confirmed, stepId }] : [],
+    challenges: path ? [{ choiceIds: path.confirmed, stepId }] : [],
     examples: step.kind === "workedExample" ? [{ shown: shown ?? 1, stepId }] : [],
     guesses: guess ? [{ optionId: answer?.kind === "hook" ? answer.optionId : null, stepId }] : [],
     missing: Object.entries(state.missing).map(([id, reason]) => ({

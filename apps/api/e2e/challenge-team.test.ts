@@ -13,7 +13,7 @@ test.describe("GET /v1/library/lessons/{lessonId}/challenge-team", () => {
 
   test("asks for a session and answers 404 for lessons that don't exist", async () => {
     const [{ lesson }, anonymous, { api }] = await Promise.all([
-      playableLessonFixture({ steps: ["simulation"] }),
+      playableLessonFixture({ steps: ["challenge"] }),
       request.newContext({ baseURL }),
       createBearerLearner({ baseURL, prefix: "challenge-team-missing" }),
     ]);

@@ -8,18 +8,7 @@ import { refreshLiveCallViewer } from "./live-call-viewer";
 import { reserveLiveCall } from "./reserve-live-call";
 import { lockUsageForViewer } from "./usage-lock";
 
-/** Retries of a used target are free; claims acquire the learner's lock before the usage lock. */
-export async function claimUsageForViewer({
-  tutorRevision,
-  generated,
-  preparing = false,
-  spendOnly,
-  kind,
-  now,
-  seconds,
-  targetId,
-  viewer,
-}: {
+type ClaimInput = {
   tutorRevision?: number;
   generated: boolean;
   preparing?: boolean;
@@ -29,7 +18,26 @@ export async function claimUsageForViewer({
   seconds?: number;
   targetId: string;
   viewer: EntitlementViewer;
-}): Promise<UsageDecision> {
+};
+
+/** Retries of a used target are free; claims acquire the learner's lock before the usage lock. */
+export async function claimUsageForViewer(input: ClaimInput): Promise<UsageDecision> {
+  const claim = await claimUsageRecordForViewer(input);
+  return claim.decision;
+}
+
+/** `recorded` is false when the target was already claimed, so only the first request does the work. */
+export function claimUsageRecordForViewer({
+  tutorRevision,
+  generated,
+  preparing = false,
+  spendOnly,
+  kind,
+  now,
+  seconds,
+  targetId,
+  viewer,
+}: ClaimInput): Promise<{ decision: UsageDecision; recorded: boolean }> {
   return writeLearnerChange({ userId: viewer.userId }, async (transaction) => {
     await lockUsageForViewer({ transaction, userId: viewer.userId });
 
@@ -46,7 +54,8 @@ export async function claimUsageForViewer({
       viewer,
     });
 
-    return claim.recorded ? claim.decision : unchanged(claim.decision);
+    const result = { decision: claim.decision, recorded: claim.recorded };
+    return claim.recorded ? result : unchanged(result);
   });
 }
 

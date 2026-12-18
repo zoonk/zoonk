@@ -42,5 +42,5 @@ fun EntryProviderScope<NavKey>.settingsEntries(
     entry<AppRoute.PrivacySettings>(metadata = ListDetailSceneStrategy.detailPane()) { PrivacyScreen(app, navigator) }
     entry<AppRoute.ProfileQuestionEdit>(
         metadata = ListDetailSceneStrategy.detailPane(),
-    ) { ProfileQuestionScreen(it.question, app, navigator) }
+    ) { ProfileQuestionScreen(it.question, app, navigator, fromToday = it.fromToday) }
 }

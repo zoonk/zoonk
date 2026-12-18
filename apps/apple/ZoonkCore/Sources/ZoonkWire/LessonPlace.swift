@@ -1,20 +1,13 @@
 import Foundation
 
 public struct LessonPlace: Codable, Hashable, Sendable {
-  /// A chapter case's confirmed decisions in order, empty after the introduction.
-  public struct Case: Codable, Hashable, Sendable {
-    package var choices: [SituationChoice]
+  public struct Challenge: Codable, Hashable, Sendable {
+    package var choiceIds: [String]
     package let stepId: String
 
-    package init(choices: [SituationChoice], stepId: String) {
-      self.choices = choices
+    package init(choiceIds: [String], stepId: String) {
+      self.choiceIds = choiceIds
       self.stepId = stepId
-    }
-
-    public func encode(to encoder: Encoder) throws {
-      var container = encoder.container(keyedBy: CodingKeys.self)
-      try container.encode(choices.map(\.sent), forKey: .choices)
-      try container.encode(stepId, forKey: .stepId)
     }
   }
 
@@ -56,7 +49,7 @@ public struct LessonPlace: Codable, Hashable, Sendable {
   }
 
   package let atMap: Bool
-  package var cases: [Case] = []
+  package var challenges: [Challenge] = []
   package var examples: [Example] = []
   package var guesses: [Guess] = []
   package var missing: [Missing] = []

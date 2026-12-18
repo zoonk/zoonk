@@ -1,3 +1,4 @@
+import { onboardingMissionsResponseSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { changeChapterLessonsSchema } from "@zoonk/core/plans/chapter-lessons-contract";
 import { ownLevelChangeInputSchema } from "@zoonk/core/plans/own-level-contract";
 import { pathChangeInputSchema } from "@zoonk/core/plans/path-plan-contract";
@@ -5,9 +6,7 @@ import { planAdditionSchema } from "@zoonk/core/plans/plan-addition-contract";
 import { pathChangeDecisionInputSchema } from "@zoonk/core/plans/plan-decision-contract";
 import { pathLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
 import { pathChangeViewSchema } from "@zoonk/core/plans/plan-path-view-contract";
-import { planToolChoiceInputSchema } from "@zoonk/core/plans/plan-tool-choice-contract";
-import { contentWritingResponse } from "../schemas/content-writing";
-import { goalResponseSchema } from "../schemas/goals";
+import { goalStartResponseSchema } from "../schemas/goals";
 import {
   goalPathParamsSchema,
   planChangePathParamsSchema,
@@ -68,7 +67,11 @@ export const planPaths = {
       requestParams: { path: goalPathParamsSchema },
       responses: {
         ...planErrors,
-        "204": { description: "It's back in the plan" },
+        "200": {
+          content: { "application/json": { schema: onboardingMissionsResponseSchema } },
+          description:
+            "It's back in the plan; the onboarding missions after it, `finished` naming those it finished",
+        },
         "409": planChangedWhileSavingResponse,
       },
       security: AUTHENTICATED_SECURITY,
@@ -168,31 +171,6 @@ export const planPaths = {
       tags: ["Plans"],
     },
   },
-  "/goals/{goalId}/plan/tool-choices": {
-    post: {
-      description:
-        "The learner's answer about one or more of the plan's tools: they have it, they'll set it up on their device, or they'll go without (examples only, no practice on their own computer). Setting a tool up adds a short setup lesson for that tool and device right before the first chapter that uses it; a setup lesson nobody has needed yet answers 202 with the run writing it, nothing applied: follow it, then send the same choice again. Any other answer takes back a setup lesson an earlier answer added. The choice can be undone like any plan change. 422 PLAN_CHANGE_INVALID with reason unknownTool when a tool isn't in the plan.",
-      operationId: "createPlanToolChoice",
-      requestBody: {
-        content: { "application/json": { schema: planToolChoiceInputSchema } },
-        required: true,
-      },
-      requestParams: { path: goalPathParamsSchema },
-      responses: {
-        ...planErrors,
-        "200": {
-          content: { "application/json": { schema: planChangeResultSchema } },
-          description: "The applied change",
-        },
-        "202": contentWritingResponse("A run is writing the setup lessons; nothing is applied yet"),
-        "409": planChangedWhileSavingResponse,
-        "422": planChangeInvalidResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Choose how to use a plan's tools",
-      tags: ["Plans"],
-    },
-  },
   "/plan-links/{planId}": {
     get: {
       description:
@@ -229,11 +207,11 @@ export const planPaths = {
       responses: {
         ...planErrors,
         "200": {
-          content: { "application/json": { schema: goalResponseSchema } },
+          content: { "application/json": { schema: goalStartResponseSchema } },
           description: "The learner's existing goal from this plan",
         },
         "201": {
-          content: { "application/json": { schema: goalResponseSchema } },
+          content: { "application/json": { schema: goalStartResponseSchema } },
           description: "The new goal",
         },
         "403": guestRefusalResponse,

@@ -61,7 +61,7 @@ fun DetailPage(
                                     .fillMaxWidth()
                                     .verticalScroll(rememberScrollState())
                                     .padding(if (mainBar == null) padding else pagePadding()),
-                                verticalArrangement = Arrangement.spacedBy(DETAIL_SECTION_GAP),
+                                verticalArrangement = Arrangement.spacedBy(DETAIL_GAP),
                                 content = it,
                             )
                             asideBar?.let { bar -> BottomBar { bar() } }
@@ -76,7 +76,7 @@ fun DetailPage(
                     state = listState,
                     modifier = Modifier.weight(1f).fillMaxWidth().barNoteViewport(noteRoom),
                     contentPadding = padding,
-                    verticalArrangement = Arrangement.spacedBy(DETAIL_SECTION_GAP),
+                    verticalArrangement = Arrangement.spacedBy(DETAIL_GAP),
                 ) {
                     content(asideBeside)
                     noteRoom?.let { barNoteInPage(it) }
@@ -92,4 +92,3 @@ fun DetailPage(
 fun Modifier.mainActionWidth(): Modifier = if (isMediumLayout()) this else fillMaxWidth()
 
 val DETAIL_PAGE_WIDTH = 720.dp
-val DETAIL_SECTION_GAP = 32.dp

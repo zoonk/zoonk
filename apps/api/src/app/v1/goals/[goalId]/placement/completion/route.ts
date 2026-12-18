@@ -30,7 +30,7 @@ async function completePlacement(
     return learnerAccessError(result.status);
   }
 
-  return NextResponse.json(result.completion);
+  return NextResponse.json({ ...result.completion, onboardingMissions: result.onboardingMissions });
 }
 
 export const POST = withApiErrorBoundary(

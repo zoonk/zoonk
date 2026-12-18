@@ -1,57 +1,52 @@
+import { challengeChartCaseFixture } from "@zoonk/testing/fixtures/challenge-chart-case";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { press } from "../_test-utils/activity-player";
 import { atViewport } from "../_test-utils/browser-viewport";
 import { onDevice } from "../_test-utils/device-media";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { LESSON_CONTENT_ID } from "../lesson/_utils/lesson-focus";
 import { buildLesson } from "../preview/preview-lesson";
-import { chartCaseStep } from "../preview/preview-steps";
+import { contentStep } from "../preview/preview-steps";
 
 const TEAM = { language: "en", members: [{ name: "Ana" }, { name: "Bruno" }] };
 
-function renderChartCase() {
-  renderLessonPlayer({
-    challengeTeam: TEAM,
-    lesson: buildLesson([chartCaseStep()], { title: "Challenge: reading a scan" }),
-  });
-}
-
-function topInLog(element: Element): number {
-  const log = page.getByRole("log").element();
-  return element.getBoundingClientRect().top - log.getBoundingClientRect().top;
+function scrolled() {
+  return document.querySelector(`#${LESSON_CONTENT_ID}`)?.scrollTop ?? 0;
 }
 
 describe("challenge charts", () => {
-  it("keeps the chart where it was after the pick and brings the next chart's top into view", async () => {
+  it("opens each screen of a case from its top, the next decision's chart in view", async () => {
     await onDevice({ reducedMotion: "reduce" }, () =>
       atViewport({ height: 640, width: 375 }, async () => {
-        renderChartCase();
+        renderLessonPlayer({
+          challengeTeam: TEAM,
+          lesson: buildLesson([contentStep("challenge", { content: challengeChartCaseFixture() })]),
+        });
+
         await press("Enter");
 
-        const first = page.getByRole("figure", { name: "Detector scan" });
+        await expect.element(page.getByRole("figure", { name: "Detector scan" })).toBeVisible();
 
-        await expect.element(first).toBeVisible();
+        const option = page.getByRole("radio", { name: "Scan again in finer steps from B to D" });
 
-        const drawn = first.element();
-        const top = topInLog(drawn);
+        await option.click();
 
-        await page.getByRole("radio", { name: "Scan again in finer steps from B to D" }).click();
-        await page.getByRole("button", { name: /^See result/u }).click();
+        await expect.poll(scrolled).toBeGreaterThan(0);
 
-        const next = page.getByRole("figure", { name: "Finer scan, B to D" });
-
-        await expect.element(next).toBeVisible();
-
-        expect(first.element()).toBe(drawn);
-        expect(topInLog(drawn)).toBe(top);
+        await page.getByRole("button", { exact: true, name: "Check" }).click();
 
         await expect
-          .poll(() => next.element().getBoundingClientRect().top)
-          .toBeGreaterThanOrEqual(0);
+          .element(page.getByText("Done. Here's the finer scan between B and D."))
+          .toBeInViewport();
+
+        expect(scrolled()).toBe(0);
+
+        await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
         await expect
-          .poll(() => next.element().getBoundingClientRect().top)
-          .toBeLessThan(window.innerHeight);
+          .element(page.getByRole("figure", { name: "Finer scan, B to D" }))
+          .toBeInViewport();
       }),
     );
   });

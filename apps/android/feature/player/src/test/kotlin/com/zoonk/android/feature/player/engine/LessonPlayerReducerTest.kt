@@ -205,7 +205,7 @@ class LessonPlayerReducerTest {
         assertEquals(emptyMap<String, Boolean>(), shown.firstVerdicts)
         assertEquals(emptyList<Miss>(), shown.misses)
         assertEquals(emptyList<String>(), shown.skippedWritingStepIds)
-        assertEquals(TaskSegment.Read, shown.screen().segments.first())
+        assertEquals(TaskSegment.Done, shown.screen().segments.first())
         assertEquals("e1", shown.then(LessonAction.Continue).currentId)
     }
 
@@ -298,6 +298,7 @@ class LessonPlayerReducerTest {
 
         val atQ1 = atTip.then(LessonAction.GoBack)
         assertEquals(Triple(0, LessonPhase.Feedback, true), Triple(atQ1.position, atQ1.phase, atQ1.reviewing))
+        assertEquals(listOf(TaskSegment.Right, TaskSegment.Done, TaskSegment.Right), atQ1.screen().segments)
 
         val again = atQ1.then(LessonAction.Continue).then(LessonAction.Continue)
         assertEquals(Triple(2, LessonPhase.Feedback, true), Triple(again.position, again.phase, again.reviewing))
@@ -322,6 +323,7 @@ class LessonPlayerReducerTest {
 
         val atFirst = retried.then(LessonAction.GoBack).then(LessonAction.GoBack)
         assertEquals(0 to false, atFirst.position to atFirst.showAttemptInView().results["quiz"]?.isCorrect)
+        assertEquals(listOf(TaskSegment.Wrong, TaskSegment.Done, TaskSegment.Right), atFirst.screen().segments)
     }
 
     /** Going back is looking, not undoing: Previous and Explain first keep a screen's answer, revealed steps and round. */

@@ -2,11 +2,7 @@
 
 import { useExtracted } from "next-intl";
 import { type GenerationRun } from "../generation/generation-run";
-import {
-  type OnboardingActions,
-  type PlacementAttemptView,
-  type PlacementOutcome,
-} from "../onboarding/onboarding-actions";
+import { type PlacementAttemptView, type PlacementOutcome } from "../onboarding/onboarding-actions";
 import { OnboardingTask } from "../onboarding/onboarding-frame";
 import { PlacementQuestionScreen } from "../onboarding/steps/placement-question";
 import { PlacementDone, PlacementUnavailable } from "../onboarding/steps/placement-screens";
@@ -34,7 +30,6 @@ type Flow = {
   canRetake: boolean;
   onStartLesson?: (lessonId: string) => Promise<boolean>;
   onboarding: boolean;
-  readWarmUp: OnboardingActions["readWarmUp"];
   run: GenerationRun | null;
   subject: string;
   test: ReturnType<typeof usePlacementTest>;
@@ -50,7 +45,6 @@ function PlacementOpenTest({
   onStartLesson,
   onboarding,
   phase,
-  readWarmUp,
   run,
   subject,
   test,
@@ -69,7 +63,6 @@ function PlacementOpenTest({
           onSkip={() => test.onLeave("other")}
           poll={test.poll}
           questionsReady={test.questionsReady}
-          readWarmUp={readWarmUp}
           retry={phase.retry ? test.onRetryWait : undefined}
           run={run}
           skip={waitLeave}
@@ -150,7 +143,6 @@ export function PlacementTestFlow({
   offer,
   onLeave,
   onStartLesson,
-  readWarmUp,
   run = null,
   subject,
 }: {
@@ -164,7 +156,6 @@ export function PlacementTestFlow({
   onLeave: (attemptId?: string) => Promise<boolean>;
   /** Opens a lesson from a result on the Plan. */
   onStartLesson?: (lessonId: string) => Promise<boolean>;
-  readWarmUp: OnboardingActions["readWarmUp"];
   run?: GenerationRun | null;
   /** The goal's name, over a question whose chapter isn't known. */
   subject: string;
@@ -231,7 +222,6 @@ export function PlacementTestFlow({
             onStartLesson={onStartLesson}
             onboarding={onboarding}
             phase={phase}
-            readWarmUp={readWarmUp}
             run={run}
             subject={subject}
             test={test}

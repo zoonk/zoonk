@@ -20,6 +20,12 @@ struct WritingStartView: View {
 
   private var shown: WritingStart? { asking.outcome ?? start }
 
+  /// The refusal names the task in its own row, as on the web, so the bar's middle stays empty.
+  private var isRefused: Bool {
+    if case .limitReached = shown { return true }
+    return false
+  }
+
   var body: some View {
     Group {
       switch shown {
@@ -45,7 +51,11 @@ struct WritingStartView: View {
       }
     }
     .studySkipOptions(asking.isRunning ? nil : .task(blockID: blockId))
-    .taskTitle(Text(WritingLabels.header))
+    .taskTitle(
+      isRefused ? nil : Text(WritingLabels.header),
+      name: Text(WritingLabels.header)
+    )
+    .toolbar(removing: isRefused ? .title : nil)
     .toolbar {
       ToolbarItem(placement: .cancellationAction) {
         Button(role: .close) { dismiss() }
@@ -217,7 +227,7 @@ struct WritingStartView: View {
 }
 
 /// Refused before writing: the day's extra grades are used, and the task waits for tomorrow, so
-/// nothing written is ever lost to a limit.
+/// nothing written is ever lost to a limit. The task's row says when it's back; without one, a line does.
 struct WritingRefusedView: View {
   struct Task: Hashable {
     let title: String
@@ -238,8 +248,8 @@ struct WritingRefusedView: View {
             .accessibilityHidden(true)
           PageHeader(
             LocalizedStringResource("No more grading today", table: "Essay"),
-            supporting: Text(
-              "You can write your answer tomorrow.", tableName: "Essay")
+            supporting: task == nil
+              ? Text("You can write your answer tomorrow.", tableName: "Essay") : nil
           ) {
             EmptyView()
           }

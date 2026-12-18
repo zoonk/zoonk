@@ -22,12 +22,12 @@ import com.zoonk.android.R
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.api.models.LanguageUnitsAlphabet
 import kotlinx.coroutines.launch
@@ -84,7 +84,7 @@ internal fun AlphabetRow(
             supporting = {
                 Text(
                     stringResource(
-                        if (alphabet.pending) R.string.language_alphabet_first_lesson else R.string.language_alphabet_anytime,
+                        if (alphabet.pending) R.string.language_alphabet_learn_to_read else R.string.language_alphabet_anytime,
                     ),
                 )
             },
@@ -93,9 +93,10 @@ internal fun AlphabetRow(
             onClick = { open(AppRoute.Lesson(alphabet.lessonId.toString())) },
         )
         if (alphabet.pending) {
-            OutlinedButton(size = ButtonSize.Small, busy = model.skipping, onClick = {
+            // Quiet, so the lesson leads and skipping it stays the learner's other choice.
+            TextButton(size = ButtonSize.Small, busy = model.skipping, edge = ButtonEdge.Start, onClick = {
                 model.skip(goalId)
-            }, leadingIcon = { ButtonIcon(R.drawable.ic_skip_next) }) {
+            }) {
                 Text(stringResource(R.string.language_alphabet_skip))
             }
             if (model.failed) {

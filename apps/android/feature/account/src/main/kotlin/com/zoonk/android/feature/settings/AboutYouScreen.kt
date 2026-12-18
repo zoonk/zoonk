@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +46,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.profile.ProfileDraft
 import com.zoonk.android.feature.profile.ProfileQuestionBody
 import com.zoonk.android.feature.profile.ProfileQuestionsStore
@@ -69,16 +69,19 @@ import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.NOTICE_PADDING
 import com.zoonk.android.ui.components.NotFoundMessage
+import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.PageScaffold
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
 import com.zoonk.api.models.ProfileQuestions
@@ -276,6 +279,7 @@ fun ProfileQuestionScreen(
     app: AppContainer,
     navigator: AppNavigator,
     store: ProfileQuestionsStore = app.profileQuestions,
+    fromToday: Boolean = false,
 ) {
     val state by store.questions.collectShown()
     val fresh =
@@ -293,7 +297,10 @@ fun ProfileQuestionScreen(
     val question = loaded?.questions?.find { it.id.value == id }
     val editor = viewModel(key = id) { ProfileQuestionViewModel(store, question, createSavedStateHandle()) }
     VisitOf(editor.visit)
-    ActOn(editor.answered) { navigator.back() }
+    ActOn(editor.answered) {
+        navigator.back()
+        navigator.celebrate(it.missions)
+    }
     val memoryEnabled = loaded?.memoryEnabled == true
     val canEdit = memoryEnabled || question?.id in EDITABLE_WITHOUT_MEMORY
     ProfilePage(
@@ -309,15 +316,25 @@ fun ProfileQuestionScreen(
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
-                    Button(
-                        onClick = { editor.save(question.id) },
-                        busy = editor.saving,
-                        enabled =
-                            canEdit && editor.canSave() && !editor.saving &&
-                                editor.source == question,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(stringResource(R.string.settings_save))
+                    TaskActions { main ->
+                        if (fromToday) {
+                            // As in the setup, Skip is the answer that declines.
+                            TextButton(
+                                onClick = { editor.skip(question.id) },
+                                busy = editor.saving && editor.skipping,
+                                enabled = !editor.saving && editor.source == question,
+                            ) { Text(stringResource(R.string.onboarding_skip)) }
+                        }
+                        Button(
+                            onClick = { editor.save(question.id) },
+                            busy = editor.saving && !editor.skipping,
+                            enabled =
+                                canEdit && editor.canSave() && !editor.saving &&
+                                    editor.source == question,
+                            modifier = main,
+                        ) {
+                            Text(stringResource(R.string.settings_save))
+                        }
                     }
                 }
             } else {
@@ -342,6 +359,7 @@ fun ProfileQuestionScreen(
                             editor.draft,
                             editor::change,
                             enabled = canEdit && !editor.saving && editor.source == question,
+                            declineAsSkip = fromToday,
                         )
                     }
                 }
@@ -391,11 +409,21 @@ internal class ProfileQuestionViewModel(
     var saving by mutableStateOf(false)
         private set
 
+    /** The save on its way is Skip's. */
+    var skipping by mutableStateOf(false)
+        private set
+
+    /** Declines the question, so Today doesn't ask it again. */
+    fun skip(question: ProfileQuestion) {
+        if (saving || source?.id != question) return
+        send(ProfileDraft(declined = true), question, skip = true)
+    }
+
     /** This visit to the question: what its save leads to shows only on it. */
     val visit = Visit()
 
-    /** The answer saved: the page goes back. */
-    val answered = visit.outcome<Unit>()
+    /** The answer saved: the page goes back, with a mission it finished played over where it went. */
+    val answered = visit.outcome<Answered>()
 
     private val failure = visit.outcome<Unit>()
 
@@ -424,14 +452,23 @@ internal class ProfileQuestionViewModel(
     fun save(question: ProfileQuestion) {
         val source = source
         if (saving || source?.id != question || !canSave()) return
-        saving = true
-        failure.clear()
         val submitted = draft.submitted(source)
         val answer = if (submitted.empty(question)) submitted.copy(declined = true) else submitted
+        send(answer, question, skip = false)
+    }
+
+    private fun send(
+        answer: ProfileDraft,
+        question: ProfileQuestion,
+        skip: Boolean,
+    ) {
+        saving = true
+        skipping = skip
+        failure.clear()
         val started = visit.number
         viewModelScope.launch {
-            when (store.answer(answer.input(question))) {
-                is MutationResult.Done -> answered.send(started, Unit)
+            when (val result = store.answer(answer.input(question))) {
+                is MutationResult.Done -> answered.send(started, Answered(result.value.onboardingMissions))
                 MutationResult.Obsolete -> Unit
                 is MutationResult.Failed -> failure.send(started, Unit)
             }
@@ -481,3 +518,8 @@ internal fun ProfilePage(
 }
 
 private val PAGE_WIDTH = 640.dp
+
+/** An About-you answer saved, with the missions it finished. */
+internal class Answered(
+    val missions: OnboardingMissions?,
+)

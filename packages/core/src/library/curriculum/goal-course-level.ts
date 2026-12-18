@@ -13,6 +13,10 @@ const FIRST_BAND: Record<OwnLevel, CourseLevel> = {
   none: "beginner",
 };
 
+export function getGoalStartLevel(goal: { details: JsonObject; kind: GoalKind }): CourseLevel {
+  return getGoalCourseLevel(goal) ?? FIRST_BAND[getOwnLevel({ goal }) ?? "none"];
+}
+
 function readCourseLevel(value: unknown): CourseLevel | undefined {
   return Object.values(CourseLevel).find((level) => level === value);
 }

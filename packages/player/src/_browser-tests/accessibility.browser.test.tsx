@@ -25,7 +25,6 @@ import { type LessonPlayerAdapters, type PlayableLibraryStep } from "../lesson/l
 import { buildLesson } from "../preview/preview-lesson";
 import {
   activityStep,
-  caseStep,
   languageStep,
   spokenAnswerStep,
   teachingStep,
@@ -45,7 +44,7 @@ const SCREENS: [string, () => PlayableLibraryStep][] = [
   ["typed answer", () => teachingStep("typedAnswer")],
   ["spoken answer", spokenAnswerStep],
   ["summary", () => teachingStep("summary")],
-  ["chapter case", () => caseStep()],
+  ["challenge", () => teachingStep("challenge")],
   ["vocabulary", () => languageStep("vocabulary")],
   ["translation", () => languageStep("translation")],
   ["reading", () => languageStep("reading")],

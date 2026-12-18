@@ -2,17 +2,14 @@ import { setReadingScriptAction } from "@/lib/language/reading-script-action";
 import { skipAlphabetAction } from "@/lib/language/skip-alphabet-action";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getReadAt } from "@/lib/learn/read-at";
-import { getGoalsCacheTag, getLearningProfileCacheTag } from "@zoonk/core/cache/tags";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getActiveGoalSettings } from "@zoonk/core/goals/get-active-goal-settings";
 import { getOwnedGoal } from "@zoonk/core/learner/get-owned-goal";
 import { listSituationWorlds } from "@zoonk/core/situations/list-situation-worlds";
-import { getSession } from "@zoonk/core/users/get-session";
 import { getLanguageProgressView } from "@zoonk/core/view-models/language/get-language-progress-view";
 import { getLanguageAlphabet } from "@zoonk/core/view-models/language/get-language-units-view";
 import { getPlanCertificates } from "@zoonk/core/view-models/map/get-field-map-view";
-import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
-import { hasOnboardingQuestions } from "@zoonk/core/view-models/onboarding/onboarding-steps";
+import { isPlanRevealOwed } from "@zoonk/core/view-models/onboarding/onboarding-steps";
 import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
 import { getPathStanding } from "@zoonk/core/view-models/progress/get-progress-view";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
@@ -23,7 +20,6 @@ import { toSyllabusSection } from "@zoonk/learn/syllabus/syllabus-section-view";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import {
   retryGoalRebuildAction,
@@ -32,12 +28,8 @@ import {
   setGoalCountryAction,
 } from "../_components/goal-status-action";
 import { continueNextLevelAction } from "./journey-actions";
-import {
-  JourneyBuildingClient,
-  JourneyClient,
-  JourneyFocusClient,
-  JourneySetupClient,
-} from "./journey-client";
+import { JourneyClient, JourneyFocusClient } from "./journey-client";
+import { JourneyWithoutPlan, getGoalStatus, getShownPlan } from "./journey-without-plan";
 import { PlanNoGoal } from "./plan-no-goal";
 import { PlanSkeleton } from "./plan-skeleton";
 
@@ -59,10 +51,6 @@ async function loadCertificates({
   }
 
   return getPlanCertificates(goal.id);
-}
-
-function getGoalStatus(goal: { status: string } | null) {
-  return goal?.status === "paused" || goal?.status === "completed" ? goal.status : "active";
 }
 
 type ActiveGoal = Awaited<ReturnType<typeof getActiveGoalSettings>>;
@@ -95,7 +83,6 @@ function getGoalContentCountry(goal: ActiveGoal) {
         ...goal.contentCountry,
         language: goal.language,
         onChange: setGoalContentCountryAction.bind(null, goal.id),
-        onRetry: retryGoalRebuildAction.bind(null, goal.id),
         suggested: goal.suggested,
       }
     : null;
@@ -103,11 +90,7 @@ function getGoalContentCountry(goal: ActiveGoal) {
 
 function getGoalAudience(goal: ActiveGoal) {
   return goal?.audience
-    ? {
-        ...goal.audience,
-        onChange: setGoalAudienceAction.bind(null, goal.id),
-        onRetry: retryGoalRebuildAction.bind(null, goal.id),
-      }
+    ? { ...goal.audience, onChange: setGoalAudienceAction.bind(null, goal.id) }
     : null;
 }
 
@@ -128,60 +111,11 @@ function getPlanGoal({
     examplesCountry: activeGoal?.examplesCountry ?? null,
     kind: goal.kind,
     readingScript: getGoalReadingScript(activeGoal),
+    rebuild: activeGoal
+      ? { onRetry: retryGoalRebuildAction.bind(null, activeGoal.id), state: activeGoal.rebuild }
+      : null,
     timeZone,
   };
-}
-
-/** Kept with the page's prefetch, so the tab opens on the right screen; goal and profile writes expire it. */
-async function loadPlanlessStage(
-  goalId: string,
-): Promise<"building" | "setup" | "test" | "result" | null> {
-  "use cache: private";
-
-  const session = await getSession();
-
-  if (!session) {
-    return null;
-  }
-
-  cacheTag(getGoalsCacheTag(session.user.id), getLearningProfileCacheTag(session.user.id));
-
-  const onboarding = await getPathOnboarding({ goalId });
-  const steps = onboarding.status === "ready" ? onboarding.onboarding.steps : [];
-
-  if (
-    onboarding.status === "ready" &&
-    steps[0] === "placement" &&
-    onboarding.onboarding.placement?.mode === "resume"
-  ) {
-    return onboarding.onboarding.placement.resultReady ? "result" : "test";
-  }
-
-  return hasOnboardingQuestions(steps) ? "setup" : "building";
-}
-
-async function JourneyWithoutPlan({
-  goal,
-}: {
-  goal: { displayName: string; id: string; status: string };
-}) {
-  const stage = await loadPlanlessStage(goal.id);
-
-  if (!stage) {
-    return <PlanNoGoal />;
-  }
-
-  const props = {
-    goalId: goal.id,
-    goalStatus: getGoalStatus(goal),
-    goalTitle: goal.displayName,
-  } as const;
-
-  return stage === "building" ? (
-    <JourneyBuildingClient {...props} key={goal.id} />
-  ) : (
-    <JourneySetupClient {...props} key={goal.id} stage={stage} />
-  );
 }
 
 /** The Plan's progress card and its sheet, which count the same lessons and topics as the Plan. */
@@ -239,7 +173,12 @@ async function OtherGoalFocus({ searchParams }: Props) {
 
   const [activeGoalId, owned] = await Promise.all([getActiveGoalId(), getOwnedGoal(goalId)]);
 
-  if (activeGoalId === goalId || owned.status !== "ready" || owned.goal.status === "archived") {
+  if (
+    activeGoalId === goalId ||
+    owned.status !== "ready" ||
+    owned.goal.status === "archived" ||
+    isPlanRevealOwed(owned.goal)
+  ) {
     return null;
   }
 
@@ -268,16 +207,27 @@ async function loadRunningWorlds(): Promise<JourneyWorld[]> {
 }
 
 async function JourneyContent() {
-  const [readAt, result, { language, standing, syllabus }, alphabet, buddy, activeGoal, worlds] =
-    await Promise.all([
-      getReadAt(),
-      getPlanTabPathView(),
-      loadPlanDetails(),
-      getLanguageAlphabet(),
-      getLearnerBuddy(),
-      getActiveGoalSettings(),
-      loadRunningWorlds(),
-    ]);
+  const goalRead = getActiveGoalSettings();
+
+  const [
+    readAt,
+    result,
+    { language, standing, syllabus },
+    alphabet,
+    buddy,
+    activeGoal,
+    owned,
+    worlds,
+  ] = await Promise.all([
+    getReadAt(),
+    getPlanTabPathView(),
+    loadPlanDetails(),
+    getLanguageAlphabet(),
+    getLearnerBuddy(),
+    goalRead,
+    goalRead.then((goal) => (goal ? getOwnedGoal(goal.id) : null)),
+    loadRunningWorlds(),
+  ]);
 
   // A quick explanation has no plan, so the Plan offers to start a goal.
   if (
@@ -288,11 +238,13 @@ async function JourneyContent() {
     return <PlanNoGoal />;
   }
 
-  if (result.status !== "ready" || !result.view.plan.ready) {
+  const shown = getShownPlan({ owned, result });
+
+  if (!shown) {
     return activeGoal ? <JourneyWithoutPlan goal={activeGoal} /> : <PlanNoGoal />;
   }
 
-  const { goal, plan } = result.view;
+  const { goal, plan } = shown;
 
   const goalStatus = getGoalStatus(activeGoal);
   const readySyllabus = syllabus?.status === "ready" ? syllabus.syllabus : null;

@@ -11,8 +11,6 @@ import {
 export const MAX_TURNS = 24;
 export const MAX_INPUTS = 2;
 export const MAX_OPS = 12;
-export const MIN_MOVES = 2;
-export const MAX_MOVES = 4;
 const MAX_EXPRESSION_LENGTH = 200;
 const MAX_PENDING = 6;
 const MAX_RECORD_COUNT = 60;
@@ -184,10 +182,6 @@ export const operationSchema = z.discriminatedUnion("op", [
     .strict(),
   z.object({ fact: situationNameSchema, op: z.literal("reveal"), ...when }).strict(),
   z.object({ beat: idSchema, op: z.literal("goto"), ...when }).strict(),
-  z
-    .object({ op: z.literal("end"), outcome: idSchema, ...when })
-    .strict()
-    .describe("Plays no more beats: the run ends with this outcome once the turn closes"),
 ]);
 
 export type SituationOperation = z.output<typeof operationSchema>;

@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -163,7 +164,9 @@ fun <T> CheckList(
                         indication = null,
                         enabled = open,
                         role = Role.Checkbox,
-                    ) { onToggle(choice.value) },
+                    ) {
+                        onToggle(choice.value)
+                    },
                 supporting = listRowDescription(choice.description, dim(MaterialTheme.colorScheme.onSurfaceVariant)),
                 trailing = { Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.controlInk(), enabled = open) },
             )

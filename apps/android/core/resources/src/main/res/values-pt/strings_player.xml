@@ -5,7 +5,6 @@
   "player_action_continue": "d536e1b4d0859fca9954cb1cb2a8b7c656b96377ad40f9e189e2143d9864607b",
   "player_action_next_step": "c5a61638892f9916de114c85f77d0393729f6e99d4359e87a922efd7207cdca7",
   "player_action_see_answer": "78c7a248baa23de09dc7a8f412ec1868e707a0b53150131bd9429cb13ed64ab3",
-  "player_action_see_how_it_went": "32db5aec309e0fa2a9769a8d8c3c7027a6056058a6849b1367380b364e06dd70",
   "player_action_start": "3442ccbca3221c7c4efd89bc1ca776098ea2442b28353581aada78c2c6a60a73",
   "player_action_try_again": "c80b4f15d51d645654f14ee50d58477e24754d3c98cb2e3f643573c80830c098",
   "player_again": "95ea08fd2f66fc811cfc41b53811739d6c25b45a16b27a34c1dba8aa7d93b6e4",
@@ -22,35 +21,13 @@
   "player_cant_listen_now": "3cecb335c191f6b85aa384975aad32d530dde8ad927f339351c22a24f352d42f",
   "player_cant_talk_now": "90c5a2daabac7f272d136026eb3d52c66c8788909f327d1467f5c9dadb9c7d7a",
   "player_cant_write_now": "db82438e5d9212024ac0f008993e71507a4f60fe35c34d89238b5f36e13414e5",
-  "player_challenge_bit_higher": "7f678f0503af6f483fa6c74c300903e6164b8174a354fa4bfb09f0824ac326ec",
-  "player_challenge_bit_lower": "4344bf0f44c682e1ae66be5d818682c57bef4c6ffeab8a79c7fb0e30667bb769",
-  "player_challenge_case": "0729df4979cfeac5c2deeaef0e6f7e2dda081e7658c904d34ddd298e75e7ec58",
   "player_challenge_complete": "563d85403269ea7c8af9c404f6120c4f996eb861bd205613a66daaf5d1ffc5ac",
-  "player_challenge_good": "6865abdf1f662ce0f2ff1b2fc75f2e3d1155b79f64d75bf3f6c048d26ef9e8a0",
-  "player_challenge_higher_is_better": "60072eb2738f21eea745b0dbd9f05b8a1e71681c50f7ac0258b6ee5b163e0891",
-  "player_challenge_improve": "f32abd14ae5fda890d478cca402cbc2e486cab0d8bd3994bcfc8383f35a4fd9f",
-  "player_challenge_lower_is_better": "134de94184e28efef2aff65676cd873967da8a15ac1e9bcf5226578cdb5f9136",
-  "player_challenge_meters": "93e0d888a58fa08f8af9debb279858e5b10de423b62ad0fea4062b4cbb11d106",
-  "player_challenge_mission": "3fb6c3e261bb510bebbe830a9dac0d5c5c279e5f623025ceafd22a6a1b2fd544",
-  "player_challenge_much_higher": "49e2ea7d2afc150b0e1955d846788393bd3b715d44c9dd776d3130099ac4cb65",
-  "player_challenge_much_lower": "c35a3222ccf1b063dedfa25ceb305af67d05df2236657089665e0a4e2165d57f",
-  "player_challenge_no_change": "98d8623ef9d26d6751d616edf74fb33751693ab3cfa1d8ea1606e691dcf121c1",
   "player_challenge_not_written_title": "e9dd65501c804e3147b76b824ff151bb86ad2e216128c2fd05d44b4933b68af1",
   "player_challenge_phase_fix": "9f0ea62a4c0ef73740b25099f0868c866dd56d65e3a2c4f1a4ffb06454e5a8f6",
   "player_challenge_phase_plan": "a5fd4fdbe0e13c588e8f3653a13986a1f085a0f8aa225660fe7a6671f0cdd66a",
   "player_challenge_phase_write": "26bfd071903436e88f44049c9a6054123c718d6b7f7bc8f0d3aec88caa682e93",
-  "player_challenge_practice": "9876de1dbf12cd0980cfb5b4540eea745809b3cd327d1cc2a175c0bcef649a57",
   "player_challenge_ready": "ef1dc2d1cbf0971c15e0a5caab7019fbf9cd2b9421b13d1a12650e44e4dd6c80",
-  "player_challenge_said": "eea47fcb23e336acdcf099944eade0b75ff79dc67622e9cb4fe27262f521dc0e",
-  "player_challenge_scenario_complete": "a81fafff4ff9ddbb8f14d79d9a8441ed4c968766cfbcee28aca040a1b883a83b",
-  "player_challenge_skills": "78c209df80594614e3b001d5913167dcb701fa71fb623cb54a807334fbb861dc",
-  "player_challenge_starting_figures": "27aad951784c228919be59adfef3a1def854dd13c3fd93a2abed746a58d462c4",
-  "player_challenge_team": "310dac9bcf76c607de68fee93e01d1281866ec5f819b779f4de1f1fdbc073090",
   "player_challenge_wait_stopped": "0ded0c7c2a47b79c8b3766ed4c21f8dbc221363e732667ebf7b49e4bea96977d",
-  "player_challenge_what_happened": "7c62b96a7db03b9ff7c999a3583f2b1d9b8fb5e3b99ef3453add8fcde3ed5898",
-  "player_challenge_what_if": "ebb8d170cc4924996969795055df1a396c725ca1e7bb388858ccf901c9a58743",
-  "player_challenge_you": "46c069d110246c53f19ed66a6dfd5bf9a7275b11d5172c98b54aa7910fe2e224",
-  "player_challenge_your_options": "e051034aa28c5f0fdea67b9f37a4c30aa2ceea9b973174518b782b83386b4d3f",
   "player_citation_from_material": "155af4a17f17a6262bd03cab41687605e5442da8d323dedf0b4f3f207ddb79ea",
   "player_citation_not_in_material": "a2b0ff4a56a8b8a4b5eeecbcccb99f3f2c785830f32f1f4ba7e399e9914bb95f",
   "player_comes_back_at_end": "bb1e3f97c091384f36dcc0f8d03f798defa57c07b57c8d2da386b1a72d6e2b6a",
@@ -92,6 +69,7 @@
   "player_key_points": "f99351c756ac5c793185cca40e962a5ab7537d09b48b924cec79a00aff69c7d6",
   "player_know_this": "d9566de302d802b07973af05b0a68f779107274e2938a5a567a66a1f807dd6ff",
   "player_latin_letters": "a8e1da1ac50271f62b06db4fbcc53dff11a98a029b3f2e6984d4e20b8d614b41",
+  "player_learn_something_else": "a1cc77a36b3304185ec8e5185111362991befffea7e8533599b4ac1c42df260c",
   "player_leave_description": "f0d947f833c4c9b194d1a85b2f0a93c9e410875518bf477bc328fd937d22c1cd",
   "player_leave_title": "3b9a872ce04b4827ef2a84a8aa25fb64128d7e3fe5a670dc2baf37c80664a8f2",
   "player_lesson_complete": "30f885b32b29f2b426ea530b7b88dc596fe1890a0f8c3cf103b60aa656c0f5f2",
@@ -205,7 +183,6 @@
     <string name="player_action_continue">Continuar</string>
     <string name="player_action_next_step">Próximo passo</string>
     <string name="player_action_see_answer">Ver resposta</string>
-    <string name="player_action_see_how_it_went">Ver resultado</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_action_start">Começar</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
@@ -338,34 +315,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_sounds_like">soa como %1$s</string>
     <string name="player_listen">Ouvir</string>
     <string name="player_slowly">Devagar</string>
-    <!-- A work challenge's label: %1$s is where it happens, such as "Customer support". -->
-    <string name="player_challenge_case">Desafio · %1$s</string>
-    <string name="player_challenge_what_if">E se · %1$s</string>
-    <string name="player_challenge_mission">Sua missão</string>
-    <!-- Opens the figures shown at the start of a challenge. -->
-    <string name="player_challenge_starting_figures">Dados iniciais</string>
-    <string name="player_challenge_team">Sua equipe</string>
-    <string name="player_challenge_higher_is_better">quanto maior, melhor</string>
-    <string name="player_challenge_lower_is_better">quanto menor, melhor</string>
-    <string name="player_challenge_meters">Como está indo o caso</string>
-    <string name="player_challenge_no_change">sem mudança</string>
-    <string name="player_challenge_much_higher">bem mais alto</string>
-    <string name="player_challenge_bit_higher">um pouco mais alto</string>
-    <string name="player_challenge_much_lower">bem mais baixo</string>
-    <string name="player_challenge_bit_lower">um pouco mais baixo</string>
-    <!-- Read by screen readers before the learner's own reply in a challenge's conversation. -->
-    <string name="player_challenge_you">Você: %1$s</string>
-    <!-- A message read out by screen readers as it arrives in a challenge's conversation: who says it, then what they say, like "Bia: The customer is upset." -->
-    <string name="player_challenge_said">%1$s: %2$s</string>
-    <!-- [challenge-heading] Heading above the account of how the challenge path ended. -->
-    <string name="player_challenge_what_happened">O que aconteceu</string>
-    <string name="player_challenge_your_options">Suas alternativas</string>
     <string name="player_challenge_complete">Desafio concluído</string>
-    <string name="player_challenge_scenario_complete">Cenário concluído</string>
-    <string name="player_challenge_good">Muito bem</string>
-    <string name="player_challenge_improve">O que melhorar</string>
-    <string name="player_challenge_skills">O que você praticou</string>
-    <string name="player_challenge_practice">Da próxima vez, tente…</string>
     <!-- [button] Closes the player or its result once the learner has finished. -->
     <string name="player_done">Concluir</string>
     <!-- [completion-status] Indicates that a generation run has finished. -->
@@ -407,6 +357,8 @@ Marks the learner's answer as wrong. -->
     </plurals>
     <string name="player_build_my_plan">Montar meu plano</string>
     <string name="player_create_account_to_save">Criar uma conta grátis</string>
+    <!-- At the end of a lesson tried without a goal: opens the goal box to name something else to learn. -->
+    <string name="player_learn_something_else">Aprender outra coisa</string>
     <string name="player_nothing_left_title">Nada mais para responder</string>
     <string name="player_nothing_left_description">Conclua para ver como foi.</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->

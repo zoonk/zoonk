@@ -50,14 +50,14 @@ final class PlanChangeShots: XCTestCase {
       var day = try StudyFixtures.today("mid-block")
       day.next = try StudyFixtures.next(name)
       try await shoot("today-\(name)", in: folder) { _ in
-        NavigationStack { TodayGoalView(view: day) }
+        NavigationStack { TodayGoalView(view: day).pageGoalSwitch() }
       }
     }
 
     var practiceOff = try StudyFixtures.today("mid-block")
     practiceOff.next = .study(try Self.withoutPractice(StudyFixtures.study("first-block")))
     try await shoot("today-practice-off", in: folder) { _ in
-      NavigationStack { TodayGoalView(view: practiceOff) }
+      NavigationStack { TodayGoalView(view: practiceOff).pageGoalSwitch() }
     }
 
     for name in ["dated-mock", "dated-mock-preparing", "dated-mock-finished"] {
@@ -73,7 +73,7 @@ final class PlanChangeShots: XCTestCase {
         id: PageServer.goalID, kind: kind, language: "en", status: .active, targetDate: nil,
         displayName: "ENEM", title: "ENEM")
       try await shoot("adjust-plan-\(kind)", in: folder) { dependencies in
-        AdjustPlanSheet(goal: goal, plan: plan, section: .top, store: dependencies.planStore)
+        AdjustPlanSheet(goal: goal, plan: plan, section: .top, store: dependencies.planStore) {}
       }
     }
   }

@@ -10,7 +10,7 @@ import {
 } from "../language/reading-script/reading-script-contract";
 import { isDraftReadingScript, isDraftRegion, withTargetRegion } from "./_utils/draft-language";
 import { type GoalAudience } from "./audience-contract";
-import { type GoalCountryFields, countryCodeSchema } from "./country-contract";
+import { type GoalCountryFields, type GoalRebuild, countryCodeSchema } from "./country-contract";
 import {
   MAX_GOAL_DETAILS_LENGTH,
   MAX_GOAL_PROMPT_LENGTH,
@@ -169,6 +169,13 @@ export const goalCreateInputSchema = z
         description:
           "An active goal of the learner's to pause in the same write that creates these goals, freeing a slot when their active goals are at their plan's limit. It's paused only when a goal is created, so a refused start pauses nothing; an id that isn't one of the learner's active goals pauses nothing",
       }),
+    questionsLater: z
+      .literal(true)
+      .optional()
+      .meta({
+        description:
+          "The learner goes to lesson 1 before the questions that shape the plan, as the onboarding answer `questionsLater` does after creation. Required questions stay",
+      }),
     sourceIds: z
       .array(uuidSchema())
       .max(MAX_GOAL_SOURCES)
@@ -229,6 +236,7 @@ export type GoalUpdateInput = z.infer<typeof goalUpdateInputSchema>;
 export type GoalView = GoalCountryFields &
   ReaderScriptView & {
     audience: GoalAudience | null;
+    rebuild: GoalRebuild;
     displayName: string;
     createdAt: string;
     details: Record<string, unknown>;

@@ -130,9 +130,6 @@
   "plan_change_skipped_and_back": "02c5af96d5b9f60c0193de08fddc1e3249ced57b4870a5588a52b0e200db05c5",
   "plan_change_start_past_basics": "5e3495226b7c306ed2ebf5ea340c682b1a089492fe1bff6f0dfa0d5277c5c49f",
   "plan_change_tested_out": "30ccb2b140c29aff633a6b05a3638e25359d530c3274a4495d90395f7363ee58",
-  "plan_change_tool_have": "3d112f8a2d7c185a7f8011a92daf54b5e40451750188f3b4a5622e808eafd5f2",
-  "plan_change_tool_none": "6a875afdf62931468386597d8259d85a1450342f4ceb672d20b3665c0ba920ac",
-  "plan_change_tool_setup": "cba82bb94b5aeeed7fe1bb670b3703ae5b8743895ac0adcb86f07a13e145fabb",
   "plan_change_topic_added": "fe6deea8931dd588a479c1de54e5565872e4e0c498e49b5cf4f4e872872d2a40",
   "plan_change_topics_added": "b42b348762f49c7a09122b902eb2542f4f8e64cd170e71f8fa102930c81aecdc",
   "plan_change_undone": "84883746f2df322720e41a825b5484940720c64af47fc04437ad3622178ad14d",
@@ -147,6 +144,7 @@
   "plan_choose": "a35d7987b869a9eee1483537c185e625ba0877a409e0b349a133b3f74d377cf1",
   "plan_choose_by_subject": "14329f231424a3f22eefb193179f9ee882ab9497a70ce8d6bcfe165585e3d5e5",
   "plan_continue": "ef96d556adbf63144ee145f88b9cfe3194db6f955f5c39cdeffada596d5e04ca",
+  "plan_continue_setup": "b7a763f7cc56c265cbea7d5abb864182272bbfb4b2638901185b83e3331c0b49",
   "plan_couldnt_check_changes": "038ad8460d17cfda7bfa3b31411f4e395fe1892b7a05fb89c6d9dc28525dd179",
   "plan_course_complete": "da4810818429a8b9782685c380a2413b91a24b3eace04933acefc9ff53f5f49e",
   "plan_date_estimate": "6dbdfc78caed94556523acdb0ff5dbf236858a42db61fe18da32c0559ce37c52",
@@ -226,7 +224,6 @@
   "plan_more_chapters": "9db098536baa8382cabc60e60e3d8705775219f53de84807a61264422de1dc4c",
   "plan_more_lessons": "8bcf0b9d368244fe25241f347139d6634ac9c25b13ad6ede56c320aa0bb1c9cc",
   "plan_more_stages": "aa48ad307b252417405b497f2b44b07e594cff87db061de9afe1e55006ac68c1",
-  "plan_more_tools_later": "66d168e16e7743bb6e52661534243098d15037b7938e1984fc66c21c9e18a7df",
   "plan_named_month_note": "f368fd57ae55719a0e24bdddb5bf4ae4ad1a6d69bab6508b372b8ca1ad4698fc",
   "plan_next": "27f094353bf05411a58968d3d6f5c7fb5c847a08c17d29405856c643cb5b1266",
   "plan_next_keep_going": "d3f970d03771c2fe478451f00f12738b7a60794dbe262712e572f72a2b956596",
@@ -238,7 +235,6 @@
   "plan_no_goal_description": "208761145340632d8bcac29ba2e2c57c03f9ed0dc647e5ccd6c715ab74c433a2",
   "plan_not_in_your_plan": "20a7b6d4e1a63617536491b04cf18be32473e118703ae77c0d7ee51667211cff",
   "plan_not_now": "b36d5de4c61fcc76752cd6d144b952874e968b71e52e6760fc2c7fb3aa6c21b6",
-  "plan_nothing_planned_until_resume": "5b23eadc600a9721616bc7a523a7d5593c901ad118d10aba930d48fb01aad1aa",
   "plan_off": "015294243af0477f2ba4d982db3b53a45f5e5904b81fad56cd0fd39b7dfcb1d7",
   "plan_on": "14c00a78f797a8d917d42d8e25fcf9b7b96e494cea79af08c319803a93b7c5d2",
   "plan_options": "20ba5d8e946906cb0697a069be299a60fe73bb4768c5c7d59cf2738c1a2ec168",
@@ -255,6 +251,7 @@
   "plan_prerequisites_description": "89fd7b9f1ee1207a7e1b55b7ec2dffb0bb7ddba8deefd9812f9d1857be1a79e5",
   "plan_readout_done": "f544d27c4b8be5c55dcf5dbcd9e330f1016660fec4d71ddcedb063507adc1116",
   "plan_readout_study": "550ba89a85e8ddd98294cdfa5ad25025c111696371c786de6e3c26ed8b866ec8",
+  "plan_ready_to_start": "6cda59dabc41fb6579056059b71cfccedb995016a003185cda88584801869286",
   "plan_recommended": "d5ce82564f3a495b934eac20e0723a4cb0c360e35c7729089b79cd61e0e1985f",
   "plan_remembered": "d2dadddecf2b2cb35cda123fb8346fd7e412a965d1cd76ec9704f38be55a1223",
   "plan_remove_focus": "a05156b1e0c2a0ffbaed5d81a766a5fe31489229729679dd1970bce6ff199c78",
@@ -274,8 +271,7 @@
   "plan_score_percent": "3c82f1db6b41fac5c93457f1d8ab5b61ad850ff1ebe837f605a6d7b638b357d2",
   "plan_score_percent_range": "2b35f4b116e68a40285d70996268755af2b80c5cf66a1760aaa6dba994b242d9",
   "plan_score_range": "ff14ce8f5b0765ea90618776915ac37d3a163ffaefef6eadec5d9e7d2e1908ba",
-  "plan_setup_left_description": "8100f21bf26bff18b1161aa1120524211f4a7a8695a496a79ff13174ea42f720",
-  "plan_setup_left_title": "29da66c6956fd94d5a83a5ffda9e77f16bab4976b1870e49f3610b28a1855a8d",
+  "plan_setup_lessons_later": "477f04822fddf0abf2132bbfee7fe518038e0b76d9b881a0600b0ea5cb58cc7b",
   "plan_share": "76813c60f5b1c4c3a1f516c9750004fa2c1d7f930aba9d45c04c8e9a3a06355f",
   "plan_sheet_done": "e5c746e878b67718d7aa0a8e4a06134ed9cacfcf5dded7d87a98993ccff460f4",
   "plan_short_mocks": "beb73ddaec114f5b0519f792941ccec701d20bc3e1a166cf3e03aba97f4e6c24",
@@ -285,6 +281,7 @@
   "plan_skipped": "d27a1b4db78cd5c32f2bb065f19e7aa78d5526cce010edaa158dac8b28047a69",
   "plan_skipped_fold": "af2ac68391a5970c3a548f26c3f65c0e41be85e623a4287d3cc9c67de56893ef",
   "plan_skipped_known": "ee084da0202dfd5ca86788513de70aec8a9d2fdfa2c490f5ab7810789ad95af9",
+  "plan_skipped_suffix": "cacf8c56e589ed5fee5bc0f1e9909f2c92449c5cc96178ee02b9e2914a0dd69c",
   "plan_sources": "9c8ed7973f121ace04e23956b4b5027355d9b08b246deeb19ae85d3042cb1333",
   "plan_stage_number": "5002318a15fdd6ef7818189419ed970c51f070d75fd350af4a770073f66670bb",
   "plan_stage_spoken": "ad2446c69c7d96d8f73e011fbb25a264ecb43acbd966fa18057be57aeb9ba6ce",
@@ -294,30 +291,10 @@
   "plan_still_first_mock": "935df7c9b363fd494386e52f33f56b017a5a13cb3b2bdbba460f22b693998a09",
   "plan_study_progress": "e2fa0e898631c38866f2a3fc4e674dd102576831427e301ca7fbda39bb556857",
   "plan_suggestion_more": "9675ad03079c2818ef913dbbc55f4c924014fb47c31b528545ecacbf03914cf3",
-  "plan_system_phone": "07893e5a201ee3279a56f307880c05a7c9e57e1396dc4f58c09515f1dd5a91cd",
   "plan_test_result": "d8f3bf2fe1dce740ff426f7e08e77744e6c6c3d6131880629b2bbd162308b6ca",
   "plan_tests_taken": "d2e0844a619e70dc2c5dee4f58346d31b87a7c400777578461ee09a0d04ef5f3",
-  "plan_this_goal_paused": "a051b169f3756aeac53b8bf57b0de5b70b113d28e3b0e99be29d1125abfdaa68",
   "plan_title": "ee72226d53de3d9dbf47f949706e4ddba7435afb303293719bb7c660976bbc8b",
   "plan_today": "2d590e714dd4fb1110d6877ecf5c4bbf19ecd6e0061c8146edf7f1a89058ca25",
-  "plan_tool_device": "8e3c0fa9b1288d7986c9b62593fc9bd715f8dafed751ae0570d17f316173eb1a",
-  "plan_tool_examples_only": "4caa5c1408c6c4ea7c5170d92d7e59b6b844590bc28eebde2dd6ede1a7dd01b9",
-  "plan_tool_have": "e4a96e5e1f6f9acec2bd569e0389567797fe4aea4ded0040c7179c429137c650",
-  "plan_tool_have_description": "0d8174eb5f6cb19c6e493c0607ff144b224b19440d1cfd19b30ef5358b1af022",
-  "plan_tool_have_it": "dfa650242ab442da566853535eae6455dd1cccaba9272d32dd724434bf962f3e",
-  "plan_tool_have_question": "7b574fe0c2ce194cef5f49a2d5e3b0a8bd6a666c09bbcb72540bca26b2105e2a",
-  "plan_tool_needed": "91b95f7fd5b0563a63c95385a37b8db20b8ba8861afe07289b3bbd8740d78e22",
-  "plan_tool_none_description": "20c83577dc2e7071f2906e3836a7a730a0e84297f00113628c1200846e41185a",
-  "plan_tool_optional": "77b9383bc9ef796ea3d10d12a12189dace5ab07eaacf2b0901b89b93981d4099",
-  "plan_tool_setup": "38eb1cb81763a6d5c956ba9631ac4ec239e0ea9e2ae0dc822f4d372e115ea376",
-  "plan_tool_setup_description": "7d0d8c2d9ce2cdf5a99495a1a3e74b4bb94de0c455f06332e6de7ddf5f116f62",
-  "plan_tool_setup_first": "0e59739dcd96fefc3377aa0b8381478328c339125e9469e22d12e1f0c03387c6",
-  "plan_tool_setup_for": "662a4c93f96d75b57673888a26a8ca93b892003a075c36da9543c0b6eb915f26",
-  "plan_tool_updates_when_ready": "7c129e18e503f35842fab0342375b53c4830ff0feba6bd0869f90707c88c883c",
-  "plan_tool_wont_use": "19c23e312ee7cfe923e3d6003cfc69e16ea55b4d3238ecaea29ee23ffda44c18",
-  "plan_tool_writing_setup": "c91ff241f67fa903827106bb134453b8ef7f0e69c99eea12f669ae9c18690fe1",
-  "plan_tool_writing_setup_phase": "153f44b958470cfbb9c443dfff2b5f71088fb78e2854496bcbc32e31d52dfe94",
-  "plan_tools_none": "481db05a0a39354826d22466a95948c3b6d626d47d01d98edf2ce40d555913c3",
   "plan_topic_quoted": "18fae022de7ad7772b8573795082674ac964186393714f67912d579e555e818e",
   "plan_topics_studied": "664feaff4cd491a7a11b18f295eb023d703100b05131b38aa61c8628957df0c5",
   "plan_try_again": "649e7175ef7d85558f8659a809a4748a3616a2e1e8e28c0c3b4e435ea77b6206",
@@ -368,9 +345,11 @@
     <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
     <string name="plan_month_estimate_spoken">Etwa im %1$s</string>
     <string name="plan_no_goal_description">Sag uns, was du lernen möchtest. Wir planen deine Lektionen so, dass du dein Ziel erreichst.</string>
-    <string name="plan_setup_left_title">Nach ein paar Fragen bekommst du deinen Plan</string>
-    <string name="plan_setup_left_description">Beantworte sie, dann planen wir deine Lektionen, bis du dein Ziel erreichst.</string>
     <string name="plan_continue">Weiter</string>
+    <!-- The Plan tab's main button for a goal still in setup: it opens the setup's questions again. -->
+    <string name="plan_continue_setup">Einrichtung fortsetzen</string>
+    <!-- On the Plan tab for a goal still in setup, under the goal's name and the plan's line still to come. -->
+    <string name="plan_setup_lessons_later">Deine Lektionen erscheinen hier, sobald dein Plan bereit ist.</string>
     <string name="plan_building_eyebrow">%1$s · Wir erstellen deinen Plan</string>
     <string name="plan_options">Planoptionen</string>
     <string name="plan_adjust_plan">Plan anpassen</string>
@@ -410,6 +389,8 @@
     <string name="plan_readout_done">%1$s erledigt</string>
     <string name="plan_you_are_here_suffix">, du bist hier</string>
     <string name="plan_done_suffix">, abgeschlossen</string>
+    <!-- [stage-status] Read aloud after a stage's name in the plan: a test showed the learner already knew all its lessons. -->
+    <string name="plan_skipped_suffix">, übersprungen</string>
     <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
     <string name="plan_in_progress_suffix">, in Arbeit</string>
     <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->
@@ -474,10 +455,6 @@
     <string name="plan_activity_listening">Hören</string>
     <string name="plan_activity_writing">Schreiben</string>
     <string name="plan_activity_speaking">Sprechen</string>
-    <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
-    <string name="plan_this_goal_paused">Dieses Ziel ist pausiert</string>
-    <!-- "It" is the learner's paused goal. -->
-    <string name="plan_nothing_planned_until_resume">Bis du dein Ziel fortsetzt, ist nichts geplant.</string>
     <string name="plan_your_preparation">Deine Vorbereitung</string>
     <string name="plan_your_progress">Dein Fortschritt</string>
     <string name="plan_estimate_waits">Beantworte weitere Fragen aus verschiedenen Fächern in Probeprüfungen, um einen geschätzten Score zu erhalten.</string>
@@ -609,10 +586,6 @@
         <item quantity="other">%1$s kommen später in deinem Plan.</item>
     </plurals>
     <string name="plan_change_start_past_basics">Dein Plan überspringt die Grundlagen von %1$s.</string>
-    <string name="plan_change_tool_setup">Eine Lektion zum Einrichten von %1$s auf %2$s kommt, bevor du es brauchst.</string>
-    <string name="plan_change_tool_have">Du hast %1$s bereits und musst nichts einrichten.</string>
-    <string name="plan_change_tool_none">Du nutzt %1$s nicht: Du lernst anhand von Beispielen.</string>
-    <string name="plan_system_phone">Nur Handy</string>
     <plurals name="plan_change_tested_out">
         <item quantity="one">%d Lektion ausgelassen, die du schon kennst.</item>
         <item quantity="other">%d Lektionen ausgelassen, die du schon kennst.</item>
@@ -666,30 +639,6 @@
     <string name="plan_checking_changes">Wir prüfen, was sich ändert…</string>
     <string name="plan_check_failed">Wir konnten nicht prüfen, was sich ändert.</string>
     <string name="plan_stays_as_it_is">Dein Plan bleibt, wie er ist.</string>
-    <string name="plan_tool_have_it">Schon vorhanden</string>
-    <string name="plan_tool_setup_for">Einrichtungslektion für %1$s</string>
-    <string name="plan_tool_setup_first">Zuerst eine Einrichtungslektion</string>
-    <string name="plan_tool_examples_only">Nur Beispiele</string>
-    <string name="plan_tool_needed">Zum Üben nötig</string>
-    <!-- [plan-label] Marks a tool or study material as optional in the learning plan. -->
-    <string name="plan_tool_optional">Optional</string>
-    <string name="plan_tools_none">Keine Tools? Du kannst alles mit Beispielen lernen.</string>
-    <!-- Opens the tools a plan uses later: %1$d is how many, %2$s lists their names, such as "Python, Docker". -->
-    <plurals name="plan_more_tools_later">
-        <item quantity="one">Später noch %1$d Tool: %2$s</item>
-        <item quantity="other">Später noch %1$d Tools: %2$s</item>
-    </plurals>
-    <string name="plan_tool_have_question">Hast du es?</string>
-    <string name="plan_tool_have">Ich habe es</string>
-    <string name="plan_tool_have_description">Du übst auf deinem eigenen Gerät.</string>
-    <string name="plan_tool_setup">Ich richte es ein</string>
-    <string name="plan_tool_setup_description">Eine kurze Lektion zeigt dir rechtzeitig, wie es geht.</string>
-    <string name="plan_tool_wont_use">Ich werde es nicht nutzen</string>
-    <string name="plan_tool_none_description">Du übst stattdessen mit Beispielen.</string>
-    <string name="plan_tool_updates_when_ready">Dein Plan wird aktualisiert, sobald die Lektion fertig ist.</string>
-    <string name="plan_tool_writing_setup">Wir fügen eine Lektion zur Einrichtung hinzu</string>
-    <string name="plan_tool_writing_setup_phase">Wir erstellen die Einrichtungsanleitung für dein Gerät</string>
-    <string name="plan_tool_device">Dein Gerät</string>
     <!-- [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams. -->
     <string name="plan_off">Aus</string>
     <!-- [setting] The choice that keeps the daily review in the plan. -->
@@ -876,6 +825,8 @@
     <string name="plan_end_of_unit">Am Ende dieser Einheit</string>
     <string name="plan_end_of_plan">Am Ende deines Plans</string>
     <string name="plan_lessons_added">In deinem Plan</string>
+    <!-- Over a far topic's chapters once they're written and can be opened. -->
+    <string name="plan_ready_to_start">Startbereit</string>
     <!-- Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons. -->
     <plurals name="plan_stage_spoken">
         <item quantity="one">Phase %1$s, %2$s von %3$s Lektion</item>

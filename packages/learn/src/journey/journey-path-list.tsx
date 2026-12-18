@@ -13,10 +13,11 @@ import {
   ListGroup,
   ListRow,
   ListRowBody,
+  ListRowChevronSpace,
   ListRowContent,
   ListRowTitle,
 } from "../_components/list-group";
-import { DoneMark } from "../_components/status-mark";
+import { DoneMark, StatusMark } from "../_components/status-mark";
 import { usePlanScreen } from "../plan/plan-context";
 import { JourneyChapters } from "./journey-chapters";
 import { type JourneyPathLinks } from "./journey-links";
@@ -26,6 +27,7 @@ import {
   STAGE_MARK_CLASS,
   STAGE_ROWS_CLASS,
   usePathStagesName,
+  useStageState,
 } from "./path-stage-row";
 import {
   type PathStageRow,
@@ -45,6 +47,7 @@ function StageItem({ stage }: { stage: PathStageView }) {
       <li data-state={stage.state}>
         <ListRow>
           <PathStageRowContent stage={stage} />
+          <ListRowChevronSpace />
         </ListRow>
       </li>
     );
@@ -74,15 +77,21 @@ function FoldItem({
   children,
   label,
   mark,
+  spoken,
 }: {
   children: React.ReactNode;
   label: string;
   mark: React.ReactNode;
+  spoken?: string;
 }) {
   return (
     <li>
       <Collapsible>
-        <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS} data-slot="path-fold-row">
+        <CollapsibleTrigger
+          aria-label={spoken ? `${label}${spoken}` : undefined}
+          className={LIST_ROW_INTERACTIVE_CLASS}
+          data-slot="path-fold-row"
+        >
           {/* Open, its stages carry their own checks, so the fold's would count one more; its label
               stays where it was. */}
           <span
@@ -116,6 +125,7 @@ function getRowKey(row: PathStageRow<PathStageView>): string {
 function StageRowItem({ row }: { row: PathStageRow<PathStageView> }) {
   const t = useExtracted();
   const stagesName = usePathStagesName();
+  const stageState = useStageState();
 
   if (row.kind === "stage") {
     return <StageItem stage={row.stage} />;
@@ -123,7 +133,11 @@ function StageRowItem({ row }: { row: PathStageRow<PathStageView> }) {
 
   if (row.kind === "finished") {
     return (
-      <FoldItem label={stagesName(row.stages)} mark={<DoneMark />}>
+      <FoldItem
+        label={stagesName(row.stages)}
+        mark={row.over === "known" ? <StatusMark status="skipped" /> : <DoneMark />}
+        spoken={row.stages[0] && stageState(row.stages[0])}
+      >
         {row.stages.map((stage) => (
           <StageItem key={stage.number} stage={stage} />
         ))}

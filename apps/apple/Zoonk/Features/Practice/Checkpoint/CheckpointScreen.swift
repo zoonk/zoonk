@@ -400,7 +400,7 @@ private struct DuelOver: View {
         "Every question is answered.", tableName: "Practice",
         comment: "A checkpoint with every answer in."
       )
-      .typeStyle(.reading)
+      .typeStyle(.passage)
     }
   }
 }
@@ -469,7 +469,7 @@ struct CheckpointResultView: View {
     }
 
     return ResultStory(
-      earned: earned, goalID: moment?.goalId, live: state.completion != nil,
+      earned: earned, live: state.completion != nil,
       openingSound: state.completion != nil
     ) { page in
       PracticeTaskLayout(isResult: true) {

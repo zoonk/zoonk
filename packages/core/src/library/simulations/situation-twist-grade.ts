@@ -1,4 +1,4 @@
-import { type SituationContent } from "../steps/contract/simulation-content";
+import { type SimulationContent } from "../steps/contract/simulation-content";
 import {
   fillSituationText,
   formatSituationReading,
@@ -15,7 +15,7 @@ export type SimulationTwistVerdict = {
   isCorrect: boolean;
 };
 
-function planText(content: SituationContent, answer: SituationTwistAnswer): string | null {
+function planText(content: SimulationContent, answer: SituationTwistAnswer): string | null {
   const labels = (answer.choices ?? []).map(
     (choice) =>
       content.situation.beats
@@ -36,7 +36,7 @@ export function gradeSimulationTwist({
   locale,
 }: {
   answer: SituationTwistAnswer;
-  content: SituationContent;
+  content: SimulationContent;
   locale: string;
 }): SimulationTwistVerdict | null {
   const { screen, situation } = content;

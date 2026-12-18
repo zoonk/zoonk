@@ -1,5 +1,7 @@
 "use client";
 
+import { ReadyLessons } from "@/components/learn/ready-lessons";
+import { TAILOR_PARAM } from "@/lib/goals/goal-opens-href";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
 import { RebuildFollower } from "@/lib/goals/rebuild-follower";
 import { readLearnerSummaryAgain } from "@/lib/learner/learner-store";
@@ -7,12 +9,11 @@ import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { useOpenStop } from "@/lib/session/use-stop-taps";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
-import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
+import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
 import { type InitialTest, type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
 import { StepsFlow } from "@zoonk/learn/onboarding/steps-flow";
-import { PageDeckProvider } from "@zoonk/learn/wait/wait-deck";
 import { useSyncExternalStore } from "react";
 import { retryGenerationAction } from "../onboarding-actions";
 import { WEB_ONBOARDING_ACTIONS, useWebOnboardingRoutes } from "../onboarding-client-actions";
@@ -24,37 +25,57 @@ function subscribeToHistory(change: () => void) {
   return () => globalThis.removeEventListener("popstate", change);
 }
 
-function previousCard() {
+function previousGoal() {
   const { navigation } = globalThis as Partial<Pick<Window, "navigation">>;
   const index = navigation?.currentEntry?.index ?? 0;
-  const url = navigation?.entries()[index - 1]?.url;
-  return url ? (new URL(url).searchParams.get(REVIEW_PARAM)?.split(",")[0] ?? null) : null;
+  const entry = navigation?.entries()[index - 1]?.url;
+
+  if (!entry) {
+    return null;
+  }
+
+  const url = new URL(entry);
+
+  const isPlan =
+    url.pathname === location.pathname &&
+    new URLSearchParams(location.search).has(TAILOR_PARAM) &&
+    !url.searchParams.has(TAILOR_PARAM);
+
+  return isPlan
+    ? url.pathname.split("/").at(-1)
+    : url.searchParams.get(REVIEW_PARAM)?.split(",")[0];
 }
 
 export function StepsClient({
-  deck,
   initialPlan,
   initialTest,
   onboarding,
+  overview,
+  questionsLeft,
+  readyLessons,
+  tailor,
   userId,
 }: {
-  deck: WarmUpDeck | null;
   initialPlan: RevealedPlan | null;
   initialTest: InitialTest | null;
   onboarding: PathOnboardingView;
+  overview: boolean;
+  questionsLeft: boolean;
+  readyLessons: ReadyLessonsPage;
+  tailor: boolean;
   userId: string;
 }) {
   const navigation = useOnboardingNavigation();
   const openStop = useOpenStop(userId);
   const routes = useWebOnboardingRoutes();
   const goalId = onboarding.goal.id;
-  const card = useSyncExternalStore(subscribeToHistory, previousCard, () => null);
+  const previous = useSyncExternalStore(subscribeToHistory, previousGoal, () => null);
   // Unknown until the learner's summary reads; a stopped build draws no buddy until then.
   const learner = useLearnerSummary();
 
-  const audience =
+  const summaryGoal =
     learner.status === "ready"
-      ? learner.summary.goals.find((goal) => goal.id === goalId)?.audience
+      ? learner.summary.goals.find((goal) => goal.id === goalId)
       : undefined;
 
   const generation = useWorkflowRun({
@@ -65,9 +86,9 @@ export function StepsClient({
   });
 
   return (
-    <PageDeckProvider deck={deck}>
+    <ReadyLessons firstPage={readyLessons} origin={{ goalId }}>
       <GenerationFollowerProvider follower={WorkflowRunFollower}>
-        {audience?.rebuild === "preparing" && (
+        {summaryGoal?.rebuild === "preparing" && (
           <RebuildFollower goalId={goalId} onSettled={readLearnerSummaryAgain} />
         )}
         <StepsFlow
@@ -79,15 +100,18 @@ export function StepsClient({
           navigation={navigation}
           onboarding={onboarding}
           onBackToCard={
-            card === goalId && !onboarding.planRevealed
+            previous === goalId && !onboarding.planRevealed
               ? () => globalThis.history.back()
               : undefined
           }
           openStop={openStop}
+          overview={overview}
+          questionsLeft={questionsLeft}
           routes={routes}
-          summaryAudience={audience}
+          summaryAudience={summaryGoal?.audience}
+          tailor={tailor}
         />
       </GenerationFollowerProvider>
-    </PageDeckProvider>
+    </ReadyLessons>
   );
 }

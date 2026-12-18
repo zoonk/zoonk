@@ -21,7 +21,6 @@ import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "../library/language/sentence-order
 import { getPublicLibraryLesson } from "../library/lessons/get-public-library-lesson";
 import { readSavedStepMarks } from "../library/marks/step-marks";
 import { PPTX_CONTENT_TYPE } from "../library/sources/source-limits";
-import { isCaseContent } from "../library/steps/contract/simulation-content";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
 import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
@@ -238,14 +237,14 @@ describe(getPlayableLibraryLesson, () => {
     expect(sittings.some((order) => order.join(",") !== first.join(","))).toBe(true);
   });
 
-  it("lays out a case's choices, a choice check and a dialogue's replies for the sitting", async () => {
-    const chapterCase = playableStepContent.simulation;
+  it("lays out a challenge's choices, a choice check and a dialogue's replies for the sitting", async () => {
+    const challenge = playableStepContent.challenge;
 
     const { lesson } = await setupPlayableLesson({
       steps: [
         { content: activityContentFixtures.areaModel, kind: "activity" },
         { content: activityContentFixtures.dialogueSimulator, kind: "activity" },
-        { content: chapterCase, kind: "simulation" },
+        { content: challenge, kind: "challenge" },
         "summary",
       ],
     });
@@ -255,8 +254,8 @@ describe(getPlayableLibraryLesson, () => {
       const steps = result?.status === "ready" ? result.lesson.steps : [];
 
       return steps.flatMap((step) => {
-        if (step.kind === "simulation" && isCaseContent(step.content)) {
-          return step.content.case.beats.map((beat) => beat.moves.map((move) => move.id));
+        if (step.kind === "challenge") {
+          return step.content.nodes.map((node) => node.choices.map((choice) => choice.id));
         }
 
         if (step.kind !== "activity") {
@@ -274,7 +273,7 @@ describe(getPlayableLibraryLesson, () => {
     const stored = [
       activityContentFixtures.areaModel.check.options.map((option) => option.id),
       activityContentFixtures.dialogueSimulator.fields.replies.map((reply) => reply.id),
-      ...chapterCase.case.beats.map((beat) => beat.moves.map((move) => move.id)),
+      ...challenge.nodes.map((node) => node.choices.map((choice) => choice.id)),
     ];
 
     const shown = await readLists();
@@ -393,7 +392,7 @@ describe(getPlayableLibraryLesson, () => {
       playableLessonFixture({ steps }),
       playableLessonFixture({
         lesson: { summary: { ideas: [{ text: "A won case shows the idea." }] } },
-        steps: ["simulation"],
+        steps: ["challenge"],
       }),
     ]);
 

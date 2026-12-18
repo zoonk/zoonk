@@ -1,16 +1,13 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "../../cache/tags";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 
-function selectLessonPlan(lessonId: string) {
-  return {
-    goal: { select: { details: true, id: true } },
-    id: true,
-    items: { select: { chapterId: true }, where: { lessonId } },
-    settings: true,
-  } as const;
-}
+const LESSON_PLAN_SELECT = {
+  goal: { select: { details: true, id: true } },
+  id: true,
+  settings: true,
+} as const;
 
 /** A private read that calls `findLearnerLessonPlan` carries these, which plan and goal writes and a switch of active goal expire. */
 export function getLearnerLessonPlanCacheTags(userId: string): string[] {
@@ -18,17 +15,17 @@ export function getLearnerLessonPlanCacheTags(userId: string): string[] {
 }
 
 export async function findLearnerLessonPlan({
+  client = prisma,
   lessonId,
   userId,
 }: {
+  client?: TransactionClient;
   lessonId: string;
   userId: string;
 }) {
-  const select = selectLessonPlan(lessonId);
-
-  const withLesson = await prisma.plan.findFirst({
+  const withLesson = await client.plan.findFirst({
     orderBy: { updatedAt: "desc" },
-    select,
+    select: LESSON_PLAN_SELECT,
     where: { goal: { userId }, items: { some: { lessonId } } },
   });
 
@@ -36,9 +33,12 @@ export async function findLearnerLessonPlan({
     return withLesson;
   }
 
-  const activeGoalId = await findActiveGoalId(userId);
+  const activeGoalId = await findActiveGoalId(userId, undefined, client);
 
   return activeGoalId
-    ? prisma.plan.findFirst({ select, where: { goal: { userId }, goalId: activeGoalId } })
+    ? client.plan.findFirst({
+        select: LESSON_PLAN_SELECT,
+        where: { goal: { userId }, goalId: activeGoalId },
+      })
     : null;
 }

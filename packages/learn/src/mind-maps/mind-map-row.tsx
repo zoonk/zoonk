@@ -20,24 +20,18 @@ import { StatusRegion } from "../_components/status-region";
 import { useHeldSlot } from "../_utils/use-held-slot";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
-import { type MindMapActions } from "./mind-map-actions";
 import { type MindMapCopyInput, type MindMapRowPlace, useStateLines } from "./mind-map-copy";
 import { MindMapViewer } from "./mind-map-viewer";
-import {
-  type MindMapRequest,
-  type MindMapShown,
-  useLiveRefusal,
-  useMindMapRequest,
-} from "./use-mind-map-request";
+import { type MindMapRequest, type MindMapShown, useLiveRefusal } from "./use-mind-map-request";
 
 const ACTION_CLASS = buttonVariants({ size: "sm", variant: "outline" });
 
 /**
- * Room for a title and the two lines a map being made shows, so pressing Create, or a row a
- * lesson's end reads in late, moves nothing under it. A chapter's row is one line: it's the last
- * of its list, so the lines it grows when Create is pressed move nothing.
+ * Room for a title and the two lines a map being made shows, so pressing Create moves nothing
+ * under it. A chapter's row is one line: it's the last of its list, so the lines it grows when
+ * Create is pressed move nothing.
  */
-export const MIND_MAP_ROW_CLASS = "min-h-20";
+const MIND_MAP_ROW_CLASS = "min-h-20";
 
 function isMaking(shown: MindMapShown): boolean {
   return shown === "drawing" || shown === "writingLessons";
@@ -237,23 +231,4 @@ export function MindMapRowView({
       )}
     </div>
   );
-}
-
-/** The same row on the chapter page, at a chapter's end and on the Mind maps page. */
-export function MindMapRow({
-  actions,
-  onViewChange,
-  place,
-  plus,
-  view,
-}: {
-  actions: MindMapActions;
-  onViewChange: (view: ChapterMindMapView) => void;
-  place: MindMapRowPlace;
-  plus: boolean;
-  view: ChapterMindMapView;
-}) {
-  const request = useMindMapRequest({ actions, onViewChange, view });
-
-  return <MindMapRowView place={place} plus={plus} request={request} view={view} />;
 }

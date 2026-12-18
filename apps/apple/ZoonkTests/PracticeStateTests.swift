@@ -32,13 +32,13 @@ final class MistakePracticeStateTests: XCTestCase {
     XCTAssertEqual(state.phase, .answering)
     XCTAssertEqual(state.step?.question?.itemId, "pending")
     XCTAssertEqual(state.index, 3)
-    XCTAssertEqual(state.segments, [.right, .read, .read, .current])
+    XCTAssertEqual(state.segments, [.right, .done, .done, .current])
     XCTAssertEqual(state.answerIds, ["a", "b"])
 
     answer(&state, grade: makeGrade(isCorrect: false))
     state.next()
     XCTAssertEqual(state.phase, .ending)
-    XCTAssertEqual(state.segments, [.right, .read, .read, .wrong])
+    XCTAssertEqual(state.segments, [.right, .done, .done, .wrong])
     XCTAssertEqual(state.countedAnswers, 2)
     XCTAssertEqual(state.rightAnswers, 1)
     XCTAssertEqual(state.fixed, 1)
@@ -53,7 +53,7 @@ final class MistakePracticeStateTests: XCTestCase {
     state.checkingLesson()
     state.answeredLesson(grade)
     XCTAssertEqual(state.answerIds, [try XCTUnwrap(grade.answerId)])
-    XCTAssertEqual(state.segments, [.read])
+    XCTAssertEqual(state.segments, [.done])
     XCTAssertEqual(state.countedAnswers, 1)
     XCTAssertEqual(state.rightAnswers, 0)
   }
@@ -270,6 +270,31 @@ final class CheckpointDuelTests: XCTestCase {
       ])
   }
 
+  func testALostDuelStillTellsTheMissionItFinished() throws {
+    let load = try makeCheckpoint(
+      passMark: 2, answered: ["a": true, "b": false, "c": false], status: "completed",
+      result: #"{"correct":1,"passed":false,"total":3,"brainPower":2}"#)
+    var payload = try XCTUnwrap(
+      JSONSerialization.jsonObject(with: Data(studyBlockCompletionJSON.utf8)) as? [String: Any])
+    payload["story"] = nil
+    payload["onboardingMissions"] = [
+      "finished": ["practice"], "next": NSNull(),
+      "missions": [
+        ["key": "practice", "state": "done", "done": 4, "total": 4, "steps": [String]()]
+      ],
+    ]
+    let moment = try JSONDecoder().decode(
+      BlockMoment.self, from: JSONSerialization.data(withJSONObject: payload))
+
+    let beats = CheckpointDuelState(load: load).resultBeats(
+      for: load.checkpoint, moment: moment)
+
+    XCTAssertEqual(beats.count, 2)
+    guard case .duelOutcome = beats.first, case .onboardingMission(let mission) = beats.last
+    else { return XCTFail("the duel's outcome, then the mission it finished") }
+    XCTAssertEqual(mission.mission, .practice)
+  }
+
   private func makeCheckpoint(
     passMark: Int, answered: [String: Bool], status: String = "active", kind: String = "boss",
     weekly: String? = nil, result: String = "null"
@@ -385,7 +410,7 @@ extension MistakePracticeStateTests {
     state.checkingLesson()
     state.answeredLesson(grade)
     XCTAssertTrue(state.answerIds.isEmpty)
-    XCTAssertEqual(state.segments, [.read])
+    XCTAssertEqual(state.segments, [.done])
     state.next()
     XCTAssertEqual(state.phase, .ending)
   }
@@ -405,7 +430,7 @@ extension MistakePracticeStateTests {
     state.notCounted("take")
     state.notCounted("unknown")
 
-    XCTAssertEqual(state.segments, [.right, .read])
+    XCTAssertEqual(state.segments, [.right, .done])
     XCTAssertEqual(state.countedAnswers, 1)
     XCTAssertEqual(state.rightAnswers, 1)
     XCTAssertEqual(state.answerIds.count, 2, "the run's end still names it, and leaves it out")

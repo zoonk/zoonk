@@ -86,7 +86,7 @@ async function buildForProduction(environment: NodeJS.ProcessEnv): Promise<Comma
   try {
     // The build hashes this checkout's URLs and database, so no other machine can replay it.
     return await runDevelopmentCommand({
-      args: ["exec", "turbo", "build", "--cache=local:rw", ...filters],
+      args: ["exec", "turbo", "build", "--concurrency=1", "--cache=local:rw", ...filters],
       environment: { ...environment, ...turn?.environment },
     });
   } finally {

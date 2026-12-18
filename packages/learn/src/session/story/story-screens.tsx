@@ -3,7 +3,6 @@
 import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { BuddyGlassesArt } from "@zoonk/ui/components/buddy-glasses-art";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
-import { cn } from "@zoonk/ui/lib/utils";
 import { BrainIcon, CheckIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { lazy } from "react";
@@ -17,7 +16,6 @@ import { toBuddyGlasses, useCeremonyCopy } from "../../ceremonies/use-ceremony-c
 import { type DuelRematch } from "../../checkpoints/duel-showdown";
 import { loadDuelShowdown } from "../../checkpoints/load-duel-showdown";
 import { useLearnRoutes } from "../../learn-context";
-import { FinishedChapterMoment } from "../../mind-maps/finished-chapter-map";
 import { type ShownReminderAsk } from "../../reminders/reminder-offer";
 import { type StoryBeat } from "./story-beats";
 import { StageBurst } from "./story-burst";
@@ -27,6 +25,7 @@ import { DoneScreen, STORY_BUDDY_CLASS } from "./story-done";
 import { useStoryHost } from "./story-host";
 import { MissionsBeat } from "./story-missions";
 import { NextLevelScreen } from "./story-next-level";
+import { OnboardingMissionScreen } from "./story-onboarding-mission";
 import { SetDoneScreen } from "./story-set-done";
 import { StageWonScreen } from "./story-stage-won";
 import { WeekScreen } from "./story-week";
@@ -165,15 +164,7 @@ function CertificateScreen({ arrives, facts }: { arrives: boolean; facts: OwnedC
   );
 }
 
-function ChapterScreen({
-  arrives,
-  beat,
-  goalId,
-}: {
-  arrives: boolean;
-  beat: Beat<"chapter">;
-  goalId: string | null;
-}) {
+function ChapterScreen({ arrives, beat }: { arrives: boolean; beat: Beat<"chapter"> }) {
   const t = useExtracted();
 
   return (
@@ -182,16 +173,7 @@ function ChapterScreen({
         <StageChapter arrives={arrives} lessons={null} />
       </StageObject>
       <StageTitle>{t("Chapter finished")}</StageTitle>
-      <div className={cn("row-start-5 mt-3 flex w-full flex-col items-center gap-4 lg:mt-4")}>
-        <p className="text-muted-foreground text-base lg:text-xl">{beat.title}</p>
-        {goalId && (
-          <div className="w-full text-left">
-            <FinishedChapterMoment
-              chapter={{ chapterId: beat.chapterId, goalId, title: beat.title }}
-            />
-          </div>
-        )}
-      </div>
+      <StageLabel>{beat.title}</StageLabel>
     </>
   );
 }
@@ -211,7 +193,6 @@ function NextLevelBeat({ arrives, beat }: { arrives: boolean; beat: Beat<"nextLe
 
 export type StoryScreenFacts = {
   buddy: LearnBuddy | null;
-  goalId: string | null;
   /** Where a lost duel can be fought again. */
   rematch?: DuelRematch | null;
   testedOut: boolean;
@@ -267,12 +248,14 @@ export function BeatScreen({
       return <EnergyScreen arrives={arrives} beat={beat} />;
     case "missions":
       return <MissionsBeat arrives={arrives} beat={beat} buddy={facts.buddy} />;
+    case "onboardingMission":
+      return <OnboardingMissionScreen arrives={arrives} beat={beat} buddy={facts.buddy} />;
     case "milestone":
       return <MilestoneScreen arrives={arrives} beat={beat} buddy={facts.buddy} worn={answer} />;
     case "certificate":
       return <CertificateScreen arrives={arrives} facts={beat.certificate} />;
     case "chapter":
-      return <ChapterScreen arrives={arrives} beat={beat} goalId={facts.goalId} />;
+      return <ChapterScreen arrives={arrives} beat={beat} />;
     case "week":
       return (
         <WeekScreen
@@ -283,7 +266,7 @@ export function BeatScreen({
         />
       );
     case "block":
-      return <SetDoneScreen arrives={arrives} beat={beat} goalId={facts.goalId} />;
+      return <SetDoneScreen arrives={arrives} beat={beat} />;
     case "stageWon":
       return <StageWonScreen arrives={arrives} beat={beat} buddy={facts.buddy} />;
     case "nextLevel":

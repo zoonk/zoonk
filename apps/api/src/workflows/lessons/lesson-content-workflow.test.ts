@@ -780,7 +780,6 @@ describe(lessonContentWorkflow, () => {
       spec: {
         kind: "challenge",
         skills: [{ description: null, name: "Judge whether a gap is chance" }],
-        variant: "work",
       },
       specStatus: "completed",
     });
@@ -800,7 +799,7 @@ describe(lessonContentWorkflow, () => {
 
     await expect(
       prisma.step.findMany({ select: { kind: true }, where: { lessonId: lesson.id } }),
-    ).resolves.toStrictEqual([{ kind: "simulation" }]);
+    ).resolves.toStrictEqual([{ kind: "challenge" }]);
 
     await expect(prisma.lessonSkill.count({ where: { lessonId: lesson.id } })).resolves.toBe(0);
 

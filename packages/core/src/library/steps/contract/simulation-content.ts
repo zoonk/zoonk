@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { shapesSchema } from "../../activities/templates/shapes";
 import { getSituationShapeIssues } from "../../simulations/situation-shape";
-import { type CaseContent, caseContentSchema } from "./chapter-case-content";
 import {
   explanationSchema,
   idSchema,
@@ -11,10 +10,8 @@ import {
   uniqueIdsSchema,
 } from "./content-schemas";
 import {
-  MAX_MOVES,
   MAX_OPS,
   MAX_TURNS,
-  MIN_MOVES,
   factSchema,
   inputSchema,
   moveSchema,
@@ -35,6 +32,8 @@ export {
 } from "./situation-parts";
 
 const MAX_BEATS = 12;
+const MIN_MOVES = 2;
+const MAX_MOVES = 4;
 const MAX_LINES = 3;
 const MAX_RULE_PARTS = 3;
 const MAX_OPTIONS = 4;
@@ -249,22 +248,11 @@ export type SituationUnit = z.output<typeof unitSchema>;
 export type SituationBeat = Situation["beats"][number];
 export type SituationMove = SituationBeat["moves"][number];
 export type SituationInput = SituationMove["inputs"][number];
-type SituationOutcome = Situation["outcomes"][number];
+export type SituationOutcome = Situation["outcomes"][number];
 export type SituationReading = Situation["readings"][number];
 export type SituationRecord = Situation["records"][number];
 export type SituationTwist = Situation["twists"][number];
 export type SituationFactValues = z.output<typeof factOverridesSchema>;
-
-type SituationEngineMove = Pick<SituationMove, "id" | "inputs" | "ops">;
-type SituationEngineBeat = { id: string; moves: readonly SituationEngineMove[]; turn: number };
-
-type SituationEngineOutcome = Partial<Pick<SituationOutcome, "check" | "when">> & { id: string };
-
-/** What the reducer reads: a lesson's situation, or a chapter case through `caseSituation`. */
-export type SituationEngine = Pick<
-  Situation,
-  "eachTurn" | "facts" | "quantities" | "records" | "ruleSlots" | "turns"
-> & { beats: readonly SituationEngineBeat[]; outcomes: readonly SituationEngineOutcome[] };
 
 const screenSchema = z.discriminatedUnion("kind", [
   z
@@ -283,10 +271,10 @@ const screenSchema = z.discriminatedUnion("kind", [
 ]);
 
 /**
- * One screen of a lesson's situation. Every `simulation` step of a lesson carries the same
- * `situation`, so each screen plays and grades on its own; only `twist` records a verdict.
+ * One screen of a situation. Every `simulation` step of a lesson carries the same `situation`, so
+ * each screen plays and grades on its own; only `twist` records a verdict.
  */
-export const situationContentSchema = z
+export const simulationContentSchema = z
   .object({ screen: screenSchema, situation: situationSchema })
   .strict()
   .superRefine((content, context) => {
@@ -309,11 +297,4 @@ export const situationContentSchema = z
     }
   });
 
-export const simulationContentSchema = z.union([situationContentSchema, caseContentSchema]);
-
 export type SimulationContent = z.output<typeof simulationContentSchema>;
-export type SituationContent = z.output<typeof situationContentSchema>;
-
-export function isCaseContent(content: SimulationContent): content is CaseContent {
-  return content.screen.kind === "case";
-}

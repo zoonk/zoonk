@@ -73,11 +73,7 @@ struct LearnerGoal: Equatable, Identifiable, Sendable {
   /// The countries a picker for this goal offers first.
   var suggestedCountries: [CountryChoice] = []
   var audience: GoalAudience? = nil
-
-  /// The goal's one rebuild, whether a new country or a new audience asked for it.
-  var planRebuild: ContentCountry.Rebuild? {
-    contentCountry?.rebuild ?? audience?.rebuild
-  }
+  var rebuild = GoalRebuild.none
 
   func opens(for courseID: String) -> Bool {
     status == .active && kind != .explain
@@ -153,7 +149,7 @@ protocol LearnerSummaryAPIClient {
   func switchGoal(token: String, goalID: String) async throws
   /// False when the goal's language doesn't offer the country.
   func setTargetRegion(token: String, goalID: String, region: String?) async throws -> Bool
-  /// The goal's new row; nil when the goal's content doesn't change by country.
+  /// The goal's new row, nil when the goal's content doesn't change by country, and its rebuild.
   func setContentCountry(token: String, goalID: String, country: String?) async throws
     -> ContentCountryChange
   /// Only from the learner's tap: runs a failed rebuild again.
@@ -165,13 +161,15 @@ protocol LearnerSummaryAPIClient {
 }
 
 enum ContentCountryChange: Equatable, Sendable {
-  case saved(ContentCountry?)
+  case saved(ContentCountry?, rebuild: GoalRebuild)
   /// Exam and language goals keep theirs.
   case notOffered
 }
 
 struct LearnerSummaryAPI: LearnerSummaryAPIClient {
   let clients: APIClientFactory
+  /// Choosing whom a plan is for changes it, which can finish a mission.
+  var moments: MissionMomentInbox?
 
   func getSummary(token: String) async throws -> LearnerSummary {
     try await clients.perform(token: token) { client in
@@ -227,7 +225,10 @@ struct LearnerSummaryAPI: LearnerSummaryAPIClient {
         path: .init(goalId: goalID), body: .json(.init(contentCountry: country)))
       {
       case .ok(let response):
-        return .saved(ContentCountry(try response.body.json.goal.contentCountry))
+        let goal = try response.body.json.goal
+        return .saved(
+          ContentCountry(goal.contentCountry),
+          rebuild: GoalRebuild(rawValue: goal.rebuild.rawValue) ?? .none)
       case .unprocessableContent: return .notOffered
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
@@ -245,7 +246,9 @@ struct LearnerSummaryAPI: LearnerSummaryAPIClient {
             audience: .init(rawValue: audience),
             timeZone: TimeZone.current.identifier)))
       {
-      case .ok: return
+      case .ok(let response):
+        let missions = try response.body.json.onboardingMissions
+        await moments?.hear(missions.flatMap { OnboardingMissions($0.value1) })
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
       default: throw APIError.unavailable
@@ -318,7 +321,8 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
         contentCountry: ContentCountry(goal.contentCountry),
         examplesCountry: CountryChoice(goal.examplesCountry),
         suggestedCountries: .init(suggested: goal.suggested),
-        audience: GoalAudience(goal.audience))
+        audience: GoalAudience(goal.audience),
+        rebuild: GoalRebuild(rawValue: goal.rebuild.rawValue) ?? .none)
     },
     homeCountry: summary.homeCountry,
     identity: LearnerIdentity(

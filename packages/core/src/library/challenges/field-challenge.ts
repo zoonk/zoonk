@@ -3,7 +3,6 @@ import { type ChallengeCaseParams } from "@zoonk/ai/tasks/challenge/challenge-sc
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { createOrFindByIdentity, toProvenanceData } from "../_utils/library-rows";
-import { holdsCase } from "../steps/contract/chapter-case-content";
 import { STEP_CONTRACT_VERSION } from "../steps/contract/step-contract";
 import {
   holdBackStepVariantDraft,
@@ -12,7 +11,7 @@ import {
 import { toVariantKey } from "../variants/variant-keys";
 import { toChallengeCaseInputs } from "./_utils/challenge-inputs";
 import { type ChallengeDraft } from "./challenge-draft";
-import { parseChallengeLessonSpec } from "./challenge-lesson-spec";
+import { getChallengeVariant, parseChallengeLessonSpec } from "./challenge-lesson-spec";
 
 function findFieldChallenge({ key, stepId }: { key: string; stepId: string }) {
   return prisma.stepVariant.findUnique({
@@ -52,13 +51,13 @@ export async function prepareFieldChallengeDraft({
 
   const step = await loadChallengeStep(stepId);
 
-  if (!step || !holdsCase(step) || step.lesson.contentStatus !== "completed") {
+  if (step?.kind !== "challenge" || step.lesson.contentStatus !== "completed") {
     return { status: "notFound" as const };
   }
 
   const spec = parseChallengeLessonSpec(step.lesson.spec);
 
-  if (spec?.variant !== "work" || step.lesson.ownerId) {
+  if (!spec || getChallengeVariant(step.lesson.level) !== "work" || step.lesson.ownerId) {
     return { status: "unsupported" as const };
   }
 

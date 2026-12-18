@@ -3,13 +3,6 @@ import XCTest
 @testable import Zoonk
 
 final class AdjustPlanTests: XCTestCase {
-  func testSetupNeedsAnExplicitDeviceAndOtherAnswersDropIt() {
-    XCTAssertNil(ToolAnswer(choice: nil, system: nil))
-    XCTAssertNil(ToolAnswer(choice: .setup, system: nil))
-    XCTAssertEqual(ToolAnswer(choice: .setup, system: "windows")?.system, "windows")
-    XCTAssertNil(ToolAnswer(choice: .have, system: "windows")?.system)
-  }
-
   func testStudiedCoreAddsOnlyItsExtraLessonsAndCanReturnToItsSavedDepth() {
     let studied = GoalPlan.Bases.Item(
       area: "Math", choice: .essential, choices: [.deep],

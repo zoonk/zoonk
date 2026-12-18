@@ -1,6 +1,11 @@
 "use client";
 
-import { CODE_EDITOR_TEXT, EDITABLE_CODE_CLASS } from "@zoonk/learn/code/code-listing";
+import { type ActivityHint } from "@zoonk/core/library/activities/hints/activity-hint-contract";
+import {
+  CODE_EDITOR_TEXT,
+  CODE_FOCUS_CLASS,
+  EDITABLE_CODE_CLASS,
+} from "@zoonk/learn/code/code-listing";
 import { Button } from "@zoonk/ui/components/button";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -15,12 +20,14 @@ import { CODE_INPUT_TEXT } from "../_components/activity-code";
  * learner edits. The header holds Reset input's room, so nothing moves when it comes and goes.
  */
 export function CodeRunnerInput({
+  focus,
   isEdited,
   isLocked,
   onChange,
   onReset,
   value,
 }: {
+  focus: ActivityHint["focus"];
   isEdited: boolean;
   isLocked: boolean;
   onChange: (value: string) => void;
@@ -30,6 +37,8 @@ export function CodeRunnerInput({
   const t = useExtracted();
   const id = useId();
   const kept = useKeptTyping({ value });
+  const lines = value.split("\n");
+  const lineCount = lines.length;
 
   return (
     <div
@@ -57,10 +66,31 @@ export function CodeRunnerInput({
         )}
       >
         {/* The text drawn at code size sets the field's height; the field over it takes the typing. */}
-        <span aria-hidden="true" className="invisible wrap-anywhere whitespace-pre-wrap">
-          {`${value}​`}
-        </span>
+        {lines.map((line, index) => {
+          const number = index + 1;
 
+          return (
+            <span className="relative min-w-0" key={number}>
+              {focus?.kind === "input" && focus.index === number && (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    // Inside the field's 1px outline, so the line still reads as one to edit.
+                    "absolute inset-x-[calc(1px-0.375rem)] inset-y-0",
+                    index === 0 &&
+                      "top-[calc(1px-0.625rem)] rounded-tr-[calc(var(--radius-lg)-1px)]",
+                    number === lineCount &&
+                      "bottom-[calc(1px-0.625rem)] rounded-br-[calc(var(--radius-lg)-1px)]",
+                    CODE_FOCUS_CLASS,
+                  )}
+                />
+              )}
+              <span aria-hidden="true" className="invisible wrap-anywhere whitespace-pre-wrap">
+                {line || "\u200B"}
+              </span>
+            </span>
+          );
+        })}
         <textarea
           autoCapitalize="off"
           autoComplete="off"

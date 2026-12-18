@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.player.steps
 
 import android.content.res.Configuration
+import android.text.InputType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,18 +21,19 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.adaptive.allVerticalHingeBounds
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -43,13 +45,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.PlatformTextInputInterceptor
+import androidx.compose.ui.platform.PlatformTextInputMethodRequest
+import androidx.compose.ui.platform.PlatformTextInputSession
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -63,6 +74,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
@@ -120,6 +132,7 @@ import com.zoonk.android.ui.components.MissingPicture
 import com.zoonk.android.ui.components.NumberedLine
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PendingPicture
 import com.zoonk.android.ui.components.PictureFrame
@@ -492,7 +505,7 @@ private fun ExampleLine(
 ) {
     val showsOwn = remember { everyday == null || own?.state?.value?.value != null }
     val text = (if (showsOwn) own?.collectShown()?.value?.value else everyday) ?: return
-    val style = MaterialTheme.typography.bodyLarge
+    val style = MaterialTheme.zoonkType.context
 
     Row(
         Modifier.height(IntrinsicSize.Min).semantics(mergeDescendants = true) {},
@@ -583,11 +596,7 @@ internal fun WorkedExampleView(
             }
 
             if (isDone) {
-                Surface(
-                    modifier = Modifier.bringIntoViewRequester(newest),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    shape = MaterialTheme.shapes.medium,
-                ) {
+                OutlinedCard(Modifier.bringIntoViewRequester(newest)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = stringResource(R.string.player_worked_example_result),
@@ -696,6 +705,7 @@ internal fun TypedAnswerView(
     actions: StepActions,
     part: StepPart,
     marking: LessonMarking?,
+    language: LessonLanguage,
 ) {
     val typed = content.content
     val isNumber = isNumberAnswer(typed.acceptedAnswers)
@@ -725,6 +735,7 @@ internal fun TypedAnswerView(
                 state,
                 actions,
                 isNumber,
+                writingLanguage = language.languages.target.takeIf { language.languages.isLanguageLesson },
             )
         }
     }
@@ -889,8 +900,11 @@ private fun AnswerField(
     actions: StepActions,
     isNumber: Boolean = false,
     readOnly: Boolean = state.phase != LessonPhase.Playing,
+    writingLanguage: String? = null,
 ) {
     val placeholder = stringResource(if (isNumber) R.string.player_your_answer else R.string.player_write_your_answer)
+    val wide = windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    val answerStyle = if (wide) MaterialTheme.zoonkType.wideAnswer else MaterialTheme.typography.bodyLarge
     val field = rememberTextFieldState(text)
     field.ObserveEdits { onChange(it.takeIf(String::isNotEmpty)) }
     // An edit's observer runs a dispatch later, so the answer goes to the player again as the key is pressed.
@@ -898,31 +912,105 @@ private fun AnswerField(
         onChange(field.text.toString().takeIf(String::isNotEmpty))
         actions.runPrimary()
     }
+    val typedEnter = remember { TypedEnter() }
+    LaunchedEffect(typedEnter.pressed) {
+        if (typedEnter.pressed) {
+            typedEnter.pressed = false
+            submit()
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(
-            state = field,
-            maxLength = MAX_TYPED_ANSWER_LENGTH,
-            modifier =
-                (if (isNumber) Modifier.widthIn(min = 192.dp) else Modifier.fillMaxWidth().submitOnEnter(field, submit))
-                    .semantics { contentDescription = question.ifBlank { placeholder } },
-            readOnly = readOnly,
-            placeholder = { Text(placeholder) },
-            lineLimits = if (isNumber) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minHeightInLines = 3),
-            keyboardOptions =
-                KeyboardOptions(
-                    keyboardType = if (isNumber) KeyboardType.DecimalSigned else KeyboardType.Unspecified,
-                    imeAction = ImeAction.Done,
-                ),
-            onKeyboardAction = { performDefault ->
-                submit()
-                performDefault()
-            },
-            textStyle = MaterialTheme.typography.bodyLarge.let { if (isNumber) it.withTabularFigures() else it },
-            minHeight = NUMBER_ANSWER_HEIGHT,
-        )
+        InterceptPlatformTextInput(if (writingLanguage != null) WithoutAutoCorrect else PassThrough) {
+            OutlinedTextField(
+                state = field,
+                maxLength = MAX_TYPED_ANSWER_LENGTH,
+                modifier =
+                    (
+                        if (isNumber) {
+                            Modifier.widthIn(
+                                min = 192.dp,
+                            )
+                        } else {
+                            Modifier.fillMaxWidth().then(typedEnter.keys).submitOnEnter(field, submit)
+                        }
+                    ).semantics { contentDescription = question.ifBlank { placeholder } },
+                inputTransformation = if (isNumber) null else typedEnter.transformation,
+                readOnly = readOnly,
+                placeholder = { Text(placeholder) },
+                lineLimits = if (isNumber) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minHeightInLines = 3),
+                keyboardOptions =
+                    KeyboardOptions(
+                        capitalization = if (isNumber) KeyboardCapitalization.Unspecified else KeyboardCapitalization.Sentences,
+                        keyboardType = if (isNumber) KeyboardType.DecimalSigned else KeyboardType.Unspecified,
+                        imeAction = ImeAction.Done,
+                        autoCorrectEnabled = if (writingLanguage != null) false else null,
+                        // A keyboard the learner has in this language opens in it.
+                        hintLocales = writingLanguage?.let(::LocaleList),
+                    ),
+                onKeyboardAction = { performDefault ->
+                    submit()
+                    performDefault()
+                },
+                textStyle = answerStyle.let { if (isNumber) it.withTabularFigures() else it },
+                minHeight = NUMBER_ANSWER_HEIGHT,
+            )
+        }
         if (!readOnly) AnswerHint(state, isNumber)
     }
 }
+
+/**
+ * Enter some keyboards type as a line break, in the text or as a key while a word is still composing, which
+ * [submitOnEnter] lets through so Japanese and Korean keyboards can confirm a word. A lone line break is Enter, as
+ * on iOS; a paste keeps its lines and Shift+Enter its line break.
+ */
+@Stable
+private class TypedEnter {
+    var pressed by mutableStateOf(false)
+    private var shiftEnter = false
+
+    val keys =
+        Modifier.onPreviewKeyEvent { event ->
+            if (event.type == KeyEventType.KeyDown) shiftEnter = event.isShiftPressed && event.key == Key.Enter
+            false
+        }
+
+    val transformation =
+        InputTransformation {
+            if (shiftEnter || changes.changeCount != 1) return@InputTransformation
+            val range = changes.getRange(0)
+            if (asCharSequence().subSequence(range.min, range.max).toString() == "\n") {
+                revertAllChanges()
+                pressed = true
+            }
+        }
+}
+
+private val PassThrough =
+    object : PlatformTextInputInterceptor {
+        override suspend fun interceptStartInputMethod(
+            request: PlatformTextInputMethodRequest,
+            nextHandler: PlatformTextInputSession,
+        ): Nothing = nextHandler.startInputMethod(request)
+    }
+
+/**
+ * A keyboard in another language than the answer's rewrites right words. Gboard corrects a multi-line field even
+ * without `TYPE_TEXT_FLAG_AUTO_CORRECT`, but not a browser's field without it, where it still suggests words.
+ */
+private val WithoutAutoCorrect =
+    object : PlatformTextInputInterceptor {
+        override suspend fun interceptStartInputMethod(
+            request: PlatformTextInputMethodRequest,
+            nextHandler: PlatformTextInputSession,
+        ): Nothing =
+            nextHandler.startInputMethod { attributes ->
+                request.createInputConnection(attributes).also {
+                    attributes.inputType =
+                        (attributes.inputType and InputType.TYPE_MASK_VARIATION.inv()) or InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT
+                }
+            }
+    }
 
 @Composable
 private fun AnswerHint(

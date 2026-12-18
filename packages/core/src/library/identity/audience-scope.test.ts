@@ -10,7 +10,6 @@ import { describe, expect, it } from "vitest";
 import { saveGoalSkills } from "../curriculum/_test-utils/save-goal-skills";
 import { getGraphCourseScope } from "../curriculum/curriculum-scope";
 import { findOrCreateGoalCourse } from "../curriculum/find-or-create-goal-course";
-import { getWarmUpKey } from "../warm-ups/warm-up-key";
 import { mockDecision, mockSearchTerms, uniqueWord } from "./_test-utils/identity-mocks";
 import { toTextSearch } from "./_utils/text-search-sql";
 import { getChapterIdentitySearch } from "./kinds/chapter-identity";
@@ -229,11 +228,5 @@ describe("audience-scoped reuse", () => {
       getSkillIdentitySearch({ ...scope, description: title, kind: "skill", name: title })
         .identityKey,
     ).toBe(key);
-
-    expect(getWarmUpKey({ ...scope, generalGoal: title, kind: "learn" })).toBe(`learn:${key}`);
-
-    expect(getWarmUpKey({ ...practitioner, generalGoal: title, kind: "learn" })).toBe(
-      `practitioner:learn:${key}`,
-    );
   });
 });

@@ -19,6 +19,7 @@ import com.zoonk.android.feature.story.ReachedFacts
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.models.FinishedChapter
 import com.zoonk.api.models.Milestone
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.OwnedCertificateFacts
 import com.zoonk.api.models.StartTestOut200Response
 import com.zoonk.api.models.TestOut
@@ -47,6 +48,8 @@ data class TestOutOutcome(
     val certificates: List<OwnedCertificateFacts> = emptyList(),
     /** The chapter this test-out finished, for its mind map; a result opened again names none. */
     val finishedChapter: FinishedChapter? = null,
+    /** The onboarding missions finishing it finished; a result opened again names none. */
+    val missions: OnboardingMissions? = null,
 )
 
 @Immutable
@@ -338,5 +341,6 @@ private fun com.zoonk.api.models.TestOutResult.outcome(finished: TestOut? = null
         reached = celebration?.let { ReachedFacts(it.reached.level, it.reached.energy) },
         certificates = celebration?.certificates.orEmpty(),
         finishedChapter = celebration?.finishedChapter,
+        missions = finished?.onboardingMissions,
     )
 }

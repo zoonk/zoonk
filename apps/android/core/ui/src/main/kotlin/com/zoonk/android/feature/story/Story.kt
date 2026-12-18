@@ -73,7 +73,6 @@ import kotlin.coroutines.cancellation.CancellationException
 /** Where no host is provided, the story still shows, silent, and marks nothing. */
 @Immutable
 class StoryHost(
-    val chapterMap: (@Composable (goalId: UUID, chapter: StoryBeat.Chapter) -> Unit)? = null,
     val upNext: (@Composable (UpNextStory) -> Unit)? = null,
     val learnerBuddy: @Composable () -> LearnerSummaryBuddy? = { null },
     val soundsOn: @Composable () -> Boolean = { true },
@@ -135,7 +134,6 @@ fun Story(
     onClose: () -> Unit,
     navigate: (AppRoute) -> Unit,
     modifier: Modifier = Modifier,
-    goalId: UUID? = null,
     testedOut: Boolean = false,
     openingSound: SoundCue? = null,
     headerActions: @Composable RowScope.() -> Unit = {},
@@ -271,11 +269,16 @@ fun Story(
 
         val isLast = position == last && !hasEnd
         val taken = accepted[beat.id] == true
+        // As on main, any answer ends the ask: "Not now" shows the week, and going back shows Continue.
         val ask =
             key(beat.id) {
                 val reminder = (beat as? StoryBeat.Week)?.reminder
                 val reminders = host.reminders
-                if (live && !taken && reminder != null && reminders != null) rememberReminderAsk(reminder, reminders) else null
+                if (live && beat.id !in accepted && reminder != null && reminders != null) {
+                    rememberReminderAsk(reminder, reminders)
+                } else {
+                    null
+                }
             }
         val choice = ask?.choice ?: key(beat.id) { beatChoice(beat, host, wearsGlasses = learnerBuddy != null) }?.takeUnless { taken }
 
@@ -331,6 +334,10 @@ fun Story(
                                     MissionsScreen(beat, buddy)
                                 }
 
+                                is StoryBeat.MissionDone -> {
+                                    MissionDoneScreen(beat, buddy)
+                                }
+
                                 is StoryBeat.Milestone -> {
                                     MilestoneScreen(beat, buddy, arrives, accepted[beat.id])
                                 }
@@ -340,13 +347,7 @@ fun Story(
                                 }
 
                                 is StoryBeat.Chapter -> {
-                                    ChapterScreen(
-                                        beat,
-                                        arrives,
-                                        (goalId ?: next?.goalId)?.let { goal ->
-                                            host.chapterMap?.let { { it(goal, beat) } }
-                                        },
-                                    )
+                                    ChapterScreen(beat, arrives)
                                 }
 
                                 is StoryBeat.Week -> {
@@ -354,13 +355,7 @@ fun Story(
                                 }
 
                                 is StoryBeat.Block -> {
-                                    val chapter = beat.chapterId?.let { StoryBeat.Chapter(beat.id, it, beat.title.orEmpty()) }
-                                    BlockDoneScreen(
-                                        beat,
-                                        (goalId ?: next?.goalId)?.let { goal ->
-                                            host.chapterMap?.let { map -> chapter?.let { { map(goal, it) } } }
-                                        },
-                                    )
+                                    BlockDoneScreen(beat)
                                 }
 
                                 is StoryBeat.StageWon -> {
@@ -543,7 +538,7 @@ private class StoryChoiceViewModel<T>(
 }
 
 @Composable
-private fun StoryKeys(
+fun StoryKeys(
     onClose: () -> Unit,
     content: @Composable () -> Unit,
 ) {

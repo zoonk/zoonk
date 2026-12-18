@@ -227,7 +227,7 @@ private fun TracerVariables(values: List<WatchedValue>) {
         values.forEach { item ->
             Column(
                 Modifier
-                    .clip(RoundedCornerShape(ZoonkRadius.option))
+                    .clip(RoundedCornerShape(ZoonkRadius.xl))
                     .then(if (item.changed) Modifier.background(MaterialTheme.zoonk.vizHighlightSoft) else Modifier)
                     .semantics(mergeDescendants = true) {}
                     .padding(horizontal = 8.dp, vertical = 6.dp),

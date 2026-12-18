@@ -541,7 +541,7 @@ private fun AnchorCard(
     formatYear: (Long) -> String,
     modifier: Modifier,
 ) {
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     Column(
         modifier
             .heightIn(min = 48.dp)
@@ -577,7 +577,7 @@ private fun EventCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val accent = MaterialTheme.zoonk.vizAccent
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     val haptics = LocalHapticFeedback.current
     var card by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var liftedFrom by remember { mutableStateOf<Long?>(null) }
@@ -749,7 +749,7 @@ private fun TimelineTray(
     onDragEnd: (drops: Boolean) -> Unit,
 ) {
     val accent = MaterialTheme.zoonk.vizAccent
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var held by remember { mutableStateOf(false) }
     val density = LocalDensity.current.density

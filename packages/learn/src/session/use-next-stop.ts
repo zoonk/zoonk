@@ -1,14 +1,12 @@
 "use client";
 
-import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
 import { type LessonLimit, useLiveLimit } from "../_components/help-limit-notice";
 import { type LessonNotWritten } from "../_components/lesson-not-written-notice";
 import { useVisibleWait } from "../generation/use-visible-wait";
 import { useLearnAnalytics } from "../learn-context";
-import { useReadyHold } from "../wait/use-ready-hold";
 import { type NextStopLesson, type NextStopView } from "./next-stop-screen";
-import { useKeptDeck, useWrittenWhileWaiting } from "./next-stop-wait";
+import { useWrittenWhileWaiting } from "./next-stop-wait";
 import { type LessonReadiness } from "./session-types";
 import { useLessonReadiness } from "./use-lesson-readiness";
 
@@ -46,7 +44,6 @@ export function useNextStop({
   lesson,
   notWritten,
   stop,
-  warmUp,
 }: {
   actions: {
     readLesson?: (lessonId: string) => Promise<LessonReadiness | null>;
@@ -58,7 +55,6 @@ export function useNextStop({
   lesson: NextStopLesson;
   notWritten: LessonNotWritten | null;
   stop: Pick<NextStopView, "id" | "lessonId">;
-  warmUp: WarmUpDeck | null;
 }) {
   const { track } = useLearnAnalytics();
 
@@ -77,25 +73,10 @@ export function useNextStop({
   const isReady = (shown === "ready" || (shown === "notStarted" && cap !== null)) && !limit;
   const failed = shown === "failed" && !limit;
   const written = useWrittenWhileWaiting({ lesson: readiness.lesson, stopId: stop.id });
-  const kept = useKeptDeck(warmUp);
-  const hold = useReadyHold(isReady);
   const held = Boolean(refused) || Boolean(limit) || failed;
-  // A learner who played keeps the finished wait and their card; anyone else sees Start alone.
-  const showsWait = !held && (!isReady || (written && hold.status !== "go"));
+  const showsWait = !held && !isReady;
 
   useVisibleWait({ contentKind: "lesson", enabled: showsWait, goalId, surface: "nextStop", track });
 
-  return {
-    // A failed run has nothing to wait for, so it offers Try again and no quiz.
-    deck: hold.status === "go" || failed || limit ? null : kept,
-    failed,
-    hold,
-    isReady,
-    limit,
-    readiness,
-    refused,
-    shown,
-    showsWait,
-    written,
-  };
+  return { failed, isReady, limit, readiness, refused, shown, showsWait, written };
 }

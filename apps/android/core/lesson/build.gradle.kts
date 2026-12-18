@@ -22,6 +22,13 @@ val situations =
         .dir("../../packages/core/src/library/simulations/golden")
         .asFile
 
+// Main's stuck-learner thresholds, which the hint offer's test holds the app to.
+val runProgress =
+    isolated.rootProject.projectDirectory
+        .file("../../packages/player/src/activities/_utils/run-progress.ts")
+        .asFile
+
 tasks.withType<Test>().configureEach {
     fixturePath("zoonk.situations", situations)
+    fixturePath("zoonk.runProgress", runProgress)
 }

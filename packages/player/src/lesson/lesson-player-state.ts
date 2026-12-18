@@ -75,6 +75,8 @@ export type LessonPlayerState = {
    */
   actedOn: string[];
   answers: Record<string, LessonPlayerAnswer>;
+  /** How many screens Back went inside the case in view, read-only, from its furthest (`revealed`). */
+  challengeBack: number;
   checkFailed: boolean;
   failedTake?: FailedTake;
   checkIssue: CheckIssue | null;
@@ -88,6 +90,7 @@ export type LessonPlayerState = {
   firstAttempts: Record<string, LessonAttempt>;
   firstVerdicts: Record<string, boolean>;
   hasMap: boolean;
+  helped: string[];
   lessonId: string;
   localPlace?: LessonPlace;
   resumedPlace?: LessonPlace;
@@ -101,6 +104,8 @@ export type LessonPlayerState = {
   missing: Record<string, MissingReason>;
   notice: MissingReason | SkipNotice | null;
   order: LessonOrderState;
+  /** The lesson's screens before the furthest one shown, which stay finished when Previous goes back over them. */
+  passed: string[];
   phase: LessonPlayerPhase;
   position: number;
   queue: string[];
@@ -180,6 +185,7 @@ export type LessonPlayerAction =
   | { type: "continue" }
   | { type: "engaged" }
   | { type: "switchOrder" }
+  | { stepId: string; type: "hintShown" }
   | { type: "knowThis" }
   | { type: "recordingStarted" }
   | { type: "runStarting" }
@@ -201,6 +207,7 @@ export function createInitialState(
   return {
     actedOn: [],
     answers: {},
+    challengeBack: 0,
     checkFailed: false,
     checkIssue: null,
     completion:
@@ -209,6 +216,7 @@ export function createInitialState(
     firstAttempts: {},
     firstVerdicts: {},
     hasMap: lesson.hasMap,
+    helped: [],
     lessonId: lesson.id,
     missedTry: null,
     misses: [],
@@ -223,6 +231,7 @@ export function createInitialState(
       linked,
       noticeOwed: linked && Boolean(order?.noticeOwed),
     },
+    passed: [],
     phase: queue.length === 0 ? "completed" : "playing",
     position: 0,
     queue,

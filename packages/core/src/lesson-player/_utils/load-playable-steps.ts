@@ -238,7 +238,7 @@ function completionStep({
         id,
         isInteractiveTimeline: false,
         isMatch: kind === "matchColumns",
-        kind: row.kind,
+        kind,
       }
     : null;
 }

@@ -87,7 +87,7 @@ async function createWaitingLearner() {
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
   ]);
 
-  return { unwritten, user, written: written.lesson };
+  return { goal, unwritten, user, written: written.lesson };
 }
 
 /** As the API's workflows do: from another app, whose cache revalidation never reaches this one. */
@@ -188,6 +188,38 @@ test.describe("A lesson still being written", () => {
 
     await expect(page.getByText("A cloud, not a little ball")).toBeVisible();
     await expect(heading).toHaveText(unwritten.title);
+
+    await page.context().close();
+  });
+
+  test("lesson 1's own wait tells a screen reader once lesson 1 is ready", async ({ browser }) => {
+    const { goal, unwritten, user } = await createWaitingLearner();
+    const page = await openAs(browser, user);
+    const runId = `e2e-lesson-${randomUUID()}`;
+    const events = [lessonStep("writeLesson", "started")];
+
+    await Promise.all([
+      prisma.goal.update({ data: { openingLessonId: unwritten.id }, where: { id: goal.id } }),
+      prisma.lesson.update({
+        data: { contentRunId: runId, contentStatus: "running" },
+        where: { id: unwritten.id },
+      }),
+    ]);
+
+    await answerLessonWriting(page, [{ events, id: runId }]);
+    await confirmLessonWriter({ lessonId: unwritten.id, page, runId });
+    await page.goto(`/learn/${unwritten.id}`);
+
+    const announced = page.getByRole("status").filter({ hasText: "Lesson 1 is ready" });
+
+    await expect(page.getByText("Writing lesson 1")).toBeVisible();
+    await expect(announced).toHaveCount(0);
+
+    await writeLessonElsewhere(unwritten.id);
+    events.push(lessonStep("lessonReady", "completed"));
+
+    await expect(page.getByRole("button", { name: /^Start/u })).toBeVisible();
+    await expect(announced).toBeAttached();
 
     await page.context().close();
   });

@@ -56,16 +56,19 @@ export function isBiographyQuestion(question: ProfileQuestion): boolean {
   return BIOGRAPHY_QUESTIONS.some((id) => id === question);
 }
 
-export function getProfileSteps({
+type ProfileQuestionsInput = {
+  answered: Partial<Record<ProfileQuestion, number>>;
+  goal: Pick<Goal, "kind" | "details" | "language" | "replacesGoalId">;
+  memoryEnabled: boolean;
+};
+
+/** A language goal asks nothing: its lessons have no example about the learner to fill. */
+export function getUnansweredProfileQuestions({
   goal,
   answered,
   memoryEnabled,
-}: {
-  goal: Pick<Goal, "kind" | "details" | "language" | "replacesGoalId" | "planRevealedAt">;
-  answered: Partial<Record<ProfileQuestion, number>>;
-  memoryEnabled: boolean;
-}): ProfileQuestion[] {
-  if (goal.kind === "explain" || goal.replacesGoalId || goal.planRevealedAt) {
+}: ProfileQuestionsInput): ProfileQuestion[] {
+  if (goal.kind === "explain" || goal.kind === "language" || goal.replacesGoalId) {
     return [];
   }
 
@@ -79,4 +82,11 @@ export function getProfileSteps({
       (memoryEnabled || !isBiographyQuestion(question)) &&
       (question !== "addressForm" || ADDRESS_FORM_LANGUAGES.has(goal.language)),
   );
+}
+
+export function getProfileSteps({
+  goal,
+  ...input
+}: ProfileQuestionsInput & { goal: Pick<Goal, "planRevealedAt"> }): ProfileQuestion[] {
+  return goal.planRevealedAt ? [] : getUnansweredProfileQuestions({ ...input, goal });
 }

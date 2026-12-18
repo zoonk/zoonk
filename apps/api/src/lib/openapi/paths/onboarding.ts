@@ -1,3 +1,4 @@
+import { onboardingMissionsResponseSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import {
   goalUnderstandingInputSchema,
   startMaterialInputSchema,
@@ -13,7 +14,11 @@ import {
   releaseConfirmedSetupInputSchema,
 } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
 import { z } from "zod";
-import { explanationResponseSchema, onboardingResponseSchema } from "../schemas/onboarding";
+import {
+  explanationResponseSchema,
+  onboardingQuerySchema,
+  onboardingResponseSchema,
+} from "../schemas/onboarding";
 import { goalPathParamsSchema, goalUnderstandingPathParamsSchema } from "../schemas/paths";
 import {
   conflictResponse,
@@ -189,9 +194,9 @@ export const onboardingPaths = {
   "/goals/{goalId}/onboarding": {
     get: {
       description:
-        "The rest of onboarding for a new goal: only the questions the typed goal didn't answer, one per screen, then the age and buddy when needed, placement and the plan.",
+        "The rest of a new goal's setup: on a first goal the buddy, then the questions the goal can't be planned without (`required`, no skip), then the optional ones the typed goal didn't answer, one per screen, About you, the level test and the plan. `guide` describes the way to the plan for the overview. Once the learner starts the goal's first lesson or puts the questions off (the answer `questionsLater`), only the required steps and the plan are left unless `tailor=true`.",
       operationId: "getOnboarding",
-      requestParams: { path: goalPathParamsSchema },
+      requestParams: { path: goalPathParamsSchema, query: onboardingQuerySchema },
       responses: {
         ...goalErrors,
         "200": jsonResponse(onboardingResponseSchema, "The screens still ahead"),
@@ -204,13 +209,13 @@ export const onboardingPaths = {
   "/goals/{goalId}/onboarding/answers": {
     post: {
       description:
-        "Saves an answer and returns the remaining questions. An exam date can be null when it is unknown. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal.",
+        "Saves an answer and returns the remaining setup, as GET with the same `tailor` does. An exam date can be null when it is unknown. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal.",
       operationId: "answerOnboardingQuestion",
       requestBody: {
         content: { "application/json": { schema: pathOnboardingAnswerInputSchema } },
         required: true,
       },
-      requestParams: { path: goalPathParamsSchema },
+      requestParams: { path: goalPathParamsSchema, query: onboardingQuerySchema },
       responses: {
         ...goalErrors,
         "200": jsonResponse(onboardingResponseSchema, "The screens still ahead"),
@@ -227,10 +232,16 @@ export const onboardingPaths = {
   "/goals/{goalId}/plan-reveal/views": {
     post: {
       description:
-        "Records that the learner pressed the plan reveal's action (Start, or Continue after their first lesson), which ends the goal's onboarding: its `planRevealed` turns true, `GET /me/onboarding-resume` stops bringing it back and Today stops answering `preparing`. It also makes the goal the learner's active goal, so Today and a step opened from the reveal are this goal's. Send it before opening Today or a step. Pressing it again keeps the first time.",
+        "Records that the learner pressed the plan reveal's action (Start, or Continue after their first lesson), which ends the goal's onboarding: its `planRevealed` turns true, `GET /me/onboarding-resume` stops bringing it back and Today stops answering `preparing`. It also makes the goal the learner's active goal, so Today and a step opened from the reveal are this goal's. Send it before opening Today or a step. Pressing it again keeps the first time. It checks the onboarding step \"See your plan\".",
       operationId: "markPlanRevealed",
       requestParams: { path: goalPathParamsSchema },
-      responses: { ...goalErrors, "204": { description: "Recorded" } },
+      responses: {
+        ...goalErrors,
+        "200": jsonResponse(
+          onboardingMissionsResponseSchema,
+          "Recorded; the onboarding missions after it, `finished` naming those the first press finished",
+        ),
+      },
       security: AUTHENTICATED_SECURITY,
       summary: "Mark the plan reveal as seen",
       tags: ["Onboarding"],
@@ -239,7 +250,7 @@ export const onboardingPaths = {
   "/me/onboarding-resume": {
     get: {
       description:
-        "What a returning learner (guests included) should continue: a goal they typed but haven't confirmed (`draft`), their newest goal while its onboarding isn't over (`goal`): questions are left or they haven't pressed its plan reveal's action (`planRevealed`), or their day when they have an active goal (`today`). `resume` is null when there's nothing to continue.",
+        "What a returning learner (guests included) should continue: a goal they typed but haven't confirmed (`draft`), their newest goal until they press its plan reveal's action (`goal`, `planRevealed`), or their day when they have an active goal (`today`). `resume` is null when there's nothing to continue.",
       operationId: "getOnboardingResume",
       responses: {
         "200": jsonResponse(onboardingResumeSchema, "Where to continue"),

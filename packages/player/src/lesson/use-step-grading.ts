@@ -38,11 +38,13 @@ async function boundedGrade<T>(ms: number, request: () => Promise<T>): Promise<T
 export function useLocalGrading({
   dispatch,
   ensureRun,
+  helped,
   hold,
   stepStartedAt,
 }: {
   dispatch: Dispatch<LessonPlayerAction>;
   ensureRun: () => Promise<unknown>;
+  helped: readonly string[];
   hold: (check: Omit<UnsentAnswer, "runId">) => void;
   stepStartedAt: number;
 }) {
@@ -77,9 +79,10 @@ export function useLocalGrading({
         durationMs: getAnswerDurationMs(stepStartedAt),
         isCorrect: graded.isCorrect,
         stepId: step.id,
+        usedHelp: helped.includes(step.id),
       });
     },
-    [dispatch, ensureRun, hold, stepStartedAt],
+    [dispatch, ensureRun, helped, hold, stepStartedAt],
   );
 }
 
@@ -108,6 +111,7 @@ export function useStepGrading({
     }: CheckContext & { answerText?: string | null }) => {
       const durationMs = getAnswerDurationMs(state.stepStartedAt);
       dispatch({ stepId: step.id, type: "checkStarted" });
+      const usedHelp = state.helped.includes(step.id);
       const answerText = localAnswerText ?? ("text" in answer ? answer.text : "");
       const pending = pendingRef.current.get(step.id);
 
@@ -125,6 +129,7 @@ export function useStepGrading({
                   durationMs,
                   runId: run.runId,
                   stepId: step.id,
+                  usedHelp,
                 })
               : null,
           ),
@@ -148,7 +153,7 @@ export function useStepGrading({
 
       dispatch({ stepId: step.id, type: "checkFailed" });
     },
-    [adapters, dispatch, ensureRun, keepGrade, resendUnsaved, state.stepStartedAt],
+    [adapters, dispatch, ensureRun, keepGrade, resendUnsaved, state.helped, state.stepStartedAt],
   );
 
   // After a missed start, grade every later take on this step as heard.

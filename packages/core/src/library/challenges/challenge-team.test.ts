@@ -1,4 +1,4 @@
-import { chapterCaseFixture } from "@zoonk/testing/fixtures/chapter-case";
+import { challengeCaseFixture } from "@zoonk/testing/fixtures/challenge-contents";
 import { describe, expect, it } from "vitest";
 import { buildChallengeTeam, getChallengeNames } from "./challenge-team";
 
@@ -36,7 +36,7 @@ describe(buildChallengeTeam, () => {
 });
 
 describe(getChallengeNames, () => {
-  const slots = chapterCaseFixture().team;
+  const slots = challengeCaseFixture().team;
 
   it("names colleagues from the team in order and the AI by its role", () => {
     const team = { language: "en", members: [{ name: "Priya" }, { name: "Marcus" }] };

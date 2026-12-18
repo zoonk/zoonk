@@ -5,7 +5,6 @@
   "player_action_continue": "fb73f37fdda5ea8eac556a79e554161910b6b2566ee5cf21d7a3a97396208528",
   "player_action_next_step": "5e8c8e29407d2517cc35b75a8752fe5d4b97992ef6c571b11b00c2332780f872",
   "player_action_see_answer": "4268d5b5ad73fa744dc91d6bbf90b75ad33ca6f38d7eca67055e8b66ccb35d9b",
-  "player_action_see_how_it_went": "816cf33ed055a9d03f819d71d1697bfe6c99583b4a6ee03b18fcfd3b7a06706b",
   "player_action_start": "1649d6a9ba65d883b9e2f2dd0afadd74846ad3f7ee19a5b3f4535986967d842a",
   "player_action_try_again": "a9eb09b2d4a926bcc66e6c2d2f6c748e5bc3fd9c1b63a56b184a846a06e4b35b",
   "player_again": "289abe48b19eb8436e2b2c85cab78c697465a1b7ea4eb0da9c70441abb47ddc1",
@@ -22,35 +21,13 @@
   "player_cant_listen_now": "2d79512585eb6c9a96d030353ffe795b457bad9ce29d8a0cc016dd8d079652d1",
   "player_cant_talk_now": "9fb7288862ab5949fd51380f0b72839a411efe9806c525a954e957dc39572b27",
   "player_cant_write_now": "067579726077b4f46f493d361374aea07d3651e7e6ea34da7e746120875ecbf2",
-  "player_challenge_bit_higher": "09f5f7172b8156ee76d343d468b854de422c77a71eb2351dcb2a32baa150665b",
-  "player_challenge_bit_lower": "a71e448defccb6f0a14f300d9fbf9eee29fb309cd826044915ff7751a1de4dcc",
-  "player_challenge_case": "b0ad123e45d3209ba42423cf4e1dd644f60eea57384aa6822c88f1e060d1c9b8",
   "player_challenge_complete": "c53a247957492b9246ec426e2bc945e9168039e4592227003d3372d8dcb4f7b4",
-  "player_challenge_good": "df8b83ecb4683eefca0abe7c2cdfe5790f057992b4b6064ff8ec8fdd7300920f",
-  "player_challenge_higher_is_better": "244020df4c89d475e540bfa62a960379b6b0f54889891d1173c050af8dc86c1f",
-  "player_challenge_improve": "2cc7e3dce88f72b4f662296438e682ab3f5b1af00386cbabdaaad569c6bfc067",
-  "player_challenge_lower_is_better": "3ad9e3fb7a231f358d6cd76938b1bc6ff2f1e0eb32616b1f197cfc0aec448048",
-  "player_challenge_meters": "86f851d8d9d3a9d19d2a2044116cf163913c96becb2127679596852d25eb528d",
-  "player_challenge_mission": "63bf785e49eeac63e9ee7c874c5776b9728561c467275238bed987fa5e6f83b3",
-  "player_challenge_much_higher": "91433a0f9a8f7bbd4c5fac584edc549959c35a6322c4a76669385c86eb9656b2",
-  "player_challenge_much_lower": "b7d33b8d7f3fac21fc683167476f4cc405d923ef1cd6af3e7ae5f756facf4cfc",
-  "player_challenge_no_change": "e61c09647c22d195038da994c86a6b93d0681fd7f17134617061889b39c3a6c2",
   "player_challenge_not_written_title": "1ab49956dbffe17aca033a607801d77dd3d607abcb9ff5e3ddeddb2653923800",
   "player_challenge_phase_fix": "4648200c8d1418812ef67b537716dda9c527783b6a81747ad24d877377b473fd",
   "player_challenge_phase_plan": "343cb489dc70b31306c4c558a50d777708291d6962bc8a032066556e72060a49",
   "player_challenge_phase_write": "8c1951297076de2d98d06345bdff1875bbbbc59c76977bb60409e9f8a3b7b928",
-  "player_challenge_practice": "eb9d0cac880acec9c9e6098b2655ee27ff650fbeaaa2329cdc91858e5da7e503",
   "player_challenge_ready": "e01816825c6706cc9487e9eafbb609e3297dbe990ae1585519b7c7d9001a4b70",
-  "player_challenge_said": "1add01dfc3bccd1938f37331007c89e636bbd5c4784690152cff59ce24a68156",
-  "player_challenge_scenario_complete": "be3b339d720266fa20fdb093075c8018616b79a62b8454c78bca188a7a1f2753",
-  "player_challenge_skills": "8c3e7d1ede2c019536712c11d9f59352e60b5a788e0f13519c34877dc8c55410",
-  "player_challenge_starting_figures": "217f24fc02d4795cf4a4c4dd3d39606e845afb7d3522c6b4b619fb736e7ea46b",
-  "player_challenge_team": "27f9089fe7cf68e2e99514aeb331791b02f2b83bc28894120845d48e2cc6e079",
   "player_challenge_wait_stopped": "783d4fe67708eafddf2dc7e2e8b6ce5991f47afd67adcf98958c83a207597bc9",
-  "player_challenge_what_happened": "6191605b83a9fe33fa5b1bf34de5030f3de37ad6fd131a0e0dbd051233c14412",
-  "player_challenge_what_if": "3e7b83085b87073e1ca74df5c915a9d0949c9a88436cb396fc46b4c00c78cd8b",
-  "player_challenge_you": "efb9ee1c0404ae6052232f7a1ec08d79080f6027f031b58a30575acff8d58567",
-  "player_challenge_your_options": "89b516ac2b05244f061f0d4d5d0ac3d2523530f434d8e49e03f753b69b768483",
   "player_citation_from_material": "8ff9808f94f8c4efe3bde9ce6c3d004e88d221d00276e02007bcfb195ffbb1b4",
   "player_citation_not_in_material": "501043330b22bc12f4c1cd9163378ee41b44cd750d2323743733f5bfd7135591",
   "player_comes_back_at_end": "02e835395e7a01c8e5ecd03c3a640fbf97d8c5b70fbb82f3cac1bd1657212b50",
@@ -92,6 +69,7 @@
   "player_key_points": "f66871e6c930e83546ccc45b024c827704169b1bbe859d5273e430bf5eed1291",
   "player_know_this": "6d1592e3efbf78e1c753c9e61387c4e55725011116916352db1c890020032a16",
   "player_latin_letters": "3bd235ea92d1e8e80a1808d48ec3e75768893775d1e46a123ec48174b4c7c59e",
+  "player_learn_something_else": "ef65be4dffa9f0d24435e6e53ddd81977ce353e0fdd7f41cee7b217761d969b8",
   "player_leave_description": "3ccbee8fe8c80896cd30c4fec66c6bcb6dd838a20fe70268ca3fe3186aa556a6",
   "player_leave_title": "f2b12e61d46133379004c1f86f90e35901d2c3d002ed7a339b701d2220ccf68a",
   "player_lesson_complete": "36d2a70d7cfd4713bcbb94f0dd610c91f8e7f97e6c9069ac6e628758795fa235",
@@ -205,7 +183,6 @@
     <string name="player_action_continue">続ける</string>
     <string name="player_action_next_step">次のステップ</string>
     <string name="player_action_see_answer">答えを見る</string>
-    <string name="player_action_see_how_it_went">結果を見る</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_action_start">始める</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
@@ -332,34 +309,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_sounds_like">%1$sに近い発音</string>
     <string name="player_listen">聞く</string>
     <string name="player_slowly">ゆっくり</string>
-    <!-- A work challenge's label: %1$s is where it happens, such as "Customer support". -->
-    <string name="player_challenge_case">チャレンジ・%1$s</string>
-    <string name="player_challenge_what_if">もしも・%1$s</string>
-    <string name="player_challenge_mission">ミッション</string>
-    <!-- Opens the figures shown at the start of a challenge. -->
-    <string name="player_challenge_starting_figures">開始時の数値</string>
-    <string name="player_challenge_team">チーム</string>
-    <string name="player_challenge_higher_is_better">高いほど良いです</string>
-    <string name="player_challenge_lower_is_better">低いほど良いです</string>
-    <string name="player_challenge_meters">現在の状況</string>
-    <string name="player_challenge_no_change">変化なし</string>
-    <string name="player_challenge_much_higher">大幅に上昇</string>
-    <string name="player_challenge_bit_higher">少し上昇</string>
-    <string name="player_challenge_much_lower">大幅に低下</string>
-    <string name="player_challenge_bit_lower">少し低下</string>
-    <!-- Read by screen readers before the learner's own reply in a challenge's conversation. -->
-    <string name="player_challenge_you">自分：%1$s</string>
-    <!-- A message read out by screen readers as it arrives in a challenge's conversation: who says it, then what they say, like "Bia: The customer is upset." -->
-    <string name="player_challenge_said">%1$s：%2$s</string>
-    <!-- [challenge-heading] Heading above the account of how the challenge path ended. -->
-    <string name="player_challenge_what_happened">結果</string>
-    <string name="player_challenge_your_options">選択肢</string>
     <string name="player_challenge_complete">チャレンジ完了</string>
-    <string name="player_challenge_scenario_complete">シナリオ完了</string>
-    <string name="player_challenge_good">うまくできたこと</string>
-    <string name="player_challenge_improve">改善点</string>
-    <string name="player_challenge_skills">練習したスキル</string>
-    <string name="player_challenge_practice">次に試してみること…</string>
     <!-- [button] Closes the player or its result once the learner has finished. -->
     <string name="player_done">完了</string>
     <!-- [completion-status] Indicates that a generation run has finished. -->
@@ -395,6 +345,8 @@ Marks the learner's answer as wrong. -->
     </plurals>
     <string name="player_build_my_plan">学習計画を作る</string>
     <string name="player_create_account_to_save">無料アカウントを作成する</string>
+    <!-- At the end of a lesson tried without a goal: opens the goal box to name something else to learn. -->
+    <string name="player_learn_something_else">ほかのことを学ぶ</string>
     <string name="player_nothing_left_title">すべて回答済みです</string>
     <string name="player_nothing_left_description">終了すると結果が見られます。</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->

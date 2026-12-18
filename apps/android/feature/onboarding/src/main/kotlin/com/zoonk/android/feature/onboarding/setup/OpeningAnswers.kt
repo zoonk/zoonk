@@ -45,7 +45,7 @@ internal fun openingReason(
     details: Details,
 ): List<String> {
     val reason = (given as? PathOnboardingAnswerInput.PathOnboardingAnswerInputReasonValue)?.value
-    if (reason != null) return listOf(reason.reason.value, reason.words.orEmpty())
+    if (reason != null) return reason.reason?.let { listOf(it.value, reason.words.orEmpty()) }.orEmpty()
     val choice = details.text("reasonChoice")?.takeIf { saved -> PathOnboardingAnswerInputReason.Reason.entries.any { it.value == saved } }
     val saved = details.text("reason")
     return choice?.let { listOf(it, saved.takeIf { words -> words != it }.orEmpty()) }.orEmpty()

@@ -12,7 +12,7 @@ import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { prepareAhead, startPairLevelTest } from "./goal-ahead";
 import { isBuiltBeforeResearch, waitForContentCountry } from "./goal-content-inputs";
-import { followPlanStart } from "./goal-lookahead";
+import { type LikelyLessons, followPlanStart } from "./goal-lookahead";
 import { outlinePlanAhead } from "./goal-outlines";
 import { preparePlanPlacement } from "./goal-placement-items";
 import { buildPlan } from "./goal-plan-build";
@@ -126,40 +126,40 @@ async function prepareExistingPlan({
   await outlinePlanAhead({ context, forGuest: inputs.isGuest, goalId, userId: inputs.goal.userId });
   await goalProgressStep({ entityId: goalId, status: "started", step: "prepareFirstLessons" });
 
-  const [[speculativeLessonIds]] = await Promise.all([
-    prepareAhead({ context, inputs, rebuild: false }),
+  const [[{ firstLesson, started }]] = await Promise.all([
+    prepareAhead({ context, inputs, rebuild: false, reportedLessonId: null }),
     preparePlanPlacement({ context, goalId }),
     startPairLevelTest({ context, goal: inputs.goal }),
   ]);
 
-  await goalProgressStep(
-    { entityId: goalId, status: "completed", step: GOAL_READY_STEP },
-    { last: true },
-  );
+  await goalProgressStep({ entityId: goalId, status: "completed", step: GOAL_READY_STEP });
 
   await Promise.all([
-    followPlanStart({ context, inputs, started: speculativeLessonIds }),
+    firstLesson.then(() => closeStepStream()),
+    followPlanStart({ context, inputs, started }),
     reconcileRestartedResearch({ context, inputs, researchId }),
   ]);
 
-  return { goalId, speculativeLessonIds, status: "prepared" };
+  return { goalId, speculativeLessonIds: started, status: "prepared" };
 }
 
 async function prepareAheadOfLearner({
   context,
   inputs,
   rebuild,
+  reportedLessonId,
 }: {
   context: GoalRunContext;
   inputs: GoalCurriculumInputs;
   rebuild: boolean;
-}): Promise<string[]> {
+  reportedLessonId: string | null;
+}): Promise<LikelyLessons> {
   const goalId = inputs.goal.id;
 
   await goalProgressStep({ entityId: goalId, status: "started", step: "prepareFirstLessons" });
-  const [speculativeLessonIds] = await prepareAhead({ context, inputs, rebuild });
+  const [lessons] = await prepareAhead({ context, inputs, rebuild, reportedLessonId });
   await goalProgressStep({ entityId: goalId, status: "completed", step: GOAL_READY_STEP });
-  return speculativeLessonIds;
+  return lessons;
 }
 
 async function buildGoal({
@@ -174,13 +174,10 @@ async function buildGoal({
   const { goalId } = input;
   const rebuild = Boolean(input.rebuild);
 
-  const { plan, warmUp } = buildPlan({ context, initial, input });
-
-  const built = await plan.catch(async (error: unknown) => {
+  const built = await buildPlan({ context, initial, input }).catch(async (error: unknown) => {
     try {
       await reportBuildFailure({ context, goalId, last: false });
     } finally {
-      await warmUp;
       await closeStepStream();
     }
 
@@ -191,21 +188,28 @@ async function buildGoal({
     try {
       await goalProgressStep({ entityId: goalId, status: "completed", step: GOAL_READY_STEP });
     } finally {
-      await warmUp;
       await closeStepStream();
     }
 
     return { goalId, speculativeLessonIds: [], status: "ready" };
   }
 
-  const { curriculum, firstLesson, inputs, researchId, scope } = built;
-  const prepared = prepareAheadOfLearner({ context, inputs, rebuild });
+  const { curriculum, firstLesson, firstLessonId, inputs, researchId, scope } = built;
+
+  const prepared = prepareAheadOfLearner({
+    context,
+    inputs,
+    rebuild,
+    reportedLessonId: firstLessonId,
+  });
+
+  const planLesson = prepared.then((lessons) => lessons.firstLesson);
   // oxlint-disable-next-line zoonk/no-silent-catch -- Only waits for these to end before closing the stream: each is awaited, or reports, where it runs.
-  const closed = Promise.allSettled([prepared, warmUp, firstLesson]).then(() => closeStepStream());
+  const closed = Promise.allSettled([firstLesson, planLesson]).then(() => closeStepStream());
 
   try {
     const [speculativeLessonIds] = await Promise.all([
-      prepared.then(async (started) => {
+      prepared.then(async ({ started }) => {
         if (!rebuild) {
           await followPlanStart({ context, inputs, started });
         }

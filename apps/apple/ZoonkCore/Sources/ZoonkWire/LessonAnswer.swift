@@ -19,8 +19,9 @@ public enum LessonAnswer: Codable, Hashable, Sendable {
   /// The transcript of a recording, or the typed fallback of a spoken screen.
   case spokenAnswer(text: String)
   case activity(ActivityAnswer)
-  /// A situation's twist: the option picked (predict) or the moves made (plan), or a chapter case's
-  /// path. The run, the way back and a rule hold their moves here too, but are never sent.
+  case challenge(choiceIds: [String])
+  /// A situation's twist: the option picked (predict) or the moves made (plan). The run, the way
+  /// back and a rule hold their moves here too, but only a twist is ever sent.
   case simulation(choices: [SituationChoice]?, optionId: String?)
   case multipleChoice(selectedOptionId: String)
   case translation(selectedOptionId: String)
@@ -33,7 +34,7 @@ public enum LessonAnswer: Codable, Hashable, Sendable {
   case unsupported
 
   private enum CodingKeys: String, CodingKey {
-    case answer, arrangedWords, choices, kind, mistakes, optionId, selectedOptionId, text
+    case answer, arrangedWords, choiceIds, choices, kind, mistakes, optionId, selectedOptionId, text
     case userAnswers, userPairs
   }
 
@@ -55,6 +56,8 @@ public enum LessonAnswer: Codable, Hashable, Sendable {
     case "spokenAnswer":
       self = .spokenAnswer(text: try container.decode(String.self, forKey: .text))
     case "activity": self = .activity(try container.decode(ActivityAnswer.self, forKey: .answer))
+    case "challenge":
+      self = .challenge(choiceIds: try container.decode([String].self, forKey: .choiceIds))
     case "multipleChoice":
       self = .multipleChoice(
         selectedOptionId: try container.decode(String.self, forKey: .selectedOptionId))
@@ -101,6 +104,9 @@ public enum LessonAnswer: Codable, Hashable, Sendable {
     case .activity(let answer):
       try container.encode("activity", forKey: .kind)
       try container.encode(answer, forKey: .answer)
+    case .challenge(let choiceIds):
+      try container.encode("challenge", forKey: .kind)
+      try container.encode(choiceIds, forKey: .choiceIds)
     case .simulation(let choices, let optionId):
       try container.encode("simulation", forKey: .kind)
       try container.encodeIfPresent(choices?.map(\.sent), forKey: .choices)

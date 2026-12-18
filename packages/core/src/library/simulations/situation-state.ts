@@ -1,7 +1,7 @@
 import {
-  type Situation,
-  type SituationEngine,
+  type SituationBeat,
   type SituationFactValues,
+  type SituationOutcome,
 } from "../steps/contract/simulation-content";
 
 /** How close to a rounding boundary or a comparison two runs could disagree on another device. */
@@ -46,10 +46,10 @@ export type SituationSnapshot = {
   values: Record<string, number>;
 };
 
-export type SituationRunResult<TSituation extends SituationEngine = Situation> =
-  | { beat: TSituation["beats"][number]; state: SituationSnapshot; status: "awaiting" }
+export type SituationRunResult =
+  | { beat: SituationBeat; state: SituationSnapshot; status: "awaiting" }
   | {
-      outcome: TSituation["outcomes"][number];
+      outcome: SituationOutcome;
       outcomeTurn: number | null;
       state: SituationSnapshot;
       status: "ended";

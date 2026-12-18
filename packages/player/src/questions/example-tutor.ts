@@ -122,7 +122,10 @@ export function getExampleTutorConnection(answers: ExampleTutorAnswers): LessonQ
       question,
     });
 
-    return Response.json({ ...question, missionMoment: null }, { status: 201 });
+    return Response.json(
+      { ...question, missionMoment: null, onboardingMissions: null },
+      { status: 201 },
+    );
   }
 
   function answer(questionId: string) {

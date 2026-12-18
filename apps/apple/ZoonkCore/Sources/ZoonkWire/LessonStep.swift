@@ -110,12 +110,10 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       content = .activity(activity)
     case "summary":
       content = .summary(try container.decode(SummaryContent.self, forKey: .content))
+    case "challenge":
+      content = .challenge(try container.decode(ChallengeContent.self, forKey: .content))
     case "simulation":
-      if let chapter = try? container.decode(CaseContent.self, forKey: .content) {
-        content = .chapterCase(chapter.case)
-      } else {
-        content = .simulation(try container.decode(SimulationContent.self, forKey: .content))
-      }
+      content = .simulation(try container.decode(SimulationContent.self, forKey: .content))
     case let kind where LessonStepKind(rawValue: kind)?.isLanguage == true:
       content = .language(
         try container.decode(LanguageExercise.self, forKey: .exercise),
@@ -182,7 +180,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       try container.encode(value.baseMap, forKey: .baseMap)
       try container.encodeIfPresent(value.codeLanguage, forKey: .codeLanguage)
     case .summary(let value): try container.encode(value, forKey: .content)
-    case .chapterCase(let value): try container.encode(CaseContent(case: value), forKey: .content)
+    case .challenge(let value): try container.encode(value, forKey: .content)
     case .simulation(let value): try container.encode(value, forKey: .content)
     case .language, .unsupported: break
     }
@@ -255,7 +253,7 @@ extension LessonStep {
 }
 
 public enum LessonStepKind: String, Hashable, Sendable {
-  case activity, alphabet, check, explanation, fillBlank, hook, listening
+  case activity, alphabet, challenge, check, explanation, fillBlank, hook, listening
   case matchColumns, multipleChoice, reading, simulation, spokenAnswer, summary, translation
   case typedAnswer, unsupported, vocabulary, workedExample
 
@@ -271,25 +269,6 @@ public enum LessonStepKind: String, Hashable, Sendable {
   }
 }
 
-/// A `simulation` step that holds a chapter case: `{ screen: { kind: "case" }, case }`.
-struct CaseContent: Codable, Hashable, Sendable {
-  struct Screen: Codable, Hashable, Sendable {
-    let kind: Kind
-
-    enum Kind: String, Codable, Hashable, Sendable {
-      case `case`
-    }
-  }
-
-  let `case`: ChapterCase
-  let screen: Screen
-
-  init(case value: ChapterCase) {
-    self.case = value
-    screen = Screen(kind: .case)
-  }
-}
-
 public enum LessonStepContent: Hashable, Sendable {
   case hook(HookContent)
   case explanation(ExplanationContent)
@@ -300,8 +279,7 @@ public enum LessonStepContent: Hashable, Sendable {
   case spokenAnswer(SpokenAnswerContent, listening: LanguageExercise?)
   case activity(ActivityStepContent)
   case summary(SummaryContent)
-  /// A chapter's case, decided with a team and scored by its path.
-  case chapterCase(ChapterCase)
+  case challenge(ChallengeContent)
   /// One screen of a situation; only its twist records a verdict.
   case simulation(SimulationContent)
   case language(LanguageExercise, wordHints: WordHints?)
@@ -319,7 +297,8 @@ public enum LessonStepContent: Hashable, Sendable {
     case .spokenAnswer: .spokenAnswer
     case .activity: .activity
     case .summary: .summary
-    case .chapterCase, .simulation: .simulation
+    case .challenge: .challenge
+    case .simulation: .simulation
     case .language(let exercise, _): exercise.kind
     case .unsupported: .unsupported
     }

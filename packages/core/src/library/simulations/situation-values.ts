@@ -1,7 +1,7 @@
 import { evaluateExpression } from "../activities/expression/evaluate-expression";
 import { type ParsedExpression, parseExpression } from "../activities/expression/parse-expression";
 import {
-  type SituationEngine,
+  type Situation,
   type SituationPredicate,
   type SituationUnit,
 } from "../steps/contract/simulation-content";
@@ -76,7 +76,7 @@ export function factValue(value: number | readonly number[], turn: number): numb
 }
 
 export function scopeOf(
-  situation: Pick<SituationEngine, "facts">,
+  situation: Situation,
   state: RunState,
   context: SituationRunContext,
   extra: Readonly<Record<string, number>> = {},

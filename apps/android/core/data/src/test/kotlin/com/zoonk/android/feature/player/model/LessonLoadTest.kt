@@ -35,24 +35,21 @@ class LessonLoadTest {
 
     @Test
     fun aKnownKindWithANewValueInItsContentOpensWithAPlaceholderNamingItsScreen() {
-        val case =
+        val challenge =
             """
-            {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"simulation",
-             "content":{"screen":{"kind":"case"},"case":{"variant":"work","setting":"Plant floor","title":"Fill line","mission":"Keep it in spec.","team":[],
-              "meters":[{"id":"quality","label":"Quality","start":50,"goodWhen":"high"}],"panels":[],"skills":[],
-              "beats":[{"id":"n1","prompt":"Stop the line?","messages":[],
-                "moves":[{"id":"stop","label":"Stop it","ops":[{"op":"end","outcome":"end"}],"quality":"strong","notes":[],"replies":[]}]}],
-              "outcomes":[{"id":"end","text":"Caught early."}]}}}
+            {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"challenge",
+             "content":{"setting":"Plant floor","title":"Fill line","mission":"Keep it in spec.","team":[],
+              "panels":[],"startNodeId":"n1",
+              "nodes":[{"id":"n1","prompt":"Stop the line?","messages":[],
+                "choices":[{"id":"stop","text":"Stop it","next":"end","quality":"strong","note":{"text":"A stop catches the fault."},"replies":[]}]}],
+              "endings":[{"id":"end","outcome":"Caught early."}]}}
             """.trimIndent()
-        assertEquals(StepKind.Simulation, ApiJson.decodeFromString<PlayableLibraryStep>(case).toLessonStep().kind)
+        assertEquals(StepKind.Challenge, ApiJson.decodeFromString<PlayableLibraryStep>(challenge).toLessonStep().kind)
 
-        for (future in listOf(""""variant":"futureVariant"""", """"goodWhen":"futureDirection"""", """"quality":"futureQuality"""")) {
-            val known = future.substringBefore(":")
-            val step = case.replace(Regex("""$known:"[a-z]+""""), future)
-            val placeholder = assertOpensWithPlaceholder(step)
-            assertEquals(StepContent.Unsupported(UNSUPPORTED_ID), placeholder.content)
-            assertEquals(1, placeholder.position)
-        }
+        val step = challenge.replace("strong", "futureQuality")
+        val placeholder = assertOpensWithPlaceholder(step)
+        assertEquals(StepContent.Unsupported(UNSUPPORTED_ID), placeholder.content)
+        assertEquals(1, placeholder.position)
 
         val hook =
             """

@@ -11,6 +11,8 @@ nameOverrides:
 # screen kind and activity template are index-named and far larger than what it reads.
 typeOverrides:
   schemas:
+    # Preserve required nulls (an absent run, error, read count or SQL cell) on the wire.
+    ActivityHintRequest: ZoonkWire.JSONValue
     BaseMapGeometry: ZoonkWire.BaseMapGeometry
     # A syntax profile with a field this build doesn't know still colors, and a language that
     # doesn't decode is skipped instead of failing the catalog.
@@ -19,7 +21,7 @@ typeOverrides:
     LessonFormContent: ZoonkWire.LessonFormContent
     LessonMap: ZoonkWire.LessonSummary
     LessonPlace: ZoonkWire.LessonPlace
-    LessonPlaceCase: ZoonkWire.LessonPlace.Case
+    LessonPlaceChallenge: ZoonkWire.LessonPlace.Challenge
     LessonPlaceExample: ZoonkWire.LessonPlace.Example
     LessonPlaceGuess: ZoonkWire.LessonPlace.Guess
     LessonPlaceMissing: ZoonkWire.LessonPlace.Missing
@@ -93,13 +95,13 @@ filter:
     - createPlanBasesAdvice
     - createPlanChange
     - createPlanExamChoice
-    - createPlanToolChoice
     - createResearch
     - createSaying
     - createSkillOutlineGeneration
     - createSpokenAnswer
     - createStepAnswerExplanation
     - createStepCheck
+    - createStepHint
     - createStudyAnswer
     - createStudyBlockCompletion
     - createStudySayItAnswer
@@ -195,6 +197,7 @@ filter:
     - getMockQuestionThread
     - getMockWriting
     - getOnboarding
+    - getOnboardingMissions
     - getOnboardingResume
     - getOwnMindMap
     - getPlanChangedSince
@@ -212,7 +215,6 @@ filter:
     - getTestOut
     - getToday
     - getUsernameAvailability
-    - getWarmUp
     - getWritingAttempt
     - gradeMockEssays
     - joinInstrumentWaitlist
@@ -239,6 +241,7 @@ filter:
     - listMocks
     - listOwnMindMaps
     - listPronunciationReviews
+    - listReadyLessons
     - listSavedLessons
     - listSituationWorlds
     - listUnitCalls
@@ -246,6 +249,7 @@ filter:
     - markPlanRevealed
     - openMistakeLesson
     - restartSituationWorld
+    - restoreOnboardingMissionSkip
     - saveExploration
     - saveLibraryMindMap
     - saveSituationRule
@@ -275,6 +279,7 @@ filter:
     - selectCurrentUserStudyReminderPhone
     - skipAlphabetIntro
     - skipGoalStop
+    - skipOnboardingMissions
     - startAnytimeMock
     - startChallenge
     - startCourseGoal

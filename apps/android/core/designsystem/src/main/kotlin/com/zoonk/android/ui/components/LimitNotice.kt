@@ -213,7 +213,7 @@ fun LimitActions(
     size: ButtonSize = ButtonSize.Small,
 ) {
     when {
-        limit.needsAccount -> CreateAccountButton(onCreateAccount, size)
+        limit.needsAccount -> CreateAccountButton(onCreateAccount, size = size)
         limit.hasWayOn -> SubscribeButton(onSubscribe, size = size)
     }
 }

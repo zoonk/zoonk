@@ -14,7 +14,9 @@
   "country_rebuild_body": "3b3ff536bc2860eb8ded04d39f98e05323967b2f0428810cd9ac736bca9e6a73",
   "country_rebuild_failed_body": "4696a7fe2fa702dff07cb4a254958bd3025f63767ebf8c27ccd82a6801960825",
   "country_rebuild_failed_title": "54da68159061f3ec5c3443c9c746cf95dcf49bbfe0f4888691db4ba93afaeb09",
+  "country_rebuild_limit_body": "fc1b6d0514a380c8318a1c7e00ee8ff8c69fb0ef5bc019c2918294b4acc531f9",
   "country_rebuild_ready": "9d7dce9c5c3a45ecc1e9d4638f641094f03e0d564296128a3820e91f950a429e",
+  "country_rebuild_sign_up_title": "f051b89136bb847e21294782b06604ac225a6ceaccf333f9fb4c308cb2aa52c1",
   "country_rebuild_title": "0c16272fa8368a1adb09fd929dbc4a1db6773c785adb55ad655ab19ac2aa6aa8",
   "country_result_count": "fa73ceea8c836f59c2ca9002cff5d73504ceb1cb7ad963f8608af2a3ce95f485",
   "country_search": "574d8078c2769e54a8dcb91b7f707cd8fa1cba6d3ec1f9ce1c00cac7ebd6a27d",
@@ -56,4 +58,8 @@
     <string name="country_rebuild_ready">Yeni planın hazır.</string>
     <string name="country_rebuild_failed_title">Yeni planın hazırlanamadı</string>
     <string name="country_rebuild_failed_body">Planın değişmedi.</string>
+    <!-- Under "Your new plan couldn’t be made", beside "Try again": the new plan the learner asked for (after a new country or audience) wasn't made because they used their allowance for new content. -->
+    <string name="country_rebuild_limit_body">Sınırına ulaştın.</string>
+    <!-- Alone over "Create a free account": the new plan the learner asked for (after a new country or audience) is made once they create a free account. -->
+    <string name="country_rebuild_sign_up_title">Yeni planın için ücretsiz hesap gerekiyor</string>
 </resources>

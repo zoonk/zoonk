@@ -46,11 +46,6 @@ protocol PlanAPIClient: Sendable {
   /// Replaces the choice's whole pick.
   func chooseExamOption(token: String, goalId: String, group: String, subjects: [String])
     async throws -> PlanChangeOutcome
-  /// A setup lesson not written yet is chosen again once its run writes it.
-  func chooseTools(
-    token: String, goalId: String, tools: [String], choice: ToolChoice, system: String?,
-    whileWriting: @escaping @MainActor () -> Void
-  ) async throws -> PlanChangeOutcome
   func basesAdvice(token: String, goalId: String) async throws -> PlanBasesAdvice
   func continueAtNextLevel(token: String, goalId: String) async throws -> Bool
   func skipAlphabet(token: String, goalId: String) async throws -> Bool
@@ -94,15 +89,10 @@ private struct ExamChoiceRequest: Encodable {
   let timeZone: String
 }
 
-private struct ToolChoiceRequest: Encodable {
-  let choice: String
-  let system: String?
-  let timeZone: String
-  let tools: [String]
-}
-
 struct PlanAPI: PlanAPIClient {
   let clients: APIClientFactory
+  /// Changing the plan and choosing a focus are steps, which can finish their mission.
+  var moments: MissionMomentInbox?
 
   private var timeZone: String { TimeZone.current.identifier }
 
@@ -210,14 +200,20 @@ struct PlanAPI: PlanAPIClient {
 
     return try await clients.perform(token: token, body: json) { client in
       switch try await client.createPlanChange(path: .init(goalId: goalId), body: .json(body)) {
-      case .ok(let response):
-        return try (PracticeJSON.recode(try response.body.json) as PlanChangeResult).outcome
+      case .ok(let response): return try await heard(try response.body.json)
       case .unprocessableContent: return .invalid
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
       default: throw APIError.unavailable
       }
     }
+  }
+
+  private func heard(_ result: Components.Schemas.PathChangeResult) async throws
+    -> PlanChangeOutcome
+  {
+    await moments?.hear(result.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
+    return try (PracticeJSON.recode(result) as PlanChangeResult).outcome
   }
 
   /// Doesn't save the change.
@@ -247,7 +243,15 @@ struct PlanAPI: PlanAPIClient {
       switch try await client.decidePlanChange(
         path: .init(goalId: goalId, changeId: changeId), body: .json(body))
       {
-      case .ok(let response): return try PracticeJSON.recode(try response.body.json)
+      case .ok(let response):
+        let change = try response.body.json
+
+        // "Not now" and Undo are no step.
+        if decision == .applied {
+          await moments?.hear(change.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
+        }
+
+        return try PracticeJSON.recode(change)
       case .conflict, .unprocessableContent: return nil
       case .unauthorized: throw APIError.unauthorized
       default: throw APIError.unavailable
@@ -278,37 +282,11 @@ struct PlanAPI: PlanAPIClient {
 
     return try await clients.perform(token: token) { client in
       switch try await client.createPlanExamChoice(path: .init(goalId: goalId), body: .json(body)) {
-      case .ok(let response):
-        return try (PracticeJSON.recode(try response.body.json) as PlanChangeResult).outcome
+      case .ok(let response): return try await heard(try response.body.json)
       case .unprocessableContent: return .invalid
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
       default: throw APIError.unavailable
-      }
-    }
-  }
-
-  func chooseTools(
-    token: String, goalId: String, tools: [String], choice: ToolChoice, system: String?,
-    whileWriting: @escaping @MainActor () -> Void
-  ) async throws -> PlanChangeOutcome {
-    let body: Components.Schemas.PlanToolChoiceInput = try PracticeJSON.recode(
-      ToolChoiceRequest(choice: choice.rawValue, system: system, timeZone: timeZone, tools: tools))
-
-    return try await clients.sendOnceWritten(token: token, whileWriting: whileWriting) {
-      try await clients.perform(token: token) { client in
-        switch try await client.createPlanToolChoice(path: .init(goalId: goalId), body: .json(body))
-        {
-        case .ok(let response):
-          return .done(
-            try (PracticeJSON.recode(try response.body.json) as PlanChangeResult).outcome)
-        case .accepted(let response):
-          return .writing(generationID: try response.body.json.generationId)
-        case .unprocessableContent: return .done(.invalid)
-        case .unauthorized: throw APIError.unauthorized
-        case .notFound: throw APIError.notFound
-        default: throw APIError.unavailable
-        }
       }
     }
   }
@@ -353,7 +331,10 @@ struct PlanAPI: PlanAPIClient {
       switch try await client.addBackToPlan(
         path: .init(goalId: goalId), body: .json(.init(key: key)))
       {
-      case .noContent: return true
+      case .ok(let response):
+        let missions = try response.body.json.onboardingMissions
+        await moments?.hear(missions.flatMap { OnboardingMissions($0.value1) })
+        return true
       case .conflict: return false
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound

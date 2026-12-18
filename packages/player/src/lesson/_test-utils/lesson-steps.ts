@@ -146,83 +146,69 @@ export function stepResult(isCorrect: boolean): LessonStepResult {
   };
 }
 
-function note(kind: "good" | "improve", text: string) {
-  return [{ kind, skill: "judge", text }];
-}
-
-const goto = (beat: string) => ({ beat, op: "goto" as const });
-const end = (outcome: string) => ({ op: "end" as const, outcome });
-
-export function caseStep(id: string): PlayableTeachingStepOf<"simulation"> {
-  return teachingStep("simulation", id, {
-    case: {
-      beats: [
-        {
-          id: "start",
-          messages: [{ from: "boss", text: "Can we ship?" }],
-          moves: [
-            {
-              id: "ask",
-              label: "Ask the AI to check",
-              notes: note("good", "You checked first."),
-              ops: [{ amount: "max(-30, -risk)", op: "add", quantity: "risk" }, goto("ship-it")],
-              quality: "strong",
-              replies: [{ from: "ai", text: "It looks safe." }],
+export function challengeStep(id: string): PlayableTeachingStepOf<"challenge"> {
+  return teachingStep("challenge", id, {
+    endings: [
+      { id: "shipped", outcome: "It went out and worked." },
+      { id: "stopped", outcome: "It never went out." },
+    ],
+    mission: "Decide whether to ship.",
+    nodes: [
+      {
+        choices: [
+          {
+            id: "check",
+            next: "ship-it",
+            note: { text: "You checked first." },
+            quality: "strong",
+            replies: [{ from: "boss", text: "It looks safe." }],
+            text: "Check the numbers first",
+            timeJump: {
+              label: "A week later",
+              panel: { metrics: [{ label: "Errors", value: "0" }] },
             },
-            {
-              id: "rush",
-              label: "Decide now",
-              notes: note("improve", "You rushed."),
-              ops: [
-                { amount: "min(10, 100 - risk)", op: "add", quantity: "risk" },
-                goto("ship-it"),
-              ],
-              quality: "weak",
-              replies: [],
-            },
-          ],
-          prompt: "What do you do?",
-        },
-        {
-          id: "ship-it",
-          messages: [],
-          moves: [
-            {
-              id: "ship",
-              label: "Ship it",
-              notes: note("good", "You shipped with evidence."),
-              ops: [end("shipped")],
-              quality: "strong",
-              replies: [],
-            },
-            {
-              id: "stop",
-              label: "Stop it",
-              notes: note("improve", "You stopped a safe change."),
-              ops: [end("stopped")],
-              quality: "weak",
-              replies: [],
-            },
-          ],
-          prompt: "Now what?",
-        },
-      ],
-      meters: [{ goodWhen: "low", id: "risk", label: "Risk", start: 50 }],
-      mission: "Decide whether to ship.",
-      outcomes: [
-        { id: "shipped", text: "It went out and worked." },
-        { id: "stopped", text: "It never went out." },
-      ],
-      panels: [],
-      setting: "Day 1 at a shop",
-      skills: [{ id: "judge", name: "Judgment", practice: "Name one risk before you decide." }],
-      team: [
-        { ai: false, expertise: "Wants to ship", id: "boss", role: "Manager" },
-        { ai: true, expertise: "Runs checks", id: "ai", role: "AI assistant" },
-      ],
-      title: "Should we ship?",
-      variant: "work",
-    },
-    screen: { kind: "case" },
+          },
+          {
+            id: "rush",
+            next: "ship-it",
+            note: { text: "You rushed." },
+            quality: "weak",
+            replies: [],
+            text: "Decide now",
+          },
+        ],
+        id: "start",
+        messages: [{ from: "boss", text: "Can we ship?" }],
+        prompt: "What do you do?",
+      },
+      {
+        choices: [
+          {
+            id: "ship",
+            next: "shipped",
+            note: { text: "You shipped with evidence." },
+            quality: "strong",
+            replies: [],
+            text: "Ship it",
+          },
+          {
+            id: "stop",
+            next: "stopped",
+            note: { text: "You stopped a safe change." },
+            quality: "weak",
+            replies: [],
+            text: "Stop it",
+          },
+        ],
+        id: "ship-it",
+        messages: [],
+        prompt: "Now what?",
+      },
+    ],
+    panels: [],
+    setting: "Day 1 at a shop",
+    startNodeId: "start",
+    team: [{ ai: false, expertise: "Wants to ship", id: "boss", role: "Manager" }],
+    title: "Should we ship?",
   });
 }

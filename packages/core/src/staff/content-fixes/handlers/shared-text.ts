@@ -1,8 +1,3 @@
-import {
-  WARM_UP_DECK_SIZE,
-  isPlayableWarmUpCard,
-  warmUpCardSchema,
-} from "@zoonk/ai/tasks/warm-up/warm-up-cards";
 import { CourseLevel, sql } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
@@ -52,44 +47,6 @@ export const skillSet = sharedRowHandler({
       where: { id },
     });
   },
-});
-
-export const warmUpSet = sharedRowHandler({
-  fields: { cards: z.array(warmUpCardSchema).min(2).max(WARM_UP_DECK_SIZE.max) },
-  load: async (db, id) => {
-    const row = await db.warmUp.findUnique({ where: { id, privateGoalId: null } });
-
-    return (
-      row && {
-        problem: row.status === "ready" ? undefined : "Only ready decks can be fixed.",
-        row: { cards: toJson(row.cards) },
-        unit: { id, kind: "warmUp" },
-      }
-    );
-  },
-  model: "WarmUp",
-  rules: "Ready shared decks only. Card and option ids, order stay; loaded decks keep their copy.",
-  table: sql`warm_ups`,
-  validate: (row, next) => {
-    const before = z.array(warmUpCardSchema).safeParse(row.cards);
-    const after = z.array(warmUpCardSchema).parse(next.cards);
-
-    if (!after.every((card) => isPlayableWarmUpCard(card))) {
-      return "Every card must be playable with one correct option.";
-    }
-
-    return before.success &&
-      JSON.stringify(
-        before.data.map((card) => [card.id, card.options.map((option) => option.id)]),
-      ) === JSON.stringify(after.map((card) => [card.id, card.options.map((option) => option.id)]))
-      ? null
-      : "Keep card and option ids and order.";
-  },
-  write: (tx, id, values) =>
-    tx.warmUp.update({
-      data: { cards: z.array(warmUpCardSchema).parse(values.cards) },
-      where: { id },
-    }),
 });
 
 export const scenarioSet = sharedRowHandler({

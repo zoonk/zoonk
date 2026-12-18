@@ -2,6 +2,7 @@
 
 import { type MockQuestion } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { Button } from "@zoonk/ui/components/button";
+import { ShortcutKbd } from "@zoonk/ui/components/kbd";
 import {
   Popover,
   PopoverArrow,
@@ -19,6 +20,7 @@ import { TaskHeaderProgress } from "../_components/task-header";
 import { TASK_COLUMN_CLASS } from "../_components/task-layout";
 import { deviceStorage } from "../_utils/device-storage";
 import { useScreenAtTop } from "../_utils/use-screen-at-top";
+import { WritingFeedbackMenu } from "../writing/writing-feedback-menu";
 import { MockAnswerSheet, MockQuestionMap, useMockSheetAside } from "./mock-answer-sheet";
 import { ClockTitle } from "./mock-clock";
 import { useMockScreen } from "./mock-context";
@@ -144,13 +146,14 @@ function UnsureButton() {
   const tip = useUnsureTip(question?.itemId);
   const tipId = useId();
   const tipText = useUnsureTipText();
+  const locked = runner.pending || runner.timeUp;
 
   function toggle() {
     tip.toggled(!unsure);
     runner.toggleUnsure();
   }
 
-  useShortcut("unsure", toggle);
+  useShortcut("unsure", toggle, { enabled: !locked });
 
   return (
     <>
@@ -158,6 +161,7 @@ function UnsureButton() {
         aria-describedby={tip.open ? tipId : undefined}
         aria-keyshortcuts={shortcutKeys("unsure")}
         aria-pressed={unsure}
+        disabled={locked}
         className={cn(
           "shrink-0",
           unsure && "border-warning text-warning-text hover:text-warning-text",
@@ -169,6 +173,7 @@ function UnsureButton() {
       >
         <BookmarkIcon aria-hidden="true" className={cn(unsure && "fill-current")} />
         {label}
+        <ShortcutKbd shortcut="unsure" />
       </Button>
 
       <Popover onOpenChange={(open) => !open && tip.close()} open={tip.open}>
@@ -198,6 +203,8 @@ function RunnerFooter({ onHandIn }: { onHandIn: () => void }) {
   const isLastQuestion = runner.lastQuestion;
   const isLastSection = runner.view.sections.at(-1)?.status === "current";
   const waiting = !runner.moves.canAdvance;
+  // In a written answer's field Enter is a new line, so it never moves on from one.
+  const written = runner.view.current?.questions[runner.position]?.format === "essay";
 
   function next() {
     if (waiting) {
@@ -238,8 +245,11 @@ function RunnerFooter({ onHandIn }: { onHandIn: () => void }) {
         ) : (
           <QuestionMainAction
             action="next"
-            aria-keyshortcuts={`${shortcutKeys("main")} ${shortcutKeys("next")}`}
+            aria-keyshortcuts={
+              written ? shortcutKeys("next") : `${shortcutKeys("main")} ${shortcutKeys("next")}`
+            }
             disabled={runner.pending || waiting}
+            enter={written ? "off" : "bound"}
             onPress={next}
           />
         )}
@@ -261,7 +271,7 @@ function RunnerScreen({
   const [confirming, setConfirming] = useState(false);
   const handIn = () => setConfirming(true);
   useScreenAtTop(question.itemId);
-  const sheet = useMockSheetAside({ deadline, onHandIn: handIn });
+  const sheet = useMockSheetAside({ onHandIn: handIn });
 
   return (
     <MockPaceProvider>
@@ -274,8 +284,15 @@ function RunnerScreen({
           title: t("Leave the mock exam?"),
         }}
         footer={<RunnerFooter onHandIn={handIn} />}
-        headerEnd={<MockAnswerSheet onHandIn={handIn} />}
-        headerTitle={<ClockTitle clockBeside deadline={deadline} />}
+        headerEnd={
+          <>
+            <MockAnswerSheet onHandIn={handIn} />
+            {question.format === "essay" && (
+              <WritingFeedbackMenu itemId={question.itemId} screen="mock-question" />
+            )}
+          </>
+        }
+        headerTitle={<ClockTitle deadline={deadline} />}
         progress={{ bar: <RunnerProgress question={question} total={total} /> }}
       >
         <MockRecording key={question.set?.id ?? "none"} question={question} />

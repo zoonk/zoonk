@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { lessonStepAnswerSchema } from "../lesson-player/contract";
 import { planChangeSchema } from "../plans/plan-change-contract";
-import { missionMomentSchema } from "../sessions/completion-contract";
+import { activityMissionsShape } from "../sessions/completion-contract";
 import { MAX_LESSON_QUESTION_LENGTH } from "./question-length";
 import { teachingChangeSchema, tutorFigureSchema } from "./teaching-change-contract";
 import { tutorToolOfferSchema } from "./tutor-tool-offer-contract";
@@ -239,7 +239,7 @@ export const buddyConversationsSchema = z.object({
 export type BuddyConversations = z.infer<typeof buddyConversationsSchema>;
 
 export const createdLessonQuestionSchema = lessonQuestionResourceSchema.extend({
-  missionMoment: missionMomentSchema.nullable(),
+  ...activityMissionsShape,
 });
 
 export type LessonQuestionResource = z.infer<typeof lessonQuestionResourceSchema>;

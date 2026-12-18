@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { awardCourseCertificates } from "../../certificates/_utils/award-course-certificate";
 import { awardLanguageLevelCertificates } from "../../certificates/_utils/award-language-certificates";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { oweOpeningLessons } from "../../follow-ups/owe-goal-lessons";
 import { trackLessonCanDos } from "../../language/units/can-do-events";
 
 type SettledItem = Pick<PlanItem, "id" | "kind" | "planId">;
@@ -115,6 +116,11 @@ export async function completeLessonPlanItems(
   });
 
   const certificateCodes = await awardPlanCertificates(tx, checked);
+
+  await oweOpeningLessons(tx, {
+    lessonId,
+    planIds: [...new Set(checked.map((item) => item.planId))],
+  });
 
   const languageGoals = await tx.goal.findMany({
     select: { id: true },

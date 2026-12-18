@@ -9,6 +9,7 @@ import {
   engineModeFixtures,
   programInputFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
+import { challengeChartCaseFixture } from "@zoonk/testing/fixtures/challenge-chart-case";
 import {
   playableStepContent,
   typedNumberAnswerContent,
@@ -22,8 +23,6 @@ import { mapEntries } from "./preview-maps";
 import {
   type ActivityContent,
   activityStep,
-  caseStep,
-  chartCaseStep,
   contentStep,
   diagramPicture,
   explanationStep,
@@ -188,13 +187,13 @@ const screenEntries: PreviewEntry[] = [
     group: "Lesson screens",
     id: "challenge",
     label: "Challenge",
-    screen: (id) => caseStep({ id }),
+    screen: (id) => teachingStep("challenge", { id }),
   }),
   entry({
     group: "Lesson screens",
     id: "challenge-chart",
     label: "Challenge with a chart",
-    screen: (id) => chartCaseStep({ id }),
+    screen: (id) => contentStep("challenge", { content: challengeChartCaseFixture(), id }),
   }),
 ];
 

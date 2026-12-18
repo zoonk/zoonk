@@ -130,7 +130,7 @@ const RAW_WRITE = new RegExp(
 
 const LOADER_FILES = [
   "plans/_utils/exam-option-skills.ts",
-  "plans/_utils/plan-tools.ts",
+  "plans/_utils/goal-uses-tools.ts",
   "plans/_utils/planner-exam-facts.ts",
   "plans/_utils/planner-inputs.ts",
   "plans/_utils/planner-lessons.ts",
@@ -548,14 +548,6 @@ const REGISTRY: Record<string, Registration[]> = {
       verdict: "excluded",
       why: "only the hash identifying the same notice changes, including a set-aside reading",
       writes: ["raw:exam_blueprints"],
-    },
-  ],
-  "library/tools/find-or-create-setup-lesson.ts": [
-    {
-      fields: ["canDo"],
-      verdict: "excluded",
-      why: "the lesson's can-do line",
-      writes: ["lesson.updateMany"],
     },
   ],
   "seed/create-seeded-unwritten-lesson.ts": [

@@ -4,6 +4,7 @@ import { trackPlanEdited } from "../../analytics/track-plan-edited";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { keepTestFocus } from "../../learner/placement/_utils/focus-test-record";
+import { withOnboardingMissions } from "../../onboarding-missions/with-onboarding-missions";
 import { FOCUS_TEST_SOURCE } from "../../plans/plan-change-sources";
 import { proposesNoticeGraph } from "../_utils/notice-graph-proposal";
 import { findOwnedPlan } from "../_utils/owned-plan";
@@ -189,7 +190,15 @@ async function answerPathChange({
   return count === 0 ? { status: "gone" as const } : null;
 }
 
-export async function decidePathChange({
+export function decidePathChange(input: Input) {
+  return withOnboardingMissions({
+    done: ["updated"],
+    goalId: input.goalId,
+    write: () => decideOwnedChange(input),
+  });
+}
+
+async function decideOwnedChange({
   changeId,
   decision,
   goalId,

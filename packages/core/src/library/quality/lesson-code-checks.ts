@@ -165,6 +165,7 @@ function getTextProblems({
   return [...textProblems, ...findAnswerFlaws({ language, screen })];
 }
 
+/** @internal Its tests check one screen's text. */
 export function checkScreenText(input: { language: string; screen: WrittenScreen }): string[] {
   return getTextProblems(input).flatMap((problem) => (problem ? [problem.problem] : []));
 }

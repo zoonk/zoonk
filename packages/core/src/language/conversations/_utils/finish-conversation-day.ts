@@ -98,6 +98,7 @@ export async function finishConversationDay({
         conversation,
         finishedBlock: null,
         missionMoment: null,
+        onboardingMissions: null,
         reached: NOTHING_REACHED,
         stageWon: null,
         status: "completed" as const,

@@ -1,5 +1,8 @@
 import Foundation
 
+/// A run's steps as they're reported, with the run that reported them.
+typealias RunProgress = @MainActor @Sendable (_ run: String, _ event: GenerationEvent) -> Void
+
 /// Every write here starts only from a tap.
 protocol StudyAPIClient: Sendable {
   func getToday(token: String, timeZone: String) async throws -> TodayContent
@@ -11,15 +14,16 @@ protocol StudyAPIClient: Sendable {
   /// Only on the learner's tap, since it outlines the goal's next lessons with AI.
   func prepareNext(token: String, goalID: String) async throws -> GoalNext
   /// Ends once the run writing a stop's questions or prompt has, whether or not it wrote them all.
-  func followStopRun(token: String, run: String) async throws
+  func followStopRun(token: String, run: String, progress: @escaping RunProgress) async throws
   func getBlockStory(token: String, block: StudyBlockPlace) async throws -> CompletionStory?
   func lessonReadiness(token: String, lessonID: String) async throws
     -> Components.Schemas.LessonReadiness
   /// Only on the learner's tap: opening a written question admits its grading, or writes it.
   func startWriting(token: String, blockID: String) async throws -> WritingStart
   /// How the lesson stands once no run writes it; `run` is the one the learner's tap started.
-  func followWriting(token: String, lessonID: String, run: String?) async throws
-    -> Components.Schemas.LessonReadiness
+  func followWriting(
+    token: String, lessonID: String, run: String?, progress: @escaping RunProgress
+  ) async throws -> Components.Schemas.LessonReadiness
   /// Only on the learner's tap: research reads their uploads instead of searching again.
   func answerUploadRequest(token: String, goalID: String, sourceIDs: [String]) async throws
     -> UploadAnswer
@@ -31,6 +35,8 @@ protocol StudyAPIClient: Sendable {
 
 struct StudyAPI: StudyAPIClient {
   let clients: APIClientFactory
+  /// Material that answers a goal's ask is a Study tools step, which can finish the mission.
+  var moments: MissionMomentInbox?
 
   func getToday(token: String, timeZone: String) async throws -> TodayContent {
     try await clients.perform(token: token) { client in
@@ -186,8 +192,10 @@ struct StudyAPI: StudyAPIClient {
     }
   }
 
-  func followStopRun(token: String, run: String) async throws {
-    for try await _ in clients.generationEvents(id: run, token: token) {}
+  func followStopRun(token: String, run: String, progress: @escaping RunProgress) async throws {
+    for try await event in clients.generationEvents(id: run, token: token) {
+      await progress(run, event)
+    }
   }
 
   func getBlockStory(token: String, block: StudyBlockPlace) async throws -> CompletionStory? {
@@ -218,10 +226,11 @@ struct StudyAPI: StudyAPIClient {
     try await ExamAPI(clients: clients).startWriting(token: token, blockId: blockID)
   }
 
-  func followWriting(token: String, lessonID: String, run: String?) async throws
-    -> Components.Schemas.LessonReadiness
-  {
-    try await LessonPlayerAPI(clients: clients).followWriting(id: lessonID, run: run, token: token)
+  func followWriting(
+    token: String, lessonID: String, run: String?, progress: @escaping RunProgress
+  ) async throws -> Components.Schemas.LessonReadiness {
+    try await LessonPlayerAPI(clients: clients).followWriting(
+      id: lessonID, run: run, token: token, progress: progress)
   }
 
   func getLanguageToday(token: String, goalID: String) async throws -> LanguageTodayView {
@@ -246,7 +255,9 @@ struct StudyAPI: StudyAPIClient {
       switch try await client.createResearch(
         body: .json(.init(goalId: goalID, sourceIds: sourceIDs)))
       {
-      case .accepted:
+      case .accepted(let response):
+        let missions = try response.body.json.onboardingMissions
+        await moments?.hear(missions.flatMap { OnboardingMissions($0.value1) })
         return .answered
       case .conflict(let response):
         let problem: APIProblem = try StudyJSON.recode(try response.body.json)

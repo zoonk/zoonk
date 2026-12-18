@@ -251,16 +251,26 @@ private struct AnswerOptionLayout: Layout {
   }
 }
 
-/// Main's `Kbd`: the key that picks an option, or the marker of an answer shown after the fact, in
-/// ink once picked.
+/// Main's `Kbd`: the key that picks an option or presses a button, or the marker of an answer
+/// shown after the fact, in ink once picked.
 struct KeyMarker: View {
-  let number: Int
-  var isPicked = false
+  private let cap: Text
+  private let isPicked: Bool
+
+  init(number: Int, isPicked: Bool = false) {
+    cap = Text(number, format: .number)
+    self.isPicked = isPicked
+  }
+
+  init(key: String) {
+    cap = Text(verbatim: key)
+    isPicked = false
+  }
 
   var body: some View {
     let shape = RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
 
-    Text(number, format: .number)
+    cap
       .typeStyle(.small.monospaced().weight(.medium))
       .foregroundStyle(isPicked ? Color(.background) : .mutedForeground)
       .padding(.horizontal, 4)

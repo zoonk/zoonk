@@ -29,7 +29,6 @@ export type LessonWritingContext = Pick<
   | "level"
   | "material"
   | "practitioner"
-  | "setup"
   | "sources"
   | "spec"
   | "shortAnswers"

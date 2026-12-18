@@ -511,7 +511,7 @@ class OnboardingScreenshots {
                 status = 422,
                 details = buildJsonObject { putJsonArray("sourceIds") { sources.take(unreadable).forEach { add(it.id.toString()) } } },
             )
-        // Sent from the keyboard and the box left, as a tap on Build my plan leaves its press ripple drawn in the picture.
+        // Sent from the keyboard and the box left, as a tap on Continue leaves its press ripple drawn in the picture.
         compose.onNode(hasSetTextAction()).performImeAction()
         compose.runOnUiThread { focus.clearFocus() }
         compose.waitForIdle()
@@ -733,7 +733,7 @@ class OnboardingScreenshots {
         write("start-material-chips-$name", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
-    /** Sent while material is still being added: Build my plan waits, busy, and the goal goes with the material. */
+    /** Sent while material is still being added: Continue waits, busy, and the goal goes with the material. */
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun materialSentWhileAdding() {
@@ -1128,8 +1128,7 @@ class OnboardingScreenshots {
                                             title = "Pass the G1 knowledge test",
                                             details = """{"examDay":"booked","onboardingId":"$DRAFT_ID"}""",
                                             contentCountry =
-                                                """{"code":"CA","name":"Canada","editable":false,"kind":"exam",""" +
-                                                    """"rebuild":"none","source":"said"}""",
+                                                """{"code":"CA","name":"Canada","editable":false,"kind":"exam","source":"said"}""",
                                         ),
                                 )
                         },
@@ -1197,7 +1196,6 @@ class OnboardingScreenshots {
                                     stages = listOf(stageOf(1, "current", chapters)),
                                 )
                         },
-                        isGuest = true,
                     )
                 },
                 "reveal-building" to {
@@ -1244,7 +1242,6 @@ class OnboardingScreenshots {
                                     setupView(
                                         listOf("plan"),
                                         planReady = false,
-                                        warmUp = """{"id":"019a482c-6a00-7000-8000-000000000001","status":"writing"}""",
                                     )
                                 }
                             generationId = { "claimed-run" }
@@ -1463,7 +1460,6 @@ class OnboardingScreenshots {
                 AppRoute.GoalSetup(GOAL_ID),
                 store,
                 rememberPlans(plans),
-                isGuest = false,
                 rememberAppNavigator(),
             )
         }
@@ -1521,7 +1517,6 @@ class OnboardingScreenshots {
         @Composable
         private fun Reveal(
             api: FakePlanApi,
-            isGuest: Boolean = false,
             run: GenerationRun = GenerationRun(status = GenerationRun.Status.Following),
             goal: com.zoonk.api.models.PathGoal = examGoal(),
             buddy: BuddyLook? = BuddyLook(),
@@ -1533,7 +1528,6 @@ class OnboardingScreenshots {
                 SetupColumn {
                     PlanRevealStep(
                         goal,
-                        isGuest,
                         run,
                         onRetryRun = {},
                         rememberPlans(api),

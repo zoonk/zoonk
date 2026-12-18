@@ -6,9 +6,19 @@ struct ShownVerdict: Equatable {
   let result: LessonStepResult?
   let fixing: Bool
 
-  /// A challenge ends on its own debrief, so it has no verdict in the bar.
-  init?(_ state: LessonPlayerState) {
-    guard let step = state.currentStep, !step.showsOwnResult else { return nil }
+  init?(_ state: LessonPlayerState, team: [String] = []) {
+    guard let step = state.currentStep else { return nil }
+
+    if case .challenge(let content) = step.content {
+      guard case .result(let choice, _) = state.challengeProgress else { return nil }
+      var result = LessonStepResult(
+        isCorrect: choice.verdict == .right, answerText: content.named(choice.text, names: team),
+        correctAnswer: choice.note.example.map { content.named($0, names: team) },
+        feedback: content.named(choice.note.text, names: team))
+      if choice.verdict == .almost { result.score = 0.5 }
+      self.init(step: step, answer: state.currentAnswer, result: result)
+      return
+    }
 
     if state.phase == .playing, state.isSelfCorrecting {
       self.init(step: step, answer: state.currentAnswer, result: nil, fixing: true)
@@ -25,6 +35,13 @@ struct ShownVerdict: Equatable {
     self.result = result
     self.fixing = fixing
   }
+
+  var isSolution: Bool {
+    if case .activity(let answer) = answer { return answer.kind == "revealed" }
+    return false
+  }
+
+  var tone: VerdictTone { isSolution ? .neutral : verdict.tone }
 
   var verdict: LessonVerdict {
     result.map { .of($0, step: step) } ?? .notQuite
@@ -80,9 +97,26 @@ extension ShownVerdict {
     return result?.answerText
   }
 
+  private var placedCorrections: [AnswerDiff.Part]? {
+    guard let result, let written, !result.corrections.isEmpty else { return nil }
+    return AnswerDiff.place(corrections: result.corrections, in: written)
+  }
+
+  /// The corrections the answer doesn't already show in the learner's own sentence.
+  @MainActor
+  func unplacedCorrections(answersOnCanvas: Bool) -> [LessonStepResult.Correction] {
+    guard let result else { return [] }
+    if case .diff = barAnswer(answersOnCanvas: answersOnCanvas), placedCorrections != nil {
+      return []
+    }
+    return result.corrections
+  }
+
   @MainActor
   func barAnswer(answersOnCanvas: Bool) -> BarAnswer? {
-    guard let result, !fixing, !step.checksEachPair, !answersOnCanvas else { return nil }
+    guard let result, !fixing, !isSolution, !step.checksEachPair, !answersOnCanvas else {
+      return nil
+    }
 
     if result.isSampleAnswer || !result.checked {
       return correctAnswer.flatMap { $0.count <= Self.answerLength ? .text($0) : nil }
@@ -92,13 +126,11 @@ extension ShownVerdict {
       return result.spelling.map { .text($0) }
     }
 
-    if let written, !result.corrections.isEmpty,
-      let placed = AnswerDiff.place(corrections: result.corrections, in: written)
-    {
+    if let placed = placedCorrections {
       return .diff(placed)
     }
 
-    if let correct = correctAnswer, correct.count <= Self.answerLength {
+    if let correct = correctAnswer, step.kind == .challenge || correct.count <= Self.answerLength {
       if let written, let parts = AnswerDiff.diff(answer: written, correct: correct) {
         return .diff(parts)
       }
@@ -213,7 +245,9 @@ extension ShownVerdict {
   }
 
   func reason(language: String?) -> (reason: String?, more: Bool) {
+    if isSolution { return (result?.feedback, false) }
     guard let result, !fixing, result.checked || result.isSampleAnswer else { return (nil, false) }
+    if step.kind == .challenge { return (result.feedback, false) }
     if result.checked, !result.isCorrect, case .activity(let content) = step.content,
       content.template == ActivityRenderer.categorize.template,
       let fields = try? content.fields(as: CategorizeFields.self),
@@ -261,26 +295,28 @@ struct LessonBarVerdict: View {
   }
 
   private var verdictBar: some View {
-    let verdict = shown.verdict
     let count = shown.count
     let answer = shown.barAnswer(answersOnCanvas: answersOnCanvas)
     let revealed = answer.map { shown.reveals($0, language: language) } ?? false
 
-    return VerdictBar(tone: verdict.tone) {
-      VerdictBarHeader(Text(verdict.title)) {
-        if let count {
-          VerdictBarCount(right: count.right, total: count.total, spokenPrefix: shown.firstTry)
+    return VerdictBar(tone: shown.tone) {
+      if !shown.isSolution {
+        VerdictBarHeader(Text(shown.verdict.title)) {
+          if let count {
+            VerdictBarCount(right: count.right, total: count.total, spokenPrefix: shown.firstTry)
+          }
+
+          if let save {
+            VerdictBarSave(save: save)
+          } else if count == nil, let streak {
+            VerdictBarStreak(count: streak)
+          }
+        } action: {
+          if let dispute, shown.result?.isCorrect == false {
+            SpokenDisputeAction(dispute: dispute)
+          }
         }
 
-        if let save {
-          VerdictBarSave(save: save)
-        } else if count == nil, let streak {
-          VerdictBarStreak(count: streak)
-        }
-      } action: {
-        if let dispute, shown.result?.isCorrect == false {
-          SpokenDisputeAction(dispute: dispute)
-        }
       }
 
       if let answer, !revealed,
@@ -295,7 +331,7 @@ struct LessonBarVerdict: View {
       } else if let unchecked = shown.uncheckedReason {
         VerdictBarReason { Text(unchecked) }
       } else if let reason = shown.reason(language: language).reason {
-        VerdictBarReason(keepsAnswer: revealed) { LessonRichText(reason) }
+        VerdictBarReason(keepsAnswer: shown.isSolution || revealed) { LessonRichText(reason) }
       }
 
       if let explain {
@@ -339,7 +375,10 @@ struct LessonBarVerdict: View {
         .joined(separator: " ")
     }
     let hint = listenAgain ? String(localized: listenAgainTitle) : nil
-    return [String(localized: shown.verdict.title), count, hint, answer, reason, back].compactMap {
+    return [
+      shown.isSolution ? nil : String(localized: shown.verdict.title), count, hint, answer, reason,
+      back,
+    ].compactMap {
       $0
     }
     .joinedSentences()
@@ -377,7 +416,7 @@ extension ShownVerdict {
       reason(language: language).more,
       isLong,
       alsoCorrect != nil,
-      !result.corrections.isEmpty,
+      !unplacedCorrections(answersOnCanvas: answersOnCanvas).isEmpty,
       keyPoints != nil,
       rightReason != nil,
       wordHints != nil,
@@ -402,7 +441,6 @@ extension LessonPlayerStore {
 
 struct LessonExplainView: View {
   @Environment(\.activityRenderers) private var activityRenderers
-  @Environment(\.legibilityWeight) private var legibility
   @Environment(ActivityWork.self) private var work: ActivityWork?
 
   let shown: ShownVerdict
@@ -417,7 +455,7 @@ struct LessonExplainView: View {
       return .pageTitle
     }
 
-    return length <= ShownVerdict.answerLength ? .verdictAnswer : .reading
+    return length <= ShownVerdict.answerLength ? .verdictAnswer : .passage
   }
 
   var body: some View {
@@ -429,18 +467,17 @@ struct LessonExplainView: View {
           message: LocalizedStringResource("Spelled: \(placeholder: .object)", table: "Player"),
           value: LessonRichText.typeset(spelling)
         )
-        .typeStyle(.reading)
+        .typeStyle(.passage)
       }
 
-      if let corrections = shown.result?.corrections, !corrections.isEmpty {
-        VStack(alignment: .leading, spacing: 6) {
-          ForEach(corrections, id: \.self) { correction in
-            Text(
-              "\(Text(correction.wrong).strikethrough().foregroundStyle(Color.destructiveText)) → \(Text(correction.right).typeWeight(.semibold, legibility: legibility).foregroundStyle(Color.successText))"
-            )
-          }
-        }
-        .typeStyle(.reading)
+      let corrections = shown.unplacedCorrections(answersOnCanvas: answersOnCanvas)
+      if !corrections.isEmpty {
+        DiffLines(
+          lines: corrections.flatMap {
+            [DiffLines.Line(.removed, $0.wrong), DiffLines.Line(.added, $0.right)]
+          },
+          added: Text("Correct answer", tableName: "Player"),
+          removed: Text("Your answer", tableName: "Player"))
       }
 
       if let keyPoints = shown.keyPoints {
@@ -449,7 +486,7 @@ struct LessonExplainView: View {
 
       if let rightReason = shown.rightReason {
         LessonTextBlocks(rightReason)
-          .typeStyle(.reading)
+          .typeStyle(.passage)
         if let picked = shown.pickedText {
           LabeledText(label: Text("Your answer", tableName: "Player"), text: picked)
         }
@@ -460,7 +497,7 @@ struct LessonExplainView: View {
         !feedback.isEmpty
       {
         LessonTextBlocks(feedback)
-          .typeStyle(.reading)
+          .typeStyle(.passage)
       }
 
       boardMisses
@@ -471,7 +508,6 @@ struct LessonExplainView: View {
 
       if let hints = shown.wordHints {
         LessonWordHints(hints: hints)
-          .typeStyle(.reading)
       }
 
       if shown.canAskWhy, let store {
@@ -501,10 +537,17 @@ struct LessonExplainView: View {
 
     let answer = shown.barAnswer(answersOnCanvas: answersOnCanvas)
 
-    if case .diff = answer, let line = answer?.line {
-      Text(line.text)
-        .typeStyle(Self.answerStyle(length: line.spoken.count, titled: false))
-        .accessibilityLabel(Text(verbatim: VerdictBarAnswer.spoken(line.spoken)))
+    if case .diff(let parts) = answer, let line = answer?.line {
+      let style = Self.answerStyle(
+        length: parts.reduce(0) { $0 + $1.text.utf16.count }, titled: false)
+      AnswerDiffText(text: line.text)
+        .typeStyle(style)
+        .wholeWords(of: line.text, in: style)
+        .accessibilityLabel(
+          Text(
+            verbatim: ([VerdictBarAnswer.spoken(line.spoken)]
+              + VerdictBarAnswer.spokenChanges(line.text))
+              .joined(separator: ". ")))
     } else if let result = shown.result, result.checked, !result.isCorrect,
       !result.isSampleAnswer, let right = shown.correctAnswer
     {
@@ -520,12 +563,12 @@ struct LessonExplainView: View {
           comment: "The lesson's version of a sentence the learner got right in another order."),
         value: LessonRichText.typeset(alsoCorrect)
       )
-      .typeStyle(.reading)
+      .typeStyle(.passage)
     }
 
     if let correct = shown.explainSampleAnswer {
       LessonTextBlocks(correct)
-        .typeStyle(.reading)
+        .typeStyle(.passage)
     }
   }
 
@@ -596,7 +639,7 @@ private struct LabeledText: View {
         .typeStyle(.body.weight(.medium))
         .foregroundStyle(.mutedForeground)
       LessonRichText(text)
-        .typeStyle(.reading)
+        .typeStyle(.passage)
     }
   }
 }
@@ -621,7 +664,7 @@ private struct LessonKeyPointsView: View {
           Image(systemName: point.met ? "checkmark" : "minus")
             .foregroundStyle(point.met ? .success : .mutedForeground)
         }
-        .typeStyle(.reading)
+        .typeStyle(.body)
         .accessibilityLabel(Text(verbatim: Self.spoken(point)))
       }
     }
@@ -652,7 +695,7 @@ private struct LessonExplainAnswerView: View {
         .typeStyle(.body.weight(.medium))
         .foregroundStyle(.mutedForeground)
         LessonTextBlocks(explanation)
-          .typeStyle(.reading)
+          .typeStyle(.lessonContext)
       }
     } else {
       VStack(alignment: .leading, spacing: 8) {

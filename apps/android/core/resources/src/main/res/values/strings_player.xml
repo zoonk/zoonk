@@ -26,7 +26,6 @@
     <string name="player_action_continue">Continue</string>
     <string name="player_action_next_step">Next step</string>
     <string name="player_action_see_answer">See answer</string>
-    <string name="player_action_see_how_it_went">See result</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_action_start">Start</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
@@ -161,34 +160,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_sounds_like">sounds like %1$s</string>
     <string name="player_listen">Listen</string>
     <string name="player_slowly">Slowly</string>
-    <!-- A work challenge's label: %1$s is where it happens, such as "Customer support". -->
-    <string name="player_challenge_case">Challenge · %1$s</string>
-    <string name="player_challenge_what_if">What if · %1$s</string>
-    <string name="player_challenge_mission">Your mission</string>
-    <!-- Opens the figures shown at the start of a challenge. -->
-    <string name="player_challenge_starting_figures">Starting figures</string>
-    <string name="player_challenge_team">Your team</string>
-    <string name="player_challenge_higher_is_better">higher is better</string>
-    <string name="player_challenge_lower_is_better">lower is better</string>
-    <string name="player_challenge_meters">How the case is going</string>
-    <string name="player_challenge_no_change">no change</string>
-    <string name="player_challenge_much_higher">much higher</string>
-    <string name="player_challenge_bit_higher">a bit higher</string>
-    <string name="player_challenge_much_lower">much lower</string>
-    <string name="player_challenge_bit_lower">a bit lower</string>
-    <!-- Read by screen readers before the learner's own reply in a challenge's conversation. -->
-    <string name="player_challenge_you">You: %1$s</string>
-    <!-- A message read out by screen readers as it arrives in a challenge's conversation: who says it, then what they say, like "Bia: The customer is upset." -->
-    <string name="player_challenge_said">%1$s: %2$s</string>
-    <!-- [challenge-heading] Heading above the account of how the challenge path ended. -->
-    <string name="player_challenge_what_happened">What happened</string>
-    <string name="player_challenge_your_options">Your options</string>
     <string name="player_challenge_complete">Challenge complete</string>
-    <string name="player_challenge_scenario_complete">Scenario complete</string>
-    <string name="player_challenge_good">Nicely done</string>
-    <string name="player_challenge_improve">To improve</string>
-    <string name="player_challenge_skills">What you practiced</string>
-    <string name="player_challenge_practice">Next time, try…</string>
     <!-- [button] Closes the player or its result once the learner has finished. -->
     <string name="player_done">Done</string>
     <!-- [completion-status] Indicates that a generation run has finished. -->
@@ -228,6 +200,8 @@ Marks the learner's answer as wrong. -->
     </plurals>
     <string name="player_build_my_plan">Build my plan</string>
     <string name="player_create_account_to_save">Create a free account</string>
+    <!-- At the end of a lesson tried without a goal: opens the goal box to name something else to learn. -->
+    <string name="player_learn_something_else">Learn something else</string>
     <string name="player_nothing_left_title">Nothing left to answer</string>
     <string name="player_nothing_left_description">Finish to see how it went.</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->

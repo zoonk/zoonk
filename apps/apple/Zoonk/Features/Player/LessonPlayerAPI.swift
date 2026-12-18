@@ -56,6 +56,7 @@ enum LessonLoad: Hashable, Sendable {
 
 enum LessonStartOutcome: Sendable {
   case success(LessonRunStart)
+  case setupRequired
   case failure(LessonRunRefusal)
 }
 
@@ -189,12 +190,14 @@ struct LessonPlayerAPI: Sendable {
   }
 
   /// Resumes the open run (within half an hour) with its answers.
+  /// `goalID`: the goal whose wait the lesson was tried from, so it counts for that goal.
   func startLesson(
-    id: String, studySessionId: String?, runId: String? = nil,
+    id: String, studySessionId: String?, runId: String? = nil, goalID: String? = nil,
     token: String
   ) async throws -> LessonStartOutcome {
     let body = Components.Schemas.LibraryLessonStartInput(
-      runId: runId, studySessionId: studySessionId, timeZone: TimeZone.current.identifier)
+      goalId: goalID, runId: runId, studySessionId: studySessionId,
+      timeZone: TimeZone.current.identifier)
 
     let output = try await clients.perform(token: token) {
       try await $0.createLibraryLessonStart(path: .init(lessonId: id), body: .json(body))
@@ -224,6 +227,11 @@ struct LessonPlayerAPI: Sendable {
       return .failure(Self.refusal(try? response.body.json, status: 403))
     case .tooManyRequests(let response):
       return .failure(Self.refusal(try? response.body.json, status: 429))
+    case .conflict(let response):
+      guard (try? response.body.json.error.code) == "SETUP_REQUIRED" else {
+        return .failure(.failed)
+      }
+      return .setupRequired
     case .badRequest, .internalServerError, .undocumented:
       return .failure(.failed)
     }
@@ -323,6 +331,11 @@ struct LessonPlayerAPI: Sendable {
         try? StudyJSON.recode($0, as: BlockMoment.self)
       }
 
+      var day = block?.day ?? DayResult(completion)
+      day?.onboardingMissions = completion.onboardingMissions.flatMap {
+        OnboardingMissions($0.value1)
+      }
+
       return .completed(
         LessonCompletionSummary(
           brainPower: block?.brainPower ?? completion.brainPower,
@@ -330,10 +343,12 @@ struct LessonPlayerAPI: Sendable {
           correctCount: completion.correctCount, incorrectCount: completion.incorrectCount,
           energyDelta: completion.energyDelta,
           isFirstCompletion: completion.isFirstCompletion,
-          day: block?.day ?? DayResult(completion), block: block,
+          day: day, block: block,
           finishedChapter: completion.finishedChapter?.value1,
           planReveal: completion.planReveal.map {
-            PlanRevealLead(goalID: $0.goalId, goalTitle: $0.goalTitle, planReady: $0.planReady)
+            PlanRevealLead(
+              goalID: $0.goalId, goalTitle: $0.goalTitle, questionsLater: $0.questionsLater,
+              planQuestions: $0.planQuestions, testMinutes: $0.testMinutes)
           },
           placementOffer: completion.placementOffer.flatMap {
             switch $0 {
@@ -478,6 +493,30 @@ struct LessonPlayerAPI: Sendable {
     }
   }
 
+  func hint(stepId: String, request: CodeHintRequest, token: String) async throws -> CodeHintOutcome
+  {
+    let output = try await clients.perform(token: token) {
+      try await $0.createStepHint(path: .init(stepId: stepId), body: .json(request.body))
+    }
+    switch output {
+    case .ok(let response):
+      return (try? response.body.json).map(CodeHintOutcome.hinted) ?? .failed
+    case .code402(let response):
+      return .refused(Self.refusal(try? response.body.json, status: 402))
+    case .forbidden(let response):
+      return .refused(Self.refusal(try? response.body.json, status: 403))
+    case .tooManyRequests(let response):
+      return .refused(Self.refusal(try? response.body.json, status: 429))
+    case .conflict:
+      return .alreadyAsked
+    case .unauthorized:
+      throw APIError.unauthorized
+    case .badRequest, .notFound, .unprocessableContent, .serviceUnavailable, .internalServerError,
+      .undocumented:
+      return .failed
+    }
+  }
+
   /// "Explain my answer" on a wrong typed answer. Only on the learner's tap: it may run AI.
   func explainAnswer(stepId: String, answer: String, token: String) async throws
     -> AnswerExplanationOutcome
@@ -506,16 +545,17 @@ struct LessonPlayerAPI: Sendable {
   }
 
   /// The colleagues' names for a challenge, in the case's slot order.
-  func getChallengeTeam(lessonId: String, token: String) async -> [String] {
-    let output = try? await clients.perform(token: token) {
+  func getChallengeTeam(lessonId: String, token: String) async throws -> [String] {
+    let output = try await clients.perform(token: token) {
       try await $0.getChallengeTeam(path: .init(lessonId: lessonId))
     }
 
-    guard case .ok(let response) = output, let team = try? response.body.json else {
-      return []
+    switch output {
+    case .ok(let response): return try response.body.json.members.map(\.name)
+    case .unauthorized: throw APIError.unauthorized
+    case .notFound: throw APIError.notFound
+    case .badRequest, .internalServerError, .undocumented: throw APIError.network
     }
-
-    return team.members.map(\.name)
   }
 
   /// Nil outside a public chapter.

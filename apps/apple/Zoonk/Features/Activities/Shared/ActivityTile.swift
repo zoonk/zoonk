@@ -38,6 +38,7 @@ struct ActivityTileStyle: ButtonStyle {
   /// Main's `reserveMarker`: the check's mark keeps its room before the check, so the words don't
   /// wrap differently once it shows.
   var reservesMark = false
+  var cornerRadius = Radius.xl
 
   func makeBody(configuration: Configuration) -> some View {
     content(configuration)
@@ -46,7 +47,7 @@ struct ActivityTileStyle: ButtonStyle {
       .padding(.horizontal, isCompact ? 4 : 12)
       .padding(.vertical, isCompact ? 6 : 10)
       .frame(minHeight: 44)
-      .answerSurface(tone, isPressed: configuration.isPressed)
+      .answerSurface(tone, cornerRadius: cornerRadius, isPressed: configuration.isPressed)
       .gridChoicePick(isGridChoice && mark == .selected)
       .opacity(mark == .dimmed ? 0.6 : 1)
   }
@@ -104,7 +105,7 @@ extension View {
   func gridChoicePick(_ isPicked: Bool) -> some View {
     overlay {
       if isPicked {
-        RoundedRectangle(cornerRadius: Radius.option, style: .continuous)
+        RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
           .strokeBorder(Color(.foreground), lineWidth: 1)
       }
     }

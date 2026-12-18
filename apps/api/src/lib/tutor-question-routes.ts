@@ -72,7 +72,11 @@ export function tutorQuestionRoutes<TPath>({
     }
 
     return NextResponse.json(
-      { ...result.question, missionMoment: result.missionMoment },
+      {
+        ...result.question,
+        missionMoment: result.missionMoment,
+        onboardingMissions: result.onboardingMissions,
+      },
       { status: 201 },
     );
   }

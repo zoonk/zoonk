@@ -36,8 +36,12 @@ const EXAMPLE =
 
 const SENTENCE_END = /(?<=[.!?])\s+/u;
 
+/** Without its final stop, which a quote cut where an example begins leaves out. */
 function toSentences(text: string): string[] {
-  return text.split(SENTENCE_END).filter((sentence) => sentence.trim());
+  return text
+    .split(SENTENCE_END)
+    .map((sentence) => sentence.trim().replace(/[.!?]+$/u, ""))
+    .filter(Boolean);
 }
 
 /** A rule's sentences, as written and without its examples in brackets. */

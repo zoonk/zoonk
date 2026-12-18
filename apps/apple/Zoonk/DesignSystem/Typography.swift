@@ -32,16 +32,17 @@ struct TypeStyle: Hashable, Sendable {
 extension TypeStyle {
   /// Main's `text-headline`: a course's, chapter's or lesson's name on its page, a ceremony.
   static let heroTitle = TypeStyle(
-    size: 34, relativeTo: .largeTitle, weight: .semibold, tracking: -0.035)
+    size: 34, relativeTo: .largeTitle, weight: .semibold, tracking: -0.035, lineHeight: 38.0 / 34)
   /// Main's `text-title`.
   static let pageTitle = TypeStyle(
-    size: 30, relativeTo: .title, weight: .semibold, tracking: -0.035)
+    size: 30, relativeTo: .title, weight: .semibold, tracking: -0.035, lineHeight: 34.0 / 30)
   /// Main's `text-section`.
   static let section = TypeStyle(size: 20, relativeTo: .title3, weight: .semibold, tracking: -0.02)
   /// Main's `DrawerTitle`: the title a sheet's content starts with.
   static let sheetTitle = TypeStyle(
     size: 18, relativeTo: .body, weight: .semibold, lineHeight: 1.25)
-  /// Main's `text-reading leading-normal`: the words under a sheet's title.
+  /// Main's `text-reading leading-normal`: the words under a sheet's title, and the learner's words
+  /// in a bubble.
   static let sheetText = TypeStyle(
     size: 15, relativeTo: .subheadline, weight: .regular, lineHeight: 1.5)
   /// A lesson's question.
@@ -62,9 +63,27 @@ extension TypeStyle {
   static let lessonContext = TypeStyle(
     size: 16, relativeTo: .callout, weight: .regular, lineHeight: 1.625)
   /// Main's `text-lead`, in the secondary color.
-  static let lead = TypeStyle(size: 17, relativeTo: .body, weight: .regular, tracking: -0.01)
-  /// Running text read for itself: a question's context.
-  static let reading = TypeStyle(size: 16, relativeTo: .callout, weight: .regular)
+  static let lead = TypeStyle(
+    size: 17, relativeTo: .body, weight: .regular, tracking: -0.01, lineHeight: 26.0 / 17)
+  /// Main's `text-base leading-6`: a verdict's reason, a stage's line, a call's situation.
+  static let reading = TypeStyle(size: 16, relativeTo: .callout, weight: .regular, lineHeight: 1.5)
+  /// Main's `text-base leading-snug`: a line at reading size that heads what follows, such as an
+  /// idea's label or a pattern to test.
+  static let snugReading = TypeStyle(
+    size: 16, relativeTo: .callout, weight: .regular, lineHeight: 1.375)
+  /// Main's `text-reading leading-relaxed`: text read at length beside a question, such as Explain's
+  /// reasons, a passage or the learner's writing.
+  static let passage = TypeStyle(
+    size: 15, relativeTo: .subheadline, weight: .regular, lineHeight: 1.625)
+  /// Main's `text-reading`: short text read in a list or a card, such as a mind map's outline.
+  static let shortReading = TypeStyle(
+    size: 15, relativeTo: .subheadline, weight: .regular, lineHeight: 22.0 / 15)
+  /// Main's `text-sm leading-relaxed`: a passage set back, such as a missed question's situation.
+  static let smallPassage = TypeStyle(
+    size: 14, relativeTo: .subheadline, weight: .regular, lineHeight: 1.625)
+  /// Main's answer field from `sm:` up, `text-lg`: what the learner types on a wide screen.
+  static let wideAnswer = TypeStyle(
+    size: 18, relativeTo: .body, weight: .regular, lineHeight: 28.0 / 18)
   /// The buddy's words on its page, its hello included; a panel's answers stay in `.body`, as
   /// main's.
   static let message = TypeStyle(
@@ -77,22 +96,29 @@ extension TypeStyle {
   /// A screen's action.
   static let button = TypeStyle(size: 15, relativeTo: .subheadline, weight: .medium)
   /// Text in the app; text without a role takes it.
-  static let body = TypeStyle(size: 14, relativeTo: .subheadline, weight: .regular)
-  static let rowTitle = TypeStyle(size: 14, relativeTo: .subheadline, weight: .medium)
+  static let body = TypeStyle(
+    size: 14, relativeTo: .subheadline, weight: .regular, lineHeight: 20.0 / 14)
+  static let rowTitle = TypeStyle(
+    size: 14, relativeTo: .subheadline, weight: .medium, lineHeight: 20.0 / 14)
   /// Main's `PageSectionTitle`: a page's block, in the primary color.
   static let sectionTitle = TypeStyle(
-    size: 14, relativeTo: .subheadline, weight: .semibold, tracking: -0.01)
+    size: 14, relativeTo: .subheadline, weight: .semibold, tracking: -0.01, lineHeight: 20.0 / 14)
   /// A button beside text, main's `size="sm"`.
   static let smallButton = TypeStyle(size: 13, relativeTo: .footnote, weight: .medium)
   /// A note under a block, a hint.
-  static let note = TypeStyle(size: 13, relativeTo: .footnote, weight: .regular)
+  static let note = TypeStyle(size: 13, relativeTo: .footnote, weight: .regular, lineHeight: 1.375)
   /// Main's `PageSectionLabel`.
   static let sectionLabel = TypeStyle(
     size: 13, relativeTo: .footnote, weight: .medium, lineHeight: 19.0 / 13)
   /// A row's description, in the secondary color.
-  static let meta = TypeStyle(size: 12, relativeTo: .caption, weight: .regular)
+  static let meta = TypeStyle(
+    size: 12, relativeTo: .caption, weight: .regular, lineHeight: 16.0 / 12)
   /// Minutes, counts, dates and a row's trailing value.
   static let data = meta.monospaced()
+  /// Main's `DiffLines`: a change, line by line.
+  static let diff = TypeStyle(
+    size: 12, relativeTo: .caption, weight: .regular, face: .mono, isTabular: true,
+    lineHeight: 1.7)
   /// Main's code: a program's lines, read at a table's size on rows a step apart.
   static let code = TypeStyle(
     size: 14, relativeTo: .subheadline, weight: .regular, tracking: 0, face: .mono,
@@ -117,7 +143,8 @@ extension TypeStyle {
   static let readoutTarget = TypeStyle(size: 16, relativeTo: .callout, weight: .semibold)
   /// A block’s leading figure, the default for BigQuantity and FigureLine.
   static let momentReadout = TypeStyle(
-    size: 40, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true)
+    size: 40, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true,
+    lineHeight: 1)
   /// A step's one big letter, main's `text-readout text-5xl`.
   static let letterReadout = TypeStyle(
     size: 48, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, lineHeight: 1)
@@ -332,10 +359,14 @@ private struct TypeStyleModifier: ViewModifier {
       .environment(\.typeStyle, style)
       .layoutType(style)
 
-    if let lineHeight = style.lineHeight {
-      styled.lineSpacing(max(0, (lineHeight - style.face.ownLineHeight) * pointSize))
+    let extra = style.lineHeight.map { ($0 - style.face.ownLineHeight) * pointSize } ?? 0
+
+    // A role tighter than Geist's own line (a title, a readout) trims its box to main's line height,
+    // as CSS does, so the room around it is main's; one looser adds the rest between its lines.
+    if extra < 0 {
+      styled.padding(.vertical, extra / 2)
     } else {
-      styled
+      styled.lineSpacing(extra)
     }
   }
 }

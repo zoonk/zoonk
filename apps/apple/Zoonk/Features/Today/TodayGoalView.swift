@@ -134,7 +134,8 @@ struct TodayGoalView: View {
         await store.followRebuild(goalID: view.goal.id)
       }
     }
-    .onChange(of: view.rebuild != .failed && rebuildRetry.outcome != nil) { _, acknowledged in
+    .onChange(of: view.rebuild?.isStopped != true && rebuildRetry.outcome != nil) {
+      _, acknowledged in
       if acknowledged { rebuildRetry.outcome = nil }
     }
     .onVisitEnd {
@@ -152,12 +153,7 @@ struct TodayGoalView: View {
   }
 
   private var header: some View {
-    Section {
-      PageHeader(
-        LocalizedStringResource("Today", table: "Today", comment: "Today tab's title"),
-        supporting: examLine)
-    }
-    .sectionSpacing(0)
+    TodayTitle(supporting: examLine)
   }
 
   @ViewBuilder
@@ -207,7 +203,7 @@ struct TodayGoalView: View {
     TodayStatusSection(
       view: view, disclosures: $disclosures, busy: busy, failed: failed,
       uploadDismissed: uploadDismissal.outcome == true, isBeside: isBeside,
-      openMission: openMission
+      openMission: openMission, openStop: openStop
     ) {
       if noticeIsRow, let rebuild = view.rebuild {
         TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)
@@ -463,6 +459,11 @@ struct TodayGoalView: View {
 
   private func answerAfterExam(_ answer: ExamOverButtons.Answer) {
     examOver.save(answer, goalId: view.goal.id, store: plans, router: router)
+  }
+
+  /// An onboarding mission's step on the path, started as Today starts its stops.
+  private func openStop(_ request: StopPlace) {
+    start(request, as: .stop(request.stopKey))
   }
 
   private func openMission(_ mission: StudyMission) {
