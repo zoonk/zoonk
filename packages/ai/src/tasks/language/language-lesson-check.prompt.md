@@ -45,7 +45,7 @@ Each screen has a `kind` and the `content` the learner sees:
 - `spokenAnswer`: shows `prompt` (and `translation` when given); the learner says it out loud and passes when what they say matches `targetText`.
 - `typedAnswer`: shows `question`; the learner types an answer, graded against `acceptedAnswers` and `keyPoints`.
 - `activity` with `template` `patternTable`: shows `modelWord`'s forms in `rows` (`model`) and `newWord`'s forms with the `blank` rows hidden; the learner fills each blank by choosing an ending from `choices`, and the accepted ending is the longest choice its `answer` ends with. `check.explanation` shows after the answer.
-- `reply`: shows the `scene`, the `thread` through the other person's newest line (tap for its meaning) and the `cue` in {{LEARNER_LANGUAGE}}. The learner builds the {{TARGET_LANGUAGE}} `answer` from a shuffled bank of `answerTiles` and `extraTiles`. The answer and `explanation` appear only after sending. The learner's model reply becomes the next `you` line.
+- `reply`: shows the `partner` (who the learner talks to), the `thread` through the other person's newest line (tap for its meaning) and the `cue` in {{LEARNER_LANGUAGE}}. The learner builds the {{TARGET_LANGUAGE}} `answer` from a shuffled bank of `answerTiles` and `extraTiles`. The answer and `explanation` appear only after sending. The learner's model reply becomes the next `you` line.
 - `summary`: what the learner can now say.
 
 First fill `respellings`, one for every `vocabulary` screen that has a `pronunciation`, as a phonetician who knows both languages:

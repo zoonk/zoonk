@@ -14,7 +14,7 @@ const threadLineSchema = z
 export const replyContentSchema = z
   .object({
     cue: z.string().min(1),
-    scene: z.string().min(1),
+    partner: z.string().min(1),
     thread: z
       .array(threadLineSchema)
       .min(1)

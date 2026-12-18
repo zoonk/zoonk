@@ -41,13 +41,13 @@ export async function findSentenceCopies(db: TransactionClient, where: StepWhere
   const byLesson = Map.groupBy(later, (step) => step.lessonId);
 
   const threads = replies.flatMap(({ content, lessonId, position, sentenceId }) => {
-    const { scene, thread } = parseStepContent("reply", content);
+    const { partner, thread } = parseStepContent("reply", content);
 
     return (byLesson.get(lessonId) ?? []).flatMap((step) => {
       const reply = parseStepContent("reply", step.content);
 
       return step.position > position &&
-        reply.scene === scene &&
+        reply.partner === partner &&
         reply.thread[thread.length]?.speaker === "you"
         ? [{ content: reply, id: step.id, index: thread.length, lessonId, sentenceId }]
         : [];

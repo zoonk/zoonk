@@ -58,7 +58,7 @@
           ],
           "content": {
             "cue": "Ask for a ticket to Florence.",
-            "scene": "At the ticket counter in Rome",
+            "partner": "Ticket clerk",
             "thread": [
               {
                 "speaker": "them",
@@ -131,7 +131,7 @@
           ],
           "content": {
             "cue": "Ask for a one-way ticket politely.",
-            "scene": "At the ticket counter in Rome",
+            "partner": "Ticket clerk",
             "thread": [
               {
                 "speaker": "them",
@@ -208,7 +208,7 @@
           ],
           "content": {
             "cue": "Say yes and take it.",
-            "scene": "At the ticket counter in Rome",
+            "partner": "Ticket clerk",
             "thread": [
               {
                 "speaker": "them",
@@ -303,7 +303,7 @@
           ],
           "content": {
             "cue": "Ask to keep them longer.",
-            "scene": "At the library",
+            "partner": "Librarian",
             "thread": [
               {
                 "speaker": "them",
@@ -372,7 +372,7 @@
           ],
           "content": {
             "cue": "Thank the librarian for helping.",
-            "scene": "At the library",
+            "partner": "Librarian",
             "thread": [
               {
                 "speaker": "them",
@@ -450,7 +450,7 @@
           ],
           "content": {
             "cue": "Ask for coffee.",
-            "scene": "At a café in Kyoto",
+            "partner": "Barista",
             "thread": [
               {
                 "romanization": "Gochūmon wa?",
@@ -517,7 +517,7 @@
           ],
           "content": {
             "cue": "Ask for iced coffee instead.",
-            "scene": "At a café in Kyoto",
+            "partner": "Barista",
             "thread": [
               {
                 "romanization": "Gochūmon wa?",

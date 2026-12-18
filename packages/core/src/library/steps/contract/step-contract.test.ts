@@ -67,7 +67,7 @@ const contents: StepContentByKind = {
   reading: {},
   reply: {
     cue: "Say hello.",
-    scene: "At the ticket office",
+    partner: "Ticket clerk",
     thread: [{ speaker: "them", text: "Buongiorno!" }],
   },
   spokenAnswer: {

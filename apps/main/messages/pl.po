@@ -3352,11 +3352,11 @@ msgctxt "marketing.7RHa5R"
 msgid "Write a short message to a friend"
 msgstr "Napisać krótką wiadomość do znajomej osoby"
 
-#. Where an example language lesson's conversation happens, on a public page.
+#. Who the learner talks to in an example language lesson's conversation, named like a chat's contact beside a person icon, on a public page.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.y_eHwc"
-msgid "A taxi in the city center"
-msgstr "Taksówka w centrum miasta"
+msgctxt "marketing.CmWOJT"
+msgid "Taxi driver"
+msgstr "Taksówkarz"
 
 #. Instruction for a passenger replying to a taxi driver asking for their destination. The passenger must name the museum and say please.
 #: src/components/demo/demo-dialogue-story.ts

@@ -142,7 +142,7 @@ function conversation(lesson: Lesson, targetLanguage: string): Html {
     return html`<p class="rejected">${issues.join(" ")}</p>`;
   }
 
-  return html`<p class="meta">${lesson.conversation?.scene}</p>
+  return html`<p class="meta">${lesson.conversation?.partner}</p>
     ${content.map(({ content: turn, sentence }) => {
       const them = turn.thread.at(-1);
       const { answerTiles, extraTiles } = replyBank({ language: targetLanguage, sentence });

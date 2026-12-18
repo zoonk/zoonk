@@ -46,7 +46,7 @@ async function replyOwingClips() {
 
   const step = await libraryStepFixture({
     clipsOwedAt: new Date(Date.now() - 60_000),
-    content: { cue, scene: "At the pharmacy", thread },
+    content: { cue, partner: "Pharmacist", thread },
     kind: "reply",
     lessonId: lesson.id,
     position: 0,
@@ -109,7 +109,7 @@ describe(lessonClipsWorkflow, () => {
       clipsOwedAt: new Date(),
       content: {
         cue: "Say hello.",
-        scene: "In the street",
+        partner: "A passerby",
         thread: [{ speaker: "them", text: `Добар дан ${tag}.` }],
       },
       kind: "reply",

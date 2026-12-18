@@ -90903,7 +90903,7 @@
                 "type": "string",
                 "minLength": 1
               },
-              "scene": {
+              "partner": {
                 "type": "string",
                 "minLength": 1
               },
@@ -90942,7 +90942,7 @@
             },
             "required": [
               "cue",
-              "scene",
+              "partner",
               "thread"
             ],
             "additionalProperties": false

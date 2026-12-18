@@ -55,7 +55,7 @@ describe(gradeStepAnswer, () => {
   it("grades replies in the target language, including reviewed orders and text without spaces", () => {
     const step = exerciseStep("reply", {
       cue: "Say you travel tomorrow.",
-      scene: "The ticket office",
+      partner: "Ticket clerk",
       thread: [{ speaker: "them", text: "¿Cuándo viajas?" }],
     });
 

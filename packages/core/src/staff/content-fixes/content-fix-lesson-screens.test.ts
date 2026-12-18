@@ -850,7 +850,7 @@ describe("publishing one reviewed lesson screen version", () => {
 
     const content = {
       cue: "Pergunte o valor.",
-      scene: "No apartamento",
+      partner: "Proprietário",
       thread: [{ speaker: "them", text: "Any questions?" }],
     };
 

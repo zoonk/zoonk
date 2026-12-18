@@ -76,7 +76,7 @@ function resolveConversation(
 ) {
   return (
     conversation && {
-      scene: conversation.scene,
+      partner: conversation.partner,
       turns: conversation.turns.map(({ cue, reply, them }) => {
         const taught = sentences.find((row) => isSameText(row.sentence, reply.sentence));
 
@@ -124,7 +124,7 @@ function buildConversation({
 
     if (
       ![
-        conversation.scene,
+        conversation.partner,
         cue,
         them.text,
         them.translation,
@@ -163,7 +163,7 @@ function buildConversation({
     }
 
     replies.push({
-      content: { cue, scene: conversation.scene, thread: [...thread] },
+      content: { cue, partner: conversation.partner, thread: [...thread] },
       sentence: reused ? sentence : { ...sentence, distractors },
     });
 

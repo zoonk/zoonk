@@ -248,7 +248,7 @@ function cleanConversation(
 ): LanguageLessonContent["conversation"] {
   return (
     conversation && {
-      scene: cleanPlainLine(conversation.scene),
+      partner: cleanPlainLine(conversation.partner),
       turns: conversation.turns.map(({ cue, reply, them }) => {
         const text = cleanText(them.text);
 

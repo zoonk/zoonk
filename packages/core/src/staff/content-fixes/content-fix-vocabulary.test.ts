@@ -857,21 +857,21 @@ describe("word and sentence fixes", () => {
       sentence: "I'll take it.",
     });
 
-    const scene = "Na imobiliária";
+    const partner = "Corretor";
     const first = { speaker: "them", text: "Any questions?" };
     const last = { speaker: "them", text: "Nine hundred." };
     const you = { speaker: "you", text: sentence.sentence, translation: "Quanto é o aluguel?" };
     const lessonId = lesson.id;
 
     await libraryStepFixture({
-      content: { cue: "Pergunte o preço.", scene, thread: [first] },
+      content: { cue: "Pergunte o preço.", partner, thread: [first] },
       kind: "reply",
       lessonId,
       sentenceId: sentence.id,
     });
 
     const later = await libraryStepFixture({
-      content: { cue: "Aceite.", scene, thread: [first, you, last] },
+      content: { cue: "Aceite.", partner, thread: [first, you, last] },
       kind: "reply",
       lessonId,
       sentenceId: next.id,

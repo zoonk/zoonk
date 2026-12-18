@@ -97,7 +97,7 @@ const replySchema = sentenceSchema.omit({ translationDistractors: true, speaking
 const turnSchema = z.object({ them: theirLineSchema, cue: z.string(), reply: replySchema });
 
 const conversationSchema = z.object({
-  scene: z.string(),
+  partner: z.string(),
   turns: z.array(turnSchema).min(2).max(3),
 });
 
@@ -135,7 +135,7 @@ type WrittenPatternTable = Optional<Omit<PatternTable, "rows">, "modelMeaning" |
 type Turn = z.infer<typeof turnSchema>;
 
 type WrittenConversation = {
-  scene: string;
+  partner: string;
   turns: {
     them: Optional<Turn["them"], "romanization">;
     cue: string;
@@ -232,7 +232,7 @@ export function completeConversation(
 ): LanguageLessonContent["conversation"] {
   return (
     written && {
-      scene: written.scene,
+      partner: written.partner,
       turns: written.turns.map(({ cue, reply, them }) => ({
         cue,
         reply: {

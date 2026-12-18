@@ -633,7 +633,7 @@ describe(getPlayableLibraryLesson, () => {
       data: {
         content: {
           cue: "Ask about the monthly price.",
-          scene: "At an apartment viewing",
+          partner: "Landlord",
           thread: [{ speaker: "them", text: "What would you like to know?" }],
         },
         kind: "reply",

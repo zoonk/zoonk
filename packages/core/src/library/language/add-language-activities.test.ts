@@ -366,10 +366,10 @@ describe(checkLanguageDraft, () => {
     const published = await stepsOf(lesson.id);
     const old = published.findIndex((step) => step.kind === "reply");
     const table = published[screenWith(published, "patternTable")];
-    const scene = "Na imobiliária com o corretor";
+    const partner = "Corretor de imóveis";
 
     mockActivities({
-      conversation: languageConversation({ scene }),
+      conversation: languageConversation({ partner }),
       patternTable: languagePatternTable(),
     });
 
@@ -414,7 +414,7 @@ describe(checkLanguageDraft, () => {
 
     expect(result.reason).toMatch(/^Replaces the conversation/u);
 
-    expect(result.setScreens.screens[old]).toMatchObject({ content: { scene }, kind: "reply" });
+    expect(result.setScreens.screens[old]).toMatchObject({ content: { partner }, kind: "reply" });
 
     expect(result.setScreens.screens.filter((screen) => "id" in screen)).toStrictEqual(
       published.filter((step) => step.kind !== "reply").map(({ id }) => ({ id })),

@@ -23,7 +23,7 @@ export const LANGUAGE_LESSON_ACTIVITIES_CRITERIA: Criterion[] = [
     label: "Fits the lesson",
   },
   {
-    expectations: `Text in the learner's language (scene, cue, prompt, explanation, meanings) is short, natural and in that language, and target-language fields hold no learner-language words.`,
+    expectations: `Text in the learner's language (partner, cue, prompt, explanation, meanings) is short, natural and in that language, and target-language fields hold no learner-language words.`,
     id: "style",
     label: "Language and style",
   },

@@ -39,9 +39,10 @@ export async function getDialogueLesson(): Promise<DemoLessonStory> {
 
   const conversation: ReplyConversation = {
     language: locale,
-    scene: t({
-      description: "Where an example language lesson's conversation happens, on a public page.",
-      message: "A taxi in the city center",
+    partner: t({
+      description:
+        "Who the learner talks to in an example language lesson's conversation, named like a chat's contact beside a person icon, on a public page.",
+      message: "Taxi driver",
     }),
     targetLanguage: language,
     turns: [

@@ -5,7 +5,7 @@ type PatternTable = NonNullable<LanguageLessonContent["patternTable"]>;
 
 export function languageConversation(overrides: Partial<Conversation> = {}): Conversation {
   return {
-    scene: "Visitando um apartamento em Chicago",
+    partner: "Proprietário",
     turns: [
       {
         cue: "Pergunte o valor do aluguel.",

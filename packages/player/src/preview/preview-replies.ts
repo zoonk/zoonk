@@ -26,7 +26,7 @@ type ReplyTurn = {
 
 export type ReplyConversation = {
   language: string;
-  scene: string;
+  partner: string;
   targetLanguage: string;
   turns: ReplyTurn[];
 };
@@ -105,7 +105,7 @@ export function replyTurn({
       {
         content: {
           cue: turn.cue,
-          scene: conversation.scene,
+          partner: conversation.partner,
           thread: threadBefore(conversation, index),
         },
         id,
@@ -134,7 +134,7 @@ export function replyTurn({
 /** A Brazilian learner of English asks about a flat to rent, in three turns. */
 const FLAT_CONVERSATION: ReplyConversation = {
   language: "pt",
-  scene: "Visitando um apartamento em Londres",
+  partner: "Corretor",
   targetLanguage: "en",
   turns: [
     {
@@ -176,7 +176,7 @@ const FLAT_CONVERSATION: ReplyConversation = {
 /** An English speaker orders a coffee in Kyoto: Japanese is read by its sounds and has no spaces. */
 const COFFEE_CONVERSATION: ReplyConversation = {
   language: "en",
-  scene: "At a café in Kyoto",
+  partner: "Barista",
   targetLanguage: "ja",
   turns: [
     {
@@ -203,7 +203,7 @@ const COFFEE_CONVERSATION: ReplyConversation = {
 /** An English speaker buys bread in Amman: Arabic reads right to left inside a left-to-right app. */
 const BAKERY_CONVERSATION: ReplyConversation = {
   language: "en",
-  scene: "At a bakery in Amman",
+  partner: "Baker",
   targetLanguage: "ar",
   turns: [
     {

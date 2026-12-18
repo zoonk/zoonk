@@ -94,7 +94,7 @@ const NOW_I_UNDERSTAND = {
 };
 
 const SLOW_DOWN: NonNullable<LanguageLessonContent["conversation"]> = {
-  scene: "A clerk at the station",
+  partner: "Station clerk",
   turns: [
     {
       cue: "Ask the clerk to speak more slowly.",

@@ -511,7 +511,7 @@ describe(dailySweepsWorkflow, () => {
     const screen = {
       content: {
         cue: "Ask the price.",
-        scene: "At the shop",
+        partner: "Shopkeeper",
         thread: [{ speaker: "them", text: "¿Algo más?" }],
       },
       kind: "reply",
