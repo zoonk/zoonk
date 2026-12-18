@@ -1,5 +1,6 @@
 import {
   type LessonScreen,
+  SIMULATION_TEMPLATE,
   isPlannedActivity,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type LessonVisualKind } from "@zoonk/ai/tasks/lesson-spec/lesson-visuals";
@@ -99,7 +100,9 @@ function readVisuals(screen: WrittenScreen): Visual[] {
   return [
     ...readTables(screen).map((table) => ({ key: `table:${table}`, kind: "table" as const })),
     ...columns.map((header) => ({ key: `columns:${header}`, kind: "columns" as const })),
-    ...(template ? [{ key: `template:${template}`, kind: "template" as const }] : []),
+    ...(template && template !== SIMULATION_TEMPLATE
+      ? [{ key: `template:${template}`, kind: "template" as const }]
+      : []),
   ];
 }
 
@@ -108,6 +111,7 @@ export type RepeatedVisual = { kind: RepeatedKind; screen: number; template: str
 /**
  * The same template counts as repeated whatever its model, an explore then an activity included, and
  * so does a table with the same columns on the next teaching screen: it teaches by the same layout.
+ * A situation's screens reopen its one simulation on purpose, so a simulation never repeats.
  */
 export function findRepeatedVisuals(screens: readonly WrittenScreen[]): RepeatedVisual[] {
   const visuals = screens.map((screen) => readVisuals(screen));
