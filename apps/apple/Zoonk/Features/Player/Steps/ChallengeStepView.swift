@@ -21,9 +21,13 @@ struct ChallengeStepView: View {
           .typeStyle(.reading)
           .foregroundStyle(.mutedForeground)
       }
-      panels(content.panels)
+      ForEach(Array(content.panels.enumerated()), id: \.offset) { _, item in
+        panel(item)
+      }
     case (.deciding(let node, let figures, _), .screen):
-      panels(figures)
+      ForEach(Array(figures.enumerated()), id: \.offset) { _, item in
+        compactPanel(item)
+      }
       ForEach(Array(node.messages.enumerated()), id: \.offset) { _, item in
         message(item)
       }
@@ -73,12 +77,6 @@ struct ChallengeStepView: View {
     }
   }
 
-  private func panels(_ panels: [ChallengeContent.Panel]) -> some View {
-    ForEach(Array(panels.enumerated()), id: \.offset) { _, item in
-      panel(item)
-    }
-  }
-
   private func timeJump(_ jump: ChallengeContent.Choice.TimeJump) -> some View {
     VStack(spacing: 12) {
       HStack(spacing: 12) {
@@ -94,6 +92,44 @@ struct ChallengeStepView: View {
         self.panel(panel)
       }
     }
+  }
+
+  private func compactPanel(_ panel: ChallengeContent.Panel) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      if let title = panel.title {
+        Text(named(title))
+          .typeStyle(.meta.weight(.medium))
+          .foregroundStyle(.mutedForeground)
+      }
+
+      VStack(spacing: 4) {
+        ForEach(Array(panel.metrics.enumerated()), id: \.offset) { _, metric in
+          AccessibilityStack(alignment: .firstTextBaseline, spacing: 16, stackedSpacing: 2) {
+            Text(named(metric.label))
+              .typeStyle(.body)
+              .foregroundStyle(.mutedForeground)
+              .frame(maxWidth: .infinity, alignment: .leading)
+            metricValue(metric.value, compact: true)
+              .multilineTextAlignment(stacksContent ? .leading : .trailing)
+          }
+          .accessibilityElement(children: .combine)
+        }
+      }
+    }
+    .padding(.horizontal, 16)
+    .padding(.vertical, 12)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .panel(cornerRadius: 12)
+  }
+
+  private func metricValue(_ value: String, compact: Bool = false) -> some View {
+    let isFigure =
+      value.wholeMatch(
+        of: /(?:[^\p{N}\s]{1,3}\s?)?[+−-]?\p{N}[\p{N}.,\s]*(?:%|\s?\p{L}{1,3})?/) != nil
+    let style: TypeStyle = isFigure ? .readout : .body.weight(.semibold)
+    return Text(isFigure ? value.replacing(" ", with: "\u{00A0}") : value)
+      .typeStyle(compact ? .reading.weight(.semibold).monospacedDigit() : style)
+      .layoutPriority(compact && isFigure ? 1 : 0)
   }
 
   private func panel(_ panel: ChallengeContent.Panel) -> some View {
@@ -116,8 +152,7 @@ struct ChallengeStepView: View {
             Text(named(metric.label))
               .typeStyle(.meta)
               .foregroundStyle(.mutedForeground)
-            Text(metric.value)
-              .typeStyle(.readout)
+            metricValue(metric.value)
             if let note = metric.note {
               Text(named(note))
                 .typeStyle(.meta)
