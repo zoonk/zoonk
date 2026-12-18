@@ -49,6 +49,7 @@ import com.zoonk.android.ui.components.ProgressMark
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.dividedRows
 import com.zoonk.android.ui.components.layoutHolds
+import com.zoonk.android.ui.components.layoutNoWords
 import com.zoonk.android.ui.components.listRowWordsStart
 import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.components.studyTrackColor
@@ -346,7 +347,7 @@ private fun PathChapterMark(
     current: Boolean,
 ) {
     val words = chapterLine(chapter)
-    Box(if (words != null) Modifier.clearAndSetSemantics { contentDescription = words } else Modifier) {
+    Box(if (words != null) Modifier.layoutNoWords().clearAndSetSemantics { contentDescription = words } else Modifier) {
         ChapterMark(
             isNext = current,
             done = chapter.state == PathChapter.State.DONE,
@@ -366,7 +367,7 @@ fun ChapterCells(cells: List<PathChapter.Cells>) {
     val success = MaterialTheme.colorScheme.tertiary
     val track = studyTrackColor()
     val shape = RoundedCornerShape(2.dp)
-    Row(Modifier.clearAndSetSemantics { contentDescription = spoken }, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+    Row(Modifier.layoutNoWords().clearAndSetSemantics { contentDescription = spoken }, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         cells.forEach { cell ->
             val box = Modifier.size(8.dp)
             when (cell) {

@@ -171,7 +171,7 @@ fun MarkIcon(
 private val MARK_ICON_SIZE = 24.dp
 
 internal fun Modifier.markSemantics(contentDescription: String?): Modifier =
-    clearAndSetSemantics {
+    layoutNoWords().clearAndSetSemantics {
         if (contentDescription != null) {
             this.contentDescription = contentDescription
             role = Role.Image
