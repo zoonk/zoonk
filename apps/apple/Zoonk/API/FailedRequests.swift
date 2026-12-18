@@ -3,36 +3,27 @@ import HTTPTypes
 import OpenAPIRuntime
 import Synchronization
 
-/// A request that failed in a way no screen expects: the API refused it, such as with a 400 or a
-/// 500, or answered in a way this app couldn't read.
 struct FailedRequest: Equatable, Sendable {
-  /// The contract's `operationId`, such as `updateCurrentUserLearningProfile`.
+  /// The contract's `operationId`.
   let operation: String
   var status: Int?
-  /// The API's error code, such as `VALIDATION_ERROR`, when it sent one.
   var code: String?
-  /// Why an answer couldn't be read, such as `DecodingError`.
   var cause: String?
-  /// What in the answer couldn't be read, and where.
   var reason: String?
 
-  /// One line, such as `getCurrentUserSummary 500 INTERNAL_ERROR`.
   var summary: String {
     let parts = [operation, status.map(String.init), code, cause, reason]
     return parts.compactMap(\.self).joined(separator: " ")
   }
 }
 
-/// The requests that failed just before a learner is shown a failure, kept for its report
-/// (`ShownFailures`): a screen knows that something failed, not which answer it was. Expected
-/// failures are left out, as Android leaves them out of its reports: no connection, a session that
-/// ended, something that's gone, and the API's admission refusals, which every screen that meets
-/// them explains.
+/// A screen's failure state doesn't carry its error, so a shown failure's report takes the requests
+/// that failed just before it. Android's reports leave out what every screen explains: no
+/// connection, a session that ended, something that's gone, and the API's admission refusals.
 final class FailedRequests: Sendable {
   static let shared = FailedRequests()
 
-  /// A screen shows a failure as its request ends, or once the reads it waits on with it end. A
-  /// request older than that belongs to something else.
+  /// A screen shows a failure as its request ends, or once the reads it waits on with it end.
   static let window = Duration.seconds(5)
 
   private static let admission: Set = [
@@ -41,8 +32,7 @@ final class FailedRequests: Sendable {
 
   private let heard = Mutex<[(request: FailedRequest, at: ContinuousClock.Instant)]>([])
 
-  /// One operation is one request: a refusal the client then couldn't read, or a retry, adds to
-  /// what was heard of it.
+  /// A refusal the client then couldn't read, or a retry, is still one request.
   func heard(_ request: FailedRequest, at instant: ContinuousClock.Instant = .now) {
     guard !Self.admission.contains(request.code ?? "") else {
       return
@@ -63,8 +53,6 @@ final class FailedRequests: Sendable {
     }
   }
 
-  /// An answer the generated client couldn't read. A lost connection or a cancelled request isn't
-  /// one.
   func heard(_ error: ClientError) {
     let underlying = error.underlyingError
     let status = error.response?.status
@@ -82,8 +70,7 @@ final class FailedRequests: Sendable {
         reason: (underlying as? DecodingError)?.reason))
   }
 
-  /// The requests heard within `window`, oldest first, once, so a later failure doesn't name them
-  /// again.
+  /// Once, so a later failure doesn't name them again.
   func take(at instant: ContinuousClock.Instant = .now) -> [FailedRequest] {
     heard.withLock { heard in
       defer { heard = [] }
@@ -92,8 +79,7 @@ final class FailedRequests: Sendable {
   }
 }
 
-/// Hears each unexpected refusal with the API's error code, and passes its body on for the feature
-/// to read.
+/// Passes the refusal's body on, for the feature to read its code.
 struct RefusalMiddleware: ClientMiddleware {
   let failures: FailedRequests
 
@@ -129,8 +115,7 @@ struct RefusalMiddleware: ClientMiddleware {
 }
 
 extension DecodingError {
-  /// What's wrong and where, such as `rebuild is missing at $.summary.goals[0]`, never the value
-  /// the decoder met, which can carry what a learner wrote.
+  /// Never the value the decoder met, which can carry what a learner wrote.
   fileprivate var reason: String {
     switch self {
     case .keyNotFound(let key, let context):

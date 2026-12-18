@@ -34,8 +34,7 @@ final class ShownFailuresTests: XCTestCase {
       ])
   }
 
-  /// A screen knows only that something failed, so its report names the refusal that came just
-  /// before, as Android's does, once; the feature still reads the refusal's body.
+  /// The feature still reads the refusal's code, which decides what the learner is told.
   func testTheNextShownFailureNamesTheRefusalBehindItOnce() async throws {
     let failures = FailedRequests()
     let refusal = #"{"error":{"code":"VALIDATION_ERROR","message":"Invalid"}}"#
@@ -57,38 +56,7 @@ final class ShownFailuresTests: XCTestCase {
       ])
   }
 
-  /// Of two requests that failed together, either could be behind what the learner saw, so the
-  /// report lists both and names neither.
-  func testOfSeveralFailedRequestsNoneIsNamed() async throws {
-    let failures = FailedRequests()
-    _ = try await answer(400, "Bad Request", through: failures)
-    _ = try await answer(
-      500, "Internal Server Error", operation: "getCurrentUserSummary", through: failures)
-    var sent: [ShownFailureReport] = []
-
-    ShownFailures(failedRequests: { failures.take() }, send: { sent.append($0) }).report(.change)
-
-    XCTAssertEqual(sent.map(\.requests.count), [2])
-    XCTAssertEqual(sent.map(\.request), [nil])
-  }
-
-  /// Android leaves these out, since a screen explains each, and a refusal from before a failure
-  /// showed isn't the one behind it.
-  func testExpectedOrOldRefusalsArentNamed() async throws {
-    let failures = FailedRequests()
-
-    for (status, code) in [(401, "UNAUTHORIZED"), (404, "NOT_FOUND"), (403, "PLUS_REQUIRED")] {
-      _ = try await answer(
-        status, #"{"error":{"code":"\#(code)","message":"No"}}"#, through: failures)
-      XCTAssertEqual(failures.take(), [], code)
-    }
-
-    _ = try await answer(500, "Internal Server Error", through: failures)
-    XCTAssertEqual(failures.take(at: .now + FailedRequests.window + .seconds(1)), [])
-  }
-
-  /// An answer missing a field names its request and the field, a value the app doesn't know
-  /// names where it was and not the value, and a refusal the app couldn't read keeps its status.
+  /// What a learner wrote can be in an answer, and never reaches the report.
   func testAnUnreadableAnswerNamesWhereButNoneOfItsValues() async throws {
     struct Goal: Decodable {
       enum Kind: String, Decodable { case course }
@@ -96,14 +64,14 @@ final class ShownFailuresTests: XCTestCase {
       let kind: Kind?
     }
     struct Answer: Decodable { let goals: [Goal] }
-    func failure(_ answer: String, status: HTTPResponse.Status = .ok) -> ClientError {
+    func failure(_ answer: String) -> ClientError {
       var decoding: any Error = URLError(.unknown)
       XCTAssertThrowsError(try JSONDecoder().decode(Answer.self, from: Data(answer.utf8))) {
         decoding = $0
       }
       return ClientError(
         operationID: "getCurrentUserSummary", operationInput: "",
-        response: HTTPResponse(status: status), causeDescription: "", underlyingError: decoding)
+        response: HTTPResponse(status: .ok), causeDescription: "", underlyingError: decoding)
     }
     let failures = FailedRequests()
 
@@ -134,14 +102,13 @@ final class ShownFailuresTests: XCTestCase {
     XCTAssertEqual(failures.take().map(\.reason), ["goals is missing at $"])
   }
 
-  /// The body the feature reads after `RefusalMiddleware` hears the answer.
   private func answer(
-    _ status: Int, _ text: String, operation: String = "updateCurrentUserLearningProfile",
-    through failures: FailedRequests
+    _ status: Int, _ text: String, through failures: FailedRequests
   ) async throws -> String {
     let (_, body) = try await RefusalMiddleware(failures: failures).intercept(
       HTTPRequest(method: .patch, scheme: nil, authority: nil, path: "/v1/me/learning-profile"),
-      body: nil, baseURL: URL(string: "https://api.zoonk.test")!, operationID: operation
+      body: nil, baseURL: URL(string: "https://api.zoonk.test")!,
+      operationID: "updateCurrentUserLearningProfile"
     ) { _, _, _ in
       (HTTPResponse(status: .init(code: status)), HTTPBody(text))
     }

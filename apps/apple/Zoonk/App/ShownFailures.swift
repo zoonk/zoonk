@@ -62,10 +62,8 @@ struct ShownFailureReport: Equatable, Sendable {
   let fingerprint: [String]
   /// Main's `failure.route` tag.
   let route: String
-  /// The requests that failed just before it (`FailedRequests`).
   var requests: [FailedRequest] = []
 
-  /// The request behind it, when only one failed: of several, any could be.
   var request: FailedRequest? {
     requests.count == 1 ? requests.first : nil
   }
