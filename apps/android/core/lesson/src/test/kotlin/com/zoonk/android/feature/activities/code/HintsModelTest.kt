@@ -105,6 +105,7 @@ class HintsModelTest {
             model.ask(work)
             runCurrent()
             answer(MutationResult.Failed(ApiError.Unavailable, status = 409))
+            assertNull(model.problem)
             assertFalse(model.solution)
 
             model.ask(work)

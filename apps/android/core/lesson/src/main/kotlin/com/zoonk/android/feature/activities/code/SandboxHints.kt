@@ -182,10 +182,7 @@ internal class HintsModel(
 
                     is MutationResult.Failed -> {
                         val limit = Limit.of(result, clock.instant())?.takeUnless { result.status == ALREADY_ASKED }
-                        if (result.status == ALREADY_ASKED) {
-                            problem = HintProblem.Failed
-                            return@launch
-                        }
+                        if (result.status == ALREADY_ASKED) return@launch
                         if (limit == null) failures += 1
                         if (limit != null || failures == FAILURES_BEFORE_SOLUTION) solution = true
                         problem = limit?.let(HintProblem::Refused) ?: HintProblem.Failed.takeUnless { solution }
