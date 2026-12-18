@@ -3,7 +3,7 @@
 import { type goalMissionSchema } from "@zoonk/core/sessions/mission-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useState, useTransition } from "react";
-import { type OnboardingMissionLinks } from "./onboarding-missions-row";
+import { type OnboardingMissionLinks } from "./onboarding-mission-links";
 
 export type GoalMission = ReturnType<typeof goalMissionSchema.parse>;
 

@@ -89,6 +89,17 @@ function openGoal({
     );
 }
 
+/** The buddy is picked once per draft, before its first goal's overview. */
+function useDraftBuddy(state: StartState) {
+  const draft = state.kind === "draft" ? state.draft : null;
+  const buddyPick = useBuddyKept(draft?.id ?? null);
+
+  const choosingBuddy =
+    draft?.status === "understood" && Boolean(draft.guide?.firstGoal) && !buddyPick.kept;
+
+  return { buddyPick, choosingBuddy };
+}
+
 type GoalStartFlowProps = {
   actions: OnboardingActions;
   /** `null` is the resolved default buddy; `undefined` isn't known yet. */
@@ -203,16 +214,7 @@ function GoalStartFlow({
     showEntry({ words: draft.prompt });
   };
 
-  const atGoalLimit = goalLimit?.reason === "activeGoals";
-
-  // The buddy is picked once per draft, before its first goal's overview.
-  const buddyPick = useBuddyKept(state.kind === "draft" ? state.draft.id : null);
-
-  const choosingBuddy =
-    state.kind === "draft" &&
-    state.draft.status === "understood" &&
-    Boolean(state.draft.guide?.firstGoal) &&
-    !buddyPick.kept;
+  const { buddyPick, choosingBuddy } = useDraftBuddy(state);
 
   const { bar, closeCard, editing } = useStartBar({
     choosingBuddy,
@@ -223,62 +225,64 @@ function GoalStartFlow({
   });
 
   return (
-    <OnboardingFrame bar={bar} notice={state.kind === "entry" && entryNotice}>
-      {state.kind === "entry" && (
-        <GoalStartEntry
-          atGoalLimit={atGoalLimit}
-          attach={actions.attach}
-          canAttach={canAttach}
-          defaultGoal={state.words}
-          error={state.error}
-          fromSharedPlan={fromSharedPlan}
-          material={material}
-          onSubmit={goalSend.submit}
-          routes={routes}
+    <OnboardingBuddyProvider buddy={buddy ?? null}>
+      <OnboardingFrame bar={bar} notice={state.kind === "entry" && entryNotice}>
+        {state.kind === "entry" && (
+          <GoalStartEntry
+            atGoalLimit={goalLimit?.reason === "activeGoals"}
+            attach={actions.attach}
+            canAttach={canAttach}
+            defaultGoal={state.words}
+            error={state.error}
+            fromSharedPlan={fromSharedPlan}
+            material={material}
+            onSubmit={goalSend.submit}
+            routes={routes}
+          />
+        )}
+
+        <MaterialScreen
+          ask={actions.askMaterial}
+          buddy={buddy}
+          items={material.attached}
+          question={material.question}
+          onChoose={(intent) => goalSend.submit({ attached: material.attached, intent, typed: "" })}
+          state={state}
         />
-      )}
 
-      <MaterialScreen
-        ask={actions.askMaterial}
-        buddy={buddy}
-        items={material.attached}
-        question={material.question}
-        onChoose={(intent) => goalSend.submit({ attached: material.attached, intent, typed: "" })}
-        state={state}
-      />
+        {state.kind === "sending" && (
+          <SendingGoal attemptId={state.attemptId} goal={state.goal} since={state.sentAt} />
+        )}
 
-      {state.kind === "sending" && (
-        <SendingGoal attemptId={state.attemptId} goal={state.goal} since={state.sentAt} />
-      )}
-
-      {state.kind === "draft" && (
-        <DraftScreen
-          actions={actions}
-          creation={{
-            error: creation.error,
-            isCreating: creation.isCreating || submission.isSubmitting,
-            run: (run, start) =>
-              creation.create({
-                onCreated: openGoal({ draft: state.draft, navigation, start }),
-                onLimit: () => void draftActions.loadRead(),
-                run,
-              }),
-            startExplanation,
-          }}
-          buddy={buddyPick}
-          draft={state.draft}
-          draftActions={draftActions}
-          editing={editing}
-          goalLimit={goalLimit}
-          hasAccount={canAttach}
-          onBack={() => editDraft(state.draft)}
-          onCloseCard={closeCard}
-          onReplace={(sources) => goalSend.replace(state.draft, sources)}
-          onRewrite={(goal) => goalSend.rewrite({ draft: state.draft, goal })}
-          routes={routes}
-          sentAt={state.sentAt}
-        />
-      )}
-    </OnboardingFrame>
+        {state.kind === "draft" && (
+          <DraftScreen
+            actions={actions}
+            creation={{
+              error: creation.error,
+              isCreating: creation.isCreating || submission.isSubmitting,
+              run: (run, start) =>
+                creation.create({
+                  onCreated: openGoal({ draft: state.draft, navigation, start }),
+                  onLimit: () => void draftActions.loadRead(),
+                  run,
+                }),
+              startExplanation,
+            }}
+            buddy={buddyPick}
+            draft={state.draft}
+            draftActions={draftActions}
+            editing={editing}
+            goalLimit={goalLimit}
+            hasAccount={canAttach}
+            onBack={() => editDraft(state.draft)}
+            onCloseCard={closeCard}
+            onReplace={(sources) => goalSend.replace(state.draft, sources)}
+            onRewrite={(goal) => goalSend.rewrite({ draft: state.draft, goal })}
+            routes={routes}
+            sentAt={state.sentAt}
+          />
+        )}
+      </OnboardingFrame>
+    </OnboardingBuddyProvider>
   );
 }

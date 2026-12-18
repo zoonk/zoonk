@@ -26,7 +26,7 @@ function readState(guide: OnboardingGuide, key: GuideStepKey) {
 }
 
 /** How much Personalize asks: the plan's own questions and a language's level test, never About you's. */
-export function usePersonalizeDetail(): (guide: OnboardingGuide) => string {
+function usePersonalizeDetail(): (guide: OnboardingGuide) => string {
   const t = useExtracted();
 
   return ({ planQuestions, testMinutes }) => {
@@ -82,10 +82,13 @@ function useSentence(kind: GoalPathView["kind"]): string {
         "I’m {name}, and I’ll use your answers to choose lessons that fit what you can already say.",
         { name },
       );
-    default:
+    case "explain":
+    case "learn":
       return t("I’m {name}, and I’ll use your answers to choose lessons that fit what you know.", {
         name,
       });
+    default:
+      return kind satisfies never;
   }
 }
 

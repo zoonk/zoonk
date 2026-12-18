@@ -68,15 +68,13 @@ export function TodayPreparing({
         {isReady ? (
           <LessonOne lesson={wait.lesson} />
         ) : (
-          <>
-            <SetupStrip
-              arrives={opened !== wait.kind}
-              goalKind={goalKind}
-              lessonHref={lessonHref}
-              run={run}
-              wait={wait}
-            />
-          </>
+          <SetupStrip
+            arrives={opened !== wait.kind}
+            goalKind={goalKind}
+            lessonHref={lessonHref}
+            run={run}
+            wait={wait}
+          />
         )}
       </section>
 

@@ -22,7 +22,7 @@ import {
   OnboardingPrimaryButton,
   OnboardingTitle,
 } from "../onboarding-frame";
-import { type PlanNotice, useNoticeTitle } from "./notice-reading";
+import { NoticeWords, type PlanNotice, useNoticeTitle } from "./notice-reading";
 import { useLessonOneWait } from "./setup-strip";
 import { type SetupWait, isReadingNotice } from "./setup-wait";
 import { WAITING_RUN } from "./wait-run";
@@ -49,8 +49,9 @@ function useTimeLeft(): (minutes: number | null) => string | null {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
 
-  return (minutes) =>
-    minutes === null ? null : t("About {time} left", { time: formatDuration(minutes) });
+  return function timeLeft(minutes) {
+    return minutes === null ? null : t("About {time} left", { time: formatDuration(minutes) });
+  };
 }
 
 /** The goal's way to its plan as it stands: what's done, what's being written, what follows. */
@@ -69,7 +70,16 @@ function useWaitSteps({
   const reading = isReadingNotice(wait);
   const later = guide.questionsLater;
 
-  const lesson: GuideStepRow =
+  const writing: GuideStepRow = {
+    detail: reading && notice ? <NoticeWords {...notice} /> : timeLeft(lessonWait.minutes),
+    icon: BookOpenIcon,
+    key: "lesson",
+    share: Math.min(lessonWait.value / 100, MOST_SHARE),
+    state: "current",
+    title: reading ? noticeTitle : t("Writing lesson 1"),
+  };
+
+  const written: GuideStepRow =
     wait.kind === "lessonReady"
       ? {
           detail: t("Lesson 1"),
@@ -78,26 +88,19 @@ function useWaitSteps({
           state: "current",
           title: wait.lesson.title,
         }
-      : isLessonPast(wait)
-        ? {
-            icon: BookOpenIcon,
-            key: "lesson",
-            state: "done",
-            title: guide.lesson.title ?? t("Lesson 1"),
-          }
-        : {
-            detail: reading ? null : timeLeft(lessonWait.minutes),
-            icon: BookOpenIcon,
-            key: "lesson",
-            share: Math.min(lessonWait.value / 100, MOST_SHARE),
-            state: "current",
-            title: reading ? noticeTitle : t("Writing lesson 1"),
-          };
+      : {
+          icon: BookOpenIcon,
+          key: "lesson",
+          state: "done",
+          title: guide.lesson.title ?? t("Lesson 1"),
+        };
+
+  const lesson = wait.kind === "lessonReady" || isLessonPast(wait) ? written : writing;
 
   const plan: GuideStepRow =
     wait.kind === "plan"
       ? {
-          detail: reading ? null : timeLeft(planWait.minutes),
+          detail: reading && notice ? <NoticeWords {...notice} /> : timeLeft(planWait.minutes),
           icon: MapIcon,
           key: "plan",
           share: Math.min(planWait.value / 100, MOST_SHARE),
@@ -137,8 +140,10 @@ function useBuddyLine(wait: SetupWait): string | null {
       return t("I’m choosing what comes after your first lesson.");
     case "planReady":
       return t("Let’s see what comes after your first lesson.");
-    default:
+    case "stopped":
       return null;
+    default:
+      return wait satisfies never;
   }
 }
 

@@ -37,6 +37,12 @@ export const weekSchema = z
 
 /** The fields core owns; the API adds the ones whose instants it serializes. */
 export const todayViewSchema = z.object({
+  dailyMissionsTomorrow: z
+    .boolean()
+    .meta({
+      description:
+        "Every onboarding mission ended on this local day, so the daily missions start tomorrow",
+    }),
   dayEndsAt: z
     .int()
     .optional()
@@ -65,12 +71,6 @@ export const todayViewSchema = z.object({
     .meta({
       description:
         "Whether each lesson of the block is written, and the one that came back, by the lesson's id",
-    }),
-  dailyMissionsTomorrow: z
-    .boolean()
-    .meta({
-      description:
-        "Every onboarding mission ended on this local day, so the daily missions start tomorrow",
     }),
   missions: z
     .array(goalMissionSchema)

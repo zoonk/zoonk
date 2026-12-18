@@ -9,6 +9,7 @@ export const NO_READY_LESSONS: ReadyLessonsPage = { lessons: [], nextCursor: nul
 /** The first page of lessons anyone can play now; with a goal, the learner's own course left out. */
 export async function readReadyLessons(goalId?: string): Promise<ReadyLessonsPage> {
   const result = await listReadyLessons({ goalId, language: await getAppLocale() });
+
   return result.status === "ready"
     ? { lessons: result.lessons, nextCursor: result.nextCursor }
     : NO_READY_LESSONS;

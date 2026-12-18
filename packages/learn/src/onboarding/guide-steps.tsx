@@ -6,7 +6,7 @@ import { ProgressRing } from "../_components/progress-ring";
  * `done`; `current`, the one to do now, drawn large; `later`, put off by the learner; `todo`, after
  * the current one.
  */
-export type GuideStepState = "current" | "done" | "later" | "todo";
+type GuideStepState = "current" | "done" | "later" | "todo";
 
 export type GuideStepRow = {
   /** A line under the title, for a step still ahead: what it is, or how long it takes. */
@@ -110,7 +110,7 @@ export function GuideSteps({
     <ol
       aria-label={label}
       className={cn(
-        "before:bg-border relative flex flex-col gap-4 before:absolute before:inset-y-7 before:start-7 before:w-px before:-translate-x-1/2",
+        "before:bg-border relative flex flex-col gap-4 before:absolute before:inset-y-7 before:inset-s-7 before:w-px before:-translate-x-1/2",
         className,
       )}
       data-slot="guide-steps"

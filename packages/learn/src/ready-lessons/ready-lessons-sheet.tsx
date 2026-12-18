@@ -46,7 +46,7 @@ const GOAL_ICON: Readonly<Record<ReadyLesson["kind"], LucideIcon>> = {
 const SEARCH_DELAY_MS = 250;
 
 /** "Try a lesson" names the same thing everywhere: a row, a sheet and a lesson's end. */
-export function useTryLessonWords(): string {
+function useTryLessonWords(): string {
   const t = useExtracted();
 
   return t({
@@ -233,7 +233,7 @@ function ReadyLessonList({
  * The lessons anyone can play now, with search: a sheet on a phone, a dialog on a computer. Opened by
  * `children`, its one trigger; nothing where no lesson is ready in the learner's language.
  */
-export function ReadyLessonsSheet({ children }: { children: React.ReactElement }) {
+function ReadyLessonsSheet({ children }: { children: React.ReactElement }) {
   const t = useExtracted();
   const title = useTryLessonWords();
   const lessons = useReadyLessons();

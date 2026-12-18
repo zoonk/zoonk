@@ -1,0 +1,126 @@
+"use client";
+
+import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
+import { useState } from "react";
+import { type GenerationFirstLesson } from "../generation/generation-run";
+import { usePlayMissionDone } from "../missions/mission-done-layer";
+import { type FlowState } from "./_utils/answered-step";
+import { GoalOverview, type GoalOverviewPress } from "./goal-overview";
+import { type OnboardingActions, type OnboardingNavigation } from "./onboarding-actions";
+import { AboutYouIntro } from "./steps/about-you-intro";
+
+/** A question the plan can be built without: asked only once the learner chose to personalize. */
+function isOptionalStep({ current, view }: FlowState): boolean {
+  return current !== "plan" && current !== "buddy" && !view.required.includes(current);
+}
+
+/**
+ * Personalize waits for the learner's choice: the overview shows before the first optional question
+ * of a goal opened to go on, such as an exam whose required question was just answered.
+ */
+function showsOverview({ state, tailor }: { state: FlowState; tailor: boolean }): boolean {
+  const personalize = state.view.guide.steps.find((step) => step.key === "personalize");
+  return !tailor && personalize?.state === "current" && isOptionalStep(state);
+}
+
+/**
+ * What a goal's setup shows before a question: the overview, until the learner chooses how to start,
+ * and About you's intro before its first question. Null when a question shows.
+ */
+export function useSetupIntro({
+  actions,
+  firstLesson,
+  navigation,
+  onLater,
+  pending,
+  shown,
+  state,
+  tailor,
+}: {
+  actions: OnboardingActions;
+  firstLesson: GenerationFirstLesson | null;
+  navigation: OnboardingNavigation;
+  onLater: () => void;
+  pending: boolean;
+  shown: FlowState;
+  state: FlowState;
+  tailor: boolean;
+}): React.ReactNode {
+  const [overviewPress, setOverviewPress] = useState<GoalOverviewPress | null>(null);
+  const [aboutYouOpened, setAboutYouOpened] = useState(false);
+
+  /**
+   * Personalize asks every question left; lesson 1 first saves the choice, so the build waits for
+   * none of the plan's questions, and opens lesson 1 when it's ready.
+   */
+  const chooseStart = async (press: GoalOverviewPress) => {
+    const goalId = state.view.goal.id;
+
+    if (press === "personalize") {
+      navigation.toTailor(goalId);
+      return;
+    }
+
+    const outcome = await actions.answer({
+      goalId,
+      input: { question: "questionsLater" },
+      tailor: false,
+    });
+
+    const lesson = firstLesson?.status === "ready" ? firstLesson : null;
+
+    if (outcome.status !== "saved") {
+      setOverviewPress(null);
+      return;
+    }
+
+    navigation.toGoal(goalId, lesson ? { kind: "lesson", lessonId: lesson.id } : { kind: "setup" });
+  };
+
+  if (showsOverview({ state, tailor })) {
+    return (
+      <GoalOverview
+        guide={state.view.guide}
+        kind={state.view.goal.kind}
+        onPress={(press) => {
+          setOverviewPress(press);
+          void chooseStart(press);
+        }}
+        pressed={overviewPress}
+        title={state.view.goal.displayName}
+      />
+    );
+  }
+
+  if (isProfileQuestion(state.current) && !aboutYouOpened) {
+    return (
+      <AboutYouIntro
+        count={state.view.guide.aboutYouQuestions}
+        onAnswerNow={() => setAboutYouOpened(true)}
+        onLater={onLater}
+        pending={pending}
+        questions={shown.view.steps.filter((step) => isProfileQuestion(step))}
+      />
+    );
+  }
+
+  return null;
+}
+
+/** The answers as the flow sends them: one that finished a mission plays its moment. */
+export function useAnswersWithMoments(actions: OnboardingActions): OnboardingActions {
+  const playMissionDone = usePlayMissionDone();
+
+  return {
+    ...actions,
+    answer: async (input) => {
+      const outcome = await actions.answer(input);
+
+      if (outcome.status === "saved") {
+        playMissionDone(outcome.onboardingMissions, () => null);
+      }
+
+      return outcome;
+    },
+  };
+}

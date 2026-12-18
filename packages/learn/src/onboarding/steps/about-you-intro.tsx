@@ -56,8 +56,10 @@ function useTopicName(): (topic: AboutYouTopic) => string {
         return t("What you enjoy");
       case "learn":
         return t("What helps you learn");
-      default:
+      case "work":
         return t("Work and studies");
+      default:
+        return topic satisfies never;
     }
   };
 }
@@ -96,7 +98,7 @@ export function AboutYouIntro({
               message: "Later, in Settings",
             })}
           </OnboardingSecondaryButton>
-          <OnboardingPrimaryButton disabled={pending} onClick={onAnswerNow}>
+          <OnboardingPrimaryButton busy={pending} disabled={pending} onClick={onAnswerNow}>
             {t("Answer now")}
           </OnboardingPrimaryButton>
         </OnboardingActions>

@@ -174,8 +174,7 @@ describe("a wait whose run stops offers to try again, and one that only lost its
     await expect.element(tryAgain()).not.toBeInTheDocument();
   });
 
-  it("the placement wait keeps the lessons to try whatever happens to its run", async () => {
-    const lesson = page.getByRole("link", { name: /Python/u });
+  it("the placement wait offers Reconnect, then Try again, as its run stops", async () => {
     const view = render(<Placement run={RUNNING} />);
 
     await expect.element(page.getByText("Getting your test ready")).toBeVisible();
@@ -187,6 +186,5 @@ describe("a wait whose run stops offers to try again, and one that only lost its
     view.rerender(<Placement run={STOPPED} />);
 
     await expect.element(tryAgain()).toBeVisible();
-    await expect.element(lesson).toBeVisible();
   });
 });

@@ -150,6 +150,7 @@ describe("onboarding missions", () => {
     });
 
     await settleLearnerOnboardingMissions({ userId: user.id });
+
     await expect(readRecord(user.id)).resolves.toMatchObject({ done: [] });
 
     await prisma.profileAnswer.update({ data: { origin: "said" }, where: { id: noticed.id } });

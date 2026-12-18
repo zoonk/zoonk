@@ -1,11 +1,9 @@
 "use client";
 
 import { type ExamDocument } from "@zoonk/core/exams/exam-document";
-import { GenerationTimeline } from "@zoonk/ui/components/generation-timeline";
 import { useAnimatedProgress } from "@zoonk/ui/hooks/use-animated-progress";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
-import { WaitMeter } from "../../generation/generation-wait";
 
 /** Reading a notice and fitting it into the plan usually takes about four minutes. */
 export const READING_SECONDS = 240;
@@ -50,24 +48,5 @@ export function NoticeWords({ document, lastNotice }: PlanNotice) {
             { document },
           )}
     </p>
-  );
-}
-
-export function NoticeReading({ since, ...notice }: PlanNotice & { since: number }) {
-  const title = useNoticeTitle(notice.lastNotice);
-  const value = useNoticeProgress(since);
-
-  return (
-    <GenerationTimeline>
-      <NoticeWords {...notice} />
-      <WaitMeter
-        done={false}
-        label={title}
-        statuses={["active"]}
-        step={null}
-        value={value}
-        weights={[NOTICE_SECONDS]}
-      />
-    </GenerationTimeline>
   );
 }

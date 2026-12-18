@@ -4,7 +4,7 @@ import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onb
 import { useState } from "react";
 import { SignUpMainLink } from "../../_components/subscribe-gate";
 import { type GoalError } from "../goal-errors";
-import { type GoalOverviewPress, GoalOverview } from "../goal-overview";
+import { GoalOverview, type GoalOverviewPress } from "../goal-overview";
 import { type GoalLimit, type OnboardingActions } from "../onboarding-actions";
 import { OnboardingActions as OnboardingBar } from "../onboarding-frame";
 import { BuddyStep } from "../steps/buddy-step";
@@ -20,7 +20,7 @@ function isGoalLeft(guide: NonNullable<OnboardingDraftView["guide"]>): boolean {
   return guide.steps.some((step) => step.key === "goal" && step.state === "current");
 }
 
-function OverviewBar({
+function overviewBar({
   cardError,
   plusLimit,
   signUpHref,
@@ -107,7 +107,7 @@ export function DraftStart({
 
   return (
     <GoalOverview
-      bar={OverviewBar({ cardError, plusLimit, signUpHref })}
+      bar={overviewBar({ cardError, plusLimit, signUpHref })}
       guide={guide}
       kind={goal.kind}
       onPress={start}

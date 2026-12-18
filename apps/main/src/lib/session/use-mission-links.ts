@@ -97,6 +97,13 @@ export function useMissionLinks({
 
   return useMemo(
     () => ({
+      hrefs: {
+        areaPractice: (areaId) => `/content/chapters/${areaId}`,
+        buddy: "/buddy",
+        call: (chapterId) => `/content/units/${chapterId}`,
+        mockChooser: "/mock/new",
+        pronunciation: `/pronunciation?goal=${goalId}`,
+      },
       onboarding: {
         hrefOf: getStepHref,
         openStop,
@@ -118,13 +125,6 @@ export function useMissionLinks({
 
           return saved;
         },
-      },
-      hrefs: {
-        areaPractice: (areaId) => `/content/chapters/${areaId}`,
-        buddy: "/buddy",
-        call: (chapterId) => `/content/units/${chapterId}`,
-        mockChooser: "/mock/new",
-        pronunciation: `/pronunciation?goal=${goalId}`,
       },
       openStop,
     }),

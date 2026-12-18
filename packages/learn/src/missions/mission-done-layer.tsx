@@ -9,7 +9,7 @@ import { getOnboardingMissionBeats } from "../session/story/story-beats";
 
 type Track = ComponentProps<typeof Story>["track"];
 
-type Played = { missions: OnboardingMissionsView; then: () => void };
+type Played = { missions: OnboardingMissionsView; onEnd: () => void };
 
 /**
  * A whole mission an act with no end story finished (an answer, See plan, a new goal): one story
@@ -27,14 +27,14 @@ export function useMissionDoneLayer({
 }) {
   const [played, setPlayed] = useState<Played | null>(null);
 
-  /** Plays the moment when the write finished a mission, then `then`; else `then` at once. */
-  const play = (missions: OnboardingMissionsView | null | undefined, then: () => void) => {
+  /** Plays the moment when the write finished a mission, then `onEnd`; else `onEnd` at once. */
+  const play = (missions: OnboardingMissionsView | null | undefined, onEnd: () => void) => {
     if (missions && getOnboardingMissionBeats(missions).length > 0) {
-      setPlayed({ missions, then });
+      setPlayed({ missions, onEnd });
       return;
     }
 
-    then();
+    onEnd();
   };
 
   const layer = played && (
@@ -46,7 +46,7 @@ export function useMissionDoneLayer({
         live
         onDone={() => {
           setPlayed(null);
-          played.then();
+          played.onEnd();
           return Promise.resolve(true);
         }}
         track={track}
@@ -84,5 +84,5 @@ export function MissionDoneProvider({
 
 /** Plays a write's finished mission, then goes on; outside a provider it only goes on. */
 export function usePlayMissionDone(): PlayMissionDone {
-  return use(MissionDoneContext) ?? ((_missions, then) => then());
+  return use(MissionDoneContext) ?? ((_missions, onEnd) => onEnd());
 }

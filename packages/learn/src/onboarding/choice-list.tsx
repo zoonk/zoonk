@@ -318,6 +318,7 @@ export function CheckList<Value extends string>({
       if (!choice || isOff(choice)) {
         return false;
       }
+
       pick(choice);
     },
   });

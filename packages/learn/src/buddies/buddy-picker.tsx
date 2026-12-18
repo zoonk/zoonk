@@ -155,7 +155,7 @@ export function BuddyPicker({
 export function useSavedBuddyName(): (choice: Pick<BuddyChoice, "kind" | "name">) => string | null {
   const ownName = useDefaultBuddyName();
 
-  return ({ kind, name }) => {
+  return function savedName({ kind, name }) {
     const typed = name.trim();
     return typed && typed !== ownName(kind) ? typed : null;
   };

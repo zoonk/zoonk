@@ -31,8 +31,7 @@ import {
   ZapIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useBuddyName } from "../buddies/use-buddy-name";
-import { type LearnBuddy } from "../buddies/use-buddy-name";
+import { type LearnBuddy, useBuddyName } from "../buddies/use-buddy-name";
 
 export const STEP_ICON: Readonly<Record<OnboardingStepKey, LucideIcon>> = {
   askBuddy: MessageCircleQuestionIcon,
@@ -80,8 +79,10 @@ export function useMissionName(): (mission: OnboardingMissionKey) => string {
         return t("Languages");
       case "exams":
         return t("Exams");
-      default:
+      case "firstSteps":
         return t("First steps");
+      default:
+        return mission satisfies never;
     }
   };
 }
@@ -132,8 +133,10 @@ export function useBlockedWords(): (blocker: StepBlocker) => string {
         return t("With an account");
       case "goal":
         return t("Start one first");
-      default:
+      case "notYet":
         return t("After a few lessons");
+      default:
+        return blocker satisfies never;
     }
   };
 }

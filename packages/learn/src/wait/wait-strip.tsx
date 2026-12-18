@@ -94,7 +94,7 @@ export function useRunWait({ kind, run }: { kind: GenerationKind; run: Generatio
   return { minutes, value };
 }
 
-export function WaitPanel({ children, className }: { children: ReactNode; className?: string }) {
+function WaitPanel({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       className={cn(SURFACE_CLASS, "flex flex-col overflow-clip", className)}
@@ -157,7 +157,7 @@ export function WaitStrip({
 }
 
 /** Never a check, which means done: what's ready is something to play. */
-export function ReadyMark({ arrives = false }: { arrives?: boolean }) {
+function ReadyMark({ arrives = false }: { arrives?: boolean }) {
   return (
     <span
       aria-hidden="true"

@@ -49,7 +49,7 @@ import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
 import { completeLibraryLessonAction, getLessonPicturesAction } from "./lesson-player-actions";
-import { SeePlanPress } from "./see-plan-press";
+import { renderSeePlan } from "./see-plan-press";
 import { startLibraryLesson } from "./start-library-lesson";
 
 export type LessonRouting = Pick<LessonPlayerRoutes, "exit" | "exitTo" | "nextLesson">;
@@ -240,15 +240,8 @@ function LessonPlayerVisit({
   });
 
   const slots = useMemo(
-    () => ({
-      ...LESSON_FEEDBACK_SLOTS,
-      ...storySlots,
-      ...endingSlots,
-      seePlan: (reveal: Parameters<typeof SeePlanPress>[0]["reveal"]) => (
-        <SeePlanPress buddy={buddy} reveal={reveal} />
-      ),
-    }),
-    [buddy, endingSlots, storySlots],
+    () => ({ ...LESSON_FEEDBACK_SLOTS, ...storySlots, ...endingSlots, seePlan: renderSeePlan }),
+    [endingSlots, storySlots],
   );
 
   const signUp = useSignUpHref();

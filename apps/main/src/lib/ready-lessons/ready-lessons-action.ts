@@ -18,6 +18,7 @@ export async function readReadyLessonsAction(input: unknown): Promise<ReadyLesso
   }
 
   const result = await listReadyLessons({ ...parsed.data, language: await getAppLocale() });
+
   return result.status === "ready"
     ? { lessons: result.lessons, nextCursor: result.nextCursor }
     : null;

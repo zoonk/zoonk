@@ -4,23 +4,20 @@ import { type GoalAudience } from "@zoonk/core/goals/audience-contract";
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { getString } from "@zoonk/utils/json";
-import { useState } from "react";
 import { ChangeSaveError } from "../_components/save-error";
 import { usePressGuard } from "../_utils/use-press-guard";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationRun } from "../generation/generation-run";
-import { MissionDoneProvider, usePlayMissionDone } from "../missions/mission-done-layer";
+import { MissionDoneProvider } from "../missions/mission-done-layer";
 import {
   type FlowState,
   getShownCountry,
   getStepsAhead,
   goBack,
-  isStepScreen,
   isWaitingForAnswers,
 } from "./_utils/answered-step";
 import { AnswersWait, getStepFailure } from "./answers-wait";
 import { OnboardingBuddyProvider } from "./buddy-says";
-import { GoalOverview, type GoalOverviewPress } from "./goal-overview";
 import {
   type InitialTest,
   type OnboardingActions,
@@ -37,8 +34,8 @@ import { OnboardingFrame } from "./onboarding-frame";
 import { OnboardingRailProvider } from "./onboarding-rail";
 import { OnboardingStepScreen } from "./onboarding-step-screen";
 import { PlanReceipt } from "./plan-receipt";
+import { useAnswersWithMoments, useSetupIntro } from "./setup-intro";
 import { StepsBarEnd } from "./start-over-menu";
-import { AboutYouIntro } from "./steps/about-you-intro";
 import { useProfileStepState } from "./steps/profile-step";
 import { useFollowUpPage } from "./steps/question-steps";
 import { getRunStop } from "./steps/wait-run";
@@ -105,6 +102,30 @@ function StepsFrame({
   );
 }
 
+/** The waits and the plan are where the questions led: leaving, not going back. */
+function getPrevious({
+  backLabel,
+  followUp,
+  state,
+  toCard,
+}: {
+  backLabel: string | undefined;
+  followUp: { back?: (() => void) | null; previousQuestion?: string | null };
+  state: FlowState;
+  toCard: (() => void) | undefined;
+}) {
+  if (state.current === "plan") {
+    return {};
+  }
+
+  return { backLabel: followUp.previousQuestion ?? backLabel, onBack: followUp.back ?? toCard };
+}
+
+/** The dashes count the questions: a required one and the waits have none. */
+function showsDashes({ current, view }: FlowState): boolean {
+  return current !== "plan" && !view.required.includes(current);
+}
+
 function FlowScreen({
   children,
   onRetry,
@@ -121,20 +142,6 @@ function FlowScreen({
   );
 }
 
-/** A question the plan can be built without: asked only once the learner chose to personalize. */
-function isOptionalStep({ current, view }: FlowState): boolean {
-  return current !== "plan" && current !== "buddy" && !view.required.includes(current);
-}
-
-/**
- * Personalize waits for the learner's choice: the overview shows before the first optional question
- * of a goal opened to go on, such as an exam whose required question was just answered.
- */
-function showsOverview({ state, tailor }: { state: FlowState; tailor: boolean }): boolean {
-  const personalize = state.view.guide.steps.find((step) => step.key === "personalize");
-  return !tailor && personalize?.state === "current" && isOptionalStep(state);
-}
-
 /** A setup whose answer finishes a mission plays its moment over the next screen. */
 export function StepsFlow(props: StepsFlowProps) {
   return (
@@ -142,24 +149,6 @@ export function StepsFlow(props: StepsFlowProps) {
       <SetupSteps {...props} />
     </MissionDoneProvider>
   );
-}
-
-/** The answers as the flow sends them: one that finished a mission plays its moment. */
-function useAnswersWithMoments(actions: OnboardingActions): OnboardingActions {
-  const playMissionDone = usePlayMissionDone();
-
-  return {
-    ...actions,
-    answer: async (input) => {
-      const outcome = await actions.answer(input);
-
-      if (outcome.status === "saved") {
-        playMissionDone(outcome.onboardingMissions, () => undefined);
-      }
-
-      return outcome;
-    },
-  };
 }
 
 function SetupSteps({
@@ -207,58 +196,39 @@ function SetupSteps({
   };
 
   const followUp = useFollowUpPage(state, () => setState(goBack));
-  const [overviewPress, setOverviewPress] = useState<GoalOverviewPress | null>(null);
-  const [aboutYouOpened, setAboutYouOpened] = useState(false);
-  const overview = showsOverview({ state, tailor });
   const required = state.view.required.includes(state.current);
-  const aboutYouIntro = isProfileQuestion(state.current) && !aboutYouOpened;
   // One goal has one name: the one the choice, Today and the Plan show.
   const subject = state.view.goal.displayName;
   const profile = useProfileStepState(shown);
   const pressGuard = usePressGuard(followUp.screen);
   const backLabel = useStepLabel({ step: state.history.at(-1), view: state.view });
-  const stepLabel = useStepLabel({ step: state.current, view: state.view });
-  useFocusTitleOnNewScreen(overview || aboutYouIntro ? "intro" : followUp.screen);
 
-  /**
-   * Personalize asks every question left; lesson 1 first saves the choice, so the build waits for
-   * none of the plan's questions, and opens lesson 1 when it's ready.
-   */
-  const chooseStart = async (press: GoalOverviewPress) => {
-    const goalId = state.view.goal.id;
+  const intro = useSetupIntro({
+    actions,
+    firstLesson,
+    navigation,
+    onLater: () => void answer({ forever: true, question: "skipProfile" }),
+    pending,
+    shown,
+    state,
+    tailor,
+  });
 
-    if (press === "personalize") {
-      navigation.toTailor(goalId);
-      return;
-    }
+  useFocusTitleOnNewScreen(intro ? "intro" : followUp.screen);
 
-    const outcome = await actions.answer({
-      goalId,
-      input: { question: "questionsLater" },
-      tailor: false,
-    });
-
-    const lesson = firstLesson?.status === "ready" ? firstLesson : null;
-
-    if (outcome.status !== "saved") {
-      setOverviewPress(null);
-      return;
-    }
-
-    navigation.toGoal(goalId, lesson ? { kind: "lesson", lessonId: lesson.id } : { kind: "setup" });
-  };
-
-  const toPrevious = {
-    backLabel: followUp.previousQuestion ?? backLabel,
-    onBack: followUp.back ?? (onBackToCard && queue.leaveControl("card", restart.pending).onPress),
-  };
+  const toPrevious = getPrevious({
+    backLabel,
+    followUp,
+    state,
+    toCard: onBackToCard && queue.leaveControl("card", restart.pending).onPress,
+  });
 
   return (
     <OnboardingBuddyProvider buddy={buddy ?? null}>
       <StepsFrame
         state={state}
         bar={{
-          ...(state.current === "plan" ? {} : toPrevious),
+          ...toPrevious,
           backDisabled: pending,
           // A required question has Back only: nothing to put off, nothing to skip.
           end: !required && (
@@ -274,8 +244,7 @@ function SetupSteps({
           leave: queue.leaveControl("close", restart.pending),
           middle:
             tailor &&
-            !required &&
-            state.current !== "plan" &&
+            showsDashes(state) &&
             stepBarProgress({ ...shown, followUpIndex: followUp.page.index }),
           pressGuard,
         }}
@@ -284,30 +253,7 @@ function SetupSteps({
         }
       >
         <FlowScreen onRetry={queue.retry} state={state}>
-          {overview && (
-            <GoalOverview
-              guide={state.view.guide}
-              kind={state.view.goal.kind}
-              onPress={(press) => {
-                setOverviewPress(press);
-                void chooseStart(press);
-              }}
-              pressed={overviewPress}
-              title={subject}
-            />
-          )}
-
-          {!overview && aboutYouIntro && (
-            <AboutYouIntro
-              count={state.view.guide.aboutYouQuestions}
-              onAnswerNow={() => setAboutYouOpened(true)}
-              onLater={() => void answer({ forever: true, question: "skipProfile" })}
-              pending={pending}
-              questions={shown.view.steps.filter((step) => isProfileQuestion(step))}
-            />
-          )}
-
-          {!overview && !aboutYouIntro && (
+          {intro ?? (
             <OnboardingStepScreen
               actions={actions}
               firstLesson={firstLesson}
