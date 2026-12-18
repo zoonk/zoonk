@@ -23,6 +23,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -58,12 +59,15 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
@@ -98,6 +102,8 @@ import com.zoonk.android.feature.player.model.SpokenAnswerStepContent
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.questions.ChoiceRows
+import com.zoonk.android.feature.questions.ItemLine
+import com.zoonk.android.feature.questions.itemLine
 import com.zoonk.android.feature.questions.spokenItemLine
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.characters.Buddy
@@ -127,7 +133,10 @@ import com.zoonk.android.ui.components.submitOnEnter
 import com.zoonk.android.ui.richtext.MathText
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.richtext.RichTextLine
+import com.zoonk.android.ui.richtext.SpokenText
 import com.zoonk.android.ui.richtext.plainText
+import com.zoonk.android.ui.richtext.readWholeCodeFence
 import com.zoonk.android.ui.richtext.rememberMathWords
 import com.zoonk.android.ui.richtext.typesetMath
 import com.zoonk.android.ui.scaffold.passageBeside
@@ -312,22 +321,60 @@ internal fun GuessHookView(
     )
 }
 
-/** On a way back, the option the learner picked last time carries "Last time", so they can try another (main's `LastMoveMark`). */
+/**
+ * On a way back, the option the learner picked last time carries "Last time" after its words, muted and smaller
+ * (main's `LastMoveMark` in the option's tag), so they can try another.
+ */
 internal fun lastMoveContent(lastMoveId: String?): (@Composable (ChoiceOption) -> Unit)? =
     lastMoveId?.let { id ->
         { option ->
-            Column {
-                RichText(option.text)
-                if (option.id == id) {
-                    Text(
-                        stringResource(R.string.situation_last_time),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            when {
+                option.id != id -> {
+                    ItemLine(option.text)
+                }
+
+                // Code keeps its shape, so the tag goes under it, at its end.
+                readWholeCodeFence(option.text) != null -> {
+                    Column(horizontalAlignment = Alignment.End) {
+                        ItemLine(option.text)
+                        Text(
+                            stringResource(R.string.situation_last_time),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+
+                else -> {
+                    LastMoveLine(option.text)
                 }
             }
         }
     }
+
+@Composable
+private fun LastMoveLine(text: String) {
+    val words = itemLine(text)
+    val mark = stringResource(R.string.situation_last_time)
+    val tag =
+        SpanStyle(
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+            fontWeight = FontWeight.Normal,
+        )
+    val tagged =
+        remember(words, mark, tag) {
+            // An en space keeps main's gap before the tag, and the tag's own words stay on one line.
+            val line =
+                buildAnnotatedString {
+                    append(words.text)
+                    append("\u2002")
+                    withStyle(tag) { append(mark.replace(' ', '\u00A0')) }
+                }
+            SpokenText(line, words.spoken?.let { "$it $mark" })
+        }
+    RichTextLine(tagged, Modifier, LocalTextStyle.current)
+}
 
 /**
  * The hook's picture comes first. In one column of [viewHeight] it gives the question and its options
