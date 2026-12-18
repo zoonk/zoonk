@@ -4,6 +4,7 @@ import {
   type SituationShapeIssue,
   baseNames,
   inputIssues,
+  isOnSteps,
   isReservedName,
   need,
   operationIssues,
@@ -34,6 +35,28 @@ function factIssues(situation: Situation): SituationShapeIssue[] {
       !Array.isArray(fact.value) || fact.value.length === situation.turns.length,
       `Fact "${fact.id}" needs one value per turn`,
       ["facts", index],
+    ),
+  );
+}
+
+/** A carried range lists every value a world may bring in, so it needs at least one. */
+function carryIssues(situation: Situation): SituationShapeIssue[] {
+  const ranges = [
+    ...situation.quantities.flatMap((quantity, index) =>
+      quantity.carry
+        ? [{ id: quantity.id, path: ["quantities", index], range: quantity.carry }]
+        : [],
+    ),
+    ...situation.records.flatMap((record, index) =>
+      record.carry ? [{ id: record.id, path: ["records", index], range: record.carry.amount }] : [],
+    ),
+  ];
+
+  return ranges.flatMap(({ id, path, range }) =>
+    need(
+      range.min <= range.max && isOnSteps(range.max, range),
+      `"${id}" carries a range that needs max - min to be whole steps`,
+      path,
     ),
   );
 }
@@ -81,6 +104,7 @@ export function getSituationShapeIssues(situation: Situation): SituationShapeIss
   return [
     ...nameIssues(situation),
     ...factIssues(situation),
+    ...carryIssues(situation),
     ...beatIssues(situation),
     ...situationReferenceIssues(situation),
   ];

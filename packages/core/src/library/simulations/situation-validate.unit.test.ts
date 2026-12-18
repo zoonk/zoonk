@@ -103,8 +103,13 @@ describe(validateSituation, () => {
       };
     });
 
+    const emptyCarry = edited(fineCarry, (draft) => {
+      draft.quantities[1] = { ...draft.quantities[1]!, carry: { max: 0, min: 1, step: 1 } };
+    });
+
     expect(codes(fineInput)).toStrictEqual(["tooManyCombinations"]);
     expect(codes(fineCarry)).toStrictEqual(["tooManyCombinations"]);
+    expect(codes(emptyCarry)).toStrictEqual(["shape"]);
   });
 
   it("refuses an outcome no run reaches", () => {
