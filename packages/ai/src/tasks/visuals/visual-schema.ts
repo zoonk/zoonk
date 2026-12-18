@@ -220,37 +220,10 @@ export function writtenVisualOf({ data, family }: { data: boolean; family: Visua
   return data ? z.union([examplePlotSchema, tablePlotSchema]) : examplePlotSchema;
 }
 
-const exampleChallengeChartSchema = exampleChartSchema
-  .strict()
-  .extend({ series: z.array(chartSeriesSchema.strict()).min(1) });
-
-const tableChallengeChartSchema = tableChartSchema
-  .strict()
-  .extend({ series: z.array(tableSeriesSchema.strict()).min(1) });
-
-/** A challenge's chart, drawn from a table only when it has `DATA`. */
-export function writtenChallengeVisualOf({ data }: { data: boolean }) {
-  return data
-    ? z.union([
-        exampleMapSchema,
-        exampleChallengeChartSchema,
-        tableChallengeChartSchema,
-        examplePlotSchema,
-        tablePlotSchema,
-      ])
-    : z.union([exampleMapSchema, exampleChallengeChartSchema, examplePlotSchema]);
-}
-
 export const lessonVisualSchema = z.union([
   mapVisualSchema,
   chartVisualSchema,
   timelineVisualSchema,
-  plotVisualSchema,
-]);
-
-export const challengeVisualSchema = z.union([
-  mapVisualSchema,
-  chartVisualSchema.strict().extend({ series: z.array(chartSeriesSchema.strict()).min(1) }),
   plotVisualSchema,
 ]);
 
@@ -259,7 +232,6 @@ export type TableChart = z.infer<typeof tableChartSchema>;
 export type TablePlot = z.infer<typeof tablePlotSchema>;
 export type DrawnFrom = z.infer<typeof drawnFromSchema>;
 export type LessonVisual = z.infer<typeof lessonVisualSchema>;
-export type ChallengeVisual = z.infer<typeof challengeVisualSchema>;
 export type PlotVisual = z.infer<typeof plotVisualSchema>;
 export type ChartVisual = z.infer<typeof chartVisualSchema>;
 export type TimelineVisual = z.infer<typeof timelineVisualSchema>;

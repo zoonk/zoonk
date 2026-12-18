@@ -2262,34 +2262,6 @@ msgid "About this lesson"
 msgstr "이 레슨에 대해"
 
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "FxoA1t"
-msgid "Getting your challenge ready"
-msgstr "챌린지를 준비하고 있어요"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "XzZCuY"
-msgid "This challenge isn’t ready yet"
-msgstr "챌린지가 아직 준비되지 않았어요"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "KPgx8T"
-msgid "Your challenge is ready"
-msgstr "챌린지가 준비됐어요"
-
-#. [start-button] Button to start a lesson or challenge once it is ready.
-#. [start-button] Button that starts a learning activity.
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-#: src/app/[lang]/learn/[lessonId]/wait-lesson-player.tsx
-msgctxt "mOFG3K"
-msgid "Start"
-msgstr "시작"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "4mQG5y"
-msgid "We couldn’t get this challenge ready"
-msgstr "챌린지를 준비하지 못했어요"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 msgctxt "uaZ--2"
 msgid "Getting your lesson ready"
 msgstr "레슨을 준비하고 있어요"
@@ -2303,6 +2275,14 @@ msgstr "이 레슨은 아직 준비되지 않았어요"
 msgctxt "4Wktrz"
 msgid "Your lesson is ready"
 msgstr "레슨이 준비됐어요"
+
+#. [start-button] Button to start a lesson once it is ready.
+#. [start-button] Button that starts a learning activity.
+#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
+#: src/app/[lang]/learn/[lessonId]/wait-lesson-player.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "시작"
 
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 msgctxt "x0ieQd"

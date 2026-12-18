@@ -323,16 +323,15 @@ describe(loadLessonLawsInput, () => {
     await expect(loadLessonLawsInput(secondTake.id)).resolves.toBeNull();
   });
 
-  it("never asks about a language, challenge, product or material lesson, or one with its laws", async () => {
+  it("never asks about a language, product or material lesson, or one with its laws", async () => {
     const [owner, brand, law] = await Promise.all([userFixture(), brandFixture(), sourceFixture()]);
     const product = await productFixture({ organizationId: brand.id });
 
     const productCourse = await courseFixture({ productId: product.id });
     const productChapter = await libraryChapterFixture({ homeCourseId: productCourse.id });
 
-    const [language, challenge, productLesson, materialLesson, linked] = await Promise.all([
+    const [language, productLesson, materialLesson, linked] = await Promise.all([
       libraryLessonFixture({ targetLanguage: "es" }),
-      libraryLessonFixture({ identityKey: `chapter:x:challenge:${randomUUID()}` }),
       libraryLessonFixture({ homeChapterId: productChapter.id }),
       libraryLessonFixture({ ownerId: owner.id, visibility: "private" }),
       libraryLessonFixture(),
@@ -360,12 +359,12 @@ describe(loadLessonLawsInput, () => {
     ]);
 
     const inputs = await Promise.all(
-      [language, challenge, productLesson, materialLesson, linked].map((lesson) =>
+      [language, productLesson, materialLesson, linked].map((lesson) =>
         loadLessonLawsInput(lesson.id),
       ),
     );
 
-    expect(inputs).toStrictEqual([null, null, null, null, null]);
+    expect(inputs).toStrictEqual([null, null, null, null]);
 
     await prisma.source.update({
       data: { extractedText: "\f[illegible]\f", mimeType: "application/pdf", readState: "read" },

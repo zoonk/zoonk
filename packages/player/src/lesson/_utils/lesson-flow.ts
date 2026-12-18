@@ -1,7 +1,6 @@
 import { isAnswerableStep, isRetryStep } from "@zoonk/core/lesson-player/lesson-run";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
-import { isCaseUnderway, openChallengeEnding } from "./challenge-flow";
 import { hasAttemptAt } from "./lesson-attempts";
 import { finishScreens, isAtEnd } from "./lesson-end";
 import {
@@ -49,11 +48,10 @@ function getEntryNotice(state: LessonPlayerState, id: string): LessonPlayerState
 export function showPosition(state: LessonPlayerState, position: number): LessonPlayerState {
   const id = state.queue[position] ?? "";
   const answered = hasAttemptAt(state, position);
-  const reviewing = answered || isCaseUnderway(state, id);
+  const reviewing = answered;
 
   return {
     ...state,
-    challengeBack: 0,
     checkFailed: false,
     checkIssue: null,
     failedTake: undefined,
@@ -279,7 +277,7 @@ export function resolveCheck(
     isRetryStep(step) &&
     ![...state.retried, ...state.unavailableStepIds].includes(stepId);
 
-  const resolved: LessonPlayerState = {
+  return {
     ...state,
     checkFailed: false,
     failedTake: undefined,
@@ -295,8 +293,6 @@ export function resolveCheck(
     results: { ...state.results, [stepId]: result },
     retried: willRetry ? [...state.retried, stepId] : state.retried,
   };
-
-  return step?.kind === "challenge" ? openChallengeEnding(resolved, stepId) : resolved;
 }
 
 export function explainFirst(state: LessonPlayerState): LessonPlayerState {

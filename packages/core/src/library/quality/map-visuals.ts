@@ -4,7 +4,6 @@ import {
   type MapRegion,
   THEMATIC_BASE_MAP_IDS,
 } from "@zoonk/ai/tasks/visuals/visual-schema";
-import { formatWithUnit } from "@zoonk/utils/math-answer";
 import { normalizeString } from "@zoonk/utils/string";
 import { type BaseMapIndex, baseMapIndex } from "../activities/base-maps/base-map-index";
 
@@ -186,30 +185,6 @@ export function formatRegionList(index: BaseMapIndex): string {
     .filter((region) => region.assignable)
     .map((region) => `${region.id} = ${region.name}`)
     .join(", ");
-}
-
-function formatRegion({
-  locale,
-  region,
-  unit,
-}: {
-  locale: string;
-  region: MapRegion;
-  unit: string | null;
-}): string {
-  return region.value === null
-    ? region.name
-    : `${region.name} ${formatWithUnit({ locale, unit, value: region.value })}`;
-}
-
-export function mapAsList({ locale, visual }: { locale: string; visual: ExampleMap }): string[] {
-  return [
-    visual.title,
-    ...visual.classes.map(
-      (item) =>
-        `${item.label}: ${item.regions.map((region) => formatRegion({ locale, region, unit: visual.unit })).join(", ")}`,
-    ),
-  ];
 }
 
 /**

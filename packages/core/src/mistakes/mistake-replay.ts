@@ -205,7 +205,7 @@ export async function loadMistakeReplays<TMistake extends ReplaySource & { id: s
     !saved.get(mistake.id) && mistake.itemId && mistake.attemptId ? [mistake.attemptId] : [],
   );
 
-  const [items, baseRows, parents, attempts, variants] = await readDatabaseFacts(
+  const [items, rows, parents, attempts] = await readDatabaseFacts(
     tx,
     () =>
       itemIds.length > 0
@@ -214,7 +214,7 @@ export async function loadMistakeReplays<TMistake extends ReplaySource & { id: s
             where: { id: { in: [...new Set(itemIds)] } },
           })
         : [],
-    () => findPlayableStepRows({ learnerVersions: false, stepIds, tx, userId }),
+    () => findPlayableStepRows({ stepIds, tx, userId }),
     () =>
       lessonIds.length > 0
         ? tx.lesson.findMany({
@@ -229,16 +229,7 @@ export async function loadMistakeReplays<TMistake extends ReplaySource & { id: s
             where: { id: { in: attemptIds }, userId },
           })
         : [],
-    () =>
-      stepIds.length > 0 ? tx.stepVariant.findMany({ where: { stepId: { in: stepIds } } }) : [],
   );
-
-  const rows = baseRows.flatMap((row) => [
-    row,
-    ...variants
-      .filter((variant) => variant.stepId === row.id)
-      .map((variant) => ({ ...row, content: variant.content })),
-  ]);
 
   const attemptById = new Map(attempts.map((attempt) => [attempt.id, attempt.answer]));
   const itemById = new Map(items.map((item) => [item.id, item]));

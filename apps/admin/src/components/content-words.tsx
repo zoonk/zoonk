@@ -92,8 +92,7 @@ export function ContentAnswer({
 
 /**
  * A lesson screen or a practice question as its words, the way a learner reads it: the text, the
- * question and its answers with the right one marked. What a kind keeps besides (a chart's data, a
- * challenge's branches) is in its JSON.
+ * question and its answers with the right one marked. What a kind keeps besides (a chart's data) is in its JSON.
  */
 export function ContentWords({ content }: { content: unknown }) {
   if (!isJsonObject(content)) {

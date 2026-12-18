@@ -4583,29 +4583,6 @@ msgctxt "Dwuk2D"
 msgid "Writing the lesson"
 msgstr "레슨을 만들고 있어요"
 
-#: src/generation/lesson-generation-copy.ts
-#: src/generation/use-generation-copy.ts
-#: src/session/next-stop-steps.tsx
-msgctxt "VLjmPG"
-msgid "Writing your challenge"
-msgstr "챌린지를 만들고 있어요"
-
-#. A step Zoonk shows while it prepares a challenge, after "Writing the challenge": its check found a problem, so Zoonk fixes it and checks the challenge again.
-#: src/generation/lesson-generation-copy.ts
-msgctxt "V6oGV2"
-msgid "Fixing what the check found"
-msgstr "검토 중 발견한 문제를 고치고 있어요"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "mpnHDw"
-msgid "Planning the challenge"
-msgstr "챌린지를 구상하고 있어요"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "wFWjvX"
-msgid "Writing the challenge"
-msgstr "챌린지를 만들고 있어요"
-
 #: src/generation/use-generation-copy.ts
 msgctxt "289EPU"
 msgid "Reading your goal"
@@ -4700,6 +4677,12 @@ msgstr "질문을 읽고 있어요"
 msgctxt "H2ZUHF"
 msgid "Writing about 5 short screens"
 msgstr "짧은 설명 화면을 5개 정도 만들고 있어요"
+
+#: src/generation/use-generation-copy.ts
+#: src/session/next-stop-steps.tsx
+msgctxt "VLjmPG"
+msgid "Writing your challenge"
+msgstr "챌린지를 만들고 있어요"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "ACtRRt"

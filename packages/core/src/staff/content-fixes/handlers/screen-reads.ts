@@ -4,28 +4,23 @@ import { reconcileLessonReviewFlags } from "../../../library/sources/content-rev
 import { type Json } from "../_utils/resolved-change";
 import { redrawTableReads } from "./screen-content";
 
-/** Call before the screen or one of its variants (`changed`) takes its new content. */
 export async function redrawScreenReads(
   tx: TransactionClient,
-  { changed, stepId }: { changed: { content: Json; id: string }; stepId: string },
+  { content, stepId }: { content: Json; stepId: string },
 ) {
   const step = await tx.step.findUniqueOrThrow({
     select: {
       content: true,
-      id: true,
       lessonId: true,
       sourceId: true,
       sources: { select: { contentHash: true, sourceId: true } },
-      variants: { select: { content: true, id: true } },
     },
     where: { id: stepId },
   });
 
-  const rows = [step, ...step.variants];
-
   const reads = redrawTableReads({
-    after: rows.map((row) => (row.id === changed.id ? changed.content : row.content)),
-    before: rows.map(({ content }) => content),
+    after: content,
+    before: step.content,
     citedSourceId: step.sourceId,
     reads: step.sources,
     tables: await loadLessonDataTables(step.lessonId, tx),

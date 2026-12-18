@@ -2262,34 +2262,6 @@ msgid "About this lesson"
 msgstr "Sobre esta aula"
 
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "FxoA1t"
-msgid "Getting your challenge ready"
-msgstr "Preparando seu desafio"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "XzZCuY"
-msgid "This challenge isn’t ready yet"
-msgstr "Este desafio ainda não está pronto"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "KPgx8T"
-msgid "Your challenge is ready"
-msgstr "Seu desafio está pronto"
-
-#. [start-button] Button to start a lesson or challenge once it is ready.
-#. [start-button] Button that starts a learning activity.
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-#: src/app/[lang]/learn/[lessonId]/wait-lesson-player.tsx
-msgctxt "mOFG3K"
-msgid "Start"
-msgstr "Começar"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
-msgctxt "4mQG5y"
-msgid "We couldn’t get this challenge ready"
-msgstr "A gente não conseguiu preparar este desafio"
-
-#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 msgctxt "uaZ--2"
 msgid "Getting your lesson ready"
 msgstr "Preparando sua aula"
@@ -2303,6 +2275,14 @@ msgstr "Esta aula ainda não está pronta"
 msgctxt "4Wktrz"
 msgid "Your lesson is ready"
 msgstr "Sua aula está pronta"
+
+#. [start-button] Button to start a lesson once it is ready.
+#. [start-button] Button that starts a learning activity.
+#: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
+#: src/app/[lang]/learn/[lessonId]/wait-lesson-player.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "Começar"
 
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 msgctxt "x0ieQd"

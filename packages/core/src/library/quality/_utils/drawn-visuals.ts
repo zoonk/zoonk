@@ -307,8 +307,7 @@ function toTableVisual({
 }
 
 /**
- * Checks a visual already in its stored shape, such as a staff replacement or a challenge's
- * finished case: a named source needs the table and cells it was drawn from, and the stored values,
+ * Checks a stored visual. A named source needs the table and cells it was drawn from. The values,
  * unit and source must be what drawing those cells again gives.
  */
 export function checkDrawnVisual({

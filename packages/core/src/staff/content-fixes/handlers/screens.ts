@@ -36,12 +36,10 @@ import {
 import { prepareScreenContent } from "./screen-content";
 import { redrawScreenReads } from "./screen-reads";
 
-type ScreenModel = "Step" | "StepVariant";
-
-type ContentStored<Model extends ScreenModel> = {
+type ContentStored = {
   fields: FieldChange[];
   id: string;
-  model: Model;
+  model: "Step";
   op: "set";
   checkItemId?: string;
 };
@@ -82,29 +80,27 @@ function copiedFieldProblem({
     : null;
 }
 
-function onlyContent(set: Record<string, Json>, model: ScreenModel) {
+function onlyContent(set: Record<string, Json>) {
   const fields = Object.keys(set);
 
   return fields.length === 1 && fields[0] === "content"
     ? null
-    : `A ${model} fix sets only content, the whole screen as JSON.`;
+    : `A Step fix sets only content, the whole screen as JSON.`;
 }
 
-function resolveContent<Model extends ScreenModel>({
+function resolveContent({
   after: sent,
   before,
   id,
-  model,
   step,
   tables,
 }: {
   after: Json;
   before: Json;
   id: string;
-  model: Model;
   step: ScreenRow;
   tables: DataTables;
-}): Resolution<ContentStored<Model>> {
+}): Resolution<ContentStored> {
   const { content: after, problem } = prepareScreenContent({
     before,
     content: toJson(normalizeStepContentValue(sent)),
@@ -123,7 +119,7 @@ function resolveContent<Model extends ScreenModel>({
     return refuse(copied);
   }
 
-  const keyedElsewhere = model === "Step" && step.item?.format === "numeric";
+  const keyedElsewhere = step.item?.format === "numeric";
   const verdict = checkScreenContentChange({ after, before, keyedElsewhere, kind: step.kind });
 
   if (!verdict.ok) {
@@ -131,12 +127,14 @@ function resolveContent<Model extends ScreenModel>({
   }
 
   if (isDeepStrictEqual(after, before)) {
-    return refuse(`${model} ${id} already has this content.`);
+    return refuse(`Step ${id} already has this content.`);
   }
 
   const effects: ContentFixEffect[] = [
-    !keyedElsewhere && verdict.changesAnswerKey && { id, kind: "answerKeyChanged" as const, model },
-    !keyedElsewhere && verdict.changesQuestion && { id, kind: "questionChanged" as const, model },
+    !keyedElsewhere &&
+      verdict.changesAnswerKey && { id, kind: "answerKeyChanged" as const, model: "Step" as const },
+    !keyedElsewhere &&
+      verdict.changesQuestion && { id, kind: "questionChanged" as const, model: "Step" as const },
     { kind: "marksKept" as const, lessonId: step.lessonId },
   ].filter((effect) => effect !== false);
 
@@ -144,10 +142,10 @@ function resolveContent<Model extends ScreenModel>({
     effects,
     ok: true,
     stored: {
-      ...bankedCheckRef(model, step),
+      ...bankedCheckRef(step),
       fields: [{ after, before, field: "content" }],
       id,
-      model,
+      model: "Step",
       op: "set",
     },
     unit: { id: step.lessonId, kind: "lesson" },
@@ -191,8 +189,8 @@ async function withWrittenFromScreen<Stored>(
 async function resolveStepContent(
   db: TransactionClient,
   { id, set }: { id: string; set: Record<string, Json> },
-): Promise<Resolution<ContentStored<"Step">>> {
-  const fieldIssue = onlyContent(set, "Step");
+): Promise<Resolution<ContentStored>> {
+  const fieldIssue = onlyContent(set);
 
   if (fieldIssue) {
     return refuse(fieldIssue);
@@ -216,14 +214,7 @@ async function resolveStepContent(
   const before = toJson(step.content);
   const tables = await loadLessonDataTables(step.lessonId, db);
 
-  const resolved = resolveContent({
-    after: set.content ?? null,
-    before,
-    id,
-    model: "Step",
-    step,
-    tables,
-  });
+  const resolved = resolveContent({ after: set.content ?? null, before, id, step, tables });
 
   return withWrittenFromScreen(db, {
     resolved: resolved.ok
@@ -236,43 +227,6 @@ async function resolveStepContent(
   });
 }
 
-async function resolveVariantContent(
-  db: TransactionClient,
-  { id, set }: { id: string; set: Record<string, Json> },
-): Promise<Resolution<ContentStored<"StepVariant">>> {
-  const fieldIssue = onlyContent(set, "StepVariant");
-
-  if (fieldIssue) {
-    return refuse(fieldIssue);
-  }
-
-  const variant = await db.stepVariant.findUnique({
-    select: { content: true, step: { select: screenSelect }, stepId: true },
-    where: { id },
-  });
-
-  if (!variant) {
-    return refuse(`No StepVariant with id ${id}.`);
-  }
-
-  const problem = screenProblem(variant.step);
-
-  if (problem) {
-    return refuse(problem);
-  }
-
-  const resolved = resolveContent({
-    after: set.content ?? null,
-    before: toJson(variant.content),
-    id,
-    model: "StepVariant",
-    step: variant.step,
-    tables: await loadLessonDataTables(variant.step.lessonId, db),
-  });
-
-  return withWrittenFromScreen(db, { resolved, stepId: variant.stepId });
-}
-
 function contentOf(fields: readonly FieldChange[]) {
   const content = fields.find((field) => field.field === "content")?.after;
 
@@ -283,23 +237,22 @@ function contentOf(fields: readonly FieldChange[]) {
   return content;
 }
 
-const contentStored = <Model extends ScreenModel>(model: Model) =>
-  z.object({
-    checkItemId: idSchema.optional(),
-    fields: z.array(fieldChangeSchema).min(1),
-    id: idSchema,
-    model: z.literal(model),
-    op: z.literal("set"),
-  });
+const contentStored = z.object({
+  checkItemId: idSchema.optional(),
+  fields: z.array(fieldChangeSchema).min(1),
+  id: idSchema,
+  model: z.literal("Step"),
+  op: z.literal("set"),
+});
 
 const SCREEN_RULES =
-  "A current screen of a published lesson, of any kind; send the whole content. It keeps its fields, ids, option count and order (setOptions changes options), references and picture requests, and changes what learners read before answering or which answer is right, never both, except a language exercise's words (fillBlank, multipleChoice, matchColumns…), which may change together. A screen with a numeric practice question changes in the same fix as that Item, as the question draws it. A spoken screen's sentence fields and a word or sentence screen change with their Word or Sentence. Its variants (StepVariant) can be set in the same fix; the ones left out keep their content. An explanation or worked example whose text changes gets the example box and underline it lacks marked at proposal. Its saved answer explanations and shared tutor answers are deleted. A learner who started the lesson before the fix is never marked wrong for it.";
+  "A current screen of a published lesson, of any kind; send the whole content. It keeps its fields, ids, option count and order (setOptions changes options), references and picture requests, and changes what learners read before answering or which answer is right, never both, except a language exercise's words (fillBlank, multipleChoice, matchColumns…), which may change together. A screen with a numeric practice question changes in the same fix as that Item, as the question draws it. A spoken screen's sentence fields and a word or sentence screen change with their Word or Sentence. An explanation or worked example whose text changes gets the example box and underline it lacks marked at proposal. Its saved answer explanations and shared tutor answers are deleted. A learner who started the lesson before the fix is never marked wrong for it.";
 
 export const stepSet = defineFixHandler({
   apply: async (tx, stored, context) => {
     const content = contentOf(stored.fields);
     const marks = await remarkedStep(tx, { content, id: stored.id, media: context.media });
-    await redrawScreenReads(tx, { changed: { content, id: stored.id }, stepId: stored.id });
+    await redrawScreenReads(tx, { content, stepId: stored.id });
 
     const step = await tx.step.update({
       data: { content, ...owedClipsData(content), ...(marks && { marks }) },
@@ -319,37 +272,8 @@ export const stepSet = defineFixHandler({
   },
   resolve: (db, proposed) => resolveStepContent(db, proposed),
   revert: (db, stored) => resolveStepContent(db, toRevertedSet(stored)),
-  stored: contentStored("Step"),
+  stored: contentStored,
   table: sql`library_steps`,
-  targets: (stored) => fieldTargets(stored),
-  toProposed: (stored) => toSetProposal(stored),
-});
-
-export const variantSet = defineFixHandler({
-  apply: async (tx, stored) => {
-    const content = contentOf(stored.fields);
-
-    const { stepId } = await tx.stepVariant.findUniqueOrThrow({
-      select: { stepId: true },
-      where: { id: stored.id },
-    });
-
-    await redrawScreenReads(tx, { changed: { content, id: stored.id }, stepId });
-    await tx.stepVariant.update({ data: { content }, where: { id: stored.id } });
-
-    await deleteWrittenFromScreens(tx, [stepId]);
-  },
-  model: "StepVariant",
-  op: "set",
-  proposal: {
-    fields: ["content"],
-    rules: "Same rules as its screen's content.",
-    schema: z.strictObject({ id: idSchema, model: z.literal("StepVariant"), set: setFieldsSchema }),
-  },
-  resolve: (db, proposed) => resolveVariantContent(db, proposed),
-  revert: (db, stored) => resolveVariantContent(db, toRevertedSet(stored)),
-  stored: contentStored("StepVariant"),
-  table: sql`step_variants`,
   targets: (stored) => fieldTargets(stored),
   toProposed: (stored) => toSetProposal(stored),
 });

@@ -8,25 +8,17 @@ import { screenContentProblem } from "./screen-content";
 type ObjectValue = Record<string, Json>;
 type GroupResult = { problem: string } | { mintedIds: string[]; removedIds: string[] };
 
-function collections(kind: StepKind, content: ObjectValue): ObjectValue[] | null {
+function optionGroup(kind: StepKind, content: ObjectValue): ObjectValue | null {
   if (
     kind === "check" ||
     kind === "multipleChoice" ||
     (kind === "hook" && content.variant === "guess")
   ) {
-    return [content];
+    return content;
   }
 
   if (kind === "activity" && isJsonObject(content.check) && content.check.kind === "choice") {
-    return [content.check];
-  }
-
-  if (
-    kind === "challenge" &&
-    Array.isArray(content.nodes) &&
-    content.nodes.every((entry) => isJsonObject(entry))
-  ) {
-    return content.nodes;
+    return content.check;
   }
 
   return null;
@@ -60,12 +52,10 @@ function prepareGroup({
   previous,
   next,
   allowedIds,
-  challenge,
 }: {
   previous: ObjectValue[];
   next: ObjectValue[];
   allowedIds: readonly string[];
-  challenge: boolean;
 }): GroupResult {
   const mintedIds: string[] = [];
 
@@ -96,7 +86,7 @@ function prepareGroup({
     };
   }
 
-  if (!challenge && next.filter((option) => option.isCorrect === true).length !== 1) {
+  if (next.filter((option) => option.isCorrect === true).length !== 1) {
     return { problem: "An option collection has exactly one correct answer." };
   }
 
@@ -108,11 +98,13 @@ function prepareGroup({
   };
 }
 
-function collectionsRemoved(kind: StepKind, content: ObjectValue) {
+function withoutOptions(kind: StepKind, content: ObjectValue) {
   const copy = structuredClone(content);
 
-  for (const group of collections(kind, copy) ?? []) {
-    group[kind === "challenge" ? "choices" : "options"] = [];
+  const group = optionGroup(kind, copy);
+
+  if (group) {
+    group.options = [];
   }
 
   return copy;
@@ -130,39 +122,29 @@ export function prepareOptions(
     return { problem: "Send the whole screen content." };
   }
 
-  const oldGroups = collections(kind, before);
-  const nextGroups = collections(kind, after);
+  const oldGroup = optionGroup(kind, before);
+  const nextGroup = optionGroup(kind, after);
 
-  if (!oldGroups || !nextGroups || oldGroups.length !== nextGroups.length) {
+  if (!oldGroup || !nextGroup) {
     return {
-      problem:
-        "setOptions requires a hook guess, check, multipleChoice, activity choice or challenge.",
+      problem: "setOptions requires a hook guess, check, multipleChoice or activity choice.",
     };
   }
 
-  const key = kind === "challenge" ? "choices" : "options";
-  const mintedIds: string[] = [];
-  const removedIds: string[] = [];
+  const previous = optionArray(oldGroup.options);
+  const next = optionArray(nextGroup.options);
 
-  for (const [index, group] of nextGroups.entries()) {
-    const previous = optionArray(oldGroups[index]?.[key]);
-    const next = optionArray(group[key]);
-
-    if (!previous || !next) {
-      return { problem: "Each option collection must be an array of options." };
-    }
-
-    const result = prepareGroup({ allowedIds, challenge: kind === "challenge", next, previous });
-
-    if ("problem" in result) {
-      return result;
-    }
-
-    mintedIds.push(...result.mintedIds);
-    removedIds.push(...result.removedIds);
+  if (!previous || !next) {
+    return { problem: "Each option collection must be an array of options." };
   }
 
-  if (!isDeepStrictEqual(collectionsRemoved(kind, before), collectionsRemoved(kind, after))) {
+  const result = prepareGroup({ allowedIds, next, previous });
+
+  if ("problem" in result) {
+    return result;
+  }
+
+  if (!isDeepStrictEqual(withoutOptions(kind, before), withoutOptions(kind, after))) {
     return {
       problem:
         "setOptions changes only the option collections; keep the rest of the screen unchanged.",
@@ -170,5 +152,5 @@ export function prepareOptions(
   }
 
   const problem = screenContentProblem({ before, content: after, kind, tables: [] });
-  return problem ? { problem } : { after: toJson(after), mintedIds, removedIds };
+  return problem ? { problem } : { after: toJson(after), ...result };
 }

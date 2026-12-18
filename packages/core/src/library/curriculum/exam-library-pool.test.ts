@@ -188,52 +188,6 @@ describe("question-bank skills the frame's own course teaches", () => {
 });
 
 describe("sizes count the lessons chapters teach an exam goal", () => {
-  it("does not count a chapter's challenge lesson, which an exam plan never teaches", async () => {
-    const [course, blueprint, skill] = await Promise.all([
-      courseFixture({ language: "pt" }),
-      examBlueprintFixture({ language: "pt" }),
-      skillFixture({ language: "pt" }),
-    ]);
-
-    const chapter = await libraryChapterFixture({ homeCourseId: course.id, language: "pt" });
-
-    const [lessons, challenge] = await Promise.all([
-      libraryLessonsFixture(2, { homeChapterId: chapter.id, language: "pt" }),
-      libraryLessonFixture({
-        homeChapterId: chapter.id,
-        identityKey: `challenge:${randomUUID()}`,
-        language: "pt",
-      }),
-    ]);
-
-    await Promise.all([
-      chapterSkillFixture({ chapterId: chapter.id, skillId: skill.id }),
-      prisma.courseChapter.create({
-        data: { chapterId: chapter.id, courseId: course.id, level: "beginner", position: 0 },
-      }),
-      ...[...lessons, challenge].map((lesson, position) =>
-        chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position }),
-      ),
-    ]);
-
-    const [library, planned] = await Promise.all([
-      findExamLibrary({
-        courseIdsByKey: { subject: course.id },
-        examBlueprintId: blueprint.id,
-        language: "pt",
-      }),
-      loadSkillLessons({
-        goal: { examBlueprintId: blueprint.id, kind: "exam", language: "en" },
-        skillCourses: new Map([[skill.id, [course.id]]]),
-        skillIds: [skill.id],
-        userId: null,
-      }),
-    ]);
-
-    expect(planned).toHaveLength(2);
-    expect(library.skills).toMatchObject([{ id: skill.id, lessons: planned.length }]);
-  });
-
   it("does not count a foundation's quick lesson, which the planner never loads", async () => {
     const [physics, mathematics, blueprint, applied, foundation] = await Promise.all([
       courseFixture({ language: "pt" }),

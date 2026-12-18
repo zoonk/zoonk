@@ -2,12 +2,7 @@ import { type MapVisual } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { describe, expect, it } from "vitest";
 import { baseMapIndex } from "../activities/base-maps/base-map-index";
 import { getMapProblems } from "./map-problems";
-import {
-  formatThematicMapIds,
-  mapAsList,
-  normalizeMapVisual,
-  resolveMapRegionId,
-} from "./map-visuals";
+import { formatThematicMapIds, normalizeMapVisual, resolveMapRegionId } from "./map-visuals";
 
 function region(id: string, name: string, value: number | null = null) {
   return { id, name, value };
@@ -88,10 +83,9 @@ describe(normalizeMapVisual, () => {
 
     const normalized = normalizeMapVisual({ language: "pt", visual });
 
-    expect(mapAsList({ locale: "pt", visual: normalized })).toStrictEqual([
-      "Analfabetismo por região, 2022",
-      "Até 5%: Centro-Oeste 4%, Sudeste 5%, Sul 3%",
-      "Mais de 5%: Nordeste 14%, Norte 7%",
+    expect(normalized.classes.map(({ regions }) => regions.map(({ id }) => id))).toStrictEqual([
+      ["BR-CO", "BR-SE", "BR-S"],
+      ["BR-NE", "BR-N"],
     ]);
 
     expect(getMapProblems({ language: "pt", visual: normalized })).toStrictEqual([]);

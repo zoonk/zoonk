@@ -1,5 +1,4 @@
 import { type StepKind } from "@zoonk/db";
-import { challengeCaseFixture } from "./challenge-contents";
 
 /** Typed and spoken answers list accepted answers, so code grades them without a model. */
 export const playableStepContent = {
@@ -24,7 +23,6 @@ export const playableStepContent = {
     prompt: "At 7 am it's −3 °C. By noon it's 8 degrees warmer.",
     template: "numberLine",
   },
-  challenge: challengeCaseFixture(),
   check: {
     basis: null,
     options: [

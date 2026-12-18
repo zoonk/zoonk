@@ -17,9 +17,6 @@ import { lessonPlacementOfferSchema } from "./placement-offer-contract";
 
 export const MAX_TYPED_ANSWER_LENGTH = 1000;
 
-/** Leave room for malformed paths to reach semantic validation (422) instead of transport rejection (400). */
-const MAX_CHALLENGE_PICKS = 10;
-
 const typedTextSchema = z.string().trim().min(1).max(MAX_TYPED_ANSWER_LENGTH);
 
 /** Hooks never record answers; spokenAnswer here is the typed speech fallback. */
@@ -29,14 +26,6 @@ export const lessonStepAnswerSchema = z
     z.object({ kind: z.literal("typedAnswer"), text: typedTextSchema }),
     z.object({ kind: z.literal("spokenAnswer"), text: typedTextSchema }),
     z.object({ answer: activityAnswerSchema, kind: z.literal("activity") }),
-    z.object({
-      choiceIds: z
-        .array(z.string().min(1).max(MAX_STEP_ID_LENGTH))
-        .min(1)
-        .max(MAX_CHALLENGE_PICKS)
-        .meta({ description: "The choice picked at each decision of a challenge, in order" }),
-      kind: z.literal("challenge"),
-    }),
     ...selectedAnswerSchema.options,
   ])
   .meta({ id: "LessonStepAnswer" });
@@ -141,9 +130,7 @@ export const lessonStepCheckResultSchema = z
       .min(0)
       .max(1)
       .nullable()
-      .meta({
-        description: "Partial credit from 0 to 1 for typed and spoken answers and challenges",
-      }),
+      .meta({ description: "Partial credit from 0 to 1 for typed and spoken answers" }),
     spelling: z
       .string()
       .nullable()

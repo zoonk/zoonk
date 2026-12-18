@@ -4583,29 +4583,6 @@ msgctxt "Dwuk2D"
 msgid "Writing the lesson"
 msgstr "Writing the lesson"
 
-#: src/generation/lesson-generation-copy.ts
-#: src/generation/use-generation-copy.ts
-#: src/session/next-stop-steps.tsx
-msgctxt "VLjmPG"
-msgid "Writing your challenge"
-msgstr "Writing your challenge"
-
-#. A step Zoonk shows while it prepares a challenge, after "Writing the challenge": its check found a problem, so Zoonk fixes it and checks the challenge again.
-#: src/generation/lesson-generation-copy.ts
-msgctxt "V6oGV2"
-msgid "Fixing what the check found"
-msgstr "Fixing what the check found"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "mpnHDw"
-msgid "Planning the challenge"
-msgstr "Planning the challenge"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "wFWjvX"
-msgid "Writing the challenge"
-msgstr "Writing the challenge"
-
 #: src/generation/use-generation-copy.ts
 msgctxt "289EPU"
 msgid "Reading your goal"
@@ -4700,6 +4677,12 @@ msgstr "Reading your question"
 msgctxt "H2ZUHF"
 msgid "Writing about 5 short screens"
 msgstr "Writing about 5 short screens"
+
+#: src/generation/use-generation-copy.ts
+#: src/session/next-stop-steps.tsx
+msgctxt "VLjmPG"
+msgid "Writing your challenge"
+msgstr "Writing your challenge"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "ACtRRt"

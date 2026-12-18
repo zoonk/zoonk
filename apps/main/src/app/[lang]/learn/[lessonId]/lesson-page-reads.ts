@@ -7,24 +7,12 @@ import {
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { type PlayableLibraryLessonResult } from "@zoonk/core/lesson-player/get-playable-library-lesson";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
-import { getChallengeTeam } from "@zoonk/core/library/challenges/get-challenge-team";
 import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { type getSession } from "@zoonk/core/users/get-session";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { type LessonRouting } from "./lesson-player-client";
 import { getLessonRouting } from "./lesson-routing";
 import { type WaitingGoal } from "./wait-lesson-player";
-
-export async function getLessonChallengeTeam(played: { lesson: PlayableLibraryLesson } | null) {
-  const lesson = played?.lesson;
-
-  if (!lesson?.steps.some((step) => step.kind === "challenge")) {
-    return null;
-  }
-
-  const outcome = await getChallengeTeam({ lessonId: lesson.id });
-  return outcome.status === "ready" ? outcome.team : null;
-}
 
 export async function loadWaiting(result: PlayableLibraryLessonResult | null) {
   if (result?.status !== "notGenerated") {

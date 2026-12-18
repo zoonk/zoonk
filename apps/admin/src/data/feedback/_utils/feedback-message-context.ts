@@ -1,10 +1,11 @@
 import {
+  type FeedbackContentKind,
   type FeedbackReportType,
   type FeedbackTopic,
+  feedbackContentKindSchema,
   feedbackReportTypeSchema,
   feedbackTopicSchema,
 } from "@zoonk/core/feedback/contract";
-import { FeedbackContentKind } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 
 type MessageProvenance = {
@@ -32,7 +33,7 @@ function readString(record: Record<string, unknown>, key: string): string | null
 
 function readContentKind(record: Record<string, unknown>): FeedbackContentKind | null {
   const value = readString(record, "contentKind");
-  return Object.values(FeedbackContentKind).find((kind) => kind === value) ?? null;
+  return feedbackContentKindSchema.safeParse(value).data ?? null;
 }
 
 function readProvenance(value: unknown): MessageProvenance | null {

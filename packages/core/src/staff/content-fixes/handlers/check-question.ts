@@ -25,11 +25,8 @@ export const screenSelect = {
   wordId: true,
 } as const;
 
-export function bankedCheckRef(
-  model: "Step" | "StepVariant",
-  step: ScreenRow,
-): { checkItemId?: string } {
-  return model === "Step" && step.kind === "check" && step.item?.format === "multipleChoice"
+export function bankedCheckRef(step: ScreenRow): { checkItemId?: string } {
+  return step.kind === "check" && step.item?.format === "multipleChoice"
     ? { checkItemId: step.item.id }
     : {};
 }

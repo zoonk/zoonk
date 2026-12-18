@@ -41,12 +41,6 @@ export const lessonReadinessSchema = z
     generationId: generationIdSchema
       .nullable()
       .describe("The confirmed live writer, or null when no run is writing the lesson."),
-    kind: z
-      .enum(["challenge", "lesson"])
-      .meta({
-        description:
-          "Which steps the run writing it reports, so the wait shows them: a `challenge`'s case is planned, written and checked, then written again when its check holds it back; a `lesson` is planned, written, highlighted and drawn",
-      }),
     setAside: z
       .boolean()
       .meta({

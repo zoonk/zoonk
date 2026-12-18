@@ -1,12 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
-import { challengeCaseFixture } from "@zoonk/testing/fixtures/challenge-contents";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import {
-  libraryStepFixture,
-  mediaAssetFixture,
-  stepVariantFixture,
-} from "@zoonk/testing/fixtures/library-steps";
+import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { excuseFixedAnswer } from "../../lesson-player/_utils/fixed-screens";
@@ -32,11 +27,7 @@ const changed = {
   ],
 };
 
-const change = (id: string, content: object, model = "Step") => ({
-  id,
-  model,
-  setOptions: { content },
-});
+const change = (id: string, content: object) => ({ id, model: "Step", setOptions: { content } });
 
 describe("screen option collections", () => {
   it("mints a stable id, removes an option, detects the in-flight fix and reverts", async () => {
@@ -127,9 +118,8 @@ describe("screen option collections", () => {
     expect(restored.content).toStrictEqual(question);
   });
 
-  it("requires all variants and permits flipping flags without changing retained text", async () => {
+  it("permits flipping flags without changing retained text", async () => {
     const { check } = await publishedLesson();
-    const variant = await stepVariantFixture({ content: question, stepId: check.id });
 
     const content = {
       ...question,
@@ -137,15 +127,7 @@ describe("screen option collections", () => {
     };
 
     await signInProposer();
-
-    await expect(
-      proposeContentFix({ changes: [change(check.id, content)], reason: "Wrong key." }),
-    ).resolves.toMatchObject({ message: expect.stringContaining(variant.id), status: "invalid" });
-
-    const fix = await proposeFix({
-      changes: [change(check.id, content), change(variant.id, content, "StepVariant")],
-      reason: "Wrong key.",
-    });
+    const fix = await proposeFix({ changes: [change(check.id, content)], reason: "Wrong key." });
 
     const { key } = await signInApprover();
 
@@ -252,18 +234,9 @@ describe("option pictures", () => {
   });
 });
 
-const challenge = challengeCaseFixture();
 const activity = activityContentFixtures.areaModel;
 const hook = playableStepContent.hook;
 const exercise = playableStepContent.multipleChoice;
-const firstNode = challenge.nodes[0];
-const firstChoice = firstNode?.choices[0];
-
-if (!firstNode || !firstChoice) {
-  throw new Error("Expected challenge choices");
-}
-
-const { id: _choiceId, ...newChoice } = firstChoice;
 
 describe("setOptions kind coverage", () => {
   it.each([
@@ -286,24 +259,6 @@ describe("setOptions kind coverage", () => {
       },
       before: activity,
       kind: "activity" as const,
-    },
-    {
-      after: {
-        ...challenge,
-        nodes: challenge.nodes.map((node, index) =>
-          index === 0
-            ? {
-                ...node,
-                choices: [
-                  ...node.choices,
-                  { ...newChoice, text: "Another way to make the same decision" },
-                ],
-              }
-            : node,
-        ),
-      },
-      before: challenge,
-      kind: "challenge" as const,
     },
   ])("applies $kind collections with the kind's validators", async ({ after, before, kind }) => {
     const lesson = await libraryLessonFixture({ contentStatus: "completed" });

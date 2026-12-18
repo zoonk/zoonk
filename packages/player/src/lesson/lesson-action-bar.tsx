@@ -32,11 +32,6 @@ import {
 } from "./_utils/lesson-focus";
 import { isReadStep } from "./_utils/lesson-steps";
 import { isNumberAnswer } from "./_utils/number-answer";
-import {
-  ChallengeVerdict,
-  getChallengeVerdictTone,
-  useChallengeVerdict,
-} from "./feedback/challenge-verdict";
 import { LessonExplain, useExplains } from "./feedback/lesson-explain";
 import {
   LessonVerdict,
@@ -215,29 +210,12 @@ export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode
   const checkNote = useLessonCheckNote();
   const placedNote = usePlacedMainActionNote();
   const shown = useShownVerdict();
-  const pick = useChallengeVerdict();
   const disputeNote = useSpokenDisputeNote(shown?.result.dispute);
   const explains = useExplains({ boardMisses, shown });
 
   if (!primary) {
     return null;
   }
-
-  const getBand = () => {
-    if (shown) {
-      return <LessonVerdict explains={explains} shown={shown} />;
-    }
-
-    return pick && <ChallengeVerdict pick={pick} />;
-  };
-
-  const getTone = () => {
-    if (shown) {
-      return getVerdictTone(shown);
-    }
-
-    return pick ? getChallengeVerdictTone(pick) : undefined;
-  };
 
   const openExplain = (open: boolean) => {
     setExplaining(open);
@@ -258,9 +236,9 @@ export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode
     <VerdictExplain onOpenChange={openExplain} open={explains && explaining}>
       <TaskActionBar
         arrives={!state.reviewing}
-        band={getBand()}
+        band={shown && <LessonVerdict explains={explains} shown={shown} />}
         note={checkNote ?? disputeNote ?? placedNote}
-        tone={getTone()}
+        tone={shown ? getVerdictTone(shown) : undefined}
       >
         <LessonActions />
       </TaskActionBar>

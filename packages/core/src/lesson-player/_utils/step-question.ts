@@ -60,7 +60,6 @@ export function getStepQuestion(step: PlayableLibraryStep): string | null {
       return step.content.check.kind === "interaction"
         ? step.content.prompt
         : step.content.check.question;
-    case "challenge":
     case "explanation":
     case "hook":
     case "summary":

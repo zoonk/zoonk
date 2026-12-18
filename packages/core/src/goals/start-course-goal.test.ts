@@ -56,7 +56,7 @@ async function createChapter({
       const lesson = await libraryLessonFixture({
         estimatedMinutes: 3,
         level: spec.level,
-        title: names.length > 0 ? `Lesson on ${names.join(" and ")}` : `Challenge: ${spec.title}`,
+        title: `Lesson on ${names.join(" and ")}`,
       });
 
       await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: index });
@@ -74,7 +74,7 @@ async function createChapter({
 
 const PARTIAL_ROBOTICS_OUTLINE: ChapterSpec[] = [
   {
-    lessons: [["Sensors"], ["Motors"], []],
+    lessons: [["Sensors"], ["Motors"]],
     level: "overview",
     tags: ["Build a robot"],
     title: "What robots are made of",
@@ -305,7 +305,6 @@ describe(startCoursePath, () => {
     expect(plan.lessons).toStrictEqual([
       "Lesson on Sensors",
       "Lesson on Motors",
-      "Challenge: What robots are made of",
       "Lesson on Control loops",
       "Lesson on Feedback",
       "Lesson on Kinematics and Motors",

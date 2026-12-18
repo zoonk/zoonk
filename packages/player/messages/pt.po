@@ -3304,12 +3304,6 @@ msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Entendi"
 
-#: src/lesson/feedback/challenge-verdict.tsx
-#: src/lesson/feedback/lesson-verdict.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "Feedback da resposta"
-
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "OON40X"
 msgid "Why that answer misses"
@@ -3379,6 +3373,11 @@ msgstr "Na primeira tentativa"
 msgctxt "Tdwaid"
 msgid "This question comes back at the end of the lesson"
 msgstr "Esta pergunta volta no fim da aula"
+
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "Feedback da resposta"
 
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "s0oKCO"
@@ -3530,11 +3529,6 @@ msgstr "Pular perguntas com resposta escrita hoje"
 msgctxt "JfMPi0"
 msgid "I already know this"
 msgstr "Eu já sei isso"
-
-#: src/lesson/steps/challenge/challenge-parts.tsx
-msgctxt "hYkLAU"
-msgid "You:"
-msgstr "Você:"
 
 #: src/lesson/steps/example-line.tsx
 msgctxt "ziwOEf"

@@ -54,7 +54,7 @@ async function loadTaughtSteps({
   const stepIds = steps.map((step) => step.id);
 
   const [rows, missed] = await Promise.all([
-    findPlayableStepRows({ learnerVersions: false, stepIds, userId }),
+    findPlayableStepRows({ stepIds, userId }),
     loadMissedStepIds({ stepIds, userId }),
   ]);
 

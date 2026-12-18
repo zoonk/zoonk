@@ -23,12 +23,7 @@ import { isSameMistakeQuestion } from "./mistake-replay-identity";
 import { readMistakeSnapshot } from "./mistake-snapshot";
 import { matchesMistakeSource } from "./mistake-source-snapshot";
 
-type ScreenContent = {
-  content: unknown;
-  id: string;
-  pictures: unknown;
-  variants: ReadonlyMap<string, unknown>;
-};
+type ScreenContent = { content: unknown; id: string; pictures: unknown };
 
 export type FixedScreen = { after: ScreenContent; before: ScreenContent; kind: StepKind };
 export type FixedItem = { after: ChoiceItem; before: ChoiceItem };
@@ -53,7 +48,6 @@ function parsedContent(kind: StepKind, content: unknown): unknown {
   return parsed.success ? parsed.data : null;
 }
 
-/** The learner missed the screen's own content or one variant's; a learner's own version matches neither. */
 function correctedContent({ screen, shown }: { screen: FixedScreen; shown: unknown }): unknown {
   const { after, before, kind } = screen;
 
@@ -61,12 +55,7 @@ function correctedContent({ screen, shown }: { screen: FixedScreen; shown: unkno
     return parsedContent(kind, after.content);
   }
 
-  const key = [...before.variants].find(([, content]) =>
-    sameJson(parsedContent(kind, content), shown),
-  )?.[0];
-
-  const variant = key === undefined ? undefined : after.variants.get(key);
-  return variant === undefined ? null : parsedContent(kind, variant);
+  return null;
 }
 
 /** An activity's answer rules come from its content, so they're worked out again from the corrected one. */

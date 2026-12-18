@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
-import { CHALLENGE_STRONG_PATH } from "@zoonk/testing/fixtures/challenge-contents";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -341,7 +340,7 @@ describe(startLibraryLesson, () => {
 
   it("brings back each answer with what the learner answered and the result it was saved with", async () => {
     const { lesson, steps, user } = await setupPlayableLesson({
-      steps: ["check", "activity", "challenge", "typedAnswer", "spokenAnswer", "summary"],
+      steps: ["check", "activity", "typedAnswer", "spokenAnswer", "summary"],
     });
 
     const first = await start(lesson.id);
@@ -367,9 +366,6 @@ describe(startLibraryLesson, () => {
     const rightCheck = await answer(checkId, { kind: "check", optionId: "likely" });
     const numeric = { answer: { kind: "numeric", value: 5 }, kind: "activity" } as const;
     const activity = await answer(stepOfKind(steps, "activity").id, numeric);
-    const choiceIds = [...CHALLENGE_STRONG_PATH];
-    const path = { choiceIds, kind: "challenge" } as const;
-    const challenge = await answer(stepOfKind(steps, "challenge").id, path);
     const missedText = "It's where the electron is";
     const missedTyped = { kind: "typedAnswer", text: missedText } as const;
     await answer(typedId, missedTyped, typedAttemptId);
@@ -433,17 +429,6 @@ describe(startLibraryLesson, () => {
         isCorrect: true,
         result: { ...activity, ...restored, answerText: "5\u00A0°C" },
         stepId: stepOfKind(steps, "activity").id,
-      },
-      {
-        answer: path,
-        isCorrect: true,
-        result: {
-          ...challenge,
-          ...restored,
-          answerText:
-            "Not yet: 1,200 visits can't tell 3.1% from 3.4%. Keep testing. → A gap this small shows up by chance all the time. One more week will tell us. → Launch B for everyone",
-        },
-        stepId: stepOfKind(steps, "challenge").id,
       },
       {
         answer: missedTyped,

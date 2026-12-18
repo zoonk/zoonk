@@ -1,5 +1,6 @@
 import "server-only";
-import { type FeedbackContentKind, prisma } from "@zoonk/db";
+import { type FeedbackContentKind } from "@zoonk/core/feedback/contract";
+import { prisma } from "@zoonk/db";
 
 type ContentRef = { contentId: string; contentKind: FeedbackContentKind };
 
@@ -7,7 +8,6 @@ type ContentParents = {
   answerExplanationHrefs: Map<string, string>;
   libraryLessonIds: Set<string>;
   stepLessonIds: Map<string, string>;
-  stepVariantLessonIds: Map<string, string>;
 };
 
 type HrefBuilder = (contentId: string, parents: ContentParents) => string | null;
@@ -32,18 +32,12 @@ function toAnswerExplanationHref(explanation: {
 }
 
 async function findContentParents(refs: ContentRef[]): Promise<ContentParents> {
-  const [libraryLessons, steps, stepVariants, explanations] = await Promise.all([
+  const [libraryLessons, steps, explanations] = await Promise.all([
     findWhenAny(readIds(refs, "lesson"), (ids) =>
       prisma.lesson.findMany({ select: { id: true }, where: { id: { in: ids } } }),
     ),
     findWhenAny(readIds(refs, "step"), (ids) =>
       prisma.step.findMany({ select: { id: true, lessonId: true }, where: { id: { in: ids } } }),
-    ),
-    findWhenAny(readIds(refs, "stepVariant"), (ids) =>
-      prisma.stepVariant.findMany({
-        select: { id: true, step: { select: { lessonId: true } } },
-        where: { id: { in: ids } },
-      }),
     ),
     findWhenAny(readIds(refs, "answerExplanation"), (ids) =>
       prisma.answerExplanation.findMany({
@@ -62,9 +56,6 @@ async function findContentParents(refs: ContentRef[]): Promise<ContentParents> {
     ),
     libraryLessonIds: new Set(libraryLessons.map((lesson) => lesson.id)),
     stepLessonIds: new Map(steps.map((step) => [step.id, step.lessonId])),
-    stepVariantLessonIds: new Map(
-      stepVariants.map((variant) => [variant.id, variant.step.lessonId]),
-    ),
   };
 }
 
@@ -87,8 +78,6 @@ const hrefBuilders: Record<FeedbackContentKind, HrefBuilder> = {
   plan: () => null,
   planChange: () => null,
   step: (contentId, parents) => toParentLessonHref(parents.stepLessonIds.get(contentId)),
-  stepVariant: (contentId, parents) =>
-    toParentLessonHref(parents.stepVariantLessonIds.get(contentId)),
 };
 
 export async function findContentFeedbackHrefs(refs: ContentRef[]): Promise<Map<string, string>> {

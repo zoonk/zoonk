@@ -12,7 +12,6 @@ import { Stage, StageObject } from "../_components/stage";
 import { StopTile } from "../_components/stop-tile";
 import { QuestionSkeleton, TaskBody } from "../_components/task-layout";
 import { type FollowedRunProps } from "../generation/generation-follower";
-import { type LessonKind } from "../generation/generation-kinds";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { NextStopActionBar, useNextStopStart } from "./next-stop-bar";
 import { type StopWritingKind } from "./next-stop-steps";
@@ -77,7 +76,6 @@ export type NextStopFacts = {
   /** `StoryFrame`'s `hosted`. */
   hosted?: boolean;
   lesson: NextStopLesson;
-  lessonKind?: LessonKind;
   notWritten: LessonNotWritten | null;
   /** The story this screen ends, for its dots and the way back to its earned screens. */
   story?: StoryEnd | null;
@@ -94,12 +92,10 @@ function getBarState({ failed, isReady }: { failed: boolean; isReady: boolean })
 
 /** Whose run the wait follows: the lesson's, which readiness judges, or the stop's own. */
 function getFollowed({
-  lessonKind,
   readiness,
   refresh,
   writing,
 }: {
-  lessonKind: LessonKind;
   readiness: ReturnType<typeof useNextStop>["readiness"];
   refresh: () => void;
   writing: NextStopWriting | null;
@@ -111,7 +107,7 @@ function getFollowed({
         onRunStopped: writing.onStopped,
         readRun: writing.readRun,
       }
-    : { kind: lessonKind, onReady: refresh, onRunStopped: readiness.runEnded };
+    : { kind: "lesson" as const, onReady: refresh, onRunStopped: readiness.runEnded };
 }
 
 function MoveButton({
@@ -181,7 +177,6 @@ export function NextStopScreen({
   goalId,
   hosted = false,
   lesson,
-  lessonKind = "lesson",
   menu,
   notWritten,
   stop,
@@ -284,7 +279,7 @@ export function NextStopScreen({
                     onInterrupted={readiness.check}
                     start={stop.start}
                     stopKind={stop.kind}
-                    {...getFollowed({ lessonKind, readiness, refresh: actions.refresh, writing })}
+                    {...getFollowed({ readiness, refresh: actions.refresh, writing })}
                   />
                 )}
                 {stop.defer && (

@@ -3,8 +3,8 @@ import {
   type WrittenLesson,
   type WrittenScreen,
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
-import { challengePlotFixture } from "@zoonk/testing/fixtures/challenge-written-case";
 import { brazilRegionsMapFixture } from "@zoonk/testing/fixtures/map-visuals";
+import { pressurePlotFixture } from "@zoonk/testing/fixtures/plot-visuals";
 import { describe, expect, it } from "vitest";
 import { temperatureSpec, writtenTemperatureLesson } from "./_test-utils/written-lessons";
 import { checkWrittenLesson } from "./lesson-code-checks";
@@ -182,7 +182,7 @@ describe("checkWrittenLesson's flow checks", () => {
     expect(flowCodes(tabled, tableSpec)).toStrictEqual([]);
     expect(flowCodes(withScreens({ 4: chart }), chartSpec)).toStrictEqual([]);
 
-    const plot = { ...chart, visual: challengePlotFixture() };
+    const plot = { ...chart, visual: pressurePlotFixture() };
 
     expect(flowCodes(withScreens({ 4: plot }), chartSpec)).toStrictEqual([]);
 

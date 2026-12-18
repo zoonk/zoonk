@@ -109,7 +109,7 @@ const ASCII_AXES =
 const ASCII_BARS = /:[ \t]*(?:#{3,}|={3,})(?=\s|$)|[*+][-=_]{3,}[*+]/u;
 
 /** Block glyphs draw a chart even in a code fence; code's own output prints `+---` and `| *`. */
-export function drawsWithCharacters(text: string): boolean {
+function drawsWithCharacters(text: string): boolean {
   const prose = removeCode(text);
   return DRAWING_CHARACTERS.test(text) || ASCII_AXES.test(prose) || ASCII_BARS.test(prose);
 }

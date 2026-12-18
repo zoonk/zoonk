@@ -56,7 +56,7 @@ describe(gradeLessonAnswers, () => {
     ).toMatchObject({ isCorrect: true, score: 0.4 });
   });
 
-  it("keeps full lesson recall for passing challenges", () => {
+  it("keeps full recall for a correct answer outside a matching board", () => {
     expect(
       gradeLessonAnswers([{ isCorrect: true, isMatch: false, score: 0.5 }, { isCorrect: true }]),
     ).toMatchObject({ isCorrect: true, score: 1 });

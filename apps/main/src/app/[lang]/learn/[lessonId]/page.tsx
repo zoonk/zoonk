@@ -41,7 +41,6 @@ import {
   LazyWaitLessonPlayer,
 } from "./lazy-lesson-states";
 import {
-  getLessonChallengeTeam,
   getRouting,
   isGuestLesson,
   isTriedLesson,
@@ -165,7 +164,6 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     const lesson = lessonResult?.status === "ready" ? lessonResult.lesson : null;
 
     return Promise.all([
-      getLessonChallengeTeam(lesson && { lesson }),
       lesson ? wordLessonTutor(lesson.language) : undefined,
       loadWaiting(lessonResult),
       lesson ? getLessonGoalConnection({ lessonId }) : null,
@@ -196,7 +194,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     finishedBlockId,
     { guestRuns, place, resume, saved },
     tutor,
-    [challengeTeam, tutorWords, waiting, goalConnection],
+    [tutorWords, waiting, goalConnection],
     routing,
     skip,
     { origin, waitingGoal },
@@ -251,7 +249,6 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
             tutorWords,
           }}
           played={{
-            challengeTeam,
             firstAnswer,
             learnerId: session?.user.id ?? null,
             lesson: result.lesson,

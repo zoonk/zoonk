@@ -1,6 +1,7 @@
+import { type StepKind } from "@zoonk/db";
 import { type PlayableLibraryStep } from "./playable-lesson";
 
-const READ_ONLY_KINDS = new Set<PlayableLibraryStep["kind"]>([
+const READ_ONLY_KINDS = new Set<StepKind>([
   "alphabet",
   "explanation",
   "hook",
@@ -10,11 +11,11 @@ const READ_ONLY_KINDS = new Set<PlayableLibraryStep["kind"]>([
 ]);
 
 /** Every answerable step is required to finish unless an explicit completion exception applies. */
-export function isAnswerableStep(step: Pick<PlayableLibraryStep, "kind">): boolean {
+export function isAnswerableStep(step: { kind: StepKind }): boolean {
   return !READ_ONLY_KINDS.has(step.kind);
 }
 
-export function isRetryStep(step: Pick<PlayableLibraryStep, "kind">): boolean {
+export function isRetryStep(step: { kind: StepKind }): boolean {
   return step.kind === "activity" || step.kind === "check";
 }
 

@@ -1,7 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { io } from "next/cache";
-import { isChallengeIdentityKey } from "../library/challenges/challenge-lesson-spec";
 import {
   type LessonGenerationState,
   getLessonGenerationState,
@@ -14,8 +13,6 @@ type ReadyAlternative =
   | { dueSkills: number; kind: "review" };
 
 type LessonWaitingState = {
-  /** A challenge's run reports its own steps, so its wait shows those. */
-  kind: "challenge" | "lesson";
   status: LessonGenerationState["status"];
   /** The run writing the lesson: stream `/v1/generations/{generationId}/events` for live progress. */
   generationId: string | null;
@@ -97,11 +94,9 @@ export async function getLessonWaitingState({
     return { status: "notFound" };
   }
 
-  const kind = isChallengeIdentityKey(viewer.lesson.identityKey) ? "challenge" : "lesson";
-
   if (state.status === "ready") {
     return {
-      state: { alternative: null, generationId: null, kind, setAside: false, status: "ready" },
+      state: { alternative: null, generationId: null, setAside: false, status: "ready" },
       status: "ready",
     };
   }
@@ -124,7 +119,6 @@ export async function getLessonWaitingState({
     state: {
       alternative: await findReadyAlternative({ lessonId, userId: viewer.userId }),
       generationId: writer?.status === "alive" ? writer.runId : null,
-      kind,
       setAside,
       status: writer?.status === "alive" ? "generating" : state.status,
     },

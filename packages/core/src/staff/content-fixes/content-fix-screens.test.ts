@@ -3,7 +3,6 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
   answerExplanationFixture,
   libraryStepFixture,
-  stepVariantFixture,
 } from "@zoonk/testing/fixtures/library-steps";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
@@ -18,7 +17,6 @@ import { toStepContent } from "../../library/steps/written-screens";
 import {
   approve,
   proposeFix,
-  publishedLesson,
   question,
   signInApprover,
   signInProposer,
@@ -41,8 +39,8 @@ function sharedTutorAnswer(stepId: string) {
   });
 }
 
-function setContent(model: "Step" | "StepVariant", id: string, content: object) {
-  return { id, model, set: { content } };
+function setContent(id: string, content: object) {
+  return { id, model: "Step", set: { content } };
 }
 
 async function bankedCheckFixture(retiredAt: Date | null = null) {
@@ -91,7 +89,7 @@ describe("banked lesson checks", () => {
     const changed = { ...content, question: "Which number is the sum of two and two?" };
 
     const fix = await proposeFix({
-      changes: [setContent("Step", step.id, changed)],
+      changes: [setContent(step.id, changed)],
       reason: "Clarify the question.",
     });
 
@@ -123,7 +121,7 @@ describe("banked lesson checks", () => {
     const changed = { ...content, question: "Which number is the sum of two and two?" };
 
     const fix = await proposeFix({
-      changes: [setContent("Step", step.id, changed)],
+      changes: [setContent(step.id, changed)],
       reason: "Clarify the question.",
     });
 
@@ -195,7 +193,7 @@ describe("language exercise screens", () => {
     };
 
     const fix = await proposeFix({
-      changes: [setContent("Step", step.id, fixed)],
+      changes: [setContent(step.id, fixed)],
       reason: "The blank's sentence was cut short.",
     });
 
@@ -231,7 +229,7 @@ describe("language exercise screens", () => {
     await signInProposer();
 
     const propose = (id: string, content: object) =>
-      proposeContentFix({ changes: [setContent("Step", id, content)], reason: "Typo." });
+      proposeContentFix({ changes: [setContent(id, content)], reason: "Typo." });
 
     await expect(
       propose(spoken.id, { ...(spoken.content as object), targetText: "How much is the rent" }),
@@ -244,7 +242,7 @@ describe("language exercise screens", () => {
 
     const fix = await proposeFix({
       changes: [
-        setContent("Step", spoken.id, {
+        setContent(spoken.id, {
           ...(spoken.content as object),
           prompt: "Pergunte quanto custa o aluguel.",
         }),
@@ -253,54 +251,6 @@ describe("language exercise screens", () => {
     });
 
     expect(fix.effects).toContainEqual({ id: spoken.id, kind: "questionChanged", model: "Step" });
-  });
-});
-
-describe("screen versions", () => {
-  it("keeps the versions a fix leaves out and sets the ones it names", async () => {
-    const { check, lesson } = await publishedLesson();
-
-    const [nursing, coding] = await Promise.all([
-      stepVariantFixture({ content: question, key: "nursing", stepId: check.id }),
-      stepVariantFixture({ content: question, key: "coding", stepId: check.id }),
-    ]);
-
-    await signInProposer();
-
-    const reworded = { ...question, question: "What is 2 plus 2?" };
-
-    const alone = await proposeFix({
-      changes: [setContent("Step", check.id, reworded)],
-      reason: "Spell out the operation.",
-    });
-
-    expect(alone.effects).toContainEqual({ count: 2, kind: "variantsKept", stepId: check.id });
-
-    const together = await proposeFix({
-      changes: [
-        setContent("Step", check.id, reworded),
-        setContent("StepVariant", nursing.id, { ...question, question: "What is 2 plus 2 doses?" }),
-      ],
-      reason: "Spell out the operation.",
-    });
-
-    expect(together.effects).toContainEqual({ count: 1, kind: "variantsKept", stepId: check.id });
-    expect(together.unitId).toBe(lesson.id);
-
-    const { key } = await signInApprover();
-    await approve({ fixId: together.id, key });
-
-    const variants = await prisma.stepVariant.findMany({
-      select: { content: true, id: true },
-      where: { stepId: check.id },
-    });
-
-    expect(variants).toStrictEqual(
-      expect.arrayContaining([
-        { content: { ...question, question: "What is 2 plus 2 doses?" }, id: nursing.id },
-        { content: question, id: coding.id },
-      ]),
-    );
   });
 });
 
@@ -377,7 +327,7 @@ describe("numeric screens", () => {
 
     const fix = await proposeFix({
       changes: [
-        setContent("Step", step.id, fixed.content),
+        setContent(step.id, fixed.content),
         { id: item.id, model: "Item", set: { content: fixed.item } },
       ],
       reason: "The rise in the question doesn't match the worked steps.",
@@ -414,7 +364,7 @@ describe("numeric screens", () => {
     await signInProposer();
 
     const screenAlone = await proposeContentFix({
-      changes: [setContent("Step", step.id, { ...drawn.content, question: "How warm is it?" })],
+      changes: [setContent(step.id, { ...drawn.content, question: "How warm is it?" })],
       reason: "Shorter question.",
     });
 
@@ -452,7 +402,7 @@ describe("numeric screens", () => {
     await expect(
       proposeContentFix({
         changes: [
-          setContent("Step", step.id, both.content),
+          setContent(step.id, both.content),
           { id: item.id, model: "Item", set: { content: both.item } },
         ],
         reason: "A new question.",

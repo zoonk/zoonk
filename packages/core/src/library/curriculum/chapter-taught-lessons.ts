@@ -3,7 +3,6 @@ import { CourseLevel, type TransactionClient, prisma } from "@zoonk/db";
 import { type SkillCourses, pickSkillPlaces } from "../../plans/_utils/skill-courses";
 import { type PlannerLesson } from "../../plans/path/plan-units";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
-import { isChallengeIdentityKey } from "../challenges/challenge-lesson-spec";
 import { needsTool } from "../chapters/chapter-tools";
 
 const LEVEL_RANK = new Map(Object.values(CourseLevel).map((level, index) => [level, index]));
@@ -36,14 +35,12 @@ export async function loadChapterTaughtLessons({
   skillCourses = new Map(),
   skillIds,
   userId,
-  withChallenges,
   withToolChapters,
 }: {
   db?: TransactionClient;
   skillCourses?: SkillCourses;
   skillIds: readonly string[];
   userId: string | null;
-  withChallenges: boolean;
   withToolChapters: boolean;
 }): Promise<ChapterTaughtLesson[]> {
   const visible = libraryRowsVisibleTo(userId);
@@ -60,9 +57,7 @@ export async function loadChapterTaughtLessons({
           lessons: {
             orderBy: { position: "asc" },
             select: {
-              lesson: {
-                select: { estimatedMinutes: true, id: true, identityKey: true, title: true },
-              },
+              lesson: { select: { estimatedMinutes: true, id: true, title: true } },
               position: true,
             },
             where: { lesson: { ...visible, setAsideAt: null } },
@@ -91,11 +86,7 @@ export async function loadChapterTaughtLessons({
 
     const [placement] = placements;
 
-    const chapterLessons = withChallenges
-      ? row.chapter.lessons
-      : row.chapter.lessons.filter((entry) => !isChallengeIdentityKey(entry.lesson.identityKey));
-
-    return chapterLessons.map((entry): ChapterTaughtLesson => ({
+    return row.chapter.lessons.map((entry): ChapterTaughtLesson => ({
       band: placement?.level ?? null,
       chapterId: row.chapter.id,
       lessonId: entry.lesson.id,

@@ -3,7 +3,6 @@ import { type CourseLevel, type TransactionClient, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getCourseCacheTag } from "../../cache/tags";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
-import { CHALLENGE_KEY_PREFIX } from "../challenges/challenge-lesson-spec";
 import { readLessonMap } from "../lessons/lesson-map";
 
 /** Enough of a long changelog to hold one release's notes. */
@@ -182,9 +181,6 @@ export type ReleaseComparisonResult = {
   whatsNew: WhatsNew | null;
 };
 
-/** A chapter challenge's plan is written by code and names no release. A main course is shared. */
-const CHALLENGE = { identityKey: { startsWith: CHALLENGE_KEY_PREFIX } };
-
 /**
  * A course's lessons are planned for the release it teaches, so moving it keeps only the plans of
  * `keptLessonIds`, or of its written lessons when there's no comparison. Every other lesson homed
@@ -220,10 +216,7 @@ async function dropOldPlans({
     where: { ...old, contentStatus: "running" },
   });
 
-  await tx.lesson.updateMany({
-    data: { specStatus: "pending" },
-    where: { ...old, NOT: [kept, CHALLENGE] },
-  });
+  await tx.lesson.updateMany({ data: { specStatus: "pending" }, where: { ...old, NOT: kept } });
 
   const written = await tx.lesson.findMany({
     select: { id: true },

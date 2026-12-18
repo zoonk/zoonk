@@ -58,8 +58,6 @@ export type LessonPlayerState = {
    */
   actedOn: string[];
   answers: Record<string, LessonPlayerAnswer>;
-  /** How many screens Back went inside the case in view, read-only, from its furthest (`revealed`). */
-  challengeBack: number;
   checkFailed: boolean;
   failedTake?: FailedTake;
   checkIssue: CheckIssue | null;
@@ -185,7 +183,6 @@ export function createInitialState(
   return {
     actedOn: [],
     answers: {},
-    challengeBack: 0,
     checkFailed: false,
     checkIssue: null,
     completion:

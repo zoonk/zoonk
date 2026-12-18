@@ -15,11 +15,9 @@ import { type ReaderScriptView } from "../language/reading-script/reading-script
 import { readActiveGoal } from "../learner/facts/learning-profile";
 import { readLastLessonFinish } from "../learner/facts/lesson-progress-runs";
 import { readReadingScripts } from "../learner/facts/reading-scripts";
-import { getLearnerLessonPlanCacheTags } from "../library/_utils/learner-lesson-plan";
 import { canViewLibraryRow } from "../library/_utils/library-visibility";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { getSession } from "../users/get-session";
-import { withLearnerLessonVersions } from "./_utils/learner-lesson-versions";
 import { withLessonMarks } from "./_utils/lesson-marks";
 import { playableStepInclude } from "./_utils/lesson-rows";
 import { loadPlayableSteps } from "./_utils/load-playable-steps";
@@ -81,9 +79,7 @@ async function toLoadedPlayableLesson(lesson: PlayableLessonRow): Promise<Loaded
     };
   }
 
-  const endsOnItsOwn = playable.some(
-    (step) => step.kind === "summary" || step.kind === "challenge",
-  );
+  const endsOnItsOwn = playable.some((step) => step.kind === "summary");
 
   const { steps, summary } = await withLessonMarks({
     rows: lesson.steps,
@@ -229,10 +225,10 @@ export async function getPlayableLibraryLesson({
   }
 
   const userId = session.user.id;
-  cacheTag(...getLearnerLessonPlanCacheTags(userId));
 
-  const [lesson, skippedActivities, finishedAt, scripts] = await Promise.all([
-    withLearnerLessonVersions({ lesson: cached.result.lesson, userId }),
+  const lesson = cached.result.lesson;
+
+  const [skippedActivities, finishedAt, scripts] = await Promise.all([
     loadLessonSkippedActivities({ lesson: cached.result.lesson, userId }),
     readLastLessonFinish(userId, cached.result.lesson.id),
     readReadingScripts(userId),

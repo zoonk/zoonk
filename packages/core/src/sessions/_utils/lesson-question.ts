@@ -56,7 +56,7 @@ export async function loadLessonMiss({
     return null;
   }
 
-  const rows = await findPlayableStepRows({ learnerVersions: false, stepIds: [stepId], userId });
+  const rows = await findPlayableStepRows({ stepIds: [stepId], userId });
   const replays = await loadLessonReplays(rows);
   const lesson = replays.get(stepId)?.[0];
 

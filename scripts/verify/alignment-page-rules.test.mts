@@ -170,7 +170,7 @@ describe("a text that wraps in one column is left-aligned: centered texts of two
   it("passes a story stage's title that wraps under its centered object", () => {
     assert.deepEqual(
       findings("centered-lines", [
-        centered(["What if? When ownership", "is diluted"], { stage: true, textRole: "title" }),
+        centered(["How ownership", "is diluted"], { stage: true, textRole: "title" }),
       ]),
       [],
     );

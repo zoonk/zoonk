@@ -10,7 +10,7 @@ import {
   WRITING_PROMPT_KIND,
   type WritingPromptStepName,
 } from "@zoonk/core/library/generation/generation-steps";
-import { challenge, lesson } from "./lesson-kinds";
+import { lesson } from "./lesson-kinds";
 
 type StepPlace<TPhase extends string> = TPhase | "aside" | "done" | "join";
 
@@ -227,7 +227,6 @@ const speakingPaper = {
 
 const GENERATION_KINDS = {
   [WRITING_PROMPT_KIND]: writingPrompt,
-  challenge,
   challengeQuestions,
   conversationCall,
   courseOutline,
@@ -247,8 +246,6 @@ const GENERATION_KINDS = {
 };
 
 export type GenerationKind = keyof typeof GENERATION_KINDS;
-
-export type LessonKind = Extract<GenerationKind, "challenge" | "lesson">;
 
 export type GenerationPhase<TKind extends GenerationKind> =
   (typeof GENERATION_KINDS)[TKind]["phases"][number]["id"];

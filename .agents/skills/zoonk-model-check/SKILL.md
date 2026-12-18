@@ -58,7 +58,7 @@ The comment beside the production model cites the comparison.
 ## 7. Turn what you found into cases
 
 - A verified observation that recurs or matters becomes a case expectation, a new case, or a code check shared with the production pipeline (`apps/evals/AGENTS.md`, "Regression cases").
-- New cases come from published shared Library content (lessons, specs, challenges), read through the staff CLI ([zoonk-staff-data](../zoonk-staff-data/SKILL.md)) and marked `origin: "production"`. Never a learner's own data.
+- New cases come from published shared Library content (lessons, specs), read through the staff CLI ([zoonk-staff-data](../zoonk-staff-data/SKILL.md)) and marked `origin: "production"`. Never a learner's own data.
 
 ## Report
 

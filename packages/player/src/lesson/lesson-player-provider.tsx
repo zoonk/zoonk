@@ -2,7 +2,6 @@
 
 import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
-import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { usePreloadBaseMaps } from "@zoonk/learn/maps/base-map-store";
 import { usePreloadMath } from "@zoonk/learn/rich-text/use-preload-math";
 import { type ScriptChoice } from "@zoonk/utils/reading-script";
@@ -98,11 +97,7 @@ function createStartingState({
     return resumeLesson(state, resume);
   }
 
-  const picked = lessonPlayerReducer(state, { answer, stepId: first.id, type: "selectAnswer" });
-
-  // A case's held pick waits on its first decision, for Check.
-  const selected =
-    first.kind === "challenge" ? lessonPlayerReducer(picked, { type: "continue" }) : picked;
+  const selected = lessonPlayerReducer(state, { answer, stepId: first.id, type: "selectAnswer" });
 
   const result =
     answer.kind === "hook" ? revealGuess({ optionId: answer.optionId, step: first }) : null;
@@ -119,7 +114,6 @@ function createStartingState({
 
 export type LessonPlayerProviderProps = {
   adapters: LessonPlayerAdapters;
-  challengeTeam?: ChallengeTeam | null;
   children: React.ReactNode;
   /** Only a hook reveals `firstAnswer` immediately; graded screens still require Check. */
   firstAnswer?: LessonPlayerAnswer | string | null;
@@ -149,7 +143,6 @@ const NO_SCRIPT_CHOICES: ScriptChoice[] = [];
 
 export function LessonPlayerProvider({
   adapters,
-  challengeTeam = null,
   children,
   firstAnswer = null,
   goalId = null,
@@ -260,7 +253,6 @@ export function LessonPlayerProvider({
     () => ({
       adapters,
       buddy,
-      challengeTeam,
       exampleLines: exampleLines.lines,
       lesson: {
         id: lesson.id,
@@ -284,7 +276,6 @@ export function LessonPlayerProvider({
     [
       adapters,
       buddy,
-      challengeTeam,
       exampleLines.lines,
       lesson,
       linkComponent,

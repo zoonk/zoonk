@@ -1,6 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
-import { libraryStepFixture, stepVariantFixture } from "@zoonk/testing/fixtures/library-steps";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -167,29 +167,6 @@ describe("an open mistake after staff correct its question", () => {
     await expect(
       prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
     ).resolves.toMatchObject({ fixedAt: expect.any(Date), status: "fixed", stepId: check.id });
-  });
-
-  it("keeps the question the learner missed when the fix corrects a variant they never saw", async () => {
-    const { check, mistake } = await missedCheck();
-    const variant = await stepVariantFixture({ content: question, stepId: check.id });
-
-    await apply([
-      {
-        id: variant.id,
-        model: "StepVariant",
-        set: { content: { ...question, question: "What is two plus two?" } },
-      },
-    ]);
-
-    await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
-    ).resolves.toMatchObject({
-      snapshot: {
-        question: `${inlineProgram}\n\nWhat is 2 + 2?`,
-        replay: { lesson: { step: { content: { context: inlineProgram }, id: check.id } } },
-      },
-      status: "open",
-    });
   });
 
   it("replays a practice question's new words with the learner's same pick", async () => {
@@ -420,14 +397,8 @@ describe("an open mistake after staff correct its question", () => {
               content: { ...question, context: program },
               id: check.id,
               pictures: { ...pictures, mediaAssetId: crypto.randomUUID() },
-              variants: new Map(),
             },
-            before: {
-              content: { ...question, context: inlineProgram },
-              id: check.id,
-              pictures,
-              variants: new Map(),
-            },
+            before: { content: { ...question, context: inlineProgram }, id: check.id, pictures },
             kind: "check",
           },
         ],

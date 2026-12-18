@@ -138,14 +138,10 @@ async function loadStructureNames(changes: readonly StoredChange[]): Promise<Map
 
 /** What each changed row is, in the reviewer's terms. A row deleted since has no label. */
 async function loadRowLabels(changes: readonly StoredChange[]): Promise<Map<string, string>> {
-  const [steps, variants, explanations, vocabulary] = await Promise.all([
+  const [steps, explanations, vocabulary] = await Promise.all([
     prisma.step.findMany({
       select: { id: true, kind: true, position: true },
       where: { id: { in: idsOf(changes, "Step") } },
-    }),
-    prisma.stepVariant.findMany({
-      select: { id: true, key: true, kind: true, step: { select: { kind: true, position: true } } },
-      where: { id: { in: idsOf(changes, "StepVariant") } },
     }),
     prisma.answerExplanation.findMany({
       select: { id: true, step: { select: { kind: true, position: true } } },
@@ -162,10 +158,6 @@ async function loadRowLabels(changes: readonly StoredChange[]): Promise<Map<stri
     ...[...steps, ...versionedScreens].map((step): [string, string] => [
       step.id,
       screenLabel(step),
-    ]),
-    ...variants.map((variant): [string, string] => [
-      variant.id,
-      `${screenLabel(variant.step)} · ${toWords(variant.kind)}${variant.key ? ` ${variant.key}` : ""} version`,
     ]),
     ...explanations.map((explanation): [string, string] => [
       explanation.id,

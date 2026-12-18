@@ -97,7 +97,6 @@ const SAME_INPUT_AS_ANOTHER = new Set([
   "activity-guessReveal-moneyMillions",
   "activity-lineCrossing-breakEven",
   "activity-patternTester-spreadsheet",
-  "challenge-chart",
   "explanation-limits",
   "explanation-wide-names",
   "language-listening",

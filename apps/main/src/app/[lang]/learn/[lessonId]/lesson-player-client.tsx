@@ -33,7 +33,6 @@ import { requestSpokenGrade } from "@/lib/speech/spoken-answer-request";
 import { SPOKEN_TAKE_REQUESTS } from "@/lib/speech/spoken-take-requests";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { type LessonPlaceOutcome } from "@zoonk/core/lesson-player/update-lesson-place";
-import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { MissionDoneProvider } from "@zoonk/learn/missions/mission-done-layer";
 import { useLessonPlayerConfig } from "@zoonk/player/lesson/lesson-player-context";
@@ -146,7 +145,6 @@ function createAdapters({
 }
 
 type LessonPlayerClientProps = {
-  challengeTeam?: ChallengeTeam | null;
   endingSlots?: Pick<
     NonNullable<LessonPlayerProviderProps["slots"]>,
     | "completion"
@@ -188,7 +186,6 @@ function LessonWithMissions() {
 
 function LessonPlayerVisit({
   goalId: lessonGoalId = null,
-  challengeTeam = null,
   endingSlots,
   guestRuns,
   firstAnswer,
@@ -296,7 +293,6 @@ function LessonPlayerVisit({
   return (
     <LessonPlayerProvider
       adapters={adapters}
-      challengeTeam={challengeTeam}
       firstAnswer={firstAnswer}
       goalId={lessonGoalId}
       lesson={lesson}

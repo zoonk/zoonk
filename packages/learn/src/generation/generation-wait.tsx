@@ -210,7 +210,7 @@ export function GenerationWait({
     >
       {failure ? (
         <GenerationFailureNotice
-          standalone={kind !== "lesson" && kind !== "challenge"}
+          standalone={kind !== "lesson"}
           barHasMainAction={barHasMainAction}
           failure={failure}
           retry={retryInBar ? undefined : run.retry}

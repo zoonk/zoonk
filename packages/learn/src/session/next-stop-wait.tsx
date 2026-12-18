@@ -7,7 +7,6 @@ import {
   LessonNotWrittenNotice,
 } from "../_components/lesson-not-written-notice";
 import { FollowedRun, type FollowedRunProps } from "../generation/generation-follower";
-import { type LessonKind } from "../generation/generation-kinds";
 import { type GenerationRun, UNNAMED_RUN, toAwaitedRun } from "../generation/generation-run";
 import { GenerationFailureNotice } from "../generation/generation-wait";
 import { useReportStopped } from "../generation/use-report-stopped";
@@ -39,7 +38,7 @@ export function Waiting({
   barHasMainAction: boolean;
   failed: boolean;
   generationId: string | null;
-  kind: LessonKind | StopWritingKind;
+  kind: "lesson" | StopWritingKind;
   onInterrupted: () => void;
   onReady: () => void;
   onRunStopped: () => void;

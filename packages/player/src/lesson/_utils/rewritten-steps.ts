@@ -141,7 +141,6 @@ function rewriteAnswer(answer: LessonPlayerAnswer, rewrites: Rewrites): LessonPl
         // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the walk keeps the answer's shape and only rewrites strings.
         answer: rewriteValue(answer.answer, rewrites) as typeof answer.answer,
       };
-    case "challenge":
     case "check":
     case "hook":
     case "listening":

@@ -143,8 +143,6 @@ function describeEffect({ effect, fix }: { effect: ContentFixEffect; fix: Effect
         kind: effect.kind,
         screen: screenLabel(rowLabels, effect.stepId),
       });
-    case "variantsKept":
-      return `${countOf({ count: effect.count, many: "other versions", one: "other version" })} of ${screenLabel(rowLabels, effect.stepId)}, written for a learner's field, ${effect.count === 1 ? "stays" : "stay"} as before. Check ${effect.count === 1 ? "it still matches" : "they still match"}.`;
     case "answerKeyChanged":
       return `Which answer counts as right changes on ${screenLabel(rowLabels, effect.id)}. Learners who started the lesson before the fix aren't marked wrong for it.`;
     case "questionChanged":

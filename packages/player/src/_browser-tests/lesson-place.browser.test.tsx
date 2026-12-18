@@ -109,41 +109,6 @@ describe("remembering a lesson's place", () => {
     expect(adapters.checkStep).toHaveBeenCalledOnce();
   });
 
-  it("returns to the last result a case showed, then to its ending once checked", async () => {
-    const challenge = teachingStep("challenge");
-    const lesson = buildLesson([challenge]);
-    const updateLessonPlace = saves();
-    const adapters = buildAdapters(lesson, { updateLessonPlace });
-    const first = renderLessonPlayer({ adapters, lesson });
-
-    await page.getByRole("button", { name: /^Start/u }).click();
-    await page.getByRole("radio", { name: "Go ahead and launch" }).click();
-    await page.getByRole("button", { name: /^Check/u }).click();
-    await next();
-    await page.getByRole("radio", { name: "Keep it live" }).click();
-    first.unmount();
-
-    const place = updateLessonPlace.mock.lastCall?.[0].place;
-    const again = renderLessonPlayer({ adapters, lesson, place });
-
-    await expect.element(page.getByText("Great, shipping it now!")).toBeVisible();
-    await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
-
-    again.unmount();
-
-    const answer = { choiceIds: ["launch", "keep-live"], kind: "challenge" as const };
-
-    renderLessonPlayer({
-      adapters,
-      lesson,
-      place,
-      resume: [runAnswer({ answer, isCorrect: false, stepId: challenge.id })],
-    });
-
-    await expect.element(page.getByText(/the early gap was chance/u)).toBeVisible();
-    expect(adapters.checkStep).not.toHaveBeenCalled();
-  });
-
   it("restores a writing sample behind the summary and finishes without counting an answer", async () => {
     const writing = teachingStep("typedAnswer");
     const lesson = buildLesson([writing, teachingStep("summary")]);

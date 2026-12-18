@@ -10,8 +10,6 @@ function getAnswerFingerprint(answer: LessonQuestionAnswer): unknown[] {
   switch (answer.kind) {
     case "activity":
       return [answer.kind, answer.answer];
-    case "challenge":
-      return [answer.kind, answer.choiceIds];
     case "check":
       return [answer.kind, answer.optionId];
     case "spokenAnswer":

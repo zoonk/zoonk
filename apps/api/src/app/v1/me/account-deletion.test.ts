@@ -39,7 +39,6 @@ import {
   answerExplanationFixture,
   libraryStepFixture,
   mediaAssetFixture,
-  stepVariantFixture,
 } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
@@ -324,10 +323,9 @@ async function learnerWithSharedContent() {
     skillId: skill.id,
   });
 
-  const [item, variant, stepExplanation, optionPicture, sharedAnswer, mindMap, scenario] =
-    await Promise.all([
+  const [item, stepExplanation, optionPicture, sharedAnswer, mindMap, scenario] = await Promise.all(
+    [
       itemFixture({ mediaAssetId: picture.id, skillId: skill.id }),
-      stepVariantFixture({ stepId: step.id }),
       answerExplanationFixture({ stepId: step.id }),
       prisma.stepOptionPicture.create({
         data: { mediaAssetId: picture.id, optionId: "a", stepId: step.id },
@@ -364,7 +362,8 @@ async function learnerWithSharedContent() {
       skillPrerequisiteFixture({ prerequisiteId: prerequisite.id, skillId: skill.id }),
       lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
       chapterSkillFixture({ chapterId: chapter.id, skillId: skill.id }),
-    ]);
+    ],
+  );
 
   const itemExplanation = await answerExplanationFixture({ itemId: item.id });
 
@@ -565,7 +564,6 @@ async function learnerWithSharedContent() {
       skill,
       step,
       stepExplanation,
-      variant,
       word,
     },
   };
@@ -664,7 +662,6 @@ async function expectSharedContentKept({ aiCallRunId, shared }: Built) {
       prisma.lessonSkill.count({ where: { lessonId: shared.lesson.id } }),
       prisma.chapterSkill.count({ where: { chapterId: shared.chapter.id } }),
       prisma.step.count({ where: { lessonId: { in: [shared.lesson.id, law.lesson.id] } } }),
-      prisma.stepVariant.count({ where: { id: shared.variant.id } }),
       prisma.stepOptionPicture.count({ where: { stepId: shared.step.id } }),
       prisma.tutorSharedAnswer.count({ where: { id: shared.sharedAnswer.id } }),
       prisma.answerExplanation.count({
@@ -686,7 +683,7 @@ async function expectSharedContentKept({ aiCallRunId, shared }: Built) {
       prisma.examCourseWeights.count({ where: { examBlueprintId: exam.blueprint.id } }),
     ]),
   ).resolves.toStrictEqual([
-    2, 1, 3, 1, 2, 3, 1, 1, 1, 2, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1,
+    2, 1, 3, 1, 2, 3, 1, 1, 1, 2, 1, 1, 2, 2, 2, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1,
   ]);
 
   await expect(

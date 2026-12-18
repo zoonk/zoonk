@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { isNotebookQuestionStep } from "../../../../library/lessons/_utils/lesson-screen-skill";
+import { isAnswerableStep } from "../../../../lesson-player/lesson-run";
 import { toScreenQuestion } from "../../../../library/lessons/_utils/screen-question-item";
 import { toMathCheckContent } from "../../../../library/steps/_utils/math-check-content";
 import { type Screen, type ScreenList, type StoredScreens } from "./schema";
@@ -52,7 +52,7 @@ export function prepareAdded(input: Added) {
     problems.push(`${path}.skillId: choose a skill linked to this lesson.`);
   }
 
-  if (!screen.skillId && isNotebookQuestionStep(screen)) {
+  if (!screen.skillId && isAnswerableStep(screen)) {
     problems.push(`${path}.skillId: a question trains a skill. Link one to this lesson first.`);
   }
 

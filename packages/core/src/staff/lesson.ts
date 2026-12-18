@@ -1,6 +1,5 @@
 import "server-only";
 import { type z } from "zod";
-import { parseChallengeLessonSpec } from "../library/challenges/challenge-lesson-spec";
 import { parseStoredLessonSpec } from "../library/lessons/_utils/stored-lesson-spec";
 import { readSavedLessonMap } from "../library/lessons/lesson-map";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
@@ -45,10 +44,6 @@ async function readLesson(lessonId: string) {
               skillId: true,
               sourceId: true,
               sourcePage: true,
-              variants: {
-                orderBy: { id: "asc" },
-                select: { content: true, id: true, key: true, kind: true },
-              },
               version: true,
               word: { select: { word: true } },
               wordId: true,
@@ -85,7 +80,7 @@ async function readLesson(lessonId: string) {
     id,
     ideas: ideas.map(({ label, text }) => ({ label, text })),
     language,
-    plan: parseChallengeLessonSpec(spec) ?? parseStoredLessonSpec(spec),
+    plan: parseStoredLessonSpec(spec),
     screens: steps.map(
       ({ marks, sentence, sourceId, sourcePage, version: _version, word, ...step }) => ({
         ...step,
@@ -110,8 +105,7 @@ async function readLesson(lessonId: string) {
     })),
   } satisfies z.infer<typeof staffLessonSchema>;
 
-  const variants = steps.reduce((total, step) => total + step.variants.length, 0);
-  return { data, rows: 1 + steps.length + variants + words.length + sentences.length };
+  return { data, rows: 1 + steps.length + words.length + sentences.length };
 }
 
 export function getStaffLesson(input: unknown) {

@@ -3,7 +3,6 @@ import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type generateCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { type CourseLevel, prisma } from "@zoonk/db";
 import { type LibraryProvenance } from "../_utils/library-rows";
-import { createChapterChallenge } from "../challenges/chapter-challenge";
 import { attachChapterToCourse } from "../chapters/attach-course-chapter";
 import { parseChapterTools } from "../chapters/chapter-tools";
 import { createLibraryChapter } from "../chapters/create-library-chapter";
@@ -140,25 +139,12 @@ async function writeChapterLessons({
   lessonIds,
   chapter,
   chapterId,
-  context,
 }: {
   chapter: OutlineChapter;
   chapterId: string;
-  context: OutlineContext;
   lessonIds: (string | null)[];
 }): Promise<void> {
-  const challengeId = await createChapterChallenge({
-    chapterId,
-    chapterTitle: chapter.title,
-    language: context.scope.language,
-    level: context.level,
-    ownerId: context.scope.ownerId,
-    provenance: context.provenance,
-    skills: chapter.lessons.filter((_, index) => lessonIds[index]).flatMap((item) => item.skills),
-    targetLanguage: context.scope.targetLanguage,
-  });
-
-  const placed = [...new Set([...lessonIds, challengeId].filter((id) => id !== null))];
+  const placed = [...new Set(lessonIds.filter((id) => id !== null))];
 
   await placeChapterLessons({
     chapterId,
@@ -248,7 +234,7 @@ export async function finishOutlineChapter({
   lessonIds: (string | null)[] | null;
 }): Promise<SavedOutlineChapter> {
   if (lessonIds) {
-    await writeChapterLessons({ chapter, chapterId, context, lessonIds });
+    await writeChapterLessons({ chapter, chapterId, lessonIds });
 
     await finishLibraryGeneration({
       id: chapterId,

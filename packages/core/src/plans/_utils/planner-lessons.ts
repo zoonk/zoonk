@@ -151,14 +151,7 @@ export async function loadSkillLessons({
 
   const [taught, chapterTaught] = await Promise.all([
     loadLessons({ db, skillCourses, skillIds, userId, withToolChapters }),
-    loadChapterTaughtLessons({
-      db,
-      skillCourses,
-      skillIds,
-      userId,
-      withChallenges: goal.kind === "learn",
-      withToolChapters,
-    }),
+    loadChapterTaughtLessons({ db, skillCourses, skillIds, userId, withToolChapters }),
   ]);
 
   return mergePlannerLessons({ chapterTaught, taught });

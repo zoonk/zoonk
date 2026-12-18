@@ -1660,7 +1660,7 @@ describe(courseOutlineWorkflow, () => {
     ]);
 
     expect(placements.map((placement) => placement.chapterId)).toStrictEqual([saved.chapterId]);
-    expect(homeLessons).toHaveLength(chapter.lessons.length + 1);
+    expect(homeLessons).toHaveLength(chapter.lessons.length);
     expect(saved.lessonIds.toSorted()).toStrictEqual(homeLessons.map((row) => row.id).toSorted());
     expect(stored.outlineStatus).toBe("completed");
   });

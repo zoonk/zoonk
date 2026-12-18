@@ -1,4 +1,3 @@
-import { challengeCaseFixture } from "@zoonk/testing/fixtures/challenge-contents";
 import { numberedCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { type StepContentByKind, parseStepContent, safeParseStepContent } from "./step-contract";
@@ -33,7 +32,6 @@ const contents: StepContentByKind = {
     readingAid: "a",
     symbol: "ا",
   },
-  challenge: challengeCaseFixture(),
   check: {
     basis: null,
     context: "A $60 jacket is 25% off.",

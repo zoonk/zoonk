@@ -190,7 +190,6 @@ const spokenAnswerStepSchema = teachingStepSchema("spokenAnswer").extend({
 export const playableStepSchema = z
   .union([
     activityStepSchema,
-    teachingStepSchema("challenge"),
     teachingStepSchema("check"),
     explanationStepSchema,
     teachingStepSchema("hook"),
@@ -225,7 +224,7 @@ export const playableLessonSchema = z.object({
     .nullable()
     .meta({
       description:
-        "The lesson map, which comes after the last screen (except after testing out) and stays in the lesson's menu once the lesson ends. Null for a lesson that ends on its own summary screen, for a challenge, and before its map is written",
+        "The lesson map, which comes after the last screen (except after testing out) and stays in the lesson's menu once the lesson ends. Null for a lesson that ends on its own summary screen and before its map is written",
     }),
   targetLanguage: z.string().nullable(),
 });

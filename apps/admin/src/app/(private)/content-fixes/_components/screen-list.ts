@@ -6,8 +6,6 @@ import { isJsonObject } from "@zoonk/utils/json";
 export type StoredScreens = Extract<StoredChange, { op: "setScreens" }>;
 export type ScreenSnapshot = StoredScreens["before"];
 export type SnapshotScreen = ScreenSnapshot["screens"][number];
-type SnapshotVariant = SnapshotScreen["variants"][number];
-type VariantEdit = { after: SnapshotVariant; before: SnapshotVariant };
 
 /** Positions are the ones a reviewer reads: the first screen is 1. */
 export type ScreenRow =
@@ -24,7 +22,6 @@ export type ScreenRow =
       /** The example box or underline learners see on it changes. */
       quotes: boolean;
       status: "changed";
-      variants: VariantEdit[];
       /** Set when the screen also moved among the screens it kept. */
       was: number | null;
     };
@@ -43,7 +40,7 @@ export function quotesOf(screen: SnapshotScreen): ScreenQuotes {
 
 /** A screen whose words stay, and only its example box or underline changes. */
 export function isMarkedOnly(row: ScreenRow): boolean {
-  return row.status === "changed" && !row.baseChanged && row.variants.length === 0;
+  return row.status === "changed" && !row.baseChanged;
 }
 
 /** A screen the fix only marks again keeps its words, so its row says so instead of "Changed". */
@@ -191,18 +188,6 @@ function baseScreenChanged({
   );
 }
 
-function editedVariants(before: SnapshotScreen, after: SnapshotScreen): VariantEdit[] {
-  return after.variants.flatMap((variant) => {
-    const previous = before.variants.find(
-      ({ kind, key }) => kind === variant.kind && key === variant.key,
-    );
-
-    return previous && !isDeepStrictEqual(previous.content, variant.content)
-      ? [{ after: variant, before: previous }]
-      : [];
-  });
-}
-
 function changesAnswerKey({
   before,
   after,
@@ -236,21 +221,17 @@ function keptRow({
   was: number;
 }): ScreenRow {
   const baseChanged = baseScreenChanged({ after: screen, before, change, sources });
-  const variants = editedVariants(before, screen);
   const quotes = marked || !isDeepStrictEqual(quotesOf(before), quotesOf(screen));
 
-  if (baseChanged || variants.length > 0 || quotes) {
+  if (baseChanged || quotes) {
     return {
-      answerKey:
-        changesAnswerKey({ after: screen, before }) ||
-        variants.some((edit) => changesAnswerKey(edit)),
+      answerKey: changesAnswerKey({ after: screen, before }),
       baseChanged,
       before,
       position,
       quotes,
       screen,
       status: "changed",
-      variants,
       was: anchored ? null : was,
     };
   }

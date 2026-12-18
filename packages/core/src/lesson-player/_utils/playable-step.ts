@@ -42,7 +42,6 @@ export type LessonPairResources = ExerciseResources & {
 
 const TEACHING_KINDS = new Set<StepKind>([
   "activity",
-  "challenge",
   "check",
   "explanation",
   "hook",
@@ -143,8 +142,6 @@ function toTeachingStep({
   switch (kind) {
     case "activity":
       return buildActivityStep(row);
-    case "challenge":
-      return buildTeachingStep("challenge", row);
     case "check":
       return buildTeachingStep("check", row);
     case "explanation":

@@ -113,7 +113,7 @@ describe(createHomeChapterLessons, () => {
   it("creates each lesson with its details and a slug free in the chapter and the batch", async () => {
     const chapter = await libraryChapterFixture();
     const title = `Tax ${randomUUID()}`;
-    const spec = { kind: "challenge", skills: [], variant: "work" };
+    const spec = { skills: ["Work out a tax"] };
 
     const [earlier, first, second] = await Promise.all([
       lessonInput({ homeChapterId: chapter.id, title }),

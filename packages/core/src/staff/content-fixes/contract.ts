@@ -83,7 +83,7 @@ export const contentFixChangesSchema = z
   .array(storedChangeSchema)
   .meta({ id: "ContentFixChanges" });
 
-const screenModelSchema = z.enum(["Step", "StepVariant"]);
+const screenModelSchema = z.literal("Step");
 
 const effectSchema = z.discriminatedUnion("kind", [
   z.object({ id: idSchema, kind: z.literal("structureAddressKept") }),
@@ -109,12 +109,6 @@ const effectSchema = z.discriminatedUnion("kind", [
   z
     .object({ count: z.int(), kind: z.literal("tutorAnswersDeleted"), stepId: idSchema })
     .meta({ description: "Tutor answers shared from the old screen are deleted" }),
-  z
-    .object({ count: z.int(), kind: z.literal("variantsKept"), stepId: idSchema })
-    .meta({
-      description:
-        "The screen's versions for a field keep their content; set them in the fix to change them",
-    }),
   z
     .object({ id: idSchema, kind: z.literal("answerKeyChanged"), model: screenModelSchema })
     .meta({ description: "Which answer counts as right changes" }),

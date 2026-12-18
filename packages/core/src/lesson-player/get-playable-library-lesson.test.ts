@@ -237,14 +237,11 @@ describe(getPlayableLibraryLesson, () => {
     expect(sittings.some((order) => order.join(",") !== first.join(","))).toBe(true);
   });
 
-  it("lays out a challenge's choices, a choice check and a dialogue's replies for the sitting", async () => {
-    const challenge = playableStepContent.challenge;
-
+  it("lays out a choice check and a dialogue's replies for the sitting", async () => {
     const { lesson } = await setupPlayableLesson({
       steps: [
         { content: activityContentFixtures.areaModel, kind: "activity" },
         { content: activityContentFixtures.dialogueSimulator, kind: "activity" },
-        { content: challenge, kind: "challenge" },
         "summary",
       ],
     });
@@ -254,10 +251,6 @@ describe(getPlayableLibraryLesson, () => {
       const steps = result?.status === "ready" ? result.lesson.steps : [];
 
       return steps.flatMap((step) => {
-        if (step.kind === "challenge") {
-          return step.content.nodes.map((node) => node.choices.map((choice) => choice.id));
-        }
-
         if (step.kind !== "activity") {
           return [];
         }
@@ -273,7 +266,6 @@ describe(getPlayableLibraryLesson, () => {
     const stored = [
       activityContentFixtures.areaModel.check.options.map((option) => option.id),
       activityContentFixtures.dialogueSimulator.fields.replies.map((reply) => reply.id),
-      ...challenge.nodes.map((node) => node.choices.map((choice) => choice.id)),
     ];
 
     const shown = await readLists();
@@ -281,13 +273,9 @@ describe(getPlayableLibraryLesson, () => {
     expect(shown.map((ids) => ids.toSorted())).toStrictEqual(stored.map((ids) => ids.toSorted()));
     await expect(readLists()).resolves.toStrictEqual(shown);
 
-    const longLists = shown.filter((ids) => ids.length > 2);
-
-    expect(longLists.length).toBeGreaterThan(2);
-
-    expect(
-      shown.filter((ids, index) => ids.length > 2 && ids.join(",") === stored[index]?.join(",")),
-    ).toStrictEqual([]);
+    for (const [index, ids] of shown.entries()) {
+      expect(ids).not.toStrictEqual(stored[index]);
+    }
   });
 
   it("serves every screen in order with its parsed content and image", async () => {
@@ -367,7 +355,7 @@ describe(getPlayableLibraryLesson, () => {
     );
   });
 
-  it("serves the lesson map, saved labels and shape included, and none for a lesson that ends on its own summary or a challenge", async () => {
+  it("serves the lesson map, saved labels and shape included, and none for a lesson that ends on its own summary", async () => {
     const steps = TEACHING_LESSON_STEPS.filter((kind) => kind !== "summary");
 
     const nested = {
@@ -378,7 +366,7 @@ describe(getPlayableLibraryLesson, () => {
       shape: "nested",
     };
 
-    const [saved, labeled, endsOnSummary, unwritten, challenge] = await Promise.all([
+    const [saved, labeled, endsOnSummary, unwritten] = await Promise.all([
       playableLessonFixture({
         lesson: {
           summary: {
@@ -390,14 +378,10 @@ describe(getPlayableLibraryLesson, () => {
       playableLessonFixture({ lesson: { summary: nested }, steps }),
       playableLessonFixture({ lesson: { summary: { ideas: [{ text: "A recap." }] } } }),
       playableLessonFixture({ steps }),
-      playableLessonFixture({
-        lesson: { summary: { ideas: [{ text: "A won case shows the idea." }] } },
-        steps: ["challenge"],
-      }),
     ]);
 
     const maps = await Promise.all(
-      [saved, labeled, endsOnSummary, unwritten, challenge].map(async (fixture) => {
+      [saved, labeled, endsOnSummary, unwritten].map(async (fixture) => {
         const result = await getPlayableLibraryLesson({ lessonId: fixture.lesson.id });
         return result?.status === "ready" ? result.lesson.summary : "not ready";
       }),
@@ -414,7 +398,6 @@ describe(getPlayableLibraryLesson, () => {
         shape: "hub",
       },
       { ...nested, ideas: nested.ideas.map((idea) => ({ ...idea, ...untagged })) },
-      null,
       null,
       null,
     ]);

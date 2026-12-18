@@ -96,7 +96,8 @@ export function pathInputsKey({
     graph: state.graph,
     items: items.map(({ completedAt: _completedAt, id: _id, ...item }) => item),
     languageFocus: state.goal.languageFocus,
-    settings: state.settings,
+    // Keep the old default in the fingerprint so unchanged saved paths keep their key.
+    settings: { ...state.settings, team: null },
   })}`;
 }
 

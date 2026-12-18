@@ -1,8 +1,9 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { isAnswerableStep } from "../../../lesson-player/lesson-run";
 import { PlanInputWriteConflictError, lockPlanSourceWrite } from "../../_utils/plan-input-write";
-import { getLessonScreenSkillId, isNotebookQuestionStep } from "./lesson-screen-skill";
+import { getLessonScreenSkillId } from "./lesson-screen-skill";
 import { type LessonScreenToSave } from "./save-lesson-content";
 
 function repairScreenSkill({
@@ -14,7 +15,7 @@ function repairScreenSkill({
   lessonSkillIds: string[];
   screen: LessonScreenToSave;
 }): LessonScreenToSave {
-  if (!isNotebookQuestionStep(screen)) {
+  if (!isAnswerableStep(screen)) {
     return screen;
   }
 

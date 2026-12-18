@@ -5,7 +5,6 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { z } from "zod";
 import { examChoicePickSchema } from "../../exams/choices/exam-choice-contract";
 import { LANGUAGE_ACTIVITY_TYPES } from "../../language/activities/language-activities";
-import { challengeTeamSchema } from "../../library/challenges/challenge-team";
 import { planDeepeningSchema } from "./deepening-settings";
 
 /** How much practice closes a block: none, every second block, every block, or every block at ten questions. */
@@ -167,7 +166,6 @@ const planSettingsSchema = z.object({
    * the settings, and so the inputs key, they were saved with.
    */
   stopsAtAim: z.boolean().optional(),
-  team: challengeTeamSchema.nullable().default(null),
   writtenCadence: z.enum(WRITTEN_CADENCES).default("weekly"),
   writtenSkillIds: z.array(z.string()).optional(),
 });

@@ -3,7 +3,7 @@ import {
   listExampleLineLessons,
   pickExampleLineFactsFor,
   writeLessonExampleLines,
-} from "@zoonk/core/library/variants/prepare-example-lines";
+} from "@zoonk/core/library/example-lines/prepare-example-lines";
 
 export async function listExampleLineLessonsStep(input: {
   lessonIds: string[];

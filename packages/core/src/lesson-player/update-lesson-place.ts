@@ -4,10 +4,8 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { walkChallenge } from "../library/challenges/challenge-graph";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { safeParseStepContent } from "../library/steps/contract/step-contract";
-import { withLearnerVersionRows } from "../library/variants/learner-versions";
 import { getSession } from "../users/get-session";
 import { loadProgressRuns } from "./_utils/lesson-runs";
 import { readPlaces } from "./_utils/saved-place";
@@ -33,13 +31,6 @@ function fitsGuess(step: Screen | undefined, optionId: string | null) {
   );
 }
 
-function fitsPath(step: Screen | undefined, choices: string[]) {
-  const challenge =
-    step?.kind === "challenge" && safeParseStepContent("challenge", step.content).data;
-
-  return challenge && walkChallenge(challenge, choices).status !== "invalid";
-}
-
 function fitsExample(step: Screen | undefined, shown: number) {
   const example =
     step?.kind === "workedExample" && safeParseStepContent("workedExample", step.content).data;
@@ -53,7 +44,6 @@ function fitsLesson(place: LessonPlace, steps: Screen[]) {
   return (
     screens.has(place.stepId) &&
     place.guesses.every((guess) => fitsGuess(screens.get(guess.stepId), guess.optionId)) &&
-    place.challenges.every((path) => fitsPath(screens.get(path.stepId), path.choiceIds)) &&
     place.examples.every(({ stepId, shown }) => fitsExample(screens.get(stepId), shown)) &&
     place.samples.every((id) => screens.get(id)?.kind === "typedAnswer") &&
     place.missing.every(({ stepId }) =>
@@ -92,13 +82,11 @@ export async function updateLessonPlace({
       return unchanged({ status: "notFound" });
     }
 
-    const rows = await tx.step.findMany({
+    const steps = await tx.step.findMany({
       orderBy: { position: "asc" },
       select: { content: true, id: true, itemId: true, kind: true },
       where: { lessonId, ...CURRENT_STEPS },
     });
-
-    const steps = await withLearnerVersionRows({ client: tx, lessonId, rows, userId });
 
     if (!fitsLesson(place, steps)) {
       return unchanged({ status: "ignored" });

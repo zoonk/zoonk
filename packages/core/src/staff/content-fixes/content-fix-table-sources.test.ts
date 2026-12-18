@@ -1,6 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
-import { libraryStepFixture, stepVariantFixture } from "@zoonk/testing/fixtures/library-steps";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { loadLessonDataTables } from "../../library/data-tables/load-data-tables";
@@ -136,27 +136,5 @@ describe("a staff fix that draws a kept chart from another table", () => {
     await expect(
       prisma.contentReviewFlag.count({ where: { lessonId: lesson.lesson.id } }),
     ).resolves.toBe(1);
-  });
-
-  it("reads the table a screen version's chart draws from, beside the screen's own", async () => {
-    const lesson = await chartLesson();
-    const { chart, draw, page, tableA, tableB } = lesson;
-
-    const variant = await stepVariantFixture({
-      content: { text, visual: draw(tableA.id) },
-      stepId: chart.id,
-    });
-
-    await publish([
-      { id: variant.id, model: "StepVariant", set: { content: { text, visual: draw(tableB.id) } } },
-    ]);
-
-    await expect(chartReads(lesson.lesson.id)).resolves.toStrictEqual(
-      [
-        { contentHash: tableA.sourceHash, sourceId: tableA.sourceId },
-        { contentHash: tableB.sourceHash, sourceId: tableB.sourceId },
-        { contentHash: page.contentHash, sourceId: page.id },
-      ].toSorted((a, b) => (a.sourceId ?? "").localeCompare(b.sourceId ?? "")),
-    );
   });
 });

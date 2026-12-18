@@ -151,7 +151,7 @@ async function readPath(lessonId: string, kind?: LessonDraftKind): Promise<Path>
   const inputs = await loadPublishedLessonInputs(lessonId);
 
   if (!inputs) {
-    return { skip: "Has no lesson plan, as a challenge lesson." };
+    return { skip: "Has no lesson plan." };
   }
 
   if (inputs.spec.screens.length !== lesson.steps.length) {

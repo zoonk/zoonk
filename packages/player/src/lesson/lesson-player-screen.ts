@@ -1,7 +1,6 @@
 import { checksEachPair } from "@zoonk/learn/_components/match-board-state";
 import { type QuestionAction } from "@zoonk/learn/_components/question-actions";
 import { type TaskSegment } from "@zoonk/learn/_components/task-header";
-import { getChallengeScreenIn } from "./_utils/challenge-progress";
 import { canGoBack } from "./_utils/lesson-back";
 import { isAtEnd } from "./_utils/lesson-end";
 import { continueStopsAt } from "./_utils/lesson-flow";
@@ -87,35 +86,9 @@ const CONTINUE: LessonPrimaryAction = {
   label: "continue",
 };
 
-/** Check on a decision moves on in the client; the last result's Continue is the case's one server check. */
-function getChallengeAction(
-  state: LessonPlayerState,
-  step: Extract<PlayableLibraryStep, { kind: "challenge" }>,
-): LessonPrimaryAction {
-  const screen = getChallengeScreenIn(state, step);
-
-  if (screen.stage === "intro") {
-    return { ...CONTINUE, label: "start" };
-  }
-
-  if (screen.stage === "decide" && !screen.locked) {
-    return { ...CONTINUE, disabled: !screen.pendingChoiceId, label: "check" };
-  }
-
-  if (screen.stage === "result" && screen.isLast && state.challengeBack === 0) {
-    return { ...CONTINUE, action: "check" };
-  }
-
-  return CONTINUE;
-}
-
 function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): LessonPrimaryAction {
   if (isReadStep(step)) {
     return { action: "continue", busy: false, disabled: false, label: getReadLabel(state, step) };
-  }
-
-  if (step.kind === "challenge") {
-    return getChallengeAction(state, step);
   }
 
   if (step.kind === "hook") {
@@ -163,11 +136,7 @@ function canTurnForward(state: LessonPlayerState, step: PlayableLibraryStep | nu
     return false;
   }
 
-  return (
-    state.phase === "feedback" ||
-    state.challengeBack > 0 ||
-    (state.phase === "playing" && isReadStep(step))
-  );
+  return state.phase === "feedback" || (state.phase === "playing" && isReadStep(step));
 }
 
 /** A retry or a quick check starts its screen over, so only a first copy keeps the run's answer. */

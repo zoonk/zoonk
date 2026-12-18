@@ -1,9 +1,8 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { parseChallengeLessonSpec } from "../challenges/challenge-lesson-spec";
 import { type ImageScope, getImageScope } from "./image-scope";
 
-type LessonWriter = "challenge" | "language" | "lesson";
+type LessonWriter = "language" | "lesson";
 
 export type LessonWriteTarget = {
   imageScope: ImageScope;
@@ -11,23 +10,10 @@ export type LessonWriteTarget = {
   writer: LessonWriter;
 };
 
-function getWriter(lesson: { spec: unknown; targetLanguage: string | null }): LessonWriter {
-  if (lesson.targetLanguage) {
-    return "language";
-  }
-
-  return parseChallengeLessonSpec(lesson.spec) ? "challenge" : "lesson";
-}
-
 /** Which writer a lesson's content needs, whose it is, and how its pictures are drawn. */
 export async function getLessonWriteTarget(lessonId: string): Promise<LessonWriteTarget | null> {
   const lesson = await prisma.lesson.findUnique({
-    select: {
-      owner: { select: { isAnonymous: true } },
-      ownerId: true,
-      spec: true,
-      targetLanguage: true,
-    },
+    select: { owner: { select: { isAnonymous: true } }, ownerId: true, targetLanguage: true },
     where: { id: lessonId },
   });
 
@@ -35,7 +21,11 @@ export async function getLessonWriteTarget(lessonId: string): Promise<LessonWrit
     return null;
   }
 
-  return { imageScope: getImageScope(lesson), ownerId: lesson.ownerId, writer: getWriter(lesson) };
+  return {
+    imageScope: getImageScope(lesson),
+    ownerId: lesson.ownerId,
+    writer: lesson.targetLanguage ? "language" : "lesson",
+  };
 }
 
 /** How a published lesson's pictures are drawn, for a quality fix that redraws them. */

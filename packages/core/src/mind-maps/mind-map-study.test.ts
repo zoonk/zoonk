@@ -161,37 +161,6 @@ describe("mind maps study page", () => {
     await expect(readyList(goal.id)).resolves.toMatchObject({ firstTab: "chapters" });
   });
 
-  it("leaves a chapter's written challenge out of its lesson maps", async () => {
-    const { beginner, extra, goal } = await writtenCourseGoal();
-
-    const challenge = await libraryLessonFixture({
-      identityKey: `challenge:${beginner.id}`,
-      title: "Challenge: Waves at the beach",
-    });
-
-    await chapterLessonFixture({ chapterId: beginner.id, lessonId: challenge.id, position: 1 });
-    await writeLessons([challenge.id]);
-
-    const list = await readyList(goal.id);
-
-    expect(list.lessonGroups).toContainEqual({
-      chapterId: beginner.id,
-      count: 1,
-      lessonIds: [extra.id],
-    });
-
-    await expect(
-      listChapterLessonMaps({ chapterId: beginner.id, goalId: goal.id }),
-    ).resolves.toMatchObject({
-      lessonMaps: { lessons: [{ lessonId: extra.id }] },
-      status: "ready",
-    });
-
-    await expect(
-      saveMindMap({ goalId: goal.id, kind: "lesson", saved: true, targetId: challenge.id }),
-    ).resolves.toStrictEqual({ status: "notFound" });
-  });
-
   it("lists a lesson two chapters share once, under the first in course order", async () => {
     const { beginner, extra, first, goal, lessons, second } = await writtenCourseGoal();
     const [shared, firstOther, ...secondLessons] = lessons;

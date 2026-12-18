@@ -5,8 +5,6 @@ import {
   type ServiceTier,
   chooseServiceTier,
 } from "@zoonk/ai/provider-options";
-import { type ChallengeCaseParams } from "@zoonk/ai/tasks/challenge/challenge-schema";
-import { loadChallengeLessonDraft } from "@zoonk/core/library/challenges/challenge-lesson-draft";
 import {
   type ContentAnalytics,
   toContentAnalytics,
@@ -55,21 +53,14 @@ export type LanguageDraftStage = {
   status: "languageDrafted";
 };
 
-export type ChallengeDraftStage = {
-  params: ChallengeCaseParams;
-  review: boolean;
-  status: "challengeDraft";
-};
-
 type WriteResult =
   | Exclude<LessonWriteOutcome, { status: "heldBack" }>
   | { status: "heldBack" }
   | { draft: LessonDraftState; imageScope: ImageScope; status: "drafted" }
-  | LanguageDraftStage
-  | ChallengeDraftStage;
+  | LanguageDraftStage;
 export type LessonWriteStage =
   | LessonWriteOutcome
-  | Extract<WriteResult, { status: "drafted" | "languageDrafted" | "challengeDraft" }>;
+  | Extract<WriteResult, { status: "drafted" | "languageDrafted" }>;
 
 export type WriteInput = {
   analytics?: ContentAnalytics;
@@ -116,18 +107,6 @@ async function write({
       : toOutcome(result.status);
   }
 
-  if (lesson.writer === "challenge") {
-    const challenge = await loadChallengeLessonDraft({
-      analytics,
-      lessonId: input.lessonId,
-      serviceTier,
-      speed,
-      workflowRunId: input.workflowRunId,
-    });
-
-    return challenge ? { ...challenge, status: "challengeDraft" } : { status: "notWritten" };
-  }
-
   const reuse = await loadLessonReuse({ forExam: input.forExam, lessonId: input.lessonId });
   const result = await writeLessonContent({ ...input, analytics, reuse, serviceTier, speed });
 
@@ -163,11 +142,7 @@ export async function writeLessonContentStep(input: WriteInput): Promise<LessonW
 
   const written = await write({ input, lesson });
 
-  if (
-    written.status === "drafted" ||
-    written.status === "languageDrafted" ||
-    written.status === "challengeDraft"
-  ) {
+  if (written.status === "drafted" || written.status === "languageDrafted") {
     return written;
   }
 

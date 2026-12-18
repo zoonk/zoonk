@@ -55,12 +55,11 @@ export type ShownVerdict = {
   step: PlayableLibraryStep;
 };
 
-/** A case's verdicts are its picks' (`challenge-verdict`), so its check shows none here. */
 export function useShownVerdict(): ShownVerdict | null {
   const { state } = useLessonPlayer();
   const step = usePresentedStep();
 
-  if (!step || step.kind === "challenge") {
+  if (!step) {
     return null;
   }
 

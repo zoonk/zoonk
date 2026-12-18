@@ -1,12 +1,13 @@
 import { GENERATED_ITEM_SCHEMAS } from "@zoonk/ai/tasks/items/item-schemas";
-import { StepKind, StepVariantKind } from "@zoonk/db";
 import { z } from "zod";
 import { screenQuestionSchema } from "../../../../library/lessons/_utils/screen-question-item";
 import { stepImageRequestSchema } from "../../../../library/steps/contract/content-schemas";
+import { stepContentSchemas } from "../../../../library/steps/contract/step-contract";
 import { idSchema } from "../fix-handler";
 import { sourcePageSchema } from "../source-page";
 import { romanizationSchema } from "../vocabulary-row";
 
+const stepKind = z.object(stepContentSchemas).keyof();
 const text = z.string().trim().min(1);
 const texts = z.array(text);
 const content = z.record(z.string(), z.json());
@@ -72,16 +73,11 @@ const common = {
   picture: stepImageRequestSchema.optional(),
 };
 
-const kept = z.strictObject({
-  ...common,
-  id: idSchema,
-  remark: z.literal(true).optional(),
-  variants: z.array(z.strictObject({ content, id: idSchema })).optional(),
-});
+const kept = z.strictObject({ ...common, id: idSchema, remark: z.literal(true).optional() });
 
 const added = z.strictObject({
   ...common,
-  kind: z.enum(StepKind),
+  kind: stepKind,
   numeric: numeric.optional(),
   sentence: text.optional(),
   skillId: idSchema.optional(),
@@ -135,7 +131,7 @@ const screen = z.object({
   contractVersion: z.int(),
   id: idSchema,
   itemId: idSchema.nullable(),
-  kind: z.enum(StepKind),
+  kind: stepKind,
   marks: z.json(),
   mediaAssetId: idSchema.nullable(),
   optionPictures: z.array(z.object({ mediaAssetId: idSchema, optionId: z.string() })),
@@ -148,16 +144,6 @@ const screen = z.object({
   sourceId: idSchema.nullable(),
   sourcePage: z.int().nullable(),
   sources: z.array(z.object({ contentHash: z.string().nullable(), sourceId: idSchema })),
-  variants: z.array(
-    z.object({
-      content,
-      contractVersion: z.int(),
-      id: idSchema,
-      key: z.string(),
-      kind: z.enum(StepVariantKind),
-      provenance,
-    }),
-  ),
   wordId: idSchema.nullable(),
 });
 

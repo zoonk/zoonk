@@ -37,7 +37,6 @@ import { type PlayableLibraryStep } from "./playable-lesson";
 
 const EXPECTED_ANSWER_MS: Partial<Record<StepKind, number>> = {
   activity: 45_000,
-  challenge: 300_000,
   spokenAnswer: 30_000,
   typedAnswer: 60_000,
 };

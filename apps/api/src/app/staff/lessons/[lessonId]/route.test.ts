@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { libraryStepFixture, stepVariantFixture } from "@zoonk/testing/fixtures/library-steps";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { signInStaff } from "../../_test-utils/requests";
@@ -39,11 +39,6 @@ describe("GET /staff/lessons/:lessonId", () => {
       sourcePage: 7,
     });
 
-    const variant = await stepVariantFixture({
-      content: { text: "A worked example for nurses." },
-      stepId: step.id,
-    });
-
     const response = await readLesson(lesson.id);
 
     expect(response.status).toBe(200);
@@ -52,15 +47,7 @@ describe("GET /staff/lessons/:lessonId", () => {
       id: lesson.id,
       ideas: [],
       plan: null,
-      screens: [
-        {
-          citation: { page: 7, sourceId: source.id },
-          id: step.id,
-          variants: [
-            { content: variant.content, id: variant.id, key: variant.key, kind: variant.kind },
-          ],
-        },
-      ],
+      screens: [{ citation: { page: 7, sourceId: source.id }, id: step.id }],
       sentences: [],
       version: step.version,
       words: [],

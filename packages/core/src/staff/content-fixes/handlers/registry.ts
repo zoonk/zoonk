@@ -17,8 +17,8 @@ import { mindMapSet } from "./mind-map";
 import { stepAttachPicture, stepDetachPicture } from "./pictures";
 import { explanationSet, itemRetire, itemUnretire } from "./practice";
 import { pronunciationSet } from "./pronunciation";
-import { stepSetOptions, variantSetOptions } from "./screen-options";
-import { stepSet, variantSet } from "./screens";
+import { stepSetOptions } from "./screen-options";
+import { stepSet } from "./screens";
 import {
   lessonSourcesSet,
   sourceNoticeSet,
@@ -71,7 +71,6 @@ export const FIX_HANDLERS = [
   stepSet,
   stepDetachPicture,
   stepAttachPicture,
-  variantSet,
   explanationSet,
   itemRetire,
   itemUnretire,
@@ -89,7 +88,6 @@ export const FIX_HANDLERS = [
   sentenceRevoice,
   lessonSentenceSet,
   stepSetOptions,
-  variantSetOptions,
   courseChapters,
   chapterLessons,
   chapterSkills,

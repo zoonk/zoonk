@@ -9,7 +9,7 @@ import {
 } from "./call-generation-copy";
 import { type KindCopy, type PhaseCopy } from "./generation-copy-types";
 import { type GenerationKind } from "./generation-kinds";
-import { useChallengeCopy, useLessonCopy } from "./lesson-generation-copy";
+import { useLessonCopy } from "./lesson-generation-copy";
 
 function useGoalPhaseCopy() {
   const t = useExtracted();
@@ -156,7 +156,6 @@ export function useGenerationCopy(kind: GenerationKind): {
   const placement = usePlacementCopy();
 
   const copy = {
-    challenge: useChallengeCopy(),
     challengeQuestions: useChallengeQuestionsCopy(),
     conversationCall: useConversationCallCopy(),
     courseOutline: useCourseOutlineCopy(),

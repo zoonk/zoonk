@@ -27,7 +27,6 @@ import {
   answerExplanationFixture,
   libraryStepFixture,
   mediaAssetFixture,
-  stepVariantFixture,
 } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture, milestoneFixture } from "@zoonk/testing/fixtures/memory";
 import {
@@ -73,10 +72,7 @@ async function createLibrary() {
     lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
   ]);
 
-  await Promise.all([
-    stepVariantFixture({ stepId: step.id }),
-    answerExplanationFixture({ stepId: step.id }),
-  ]);
+  await answerExplanationFixture({ stepId: step.id });
 
   return { blueprint, chapter, course, item, lesson, skill, source, step };
 }

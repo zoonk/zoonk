@@ -3,7 +3,6 @@
 import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { type ReaderScriptView } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { type LibraryLessonCompletion } from "@zoonk/core/lesson-player/contract";
-import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { type ReactNode, createContext, use } from "react";
 import { type PlayerLinkComponent } from "../player-context";
@@ -90,7 +89,6 @@ type LessonPlayerConfig = {
   canRecordSpokenAnswer?: boolean;
   adapters: LessonPlayerAdapters;
   buddy?: LearnBuddy | null;
-  challengeTeam: ChallengeTeam | null;
   exampleLines: ExampleLines;
   lesson: Pick<PlayableLibraryLesson, "id" | "language" | "summary" | "targetLanguage" | "title"> &
     ReaderScriptView;

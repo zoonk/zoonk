@@ -133,32 +133,6 @@ function screenContents(changes: readonly StoredChange[]): Map<string, Json> {
   );
 }
 
-function variantIds(changes: readonly StoredChange[]): string[] {
-  return changes.filter((change) => change.model === "StepVariant").map((change) => change.id);
-}
-
-/** A screen's versions for a field are rows of their own, which a fix sets or leaves. */
-async function keptVariantEffects(
-  db: TransactionClient,
-  changes: readonly StoredChange[],
-): Promise<ContentFixEffect[]> {
-  const stepIds = [...screenContents(changes).keys()];
-
-  if (stepIds.length === 0) {
-    return [];
-  }
-
-  const kept = await db.stepVariant.findMany({
-    select: { stepId: true },
-    where: { id: { notIn: variantIds(changes) }, stepId: { in: stepIds } },
-  });
-
-  return stepIds.flatMap((stepId) => {
-    const count = kept.filter((variant) => variant.stepId === stepId).length;
-    return count > 0 ? [{ count, kind: "variantsKept" as const, stepId }] : [];
-  });
-}
-
 function uniqueEffects(effects: readonly ContentFixEffect[]): ContentFixEffect[] {
   const seen = new Set<string>();
 
@@ -190,59 +164,13 @@ async function deletedExplanationProblem(
   const deleted = await db.answerExplanation.findFirst({
     select: { id: true },
     where: {
-      OR: [
-        { stepId: { in: [...screenContents(changes).keys()] } },
-        { step: { variants: { some: { id: { in: variantIds(changes) } } } } },
-        { itemId: { in: itemIds } },
-      ],
+      OR: [{ stepId: { in: [...screenContents(changes).keys()] } }, { itemId: { in: itemIds } }],
       id: { in: explanationIds },
     },
   });
 
   return deleted
     ? `Fixing a screen or a question deletes its saved answer explanations, AnswerExplanation ${deleted.id} among them. Leave that change out; a new one is written from the fixed content.`
-    : null;
-}
-
-async function optionsVariantProblem(
-  db: TransactionClient,
-  changes: readonly StoredChange[],
-): Promise<string | null> {
-  const steps = changes.filter((change) => change.model === "Step" && change.op === "setOptions");
-
-  const changedVariants = await db.stepVariant.findMany({
-    select: { stepId: true },
-    where: {
-      id: {
-        in: changes
-          .filter((change) => change.model === "StepVariant" && change.op === "setOptions")
-          .map((change) => change.id),
-      },
-    },
-  });
-
-  const stepIds = [
-    ...new Set([
-      ...steps.map((step) => step.id),
-      ...changedVariants.map((variant) => variant.stepId),
-    ]),
-  ];
-
-  const variants = await db.stepVariant.findMany({
-    select: { id: true },
-    where: { stepId: { in: stepIds } },
-  });
-
-  const missing = variants.find(
-    (variant) =>
-      !changes.some(
-        (change) =>
-          change.model === "StepVariant" && change.op === "setOptions" && change.id === variant.id,
-      ),
-  );
-
-  return missing
-    ? `setOptions must include every variant; include StepVariant ${missing.id}.`
     : null;
 }
 
@@ -266,7 +194,6 @@ async function unitProblem(
           outline: changesLessonOutline(changes),
           plan: changesLessonPlan(changes),
         })) ??
-    (await optionsVariantProblem(db, changes)) ??
     (await deletedExplanationProblem(db, changes)) ??
     (await numericScreenProblem(db, changes)) ??
     quoteProblem(db, { contents: screenContents(changes), lessonId: unit.id })
@@ -357,7 +284,6 @@ export async function withEffects(
   const effects = [
     ...lessonVersion,
     ...changeEffects,
-    ...(await keptVariantEffects(db, changes)),
     ...(isVocabularyUnit(unit) ? await vocabularyEffects(db, { changes, unit }) : []),
   ];
 

@@ -226,34 +226,6 @@ describe("Lesson setPlan", () => {
     await expect(readLesson(lesson.id)).resolves.toMatchObject({ spec: lesson.spec });
   });
 
-  it("changes a challenge plan and keeps its lesson estimate", async () => {
-    const challenge = {
-      kind: "challenge",
-      skills: [{ description: null, name: skillName }],
-      variant: "work",
-    };
-
-    const { lesson } = await lessonWithPlan(challenge);
-
-    const corrected = {
-      ...challenge,
-      skills: [{ description: "Reconhecer um conflito de interesses.", name: skillName }],
-    };
-
-    await signInProposer();
-    const fix = await proposeFix(fixPlan(lesson.id, corrected));
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
-
-    await expect(readLesson(lesson.id)).resolves.toMatchObject({
-      estimatedMinutes: lesson.estimatedMinutes,
-      spec: corrected,
-    });
-  });
-
   it("recomputes both estimates when screen kinds change", async () => {
     const { lesson } = await lessonWithPlan();
 
