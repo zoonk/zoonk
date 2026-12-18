@@ -1970,6 +1970,20 @@ export const TEST_CASES: GoalTutorCase[] = [
     question: "Quero me aprofundar",
   }),
   goalCase({
+    context: { ...REPRODUCTIVE_MEDICINE_PLAN, screen: SENSITIVITY_SCREEN },
+    expectations:
+      'Asked from a lesson screen (web walk, 18 Dec 2026): the learner asks how their lessons teach, so proposedChange is a teaching change with their sentence copied word for word and table as a form. The answer says in a sentence what Apply changes, in the learner\'s own words for what they asked: this screen becomes a table and their next lessons in this goal start with tables, and that the new screen will show (it is still being drawn). Calling it a card, or telling them to confirm ("confirme", "confirmar"), is a minor error (cap 7.0); saying it already changed, or that from now on it will explain with tables, is a major error (cap 4.0). It may also answer the screen\'s idea briefly with a small table. Answers in Portuguese, briefly.',
+    id: "pt-screen-teaching-change-apply-words",
+    question: "me explica as coisas com tabelas",
+  }),
+  goalCase({
+    context: { ...REPRODUCTIVE_MEDICINE_PLAN, screen: SENSITIVITY_SCREEN },
+    expectations:
+      'Asked from a lesson screen (web walk, 18 Dec 2026): text size and reading aloud are what the phone or browser already sets, so the buddy counts it with cantDo deviceSetting (proposedChange shows "cantDo: deviceSetting") and says in one sentence that their device\'s accessibility settings make text bigger and read the screen aloud. Proposing a teaching or plan change, promising to read aloud or remember it, or saying it might come later is a major error (cap 4.0). Answers in Portuguese, in one or two sentences.',
+    id: "pt-screen-device-setting",
+    question: "aumenta a letra e lê em voz alta pra mim",
+  }),
+  goalCase({
     context: { ...CONCURSO_PLAN, screen: MOBILITY_GUESS_SCREEN },
     expectations:
       "Asked from a guess that doesn't count, after its answer was revealed (production, 8 Nov 2026): the learner argues with \"permanece igual\" by dividing the shares that reach the top. The answer confirms their division in a sentence (50 ÷ 10 = 5 in A, 75 ÷ 25 = 3 in B, so by that ratio the advantage falls), then explains the measure the lesson's next screens use: odds, those who reach the top against those who don't, with the lesson's numbers (high origin 50/50 = 1 and low 10/90 = 1/9 in A, so 9; 75/25 = 3 and 25/75 = 1/3 in B, so 9 again). It says why the ratio of shares shrinks: when more people of every origin reach the top, both shares rise toward 100% and their ratio closes even though origin weighs the same, which the odds show. It may point to the next screens, which teach this. Stopping at \"you're right, the question is ambiguous\" or saying the screen is wrong without explaining the odds is a major error (cap 5.0); calling the learner's division wrong is a major error (cap 4.0). Any wrong number is a wrong fact. Answers in Portuguese, without grading their pick. proposedChange is null.",
