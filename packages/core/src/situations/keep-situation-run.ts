@@ -1,8 +1,8 @@
 import "server-only";
 import { carriedContext } from "../library/simulations/situation-carry";
 import { runSituation } from "../library/simulations/situation-run";
-import { worldAfterRun } from "./_utils/kept-run";
-import { findStepWorld, storeWorld } from "./_utils/situation-world-rows";
+import { decisionsAfter, keptWorld } from "./_utils/kept-run";
+import { findKeptSteps, findStepWorld, storeWorld } from "./_utils/situation-world-rows";
 import {
   type KeepSituationRunInput,
   type SituationWorld,
@@ -14,7 +14,10 @@ export type KeepSituationRunResult =
   | { status: "kept"; world: SituationWorld }
   | { status: "ignored" | "invalid" | "notFound" | "unauthorized" };
 
-/** The client's moves are a claim: the server replays them on the world it stored. */
+/**
+ * The client's moves are a claim: the server replays them on the world it stored, then replays the
+ * decisions kept after this lesson's on what it now leaves.
+ */
 export async function keepSituationRun({
   goalId,
   input,
@@ -43,7 +46,12 @@ export async function keepSituationRun({
     return { status: "invalid" };
   }
 
-  const next = worldAfterRun({ choices, run, start, step, world });
+  const steps = await findKeptSteps({
+    stepIds: decisionsAfter(world, step.lessonId).map((item) => item.stepId),
+    userId: found.userId,
+  });
+
+  const next = keptWorld({ choices, run, start, step, steps, world });
   await storeWorld({ goalId: found.goalId, userId: found.userId, world: next });
 
   return { status: "kept", world: next };

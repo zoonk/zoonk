@@ -60325,6 +60325,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SituationWorldDecision"
+            },
+            "description": "Newest first. Replaying a lesson replays every later one on its new result, in order"
+          },
+          "dropped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SituationWorldDroppedLesson"
             }
           },
           "pending": {
@@ -60357,6 +60364,7 @@
         },
         "required": [
           "decisions",
+          "dropped",
           "pending",
           "rules",
           "title",
@@ -60473,6 +60481,31 @@
           "values"
         ],
         "additionalProperties": false
+      },
+      "SituationWorldDroppedLesson": {
+        "type": "object",
+        "properties": {
+          "lessonId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "lessonTitle": {
+            "type": "string"
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "lessonId",
+          "lessonTitle",
+          "stepId"
+        ],
+        "additionalProperties": false,
+        "description": "A lesson whose kept choice stopped applying when an earlier lesson of the world was replayed. It offers Replay"
       },
       "SituationWorldRecord": {
         "type": "object",

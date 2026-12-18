@@ -137,13 +137,27 @@ const worldDecisionSchema = z
   })
   .meta({ id: "SituationWorldDecision" });
 
+const droppedLessonSchema = z
+  .object({ lessonId: uuidSchema(), lessonTitle: z.string(), stepId: uuidSchema() })
+  .meta({
+    description:
+      "A lesson whose kept choice stopped applying when an earlier lesson of the world was replayed. It offers Replay",
+    id: "SituationWorldDroppedLesson",
+  });
+
 const worldValueSchema = z
   .object({ label: z.string(), quantity: idSchema, unit: unitSchema, value: z.number() })
   .meta({ id: "SituationWorldValue" });
 
 export const situationWorldSchema = z
   .object({
-    decisions: z.array(worldDecisionSchema),
+    decisions: z
+      .array(worldDecisionSchema)
+      .meta({
+        description:
+          "Newest first. Replaying a lesson replays every later one on its new result, in order",
+      }),
+    dropped: z.array(droppedLessonSchema),
     pending: z.array(worldRecordSchema),
     rules: z.array(worldRuleSchema),
     title: z.string(),
@@ -156,9 +170,10 @@ export const situationWorldSchema = z
 
 export type SituationWorld = z.infer<typeof situationWorldSchema>;
 export type SituationWorldDecision = z.infer<typeof worldDecisionSchema>;
+export type SituationWorldDroppedLesson = z.infer<typeof droppedLessonSchema>;
 export type SituationWorldRule = z.infer<typeof worldRuleSchema>;
 
-function worldCarry(world: Pick<SituationWorld, "pending" | "values">): CarriedWorld {
+export function worldCarry(world: Pick<SituationWorld, "pending" | "values">): CarriedWorld {
   return {
     pending: world.pending.map(({ amount, count, record, remaining }) => ({
       amount,

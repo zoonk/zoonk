@@ -27,7 +27,7 @@ export async function restartSituationWorld({
     return { status: "notFound" };
   }
 
-  const world = { ...stored, decisions: [], pending: [], values: [] };
+  const world = { ...stored, decisions: [], dropped: [], pending: [], values: [] };
   await storeWorld({ goalId: owned.goal.id, userId: owned.userId, world });
 
   return { status: "restarted", world };
