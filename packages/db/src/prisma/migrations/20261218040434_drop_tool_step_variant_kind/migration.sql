@@ -1,5 +1,11 @@
--- Clear what still holds 'tool' the way 20261218014237_remove_plan_tools did, including a variant
--- written by the release that served while it ran, before the type change below can cast it.
+-- One transaction, so the cleanup and the type change succeed or fail together. v2.11.1 can still
+-- write a 'tool' variant when staff revert an old lesson fix, so writes to it wait until the commit.
+BEGIN;
+
+LOCK TABLE "step_variants" IN SHARE ROW EXCLUSIVE MODE;
+
+-- Clear what still holds 'tool' the way 20261218014237_remove_plan_tools did, before the type change
+-- below can cast it.
 DELETE FROM "step_variants" WHERE "kind" = 'tool';
 
 DELETE FROM "step_variant_generations" WHERE "kind" = 'tool';
@@ -43,7 +49,6 @@ WHERE jsonb_path_exists("changes", '$[*].before.screens[*].variants[*] ? (@.kind
 DROP FUNCTION "without_tool_variants"(JSONB);
 
 -- AlterEnum
-BEGIN;
 CREATE TYPE "StepVariantKind_new" AS ENUM ('field');
 ALTER TABLE "step_variant_generations" ALTER COLUMN "kind" TYPE "StepVariantKind_new" USING ("kind"::text::"StepVariantKind_new");
 ALTER TABLE "step_variants" ALTER COLUMN "kind" TYPE "StepVariantKind_new" USING ("kind"::text::"StepVariantKind_new");
