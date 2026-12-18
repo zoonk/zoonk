@@ -1,5 +1,6 @@
 "use client";
 
+import { type OnboardingMissionKey } from "@zoonk/core/onboarding-missions/catalog";
 import { type StepOpens } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
@@ -87,12 +88,17 @@ export function StepRow({
   buddy,
   isNext,
   links,
+  mission,
+  onRestore,
   onSkip,
   step,
 }: {
   buddy: LearnBuddy | null;
   isNext: boolean;
   links: OnboardingMissionLinks;
+  mission: OnboardingMissionKey;
+  /** Set on a step skipped alone, which comes back from its row; a skipped mission comes back whole. */
+  onRestore: (() => void) | null;
   /** Set while the learner is choosing a step to skip. */
   onSkip: ((step: Step) => void) | null;
   step: Step;
@@ -143,14 +149,19 @@ export function StepRow({
   return (
     <ListRow className="gap-3" data-state={step.state}>
       {face}
-      {step.state === "skipped" && (
+      {step.state === "skipped" && onRestore && (
+        <Button className="-my-2" onClick={onRestore} size="sm" variant="ghost">
+          {t("Bring back")}
+        </Button>
+      )}
+      {step.state === "skipped" && !onRestore && (
         <ListRowTrailing className="text-muted-foreground font-sans text-sm">
           {t("Skipped")}
         </ListRowTrailing>
       )}
       {step.state === "open" && step.blockedBy && (
         <ListRowTrailing className="text-muted-foreground flex items-center gap-2 font-sans text-sm">
-          {blocked(step.blockedBy)}
+          {blocked(step.blockedBy, mission)}
           <LockIcon aria-hidden="true" className="size-4" />
         </ListRowTrailing>
       )}
