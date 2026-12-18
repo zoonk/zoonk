@@ -179,14 +179,12 @@ private fun blockedLine(
         }
 
         OnboardingStep.BlockedBy.GOAL -> {
-            stringResource(
-                when (mission) {
-                    "courses" -> R.string.missions_blocked_course
-                    "languages" -> R.string.missions_blocked_language
-                    "exams" -> R.string.missions_blocked_exam
-                    else -> R.string.missions_blocked_goal
-                },
-            )
+            when (mission) {
+                "courses" -> R.string.missions_blocked_course
+                "languages" -> R.string.missions_blocked_language
+                "exams" -> R.string.missions_blocked_exam
+                else -> null
+            }?.let { stringResource(it) }
         }
 
         OnboardingStep.BlockedBy.NOT_YET -> {
@@ -488,10 +486,6 @@ private fun ColumnScope.MissionSteps(
                             }
                         }
 
-                        skipped -> {
-                            Modifier.clickable(enabled = !actions.busy, role = Role.Button) { actions.restore(key) }
-                        }
-
                         route != null -> {
                             Modifier.clickable(enabled = !actions.busy, role = Role.Button) { open(route) }
                         }
@@ -525,8 +519,11 @@ private fun ColumnScope.MissionSteps(
                 style = if (tinted) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyLarge,
             )
             when {
-                skipped -> {
-                    Text(stringResource(R.string.missions_bring_back), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // A skipped mission comes back whole, from its foot; a step skipped alone comes back here.
+                skipped && mission.state != OnboardingMission.State.SKIPPED -> {
+                    TextButton(onClick = { actions.restore(key) }, enabled = !actions.busy, edge = ButtonEdge.End) {
+                        Text(stringResource(R.string.missions_bring_back))
+                    }
                 }
 
                 blocked != null && !skippable -> {
@@ -561,7 +558,7 @@ private fun ColumnScope.MissionSteps(
             enabled = !actions.busy,
             modifier = Modifier.padding(vertical = 8.dp),
             edge = ButtonEdge.Start,
-        ) { Text(stringResource(R.string.missions_bring_back)) }
+        ) { Text(stringResource(R.string.missions_bring_mission_back)) }
     }
 }
 

@@ -511,7 +511,7 @@ class OnboardingScreenshots {
                 status = 422,
                 details = buildJsonObject { putJsonArray("sourceIds") { sources.take(unreadable).forEach { add(it.id.toString()) } } },
             )
-        // Sent from the keyboard and the box left, as a tap on Build my plan leaves its press ripple drawn in the picture.
+        // Sent from the keyboard and the box left, as a tap on Continue leaves its press ripple drawn in the picture.
         compose.onNode(hasSetTextAction()).performImeAction()
         compose.runOnUiThread { focus.clearFocus() }
         compose.waitForIdle()
@@ -733,7 +733,7 @@ class OnboardingScreenshots {
         write("start-material-chips-$name", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
-    /** Sent while material is still being added: Build my plan waits, busy, and the goal goes with the material. */
+    /** Sent while material is still being added: Continue waits, busy, and the goal goes with the material. */
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun materialSentWhileAdding() {

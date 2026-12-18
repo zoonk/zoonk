@@ -77,6 +77,25 @@ class OnboardingMissionsScreenshots {
     }
 
     @Test
+    fun lockedAndSkipped() {
+        val languages =
+            mission(
+                "languages",
+                "open",
+                listOf(
+                    step("languageGoal", "open"),
+                    step("call", "open", blocked = "goal"),
+                    step("pronunciation", "skipped"),
+                    step("levelTest", "open", blocked = "goal"),
+                ),
+            )
+        val missions: OnboardingMissions =
+            ApiJson.decodeFromString("""{"finished":[],"next":{"mission":"languages","step":"languageGoal"},"missions":[$languages]}""")
+        compose.setContent { ZoonkTheme { Page { Sheet(missions) } } }
+        shot("19b-missions-locked-and-skipped")
+    }
+
+    @Test
     fun menu() {
         compose.setContent { ZoonkTheme { Page { Sheet(FIRST_STEPS) } } }
         compose.waitForIdle()

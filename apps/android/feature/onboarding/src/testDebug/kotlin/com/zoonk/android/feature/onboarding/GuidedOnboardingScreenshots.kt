@@ -20,10 +20,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.catalog.FakeReadyLessonApi
 import com.zoonk.android.feature.catalog.ReadyLessonStore
-import com.zoonk.android.feature.onboarding.setup.AboutYouIntro
 import com.zoonk.android.feature.onboarding.setup.GoalSetupScreen
-import com.zoonk.android.feature.onboarding.setup.LevelTestOffer
-import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.feature.onboarding.start.StartGoalScreen
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
@@ -124,13 +121,21 @@ class GuidedOnboardingScreenshots {
     @Test
     fun levelTestOffer() =
         shot("09-language-level-test") {
-            SetupColumn {
-                LevelTestOffer("Hebrew", "he", minutes = 4, questions = 12, pending = false, onSkip = {}, onStart = {})
-            }
+            Setup(
+                setupOf(
+                    setupView(
+                        listOf("placement", "plan"),
+                        kind = "language",
+                        targetLanguage = "he",
+                        placement = """{"mode":"offer","test":{"kind":"language"}}""",
+                        guide = draftGuide(testMinutes = 4),
+                    ),
+                ).apply { levelTest = levelTestOf() },
+            )
         }
 
     @Test
-    fun aboutYou() = shot("10-about-you") { SetupColumn { AboutYouIntro(10, pending = false, onLater = {}, onNow = {}) } }
+    fun aboutYou() = shot("10-about-you") { Setup(setupOf(setupView(listOf("work", "plan"), guide = draftGuide(aboutYouQuestions = 10)))) }
 
     @Test
     fun waitLessonOne() = shot("11-wait-lesson-1") { Setup(waitSetup(WRITING)) }

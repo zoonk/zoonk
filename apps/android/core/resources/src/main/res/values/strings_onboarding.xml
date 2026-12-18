@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="onboarding_start_title">What’s your goal?</string>
+    <string name="onboarding_visitor_title">What’s your goal?</string>
     <!-- Under the title when the goal starts from a plan someone shared. -->
     <string name="onboarding_start_description_shared">Your plan starts from the plan someone shared with you.</string>
     <string name="onboarding_start_free">Start free, no account needed.</string>
@@ -125,7 +125,7 @@
     <string name="onboarding_declined_title">We can’t help with this goal</string>
     <string name="onboarding_declined_description">Zoonk doesn’t teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you’d like to learn?</string>
     <string name="onboarding_try_another_goal">New goal</string>
-    <string name="onboarding_unclear_title">What do you want to learn?</string>
+    <string name="onboarding_learn_title">What do you want to learn?</string>
     <string name="onboarding_unclear_description">Try something like “speak French on my trip” or “pass my driving test”.</string>
     <string name="onboarding_unclear_exam_title">Which exam are you taking?</string>
     <string name="onboarding_unclear_exam_description">Add its name or what it covers, like “IELTS” or “a biology test on cells”.</string>
@@ -461,7 +461,7 @@
     <string name="onboarding_guide_why_ready">Try your first lesson to see how it works.</string>
     <string name="onboarding_guide_why_plan">I’m putting your plan together from what you told me.</string>
     <!-- The buddy on a question the plan can't be made without: an exam's country, and an option that is a whole exam. -->
-    <string name="onboarding_why_country_exam">Each country has its own version, so I need yours to build your plan.</string>
+    <string name="onboarding_why_country_exam">The same exam differs from country to country, so I need yours to build your plan.</string>
     <string name="onboarding_why_exam_choice">Each one is a different exam, so I need yours to build your plan.</string>
     <!-- The buddy on an optional question: what its answer changes. -->
     <string name="onboarding_why_level">This tells me where your lessons should start.</string>
@@ -479,7 +479,7 @@
     <string name="onboarding_about_you_title">About you</string>
     <string name="onboarding_about_you_why">Tell me about yourself so I can use examples you’ll recognize.</string>
     <!-- Under the big number of About-you questions, such as "10" then "optional questions": the number is already shown, so leave it out. -->
-    <plurals name="onboarding_about_you_count">
+    <plurals name="onboarding_about_you_count" tools:ignore="ImpliedQuantity">
         <item quantity="one">optional question</item>
         <item quantity="other">optional questions</item>
     </plurals>

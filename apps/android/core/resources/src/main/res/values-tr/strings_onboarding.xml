@@ -126,6 +126,7 @@
   "onboarding_language_test_play_again": "cab320e380d9f1ea91eda59247d91b8c831c905f4810cf15368df218af53e23e",
   "onboarding_language_test_reading": "7d5c4d036fd25eac8ec7a96ff29c8e9137edd163bba985fd899a3d0b5a7efc6b",
   "onboarding_language_test_use_app_in": "e70978b73eb87322bf876e7a8745c97944bd5e42df2d4e1011170a67fbea2857",
+  "onboarding_learn_title": "c251a90b7e1ea53b57538a2540f446a79682f2b274a0f19ea7c538111e0665b6",
   "onboarding_lesson_one_done": "6755b80e68875d2badb42520d29f6515b6c4c3db5f55c4863d1bfe13e17df5a0",
   "onboarding_lesson_one_why_personalize": "5d430c0846ad4b8c89a9928e78e08d4e8664bdc37d36d73837fe62c970de3116",
   "onboarding_lesson_one_why_plan": "cb90803ed9b3896f554ba169f34d717f1e0245aa8d757d69f649b41ff7f9b220",
@@ -297,7 +298,6 @@
   "onboarding_start_over_confirm": "a5b9590e7085988657cb1b447548111c3630e6158a2c03c897bec84462bbe9f8",
   "onboarding_start_over_description": "09dd2cb34889bad37e65b4dc6c2430f45720448b3f667d29199c13386fc99a4c",
   "onboarding_start_over_title": "f2a6d68362814def95ad4a5702cf334a3923a28b4e956f359f4d85443d086079",
-  "onboarding_start_title": "dca5513925bed354c21f335c9ef5149b2d09c2f53c3452cc90b1d8a9ed846e25",
   "onboarding_subjects_description": "ecad18a628e205f6d443856191fee37b093d74f14ebe95e17b202d8eba0655a4",
   "onboarding_subjects_label": "6ff3c49a7bdeeb52938e6ef38fe36e154e43cc276a402726e22c58008fa94dce",
   "onboarding_subjects_title": "13a50317aaea844be3d58ce1cf4025b07632f1f662774189218ac14cee62727e",
@@ -311,7 +311,6 @@
   "onboarding_unclear_exam_title": "7af570bfdf43762a6c39e961f4b7736bc03404ed5b8ade35e0cde08f3a9b008e",
   "onboarding_unclear_task_description": "f8195fdbd69d869b6bc122b2cf00cbe774a4982c58304371c05448c69684a009",
   "onboarding_unclear_task_title": "60570190b0184a3fe0d6689f915d18df48908ef72e3489cd522977c212d7a5bc",
-  "onboarding_unclear_title": "2ec5f3b2824a32f0599e60c22a473955e39201f54b759d89fd4e2bea76616da7",
   "onboarding_understanding_title": "79e393f8d450a926dfa7341b48a92c0ebcfe8b18a995a5f52607115b06b5ad63",
   "onboarding_understood_free_account_title": "36f6bf89ee6e45ad775bd03c8c9cdca3095eb2953fdb906f7fd31c39e08adf57",
   "onboarding_understood_locked_line_more": "fadd44adeabfa4591b70639c14f64f5df69547a9274dac767e2b1ee85dff2f96",
@@ -324,10 +323,11 @@
   "onboarding_variety_none": "88ed730ef103a87938a1ed784a8c3bd682e1402607cb7fdcc80465c0a8704ef2",
   "onboarding_variety_note": "ffdd20f899a5a806ff86849c7e8e0a34769d773bfcc6a566dc5c6433eb42be6e",
   "onboarding_variety_title": "debce6a2316c2d7aa8576b68e03e628cfc76967323ecc19ac5de7ac982f4e133",
+  "onboarding_visitor_title": "e18ef1b9e2d79cd8e3a081834446560920f6bdc7a4e7c909b9b6213041bd6426",
   "onboarding_waitlist_joined": "621b01ffe0b4db083bab822cc17fd5cd2799bbf3d0d2ea7590cf1084428fe03a",
   "onboarding_waitlist_sign_in": "e6452ea4146bde31bc0c801ad09ab4db1ead60d228c75a1b95178b54f083dfaf",
   "onboarding_what_you_wrote": "3cfe32255e34a7f3b3814e9b7fa90b73e5a0f96ffee62859f0e7345f33f52b2e",
-  "onboarding_why_country_exam": "455625bbdd59fc0ad447b4cd9603c91021f72d999e218b1d902c2d446cbbc5c4",
+  "onboarding_why_country_exam": "ebc6c2fd0d13f78d3503c589e860e7d477ab7d2797948a038b7e42bc4c115686",
   "onboarding_why_exam_choice": "82dfc22648f601b81f6bba98d3439ea362f4695196d1aa9f140aeb3d05752f96",
   "onboarding_why_level": "2ce7043dd8fadeeff3a6fa22d1dd76ab839d2c55fe77aa47b9654ea3dfb9f945",
   "onboarding_why_purpose": "92519cf91660efebb5b9613bc90e1e67165c130970043666ee6d2336b2615178",
@@ -339,7 +339,7 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="onboarding_start_title">Hedefin ne?</string>
+    <string name="onboarding_visitor_title">Hedefin ne?</string>
     <!-- Under the title when the goal starts from a plan someone shared. -->
     <string name="onboarding_start_description_shared">Planın, birinin seninle paylaştığı plandan başlıyor.</string>
     <string name="onboarding_start_free">Ücretsiz başla, hesap gerekmez.</string>
@@ -458,7 +458,7 @@
     <string name="onboarding_declined_title">Bu hedef konusunda yardımcı olamıyoruz</string>
     <string name="onboarding_declined_description">Zoonk sana ya da başkalarına zarar verebilecek şeyleri, kumar oynamayı veya hile yapmayı öğretmez. Öğrenmek istediğin başka bir şey var mı?</string>
     <string name="onboarding_try_another_goal">Yeni hedef</string>
-    <string name="onboarding_unclear_title">Ne öğrenmek istiyorsun?</string>
+    <string name="onboarding_learn_title">Ne öğrenmek istiyorsun?</string>
     <string name="onboarding_unclear_description">Örneğin “seyahatimde Fransızca konuşmak” veya “ehliyet sınavını geçmek”.</string>
     <string name="onboarding_unclear_exam_title">Hangi sınava gireceksin?</string>
     <string name="onboarding_unclear_exam_description">Sınavın adını veya konusunu ekle. Örneğin “IELTS” veya “hücrelerle ilgili bir biyoloji sınavı”.</string>
@@ -789,7 +789,7 @@
     <string name="onboarding_guide_why_ready">Nasıl işlediğini görmek için ilk dersini dene.</string>
     <string name="onboarding_guide_why_plan">Anlattıklarından yola çıkarak planını hazırlıyorum.</string>
     <!-- The buddy on a question the plan can't be made without: an exam's country, and an option that is a whole exam. -->
-    <string name="onboarding_why_country_exam">Her ülkenin sınavı farklı. Planını hazırlayabilmem için seninkini bilmem gerekiyor.</string>
+    <string name="onboarding_why_country_exam">Aynı sınav ülkeden ülkeye değişir. Planını hazırlamak için senin hangi sınava gireceğini bilmem gerekiyor.</string>
     <string name="onboarding_why_exam_choice">Her biri farklı bir sınav. Planını hazırlayabilmem için seninkini bilmem gerekiyor.</string>
     <!-- The buddy on an optional question: what its answer changes. -->
     <string name="onboarding_why_level">Bu, derslerine nereden başlamam gerektiğini gösterir.</string>
@@ -807,7 +807,7 @@
     <string name="onboarding_about_you_title">Senin hakkında</string>
     <string name="onboarding_about_you_why">Tanıyacağın örnekler kullanabilmem için bana kendinden bahset.</string>
     <!-- Under the big number of About-you questions, such as "10" then "optional questions": the number is already shown, so leave it out. -->
-    <plurals name="onboarding_about_you_count">
+    <plurals name="onboarding_about_you_count" tools:ignore="ImpliedQuantity">
         <item quantity="one">isteğe bağlı soru</item>
         <item quantity="other">isteğe bağlı soru</item>
     </plurals>

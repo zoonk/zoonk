@@ -3,14 +3,14 @@
 {
   "missions_ask_buddy": "3f39b9f2f8c633f0ec8ba3711cf9df91caa066ae0ff396eceee483dc9aecd77f",
   "missions_blocked_account": "b6438c17b1bd21c1fd789d6bf4e075ea37939e055942b6b04847958bb098ffa9",
-  "missions_blocked_course": "7440911f93bde0ad85bd9985ed7404c7d4951a80114aacee935290b009bc4e5b",
-  "missions_blocked_exam": "0ad00db3e6776fbfe2de079d297774fc53a6d11868624d940ac8621589da8173",
-  "missions_blocked_goal": "dbbbff6ec52a2d6f644b8ac08555b0dbcad85ea5293895aa55f435affa75fe96",
-  "missions_blocked_language": "d60afefb9b8f310df0c812ddd65b0d4592f4340564a20daa35ec4ecf932800ea",
+  "missions_blocked_course": "b639a1bb6086a3b21a436ba429d0f5fb6864b4f5a17bb181936df2a2cb202341",
+  "missions_blocked_exam": "32c705804be4cc982d5ff1057dd9fa172384b7650a06a38ef650dcebbb83f156",
+  "missions_blocked_language": "17bfd3b3ce00f46360c1802b0127e90d7fe8b48f970d4be3286d55fd405c6d79",
   "missions_blocked_not_yet": "278765f4c8d584b81bc39cec505fb398cd4fa48fc148c383d5f46df184926886",
   "missions_brain_power": "004a8dc5df946b0d4c6e1091c4e8a845e801b06a41204b5c3829580c8f5368e8",
   "missions_brain_power_short": "c717674d841f3bea2d6eed3ec628d721308e93c45b9b2349db58a3931d2129b5",
   "missions_bring_back": "d683d09857bddeb0352b017f1ad6a89bb6528c4f05bba784450713b1f3e68bde",
+  "missions_bring_mission_back": "80e362cb9c6b95bfdda130f87863d60214a7eac06578ecea6376d4586444671a",
   "missions_call": "93dd78fd39fcbd203b93ed97f4d1abb3f3994f49f12f5c2a6de50d62ffdab09b",
   "missions_challenge": "d85836f8048ffd3e5c3e4cff33b292b0ecffe28a5b422c302e936a62b4c5faed",
   "missions_daily_tomorrow": "538c89601ae269be51a86100267d84d347161f3a4c69d4bbc97a4d0cdec7c3ea",
@@ -155,10 +155,9 @@
     <string name="missions_step_essay">Kompozisyon yaz</string>
     <!-- Why a step can't be done yet, beside it: it needs an account, a goal of its kind, or more lessons first. -->
     <string name="missions_blocked_account">Bir hesapla</string>
-    <string name="missions_blocked_course">Bir kursa başladıktan sonra</string>
-    <string name="missions_blocked_language">Bir dil planına başladıktan sonra</string>
-    <string name="missions_blocked_exam">Bir sınava başladıktan sonra</string>
-    <string name="missions_blocked_goal">Bir hedef belirledikten sonra</string>
+    <string name="missions_blocked_course">Önce bir kursa başla</string>
+    <string name="missions_blocked_language">Önce bir dil öğrenmeye başla</string>
+    <string name="missions_blocked_exam">Önce bir deneme sınavına başla</string>
     <string name="missions_blocked_not_yet">Birkaç dersten sonra</string>
     <!-- Today's Missions row: the next step to do, as in "Next: Personalize". -->
     <string name="missions_next">Sıradaki: %1$s</string>
@@ -167,8 +166,9 @@
     <string name="missions_skip_mission">Bu görevi atla</string>
     <string name="missions_skip_step">Bir adımı atla</string>
     <string name="missions_skip_all">Hepsini atla</string>
-    <!-- Brings back a skipped mission or step. -->
+    <!-- Brings back a skipped mission step. -->
     <string name="missions_bring_back">Geri getir</string>
+    <string name="missions_bring_mission_back">Bu görevi geri getir</string>
     <!-- [mission-status] An onboarding mission the learner skipped. -->
     <string name="missions_skipped">Atlandı</string>
     <!-- [other-options] TalkBack name of the missions sheet's menu. -->

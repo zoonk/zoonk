@@ -3,14 +3,14 @@
 {
   "missions_ask_buddy": "ce5d79053d44d310d3234911fd52f3337b966e81838a0a0727317dec5c105b09",
   "missions_blocked_account": "a41d6615ce0ac83e6be165da87f38a75cd58f872d66c60a854769de605b33be2",
-  "missions_blocked_course": "884af75082b68f327c0b42bd5b382e8bac25a5e1994f6bdb24ccbcfad7dbb2b9",
-  "missions_blocked_exam": "2ad51a0276607b752c2b0aaf1c31d747f3e66e25dd02b8d59a13234651d961de",
-  "missions_blocked_goal": "5147b852b59aebe0ab44ea564f7d051a96aee668d1d3e44ab66d21198e17a63f",
-  "missions_blocked_language": "35339a955fdd23c5d122a8ca2ef97de85cfc4a6360d642242afa633fbf52f6f9",
+  "missions_blocked_course": "a4be41eb0b6a78c01b1fb2a332a009c6f48dd3326659fa336863c9e9f5c1786b",
+  "missions_blocked_exam": "d02f4194d607c0f4ab70b0fcbc62ec01e3001bf020f6329068cb1771f4ed009f",
+  "missions_blocked_language": "bc7231f3aa463aaa345fe843b22e0666fe388235f5638ad2b7eeef5becf13ce3",
   "missions_blocked_not_yet": "25d2caf83393eb033834d99351faaff85a41ab627531bae9643a73b9900c656f",
   "missions_brain_power": "a52d954584632cefadbaf2ff28fb99e9b7088bcc6d821c32ed9b1b962be0afad",
   "missions_brain_power_short": "5f0c8a3063526fb3fc96ee898154785e268f72b3ec1494964a9324e459828ef0",
   "missions_bring_back": "2f29cbf443d06908ccb4b9fd5091206bcf4af60d14c49e54c37fb672912954aa",
+  "missions_bring_mission_back": "d82b89a563f86f6dbb730a2cf29fcef4ab9d97678aae40bfb0712fc259b4eebb",
   "missions_call": "c1b68cc43fc8e09d7b6c7a0714b21b37356cae201e9280e8287902481e769869",
   "missions_challenge": "f567cdccda0c4af1f1891fd94c7b452f5b44459ab0aedcc3bef40656ef6ec6a0",
   "missions_daily_tomorrow": "1b5c799802875f6241ed27b96c7bb5a38a8a2b6937093dcaae07d5c4ec211e55",
@@ -155,10 +155,9 @@
     <string name="missions_step_essay">에세이 쓰기</string>
     <!-- Why a step can't be done yet, beside it: it needs an account, a goal of its kind, or more lessons first. -->
     <string name="missions_blocked_account">계정이 있어야 해요</string>
-    <string name="missions_blocked_course">코스를 시작한 후</string>
-    <string name="missions_blocked_language">언어 학습을 시작한 후</string>
-    <string name="missions_blocked_exam">시험 준비를 시작한 후</string>
-    <string name="missions_blocked_goal">목표를 설정한 후</string>
+    <string name="missions_blocked_course">먼저 코스 시작하기</string>
+    <string name="missions_blocked_language">먼저 언어 시작하기</string>
+    <string name="missions_blocked_exam">먼저 시험 시작하기</string>
     <string name="missions_blocked_not_yet">레슨 몇 개를 마친 후</string>
     <!-- Today's Missions row: the next step to do, as in "Next: Personalize". -->
     <string name="missions_next">다음: %1$s</string>
@@ -167,8 +166,9 @@
     <string name="missions_skip_mission">이 미션 건너뛰기</string>
     <string name="missions_skip_step">단계 건너뛰기</string>
     <string name="missions_skip_all">모두 건너뛰기</string>
-    <!-- Brings back a skipped mission or step. -->
+    <!-- Brings back a skipped mission step. -->
     <string name="missions_bring_back">다시 가져오기</string>
+    <string name="missions_bring_mission_back">이 미션 다시 가져오기</string>
     <!-- [mission-status] An onboarding mission the learner skipped. -->
     <string name="missions_skipped">건너뜀</string>
     <!-- [other-options] TalkBack name of the missions sheet's menu. -->

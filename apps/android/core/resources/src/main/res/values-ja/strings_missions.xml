@@ -3,14 +3,14 @@
 {
   "missions_ask_buddy": "b54129eb42dbf7e755f6d38189046ef71ef0357ef77707643a404924421b7044",
   "missions_blocked_account": "aa2d8134b004a32b933e5992ec2dcd863c5c242d8f40573e7a67b6838708df0c",
-  "missions_blocked_course": "cd99a168274fe457bebd4939f2d5cbf81a5ae890572bf39f2895332fc85dcceb",
-  "missions_blocked_exam": "e7c33f3bc9c609e4878b05c5bbdd09b0b6f584d6bc3db0cb496aba7b4596c194",
-  "missions_blocked_goal": "be08ef7f6412a4502967970db92be1b452c5c5bd83a7afd85a81699993d50356",
-  "missions_blocked_language": "662ab2aa0bc3684fcf085b21ebbb30a1bf2572b8fb0e8e36045727215af79886",
+  "missions_blocked_course": "60aa6a6293d95572cd6f341f03ddf52467d6cb6fa21b55e7eae1278c3de674d4",
+  "missions_blocked_exam": "cd1a2c16fb94aa58f54993a92de682b22d02f2284c47d83f1efcdaddcb1b80a4",
+  "missions_blocked_language": "64c590f42fabfb6618440e7a106cd97fe11bd9445c0a7f4019c96e103aca2325",
   "missions_blocked_not_yet": "d45041f1a8b98b572a4a8df1f5dbbc4143182fdda9941f09d003ec48f9cebfdd",
   "missions_brain_power": "593ef6bdccfb1af5d62dff51c7f18b8dea97c64c02b1828250829f8264a6061d",
   "missions_brain_power_short": "04eb87327aad4d5d58fa5c1bf492230eeb4a27b0041a2d2e68808ee23f1ee77a",
   "missions_bring_back": "a8d8f70c19769019f8f51ac27075c84eec1c2b34d69b24211b0ef0918a467f62",
+  "missions_bring_mission_back": "d52831f3764334049ea8d546214f578df37546308a979fc8afbff075f82c44e6",
   "missions_call": "4015918a4cfd6b27782cdb71595d772c6db192841f064e8c6476b27a94febe0a",
   "missions_challenge": "e4f6728c79d7ba6db9e603127f747d7405a4b575ed453cbf1a285511fb8997ad",
   "missions_daily_tomorrow": "41c24bfd21f666ff3b3e2af30199c5776044d7273a57550c485aaf8ea29a5542",
@@ -155,10 +155,9 @@
     <string name="missions_step_essay">小論文を書く</string>
     <!-- Why a step can't be done yet, beside it: it needs an account, a goal of its kind, or more lessons first. -->
     <string name="missions_blocked_account">アカウントが必要</string>
-    <string name="missions_blocked_course">コースを始めると利用できます</string>
-    <string name="missions_blocked_language">言語の学習を始めると利用できます</string>
-    <string name="missions_blocked_exam">試験を始めると利用できます</string>
-    <string name="missions_blocked_goal">目標を設定すると利用できます</string>
+    <string name="missions_blocked_course">まずコースを始めましょう</string>
+    <string name="missions_blocked_language">まず言語を始めましょう</string>
+    <string name="missions_blocked_exam">まず試験を始めましょう</string>
     <string name="missions_blocked_not_yet">レッスンをいくつか終えてから</string>
     <!-- Today's Missions row: the next step to do, as in "Next: Personalize". -->
     <string name="missions_next">次：%1$s</string>
@@ -167,8 +166,9 @@
     <string name="missions_skip_mission">このミッションをスキップする</string>
     <string name="missions_skip_step">ステップをスキップする</string>
     <string name="missions_skip_all">すべてスキップする</string>
-    <!-- Brings back a skipped mission or step. -->
+    <!-- Brings back a skipped mission step. -->
     <string name="missions_bring_back">再開する</string>
+    <string name="missions_bring_mission_back">このミッションを再開する</string>
     <!-- [mission-status] An onboarding mission the learner skipped. -->
     <string name="missions_skipped">スキップ済み</string>
     <!-- [other-options] TalkBack name of the missions sheet's menu. -->

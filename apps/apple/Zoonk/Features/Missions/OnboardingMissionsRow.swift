@@ -298,7 +298,7 @@ private struct OnboardingMissionsSheet: View {
       ListRow(name.foregroundStyle(.mutedForeground)) {
         RowSymbol(step.key.symbol)
       } trailing: {
-        if let reason = step.blockedReason {
+        if let reason = step.blockedReason(in: mission) {
           HStack(spacing: 6) {
             reason
               .typeStyle(.meta)

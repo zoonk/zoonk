@@ -225,7 +225,7 @@ internal fun ColumnScope.UnclearGoal(
         when (reason) {
             UnclearReason.EXAM -> R.string.onboarding_unclear_exam_title to R.string.onboarding_unclear_exam_description
             UnclearReason.TASK -> R.string.onboarding_unclear_task_title to R.string.onboarding_unclear_task_description
-            else -> R.string.onboarding_unclear_title to R.string.onboarding_unclear_description
+            else -> R.string.onboarding_learn_title to R.string.onboarding_unclear_description
         }
     // Their own words stay in the field, to finish rather than retype.
     val answer = rememberTextFieldState(goal)
