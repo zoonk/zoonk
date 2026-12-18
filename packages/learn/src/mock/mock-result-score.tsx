@@ -3,19 +3,8 @@
 import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MockScoreNotes } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-  FoldChevron,
-} from "@zoonk/ui/components/collapsible";
 import { TrendingUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import {
-  LIST_ROW_INTERACTIVE_CLASS,
-  ListRowTitle,
-  ROW_FOLD_CLASS,
-} from "../_components/list-group";
 import {
   StepDetail,
   StepHeader,
@@ -110,13 +99,11 @@ function ScoreTitle({ children, title }: { children: React.ReactNode; title: str
 }
 
 function RangeHeading({
-  examName,
   objective,
   irt,
   result,
   title,
 }: {
-  examName?: string | null;
   objective: string | null;
   irt: NonNullable<MockResult["irt"]>;
   result: MockResult;
@@ -159,21 +146,6 @@ function RangeHeading({
         </p>
       )}
       {objective && <StepDetail>{objective}</StepDetail>}
-      <Collapsible className="w-full">
-        <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS}>
-          <ListRowTitle>
-            {[examName, t("How the score works")].filter(Boolean).join(" · ")}
-          </ListRowTitle>
-          <FoldChevron />
-        </CollapsibleTrigger>
-        <CollapsibleContent className={ROW_FOLD_CLASS}>
-          <p className="text-muted-foreground text-sm">
-            {t(
-              "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test.",
-            )}
-          </p>
-        </CollapsibleContent>
-      </Collapsible>
     </StepHeader>
   );
 }
@@ -225,14 +197,12 @@ function useObjectiveLabel(points: MockResult["points"]) {
 
 export function ScoreHeading({
   counts,
-  examName,
   result,
   scale,
   title,
   total,
 }: {
   total?: MockScoreNotes["total"];
-  examName?: string | null;
   counts: Counts;
   scale?: MockScoreNotes["scale"];
   result: MockResult;
@@ -246,15 +216,7 @@ export function ScoreHeading({
   const objective = useObjectiveLabel(result.points);
 
   if (result.irt) {
-    return (
-      <RangeHeading
-        examName={examName}
-        irt={result.irt}
-        result={result}
-        title={title}
-        objective={objective}
-      />
-    );
+    return <RangeHeading irt={result.irt} result={result} title={title} objective={objective} />;
   }
 
   const converted =

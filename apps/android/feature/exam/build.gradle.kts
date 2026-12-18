@@ -12,6 +12,8 @@ dependencies {
     implementation(project(":core:tutor"))
 
     implementation(libs.androidx.compose.material3.adaptive)
+
+    testImplementation(libs.coil.compose)
 }
 
 val writingLineCases =

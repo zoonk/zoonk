@@ -11,6 +11,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
+import java.io.File
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 
@@ -225,6 +226,18 @@ internal class FakeMockRunApi(
         offers += offer
         afterOffer?.invoke()
         return MockPlanOfferResult(changeId = null, lessonsSkipped = 3, status = MockPlanOfferResult.Status.APPLIED)
+    }
+
+    /** The file an export answers with, none a failure to prepare it; [exportGate] holds it until completed. */
+    var exported: File? = null
+    var exportGate: CompletableDeferred<Unit>? = null
+
+    override suspend fun export(
+        session: AuthenticatedSession,
+        blockId: String,
+    ): File {
+        exportGate?.await()
+        return exported ?: throw ApiException(ApiError.Unavailable)
     }
 }
 

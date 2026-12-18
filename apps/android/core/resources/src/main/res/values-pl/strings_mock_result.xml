@@ -4,6 +4,7 @@
   "mock_result_about_points": "15d4be0de3decbec2bb79536d0d37c584dc6e22d30167afb1d836cefc6f6bf31",
   "mock_result_about_title": "3428c21f83051e73feb7a9f3b32bf2459948edade59d52aadcbeaa1350e80f1d",
   "mock_result_after": "b4fd0e9b059d790ea114bcff79a2b6854d737de415c1d3c86b9272b42f9d09a0",
+  "mock_result_answer_key": "b4cef8f80442dfa646ca55c9ae6e2a0193a097a8e7bf823322495a04fbf94608",
   "mock_result_answers": "48fac7507934e3ac589abf854394ab0ec86d20bd9ed2cea677820ae1ba263619",
   "mock_result_awaiting_grade": "4aa9f9cd704bfc1d9643a7cfb05999c551519a0460777e3c9142c723138d2a0a",
   "mock_result_below_minimum": "afe7d75d05386e7f8e0e83c18441df1bf04fd68d8e786f0c881bcebf9c2aa1fe",
@@ -16,16 +17,13 @@
   "mock_result_by_topic": "b167547ee7e403e241f71210e168e19b9f604b9f1c2935e7fc21d0ab5556fa01",
   "mock_result_calibration_detail": "4a0d0acb526e110ef3d10faaeda3017478cb24953217a7ea74a64d08cd73ffa7",
   "mock_result_continue": "dea0a900ca68a5d372c02ee77fd61736a8dd9e0425d99c06ef31a10151b46520",
-  "mock_result_count_blank": "6a67d31c0b7d393259aff082af8f8e1ada16b4edce7bf577d3e3ecee63d62ccb",
-  "mock_result_count_partly_right": "8b22b7347b538fb8914e5138a6fc29eb57ea3902f5d78892046bfc33585b642f",
-  "mock_result_count_right": "db8f0b46d33c6c578753c43a039e38d27191b0d6e8b264f3aece09afe51b998f",
-  "mock_result_count_wrong": "6d30d81595cff893a2b6c6d0192356ca85ff60c2839c9fe88d58a0022ee444dd",
   "mock_result_details": "307b098a17b5a9eaa00d04b45a335cde21d8bb24555c522d13a946af88f71d9a",
   "mock_result_down_from": "9a4eaa5595d71b0207924b6377de1a3e2db3205637841daa4532887b481a311f",
   "mock_result_easy_missed": "a5611fb98abc415fb5f18d7099abfb5982f7d098154a74f07d4965af40d8cfd3",
   "mock_result_easy_questions": "23ba1bc398f2a3f18891b24d88204590bc83611adb2c6216396fa39ce7915ab0",
   "mock_result_estimate_detail": "d196f73ac4fd318f12a85fdf4148170486c4d1cd5f28146df7a3f150b1c247b0",
   "mock_result_every_minimum": "8e3cc2efb8ad622fd7fb3bba2325b71881624ad662544badb68aff79f575ab13",
+  "mock_result_export": "7f3663e5a41b0857532d71ef80ed960ef76bcfaa9cea0a65cabede13d241dcf0",
   "mock_result_grade_it": "ebae1a9a9a40e1504fd644ca4808010ca63fe57866ffa8e8eafba5fd648a8ed8",
   "mock_result_grading": "e0b8e42f3fcaad8331cd033b29224d280edd4d6884e9e3ade0758d12fa9013c3",
   "mock_result_grading_failed": "d16b193d65e0dba44a69ced42fa75a8fea8e443641fe1aaa6f0e73881009953a",
@@ -70,6 +68,7 @@
   "mock_result_relative": "f5fe45b9d709af56bd409c131dbd065bfe7ce3b2ea51cf91af8e4d3d3fb82bf0",
   "mock_result_repeats": "96a9f59aa5c1dcfbd8d026408dcbf03965196a6245a31d115065350aa38b0db1",
   "mock_result_right": "a6071664708102485d3903f187e5e54bb483fa6222ad26a0174ea37d4fc55ca9",
+  "mock_result_right_answer": "b24ef558ca036f60fda4da144c3eedaffc7f4b89ad5a1554d7ab12370c4f8b2c",
   "mock_result_right_answers": "73f79e219d2664c498a03c3356223c92782ed767caf1a99478e8b5f5029107e5",
   "mock_result_right_of": "1ccc1db5519334fec532d394c6fd5ee0ce9ad314ad7a485b8e1b2d1185d076f4",
   "mock_result_scale": "2e4d1d90b8bd02a133f1aaf2595691879036d52c51f75073fc5ed1961afd686f",
@@ -133,23 +132,23 @@
     <string name="mock_result_work_on">Popracuj nad: %1$s.</string>
     <!-- The title of the sheet with a mock result's details. -->
     <string name="mock_result_details">Szczegóły</string>
-    <!-- A section in the result's details: how many answers were right, wrong and blank. -->
+    <!-- The title over every question of a finished mock exam, sorted by how each went. -->
     <string name="mock_result_answers">Odpowiedzi</string>
+    <!-- The accessible name of the button in a mock exam result's top bar that shares the whole mock as a file for the learner's own tools. -->
+    <string name="mock_result_export">Eksportuj</string>
+    <!-- Read before the right answer under a question in a mock exam's answers, where a check mark shows it. -->
+    <string name="mock_result_right_answer">Prawidłowa odpowiedź</string>
+    <!-- Under a true-or-false question in a mock exam's answers: the answer the exam expected, like "Answer key: False". -->
+    <string name="mock_result_answer_key">Klucz odpowiedzi: %1$s</string>
     <string name="mock_result_about_title">O tym egzaminie próbnym</string>
     <!-- [answer-status] Feedback that the learner answered one mock exam question correctly. -->
     <string name="mock_result_right">Poprawna</string>
     <!-- [answer-status] Feedback that the learner answered one question incorrectly, on a review row or through an accessible feedback icon. -->
     <string name="mock_result_wrong">Niepoprawna</string>
+    <!-- [answer-status] How the learner's answer to one question went, on its review row: it earned part of its points. -->
     <string name="mock_result_partly_right">Częściowo poprawna</string>
+    <!-- [answer-status] How the learner's answer to one question went, on its review row: left unanswered. -->
     <string name="mock_result_blank">Bez odpowiedzi</string>
-    <!-- After a count of a mock exam's answers in its legend, like "22 right". -->
-    <string name="mock_result_count_right">poprawne</string>
-    <!-- After a count of a mock exam's answers in its legend, like "9 wrong". -->
-    <string name="mock_result_count_wrong">błędne</string>
-    <!-- After a count of a mock exam's answers in its legend, like "2 partly right". -->
-    <string name="mock_result_count_partly_right">częściowo poprawne</string>
-    <!-- After a count of a mock exam's answers in its legend, like "3 blank". -->
-    <string name="mock_result_count_blank">puste</string>
     <string name="mock_result_blank_wrong">Brak odpowiedzi liczy się jako błąd.</string>
     <string name="mock_result_to_pass">Aby zdać</string>
     <!-- %1$s is a language's name, such as "Portuguese". -->

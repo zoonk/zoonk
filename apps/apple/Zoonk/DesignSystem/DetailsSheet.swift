@@ -5,6 +5,7 @@ import SwiftUI
 /// is its one action, in the sheet's bottom bar.
 struct DetailsSheet<Content: View, Footer: View>: View {
   let title: Text
+  var note: BarNote?
   @ViewBuilder let content: Content
   @ViewBuilder var footer: Footer
 
@@ -25,7 +26,7 @@ struct DetailsSheet<Content: View, Footer: View>: View {
       } action: { _, inset in
         footerRoom = inset
       }
-      .modifier(DetailsFooter(footer: footer))
+      .modifier(DetailsFooter(note: note, footer: footer))
       .navigationTitle(title)
       .toolbarTitleDisplayMode(.inline)
       .sheetClose { dismiss() }
@@ -50,13 +51,14 @@ extension DetailsSheet where Footer == EmptyView {
 }
 
 private struct DetailsFooter<Footer: View>: ViewModifier {
+  let note: BarNote?
   let footer: Footer
 
   func body(content: Content) -> some View {
     if Footer.self == EmptyView.self {
       content
     } else {
-      content.bottomBar { footer }
+      content.bottomBar(note: note) { footer }
     }
   }
 }

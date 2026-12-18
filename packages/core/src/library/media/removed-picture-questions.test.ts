@@ -254,7 +254,18 @@ describe("a question whose picture is removed after a failed check", () => {
     });
 
     await expect(getMock(mock.id)).resolves.toMatchObject({
-      mock: { review: [{ itemId: plain.id, number: 2, outcome: "blank", section: 1, total: 2 }] },
+      mock: {
+        review: expect.arrayContaining([
+          expect.objectContaining({ itemId: answered.id, outcome: "right", section: 1 }),
+          expect.objectContaining({
+            itemId: plain.id,
+            number: 2,
+            outcome: "blank",
+            section: 1,
+            total: 2,
+          }),
+        ]),
+      },
       status: "ready",
     });
 

@@ -210,17 +210,394 @@ msgctxt "l22EVR"
 msgid "Open Zoonk"
 msgstr "Abrir o Zoonk"
 
+#. What a wrong answer to one question takes away, in a learner's exported mock exam file, like "−1 if wrong".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "oqb51-"
+msgid "−{points} if wrong"
+msgstr "−{points} se errar"
+
+#. A question's heading in a learner's exported mock exam file, like "Question 7".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "kQXPCE"
+msgid "Question {number}"
+msgstr "Questão {number}"
+
+#. Time spent on one question, in a learner's exported mock exam file, like "42 s".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "8X5Tc7"
+msgid "{seconds} s"
+msgstr "{seconds} s"
+
+#. A shared passage's label in a learner's exported mock exam file, like "Text 2".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "NAWCUf"
+msgid "Text {number}"
+msgstr "Texto {number}"
+
+#. What a right answer to one question earns, in a learner's exported mock exam file, like "2 points".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "SKVbiC"
+msgid "{points, plural, one {# point} other {# points}}"
+msgstr "{points, plural, one {# ponto} other {# pontos}}"
+
+#. A mock exam's estimated score in a learner's exported file, like "440–510 estimated, on a scale of 0 to 1,000".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "hyugyG"
+msgid "{low}–{high} estimated, on a scale of {min} to {max}"
+msgstr "estimativa de {low}–{high}, numa escala de {min} a {max}"
+
+#. An estimated score out of a maximum in a learner's exported mock exam file, like "68–72 of 100, estimated".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "itxt4G"
+msgid "{score} of {max}, estimated"
+msgstr "{score} de {max}, estimada"
+
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "_KiSij"
+msgid "Your last mock exam: {score}"
+msgstr "Seu último simulado: {score}"
+
+#. A mock exam's result: its questions left unanswered when time ran out.
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "bll9Ms"
+msgid "{count, plural, one {# question was} other {# questions were}} left when time ran out."
+msgstr "{count, plural, one {# questão ficou} other {# questões ficaram}} sem resposta quando o tempo acabou."
+
+#. A scored part of a mock exam in a learner's exported file, like "26 of 40 points (minimum 8: reached)". A shortened mock doesn't judge the minimum, so it shows none of the two words.
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "Tdlxnl"
+msgid "{earned} of {max} points (minimum {minimum}{met, select, true {: reached} false {: not reached} other {}})"
+msgstr "{earned} de {max} pontos (mínimo de {minimum}{met, select, true {: atingido} false {: não atingido} other {}})"
+
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "y7pLO8"
+msgid "Mock exam {number}"
+msgstr "Simulado {number}"
+
+#. In a learner's exported mock exam file, under the whole exam's score: the points of its objective questions alone, like "Objective questions: 16 of 28 points".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "vAK6Le"
+msgid "Objective questions: {earned} of {asked} points"
+msgstr "Questões objetivas: {earned} de {asked} pontos"
+
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "3YnSzO"
+msgid "{correct} of {total}"
+msgstr "{correct} de {total}"
+
+#. How an exam scores, in a learner's exported mock exam file. The share is a percent, like 100% when a wrong answer cancels a right one.
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "bwI1ZJ"
+msgid "Each wrong answer takes away {share} of a right answer’s points. A blank answer takes away nothing."
+msgstr "Cada resposta errada tira {share} dos pontos de uma resposta certa. Uma resposta em branco não tira pontos."
+
+#. A score in points in a learner's exported mock exam file, like "104 of 170 points".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "pUbARj"
+msgid "{earned} of {total} points"
+msgstr "{earned} de {total} pontos"
+
+#. How ready for the exam the learner's study plan says they are, before and after a mock, in their exported file.
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "QxmPIt"
+msgid "Your preparation: {before} → {after}"
+msgstr "Seu preparo: {before} → {after}"
+
+#. In a learner's exported mock exam file, under the score: the same result on the exam's own scale, like "On the exam's scale: 68–72 of 100, estimated".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "86KKRh"
+msgid "On the exam’s scale: {score}"
+msgstr "Na escala da prova: {score}"
+
+#. A mock exam's best subject, in a learner's exported file.
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "zdG0sF"
+msgid "Strongest: {subject}"
+msgstr "Melhor matéria: {subject}"
+
+#. A mock exam's weakest subject, in a learner's exported file.
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "Bal_u0"
+msgid "Work on: {subject}"
+msgstr "Estude mais: {subject}"
+
+#. A written part's estimated points in a learner's exported mock exam file, like "51–56 of 100 points, estimated".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "O3vSth"
+msgid "{low}–{high} of {max} points, estimated"
+msgstr "{low}–{high} de {max} pontos estimados"
+
+#. A heading in a learner's exported mock exam file: the answers the learner marked as unsure.
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "HHr49b"
+msgid "Not sure: {count}"
+msgstr "Em dúvida: {count}"
+
+#. In a learner's exported mock exam file: lessons the study plan offers to skip after it.
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "B9xXV2"
+msgid "{count, plural, one {# lesson you can skip} other {# lessons you can skip}}"
+msgstr "{count, plural, one {# aula que você pode pular} other {# aulas que você pode pular}}"
+
+#. In a learner's exported mock exam file: how the answers they were sure of went, like "Sure: 102 of 117 right".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "sVl8yR"
+msgid "Sure: {right} of {answered} right"
+msgstr "Com certeza: {right} de {answered} certas"
+
+#. In a learner's exported mock exam file, on an exam where a wrong answer costs points: what leaving the unsure answers blank would have changed, like "-17".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "K62_3z"
+msgid "Leaving them blank would have changed your score by {gain}."
+msgstr "Deixar essas respostas em branco teria mudado sua pontuação em {gain}."
+
+#. [answer-status] How an answer went, in a learner's exported mock exam file, like "Question 3 · Blank".
+#: src/lib/mock-export/export-words.ts
+msgctxt "mockExportOutcomeBlank"
+msgid "Blank"
+msgstr "Em branco"
+
+#. [answer-status] How an answer went, in a learner's exported mock exam file: it earned part of its points.
+#: src/lib/mock-export/export-words.ts
+msgctxt "mockExportOutcomePartial"
+msgid "Partly right"
+msgstr "Parcialmente certo"
+
+#. [answer-status] How an answer went, in a learner's exported mock exam file.
+#: src/lib/mock-export/export-words.ts
+msgctxt "mockExportOutcomeRight"
+msgid "Right"
+msgstr "Certo"
+
+#. [answer-status] How an answer went, in a learner's exported mock exam file.
+#: src/lib/mock-export/export-words.ts
+msgctxt "mockExportOutcomeWrong"
+msgid "Wrong"
+msgstr "Errada"
+
+#. [answer-count] A column heading or the label before a count in a learner's exported mock exam file: how many answers were left blank, like "Blank: 13". In languages with gender or number, agree with "answers".
+#: src/lib/mock-export/export-words.ts
+msgctxt "mockExportTallyBlank"
+msgid "Blank"
+msgstr "Em branco"
+
+#. [answer-count] A column heading or the label before a count in a learner's exported mock exam file: how many answers were partly right, like "Partly right: 2". In languages with gender or number, agree with "answers".
+#: src/lib/mock-export/export-words.ts
+msgctxt "mockExportTallyPartial"
+msgid "Partly right"
+msgstr "Parcialmente certas"
+
+#. [answer-count] A column heading or the label before a count in a learner's exported mock exam file: how many answers were right, like "Right: 51". In languages with gender or number, agree with "answers".
+#: src/lib/mock-export/export-words.ts
+msgctxt "mockExportTallyRight"
+msgid "Right"
+msgstr "Certas"
+
+#. [answer-count] A column heading or the label before a count in a learner's exported mock exam file: how many answers were wrong, like "Wrong: 26". In languages with gender or number, agree with "answers".
+#: src/lib/mock-export/export-words.ts
+msgctxt "mockExportTallyWrong"
+msgid "Wrong"
+msgstr "Erradas"
+
+#. Why the learner got a question wrong: they didn't know the content yet. Not missing course content.
+#: src/lib/mock-export/export-words.ts
+msgctxt "oKbB5F"
+msgid "Didn’t know it"
+msgstr "Ainda não sabia"
+
+#. Why the learner got a question wrong, as a short tag on a mistake card: they guessed.
+#: src/lib/mock-export/export-words.ts
+msgctxt "Wgnnu5"
+msgid "Guessed"
+msgstr "Chutou"
+
+#. Why the learner got a question wrong: they misread the question.
+#: src/lib/mock-export/export-words.ts
+msgctxt "RyFXHc"
+msgid "Misread"
+msgstr "Leu a pergunta errado"
+
+#. Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time.
+#: src/lib/mock-export/export-words.ts
+msgctxt "OVroZO"
+msgid "Ran out of time"
+msgstr "Faltou tempo"
+
+#. Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question.
+#: src/lib/mock-export/export-words.ts
+msgctxt "g0vfFx"
+msgid "Fell for a trap"
+msgstr "Caiu em uma pegadinha"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "v5Hndp"
+msgid "Not sorted yet"
+msgstr "Ainda sem classificação"
+
+#. [count-label] A column in a table of a learner's exported mock exam file: how many questions each topic had.
+#: src/lib/mock-export/export-words.ts
+msgctxt "mockExportQuestionsColumn"
+msgid "Questions"
+msgstr "Questões"
+
+#. A column in a table of a learner's exported mock exam file: the subject's score.
+#. The label before a mock exam's score in a learner's exported file.
+#: src/lib/mock-export/export-words.ts
+msgctxt "oLkLww"
+msgid "Score"
+msgstr "Pontuação"
+
+#. A column in a table of a learner's exported mock exam file: the average time spent on each question, in seconds.
+#: src/lib/mock-export/export-words.ts
+msgctxt "VJ65IG"
+msgid "Seconds per question"
+msgstr "Segundos por questão"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "LLtKhp"
+msgid "Subject"
+msgstr "Matéria"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "UdtpV7"
+msgid "Topic"
+msgstr "Tópico"
+
+#. A toggle button in a mock exam: marks the current answer as one the learner isn't sure of, to check before handing in. Its label stays the same when pressed.
+#: src/lib/mock-export/export-words.ts
+msgctxt "BsQPJC"
+msgid "Not sure"
+msgstr "Em dúvida"
+
+#. A heading in a learner's exported mock exam file: why the wrong answers went wrong.
+#: src/lib/mock-export/export-words.ts
+msgctxt "ChA6_R"
+msgid "Why the misses happened"
+msgstr "Por que os erros aconteceram"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "VhvAlj"
+msgid "By subject"
+msgstr "Por matéria"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "AIeIsk"
+msgid "By topic"
+msgstr "Por tópico"
+
+#. In a learner's exported mock exam file: the topics the study plan moved earlier after it.
+#: src/lib/mock-export/export-words.ts
+msgctxt "xYmNE5"
+msgid "Topics your plan moved earlier"
+msgstr "Tópicos que seu plano de estudos antecipou"
+
+#. A heading in a learner's exported mock exam file: the exam's scored parts.
+#: src/lib/mock-export/export-words.ts
+msgctxt "TX7Ut7"
+msgid "Parts"
+msgstr "Partes"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "ChuNUI"
+msgid "Your plan"
+msgstr "Seu plano"
+
+#. A heading in a learner's exported mock exam file: every question to go over, in full.
+#: src/lib/mock-export/export-words.ts
+msgctxt "yBMNyR"
+msgid "Questions to review"
+msgstr "Questões para revisar"
+
+#. A heading in a learner's exported mock exam file: the questions answered right without marking them as unsure.
+#: src/lib/mock-export/export-words.ts
+msgctxt "aM50rO"
+msgid "Right and sure"
+msgstr "Certas e com certeza"
+
+#. A heading in a learner's exported mock exam file: the speaking paper.
+#: src/lib/mock-export/export-words.ts
+msgctxt "ONqlu6"
+msgid "Speaking"
+msgstr "Conversação"
+
+#. A heading in a learner's exported mock exam file: the passages several questions share.
+#: src/lib/mock-export/export-words.ts
+msgctxt "hgINLF"
+msgid "Texts"
+msgstr "Textos"
+
+#. A heading in a learner's exported mock exam file: the written answers and their grades.
+#. A writing task, named in a reminder.
+#: src/lib/mock-export/export-words.ts
+#: src/lib/reminders/reminder-copy.ts
+msgctxt "GoReDj"
+msgid "Writing"
+msgstr "Escrita"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "L-_WP4"
+msgid "{judgment, select, right {Right} other {Wrong}}"
+msgstr "{judgment, select, right {Certo} other {Errado}}"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "KKkUks"
+msgid "True"
+msgstr "Verdadeiro"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "rxqs5U"
+msgid "False"
+msgstr "Falso"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "z4KSsF"
+msgid "Blank answers count as wrong."
+msgstr "Respostas em branco contam como erradas."
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "P1OH13"
+msgid "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test."
+msgstr "A estimativa considera a dificuldade das questões que você respondeu. Mesmo acertando todas, ainda dá para alcançar uma pontuação maior em uma prova mais difícil."
+
+#. Before why an answer is right, in a learner's exported mock exam file.
+#: src/lib/mock-export/export-words.ts
+msgctxt "iEhh6m"
+msgid "Why"
+msgstr "Por quê"
+
+#. In a learner's exported mock exam file, beside a question whose picture or chart the file can't show.
+#: src/lib/mock-export/export-words.ts
+msgctxt "uxXGWE"
+msgid "It had a picture this file leaves out."
+msgstr "Havia uma imagem que este arquivo não mostra."
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr "Resposta correta"
+
+#. Before where a question comes from, in a learner's exported mock exam file.
+#: src/lib/mock-export/export-words.ts
+msgctxt "aH4De2"
+msgid "Source"
+msgstr "Fonte"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "Sua resposta"
+
+#. Before the learner's own essay in their exported mock exam file.
+#: src/lib/mock-export/export-words.ts
+msgctxt "Uby0eW"
+msgid "Your text"
+msgstr "Seu texto"
+
 #. A language goal's conversation call, named in a reminder.
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "f-GKc4"
 msgid "Call"
 msgstr "Conversa"
-
-#. A writing task, named in a reminder.
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "GoReDj"
-msgid "Writing"
-msgstr "Escrita"
 
 #. A lesson, named in a reminder.
 #: src/lib/reminders/reminder-copy.ts

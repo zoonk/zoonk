@@ -145,7 +145,7 @@ internal fun CenteredTopBar(
             content = {
                 Box { navigationIcon() }
                 Box { title() }
-                Row(Modifier.offset(x = ICON_BUTTON_BLANK - margin), content = actions)
+                Row(Modifier.offset(x = ICON_BUTTON_BLANK - margin), verticalAlignment = Alignment.CenterVertically, content = actions)
             },
         ) { (closeSlot, titleSlot, actionSlot), constraints ->
             val width = constraints.maxWidth

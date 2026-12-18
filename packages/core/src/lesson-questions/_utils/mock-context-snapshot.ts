@@ -1,6 +1,5 @@
 import "server-only";
 import { type MockScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import { prisma } from "@zoonk/db";
 import { getMock } from "../../exams/mocks/get-mock";
 import { type MockResult } from "../../exams/mocks/mock-contract";
 
@@ -27,15 +26,6 @@ function toResult(result: MockResult | null): MockScopeContext["result"] {
   };
 }
 
-async function loadSkillNames(itemIds: string[]): Promise<Map<string, string>> {
-  const items = await prisma.item.findMany({
-    select: { id: true, skill: { select: { name: true } } },
-    where: { id: { in: itemIds } },
-  });
-
-  return new Map(items.map((item) => [item.id, item.skill.name]));
-}
-
 export async function buildMockContextSnapshot({
   blockId,
   language,
@@ -54,8 +44,6 @@ export async function buildMockContextSnapshot({
   const missed = mock.review
     .flatMap(({ outcome, ...entry }) => (outcome === "right" ? [] : [{ ...entry, outcome }]))
     .slice(0, MAX_MISSED_QUESTIONS);
-
-  const skills = await loadSkillNames(missed.map((entry) => entry.itemId));
 
   return {
     areas: (mock.result?.areas ?? []).map((area) => ({
@@ -83,7 +71,7 @@ export async function buildMockContextSnapshot({
       number: entry.number,
       outcome: entry.outcome,
       question: [entry.context, entry.question].filter(Boolean).join("\n\n"),
-      skill: skills.get(entry.itemId) ?? null,
+      skill: entry.topic,
     })),
     mistakeCauses: mock.mistakes.map((mistake) => ({ cause: mistake.cause, count: mistake.count })),
     result: toResult(mock.result),

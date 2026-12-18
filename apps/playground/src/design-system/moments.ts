@@ -43,10 +43,10 @@ export const MOMENTS: readonly Moment[] = [
   {
     id: "mock",
     summary:
-      "A mock's score leads, with its band on the exam's scale when estimated. The answer meter shows the counts behind the score, followed by how each area went. What it earned (missions, a level, Energy, a belt, a certificate) follows one screen each, and its way on waits on the last of them.",
+      "A mock's score leads, with its band on the exam's scale when estimated, followed by how each subject went. Its answers follow in a step of their own (on a wide screen, under the score): the answer meter, a tab per outcome and one for the answers marked unsure, each row showing the right answer. What it earned (missions, a level, Energy, a belt, a certificate) follows one screen each, and its way on waits on the last of them.",
     title: "A mock's end",
     where:
-      "`MockResultView`'s score step (`ScoreHeading`, `BandScale`, `MockResultAnswers`) as `ResultStory`'s page.",
+      "`MockResultView`'s score step (`ScoreHeading`, `BandScale`, `MockResultBreakdown`) and answers (`MockReview`) as `ResultStory`'s page.",
   },
 ];
 

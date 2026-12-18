@@ -113,6 +113,7 @@
     "./exams/mocks/end-mock-break": "./src/exams/mocks/end-mock-break.ts",
     "./exams/mocks/finish-mock": "./src/exams/mocks/finish-mock.ts",
     "./exams/mocks/get-mock": "./src/exams/mocks/get-mock.ts",
+    "./exams/mocks/get-mock-export": "./src/exams/mocks/get-mock-export.ts",
     "./exams/mocks/get-mock-options": "./src/exams/mocks/get-mock-options.ts",
     "./exams/mocks/grade-mock-essays": "./src/exams/mocks/grade-mock-essays.ts",
     "./exams/mocks/grade-mock-typed-answers": "./src/exams/mocks/grade-mock-typed-answers.ts",

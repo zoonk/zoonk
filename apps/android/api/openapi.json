@@ -22335,6 +22335,100 @@
         }
       }
     },
+    "/mocks/{blockId}/export": {
+      "get": {
+        "description": "A finished mock as one Markdown file, in the language the request asks for (`Accept-Language`), for the learner to read or hand to their own tools: the score and how the exam scores, each subject and topic, every question to go over in full (both answers, whether it was marked unsure, its subject, topic, points and why), the rest one line each, the writing tasks and, once it settles, the plan's change and why the misses happened. Reading it writes nothing.",
+        "operationId": "exportMock",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Export a finished mock exam",
+        "tags": [
+          "Exams"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "blockId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
+            },
+            "required": true,
+            "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The mock, sent as an attachment",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The mock isn't scored yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mocks/{blockId}/finishes": {
       "post": {
         "description": "Ends the mock now, like leaving the exam early: unanswered questions count as blank. It answers with the graded mock at once, while what it earned is recorded in the learner model and settled (in its session, for the plan's) in the background (`settling`).",
@@ -59811,6 +59905,14 @@
                     "typed"
                   ]
                 },
+                "image": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/QuestionImage"
+                    }
+                  ]
+                },
                 "itemId": {
                   "type": "string",
                   "format": "uuid",
@@ -59826,6 +59928,14 @@
                   "maximum": 9007199254740991,
                   "description": "The question's position in its section"
                 },
+                "options": {
+                  "nullable": true,
+                  "description": "A multiple-choice question's options in the order the mock showed them; null for other formats",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
                 "outcome": {
                   "type": "string",
                   "enum": [
@@ -59834,10 +59944,16 @@
                     "right",
                     "wrong"
                   ],
-                  "description": "`partial`: a question with several picks that earned part of its points, where the notice gives partial credit. `right`: answered correctly and marked as unsure"
+                  "description": "`partial`: a question with several picks that earned part of its points, where the notice gives partial credit. `blank`: left unanswered"
                 },
                 "question": {
                   "type": "string"
+                },
+                "seconds": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Time spent on the question, in seconds"
                 },
                 "section": {
                   "description": "The zero-based section index",
@@ -59853,6 +59969,11 @@
                     }
                   ]
                 },
+                "topic": {
+                  "nullable": true,
+                  "description": "The topic the question tests",
+                  "type": "string"
+                },
                 "total": {
                   "description": "The number of numbered questions in this section",
                   "type": "integer",
@@ -59862,6 +59983,14 @@
                 "unsure": {
                   "type": "boolean",
                   "description": "Whether the learner marked the question as unsure"
+                },
+                "visual": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/LessonVisual"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -59871,13 +60000,18 @@
                 "correctAnswer",
                 "explanation",
                 "format",
+                "image",
                 "itemId",
                 "learnerAnswer",
                 "number",
+                "options",
                 "outcome",
                 "question",
+                "seconds",
                 "set",
-                "unsure"
+                "topic",
+                "unsure",
+                "visual"
               ],
               "additionalProperties": false
             }
