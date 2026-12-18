@@ -214,6 +214,8 @@ class RevealShown(
     val onTailor: (() -> Unit)? = null,
 )
 
+private fun GoalNextView.Study.firstKey() = block.stops.firstOrNull()?.key
+
 /**
  * Main's `keepShownStops`: the stops the reveal showed first, with each one's latest state. A block that gains stops
  * while the learner looks keeps the ones they saw, so nothing moves under them. Start follows the latest next stop, so a
@@ -225,9 +227,7 @@ internal fun keepShownStops(
     read: GoalNextView?,
 ): GoalNextView? {
     if (shown !is GoalNextView.Study) return read
-    if (read !is GoalNextView.Study || read.block.stops.firstOrNull()?.key != shown.block.stops.firstOrNull()?.key) {
-        return shown
-    }
+    if (read !is GoalNextView.Study || read.firstKey() != shown.firstKey()) return shown
     val latest = read.block.stops.associateBy { it.key }
     return shown.copy(nextKey = read.nextKey, block = shown.block.copy(stops = shown.block.stops.map { latest[it.key] ?: it }))
 }
