@@ -162,7 +162,11 @@ describe("challenge prepublication review", () => {
 
     const step = await prisma.step.findFirstOrThrow({ where: { lessonId: target.id } });
 
-    expect(step.content).toMatchObject({ setting: "Day 4 at Aurora Shop" });
+    expect(step).toMatchObject({
+      content: { case: { setting: "Day 4 at Aurora Shop" } },
+      kind: "simulation",
+    });
+
     expect(streamedSteps()).toStrictEqual([...DRAFT_STEPS, ...FIX_STEPS, ...READY_STEPS]);
   });
 
@@ -258,7 +262,7 @@ describe("challenge prepublication review", () => {
 
     const variant = await prisma.stepVariant.findFirstOrThrow({ where: { stepId } });
 
-    expect(variant.content).toMatchObject({ setting: "Day 4 at Aurora Shop" });
+    expect(variant.content).toMatchObject({ case: { setting: "Day 4 at Aurora Shop" } });
   });
 
   it("records a field draft's rejection when its fix would change the case's settings", async () => {
