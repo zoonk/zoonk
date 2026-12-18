@@ -15,6 +15,7 @@ import { tickLabels } from "../_utils/plot-ticks";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { FormulaModelDescription } from "./formula-model-description";
 import { FormulaModelEvents, FormulaModelLegend } from "./formula-model-events";
+import { chartAxis, shownParts } from "./formula-model-layout";
 import {
   type Output,
   changeFormat,
@@ -37,12 +38,6 @@ function chartedOutput({ check, fields }: Content): Output | undefined {
   const id = asked ?? fields.plot?.y;
 
   return fields.outputs.find((output) => output.id === id) ?? fields.outputs[0];
-}
-
-function chartAxis(fields: Fields) {
-  return (
-    fields.variables.find((variable) => variable.name === fields.plot?.x) ?? fields.variables[0]
-  );
 }
 
 function expectedPoint({
@@ -87,27 +82,6 @@ export function FormulaModelActivity(props: FormulaModelProps) {
   const axis = chartAxis(props.content.fields);
 
   return charted && axis ? <FormulaModelBoard {...props} axis={axis} charted={charted} /> : null;
-}
-
-/** A decision made through the model shows only its drawing or chart: the options are its control. */
-function shownParts({
-  axis,
-  charted,
-  decided,
-  fields,
-}: {
-  axis: Fields["variables"][number];
-  charted: Output;
-  decided: string | null;
-  fields: Fields;
-}) {
-  const readsOut = !fields.shapes || fields.outputs.length > 1 || charted.formula !== axis.name;
-
-  return {
-    controls: decided === null,
-    events: decided === null && (fields.events?.length ?? 0) > 0,
-    readouts: decided === null && readsOut,
-  };
 }
 
 /** On a decision made through the model, the drawing shows the picked option's value. */
