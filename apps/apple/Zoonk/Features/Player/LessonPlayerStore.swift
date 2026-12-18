@@ -95,7 +95,16 @@ final class LessonPlayerStore {
   private(set) var savingSounds = false
   var settingSaveFailed = false
   private var scriptSwitch: Task<Void, Never>?
-  private(set) var challengeTeam: [String] = []
+  /// Read as the lesson shows, so a case's intro names its people before the learner acts.
+  let challengeTeamResource: Resource<[String]>?
+  var challengeTeam: [String] { challengeTeamResource?.value ?? [] }
+  /// Only a lesson with a case reads its team.
+  var readsChallengeTeam: [any CachedResource] {
+    guard let challengeTeamResource,
+      lesson?.steps.contains(where: { $0.kind == .challenge }) == true
+    else { return [] }
+    return [challengeTeamResource]
+  }
   private(set) var explanations: [String: Explanation] = [:]
   /// Each spoken screen's wrong take that "I said it right" can take back, kept while the run is.
   private(set) var spokenDisputes: [String: SpokenTakeDispute] = [:]
@@ -216,6 +225,7 @@ final class LessonPlayerStore {
       false
     },
     lessonResource: Resource<LessonLoad>,
+    challengeTeam: Resource<[String]>? = nil,
     choices: LessonTodayChoices = .standard,
     canRecord: Bool = true,
     defaults: UserDefaults = .standard,
@@ -241,6 +251,7 @@ final class LessonPlayerStore {
     self.saveSounds = saveSounds
     self.saveReadingScript = saveReadingScript
     self.lessonResource = lessonResource
+    self.challengeTeamResource = challengeTeam
     self.choices = choices
     self.canRecord = canRecord
     self.defaults = defaults
@@ -586,15 +597,11 @@ final class LessonPlayerStore {
     }
 
     guard await openedStop(), isCurrent(identity) else { return }
-    let token = identity.bearerToken
 
     let api = api
     let studySessionId = studySessionId
     let preferences = preferences
     async let sounds: Void = preferences.load()
-    async let team =
-      lesson.steps.contains { $0.kind == .challenge }
-      ? api.getChallengeTeam(lessonId: lesson.id, token: token) : []
 
     // Answers held from an earlier visit go first, so the run they place the learner by has them;
     // the run starts whatever happened to them.
@@ -617,7 +624,7 @@ final class LessonPlayerStore {
         id: lesson.id, studySessionId: studySessionId, token: token)
     }
 
-    let (_, challengeTeam) = await (sounds, team)
+    await sounds
     guard isCurrent(identity) else { return }
 
     let run: LessonStartOutcome
@@ -661,7 +668,6 @@ final class LessonPlayerStore {
     self.state = state
     openRecap = nil
     soundsEnabled = preferences.value?.soundsEnabled ?? true
-    self.challengeTeam = challengeTeam
     screen = .playing
   }
 
