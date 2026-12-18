@@ -272,6 +272,7 @@ struct AccountAPI {
           throw AccountAPIError.network
         }
 
+        FailedRequests.shared.heard(error)
         throw AccountAPIError.invalidResponse
       }
 

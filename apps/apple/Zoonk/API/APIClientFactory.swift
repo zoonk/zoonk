@@ -68,7 +68,10 @@ struct APIClientFactory {
       serverURL: serverURL,
       configuration: .init(dateTranscoder: .iso8601WithFractionalSeconds),
       transport: transport,
-      middlewares: [APIRequestMiddleware(token: token), BaseMapMiddleware(requests: baseMaps)]
+      middlewares: [
+        RefusalMiddleware(failures: .shared), APIRequestMiddleware(token: token),
+        BaseMapMiddleware(requests: baseMaps),
+      ]
         + (keys.isEmpty ? [] : [ExplicitNullMiddleware(keys: keys)])
         + (body.map { [JSONBodyMiddleware(body: $0)] } ?? []) + extra)
   }
