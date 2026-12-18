@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,10 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.result.ResultStep
@@ -73,7 +69,6 @@ import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TagBesideOrUnder
@@ -81,18 +76,14 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.diffCorrection
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.stepHeading
-import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.scaffold.ResultPages
-import com.zoonk.android.ui.scaffold.spreadShows
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.WritingItemOutput
 import com.zoonk.api.models.WritingPromptOutput
 import com.zoonk.api.models.WritingRangeOutput
-import com.zoonk.api.models.WritingResultOutputLevelsCriteriaInner
 import com.zoonk.api.models.WritingResultOutputLevelsCriteriaInner.Level
 import com.zoonk.api.models.WritingZeroKind
 

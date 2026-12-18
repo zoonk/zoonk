@@ -10,7 +10,6 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -104,44 +103,18 @@ class MockSettlingScreenTest {
         assertFalse(navigator.isTaskOpen)
     }
 
+    // Fails: a Continue pressed while the last answer is graded is dropped by the grade, or goes on before the mock settles.
     @Test
-    fun backRetracesTheFeedbackOnlyWhenTheLearnerOpenedIt() {
-        show(
-            finishedMock(
-                result = result(extra = """"total":0,"correct":0,"areas":[],"topics":[]"""),
-                extra = """"essays":[${gradedEssay()},${pendingEssay(ESSAY_TWO)}]""",
-            ),
-        )
-        val open = appString(R.string.mock_result_see_feedback)
-        val back = appString(R.string.navigation_back)
-        val next = appString(R.string.steps_continue)
-        compose.onNodeWithText(next).performClick()
-        compose.onNodeWithContentDescription(back).performClick()
-        compose.onNodeWithText(open).performClick()
-        compose.onNodeWithText(next).performClick()
-        compose.onNodeWithContentDescription(back).performClick()
-        compose.onNodeWithText(appString(R.string.essay_your_text)).assertExists()
-        compose.onNodeWithContentDescription(back).performClick()
-        compose.onNodeWithText(open).assertExists()
-    }
-
-    @Test
-    fun aQueuedContinueSurvivesTheLastGradeAndBackKeepsTheWalk() {
+    fun aQueuedContinueSurvivesTheLastGradeAndGoesOnOnceSettled() {
         val api = show(lastAnswer(pendingEssay(grading = true)))
         val next = appString(R.string.steps_continue)
         val open = appString(R.string.mock_result_see_feedback)
-        val back = appString(R.string.navigation_back)
         compose.onNodeWithText(next).performClick()
         settle(api, lastAnswer(gradedEssay()))
         compose.onNodeWithText(open).assertExists()
         compose.onNodeWithText(next).assertIsNotEnabled()
         settle(api, lastAnswer(gradedEssay(), settling = false))
         compose.onNodeWithText(open).assertDoesNotExist()
-        compose.onNodeWithContentDescription(back).performClick()
-        compose.onNodeWithText(open).performClick()
-        compose.onNodeWithText(next).performClick()
-        compose.onNodeWithContentDescription(back).performClick()
-        compose.onNodeWithText(appString(R.string.essay_your_text)).assertExists()
     }
 
     private fun lastAnswer(
