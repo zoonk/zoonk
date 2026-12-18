@@ -40,9 +40,17 @@ export type PlanResult =
 
 /**
  * The lead form and world the goal's learner asked for, from their own sayings only: a form or
- * world nobody said leaves the lesson to its subject's defaults.
+ * world nobody said leaves the lesson to its subject's defaults. A shared lesson takes only the
+ * form choices: its world is free text from one learner's words, which never goes into what other
+ * learners read.
  */
-async function loadPlanLens(goalId: string | undefined): Promise<LessonLens | null> {
+async function loadPlanLens({
+  goalId,
+  shared,
+}: {
+  goalId: string | undefined;
+  shared: boolean;
+}): Promise<LessonLens | null> {
   const goal = goalId
     ? await prisma.goal.findUnique({ select: { userId: true }, where: { id: goalId } })
     : null;
@@ -54,7 +62,7 @@ async function loadPlanLens(goalId: string | undefined): Promise<LessonLens | nu
   const lens = await loadGoalLens({ goalId, userId: goal.userId });
   const lead = lens.forms.find((form) => form.stance === "lead")?.value;
   const excluded = lens.forms.filter((form) => form.stance === "exclude").map((form) => form.value);
-  const world = lens.world[0]?.value;
+  const world = shared ? undefined : lens.world[0]?.value;
 
   return lead || excluded.length > 0 || world
     ? {
@@ -72,14 +80,13 @@ export async function planLesson({
   wait = "soon",
   workflowRunId,
 }: SpecInput): Promise<PlanResult> {
-  const [inputs, lens] = await Promise.all([
-    loadLessonSpecInputs(lessonId),
-    loadPlanLens(planGoalId),
-  ]);
+  const inputs = await loadLessonSpecInputs(lessonId);
 
   if (!inputs) {
     return { status: "missing" };
   }
+
+  const lens = await loadPlanLens({ goalId: planGoalId, shared: inputs.scope.ownerId === null });
 
   const context = toContentAnalytics({ analytics, scope: inputs.scope, workflowRunId });
 

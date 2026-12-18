@@ -306,8 +306,8 @@ async function planLesson(params: LessonSpecParams) {
         providerOptions,
         reasoning,
       }),
-    // A lens comes from what a learner said, so its plan isn't Library input alone.
-    libraryInput: !params.deepening && !params.lens,
+    // A lens's world is a learner's own words; its form choices are catalog values.
+    libraryInput: !params.deepening && !params.lens?.world,
     systemPrompt: instructions,
     task: "lesson-spec",
   });
