@@ -39,6 +39,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -114,7 +115,7 @@ class ProfileQuestionWindowTest {
             scenario.recreate()
             save.complete(Unit)
             shadowOf(android.os.Looper.getMainLooper()).idle()
-            assertEquals(Unit, model.answered.value)
+            assertNotNull(model.answered.value)
             assertEquals(visit, model.visit.number)
             if (failRead) {
                 refresh.complete(Unit)
