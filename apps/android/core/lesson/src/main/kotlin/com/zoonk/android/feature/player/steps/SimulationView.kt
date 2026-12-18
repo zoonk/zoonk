@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -365,8 +366,13 @@ private fun Moves(
     if (picked == null) return
     val move = beat.moves.find { it.id == picked.move } ?: return
     move.inputs.filter { !inRun || it.inRun }.forEach { input ->
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(input.label, Modifier.weight(1f))
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(input.label, Modifier.padding(end = 12.dp))
             Amount(input, picked.inputs[input.id] ?: input.start, locked) { value ->
                 select(picked.copy(inputs = picked.inputs + (input.id to value)))
             }
@@ -384,7 +390,7 @@ private fun Amount(
     // Main's `SituationStepper`: one outlined group, its value between a less and a more button.
     Row(
         Modifier
-            .height(56.dp)
+            .heightIn(min = 56.dp)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
             .padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -396,7 +402,7 @@ private fun Amount(
         ) { Icon(painterResource(R.drawable.ic_remove), stringResource(R.string.situation_less, input.label)) }
         Text(
             input.unit.format(value, currentLocale()),
-            Modifier.widthIn(min = 80.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            Modifier.weight(1f, fill = false).widthIn(min = 80.dp).semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.titleMedium.withTabularFigures(),
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
