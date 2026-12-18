@@ -20,7 +20,7 @@ async function step() {
     lesson: {
       spec: { kind: "challenge", skills: [{ description: null, name: "Chance" }], variant: "work" },
     },
-    steps: ["challenge"],
+    steps: ["simulation"],
   });
 
   return steps[0]?.id ?? "";
@@ -78,7 +78,7 @@ describe("field challenge admission", () => {
           variant: "work",
         },
       },
-      steps: ["challenge"],
+      steps: ["simulation"],
     });
 
     await expect(

@@ -7,8 +7,8 @@ import {
 } from "@zoonk/ai/tasks/quality/lesson-cold-read";
 import { isJsonObject } from "@zoonk/utils/json";
 import {
-  type SimulationContent,
-  simulationContentSchema,
+  type SituationContent,
+  situationContentSchema,
 } from "../steps/contract/simulation-content";
 import { type ConvertedScreen } from "../steps/written-screens";
 import { type LessonGateProblem } from "./lesson-quality-gate";
@@ -50,12 +50,12 @@ function withoutKeys(value: unknown): unknown {
   );
 }
 
-function readSimulation(screen: ShownScreen): SimulationContent | null {
+function readSimulation(screen: ShownScreen): SituationContent | null {
   if (screen.kind !== "simulation") {
     return null;
   }
 
-  const parsed = simulationContentSchema.safeParse(screen.content);
+  const parsed = situationContentSchema.safeParse(screen.content);
   return parsed.success ? parsed.data : null;
 }
 
@@ -72,7 +72,7 @@ function isScored(screen: ShownScreen): boolean {
 }
 
 /** What a situation's screen shows before a move: its case and moves, never its paths or outcomes. */
-function toSimulationView({ screen, situation }: SimulationContent): object {
+function toSimulationView({ screen, situation }: SituationContent): object {
   const twist =
     screen.kind === "twist" ? situation.twists.find((entry) => entry.id === screen.twist) : null;
 

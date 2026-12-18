@@ -52,7 +52,8 @@ export const challengeReviewTask: Task<
       field,
       language,
       level,
-      renderedCase: renderChallengeMap({ ...checked.content, summary: written.summary }).text,
+      renderedCase: renderChallengeMap({ summary: written.summary, value: checked.content.case })
+        .text,
       skills: written.skills,
       writerModels: [writerModel],
     });

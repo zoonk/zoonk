@@ -59,7 +59,7 @@ function checkOutput({ input, output }: { input: Record<string, unknown>; output
   const { data = [], language, variant } = input as ChallengeCaseParams;
   const written = JSON.parse(output) as WrittenChallengeCase;
   const { content, problems } = checkWrittenChallenge({ language, tables: data, variant, written });
-  const delivered = content && { ...content, summary: written.summary };
+  const delivered = content ? written : null;
 
   return {
     blockingProblems: problems,

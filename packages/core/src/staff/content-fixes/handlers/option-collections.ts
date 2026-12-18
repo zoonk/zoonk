@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { type StepKind } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { holdsCase } from "../../../library/steps/contract/chapter-case-content";
 import { type Json, toJson } from "../_utils/resolved-change";
 import { screenContentProblem } from "./screen-content";
 
@@ -21,12 +22,14 @@ function collections(kind: StepKind, content: ObjectValue): ObjectValue[] | null
     return [content.check];
   }
 
+  const beats = isJsonObject(content.case) ? content.case.beats : null;
+
   if (
-    kind === "challenge" &&
-    Array.isArray(content.nodes) &&
-    content.nodes.every((entry) => isJsonObject(entry))
+    holdsCase({ content, kind }) &&
+    Array.isArray(beats) &&
+    beats.every((entry) => isJsonObject(entry))
   ) {
-    return content.nodes;
+    return beats;
   }
 
   return null;
@@ -60,12 +63,12 @@ function prepareGroup({
   previous,
   next,
   allowedIds,
-  challenge,
+  scored,
 }: {
   previous: ObjectValue[];
   next: ObjectValue[];
   allowedIds: readonly string[];
-  challenge: boolean;
+  scored: boolean;
 }): GroupResult {
   const mintedIds: string[] = [];
 
@@ -96,7 +99,7 @@ function prepareGroup({
     };
   }
 
-  if (!challenge && next.filter((option) => option.isCorrect === true).length !== 1) {
+  if (!scored && next.filter((option) => option.isCorrect === true).length !== 1) {
     return { problem: "An option collection has exactly one correct answer." };
   }
 
@@ -108,11 +111,16 @@ function prepareGroup({
   };
 }
 
+function optionsKey(kind: StepKind, content: ObjectValue) {
+  return holdsCase({ content, kind }) ? "moves" : "options";
+}
+
 function collectionsRemoved(kind: StepKind, content: ObjectValue) {
   const copy = structuredClone(content);
+  const key = optionsKey(kind, content);
 
   for (const group of collections(kind, copy) ?? []) {
-    group[kind === "challenge" ? "choices" : "options"] = [];
+    group[key] = [];
   }
 
   return copy;
@@ -136,11 +144,12 @@ export function prepareOptions(
   if (!oldGroups || !nextGroups || oldGroups.length !== nextGroups.length) {
     return {
       problem:
-        "setOptions requires a hook guess, check, multipleChoice, activity choice or challenge.",
+        "setOptions requires a hook guess, check, multipleChoice, activity choice or chapter case.",
     };
   }
 
-  const key = kind === "challenge" ? "choices" : "options";
+  const key = optionsKey(kind, before);
+  const scored = key === "moves";
   const mintedIds: string[] = [];
   const removedIds: string[] = [];
 
@@ -152,7 +161,7 @@ export function prepareOptions(
       return { problem: "Each option collection must be an array of options." };
     }
 
-    const result = prepareGroup({ allowedIds, challenge: kind === "challenge", next, previous });
+    const result = prepareGroup({ allowedIds, next, previous, scored });
 
     if ("problem" in result) {
       return result;

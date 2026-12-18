@@ -1,11 +1,11 @@
 import { type CourseLevel } from "@zoonk/db";
 import { z } from "zod";
-import { CHALLENGE_VARIANTS } from "../steps/contract/challenge-content";
+import { CHAPTER_CASE_VARIANTS } from "../steps/contract/chapter-case-content";
 
 const challengeLessonSpecSchema = z.object({
   kind: z.literal("challenge"),
   skills: z.array(z.object({ description: z.string().nullable(), name: z.string().min(1) })).min(1),
-  variant: z.enum(CHALLENGE_VARIANTS),
+  variant: z.enum(CHAPTER_CASE_VARIANTS),
 });
 
 export type ChallengeLessonSpec = z.infer<typeof challengeLessonSpecSchema>;

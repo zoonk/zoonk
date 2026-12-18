@@ -36,7 +36,7 @@ describe("GET /v1/library/lessons/{lessonId}", () => {
 
     const place = {
       atMap: false,
-      challenges: [],
+      cases: [],
       examples: [],
       guesses: [{ optionId: null, stepId: guess.id }],
       missing: [],

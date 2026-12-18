@@ -190,7 +190,6 @@ const spokenAnswerStepSchema = teachingStepSchema("spokenAnswer").extend({
 export const playableStepSchema = z
   .union([
     activityStepSchema,
-    teachingStepSchema("challenge"),
     teachingStepSchema("check"),
     explanationStepSchema,
     teachingStepSchema("hook"),

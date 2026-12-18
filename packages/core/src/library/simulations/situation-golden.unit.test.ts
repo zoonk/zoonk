@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type SituationChoice } from "../steps/contract/simulation-content";
-import { goldenSituations } from "./situation-fixtures";
+import { type SituationChoice, type SituationEngine } from "../steps/contract/simulation-content";
+import { goldenCases, goldenSituations } from "./situation-fixtures";
 import { type SituationRunContext, type SituationRunResult, runSituation } from "./situation-run";
 
 type GoldenInput = {
@@ -9,6 +9,29 @@ type GoldenInput = {
   name: string;
   situation: keyof typeof goldenSituations;
 };
+
+type GoldenCaseInput = { case: keyof typeof goldenCases; choices: SituationChoice[]; name: string };
+
+const pick = (beat: string, move: string): SituationChoice => ({ beat, inputs: {}, move });
+
+const caseInputs: GoldenCaseInput[] = [
+  {
+    case: "abTest",
+    choices: [pick("start", "ask-ai"), pick("report", "explain-plain"), pick("result", "ship")],
+    name: "the strong path ships B",
+  },
+  {
+    case: "abTest",
+    choices: [pick("start", "launch"), pick("launched", "keep-live")],
+    name: "launching on day one ends early: risk stops at 100 and the report never comes",
+  },
+  {
+    case: "abTest",
+    choices: [pick("start", "launch"), pick("report", "explain-plain")],
+    name: "a beat the path skipped is refused",
+  },
+  { case: "abTest", choices: [pick("start", "ask-sample")], name: "awaits the report" },
+];
 
 const buy = (save: number): SituationChoice => ({ beat: "jan", inputs: { save }, move: "buy" });
 
@@ -122,7 +145,7 @@ const inputs: GoldenInput[] = [
   },
 ];
 
-function expectedOf(result: SituationRunResult) {
+function expectedOf(result: SituationRunResult<SituationEngine>) {
   if (result.status === "invalid") {
     return { status: result.status };
   }
@@ -147,9 +170,19 @@ function goldenCase(input: GoldenInput) {
   return { ...input, context: input.context ?? {}, expected: expectedOf(result) };
 }
 
+function goldenChapterCase(input: GoldenCaseInput) {
+  const result = runSituation(goldenCases[input.case], input.choices);
+  return { ...input, context: {}, expected: expectedOf(result) };
+}
+
 describe("golden situation traces", () => {
   it("every platform's reducer must produce this corpus", async () => {
-    const corpus = { cases: inputs.map((input) => goldenCase(input)) };
+    const corpus = {
+      cases: [
+        ...inputs.map((input) => goldenCase(input)),
+        ...caseInputs.map((input) => goldenChapterCase(input)),
+      ],
+    };
 
     await expect(`${JSON.stringify(corpus, null, 2)}\n`).toMatchFileSnapshot(
       "./golden/traces.json",

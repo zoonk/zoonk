@@ -2,7 +2,6 @@
 
 import { isLanguageStep } from "../_utils/lesson-steps";
 import { ActivityStepView } from "./activity-step-view";
-import { ChallengeStepView } from "./challenge/challenge-step";
 import { CheckStepView } from "./check-step";
 import { ExerciseStepView } from "./exercise-step";
 import { ExplanationStepView } from "./explanation-step";
@@ -24,8 +23,6 @@ export function LessonStepView(props: LessonStepViewProps) {
   switch (step.kind) {
     case "activity":
       return <ActivityStepView {...props} step={step} />;
-    case "challenge":
-      return <ChallengeStepView {...props} step={step} />;
     case "check":
       return <CheckStepView {...props} step={step} />;
     case "explanation":

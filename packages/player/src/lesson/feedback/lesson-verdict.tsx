@@ -29,6 +29,7 @@ import {
 import { useExtracted } from "next-intl";
 import { SourcedQuote } from "../../components/sourced-quote";
 import { usePromptAudio } from "../../player-audio-context";
+import { isCaseStep } from "../_utils/case-progress";
 import { getVerdictCount } from "../_utils/verdict-count";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonPlayerState } from "../lesson-player-state";
@@ -57,12 +58,12 @@ export type ShownVerdict = {
   step: PlayableLibraryStep;
 };
 
-/** A challenge ends on its own debrief, so it has no verdict in the bar. */
+/** A chapter case ends on its own debrief, so it has no verdict in the bar. */
 export function useShownVerdict(): ShownVerdict | null {
   const { state } = useLessonPlayer();
   const step = usePresentedStep();
 
-  if (!step || step.kind === "challenge") {
+  if (!step || isCaseStep(step)) {
     return null;
   }
 

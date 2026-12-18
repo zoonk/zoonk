@@ -127,8 +127,8 @@ describe(listLearnerVersionTargets, () => {
     });
 
     const [first, second] = await Promise.all([
-      playableLessonFixture({ steps: ["challenge"] }),
-      playableLessonFixture({ steps: ["challenge"] }),
+      playableLessonFixture({ steps: ["simulation"] }),
+      playableLessonFixture({ steps: ["simulation"] }),
     ]);
 
     await Promise.all([
@@ -160,7 +160,7 @@ describe(listLearnerVersionTargets, () => {
     });
 
     const { lesson, steps } = await playableLessonFixture({
-      steps: ["explanation", "check", "challenge"],
+      steps: ["explanation", "check", "simulation"],
     });
 
     await planItemFixture({ chapterId: chapter.id, lessonId: lesson.id, planId: plan.id });
@@ -191,7 +191,7 @@ describe(listLearnerVersionTargets, () => {
 
   it("lists nothing for a learner without a tool choice or a field", async () => {
     const { chapter, goal, plan } = await planWith({ choice: null });
-    const { lesson } = await playableLessonFixture({ steps: ["explanation", "challenge"] });
+    const { lesson } = await playableLessonFixture({ steps: ["explanation", "simulation"] });
 
     await planItemFixture({ chapterId: chapter.id, lessonId: lesson.id, planId: plan.id });
 

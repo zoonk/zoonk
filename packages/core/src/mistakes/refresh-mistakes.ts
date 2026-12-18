@@ -42,8 +42,8 @@ type OpenMistake = Pick<Mistake, "id" | "itemId" | "snapshot" | "stepId" | "user
 /** Their content is the whole question; other screens draw it from words or sentences. */
 const CONTENT_KINDS = new Set<StepKind>([
   "activity",
-  "challenge",
   "check",
+  "simulation",
   "spokenAnswer",
   "typedAnswer",
 ]);

@@ -12,7 +12,10 @@ import { getChallengeEditableTexts } from "../../../library/challenges/challenge
 import { checkDrawnVisual } from "../../../library/quality/_utils/drawn-visuals";
 import { findUnboundSourceCredit } from "../../../library/quality/_utils/source-credit";
 import { type DataTables } from "../../../library/quality/_utils/table-cells";
+import { validateChapterCase } from "../../../library/simulations/chapter-case-validate";
 import { type SourceRead } from "../../../library/sources/content-review-flags";
+import { holdsCase } from "../../../library/steps/contract/chapter-case-content";
+import { isCaseContent } from "../../../library/steps/contract/simulation-content";
 import {
   describeContentIssues,
   safeParseStepContent,
@@ -25,9 +28,9 @@ function field(content: unknown, key: string) {
   return isJsonObject(content) ? content[key] : undefined;
 }
 
-function challengeNodes(content: unknown): unknown[] {
-  const nodes = field(content, "nodes");
-  return Array.isArray(nodes) ? nodes : [];
+function caseBeats(content: unknown): unknown[] {
+  const beats = field(field(content, "case"), "beats");
+  return Array.isArray(beats) ? beats : [];
 }
 
 function drawnTableSources({
@@ -42,7 +45,7 @@ function drawnTableSources({
       field(content, "data"),
       field(field(content, "explore"), "data"),
       field(content, "visual"),
-      ...challengeNodes(content).map((node) => field(node, "visual")),
+      ...caseBeats(content).map((beat) => field(beat, "visual")),
     ].flatMap((binding) => {
       const drawnFrom = field(binding, "drawnFrom");
       const sourceHash = field(drawnFrom, "sourceHash");
@@ -113,7 +116,7 @@ function screenSourceCredit({
     return getActivitySourceCredit(content);
   }
 
-  if (kind === "challenge") {
+  if (holdsCase({ content, kind })) {
     return findUnboundSourceCredit({ texts: getChallengeEditableTexts(content) });
   }
 
@@ -158,16 +161,16 @@ function visualProblems({
   return kept ? [] : checkDrawnVisual({ tables, visual: visual.data });
 }
 
-function challengeVisualProblems({ before, content, tables }: DataCheck): string[] {
+function caseVisualProblems({ before, content, tables }: DataCheck): string[] {
   const beforeById = new Map(
-    challengeNodes(before).map((node) => [field(node, "id"), field(node, "visual")]),
+    caseBeats(before).map((beat) => [field(beat, "id"), field(beat, "visual")]),
   );
 
-  return challengeNodes(content).flatMap((node) =>
+  return caseBeats(content).flatMap((beat) =>
     visualProblems({
-      before: beforeById.get(field(node, "id")),
+      before: beforeById.get(field(beat, "id")),
       tables,
-      value: field(node, "visual"),
+      value: field(beat, "visual"),
     }),
   );
 }
@@ -196,7 +199,7 @@ function drawnDataProblem(check: DataCheck & { kind: StepKind }): string | null 
   const problems = [
     ...(check.kind === "activity" ? activityProblems(check) : exploreProblems(check)),
     ...visualProblems({ before: field(before, "visual"), tables, value: field(content, "visual") }),
-    ...(check.kind === "challenge" ? challengeVisualProblems(check) : []),
+    ...caseVisualProblems(check),
   ];
 
   return problems.length > 0 ? problems.join(" ") : null;
@@ -241,6 +244,16 @@ export function screenContentProblem({
 
   if (!parsed.success) {
     return `content doesn't fit a ${kind} screen: ${describeContentIssues(parsed.error).join("; ")}`;
+  }
+
+  const simulation = kind === "simulation" ? safeParseStepContent(kind, content).data : null;
+
+  if (simulation && isCaseContent(simulation)) {
+    const paths = validateChapterCase(simulation.case);
+
+    if (paths.length > 0) {
+      return `the case no longer plays: ${paths.map((issue) => issue.message).join("; ")}`;
+    }
   }
 
   const credit = screenSourceCredit({ content, kind });

@@ -1,4 +1,5 @@
 import { type LessonPlaceInput } from "@zoonk/core/lesson-player/lesson-place-contract";
+import { CASE_WEAK_PATH } from "@zoonk/testing/fixtures/chapter-case";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import {
@@ -8,7 +9,7 @@ import {
   startedRun,
 } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
-import { teachingStep } from "../preview/preview-steps";
+import { caseStep, teachingStep } from "../preview/preview-steps";
 
 function next() {
   return page.getByRole("button", { name: /^Continue/u }).click();
@@ -109,8 +110,8 @@ describe("remembering a lesson's place", () => {
     expect(adapters.checkStep).toHaveBeenCalledOnce();
   });
 
-  it("returns to the confirmed decision, then to the saved challenge debrief", async () => {
-    const challenge = teachingStep("challenge");
+  it("returns to the confirmed decision, then to the saved case debrief", async () => {
+    const challenge = caseStep();
     const lesson = buildLesson([challenge]);
     const updateLessonPlace = saves();
     const adapters = buildAdapters(lesson, { updateLessonPlace });
@@ -130,7 +131,7 @@ describe("remembering a lesson's place", () => {
 
     again.unmount();
 
-    const answer = { choiceIds: ["launch", "keep-live"], kind: "challenge" as const };
+    const answer = { choices: CASE_WEAK_PATH, kind: "simulation" as const };
 
     renderLessonPlayer({
       adapters,

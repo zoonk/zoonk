@@ -1,26 +1,18 @@
 "use client";
 
+import { type ChapterCase } from "@zoonk/core/library/steps/contract/chapter-case-content";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { PageSectionLabel } from "@zoonk/learn/_components/page";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { ClockIcon, TargetIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { PlayerReadScene } from "../../../components/player-read-scene";
-import { LessonQuestion } from "../../_components/lesson-step-text";
-import { type StepOf } from "../lesson-step-view-props";
-import { ChallengeAvatar, ChallengeLabel, ChallengePanelView } from "./challenge-parts";
-import { type ChallengeNames } from "./use-challenge-names";
+import { PlayerReadScene } from "../../../../components/player-read-scene";
+import { LessonQuestion } from "../../../_components/lesson-step-text";
+import { CaseAvatar, CaseLabel, CasePanelView } from "./case-parts";
+import { type CaseNames } from "./use-case-names";
 
-type ChallengeContent = StepOf<"challenge">["content"];
-
-function ChallengeTeamList({
-  content,
-  names,
-}: {
-  content: ChallengeContent;
-  names: ChallengeNames;
-}) {
+function CaseTeamList({ names, value: content }: { names: CaseNames; value: ChapterCase }) {
   const t = useExtracted();
 
   return (
@@ -33,7 +25,7 @@ function ChallengeTeamList({
 
           return (
             <li className="flex items-center gap-3" key={slot.id}>
-              <ChallengeAvatar name={name} slot={slot} />
+              <CaseAvatar name={name} slot={slot} />
               <span className="flex flex-col">
                 <span className="text-foreground text-sm font-semibold">{name}</span>
                 {!slot.ai && name !== slot.role && (
@@ -48,13 +40,7 @@ function ChallengeTeamList({
   );
 }
 
-export function ChallengeIntro({
-  content,
-  names,
-}: {
-  content: ChallengeContent;
-  names: ChallengeNames;
-}) {
+export function CaseIntro({ names, value: content }: { names: CaseNames; value: ChapterCase }) {
   const t = useExtracted();
   const { fill } = names;
 
@@ -74,9 +60,9 @@ export function ChallengeIntro({
         className="border-border flex w-full flex-col gap-2 rounded-xl border p-4"
         data-slot="challenge-mission"
       >
-        <ChallengeLabel as="h3" id="challenge-mission">
+        <CaseLabel as="h3" id="challenge-mission">
           {t("Your mission")}
-        </ChallengeLabel>
+        </CaseLabel>
         <p className="text-foreground text-lg leading-relaxed">
           <LessonRichText text={fill(content.mission)} />
         </p>
@@ -92,10 +78,10 @@ export function ChallengeIntro({
 
       {content.panels.map((panel, index) => {
         const key = `panel-${index}`;
-        return <ChallengePanelView fill={fill} key={key} panel={panel} />;
+        return <CasePanelView fill={fill} key={key} panel={panel} />;
       })}
 
-      <ChallengeTeamList content={content} names={names} />
+      <CaseTeamList names={names} value={content} />
     </PlayerReadScene>
   );
 }

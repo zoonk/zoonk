@@ -1,7 +1,6 @@
 import { type StepKind } from "@zoonk/db";
 import { z } from "zod";
 import { activityContentSchema } from "../../activities/activity-templates";
-import { challengeContentSchema } from "./challenge-content";
 import {
   alphabetContentSchema,
   fillBlankContentSchema,
@@ -35,10 +34,13 @@ export const STEP_CONTRACT_VERSION = 1;
 
 const relationContentSchema = z.object({}).strict();
 
+/** A kind no step holds anymore: its rows were converted, so nothing parses as one. */
+const unusedContentSchema = z.never();
+
 export const stepContentSchemas = {
   activity: activityContentSchema,
   alphabet: alphabetContentSchema,
-  challenge: challengeContentSchema,
+  challenge: unusedContentSchema,
   check: checkContentSchema,
   explanation: explanationContentSchema,
   fillBlank: fillBlankContentSchema,

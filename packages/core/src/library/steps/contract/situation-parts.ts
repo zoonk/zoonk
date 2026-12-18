@@ -170,6 +170,10 @@ export const operationSchema = z.discriminatedUnion("op", [
     .strict(),
   z.object({ fact: situationNameSchema, op: z.literal("reveal"), ...when }).strict(),
   z.object({ beat: idSchema, op: z.literal("goto"), ...when }).strict(),
+  z
+    .object({ op: z.literal("end"), outcome: idSchema, ...when })
+    .strict()
+    .describe("Plays no more beats: the run ends with this outcome once the turn closes"),
 ]);
 
 export type SituationOperation = z.output<typeof operationSchema>;

@@ -1,28 +1,23 @@
 "use client";
 
-import { type ChallengeStep } from "@zoonk/core/library/challenges/challenge-graph";
-import { getChallengeDebrief } from "@zoonk/core/library/challenges/challenge-run";
+import { type CaseStep, getCaseDebrief } from "@zoonk/core/library/simulations/chapter-case-run";
+import {
+  type ChapterCase,
+  type ChapterCaseOutcome,
+} from "@zoonk/core/library/steps/contract/chapter-case-content";
 import { CHIP_CLASS } from "@zoonk/learn/_components/chip";
 import { PageSectionLabel } from "@zoonk/learn/_components/page";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { PlayerReadScene } from "../../../components/player-read-scene";
-import { type StepOf } from "../lesson-step-view-props";
-import { ChallengeLabel } from "./challenge-parts";
-import { type ChallengeNames } from "./use-challenge-names";
+import { PlayerReadScene } from "../../../../components/player-read-scene";
+import { CaseLabel } from "./case-parts";
+import { type CaseNames } from "./use-case-names";
 
-type ChallengeContent = StepOf<"challenge">["content"];
-type ChallengeDebrief = ReturnType<typeof getChallengeDebrief>;
+type CaseDebrief = ReturnType<typeof getCaseDebrief>;
 
-function DebriefNotes({
-  debrief,
-  fill,
-}: {
-  debrief: ChallengeDebrief;
-  fill: (text: string) => string;
-}) {
+function DebriefNotes({ debrief, fill }: { debrief: CaseDebrief; fill: (text: string) => string }) {
   const t = useExtracted();
 
   if (debrief.good.length === 0 && debrief.improve.length === 0) {
@@ -37,9 +32,9 @@ function DebriefNotes({
           className="flex flex-col gap-2"
           data-slot="challenge-good"
         >
-          <ChallengeLabel as="h3" className="text-success-text" id="challenge-good">
+          <CaseLabel as="h3" className="text-success-text" id="challenge-good">
             {t("Nicely done")}
-          </ChallengeLabel>
+          </CaseLabel>
           <ul className="flex flex-col gap-2">
             {debrief.good.map((note) => (
               <li
@@ -60,9 +55,9 @@ function DebriefNotes({
           className="border-border flex flex-col gap-2 not-first:border-t not-first:pt-4"
           data-slot="challenge-improve"
         >
-          <ChallengeLabel as="h3" className="text-warning-text" id="challenge-improve">
+          <CaseLabel as="h3" className="text-warning-text" id="challenge-improve">
             {t("To improve")}
-          </ChallengeLabel>
+          </CaseLabel>
           <ul className="flex flex-col gap-3">
             {debrief.improve.map((note) => (
               <li
@@ -84,32 +79,30 @@ function DebriefNotes({
   );
 }
 
-export function ChallengeDebriefView({
-  content,
+export function CaseDebriefView({
   names,
+  outcome,
   steps,
+  value,
 }: {
-  content: ChallengeContent;
-  names: ChallengeNames;
-  steps: ChallengeStep[];
+  names: CaseNames;
+  outcome: ChapterCaseOutcome;
+  steps: CaseStep[];
+  value: ChapterCase;
 }) {
   const t = useExtracted();
   const { fill } = names;
-  const debrief = getChallengeDebrief(content, steps);
-  const ending = steps.at(-1)?.choice.next;
-  const outcome = content.endings.find((item) => item.id === ending)?.outcome;
+  const debrief = getCaseDebrief(value, steps);
 
   return (
     <PlayerReadScene className="gap-5 sm:gap-6">
       <div className="flex flex-col gap-2" data-slot="challenge-result">
         <h2 className="text-title">
-          {content.variant === "whatIf" ? t("Scenario complete") : t("Challenge complete")}
+          {value.variant === "whatIf" ? t("Scenario complete") : t("Challenge complete")}
         </h2>
-        {outcome && (
-          <p className="text-muted-foreground text-base leading-relaxed">
-            <LessonRichText text={fill(outcome)} />
-          </p>
-        )}
+        <p className="text-muted-foreground text-base leading-relaxed">
+          <LessonRichText text={fill(outcome.text)} />
+        </p>
       </div>
 
       <DebriefNotes debrief={debrief} fill={fill} />

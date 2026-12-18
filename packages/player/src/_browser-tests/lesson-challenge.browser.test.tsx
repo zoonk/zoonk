@@ -4,14 +4,14 @@ import { press } from "../_test-utils/activity-player";
 import { atViewport } from "../_test-utils/browser-viewport";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
-import { teachingStep } from "../preview/preview-steps";
+import { caseStep } from "../preview/preview-steps";
 
 const TEAM = { language: "en", members: [{ name: "Priya" }, { name: "Tom" }] };
 
 describe("challenge lesson", () => {
   it("keeps the starting figures available beside the choices at each decision", async () => {
     await atViewport({ height: 640, width: 375 }, async () => {
-      renderLessonPlayer({ challengeTeam: TEAM, lesson: buildLesson([teachingStep("challenge")]) });
+      renderLessonPlayer({ challengeTeam: TEAM, lesson: buildLesson([caseStep()]) });
 
       const figures = page.getByText("Conversion · 1,200 visits per version · live for 1 day");
       const reference = page.getByRole("button", { name: "Starting figures" });
@@ -50,7 +50,7 @@ describe("challenge lesson", () => {
   it("finishes a rushed case with one thing to improve and a practice", async () => {
     renderLessonPlayer({
       challengeTeam: TEAM,
-      lesson: buildLesson([teachingStep("challenge")], { title: "Challenge: A/B tests" }),
+      lesson: buildLesson([caseStep()], { title: "Challenge: A/B tests" }),
     });
 
     await expect.element(page.getByText("Meeting with Tom today at 3 pm")).toBeVisible();

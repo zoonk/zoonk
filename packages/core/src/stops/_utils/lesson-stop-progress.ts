@@ -5,22 +5,23 @@ import { loadLessonTakes } from "../../lesson-player/_utils/lesson-takes";
 import { readPlaces, savedPlace } from "../../lesson-player/_utils/saved-place";
 import { type LessonPlace } from "../../lesson-player/lesson-place-contract";
 import { isAnswerableStep, isRetryStep } from "../../lesson-player/lesson-run";
-import { listChallengePaths } from "../../library/challenges/challenge-graph";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { listCasePaths } from "../../library/simulations/chapter-case-validate";
+import { isCaseContent } from "../../library/steps/contract/simulation-content";
 import { safeParseStepContent } from "../../library/steps/contract/step-contract";
 import { type NextContext } from "./goal-agenda";
 import { type StopProgress } from "./stop-view";
 
 type Screen = Pick<Step, "content" | "id" | "kind">;
 
-async function challengeShare({
+async function caseShare({
   client,
   place,
   answered,
 }: Pick<NextContext, "client"> & { place?: LessonPlace; answered: Set<string> }) {
-  const path = place?.challenges.find((mark) => mark.stepId === place.stepId);
+  const path = place?.cases.find((mark) => mark.stepId === place.stepId);
 
-  if (!path?.choiceIds.length || answered.has(path.stepId)) {
+  if (!path?.choices.length || answered.has(path.stepId)) {
     return 0;
   }
 
@@ -29,18 +30,18 @@ async function challengeShare({
     where: { id: path.stepId },
   });
 
-  const challenge = safeParseStepContent("challenge", row?.content).data;
+  const content = safeParseStepContent("simulation", row?.content).data;
 
-  if (!challenge) {
+  if (!content || !isCaseContent(content)) {
     return 0;
   }
 
-  const paths = listChallengePaths(challenge).filter(({ steps }) =>
-    path.choiceIds.every((id, index) => steps[index]?.choice.id === id),
+  const paths = (listCasePaths(content.case).paths ?? []).filter(({ choices }) =>
+    path.choices.every((choice, index) => choices[index]?.move === choice.move),
   );
 
-  const longest = Math.max(...paths.map(({ steps }) => steps.length));
-  return longest > 0 ? path.choiceIds.length / longest : 0;
+  const longest = Math.max(...paths.map(({ choices }) => choices.length));
+  return longest > 0 ? path.choices.length / longest : 0;
 }
 
 function passedScreens({
@@ -113,7 +114,7 @@ export async function lessonStopProgress({
   );
 
   const passed = passedScreens({ answered, place, steps });
-  const partial = await challengeShare({ answered, client, place });
+  const partial = await caseShare({ answered, client, place });
 
   const retries = steps.filter((step) => {
     if (!isRetryStep(step)) {

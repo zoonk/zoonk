@@ -1,8 +1,7 @@
 import {
   type Situation,
-  type SituationBeat,
   type SituationChoice,
-  type SituationOutcome,
+  type SituationEngine,
 } from "../steps/contract/simulation-content";
 import { type Apply, applyOperation, applyPending, playBeat } from "./situation-operations";
 import {
@@ -35,21 +34,21 @@ function snapshot(state: RunState): SituationSnapshot {
   };
 }
 
-function firstOutcome(
-  outcomes: readonly SituationOutcome[],
+function firstOutcome<TOutcome extends SituationEngine["outcomes"][number]>(
+  outcomes: readonly TOutcome[],
   scope: Record<string, number>,
   state: RunState,
-): SituationOutcome | undefined {
+): TOutcome | undefined {
   return outcomes.find((outcome) => !outcome.when || holds(outcome.when, scope, state));
 }
 
-export function seededPending(situation: Situation): PendingRecord[] {
+export function seededPending(situation: Pick<SituationEngine, "records">): PendingRecord[] {
   return situation.records.flatMap((record) =>
     record.start ? [{ ...record.start, record: record.id }] : [],
   );
 }
 
-function initialState(situation: Situation, context: SituationRunContext): RunState {
+function initialState(situation: SituationEngine, context: SituationRunContext): RunState {
   return {
     changes: [],
     flags: [],
@@ -67,59 +66,106 @@ function initialState(situation: Situation, context: SituationRunContext): RunSt
   };
 }
 
-function run(
-  situation: Situation,
+type Cursor = { beatIndex: number; played: number };
+
+/** Plays this turn's beats: the beat still awaiting a choice, the outcome a move ended on, or null. */
+function playTurn<TSituation extends SituationEngine>({
+  apply,
+  choices,
+  cursor,
+  situation,
+}: {
+  apply: Apply;
+  choices: readonly SituationChoice[];
+  cursor: Cursor;
+  situation: TSituation;
+}): { awaiting: TSituation["beats"][number] } | { end: TSituation["outcomes"][number] } | null {
+  while (situation.beats[cursor.beatIndex]?.turn === apply.state.turn) {
+    const beat: TSituation["beats"][number] | undefined = situation.beats[cursor.beatIndex];
+    const choice = choices[cursor.played];
+
+    if (!beat) {
+      return null;
+    }
+
+    if (!choice) {
+      return { awaiting: beat };
+    }
+
+    const result = playBeat(cursor.beatIndex, choice, apply);
+    cursor.played += 1;
+
+    if ("end" in result) {
+      const outcome = situation.outcomes.find((item) => item.id === result.end);
+
+      if (!outcome) {
+        throw new SituationRunError(`Unknown outcome "${result.end}"`);
+      }
+
+      return { end: outcome };
+    }
+
+    cursor.beatIndex = result.next;
+  }
+
+  return null;
+}
+
+function closeTurn(apply: Apply) {
+  const { situation, state } = apply;
+
+  applyPending(apply);
+  situation.eachTurn.end.forEach((operation) => applyOperation(operation, apply));
+
+  state.trace.push({
+    pending: state.pending.map((item) => ({ ...item })),
+    turn: state.turn,
+    values: { ...state.values },
+  });
+}
+
+function run<TSituation extends SituationEngine>(
+  situation: TSituation,
   choices: readonly SituationChoice[],
   context: SituationRunContext,
-): SituationRunResult {
+): SituationRunResult<TSituation> {
+  type Ending = { outcome: TSituation["outcomes"][number]; turn: number };
+
   const state = initialState(situation, context);
   const apply: Apply = { context, situation, state };
   const eachTurnOutcomes = situation.outcomes.filter((outcome) => outcome.check === "eachTurn");
-  let beatIndex = 0;
-  let played = 0;
-  let ended: { outcome: SituationOutcome; turn: number } | null = null;
+  const cursor: Cursor = { beatIndex: 0, played: 0 };
+  let ended: Ending | null = null;
+  let endedBy: Ending | null = null;
 
-  for (let turn = 0; turn < situation.turns.length; turn += 1) {
+  for (let turn = 0; turn < situation.turns.length && !endedBy; turn += 1) {
     state.turn = turn;
     situation.eachTurn.start.forEach((operation) => applyOperation(operation, apply));
 
-    while (situation.beats[beatIndex]?.turn === turn) {
-      const beat = situation.beats[beatIndex];
-      const choice = choices[played];
+    const played = playTurn({ apply, choices, cursor, situation });
 
-      if (!beat) {
-        break;
-      }
-
-      if (!choice) {
-        return { beat, state: snapshot(state), status: "awaiting" };
-      }
-
-      beatIndex = playBeat(beatIndex, choice, apply);
-      played += 1;
+    if (played && "awaiting" in played) {
+      return { beat: played.awaiting, state: snapshot(state), status: "awaiting" };
     }
 
-    applyPending(apply);
-    situation.eachTurn.end.forEach((operation) => applyOperation(operation, apply));
-
-    state.trace.push({
-      pending: state.pending.map((item) => ({ ...item })),
-      turn,
-      values: { ...state.values },
-    });
+    closeTurn(apply);
 
     if (!ended) {
       const outcome = firstOutcome(eachTurnOutcomes, scopeOf(situation, state, context), state);
       ended = outcome ? { outcome, turn } : null;
     }
+
+    endedBy = played ? { outcome: played.end, turn } : null;
   }
 
-  if (played < choices.length) {
-    throw new SituationRunError(`${choices.length - played} choice(s) left over`);
+  if (cursor.played < choices.length) {
+    throw new SituationRunError(`${choices.length - cursor.played} choice(s) left over`);
   }
+
+  const settled = ended ?? endedBy;
 
   const outcome =
-    ended?.outcome ??
+    settled?.outcome ??
     firstOutcome(
       situation.outcomes.filter((item) => item.check === "end"),
       scopeOf(situation, state, context),
@@ -130,15 +176,15 @@ function run(
     throw new SituationRunError("The run ends in no outcome");
   }
 
-  return { outcome, outcomeTurn: ended?.turn ?? null, state: snapshot(state), status: "ended" };
+  return { outcome, outcomeTurn: settled?.turn ?? null, state: snapshot(state), status: "ended" };
 }
 
 /** The same choices give the same trace on every platform: the golden corpus proves each port. */
-export function runSituation(
-  situation: Situation,
+export function runSituation<TSituation extends SituationEngine>(
+  situation: TSituation,
   choices: readonly SituationChoice[],
   context: SituationRunContext = {},
-): SituationRunResult {
+): SituationRunResult<TSituation> {
   try {
     return run(situation, choices, context);
   } catch (error) {
@@ -150,7 +196,7 @@ export function runSituation(
   }
 }
 
-function defaultChoice(beat: SituationBeat): SituationChoice {
+function defaultChoice(beat: SituationEngine["beats"][number]): SituationChoice {
   const move = beat.moves[0];
   return { beat: beat.id, inputs: {}, move: move?.id ?? "" };
 }

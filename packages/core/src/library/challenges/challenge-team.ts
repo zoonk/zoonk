@@ -1,8 +1,8 @@
 import { type SupportedLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { hashSeed } from "@zoonk/utils/seeded-random";
 import { z } from "zod";
-import { type ChallengeTeamSlot } from "../steps/contract/challenge-content";
-import { CHALLENGE_NAME_PATTERN } from "./challenge-graph";
+import { CASE_NAME_PATTERN } from "../simulations/chapter-case-shape";
+import { type ChapterCaseTeamSlot } from "../steps/contract/chapter-case-content";
 
 const MAX_TEAM = 4;
 const MAX_NAME_LENGTH = 40;
@@ -188,7 +188,7 @@ export function getChallengeNames({
   slots,
   team,
 }: {
-  slots: readonly ChallengeTeamSlot[];
+  slots: readonly ChapterCaseTeamSlot[];
   team: ChallengeTeam | null;
 }): Record<string, string> {
   const people = slots.filter((slot) => !slot.ai);
@@ -203,5 +203,5 @@ export function getChallengeNames({
 }
 
 export function fillChallengeNames(text: string, names: Readonly<Record<string, string>>): string {
-  return text.replaceAll(CHALLENGE_NAME_PATTERN, (match, slotId: string) => names[slotId] ?? match);
+  return text.replaceAll(CASE_NAME_PATTERN, (match, slotId: string) => names[slotId] ?? match);
 }

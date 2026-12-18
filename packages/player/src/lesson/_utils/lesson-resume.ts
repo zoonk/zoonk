@@ -2,6 +2,7 @@ import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contrac
 import { isAnswerableStep, isRetryStep } from "@zoonk/core/lesson-player/lesson-run";
 import { type LessonPlayerState } from "../lesson-player-state";
 import { type LessonRunAnswers, type PlayableLibraryStep } from "../lesson-player-types";
+import { isCaseStep } from "./case-progress";
 import { finishScreens, isAtEnd } from "./lesson-end";
 import { enterPosition } from "./lesson-flow";
 import { restorePlace } from "./lesson-place";
@@ -89,8 +90,7 @@ function getResumePosition(state: LessonPlayerState, lessonLength: number): numb
   const previous = steps[queue[last] ?? ""];
 
   const keepFeedback =
-    previous &&
-    (previous.kind === "challenge" || state.skippedWritingStepIds.includes(previous.id));
+    previous && (isCaseStep(previous) || state.skippedWritingStepIds.includes(previous.id));
 
   const afterScore = keepFeedback ? last : last + 1;
   return Math.min(limit, Math.max(reached, afterScore));
@@ -109,13 +109,13 @@ function getAnswerEntry({ answer }: ShownAnswer) {
   return answer.answer ? [[answer.stepId, answer.answer] as const] : [];
 }
 
-function getChallengeEntry({ answer }: ShownAnswer) {
-  return answer.answer?.kind === "challenge"
-    ? [[answer.stepId, answer.answer.choiceIds.length + 1] as const]
+function getCaseEntry({ answer, step }: ShownAnswer) {
+  return isCaseStep(step) && answer.answer?.kind === "simulation"
+    ? [[answer.stepId, (answer.answer.choices?.length ?? 0) + 1] as const]
     : [];
 }
 
-/** Each screen shows its last answer; a challenge opens on its ending. */
+/** Each screen shows its last answer; a chapter case opens on its ending. */
 function restoreAnswers(state: LessonPlayerState, answers: LessonRunAnswers): LessonPlayerState {
   const shown = getShownAnswers(state, answers);
 
@@ -125,7 +125,7 @@ function restoreAnswers(state: LessonPlayerState, answers: LessonRunAnswers): Le
     results: Object.fromEntries(shown.map((item) => [item.answer.stepId, fromRunAnswer(item)])),
     revealed: {
       ...state.revealed,
-      ...Object.fromEntries(shown.flatMap((item) => getChallengeEntry(item))),
+      ...Object.fromEntries(shown.flatMap((item) => getCaseEntry(item))),
     },
   };
 }

@@ -11,7 +11,6 @@ import { type SerializedStep } from "../player/contracts/prepare-lesson-data";
 
 export type TeachingStepKind =
   | "activity"
-  | "challenge"
   | "check"
   | "explanation"
   | "hook"

@@ -4,6 +4,7 @@ import {
 } from "@zoonk/testing/fixtures/challenge-written-case";
 import { brazilRegionsMapFixture } from "@zoonk/testing/fixtures/map-visuals";
 import { describe, expect, it } from "vitest";
+import { isCaseContent } from "../steps/contract/simulation-content";
 import { safeParseStepContent } from "../steps/contract/step-contract";
 import { checkWrittenChallenge } from "./challenge-case-content";
 
@@ -21,7 +22,7 @@ function withStrongestFirst(written: WrittenCase): WrittenCase {
   };
 }
 
-function choiceIdsByNode(written: WrittenCase): string[][] {
+function choiceIdsByNode(written: WrittenCase): Record<string, string[]> {
   const { content } = checkWrittenChallenge({
     language: "en",
     tables: [],
@@ -29,7 +30,9 @@ function choiceIdsByNode(written: WrittenCase): string[][] {
     written,
   });
 
-  return content?.nodes.map((node) => node.choices.map((choice) => choice.id)) ?? [];
+  return Object.fromEntries(
+    content?.case.beats.map((beat) => [beat.id, beat.moves.map((move) => move.id)]) ?? [],
+  );
 }
 
 describe(checkWrittenChallenge, () => {
@@ -59,10 +62,16 @@ describe(checkWrittenChallenge, () => {
     });
 
     const payload = JSON.stringify(content);
-    const restored = safeParseStepContent("challenge", JSON.parse(payload));
+    const restored = safeParseStepContent("simulation", JSON.parse(payload)).data;
+    const beats = restored && isCaseContent(restored) ? restored.case.beats : [];
 
-    expect(restored.success && restored.data.nodes.map((node) => node.visual)).toStrictEqual(
-      written.nodes.map((node) => (node.id === written.startNodeId ? visual : undefined)),
+    expect(Object.fromEntries(beats.map((beat) => [beat.id, beat.visual]))).toStrictEqual(
+      Object.fromEntries(
+        written.nodes.map((node) => [
+          node.id,
+          node.id === written.startNodeId ? visual : undefined,
+        ]),
+      ),
     );
   });
 
@@ -165,7 +174,7 @@ describe(checkWrittenChallenge, () => {
     expect(checked.problems).toStrictEqual([]);
 
     expect(
-      checked.content?.nodes.find((node) => node.id === written.startNodeId)?.visual,
+      checked.content?.case.beats.find((beat) => beat.id === written.startNodeId)?.visual,
     ).toStrictEqual(map);
 
     const unknown = {
@@ -235,7 +244,7 @@ describe(checkWrittenChallenge, () => {
 
     expect(written.nodes.every((node) => node.choices[0]?.quality === "strong")).toBe(true);
 
-    const firstQualities = content?.nodes.map((node) => node.choices[0]?.quality) ?? [];
+    const firstQualities = content?.case.beats.map((beat) => beat.moves[0]?.quality) ?? [];
 
     expect(firstQualities.length).toBeGreaterThan(1);
     expect(firstQualities.every((quality) => quality === "strong")).toBe(false);
@@ -247,8 +256,12 @@ describe(checkWrittenChallenge, () => {
 
     expect(ids).toStrictEqual(choiceIdsByNode(written));
 
-    expect(ids.map((choices) => choices.toSorted())).toStrictEqual(
-      written.nodes.map((node) => node.choices.map((choice) => choice.id).toSorted()),
+    expect(
+      Object.fromEntries(Object.entries(ids).map(([id, choices]) => [id, choices.toSorted()])),
+    ).toStrictEqual(
+      Object.fromEntries(
+        written.nodes.map((node) => [node.id, node.choices.map((choice) => choice.id).toSorted()]),
+      ),
     );
   });
 

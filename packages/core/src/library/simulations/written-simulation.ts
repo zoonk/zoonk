@@ -3,16 +3,16 @@ import { SIMULATION_TEMPLATE } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rul
 import { isJsonObject, parseJsonOrNull } from "@zoonk/utils/json";
 import { z } from "zod";
 import {
-  type SimulationContent,
-  simulationContentSchema,
+  type SituationContent,
+  situationContentSchema,
   situationSchema,
 } from "../steps/contract/simulation-content";
 import { validateSituation } from "./situation-validate";
 
-type SimulationScreen = SimulationContent["screen"];
+type SimulationScreen = SituationContent["screen"];
 
 type WrittenSimulation =
-  | { content: SimulationContent; ok: true }
+  | { content: SituationContent; ok: true }
   | { ok: false; problems: string[] };
 
 const GOLDEN_EXAMPLE = readFileSync(new URL("golden/parcelamento.json", import.meta.url), "utf8");
@@ -29,7 +29,7 @@ export function readWrittenSimulation(text: string): WrittenSimulation {
   }
 
   const content = "screen" in value ? value : { screen: { kind: "run" }, situation: value };
-  const parsed = simulationContentSchema.safeParse(content);
+  const parsed = situationContentSchema.safeParse(content);
 
   if (!parsed.success) {
     return {

@@ -4,8 +4,9 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { walkChallenge } from "../library/challenges/challenge-graph";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
+import { getCaseProgress } from "../library/simulations/chapter-case-run";
+import { type SituationChoice, isCaseContent } from "../library/steps/contract/simulation-content";
 import { safeParseStepContent } from "../library/steps/contract/step-contract";
 import { getSession } from "../users/get-session";
 import { loadProgressRuns } from "./_utils/lesson-runs";
@@ -32,11 +33,13 @@ function fitsGuess(step: Screen | undefined, optionId: string | null) {
   );
 }
 
-function fitsPath(step: Screen | undefined, choices: string[]) {
-  const challenge =
-    step?.kind === "challenge" && safeParseStepContent("challenge", step.content).data;
+function fitsPath(step: Screen | undefined, choices: SituationChoice[]) {
+  const content =
+    step?.kind === "simulation" && safeParseStepContent("simulation", step.content).data;
 
-  return challenge && walkChallenge(challenge, choices).status !== "invalid";
+  return (
+    content && isCaseContent(content) && getCaseProgress(content.case, choices).status !== "invalid"
+  );
 }
 
 function fitsExample(step: Screen | undefined, shown: number) {
@@ -52,7 +55,7 @@ function fitsLesson(place: LessonPlace, steps: Screen[]) {
   return (
     screens.has(place.stepId) &&
     place.guesses.every((guess) => fitsGuess(screens.get(guess.stepId), guess.optionId)) &&
-    place.challenges.every((path) => fitsPath(screens.get(path.stepId), path.choiceIds)) &&
+    place.cases.every((path) => fitsPath(screens.get(path.stepId), path.choices)) &&
     place.examples.every(({ stepId, shown }) => fitsExample(screens.get(stepId), shown)) &&
     place.samples.every((id) => screens.get(id)?.kind === "typedAnswer") &&
     place.missing.every(({ stepId }) =>

@@ -1,4 +1,3 @@
-import { challengeChartCaseFixture } from "@zoonk/testing/fixtures/challenge-chart-case";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { press } from "../_test-utils/activity-player";
@@ -6,16 +5,14 @@ import { atViewport } from "../_test-utils/browser-viewport";
 import { onDevice } from "../_test-utils/device-media";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
-import { contentStep } from "../preview/preview-steps";
+import { chartCaseStep } from "../preview/preview-steps";
 
 const TEAM = { language: "en", members: [{ name: "Ana" }, { name: "Bruno" }] };
 
 function renderChartCase() {
   renderLessonPlayer({
     challengeTeam: TEAM,
-    lesson: buildLesson([contentStep("challenge", { content: challengeChartCaseFixture() })], {
-      title: "Challenge: reading a scan",
-    }),
+    lesson: buildLesson([chartCaseStep()], { title: "Challenge: reading a scan" }),
   });
 }
 

@@ -27,6 +27,7 @@ const STRUCTURE_KEYS = new Set([
   "language",
   "meter",
   "next",
+  "ops",
   "picture",
   "position",
   "shape",

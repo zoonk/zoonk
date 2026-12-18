@@ -26,6 +26,7 @@ import {
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { getChallengeTeam } from "@zoonk/core/library/challenges/get-challenge-team";
 import { getLessonPresentation } from "@zoonk/core/library/presentations/lesson-presentation";
+import { isCaseContent } from "@zoonk/core/library/steps/contract/simulation-content";
 import { getWarmUp } from "@zoonk/core/library/warm-ups/get-warm-up";
 import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { getLessonGoalConnection } from "@zoonk/core/plans/get-lesson-goal-connection";
@@ -87,7 +88,7 @@ function readPlayerQuery(query: Awaited<Props["searchParams"]>) {
 async function getLessonChallengeTeam(played: { lesson: PlayableLibraryLesson } | null) {
   const lesson = played?.lesson;
 
-  if (!lesson?.steps.some((step) => step.kind === "challenge")) {
+  if (!lesson?.steps.some((step) => step.kind === "simulation" && isCaseContent(step.content))) {
     return null;
   }
 

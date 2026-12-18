@@ -1,15 +1,12 @@
 "use client";
 
-import { type ChallengeMeterState } from "@zoonk/core/library/challenges/challenge-run";
+import { type CaseMeterState } from "@zoonk/core/library/simulations/chapter-case-run";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowDownIcon, ArrowUpIcon, ChevronsDownIcon, ChevronsUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { ACTIVITY_PANEL_CLASS } from "../../../activities/_components/activity-canvas";
-import { type StepOf } from "../lesson-step-view-props";
-
-type ChallengeContent = StepOf<"challenge">["content"];
+import { ACTIVITY_PANEL_CLASS } from "../../../../activities/_components/activity-canvas";
 
 const BIG_METER_CHANGE = 25;
 const METER_MAX = 100;
@@ -31,7 +28,7 @@ function getMeterMove(change: number): keyof typeof METER_ICONS {
   return isBig ? "bigDown" : "down";
 }
 
-function MeterChange({ meter }: { meter: ChallengeMeterState }) {
+function MeterChange({ meter }: { meter: CaseMeterState }) {
   const t = useExtracted();
   const format = useFormatNumber();
 
@@ -64,19 +61,15 @@ function MeterChange({ meter }: { meter: ChallengeMeterState }) {
   );
 }
 
-export function ChallengeEffectsView({
-  choice,
+/** What one move did to each meter it changed. */
+export function CaseEffectsView({
   fill,
   meters,
 }: {
-  choice: ChallengeContent["nodes"][number]["choices"][number];
   fill: (text: string) => string;
-  meters: ChallengeContent["meters"];
+  meters: CaseMeterState[];
 }) {
-  const moved = choice.effects.flatMap((effect) => {
-    const meter = meters.find((item) => item.id === effect.meter);
-    return meter && effect.change !== 0 ? [{ ...meter, change: effect.change, value: 0 }] : [];
-  });
+  const moved = meters.filter((meter) => meter.change !== 0);
 
   if (moved.length === 0) {
     return null;
@@ -100,14 +93,14 @@ export function ChallengeEffectsView({
   );
 }
 
-export function ChallengeMeters({
+export function CaseMeters({
   fill,
   hasMoved,
   meters,
 }: {
   fill: (text: string) => string;
   hasMoved: boolean;
-  meters: ChallengeMeterState[];
+  meters: CaseMeterState[];
 }) {
   const t = useExtracted();
   const format = useFormatNumber();

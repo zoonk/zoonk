@@ -1,6 +1,6 @@
 import { type StepKind } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
-import { challengeCaseFixture } from "@zoonk/testing/fixtures/challenge-contents";
+import { chapterCaseContentFixture } from "@zoonk/testing/fixtures/chapter-case";
 import { describe, expect, it } from "vitest";
 import {
   censoLiteracyTable,
@@ -23,6 +23,11 @@ const creditedChart = {
   title: "IBGE: annual survey",
 };
 
+function withCase(change: object) {
+  const content = chapterCaseContentFixture();
+  return { ...content, case: { ...content.case, ...change } };
+}
+
 function explanation(chart: unknown): Json {
   return toJson({
     text: "Most adults read, but how many depends on the region.",
@@ -44,14 +49,16 @@ describe(screenContentProblem, () => {
         fields: { ...activityContentFixtures.chartReader.fields, yLabel: credit },
       },
     ],
-    ["challenge text", "challenge", { ...challengeCaseFixture(), mission: credit }],
+    ["case text", "simulation", withCase({ mission: credit })],
     [
-      "a challenge decision's chart title",
-      "challenge",
-      {
-        ...challengeCaseFixture(),
-        nodes: challengeCaseFixture().nodes.map((node) => ({ ...node, visual: creditedChart })),
-      },
+      "a case decision's chart title",
+      "simulation",
+      withCase({
+        beats: chapterCaseContentFixture().case.beats.map((beat) => ({
+          ...beat,
+          visual: creditedChart,
+        })),
+      }),
     ],
   ] satisfies [string, StepKind, unknown][])(
     "refuses a visible credit in %s",
@@ -62,23 +69,22 @@ describe(screenContentProblem, () => {
     },
   );
 
-  it("refuses a hand-edited figure on a challenge decision", () => {
-    const challenge = challengeCaseFixture();
-    const [first, ...rest] = challenge.nodes;
-    const before = toJson({ ...challenge, nodes: [{ ...first, visual }, ...rest] });
+  it("refuses a hand-edited figure on a case decision", () => {
+    const [first, ...rest] = chapterCaseContentFixture().case.beats;
+    const before = toJson(withCase({ beats: [{ ...first, visual }, ...rest] }));
 
     const changed = {
       ...visual,
       series: [{ name: "Taxa de alfabetização", values: [47, 85.79, 96.55] }],
     };
 
-    const content = toJson({ ...challenge, nodes: [{ ...first, visual: changed }, ...rest] });
+    const content = toJson(withCase({ beats: [{ ...first, visual: changed }, ...rest] }));
 
     expect(
-      screenContentProblem({ before, content: before, kind: "challenge", tables: [] }),
+      screenContentProblem({ before, content: before, kind: "simulation", tables: [] }),
     ).toBeNull();
 
-    expect(screenContentProblem({ before, content, kind: "challenge", tables })).toStrictEqual(
+    expect(screenContentProblem({ before, content, kind: "simulation", tables })).toStrictEqual(
       expect.stringContaining("differ from what table"),
     );
   });

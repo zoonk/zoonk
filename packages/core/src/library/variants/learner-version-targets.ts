@@ -4,6 +4,7 @@ import { parsePlanSettings } from "../../plans/path/plan-state";
 import { getGoalField } from "../items/item-field";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { getOptionPictureRequests, getStepImageRequest } from "../media/_utils/step-image-request";
+import { holdsCase } from "../steps/contract/chapter-case-content";
 import {
   TOOL_VERSION_SCREENS,
   type ToolVersion,
@@ -74,7 +75,7 @@ async function loadVersionSteps(lessonIds: readonly string[]) {
       variants: { select: { key: true, kind: true }, where: { kind: { in: ["field", "tool"] } } },
     },
     where: {
-      kind: { in: ["challenge", ...TOOL_VERSION_SCREENS] },
+      kind: { in: ["simulation", ...TOOL_VERSION_SCREENS] },
       lesson: { contentStatus: "completed" },
       lessonId: { in: [...lessonIds] },
       ...CURRENT_STEPS,
@@ -111,7 +112,7 @@ function toToolTarget({
 
   if (
     !tool ||
-    step.kind === "challenge" ||
+    step.kind === "simulation" ||
     step.item?.format === "numeric" ||
     shouldSkipVersion({ ...tool, kind: "tool", step })
   ) {
@@ -130,7 +131,7 @@ function toChallengeTarget({
 }): FieldChallengeTarget[] {
   if (
     !field ||
-    step.kind !== "challenge" ||
+    !holdsCase(step) ||
     step.lesson.ownerId ||
     shouldSkipVersion({ key: field, kind: "field", step })
   ) {

@@ -29,6 +29,7 @@ enum StepKind {
   translation
   alphabet
   summary
+  /// Unused: chapter challenges are `simulation` steps with a `case` screen now.
   challenge
   simulation
 

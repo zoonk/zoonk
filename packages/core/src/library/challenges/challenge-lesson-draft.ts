@@ -66,7 +66,7 @@ export async function publishChallengeLessonDraft({
     screens: [
       {
         content: scripted.content,
-        kind: "challenge",
+        kind: "simulation",
         mathItem: null,
         provenance: { ...scripted.provenance, sources: scripted.sources },
         skillId: null,
