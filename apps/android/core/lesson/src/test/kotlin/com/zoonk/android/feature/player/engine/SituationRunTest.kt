@@ -1,5 +1,7 @@
 package com.zoonk.android.feature.player.engine
 
+import com.zoonk.android.feature.activities.math.Geometry
+import com.zoonk.android.feature.activities.math.drawShapes
 import com.zoonk.android.feature.player.model.ChapterCase
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
@@ -23,6 +25,28 @@ import java.io.File
 
 class SituationRunTest {
     private val folder = File(requireNotNull(System.getProperty("zoonk.situations")))
+
+    @Test
+    fun aPendingLookShowsThePickedLampButNotWhetherTheGasGlows() {
+        val scene = ApiJson.decodeFromString<Situation>(folder.resolve("atomic-light.json").readText())
+        val choices = scene.paths.sound
+        val context = RunContext()
+        val picked = scene.shownBeforeEnd(choices.take(1), context)
+        val pending = requireNotNull(scene.shownBeforeEnd(choices, context))
+        assertEquals(picked, pending)
+        assertEquals(2.1, pending["photon"])
+        assertEquals(0.0, pending["absorbed"])
+        val end = requireNotNull(scene.drawingValues(scene.runSituation(choices)))
+        assertEquals(1.0, end["absorbed"])
+        val marks = requireNotNull(drawShapes(scene.view.items, end))
+        assertEquals(true, marks.any { (it.geometry as? Geometry.Line)?.arrow == true && it.wavelength == 590.0 })
+
+        val twist = RunContext(facts = scene.twists.single().facts)
+        val preview = requireNotNull(scene.shownBeforeEnd(choices, twist))
+        assertEquals(2.6, preview["gap"])
+        assertEquals(0.0, preview["absorbed"])
+        assertEquals(null, drawShapes(scene.view.items, preview - "gap"))
+    }
 
     @Test
     fun changingTheLampColorPreservesBrightness() {

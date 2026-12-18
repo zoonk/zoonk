@@ -45,7 +45,6 @@ fun PrimaryLabel.actionLabel(): Int =
         PrimaryLabel.Check -> R.string.player_action_check
         PrimaryLabel.Keep -> R.string.player_keep_this_one
         PrimaryLabel.SaveRule -> R.string.player_save_rule
-        PrimaryLabel.Confirm -> R.string.player_action_confirm
         PrimaryLabel.Continue -> R.string.player_action_continue
         PrimaryLabel.NextStep -> R.string.player_action_next_step
         PrimaryLabel.SeeAnswer -> R.string.player_action_see_answer

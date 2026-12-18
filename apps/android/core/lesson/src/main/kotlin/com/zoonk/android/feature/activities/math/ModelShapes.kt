@@ -6,18 +6,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityExpression
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapes as Shapes
+import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsInner as ShapeItem
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsInner.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemEllipseValue as EllipseMark
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsInner.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemLineValue as LineMark
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsInner.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemRectangleValue as RectangleMark
@@ -25,104 +31,211 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFields
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsInner.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemUnknownValue as UnknownMark
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemLineWhen as Condition
 
-@Composable
-internal fun ModelShapes(
-    shapes: Shapes,
+internal sealed interface Geometry {
+    data class Line(
+        val end: Offset,
+        val arrow: Boolean,
+    ) : Geometry
+
+    data class Rectangle(
+        val size: Size,
+    ) : Geometry
+
+    data class Ellipse(
+        val radius: Offset,
+    ) : Geometry
+
+    data class Label(
+        val text: String,
+        val size: Float,
+    ) : Geometry
+}
+
+internal data class Mark(
+    val origin: Offset,
+    val geometry: Geometry,
+    val tone: String?,
+    val wavelength: Double?,
+    val opacity: Float,
+    val description: String?,
+)
+
+internal fun drawShapes(
+    items: List<ShapeItem>,
     values: ModelValues,
-) {
-    val colors = MaterialTheme.colorScheme
-    val palette = MaterialTheme.zoonk
+): List<Mark>? {
+    fun number(source: String) = ActivityExpression.evaluate(source, values) ?: Double.NaN
 
-    fun number(source: String) = ActivityExpression.evaluate(source, values)?.toFloat() ?: Float.NaN
+    fun inside(
+        x: Double,
+        y: Double,
+    ) = x in 0.0..320.0 && y in 0.0..200.0
 
-    fun visible(
-        condition: Condition?,
-        opacity: String?,
-    ) = (condition == null || values[condition.name] in condition.propertyValues) && number(opacity ?: "1") > 0f
-    val items =
-        shapes.items.filter { item ->
-            when (item) {
-                is LineMark -> visible(item.value.`when`, item.value.opacity)
-                is RectangleMark -> visible(item.value.`when`, item.value.opacity)
-                is EllipseMark -> visible(item.value.`when`, item.value.opacity)
-                is TextMark -> visible(item.value.`when`, item.value.opacity)
-                is UnknownMark -> false
-            }
-        }
-    val descriptions =
-        items.mapNotNull { item ->
-            when (item) {
-                is LineMark -> item.value.description
-                is RectangleMark -> item.value.description
-                is EllipseMark -> item.value.description
-                is TextMark -> item.value.description
-                is UnknownMark -> null
-            }
-        }
-    ActivityAnnouncement(descriptions.joinToString(" "))
+    fun visible(condition: Condition?) = condition == null || values[condition.name] in condition.propertyValues
 
-    fun color(
+    val marks = mutableListOf<Mark>()
+
+    fun add(
+        x: String,
+        y: String,
         tone: String?,
-        opacity: String?,
         wavelength: Double?,
-        fill: Boolean = false,
-    ) = when {
-        wavelength != null -> spectralColor(wavelength)
-        tone == "background" -> colors.surface
-        tone == "ink" -> colors.onSurface
-        tone == "secondary" -> palette.vizSecondary
-        else -> palette.vizAccent
-    }.copy(alpha = number(opacity ?: "1").coerceIn(0f, 1f) * if (fill && tone != "background") 0.45f else 1f)
+        opacity: String?,
+        description: String?,
+        geometry: (Double, Double) -> Geometry?,
+    ): Boolean {
+        val left = number(x)
+        val top = number(y)
+        val alpha = number(opacity ?: "1")
+        if (!inside(left, top) || alpha !in 0.0..1.0) return false
+        val shape = geometry(left, top) ?: return false
+        if (alpha > 0) marks.add(Mark(Offset(left.toFloat(), top.toFloat()), shape, tone, wavelength, alpha.toFloat(), description))
+        return true
+    }
 
-    Canvas(Modifier.widthIn(max = 384.dp).fillMaxWidth().aspectRatio(1.6f)) {
-        val factor = size.width / 320f
-        scale(factor, pivot = Offset.Zero) {
-            items.forEach { item ->
-                when (item) {
-                    is LineMark -> {
-                        with(item.value) {
-                            drawLine(
-                                color(tone?.value, opacity, wavelength),
-                                Offset(number(x), number(y)),
-                                Offset(number(x2), number(y2)),
-                                2f,
-                            )
-                        }
-                    }
-
-                    is RectangleMark -> {
-                        with(item.value) {
-                            val corner = Offset(number(x), number(y))
-                            val bounds = Size(number(width), number(height))
-                            drawRect(color(tone?.value, opacity, wavelength, true), corner, bounds)
-                            drawRect(color(tone?.value, opacity, wavelength), corner, bounds, style = Stroke(2f))
-                        }
-                    }
-
-                    is EllipseMark -> {
-                        with(item.value) {
-                            val radius = Offset(number(rx), number(ry))
-                            val corner = Offset(number(x), number(y)) - radius
-                            val bounds = Size(radius.x * 2, radius.y * 2)
-                            drawOval(color(tone?.value, opacity, wavelength, true), corner, bounds)
-                            drawOval(color(tone?.value, opacity, wavelength), corner, bounds, style = Stroke(2f))
-                        }
-                    }
-
-                    is TextMark -> {
-                        with(item.value) {
-                            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-                            paint.textSize = number(propertySize).coerceAtLeast(12.dp.toPx() / factor)
-                            paint.color = color(tone?.value, opacity, wavelength).toArgb()
-                            drawContext.canvas.nativeCanvas.drawText(text, number(x), number(y), paint)
-                        }
-                    }
-
-                    is UnknownMark -> {
-                        return@forEach
+    for (item in items) {
+        val valid =
+            when (item) {
+                is LineMark -> {
+                    with(item.value) {
+                        !visible(`when`) ||
+                            add(x, y, tone?.value, wavelength, opacity, description) { _, _ ->
+                                val endX = number(x2)
+                                val endY = number(y2)
+                                if (!inside(endX, endY)) return@add null
+                                Geometry.Line(Offset(endX.toFloat(), endY.toFloat()), arrow == true)
+                            }
                     }
                 }
+
+                is RectangleMark -> {
+                    with(item.value) {
+                        !visible(`when`) ||
+                            add(x, y, tone?.value, wavelength, opacity, description) { left, top ->
+                                val w = number(width)
+                                val h = number(height)
+                                if (w <= 0 || h <= 0 || !inside(left + w, top + h)) return@add null
+                                Geometry.Rectangle(Size(w.toFloat(), h.toFloat()))
+                            }
+                    }
+                }
+
+                is EllipseMark -> {
+                    with(item.value) {
+                        !visible(`when`) ||
+                            add(x, y, tone?.value, wavelength, opacity, description) { cx, cy ->
+                                val a = number(rx)
+                                val b = number(ry)
+                                if (a <= 0 || b <= 0 || !inside(cx - a, cy - b) || !inside(cx + a, cy + b)) return@add null
+                                Geometry.Ellipse(Offset(a.toFloat(), b.toFloat()))
+                            }
+                    }
+                }
+
+                is TextMark -> {
+                    with(item.value) {
+                        !visible(`when`) ||
+                            add(x, y, tone?.value, wavelength, opacity, description) { _, baseline ->
+                                val size = number(propertySize)
+                                if (!(size > 0 && size <= baseline)) return@add null
+                                Geometry.Label(text, size.toFloat())
+                            }
+                    }
+                }
+
+                is UnknownMark -> {
+                    false
+                }
             }
+        if (!valid) return null
+    }
+    return marks.ifEmpty { null }
+}
+
+private fun DrawScope.arrowHead(
+    start: Offset,
+    end: Offset,
+    color: Color,
+) {
+    val delta = end - start
+    val length = delta.getDistance()
+    if (length == 0f) return
+    val along = delta / length
+    val base = end - along * 9f
+    val side = Offset(-along.y, along.x) * 5f
+    val head =
+        Path().apply {
+            moveTo(end.x, end.y)
+            lineTo(base.x + side.x, base.y + side.y)
+            lineTo(base.x - side.x, base.y - side.y)
+            close()
+        }
+    drawPath(head, color)
+}
+
+@Composable
+internal fun ModelShapes(
+    items: List<ShapeItem>,
+    values: ModelValues,
+    alt: String? = null,
+    ghost: ModelValues? = null,
+) {
+    val marks = remember(items, values) { drawShapes(items, values) } ?: return
+    val earlier = remember(items, ghost) { ghost?.let { drawShapes(items, it) } }
+    val colors = MaterialTheme.colorScheme
+    val palette = MaterialTheme.zoonk
+    ActivityAnnouncement(marks.mapNotNull { it.description }.joinToString(" "))
+
+    Canvas(
+        Modifier.widthIn(max = 384.dp).fillMaxWidth().aspectRatio(1.6f).semantics {
+            if (alt != null) contentDescription = alt
+        },
+    ) {
+        val factor = size.width / 320f
+
+        fun drawMark(
+            mark: Mark,
+            opacity: Float,
+        ) {
+            val color =
+                when {
+                    mark.wavelength != null -> spectralColor(mark.wavelength)
+                    mark.tone == "background" -> colors.surface
+                    mark.tone == "ink" -> colors.onSurface
+                    mark.tone == "secondary" -> palette.vizSecondary
+                    else -> palette.vizAccent
+                }.copy(alpha = opacity)
+            val fill = if (mark.tone == "background") color else color.copy(alpha = opacity * 0.45f)
+            val origin = mark.origin
+            when (val shape = mark.geometry) {
+                is Geometry.Line -> {
+                    drawLine(color, origin, shape.end, 2f)
+                    if (shape.arrow) arrowHead(origin, shape.end, color)
+                }
+
+                is Geometry.Rectangle -> {
+                    drawRect(fill, origin, shape.size)
+                    drawRect(color, origin, shape.size, style = Stroke(2f))
+                }
+
+                is Geometry.Ellipse -> {
+                    val corner = origin - shape.radius
+                    val bounds = Size(shape.radius.x * 2, shape.radius.y * 2)
+                    drawOval(fill, corner, bounds)
+                    drawOval(color, corner, bounds, style = Stroke(2f))
+                }
+
+                is Geometry.Label -> {
+                    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+                    paint.textSize = shape.size.coerceAtLeast(12.dp.toPx() / factor)
+                    paint.color = color.toArgb()
+                    drawContext.canvas.nativeCanvas.drawText(shape.text, origin.x, origin.y, paint)
+                }
+            }
+        }
+        scale(factor, pivot = Offset.Zero) {
+            earlier?.forEach { if (it.geometry !is Geometry.Label) drawMark(it, it.opacity * 0.25f) }
+            marks.forEach { drawMark(it, it.opacity) }
         }
     }
 }

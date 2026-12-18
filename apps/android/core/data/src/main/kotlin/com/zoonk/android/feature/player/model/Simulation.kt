@@ -4,6 +4,7 @@ import com.zoonk.android.data.recode
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
+import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsInner as ShapeItem
 
 @Serializable
 data class SimulationContent(
@@ -184,6 +185,8 @@ data class Situation(
 
     @Serializable data class View(
         val kind: String,
+        val alt: String = "",
+        val items: List<ShapeItem> = emptyList(),
         val fact: String = "",
         val factLabel: String = "",
         val quantity: String = "",

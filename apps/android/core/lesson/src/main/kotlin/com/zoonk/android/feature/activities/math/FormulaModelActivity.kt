@@ -173,7 +173,7 @@ private fun FormulaModelBoard(
         val left = plotStart(ticks.map(formatY))
         val shapes = fields.shapes
         if (shapes != null) {
-            ModelShapes(shapes, drawn + events)
+            ModelShapes(shapes.items, drawn + events)
         } else {
             FormulaChart(
                 ticks = ticks,

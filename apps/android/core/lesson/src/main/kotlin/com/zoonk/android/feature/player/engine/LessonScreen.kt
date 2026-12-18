@@ -8,7 +8,7 @@ import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.writtenText
 import com.zoonk.android.ui.components.TaskSegment
 
-enum class PrimaryLabel { Keep, SaveRule, Check, Confirm, Continue, NextStep, SeeAnswer, SeeHowItWent, Start, TryAgain }
+enum class PrimaryLabel { Keep, SaveRule, Check, Continue, NextStep, SeeAnswer, SeeHowItWent, Start, TryAgain }
 
 /** [reveals]: a guess with nothing picked, whose See answer shows the answer without one (main's `reveal`). */
 @Immutable
@@ -92,7 +92,7 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
             is CaseProgress.Deciding -> {
                 PrimaryAction(
                     isCheck = false,
-                    label = PrimaryLabel.Confirm,
+                    label = PrimaryLabel.SeeHowItWent,
                     enabled =
                         progress.pendingMoveId != null,
                 )

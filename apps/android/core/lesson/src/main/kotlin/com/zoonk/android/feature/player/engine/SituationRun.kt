@@ -92,6 +92,36 @@ private fun Situation.Input.checked(value: Double): Double {
 
 internal fun Situation.Record.seed() = start?.let { Pending(id, it.amount, it.count, it.remaining) }
 
+private fun List<Situation.Fact>.atTurn(
+    turn: Int,
+    context: RunContext,
+) = associate { it.id to (context.facts[it.id] ?: it.value).atTurn(turn) }
+
+internal fun Situation.drawingValues(
+    run: SituationRun,
+    context: RunContext = RunContext(),
+): Map<String, Double>? {
+    val (turn, values) =
+        when (run) {
+            is SituationRun.Awaiting -> run.beat.turn to run.values
+            is SituationRun.Ended -> (run.trace.lastOrNull()?.turn ?: 0) to run.values
+            SituationRun.Invalid -> return null
+        }
+    return facts.atTurn(turn, context) + values + ("turn" to turn.toDouble())
+}
+
+internal fun Situation.shownBeforeEnd(
+    choices: List<Choice>,
+    context: RunContext,
+): Map<String, Double>? {
+    val engine = engine()
+    for (count in choices.size downTo 0) {
+        val run = engine.runSituation(choices.take(count), context)
+        if (run is SituationRun.Awaiting) return drawingValues(run, context)
+    }
+    return null
+}
+
 private class Run(
     private val scene: SituationEngine,
     private val context: RunContext,
@@ -104,8 +134,7 @@ private class Run(
     private val trace = mutableListOf<TurnTrace>()
     private val revealed = mutableSetOf<String>()
 
-    private fun scope(extra: Map<String, Double>) =
-        scene.facts.associate { it.id to (context.facts[it.id] ?: it.value).atTurn(turn) } + values + extra + ("turn" to turn.toDouble())
+    private fun scope(extra: Map<String, Double>) = scene.facts.atTurn(turn, context) + values + extra + ("turn" to turn.toDouble())
 
     private fun eval(
         source: String,

@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.player.steps
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -22,13 +27,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.ActivityAnnouncement
+import com.zoonk.android.feature.activities.math.ModelShapes
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.RunContext
 import com.zoonk.android.feature.player.engine.SituationRun
 import com.zoonk.android.feature.player.engine.atTurn
 import com.zoonk.android.feature.player.engine.context
+import com.zoonk.android.feature.player.engine.drawingValues
 import com.zoonk.android.feature.player.engine.ruleDraft
 import com.zoonk.android.feature.player.engine.runSituation
+import com.zoonk.android.feature.player.engine.shownBeforeEnd
 import com.zoonk.android.feature.player.engine.switchMove
 import com.zoonk.android.feature.player.engine.wayBack
 import com.zoonk.android.feature.player.model.LessonAnswer.Simulation
@@ -38,6 +47,7 @@ import com.zoonk.android.feature.player.model.Situation.Choice
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.format
 import com.zoonk.android.ui.components.AnswerOption
+import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.SelectionChips
@@ -69,11 +79,12 @@ internal fun SimulationView(
             Kind.Run -> {
                 val confirmed = state.revealed[id] ?: 0
                 val played = choices.take(confirmed)
-                val run = scene.runSituation(played, step.context())
+                val context = step.context()
+                val run = scene.runSituation(played, context)
                 if (part.showsTurn) {
                     LaunchedEffect(id) {
                         if (answer == null &&
-                            scene.runSituation(step.saved, step.context()) is SituationRun.Ended
+                            scene.runSituation(step.saved, context) is SituationRun.Ended
                         ) {
                             actions.restoreAnswer(Simulation(step.saved))
                         }
@@ -83,12 +94,20 @@ internal fun SimulationView(
                     val end = scene.outcomes.first { it.id == run.outcome }
                     if (part.showsScreen) QuestionText(scene.fill(end.title, run, locale))
                     if (part.showsTurn) {
-                        if (scene.view.kind == "ledger") {
-                            Ledger(scene, run.outcomeTurn, run)
-                        } else {
-                            scene.view.readings.forEach { name ->
-                                val reading = scene.readings.first { it.id == name }
-                                Text(reading.label + "  " + scene.reading(reading, run, locale))
+                        when (scene.view.kind) {
+                            "ledger" -> {
+                                Ledger(scene, run.outcomeTurn, run)
+                            }
+
+                            "drawing" -> {
+                                Drawing(scene.view, scene.drawingValues(run))
+                            }
+
+                            "conversation" -> {
+                                scene.view.readings.forEach { name ->
+                                    val reading = scene.readings.first { it.id == name }
+                                    Text(reading.label + "  " + scene.reading(reading, run, locale))
+                                }
                             }
                         }
                         RichText(scene.fill(end.text, run, locale))
@@ -97,7 +116,10 @@ internal fun SimulationView(
                     val beat = (run as? SituationRun.Awaiting)?.beat ?: scene.beats.first()
                     if (part.showsScreen) {
                         QuestionText(beat.prompt)
-                        if (scene.view.kind == "ledger") Ledger(scene, beat.turn)
+                        when (scene.view.kind) {
+                            "ledger" -> Ledger(scene, beat.turn)
+                            "drawing" -> Drawing(scene.view, scene.shownBeforeEnd(choices.take(confirmed + 1), context))
+                        }
                         beat.lines.forEach { line ->
                             Text(line.speaker, style = MaterialTheme.typography.labelLarge)
                             RichText(line.text)
@@ -113,7 +135,14 @@ internal fun SimulationView(
 
             Kind.WayBack -> {
                 val back = state.wayBack(id, step) ?: return@QuestionScene
-                if (part.showsScreen) QuestionText(if (back.protected) scene.wayBack.afterSound else scene.wayBack.afterBite)
+                if (part.showsScreen) {
+                    QuestionText(if (back.protected) scene.wayBack.afterSound else scene.wayBack.afterBite)
+                    val shown = back.now ?: back.before
+                    when (scene.view.kind) {
+                        "ledger" -> Ledger(scene, shown.outcomeTurn, shown, ghost = back.before)
+                        "drawing" -> Drawing(scene.view, scene.drawingValues(shown), scene.drawingValues(back.before))
+                    }
+                }
                 if (part.showsTurn) {
                     Moves(back.beat, back.selected, locked, fixed = back.fixed) { change ->
                         if (change != null) {
@@ -121,23 +150,37 @@ internal fun SimulationView(
                             edited.wayBack(id, step)?.let { actions.select(Simulation(it.choices)) }
                         }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Spacer(Modifier.weight(1f))
-                        Text(stringResource(R.string.situation_before), Modifier.weight(1f))
-                        Text(stringResource(R.string.situation_now), Modifier.weight(1f))
-                    }
-                    scene.wayBack.readings.forEach { name ->
-                        val reading = scene.readings.first { it.id == name }
-                        val before = scene.reading(reading, back.before, locale)
-                        val now = back.now?.let { scene.reading(reading, it, locale) }.orEmpty()
-                        Row(
-                            Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Text(reading.label, Modifier.weight(1f))
-                            Text(before, Modifier.weight(1f))
-                            Text(now, Modifier.weight(1f), fontWeight = if (now != before) FontWeight.Bold else null)
+                    val beforeLabel = stringResource(R.string.situation_before)
+                    val nowLabel = stringResource(R.string.situation_now)
+                    val rows =
+                        scene.wayBack.readings.map { name ->
+                            val reading = scene.readings.first { it.id == name }
+                            val before = scene.reading(reading, back.before, locale)
+                            val now = back.now?.let { scene.reading(reading, it, locale) }.orEmpty()
+                            Triple(reading.label, before, now)
                         }
+                    if (scene.view.kind == "conversation") {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Spacer(Modifier.weight(1f))
+                            Text(beforeLabel, Modifier.weight(1f))
+                            Text(nowLabel, Modifier.weight(1f))
+                        }
+                        rows.forEach { (label, before, now) ->
+                            Row(
+                                Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Text(label, Modifier.weight(1f))
+                                Text(before, Modifier.weight(1f))
+                                Text(now, Modifier.weight(1f), fontWeight = if (now != before) FontWeight.Bold else null)
+                            }
+                        }
+                    } else {
+                        ActivityAnnouncement(
+                            rows.joinToString("\n") { (label, before, now) ->
+                                "$label. $beforeLabel $before. $nowLabel $now."
+                            },
+                        )
                     }
                 }
             }
@@ -188,7 +231,16 @@ internal fun SimulationView(
                 val context = RunContext(facts = twist.facts)
                 if (part.showsScreen) {
                     QuestionText(twist.prompt)
-                    if (scene.view.kind == "ledger") Ledger(scene, null, twist = twist)
+                    when (scene.view.kind) {
+                        "ledger" -> {
+                            Ledger(scene, null, twist = twist)
+                        }
+
+                        "drawing" -> {
+                            val played = if (twist.kind == "plan") choices else twist.choices
+                            Drawing(scene.view, scene.shownBeforeEnd(played, context))
+                        }
+                    }
                 }
                 if (!part.showsTurn) return@QuestionScene
                 if (twist.kind == "plan") {
@@ -222,6 +274,18 @@ internal fun SimulationView(
 }
 
 @Composable
+private fun Drawing(
+    view: Situation.View,
+    values: Map<String, Double>?,
+    ghost: Map<String, Double>? = null,
+) {
+    if (values == null) return
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        ModelShapes(view.items, values, alt = view.alt, ghost = ghost)
+    }
+}
+
+@Composable
 private fun Moves(
     beat: Situation.Beat,
     picked: Choice?,
@@ -230,24 +294,23 @@ private fun Moves(
     fixed: Boolean = false,
     select: (Choice?) -> Unit,
 ) {
-    beat.moves.forEachIndexed { index, move ->
-        val active = picked?.move == move.id
-        if (!fixed) {
-            AnswerOption(index + 1, active, null, {
-                select(if (active) null else beat.switchMove(picked, move))
-            }, enabled = !locked) { RichText(move.label) }
+    if (!fixed) {
+        AnswerOptionGroup {
+            beat.moves.forEachIndexed { index, move ->
+                val active = picked?.move == move.id
+                AnswerOption(index + 1, active, null, {
+                    select(if (active) null else beat.switchMove(picked, move))
+                }, enabled = !locked) { RichText(move.label) }
+            }
         }
-        if (active) {
-            move.inputs.filter { !inRun || it.inRun }.forEach { input ->
-                Text(input.label)
-                Amount(input, picked.inputs[input.id] ?: input.start, locked) { value ->
-                    select(
-                        picked.copy(
-                            inputs =
-                                picked.inputs + (input.id to value),
-                        ),
-                    )
-                }
+    }
+    if (picked == null) return
+    val move = beat.moves.find { it.id == picked.move } ?: return
+    move.inputs.filter { !inRun || it.inRun }.forEach { input ->
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(input.label, Modifier.weight(1f))
+            Amount(input, picked.inputs[input.id] ?: input.start, locked) { value ->
+                select(picked.copy(inputs = picked.inputs + (input.id to value)))
             }
         }
     }
@@ -276,19 +339,14 @@ private fun Ledger(
     marked: Int?,
     run: SituationRun.Ended? = null,
     twist: Situation.Twist? = null,
+    ghost: SituationRun.Ended? = null,
 ) {
     val view = scene.view
     val fact = scene.facts.first { it.id == view.fact }
     val unit = if (run == null) fact.unit else scene.quantities.first { it.id == view.quantity }.unit
     val values =
-        scene.turns.indices.map { turn ->
-            run
-                ?.trace
-                ?.get(turn)
-                ?.values
-                ?.get(view.quantity)
-                ?: (twist?.facts?.get(view.fact) ?: fact.value).atTurn(turn)
-        }
+        run?.trace?.map { it.values.getValue(view.quantity) }
+            ?: scene.turns.indices.map { turn -> (twist?.facts?.get(view.fact) ?: fact.value).atTurn(turn) }
     val locale = currentLocale()
     val shortfall = if (run == null) null else scene.readings.find { it.quantity == view.quantity && it.negative != null }
 
@@ -297,55 +355,57 @@ private fun Ledger(
         val amount = if (unit.kind == "money") value / 10.0.pow(unit.minorDigits) else value
         return NumberFormat.getInstance(locale).apply { maximumFractionDigits = 2 }.format(amount)
     }
-    val highest = values.max().coerceAtLeast(0.0)
-    val range = (highest - values.min().coerceAtMost(0.0)).coerceAtLeast(1.0)
+    val earlier = ghost?.trace.orEmpty().map { it.values.getValue(view.quantity) }
+    val all = values + earlier
+    val highest = all.max().coerceAtLeast(0.0)
+    val lowest = all.min().coerceAtMost(0.0)
+    val range = (highest - lowest).coerceAtLeast(1.0)
     val above = LEDGER_HEIGHT * highest / range
-    val anyBelow = values.any { it < 0 }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val bar = MaterialTheme.colorScheme.surfaceContainerHigh
+    val warning = MaterialTheme.zoonk.warning
+    val axis = MaterialTheme.colorScheme.outlineVariant
     val small = MaterialTheme.typography.bodySmall.withTabularFigures()
     Text(if (run == null) view.factLabel else view.quantityLabel, color = muted, style = MaterialTheme.typography.bodySmall)
-    // Main's `SituationLedger`: a bar rises from the zero line with its value just above it; a bar below zero is in the
-    // warning color with its value under it.
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         values.forEachIndexed { i, value ->
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                val size = LEDGER_HEIGHT * abs(value) / range
-                Column(
-                    Modifier.fillMaxWidth().height((LEDGER_HEIGHT + LEDGER_VALUE_ROOM).dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                val was = earlier.getOrNull(i) ?: value
+
+                fun height(amount: Double) = LEDGER_HEIGHT * abs(amount) / range
+                Box(
+                    Modifier.fillMaxWidth().height((LEDGER_HEIGHT + LEDGER_VALUE_ROOM).dp).drawBehind {
+                        val zero = (LEDGER_VALUE_ROOM + above).dp.toPx()
+                        drawLine(axis, Offset(0f, zero), Offset(size.width, zero), 1.dp.toPx())
+
+                        fun drawBar(
+                            amount: Double,
+                            outline: Boolean,
+                        ) {
+                            if (amount == 0.0) return
+                            val h = height(amount).dp.toPx()
+                            val top = Offset(4.dp.toPx(), if (amount > 0) zero - h else zero)
+                            val bounds = Size((size.width - 8.dp.toPx()).coerceAtLeast(0f), h)
+                            val radius = CornerRadius(6.dp.toPx())
+                            if (outline) {
+                                val dash = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))
+                                drawRoundRect(muted.copy(alpha = 0.4f), top, bounds, radius, style = Stroke(1.dp.toPx(), pathEffect = dash))
+                            } else {
+                                drawRoundRect(if (amount < 0) warning else bar, top, bounds, radius)
+                            }
+                        }
+                        if (was != value) drawBar(was, outline = true)
+                        drawBar(value, outline = false)
+                    },
+                    contentAlignment = Alignment.TopCenter,
                 ) {
                     if (value >= 0) {
-                        Spacer(Modifier.height((above - size).dp))
-                        Text(text(value), Modifier.height(LEDGER_VALUE_ROOM.dp), color = muted, style = small)
-                        Box(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(
-                                    horizontal = 4.dp,
-                                ).height(size.dp)
-                                .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.small),
-                        )
-                    } else {
-                        Spacer(Modifier.height((LEDGER_VALUE_ROOM + above).dp))
-                        Box(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(
-                                    horizontal = 4.dp,
-                                ).height(size.dp)
-                                .background(MaterialTheme.zoonk.warning, MaterialTheme.shapes.small),
-                        )
+                        Text(text(value), Modifier.padding(top = (above - height(maxOf(value, was))).dp), color = muted, style = small)
                     }
                 }
-                if (anyBelow) {
+                if (lowest < 0) {
                     Text(
-                        if (value <
-                            0
-                        ) {
-                            text(value)
-                        } else {
-                            ""
-                        },
+                        if (value < 0) text(value) else "",
                         Modifier.padding(top = 4.dp).height(24.dp),
                         style = small,
                         fontWeight = FontWeight.SemiBold,

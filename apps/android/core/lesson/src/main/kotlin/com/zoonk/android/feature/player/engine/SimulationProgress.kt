@@ -96,7 +96,7 @@ internal fun LessonPlayerState.simulationPrimary(
             if (scene.runSituation(choices.take(confirmed), step.context()) is SituationRun.Ended) {
                 PrimaryAction(false, PrimaryLabel.Continue)
             } else {
-                PrimaryAction(false, PrimaryLabel.Confirm, enabled = choices.size > confirmed)
+                PrimaryAction(false, PrimaryLabel.SeeHowItWent, enabled = choices.size > confirmed)
             }
         }
 
