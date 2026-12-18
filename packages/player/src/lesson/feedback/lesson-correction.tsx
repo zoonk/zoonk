@@ -155,6 +155,7 @@ const SENTENCE_KINDS = new Set<PlayableLibraryStep["kind"]>([
   "fillBlank",
   "listening",
   "reading",
+  "reply",
   "spokenAnswer",
   "typedAnswer",
 ]);

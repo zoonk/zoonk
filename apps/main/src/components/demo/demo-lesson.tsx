@@ -15,6 +15,7 @@ import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
 import { type LessonTutorConfig } from "@zoonk/player/lesson/lesson-player-types";
 import { rightAnswer } from "@zoonk/player/preview/preview-answers";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
+import { replyTurn } from "@zoonk/player/preview/preview-replies";
 import { activityStep, contentStep } from "@zoonk/player/preview/preview-steps";
 import { getExampleTutorConnection } from "@zoonk/player/questions/example-tutor";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
@@ -73,6 +74,8 @@ function buildStep(step: DemoStep, id: string, position: number): PlayableLibrar
       return toCheck({ id, position, question: step.question });
     case "explanation":
       return contentStep("explanation", { content: step.content, id });
+    case "reply":
+      return replyTurn({ conversation: step.conversation, id, index: step.turn });
     case "workedExample":
       return contentStep("workedExample", { content: step.content, id });
     default:
@@ -155,7 +158,7 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
       skills: [],
       steps: lesson.steps.map((step, index) => toStep(step, index)),
       summary: null,
-      targetLanguage: null,
+      targetLanguage: lesson.targetLanguage ?? null,
       title: lesson.title,
     }),
     [language, lesson],

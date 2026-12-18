@@ -25,6 +25,7 @@ import {
 } from "./lesson-correction";
 import { LessonKeyPoints } from "./lesson-key-points";
 import { type ShownVerdict, getVerdict } from "./lesson-verdict";
+import { ReplyConversation } from "./reply-conversation";
 
 function getQuestion(step: PlayableLibraryStep): string | null {
   if (isLanguageStep(step)) {
@@ -135,6 +136,7 @@ export function useExplains({
     Boolean(boardMisses),
     Boolean(board && activityExplains(board)),
     hasRecap,
+    step.kind === "reply",
     !isLanguageStep(step) && Boolean(step.citation),
   ].some(Boolean);
 }
@@ -269,6 +271,8 @@ export function LessonExplain({
       {board && <ActivityExplain {...board} />}
 
       {hints && <WordHints hints={hints} />}
+
+      {step.kind === "reply" && <ReplyConversation step={step} />}
 
       {canAskWhy(shown) && result.answerText && (
         <ExplainAnswer answer={result.answerText} stepId={step.id} />

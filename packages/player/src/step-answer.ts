@@ -4,7 +4,14 @@ import { type AnswerResult } from "@zoonk/core/player/contracts/check-answer";
 export type SelectedAnswer = Extract<
   LessonStepAnswer,
   {
-    kind: "fillBlank" | "listening" | "matchColumns" | "multipleChoice" | "reading" | "translation";
+    kind:
+      | "fillBlank"
+      | "listening"
+      | "matchColumns"
+      | "multipleChoice"
+      | "reading"
+      | "reply"
+      | "translation";
   }
 >;
 

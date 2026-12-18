@@ -80,6 +80,15 @@ function getReadLabel(state: LessonPlayerState, step: PlayableLibraryStep): Ques
   return "continue";
 }
 
+/** A board checked pair by pair checks itself with its last pair, so its action waits as Continue. */
+function getCheckLabel(step: PlayableLibraryStep): QuestionAction {
+  if (step.kind === "reply") {
+    return "send";
+  }
+
+  return checksEachPair(step) ? "continue" : "check";
+}
+
 function getChallengeAction(
   state: LessonPlayerState,
   step: Extract<PlayableLibraryStep, { kind: "challenge" }>,
@@ -119,12 +128,11 @@ function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): L
     };
   }
 
-  // A board checked pair by pair checks itself with its last pair, so its action waits as Continue.
   return {
     action: "check",
     busy: false,
     disabled: !isAnswerReady(state.answers[step.id]),
-    label: checksEachPair(step) ? "continue" : "check",
+    label: getCheckLabel(step),
   };
 }
 

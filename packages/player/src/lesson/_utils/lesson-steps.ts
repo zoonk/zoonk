@@ -18,7 +18,7 @@ const EXPLAINING_KINDS = new Set<StepKind>(["explanation", "workedExample"]);
 
 const QUESTION_KINDS = new Set<StepKind>(["activity", "check", "typedAnswer"]);
 
-const WORD_BANK_KINDS = new Set<StepKind>(["fillBlank", "listening", "reading"]);
+const WORD_BANK_KINDS = new Set<StepKind>(["fillBlank", "listening", "reading", "reply"]);
 
 export function isReadStep(step: PlayableLibraryStep): boolean {
   if (step.kind === "hook") {
@@ -75,7 +75,7 @@ export function isServerGradedAnswer({
     step.kind === "typedAnswer" ||
     (step.kind === "spokenAnswer" && answer.kind === "spokenAnswer") ||
     (isCorrect === false &&
-      (answer.kind === "reading" || answer.kind === "listening") &&
+      (answer.kind === "reading" || answer.kind === "reply" || answer.kind === "listening") &&
       ordersPending === true)
   );
 }

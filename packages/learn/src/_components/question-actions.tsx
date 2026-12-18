@@ -23,6 +23,7 @@ export type QuestionAction =
   | "nextStep"
   | "seeAnswer"
   | "seeResult"
+  | "send"
   | "start"
   | "tryAgain";
 
@@ -44,6 +45,11 @@ function useActionLabel(action: QuestionAction): string {
     nextStep: t("Next step"),
     seeAnswer: t("See answer"),
     seeResult: t("See result"),
+    send: t({
+      description:
+        "[send-button] Sends the learner's reply in a lesson's conversation to be checked.",
+      message: "Send",
+    }),
     start: t({
       description: "[start-button] Button that starts a learning activity.",
       message: "Start",

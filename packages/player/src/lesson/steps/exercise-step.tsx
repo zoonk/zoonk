@@ -8,6 +8,7 @@ import { ListeningStep } from "../../components/listening-step";
 import { MatchColumnsStep } from "../../components/match-columns-step";
 import { MultipleChoiceStep } from "../../components/multiple-choice-step";
 import { ReadingStep } from "../../components/reading-step";
+import { ReplyStep } from "../../components/reply-step";
 import { TranslationStep } from "../../components/translation-step";
 import { VocabularyStep } from "../../components/vocabulary-step";
 import { getPlayerStepAudioUrl } from "../../player-step";
@@ -18,6 +19,7 @@ import {
   type PlayableLanguageStep,
   type PlayableWordHints,
 } from "../lesson-player-types";
+import { useScreenArrival } from "../screen-arrival";
 import { CANT_LISTEN_TODAY, useTodayChoice } from "../use-today-choice";
 import { type LessonStepViewProps } from "./lesson-step-view-props";
 import { WordHints } from "./word-hints";
@@ -28,6 +30,7 @@ const EXERCISE_ANSWER_KINDS = new Set<string>([
   "matchColumns",
   "multipleChoice",
   "reading",
+  "reply",
   "translation",
 ]);
 
@@ -61,6 +64,9 @@ export function ExerciseStepView({
   const [cantListen, setCantListen] = useTodayChoice(CANT_LISTEN_TODAY);
   const selectedAnswer = toSelectedAnswer(answer);
   const definesWords = useDefinesWords();
+  const { lesson } = useLessonPlayerConfig();
+  const targetLanguage = lesson.targetLanguage ?? lesson.language;
+  const arrival = useScreenArrival();
 
   const stepResult: StepResult | undefined = result
     ? {
@@ -84,7 +90,16 @@ export function ExerciseStepView({
 
   switch (step.kind) {
     case "reply":
-      return null;
+      return (
+        <ReplyStep
+          {...shared}
+          arrived={arrival.arrived && !answer && !cantListen}
+          continues={arrival.continues}
+          isLocked={isLocked}
+          language={targetLanguage}
+          result={stepResult}
+        />
+      );
     case "alphabet":
       return <AlphabetStep step={exercise} />;
     case "vocabulary":
@@ -117,7 +132,14 @@ export function ExerciseStepView({
     case "multipleChoice":
       return <MultipleChoiceStep {...shared} result={stepResult} />;
     case "reading":
-      return <ReadingStep {...shared} isLocked={isLocked} result={stepResult} />;
+      return (
+        <ReadingStep
+          {...shared}
+          isLocked={isLocked}
+          language={targetLanguage}
+          result={stepResult}
+        />
+      );
     case "translation":
       return <TranslationStep {...shared} definesWords={definesWords} result={stepResult} />;
     default:

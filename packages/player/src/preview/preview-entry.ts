@@ -1,12 +1,21 @@
-import { type PlayableLibraryStep } from "@zoonk/core/lesson-player/playable-lesson";
+import {
+  type PlayableLibraryLesson,
+  type PlayableLibraryStep,
+} from "@zoonk/core/lesson-player/playable-lesson";
 import { missedAnswer, rightAnswer } from "./preview-answers";
 
 export type PreviewState = "answering" | "checked" | "explore" | "missed" | "reading";
 
+/**
+ * `next` are the screens after the first, played in the same lesson; `lesson` sets the lesson's own
+ * fields, such as the language it teaches.
+ */
 export type PreviewEntry = {
   group: string;
   id: string;
   label: string;
+  lesson?: Partial<Pick<PlayableLibraryLesson, "language" | "targetLanguage">>;
+  next?: () => PlayableLibraryStep[];
   screen: (state: PreviewState) => PlayableLibraryStep;
   states: readonly PreviewState[];
 };
@@ -29,14 +38,26 @@ export function entry({
   group,
   id,
   label,
+  lesson,
+  next,
   screen,
-}: Omit<PreviewEntry, "screen" | "states"> & {
+}: Omit<PreviewEntry, "next" | "screen" | "states"> & {
   explore?: (id: string) => PlayableLibraryStep;
+  next?: (id: string) => PlayableLibraryStep[];
   screen: (id: string) => PlayableLibraryStep;
 }): PreviewEntry {
   const build = (state: PreviewState) =>
     state === "explore" && explore ? explore(previewId(id)) : screen(previewId(id));
 
   const states = statesOf(build("answering"));
-  return { group, id, label, screen: build, states: explore ? ["explore", ...states] : states };
+
+  return {
+    group,
+    id,
+    label,
+    lesson,
+    next: next && (() => next(previewId(id))),
+    screen: build,
+    states: explore ? ["explore", ...states] : states,
+  };
 }
