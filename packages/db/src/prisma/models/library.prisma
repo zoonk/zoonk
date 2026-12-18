@@ -29,11 +29,13 @@ enum StepKind {
   translation
   alphabet
   summary
+  /// Unused: chapter cases are retired.
   challenge
 
   @@map("LibraryStepKind")
 }
 
+/// Unused.
 enum StepVariantKind {
   field
 }
@@ -266,8 +268,8 @@ model Step {
   generatedAt        DateTime                @default(now()) @map("generated_at")
   createdAt          DateTime                @default(now()) @map("created_at")
   updatedAt          DateTime                @default(now()) @updatedAt @map("updated_at")
-  variantGenerations StepVariantGeneration[]
-  variants           StepVariant[]
+  variantGenerations StepVariantGeneration[] @ignore
+  variants           StepVariant[]           @ignore
   exampleLines       StepExampleLine[]
   optionPictures     StepOptionPicture[]
   answerExplanations AnswerExplanation[]
@@ -338,6 +340,7 @@ model StepOptionPicture {
   @@map("library_step_option_pictures")
 }
 
+/// Unused.
 model StepVariantGeneration {
   id             String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
   stepId         String          @map("step_id") @db.Uuid
@@ -349,9 +352,10 @@ model StepVariantGeneration {
 
   @@unique([stepId, kind, key], name: "stepVariantGenerationKey")
   @@map("step_variant_generations")
+  @@ignore
 }
 
-/// `key` names the field ("nursing").
+/// Unused.
 model StepVariant {
   id              String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
   stepId          String          @map("step_id") @db.Uuid
@@ -368,6 +372,7 @@ model StepVariant {
 
   @@unique([stepId, kind, key], name: "stepVariantKey")
   @@map("step_variants")
+  @@ignore
 }
 
 /// `contextKey` hashes what it was written from, so a change in those facts writes it again. `text`

@@ -214,7 +214,6 @@ export async function readSourceCatalog({
     sentences: vocabulary.sentences,
     skill_prerequisites: skill.prerequisites,
     skills: skill.skills,
-    step_variants: await readChildren({ parent: stepIds, read, table: "step_variants" }),
     word_pronunciations: vocabulary.pronunciations,
     words: vocabulary.words,
   };
