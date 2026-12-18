@@ -165,55 +165,60 @@ private struct ArgumentBuilderCanvas: View {
     let verdictColor = isStrong == true ? Color.successText : Color.destructiveText
     let labelColor = isOpen || filled != nil ? Color(.foreground) : .mutedForeground
 
+    let title =
+      label
+      .typeStyle(.meta.weight(.semibold))
+      .foregroundStyle(isChecked ? verdictColor : labelColor)
+
+    // The verdict takes the take-out button's place, in room both verdicts hold from the start, so
+    // the slot holds still. Where the label and that room can't share a line, the room goes under
+    // the label, before and after the check alike.
+    let end = ZStack(alignment: .trailing) {
+      verdictLabel(isStrong: true).hidden()
+      verdictLabel(isStrong: false).hidden()
+
+      if filled != nil {
+        Button {
+          take(part)
+        } label: {
+          Label {
+            if part == .evidence {
+              Text(
+                "Take the quote out", tableName: "Activities")
+            } else {
+              Text(
+                "Take the reasoning out", tableName: "Activities")
+            }
+          } icon: {
+            Image(systemName: "xmark.circle.fill")
+          }
+          .labelStyle(.iconOnly)
+        }
+        .buttonStyle(.borderless)
+        .foregroundStyle(.mutedForeground)
+        .opacity(isChecked ? 0 : 1)
+        .disabled(isChecked)
+        .accessibilityHidden(isChecked)
+      }
+
+      if isChecked {
+        verdictLabel(isStrong: isStrong == true)
+          .foregroundStyle(verdictColor)
+      }
+    }
+
     return VStack(alignment: .leading, spacing: 6) {
-      HStack {
-        label
-          .typeStyle(.meta.weight(.semibold))
-          .foregroundStyle(isChecked ? verdictColor : labelColor)
+      ViewThatFits(in: .horizontal) {
+        HStack {
+          title
+          Spacer()
+          end
+        }
 
-        Spacer()
-
-        // The verdict takes the take-out button's place, in the same room, so the slot holds still.
-        ZStack(alignment: .trailing) {
-          if filled != nil {
-            Button {
-              take(part)
-            } label: {
-              Label {
-                if part == .evidence {
-                  Text(
-                    "Take the quote out", tableName: "Activities")
-                } else {
-                  Text(
-                    "Take the reasoning out", tableName: "Activities")
-                }
-              } icon: {
-                Image(systemName: "xmark.circle.fill")
-              }
-              .labelStyle(.iconOnly)
-            }
-            .buttonStyle(.borderless)
-            .foregroundStyle(.mutedForeground)
-            .opacity(isChecked ? 0 : 1)
-            .disabled(isChecked)
-            .accessibilityHidden(isChecked)
-          }
-
-          if isChecked {
-            Label {
-              if isStrong == true {
-                Text(
-                  "Strong", tableName: "Activities")
-              } else {
-                Text(
-                  "Weak", tableName: "Activities")
-              }
-            } icon: {
-              Image(systemName: verdict.symbol ?? "")
-            }
-            .typeStyle(.meta.weight(.semibold))
-            .foregroundStyle(verdictColor)
-          }
+        VStack(alignment: .trailing, spacing: 2) {
+          title
+            .frame(maxWidth: .infinity, alignment: .leading)
+          end
         }
       }
 
@@ -246,6 +251,21 @@ private struct ArgumentBuilderCanvas: View {
     } isTargeted: { isTargeted in
       targetedPart = isTargeted ? part : (targetedPart == part ? nil : targetedPart)
     }
+  }
+
+  private func verdictLabel(isStrong: Bool) -> some View {
+    Label {
+      if isStrong {
+        Text(
+          "Strong", tableName: "Activities")
+      } else {
+        Text(
+          "Weak", tableName: "Activities")
+      }
+    } icon: {
+      Image(systemName: (isStrong ? ActivityTileMark.right : .wrong).symbol ?? "")
+    }
+    .typeStyle(.meta.weight(.semibold))
   }
 
   private func slotFill(verdict: ActivityTileMark, isFilled: Bool) -> Color {

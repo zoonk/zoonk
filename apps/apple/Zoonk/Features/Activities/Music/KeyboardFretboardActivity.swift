@@ -211,7 +211,7 @@ private struct PianoBoard: View {
 
     KeyboardFretboardHeader(
       fields: fields, heading: state.heading(shown: shown),
-      isRevealed: context.phase != .answering, notes: shown.map(spell),
+      phase: context.phase, notes: shown.map(spell),
       onPlayTarget: cantListen
         ? nil : { audio.play(KeyboardFretboard.targetSound(fields.target), on: .piano) },
       onHear: {
@@ -295,7 +295,7 @@ private struct GuitarOnlyBoard: View {
 
     KeyboardFretboardHeader(
       fields: fields, heading: state.heading(shown: played),
-      isRevealed: context.phase != .answering, notes: played.map(spell),
+      phase: context.phase, notes: played.map(spell),
       onPlayTarget: cantListen
         ? nil : { audio.play(KeyboardFretboard.targetSound(fields.target), on: .guitar) },
       onHear: {
@@ -409,7 +409,7 @@ private struct GuitarOnlyBoard: View {
 private struct KeyboardFretboardHeader: View {
   let fields: KeyboardFretboardFields
   let heading: NoteTarget?
-  let isRevealed: Bool
+  let phase: ActivityPhase
   let notes: [String]
   /// Nil while the learner can't listen: the sound's notes show as text instead.
   let onPlayTarget: (() -> Void)?
@@ -444,21 +444,30 @@ private struct KeyboardFretboardHeader: View {
         table: "ActivitiesMusic")
   }
 
+  /// A sound found by ear, until the explore: there are two sounds to hear, so each button names
+  /// its own, and the check keeps both labels so the buttons hold still.
+  private var asksByEar: Bool {
+    fields.isByEar && phase != .explore
+  }
+
+  private var isChecked: Bool {
+    if case .checked = phase { true } else { false }
+  }
+
   @ViewBuilder
   private var buttons: some View {
-    if fields.isByEar, let onPlayTarget {
+    if asksByEar, let onPlayTarget {
       MusicSoundButton(
         title: Text(
           "Play the sound", tableName: "ActivitiesMusic"),
         action: onPlayTarget)
     }
 
-    // While the sound is a mystery there are two sounds to hear, so each button names its own.
     MusicSoundButton(
-      title: fields.isByEar && !isRevealed
+      title: asksByEar
         ? Text("Hear your notes", tableName: "ActivitiesMusic")
-        : Text("Hear it", tableName: "ActivitiesMusic", comment: "Plays the notes on the keys"),
-      isDisabled: notes.isEmpty, action: onHear)
+        : Text("Play the sound", tableName: "ActivitiesMusic"),
+      isDisabled: notes.isEmpty || (asksByEar && isChecked), action: onHear)
   }
 
   private var noNotes: String {
