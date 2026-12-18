@@ -1,5 +1,6 @@
 import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { type LessonPicture } from "@zoonk/core/lesson-player/playable-lesson";
+import { type SituationRunContext } from "@zoonk/core/library/simulations/situation-run";
 import { type PlayerLessonOrder } from "@zoonk/core/profile/lens/lens-contract";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
@@ -37,6 +38,11 @@ type LessonPlayerRun =
   | { status: "starting" };
 
 type QuickCheck = { missed: boolean; returnPosition: number; returnQueue: string[] };
+
+/** What a situation starts from in the learner's world, by situation id. */
+export type SituationContexts = Readonly<
+  Record<string, Pick<SituationRunContext, "pending" | "starts">>
+>;
 
 type LessonAttempt = {
   answer: LessonPlayerAnswer | undefined;
@@ -122,6 +128,8 @@ export type LessonPlayerState = {
   run: LessonPlayerRun;
   reviewing: boolean;
   selfCorrected: string[];
+  /** Read once when the lesson opens, so every replay of a run, the screen's and the buttons', agrees. */
+  situationContexts: SituationContexts;
   skippedWritingStepIds: string[];
   /** The lesson from before the skip a skip notice names, for "Turn back on". */
   skipRestore: Pick<
@@ -194,7 +202,10 @@ export type LessonPlayerAction =
   | { type: "tryAgain" };
 
 export function createInitialState(
-  lesson: Pick<LessonPlayerLesson, "id" | "steps"> & { hasMap: boolean },
+  lesson: Pick<LessonPlayerLesson, "id" | "steps"> & {
+    hasMap: boolean;
+    situationContexts?: SituationContexts;
+  },
   order?: Pick<PlayerLessonOrder, "noticeOwed" | "value">,
 ): LessonPlayerState {
   const now = Date.now();
@@ -244,6 +255,7 @@ export function createInitialState(
     rounds: {},
     run: { status: "idle" },
     selfCorrected: [],
+    situationContexts: lesson.situationContexts ?? {},
     skipRestore: null,
     skippedWritingStepIds: [],
     startedAt: now,

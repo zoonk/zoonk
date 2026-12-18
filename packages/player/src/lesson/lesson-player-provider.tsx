@@ -11,8 +11,8 @@ import { useEffectEvent, useLayoutEffect, useMemo, useReducer, useState } from "
 import { type PlayerLinkComponent } from "../player-context";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
 import { showAttemptInView } from "./_utils/lesson-attempts";
-import { revealGuess } from "./_utils/lesson-results";
-import { addHeldAnswers, resumeLesson } from "./_utils/lesson-resume";
+import { addHeldAnswers } from "./_utils/lesson-resume";
+import { createStartingState } from "./_utils/starting-state";
 import {
   LessonPlayerConfigContext,
   LessonPlayerRuntimeContext,
@@ -20,21 +20,16 @@ import {
 } from "./lesson-player-context";
 import { lessonPlayerReducer } from "./lesson-player-reducer";
 import { getLessonScreen } from "./lesson-player-screen";
-import {
-  type LessonPlayerAction,
-  type LessonPlayerState,
-  createInitialState,
-} from "./lesson-player-state";
+import { type LessonPlayerAction } from "./lesson-player-state";
 import {
   type LessonPlayerAdapters,
   type LessonPlayerAnswer,
   type LessonPlayerLessonInput,
   type LessonPlayerRoutes,
   type LessonRunAnswers,
-  type PlayableLibraryLesson,
-  type PlayableLibraryStep,
 } from "./lesson-player-types";
 import { AppliedFiguresProvider } from "./steps/applied-figures";
+import { situationContextsFor, useSituationHost } from "./steps/simulation/situation-host";
 import { LessonTutor } from "./tutor/lesson-tutor";
 import { type LessonTutorConfig } from "./tutor/lesson-tutor-context";
 import { useAbandonTracking } from "./use-abandon-tracking";
@@ -45,85 +40,6 @@ import { useLessonSounds } from "./use-lesson-sounds";
 import { usePageLifecycle } from "./use-page-lifecycle";
 import { usePreloadActivityCanvases } from "./use-preload-activity-canvases";
 import { CANT_WRITE_TODAY, isChosenToday } from "./use-today-choice";
-
-function getOptionIds(step: PlayableLibraryStep): string[] {
-  if (step.kind === "check") {
-    return step.content.options.map((option) => option.id);
-  }
-
-  if (step.kind === "hook" && step.content.variant === "guess") {
-    return step.content.options.map((option) => option.id);
-  }
-
-  return [];
-}
-
-function toFirstAnswer({
-  first,
-  firstAnswer,
-}: {
-  first: PlayableLibraryStep;
-  firstAnswer: LessonPlayerAnswer | string;
-}): LessonPlayerAnswer | null {
-  if (typeof firstAnswer !== "string") {
-    return firstAnswer;
-  }
-
-  if (!getOptionIds(first).includes(firstAnswer)) {
-    return null;
-  }
-
-  return first.kind === "hook"
-    ? { kind: "hook", optionId: firstAnswer }
-    : { kind: "check", optionId: firstAnswer };
-}
-
-function createStartingState({
-  firstAnswer,
-  lesson,
-  order,
-  place,
-  resume,
-}: {
-  firstAnswer: LessonPlayerAnswer | string | null;
-  lesson: PlayableLibraryLesson;
-  order?: LessonPlayerOrder;
-  place?: LessonPlace;
-  resume: LessonRunAnswers;
-}): LessonPlayerState {
-  const first = lesson.steps[0];
-  const answer = first && firstAnswer ? toFirstAnswer({ first, firstAnswer }) : null;
-
-  const initial = { ...lesson, hasMap: lesson.summary !== null };
-
-  if (!first || !answer || place) {
-    return resumeLesson(createInitialState(initial, order), resume, place);
-  }
-
-  const state = createInitialState(initial, order);
-
-  if (resume.some(({ stepId }) => stepId in state.steps)) {
-    return resumeLesson(state, resume);
-  }
-
-  const picked = lessonPlayerReducer(state, { answer, stepId: first.id, type: "selectAnswer" });
-
-  // A case's held pick waits on its first decision, for Check.
-  const selected =
-    first.kind === "challenge" ? lessonPlayerReducer(picked, { type: "continue" }) : picked;
-
-  const result =
-    answer.kind === "hook" ? revealGuess({ optionId: answer.optionId, step: first }) : null;
-
-  return result
-    ? lessonPlayerReducer(selected, {
-        counts: false,
-        result,
-        stepId: first.id,
-        type: "checkResolved",
-      })
-    : selected;
-}
 
 export type LessonPlayerProviderProps = {
   adapters: LessonPlayerAdapters;
@@ -201,9 +117,11 @@ export function LessonPlayerProvider({
   tutor,
   viewer,
 }: LessonPlayerProviderProps) {
+  const situationContexts = situationContextsFor(useSituationHost(), lesson);
+
   const [state, dispatch] = useReducer(
     lessonPlayerReducer,
-    { firstAnswer, lesson, order, place, resume },
+    { firstAnswer, lesson, order, place, resume, situationContexts },
     createStartingState,
   );
 

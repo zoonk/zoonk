@@ -11,9 +11,14 @@ import { PlayerReadScene, PlayerReadSceneBody } from "../../../components/player
 import { LessonQuestion, LessonStepHeading } from "../../_components/lesson-step-text";
 import { useLessonPlayer } from "../../lesson-player-context";
 import { type LessonStepViewProps } from "../lesson-step-view-props";
-import { type SimulationStep, getRunProgress, pickRunChoice } from "./simulation-progress";
+import {
+  type SimulationStep,
+  carriedIn,
+  getRunProgress,
+  pickRunChoice,
+} from "./simulation-progress";
 import { SituationDrawing } from "./situation-drawing";
-import { useCarried, useSituationHost } from "./situation-host";
+import { useSituationHost } from "./situation-host";
 import { SituationLedger } from "./situation-ledger";
 import { SituationMoves } from "./situation-moves";
 import { SituationLines, SituationReadings } from "./situation-readings";
@@ -41,7 +46,7 @@ export function SimulationRunView({
 
   const { situation } = step.content;
   const words = useSituationWords(situation);
-  const carried = useCarried(situation);
+  const carried = carriedIn(state.situationContexts, situation);
 
   const progress = getRunProgress({
     answer,

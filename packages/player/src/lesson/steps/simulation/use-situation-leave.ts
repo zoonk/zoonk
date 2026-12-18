@@ -7,20 +7,16 @@ import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useLessonPlayerConfig } from "../../lesson-player-context";
 import { type LessonPlayerState, getCurrentStep } from "../../lesson-player-state";
 import {
+  type Carried,
   type SimulationStep,
   answerChoices,
+  carriedIn,
   getShownWayBack,
   isKeptDecision,
   isSimulationStep,
   learnerRun,
 } from "./simulation-progress";
-import {
-  canKeep,
-  carriedFor,
-  currentWorld,
-  ruleDraftFor,
-  useSituationHost,
-} from "./situation-host";
+import { canKeep, currentWorld, ruleDraftFor, useSituationHost } from "./situation-host";
 
 type Host = ReturnType<typeof useSituationHost>;
 
@@ -32,10 +28,20 @@ function keptIn(host: Host) {
   };
 }
 
-function keep(host: Host, step: SimulationStep, choices: SituationChoice[]) {
+function keep({
+  carried,
+  choices,
+  host,
+  step,
+}: {
+  carried: Carried;
+  choices: SituationChoice[];
+  host: Host;
+  step: SimulationStep;
+}) {
   const { adapters } = host;
 
-  if (!adapters || runSituation(step.content.situation, choices).status !== "ended") {
+  if (!adapters || runSituation(step.content.situation, choices, carried).status !== "ended") {
     return;
   }
 
@@ -87,6 +93,7 @@ export function useSituationLeave(state: LessonPlayerState): () => void {
     }
 
     const { situation } = step.content;
+    const carried = carriedIn(state.situationContexts, situation);
     const choices = answerChoices(state.answers[step.id]);
     const confirmed = state.revealed[step.id] ?? 0;
 
@@ -97,7 +104,7 @@ export function useSituationLeave(state: LessonPlayerState): () => void {
         const kept = world?.decisions.find((item) => item.lessonId === lesson.id)?.choices;
 
         if (choices.length > confirmed && !isKeptDecision({ kept, played, situation })) {
-          keep(host, step, played);
+          keep({ carried, choices: played, host, step });
         }
 
         break;
@@ -109,18 +116,19 @@ export function useSituationLeave(state: LessonPlayerState): () => void {
           answer: state.answers[step.id],
           before: learnerRun({
             answers: state.answers,
+            carried,
             revealed: state.revealed,
             saved: host.saved,
             situation,
             steps: Object.values(state.steps),
           }),
-          carried: carriedFor(host, situation, lesson.id),
+          carried,
           saved,
           situation,
         });
 
         if (back?.now && (choices.length > 0 || saved)) {
-          keep(host, step, back.nowChoices);
+          keep({ carried, choices: back.nowChoices, host, step });
         }
 
         break;

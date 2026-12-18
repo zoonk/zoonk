@@ -11,13 +11,14 @@ import { useLessonPlayer } from "../../lesson-player-context";
 import { type LessonStepViewProps } from "../lesson-step-view-props";
 import {
   type SimulationStep,
+  carriedIn,
   getShownWayBack,
   getWayBack,
   learnerRun,
 } from "./simulation-progress";
 import { SituationCompare } from "./situation-compare";
 import { SituationDrawing } from "./situation-drawing";
-import { useCarried, useSituationHost } from "./situation-host";
+import { useSituationHost } from "./situation-host";
 import { SituationLedger } from "./situation-ledger";
 import { SituationMoves } from "./situation-moves";
 import { SituationInputRow } from "./situation-stepper";
@@ -33,10 +34,11 @@ export function SimulationWayBackView({
   const host = useSituationHost();
   const { situation } = step.content;
   const words = useSituationWords(situation);
-  const carried = useCarried(situation);
+  const carried = carriedIn(state.situationContexts, situation);
 
   const before = learnerRun({
     answers: state.answers,
+    carried,
     revealed: state.revealed,
     saved: host.saved,
     situation,

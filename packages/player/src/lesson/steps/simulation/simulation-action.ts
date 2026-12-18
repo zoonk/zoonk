@@ -2,7 +2,7 @@ import { runSituation } from "@zoonk/core/library/simulations/situation-run";
 import { type QuestionAction } from "@zoonk/learn/_components/question-actions";
 import { type LessonPlayerState } from "../../lesson-player-state";
 import { type PlayableLibraryStep } from "../../lesson-player-types";
-import { answerChoices, isSimulationStep } from "./simulation-progress";
+import { answerChoices, carriedIn, isSimulationStep } from "./simulation-progress";
 
 type SimulationAction = {
   action: "check" | "continue";
@@ -16,8 +16,11 @@ export function isRunDeciding(state: LessonPlayerState, step: PlayableLibrarySte
     return false;
   }
 
+  const { situation } = step.content;
   const played = answerChoices(state.answers[step.id]).slice(0, state.revealed[step.id] ?? 0);
-  return runSituation(step.content.situation, played).status !== "ended";
+  const carried = carriedIn(state.situationContexts, situation);
+
+  return runSituation(situation, played, carried).status !== "ended";
 }
 
 /** Only the twist is checked: a situation's other screens never count. */

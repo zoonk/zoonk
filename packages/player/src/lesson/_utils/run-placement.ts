@@ -38,7 +38,12 @@ function resumeFrom(
   place?: LessonPlace,
 ): LessonPlayerState {
   const fresh = createInitialState(
-    { hasMap: state.hasMap, id: state.lessonId, steps: Object.values(state.steps) },
+    {
+      hasMap: state.hasMap,
+      id: state.lessonId,
+      situationContexts: state.situationContexts,
+      steps: Object.values(state.steps),
+    },
     { noticeOwed: state.order.noticeOwed, value: state.order.current },
   );
 

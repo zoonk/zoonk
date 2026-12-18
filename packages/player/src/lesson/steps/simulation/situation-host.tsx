@@ -7,8 +7,9 @@ import {
 } from "@zoonk/core/library/steps/contract/simulation-content";
 import { type SituationWorld, lessonStart } from "@zoonk/core/situations/contract";
 import { createContext, use, useRef, useState } from "react";
-import { useLessonPlayerConfig } from "../../lesson-player-context";
-import { type SituationAdapters } from "../../lesson-player-types";
+import { type SituationContexts } from "../../lesson-player-state";
+import { type PlayableLibraryStep, type SituationAdapters } from "../../lesson-player-types";
+import { isSimulationStep } from "./simulation-progress";
 
 export type RuleDraft = { action: string; skip: boolean; trigger: string; value: number };
 
@@ -136,13 +137,15 @@ export function ruleDraftFor(
   );
 }
 
-export function carriedFor(host: SituationHost, situation: Situation, lessonId: string) {
-  const world = host.worlds.find((item) => item.worldId === situation.world?.id);
-  return carriedContext(situation, lessonStart(world, lessonId));
-}
-
-export function useCarried(situation: Situation) {
-  const host = useSituationHost();
-  const { lesson } = useLessonPlayerConfig();
-  return carriedFor(host, situation, lesson.id);
+/** What each of the lesson's situations starts from in the learner's world, as the page loaded it. */
+export function situationContextsFor(
+  host: SituationHost,
+  lesson: { id: string; steps: readonly PlayableLibraryStep[] },
+): SituationContexts {
+  return Object.fromEntries(
+    lesson.steps.filter(isSimulationStep).map(({ content: { situation } }) => {
+      const world = host.worlds.find((item) => item.worldId === situation.world?.id);
+      return [situation.id, carriedContext(situation, lessonStart(world, lesson.id))];
+    }),
+  );
 }

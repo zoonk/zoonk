@@ -13,6 +13,7 @@ import {
   type SituationBeat,
   type SituationChoice,
 } from "@zoonk/core/library/steps/contract/simulation-content";
+import { type SituationContexts } from "../../lesson-player-state";
 import { type LessonPlayerAnswer, type PlayableLibraryStep } from "../../lesson-player-types";
 
 export type SimulationStep = Extract<PlayableLibraryStep, { kind: "simulation" }>;
@@ -36,6 +37,10 @@ export function isSimulationStep(
 
 function screenOf(step: SimulationStep): SimulationContent["screen"]["kind"] {
   return step.content.screen.kind;
+}
+
+export function carriedIn(contexts: SituationContexts, situation: Situation): Carried {
+  return contexts[situation.id] ?? {};
 }
 
 export function answerChoices(answer: LessonPlayerAnswer | undefined): SituationChoice[] {
@@ -85,12 +90,14 @@ export function pickRunChoice(
 /** Without a run of the learner's own, the way back opens on the tempting path. */
 export function learnerRun({
   answers,
+  carried,
   revealed,
   saved,
   situation,
   steps,
 }: {
   answers: Readonly<Record<string, LessonPlayerAnswer | undefined>>;
+  carried: Carried;
   revealed: Readonly<Record<string, number | undefined>>;
   saved: Readonly<Record<string, SituationChoice[] | undefined>>;
   situation: Situation;
@@ -107,7 +114,8 @@ export function learnerRun({
     ? answerChoices(answers[runStep.id]).slice(0, revealed[runStep.id] ?? 0)
     : [];
 
-  const ended = (choices: SituationChoice[]) => runSituation(situation, choices).status === "ended";
+  const ended = (choices: SituationChoice[]) =>
+    runSituation(situation, choices, carried).status === "ended";
 
   if (played.length > 0 && ended(played)) {
     return played;
