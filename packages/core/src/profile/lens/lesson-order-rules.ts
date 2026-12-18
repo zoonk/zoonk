@@ -93,6 +93,15 @@ type OrderFields = Pick<
   "order" | "orderNoticeOwedAt" | "orderSayingId" | "orderSetAt" | "orderSetBy"
 > & { orderEvidence: OrderEvidence };
 
+export const CLEARED_SAYING_ORDER: OrderFields = {
+  order: null,
+  orderEvidence: [],
+  orderNoticeOwedAt: null,
+  orderSayingId: null,
+  orderSetAt: null,
+  orderSetBy: null,
+};
+
 /**
  * A saying about order is the learner's own pick, so it locks the order, unless they picked
  * otherwise after writing it. Removing that saying gives the goal back the default.
@@ -106,12 +115,8 @@ export function decideOrderFromSayings({
   orderEntry: { saying: { id: string; updatedAt: Date }; value: LessonOrder } | null;
   row: Pick<GoalLens, "order" | "orderSayingId" | "orderSetAt"> | null;
 }): OrderFields | null {
-  const reset = { orderEvidence: [], orderNoticeOwedAt: null, orderSetAt: now };
-
   if (!orderEntry) {
-    return row?.orderSayingId
-      ? { ...reset, order: null, orderSayingId: null, orderSetBy: null }
-      : null;
+    return row?.orderSayingId ? CLEARED_SAYING_ORDER : null;
   }
 
   const { saying, value } = orderEntry;
@@ -121,9 +126,16 @@ export function decideOrderFromSayings({
     return null;
   }
 
-  const isNewer = !row?.orderSetAt || saying.updatedAt > row.orderSetAt;
+  const pickedAfter =
+    row?.order && !row.orderSayingId && row.orderSetAt && saying.updatedAt <= row.orderSetAt;
 
-  return keeps || isNewer
-    ? { ...reset, order: value, orderSayingId: saying.id, orderSetBy: "learner" }
-    : null;
+  return pickedAfter
+    ? null
+    : {
+        ...CLEARED_SAYING_ORDER,
+        order: value,
+        orderSayingId: saying.id,
+        orderSetAt: now,
+        orderSetBy: "learner",
+      };
 }

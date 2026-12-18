@@ -111,6 +111,29 @@ describe("compiling a goal's lens from sayings", () => {
     expect(compileLens).toHaveBeenCalledOnce();
   });
 
+  it("returns to the earlier instruction when the newer one is removed", async () => {
+    const person = await learner();
+    const first = await addSaying({ text: "Explain first" });
+    const next = await addSaying({ text: "Let me try first" });
+
+    if (first.status !== "saved" || next.status !== "saved") {
+      throw new Error("Expected saved sayings");
+    }
+
+    mockEntries(() => [{ facet: "order", sayingId: next.saying.id, value: "tryFirst" }]);
+    await compileOwed(person.userId);
+    await removeSaying({ id: next.saying.id });
+
+    await expect(loadGoalLens(person)).resolves.toMatchObject({ order: { setBy: null } });
+
+    mockEntries(() => [{ facet: "order", sayingId: first.saying.id, value: "explainFirst" }]);
+    await compileOwed(person.userId);
+
+    await expect(loadGoalLens(person)).resolves.toMatchObject({
+      order: { basis: { sayingId: first.saying.id }, value: "explainFirst" },
+    });
+  });
+
   it("locks an order a saying asks for as the learner's, until they pick another", async () => {
     const { goalId, userId } = await learner();
 
