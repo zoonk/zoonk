@@ -5,7 +5,6 @@
   "player_action_continue": "d690057eb89774f2dd55524804319930a11f79de10bed83454a0c8fe47f2c652",
   "player_action_next_step": "13c9e82296003f19ea2ed64b4ad3a7b7a9c8c817f57b08f3b790b623eea6ac33",
   "player_action_see_answer": "e2a39c3256608cea76c353d140db6a4719b723fb3937709613cb55c0ae42c67c",
-  "player_action_start": "6267a08b0c1e86ebf3b7d408f2f0888449af414b302e623e608231eff3c1c54f",
   "player_action_try_again": "9b61add211032d1b54e46e105719d3c84c65c673c6fa5c29cf0c6ed1a36ac1f3",
   "player_again": "f1821f3275ead8d68adb6276042cf3066146ab49085906f73a9ba6aa4f930727",
   "player_ai_note": "b859161d1f50948655ca83b09ff31bdede231fffa07693f5f1fef972457ac91a",
@@ -22,12 +21,6 @@
   "player_cant_talk_now": "80381d6128ed7f50a5b2a854b9ab276a7399acb137ca1dd2b7096ea979db21c1",
   "player_cant_write_now": "503f7e59493e01b058d0aeb5c09e68718e4c36ab7d8b30707f619553752094ef",
   "player_challenge_complete": "d83515081baac3f6719c4fd5a084cd52b176865a8a679f5d25d0679f7b75c740",
-  "player_challenge_not_written_title": "f2515d4108cff5ef6ac220d10673dc8673c72b510702d90b96940cc49ea57ef1",
-  "player_challenge_phase_fix": "91853d24e71dc7197245cbf6327e2326ea457878332c7c4522a60776b6583f7b",
-  "player_challenge_phase_plan": "b089cd8b774ebe1aa8b968bb581bec867262b229497e81fc72b8fe7ed2159c25",
-  "player_challenge_phase_write": "30758daed640ec20c5e75851eac6aa48c537a7f9fbeee4690b62dc936a7c2a86",
-  "player_challenge_ready": "370ae66416e18f60ef2d9b3df477e1d97c2501cb07ec5a94309cf05dc1e21519",
-  "player_challenge_wait_stopped": "b7af272e873207ae3df2cc96559c626b66f9d4ec487eff9d018487ad55912c47",
   "player_citation_from_material": "ce586c78746e4403d3780bf022b835701d00f6dde06543e223551213958cc96f",
   "player_citation_not_in_material": "5050540e4b562a4d82736d952107408b3322185637c99e3718660a6396a1af98",
   "player_comes_back_at_end": "d45da3b537374bcb0a6e81064be1f19836185224db0e739e54d50d70445d4a6a",
@@ -50,7 +43,6 @@
   "player_from_the_lesson": "8eaa8c194305e24a64d762814382b443baecebf68c710f8f06e16f949669747a",
   "player_generation_done": "bd10b615b3cd537573595f82390b7c9316d43de4bef5a3d44081641283dad221",
   "player_get_it_ready": "282defb7ece66bb119dd4cf14087b5e6e53ea14c034da00001dbae0bd504653c",
-  "player_getting_challenge_ready": "a4c58502efe5832c98397cc289a61f44996e7a8036b61cb08c16326cf7eca47a",
   "player_getting_lesson_ready": "c02bc953f8e615d335fdbb7c57fc7889d75373de7053de2cffefdf4b7dceac5b",
   "player_guess_chip": "a300f95fb68dbba0ccbfb14e65cb07565085cdda19eade71e68534525be5953f",
   "player_guest_limit_description": "8a934371847e5515b5c01e60178a39aec5c2d3a46a90b494e7556b5e4d96c47f",
@@ -110,7 +102,6 @@
   "player_start_failed_title": "c2aec6d5ee0b024073f85cf99db1357ac059eb4e762ffd9d40a6cee6831b5bc4",
   "player_start_note": "1c46bb614403940224ed00321afe0900572219ac35ce47e411814094d3a3ae8d",
   "player_start_the_lesson": "6cc1004b29871d55697575ec45b0f38604ad9f91bf476616aeb9c40fa9574a83",
-  "player_start_this_challenge": "171c243822ee144dae6a1641e04bd95ecb47b29432d59b6820a619e347894476",
   "player_start_this_lesson": "a579ecd3ea47bfd9b16c8454b52388d47160924584a3c06fb1ee5612428e9467",
   "player_stated": "048537e002bb34b165f3376a46a6ec9d86442bcf74a2ccd89f744c7a13a00a49",
   "player_summary": "30ece8c4e27236c13c4f329f9361cdf5026fd7952c155e97733b0c31a14a2ce3",
@@ -170,8 +161,6 @@
     <string name="player_action_continue">Kontynuuj</string>
     <string name="player_action_next_step">Następny krok</string>
     <string name="player_action_see_answer">Zobacz odpowiedź</string>
-    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="player_action_start">Zacznij</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">Spróbuj ponownie</string>
     <string name="player_listen_again">Posłuchaj jeszcze raz</string>
@@ -246,16 +235,10 @@ Marks the learner's answer as wrong. -->
     <string name="player_not_written_title">Ta lekcja nie jest jeszcze gotowa</string>
     <string name="player_get_it_ready">Przygotuj</string>
     <string name="player_getting_lesson_ready">Przygotowujemy twoją lekcję</string>
-    <string name="player_getting_challenge_ready">Przygotowujemy twoje wyzwanie</string>
     <string name="player_lesson_ready">Twoja lekcja jest gotowa</string>
     <string name="player_wait_stopped">Nie udało nam się przygotować tej lekcji</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_this_lesson">Zacznij</string>
-    <string name="player_challenge_not_written_title">To wyzwanie nie jest jeszcze gotowe</string>
-    <string name="player_challenge_ready">Twoje wyzwanie jest gotowe</string>
-    <string name="player_challenge_wait_stopped">Nie udało nam się przygotować tego wyzwania</string>
-    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="player_start_this_challenge">Zacznij</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_the_lesson">Zacznij</string>
     <string name="player_writing_lesson">Przygotowujemy twoją lekcję</string>
@@ -265,10 +248,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_phase_mark">Wyróżniamy najważniejsze zagadnienia</string>
     <!-- A step Zoonk shows while it prepares a lesson, saying what it is doing, like "Planning the lesson" and "Writing the lesson" before it. -->
     <string name="player_phase_draw">Rysujemy ilustracje</string>
-    <string name="player_challenge_phase_plan">Planujemy wyzwanie</string>
-    <string name="player_challenge_phase_write">Przygotowujemy wyzwanie</string>
-    <!-- A step Zoonk shows while it prepares a challenge, after "Writing the challenge": its check found a problem, so Zoonk fixes it and checks the challenge again. -->
-    <string name="player_challenge_phase_fix">Poprawiamy wykryte błędy</string>
     <string name="player_writing_note">Pracujemy dalej, nawet jeśli wyjdziesz.</string>
     <string name="player_start_note">Potrzebujemy kilku minut, żeby to przygotować.</string>
     <!-- Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready. -->

@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.player
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
@@ -27,38 +26,9 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.freeLessonReady
 import com.zoonk.android.ui.components.layoutPart
 
-/** Main's `useWaitWords`: a challenge's wait names a challenge, since the learner tapped one on the Plan or Today. */
-data class LessonWaitWords(
-    @StringRes val notReady: Int,
-    @StringRes val gettingReady: Int,
-    @StringRes val ready: Int,
-    @StringRes val stopped: Int,
-    @StringRes val start: Int,
-)
-
-fun lessonWaitWords(kind: GenerationKind): LessonWaitWords =
-    if (kind == GenerationKind.Challenge) {
-        LessonWaitWords(
-            notReady = R.string.player_challenge_not_written_title,
-            gettingReady = R.string.player_getting_challenge_ready,
-            ready = R.string.player_challenge_ready,
-            stopped = R.string.player_challenge_wait_stopped,
-            start = R.string.player_start_this_challenge,
-        )
-    } else {
-        LessonWaitWords(
-            notReady = R.string.player_not_written_title,
-            gettingReady = R.string.player_getting_lesson_ready,
-            ready = R.string.player_lesson_ready,
-            stopped = R.string.player_wait_stopped,
-            start = R.string.player_start_this_lesson,
-        )
-    }
-
 /** A lesson's run while it's written, and what that takes, on the lesson page and the session's next stop; [note] sits over its bar, as main's does. */
 @Composable
 fun LessonWritingProgress(
-    kind: GenerationKind,
     run: GenerationRun,
     onRetry: (() -> Unit)?,
     note: String?,
@@ -66,7 +36,7 @@ fun LessonWritingProgress(
 ) {
     val shown = note?.takeUnless { run.status == GenerationRun.Status.Failed }
     GenerationWait(
-        kind,
+        GenerationKind.Lesson,
         run,
         onRetry,
         share = progressShare,

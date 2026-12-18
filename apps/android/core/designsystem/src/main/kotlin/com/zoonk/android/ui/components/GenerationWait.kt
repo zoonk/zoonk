@@ -92,7 +92,7 @@ fun GenerationWait(
                     onRetry,
                     modifier = if (focusRetry) Modifier.focusOnShow() else Modifier,
                     barHasMainAction = barHasMainAction,
-                    standalone = kind != GenerationKind.Lesson && kind != GenerationKind.Challenge,
+                    standalone = kind != GenerationKind.Lesson,
                 )
             }
         } else {

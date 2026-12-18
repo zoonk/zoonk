@@ -33,7 +33,6 @@ import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.goalcontent.GoalContentStore
 import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
-import com.zoonk.android.feature.player.engine.ChallengeWalk
 import com.zoonk.android.feature.player.engine.CheckIssue
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.DaySkill
@@ -57,7 +56,6 @@ import com.zoonk.android.feature.player.engine.resume
 import com.zoonk.android.feature.player.engine.revealGuess
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.unplayableStepIds
-import com.zoonk.android.feature.player.engine.walkChallenge
 import com.zoonk.android.feature.player.language.isDictation
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
@@ -139,7 +137,7 @@ private data class PendingCheck(
     fun held(step: LessonStep?): RunAnswer? {
         val correct = isCorrect ?: return null
         val at = answeredAt ?: return null
-        val answer = input.answer.toLessonAnswer()
+        val answer = input.answer.toLessonAnswer() ?: return null
         val result = step?.let { gradeOnDevice(it, answer) } ?: return null
         return RunAnswer(stepId, correct, at, answer, result.copy(attemptId = attemptId))
     }
@@ -1143,12 +1141,7 @@ class LessonPlayerViewModel(
                     ApiJson.decodeFromString(LessonAnswer.serializer(), json)
                 }.filterKeys { it !in workedHere }
         val resumed = state.withFirstAnswer(started)
-        val unanswered = { id: String ->
-            val challenge = resumed.steps[id]?.content as? StepContent.Challenge
-            val picks = (answers[id] as? LessonAnswer.Challenge)?.choiceIds.orEmpty()
-            id !in resumed.results && id in resumed.steps && id !in resumed.revealed &&
-                (challenge == null || walkChallenge(challenge.content, picks) != ChallengeWalk.Invalid)
-        }
+        val unanswered = { id: String -> id !in resumed.results && id in resumed.steps && id !in resumed.revealed }
         val shown = revealed.filterKeys(unanswered)
         val edited = resumed.currentStep?.id?.let { it in answers && answers[it] != resumed.answers[it] } == true
         val runAnswered = resumed.results.keys - workedHere
@@ -1156,8 +1149,6 @@ class LessonPlayerViewModel(
             answers = resumed.answers + answers.filterKeys(unanswered),
             missedTry = resumed.missedTry.takeUnless { edited },
             revealed = shown + resumed.revealed,
-            reviewing =
-                resumed.reviewing || (resumed.currentStep?.content is StepContent.Challenge && (shown[resumed.currentStep?.id] ?: 0) > 1),
             rounds = resumed.rounds + rounds + runAnswered.associateWith { (rounds[it] ?: 0) + 1 },
         )
     }

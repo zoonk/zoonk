@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.player.engine
 
-import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
@@ -64,8 +63,7 @@ fun LessonPlayerState.enterPosition(
         passed = if (quickCheck == null) passed + queue.take(position) else passed,
         phase = if (answered) LessonPhase.Feedback else LessonPhase.Playing,
         position = position,
-        challengeBack = 0,
-        reviewing = answered || (steps[id]?.content is StepContent.Challenge && (entered.revealed[id] ?: 0) > 1),
+        reviewing = answered,
         stepStartedAt = now,
     )
 }
@@ -175,19 +173,10 @@ fun LessonPlayerState.continueReading(now: Long): LessonPlayerState {
     return copy(revealed = revealed + (step.id to shown + 1))
 }
 
-fun LessonPlayerState.continueChallenge(): LessonPlayerState {
-    val step = currentStep ?: return this
-    val progress = challengeProgress ?: return this
-    if (challengeBack > 0) return copy(challengeBack = challengeBack - 1)
-    if (progress.lastResult || (progress.node != null && progress.pick == null)) return this
-    return copy(revealed = revealed + (step.id to progress.screen + 1), reviewing = reviewing && progress.node == null)
-}
-
 val LessonPlayerState.canGoBack: Boolean
     get() =
         (phase == LessonPhase.Playing || phase == LessonPhase.Feedback) && quickCheck == null &&
-            run !is LessonRun.Refused &&
-            ((challengeProgress?.screen ?: 0) > 0 || (position > 0 && !comesBackLater(position - 1)))
+            run !is LessonRun.Refused && position > 0 && !comesBackLater(position - 1)
 
 /** An earlier copy of a question with no attempt to show would ask it again, which its retry does. */
 private fun LessonPlayerState.comesBackLater(index: Int): Boolean = isEarlierCopy(index) && !hasAttemptAt(index)
@@ -195,13 +184,7 @@ private fun LessonPlayerState.comesBackLater(index: Int): Boolean = isEarlierCop
 fun LessonPlayerState.goBack(now: Long): LessonPlayerState {
     val previousId = queue.getOrNull(position - 1)
 
-    if (!canGoBack) return this
-    if ((challengeProgress?.screen ?: 0) >
-        0
-    ) {
-        return copy(challengeBack = challengeBack + 1, reviewing = true, checkFailed = false, checkIssue = null)
-    }
-    if (previousId == null) return this
+    if (!canGoBack || previousId == null) return this
 
     val reviewingPrevious = hasAttemptAt(position - 1)
 
@@ -213,7 +196,6 @@ fun LessonPlayerState.goBack(now: Long): LessonPlayerState {
         notice = if (reviewingPrevious) null else recoveryNotice(position - 1),
         phase = if (reviewingPrevious) LessonPhase.Feedback else LessonPhase.Playing,
         position = position - 1,
-        challengeBack = 0,
         reviewing = reviewingPrevious,
         stepStartedAt = now,
     )
@@ -253,7 +235,6 @@ fun LessonPlayerState.resolveCheck(
         return offerSelfCorrection(stepId, result)
     }
 
-    val challenge = answers[stepId] as? LessonAnswer.Challenge
     val willRetry =
         isMiss && quickCheck == null && step != null && step.isRetryStep && stepId !in retried && stepId !in unavailableStepIds
 
@@ -266,7 +247,6 @@ fun LessonPlayerState.resolveCheck(
         phase = LessonPhase.Feedback,
         queue = if (willRetry) queue + stepId else queue,
         quickCheck = if (isMiss) quickCheck?.copy(missed = true) else quickCheck,
-        revealed = if (challenge == null) revealed else revealed + (stepId to (challenge.choiceIds.size * 2 + 1)),
         results = results + (stepId to result),
         retried = if (willRetry) retried + stepId else retried,
     )

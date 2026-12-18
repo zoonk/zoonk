@@ -36,7 +36,6 @@ import com.zoonk.android.feature.mock.MockWritingProgress
 import com.zoonk.android.feature.player.LessonNotWrittenNotice
 import com.zoonk.android.feature.player.LessonWriting
 import com.zoonk.android.feature.player.leaveTaskFor
-import com.zoonk.android.feature.player.lessonWaitWords
 import com.zoonk.android.feature.story.StoryDots
 import com.zoonk.android.feature.story.StoryEnd
 import com.zoonk.android.feature.wait.PlayLessonNow
@@ -179,7 +178,7 @@ internal fun UpNextScreen(
         val failed = lesson == StopLesson.Failed
         val waiting = lesson == StopLesson.Writing || stopRun != null || pending
         val ready = lesson == StopLesson.Ready && !waiting && refusal == null && limit == null
-        val waitKind = wait?.kind?.takeIf { stopRun != null } ?: known?.kind ?: GenerationKind.Lesson
+        val waitKind = wait?.kind?.takeIf { stopRun != null } ?: GenerationKind.Lesson
         val lessonRun by viewModel.run.collectAsStateWithLifecycle()
         val busy = viewModel.starting != null || viewModel.moving || skips.busy
         val lessons = lessonsFor(goalId.toString(), stop.lessonId?.toString())?.takeIf { waiting && !failed }
@@ -415,7 +414,7 @@ private fun StopWriting(
             run.failure ?: GenerationFailure.Generation,
             onRetry = null,
             modifier = modifier,
-            standalone = kind != GenerationKind.Lesson && kind != GenerationKind.Challenge,
+            standalone = kind != GenerationKind.Lesson,
         )
     } else {
         WritingSteps(kind, run, modifier)
