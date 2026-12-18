@@ -287,6 +287,8 @@ struct ExplanationStepView: View {
     forms?.showsOriginal(step.id, applied: applied) ?? (applied == nil)
   }
 
+  private var showsPicture: Bool { forms?.hidesPicture(step.id) != true }
+
   /// A labeled diagram's key means nothing without the picture it labels.
   private var isExploredPictureLost: Bool {
     content.explore?.template == "labeledDiagram" && step.image == nil && !step.imagePending
@@ -295,7 +297,7 @@ struct ExplanationStepView: View {
   var body: some View {
     switch part {
     case .screen:
-      if !isPaneSplit, showsOriginal {
+      if !isPaneSplit, showsOriginal, showsPicture {
         StepMedia(step: step, visual: nil, hero: true)
       }
 
@@ -322,7 +324,7 @@ struct ExplanationStepView: View {
 
       if showsOriginal {
         if isPaneSplit {
-          StepMedia(step: step, visual: content.visual, hero: true)
+          StepMedia(step: step, visual: content.visual, hero: true, showsPicture: showsPicture)
         }
 
         if let explore = content.explore, !isExploredPictureLost {
@@ -780,11 +782,14 @@ struct StepMedia: View {
   var asks = false
   var hero = false
   var opens = false
+  var showsPicture = true
 
   var body: some View {
-    LessonPictureView(
-      image: step.image, alt: step.picture?.alt, isPending: step.imagePending, asks: asks,
-      hero: hero, opens: opens)
+    if showsPicture {
+      LessonPictureView(
+        image: step.image, alt: step.picture?.alt, isPending: step.imagePending, asks: asks,
+        hero: hero, opens: opens)
+    }
 
     if let visual {
       LessonVisualView(visual: visual, isQuestion: asks)

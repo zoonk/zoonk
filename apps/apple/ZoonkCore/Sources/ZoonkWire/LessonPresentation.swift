@@ -97,18 +97,21 @@ public struct LessonPresentation: Codable, Hashable, Sendable {
   public let original: LessonForm?
   public let ready: [LessonFormContent]
   public let stepId: String
+  /// Explanations whose picture the learner's settings leave out, on any screen of the lesson.
+  public let suppressedPictureStepIds: [String]?
   public let worldLine: String?
 
   private enum CodingKeys: String, CodingKey {
-    case applied, available, lead, original, ready, stepId, worldLine
+    case applied, available, lead, original, ready, stepId, suppressedPictureStepIds, worldLine
   }
 
   public init(
     stepId: String, original: LessonForm? = nil, lead: LessonForm? = nil,
     ready: [LessonFormContent] = [], available: [LessonForm] = [], worldLine: String? = nil,
-    applied: [AppliedFigure]? = nil
+    applied: [AppliedFigure]? = nil, suppressedPictureStepIds: [String]? = nil
   ) {
     self.applied = applied
+    self.suppressedPictureStepIds = suppressedPictureStepIds
     self.available = available
     self.lead = lead
     self.original = original
@@ -134,6 +137,8 @@ public struct LessonPresentation: Codable, Hashable, Sendable {
     ready = try container.decode([Lenient<LessonFormContent>].self, forKey: .ready).compactMap(
       \.value)
     stepId = try container.decode(String.self, forKey: .stepId)
+    suppressedPictureStepIds = try container.decodeIfPresent(
+      [String].self, forKey: .suppressedPictureStepIds)
     worldLine = try container.decodeIfPresent(String.self, forKey: .worldLine)
   }
 }
