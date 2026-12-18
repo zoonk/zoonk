@@ -1659,7 +1659,10 @@ private struct SubjectsLevelQuestion: View {
 /// card, one Continue.
 struct BuddyQuestion: View {
   let onAnswer: ([String: Any]) -> Void
+  var failures = 0
 
+  @Environment(\.answerNote) private var note
+  @State private var reportsSaveProblem = false
   @State var kind: BuddyKind = .zu
   @State var name = ""
 
@@ -1677,6 +1680,18 @@ struct BuddyQuestion: View {
     } buttons: {
       StepButtons(onContinue: submit)
     }
+    .environment(\.answerNote, saveNote)
+    .feedbackSheet(
+      isPresented: $reportsSaveProblem,
+      context: FeedbackContext(screen: "answers-save-error", reportType: .saveFailure),
+      isReport: true)
+  }
+
+  private var saveNote: BarNote? {
+    guard failures > 0 else { return note }
+    return SetupNote.unsent(
+      failures: failures, retry: submit, report: { reportsSaveProblem = true }
+    ).barNote
   }
 
   private func submit() {

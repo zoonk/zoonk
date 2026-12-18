@@ -81,6 +81,8 @@ const OWNERS: Record<string, string> = {
     "Placement is the onboarding aside's PaneBeside content, which keeps its identity.",
   "Features/Onboarding/PlanStep.swift: starting":
     "The plan reveal, which holds its onboarding pane column; Start's request is its own.",
+  "Features/Onboarding/UnderstoodView.swift: saving":
+    "Leaving the draft's buddy question ends its retry and continuation. The store finishes the write.",
   "Features/PlacementTest/LevelTestFlow.swift: tasks, undoRequest": "The level test has no split.",
   "Features/PlacementTest/PlacementTestFlow.swift: tasks, undoRequest":
     "The test taken from the plan has no split.",
