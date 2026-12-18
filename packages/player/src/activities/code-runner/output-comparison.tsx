@@ -29,7 +29,6 @@ function ComparisonRow({
       <ProgramOutput
         className={cn(
           "min-h-6",
-          difference && !showsSolution && "text-destructive-text",
           expected === undefined && (showsSolution ? "invisible" : "text-muted-foreground"),
         )}
         difference={showsSolution ? null : difference?.expected}
@@ -42,7 +41,10 @@ function ComparisonRow({
         <div className={cn("contents", showsSolution && "invisible")}>
           <span className="sr-only">{t("Output")}</span>
           <ProgramOutput
-            className={cn("col-start-1 min-h-6", output === undefined && "text-muted-foreground")}
+            className={cn(
+              "col-start-1 min-h-6",
+              output === undefined ? "text-muted-foreground" : "text-destructive-text",
+            )}
             difference={difference.output}
             text={output ?? "—"}
           />

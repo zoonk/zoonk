@@ -39,6 +39,8 @@ export function CodeRunnerInput({
   const t = useExtracted();
   const id = useId();
   const kept = useKeptTyping({ value });
+  const lines = value.split("\n");
+  const lineCount = lines.length;
 
   return (
     <div
@@ -67,7 +69,7 @@ export function CodeRunnerInput({
           )}
         >
           {/* The text drawn at code size sets the field's height; the field over it takes the typing. */}
-          {value.split("\n").map((line, index) => {
+          {lines.map((line, index) => {
             const number = index + 1;
             const read = number <= (marks?.readLines ?? 0);
 
@@ -76,7 +78,15 @@ export function CodeRunnerInput({
                 {focus?.kind === "input" && focus.index === number && (
                   <span
                     aria-hidden="true"
-                    className={cn("absolute -inset-x-1.5 inset-y-0", CODE_FOCUS_CLASS)}
+                    className={cn(
+                      // Inside the field's 1px outline, so the line still reads as one to edit.
+                      "absolute inset-x-[calc(1px-0.375rem)] inset-y-0",
+                      index === 0 &&
+                        "top-[calc(1px-0.625rem)] rounded-tr-[calc(var(--radius-lg)-1px)]",
+                      number === lineCount &&
+                        "bottom-[calc(1px-0.625rem)] rounded-br-[calc(var(--radius-lg)-1px)]",
+                      CODE_FOCUS_CLASS,
+                    )}
                   />
                 )}
                 <span aria-hidden="true" className="invisible wrap-anywhere whitespace-pre-wrap">
