@@ -14,28 +14,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.result.ResultStep
+import com.zoonk.android.feature.result.rememberResultSteps
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.StepDots
-import com.zoonk.android.ui.components.StepPagerActions
 
-/**
- * A step of a call's result and its [title], which the bar's main action says on the step before it. A [centered] step (the
- * stars, Brain Power) stands in the middle of the room, as main's `Stage` does.
- */
-internal class ResultStep(
-    val title: String?,
-    val centered: Boolean = false,
-    val content: @Composable ColumnScope.() -> Unit,
-)
-
-/**
- * Main's `Steps` on a call's result: one step at a time, the bar Back · the next step's title, or [wayOn] on the last step
- * (Continue to what the call earned, when the story has more) · the buddy's [ask] on every step, and the last step's options.
- */
 @Composable
-internal fun ResultSteps(
+internal fun CallResultSteps(
     steps: List<ResultStep>,
     page: StoryOpening?,
     onClose: () -> Unit,
@@ -47,25 +34,18 @@ internal fun ResultSteps(
     @StringRes retryLabel: Int = R.string.conversation_try_again,
     options: @Composable () -> Unit = {},
 ) {
-    var index by rememberSaveable { mutableIntStateOf(if (page?.returned == true) steps.lastIndex else 0) }
-    val shown = index.coerceIn(0, steps.lastIndex)
+    val pager = rememberResultSteps(steps, startAtEnd = page?.returned == true)
+    val step = pager.current
     val earned = page?.next
-    val step = steps[shown]
 
     CallFrame(
-        title = { StepDots(steps.size + (page?.after ?: 0), shown) },
+        title = { StepDots(steps.size + (page?.after ?: 0), pager.index) },
         onClose = onClose,
         centered = step.centered,
         wideActions = true,
         lonePage = true,
         bottomBar = {
-            StepPagerActions(
-                steps.size,
-                shown,
-                onIndexChange = { index = it },
-                ask = ask,
-                nextLabel = steps.getOrNull(shown + 1)?.title,
-            ) { main ->
+            pager.Actions(ask = ask) { main ->
                 if (yourCalls != null) {
                     OutlinedButton(onClick = yourCalls) { Text(stringResource(R.string.speaking_your_calls)) }
                 }
@@ -81,8 +61,8 @@ internal fun ResultSteps(
             }
         },
     ) {
-        item(key = "step-$shown") {
-            Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(16.dp), content = step.content)
+        item(key = step.id) {
+            Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(16.dp)) { step.content() }
         }
     }
 }

@@ -30,16 +30,17 @@ import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.audio.SoundCue
+import com.zoonk.android.feature.essay.WritingFeedbackMenu
 import com.zoonk.android.feature.essay.answersAction
 import com.zoonk.android.feature.essay.writingReport
-import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.mock.runner.EssayGrading
 import com.zoonk.android.feature.mock.runner.MockRun
 import com.zoonk.android.feature.mock.runner.MockRunStore
 import com.zoonk.android.feature.mock.runner.MockRunnerViewModel
-import com.zoonk.android.feature.mock.runner.StepColumn
 import com.zoonk.android.feature.mock.runner.unsettled
+import com.zoonk.android.feature.result.ResultStep
+import com.zoonk.android.feature.result.rememberResultSteps
 import com.zoonk.android.feature.story.Earned
 import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.earnedBeats
@@ -60,6 +61,7 @@ import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
+import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.pageFold
@@ -69,13 +71,6 @@ import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockResult
 import com.zoonk.api.models.MockResultPreparation
 import com.zoonk.api.models.MockScoreNotes
-
-private class ResultStep(
-    val id: String,
-    val beside: Boolean,
-    val skippable: Boolean = false,
-    val content: @Composable () -> Unit,
-)
 
 /** Main's `MockResultView`. A result opened again never celebrates. */
 @Composable
@@ -214,18 +209,11 @@ internal fun MockResult(
 
                             MockResultPart.Essays -> {
                                 essays.map { step ->
-                                    ResultStep(
-                                        step.id,
-                                        part.beside,
-                                        skippable = step.essay.status == MockEssay.Status.PENDING && grading != EssayGrading.Grading,
-                                    ) {
-                                        EssayStepContent(
-                                            step,
-                                            grading,
-                                            viewModel::gradeEssays,
-                                            answersAction(app, navigator, step.essay.writing.taskKey, view.goalId),
-                                        )
-                                    }
+                                    step.resultStep(
+                                        grading,
+                                        viewModel::gradeEssays,
+                                        answersAction(app, navigator, step.essay.writing.taskKey, view.goalId),
+                                    )
                                 }
                             }
 
@@ -251,23 +239,21 @@ internal fun MockResult(
                         }
                     }
 
-                var reachedId by rememberSaveable { mutableStateOf(steps.lastOrNull()?.id?.takeIf { page.returned }) }
                 var left by rememberSaveable { mutableStateOf(listOf<String>()) }
                 // Continue pressed before what the mock earned is recorded: it goes on by itself once it is.
                 var continuing by rememberSaveable { mutableStateOf(false) }
-                val shown = if (wide) steps.filterNot { it.beside } else steps
-                val reached = steps.indexOfFirst { it.id == reachedId }.coerceAtLeast(0)
-                // Where the step reached is beside, the step before it shows with the aside.
-                val current = shown.lastOrNull { steps.indexOf(it) <= reached } ?: shown.firstOrNull()
-                val position = shown.indexOf(current).coerceAtLeast(0)
+                val pager =
+                    rememberResultSteps(steps, page.returned, wide) { id ->
+                        if (id !in left) left = left + id
+                        continuing = false
+                    }
+                val current = pager.outer
                 val asking =
                     view.adapt
                         ?.let { adapt -> offers.open(adapt)?.let { offerCopy(it, adapt) to it } }
-                        ?.takeIf { current?.id == PLAN && position == shown.lastIndex }
-                val heading = remember { FocusRequester() }
-                var announced by rememberSaveable { mutableStateOf(current?.id) }
+                        ?.takeIf { current.id == PLAN && pager.atEnd }
                 // The earned screens count on from the report's steps, as Main's do.
-                val goOn = { page.next?.invoke(shown.size) ?: onContinue() }
+                val goOn = { page.next?.invoke(pager.count) ?: onContinue() }
 
                 LaunchedEffect(continuing, view.settling) {
                     if (!continuing || view.settling) return@LaunchedEffect
@@ -275,33 +261,18 @@ internal fun MockResult(
                     if (asking == null) goOn()
                 }
 
-                // Main's `focusStepTitle`: a new step takes TalkBack to its heading, never on the first one.
-                LaunchedEffect(current?.id) {
-                    if (current?.id != announced) {
-                        announced = current?.id
-                        heading.requestFocus()
-                    }
-                }
-
                 val actions: @Composable () -> Unit = {
                     TaskActionBar {
-                        val skip = if (current?.skippable == true) stringResource(R.string.essay_skip_rewrite) else null
-                        StepPagerActions(
-                            skipLabel = skip,
-                            count = shown.size,
-                            index = position,
-                            onIndexChange = { to ->
-                                current?.let { if (it.id !in left) left = left + it.id }
-                                continuing = false
-                                reachedId = shown[to].id
-                            },
+                        val skip = current.skipLabel
+                        pager.Actions(
                             ask = { TutorAskButton(TutorScope.Mock(blockId), app, navigator) },
                         ) { main ->
-                            if (skip != null) {
+                            if (pager.opens || skip != null) {
                                 OutlinedButton(
-                                    onClick = { page.next?.invoke(shown.size) ?: onContinue() },
+                                    busy = continuing,
+                                    onClick = { if (view.settling) continuing = true else goOn() },
                                     modifier = main,
-                                ) { Text(skip) }
+                                ) { Text(skip ?: stringResource(R.string.steps_continue)) }
                                 if (page.next == null && practice != null) {
                                     OutlinedButton(onClick = { navigator.open(practice) }) {
                                         Text(stringResource(R.string.mistakes_practice))
@@ -334,27 +305,20 @@ internal fun MockResult(
                         }
                     }
                 }
-                val step: @Composable () -> Unit = {
-                    current?.let {
-                        CompositionLocalProvider(LocalStepHeading provides heading) {
-                            StepColumn(step = it.id) {
-                                CelebrationScope(play = it.id !in left) {
-                                    it.content()
-                                }
-                            }
-                        }
-                    }
-                }
                 CelebrationScope(play = !viewModel.openedFinished && !page.returned) {
                     TaskScaffold(
                         onClose = navigator::closeTask,
-                        title = { StepsTitle(mockTitle(view.number), shown.size, position) },
+                        modifier = Modifier.screenKeys(pager::onKey),
+                        title = { StepsTitle(mockTitle(view.number), pager.dots, pager.position) },
                         actions = {
                             if (result != null && hasDetails(view, result, about)) {
                                 TextButton(onClick = { detailsOpen = true }) { Text(stringResource(R.string.mock_result_details)) }
                             }
-                            essays.firstOrNull { it.id == current?.id && it.essay.grade != null }?.let {
-                                ReportProblemMenu(writingReport(app, "mock-result", it.essay.itemId))
+                            essays.firstOrNull { it.id == current.id && it.essay.grade != null }?.let {
+                                WritingFeedbackMenu(
+                                    writingReport(app, "mock-result", it.essay.itemId),
+                                    if (pager.canJumpInside) pager::end else null,
+                                )
                             }
                         },
                         bottomBar = actions.takeUnless { nextAfterFold },
@@ -403,7 +367,11 @@ internal fun MockResult(
                             } else {
                                 null
                             },
-                    ) { padding -> Box(Modifier.padding(padding)) { step() } }
+                    ) { padding ->
+                        CelebrationScope(play = current.id !in left) {
+                            pager.Content(Modifier.padding(padding))
+                        }
+                    }
                 }
 
                 if (detailsOpen && result != null) {

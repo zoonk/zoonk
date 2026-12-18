@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -101,6 +102,27 @@ class MockSettlingScreenTest {
         settle(api, mock(settling = false, adapt = false))
 
         assertFalse(navigator.isTaskOpen)
+    }
+
+    @Test
+    fun backRetracesTheFeedbackOnlyWhenTheLearnerOpenedIt() {
+        show(
+            finishedMock(
+                result = result(extra = """"total":0,"correct":0,"areas":[],"topics":[]"""),
+                extra = """"essays":[${gradedEssay()},${pendingEssay(ESSAY_TWO)}]""",
+            ),
+        )
+        val open = appString(R.string.mock_result_see_feedback)
+        val back = appString(R.string.navigation_back)
+        val next = appString(R.string.steps_continue)
+        compose.onNodeWithText(next).performClick()
+        compose.onNodeWithContentDescription(back).performClick()
+        compose.onNodeWithText(open).performClick()
+        compose.onNodeWithText(next).performClick()
+        compose.onNodeWithContentDescription(back).performClick()
+        compose.onNodeWithText(appString(R.string.essay_your_text)).assertExists()
+        compose.onNodeWithContentDescription(back).performClick()
+        compose.onNodeWithText(open).assertExists()
     }
 
     private fun mock(

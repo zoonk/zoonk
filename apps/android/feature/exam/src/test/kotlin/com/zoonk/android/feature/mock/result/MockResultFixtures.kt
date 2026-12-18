@@ -107,7 +107,7 @@ internal fun gradedEssay(unsure: Boolean = false) =
     """{"area":"Writing","context":null,"itemId":"$ESSAY_ONE","question":"Write about cities.","status":"graded","unsure":$unsure,
     "text":"Cities grow and that is it. Transport must follow them.",
     "writing":$ESSAY_WRITING,
-    "grade":{"kind":"levels","errors":[],"ignoredFrom":null,"progress":null,
+    "grade":{"kind":"levels","guide":{"steps":[{"kind":"fix"}]},"errors":[],"ignoredFrom":null,"progress":null,
      "criteria":[{"comment":"Loose.","id":"c1","level":"partial","name":"Argument","quote":"Cities grow and that is it."},
       {"comment":"Linked.","id":"c2","level":"strong","name":"Cohesion","quote":null}],
      "nextStep":{"criterionId":"c1","kind":"criterion","title":"Tie your argument to the thesis",

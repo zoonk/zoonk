@@ -51,6 +51,7 @@ import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.mock.rememberNow
 import com.zoonk.android.feature.mock.result.MockResult
 import com.zoonk.android.feature.questions.hasPassage
+import com.zoonk.android.feature.result.StepColumn
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
@@ -227,35 +228,6 @@ internal fun MockStepFrame(
         aside = aside,
         lonePage = true,
     ) { padding -> StepColumn(Modifier.padding(padding), content = content) }
-}
-
-/**
- * Scrolls on the whole pane, margins included, with the step held to a readable column on the page
- * before a fold. A new [step] starts at its top.
- */
-@Composable
-internal fun StepColumn(
-    modifier: Modifier = Modifier,
-    step: Any? = null,
-    content: @Composable () -> Unit,
-) {
-    BeforeFold(modifier) { beforeFold ->
-        key(step) {
-            val noteRoom = LocalBarNoteRoom.current
-            Box(
-                beforeFold.fillMaxSize().barNoteViewport(noteRoom).verticalScroll(rememberScrollState()),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                Column(
-                    Modifier.taskColumn().padding(vertical = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(24.dp),
-                ) {
-                    content()
-                    BarNoteInPage(noteRoom)
-                }
-            }
-        }
-    }
 }
 
 /** Main's step header: an icon set apart, then what says where the learner is, close together. */

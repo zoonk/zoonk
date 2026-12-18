@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -73,11 +75,14 @@ import com.zoonk.android.feature.practice.RunLoading
 import com.zoonk.android.feature.practice.RunPage
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.questions.QuestionTitle
+import com.zoonk.android.feature.result.ResultSteps
+import com.zoonk.android.feature.result.rememberResultSteps
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.feature.session.studyBlockSkip
+import com.zoonk.android.feature.story.StoryKeys
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.today.TodayRead
 import com.zoonk.android.feature.writing.WritingTaskName
@@ -106,6 +111,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StepTitle
+import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
@@ -114,6 +120,7 @@ import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.components.rememberMoveFocus
+import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.components.writingAreaColors
 import com.zoonk.android.ui.components.writingAreaFocusRing
@@ -851,81 +858,119 @@ internal fun WritingResultScreen(
     onAnswers: (() -> Unit)? = null,
     onReportSaveFailure: () -> Unit,
 ) {
-    val heading = remember { FocusRequester() }
-    val moveFocus = rememberMoveFocus()
     val grade = remember(latest.grade) { latest.grade.toGrade() }
-    val onlyContinues = grade?.turnedBack != true
     val exit = { navigator.showRoot(AppTab.Today) }
-
-    LaunchedEffect(latest) { if (ui.switched) moveFocus(heading) }
-
-    ResultScreen {
-        TaskScaffold(
-            onClose = navigator::closeTask,
-            title = { LessonTitle(stringResource(R.string.essay_written_answer)) },
-            actions = { report?.let { ReportProblemMenu(it) } },
-            bottomBar = {
-                TaskActionBar {
-                    if (finishFailures > 0 && !finishing) {
-                        SaveErrorText(
-                            failures = finishFailures,
-                            firstFailureMessage = stringResource(R.string.essay_finish_failed),
-                            liveRegion = LiveRegionMode.Assertive,
-                            onReport = onReportSaveFailure,
-                        )
-                    } else if (ui.rewriteIssue != null) {
-                        RewriteNote(ui.rewriteIssue)
-                    } else if (ui.unsent != null) {
-                        UnsentNote()
-                    }
-                    TaskActions { width ->
-                        if (ui.closed && ui.unsent == null) {
-                            Button(onClick = exit, modifier = width) {
-                                Text(stringResource(R.string.essay_back_to_today))
-                            }
-                        } else if (onlyContinues && ui.unsent == null) {
-                            Button(onClick = viewModel::finish, modifier = width, busy = finishing) {
-                                Text(stringResource(R.string.essay_continue))
-                            }
-                        } else {
-                            if (ui.closed) {
-                                OutlinedButton(onClick = exit) { Text(stringResource(R.string.essay_back_to_today)) }
-                            } else {
-                                OutlinedButton(
-                                    busy = finishing,
-                                    enabled = !ui.rewriting,
-                                    onClick = viewModel::finish,
-                                    leadingIcon = if (ui.unsent != null) ({ ButtonIcon(R.drawable.ic_skip_next) }) else null,
-                                ) {
-                                    Text(stringResource(if (ui.unsent != null) R.string.essay_skip_rewrite else R.string.essay_continue))
-                                }
-                            }
-                            RewriteButton(ui.rewriteIssue, navigator, width, ui.rewriting, !finishing && !ui.finished, viewModel::rewrite)
-                        }
-                    }
+    val first =
+        ui.results
+            ?.takeIf { it.size > 1 }
+            ?.last()
+            ?.grade
+    val walk =
+        grade?.let {
+            WritingWalk(
+                it,
+                essay.writing,
+                latest.text,
+                essay.context,
+                essay.question,
+                onAnswers,
+                rewritable = true,
+                firstDraft = remember(first) { first?.toGrade() },
+            )
+        }
+    key(latest.attemptId) {
+        WritingSteps(
+            walk,
+            stringResource(R.string.essay_written_answer),
+            report,
+            navigator::closeTask,
+            startAtEnd = ui.closed,
+            switched = ui.switched,
+            note = {
+                if (finishFailures > 0 && !finishing && !ui.rewriting) {
+                    SaveErrorText(
+                        failures = finishFailures,
+                        onRetry = viewModel::finish,
+                        firstFailureMessage = stringResource(R.string.essay_finish_failed),
+                        liveRegion = LiveRegionMode.Assertive,
+                        onReport = onReportSaveFailure,
+                    )
+                } else if (ui.rewriteIssue != null) {
+                    RewriteNote(ui.rewriteIssue)
+                } else if (ui.unsent != null) {
+                    UnsentNote()
                 }
             },
-        ) { padding ->
-            CompositionLocalProvider(LocalStepHeading provides heading) {
-                if (grade != null) {
-                    val firstDraft =
-                        ui.results
-                            ?.takeIf { it.size > 1 }
-                            ?.last()
-                            ?.grade
-                            ?.toGrade()
-                    WritingResultView(
-                        grade,
-                        essay.writing,
-                        latest.text,
-                        essay.context,
-                        essay.question,
-                        onAnswers,
-                        pagePadding = padding,
-                        firstDraft = firstDraft,
-                    )
+        ) { width ->
+            if (ui.closed && ui.unsent == null) {
+                Button(onClick = exit, modifier = width) {
+                    Text(stringResource(R.string.essay_back_to_today))
                 }
+            } else if (grade?.turnedBack != true && ui.unsent == null) {
+                Button(onClick = viewModel::finish, modifier = width, busy = finishing) {
+                    Text(stringResource(R.string.essay_continue))
+                }
+            } else {
+                if (ui.closed) {
+                    OutlinedButton(onClick = exit) { Text(stringResource(R.string.essay_back_to_today)) }
+                } else {
+                    OutlinedButton(
+                        busy = finishing,
+                        enabled = !ui.rewriting,
+                        onClick = viewModel::finish,
+                        leadingIcon = if (ui.unsent != null) ({ ButtonIcon(R.drawable.ic_skip_next) }) else null,
+                    ) {
+                        Text(stringResource(if (ui.unsent != null) R.string.essay_skip_rewrite else R.string.essay_continue))
+                    }
+                }
+                RewriteButton(ui.rewriteIssue, navigator, width, ui.rewriting, !finishing && !ui.finished, viewModel::rewrite)
             }
+        }
+    }
+}
+
+@Composable
+internal fun WritingFeedbackMenu(
+    report: FeedbackSheet,
+    jump: (() -> Unit)?,
+) {
+    ReportProblemMenu(report) { close ->
+        if (jump != null) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.essay_all_feedback)) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_checklist), contentDescription = null) },
+                onClick = {
+                    close()
+                    jump()
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun WritingSteps(
+    walk: WritingWalk?,
+    title: String,
+    report: FeedbackSheet?,
+    onClose: () -> Unit,
+    startAtEnd: Boolean,
+    switched: Boolean = false,
+    note: @Composable () -> Unit,
+    finalAction: @Composable (Modifier) -> Unit,
+) {
+    val pager = rememberResultSteps(walk?.steps().orEmpty(), startAtEnd)
+    StoryKeys(onClose) {
+        TaskScaffold(
+            onClose = onClose,
+            modifier = Modifier.screenKeys(pager::onKey),
+            title = { StepsTitle(title, pager.dots, pager.position) },
+            actions = { report?.let { WritingFeedbackMenu(it, if (pager.atEnd) null else pager::end) } },
+            note = note,
+            lonePage = true,
+            bottomBar = { TaskActionBar { pager.Actions(finalAction = finalAction) } },
+        ) { padding ->
+            pager.Content(Modifier.padding(padding), switched)
         }
     }
 }
@@ -1189,7 +1234,6 @@ private fun WritingAnswer(
     val kept = remember(session, block) { if (session != null && block != null) app.essays.keptText(session, block) else null }
     val pending = kept?.value?.collectAsStateWithLifecycle(initialValue = null)?.value
     val unsent = pending?.changesTo(answer.admissionId, answer.text) == true
-    val allClear = grade?.nextStep(answer.text) == NextStep.Done
     rewrite.refused.value?.let {
         WritingRefused(
             writingTaskTitle(
@@ -1203,40 +1247,33 @@ private fun WritingAnswer(
         )
         return
     }
-    ResultScreen {
-        TaskScaffold(
-            onClose = navigator::closeTask,
-            title = { LessonTitle(writing.title.ifBlank { stringResource(R.string.essay_written_answer) }) },
-            actions = { ReportProblemMenu(writingReport(app, "writing-result", answer.itemId)) },
-            bottomBar =
-                block?.takeIf { !allClear || unsent }?.let {
-                    @Composable {
-                        TaskActionBar {
-                            val issue = rewrite.issue.value
-                            if (issue != null) {
-                                RewriteNote(issue)
-                            } else if (unsent) {
-                                UnsentNote()
-                            }
-                            TaskActions { width ->
-                                RewriteButton(issue, navigator, width, rewrite.busy) { rewrite.rewrite(app.essays, answer, block) }
-                            }
-                        }
-                    }
-                },
-        ) { padding ->
-            if (grade != null) {
-                WritingResultView(
-                    grade,
-                    writing,
-                    answer.text,
-                    answer.context,
-                    answer.question,
-                    answersAction(app, navigator, writing.taskKey, answer.goalId),
-                    pagePadding = padding,
-                    reopened = true,
-                )
+    val issue = rewrite.issue.value
+    WritingSteps(
+        grade?.let {
+            WritingWalk(
+                it,
+                writing,
+                answer.text,
+                answer.context,
+                answer.question,
+                answersAction(app, navigator, writing.taskKey, answer.goalId),
+                reopened = true,
+            )
+        },
+        writing.title.ifBlank { stringResource(R.string.essay_written_answer) },
+        writingReport(app, "writing-result", answer.itemId),
+        navigator::closeTask,
+        startAtEnd = true,
+        note = {
+            if (issue != null) {
+                RewriteNote(issue)
+            } else if (unsent) {
+                UnsentNote()
             }
+        },
+    ) { width ->
+        if (block != null && grade != null && (!grade.complete || unsent)) {
+            RewriteButton(issue, navigator, width, rewrite.busy) { rewrite.rewrite(app.essays, answer, block) }
         }
     }
 }

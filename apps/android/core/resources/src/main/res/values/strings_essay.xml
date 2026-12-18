@@ -118,15 +118,12 @@
     <string name="essay_minus_range">−%1$s to −%2$s</string>
     <!-- Points language errors may take away, from none, such as "0.0 to −0.4". -->
     <string name="essay_zero_to_minus">%1$s to −%2$s</string>
-    <string name="essay_improved">You improved</string>
+    <string name="essay_better">Better than your last version</string>
+    <string name="essay_example_label">For example</string>
+    <string name="essay_all_feedback">All feedback</string>
     <string name="essay_after_feedback">After feedback</string>
     <string name="essay_first_draft">First draft</string>
-    <string name="essay_still_to_work_on">Still to work on: %1$s</string>
-    <string name="essay_next_step">Next step</string>
-    <string name="essay_what_to_rewrite">What to rewrite</string>
     <string name="essay_for_example">For example: %1$s</string>
-    <string name="essay_nothing_left">Nothing left to work on</string>
-    <string name="essay_full_marks">Every criterion is complete.</string>
     <plurals name="essay_limit_title">
         <item quantity="one">Fit it in %1$d line</item>
         <item quantity="other">Fit it in %1$d lines</item>
@@ -137,7 +134,6 @@
     <string name="essay_short_title">Write a longer answer</string>
     <string name="essay_short_text">This answer is too short to grade. Add more and send it again.</string>
     <string name="essay_zero_title">Answer the question asked</string>
-    <string name="essay_zero_text">Rewrite it following the rule above.</string>
     <string name="essay_zero_blank_title">Write an answer</string>
     <!-- The next step of a written answer zeroed for being in the wrong form, such as a list where an essay was asked. -->
     <string name="essay_zero_wrong_form_title">Write it in the form asked</string>

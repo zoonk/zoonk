@@ -334,13 +334,17 @@ fun ReportProblemMenu(
  * while writing keeps the sheet open with its draft.
  */
 @Composable
-fun ReportProblemMenu(report: FeedbackSheet) {
+fun ReportProblemMenu(
+    report: FeedbackSheet,
+    items: @Composable (close: () -> Unit) -> Unit = {},
+) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
 
     Box {
         MoreButton(onClick = { isOpen = true }, contentDescription = stringResource(R.string.feedback_more))
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             ReportProblemItem(report) { isOpen = false }
+            items { isOpen = false }
         }
     }
 }

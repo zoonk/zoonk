@@ -4,6 +4,7 @@
   "essay_about_lines": "89d59e7c361b6b4239900b8346e4c1dfc92ce7bdda61a453d26398a8dd5b09eb",
   "essay_about_time": "44f97918fa726083c9829e469e00215796e1394e62af94562f8d4312986d3511",
   "essay_after_feedback": "573f17d88299d9a1e7cd633ccfacf45da99771bdda1d900689d73bc9d890b4a3",
+  "essay_all_feedback": "3b93560c6cc29443fe7575cb23eea20c4e63b53043de92487726c32a63a7242d",
   "essay_answer_lines_question": "1cc117acb095e1eae60663dc8e0989158277546f63fc2268c92be0b77d75366c",
   "essay_answer_question_number": "8d951ed4e4f499abe8f372ec5c8a2a6a875ea772d8117ce5d8314723274b2d7d",
   "essay_answer_the_question": "ce5484e38bc270ee207c6b937a805e2fb223b5647b934459ededf8b02a23a436",
@@ -11,6 +12,7 @@
   "essay_back_on": "5d7c2f20a800d165cd2237ea59c5a84566cd78fc894e36d21015aec8cfb315bf",
   "essay_back_to_today": "83257d5ad8eb42173f286a6f02436193672bd306dbcec3056a281dccc1518056",
   "essay_back_tomorrow": "d5eb28bff98f832a4055ef31a53836573080c298c626516afbf1433c3b66fe12",
+  "essay_better": "c70cccdda44a354e2750ee05ac667e07ddfbe466c0133f2e6fe71869d326cbcc",
   "essay_choose_groups": "127e29ee148d663375ea43882986a7462bec1c1f3438b7ffeb4d304235b21a68",
   "essay_conflict_body": "d5e51774dea274d8dfc5ece033065e9f071925d0bdc245b0db4bc689d1e23f6d",
   "essay_conflict_empty": "b374c4d625099397d3ecedb6b6a4be8416fc0e6d7107fbb7f74a9ab7e2a8fe0f",
@@ -29,13 +31,13 @@
   "essay_error_mark": "9e1175bfa2f35945a9834c8b3987d3485a67233d1ba072fe7990d91c8287ea6a",
   "essay_errors": "06c961afa6c4333ad6b1f9a8310e9119bcef15902a95959e0ce27a3cc02050c7",
   "essay_estimated_score": "468f292db1e14bae7d29ff14778770c144e08e4ad0a9ef2f5dda43bc300ce10f",
+  "essay_example_label": "f8b98f6cd491fd98dc38917e8b3facd5736a90df1263da630468d95df7ec8876",
   "essay_finish_failed": "33b8d26aab44f88bd55ba5d73bdf71171203eb03df502f6be37018fe37186e7a",
   "essay_first_draft": "2dccdad32897b4fa867b47eb66e939b4ee9a5f601a154078fb4d88197815d9f9",
   "essay_for_example": "0fb360513a3e3f174d79b93dbe085bd871327d314ceda050462c5e9ccf00297e",
   "essay_for_full_marks": "c3eb93bf48b51e144a06e63bd4b8207d298f0d8cc800b5edbdc73a0c39c3e9d5",
   "essay_from_notice": "3f45524eda4d993310a928bf8cb200dad225371c3069e2568dec2a9c31eb6eb4",
   "essay_from_notice_practice_key": "2901b6d430fd39a671540ef6a2a7d43a93253c37366f2cd97d43628d2951ec76",
-  "essay_full_marks": "9a5d27f24a2f280450802c89428edd6e0e6f1040b9a07069bd5d0482c9783f09",
   "essay_grade_answer": "70525e095f2182eb9b956e7370f4f54b891558c5f055d594928fb6d05ef6f1e1",
   "essay_grade_rewrite": "9e65465beef68476df285c57c8ece23a5d3eb7845648f4916d5c59661e448725",
   "essay_graded_by_level": "486c7496c7a723174b942e59061e34a7591c019b6d8797f1c3ba23c28c78c9bd",
@@ -43,7 +45,6 @@
   "essay_grading": "f725ff98db7b5f5e387501c44431c428aded4b5b6f80fdf2b521d5018b7fc7f9",
   "essay_grading_criteria": "45429a4ff80b0f0b9ad9a180f91ba3d08d4d04ca275108145d219bc96fc7e629",
   "essay_grading_slow": "7933ce2421d930a1c127547d7cd81da1135b801d3910ce88372082ab2b0c033b",
-  "essay_improved": "b4b49219a2a3cd511b0db4cf1d77a2333181e223b1a2c2e4fb86c90ff092cf2b",
   "essay_keep_writing": "288583ef1a26e57f36c601f61909d393200f3592d2131625d7f725857b873641",
   "essay_language_errors": "7f40aa16aee4c13c3b7f492ed965f181a8d12e64cd9b083ca3f0c339ce21d940",
   "essay_left_for_tomorrow": "882d85831f76909fe0310d60d751811f4624ccb4dca3601060669aa38959d7fe",
@@ -62,11 +63,9 @@
   "essay_lines_used": "4700c2848da81b77798faf04cd2e427f5b49990d6629712fe4bcc9ef1b6cfc2c",
   "essay_minus": "4cd0e85e94a9e3527827e9913193a2280d9856a0a18446b62c06a389786c58f8",
   "essay_minus_range": "c49ac3c41c0658cacd2efad7da0bb27b20c8c0587b6e3130b4764fa314c10be7",
-  "essay_next_step": "393843763bdf51473e8375e5970829844693fcc3b0a4e081c9df8ccbcd751958",
   "essay_no_more_grading": "e2b92948839bc127aa826ade8a02d52be071d4a807a54fe4412c53a69415701b",
   "essay_not_measured": "4595c037b7ed75bcbb7a6f7797b6422b46461f407543f77cb3a1ee12ef530e01",
   "essay_not_saved": "2c1ccd4dc9b5e4742478f933e3035278d0ed03f5d8cfa74185205573fed4f40c",
-  "essay_nothing_left": "8cac855df905c7feedab9b168b432db4955f2cb584c3c15f41fcac1c4e1328d5",
   "essay_nothing_lost": "889948338b098a8dec483f6467cbf543de464a292af72d003ab503c5df8c061f",
   "essay_past_limit": "73ffd840d723dbb999822b98426a46205ea737602f8070f8e643d5c5d55a5973",
   "essay_past_line": "6cc8a6aacf7f1f0b2b1321d539f39b9f04b933bfe570fefb1b49107f1784a737",
@@ -89,7 +88,6 @@
   "essay_skip_rewrite": "4e09ae6f37e8f1969d54b8fffa04feb1f28e210e2f0d0765a05e1deff7ef575d",
   "essay_skipped": "ab861c93cd0f154d076d208338a2a412456533f900f1f1c788a8491b86093402",
   "essay_start_about_time": "ee54ad7a4b3d9c71b12638439b6e626698a7e81a51d0542ac72dbf956dfd4084",
-  "essay_still_to_work_on": "c45a665421f8115320b3eb16da74c13276a29062acb589a3863bf6d648ed6821",
   "essay_support_text": "cf5f6eece0c3b84fd73ca9cbee603c931a0132012e9e0aa786a89aa01726d207",
   "essay_task_depends_on_choice": "8e861c4d8e5aa471371cb7ffb43fecc7313b1196d5248cb14cb3604ad6214566",
   "essay_the_question": "e5531e3eb658cd1c97132abd3b0b4cfc531773cd796dc16a9d1c31ff954f81d2",
@@ -97,7 +95,6 @@
   "essay_unsaved_body": "5088eedffe86966abd7a419cb8483487e053a8a61e9e8d9097ca2ba94751bcc3",
   "essay_unsaved_title": "e221fec15bf3d9e8bc26f8f5a2525e4a15f2145dc52de11ec06f2106c8c4c3b4",
   "essay_up_to_lines": "c2383e6f7579590af3481f8e72f3aa64ca60bbfd42fafac381cc2e1f0edf9e65",
-  "essay_what_to_rewrite": "767d4647ccbb4d4b4201808b10ba9db8dfbd0aa106353e79728254367c8e5f09",
   "essay_what_to_write": "f55dd5c90cf1f4199a1fea9b08aab8d9cd90c6520504b2ed6a96c04103747be8",
   "essay_words": "fbdb6ae68fed0c2e23c0996105b724bc62c03ea22ef8053a1cd384f59bc5705e",
   "essay_write": "7576dcf0d9bacf755fc00521bffad33476e17eaa51082fcaab9b14ac3628e992",
@@ -111,7 +108,6 @@
   "essay_zero_blank_title": "bbacbed9d8399bbd71fe0905163fa265995bea1dfabbff108ca35f24d361cdc4",
   "essay_zero_copied_support_title": "e7a6c4dcef9cf2b43e50540ae4a93e87d138c05257f571e79e28ac5e98670338",
   "essay_zero_identification_title": "fb2f4aeb01976e76cd65da8272bbce620a31f175070718a87eda31450d3b8141",
-  "essay_zero_text": "a47bd8951c0153c56b07ac3c6c3c39b3c5c28621c990a46cddbe49d4378acb83",
   "essay_zero_title": "80c95af54ef5829a856059ee5eb24868d05f5a2fa633ec6e69dd77bc85d44190",
   "essay_zero_to_minus": "60bd091139190d2ca85ad1768b6e76cbfaf263332f6335023b3df905ec68b23b",
   "essay_zero_too_few_lines_title": "300080edf0fd46357f39bd6686d7d8985659e69e4c0ce12770e9c5f6a74ef367",
@@ -237,15 +233,12 @@
     <string name="essay_minus_range">−%1$s bis −%2$s</string>
     <!-- Points language errors may take away, from none, such as "0.0 to −0.4". -->
     <string name="essay_zero_to_minus">%1$s bis −%2$s</string>
-    <string name="essay_improved">Du hast dich verbessert</string>
+    <string name="essay_better">Besser als deine letzte Version</string>
+    <string name="essay_example_label">Zum Beispiel</string>
+    <string name="essay_all_feedback">Gesamtes Feedback</string>
     <string name="essay_after_feedback">Nach dem Feedback</string>
     <string name="essay_first_draft">Erster Entwurf</string>
-    <string name="essay_still_to_work_on">Noch zu verbessern: %1$s</string>
-    <string name="essay_next_step">Nächster Schritt</string>
-    <string name="essay_what_to_rewrite">Was du überarbeiten kannst</string>
     <string name="essay_for_example">Zum Beispiel: %1$s</string>
-    <string name="essay_nothing_left">Nichts mehr zu verbessern</string>
-    <string name="essay_full_marks">Jedes Kriterium ist vollständig erfüllt.</string>
     <plurals name="essay_limit_title">
         <item quantity="one">In %1$d Zeile passen</item>
         <item quantity="other">In %1$d Zeilen passen</item>
@@ -256,7 +249,6 @@
     <string name="essay_short_title">Schreib eine längere Antwort</string>
     <string name="essay_short_text">Diese Antwort ist zu kurz, um sie zu bewerten. Schreib mehr dazu und schick sie noch einmal ab.</string>
     <string name="essay_zero_title">Beantworte die gestellte Frage</string>
-    <string name="essay_zero_text">Schreib es nach der Regel oben um.</string>
     <string name="essay_zero_blank_title">Antwort schreiben</string>
     <!-- The next step of a written answer zeroed for being in the wrong form, such as a list where an essay was asked. -->
     <string name="essay_zero_wrong_form_title">Schreib deinen Text in der gefragten Form</string>

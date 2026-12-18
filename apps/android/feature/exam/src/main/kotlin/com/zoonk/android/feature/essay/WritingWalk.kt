@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.result.ResultStep
 import com.zoonk.android.feature.writing.MinimumLegend
 import com.zoonk.android.feature.writing.PointsReadout
 import com.zoonk.android.feature.writing.RangeMeter
@@ -61,6 +62,7 @@ import com.zoonk.android.feature.writing.pointsRange
 import com.zoonk.android.ui.components.AnswerDiffKind
 import com.zoonk.android.ui.components.AnswerDiffPart
 import com.zoonk.android.ui.components.AnswerDiffText
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DisclosureRow
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.Eyebrow
@@ -69,6 +71,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.StepTitle
@@ -80,6 +83,7 @@ import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.scaffold.spreadShows
 import com.zoonk.android.ui.theme.zoonk
@@ -91,30 +95,126 @@ import com.zoonk.api.models.WritingResultOutputLevelsCriteriaInner
 import com.zoonk.api.models.WritingResultOutputLevelsCriteriaInner.Level
 import com.zoonk.api.models.WritingZeroKind
 
-@Composable
-internal fun WritingResultView(
-    grade: WritingGrade,
-    prompt: WritingPromptOutput,
-    text: String,
-    context: String?,
-    question: String?,
-    onAnswers: (() -> Unit)?,
-    pagePadding: PaddingValues? = null,
-    reopened: Boolean = false,
-    firstDraft: WritingGrade? = null,
-    eyebrow: String? = null,
-    note: (@Composable () -> Unit)? = null,
+internal class WritingWalk(
+    val grade: WritingGrade,
+    val prompt: WritingPromptOutput,
+    val text: String,
+    val context: String?,
+    val question: String?,
+    val onAnswers: (() -> Unit)?,
+    val reopened: Boolean = false,
+    val rewritable: Boolean = false,
+    val firstDraft: WritingGrade? = null,
 ) {
-    val step = remember(grade, text) { grade.nextStep(text) }
-    val onlyCorrections = step == NextStep.Corrections
-    val corrections = remember(grade.errors) { grade.errors.map { diffCorrection(it.quote, it.correction) } }
-    val score: @Composable () -> Unit = {
-        if (eyebrow != null || note != null) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                eyebrow?.let { SectionHeader(it) }
-                note?.invoke()
+    fun steps() = grade.screens.map { screen -> ResultStep(screen.name) { Screen(screen) } }
+
+    @Composable
+    private fun Screen(screen: WritingScreen) {
+        val lines = prompt.lines?.toInt()
+        val step = grade.nextStep
+        Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            when (screen) {
+                WritingScreen.Score -> {
+                    val opening = grade.opening
+                    val criterion = grade.criteria.firstOrNull { it.id == opening?.criterionId }
+                    if (grade.points != null || grade.zeroReason != null) {
+                        Readout()
+                    } else if (criterion != null) {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(
+                                criterion.name,
+                                Modifier.stepHeading().semantics { heading() },
+                                style = MaterialTheme.typography.titleLarge,
+                            )
+                            Standing(criterion.level, null)
+                        }
+                    }
+                    if (opening != null && criterion != null) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            if (opening.earned) DoneMark()
+                            Text(criterion.comment, style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
+
+                WritingScreen.Fix -> {
+                    val focus = grade.focus
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (step?.title != null && focus != null && grade.criteria.size > 1) {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(
+                                    focus.name,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                                Standing(focus.level, grade.score(focus.id))
+                            }
+                        }
+                        StepTitle(step?.title ?: focus?.name.orEmpty(), Modifier.stepHeading())
+                    }
+                    FixBody(step?.quote, step?.text, step?.example)
+                }
+
+                WritingScreen.Limit -> {
+                    StepTitle(
+                        if (lines ==
+                            null
+                        ) {
+                            stringResource(R.string.essay_limit_title_any)
+                        } else {
+                            pluralStringResource(R.plurals.essay_limit_title, lines, lines)
+                        },
+                        Modifier.stepHeading(),
+                    )
+                    Text(
+                        if (lines ==
+                            null
+                        ) {
+                            stringResource(R.string.essay_limit_text_any)
+                        } else {
+                            stringResource(R.string.essay_limit_text, lines)
+                        },
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+
+                WritingScreen.Short -> {
+                    StepTitle(stringResource(R.string.essay_short_title), Modifier.stepHeading())
+                    Text(stringResource(R.string.essay_short_text), style = MaterialTheme.typography.bodyLarge)
+                    Rows()
+                }
+
+                WritingScreen.Zero -> {
+                    StepTitle(zeroTitle(grade.zeroKind) ?: stringResource(R.string.essay_zero_title), Modifier.stepHeading())
+                    FixBody(null, step?.text, step?.example)
+                    Rows()
+                }
+
+                WritingScreen.Corrections -> {
+                    TagBesideOrUnder(
+                        modifier = Modifier.fillMaxWidth(),
+                        content = { StepTitle(stringResource(R.string.essay_corrections), Modifier.stepHeading()) },
+                        tag = {
+                            Text(
+                                correctionCount(grade),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        },
+                    )
+                    WritingCorrections(grade, preview = true)
+                }
+
+                WritingScreen.Everything -> {
+                    Readout()
+                    Rows(criteria = true)
+                }
             }
         }
+    }
+
+    @Composable
+    private fun Readout() {
         val points = grade.points
         if (points != null) {
             PointsHeader(points, grade, prompt, firstDraft)
@@ -124,47 +224,30 @@ internal fun WritingResultView(
                 ZeroRule(grade.zeroReason, grade.zeroQuote)
             }
         }
-        if (!grade.zeroed && !grade.onlyItems) WritingProgress(grade)
     }
-    val hasCriteria = !grade.turnedBack && grade.criteria.isNotEmpty()
-    val split = pagePadding != null && spreadShows()
-    val hasScore = grade.points != null || grade.zeroReason != null
-    val hasResult = hasScore || hasCriteria
-    val criteria: @Composable () -> Unit = {
-        if (hasCriteria) WritingCriteria(grade, step as? NextStep.Criterion)
-    }
-    val fixes: @Composable () -> Unit = {
-        if (corrections.isNotEmpty()) WritingCorrections(grade, corrections, headingFirst = onlyCorrections && !hasScore)
-    }
-    val first = if (onlyCorrections) fixes else criteria
-    val second = if (onlyCorrections) criteria else fixes
-    val next: @Composable () -> Unit = {
-        Column(verticalArrangement = Arrangement.spacedBy(40.dp)) {
-            if (!split) score()
-            if (!split || hasResult) WritingNextStep(step, prompt.lines?.toInt(), headingFirst = !hasScore)
-            if (!split) first()
-            second()
-            ClosingRows(grade, prompt, context, question, text, corrections, onAnswers, reopened)
+
+    @Composable
+    private fun Rows(criteria: Boolean = false) {
+        Column(Modifier.bleed(LIST_ITEM_INSET)) {
+            if (criteria && grade.points == null && grade.zeroReason == null) {
+                val title = stringResource(R.string.essay_all_feedback)
+                Box(
+                    Modifier.size(1.dp).stepHeading().semantics {
+                        heading()
+                        contentDescription = title
+                    },
+                )
+            } else {
+                RowDivider()
+            }
+            if (criteria) WritingCriteria(grade, reopened)
+            ClosingRows(grade, prompt, context, question, text, onAnswers, rewritable)
         }
     }
-    if (pagePadding == null) {
-        next()
-    } else {
-        ResultPages(
-            modifier = Modifier.padding(pagePadding),
-            withMoment = false,
-            columnModifier = Modifier.taskColumn(),
-            done = {
-                if (split) {
-                    score()
-                    first()
-                    if (!hasResult) WritingNextStep(step, prompt.lines?.toInt(), headingFirst = true)
-                }
-            },
-            next = { next() },
-        )
-    }
 }
+
+@Composable
+private fun RowDivider() = HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
 
 @Composable
 private fun ScoreHeading(
@@ -214,7 +297,7 @@ private fun ZeroRule(
     quote?.let { QuotedLine(it) }
 }
 
-/** The total as a range on the question's scale, then what it's made of, so the parts never contradict it. */
+/** The total on the question's scale, with the minimum where the two scales match. */
 @Composable
 private fun PointsHeader(
     points: WritingPoints,
@@ -246,122 +329,6 @@ private fun PointsHeader(
         val zero = grade.zeroReason
         if (zero != null) {
             ZeroRule(zero, grade.zeroQuote)
-        } else if (points.deduction.high > 0) {
-            Column {
-                PartRow(
-                    stringResource(R.string.essay_content),
-                    value = pointsRange(points.content.low, points.content.high, decimals),
-                )
-                HorizontalDivider()
-                PartRow(
-                    stringResource(R.string.essay_language_errors),
-                    value = deductionRange(points.deduction.low, points.deduction.high),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun PartRow(
-    name: String,
-    value: String,
-) {
-    TagBesideOrUnder(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {},
-        content = { Text(name, style = MaterialTheme.typography.bodyMedium) },
-        tag = { Text(value, style = MaterialTheme.zoonkType.data) },
-    )
-}
-
-/** What a rewrite changed, by criterion: only after a second version, and never a zeroed one's, which no criterion explains. */
-@Composable
-private fun WritingProgress(grade: WritingGrade) {
-    val fixed = grade.progress?.fixed.orEmpty()
-    val persists = grade.progress?.persists.orEmpty()
-    if (fixed.isEmpty() && persists.isEmpty()) return
-
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (fixed.isNotEmpty()) {
-            val label = stringResource(R.string.essay_improved)
-            val line = factsLine(label, fixed.joinToString(", ") { grade.criterionName(it) })
-            val success = MaterialTheme.colorScheme.onTertiaryContainer
-            Text(
-                buildAnnotatedString {
-                    append(line)
-                    addStyle(SpanStyle(color = success), 0, label.length)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        if (persists.isNotEmpty()) {
-            Text(
-                stringResource(R.string.essay_still_to_work_on, persists.joinToString(", ") { grade.criterionName(it) }),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-    }
-}
-
-/**
- * The one thing to work on, the same card for every rubric's result; it's the step's heading when
- * no total leads. Every criterion complete and every line read: no chip says there's a next step.
- */
-@Composable
-private fun WritingNextStep(
-    step: NextStep,
-    lines: Int?,
-    headingFirst: Boolean,
-) {
-    val heading = if (headingFirst) Modifier.stepHeading() else Modifier
-    val (title, text) =
-        when (step) {
-            NextStep.Corrections -> {
-                return
-            }
-
-            NextStep.Done -> {
-                stringResource(R.string.essay_nothing_left) to stringResource(R.string.essay_full_marks)
-            }
-
-            NextStep.Limit -> {
-                if (lines != null) {
-                    pluralStringResource(R.plurals.essay_limit_title, lines, lines) to stringResource(R.string.essay_limit_text, lines)
-                } else {
-                    stringResource(R.string.essay_limit_title_any) to stringResource(R.string.essay_limit_text_any)
-                }
-            }
-
-            NextStep.Short -> {
-                stringResource(R.string.essay_short_title) to stringResource(R.string.essay_short_text)
-            }
-
-            is NextStep.Zero -> {
-                zeroTitle(step.zeroKind)?.let { it to step.text }
-                    ?: (stringResource(R.string.essay_zero_title) to step.text.ifEmpty { stringResource(R.string.essay_zero_text) })
-            }
-
-            is NextStep.Criterion -> {
-                (step.title ?: stringResource(R.string.essay_what_to_rewrite)) to step.text
-            }
-        }
-
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (step != NextStep.Done) Eyebrow(stringResource(R.string.essay_next_step))
-            StepTitle(title, heading)
-        }
-        if (step == NextStep.Done) {
-            Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
-            return
-        }
-        (step as? NextStep.Criterion)?.quote?.let { QuotedLine(it, highlight = true) }
-        if (text.isNotEmpty()) Text(text, style = MaterialTheme.typography.bodyLarge)
-        when (step) {
-            is NextStep.Criterion -> Example(step.example)
-            is NextStep.Zero -> if (zeroTitle(step.zeroKind) != null) Example(step.example)
-            else -> Unit
         }
     }
 }
@@ -369,17 +336,31 @@ private fun WritingNextStep(
 private val EXAMPLE_SEPARATOR = Regex("\\s*[,:，、：]\\s*")
 
 @Composable
-private fun Example(example: String?) {
-    if (example.isNullOrBlank()) return
-    val label = stringResource(R.string.essay_for_example, "").split(EXAMPLE_SEPARATOR, limit = 2).first().trim()
-    val trimmed = example.trim()
-    val parts = trimmed.split(EXAMPLE_SEPARATOR, limit = 2)
-    val body = parts.getOrNull(1)?.takeIf { it.isNotBlank() && parts.first().equals(label, ignoreCase = true) } ?: trimmed
-    Text(
-        stringResource(R.string.essay_for_example, body),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
-    )
+private fun FixBody(
+    quote: String?,
+    text: String?,
+    example: String?,
+    small: Boolean = false,
+) {
+    if (quote.isNullOrBlank() && text.isNullOrBlank() && example.isNullOrBlank()) return
+    val style = if (small) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge
+    Column(verticalArrangement = Arrangement.spacedBy(if (small) 12.dp else 20.dp)) {
+        if (!quote.isNullOrBlank()) QuotedLine(quote, highlight = true, small = small)
+        if (!text.isNullOrBlank()) Text(text, style = style)
+        if (!example.isNullOrBlank()) {
+            val label = stringResource(R.string.essay_example_label)
+            val trimmed = example.trim()
+            val parts = trimmed.split(EXAMPLE_SEPARATOR, limit = 2)
+            val body = parts.getOrNull(1)?.takeIf { it.isNotBlank() && parts.first().equals(label, ignoreCase = true) } ?: trimmed
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                VerticalDivider(Modifier.fillMaxHeight(), thickness = 2.dp, color = MaterialTheme.colorScheme.tertiary)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                    Text(body, style = style)
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -422,6 +403,7 @@ private fun zeroTitle(kind: WritingZeroKind?): String? =
 private fun QuotedLine(
     text: String,
     highlight: Boolean = false,
+    small: Boolean = false,
 ) {
     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         val rule = if (highlight) MaterialTheme.zoonk.warning else MaterialTheme.colorScheme.outlineVariant
@@ -429,7 +411,7 @@ private fun QuotedLine(
         Text(
             text,
             fontStyle = FontStyle.Italic,
-            style = MaterialTheme.typography.bodyMedium,
+            style = if (small) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
             color = if (highlight) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -464,31 +446,53 @@ private data class Score(
     val decimals: Int,
 )
 
+private fun WritingGrade.score(id: String): Score? {
+    val scale = points ?: return null
+    val row = scale.rows.firstOrNull { it.id == id } ?: return null
+    return Score(row.range ?: WritingRangeOutput(row.earned, row.earned), row.max, row.decimals?.toInt() ?: scale.decimals)
+}
+
+private fun String?.distinctFrom(other: String?) = this?.takeUnless { it.trim() == other?.trim() }
+
 @Composable
 private fun WritingCriteria(
     grade: WritingGrade,
-    focus: NextStep.Criterion?,
+    reopened: Boolean,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(stringResource(R.string.essay_grading_criteria))
-        val scores =
-            grade.criteria.map { criterion ->
-                grade.points?.let { points ->
-                    points.rows.firstOrNull { it.id == criterion.id }?.let {
-                        Score(it.range ?: WritingRangeOutput(it.earned, it.earned), it.max, it.decimals?.toInt() ?: points.decimals)
-                    }
-                }
-            }
-        val width = scoreWidth(scores)
-        val longNames = grade.criteria.any { it.name.length > LONG_NAME }
-        grade.criteria.forEachIndexed { index, criterion ->
-            if (index > 0) HorizontalDivider()
+    grade.criteria.forEach { criterion ->
+        val focus = grade.nextStep?.takeIf { grade.focus == criterion }
+        val onlyItems = grade.onlyItems
+        var expanded by rememberSaveable(criterion.id) { mutableStateOf(reopened && (onlyItems || focus != null)) }
+        DisclosureRow(
+            title = criterion.name,
+            expanded = expanded,
+            onExpandedChange = { expanded = it },
+            leading = null,
+            supporting = if (onlyItems) null else ({ Standing(criterion.level, grade.score(criterion.id)) }),
+            meta =
+                if (!onlyItems && criterion.id in grade.progress?.fixed.orEmpty()) {
+                    (
+                        {
+                            Icon(
+                                painterResource(R.drawable.ic_arrow_upward),
+                                stringResource(R.string.essay_better),
+                                Modifier.size(16.dp),
+                                tint = MaterialTheme.colorScheme.tertiary,
+                            )
+                        }
+                    )
+                } else {
+                    null
+                },
+        ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (!grade.onlyItems) ScoredName(criterion.name, criterion.level, scores[index], width, longNames)
-                val focused = criterion.id == focus?.id
-                if (criterion.comment.isNotBlank() && !(focused && criterion.comment == focus.text)) {
-                    Text(criterion.comment, style = MaterialTheme.typography.bodyMedium)
-                }
+                val worked = criterion.level != Level.COMPLETE
+                FixBody(
+                    criterion.quote.distinctFrom(focus?.quote).takeIf { worked },
+                    criterion.comment.distinctFrom(focus?.text),
+                    criterion.example.distinctFrom(focus?.example).takeIf { worked },
+                    small = true,
+                )
                 criterion.limit?.let {
                     Text(
                         it,
@@ -496,58 +500,83 @@ private fun WritingCriteria(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-                if (!focused && criterion.level != Level.COMPLETE) {
-                    criterion.quote?.let { QuotedLine(it) }
-                    Example(criterion.example)
+                if (focus != null) {
+                    focus.title?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
+                    FixBody(focus.quote, focus.text, focus.example, small = true)
                 }
+                if (!onlyItems) criterion.items.orEmpty().forEach { CriterionItem(it, false) }
             }
-            criterion.items?.takeIf { it.isNotEmpty() }?.let { CriterionItems(it) }
+        }
+        RowDivider()
+        if (onlyItems) {
+            criterion.items.orEmpty().forEach {
+                CriterionItem(it, true)
+                RowDivider()
+            }
         }
     }
 }
 
 @Composable
-private fun CriterionItems(items: List<WritingItemOutput>) {
-    val scores =
-        items.map { item ->
-            item.points?.takeIf { it.max > 0 }?.let {
-                Score(WritingRangeOutput(it.earned, it.earned), it.max, it.decimals.toInt())
+private fun CriterionItem(
+    item: WritingItemOutput,
+    separate: Boolean,
+) {
+    val score = item.points?.takeIf { it.max > 0 }?.let { Score(WritingRangeOutput(it.earned, it.earned), it.max, it.decimals.toInt()) }
+    val level = Level.valueOf(item.level.name)
+    val complete = level == Level.COMPLETE
+    if (item.met == null) {
+        val mark: @Composable () -> Unit = { StatusMark(if (complete) MarkStatus.Done else MarkStatus.Open) }
+        if (separate) {
+            ListRow(
+                headline = { Text(item.description) },
+                headlineStyle = MaterialTheme.typography.bodyMedium,
+                stateDescription = levelName(level),
+                leading = mark,
+                meta = score?.let { { Text(it.label(), style = MaterialTheme.zoonkType.data) } },
+            )
+        } else {
+            MarkedLine(item.description, levelName(level), muted = !complete, score = score, mark = mark)
+        }
+    } else if (separate) {
+        var expanded by rememberSaveable { mutableStateOf(false) }
+        DisclosureRow(
+            title = item.description,
+            expanded = expanded,
+            onExpandedChange = { expanded = it },
+            leading = null,
+            supporting = { Standing(level, score) },
+        ) { ItemSteps(item) }
+    } else {
+        HorizontalDivider()
+        Text(item.description, style = MaterialTheme.typography.titleSmall)
+        Standing(level, score)
+        ItemSteps(item)
+    }
+}
+
+@Composable
+private fun ItemSteps(item: WritingItemOutput) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item.met?.let {
+            MarkedLine(it, stringResource(R.string.essay_your_answer), muted = false) {
+                if (item.next ==
+                    null
+                ) {
+                    DoneMark()
+                } else {
+                    Box(Modifier.size(12.dp).border(2.dp, MaterialTheme.colorScheme.tertiary, CircleShape))
+                }
             }
         }
-    val width = scoreWidth(scores)
-    val longNames = items.any { it.met != null && it.description.length > LONG_NAME }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        items.forEachIndexed { index, item ->
-            val level = Level.valueOf(item.level.name)
-            val complete = level == Level.COMPLETE
-            if (item.met == null && item.next == null) {
-                MarkedLine(item.description, levelName(level), muted = !complete, score = scores[index]) {
-                    StatusMark(if (complete) MarkStatus.Done else MarkStatus.Open)
-                }
-            } else {
-                if (index > 0) HorizontalDivider(Modifier.padding(vertical = 6.dp))
-                ScoredName(item.description, level, scores[index], width, longNames)
-                item.met?.let {
-                    MarkedLine(it, stringResource(R.string.essay_your_answer), muted = false) {
-                        if (item.next ==
-                            null
-                        ) {
-                            DoneMark()
-                        } else {
-                            Box(Modifier.size(12.dp).border(2.dp, MaterialTheme.colorScheme.tertiary, CircleShape))
-                        }
-                    }
-                }
-                item.next?.let {
-                    MarkedLine(it, stringResource(R.string.essay_for_full_marks), muted = true) {
-                        Icon(
-                            painterResource(R.drawable.ic_arrow_upward),
-                            null,
-                            Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+        item.next?.let {
+            MarkedLine(it, stringResource(R.string.essay_for_full_marks), muted = true) {
+                Icon(
+                    painterResource(R.drawable.ic_arrow_upward),
+                    null,
+                    Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
@@ -587,109 +616,79 @@ private fun Score.label() =
     stringResource(R.string.essay_score_of, pointsRange(range.low, range.high, decimals), formatPoints(max, currentLocale()))
 
 @Composable
-private fun scoreWidth(scores: List<Score?>): Dp {
-    val measure = rememberTextMeasurer()
-    val style = MaterialTheme.zoonkType.data
-    val labels = scores.filterNotNull().map { it.label() }
-    val levels = if (labels.size < scores.size) Level.entries.map { levelName(it) } else emptyList()
-    val levelStyle = MaterialTheme.typography.bodySmall
-    val width =
-        maxOf(
-            labels.maxOfOrNull { measure.measure(it, style).size.width } ?: 0,
-            levels.maxOfOrNull { measure.measure(it, levelStyle).size.width } ?: 0,
-        )
-    return with(LocalDensity.current) { width.toDp() }
-}
-
-@Composable
-private fun ScoredName(
-    name: String,
+private fun Standing(
     level: Level,
     score: Score?,
-    width: Dp,
-    longNames: Boolean,
 ) {
-    BoxWithConstraints(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() }) {
-        val stack = (longNames && maxWidth < 600.dp) || maxWidth < width + 212.dp || LocalDensity.current.fontScale > 1.3f
-        val value: @Composable () -> Unit = {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (score != null) {
-                    val ink = MaterialTheme.colorScheme.onSurface
-                    val low = if (score.max > 0) (score.range.low / score.max).toFloat().coerceIn(0f, 1f) else 0f
-                    val high = if (score.max > 0) (score.range.high / score.max).toFloat().coerceIn(low, 1f) else 0f
-                    MeterParts(
-                        listOfNotNull(
-                            MeterPart(MeterPart.Fill.Solid(ink), low).takeIf { low > 0f },
-                            MeterPart(MeterPart.Fill.Solid(ink.copy(alpha = 0.3f)), high - low).takeIf { high > low },
-                            MeterPart(MeterPart.Fill.Track, 1f - high).takeIf { high < 1f },
-                        ),
-                        Modifier.width(64.dp),
-                    )
-                    Text(
-                        score.label(),
-                        Modifier.width(width),
-                        textAlign = if (stack) TextAlign.Start else TextAlign.End,
-                        style = MaterialTheme.zoonkType.data,
-                    )
-                } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        repeat(4) { index ->
-                            val color =
-                                if (index <
-                                    level.cells
-                                ) {
-                                    MaterialTheme.colorScheme.tertiary
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceContainerHighest
-                                }
-                            Box(Modifier.size(8.dp).clip(RoundedCornerShape(2.dp)).background(color))
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (score != null) {
+            val ink = MaterialTheme.colorScheme.onSurface
+            val low = if (score.max > 0) (score.range.low / score.max).toFloat().coerceIn(0f, 1f) else 0f
+            val high = if (score.max > 0) (score.range.high / score.max).toFloat().coerceIn(low, 1f) else 0f
+            MeterParts(
+                listOfNotNull(
+                    MeterPart(MeterPart.Fill.Solid(ink), low).takeIf { low > 0f },
+                    MeterPart(MeterPart.Fill.Solid(ink.copy(alpha = 0.3f)), high - low).takeIf { high > low },
+                    MeterPart(MeterPart.Fill.Track, 1f - high).takeIf { high < 1f },
+                ),
+                Modifier.width(64.dp),
+            )
+            Text(
+                score.label(),
+                style = MaterialTheme.zoonkType.data,
+            )
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                repeat(4) { index ->
+                    val color =
+                        if (index <
+                            level.cells
+                        ) {
+                            MaterialTheme.colorScheme.tertiary
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerHighest
                         }
-                    }
-                    Text(
-                        levelName(level),
-                        Modifier.width(width),
-                        textAlign = if (stack) TextAlign.Start else TextAlign.End,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                    Box(Modifier.size(8.dp).clip(RoundedCornerShape(2.dp)).background(color))
                 }
             }
-        }
-        if (stack) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(name, style = MaterialTheme.typography.titleSmall)
-                value()
-            }
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                value()
-            }
+            Text(
+                levelName(level),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
 }
 
-private const val LONG_NAME = 32
+@Composable
+private fun correctionCount(grade: WritingGrade): String {
+    val deduction = grade.points?.deduction
+    return if (deduction != null &&
+        deduction.high > 0
+    ) {
+        deductionRange(deduction.low, deduction.high)
+    } else {
+        formatNumber(grade.errors.size.toDouble(), currentLocale())
+    }
+}
+
+private const val FIRST_CORRECTIONS = 5
 
 @Composable
 private fun WritingCorrections(
     grade: WritingGrade,
-    corrections: List<List<AnswerDiffPart>>,
-    headingFirst: Boolean,
+    preview: Boolean = false,
 ) {
+    var all by rememberSaveable { mutableStateOf(!preview) }
+    val errors = if (all) grade.errors else grade.errors.take(FIRST_CORRECTIONS)
     Column {
-        SectionHeader(
-            stringResource(R.string.essay_corrections),
-            if (headingFirst) Modifier.stepHeading() else Modifier,
-            detail = corrections.size.toString(),
-        )
-        grade.errors.forEachIndexed { index, error ->
+        errors.forEachIndexed { index, error ->
             if (index > 0) HorizontalDivider()
             val description = stringResource(R.string.essay_correction, error.quote, error.correction)
             val row = Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {}
             val words: @Composable (Modifier) -> Unit = { modifier ->
                 AnswerDiffText(
-                    corrections[index],
+                    remember(error) { diffCorrection(error.quote, error.correction) },
                     modifier.clearAndSetSemantics { contentDescription = description },
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -716,6 +715,11 @@ private fun WritingCorrections(
                 }
             }
         }
+        if (errors.size < grade.errors.size) {
+            OutlinedButton(onClick = { all = true }, size = ButtonSize.Small) {
+                Text(stringResource(R.string.mindmaps_show_all, formatNumber(grade.errors.size.toDouble(), currentLocale())))
+            }
+        }
     }
 }
 
@@ -726,10 +730,10 @@ private fun ClosingRows(
     context: String?,
     question: String?,
     text: String,
-    corrections: List<List<AnswerDiffPart>>,
     onAnswers: (() -> Unit)?,
-    reopened: Boolean,
+    rewritable: Boolean,
 ) {
+    var showErrors by rememberSaveable { mutableStateOf(false) }
     var showQuestion by rememberSaveable { mutableStateOf(false) }
     var showText by rememberSaveable { mutableStateOf(false) }
     val lines = prompt.lines?.toInt()
@@ -741,13 +745,22 @@ private fun ClosingRows(
         } else {
             pluralStringResource(R.plurals.essay_lines_used, lines, used, lines)
         }
-    Column(Modifier.bleed(LIST_ITEM_INSET)) {
-        HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
+    Column {
+        if (grade.errors.isNotEmpty()) {
+            DisclosureRow(
+                stringResource(R.string.essay_corrections),
+                showErrors,
+                { showErrors = it },
+                leading = null,
+                meta = { Text(correctionCount(grade), style = MaterialTheme.zoonkType.data) },
+            ) { WritingCorrections(grade) }
+            RowDivider()
+        }
         if (question != null) {
             DisclosureRow(stringResource(R.string.essay_question), showQuestion, { showQuestion = it }, leading = null) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { WritingQuestionBody(context, question) }
             }
-            HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
+            RowDivider()
         }
         DisclosureRow(
             stringResource(R.string.essay_your_text),
@@ -756,13 +769,13 @@ private fun ClosingRows(
             leading = null,
             meta = { Text(count, style = MaterialTheme.zoonkType.data) },
         ) {
-            WritingMarkedText(grade, lines, text, corrections)
+            WritingMarkedText(grade, lines, text)
         }
         if (onAnswers != null) {
-            HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
+            RowDivider()
             ListRow(
                 headline = { Text(stringResource(R.string.goalcontent_written_answers)) },
-                supporting = if (reopened) null else listRowDescription(stringResource(R.string.essay_answers_hint)),
+                supporting = if (!rewritable) null else listRowDescription(stringResource(R.string.essay_answers_hint)),
                 onClick = onAnswers,
             )
         }
@@ -794,7 +807,6 @@ private fun WritingMarkedText(
     grade: WritingGrade,
     lines: Int?,
     text: String,
-    corrections: List<List<AnswerDiffPart>>,
 ) {
     val stepStyle = SpanStyle(textDecoration = TextDecoration.Underline, color = MaterialTheme.zoonk.warningText)
     val ignoredStyle = SpanStyle(textDecoration = TextDecoration.LineThrough, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -802,9 +814,12 @@ private fun WritingMarkedText(
     val errors =
         remember(grade, text) {
             grade.errors
-                .flatMapIndexed { index, error ->
+                .flatMap { error ->
                     val start = error.start.toInt()
-                    wrongWords(error.quote, corrections[index]).map { start + it.first until start + it.last + 1 }
+                    wrongWords(
+                        error.quote,
+                        diffCorrection(error.quote, error.correction),
+                    ).map { start + it.first until start + it.last + 1 }
                 }.filter { it.first >= 0 && it.last < text.length && !it.isEmpty() }
         }
     val marked =
