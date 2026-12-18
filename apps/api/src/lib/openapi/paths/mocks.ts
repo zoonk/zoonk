@@ -9,6 +9,7 @@ import {
   mockStepResponseSchema,
   mockViewResponseSchema,
 } from "../schemas/mock-exam";
+import { mockExportSchema } from "../schemas/mock-export";
 import {
   anytimeMockResponseSchema,
   mockOptionsResponseSchema,
@@ -170,6 +171,25 @@ export const mockPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Grade a mock's essays",
+      tags: TAGS,
+    },
+  },
+  "/mocks/{blockId}/export": {
+    get: {
+      description:
+        "A finished mock as one JSON download for the learner's own tools: every question sat with both answers, its outcome, whether it was marked unsure, its subject, topic, points and explanation, plus the score, how the exam scores, each subject and topic, the writing tasks and, once it settles, the plan's change and why the misses happened. Reading it writes nothing.",
+      operationId: "exportMock",
+      requestParams: { path: mockPathParamsSchema },
+      responses: {
+        "200": {
+          content: { "application/json": { schema: mockExportSchema } },
+          description: "The mock, sent as an attachment",
+        },
+        ...commonErrors,
+        "409": { ...conflictResponse, description: "The mock isn't scored yet" },
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Export a finished mock exam",
       tags: TAGS,
     },
   },

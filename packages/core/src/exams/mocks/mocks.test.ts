@@ -15,6 +15,7 @@ import { settleHandedInMocks } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
+import { getMockExport } from "./get-mock-export";
 import { saveMockAnswer } from "./save-mock-answer";
 import { submitMockSection } from "./submit-mock-section";
 
@@ -153,11 +154,24 @@ describe("mock exams", () => {
     const review = finished.status === "ready" ? finished.mock.review : [];
 
     expect(review).toMatchObject([
-      { itemId: first?.itemId, number: 1, outcome: "wrong", unsure: true },
+      { itemId: first?.itemId, number: 1, outcome: "wrong", seconds: 90, unsure: true },
       { itemId: second?.itemId, number: 2, outcome: "wrong", unsure: false },
       { itemId: third?.itemId, number: 3, outcome: "blank", unsure: false },
       { itemId: rest[0]?.itemId, number: 4, outcome: "right", unsure: true },
+      ...rest
+        .slice(1)
+        .map((question) => ({ itemId: question.itemId, outcome: "right", unsure: false })),
     ]);
+
+    const exported = await getMockExport(blockId);
+    const file = exported.status === "ready" ? exported.file : null;
+
+    expect(file?.questions).toHaveLength(9);
+    expect(file?.questions[0]).toMatchObject({ notSure: true, outcome: "wrong", seconds: 90 });
+    expect(file?.questions[0]?.yourAnswer).not.toBe(file?.questions[0]?.rightAnswer);
+    expect(file?.questions[2]).toMatchObject({ outcome: "blank", yourAnswer: null });
+    expect(file).toMatchObject({ result: { blank: 1, right: 6, total: 9 } });
+    expect(file?.mistakeCauses).not.toBeNull();
 
     const event = await prisma.learningEvent.findFirst({
       where: { goalId: goal.id, kind: "mock" },

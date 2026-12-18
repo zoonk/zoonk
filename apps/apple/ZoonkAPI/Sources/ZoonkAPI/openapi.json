@@ -22305,6 +22305,100 @@
         }
       }
     },
+    "/mocks/{blockId}/export": {
+      "get": {
+        "description": "A finished mock as one JSON download for the learner's own tools: every question sat with both answers, its outcome, whether it was marked unsure, its subject, topic, points and explanation, plus the score, how the exam scores, each subject and topic, the writing tasks and, once it settles, the plan's change and why the misses happened. Reading it writes nothing.",
+        "operationId": "exportMock",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Export a finished mock exam",
+        "tags": [
+          "Exams"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "blockId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
+            },
+            "required": true,
+            "description": "The id the mock opens by: its study block's for a mock in the goal's plan, its own for one taken any time"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The mock, sent as an attachment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockExport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The mock isn't scored yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mocks/{blockId}/finishes": {
       "post": {
         "description": "Ends the mock now, like leaving the exam early: unanswered questions count as blank. It answers with the graded mock at once, while what it earned is recorded in the learner model and settled (in its session, for the plan's) in the background (`settling`).",
@@ -59311,6 +59405,14 @@
                   "maximum": 9007199254740991,
                   "description": "The question's position in its section"
                 },
+                "options": {
+                  "nullable": true,
+                  "description": "A multiple-choice question's options in the order the mock showed them; null for other formats",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
                 "outcome": {
                   "type": "string",
                   "enum": [
@@ -59320,10 +59422,16 @@
                     "wrong",
                     "__unknown_api_value__"
                   ],
-                  "description": "`partial`: a question with several picks that earned part of its points, where the notice gives partial credit. `right`: answered correctly and marked as unsure"
+                  "description": "`partial`: a question with several picks that earned part of its points, where the notice gives partial credit. `blank`: left unanswered"
                 },
                 "question": {
                   "type": "string"
+                },
+                "seconds": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Time spent on the question, in seconds"
                 },
                 "section": {
                   "description": "The zero-based section index",
@@ -59338,6 +59446,11 @@
                       "$ref": "#/components/schemas/ItemSet"
                     }
                   ]
+                },
+                "topic": {
+                  "nullable": true,
+                  "description": "The topic the question tests",
+                  "type": "string"
                 },
                 "total": {
                   "description": "The number of numbered questions in this section",
@@ -59360,9 +59473,12 @@
                 "itemId",
                 "learnerAnswer",
                 "number",
+                "options",
                 "outcome",
                 "question",
+                "seconds",
                 "set",
+                "topic",
                 "unsure"
               ]
             }
@@ -60592,6 +60708,247 @@
         },
         "required": [
           "status"
+        ]
+      },
+      "MockExport": {
+        "type": "object",
+        "properties": {
+          "essays": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "description": "Each writing task, the learner's text and its grade"
+          },
+          "exam": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "The exam's name, the mock's number and date, its sections and minutes"
+          },
+          "mistakeCauses": {
+            "nullable": true,
+            "description": "Why the misses happened, by count; null until the mock settles",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          },
+          "plan": {
+            "nullable": true,
+            "description": "How the plan changed after it; null until the mock settles",
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "context": {
+                  "nullable": true,
+                  "description": "The text the question reads before it",
+                  "type": "string"
+                },
+                "explanation": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "multipleChoice",
+                    "numeric",
+                    "trueFalse",
+                    "typed",
+                    "__unknown_api_value__"
+                  ]
+                },
+                "hasPicture": {
+                  "type": "boolean",
+                  "description": "Whether its shared text came with a picture this file leaves out"
+                },
+                "notSure": {
+                  "type": "boolean",
+                  "description": "Whether the learner marked the answer as unsure"
+                },
+                "number": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991,
+                  "description": "The question's position in its section"
+                },
+                "options": {
+                  "nullable": true,
+                  "description": "A multiple-choice question's options in the order the mock showed them",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "outcome": {
+                  "type": "string",
+                  "enum": [
+                    "blank",
+                    "partial",
+                    "right",
+                    "wrong",
+                    "__unknown_api_value__"
+                  ]
+                },
+                "part": {
+                  "nullable": true,
+                  "description": "The scored part it counts toward",
+                  "type": "string"
+                },
+                "points": {
+                  "type": "number",
+                  "description": "What a right answer earns"
+                },
+                "question": {
+                  "type": "string"
+                },
+                "rightAnswer": {
+                  "nullable": true,
+                  "description": "A true-or-false answer as a boolean (`scoring.trueFalseLabels` says whether the exam words it as right or wrong); any other answer as its text. Null when left blank",
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "seconds": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Time spent on it"
+                },
+                "section": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "source": {
+                  "nullable": true,
+                  "type": "object",
+                  "additionalProperties": {}
+                },
+                "subject": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "textId": {
+                  "nullable": true,
+                  "description": "The shared passage it reads, listed once in `texts`",
+                  "type": "string"
+                },
+                "topic": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "wrongPenalty": {
+                  "type": "number",
+                  "description": "The share of `points` a wrong answer takes away; 0 when it costs nothing"
+                },
+                "yourAnswer": {
+                  "nullable": true,
+                  "description": "A true-or-false answer as a boolean (`scoring.trueFalseLabels` says whether the exam words it as right or wrong); any other answer as its text. Null when left blank",
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "context",
+                "explanation",
+                "format",
+                "hasPicture",
+                "notSure",
+                "number",
+                "options",
+                "outcome",
+                "part",
+                "points",
+                "question",
+                "rightAnswer",
+                "seconds",
+                "section",
+                "source",
+                "subject",
+                "textId",
+                "topic",
+                "wrongPenalty",
+                "yourAnswer"
+              ]
+            },
+            "description": "Every question sat, in order"
+          },
+          "result": {
+            "nullable": true,
+            "description": "The score (net, points or an estimated range), counts, the subject that stood out, and right answers among sure and unsure ones",
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "scoring": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "How the exam scores: method, wrong-answer penalty, scale, pass marks and part minimums"
+          },
+          "speaking": {
+            "nullable": true,
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          },
+          "texts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "description": "Shared passages, each once, referenced by a question's `textId`"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Changes when a field changes meaning"
+          }
+        },
+        "required": [
+          "essays",
+          "exam",
+          "mistakeCauses",
+          "plan",
+          "questions",
+          "result",
+          "scoring",
+          "speaking",
+          "subjects",
+          "texts",
+          "topics",
+          "version"
         ]
       },
       "MockStep": {

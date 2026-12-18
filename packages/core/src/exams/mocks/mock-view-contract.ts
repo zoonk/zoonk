@@ -85,9 +85,15 @@ export type MockReviewEntry = {
   itemId: string;
   learnerAnswer: string | null;
   number: number;
+  /** A multiple-choice question's options in the order the mock showed them; null for other formats. */
+  options: string[] | null;
   outcome: (typeof MOCK_REVIEW_OUTCOMES)[number];
   question: string;
+  /** Time spent on the question, in whole seconds. */
+  seconds: number;
   section: number;
+  /** The topic (skill) the question tests. */
+  topic: string | null;
   total: number;
   unsure: boolean;
 };

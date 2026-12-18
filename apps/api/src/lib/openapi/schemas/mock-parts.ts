@@ -237,15 +237,24 @@ export const mockReviewSchema = z.object({
   itemId: uuidSchema(),
   learnerAnswer: z.string().nullable(),
   number: z.number().int().min(1).meta({ description: "The question's position in its section" }),
+  options: z
+    .array(z.string())
+    .nullable()
+    .meta({
+      description:
+        "A multiple-choice question's options in the order the mock showed them; null for other formats",
+    }),
   outcome: z
     .enum(MOCK_REVIEW_OUTCOMES)
     .meta({
       description:
-        "`partial`: a question with several picks that earned part of its points, where the notice gives partial credit. `right`: answered correctly and marked as unsure",
+        "`partial`: a question with several picks that earned part of its points, where the notice gives partial credit. `blank`: left unanswered",
     }),
   question: z.string(),
+  seconds: z.number().int().min(0).meta({ description: "Time spent on the question, in seconds" }),
   section: z.number().int().min(0).optional().meta({ description: "The zero-based section index" }),
   set: itemSetSchema.nullable(),
+  topic: z.string().nullable().meta({ description: "The topic the question tests" }),
   total: z
     .number()
     .int()
