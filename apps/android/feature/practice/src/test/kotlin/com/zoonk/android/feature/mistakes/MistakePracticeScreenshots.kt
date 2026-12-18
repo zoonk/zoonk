@@ -21,6 +21,7 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.feature.player.language.ReplyFixtures
 import com.zoonk.android.feature.practice.IDEAS_LESSON
 import com.zoonk.android.feature.practice.asksZu
 import com.zoonk.android.feature.practice.signedInApp
@@ -632,6 +633,21 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w1280dp-h900dp-xhdpi")
     fun originalLessonListeningExpanded() = show("original-lesson-listening-expanded", entry = listeningReplay())
+
+    @Test
+    @Config(qualifiers = "w1280dp-h900dp-land-xhdpi")
+    fun originalLessonReplyExpanded() {
+        val entry = fixture("mistake-practice-lesson-entry")
+        val lesson = entry.getValue("lesson").jsonObject
+        val replay =
+            lesson +
+                mapOf(
+                    "step" to ReplyFixtures.turn("italian", 1),
+                    "language" to JsonPrimitive("en"),
+                    "targetLanguage" to JsonPrimitive("it"),
+                )
+        show("original-lesson-reply-expanded", entry = JsonObject(entry + ("lesson" to JsonObject(replay))))
+    }
 
     private fun listeningReplay(): JsonObject {
         val entry = fixture("mistake-practice-lesson-entry")

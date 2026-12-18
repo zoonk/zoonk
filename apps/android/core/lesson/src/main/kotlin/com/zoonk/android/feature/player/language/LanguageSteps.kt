@@ -114,6 +114,7 @@ fun LanguageStepView(
     actions: StepActions,
     part: StepPart,
     spokenFallback: Boolean = false,
+    thread: List<ReplyLine>? = null,
 ) {
     val languages = language.languages
     val prompt = language.prompt
@@ -201,7 +202,20 @@ fun LanguageStepView(
             val reply = exercise.content as? ExerciseContent.Reply
             val sentence = exercise.sentence
             if (reply != null && sentence != null) {
-                ReplyView(reply, exercise, sentence, answer, result, locked, languages.target, speech, select, restore, part)
+                ReplyView(
+                    reply,
+                    thread ?: reply.content.thread,
+                    exercise,
+                    sentence,
+                    answer,
+                    result,
+                    locked,
+                    languages.target,
+                    speech,
+                    select,
+                    restore,
+                    part,
+                )
             }
         }
 

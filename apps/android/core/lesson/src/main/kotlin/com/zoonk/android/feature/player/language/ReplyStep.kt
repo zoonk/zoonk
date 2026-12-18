@@ -24,7 +24,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.allVerticalHingeBounds
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,7 +59,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
-import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpeechState
@@ -71,8 +69,6 @@ import com.zoonk.android.feature.audio.buttonIconSize
 import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.audio.speechActionLabel
 import com.zoonk.android.feature.player.model.LessonAnswer
-import com.zoonk.android.feature.player.model.StepContent
-import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.steps.FillsView
 import com.zoonk.android.feature.player.steps.LocalScreenArrival
@@ -86,7 +82,8 @@ import com.zoonk.android.ui.components.TaskBarKey
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.components.glyphScale
-import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
+import com.zoonk.android.ui.components.isWideLayout
+import com.zoonk.android.ui.scaffold.spreadShows
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.zoonk
@@ -101,6 +98,7 @@ import kotlin.math.ceil
 @Composable
 internal fun ReplyView(
     reply: ExerciseContent.Reply,
+    thread: List<ReplyLine>,
     exercise: Exercise,
     sentence: ExerciseSentence,
     answer: LessonAnswer?,
@@ -113,8 +111,8 @@ internal fun ReplyView(
     part: StepPart,
 ) {
     val content = reply.content
-    val newest = content.thread.lastOrNull() ?: return
-    val earlier = content.thread.dropLast(1)
+    val newest = thread.lastOrNull() ?: return
+    val earlier = thread.dropLast(1)
     val arrived = LocalScreenArrival.current
     val partner = @Composable { PartnerRow(content.partner) }
     // The next turn of the conversation moves the thread up into place and their new line fades in (main's `continues`).
@@ -192,17 +190,14 @@ private fun ReplyScene(
     answer: @Composable () -> Unit,
     bank: @Composable () -> Unit,
 ) {
-    val window = windowAdaptiveInfo()
-    val wide =
-        window.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) &&
-            window.windowPosture.allVerticalHingeBounds.isEmpty()
+    val pinBank = !spreadShows() && !isWideLayout()
     val verdictRoom = VERDICT_ROOM * LocalDensity.current.fontScale
     // How many of the oldest lines leave, kept for the turn's verdicts once counted at rest.
     val hidden = remember { intArrayOf(-1) }
 
     Layout(
         contents = listOf(top, { lines.forEach { it() } }, their, answer, bank),
-        modifier = Modifier.fillMaxWidth().then(if (wide) Modifier else Modifier.layoutId(FillsView)),
+        modifier = Modifier.fillMaxWidth().layoutId(FillsView),
     ) { (topPart, lineParts, theirPart, answerPart, bankPart), constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val head = topPart.map { it.measure(loose) }
@@ -217,9 +212,8 @@ private fun ReplyScene(
         val answerGap = if (lineHeight > 0) ANSWER_GAP.roundToPx() else 0
         val bankGap = PART_GAP.roundToPx()
         val above = headHeight + headGap + strip.sumOf { it.height + lineGap } + lineHeight + answerGap + reply.sumOf { it.height }
-        val fills = !wide && constraints.minHeight > 0
 
-        if (fills && (atRest || hidden[0] < 0)) {
+        if (constraints.minHeight > 0 && (atRest || hidden[0] < 0)) {
             var room = constraints.minHeight - above - bankGap - tiles.sumOf { it.height }
             var leaving = 0
             // A turn first seen with its verdict already shows the bar the room is for.
@@ -234,7 +228,7 @@ private fun ReplyScene(
         val shown = strip.drop(hidden[0].coerceIn(0, strip.size))
         val answerBottom = above - (strip.size - shown.size).let { gone -> strip.take(gone).sumOf { it.height + lineGap } }
         val bankHeight = tiles.sumOf { it.height }
-        val bankTop = if (fills) maxOf(answerBottom + bankGap, constraints.minHeight - bankHeight) else answerBottom + bankGap
+        val bankTop = if (pinBank) maxOf(answerBottom + bankGap, constraints.minHeight - bankHeight) else answerBottom + bankGap
         val height = constraints.constrainHeight(bankTop + bankHeight)
         val width = constraints.constrainWidth(constraints.maxWidth)
 
@@ -327,7 +321,7 @@ private fun TheirLine(
     }
 
     BoxWithConstraints(modifier) {
-        val limit = maxWidth * BUBBLE_SHARE
+        val limit = if (spreadShows()) maxWidth else maxWidth * BUBBLE_SHARE
         SoundAfter(audio?.let { { LineSoundButton(it, line.text) } }) { weight ->
             Box(weight.widthIn(max = limit)) { MeaningBubble(line, language) }
         }
@@ -513,19 +507,9 @@ private fun saidAs(
 /** Explain's conversation: every line so far, the learner's reply last, each with its meaning. */
 @Composable
 internal fun ReplyConversation(
-    content: StepContent.Language,
+    lines: List<ReplyLine>,
     language: String,
 ) {
-    if (content.kind != StepKind.Reply) return
-    val exercise = remember(content.exercise) { content.exercise.toExercise() } ?: return
-    val reply = exercise.content as? ExerciseContent.Reply ?: return
-    val sentence = exercise.sentence
-    val lines =
-        reply.content.thread +
-            listOfNotNull(
-                sentence?.let { ReplyLine(Speaker.YOU, it.sentence, it.romanization, it.translation) },
-            )
-
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             stringResource(R.string.player_language_conversation_so_far),

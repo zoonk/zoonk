@@ -345,6 +345,7 @@ private fun TaskBottomBar(
     BottomBar(
         note = note,
         columnWidth = if (isWideBar()) Dp.Unspecified else TASK_COLUMN_WIDTH,
+        bandWidth = TASK_COLUMN_WIDTH,
         columnAtStart = spreadShows(),
         noteRoom = noteRoom,
         band = band,

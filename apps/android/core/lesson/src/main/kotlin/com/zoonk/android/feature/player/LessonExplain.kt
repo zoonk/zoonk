@@ -143,7 +143,7 @@ fun LessonExplain(
         boardMisses?.invoke()
         ActivityExplainParts(step, shown.answer, result)
         (step.content as? StepContent.Language)?.wordHints?.let { WordHintsView(it) }
-        (step.content as? StepContent.Language)?.let { ReplyConversation(it, targetLanguage) }
+        if (shown.conversation.isNotEmpty()) ReplyConversation(shown.conversation, targetLanguage)
         if (shown.canAskWhy()) explainAnswer()
         recap()
         step.citation?.takeIf { !step.isLanguageStep }?.let { LessonCitation(it) }

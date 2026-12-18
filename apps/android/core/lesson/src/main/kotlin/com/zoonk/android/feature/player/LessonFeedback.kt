@@ -23,6 +23,8 @@ import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.isLanguageStep
 import com.zoonk.android.feature.player.engine.shownStep
 import com.zoonk.android.feature.player.language.ExerciseContent
+import com.zoonk.android.feature.player.language.ReplyLine
+import com.zoonk.android.feature.player.language.replyLines
 import com.zoonk.android.feature.player.language.toExercise
 import com.zoonk.android.feature.player.model.AnswerKeyPoint
 import com.zoonk.android.feature.player.model.LessonAnswer
@@ -94,6 +96,7 @@ data class ShownVerdict(
     val answer: LessonAnswer?,
     val result: StepResult,
     val fixing: Boolean,
+    val conversation: List<ReplyLine> = emptyList(),
 ) {
     val verdict: Verdict get() = verdictOf(step.kind, result)
     val tone: FeedbackTone get() = verdict.tone
@@ -106,9 +109,8 @@ fun LessonPlayerState.shownVerdict(
 ): ShownVerdict? {
     val step = currentStep ?: return null
     if (step.kind == StepKind.Challenge || phase == LessonPhase.Completed) return null
+    val result = missedTry ?: results[step.id]?.takeIf { phase == LessonPhase.Feedback } ?: return null
     val shown = shownStep(step, cantTalk, cantListen)
-    missedTry?.let { return ShownVerdict(shown, answers[step.id], it, fixing = true) }
-    val result = results[step.id]?.takeIf { phase == LessonPhase.Feedback } ?: return null
     val sample =
         if (step.content is StepContent.SpokenAnswer && !result.checked && result.answerText == null && step.id !in answers) {
             when (val content = shown.content) {
@@ -130,7 +132,13 @@ fun LessonPlayerState.shownVerdict(
         } else {
             null
         }
-    return ShownVerdict(shown, answers[step.id], sample?.let { result.copy(correctAnswer = it) } ?: result, fixing = false)
+    return ShownVerdict(
+        shown,
+        answers[step.id],
+        sample?.let { result.copy(correctAnswer = it) } ?: result,
+        fixing = missedTry != null,
+        conversation = replyLines(step, includeAnswer = true),
+    )
 }
 
 @Immutable

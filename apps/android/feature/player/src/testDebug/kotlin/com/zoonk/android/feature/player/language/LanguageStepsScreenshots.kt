@@ -121,6 +121,13 @@ class LanguageStepsScreenshots {
     fun tablet() = capture("tablet")
 
     @Test
+    @Config(qualifiers = "w1100dp-h720dp-land-xhdpi")
+    fun shortTabletWithLargeText() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        capture("short-tablet", repliesOnly = true)
+    }
+
+    @Test
     @Config(qualifiers = "w852dp-h883dp-xhdpi")
     fun book() = capture("book", fold = true)
 
@@ -278,6 +285,12 @@ class LanguageStepsScreenshots {
         ),
     )
 
+    private val alternatives =
+        ReplyFixtures.steps("italian").take(2).let { (first, next) ->
+            listOf(ReplyFixtures.withAlternative(first, "Per", "Firenze."), ReplyFixtures.withAlternative(next, "Solo", "andata."))
+        }
+    private val sentFirst = replyChecked("italian", 0, listOf("per", "Firenze."), right = true, correctAnswer = "Un biglietto per Firenze.")
+
     private val states: List<Triple<String, List<LessonStep>, Array<LessonAction>>> =
         screens.map { (name, steps) -> Triple(name, steps, emptyArray<LessonAction>()) } +
             listOf(
@@ -317,6 +330,13 @@ class LanguageStepsScreenshots {
                 ),
                 Triple("fill-blank-right", listOf(fillBlank("s")), checked(LessonAnswer.FillBlank(listOf("pay")), true, "You pay rent.")),
                 Triple("reply-first", reply("italian", 0), emptyArray()),
+                Triple("reply-alternative-next", alternatives, sentFirst + LessonAction.Continue),
+                Triple(
+                    "reply-alternative-right",
+                    alternatives,
+                    sentFirst + LessonAction.Continue +
+                        replyChecked("italian", 1, listOf("Solo", "andata,"), right = true, correctAnswer = "Solo andata, grazie."),
+                ),
                 Triple("reply-next", reply("italian", 1), emptyArray()),
                 Triple(
                     "reply-building",
@@ -350,6 +370,7 @@ class LanguageStepsScreenshots {
         dark: Boolean = false,
         moreContrast: Boolean = false,
         fold: Boolean = false,
+        repliesOnly: Boolean = fold,
     ) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
@@ -399,12 +420,18 @@ class LanguageStepsScreenshots {
         }
         if (fold) compose.unfoldBook(folds)
         states.indices.forEach { screen ->
-            if (fold && !states[screen].first.startsWith("reply-")) return@forEach
+            if (repliesOnly && !states[screen].first.startsWith("reply-")) return@forEach
             index = screen
             compose.waitForIdle()
             val state = states[screen].first
             write("$state-$name", compose.onRoot().captureRender().asAndroidBitmap())
             when (state) {
+                "reading" -> {
+                    compose.onNodeWithText("see").tapForRender()
+                    compose.waitForIdle()
+                    write("reading-meaning-$name", compose.captureScreenRender().asAndroidBitmap())
+                }
+
                 "reply-first" -> {
                     val exercise = (states[screen].second.single().content as StepContent.Language).exercise.toExercise()
                     val line = (exercise?.content as ExerciseContent.Reply).content.thread.last()
@@ -413,7 +440,7 @@ class LanguageStepsScreenshots {
                     write("reply-meaning-$name", compose.captureScreenRender().asAndroidBitmap())
                 }
 
-                "reply-right", "reply-second-miss" -> {
+                "reply-right", "reply-second-miss", "reply-alternative-right" -> {
                     compose.onNodeWithText(compose.activity.getString(R.string.verdict_explain)).tapForRender()
                     compose.waitForIdle()
                     write("$state-explain-$name", compose.captureScreenRender().asAndroidBitmap())

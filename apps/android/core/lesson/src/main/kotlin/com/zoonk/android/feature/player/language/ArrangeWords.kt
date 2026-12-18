@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.player.language
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -8,14 +9,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipDefaults
@@ -59,9 +64,13 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.zIndex
 import com.zoonk.android.R
 import com.zoonk.android.feature.audio.SpeechPlayer
@@ -75,6 +84,7 @@ import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.TooltipBox
 import com.zoonk.android.ui.components.diffWords
+import com.zoonk.android.ui.theme.balanced
 import kotlinx.coroutines.launch
 
 internal enum class ArrangeKind { Reading, Listening, Reply }
@@ -426,6 +436,23 @@ private fun HintedWord(
     }
 }
 
+private class MeaningPosition(
+    private val above: PopupPositionProvider,
+    private val inset: Int,
+) : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize,
+    ): IntOffset {
+        val position = above.calculatePosition(anchorBounds, windowSize, layoutDirection, popupContentSize)
+        val rtlStart = anchorBounds.right + inset - popupContentSize.width
+        val start = if (layoutDirection == LayoutDirection.Ltr) anchorBounds.left - inset else rtlStart
+        return position.copy(x = start.coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0)))
+    }
+}
+
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun MeaningHint(
@@ -438,24 +465,40 @@ internal fun MeaningHint(
     }
     val tooltip = rememberTooltipState(isPersistent = true)
     val scope = rememberCoroutineScope()
+    val safe = WindowInsets.safeDrawing
+    val above = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above)
+    val inset = with(LocalDensity.current) { 8.dp.roundToPx() }
     TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        positionProvider = remember(above, inset) { MeaningPosition(above, inset) },
         tooltip = {
-            PlainTooltip(
-                maxWidth = TooltipDefaults.plainTooltipMaxWidth * LocalDensity.current.fontScale,
+            val width = 360.dp * LocalDensity.current.fontScale
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shadowElevation = 4.dp,
                 modifier =
-                    Modifier.padding(horizontal = 8.dp).layout { measurable, constraints ->
+                    Modifier.padding(horizontal = 8.dp).widthIn(max = width).layout { measurable, constraints ->
                         val anchor = obtainAnchorBounds()?.takeIf { it.isAttached }
                         val top = anchor?.positionInWindow()?.y?.toInt() ?: constraints.maxHeight
-                        val room = constraints.constrainHeight((top - 8.dp.roundToPx()).coerceAtLeast(48.dp.roundToPx()))
+                        val room =
+                            constraints.constrainHeight(
+                                (top - safe.getTop(this) - 8.dp.roundToPx()).coerceAtLeast(48.dp.roundToPx()),
+                            )
                         val tip = measurable.measure(constraints.copy(maxHeight = room))
                         layout(tip.width, tip.height) { tip.place(0, 0) }
                     },
             ) {
                 Text(
                     translation,
-                    modifier = Modifier.verticalScroll(rememberScrollState()).semantics { liveRegion = LiveRegionMode.Polite },
-                    style = MaterialTheme.typography.bodyLarge,
+                    modifier =
+                        Modifier
+                            .heightIn(min = 48.dp)
+                            .wrapContentHeight()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 12.dp, vertical = 4.dp)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                    style = MaterialTheme.typography.bodyLarge.balanced(),
                 )
             }
         },

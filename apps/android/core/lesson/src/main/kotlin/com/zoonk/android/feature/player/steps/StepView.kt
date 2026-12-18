@@ -27,6 +27,7 @@ import com.zoonk.android.feature.player.language.ExerciseContent
 import com.zoonk.android.feature.player.language.LanguageStepView
 import com.zoonk.android.feature.player.language.LessonLanguage
 import com.zoonk.android.feature.player.language.languageOptionAnswer
+import com.zoonk.android.feature.player.language.replyLines
 import com.zoonk.android.feature.player.language.toExercise
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
@@ -191,7 +192,16 @@ fun StepView(
             }
 
             is StepContent.Language -> {
-                LanguageStepView(content, answer, result ?: state.missedTry, locked, language, actions, part)
+                LanguageStepView(
+                    content,
+                    answer,
+                    result ?: state.missedTry,
+                    locked,
+                    language,
+                    actions,
+                    part,
+                    thread = state.replyLines(step, includeAnswer = false),
+                )
             }
 
             is StepContent.Unsupported -> {
