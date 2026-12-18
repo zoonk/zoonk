@@ -80,6 +80,7 @@ import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.components.screenKeys
@@ -490,6 +491,8 @@ private fun RunnerActions(
                 enabled = !run.pending && run.moves.canAdvance,
                 onClick = { if (last) onHandIn() else viewModel.go(run.position + 1) },
                 modifier = width,
+                // Enter goes on, but handing in stays a deliberate press, as on main.
+                trailingIcon = if (last) null else enterHint(),
             )
         }
     }

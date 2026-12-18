@@ -81,24 +81,31 @@ internal fun TakeMainKey(
     if (LocalTaskBarKeys.current?.mainButtons == true && modifier.isTaskMain()) TakeTaskBarKey(TaskBarKey.Main, onPress)
 }
 
+@Composable
+private fun hasKeyboard(): Boolean =
+    when (LocalConfiguration.current.keyboard) {
+        Configuration.KEYBOARD_NOKEYS, Configuration.KEYBOARD_UNDEFINED -> false
+        else -> true
+    }
+
 /** For a button whose frame sends Enter to that same action. */
 @Composable
 fun enterHint(): (@Composable () -> Unit)? =
-    when (LocalConfiguration.current.keyboard) {
-        Configuration.KEYBOARD_NOKEYS, Configuration.KEYBOARD_UNDEFINED -> {
-            null
-        }
-
-        else -> {
-            {
-                Text(
-                    "⏎",
-                    modifier =
-                        Modifier
-                            .clearAndSetSemantics {}
-                            .background(LocalContentColor.current.copy(alpha = 0.15f), RoundedCornerShape(ZoonkRadius.sm))
-                            .padding(horizontal = 4.dp),
-                )
-            }
+    if (!hasKeyboard()) {
+        null
+    } else {
+        {
+            Text(
+                "⏎",
+                modifier =
+                    Modifier
+                        .clearAndSetSemantics {}
+                        .background(LocalContentColor.current.copy(alpha = 0.15f), RoundedCornerShape(ZoonkRadius.sm))
+                        .padding(horizontal = 4.dp),
+            )
         }
     }
+
+/** Main's `ShortcutKbd` on an outline button: the letter key that presses it, where a keyboard is attached. */
+@Composable
+fun keyHint(cap: String): (@Composable () -> Unit)? = if (hasKeyboard()) ({ Keycap(cap) }) else null

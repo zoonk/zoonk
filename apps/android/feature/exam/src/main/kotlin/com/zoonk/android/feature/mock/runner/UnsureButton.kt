@@ -38,6 +38,7 @@ import com.zoonk.android.app.LocalSnackbarAnchors
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TooltipBox
+import com.zoonk.android.ui.components.keyHint
 import com.zoonk.android.ui.theme.zoonk
 import kotlin.math.roundToInt
 
@@ -79,6 +80,7 @@ internal fun UnsureButton(
                     toggleableState = ToggleableState(on)
                 },
             leadingIcon = { ButtonIcon(if (on) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark) },
+            trailingIcon = keyHint("U"),
             colors =
                 ButtonDefaults.outlinedButtonColors(
                     contentColor = if (on) MaterialTheme.zoonk.warningText else MaterialTheme.colorScheme.onSurface,
