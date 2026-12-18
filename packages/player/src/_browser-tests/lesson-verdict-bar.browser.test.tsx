@@ -14,6 +14,12 @@ function verdict() {
   return page.getByRole("region", { name: "Answer feedback" });
 }
 
+/** While the verdict rises, the bar scrolls the screen by what it grows, moving any row a test placed. */
+async function verdictRisen() {
+  const band = verdict().element().closest("[data-slot=bottom-bar-band]");
+  await Promise.all(band?.getAnimations().map((rise) => rise.finished) ?? []);
+}
+
 function mainAction(name: RegExp) {
   return page.getByRole("button", { name });
 }
@@ -99,6 +105,8 @@ describe("a check's verdict in the bottom bar", () => {
       const scroller = page.getByRole("main", { name: "Lesson content" }).element();
 
       await expect.element(verdict()).toMatchTextContent(/Not quite/u);
+
+      await verdictRisen();
 
       scroller.scrollTo({ top: scroller.scrollHeight });
 
