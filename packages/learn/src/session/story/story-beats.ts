@@ -8,7 +8,7 @@ import { type Mission } from "@zoonk/core/sessions/missions";
 import { type Reached } from "@zoonk/core/sessions/reached";
 import { type SoundName } from "@zoonk/ui/lib/sounds";
 import { getEndingBeat } from "../../checkpoints/duel-ending";
-import { getCurrentMission } from "../../missions/onboarding-mission-links";
+import { getOnboardingMissionBeats } from "./onboarding-mission-beats";
 import { type OnboardingMissionFacts } from "./story-onboarding-mission";
 
 /** The chapter a result finished, where the result carries no story of its block. */
@@ -28,34 +28,6 @@ const BEFORE_MISSIONS: ReadonlySet<StoryBeat["kind"]> = new Set([
   "missions",
   "week",
 ]);
-
-/** One screen per mission a write finished, naming the one Today's row goes on to, never on a read. */
-export function getOnboardingMissionBeats(
-  onboardingMissions: OnboardingMissionsView | null | undefined,
-): StoryBeat[] {
-  if (!onboardingMissions) {
-    return [];
-  }
-
-  const { finished, missions } = onboardingMissions;
-  const following = getCurrentMission(onboardingMissions);
-
-  return finished.flatMap((key) => {
-    const mission = missions.find((item) => item.key === key);
-
-    return mission
-      ? [
-          {
-            id: `onboardingMission:${key}`,
-            kind: "onboardingMission" as const,
-            mission: key,
-            next: following ? { mission: following.key, steps: following.total } : null,
-            steps: mission.total,
-          },
-        ]
-      : [];
-  });
-}
 
 /** A finished mission's screen, after what the task earned and before its milestones. */
 export function withOnboardingMissions(

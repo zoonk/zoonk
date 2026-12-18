@@ -127,6 +127,7 @@ export type LearnerSummary = {
   places: LearnerSummaryPlaces;
   /** Epoch milliseconds; later values identify newer snapshots. */
   readAt: number;
+  soundsEnabled: boolean;
   tier: LearnerTier;
   /** The active goal's saved time zone, or null when it has none yet. */
   timeZone: string | null;

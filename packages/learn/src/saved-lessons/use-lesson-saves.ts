@@ -2,6 +2,7 @@
 
 import { type SaveLessonInput, type SavedLessonState } from "@zoonk/core/saved-lessons/contract";
 import { useExtracted } from "next-intl";
+import { useHearMissions } from "../missions/mission-done-context";
 import { useSaves } from "../saves/use-saves";
 
 /** Resolves to the lesson's state now, or null when it couldn't be stored. */
@@ -9,6 +10,7 @@ export type SaveLesson = (input: SaveLessonInput) => Promise<SavedLessonState | 
 
 export function useLessonSaves(save: SaveLesson) {
   const t = useExtracted();
+  const hear = useHearMissions();
 
   return useSaves<string>({
     failed: {
@@ -20,7 +22,7 @@ export function useLessonSaves(save: SaveLesson) {
     },
     keyOf: (lessonId) => lessonId,
     save: async (lessonId, saved) => {
-      const state = await save({ lessonId, saved });
+      const state = await hear(save({ lessonId, saved }));
       return state?.saved ?? null;
     },
   });
