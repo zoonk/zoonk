@@ -11,6 +11,8 @@ final class TextEditing: Identifiable {
   let description: Text?
   /// The field's name, read to VoiceOver.
   let label: Text
+  /// An example of what to write, while the field is empty.
+  let prompt: Text?
   let limit: Int
   let multiline: Bool
   /// What the sheet opened with: Save stays off until the text differs from it.
@@ -20,12 +22,13 @@ final class TextEditing: Identifiable {
   let saving = VisitRequest<Bool>()
 
   init(
-    title: Text, description: Text? = nil, label: Text, limit: Int, multiline: Bool = false,
-    value: String, save: @escaping @MainActor (String) async -> Bool
+    title: Text, description: Text? = nil, label: Text, prompt: Text? = nil, limit: Int,
+    multiline: Bool = false, value: String, save: @escaping @MainActor (String) async -> Bool
   ) {
     self.title = title
     self.description = description
     self.label = label
+    self.prompt = prompt
     self.limit = limit
     self.multiline = multiline
     self.value = value
@@ -122,8 +125,8 @@ private struct EditTextSheet: View {
   private var field: some View {
     if editing.multiline {
       MultilineTextField(
-        text: $editing.text, limit: editing.limit, label: editing.label, opensWithCaretAtEnd: true,
-        onSubmit: save
+        text: $editing.text, limit: editing.limit, prompt: editing.prompt, label: editing.label,
+        opensWithCaretAtEnd: true, onSubmit: save
       )
       .lineLimit(3...8)
     } else {

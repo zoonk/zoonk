@@ -25,6 +25,7 @@ struct AppDependencies {
   let savedLessonsStore: SavedLessonsStore
   let sessionStore: SessionStore
   let settingsStore: SettingsStore
+  let howYouLearnStore: HowYouLearnStore
   let studyRemindersStore: StudyRemindersStore
   let studySessionStore: StudySessionStore
   let subscriptionStore: AppStoreSubscriptionStore
@@ -86,6 +87,7 @@ struct AppDependencies {
     self.learnerSummaryStore = learnerSummaryStore
     let settingsStore = SettingsStore(api: SettingsAPI(clients: clients), cache: cache)
     self.settingsStore = settingsStore
+    howYouLearnStore = HowYouLearnStore(api: HowYouLearnAPI(clients: clients), cache: cache)
     let studyAPI = StudyAPI(clients: clients)
     let todayStore = TodayStore(api: studyAPI, cache: cache)
     self.todayStore = todayStore
@@ -150,6 +152,7 @@ extension View {
       .environment(dependencies.savedLessonsStore)
       .environment(session)
       .environment(dependencies.settingsStore)
+      .environment(dependencies.howYouLearnStore)
       .environment(dependencies.studyRemindersStore)
       .environment(PushNotifications.shared)
       .environment(dependencies.studySessionStore)

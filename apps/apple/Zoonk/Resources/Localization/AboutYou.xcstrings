@@ -988,65 +988,6 @@
         }
       }
     },
-    "E.g., I understand diagrams better than text" : {
-      "comment" : "Example of what helps someone learn",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Z. B. verstehe ich Diagramme besser als Text"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "P. ej., entiendo mejor los diagramas que el texto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ex. : je comprends mieux avec des schémas qu’avec du texte"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per esempio, capisco meglio gli schemi che i testi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "例：文章より図のほうがわかりやすいです"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "예: 글보다 도표로 보면 더 잘 이해해요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Np. lepiej rozumiem schematy niż tekst"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ex.: entendo diagramas melhor do que textos"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Örneğin, şemaları metinlerden daha iyi anlıyorum"
-          }
-        }
-      }
-    },
     "E.g., journalism" : {
       "comment" : "Example subject studied",
       "localizations" : {
@@ -1756,7 +1697,7 @@
       }
     },
     "How you learn" : {
-      "comment" : "About you group: conditions and what helps the learner learn",
+      "comment" : "About you group: how the learner is addressed and their conditions",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2168,65 +2109,6 @@
         }
       }
     },
-    "Pick anything that helps." : {
-      "comment" : "Under What helps you learn?",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähl alles aus, was dir hilft."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige lo que te ayude."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisis tout ce qui t’aide."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli tutto ciò che ti aiuta."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学びやすくなるものを自由に選んでください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "도움이 되는 항목은 모두 고르세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wybierz wszystko, co ci pomaga."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolha o que te ajuda."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sana yardımcı olanları seç."
-          }
-        }
-      }
-    },
     "Remove %@" : {
       "comment" : "Removes a tool the learner typed",
       "localizations" : {
@@ -2522,65 +2404,6 @@
         }
       }
     },
-    "Something else that helps" : {
-      "comment" : "Opens a box to say what helps in the learner's words",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was dir sonst noch hilft"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Algo más que te ayude"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autre chose qui t’aide"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indica cos’altro ti aiuta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ほかに役立つこと"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "도움이 되는 다른 방법"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Coś innego, co pomaga"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Outra coisa que ajuda"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yardımcı olan başka bir şey"
-          }
-        }
-      }
-    },
     "Turn on Memory" : {
       "comment" : "About you while memory is off: opens Memory to turn it on",
       "localizations" : {
@@ -2640,65 +2463,6 @@
         }
       }
     },
-    "We checked what often helps with what you picked. Change anything you like." : {
-      "comment" : "Over the rows checked for the conditions picked on the screen before",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passend zu deiner Auswahl haben wir angekreuzt, was oft hilft. Pass alles nach deinen Wünschen an."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Marcamos las opciones que suelen ayudar según lo que elegiste. Cambia lo que quieras."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On a coché ce qui aide souvent dans les situations que tu as indiquées. Change ce que tu veux."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In base a ciò che hai indicato, abbiamo selezionato le opzioni che spesso aiutano. Cambia quello che vuoi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選んだ内容に合わせて、役立つことの多い項目にチェックを入れました。自由に変更できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "선택한 내용에 맞춰 도움이 되는 경우가 많은 방법을 미리 골라 뒀어요. 원하는 대로 바꿔 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na podstawie twoich wyborów zaznaczyliśmy to, co często pomaga. Zmień, co chcesz."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Com base nas suas escolhas, a gente marcou o que costuma ajudar. Mude o que quiser."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seçtiklerine göre genellikle işe yarayan seçenekleri işaretledik. İstediğin gibi değiştirebilirsin."
-          }
-        }
-      }
-    },
     "We use this to pick examples you’ll care about." : {
       "comment" : "Under What do you do now?",
       "localizations" : {
@@ -2754,123 +2518,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buna göre ilgini çekecek örnekler seçiyoruz."
-          }
-        }
-      }
-    },
-    "We’ll remember this. You can delete it anytime in Settings." : {
-      "comment" : "Under the box for what helps the learner learn",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das merken wir uns. Du kannst es jederzeit in den Einstellungen löschen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo recordaremos. Puedes eliminarlo cuando quieras en Configuración."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On gardera cette information en mémoire. Tu peux la supprimer à tout moment dans les Paramètres."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo terremo a mente. Puoi cancellarlo quando vuoi nelle Impostazioni."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この内容を覚えておきます。設定でいつでも削除できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 내용을 기억해 둘게요. 설정에서 언제든 삭제할 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zapamiętamy to. Możesz to w każdej chwili usunąć w Ustawieniach."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A gente vai lembrar disso. Você pode apagar quando quiser nas Configurações."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bunu aklımızda tutacağız. İstediğin zaman Ayarlar’dan silebilirsin."
-          }
-        }
-      }
-    },
-    "We’ll remember this. You can delete it anytime." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das merken wir uns. Du kannst es jederzeit löschen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo recordaremos. Puedes eliminarlo cuando quieras."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On gardera ça en mémoire. Tu peux l’effacer à tout moment."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo terremo a mente. Puoi eliminarlo quando vuoi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この内容を覚えておきます。いつでも削除できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 내용을 기억해 둘게요. 언제든 삭제할 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zapamiętamy to. Możesz to usunąć w każdej chwili."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A gente vai lembrar disso. Você pode apagar quando quiser."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bunu hatırlayacağız. İstediğin zaman silebilirsin."
           }
         }
       }
@@ -3343,124 +2990,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öğrenmene yardımcı olanlar"
-          }
-        }
-      }
-    },
-    "What helps you learn?" : {
-      "comment" : "About you question",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was hilft dir beim Lernen?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Qué te ayuda a aprender?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qu’est-ce qui t’aide à apprendre ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cosa ti aiuta a imparare?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "どんなことがあると学びやすいですか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "배울 때 무엇이 도움이 되나요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Co pomaga ci w nauce?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que te ajuda a aprender?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öğrenmene neler yardımcı olur?"
-          }
-        }
-      }
-    },
-    "What helps you, in your words (optional)" : {
-      "comment" : "Box for what helps the learner learn",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was dir hilft, in deinen eigenen Worten (optional)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo que te ayuda, con tus propias palabras (opcional)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce qui t’aide, avec tes mots (facultatif)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cosa ti aiuta, con parole tue (facoltativo)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学びやすくなることを自分の言葉で（任意）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "무엇이 도움이 되는지 자유롭게 적어 주세요 (선택)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Napisz własnymi słowami, co ci pomaga (opcjonalnie)"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que te ajuda, com suas palavras (opcional)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sana neyin yardımcı olduğunu kendi sözlerinle anlat (isteğe bağlı)"
           }
         }
       }
@@ -4289,6 +3818,24 @@
           }
         }
       }
+    },
+    "Explain it before I try" : {
+      "comment" : "A suggestion the learner can add to their answer about how they learn best: they want the explanation before they try."
+    },
+    "How do you learn best?" : {
+      "comment" : "About you question"
+    },
+    "Keep explanations short" : {
+      "comment" : "A suggestion the learner can add to their answer about how they learn best: short explanations and answers."
+    },
+    "Let me try it first" : {
+      "comment" : "A suggestion the learner can add to their answer about how they learn best: they want to try or decide something before it's explained."
+    },
+    "Optional." : {
+      "comment" : "Under the question about how the learner learns best: answering is optional."
+    },
+    "Suggestions" : {
+      "comment" : "Names, for screen readers, the sentences the learner can add with one tap."
     }
   },
   "version" : "1.0"

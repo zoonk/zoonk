@@ -59,8 +59,8 @@ struct AboutYouView: View {
         group(
           Text(
             "How you learn", tableName: "AboutYou",
-            comment: "About you group: conditions and what helps the learner learn"),
-          [.addressForm, .conditions, .learningSupport], in: profile)
+            comment: "About you group: how the learner is addressed and their conditions"),
+          [.addressForm, .conditions], in: profile)
       }
     }
     .barTitleAfterHero(
@@ -177,7 +177,6 @@ extension ProfileQuestion {
   /// About you's questions in its list's order.
   static let aboutYouOrder: [ProfileQuestion] = [
     .work, .studies, .tools, .watch, .listen, .play, .read, .activities, .addressForm, .conditions,
-    .learningSupport,
   ]
 
   fileprivate var symbolName: String {
@@ -218,14 +217,14 @@ struct AboutYouQuestionView: View {
         let view = profile.questions.first(where: { $0.id == question })
       {
         let draft = Binding {
-          self.draft ?? ProfileDraft(view, memoryEnabled: profile.memoryEnabled)
+          self.draft ?? ProfileDraft(view)
         } set: {
           self.draft = $0
         }
         let canEdit = profile.memoryEnabled || !question.isBiography
         let canSave =
           canEdit
-          && draft.wrappedValue.savesAChange(view, memoryEnabled: profile.memoryEnabled)
+          && draft.wrappedValue.savesAChange(view)
 
         QuestionForm {
           ProfileQuestionSections(
@@ -277,8 +276,8 @@ extension ProfileDraft {
   /// fields dropped, text trimmed), with picks in any order except studies, whose order is their
   /// fields' order. Nothing saved (never answered, or its facts deleted in Memory) isn't a
   /// decline, so anything picked, typed or declined changes it.
-  func savesAChange(_ view: ProfileQuestionView, memoryEnabled: Bool = true) -> Bool {
-    let saved = ProfileDraft(view, memoryEnabled: memoryEnabled)
+  func savesAChange(_ view: ProfileQuestionView) -> Bool {
+    let saved = ProfileDraft(view)
     let keepsOrder = question == .studies
 
     guard canSave(view) else {
@@ -381,8 +380,7 @@ private enum AboutYouCopy {
       case .addressForm, .conditions:
         []
       case .learningSupport:
-        saved.picks.isEmpty
-          ? [saved.text] : [saved.picks.map(label).formatted(.list(type: .and, width: .narrow))]
+        [saved.text]
       case .tools:
         [(saved.picks.map(label) + favorites).formatted(.list(type: .and, width: .narrow))]
       case .watch, .listen, .play, .read, .activities:

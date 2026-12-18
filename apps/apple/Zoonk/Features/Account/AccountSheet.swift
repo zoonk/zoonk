@@ -11,6 +11,7 @@ private enum AccountDestination: Hashable {
   case certificates
   case createAccount
   case deleteAccount(AccountDeletionDestination)
+  case howYouLearn
   case memory
   case preferences
   case plus(AccountSubscription)
@@ -217,6 +218,8 @@ struct AccountSheet: View {
       }
     case .createAccount:
       LoginView()
+    case .howYouLearn:
+      HowYouLearnView()
     case .deleteAccount(let deletion):
       AccountDeletionView(
         email: deletion.email,
@@ -344,7 +347,8 @@ struct AccountSheet: View {
       }
     case .signedOut, .unavailable:
       switch path.last {
-      case .aboutYou, .aboutYouQuestion, .certificate, .certificates, .createAccount, .memory,
+      case .aboutYou, .aboutYouQuestion, .certificate, .certificates, .createAccount, .howYouLearn,
+        .memory,
         .plus, .preferences, .privacy, .profile, .reminders, .subscription:
         path.removeAll()
       case .deleteAccount, nil:
@@ -491,6 +495,14 @@ private struct SettingsHubView: View {
             if let profile = settings.profileQuestions.value {
               AboutYouValue(profile: profile)
             }
+          }
+        }
+
+        AccountSectionLink(destination: .howYouLearn, sectionOpen: sectionOpen) {
+          ListRow(HowYouLearnView.title) {
+            RowSymbol("lightbulb")
+          } trailing: {
+            EmptyView()
           }
         }
 
