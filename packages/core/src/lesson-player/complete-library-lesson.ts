@@ -6,6 +6,8 @@ import { inLearnerScript } from "../language/reading-script/_utils/learner-scrip
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { loadLessonPlanSkillIds } from "../learner/_utils/lesson-plan-skills";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
+import { loadOnboardingMissionsView } from "../onboarding-missions/onboarding-missions-view";
+import { settleLearnerOnboardingMissions } from "../onboarding-missions/settle-onboarding-missions";
 import { scoreLessonAnswers } from "../sessions/score-lesson-answers";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
@@ -22,10 +24,9 @@ import { loadPlayedLesson } from "./_utils/load-played-lesson";
 import { findOwedPlanReveal } from "./_utils/owed-plan-reveal";
 import { loadLessonAttempts } from "./_utils/plan-skill-review";
 import { type LibraryLessonCompletionInput } from "./completion-input-contract";
-import { type LibraryLessonCompletion, lessonPlacementOfferSchema } from "./contract";
+import { type LibraryLessonCompletion } from "./contract";
 import { tallyLessonRun } from "./lesson-run";
-import { loadOnboardingMissionsView } from "../onboarding-missions/onboarding-missions-view";
-import { settleLearnerOnboardingMissions } from "../onboarding-missions/settle-onboarding-missions";
+import { lessonPlacementOfferSchema } from "./placement-offer-contract";
 
 export type LibraryLessonCompletionOutcome =
   | { completion: LibraryLessonCompletion; status: "completed" }

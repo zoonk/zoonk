@@ -4,6 +4,7 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { settlePlanOpening } from "../../goals/_utils/plan-opening";
 import { clearChangedTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { keepSummaryCurrent } from "../../learner/placement/_utils/test-sitting";
+import { settleOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { oweDatedPapers, settlePracticeChange } from "../../stops/_utils/study-choice-writes";
 import { markPlanWrite } from "../_utils/mark-plan-write";
 import {
@@ -24,7 +25,6 @@ import { loadStartedItemIds } from "./load-path-inputs";
 import { isPathOperation, isPathProposal } from "./path-operations";
 import { savePathItems } from "./save-path-items";
 import { toStoredGraph } from "./stored-graph";
-import { settleOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 
 async function maintainChanges({
   context,

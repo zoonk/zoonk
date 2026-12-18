@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { lessonStepAnswerSchema } from "../lesson-player/contract";
 import { planChangeSchema } from "../plans/plan-change-contract";
-import { missionMomentSchema } from "../sessions/completion-contract";
+import { activityMissionsShape } from "../sessions/completion-contract";
 import { MAX_LESSON_QUESTION_LENGTH } from "./question-length";
 import { tutorToolOfferSchema } from "./tutor-tool-offer-contract";
 
@@ -12,7 +12,6 @@ export type {
   GoalTutorPage,
   TutorLink,
 } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
-import { onboardingMissionsSchema } from "../onboarding-missions/onboarding-missions-contract";
 
 export const MAX_LESSON_QUESTION_THREAD_TURNS = 50;
 
@@ -193,8 +192,7 @@ export const buddyConversationsSchema = z.object({
 export type BuddyConversations = z.infer<typeof buddyConversationsSchema>;
 
 export const createdLessonQuestionSchema = lessonQuestionResourceSchema.extend({
-  missionMoment: missionMomentSchema.nullable(),
-  onboardingMissions: onboardingMissionsSchema.nullable(),
+  ...activityMissionsShape,
 });
 
 export type LessonQuestionResource = z.infer<typeof lessonQuestionResourceSchema>;

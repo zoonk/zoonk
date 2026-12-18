@@ -1,3 +1,4 @@
+import { onboardingMissionsResponseSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import {
   goalUnderstandingInputSchema,
   startMaterialInputSchema,
@@ -31,7 +32,6 @@ import {
   validationErrorResponse,
 } from "../schemas/responses";
 import { AUTHENTICATED_SECURITY } from "../security";
-import { onboardingMissionsResponseSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 
 const location = z.object({
   Location: z

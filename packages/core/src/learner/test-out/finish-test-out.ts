@@ -13,6 +13,7 @@ import {
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
 import { settleFinishedChapters, toFinishedChapterIds } from "../../mind-maps/finished-chapters";
+import { settleLearnerOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { settleAnsweredActivity } from "../../stats/_utils/settle-answered-activity";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { loadSkillConfirmations } from "../_utils/load-skill-claims";
@@ -26,7 +27,6 @@ import { findTestOutEvent, readTestOutReceipt } from "./_utils/test-out-receipt"
 import { loadSittingAnswers, readQuestionRefs } from "./_utils/test-out-view";
 import { type TestOutResult } from "./get-test-out";
 import { scoreLevelTestOut, scoreTestOut, testOutEventName } from "./test-out-rules";
-import { settleLearnerOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 
 type Answers = Awaited<ReturnType<typeof loadSittingAnswers>>;
 

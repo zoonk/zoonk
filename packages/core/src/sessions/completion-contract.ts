@@ -111,6 +111,12 @@ export const missionMomentSchema = z
 
 export type MissionMomentView = z.infer<typeof missionMomentSchema>;
 
+/** What an activity outside the day's blocks did to the day's missions and the onboarding ones. */
+export const activityMissionsShape = {
+  missionMoment: missionMomentSchema.nullable(),
+  onboardingMissions: onboardingMissionsSchema.nullable(),
+};
+
 export const milestoneSchema = z
   .object({
     beltStartBrainPower: z
@@ -195,7 +201,10 @@ export const studyBlockCompletionSchema = z
       }),
     onboardingMissions: onboardingMissionsSchema
       .nullable()
-      .meta({ description: "The learner's onboarding missions after this block; `finished` names those it finished" }),
+      .meta({
+        description:
+          "The learner's onboarding missions after this block; `finished` names those it finished",
+      }),
     reached: reachedSchema.meta({
       description:
         "What the block took the learner to, for its moment to celebrate; nothing on a retry, which celebrates none of it again",

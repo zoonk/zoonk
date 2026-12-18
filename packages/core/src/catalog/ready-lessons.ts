@@ -12,7 +12,11 @@ import {
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { startableLessonWhere } from "../lesson-player/_utils/lesson-rows";
 import { goalOpeningSkillSchema } from "../library/curriculum/opening-graph";
-import { type ReadyLesson, type ReadyLessonsPage, type ReadyLessonsQuery } from "./ready-lesson-contract";
+import {
+  type ReadyLesson,
+  type ReadyLessonsPage,
+  type ReadyLessonsQuery,
+} from "./ready-lesson-contract";
 import { findSampleStart, listPopularOpenings } from "./sample-lessons";
 
 const PAGE_SIZE = 12;

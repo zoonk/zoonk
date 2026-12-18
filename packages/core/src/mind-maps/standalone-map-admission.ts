@@ -13,10 +13,10 @@ import {
   getMindMapIdentityKey,
   getPrivateMindMapIdentityKey,
 } from "../library/identity/kinds/mind-map-identity";
+import { settleLearnerOnboardingMissions } from "../onboarding-missions/settle-onboarding-missions";
 import { updateMindMapListing } from "./_utils/map-listing";
 import { isDrawnOrDrawing, releaseEndedDrawing } from "./_utils/standalone-map-run";
 import { type MindMapRequestFacts } from "./standalone-map-requests";
-import { settleLearnerOnboardingMissions } from "../onboarding-missions/settle-onboarding-missions";
 
 /** A public map's page address from its title, numbered when another map has it. */
 export async function pickSlug({

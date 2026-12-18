@@ -12,6 +12,7 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { owePlanStartLessons } from "../../follow-ups/owe-goal-lessons";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { settleLearnerOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { levelTestReceipt } from "../../plans/_utils/test-out-receipt";
 import { withPlanRetry } from "../../plans/plan-conflict";
 import { recordTestOutChange } from "../../plans/record-test-out-change";
@@ -47,7 +48,6 @@ import {
   listLevelTestLevels,
 } from "./level-test-rules";
 import { readLevelTestAttempts } from "./read-level-test-summary";
-import { settleLearnerOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 
 export type FinishLanguageLevelTestResult =
   | {

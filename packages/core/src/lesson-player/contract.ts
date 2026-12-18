@@ -1,10 +1,10 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { levelTestOutLevelSchema } from "../language/level-test/level-test-contract";
 import { answerDurationSchema, answerTimeZoneSchema } from "../learner/contract";
 import { activityAnswerSchema } from "../library/activities/activity-answer-schema";
 import { activityExpectedSchema } from "../library/activities/activity-expected-answer";
 import { MAX_STEP_ID_LENGTH } from "../library/steps/contract/content-schemas";
+import { onboardingMissionsSchema } from "../onboarding-missions/onboarding-missions-contract";
 import { selectedAnswerSchema } from "../player/contracts/_utils/selected-answer-schema";
 import { finishedChapterSchema, studyBlockCompletionSchema } from "../sessions/completion-contract";
 import { completionStorySchema } from "../sessions/completion-story-contract";
@@ -12,7 +12,7 @@ import { progressCelebrationShape } from "../sessions/progress-celebration";
 import { disputedAnswerSchema } from "../spoken-takes/spoken-grade-contract";
 import { lessonRunIdSchema } from "./_utils/lesson-run-id";
 import { lessonPlaceSchema } from "./lesson-place-contract";
-import { onboardingMissionsSchema } from "../onboarding-missions/onboarding-missions-contract";
+import { lessonPlacementOfferSchema } from "./placement-offer-contract";
 
 export const MAX_TYPED_ANSWER_LENGTH = 1000;
 
@@ -245,15 +245,6 @@ export const libraryLessonRunSchema = z
 
 export type LibraryLessonRun = z.infer<typeof libraryLessonRunSchema>;
 
-export const lessonPlacementOfferSchema = z.discriminatedUnion("kind", [
-  z.object({ goalId: uuidSchema(), kind: z.literal("quick") }),
-  z.object({
-    goalId: uuidSchema(),
-    kind: z.literal("levelTestOut"),
-    level: levelTestOutLevelSchema,
-  }),
-]);
-
 export const libraryLessonCompletionSchema = z
   .object({
     // Session lessons celebrate in studyBlock's moment, so completion itself reaches nothing.
@@ -268,9 +259,12 @@ export const libraryLessonCompletionSchema = z
       .meta({
         description: "False for a replay: it completes, but doesn't count as a new lesson learned",
       }),
-    onboardingMissions: onboardingMissionsSchema.nullable().meta({
-      description: "The onboarding missions after this lesson; `finished` names those it finished",
-    }),
+    onboardingMissions: onboardingMissionsSchema
+      .nullable()
+      .meta({
+        description:
+          "The onboarding missions after this lesson; `finished` names those it finished",
+      }),
     placementOffer: lessonPlacementOfferSchema.optional(),
     planReveal: z
       .object({

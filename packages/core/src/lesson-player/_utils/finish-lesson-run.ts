@@ -22,9 +22,9 @@ import { type BlockPayload, readBlockPayload } from "../../sessions/block-payloa
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { creditActivity } from "../../stats/credit-activity";
 import { type FinishFacts, settleFinishedStop } from "../../stops/_utils/finish-facts";
-import { lessonPlacementOfferSchema } from "../contract";
 import { type LessonRunTally } from "../lesson-run";
 import { scoreLibraryLesson } from "../lesson-score";
+import { lessonPlacementOfferSchema } from "../placement-offer-contract";
 import { recordSkippedWritingSteps } from "./completion-steps";
 import { trackLessonCompleted } from "./lesson-events";
 import { hasFinishedLessonBefore } from "./lesson-runs";

@@ -130,9 +130,8 @@ function readSetup({
 }): Pick<OnboardingView, "canTailor" | "placement" | "planRevealed" | "steps"> {
   const whole = plannedSteps.filter((step) => step !== "placement" || test !== null);
   const leftForLater = (started || goal.questionsLaterAt !== null) && !tailor;
-  const steps = leftForLater
-    ? whole.filter((step) => required.includes(step) || step === "plan")
-    : whole;
+  const kept = whole.filter((step) => required.includes(step) || step === "plan");
+  const steps = leftForLater ? kept : whole;
   const planRevealed = !isPlanRevealOwed(goal);
 
   return {
@@ -263,15 +262,6 @@ export async function getPathOnboarding({
       generationId: goal.generationRunId,
       goal: toOnboardingGoalView({ kind: goal.kind, view }),
       goalIds,
-      languageAim:
-        goal.kind === "language"
-          ? {
-              ...toLanguageAimView({ details, targetLanguage: goal.targetLanguage }),
-              reasons: LANGUAGE_REASON_VIEWS,
-            }
-          : null,
-      planReadiness: planReadiness ?? { readingNotice: false, ready: false },
-      profile: toProfileQuestionsView({ locale, state: profileState }),
       guide: readGuide({
         choices: notice.choices,
         earlierGoals,
@@ -281,6 +271,15 @@ export async function getPathOnboarding({
         quickTestMinutes,
         required,
       }),
+      languageAim:
+        goal.kind === "language"
+          ? {
+              ...toLanguageAimView({ details, targetLanguage: goal.targetLanguage }),
+              reasons: LANGUAGE_REASON_VIEWS,
+            }
+          : null,
+      planReadiness: planReadiness ?? { readingNotice: false, ready: false },
+      profile: toProfileQuestionsView({ locale, state: profileState }),
       quickTestMinutes,
       required: required.filter((step) => steps.includes(step)),
     },

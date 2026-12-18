@@ -3,7 +3,10 @@ import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { answerTimeZoneSchema } from "../../learner/contract";
-import { activityBrainPowerSchema, missionMomentSchema } from "../../sessions/completion-contract";
+import {
+  activityBrainPowerSchema,
+  activityMissionsShape,
+} from "../../sessions/completion-contract";
 import { progressCelebrationShape } from "../../sessions/progress-celebration";
 import {
   examSpeakingFeedbackSchema,
@@ -16,7 +19,6 @@ import { isWebRtcAudioOffer } from "./_utils/webrtc-offer";
 import { callFeedbackSchema, speakingMockFeedbackSchema } from "./call-feedback-contract";
 import { conversationTurnsSchema } from "./conversation-turn-contract";
 import { liveCallCueSchema, liveCallScriptSchema } from "./live-call-script-contract";
-import { onboardingMissionsSchema } from "../../onboarding-missions/onboarding-missions-contract";
 
 const MAX_SDP_LENGTH = 100_000;
 const MAX_PRACTICE_MINUTES = 5;
@@ -221,12 +223,7 @@ export const languageConversationViewSchema = z
 export type LanguageConversationView = z.infer<typeof languageConversationViewSchema>;
 
 export const completedLanguageConversationSchema = languageConversationViewSchema
-  .extend({
-    ...progressCelebrationShape,
-    ...callEndingSchema.shape,
-    missionMoment: missionMomentSchema.nullable(),
-    onboardingMissions: onboardingMissionsSchema.nullable(),
-  })
+  .extend({ ...progressCelebrationShape, ...callEndingSchema.shape, ...activityMissionsShape })
   .meta({ id: "CompletedLanguageConversation" });
 
 export type CompletedLanguageConversation = z.infer<typeof completedLanguageConversationSchema>;

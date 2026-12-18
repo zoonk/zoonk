@@ -66,9 +66,12 @@ export const todayViewSchema = z.object({
       description:
         "Whether each lesson of the block is written, and the one that came back, by the lesson's id",
     }),
-  missions: z.array(goalMissionSchema).meta({
-    description: "The day's missions; empty while `onboardingMissions` is set and on the day it ends",
-  }),
+  missions: z
+    .array(goalMissionSchema)
+    .meta({
+      description:
+        "The day's missions; empty while `onboardingMissions` is set and on the day it ends",
+    }),
   next: goalNextSchema,
   notice: z
     .enum(TODAY_NOTICE_KINDS)

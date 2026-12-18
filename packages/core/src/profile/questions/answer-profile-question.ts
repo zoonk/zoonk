@@ -13,6 +13,7 @@ import {
 } from "../../cache/tags";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { settleOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { getSession } from "../../users/get-session";
 import { toProfileQuestionSavedEvent } from "./_utils/profile-question-event";
 import { getProfileQuestionOptions } from "./_utils/profile-question-options";
@@ -25,7 +26,6 @@ import { writeProfileAnswer } from "./_utils/write-profile-answer";
 import { parseProfileAnswer, reconcileToolAnswer } from "./profile-answer-normalization";
 import { type ProfileAnswerInput, type ProfileQuestionView } from "./profile-question-contract";
 import { PROFILE_QUESTION_VERSIONS, isBiographyQuestion } from "./profile-question-rules";
-import { settleOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 
 export type ProfileAnswerResult =
   | { status: "saved"; changed: boolean; question: ProfileQuestionView }

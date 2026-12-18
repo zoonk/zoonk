@@ -4,6 +4,8 @@ import { loadUnshownCertificates } from "../../certificates/_utils/unshown-certi
 import { awardMilestones } from "../../milestones/award-milestones";
 import { loadCeremony } from "../../milestones/load-ceremony";
 import { getTrapHunterBadge } from "../../milestones/milestone-rules";
+import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
+import { settleLearnerOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { type ProgressChange } from "../../stats/credit-activity";
 import { loadBlockGoalNext } from "../../stops/_utils/block-goal-next";
 import { openFinishDay } from "../../stops/_utils/day-record";
@@ -15,8 +17,6 @@ import { type MissionCompletionSource, settleMissions } from "../missions/settle
 import { NOTHING_REACHED, getReached } from "../reached";
 import { basicStory, doneBeat } from "../story-facts";
 import { keepBlockStory, withLiveAwards } from "./completion-story";
-import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
-import { settleLearnerOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 
 type BlockResult = Pick<
   StudyBlockCompletion,

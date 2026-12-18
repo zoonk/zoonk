@@ -67,10 +67,12 @@ export type ReadyLessonsQuery = z.infer<typeof readyLessonsQuerySchema>;
 
 export const readyLessonsResponseSchema = z
   .object({
-    lessons: z.array(readyLessonSchema).meta({
-      description:
-        "First lessons that are written and can start at once. Without `query`, the first page opens with the courses most goals followed lately. A page can hold fewer lessons than the next one",
-    }),
+    lessons: z
+      .array(readyLessonSchema)
+      .meta({
+        description:
+          "First lessons that are written and can start at once. Without `query`, the first page opens with the courses most goals followed lately. A page can hold fewer lessons than the next one",
+      }),
     nextCursor: z
       .string()
       .nullable()

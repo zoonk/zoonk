@@ -1,0 +1,39 @@
+import "server-only";
+import { prisma } from "@zoonk/db";
+import { mockMistakeWhere } from "./mock-practice";
+import { type findPracticeBlock } from "./practice-block";
+import { readPracticeMistakeId } from "./practice-claim";
+import { type loadPracticeAnswers } from "./practice-runs";
+import { visibleMistakeWhere } from "./visible-mistake";
+
+export async function answersMatchScope({
+  answers,
+  block,
+  mockId,
+  userId,
+}: {
+  answers: NonNullable<Awaited<ReturnType<typeof loadPracticeAnswers>>>;
+  block: Awaited<ReturnType<typeof findPracticeBlock>>;
+  mockId?: string;
+  userId: string;
+}) {
+  const answerMistakes = new Set(answers.map(({ answer }) => readPracticeMistakeId(answer) ?? ""));
+
+  if (block && [...answerMistakes].some((id) => !block.mistakeIds.includes(id))) {
+    return false;
+  }
+
+  if (mockId) {
+    const matches = await prisma.mistake.count({
+      where: {
+        ...visibleMistakeWhere,
+        ...(await mockMistakeWhere({ mockId, userId })),
+        id: { in: [...answerMistakes] },
+      },
+    });
+
+    return matches === answerMistakes.size;
+  }
+
+  return true;
+}

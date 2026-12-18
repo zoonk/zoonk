@@ -13,6 +13,8 @@ import { type UsageDecision } from "../entitlements/contract";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { grantGlasses } from "../milestones/grant-glasses";
+import { settleActivityOnboardingMissions } from "../onboarding-missions/activity-onboarding-missions";
+import { type OnboardingMissionsView } from "../onboarding-missions/onboarding-missions-contract";
 import { type MissionMomentView } from "../sessions/completion-contract";
 import { loadMissionMoment } from "../sessions/missions/mission-moment";
 import { settleLearnerMissions } from "../sessions/missions/settle-learner-missions";
@@ -44,8 +46,6 @@ import {
   type LessonScreenSuggestion,
   type TutorTarget,
 } from "./contract";
-import { settleActivityOnboardingMissions } from "../onboarding-missions/activity-onboarding-missions";
-import { type OnboardingMissionsView } from "../onboarding-missions/onboarding-missions-contract";
 
 type WordSuggestion = (input: {
   language: string;

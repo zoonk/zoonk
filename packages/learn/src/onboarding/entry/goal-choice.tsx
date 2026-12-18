@@ -101,12 +101,7 @@ function useTailorFacts() {
   };
 }
 
-function TailorCard({
-  onPress,
-  pressed,
-  tailor,
-  waits,
-}: Press & { tailor: Tailor }) {
+function TailorCard({ onPress, pressed, tailor, waits }: Press & { tailor: Tailor }) {
   const t = useExtracted();
   const facts = useTailorFacts();
 
@@ -188,7 +183,11 @@ function readTailor(guide: OnboardingDraftView["guide"]): Tailor | null {
   const questions = guide.planQuestions + guide.aboutYouQuestions;
   const answering = Math.ceil(questions / QUESTIONS_A_MINUTE);
 
-  return { minutes: answering + (guide.testMinutes ?? 0), questions, testMinutes: guide.testMinutes };
+  return {
+    minutes: answering + (guide.testMinutes ?? 0),
+    questions,
+    testMinutes: guide.testMinutes,
+  };
 }
 
 function isTailorable(tailor: Tailor | null): tailor is Tailor {

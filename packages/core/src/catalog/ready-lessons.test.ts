@@ -39,7 +39,11 @@ describe(listReadyLessons, () => {
 
     expect(first.lessons).toHaveLength(12);
     expect(first.lessons[0]).toMatchObject({ course: { title: "Ancient Rome" }, kind: "learn" });
-    expect(first.lessons[0]?.lesson).toStrictEqual({ id: expect.any(String), title: expect.any(String) });
+
+    expect(first.lessons[0]?.lesson).toStrictEqual({
+      id: expect.any(String),
+      title: expect.any(String),
+    });
 
     await expect(titles({ cursor: first.nextCursor, language })).resolves.toStrictEqual([
       "Course 11",
@@ -55,7 +59,12 @@ describe(listReadyLessons, () => {
     const language = "xh";
 
     const [spanish, physics] = await Promise.all([
-      openingCourseFixture({ format: "language", language, targetLanguage: "es", title: "Spanish" }),
+      openingCourseFixture({
+        format: "language",
+        language,
+        targetLanguage: "es",
+        title: "Spanish",
+      }),
       openingCourseFixture({ language, title: "Physics" }),
     ]);
 
@@ -63,7 +72,11 @@ describe(listReadyLessons, () => {
     mockSession(learner.id);
 
     const [physicsGoal, spanishGoal] = await Promise.all([
-      goalFixture({ kind: "learn", openingSkill: openingSkill(physics.course), userId: learner.id }),
+      goalFixture({
+        kind: "learn",
+        openingSkill: openingSkill(physics.course),
+        userId: learner.id,
+      }),
       goalFixture({ kind: "language", targetLanguage: "es", userId: learner.id }),
     ]);
 

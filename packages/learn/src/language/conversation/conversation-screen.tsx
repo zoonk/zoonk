@@ -240,6 +240,7 @@ export function ConversationScreen({
     certificates: [],
     finishedBlock: null,
     missionMoment: null,
+    onboardingMissions: null,
     reached: NOTHING_REACHED,
     stageWon: null,
   });

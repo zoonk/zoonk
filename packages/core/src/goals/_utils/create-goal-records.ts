@@ -333,13 +333,7 @@ export async function createGoal(
 
       await linkMaterial(transaction, { goalId: id, sourceIds, userId });
 
-      if (!isExplanation) {
-        await startStudyGoal(transaction, {
-          goalId: id,
-          questionsLater: input.questionsLater,
-          userId,
-        });
-      }
+      await startStudyGoal(transaction, { goalId: id, input, kind: draft.kind, userId });
 
       if (record.select) {
         const activeGoalId = isExplanation

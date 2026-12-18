@@ -285,7 +285,7 @@ export async function loadMissionCounts({
     return {
       ...(pick.detail && { detail: pick.detail }),
       done,
-        kind: pick.kind,
+      kind: pick.kind,
       ...(pick.opens && { opens: pick.opens }),
       status: done >= pick.total ? "done" : "todo",
       total: pick.total,

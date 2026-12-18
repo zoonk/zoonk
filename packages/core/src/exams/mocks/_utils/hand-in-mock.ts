@@ -8,6 +8,7 @@ import { getLearnerModelCacheTag } from "../../../cache/tags";
 import { startFollowUps } from "../../../follow-ups/follow-up-starter";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
+import { settleLearnerOnboardingMissions } from "../../../onboarding-missions/settle-onboarding-missions";
 import { getMockVerdicts } from "./grade-mock";
 import { isHandedIn } from "./handed-in-mock";
 import { loadMockPlanOffers } from "./mock-adapt";
@@ -21,7 +22,6 @@ import {
   withSectionTimeout,
 } from "./score-mock";
 import { listHandInEssayWork } from "./settled-mock-work";
-import { settleLearnerOnboardingMissions } from "../../../onboarding-missions/settle-onboarding-missions";
 
 type HandInStatus = "expired" | "finished" | "notRunning";
 
