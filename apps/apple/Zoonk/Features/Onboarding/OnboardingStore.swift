@@ -172,6 +172,8 @@ final class OnboardingStore {
     let ids: [String]
     /// The main goal's lesson 1 as just saved: `ready` when the Library had it written.
     var firstLesson: Components.Schemas.OnboardingFirstLesson?
+    /// The onboarding missions after the goal was made, naming those it finished.
+    var missions: OnboardingMissions?
   }
 
   /// In the draft's `timeZone`, which counted the learner's today for the card's dates.
@@ -342,12 +344,15 @@ final class OnboardingStore {
   }
 
   /// The reveal's action: until it's saved, resume and Today bring the learner back to the plan.
-  func markPlanRevealed(goalID: String) async throws {
-    try await cache.onboardingWrite(invalidating: [.goals]) { [api] identity in
+  @discardableResult
+  func markPlanRevealed(goalID: String) async throws -> OnboardingMissions? {
+    let missions = try await cache.onboardingWrite(invalidating: [.goals, .userProgress]) {
+      [api] identity in
       try await api.markPlanRevealed(goalID: goalID, token: identity.bearerToken)
     }
 
     onboarding(goalID: goalID).invalidate()
+    return missions
   }
 
   func writeGoal(goalID: String) async throws -> String {
@@ -650,7 +655,8 @@ final class OnboardingStore {
     }
 
     return CreatedGoals(
-      first: goalID, ids: response.goals.map(\.id), firstLesson: response.firstLesson?.value1)
+      first: goalID, ids: response.goals.map(\.id), firstLesson: response.firstLesson?.value1,
+      missions: response.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
   }
 
   private static func goalDraft(_ json: [String: Any]) throws -> Components.Schemas.PathGoalDraft {

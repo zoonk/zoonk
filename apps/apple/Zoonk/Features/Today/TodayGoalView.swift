@@ -202,7 +202,7 @@ struct TodayGoalView: View {
     TodayStatusSection(
       view: view, disclosures: $disclosures, busy: busy, failed: failed,
       uploadDismissed: uploadDismissal.outcome == true, isBeside: isBeside,
-      openMission: openMission
+      openMission: openMission, openStop: { start($0, as: .stop($0.stopKey)) }
     ) {
       if noticeIsRow, let rebuild = view.rebuild {
         TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)

@@ -565,14 +565,15 @@ struct OnboardingAPI: Sendable {
     }
   }
 
-  func markPlanRevealed(goalID: String, token: String) async throws {
+  /// "See your plan" is done on this press: the missions it finished come back.
+  func markPlanRevealed(goalID: String, token: String) async throws -> OnboardingMissions? {
     let output = try await clients.perform(token: token) { client in
       try await client.markPlanRevealed(path: .init(goalId: goalID))
     }
 
     switch output {
-    case .ok:
-      return
+    case .ok(let response):
+      return try response.body.json.onboardingMissions.flatMap { OnboardingMissions($0.value1) }
     case .unauthorized:
       throw APIError.unauthorized
     case .notFound:

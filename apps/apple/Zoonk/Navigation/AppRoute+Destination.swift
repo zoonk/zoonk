@@ -179,6 +179,8 @@ extension AppRoute {
       GoalStartScreen(goal: goal, draftID: draftId)
     case .goalSetup(let goalId, let tailor):
       GoalSetupScreen(goalId: goalId, tailor: tailor)
+    case .missionDone(let moment):
+      MissionDoneScreen(moment: moment)
     case .courseStart(let courseId, let chapterId):
       CourseStartScreen(courseId: courseId, chapterId: chapterId)
     case .explain(let goalId):

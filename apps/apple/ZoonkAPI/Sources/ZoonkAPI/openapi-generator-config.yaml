@@ -181,6 +181,7 @@ filter:
     - getMockQuestionThread
     - getMockWriting
     - getOnboarding
+    - getOnboardingMissions
     - getOnboardingResume
     - getOwnMindMap
     - getPlanChangedSince
@@ -228,6 +229,7 @@ filter:
     - markCertificateShown
     - markPlanRevealed
     - openMistakeLesson
+    - restoreOnboardingMissionSkip
     - saveLibraryMindMap
     - shareMindMap
     - shareSpokenTakeRecording
@@ -254,6 +256,7 @@ filter:
     - selectCurrentUserStudyReminderPhone
     - skipAlphabetIntro
     - skipGoalStop
+    - skipOnboardingMissions
     - startAnytimeMock
     - startChallenge
     - startCourseGoal

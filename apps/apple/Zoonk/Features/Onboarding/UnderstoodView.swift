@@ -227,6 +227,7 @@ struct ReadDraftView: View {
     } then: { goals in
       visit.confirmation = DraftVisit.Confirmation(draft: draft, goals: goals)
       onCreated(goals.first, GoalOpens(press, firstLesson: goals.firstLesson))
+      router.celebrate(goals.missions)
     }
   }
 

@@ -519,6 +519,9 @@ private struct GoalSteps: View {
     .onChange(of: flow.answers.goalID) { _, goalID in
       onGoalMoved(goalID)
     }
+    .onChange(of: flow.finishedMissions) { _, missions in
+      router.celebrate(missions)
+    }
     .feedbackSheet(
       isPresented: $reportsSaveProblem,
       context: FeedbackContext(screen: "answers-save-error", reportType: .saveFailure),

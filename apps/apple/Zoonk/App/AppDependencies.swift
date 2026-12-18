@@ -32,6 +32,7 @@ struct AppDependencies {
   let tutorStore: TutorStore
   let voice: VoiceServices
   let readyLessonsStore: ReadyLessonsStore
+  let onboardingMissionsStore: OnboardingMissionsStore
 
   static func live(configuration: AppConfiguration = .current) -> AppDependencies {
     let clients = APIClientFactory.live(baseURL: configuration.apiBaseURL)
@@ -89,6 +90,8 @@ struct AppDependencies {
     let studyAPI = StudyAPI(clients: clients)
     let todayStore = TodayStore(api: studyAPI, cache: cache)
     self.todayStore = todayStore
+    onboardingMissionsStore = OnboardingMissionsStore(
+      api: OnboardingMissionsAPI(clients: clients), cache: cache, today: todayStore)
     let studySessionStore = StudySessionStore(api: studyAPI, cache: cache, today: todayStore)
     self.studySessionStore = studySessionStore
     let savedLessonsStore = SavedLessonsStore(api: SavedLessonsAPI(clients: clients), cache: cache)
@@ -158,6 +161,7 @@ extension View {
       .environment(dependencies.tutorStore)
       .environment(dependencies.voice)
       .environment(dependencies.readyLessonsStore)
+      .environment(dependencies.onboardingMissionsStore)
       .environment(\.imageLoader, dependencies.imageLoader)
       .environment(\.lessonTutor, .buddy)
       .environment(
