@@ -56,7 +56,10 @@ const val MAX_CODE_BYTES = 65_536
 
 fun isCodeTooLong(code: String): Boolean = code.encodeToByteArray().size > MAX_CODE_BYTES
 
-/** [runId] names a run on our servers, whose output the step's check reads from the server rather than the answer. */
+/**
+ * [runId] names a run on our servers, whose output the step's check reads from the server rather than the answer. [readLines]
+ * is how many whole input lines the program read, where its runtime on this device counts them.
+ */
 @Serializable
 data class ProgramRun(
     val error: ProgramError?,
@@ -64,6 +67,7 @@ data class ProgramRun(
     val output: String,
     val stop: ProgramStop,
     val runId: String? = null,
+    val readLines: Int? = null,
 ) {
     companion object {
         val Unavailable = ProgramRun(error = null, errorOutput = "", output = "", stop = ProgramStop.Unavailable)
