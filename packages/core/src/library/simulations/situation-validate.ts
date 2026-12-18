@@ -15,6 +15,7 @@ import {
 import { readSituationValue, sameSituationValue } from "./situation-readings";
 import { type SituationRunContext, runSituation } from "./situation-run";
 import { getSituationShapeIssues } from "./situation-shape";
+import { twistWordIssues } from "./situation-twist-words";
 
 const SITUATION_COMBINATION_BUDGET = 20_000;
 
@@ -24,6 +25,7 @@ type SituationIssueCode =
   | "drawingHidesOutcome"
   | "invalidPath"
   | "margin"
+  | "moveLabelNumber"
   | "noOutcome"
   | "outcomeNumber"
   | "pending"
@@ -186,20 +188,6 @@ function pathIssues(situation: Situation): SituationIssue[] {
   return issues;
 }
 
-/** Code fills an outcome's numbers from the run, so its words hold on a twist's facts too. */
-function outcomeNumberIssues(situation: Situation): SituationIssue[] {
-  return situation.outcomes.flatMap((outcome): SituationIssue[] =>
-    /\d/u.test(`${outcome.title} ${outcome.text}`)
-      ? [
-          {
-            code: "outcomeNumber",
-            message: `Outcome "${outcome.id}" writes a number: write each value as {name} (a quantity or fact id) and the turn as {turn}, so code fills it from the run`,
-          },
-        ]
-      : [],
-  );
-}
-
 function ruleIssues(situation: Situation): SituationIssue[] {
   return situation.ruleSlots.flatMap((slot): SituationIssue[] => {
     const context = { facts: slot.practice.facts };
@@ -348,7 +336,7 @@ export function validateSituation(situation: Situation): SituationIssue[] {
 
   return [
     ...exhaustive,
-    ...outcomeNumberIssues(situation),
+    ...twistWordIssues(situation),
     ...pathIssues(situation),
     ...drawingIssues(situation),
     ...ruleIssues(situation),

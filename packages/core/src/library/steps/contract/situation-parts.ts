@@ -51,7 +51,12 @@ export const unitSchema = z
       .object({
         decimals: z.int().min(0).max(MAX_DECIMALS),
         kind: z.literal("measure"),
-        symbol: z.string().max(MAX_SYMBOL_LENGTH),
+        symbol: z
+          .string()
+          .max(MAX_SYMBOL_LENGTH)
+          .describe(
+            "Written after the number and the same for one and many (eV, km, °C); empty for a plain number, never a word like units",
+          ),
       })
       .strict()
       .describe("A real measurement, compared only by a margin, never for equality"),
@@ -211,7 +216,9 @@ export const moveSchema = z
       .describe("How the world home names this choice among past decisions, e.g. Máquina em 6x"),
     id: idSchema,
     inputs: uniqueIdsSchema(inputSchema, { max: MAX_INPUTS, min: 0 }),
-    label: optionTextSchema,
+    label: optionTextSchema.describe(
+      `${optionTextSchema.description} What the move is, with an amount only when it's the move's own (Blue lamp, 2.6 eV photons), never one a fact sets or one measured against a fact (half the gap): a plan twist shows this label on its own facts.`,
+    ),
     ops: z.array(operationSchema).max(MAX_OPS),
   })
   .strict();

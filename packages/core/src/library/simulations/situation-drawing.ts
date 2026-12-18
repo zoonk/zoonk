@@ -64,7 +64,7 @@ export function drawSituation(
   return drawShapes(view, { ...factValues, ...shown.state.values, turn: shown.turn });
 }
 
-/** Why a drawn state fails: a mark outside the frame or undefined, or two labels that clash. */
+/** Why a drawn state fails: a mark outside the frame or undefined, or a mark that covers a label. */
 export function drawingProblem(
   situation: Situation,
   shown: SituationShown,
@@ -77,5 +77,5 @@ export function drawingProblem(
   }
 
   const clash = findLabelClash(drawing);
-  return clash ? `labels "${clash[0]}" and "${clash[1]}" cover each other` : null;
+  return clash ? `${clash[1]} covers ${clash[0]}` : null;
 }

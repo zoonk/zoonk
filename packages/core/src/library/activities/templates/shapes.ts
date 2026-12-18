@@ -118,7 +118,9 @@ const GLYPH_WIDTH = 0.55;
 const ASCENT = 0.8;
 const LABEL_TOLERANCE = 1;
 
-function labelBox(item: Extract<Drawn, { kind: "text" }>) {
+type Box = { bottom: number; left: number; right: number; top: number };
+
+function labelBox(item: Extract<Drawn, { kind: "text" }>): Box {
   const size = Math.max(item.size, MIN_LABEL_SIZE);
   const width = item.text.length * size * GLYPH_WIDTH;
 
@@ -130,25 +132,96 @@ function labelBox(item: Extract<Drawn, { kind: "text" }>) {
   };
 }
 
-/** Two labels of one drawing that cover each other, as a phone draws them; null when none do. */
-export function findLabelClash(drawn: readonly Drawn[]): [string, string] | null {
-  const labels = drawn.flatMap((item) =>
-    item.kind === "text" ? [{ box: labelBox(item), text: item.text }] : [],
+function overlaps(first: Box, second: Box) {
+  return (
+    Math.min(first.right, second.right) - Math.max(first.left, second.left) > LABEL_TOLERANCE &&
+    Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top) > LABEL_TOLERANCE
   );
+}
 
-  for (const [index, first] of labels.entries()) {
-    const second = labels
-      .slice(index + 1)
-      .find(
-        ({ box }) =>
-          Math.min(first.box.right, box.right) - Math.max(first.box.left, box.left) >
-            LABEL_TOLERANCE &&
-          Math.min(first.box.bottom, box.bottom) - Math.max(first.box.top, box.top) >
-            LABEL_TOLERANCE,
+function corners(box: Box) {
+  return [
+    [box.left, box.top],
+    [box.right, box.top],
+    [box.left, box.bottom],
+    [box.right, box.bottom],
+  ] as const;
+}
+
+/**
+ * Whether a mark's edge or body crosses a label. A label drawn over a rectangle or an ellipse that
+ * holds it whole names that shape, so it doesn't clash.
+ */
+function markCrosses(mark: Drawn, label: Box, drawnOver: boolean) {
+  const inner = {
+    bottom: label.bottom - LABEL_TOLERANCE,
+    left: label.left + LABEL_TOLERANCE,
+    right: label.right - LABEL_TOLERANCE,
+    top: label.top + LABEL_TOLERANCE,
+  };
+
+  switch (mark.kind) {
+    case "rectangle": {
+      const box = {
+        bottom: mark.y + mark.height,
+        left: mark.x,
+        right: mark.x + mark.width,
+        top: mark.y,
+      };
+
+      const holds = corners(inner).every(
+        ([x, y]) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom,
       );
 
-    if (second) {
-      return [first.text, second.text];
+      return overlaps(box, label) && !(holds && drawnOver);
+    }
+    case "ellipse": {
+      const reach = (x: number, y: number) =>
+        ((x - mark.x) / mark.rx) ** 2 + ((y - mark.y) / mark.ry) ** 2;
+
+      const nearest = reach(
+        Math.min(Math.max(mark.x, inner.left), inner.right),
+        Math.min(Math.max(mark.y, inner.top), inner.bottom),
+      );
+
+      const holds = corners(inner).every(([x, y]) => reach(x, y) <= 1);
+
+      return nearest < 1 && !(holds && drawnOver);
+    }
+    case "line":
+    case "text":
+      return false;
+    default:
+      return mark satisfies never;
+  }
+}
+
+function markName(mark: Drawn) {
+  if (mark.kind === "text") {
+    return `label "${mark.text}"`;
+  }
+
+  return mark.description
+    ? `the ${mark.kind} "${mark.description}"`
+    : `the ${mark.kind} at (${mark.x}, ${mark.y})`;
+}
+
+/**
+ * A label of one drawing and a label, rectangle or ellipse that covers it, as a phone draws them;
+ * null when nothing does.
+ */
+export function findLabelClash(drawn: readonly Drawn[]): [string, string] | null {
+  const labels = drawn.flatMap((item, order) =>
+    item.kind === "text" ? [{ box: labelBox(item), item, order }] : [],
+  );
+
+  for (const [index, label] of labels.entries()) {
+    const other =
+      labels.slice(index + 1).find(({ box }) => overlaps(label.box, box))?.item ??
+      drawn.find((mark, order) => markCrosses(mark, label.box, order < label.order));
+
+    if (other) {
+      return [`label "${label.item.text}"`, markName(other)];
     }
   }
 
