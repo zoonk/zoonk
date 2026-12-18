@@ -70,13 +70,17 @@ describe(updateLessonPlace, () => {
   });
 
   it("keeps the confirmed branch and ignores a different path, a foreign step and an impossible skip", async () => {
-    const { lesson, user, steps } = await setupPlayableLesson({ steps: ["challenge"] });
+    const { lesson, user, steps } = await setupPlayableLesson({ steps: ["simulation"] });
     const lessonId = lesson.id;
     const { id: runId } = await lessonRunFixture({ lessonId, userId: user.id });
-    const stepId = stepOfKind(steps, "challenge").id;
+    const stepId = stepOfKind(steps, "simulation").id;
     const base = lessonPlace(stepId);
     const save = (place: typeof base) => updateLessonPlace({ input: { place, runId }, lessonId });
-    const path = (id: string) => ({ ...base, challenges: [{ choiceIds: [id], stepId }] });
+
+    const path = (move: string) => ({
+      ...base,
+      cases: [{ choices: [{ beat: "start", inputs: {}, move }], stepId }],
+    });
 
     await expect(save(path("unknown"))).resolves.toStrictEqual({ status: "ignored" });
 

@@ -1,19 +1,21 @@
 "use client";
 
+import {
+  type ChapterCase,
+  type ChapterCaseMove,
+  type ChapterCasePanel,
+  type ChapterCaseTeamSlot,
+} from "@zoonk/core/library/steps/contract/chapter-case-content";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { LearnerBubble } from "@zoonk/ui/components/message";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BotIcon, CalendarClockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { type StepOf } from "../lesson-step-view-props";
-import { type ChallengeNames } from "./use-challenge-names";
+import { type CaseNames } from "./use-case-names";
 
-type ChallengeContent = StepOf<"challenge">["content"];
-type ChallengePanel = ChallengeContent["panels"][number];
-type ChallengeMessage = ChallengeContent["nodes"][number]["messages"][number];
-type ChallengeSlot = ChallengeContent["team"][number];
+type CaseMessage = ChapterCase["beats"][number]["messages"][number];
 
-export function ChallengeLabel({
+export function CaseLabel({
   as: Tag = "p",
   children,
   className,
@@ -31,7 +33,13 @@ export function ChallengeLabel({
   );
 }
 
-export function ChallengeAvatar({ name, slot }: { name: string; slot: ChallengeSlot | undefined }) {
+export function CaseAvatar({
+  name,
+  slot,
+}: {
+  name: string;
+  slot: ChapterCaseTeamSlot | undefined;
+}) {
   return (
     <span
       aria-hidden="true"
@@ -44,19 +52,19 @@ export function ChallengeAvatar({ name, slot }: { name: string; slot: ChallengeS
 
 const METRIC_NUMBER = /^[+−-]?\p{N}[\p{N}.,\s]*%?$/u;
 
-export function ChallengePanelView({
+export function CasePanelView({
   fill,
   panel,
 }: {
   fill: (text: string) => string;
-  panel: ChallengePanel;
+  panel: ChapterCasePanel;
 }) {
   return (
     <div
       className="border-border flex w-full flex-col gap-3 rounded-xl border p-4"
       data-slot="challenge-panel"
     >
-      {panel.title && <ChallengeLabel>{fill(panel.title)}</ChallengeLabel>}
+      {panel.title && <CaseLabel>{fill(panel.title)}</CaseLabel>}
 
       <dl className={cn("grid gap-4", panel.metrics.length > 1 && "grid-cols-2")}>
         {panel.metrics.map((metric) => (
@@ -88,14 +96,14 @@ export function ChallengePanelView({
   );
 }
 
-export function ChallengeMessageView({
+export function CaseMessageView({
   message,
   names,
   slots,
 }: {
-  message: ChallengeMessage;
-  names: ChallengeNames;
-  slots: readonly ChallengeSlot[];
+  message: CaseMessage;
+  names: CaseNames;
+  slots: readonly ChapterCaseTeamSlot[];
 }) {
   const slot = slots.find((item) => item.id === message.from);
   const name = names.names[message.from] ?? message.from;
@@ -103,7 +111,7 @@ export function ChallengeMessageView({
 
   return (
     <li className="flex gap-3" data-slot="challenge-message">
-      <ChallengeAvatar name={name} slot={slot} />
+      <CaseAvatar name={name} slot={slot} />
       <div className="flex min-w-0 flex-col gap-0.5">
         <p className="text-sm">
           <span className="text-foreground font-semibold">{name}</span>
@@ -119,7 +127,7 @@ export function ChallengeMessageView({
   );
 }
 
-export function ChallengePickView({ text }: { text: string }) {
+export function CasePickView({ text }: { text: string }) {
   const t = useExtracted();
 
   return (
@@ -132,12 +140,12 @@ export function ChallengePickView({ text }: { text: string }) {
   );
 }
 
-export function ChallengeTimeJump({
+export function CaseTimeJump({
   fill,
   jump,
 }: {
   fill: (text: string) => string;
-  jump: NonNullable<ChallengeContent["nodes"][number]["choices"][number]["timeJump"]>;
+  jump: NonNullable<ChapterCaseMove["timeJump"]>;
 }) {
   return (
     <li className="flex flex-col gap-3" data-slot="challenge-time-jump">
@@ -145,7 +153,7 @@ export function ChallengeTimeJump({
         <CalendarClockIcon aria-hidden="true" className="size-4" />
         {fill(jump.label)}
       </p>
-      {jump.panel && <ChallengePanelView fill={fill} panel={jump.panel} />}
+      {jump.panel && <CasePanelView fill={fill} panel={jump.panel} />}
     </li>
   );
 }

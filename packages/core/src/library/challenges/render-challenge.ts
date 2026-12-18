@@ -1,25 +1,22 @@
 import { formatWithUnit } from "@zoonk/utils/math-answer";
 import { formatTicks, getChartValueAxis, getPlotAxes } from "@zoonk/utils/plot-scale";
 import { mapAsList } from "../quality/map-visuals";
-import { type ChallengeContent } from "../steps/contract/challenge-content";
+import { type CasePath, listCasePaths } from "../simulations/chapter-case-validate";
+import {
+  type ChapterCase,
+  type ChapterCaseBeat,
+  type ChapterCaseMove,
+  type ChapterCasePanel,
+} from "../steps/contract/chapter-case-content";
 import { placeChartUnit } from "../steps/contract/chart-unit";
+import { type SituationOperation } from "../steps/contract/simulation-content";
 import {
   type ChallengeVisual,
   type ChartVisual,
   type PlotVisual,
 } from "../steps/contract/step-contract";
-import {
-  type ChallengePath,
-  type ChallengeStep as PathStep,
-  listChallengePaths as listPaths,
-} from "./challenge-graph";
-import { getChallengeMeters } from "./challenge-run";
 
-type WrittenChallengeCase = ChallengeContent & { summary: string[] };
-
-type WrittenNode = WrittenChallengeCase["nodes"][number];
-type WrittenChoice = WrittenNode["choices"][number];
-type WrittenPanel = WrittenChallengeCase["panels"][number];
+type WrittenPanel = ChapterCasePanel;
 
 function formatPanel(panel: WrittenPanel): string {
   const metrics = panel.metrics.map(
@@ -33,7 +30,13 @@ function formatPanel(panel: WrittenPanel): string {
   ].join("\n");
 }
 
-function formatCase(written: WrittenChallengeCase): string {
+function formatCase({
+  summary,
+  value: written,
+}: {
+  summary: string[];
+  value: ChapterCase;
+}): string {
   return [
     `Title: ${written.title}`,
     `Setting: ${written.setting}`,
@@ -54,19 +57,37 @@ function formatCase(written: WrittenChallengeCase): string {
     "Opening panels:",
     ...written.panels.map((panel) => formatPanel(panel)),
     "Summary card:",
-    ...written.summary.map((idea) => `  - ${idea}`),
+    ...summary.map((idea) => `  - ${idea}`),
   ].join("\n");
 }
 
-function formatRoute(steps: PathStep[]): string {
-  return steps.length === 0
+function formatRoute(choices: CasePath["choices"]): string {
+  return choices.length === 0
     ? "the start"
-    : steps.map((step) => `${step.node.id}:${step.choice.id}`).join(" → ");
+    : choices.map((choice) => `${choice.beat}:${choice.move}`).join(" → ");
 }
 
-function formatChoice(choice: WrittenChoice): string {
-  const effects = choice.effects.map(
-    (effect) => `${effect.meter} ${effect.change >= 0 ? "+" : ""}${effect.change}`,
+const CLAMPED_ADD = /^(?:min\((?<up>\d+), \d+ - \w+\)|max\((?<down>-\d+), -\w+\))$/u;
+
+function formatEffect(operation: Extract<SituationOperation, { op: "add" }>): string {
+  const { down, up } = CLAMPED_ADD.exec(operation.amount)?.groups ?? {};
+  const change = up === undefined ? down : `+${up}`;
+  return `${operation.quantity} ${change ?? `+ (${operation.amount})`}`;
+}
+
+function nextOf(move: ChapterCaseMove): string {
+  const jump = move.ops.findLast((operation) => operation.op === "goto" || operation.op === "end");
+
+  if (jump?.op === "goto") {
+    return jump.beat;
+  }
+
+  return jump?.op === "end" ? jump.outcome : "the next decision";
+}
+
+function formatChoice(choice: ChapterCaseMove): string {
+  const effects = choice.ops.flatMap((operation) =>
+    operation.op === "add" ? [formatEffect(operation)] : [],
   );
 
   const jump = choice.timeJump
@@ -79,7 +100,7 @@ function formatChoice(choice: WrittenChoice): string {
     : [];
 
   return [
-    `  Choice ${choice.id} (graded ${choice.quality}, leads to "${choice.next}"): ${choice.text}`,
+    `  Choice ${choice.id} (graded ${choice.quality}, leads to "${nextOf(choice)}"): ${choice.label}`,
     ...choice.replies.map((reply) => `    {{${reply.from}}} replies: ${reply.text}`),
     ...(effects.length > 0 ? [`    Meters: ${effects.join(", ")}`] : []),
     ...jump,
@@ -173,42 +194,20 @@ function formatVisual(visual: ChallengeVisual): string[] {
   ];
 }
 
-function formatDecision({ node, routes }: { node: WrittenNode; routes: string[] }): string {
+function formatDecision({ beat, routes }: { beat: ChapterCaseBeat; routes: string[] }): string {
   return [
-    `## Decision "${node.id}"`,
+    `## Decision "${beat.id}"`,
     `Reached after: ${routes.join(" | ")}`,
-    ...node.messages.map((message) => `  {{${message.from}}}: ${message.text}`),
-    ...(node.visual ? formatVisual(node.visual) : []),
-    `  Prompt: ${node.prompt}`,
-    ...node.choices.map((choice) => formatChoice(choice)),
+    ...beat.messages.map((message) => `  {{${message.from}}}: ${message.text}`),
+    ...(beat.visual ? formatVisual(beat.visual) : []),
+    `  Prompt: ${beat.prompt}`,
+    ...beat.moves.map((move) => formatChoice(move)),
   ].join("\n");
 }
 
-function pathMeters({ path, written }: { path: ChallengePath; written: WrittenChallengeCase }) {
-  const content = written;
-
-  const steps = path.steps.map((step) => {
-    const node = content.nodes.find((item) => item.id === step.node.id);
-
-    if (!node) {
-      throw new Error(`Missing node ${step.node.id}`);
-    }
-
-    const choice = node.choices.find((item) => item.id === step.choice.id);
-
-    if (!choice) {
-      throw new Error(`Missing choice ${step.choice.id}`);
-    }
-
-    return { choice, node };
-  });
-
-  return getChallengeMeters(content, steps);
-}
-
-function finalMeters(params: { path: ChallengePath; written: WrittenChallengeCase }) {
-  return pathMeters(params)
-    .map(({ id, value }) => `${id} ${value}`)
+function finalMeters({ path, value }: { path: CasePath; value: ChapterCase }) {
+  return value.meters
+    .map((meter) => `${meter.id} ${path.run.state.values[meter.id] ?? meter.start}`)
     .join(", ");
 }
 
@@ -217,36 +216,36 @@ function finalMeters(params: { path: ChallengePath; written: WrittenChallengeCas
  * case, so each decision and choice appears once with the routes that reach it, then every path as
  * its route.
  */
-export function renderChallengeMap(written: WrittenChallengeCase): {
+export function renderChallengeMap({ summary, value }: { summary: string[]; value: ChapterCase }): {
   pathCount: number;
   text: string;
 } {
-  const paths = listPaths(written);
+  const paths = listCasePaths(value).paths ?? [];
 
-  const routesTo = (nodeId: string) => [
+  const routesTo = (beatId: string) => [
     ...new Set(
       paths.flatMap((path) => {
-        const index = path.steps.findIndex((step) => step.node.id === nodeId);
-        return index === -1 ? [] : [formatRoute(path.steps.slice(0, index))];
+        const index = path.choices.findIndex((choice) => choice.beat === beatId);
+        return index === -1 ? [] : [formatRoute(path.choices.slice(0, index))];
       }),
     ),
   ];
 
-  const reachable = written.nodes.filter((node) => routesTo(node.id).length > 0);
+  const reachable = value.beats.filter((beat) => routesTo(beat.id).length > 0);
 
   return {
     pathCount: paths.length,
     text: [
       "# The case",
-      formatCase(written),
+      formatCase({ summary, value }),
       "# Decisions",
-      ...reachable.map((node) => formatDecision({ node, routes: routesTo(node.id) })),
+      ...reachable.map((beat) => formatDecision({ beat, routes: routesTo(beat.id) })),
       "# Endings",
-      ...written.endings.map((ending) => `- ${ending.id}: ${ending.outcome}`),
+      ...value.outcomes.map((outcome) => `- ${outcome.id}: ${outcome.text}`),
       "# Paths",
       ...paths.map(
         (path, index) =>
-          `- Path ${index + 1}: ${formatRoute(path.steps)} → ending "${path.endingId}" (meters at the end: ${finalMeters({ path, written })})`,
+          `- Path ${index + 1}: ${formatRoute(path.choices)} → ending "${path.run.outcome.id}" (meters at the end: ${finalMeters({ path, value })})`,
       ),
     ].join("\n\n"),
   };

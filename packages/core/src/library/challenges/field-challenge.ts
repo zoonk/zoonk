@@ -3,6 +3,7 @@ import { type ChallengeCaseParams } from "@zoonk/ai/tasks/challenge/challenge-sc
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { createOrFindByIdentity, toProvenanceData } from "../_utils/library-rows";
+import { holdsCase } from "../steps/contract/chapter-case-content";
 import { STEP_CONTRACT_VERSION } from "../steps/contract/step-contract";
 import {
   holdBackStepVariantDraft,
@@ -51,7 +52,7 @@ export async function prepareFieldChallengeDraft({
 
   const step = await loadChallengeStep(stepId);
 
-  if (step?.kind !== "challenge" || step.lesson.contentStatus !== "completed") {
+  if (!step || !holdsCase(step) || step.lesson.contentStatus !== "completed") {
     return { status: "notFound" as const };
   }
 

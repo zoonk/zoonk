@@ -1,40 +1,43 @@
 import { challengeCaseFixture } from "@zoonk/testing/fixtures/challenge-contents";
 import { brazilRegionsMapFixture } from "@zoonk/testing/fixtures/map-visuals";
 import { describe, expect, it } from "vitest";
-import { listChallengePaths, walkChallenge } from "./challenge-graph";
+import { getCaseProgress } from "../simulations/chapter-case-run";
+import { listCasePaths } from "../simulations/chapter-case-validate";
+import { toChapterCase } from "./challenge-case";
 import { renderChallengeMap } from "./render-challenge";
 
 describe("challenge review rendering", () => {
-  it("lists every route using the same graph the learner walks", () => {
-    const content = challengeCaseFixture();
-    const paths = listChallengePaths(content);
+  it("lists every route using the same case the learner plays", () => {
+    const value = toChapterCase(challengeCaseFixture());
+    const paths = listCasePaths(value).paths ?? [];
 
     expect(paths.length).toBeGreaterThan(1);
 
     for (const path of paths) {
-      const walk = walkChallenge(
-        content,
-        path.steps.map((step) => step.choice.id),
-      );
-
-      expect(walk).toMatchObject({ ending: { id: path.endingId }, status: "ended" });
+      expect(getCaseProgress(value, path.choices)).toMatchObject({
+        outcome: { id: path.run.outcome.id },
+        status: "ended",
+      });
     }
 
-    const rendered = renderChallengeMap({ ...content, summary: ["Check the evidence."] });
+    const rendered = renderChallengeMap({ summary: ["Check the evidence."], value });
 
     expect(rendered.pathCount).toBe(paths.length);
-    expect(rendered.text.match(/## Decision /gu)).toHaveLength(content.nodes.length);
+    expect(rendered.text.match(/## Decision /gu)).toHaveLength(value.beats.length);
     expect(rendered.text).toContain("Check the evidence.");
+    expect(rendered.text).toContain('Choice ship (graded strong, leads to "shipped")');
   });
 
   it("lists a map's classes with their places and values where the learner reads it", () => {
-    const base = challengeCaseFixture();
+    const base = toChapterCase(challengeCaseFixture());
     const visual = { ...brazilRegionsMapFixture(), source: "IBGE, PNAD Contínua 2022" };
 
     const rendered = renderChallengeMap({
-      ...base,
-      nodes: base.nodes.map((node) => (node.id === base.startNodeId ? { ...node, visual } : node)),
       summary: [],
+      value: {
+        ...base,
+        beats: base.beats.map((beat, index) => (index === 0 ? { ...beat, visual } : beat)),
+      },
     });
 
     expect(rendered.text).toContain(
@@ -50,7 +53,7 @@ describe("challenge review rendering", () => {
   it("clamps meters at each choice before applying the next effect", () => {
     const base = challengeCaseFixture();
 
-    const content = {
+    const value = toChapterCase({
       ...base,
       meters: [{ goodWhen: "high" as const, id: "evidence", label: "Evidence", start: 90 }],
       nodes: base.nodes.map((node) => ({
@@ -60,11 +63,12 @@ describe("challenge review rendering", () => {
           effects: [{ change: node.id === base.startNodeId ? 50 : -50, meter: "evidence" }],
         })),
       })),
-    };
+    });
 
-    const rendered = renderChallengeMap({ ...content, summary: [] });
+    const rendered = renderChallengeMap({ summary: [], value });
 
-    expect(rendered.text).toContain("evidence 50");
-    expect(rendered.text).not.toContain("evidence 90");
+    expect(rendered.text).toContain("Meters: meter1 +50");
+    expect(rendered.text).toContain("meter1 50");
+    expect(rendered.text).not.toContain("meter1 90");
   });
 });

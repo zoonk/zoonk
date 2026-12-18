@@ -8,6 +8,7 @@ import { isDisputed } from "@zoonk/learn/speech/spoken-dispute";
 import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { useMemo, useState } from "react";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
+import { isCaseStep } from "./_utils/case-progress";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
 import { hasWordBank } from "./_utils/lesson-steps";
 import { BoardMissesContext } from "./feedback/board-misses";
@@ -85,7 +86,7 @@ function getPhase({
   return disabled ? "checking" : "playing";
 }
 
-function ChallengePracticeAction() {
+function CasePracticeAction() {
   const { primary } = useLessonPlayer().screen;
   const runPrimary = useRunPrimary();
 
@@ -99,7 +100,7 @@ function ChallengePracticeAction() {
         action={primary.label}
         busy={primary.busy}
         disabled={primary.disabled}
-        id="challenge-practice-action"
+        id="case-practice-action"
         onPress={runPrimary}
       />
     </MainActionInBar>
@@ -172,7 +173,7 @@ function PracticeStepScreen({
           step={step}
         />
       </BoardMissesContext>
-      {step.kind === "challenge" && !graded && <ChallengePracticeAction />}
+      {isCaseStep(step) && !graded && <CasePracticeAction />}
       {graded?.heard && step.kind === "spokenAnswer" && !graded.disputed && (
         <LessonSpokenWords
           heard={graded.heard}

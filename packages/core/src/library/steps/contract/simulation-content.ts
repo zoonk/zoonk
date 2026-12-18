@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { getSituationShapeIssues } from "../../simulations/situation-shape";
+import { type CaseContent, caseContentSchema } from "./chapter-case-content";
 import {
   explanationSchema,
   idSchema,
@@ -251,6 +252,17 @@ export type SituationRecord = Situation["records"][number];
 export type SituationTwist = Situation["twists"][number];
 export type SituationFactValues = z.output<typeof factOverridesSchema>;
 
+type SituationEngineMove = Pick<SituationMove, "id" | "inputs" | "ops">;
+type SituationEngineBeat = { id: string; moves: readonly SituationEngineMove[]; turn: number };
+
+type SituationEngineOutcome = Partial<Pick<SituationOutcome, "check" | "when">> & { id: string };
+
+/** What the reducer reads: a lesson's situation, or a chapter case through `caseSituation`. */
+export type SituationEngine = Pick<
+  Situation,
+  "eachTurn" | "facts" | "quantities" | "records" | "ruleSlots" | "turns"
+> & { beats: readonly SituationEngineBeat[]; outcomes: readonly SituationEngineOutcome[] };
+
 const screenSchema = z.discriminatedUnion("kind", [
   z
     .object({ kind: z.literal("run") })
@@ -268,10 +280,10 @@ const screenSchema = z.discriminatedUnion("kind", [
 ]);
 
 /**
- * One screen of a situation. Every `simulation` step of a lesson carries the same `situation`, so
- * each screen plays and grades on its own; only `twist` records a verdict.
+ * One screen of a lesson's situation. Every `simulation` step of a lesson carries the same
+ * `situation`, so each screen plays and grades on its own; only `twist` records a verdict.
  */
-export const simulationContentSchema = z
+export const situationContentSchema = z
   .object({ screen: screenSchema, situation: situationSchema })
   .strict()
   .superRefine((content, context) => {
@@ -294,4 +306,11 @@ export const simulationContentSchema = z
     }
   });
 
+export const simulationContentSchema = z.union([situationContentSchema, caseContentSchema]);
+
 export type SimulationContent = z.output<typeof simulationContentSchema>;
+export type SituationContent = z.output<typeof situationContentSchema>;
+
+export function isCaseContent(content: SimulationContent): content is CaseContent {
+  return content.screen.kind === "case";
+}

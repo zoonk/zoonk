@@ -1,6 +1,12 @@
 "use client";
 
-import { getChallengeMeters } from "@zoonk/core/library/challenges/challenge-run";
+import { type CaseStep, getCaseMeters } from "@zoonk/core/library/simulations/chapter-case-run";
+import {
+  type ChapterCase,
+  type ChapterCaseBeat,
+  type ChapterCaseMove,
+} from "@zoonk/core/library/steps/contract/chapter-case-content";
+import { type SituationChoice } from "@zoonk/core/library/steps/contract/simulation-content";
 import { Disclosure } from "@zoonk/learn/_components/disclosure";
 import { ListRowIcon } from "@zoonk/learn/_components/list-group";
 import { QuestionTitle } from "@zoonk/learn/_components/question-title";
@@ -13,44 +19,37 @@ import { type Ref, useEffect, useRef } from "react";
 import {
   PlayerChoiceSceneOptionText,
   PlayerChoiceSceneOptions,
-} from "../../../components/player-choice-scene";
-import { PlayerReadScene } from "../../../components/player-read-scene";
-import { type ChallengeProgress } from "../../_utils/challenge-progress";
-import { LESSON_CONTENT_ID } from "../../_utils/lesson-focus";
-import { type StepOf } from "../lesson-step-view-props";
-import { ChallengeEffectsView, ChallengeMeters } from "./challenge-meters";
-import {
-  ChallengeMessageView,
-  ChallengePanelView,
-  ChallengePickView,
-  ChallengeTimeJump,
-} from "./challenge-parts";
-import { type ChallengeNames } from "./use-challenge-names";
+} from "../../../../components/player-choice-scene";
+import { PlayerReadScene } from "../../../../components/player-read-scene";
+import { type CaseProgress } from "../../../_utils/case-progress";
+import { LESSON_CONTENT_ID } from "../../../_utils/lesson-focus";
+import { CaseEffectsView, CaseMeters } from "./case-meters";
+import { CaseMessageView, CasePanelView, CasePickView, CaseTimeJump } from "./case-parts";
+import { type CaseNames } from "./use-case-names";
 
-type ChallengeContent = StepOf<"challenge">["content"];
-type ChallengeNode = ChallengeContent["nodes"][number];
-type ChallengeChoice = ChallengeNode["choices"][number];
-type PlayingProgress = Exclude<ChallengeProgress, { stage: "intro" }>;
+type PlayingProgress = Exclude<CaseProgress, { stage: "intro" }>;
 
-function ChallengeTurn({
-  choice,
-  content,
+function CaseTurn({
+  choices,
+  move,
   names,
   node,
+  value,
   visualRef,
 }: {
-  choice: ChallengeChoice | null;
-  content: ChallengeContent;
-  names: ChallengeNames;
-  node: ChallengeNode;
+  choices: readonly SituationChoice[];
+  move: ChapterCaseMove | null;
+  names: CaseNames;
+  node: ChapterCaseBeat;
+  value: ChapterCase;
   visualRef?: Ref<HTMLLIElement>;
 }) {
-  const slots = content.team;
+  const slots = value.team;
 
   return (
     <>
       {node.messages.map((message, index) => (
-        <ChallengeMessageView
+        <CaseMessageView
           key={`${node.id}-message-${String(index)}`}
           message={message}
           names={names}
@@ -62,26 +61,26 @@ function ChallengeTurn({
           <LessonVisual compact visual={node.visual} />
         </li>
       )}
-      {choice && (
+      {move && (
         <>
-          <ChallengePickView text={names.fill(choice.text)} />
-          <ChallengeEffectsView choice={choice} fill={names.fill} meters={content.meters} />
-          {choice.replies.map((reply, index) => (
-            <ChallengeMessageView
+          <CasePickView text={names.fill(move.label)} />
+          <CaseEffectsView fill={names.fill} meters={getCaseMeters(value, choices)} />
+          {move.replies.map((reply, index) => (
+            <CaseMessageView
               key={`${node.id}-reply-${String(index)}`}
               message={reply}
               names={names}
               slots={slots}
             />
           ))}
-          {choice.timeJump && <ChallengeTimeJump fill={names.fill} jump={choice.timeJump} />}
+          {move.timeJump && <CaseTimeJump fill={names.fill} jump={move.timeJump} />}
         </>
       )}
     </>
   );
 }
 
-function ChallengeDecision({
+function CaseDecision({
   isLocked,
   names,
   onPick,
@@ -89,13 +88,13 @@ function ChallengeDecision({
   progress,
 }: {
   isLocked: boolean;
-  names: ChallengeNames;
-  onPick: (choiceId: string | null) => void;
-  panels: ChallengeContent["panels"];
+  names: CaseNames;
+  onPick: (moveId: string | null) => void;
+  panels: ChapterCase["panels"];
   progress: Extract<PlayingProgress, { stage: "deciding" }>;
 }) {
   const t = useExtracted();
-  const { node } = progress.walk;
+  const { beat: node } = progress;
 
   return (
     <div className="flex flex-col gap-4" data-slot="challenge-decision">
@@ -118,7 +117,7 @@ function ChallengeDecision({
         >
           {panels.map((panel, index) => {
             const key = `panel-${index}`;
-            return <ChallengePanelView fill={names.fill} key={key} panel={panel} />;
+            return <CasePanelView fill={names.fill} key={key} panel={panel} />;
           })}
         </Disclosure>
       )}
@@ -126,17 +125,17 @@ function ChallengeDecision({
       <PlayerChoiceSceneOptions
         ariaLabel={t("Your options")}
         isLocked={isLocked}
-        onSelect={(id) => onPick(id === progress.pendingChoiceId ? null : id)}
-        options={node.choices.map((choice) => ({
+        onSelect={(id) => onPick(id === progress.pendingMoveId ? null : id)}
+        options={node.moves.map((move) => ({
           content: (
             <PlayerChoiceSceneOptionText>
-              <LessonRichText text={names.fill(choice.text)} />
+              <LessonRichText text={names.fill(move.label)} />
             </PlayerChoiceSceneOptionText>
           ),
           isCorrect: false,
-          key: choice.id,
+          key: move.id,
         }))}
-        selectedKey={progress.pendingChoiceId}
+        selectedKey={progress.pendingMoveId}
       />
     </div>
   );
@@ -199,46 +198,47 @@ function useNewestInView(count: number) {
   return { decisionRef, visualRef };
 }
 
-export function ChallengeConversation({
-  content,
+export function CaseConversation({
   isLocked,
   names,
   onPick,
   progress,
+  value,
 }: {
-  content: ChallengeContent;
   isLocked: boolean;
-  names: ChallengeNames;
-  onPick: (choiceId: string | null) => void;
+  names: CaseNames;
+  onPick: (moveId: string | null) => void;
   progress: PlayingProgress;
+  value: ChapterCase;
 }) {
   const t = useExtracted();
-  const { steps } = progress.walk;
+  const { confirmed, steps } = progress;
   const { decisionRef, visualRef } = useNewestInView(steps.length);
 
-  const turns = [
+  const turns: { beat: ChapterCaseBeat; move: CaseStep["move"] | null }[] = [
     ...steps,
-    ...(progress.stage === "deciding" ? [{ choice: null, node: progress.walk.node }] : []),
+    ...(progress.stage === "deciding" ? [{ beat: progress.beat, move: null }] : []),
   ];
 
   return (
     <PlayerReadScene className="items-stretch gap-5 sm:gap-5">
-      <ChallengeMeters
+      <CaseMeters
         fill={names.fill}
         hasMoved={steps.length > 0}
-        meters={getChallengeMeters(content, steps)}
+        meters={getCaseMeters(value, confirmed)}
       />
 
       <div aria-label={t("Conversation")} role="log">
         <ol className="flex flex-col gap-4">
-          {turns.map((turn) => (
-            <ChallengeTurn
-              choice={turn.choice}
-              content={content}
-              key={turn.node.id}
+          {turns.map((turn, index) => (
+            <CaseTurn
+              choices={confirmed.slice(0, index + 1)}
+              key={turn.beat.id}
+              move={turn.move}
               names={names}
-              node={turn.node}
-              visualRef={turn.choice ? undefined : visualRef}
+              node={turn.beat}
+              value={value}
+              visualRef={turn.move ? undefined : visualRef}
             />
           ))}
         </ol>
@@ -246,11 +246,11 @@ export function ChallengeConversation({
 
       <div className="scroll-mb-32" ref={decisionRef}>
         {progress.stage === "deciding" ? (
-          <ChallengeDecision
+          <CaseDecision
             isLocked={isLocked}
             names={names}
             onPick={onPick}
-            panels={content.panels}
+            panels={value.panels}
             progress={progress}
           />
         ) : null}

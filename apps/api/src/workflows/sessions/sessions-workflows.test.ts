@@ -59,7 +59,7 @@ async function nurseWithWrittenLessons() {
           variant: "work",
         },
       },
-      steps: ["challenge"],
+      steps: ["simulation"],
     }),
   ]);
 

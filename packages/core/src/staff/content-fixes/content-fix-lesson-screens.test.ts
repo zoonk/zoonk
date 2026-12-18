@@ -3,7 +3,7 @@ import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
-import { challengeCaseFixture } from "@zoonk/testing/fixtures/challenge-contents";
+import { chapterCaseContentFixture } from "@zoonk/testing/fixtures/chapter-case";
 import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -78,7 +78,7 @@ async function apply(changes: object[]) {
 }
 
 describe("publishing one reviewed lesson screen version", () => {
-  it("records the confirmed table read by each new chart, explore, check and challenge", async () => {
+  it("records the confirmed table read by each new chart, explore, check and case", async () => {
     const { fields, template } = activityContentFixtures.chartReader;
 
     const observations = fields.points.map(({ x, y }) => ({
@@ -119,7 +119,7 @@ describe("publishing one reviewed lesson screen version", () => {
       tables,
     });
 
-    const challenge = challengeCaseFixture();
+    const chapterCase = chapterCaseContentFixture();
 
     await apply([
       change(lesson.id, [
@@ -128,8 +128,14 @@ describe("publishing one reviewed lesson screen version", () => {
         { content: { explore, text: "Explore how the rate changes." }, kind: "explanation" },
         { content: { ...question, visual }, kind: "check" },
         {
-          content: { ...challenge, nodes: challenge.nodes.map((node) => ({ ...node, visual })) },
-          kind: "challenge",
+          content: {
+            ...chapterCase,
+            case: {
+              ...chapterCase.case,
+              beats: chapterCase.case.beats.map((beat) => ({ ...beat, visual })),
+            },
+          },
+          kind: "simulation",
         },
       ]),
     ]);

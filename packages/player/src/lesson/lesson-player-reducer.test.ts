@@ -1,7 +1,7 @@
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
 import { describe, expect, it } from "vitest";
 import {
-  challengeStep,
+  caseStep,
   checkStep,
   explanationStep,
   fillBlankStep,
@@ -85,8 +85,11 @@ function play(steps: PlayableLibraryStep[], actions: LessonPlayerAction[]): Less
   return playOn(createInitialState({ hasMap: false, id: "lesson", steps }), actions);
 }
 
-function pickChallenge(choiceIds: string[]): LessonPlayerAction {
-  return { answer: { choiceIds, kind: "challenge" }, stepId: "case", type: "selectAnswer" };
+const BEATS = ["start", "ship-it"];
+
+function pickChallenge(moves: string[]): LessonPlayerAction {
+  const choices = moves.map((move, index) => ({ beat: BEATS[index] ?? "", inputs: {}, move }));
+  return { answer: { choices, kind: "simulation" }, stepId: "case", type: "selectAnswer" };
 }
 
 function answerCheck(
@@ -533,9 +536,9 @@ describe(lessonPlayerReducer, () => {
     expect(getLessonScreen(again).primary).toMatchObject({ action: "check" });
   });
 
-  it("goes on with a challenge left halfway when the learner comes back to it", () => {
+  it("goes on with a case left halfway when the learner comes back to it", () => {
     const halfway = play(
-      [explanationStep("tip"), challengeStep("case")],
+      [explanationStep("tip"), caseStep("case")],
       [
         { type: "continue" },
         { type: "continue" },
@@ -1503,7 +1506,7 @@ describe(lessonPlayerReducer, () => {
       checkStep("q1"),
       explanationStep("e2"),
       typedAnswerStep("typed"),
-      challengeStep("case"),
+      caseStep("case"),
     ];
 
     const typed: LessonRunAnswers[number] = {
@@ -1515,7 +1518,13 @@ describe(lessonPlayerReducer, () => {
     };
 
     const challenge: LessonRunAnswers[number] = {
-      answer: { choiceIds: ["ask", "ship"], kind: "challenge" },
+      answer: {
+        choices: [
+          { beat: "start", inputs: {}, move: "ask" },
+          { beat: "ship-it", inputs: {}, move: "ship" },
+        ],
+        kind: "simulation",
+      },
       answeredAt: ANSWERED_AT,
       isCorrect: true,
       result: stepResult(true),

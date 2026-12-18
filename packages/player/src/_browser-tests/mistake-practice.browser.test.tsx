@@ -11,6 +11,7 @@ import {
   practiceEntries,
 } from "../_test-utils/mistake-practice";
 import {
+  caseStep,
   languageStep,
   spokenAnswerStep,
   spokenSentenceStep,
@@ -312,8 +313,8 @@ describe("exact lesson mistake practice", () => {
     await expect.element(verdict()).toBeVisible();
   });
 
-  it("walks the original challenge through its decisions before checking", async () => {
-    const step = teachingStep("challenge");
+  it("walks the original case through its decisions before checking", async () => {
+    const step = caseStep();
     const actions = openPractice(step);
     const start = page.getByRole("button", { exact: true, name: "Start" });
 
@@ -328,7 +329,7 @@ describe("exact lesson mistake practice", () => {
 
     expect(actions.answer).toHaveBeenCalledWith(
       expect.objectContaining({
-        answer: expect.objectContaining({ kind: "challenge" }),
+        answer: expect.objectContaining({ kind: "simulation" }),
         stepId: step.id,
       }),
     );

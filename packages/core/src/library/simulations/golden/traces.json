@@ -1770,6 +1770,173 @@
           "ate": 1
         }
       }
+    },
+    {
+      "case": "abTest",
+      "choices": [
+        {
+          "beat": "start",
+          "inputs": {},
+          "move": "ask-ai"
+        },
+        {
+          "beat": "report",
+          "inputs": {},
+          "move": "explain-plain"
+        },
+        {
+          "beat": "result",
+          "inputs": {},
+          "move": "ship"
+        }
+      ],
+      "name": "the strong path ships B",
+      "context": {},
+      "expected": {
+        "changes": [
+          {
+            "from": 70,
+            "quantity": "meter1",
+            "to": 40,
+            "turn": 0
+          },
+          {
+            "from": 80,
+            "quantity": "meter2",
+            "to": 70,
+            "turn": 0
+          },
+          {
+            "from": 70,
+            "quantity": "meter2",
+            "to": 65,
+            "turn": 0
+          },
+          {
+            "from": 40,
+            "quantity": "meter1",
+            "to": 30,
+            "turn": 0
+          },
+          {
+            "from": 30,
+            "quantity": "meter1",
+            "to": 10,
+            "turn": 0
+          }
+        ],
+        "outcome": "shipped",
+        "outcomeTurn": 0,
+        "pending": [],
+        "status": "ended",
+        "trace": [
+          {
+            "pending": [],
+            "turn": 0,
+            "values": {
+              "meter1": 10,
+              "meter2": 65
+            }
+          }
+        ],
+        "values": {
+          "meter1": 10,
+          "meter2": 65
+        }
+      }
+    },
+    {
+      "case": "abTest",
+      "choices": [
+        {
+          "beat": "start",
+          "inputs": {},
+          "move": "launch"
+        },
+        {
+          "beat": "launched",
+          "inputs": {},
+          "move": "keep-live"
+        }
+      ],
+      "name": "launching on day one ends early: risk stops at 100 and the report never comes",
+      "context": {},
+      "expected": {
+        "changes": [
+          {
+            "from": 70,
+            "quantity": "meter1",
+            "to": 90,
+            "turn": 0
+          },
+          {
+            "from": 80,
+            "quantity": "meter2",
+            "to": 90,
+            "turn": 0
+          },
+          {
+            "from": 90,
+            "quantity": "meter1",
+            "to": 100,
+            "turn": 0
+          }
+        ],
+        "outcome": "too-early",
+        "outcomeTurn": 0,
+        "pending": [],
+        "status": "ended",
+        "trace": [
+          {
+            "pending": [],
+            "turn": 0,
+            "values": {
+              "meter1": 100,
+              "meter2": 90
+            }
+          }
+        ],
+        "values": {
+          "meter1": 100,
+          "meter2": 90
+        }
+      }
+    },
+    {
+      "case": "abTest",
+      "choices": [
+        {
+          "beat": "start",
+          "inputs": {},
+          "move": "launch"
+        },
+        {
+          "beat": "report",
+          "inputs": {},
+          "move": "explain-plain"
+        }
+      ],
+      "name": "a beat the path skipped is refused",
+      "context": {},
+      "expected": {
+        "status": "invalid"
+      }
+    },
+    {
+      "case": "abTest",
+      "choices": [
+        {
+          "beat": "start",
+          "inputs": {},
+          "move": "ask-sample"
+        }
+      ],
+      "name": "awaits the report",
+      "context": {},
+      "expected": {
+        "beat": "report",
+        "status": "awaiting"
+      }
     }
   ]
 }

@@ -4,13 +4,11 @@ import {
   fillChallengeNames,
   getChallengeNames,
 } from "@zoonk/core/library/challenges/challenge-team";
+import { type ChapterCaseTeamSlot } from "@zoonk/core/library/steps/contract/chapter-case-content";
 import { useCallback, useMemo } from "react";
-import { useLessonPlayerConfig } from "../../lesson-player-context";
-import { type StepOf } from "../lesson-step-view-props";
+import { useLessonPlayerConfig } from "../../../lesson-player-context";
 
-type ChallengeSlots = StepOf<"challenge">["content"]["team"];
-
-export function useChallengeNames(slots: ChallengeSlots) {
+export function useCaseNames(slots: readonly ChapterCaseTeamSlot[]) {
   const { challengeTeam } = useLessonPlayerConfig();
 
   const names = useMemo(
@@ -23,4 +21,4 @@ export function useChallengeNames(slots: ChallengeSlots) {
   return { fill, names };
 }
 
-export type ChallengeNames = ReturnType<typeof useChallengeNames>;
+export type CaseNames = ReturnType<typeof useCaseNames>;

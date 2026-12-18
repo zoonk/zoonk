@@ -92,7 +92,7 @@ function getWantedVersion({
   keys: LearnerVersionKeys;
   stepKind: StepKind;
 }): { key: string; kind: "field" | "tool" } | null {
-  if (stepKind === "challenge") {
+  if (stepKind === "simulation") {
     return keys.field ? { key: keys.field, kind: "field" } : null;
   }
 

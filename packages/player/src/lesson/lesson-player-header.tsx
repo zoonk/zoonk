@@ -23,7 +23,7 @@ import {
 import { CloudOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTutorBuddy } from "../questions/tutor-buddy";
-import { getChallengeProgress } from "./_utils/challenge-progress";
+import { getCaseScreenProgress, isCaseStep } from "./_utils/case-progress";
 import { useCompletionProps } from "./completion/use-completion-props";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
@@ -124,8 +124,8 @@ function LessonProgress() {
   const { step } = screen;
   const label = t("Lesson progress");
 
-  if (step?.kind === "challenge") {
-    const progress = getChallengeProgress({
+  if (isCaseStep(step)) {
+    const progress = getCaseScreenProgress({
       answer: state.answers[step.id],
       shown: state.revealed[step.id] ?? 0,
       step,
@@ -133,7 +133,9 @@ function LessonProgress() {
 
     const share = {
       deciding:
-        progress.stage === "deciding" ? progress.confirmed.length / step.content.nodes.length : 0,
+        progress.stage === "deciding"
+          ? progress.confirmed.length / step.content.case.beats.length
+          : 0,
       ended: 1,
       intro: 0,
     }[progress.stage];

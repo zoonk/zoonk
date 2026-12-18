@@ -2,7 +2,7 @@ import { isAnswerableStep, isRetryStep } from "@zoonk/core/lesson-player/lesson-
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 import { isRunDeciding } from "../steps/simulation/simulation-action";
-import { getChallengeProgress } from "./challenge-progress";
+import { getCaseScreenProgress, isCaseStep } from "./case-progress";
 import { hasAttemptAt } from "./lesson-attempts";
 import { finishScreens, isAtEnd } from "./lesson-end";
 import { canSelfCorrect, getQuickCheckQueue } from "./lesson-steps";
@@ -223,18 +223,18 @@ export function continueSimulationRun(state: LessonPlayerState): LessonPlayerSta
   return isRunDeciding(state, step) ? state : advance(state);
 }
 
-export function continueChallenge(state: LessonPlayerState): LessonPlayerState {
+export function continueCase(state: LessonPlayerState): LessonPlayerState {
   const step = getCurrentStep(state);
 
-  if (step?.kind !== "challenge") {
+  if (!isCaseStep(step)) {
     return state;
   }
 
   const shown = state.revealed[step.id] ?? 0;
-  const progress = getChallengeProgress({ answer: state.answers[step.id], shown, step });
+  const progress = getCaseScreenProgress({ answer: state.answers[step.id], shown, step });
 
   const canMove =
-    progress.stage === "intro" || (progress.stage === "deciding" && progress.pendingChoiceId);
+    progress.stage === "intro" || (progress.stage === "deciding" && progress.pendingMoveId);
 
   return canMove ? { ...state, revealed: { ...state.revealed, [step.id]: shown + 1 } } : state;
 }

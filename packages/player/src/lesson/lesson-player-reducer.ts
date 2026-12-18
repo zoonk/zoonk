@@ -1,9 +1,10 @@
+import { isCaseStep } from "./_utils/case-progress";
 import { goBack } from "./_utils/lesson-back";
 import { changeDispute, dropLeftTake } from "./_utils/lesson-disputes";
 import { isAtEnd, leaveMap, setCompletionStatus } from "./_utils/lesson-end";
 import {
   advance,
-  continueChallenge,
+  continueCase,
   continueReading,
   continueSimulationRun,
   resolveCheck,
@@ -67,8 +68,8 @@ function continueFrom(state: LessonPlayerState): LessonPlayerState {
 
   const step = getCurrentStep(state);
 
-  if (state.phase === "playing" && step?.kind === "challenge") {
-    return continueChallenge(state);
+  if (state.phase === "playing" && isCaseStep(step)) {
+    return continueCase(state);
   }
 
   if (

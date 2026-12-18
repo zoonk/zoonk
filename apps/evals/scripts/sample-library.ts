@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { parseArgs } from "node:util";
+import { holdsCase } from "@zoonk/core/library/steps/contract/chapter-case-content";
 import { type TestCase } from "../src/lib/types";
 import { isoDate, staffList, wholeNumber } from "./_utils/staff";
 
@@ -80,7 +81,7 @@ function sampleOrder(candidates: Candidate[], firstSteps: FirstStep[]) {
       lesson?.language,
       lesson?.targetLanguage,
       step.model,
-      step.kind === "challenge",
+      step.kind === "simulation",
     ]);
 
     const group = groups.get(key) ?? [];
@@ -148,7 +149,7 @@ function getInput(lesson: Lesson, steps: Step[]) {
     level: lesson.level,
   };
 
-  if (steps.some((step) => step.kind === "challenge")) {
+  if (steps.some((step) => holdsCase(step))) {
     return {
       completeness: lesson.spec ? "partial" : "missingSpec",
       kind: "challenge",

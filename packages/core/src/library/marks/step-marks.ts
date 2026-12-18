@@ -34,10 +34,7 @@ export type MarkedScreen =
   | { content: StepContentByKind["hook"]; kind: "hook" }
   | { content: StepContentByKind["typedAnswer"]; kind: "typedAnswer" }
   | { content: StepContentByKind["workedExample"]; kind: "workedExample" }
-  | {
-      content: unknown;
-      kind: "activity" | "challenge" | "simulation" | "spokenAnswer" | "summary";
-    };
+  | { content: unknown; kind: "activity" | "simulation" | "spokenAnswer" | "summary" };
 
 export function readSavedStepMarks(marks: unknown): SavedStepMarks | null {
   const parsed = savedStepMarksSchema.safeParse(marks);
@@ -55,7 +52,6 @@ export function isTaggedScreen(screen: MarkedScreen): boolean {
     case "hook":
       return screen.content.variant === "guess";
     case "activity":
-    case "challenge":
     case "simulation":
     case "spokenAnswer":
     case "summary":

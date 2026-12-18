@@ -6,7 +6,7 @@ import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import {
   type Situation,
-  simulationContentSchema,
+  situationContentSchema,
 } from "../../library/steps/contract/simulation-content";
 import { type SituationWorld, situationWorldSchema } from "../contract";
 
@@ -48,7 +48,7 @@ async function findSituationStep({
     },
   });
 
-  const content = step ? simulationContentSchema.safeParse(step.content) : null;
+  const content = step ? situationContentSchema.safeParse(step.content) : null;
 
   if (!step?.lesson || !content?.success) {
     return null;

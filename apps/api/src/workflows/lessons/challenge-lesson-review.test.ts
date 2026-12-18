@@ -32,7 +32,7 @@ async function fieldStep() {
     lesson: {
       spec: { kind: "challenge", skills: [{ description: null, name: "Chance" }], variant: "work" },
     },
-    steps: ["challenge"],
+    steps: ["simulation"],
   });
 
   return steps[0]?.id ?? "";

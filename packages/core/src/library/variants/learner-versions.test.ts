@@ -1,6 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
-import { challengeCaseFixture } from "@zoonk/testing/fixtures/challenge-contents";
+import { chapterCaseContentFixture } from "@zoonk/testing/fixtures/chapter-case";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { stepVariantFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -41,7 +41,7 @@ async function setupLearner({
   choice: Choice | null;
   field?: string | null;
 }) {
-  const setup = await setupPlayableLesson({ steps: ["explanation", "check", "challenge"] });
+  const setup = await setupPlayableLesson({ steps: ["explanation", "check", "simulation"] });
 
   const [goal, chapter] = await Promise.all([
     goalFixture({
@@ -205,11 +205,12 @@ describe("personal versions of shared lessons", () => {
 
   it("serves the chapter challenge set in the learner's field", async () => {
     const { lesson, steps } = await setupLearner({ choice: null, field: "nursing" });
-    const challenge = stepOfKind(steps, "challenge");
+    const challenge = stepOfKind(steps, "simulation");
+    const base = chapterCaseContentFixture();
 
     const nursingCase = {
-      ...challengeCaseFixture(),
-      title: "Is the ward's infection rate really up?",
+      ...base,
+      case: { ...base.case, title: "Is the ward's infection rate really up?" },
     };
 
     await stepVariantFixture({
@@ -221,7 +222,9 @@ describe("personal versions of shared lessons", () => {
 
     const served = await readServed(lesson.id);
 
-    expect(contentOf(served, "challenge")).toMatchObject({ title: nursingCase.title });
+    expect(contentOf(served, "simulation")).toMatchObject({
+      case: { title: nursingCase.case.title },
+    });
   });
 
   it("grades a check against the version the learner saw", async () => {

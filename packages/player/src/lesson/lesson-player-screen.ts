@@ -2,7 +2,7 @@ import { isSituationStep } from "@zoonk/core/lesson-player/lesson-run";
 import { checksEachPair } from "@zoonk/learn/_components/match-board-state";
 import { type QuestionAction } from "@zoonk/learn/_components/question-actions";
 import { type TaskSegment } from "@zoonk/learn/_components/task-header";
-import { getChallengeProgress } from "./_utils/challenge-progress";
+import { type CaseScreenStep, getCaseScreenProgress, isCaseStep } from "./_utils/case-progress";
 import { canGoBack } from "./_utils/lesson-back";
 import { isAtEnd } from "./_utils/lesson-end";
 import { continueStopsAt } from "./_utils/lesson-flow";
@@ -81,11 +81,8 @@ function getReadLabel(state: LessonPlayerState, step: PlayableLibraryStep): Ques
   return "continue";
 }
 
-function getChallengeAction(
-  state: LessonPlayerState,
-  step: Extract<PlayableLibraryStep, { kind: "challenge" }>,
-): LessonPrimaryAction {
-  const progress = getChallengeProgress({
+function getCaseAction(state: LessonPlayerState, step: CaseScreenStep): LessonPrimaryAction {
+  const progress = getCaseScreenProgress({
     answer: state.answers[step.id],
     shown: state.revealed[step.id] ?? 0,
     step,
@@ -99,7 +96,7 @@ function getChallengeAction(
     return { action: "check", busy: false, disabled: false, label: "seeResult" };
   }
 
-  return { action: "continue", busy: false, disabled: !progress.pendingChoiceId, label: "confirm" };
+  return { action: "continue", busy: false, disabled: !progress.pendingMoveId, label: "confirm" };
 }
 
 function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): LessonPrimaryAction {
@@ -113,8 +110,8 @@ function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): L
     return { action: "continue", busy: false, disabled: false, label: getReadLabel(state, step) };
   }
 
-  if (step.kind === "challenge") {
-    return getChallengeAction(state, step);
+  if (isCaseStep(step)) {
+    return getCaseAction(state, step);
   }
 
   if (step.kind === "hook" && isSituationStep(step)) {

@@ -29,12 +29,12 @@ function withContent<TKind extends TeachingStepKind>({
 }
 
 type VersionedStep =
-  | PlayableTeachingStepOf<"challenge">
   | PlayableTeachingStepOf<"check">
   | PlayableExplanationStep
+  | PlayableTeachingStepOf<"simulation">
   | PlayableTeachingStepOf<"workedExample">;
 
-const VERSIONED_KINDS = new Set<string>(["challenge", "check", "explanation", "workedExample"]);
+const VERSIONED_KINDS = new Set<string>(["check", "explanation", "simulation", "workedExample"]);
 
 function isVersionedStep(step: PlayableLibraryStep): step is VersionedStep {
   return VERSIONED_KINDS.has(step.kind);
@@ -60,12 +60,12 @@ function toSeenStep({
   }
 
   switch (step.kind) {
-    case "challenge":
-      return withFittedMarks(withContent({ step, version }));
     case "check":
       return withFittedMarks(withContent({ step, version }));
     case "explanation":
       return withFittedMarks(withExploreExpected(withContent({ step, version })));
+    case "simulation":
+      return withFittedMarks(withContent({ step, version }));
     case "workedExample":
       return withFittedMarks(withContent({ step, version }));
     default:
