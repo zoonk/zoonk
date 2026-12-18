@@ -97,7 +97,7 @@ struct QuestionStep: View {
 
   private var givenReason: (reason: String?, words: String)? {
     guard case .PathOnboardingAnswerInputReason(let answer) = given else { return nil }
-    return (answer.reason.rawValue, answer.words ?? "")
+    return (answer.reason?.rawValue, answer.words ?? "")
   }
 
   private var givenTarget: String? {
