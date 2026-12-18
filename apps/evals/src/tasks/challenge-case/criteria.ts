@@ -12,7 +12,7 @@ export const CHALLENGE_CASE_CRITERIA: Criterion[] = [
     label: "Decisions that matter",
   },
   {
-    expectations: `The case reads one screen at a time on a phone: 1 or 2 short messages before each pick, choices around 90 characters, and every figure a decision turns on is on the panel shown right above it (the opening panel, or the panel the last wait revealed) or in its messages, never only in a note. Panels are labeled rows, one fact each, not a paragraph in the panel note. Money is written one way across the case. A "whatIf" prediction has no reply under its revealed panel. Colleagues are never given names in the text (only {{id}} placeholders), and the learner is never named.`,
+    expectations: `The case reads one screen at a time on a phone: 1 or 2 short messages before each pick, choices around 90 characters, and every figure a decision turns on is on the panel shown right above it (the opening panel, or the panel the last wait revealed) or in its messages, never only in a note. Panels are labeled rows, one fact each, not a paragraph in the panel note. Money is written one way across the case, and each time period one way (panel titles, time jumps, messages, questions), with a question about a period saying which one. Each ending is one short sentence saying how it came out, with its numbers. A "whatIf" prediction has no reply under its revealed panel. Colleagues are never given names in the text (only {{id}} placeholders), and the learner is never named.`,
     id: "screens",
     label: "One screen at a time",
   },

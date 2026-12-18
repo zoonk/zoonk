@@ -164,7 +164,7 @@ Each decision has:
 - `buys`: what this choice really gets: time, money, a colleague's trust, information, an option kept open.
 - `costs`: what it really gives up or risks.
 - `establishes`: the ids of the `later` facts and charts this choice makes known to the learner: a result the learner works out, the new numbers after time passes. Empty when it makes nothing known.
-- `timePasses`: when the choice lets time pass, how much, as the learner will read it ("One week later"); otherwise null. Use it only when the wait produces something new to show, which the choice then `establishes`.
+- `timePasses`: when the choice lets time pass, how much, as the learner will read it ("One week later"); otherwise null. Use it only when the wait produces something new to show, which the choice then `establishes`. Name each period one way across the case, as the `situation` and `facts` name it.
 {{/job}}
 {{#whatIf}}
 - `move`: the guess. When the answer is a value, the option is that value, written as the panel writes it ("R$ 400,00", "About 2 hours").
@@ -172,7 +172,7 @@ Each decision has:
 - `buys`: the intuition behind this guess, why someone would pick it.
 - `costs`: what that intuition misses.
 - `establishes`: the ids of the facts the wait reveals: this prediction's answer and, after the first, the one change the second adds. Never a fact that answers the second prediction or a total on the way to it. The same on every choice of a prediction.
-- `timePasses`: the wait that reveals the answer, as the learner will read it ("A year later"). The same on every choice of a prediction, so the reveal never depends on the guess.
+- `timePasses`: the wait that reveals the answer, as the learner will read it ("A year later"). The same on every choice of a prediction, so the reveal never depends on the guess. Name each period one way across the case, the way the `situation` and `facts` name it ("Next month", never "The month after" for the same one).
 {{/whatIf}}
 - `next`: the id of the next decision or of an ending.
 

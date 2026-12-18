@@ -41,7 +41,9 @@ The learner does the thinking. Before the pick:
 
 A decision reached by several choices is the same text on every path, so its messages say only what's true on all of them: use the `later` facts `PATHS` lists as known on every path, never one known on only some, and don't refer to the learner's last choice in words that fit only one of the ways in.
 
-`prompt`: the question to the learner, neutral about the answer ("What do you do?", "What do you tell {{product}}?").
+`prompt`: the question to the learner, neutral about the answer ("What do you do?", "What do you tell {{product}}?"). A question about a time period says which one ("How much comes in next month?").
+
+A case names each time period one way everywhere: messages, questions, panel titles and notes use the words of the plan's `timePasses` for it ("next month" all along, never "the month after" or "that month" for the same one).
 
 # The choices: `text`
 
@@ -91,7 +93,7 @@ A prediction is answered by what its wait reveals: `panel` is the answer, the sa
 
 # Endings: `outcome`
 
-`outcome`: the ending's `result` in one or two sentences, saying what happened with the numbers it `restsOn`. It cites no `later` fact outside `restsOn`. A weak path ends in a realistic consequence, never a punishment or "you failed".
+`outcome`: the ending's `result` in one short sentence that says how it came out, with the numbers it `restsOn`. It cites no `later` fact outside `restsOn`. A weak path ends in a realistic consequence, never a punishment or "you failed".
 
 # Numbers
 
@@ -125,7 +127,7 @@ The AI assistant gets no name and has no gender: the app shows its `role` wherev
 - Never promise a result, a job or a grade, and never say the learner is talented or smart.
 - No real people or real companies. No personal details about the learner.
 - Formatting: plain sentences with light Markdown (**bold**, _italics_) and `$...$` for math when the level needs it. No headings, links or lists.
-- Lengths to aim for (a clear line a little over beats one squeezed to fit): `prompt` up to 240 characters; messages and replies up to 220; notes and outcomes up to 400; choice text up to 90; examples{{#timeJumps}}, panel titles, panel notes and metric notes{{/timeJumps}} up to 160{{#timeJumps}}; metric labels and metric values up to 40{{/timeJumps}}.
+- Lengths to aim for (a clear line a little over beats one squeezed to fit): `prompt` up to 240 characters; messages and replies up to 220; notes up to 400; outcomes up to 160; choice text up to 90; examples{{#timeJumps}}, panel titles, panel notes and metric notes{{/timeJumps}} up to 160{{#timeJumps}}; metric labels and metric values up to 40{{/timeJumps}}.
 
 # Language
 
