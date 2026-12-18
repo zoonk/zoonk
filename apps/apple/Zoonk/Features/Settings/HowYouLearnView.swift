@@ -225,8 +225,10 @@ struct HowYouLearnView: View {
           Button(action: add) {
             Label {
               Text(
-                "Add", tableName: "Settings",
-                comment: "Adds a sentence about how the learner learns")
+                "Add how you learn", tableName: "Settings",
+                comment:
+                  "Opens a field where the learner writes, in their own words, how they learn best."
+              )
             } icon: {
               Image(systemName: "plus")
             }
