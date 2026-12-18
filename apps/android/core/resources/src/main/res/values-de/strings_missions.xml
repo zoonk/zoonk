@@ -5,6 +5,7 @@
   "missions_blocked_account": "e3766b3fcb3ce4c1ae36b254d3306db8d7593cb84557c8c445d6a7b305bb4365",
   "missions_blocked_course": "ffd291c690d62d168760fbb2cada620a00ee0900024a0b119e4d2da18d149b8a",
   "missions_blocked_exam": "f6ff469562329af366a8100c6cf4400568a1d8033385613f0b22f790587e8bfd",
+  "missions_blocked_goal": "f014f85fca50a70b118004c3c846ad2d0115d38f4b698e6bef5d69068a3f407f",
   "missions_blocked_language": "0c6fe9f029d398f3e97da90f173b32399b97f0c431f6b659c21ca014d78b65ea",
   "missions_blocked_not_yet": "e94d1eb83ee1dcbd5b3858c1db9eafd75086cc3117164d5dfa3d168ee860fc66",
   "missions_brain_power": "86997b83168b52a5096e6188ab9f26ec032565367c9795f849707ce2276e768b",
@@ -155,6 +156,7 @@
     <string name="missions_step_essay">Einen Aufsatz schreiben</string>
     <!-- Why a step can't be done yet, beside it: it needs an account, a goal of its kind, or more lessons first. -->
     <string name="missions_blocked_account">Mit einem Konto</string>
+    <string name="missions_blocked_goal">Lege zuerst ein Ziel fest</string>
     <string name="missions_blocked_course">Starte zuerst einen Kurs</string>
     <string name="missions_blocked_language">Starte zuerst eine Sprache</string>
     <string name="missions_blocked_exam">Starte zuerst eine Prüfung</string>

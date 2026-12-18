@@ -251,7 +251,7 @@ extension OnboardingMissions.Step {
     }
   }
 
-  private func goalReason(in mission: OnboardingMissions.MissionKey) -> Text? {
+  private func goalReason(in mission: OnboardingMissions.MissionKey) -> Text {
     switch mission {
     case .courses:
       Text(
@@ -266,7 +266,9 @@ extension OnboardingMissions.Step {
         "Start an exam first", tableName: "Today",
         comment: "Why an Exams mission step can't be done yet: the learner has no exam goal")
     case .firstSteps, .studyTools, .practice, .unrecognized:
-      nil
+      Text(
+        "Set a goal first", tableName: "Today",
+        comment: "Why an onboarding mission step needs a study goal of any kind")
     }
   }
 }

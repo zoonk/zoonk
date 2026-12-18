@@ -5664,6 +5664,65 @@
         }
       }
     },
+    "Set a goal first" : {
+      "comment" : "Why an onboarding mission step needs a study goal of any kind",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege zuerst ein Ziel fest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea un objetivo primero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définis d’abord un objectif"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta prima un obiettivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まず目標を設定しましょう"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "먼저 목표 설정하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw ustaw cel"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defina um objetivo primeiro"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önce bir hedef belirle"
+          }
+        }
+      }
+    },
     "Skip" : {
       "comment" : "Leaves out a long task, such as a mock exam, and goes on to the next lessons.",
       "localizations" : {
@@ -6556,7 +6615,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primero, empieza un curso"
+            "value" : "Empieza un curso primero"
           }
         },
         "fr" : {
@@ -6592,7 +6651,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comece um curso primeiro"
+            "value" : "Comece por um curso"
           }
         },
         "tr" : {
@@ -6674,7 +6733,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primero, empieza a aprender un idioma"
+            "value" : "Empieza a aprender un idioma primero"
           }
         },
         "fr" : {
@@ -6686,7 +6745,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inizia prima una lingua"
+            "value" : "Inizia prima a imparare una lingua"
           }
         },
         "ja" : {
@@ -6704,13 +6763,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Najpierw rozpocznij naukę języka"
+            "value" : "Najpierw zacznij naukę języka"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comece a aprender um idioma primeiro"
+            "value" : "Comece por um idioma"
           }
         },
         "tr" : {
@@ -6733,7 +6792,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primero, empieza un examen"
+            "value" : "Empieza a preparar un examen primero"
           }
         },
         "fr" : {
@@ -6769,13 +6828,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comece uma prova primeiro"
+            "value" : "Comece por uma prova"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Önce bir deneme sınavına başla"
+            "value" : "Önce bir sınava başla"
           }
         }
       }

@@ -80,6 +80,7 @@
     <string name="missions_step_essay">Write an essay</string>
     <!-- Why a step can't be done yet, beside it: it needs an account, a goal of its kind, or more lessons first. -->
     <string name="missions_blocked_account">With an account</string>
+    <string name="missions_blocked_goal">Set a goal first</string>
     <string name="missions_blocked_course">Start a course first</string>
     <string name="missions_blocked_language">Start a language first</string>
     <string name="missions_blocked_exam">Start an exam first</string>

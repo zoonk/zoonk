@@ -179,12 +179,14 @@ private fun blockedLine(
         }
 
         OnboardingStep.BlockedBy.GOAL -> {
-            when (mission) {
-                "courses" -> R.string.missions_blocked_course
-                "languages" -> R.string.missions_blocked_language
-                "exams" -> R.string.missions_blocked_exam
-                else -> null
-            }?.let { stringResource(it) }
+            stringResource(
+                when (mission) {
+                    "courses" -> R.string.missions_blocked_course
+                    "languages" -> R.string.missions_blocked_language
+                    "exams" -> R.string.missions_blocked_exam
+                    else -> R.string.missions_blocked_goal
+                },
+            )
         }
 
         OnboardingStep.BlockedBy.NOT_YET -> {

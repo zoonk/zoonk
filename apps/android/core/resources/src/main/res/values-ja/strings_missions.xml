@@ -5,6 +5,7 @@
   "missions_blocked_account": "aa2d8134b004a32b933e5992ec2dcd863c5c242d8f40573e7a67b6838708df0c",
   "missions_blocked_course": "60aa6a6293d95572cd6f341f03ddf52467d6cb6fa21b55e7eae1278c3de674d4",
   "missions_blocked_exam": "cd1a2c16fb94aa58f54993a92de682b22d02f2284c47d83f1efcdaddcb1b80a4",
+  "missions_blocked_goal": "cd37395c66698dfcaabe168127ab32bbdccea828f551a2fbf89f3ff3013f2cfa",
   "missions_blocked_language": "64c590f42fabfb6618440e7a106cd97fe11bd9445c0a7f4019c96e103aca2325",
   "missions_blocked_not_yet": "d45041f1a8b98b572a4a8df1f5dbbc4143182fdda9941f09d003ec48f9cebfdd",
   "missions_brain_power": "593ef6bdccfb1af5d62dff51c7f18b8dea97c64c02b1828250829f8264a6061d",
@@ -155,6 +156,7 @@
     <string name="missions_step_essay">小論文を書く</string>
     <!-- Why a step can't be done yet, beside it: it needs an account, a goal of its kind, or more lessons first. -->
     <string name="missions_blocked_account">アカウントが必要</string>
+    <string name="missions_blocked_goal">まず目標を設定しましょう</string>
     <string name="missions_blocked_course">まずコースを始めましょう</string>
     <string name="missions_blocked_language">まず言語を始めましょう</string>
     <string name="missions_blocked_exam">まず試験を始めましょう</string>

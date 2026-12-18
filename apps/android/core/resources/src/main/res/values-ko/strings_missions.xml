@@ -5,6 +5,7 @@
   "missions_blocked_account": "a41d6615ce0ac83e6be165da87f38a75cd58f872d66c60a854769de605b33be2",
   "missions_blocked_course": "a4be41eb0b6a78c01b1fb2a332a009c6f48dd3326659fa336863c9e9f5c1786b",
   "missions_blocked_exam": "d02f4194d607c0f4ab70b0fcbc62ec01e3001bf020f6329068cb1771f4ed009f",
+  "missions_blocked_goal": "703ea399b918985af9c61aac7d0dfe7d759c64473ba5a1f0b3ea723a87c4786b",
   "missions_blocked_language": "bc7231f3aa463aaa345fe843b22e0666fe388235f5638ad2b7eeef5becf13ce3",
   "missions_blocked_not_yet": "25d2caf83393eb033834d99351faaff85a41ab627531bae9643a73b9900c656f",
   "missions_brain_power": "a52d954584632cefadbaf2ff28fb99e9b7088bcc6d821c32ed9b1b962be0afad",
@@ -155,6 +156,7 @@
     <string name="missions_step_essay">에세이 쓰기</string>
     <!-- Why a step can't be done yet, beside it: it needs an account, a goal of its kind, or more lessons first. -->
     <string name="missions_blocked_account">계정이 있어야 해요</string>
+    <string name="missions_blocked_goal">먼저 목표 설정하기</string>
     <string name="missions_blocked_course">먼저 코스 시작하기</string>
     <string name="missions_blocked_language">먼저 언어 시작하기</string>
     <string name="missions_blocked_exam">먼저 시험 시작하기</string>

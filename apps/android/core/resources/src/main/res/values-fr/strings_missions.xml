@@ -5,6 +5,7 @@
   "missions_blocked_account": "81f540ea5cd1cff2fb7c5b58078cb85a1955f650a2168e119858ee0171601266",
   "missions_blocked_course": "d0cd95c18b640e0ef75d27b9aaa5226b9ffc4e7efc19b6e17dbb932babaa4d1f",
   "missions_blocked_exam": "d77dfaafe858e0975590e321da598239f1b736823a74cbcfd4f21c70d81df7d3",
+  "missions_blocked_goal": "f3a83d2dc4df359de6e68d403933754662652b5f32a8934e2d1a8decb37d69e5",
   "missions_blocked_language": "0a3f37113697dd403b7ce8b0d9a8b99462f99545ffeec0d2222612a531ad4915",
   "missions_blocked_not_yet": "1924f558663f5730230cc83a3fcedafe88e108001f81ceef7c11915a165cd40e",
   "missions_brain_power": "0b2bb7d9b7d987735ad02209c546b4a5b1214e94b5ee60b27d851ebe090dd939",
@@ -155,6 +156,7 @@
     <string name="missions_step_essay">Écrire une rédaction</string>
     <!-- Why a step can't be done yet, beside it: it needs an account, a goal of its kind, or more lessons first. -->
     <string name="missions_blocked_account">Avec un compte</string>
+    <string name="missions_blocked_goal">Définis d’abord un objectif</string>
     <string name="missions_blocked_course">Commence par un cours</string>
     <string name="missions_blocked_language">Commence par une langue</string>
     <string name="missions_blocked_exam">Commence par un examen</string>

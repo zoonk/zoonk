@@ -3,9 +3,10 @@
 {
   "missions_ask_buddy": "aa7b425602a28170a834910fd381d84aa68af6858322a5979caf5ceb6da1ee4f",
   "missions_blocked_account": "cc98e3e958a7afc50ac8824b60ab98772de9d265e84323859fd993673b3eede8",
-  "missions_blocked_course": "f5f5137df1902a608452b6f064be4de9246ed89e4d22c72973a503e45ce40dc0",
-  "missions_blocked_exam": "8371263eb1a810675ec17efdc83c7e3a456578e436d55662a737ae749e8ffd17",
-  "missions_blocked_language": "14aaf78a541140d09be9d8b759b2c2ec04d9dc06340da2dd0b596cb41ff332ed",
+  "missions_blocked_course": "a65721859d6059d56aad1f2a817648043c8cacd31169bf11b1d80b18833c42d7",
+  "missions_blocked_exam": "562d842e704dd647aec8bf24b3e6d6dfd8b083d5d232b523a78226a80fc56c03",
+  "missions_blocked_goal": "ae0e4db238098d04f95eecb0dfa9b5193262331133d7262920ee1abc6f84bc8d",
+  "missions_blocked_language": "7a2e238702f5d1e4896a7b684e356119c8c549ebba3489961b7e4d69e3a321e7",
   "missions_blocked_not_yet": "66f775825c79e807a09ed583827f0cd355afc88da6a46f92d376cc3e932551f1",
   "missions_brain_power": "69c8397141788975a87fd2722ff0d4d52182979fb51bbc9b3dc05541bacb5a59",
   "missions_brain_power_short": "00eda0b3f622a6299cc975a0fc4b367c2d3077bf851f5d999231493778e3f135",
@@ -155,9 +156,10 @@
     <string name="missions_step_essay">Escrever uma redação</string>
     <!-- Why a step can't be done yet, beside it: it needs an account, a goal of its kind, or more lessons first. -->
     <string name="missions_blocked_account">Com uma conta</string>
-    <string name="missions_blocked_course">Comece um curso primeiro</string>
-    <string name="missions_blocked_language">Comece a aprender um idioma primeiro</string>
-    <string name="missions_blocked_exam">Comece uma prova primeiro</string>
+    <string name="missions_blocked_goal">Defina um objetivo primeiro</string>
+    <string name="missions_blocked_course">Comece por um curso</string>
+    <string name="missions_blocked_language">Comece por um idioma</string>
+    <string name="missions_blocked_exam">Comece por uma prova</string>
     <string name="missions_blocked_not_yet">Depois de algumas aulas</string>
     <!-- Today's Missions row: the next step to do, as in "Next: Personalize". -->
     <string name="missions_next">A seguir: %1$s</string>

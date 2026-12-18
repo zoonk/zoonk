@@ -5,7 +5,8 @@
   "missions_blocked_account": "2094e90c6acc94e635781eb2e48983c8b3027f78b88cdea6e221784a97dd9b7c",
   "missions_blocked_course": "ce84fa229dd4fa763b625f9cc553b37fb5e7bba63f8dd6c048278e7e9a695b76",
   "missions_blocked_exam": "cec430c3bb03bbc609c8be7b22adac2f5e59f9cf2ab1203796eb89c8cbe74aa2",
-  "missions_blocked_language": "e41fd44a823745f76d8bce78e27a9bf4b8845b661c7a938486afac7a417422ba",
+  "missions_blocked_goal": "86fe16677febd8cd157d33f3d5782c5cad56f1838a2abe5ea73f23bb01eff632",
+  "missions_blocked_language": "a15e28acf1375c46ca84158db53c7d1ebf6b30f52e5e30700ac66de4e0e375f5",
   "missions_blocked_not_yet": "57bc33a13776069c35c1c9e49c16015e325709cc28680e91d6937fa8d16ca28d",
   "missions_brain_power": "8733c75a1aa7c30a94b91bd11aff21ba012b3996bff7aaa5f336a7734a9c9635",
   "missions_brain_power_short": "0e672fd0b038c854ca78ba2df049f23fd9943dcd3bbe408a23c2dc23fc927865",
@@ -155,8 +156,9 @@
     <string name="missions_step_essay">Napisz wypracowanie</string>
     <!-- Why a step can't be done yet, beside it: it needs an account, a goal of its kind, or more lessons first. -->
     <string name="missions_blocked_account">Z kontem</string>
+    <string name="missions_blocked_goal">Najpierw ustaw cel</string>
     <string name="missions_blocked_course">Najpierw rozpocznij kurs</string>
-    <string name="missions_blocked_language">Najpierw rozpocznij naukę języka</string>
+    <string name="missions_blocked_language">Najpierw zacznij naukę języka</string>
     <string name="missions_blocked_exam">Najpierw rozpocznij egzamin</string>
     <string name="missions_blocked_not_yet">Po kilku lekcjach</string>
     <!-- Today's Missions row: the next step to do, as in "Next: Personalize". -->
