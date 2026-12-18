@@ -3,7 +3,7 @@ import { goalNextUnavailableError } from "@/lib/goal-next-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams, readQueryParams } from "@/lib/request-input";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
-import { getGoalNext } from "@zoonk/core/sets/get-goal-next";
+import { getGoalNext } from "@zoonk/core/stops/get-goal-next";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function readGoalNext(

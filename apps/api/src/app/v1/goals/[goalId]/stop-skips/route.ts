@@ -2,8 +2,8 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { studySessionError } from "@/lib/study-session-errors";
-import { skipStop } from "@zoonk/core/sets/skip-stop";
-import { skipStopBodySchema } from "@zoonk/core/sets/stop-action-contract";
+import { skipStop } from "@zoonk/core/stops/skip-stop";
+import { skipStopBodySchema } from "@zoonk/core/stops/stop-action-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function skipGoalStop(

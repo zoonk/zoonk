@@ -21,11 +21,10 @@ export const ninaSerbian: SeedLearner = {
     kind: "language",
     plan: {
       items: [
-        { day: -1, kind: "lesson", lesson: "hello-and-thanks", phase: 0, status: "done" },
-        { day: 0, kind: "lesson", lesson: "introduce-yourself", phase: 0, status: "todo" },
-        { chapter: "getting-around", kind: "chapter", phase: 1, status: "todo" },
+        { day: -1, kind: "lesson", lesson: "hello-and-thanks", round: 0, status: "done" },
+        { day: 0, kind: "lesson", lesson: "introduce-yourself", round: 0, status: "todo" },
+        { chapter: "getting-around", kind: "chapter", round: 1, status: "todo" },
       ],
-      phases: [{ name: en("Saying your first words") }, { name: en("Finding your way") }],
     },
     prompt: en("i want to learn serbian to talk with my partner's family in belgrade"),
     title: en("Serbian for family visits"),

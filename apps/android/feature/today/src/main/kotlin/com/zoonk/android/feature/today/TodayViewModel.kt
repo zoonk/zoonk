@@ -16,7 +16,7 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.ResumeFailure
 import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.NextLevel
-import com.zoonk.android.feature.session.SetStop
+import com.zoonk.android.feature.session.PathStop
 import com.zoonk.android.feature.session.StopRef
 import com.zoonk.android.feature.session.StopStart
 import com.zoonk.android.feature.session.keepGoing
@@ -38,11 +38,13 @@ sealed interface TodayTap {
     /** Start or Continue, and Enter. */
     data object Next : TodayTap
 
+    data object PracticeInstead : TodayTap
+
     data class Stop(
         val key: String,
     ) : TodayTap
 
-    /** A mission's row starts the same stop as its row in the set, but shows its wait and failure on itself. */
+    /** A mission's row starts the same stop as its row in the list, but shows its wait and failure on itself. */
     data class Mission(
         val key: String,
     ) : TodayTap
@@ -76,11 +78,13 @@ class TodayViewModel(
     /** A stop that can't start yet (a lesson past the cap, one still being written) opens on Up next, which says so. */
     internal fun start(
         model: TodayModel,
-        stop: SetStop,
+        stop: PathStop,
         tap: TodayTap,
     ) {
-        val next = model.read.next
         if (pending != null) return
+        if (tap == TodayTap.PracticeInstead) {
+            return open(model.read, tap, StopRef(model.goalId, stop.practiceKey ?: return))
+        }
         val lesson = model.writtenLesson(stop)
         val destination =
             when {
@@ -91,12 +95,12 @@ class TodayViewModel(
                 lesson != null -> {
                     AppRoute.Lesson(
                         lesson,
-                        stop = AppRoute.Lesson.Stop(model.goalId.toString(), next.ref(model.goalId, stop).setId.toString(), stop.key),
+                        stop = AppRoute.Lesson.Stop(model.goalId.toString(), stop.key),
                     )
                 }
 
                 else -> {
-                    return open(model.read, tap, next.ref(model.goalId, stop))
+                    return open(model.read, tap, stop.ref(model.goalId))
                 }
             }
         tapFailure.clear()
@@ -107,8 +111,9 @@ class TodayViewModel(
         model: TodayModel,
         stop: StopRef,
     ) {
-        val next = model.read.next
-        val shown = next.rows.firstOrNull { next.ref(model.goalId, it) == stop }
+        val shown =
+            model.read.next.rows
+                .firstOrNull { it.ref(model.goalId) == stop }
         val tap = TodayTap.Mission(stop.key)
         if (shown != null) start(model, shown, tap) else open(model.read, tap, stop)
     }

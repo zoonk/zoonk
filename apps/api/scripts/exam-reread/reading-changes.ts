@@ -67,8 +67,12 @@ function diffStored({
     );
   }
 
-  if (isRecord(stored)) {
-    const fields = isRecord(saved) ? saved : {};
+  if (isRecord(stored) && !isRecord(saved)) {
+    return [`${path.join(".")}: missing`];
+  }
+
+  if (isRecord(stored) && isRecord(saved)) {
+    const fields = saved;
 
     return Object.entries(stored)
       .filter(([key]) => !WORDING.has(key) && !OWN_RULES.has(key))
@@ -109,17 +113,22 @@ function pairTasks({ saved, stored }: { saved?: Mock; stored?: Mock }) {
   );
 }
 
+type Award = NonNullable<NonNullable<Task["grading"]>["criteria"][number]["awards"]>[number];
+
+/** What a level gives: its points, its range's top and how many counted elements it needs. */
+function scoreOf({ count, points, pointsHigh }: Award): string {
+  return JSON.stringify({ count, points, pointsHigh });
+}
+
 function compareGrading({ label, saved, stored }: { label: string; saved?: Task; stored: Task }) {
   const savedCriteria = saved?.grading?.criteria ?? [];
   const conventions = (saved?.grading?.conventions ?? []).map(({ text }) => text);
 
   const levels = (stored.grading?.criteria ?? []).flatMap((criterion, index) => {
-    const [before, after] = [
-      criterion.awards?.length ?? 0,
-      savedCriteria[index]?.awards?.length ?? 0,
-    ];
+    const kept = new Set((savedCriteria[index]?.awards ?? []).map((award) => scoreOf(award)));
+    const lost = (criterion.awards ?? []).filter((award) => !kept.has(scoreOf(award)));
 
-    return after < before ? [`${label} criterion ${index + 1} levels: ${before} → ${after}`] : [];
+    return lost.map((award) => `${label} criterion ${index + 1} level ${scoreOf(award)}: missing`);
   });
 
   const lostRules = (stored.grading?.conventions ?? []).flatMap(({ text }) =>

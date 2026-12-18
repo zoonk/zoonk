@@ -6,7 +6,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { findActiveGoalId } from "../goals/_utils/goal-view";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
-import { openGoalDay } from "../sets/_utils/day-record";
+import { openGoalDay } from "../stops/_utils/day-record";
 
 /** Only active owned goals qualify; language activities credit only goals learning that language. */
 export async function findActivityGoal({

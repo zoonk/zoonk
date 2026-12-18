@@ -82,7 +82,7 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
                   description:
                     "Describes a picture of the app for screen readers: today's lessons in a study plan.",
                   message:
-                    "Today’s lessons in a plan to {goal}: one done, the next ready, a review and a practice among them, and what comes after.",
+                    "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready, a review and a practice among them, and what comes after.",
                   values: { goal: goals[slug] },
                 })}
                 name={plate}
@@ -93,6 +93,25 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
       </ExampleTabs>
     ),
     ideas: [
+      {
+        headline: t("See how far you’ve come."),
+        label: t({
+          description:
+            "The word beside an idea's number on the Study plan page: the whole plan, as numbered stages.",
+          message: "Your path",
+        }),
+        lead: t(
+          "Your plan comes in short stages of about ten lessons, so the end of the next one is never far. Nothing is locked, and a lesson you skip waits at the end, ready to add back.",
+        ),
+        scene: (
+          <IdeaPlate
+            alt={t(
+              "A plan in numbered stages: the first done, the second open on its topics and the challenge that ends it, the next ones ahead, and the lessons it skipped.",
+            )}
+            name="planPath"
+          />
+        ),
+      },
       {
         headline: t("Skip what you already know."),
         label: names["skip-what-you-know"].name,

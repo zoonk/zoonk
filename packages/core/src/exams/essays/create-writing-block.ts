@@ -6,8 +6,8 @@ import { getLearnerModelCacheTag } from "../../cache/tags";
 import { findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { parsePlanGraph } from "../../plans/path/plan-state";
-import { appendBlock, ensureDayRecord, loadNewDayMissions } from "../../sets/_utils/day-record";
-import { loadSetFacts } from "../../sets/_utils/set-facts";
+import { appendBlock, ensureDayRecord, loadNewDayMissions } from "../../stops/_utils/day-record";
+import { loadPathFacts } from "../../stops/_utils/path-facts";
 import { unfinishedExtraWritingWhere } from "./_utils/extra-writing-blocks";
 import { loadProduce } from "./_utils/load-produce";
 import { toProduceBlock } from "./produce-block";
@@ -47,7 +47,7 @@ export async function createWritingBlock({
     return { status: "notFound" as const };
   }
 
-  const facts = await loadSetFacts({ goal, now, timeZone });
+  const facts = await loadPathFacts({ goal, now, timeZone });
 
   if (!facts) {
     return { status: "blockNotActive" as const };

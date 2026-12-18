@@ -207,7 +207,7 @@ private fun continueItem(
     return SearchItem(
         "continue",
         stopTitle(kind, next.title, next.number?.toInt()),
-        SearchAction.Continue(StopRef(goalId, next.setId, next.key)),
+        SearchAction.Continue(StopRef(goalId, next.key)),
         R.drawable.ic_play_arrow,
         meta = next.minutes?.takeIf { it > 0 }?.let { formatMinutes(it.toInt(), locale) },
     )

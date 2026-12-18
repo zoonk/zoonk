@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fixtures from "../../../fixtures/goal-next.json";
 import { type PathItem } from "../../plans/path/path-items";
-import { goalNextSchema } from "../../sets/set-contract";
+import { goalNextSchema } from "../../stops/goal-next-contract";
 import { type MissionKind, type MissionPick } from "./catalog";
 import { toGoalMission } from "./goal-mission-view";
 import { type GoalMissionFacts, pickGoalMissions } from "./pick-goal-missions";
@@ -35,23 +35,25 @@ function kinds(...input: Parameters<typeof pick>) {
 function pathLesson(lessonId: string): PathItem {
   return {
     chapterId: CHAPTER_ID,
+    completedAt: null,
+    facts: null,
     id: lessonId,
     key: `lesson:${lessonId}`,
     kind: "lesson",
     lessonId,
     lessons: 1,
-    phase: 0,
     skillId: null,
+    stage: 1,
     status: "todo",
     title: "A lesson",
   };
 }
 
 describe(pickGoalMissions, () => {
-  it("picks three from the open set, the day's Review and what's outside the set", () => {
-    expect(kinds("first-set")).toStrictEqual(["somethingNew", "pronunciation", "askBuddy"]);
+  it("picks three from the current block, the day's Review and what's outside the path", () => {
+    expect(kinds("first-block")).toStrictEqual(["somethingNew", "practice", "pronunciation"]);
 
-    expect(kinds("mid-set-review-later")).toStrictEqual(["somethingNew", "review", "practice"]);
+    expect(kinds("mid-block-review-later")).toStrictEqual(["somethingNew", "review", "practice"]);
 
     expect(kinds("lesson-being-written")).toStrictEqual([
       "somethingNew",
@@ -67,38 +69,38 @@ describe(pickGoalMissions, () => {
     expect(kinds("finished", { outside: [] })).toStrictEqual([]);
   });
 
-  it("finishes a chapter whose last lessons are all in the set", () => {
+  it("finishes a chapter whose last lessons are all in the block", () => {
     const left = ["5102", "5103"].map((end) =>
       pathLesson(`2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f${end}`),
     );
 
-    expect(pick("mid-set-review-later", { items: left })[0]).toMatchObject({
+    expect(pick("mid-block-review-later", { items: left })[0]).toMatchObject({
       anchor: { chapterId: CHAPTER_ID, lessonIds: left.map((item) => item.lessonId) },
       kind: "finishChapter",
       total: 2,
     });
 
     expect(
-      kinds("mid-set-review-later", { items: [...left, pathLesson(crypto.randomUUID())] })[0],
+      kinds("mid-block-review-later", { items: [...left, pathLesson(crypto.randomUUID())] })[0],
     ).toBe("somethingNew");
   });
 
   it("gives turns to what wasn't offered lately, after a first step never taken", () => {
     const recentPicks: MissionKind[][] = [["pronunciation"], ["weakSpot"]];
 
-    expect(kinds("first-set", { recentPicks })).toStrictEqual([
+    expect(kinds("first-block", { recentPicks })).toStrictEqual([
       "somethingNew",
+      "practice",
       "askBuddy",
-      "weakSpot",
     ]);
 
-    expect(pick("first-set", { firstStepsLeft: ["askBuddy"] })[1]).toMatchObject({
+    expect(pick("first-block", { firstStepsLeft: ["askBuddy"] })[1]).toMatchObject({
       firstStep: true,
       kind: "askBuddy",
     });
   });
 
-  it("never offers the set's practice and a weak topic's on the same day", () => {
+  it("never offers the block's practice and a weak topic's on the same day", () => {
     const found = kinds("lesson-under-way", { outside: [outside("weakSpot")] });
 
     expect(found).toStrictEqual(["somethingNew", "practice"]);
@@ -113,7 +115,7 @@ describe(toGoalMission, () => {
   }
 
   it("opens the stop that completes it, and only once that stop can start", () => {
-    expect(view("mid-set-review-later")).toStrictEqual({
+    expect(view("mid-block-review-later")).toStrictEqual({
       detail: { count: 8 },
       done: 0,
       kind: "review",
@@ -129,17 +131,17 @@ describe(toGoalMission, () => {
   it("opens a lesson already admitted when an earlier one needs another free start", () => {
     const next = readNext("lesson-held");
 
-    if (next.status !== "set") {
-      throw new Error("Expected a set");
+    if (next.status !== "study") {
+      throw new Error("Expected a block to study");
     }
 
-    const [admitted, held] = next.set.stops;
+    const [admitted, held] = next.block.stops;
 
     if (!admitted || !held) {
       throw new Error("Expected two lessons");
     }
 
-    next.set.stops = [held, admitted];
+    next.block.stops = [held, admitted];
 
     const mission: MissionPick = { anchor: {}, kind: "somethingNew", total: 1 };
 
@@ -149,7 +151,7 @@ describe(toGoalMission, () => {
   });
 
   it("leaves out a mission nothing can complete, and keeps one already done", () => {
-    expect(view("first-set")).toBeNull();
-    expect(view("first-set", { done: 1 })).toMatchObject({ done: 1, status: "done" });
+    expect(view("first-block")).toBeNull();
+    expect(view("first-block", { done: 1 })).toMatchObject({ done: 1, status: "done" });
   });
 });

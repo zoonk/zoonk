@@ -46,7 +46,7 @@ export const studyBlockSchema = z
       .nullable()
       .meta({
         description:
-          "The area a chapter's \"Practice now\" practices: the chapter's id, or `phase:N` for skills not in a chapter yet. Null for every other block",
+          "The area a chapter's \"Practice now\" practices: the chapter's id, or `skill:{id}` for a topic with no chapter yet. Null for every other block",
       }),
     areas: z
       .array(z.string())

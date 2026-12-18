@@ -68,7 +68,7 @@ export const SEEDED_SCREEN_SCENARIOS: Scenario[] = [
     prerequisites: { persona: { flags: ["--locale", "en"], name: "ana" }, state: "mock-ready" },
     proof: "Your answer isn’t saved yet",
     proofWithin: "[role=status]",
-    reach: [{ click: "View test" }, { click: "Start" }, { click: "Not sure" }, { press: "Escape" }],
+    reach: [{ click: "Start" }, { click: "Not sure" }, { press: "Escape" }],
     screen: "/mock/[mock]",
     sizes: PHONE_AND_LAPTOP,
     writes: true,

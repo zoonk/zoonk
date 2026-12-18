@@ -55,7 +55,7 @@ export type LessonRouting = Pick<LessonPlayerRoutes, "exit" | "exitTo" | "nextLe
 const DEFAULT_ROUTING: LessonRouting = { exit: "/", exitTo: null, nextLesson: null };
 
 /**
- * The address opened a stop of the goal's set. Once it's started the address names its session, so a
+ * The address opened a stop of the goal's path. Once it's started the address names its session, so a
  * reload goes on with the lesson, or reads its story back after it's finished, whatever set is open.
  */
 function keepStudySession({

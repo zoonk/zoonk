@@ -5,11 +5,10 @@ export type ProjectedPlanItem = {
   chapterId: string | null;
   id: string;
   lessonId: string | null;
-  phase: number;
   skillId: string | null;
 };
 
-export type SkillEntry = { areaId: string; phase: number; planItemId: string; skillId: string };
+export type SkillEntry = { areaId: string; planItemId: string; round: number; skillId: string };
 
 /** Chapter lessons and their skills must be in teaching order. */
 export type ItemSkillRows = {
@@ -28,39 +27,57 @@ export function unique<TValue>(values: readonly (TValue | null)[]): TValue[] {
   return [...new Set(values.filter((value) => value !== null))];
 }
 
-export function getPhaseAreaId(phase: number): string {
-  return `phase:${phase}`;
+const TOPIC_AREA = "skill:";
+
+/** The area of a topic whose lessons have no chapter yet. */
+export function getTopicAreaId(skillId: string): string {
+  return `${TOPIC_AREA}${skillId}`;
+}
+
+export function isTopicArea(areaId: string): boolean {
+  return areaId.startsWith(TOPIC_AREA);
 }
 
 export function expandItems({
+  graph,
   items,
   skills,
 }: {
+  graph: PlanGraph;
   items: readonly ProjectedPlanItem[];
   skills: ItemSkillRows;
 }): SkillEntry[] {
   const lessonRows = Map.groupBy(skills.lessonSkills, (row) => row.lessonId);
   const chapterRows = Map.groupBy(skills.chapterLessons, (row) => row.chapterId);
+  const rounds = new Map(graph.skills.map((skill) => [skill.skillId, skill.round]));
 
   return items.flatMap((item) => {
-    const fallbackArea = item.chapterId ?? getPhaseAreaId(item.phase);
-    const base = { phase: item.phase, planItemId: item.id };
+    const toEntry = ({
+      areaId,
+      skillId,
+    }: {
+      areaId: string | null;
+      skillId: string;
+    }): SkillEntry => ({
+      areaId: areaId ?? getTopicAreaId(skillId),
+      planItemId: item.id,
+      round: rounds.get(skillId) ?? 0,
+      skillId,
+    });
 
     if (item.skillId) {
-      return [{ ...base, areaId: fallbackArea, skillId: item.skillId }];
+      return [toEntry({ areaId: item.chapterId, skillId: item.skillId })];
     }
 
     if (item.lessonId) {
-      return (lessonRows.get(item.lessonId) ?? []).map((row) => ({
-        ...base,
-        areaId: item.chapterId ?? row.lesson.homeChapterId ?? fallbackArea,
-        skillId: row.skillId,
-      }));
+      return (lessonRows.get(item.lessonId) ?? []).map((row) =>
+        toEntry({ areaId: item.chapterId ?? row.lesson.homeChapterId, skillId: row.skillId }),
+      );
     }
 
     return (item.chapterId === null ? [] : (chapterRows.get(item.chapterId) ?? []))
       .flatMap((row) => row.lesson.skills)
-      .map((row) => ({ ...base, areaId: fallbackArea, skillId: row.skillId }));
+      .map((row) => toEntry({ areaId: item.chapterId, skillId: row.skillId }));
   });
 }
 
@@ -80,9 +97,9 @@ export function firstPerSkill(entries: readonly SkillEntry[]): SkillEntry[] {
 /** Empty plans still need graph skills for mocks and review when no teaching fits. */
 export function toGraphEntries(graph: unknown): SkillEntry[] {
   return parsePlanGraph(graph).skills.map((skill) => ({
-    areaId: getPhaseAreaId(skill.phase),
-    phase: skill.phase,
+    areaId: getTopicAreaId(skill.skillId),
     planItemId: "",
+    round: skill.round,
     skillId: skill.skillId,
   }));
 }
@@ -106,7 +123,7 @@ export function listRemovedSkillIds({
 
   const graphAreas = Map.groupBy(
     graph.skills.map((skill) => ({
-      area: getSkillArea({ graph, skill }),
+      area: getSkillArea(skill),
       skillId: survivorOf(skill.skillId),
     })),
     (row) => row.skillId,

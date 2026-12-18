@@ -100,14 +100,13 @@ struct PlanLinkScreen: View {
         title(outline),
         chip: Chip(
           Text(
-            "Shared with you", tableName: "PlanLink",
-            comment: "Chip over a study plan someone shared with the learner")),
+            "Shared plan", tableName: "PlanLink",
+            comment: "Over the title of a study plan someone else shared with the reader."),
+          systemImage: "person.2"),
         supporting: describes ? outline.subject?.description.map { Text($0) } : nil)
 
-      if outline.estimatedMinutes != 0 {
-        PlanLinkReadout(
-          estimatedMinutes: outline.estimatedMinutes, lessons: outline.lessons,
-          phases: outline.phases.map(\.lessons))
+      if outline.lessons > 0 {
+        PlanLinkReadout(estimatedMinutes: outline.estimatedMinutes, lessons: outline.lessons)
       }
     }
   }
@@ -139,7 +138,7 @@ struct PlanLinkScreen: View {
           Text("Your goals", tableName: "PlanLink", comment: "Over the goals that fill every slot"))
       }
 
-      phasesSection(link.outline)
+      topicsSection(link.outline)
     }
     .bottomBar {
       SubscribeButton()
@@ -180,7 +179,7 @@ struct PlanLinkScreen: View {
         }
       }
 
-      phasesSection(outline)
+      topicsSection(outline)
     }
     .bottomBar(
       note: error.flatMap {
@@ -206,28 +205,14 @@ struct PlanLinkScreen: View {
     }
   }
 
-  private func phasesSection(_ outline: Components.Schemas.PlanLink.OutlinePayload) -> some View {
+  private func topicsSection(_ outline: Components.Schemas.PlanLink.OutlinePayload) -> some View {
     Section {
-      ForEach(Array(outline.phases.enumerated()), id: \.offset) { index, phase in
-        IconLabeledContent {
-          if outline.estimatedMinutes == nil, phase.lessons > 0 {
-            Text(verbatim: planLessonCount(phase.lessons))
-              .monospacedDigit()
-          }
-        } title: {
-          Text(phase.name)
-          if let milestone = phase.milestone {
-            Text(milestone)
-          }
-        } icon: {
-          Text(index + 1, format: .number)
-            .monospacedDigit()
-            .foregroundStyle(index == 0 ? AnyShapeStyle(.tint) : AnyShapeStyle(.mutedForeground))
-        }
-      }
+      SharedPlanPath(stages: outline.stages)
     } header: {
       SectionTitle(
-        Text("A study plan", tableName: "PlanLink", comment: "Header over a shared plan's phases")
+        Text(
+          "What’s in it", tableName: "PlanLink",
+          comment: "Over a shared plan's numbered stages and the topics each one holds")
       )
     }
   }
@@ -286,28 +271,21 @@ struct PlanLinkScreen: View {
 }
 
 private struct PlanLinkReadout: View {
-  let estimatedMinutes: Int?
+  let estimatedMinutes: Int
   let lessons: Int
-  let phases: [Int]
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      ViewThatFits(in: .horizontal) {
-        HStack(alignment: .lastTextBaseline) {
-          lessonCount
-          Spacer(minLength: 16)
-          count
-        }
-
-        VStack(alignment: .leading, spacing: 4) {
-          lessonCount
-          count
-        }
+    ViewThatFits(in: .horizontal) {
+      HStack(alignment: .lastTextBaseline) {
+        lessonCount
+        Spacer(minLength: 16)
+        duration
       }
 
-      MeterParts(
-        parts: phases.map { MeterParts.Part(weight: Double(max($0, 1)), fill: .track) }, height: 8,
-        minimumWidth: 24)
+      VStack(alignment: .leading, spacing: 4) {
+        lessonCount
+        duration
+      }
     }
     .accessibilityElement(children: .combine)
   }
@@ -321,18 +299,9 @@ private struct PlanLinkReadout: View {
       ))
   }
 
-  @ViewBuilder
-  private var count: some View {
-    if let estimatedMinutes {
-      BigQuantity(
-        catalogDurationText(minutes: estimatedMinutes), style: .pageTitle.monospacedDigit())
-    } else {
-      FigureLine(
-        AttributedString(
-          localized: "**\(phases.count)** phases", table: "PlanLink",
-          comment: "How many phases a shared plan has, its number drawn large"),
-        figure: .pageTitle.monospacedDigit())
-    }
+  private var duration: some View {
+    BigQuantity(
+      catalogDurationText(minutes: estimatedMinutes), style: .pageTitle.monospacedDigit())
   }
 }
 
@@ -396,5 +365,87 @@ private struct GoalSlots: View {
       .lineLimit(1)
     }
     .accessibilityElement(children: .combine)
+  }
+}
+
+/// Main's `SharedPlanPath`: a shared plan as the numbered stages a new plan starts with, the first
+/// open on its topics, as the Plan shows them every day. Nobody has walked it yet.
+private struct SharedPlanPath: View {
+  let stages: [Components.Schemas.PlanLinkStage]
+
+  var body: some View {
+    let numbered = stages.enumerated().map { index, stage in
+      PlanStage(
+        chapters: [], end: nil, lessonsDone: 0, lessonsTotal: stage.lessons, number: index + 1,
+        state: .upcoming)
+    }
+
+    ForEach(PathStageRow.list(numbered)) { row in
+      switch row {
+      case .stage(let stage):
+        item(stage)
+      case .finished, .far:
+        SharedFold(count: row.stages.count) {
+          ForEach(row.stages) { stage in
+            item(stage)
+          }
+        }
+      }
+    }
+  }
+
+  private func item(_ stage: PlanStage) -> some View {
+    SharedStage(stage: stage, topics: stages[stage.number - 1].topics)
+  }
+}
+
+private struct SharedStage: View {
+  let stage: PlanStage
+  let topics: [Components.Schemas.PlanLinkTopic]
+
+  @State private var isOpen: Bool?
+
+  var body: some View {
+    DisclosureGroup(
+      isExpanded: Binding {
+        isOpen ?? (stage.number == 1)
+      } set: {
+        isOpen = $0
+      }
+    ) {
+      ForEach(Array(topics.enumerated()), id: \.offset) { _, topic in
+        ListRow(Text(topic.name)) {
+          StatusMark(status: .todo)
+        } trailing: {
+          if topic.lessons > 0 {
+            Text(verbatim: planLessonCount(topic.lessons))
+          }
+        }
+      }
+    } label: {
+      PathStageLabel(stage: stage, showsMark: false)
+    }
+    .disclosureGroupStyle(.foldNested)
+  }
+}
+
+private struct SharedFold<Content: View>: View {
+  let count: Int
+  @ViewBuilder let content: Content
+
+  @State private var isOpen = false
+
+  var body: some View {
+    DisclosureGroup(isExpanded: $isOpen) {
+      content
+    } label: {
+      PathRowLayout(marksColumn: false) {
+        EmptyView()
+      } title: {
+        Text("\(count) more stages", tableName: "Plan")
+          .foregroundStyle(.mutedForeground)
+      }
+    }
+    .disclosureGroupStyle(.foldOnRail)
   }
 }

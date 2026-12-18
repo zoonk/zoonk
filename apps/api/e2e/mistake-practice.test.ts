@@ -243,7 +243,7 @@ test.describe("Mistake practice API", () => {
       expect(result).toMatchObject({
         brainPower: 2,
         correct: 1,
-        goalNext: expect.objectContaining({ status: "set" }),
+        goalNext: expect.objectContaining({ status: "study" }),
         total: 1,
       });
 

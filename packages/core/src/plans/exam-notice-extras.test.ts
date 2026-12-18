@@ -82,7 +82,6 @@ async function createExam({
     goalId: goal.id,
     graph: {
       extraSkills: [strategy],
-      phases: library.graph.phases,
       skills: [
         { ...math, topics: ["Fractions"] },
         { ...logic, topics: [] },

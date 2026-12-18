@@ -1,4 +1,13 @@
-import { type BlockPayload } from "../../sessions/block-payload";
+import { type BlockPayload, getSavedQuestionIds } from "../../sessions/block-payload";
+import { isTricksterDuel } from "../../sessions/brain-power";
+
+/**
+ * A fight or a block's closing practice counts only the answers it recorded: its questions can be
+ * ones its stage's lessons, an earlier practice or an earlier fight already asked in the same session.
+ */
+export function countsOwnAnswersOnly(payload: BlockPayload): boolean {
+  return payload.checkpoint ? isTricksterDuel(payload.checkpoint) : payload.ownsAnswers === true;
+}
 
 /** Deleted content clears an attempt's item relation; the block keeps which question it answered. */
 export function restoreCheckpointAnswers<T extends { id: string; itemId: string | null }>({
@@ -12,8 +21,8 @@ export function restoreCheckpointAnswers<T extends { id: string; itemId: string 
     payload.checkpointAnswers.map(({ attemptId, itemId }) => [attemptId, itemId]),
   );
 
-  if (payload.wordBoard) {
-    saved.set(payload.wordBoard.id, payload.wordBoard.id);
+  for (const id of getSavedQuestionIds(payload)) {
+    saved.set(id, id);
   }
 
   return answers.map((answer) => ({
@@ -34,11 +43,11 @@ export function getCheckpointQuestionCount({
 }
 
 export function getSessionAttemptTarget(payload: BlockPayload, itemId: string) {
-  if (payload.wordBoard?.id === itemId) {
+  if (getSavedQuestionIds(payload).includes(itemId)) {
     return { id: itemId };
   }
 
-  if (payload.checkpoint?.weeklyActivity !== "trickster") {
+  if (!countsOwnAnswersOnly(payload)) {
     return { itemId };
   }
 
@@ -47,15 +56,14 @@ export function getSessionAttemptTarget(payload: BlockPayload, itemId: string) {
 }
 
 export function getAnswerTargets(payload: BlockPayload, itemIds: string[]) {
-  const ids = payload.checkpointAnswers.map((answer) => answer.attemptId);
+  const stored = {
+    id: {
+      in: [
+        ...payload.checkpointAnswers.map((answer) => answer.attemptId),
+        ...getSavedQuestionIds(payload),
+      ],
+    },
+  };
 
-  if (payload.wordBoard) {
-    ids.push(payload.wordBoard.id);
-  }
-
-  const stored = { id: { in: ids } };
-
-  return payload.checkpoint?.weeklyActivity === "trickster"
-    ? [stored]
-    : [{ itemId: { in: itemIds } }, stored];
+  return countsOwnAnswersOnly(payload) ? [stored] : [{ itemId: { in: itemIds } }, stored];
 }

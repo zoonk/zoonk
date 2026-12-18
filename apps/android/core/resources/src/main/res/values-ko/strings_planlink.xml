@@ -5,7 +5,6 @@
   "planlink_failed": "9b1be26c1be9a52baf738a559817f8b3fcdb8dc9db3e5eeb325dbedcf62d2a85",
   "planlink_make_it_yours": "1ac1451a819192597443f84c14fffac83a5029a69f87bdcffcfbf8c20724df41",
   "planlink_make_room": "f85235130422de1e56f3940a4a6be8497ada701fe292f8f8970ff6e2fc22e4d6",
-  "planlink_phases": "5b3aae04333bbc62ceb26c71c9698ef0df4364d34267f0e684f63174819d16fa",
   "planlink_signed_out": "56d8b9eb4b10a987052ecb78f2195e66358aab083bd33fd23616abf4f5a6f4e8",
   "planlink_start": "2676caedfb1f1d253f6aac95f5a558d5c9ac6d02415ad59ea73fa673637b4fd9",
   "planlink_study_plan": "7835daa7a8d4f72f292e149d1ed6a209c61aee9f02180cb88eae6a6354747f46",
@@ -24,9 +23,6 @@
     <!-- Under a shared plan, for a reader who isn't signed in. -->
     <string name="planlink_signed_out">이미 아는 내용을 바탕으로 같은 목표를 위한 나만의 학습 계획을 세워 드려요. 무료로 시작할 수 있고 계정도 필요 없어요.</string>
     <string name="planlink_failed">문제가 생겼어요. 잠시 후 다시 시도해 보세요.</string>
-    <plurals name="planlink_phases">
-        <item quantity="other">%d단계</item>
-    </plurals>
     <!-- Heading over the list of a shared study plan's parts. "it" is the plan. -->
     <string name="planlink_whats_in_it">계획에 담긴 내용</string>
     <!-- Under the dashed slot for the shared plan that doesn't fit beside the learner's goals. -->

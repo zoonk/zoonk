@@ -55,8 +55,6 @@ const NOT_FIXED: Record<string, string> = {
   Feedback: ONE_LEARNERS,
   FollowUp: BOOKKEEPING,
   Goal: ONE_LEARNERS,
-  GoalSet: ONE_LEARNERS,
-  GoalSetStop: ONE_LEARNERS,
   GoalSource: ONE_LEARNERS,
   GoalUnderstanding: ONE_LEARNERS,
   GuestSpendDay: SIGN_IN,

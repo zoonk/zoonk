@@ -1,24 +1,23 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
-import { getItemKey } from "../plans/path/path-item";
-import { loadGoalNext } from "../sets/_utils/load-goal-next";
+import { loadGoalNext } from "../stops/_utils/goal-agenda";
 
 async function findNextLesson({ goalId, now }: { goalId: string; now: Date }) {
   const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
   const next = await loadGoalNext({ goal, now });
 
-  if (next?.status !== "set" || !next.set.id) {
-    throw new Error("--state lesson-writing needs an open set. Try Pedro.");
+  if (next?.status !== "study") {
+    throw new Error("--state lesson-writing needs a lesson to study. Try Pedro.");
   }
 
-  const stop = next.set.stops.find(({ key }) => key === next.nextKey);
+  const stop = next.block.stops.find(({ key }) => key === next.nextKey);
 
   if (!stop || stop.kind !== "lesson" || stop.status !== "todo" || !stop.lessonId) {
     throw new Error("--state lesson-writing needs a lesson as the next stop. Try Pedro.");
   }
 
-  return { key: stop.key, lessonId: stop.lessonId, setId: next.set.id };
+  return stop.lessonId;
 }
 
 /**
@@ -35,13 +34,13 @@ export async function createSeededUnwrittenLesson({
   userId: string;
 }) {
   const id = crypto.randomUUID();
-  const next = await findNextLesson({ goalId, now: pathNow });
+  const lessonId = await findNextLesson({ goalId, now: pathNow });
 
   return prisma.$transaction(async (tx) => {
     const item = await tx.planItem.findFirst({
       include: { lesson: { include: { skills: true } } },
       orderBy: { position: "asc" },
-      where: { kind: "lesson", lessonId: next.lessonId, plan: { goalId }, status: "todo" },
+      where: { kind: "lesson", lessonId, plan: { goalId }, status: "todo" },
     });
 
     if (!item?.lesson) {
@@ -73,11 +72,6 @@ export async function createSeededUnwrittenLesson({
     });
 
     await tx.planItem.update({ data: { lessonId: id }, where: { id: item.id } });
-
-    await tx.goalSetStop.update({
-      data: { key: getItemKey({ ...item, kind: "lesson", lessonId: id }), lessonId: id },
-      where: { setKey: { key: next.key, setId: next.setId } },
-    });
 
     return id;
   });

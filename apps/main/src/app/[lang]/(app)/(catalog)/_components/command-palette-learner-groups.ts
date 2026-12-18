@@ -73,7 +73,6 @@ function useContinueItem(learner: LearnerPalette | undefined): PaletteItem | nul
     goalId,
     label: stopTitle(next),
     meta: next.minutes ? formatDuration(next.minutes) : undefined,
-    setId: next.setId,
     stopKey: next.key,
   });
 }

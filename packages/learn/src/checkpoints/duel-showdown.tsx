@@ -2,11 +2,10 @@
 
 import { type DuelDecision } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { TROPHY_TIERS, getTrophy } from "@zoonk/core/milestones/milestone-rules";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { ChallengeMedal } from "@zoonk/ui/components/challenge-medal";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, SwordsIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { Readout } from "../_components/finish-readout";
 import { StageObject, StageReadouts, StageTitle } from "../_components/stage";
@@ -14,18 +13,20 @@ import { type AnswerMark, AnswerMarks, StageBrainPower } from "../_components/st
 import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useChallengeWinsLabel } from "../collection/use-challenge-wins-label";
-import { LearnLink } from "../learn-link";
+import { PathStageComplete, type WonPathStage } from "../session/story/story-stage-won";
 import { getEndingBeat, getShieldCracks } from "./duel-ending";
 import { TricksterArt } from "./trickster-art";
 
-/** `href` opens the fight again; null once the rematch was won. */
-export type DuelRematch = { href: string | null; title: string };
+/** `href` opens the fight again, null once the rematch was won; `later` is where putting it off goes. */
+export type DuelRematch = { href: string | null; later: string; title: string };
 
 export type DuelShowdownFacts = {
   answered: number;
   badge: boolean;
   /** What the learner earned: their answers' Brain Power plus the prize on a win. */
   brainPower: number;
+  /** The stage this win completed. */
+  completes?: WonPathStage | null;
   correct: number;
   outcome: DuelDecision;
   passMark: number;
@@ -64,26 +65,15 @@ function ChallengeWins({ arrives, wins }: { arrives: boolean; wins: number | und
   );
 }
 
-function Rematch({ rematch }: { rematch: DuelRematch }) {
-  if (!rematch.href) {
-    return (
-      <p
-        className="text-muted-foreground flex basis-full items-center justify-center gap-1.5 text-sm lg:text-base"
-        data-slot="duel-rematch"
-      >
-        <CheckIcon aria-hidden="true" className="size-4 shrink-0" />
-        {rematch.title}
-      </p>
-    );
-  }
-
+function RematchWon({ rematch }: { rematch: DuelRematch }) {
   return (
-    <span className="flex basis-full justify-center" data-slot="duel-rematch">
-      <LearnLink className={buttonVariants({ size: "sm", variant: "outline" })} href={rematch.href}>
-        <SwordsIcon aria-hidden="true" data-icon="inline-start" />
-        {rematch.title}
-      </LearnLink>
-    </span>
+    <p
+      className="text-muted-foreground flex basis-full items-center justify-center gap-1.5 text-sm lg:text-base"
+      data-slot="duel-rematch"
+    >
+      <CheckIcon aria-hidden="true" className="size-4 shrink-0" />
+      {rematch.title}
+    </p>
   );
 }
 
@@ -141,8 +131,23 @@ function Won({
   );
 }
 
+/** The stage he ended, won: he's the one beaten on it, and what comes after is under him. */
+function WonPathStageEnd({ arrives, stage }: { arrives: boolean; stage: WonPathStage }) {
+  return (
+    <PathStageComplete arrives={arrives} stage={stage}>
+      <TricksterArt
+        cracks={2}
+        outcome="won"
+        reaction={arrives ? { act: getEndingBeat(true).act } : undefined}
+        size="stage"
+      />
+    </PathStageComplete>
+  );
+}
+
 function Lost({ arrives, facts }: { arrives: boolean; facts: DuelShowdownFacts }) {
   const t = useExtracted();
+  const format = useFormatter();
 
   return (
     <>
@@ -155,28 +160,31 @@ function Lost({ arrives, facts }: { arrives: boolean; facts: DuelShowdownFacts }
         />
       </StageObject>
 
-      <StageTitle>
-        {facts.correct > 0
-          ? t({
-              description:
-                "The title after a quiz duel the learner didn't win: what they got right, said as something earned.",
-              message: "{count, plural, one {# right answer} other {# right answers}}",
-              values: { count: facts.correct },
-            })
-          : t("Not this time")}
-      </StageTitle>
+      <StageTitle>{t("The Trickster won this one")}</StageTitle>
 
       <StageReadouts>
-        {facts.brainPower > 0 && <StageBrainPower arrives={arrives} points={facts.brainPower} />}
-        <p
-          className="text-muted-foreground basis-full text-sm lg:text-base"
-          data-slot="duel-pass-mark"
-        >
-          {t("{count, plural, one {# right to win} other {# right to win}}", {
-            count: facts.passMark,
+        <Readout
+          label={t({
+            description:
+              "Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.",
+            message: "{count, plural, one {right} other {right}}",
+            values: { count: facts.correct },
           })}
-        </p>
-        {facts.rematch && <Rematch rematch={facts.rematch} />}
+          size="stage"
+        >
+          {format.number(facts.correct)}
+        </Readout>
+        <Readout
+          label={t({
+            description:
+              "Under a number, beside how many the learner got right: how many right answers win the quiz duel, such as “5” over “to win”.",
+            message: "to win",
+          })}
+          size="stage"
+        >
+          {format.number(facts.passMark)}
+        </Readout>
+        {facts.rematch && !facts.rematch.href && <RematchWon rematch={facts.rematch} />}
       </StageReadouts>
     </>
   );
@@ -192,9 +200,13 @@ export function DuelShowdown({
   buddy: LearnBuddy | null;
   facts: DuelShowdownFacts;
 }) {
-  return facts.outcome === "won" ? (
-    <Won arrives={arrives} buddy={buddy} facts={facts} />
+  if (facts.outcome === "lost") {
+    return <Lost arrives={arrives} facts={facts} />;
+  }
+
+  return facts.completes ? (
+    <WonPathStageEnd arrives={arrives} stage={facts.completes} />
   ) : (
-    <Lost arrives={arrives} facts={facts} />
+    <Won arrives={arrives} buddy={buddy} facts={facts} />
   );
 }

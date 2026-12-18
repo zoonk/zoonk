@@ -11,7 +11,7 @@ import { type GoalAudience } from "../../goals/audience-contract";
 import { type GoalCountryFields } from "../../goals/country-contract";
 import { type PathGoalCreateInput } from "../../goals/goal-path-contract";
 import { type ReaderScriptView } from "../../language/reading-script/reading-script-contract";
-import { type GoalStop } from "../../sets/set-contract";
+import { type GoalStop } from "../../stops/goal-next-contract";
 
 /** Timestamps are epoch milliseconds; signedInAt distinguishes separate sessions for the same learner. */
 export type LearnerIdentity = {
@@ -94,14 +94,11 @@ export type LearnerSummaryPlaces = {
 };
 
 /** The active goal's next stop as Today shows it, with what starting it takes. */
-export type LearnerSummaryNext = Pick<GoalStop, "key" | "kind" | "minutes" | "number" | "title"> & {
-  /** The set holding it, the same before and after the set opens. */
-  setId: string;
-};
+export type LearnerSummaryNext = Pick<GoalStop, "key" | "kind" | "minutes" | "number" | "title">;
 
 type LearnerSummaryAnalytics = {
   disabled: boolean;
-  goal: { kind: GoalKind; phase: number | null } | null;
+  goal: { kind: GoalKind; stage: number | null } | null;
   /** The subscription's plan name, or "free". */
   plan: string;
   /** The learner's choice, or null before one. */

@@ -380,6 +380,7 @@ describe(keepStoredFacts, () => {
       const stored = [
         convention("Ignore spelling errors."),
         convention("Do not ignore spelling errors in proper names."),
+        convention("Ignore spelling errors (except in proper names)."),
         convention("Accept ΔU = Q + W."),
         convention("Accept ΔU = Q − W."),
       ];

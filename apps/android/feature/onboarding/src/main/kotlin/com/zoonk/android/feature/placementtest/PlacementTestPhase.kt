@@ -66,27 +66,22 @@ internal sealed interface PlacementTestPhase {
         val heldUntilTomorrow: Boolean = false,
         @Contextual val nextLessonId: UUID? = null,
         val nextLesson: String? = null,
+        /** The next lesson's chapter; null while it has no name yet. */
         val chapter: String? = null,
+        /** The number of the stage the course goes on from. */
+        val stage: Long? = null,
         val course: Course? = null,
     ) : PlacementTestPhase
 
-    /** The course in plan order, for the result's line; null when the result exists before the plan does. */
-    @Serializable
-    data class Course(
-        val lessons: Int,
-        val chapters: List<Chapter>,
-    )
-
     /**
-     * A chapter's lessons: how many the test started the learner past ([skipped]), how many were already behind them for
-     * any other reason ([done]), and whether they start in it.
+     * The course's lessons, for the result's bar: how many the test started the learner past ([skipped]) and how many were
+     * already behind them for any other reason ([done]); null when the result exists before the plan does.
      */
     @Serializable
-    data class Chapter(
+    data class Course(
+        val done: Int,
         val lessons: Int,
         val skipped: Int,
-        val start: Boolean,
-        val done: Int = 0,
     )
 }
 
@@ -180,17 +175,9 @@ internal fun PlacementResult.phase() =
         heldUntilTomorrow = heldUntilTomorrow == true,
         nextLessonId = nextLesson?.id,
         nextLesson = nextLesson?.title,
-        chapter = chapter?.takeIf { it.isNotBlank() },
-        course =
-            course?.let { line ->
-                PlacementTestPhase.Course(
-                    lessons = line.lessons.toInt(),
-                    chapters =
-                        line.chapters.map {
-                            PlacementTestPhase.Chapter(it.lessons.toInt(), it.skipped.toInt(), it.start, done = it.done.toInt())
-                        },
-                )
-            },
+        chapter = nextLesson?.chapter?.takeIf { it.isNotBlank() },
+        stage = stage,
+        course = course?.let { PlacementTestPhase.Course(it.done.toInt(), it.lessons.toInt(), it.skipped.toInt()) },
     )
 
 /** What closing [attempt] showed: its result, or what it skipped when the server sent no result. */

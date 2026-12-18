@@ -11,8 +11,6 @@ const CHECKPOINT_MINUTES: Readonly<Record<CefrLevel, number>> = {
   C2: 4,
 };
 
-export const CHECKPOINT_CALL_BLOCK_MINUTES = 6;
-
 const POINTS_PER_OBJECTIVE = 10;
 
 export function getUnitCallMinutes(level: CefrLevel): number {

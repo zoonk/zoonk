@@ -367,6 +367,11 @@ final class AppRouter {
 
     if !keepsPlace {
       popToRoots()
+
+      // Logged out, the frame has no tabs: Today is a visitor's home.
+      if current == nil {
+        selectedTab = .today
+      }
     }
   }
 

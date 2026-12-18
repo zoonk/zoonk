@@ -20,7 +20,7 @@ export function listSkillHeadings({
 
   return new Map(
     graph.skills.flatMap((skill) => {
-      const groups = subjects.get(getSkillArea({ graph, skill }))?.topicGroups ?? [];
+      const groups = subjects.get(getSkillArea(skill))?.topicGroups ?? [];
       const topics = new Set(skill.topics);
 
       if (groups.length < MIN_HEADINGS || topics.size === 0) {

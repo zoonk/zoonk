@@ -1,4 +1,4 @@
-import { LESSONS_BETWEEN_ESSAYS } from "../../sets/_utils/due-long-task";
+import { LESSONS_BETWEEN_ESSAYS } from "../../stops/_utils/due-long-task";
 import { type PathOperation } from "../path/path-operations";
 
 const CADENCES = {
@@ -115,15 +115,15 @@ function describeNoticeOperation(operation: NoticeOperation): string {
 }
 
 const PRACTICE_WORDS = {
-  less: "practice after every second set of lessons",
-  more: "longer practice after each set of lessons",
+  less: "practice after every second block of lessons",
+  more: "longer practice after each block of lessons",
   off: "no practice after lessons",
-  usual: "the usual practice after each set of lessons",
+  usual: "the usual practice after each block of lessons",
 } as const;
 
 const MOCK_CADENCE_WORDS = {
   off: "no mock exams on their own",
-  usual: "mock exams at the usual pace",
+  usual: "mock exams as usual",
   weekly: "a mock exam every week",
 } as const;
 

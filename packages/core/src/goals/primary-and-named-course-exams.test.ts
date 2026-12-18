@@ -51,13 +51,12 @@ async function primaryAndNamedCourse() {
           examBlueprintId: blueprint.id,
           generatedAt: NOW,
           graph: {
-            phases: [{ milestone: null, name: "Exam subjects" }],
             skills: bands.map((band) => ({
               area: shared.title,
               courseIds: [shared.id],
               lessons: 1,
               name: band.skill.name,
-              phase: 0,
+              round: 0,
               skillId: band.skill.id,
               topics: [band.skill.name],
               weight: 1,

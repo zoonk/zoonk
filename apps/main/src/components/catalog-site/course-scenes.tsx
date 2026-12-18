@@ -16,6 +16,7 @@ import { getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-l
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
+import { getFirstStage } from "./course-first-stage";
 import { type CourseKind } from "./course-kind";
 import { LessonOpeningPlate } from "./lesson-opening";
 
@@ -35,7 +36,7 @@ type SceneContent = {
   rows: FeatureSlug[];
 };
 
-/** A plan's first set holds three lessons, as the product cuts it. */
+/** The first lessons the course's lesson picture opens on. */
 const FIRST_LESSONS = 3;
 
 const bold = (chunks: ReactNode) => <b>{chunks}</b>;
@@ -213,7 +214,7 @@ async function getCoursePictures({
 }): Promise<Record<Exclude<ScenePicture, null>, ReactNode>> {
   const t = await getExtracted("marketing");
   const chapters = outline.levels.flatMap((band) => band.chapters);
-  const firstChapter = chapters.find((chapter) => chapter.lessons.length > 0);
+  const firstStage = getFirstStage(outline);
 
   const first = chapters
     .flatMap((chapter) => chapter.lessons.map((lesson) => ({ chapter, lesson })))
@@ -246,7 +247,7 @@ async function getCoursePictures({
         playerPath={getLessonPlayerPath({ lessonId: sample.read.id, locale })}
       />
     ) : null,
-    plan: firstChapter ? (
+    plan: firstStage ? (
       <div
         aria-label={t("This course’s first lessons in a new plan, the first one ready to start.")}
         className="st-plate st-today"
@@ -254,13 +255,7 @@ async function getCoursePictures({
       >
         <div inert>
           <DemoLearnProvider>
-            <DemoPlan
-              pictured
-              today={toFirstToday({
-                lessons: firstChapter.lessons.slice(0, FIRST_LESSONS),
-                title: firstChapter.title,
-              })}
-            />
+            <DemoPlan pictured today={toFirstToday(firstStage)} />
           </DemoLearnProvider>
         </div>
       </div>

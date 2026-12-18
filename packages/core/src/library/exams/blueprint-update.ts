@@ -5,7 +5,6 @@ import { type BlueprintContent } from "./blueprint-contract";
 import { type BlueprintChange, mergeBlueprintContent } from "./blueprint-diff";
 import { carryLookups } from "./blueprint-lookups";
 import { readOverStored } from "./stored-reading";
-import { withoutImplausibleWrittenCounts } from "./written-grading";
 
 /**
  * What past papers showed (counts, topics, options) belongs to the board that wrote them, so it's

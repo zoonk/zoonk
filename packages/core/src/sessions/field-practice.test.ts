@@ -3,13 +3,13 @@ import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { blockPracticeFixture, dailyReviewFixture } from "./_test-utils/block-questions";
 import {
   SESSION_NOW,
   daysAgo,
   dueSkillFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
-import { dailyReviewFixture, setPracticeFixture } from "./_test-utils/set-question-block";
 import { readBlockPayload } from "./block-payload";
 
 type Details = Record<string, string>;
@@ -20,7 +20,7 @@ async function fieldDay({ details, due }: { details: Details; due: Date }) {
   const user = await userFixture();
 
   const { goal, planItems, skills } = await sessionGoalFixture({
-    challengesDone: true,
+    fightsDone: true,
     itemsPerSkill: 0,
     lessons: 1,
     userId: user.id,
@@ -64,7 +64,7 @@ describe("practice set in the learner's field", () => {
 
   it("asks the field's questions first, then general ones, and never another field's", async () => {
     const { goalId, ids } = await fieldDay({ details: NURSE, due: daysAgo(-10) });
-    const practice = await setPracticeFixture(goalId);
+    const practice = await blockPracticeFixture(goalId);
 
     expect(readBlockPayload(practice).itemIds).toStrictEqual([ids.nursing, ...ids.general]);
   });

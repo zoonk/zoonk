@@ -142,19 +142,17 @@ export async function goalWithBasesFixture({
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: isExam ? null : "Explain how life works", name: AREA }],
       skills: skills.map((skill) => ({
         area: getSubject({ name: skill.name, subjectPerTopic }),
         lessons: GRAPH_LESSONS,
         name: skill.name,
         outcome: !isExam && topicNames.has(skill.name),
-        phase: 0,
+        round: 0,
         skillId: skill.skillId,
         topics: isExam ? [skill.name] : undefined,
         weight: null,
       })),
     },
-    phases: [],
   });
 
   await Promise.all([

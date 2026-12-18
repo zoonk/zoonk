@@ -8,7 +8,7 @@ export function listPlanAreaNames({
   focusAreas: readonly string[];
   graph: PlanGraph;
 }): string[] {
-  const names = graph.skills.map((skill) => getSkillArea({ graph, skill }));
+  const names = graph.skills.map((skill) => getSkillArea(skill));
 
   return [...new Set([...focusAreas.filter((name) => names.includes(name)), ...names])];
 }

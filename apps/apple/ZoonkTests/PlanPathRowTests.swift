@@ -28,23 +28,11 @@ final class PlanPathRowTests: XCTestCase {
     XCTAssertEqual(opened, .exam())
   }
 
-  func testChapterNotOutlinedYetIsAPlainStopLikeAnyChapterToCome() {
-    XCTAssertTrue(PlanChapterMark.isPlain(chapter(writing: true), status: .todo))
-    XCTAssertTrue(PlanChapterMark.isPlain(chapter(writing: false), status: .todo))
-  }
-
   private func context() throws -> PlanContext {
     PlanContext(
       goal: LearnerGoal(
         id: "goal", kind: .exam, language: "en", status: .active,
         targetDate: nil, displayName: "ENEM", title: "ENEM"),
       plan: try goalPlanFixture(), adjust: { _ in }, show: { _ in })
-  }
-
-  private func chapter(writing: Bool) -> PlanChapter {
-    PlanChapter(
-      cells: nil, chapterId: nil, deeper: false, far: false, lessonsDone: 0, lessonsTotal: 1,
-      skillId: "reading", skills: [], state: .upcoming, testedOut: false, title: "Reading",
-      writing: writing)
   }
 }

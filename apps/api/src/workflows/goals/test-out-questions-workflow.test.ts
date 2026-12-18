@@ -50,7 +50,7 @@ async function chapterNeedingQuestions() {
 
   const { chapters, goal, skills } = await learnerGoalFixture({
     itemsPerSkill: 1,
-    phases: [2],
+    rounds: [2],
     userId: user.id,
   });
 
@@ -184,7 +184,7 @@ describe(testOutQuestionsWorkflow, () => {
 
     const { chapters, goal, skills } = await learnerGoalFixture({
       itemsPerSkill: 2,
-      phases: [1],
+      rounds: [1],
       userId: user.id,
     });
 

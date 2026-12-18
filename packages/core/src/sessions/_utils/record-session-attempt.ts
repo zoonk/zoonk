@@ -1,6 +1,9 @@
 import { type Attempt, type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { getSessionAttemptTarget } from "../../checkpoints/_utils/checkpoint-answer-evidence";
+import {
+  countsOwnAnswersOnly,
+  getSessionAttemptTarget,
+} from "../../checkpoints/_utils/checkpoint-answer-evidence";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import {
   type LearnerAnswer,
@@ -12,6 +15,7 @@ import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import {
   type BlockPayload,
   getBlockItemIds,
+  getSavedQuestionIds,
   readBlockPayload,
   readSayItLesson,
 } from "../block-payload";
@@ -168,14 +172,14 @@ export async function recordSessionAttempt({
       }
 
       const answer =
-        payload.wordBoard && payload.wordBoard.id === input.itemId
-          ? { ...input, attemptId: payload.wordBoard.id, itemId: null }
+        input.itemId && getSavedQuestionIds(payload).includes(input.itemId)
+          ? { ...input, attemptId: input.itemId, itemId: null }
           : input;
 
       const { events, recorded } = await persistLearnerAnswer({ input: answer, transaction: tx });
       await withAnswer?.(tx, recorded.attempt);
 
-      if (block.kind === "checkpoint" && input.itemId) {
+      if ((block.kind === "checkpoint" || countsOwnAnswersOnly(payload)) && input.itemId) {
         await tx.studySessionBlock.update({
           data: {
             payload: {

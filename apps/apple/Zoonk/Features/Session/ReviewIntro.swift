@@ -5,25 +5,6 @@ import SwiftUI
 struct ReviewIntro: View {
   @Binding var isOpen: Bool
 
-  /// Counted per goal, so another learner or goal on the device starts with it open.
-  private static func startsKey(goalID: String?) -> String {
-    "review-intro-starts:\(goalID ?? "")"
-  }
-
-  /// A goal's first three reviews on a device say what a review is in their row's line.
-  static func isEarly(goalID: String?) -> Bool {
-    UserDefaults.standard.integer(forKey: startsKey(goalID: goalID)) < 3
-  }
-
-  static let earlyLine = String(
-    localized: "Questions on what you studied before, so it stays with you.", table: "Session",
-    comment: "Under a goal's first reviews on the session's next step: what a review is")
-
-  static func noteStart(goalID: String?) {
-    let key = startsKey(goalID: goalID)
-    UserDefaults.standard.set(UserDefaults.standard.integer(forKey: key) + 1, forKey: key)
-  }
-
   var body: some View {
     DisclosureGroup(isExpanded: $isOpen) {
       row(

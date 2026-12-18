@@ -126,7 +126,7 @@ export const contentOperationSchemas = [
         .enum(PRACTICE_AMOUNTS)
         .meta({
           description:
-            "The practice that closes the learner's sets: off (none, nor the Trickster's short fight), less (every second set), usual (every set) or more (every set, at ten questions). A phase's challenge always ends its phase",
+            "The practice that closes the learner's blocks of lessons: off (none), less (every second block), usual (every block) or more (every block, at ten questions). What ends a stage (the Trickster's fight, a unit's call) always stays",
         }),
       kind: z.literal("setPractice"),
       until: untilSchema,
@@ -147,7 +147,7 @@ export const contentOperationSchemas = [
         .enum(MOCK_CADENCES)
         .meta({
           description:
-            "When mock exams come on their own between lesson sets: usual (by sets studied, weekly near the exam), weekly (once a calendar week) or off (never on their own; the all-topic test goes with them)",
+            "When mock exams come on their own between blocks of lessons: usual (by lessons studied, weekly near the exam), weekly (once a calendar week) or off (never on their own; the all-topic test goes with them)",
         }),
       kind: z.literal("setMockCadence"),
     })
@@ -196,7 +196,7 @@ export const contentOperationSchemas = [
         .enum(WRITTEN_CADENCES)
         .meta({
           description:
-            "When an exam's written tests (an essay, a discursive test) come up between lesson sets: weekly (the default), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam, which needs a date). `WrittenPractice.lessonsBetween` has the counts",
+            "When an exam's written tests (an essay, a discursive test) come up between blocks of lessons: weekly (the default), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam, which needs a date). `WrittenPractice.lessonsBetween` has the counts",
         }),
       kind: z.literal("setWrittenCadence"),
     })
@@ -255,14 +255,14 @@ const addSkillsOperationSchema = z.object({
   skills: z.array(
     z.object({
       area: z.string().nullable().default(null),
-      /** Null puts it at the start of the plan's first phase. */
+      /** Null puts it at the start of the plan. */
       beforeSkillId: z.string().nullable().default(null),
       /** The course that teaches it, when it isn't the goal's own. */
       courseId: z.string().optional(),
       lessons: z.int().min(1),
       name: z.string(),
-      /** The graph phase it joins, when it isn't the one of the skill it goes before. */
-      phase: z.int().min(0).optional(),
+      /** The study round it joins, when it isn't the one of the skill it goes before. */
+      round: z.int().min(0).optional(),
       skillId: z.string(),
     }),
   ),

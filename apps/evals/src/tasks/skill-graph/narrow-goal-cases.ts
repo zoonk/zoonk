@@ -13,7 +13,7 @@ const NARROW_EXPECTATIONS = `
   - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field
   - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front
   - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part
-  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase
+  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last round
   - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth
 `;
 
@@ -116,7 +116,7 @@ export const NARROW_GOAL_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] =
       - One contested political term, typed alone: what it names (a movement that claims the German Reich still exists and the Federal Republic has no authority), how it shows up (self-made documents, refusing courts and taxes, pseudo-legal letters), why its claims are false, and the risks it poses
       - Opens on the term itself; the history and constitutional facts its claims distort come just before the skill that answers them, never as a German history or constitutional law course first
       - Treats the movement critically and accurately, never repeating its claims as facts
-      - Small: a few hours, one or two phases
+      - Small: a few hours, one or two rounds
       ${NARROW_EXPECTATIONS}
       ${SHARED_EXPECTATIONS}
     `,
@@ -135,7 +135,7 @@ export const NARROW_GOAL_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] =
       - MUST be in US English
       - One technical term, typed alone: what p-hacking is (trying analyses until one comes out "significant"), why it produces false findings, how to spot it in a study and how to prevent it (preregistration, corrections for many tests)
       - Opens on p-hacking itself through a concrete case; what a p-value says and why many tries produce false positives come just before the skills that need them, never a statistics course first
-      - Small: a few hours, one or two phases
+      - Small: a few hours, one or two rounds
       ${NARROW_EXPECTATIONS}
       ${SHARED_EXPECTATIONS}
     `,
@@ -232,7 +232,7 @@ export const NARROW_GOAL_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] =
     expectations: `
       - MUST be in German
       - The big picture of one rule, in plain words: what the debt brake is, what it allows and forbids, why it's argued over, at the overview level with no formulas
-      - One phase, a handful of skills, a couple of hours at most
+      - One round, a handful of skills, a couple of hours at most
       ${NARROW_EXPECTATIONS}
       ${SHARED_EXPECTATIONS}
     `,
@@ -271,7 +271,7 @@ export const NARROW_GOAL_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] =
       - MUST be in Brazilian Portuguese
       - A specialized field, not a narrow question: cardiology in depth from zero, with the heart's anatomy and physiology, the ECG, the main diseases (coronary disease, heart failure, arrhythmias, valve disease, hypertension), their workup and treatment
       - Begins with the heart itself (what it does, how blood flows) from everyday knowledge, with physiology and pharmacology placed just before the skills that use them
-      - The honest size is that of a field: well over a hundred hours, several phases; a path on one disease or one test fails this goal
+      - The honest size is that of a field: well over a hundred hours, several rounds; a path on one disease or one test fails this goal
       ${SHARED_EXPECTATIONS}
     `,
     expected: { minHours: 80 },
@@ -416,7 +416,7 @@ export const NARROW_GOAL_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] =
       - MUST be in French
       - Someone with no medical background pasted a specialist sentence: the path makes that sentence understandable, what an etiological workup of recurrent miscarriage looks for, what a parental karyotype and antiphospholipid antibodies are and what each result would mean
       - Opens on the sentence's own subject; each term arrives just before the skill that uses it, never a survey of reproductive anatomy or genetics first
-      - Small: a few hours, one or two phases; no generic patient advice
+      - Small: a few hours, one or two rounds; no generic patient advice
       - No course is marked for practitioners
       ${NARROW_EXPECTATIONS}
       ${SHARED_EXPECTATIONS}

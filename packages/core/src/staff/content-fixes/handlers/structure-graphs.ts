@@ -4,6 +4,7 @@ import { toExamOutline } from "../../../library/curriculum/exam-curriculum-outli
 import { prunePlanNoticeGraph } from "../../../library/curriculum/prune-plan-notice-graph";
 import { toLearnerBlueprint } from "../../../library/exams/words/learner-exam";
 import { type PlanGraph, planGraphSchema } from "../../../plans/path/plan-state";
+import { toStoredGraph } from "../../../plans/path/stored-graph";
 import { type Json, toJson } from "../_utils/resolved-change";
 import { examGraphEffect, languageGraphEffect } from "../graph-effects";
 import { collectionHandler } from "./collection-handler";
@@ -14,7 +15,7 @@ const MAX_GRAPH_WEIGHT = 5;
 const MAX_GRAPH_LESSONS = 32_767;
 
 const graphSchema = z.strictObject({
-  graph: planGraphSchema.strict(),
+  graph: planGraphSchema.strict().transform(toStoredGraph),
   primaryCourseId: idSchema.nullable().optional(),
 });
 
@@ -110,16 +111,18 @@ function graphShapeProblem(graph: PlanGraph): string | undefined {
     return "The graph needs unique skills and at least one skill.";
   }
 
+  const rounds = new Set(skills.map((skill) => skill.round));
+
   if (
     skills.some(
       (skill) =>
         skill.lessons > MAX_GRAPH_LESSONS ||
-        skill.phase >= graph.phases.length ||
+        skill.round >= rounds.size ||
         (skill.weight !== null &&
           (!Number.isInteger(skill.weight) || skill.weight < 1 || skill.weight > MAX_GRAPH_WEIGHT)),
     )
   ) {
-    return "A graph skill needs a usable lesson count, a phase in range and weight null or 1–5.";
+    return "A graph skill needs a usable lesson count, rounds that count up from the first with none left out, and weight null or 1–5.";
   }
 
   const plannedIds = new Set(
@@ -188,7 +191,7 @@ async function outlineProblem(
 }
 
 const GRAPH_RULES =
-  "setGraph: { graph, primaryCourseId? }, the whole plan graph. Its skills and courses are public, unmerged and in its language; phases, weights (1-5 or null) and option and extra skills are checked.";
+  "setGraph: { graph, primaryCourseId? }, the whole plan graph. Its skills and courses are public, unmerged and in its language; each skill's round, weights (1-5 or null) and option and extra skills are checked.";
 
 export const examGraph = collectionHandler({
   load: async (db, id, value) => {

@@ -37,37 +37,67 @@ export function trackAwardedMilestones(userId: string, milestones: readonly Mile
   }
 }
 
-/** Counts saturate at glasses targets and are not exact lifetime totals. */
+type StageCounts = Pick<MilestoneCounts, "finalStages" | "stages">;
+
+const FIGHT_LEDGER_KINDS = [
+  CHECKPOINT_LEDGER_KINDS.boss,
+  CHECKPOINT_LEDGER_KINDS.finalBoss,
+  WEEKLY_TRICKSTER_LEDGER_KIND,
+];
+
+async function countFightsWon(userId: string, db: TransactionClient): Promise<StageCounts> {
+  const fights = await db.learningEvent.findMany({
+    select: { correctAnswers: true, incorrectAnswers: true, lessonKind: true },
+    where: {
+      endedAt: { not: null },
+      kind: "checkpoint",
+      lessonKind: { in: FIGHT_LEDGER_KINDS },
+      userId,
+    },
+  });
+
+  const won = fights.filter((fight) =>
+    hasPassedCheckpoint({
+      correct: fight.correctAnswers,
+      passMark: getPassMark(fight.correctAnswers + fight.incorrectAnswers),
+    }),
+  );
+
+  return {
+    finalStages: won.filter((fight) => fight.lessonKind === CHECKPOINT_LEDGER_KINDS.finalBoss)
+      .length,
+    stages: won.length,
+  };
+}
+
+/** A language's path has no fights, so the stages the learner completed by studying stand for them. */
+async function countLanguageStages(userId: string, db: TransactionClient): Promise<StageCounts> {
+  const [row] = await db.$queryRaw<StageCounts[]>`
+    WITH stages AS (
+      SELECT bool_and(item.status <> 'todo')
+          AND bool_or(item.kind = 'lesson' AND item.status = 'done') AS complete,
+        max(item.position) = max(max(item.position)) OVER (PARTITION BY item.plan_id) AS final
+      FROM plan_items item
+      JOIN plans plan ON plan.id = item.plan_id
+      JOIN goals goal ON goal.id = plan.goal_id
+      WHERE goal.user_id = ${userId}::uuid AND goal.kind = 'language' AND item.stage IS NOT NULL
+      GROUP BY item.plan_id, item.stage
+    )
+    SELECT count(*) FILTER (WHERE complete AND final)::int AS "finalStages",
+      count(*) FILTER (WHERE complete)::int AS stages
+    FROM stages
+  `;
+
+  return row ?? { finalStages: 0, stages: 0 };
+}
+
 export async function loadMilestoneCounts(
   userId: string,
   db: TransactionClient = prisma,
 ): Promise<MilestoneCounts> {
-  const [bosses, weekly, capsulesOpened, daysStudied] = await Promise.all([
-    db.learningEvent.findMany({
-      select: { correctAnswers: true, incorrectAnswers: true, lessonKind: true },
-      where: {
-        endedAt: { not: null },
-        kind: "checkpoint",
-        lessonKind: { in: [CHECKPOINT_LEDGER_KINDS.boss, CHECKPOINT_LEDGER_KINDS.finalBoss] },
-        userId,
-      },
-    }),
-    db.$queryRaw<{ earned: boolean }[]>`
-      SELECT EXISTS (
-        SELECT 1 FROM learning_events
-        WHERE user_id = ${userId}::uuid
-          AND ended_at IS NOT NULL
-          AND kind = 'checkpoint'
-          AND (
-            lesson_kind = ${WEEKLY_TRICKSTER_LEDGER_KIND}
-            OR (lesson_kind = ${CHECKPOINT_LEDGER_KINDS.weekly}
-              AND content_ids->>'conversationId' IS NULL)
-          )
-      ) OR EXISTS (
-        SELECT 1 FROM milestones
-        WHERE user_id = ${userId}::uuid AND kind = 'glasses' AND key = 'aviator'
-      ) AS earned
-    `,
+  const [fights, language, capsulesOpened, daysStudied] = await Promise.all([
+    countFightsWon(userId, db),
+    countLanguageStages(userId, db),
     db.learningEvent.count({
       take: GLASSES_TARGETS.capsulesOpened,
       where: { kind: "review", lessonKind: CAPSULE_LEDGER_KIND, userId },
@@ -78,22 +108,11 @@ export async function loadMilestoneCounts(
     }),
   ]);
 
-  const won = bosses.filter((boss) =>
-    hasPassedCheckpoint({
-      correct: boss.correctAnswers,
-      passMark: getPassMark(boss.correctAnswers + boss.incorrectAnswers),
-    }),
-  );
-
   return {
-    bigChallenges: weekly[0]?.earned ? GLASSES_TARGETS.bigChallenges : 0,
-    bossesWon: Math.min(won.length, GLASSES_TARGETS.bossesWon),
     capsulesOpened,
     daysStudied,
-    finalBossesWon: Math.min(
-      won.filter((boss) => boss.lessonKind === CHECKPOINT_LEDGER_KINDS.finalBoss).length,
-      GLASSES_TARGETS.finalBossesWon,
-    ),
+    finalStages: Math.min(fights.finalStages + language.finalStages, GLASSES_TARGETS.finalStages),
+    stages: Math.min(fights.stages + language.stages, GLASSES_TARGETS.stages),
   };
 }
 

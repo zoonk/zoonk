@@ -1,10 +1,9 @@
-import { useId } from "react";
 import { buddyDefId, buddyDefUrl } from "../_buddy/buddy-parts";
 import { Part, type PartPose } from "../_character/part";
 
 /**
- * The Trickster's head, apart from his body, so a picture of his face alone (the Challenge wins
- * medal) draws without the tail, arms and shield.
+ * The Trickster's head, apart from his body, so a picture of his face alone (`TricksterFace`) draws
+ * without the tail, arms and shield.
  */
 
 export const TRICKSTER_INK = "#2a1260";
@@ -161,6 +160,38 @@ export function Grin({ cheek, fang, grin }: { cheek: string; fang: string; grin:
   );
 }
 
+export function SlyFace({ uid }: { uid: string }) {
+  return (
+    <>
+      <Mask />
+      <MaskEye
+        expression="sly"
+        glint={[54.8, 103.3, 1.3]}
+        lid="M48.2 100.2 L63.8 99"
+        pupil={[53.4, 104.6, 4]}
+        side="left"
+        uid={uid}
+        white={[56, 103, 7.6, 8]}
+      />
+      <MaskEye
+        expression="sly"
+        glint={[80.9, 101.2, 1.4]}
+        pupil={[79.4, 102.6, 4.2]}
+        side="right"
+        uid={uid}
+        white={[82, 101, 7.6, 8.2]}
+      />
+      <Brow path="M46 88 Q54 86.5 62 89.5" side="left" />
+      <Brow path="M74 84 Q82 75.5 92 81" side="right" />
+      <Grin
+        cheek="M88 111.5 Q92 111 93 108"
+        fang="M59.5 122.6 L62 128 L65 123.6 Z"
+        grin="M52 119 Q68 132 90 114 Q71 124.5 52 119 Z"
+      />
+    </>
+  );
+}
+
 export function DefeatedFace({ uid }: { uid: string }) {
   return (
     <>
@@ -264,38 +295,5 @@ export function TricksterHead({
         <Crown uid={uid} />
       </Part>
     </>
-  );
-}
-
-/** His face view, beaten, as the Trickster draws it: the Challenge wins medal's middle. */
-export function BeatenTricksterFace({ className }: { className?: string }) {
-  const uid = useId().replaceAll(/[^\w-]/gu, "");
-  const pose = TRICKSTER_POSES.defeated;
-
-  return (
-    <svg
-      aria-hidden
-      className={className}
-      data-slot="trickster"
-      focusable="false"
-      viewBox={TRICKSTER_FACE_BOX}
-    >
-      <defs>
-        <TricksterHeadDefs expressions={["defeated"]} uid={uid} />
-      </defs>
-      <Part name="body" pivot={[72, 142]} pose={pose.body}>
-        <Part name="head" pivot={[72, 140]}>
-          <TricksterHead
-            crown={pose.crown}
-            face={
-              <g data-face="defeated">
-                <DefeatedFace uid={uid} />
-              </g>
-            }
-            uid={uid}
-          />
-        </Part>
-      </Part>
-    </svg>
   );
 }

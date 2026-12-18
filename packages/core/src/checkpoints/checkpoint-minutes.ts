@@ -1,4 +1,4 @@
-import { CHECKPOINT_MINUTES_PER_QUESTION, MIN_CHECKPOINT_QUESTIONS } from "./checkpoint-rules";
+import { CHECKPOINT_MINUTES_PER_QUESTION, MIN_FIGHT_QUESTIONS } from "./checkpoint-rules";
 
 export function getCheckpointMinutes(questions: number): number {
   return Math.round(questions * CHECKPOINT_MINUTES_PER_QUESTION);
@@ -6,7 +6,7 @@ export function getCheckpointMinutes(questions: number): number {
 
 export type RecordingSet = { itemIds: string[]; skillIds: string[]; whole: boolean };
 
-export function getBossQuestionSkills({
+export function getFightQuestionSkills({
   listeningSkillIds,
   skillIds,
 }: {
@@ -25,7 +25,7 @@ export function pickWholeRecordingSets(sets: readonly RecordingSet[]): string[] 
 
   const enough = whole.findIndex(
     (_, index) =>
-      whole.slice(0, index + 1).flatMap((set) => set.itemIds).length >= MIN_CHECKPOINT_QUESTIONS,
+      whole.slice(0, index + 1).flatMap((set) => set.itemIds).length >= MIN_FIGHT_QUESTIONS,
   );
 
   return enough === -1 ? [] : whole.slice(0, enough + 1).flatMap((set) => set.itemIds);

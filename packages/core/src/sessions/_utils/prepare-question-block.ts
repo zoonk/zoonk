@@ -5,7 +5,12 @@ import {
   getCheckpointOutcome,
   isBlockDuelDecided,
 } from "../../checkpoints/_utils/checkpoint-outcome";
-import { type BlockPayload, getBlockItemIds, readBlockPayload } from "../block-payload";
+import {
+  type BlockPayload,
+  getBlockItemIds,
+  getSavedQuestionIds,
+  readBlockPayload,
+} from "../block-payload";
 import { scoreAnswers } from "../brain-power";
 import { countAskableQuestions } from "./askable-questions";
 import { loadBlockSkillStates } from "./load-block-skill-states";
@@ -55,7 +60,7 @@ export async function prepareQuestionBlock({
     if (
       block.status === "active" &&
       block.kind !== "produce" &&
-      !payload.wordBoard &&
+      getSavedQuestionIds(payload).length === 0 &&
       itemIds.length > 0 &&
       (await countAskableQuestions({ db, itemIds })) === 0
     ) {

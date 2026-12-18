@@ -153,7 +153,7 @@ private fun UnitEntry(
     val upNext =
         planRead
             ?.plan
-            ?.phases
+            ?.stages
             .orEmpty()
             .flatMap { it.chapters }
             .any { it.chapterId == chapterId && it.state == PathChapter.State.CURRENT }

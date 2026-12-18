@@ -82,7 +82,6 @@ export function addSharedNoticeSubjects(graph: PlanGraph, notice: SharedNotice):
     areas: new Set(missing.flatMap((skill) => skill.subject ?? skill.area ?? [])),
     graph,
     shared: {
-      phases: [],
       skills: notice.skills.filter(
         (skill) => plannedIds.has(skill.skillId) || missingIds.has(skill.skillId),
       ),

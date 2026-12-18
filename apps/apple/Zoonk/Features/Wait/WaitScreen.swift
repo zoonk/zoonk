@@ -454,7 +454,7 @@ private struct WaitBarPlacement<Extra: View>: ViewModifier {
           .listMarginsPadding()
           .pageColumnFrame()
           .padding(.top, band == nil ? 10 : 16)
-          .padding(.bottom, 10)
+          .barFootRoom(10)
           .barHalfWindowCap()
           .barBackdrop(hairline: note == nil, tone: band?.tone)
           .bandArrival(band)

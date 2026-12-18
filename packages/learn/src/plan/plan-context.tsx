@@ -39,6 +39,8 @@ export type PathChangePreview = {
 
 /** Each action resolves to what it did, or null when it didn't work. */
 export type PlanActions = {
+  /** Brings back one row of what the plan leaves out, or one lesson of it. */
+  addBack: (key: string) => Promise<boolean>;
   change: (operations: PathLearnerOperation[]) => Promise<PlanChangeReply | null>;
   /** Nothing is saved. */
   preview: (operations: PathLearnerOperation[]) => Promise<PathChangePreview | null>;

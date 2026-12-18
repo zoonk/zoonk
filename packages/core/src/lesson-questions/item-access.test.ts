@@ -23,7 +23,7 @@ async function learner(isAnonymous = false) {
     await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
   }
 
-  await learnerGoalFixture({ itemsPerSkill: 0, phases: [1], userId: user.id });
+  await learnerGoalFixture({ itemsPerSkill: 0, rounds: [1], userId: user.id });
   return user;
 }
 

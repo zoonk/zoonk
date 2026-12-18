@@ -1,21 +1,21 @@
-import { type PlanItemKind } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import {
   type CheckpointItemCandidate,
-  getBossSkillIds,
   getMissedSkills,
   getPassMark,
   hasPassedCheckpoint,
+  listTaughtSkills,
+  orderFightSkills,
   planChallengeWrites,
   selectCheckpointItems,
 } from "./checkpoint-rules";
 
 describe(getPassMark, () => {
-  it("needs seven of ten, scaled to the questions asked", () => {
-    expect(getPassMark(10)).toBe(7);
-    expect(getPassMark(8)).toBe(6);
-    expect(hasPassedCheckpoint({ correct: 7, passMark: 7 })).toBe(true);
-    expect(hasPassedCheckpoint({ correct: 6, passMark: 7 })).toBe(false);
+  it("needs five of seven and four of five", () => {
+    expect(getPassMark(7)).toBe(5);
+    expect(getPassMark(5)).toBe(4);
+    expect(hasPassedCheckpoint({ correct: 5, passMark: 5 })).toBe(true);
+    expect(hasPassedCheckpoint({ correct: 4, passMark: 5 })).toBe(false);
   });
 });
 
@@ -28,7 +28,7 @@ function candidate(
 }
 
 describe(selectCheckpointItems, () => {
-  it("mixes the phase's skills in turn and favors unseen traps within each", () => {
+  it("mixes the stage's skills in turn and favors unseen traps within each", () => {
     const candidates = [
       candidate("a-plain", "a"),
       candidate("a-trap-seen", "a", { seen: true, trap: true }),
@@ -61,29 +61,7 @@ describe(getMissedSkills, () => {
   });
 });
 
-function planItem({
-  id,
-  kind = "lesson",
-  phase,
-  position,
-  skillId = null,
-}: {
-  id: string;
-  kind?: PlanItemKind;
-  phase: number;
-  position: number;
-  skillId?: string | null;
-}) {
-  return { chapterId: null, id, kind, lessonId: null, phase, position, skillId };
-}
-
-describe(getBossSkillIds, () => {
-  const skills = [
-    { id: "atoms", phase: 0 },
-    { id: "light", phase: 0 },
-    { id: "spin", phase: 2 },
-  ];
-
+describe(listTaughtSkills, () => {
   const graphSkills = [
     { lessons: 2, skillId: "atoms" },
     { lessons: 1, skillId: "light" },
@@ -91,43 +69,45 @@ describe(getBossSkillIds, () => {
   ];
 
   const items = [
-    planItem({ id: "lesson-atoms", phase: 0, position: 0, skillId: "atoms" }),
-    planItem({ id: "lesson-light", phase: 0, position: 1, skillId: "light" }),
-    planItem({ id: "boss-0", kind: "boss", phase: 0, position: 2 }),
-    planItem({ id: "lesson-atoms-2", phase: 1, position: 3, skillId: "atoms" }),
-    planItem({ id: "boss-1", kind: "boss", phase: 1, position: 4 }),
-    planItem({ id: "lesson-spin", phase: 2, position: 5, skillId: "spin" }),
-    planItem({ id: "boss-2", kind: "boss", phase: 2, position: 6 }),
-    planItem({ id: "boss-3", kind: "boss", phase: 3, position: 7 }),
-  ];
+    { skillId: "atoms", stage: 1 },
+    { skillId: "light", stage: 2 },
+    { skillId: "spin", stage: 3 },
+  ].map((item, index) => ({
+    ...item,
+    chapterId: null,
+    id: `item-${index}`,
+    kind: "lesson" as const,
+    lessonId: `lesson-${index}`,
+    lessons: null,
+  }));
 
-  const itemSkillIds = new Map(items.map((item) => [item.id, item.skillId ? [item.skillId] : []]));
+  const taughtBy = (stage: number, skillIds: string[]) =>
+    listTaughtSkills({ graphSkills, items, skillIds, stage });
 
-  const askedBy = (id: string) =>
-    getBossSkillIds({
-      boss: items.find((item) => item.id === id) ?? planItem({ id, phase: 0, position: 0 }),
-      graphSkills,
-      itemSkillIds,
-      items,
-      skills,
-    });
-
-  it("asks the skills its phase finished", () => {
-    expect(askedBy("boss-0")).toStrictEqual(["atoms", "light"]);
-    expect(askedBy("boss-2")).toStrictEqual(["spin"]);
+  it("never asks what only a later stage teaches, unless that's all there is", () => {
+    expect(taughtBy(1, ["atoms", "light"])).toStrictEqual(["atoms"]);
+    expect(taughtBy(2, ["atoms", "light"])).toStrictEqual(["atoms", "light"]);
+    expect(taughtBy(1, ["spin"])).toStrictEqual(["spin"]);
   });
+});
 
-  it("asks what a phase's lessons study when it finished no skill of its own", () => {
-    expect(askedBy("boss-1")).toStrictEqual(["atoms"]);
-  });
-
-  it("asks everything studied up to a phase that has no lessons", () => {
-    expect(askedBy("boss-3")).toStrictEqual(["atoms", "light", "spin"]);
+describe(orderFightSkills, () => {
+  it("takes turns between chapters, missed skills first, then the ones never asked", () => {
+    expect(
+      orderFightSkills({
+        chapters: [
+          ["a-known", "a-new", "a-missed"],
+          ["b-known", "b-new"],
+        ],
+        missed: new Set(["a-missed"]),
+        seen: new Set(["a-known", "a-missed", "b-known"]),
+      }),
+    ).toStrictEqual(["a-missed", "b-new", "a-new", "b-known", "a-known"]);
   });
 });
 
 describe(planChallengeWrites, () => {
-  it("writes nothing for a challenge that already has its ten questions", () => {
+  it("writes nothing for a challenge that already has its questions", () => {
     expect(
       planChallengeWrites([
         { questions: 6, skillId: "a" },
@@ -144,24 +124,19 @@ describe(planChallengeWrites, () => {
         { questions: 1, skillId: "c" },
       ]),
     ).toStrictEqual([
-      { questionsPerSkill: 1, skillIds: ["a"], target: 4 },
-      { questionsPerSkill: 3, skillIds: ["b"], target: 3 },
-      { questionsPerSkill: 2, skillIds: ["c"], target: 3 },
+      { questionsPerSkill: 2, skillIds: ["b"], target: 2 },
+      { questionsPerSkill: 1, skillIds: ["c"], target: 2 },
     ]);
   });
 
-  it("writes one question on each of the first skills when the phase has more skills than missing questions", () => {
+  it("writes one question on each of the first skills when the stage has more skills than missing questions", () => {
     const counts = Array.from({ length: 14 }, (_, index) => ({
       questions: index < 2 ? 1 : 0,
       skillId: `s${index}`,
     }));
 
     expect(planChallengeWrites(counts)).toStrictEqual([
-      {
-        questionsPerSkill: 1,
-        skillIds: ["s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"],
-        target: 1,
-      },
+      { questionsPerSkill: 1, skillIds: ["s2", "s3", "s4", "s5", "s6"], target: 1 },
     ]);
   });
 });

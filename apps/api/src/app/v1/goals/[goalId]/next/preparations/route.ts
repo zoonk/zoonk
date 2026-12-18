@@ -4,8 +4,8 @@ import { goalNextUnavailableError } from "@/lib/goal-next-errors";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { startAskedPreparation } from "@/lib/session-preparation";
-import { prepareGoalNext } from "@zoonk/core/sets/prepare-goal-next";
-import { prepareGoalNextBodySchema } from "@zoonk/core/sets/stop-action-contract";
+import { prepareGoalNext } from "@zoonk/core/stops/prepare-goal-next";
+import { prepareGoalNextBodySchema } from "@zoonk/core/stops/stop-action-contract";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createNextPreparation(

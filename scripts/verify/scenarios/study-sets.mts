@@ -16,7 +16,7 @@ const FINISH_LESSON: Step[] = [
   { click: "Start" },
   { wait: "A cloud, not a little ball" },
   { click: "Continue" },
-  { wait: "Lesson complete" },
+  { wait: "Stage 1" },
 ];
 
 export const STUDY_SET_SCENARIOS: Scenario[] = [
@@ -41,7 +41,7 @@ export const STUDY_SET_SCENARIOS: Scenario[] = [
     anchors: [PINNED_ACTION],
     evidence: ['[data-slot=stops-line][aria-label="3 of 3 done"]'],
     from: "/today",
-    id: "session.set-done",
+    id: "session.block-done",
     prerequisites: FIRST_SET_PERSONA,
     proof: "Continue",
     proofWithin: "[data-slot=bottom-bar]",
@@ -56,9 +56,12 @@ export const STUDY_SET_SCENARIOS: Scenario[] = [
   },
   {
     anchors: [PINNED_ACTION],
-    evidence: [`${CURRENT_STOP} :text-is("Review")`, "[data-slot=today-set] [data-slot=day-meter]"],
+    evidence: [
+      `${CURRENT_STOP} :text-is("Review")`,
+      "[data-slot=today-path-stage] [data-slot=path-stage-bar]",
+    ],
     id: "today.review",
-    prerequisites: { persona: { flags: ["--locale", "en"], name: "pedro" } },
+    prerequisites: { persona: { flags: ["--locale", "en"], name: "ana" } },
     proof: "Start",
     proofWithin: "[data-slot=bottom-bar]",
     reach: [],
@@ -70,11 +73,11 @@ export const STUDY_SET_SCENARIOS: Scenario[] = [
     evidence: [
       '[data-slot=bottom-bar] :text-is("Skip")',
       `${CURRENT_STOP} :text-is("The real paper")`,
-      "[data-slot=today-set]:not(:has([data-slot=day-meter])) [data-slot=following-set]",
+      "[data-slot=today-set]:not(:has([data-slot=following-set]))",
     ],
     id: "today.mock",
     prerequisites: { persona: { flags: ["--locale", "en"], name: "ana" }, state: "mock-ready" },
-    proof: "View test",
+    proof: "Start",
     proofWithin: "[data-slot=bottom-bar]",
     reach: [],
     screen: "/today",

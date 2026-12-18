@@ -1,7 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { SETUP_SKILL_KEY_PREFIX } from "@zoonk/utils/identity-key";
-import { withOutlineTotals } from "../../courses/_utils/course-outline-totals";
 import { toLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { type PlanGraph } from "../path/plan-state";
 import { type PathLinkOutline } from "../plan-link-contract";
@@ -46,22 +45,6 @@ export async function loadLinkedPlan({
 
 type LinkedPlan = NonNullable<Awaited<ReturnType<typeof loadLinkedPlan>>>;
 
-export async function getLinkedCourseSize(goal: LinkedPlan["goal"]) {
-  const course = goal.primaryCourse;
-
-  if (!course?.isPublished || course.visibility !== "public") {
-    return null;
-  }
-
-  // An exam can use a single subject as its primary course.
-  if (goal.examBlueprint?.visibility === "public" && course.format !== "exam") {
-    return null;
-  }
-
-  const [size] = await withOutlineTotals([course]);
-  return size;
-}
-
 export async function getLinkSubject(
   goal: LinkedPlan["goal"],
 ): Promise<PathLinkOutline["subject"]> {
@@ -97,22 +80,19 @@ export async function keepPublicGraph(graph: PlanGraph): Promise<PlanGraph> {
   const isPublic = (skill: PlanGraph["skills"][number]) => publicIds.has(skill.skillId);
   const skills = graph.skills.filter((skill) => isPublic(skill) && !skill.extra);
 
-  const kept = graph.phases.flatMap((phase, index) =>
-    skills.some((skill) => skill.phase === index) ? [index] : [],
-  );
+  const kept = [...new Set(skills.map((skill) => skill.round))].toSorted((a, b) => a - b);
 
   const extraSkills = graph.extraSkills
     ?.filter((skill) => isPublic(skill))
-    .map((skill) => ({ ...skill, phase: Math.max(0, kept.length - 1) }));
+    .map((skill) => ({ ...skill, round: Math.max(0, kept.length - 1) }));
 
   return {
     ...(extraSkills?.length && { extraSkills }),
-    phases: kept.flatMap((index) => graph.phases[index] ?? []),
     // A sentence on why a skill is needed answers the owner's question, not the recipient's.
     skills: skills.map((skill) => ({
       ...skill,
       goalConnection: undefined,
-      phase: kept.indexOf(skill.phase),
+      round: kept.indexOf(skill.round),
     })),
   };
 }

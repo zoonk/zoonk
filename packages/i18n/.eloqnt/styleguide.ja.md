@@ -81,12 +81,12 @@
 - “Preparation”: “準備状況”
 - “the Trickster”: “トリックスター”
 - “Broken” / “Held” (shield): “壊れた” / “耐えた”
-- “Phase challenge”: “フェーズチャレンジ”
+- “Stage” (the plan’s numbered part, “Stage 2”): “フェーズ” (“フェーズ2”)
 - “Mock exam”, including speaking mocks: “模試”
 - “Logbook”: “学習記録”
 - “Fading” (needs review): “忘れかけ”
-- “Overview” (course level and a plan's first phase): “概要”
-- “Beginner” / “Intermediate” / “Advanced” (course levels and plan phases): “初級” / “中級” / “上級”
+- “Overview” (a course level): “概要”
+- “Beginner” / “Intermediate” / “Advanced” (course levels): “初級” / “中級” / “上級”
 - “Quick lesson”: “クイックレッスン”
 - “Focus test”: “重点診断”
 - “Quick explanation”: “クイック解説”
@@ -98,7 +98,7 @@
 
 - The learner's “background” in a field (“Your background”, “Change background”): “経験”, not “背景”, which reads as a picture's backdrop
 - “Finished”: “完了”
-- “Skip” (the learner's choice) and “skipped” (a test showed it's known): “スキップ”
+- “Skip” (the learner's choice) and “skipped” (out of the plan: skipped, or a test showed it's known): “スキップ”
 
 ## Buddy names
 

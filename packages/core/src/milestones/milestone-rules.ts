@@ -2,32 +2,35 @@ import { type BuddyGlasses, type MilestoneKind } from "@zoonk/db";
 import { BELT_COLORS_ORDER, type BeltColor, calculateBeltLevel } from "@zoonk/utils/belt-level";
 import { getBuddyStage } from "@zoonk/utils/buddy";
 
-/** Saturated at GLASSES_TARGETS; never treat these as exact lifetime totals. */
+/** Counts stop at what their glasses need; never treat them as exact lifetime totals. */
 export type MilestoneCounts = {
-  bigChallenges: number;
-  bossesWon: number;
   capsulesOpened: number;
   daysStudied: number;
-  finalBossesWon: number;
+  /** A goal's last stage ended: won in a fight, or completed in a language, which has none. */
+  finalStages: number;
+  stages: number;
 };
 
 type EarnedGlasses = Exclude<BuddyGlasses, "round">;
 
+const GLASSES_RULES = [
+  { glasses: "star", metric: "stages", target: 1 },
+  { glasses: "aviator", metric: "stages", target: 5 },
+  { glasses: "catEye", metric: "daysStudied", target: 7 },
+  { glasses: "retro", metric: "capsulesOpened", target: 50 },
+  { glasses: "monocle", metric: "finalStages", target: 1 },
+] as const satisfies readonly {
+  glasses: EarnedGlasses;
+  metric: keyof MilestoneCounts;
+  target: number;
+}[];
+
 export const GLASSES_TARGETS = {
-  bigChallenges: 1,
-  bossesWon: 1,
   capsulesOpened: 50,
   daysStudied: 7,
-  finalBossesWon: 1,
+  finalStages: 1,
+  stages: 5,
 } as const satisfies Readonly<Record<keyof MilestoneCounts, number>>;
-
-const GLASSES_RULES: readonly { glasses: EarnedGlasses; metric: keyof MilestoneCounts }[] = [
-  { glasses: "star", metric: "bossesWon" },
-  { glasses: "aviator", metric: "bigChallenges" },
-  { glasses: "catEye", metric: "daysStudied" },
-  { glasses: "retro", metric: "capsulesOpened" },
-  { glasses: "monocle", metric: "finalBossesWon" },
-];
 
 export type GlassesProgress = {
   current: number;
@@ -42,8 +45,7 @@ export function getGlassesProgress(
 ): GlassesProgress[] {
   return [
     { current: 0, earned: true, glasses: "round", target: 0 },
-    ...GLASSES_RULES.map(({ glasses, metric }) => {
-      const target = GLASSES_TARGETS[metric];
+    ...GLASSES_RULES.map(({ glasses, metric, target }) => {
       const earned = owned.includes(glasses);
       const current = target > 1 ? Math.min(counts[metric], target) : Number(earned);
 
@@ -60,7 +62,7 @@ export function getGlassesProgress(
 export type MilestoneAward = { kind: MilestoneKind; key: string };
 
 export function getEarnedGlasses(counts: MilestoneCounts): MilestoneAward[] {
-  return GLASSES_RULES.filter(({ metric }) => counts[metric] >= GLASSES_TARGETS[metric]).map(
+  return GLASSES_RULES.filter(({ metric, target }) => counts[metric] >= target).map(
     ({ glasses }) => ({ key: glasses, kind: "glasses" }),
   );
 }

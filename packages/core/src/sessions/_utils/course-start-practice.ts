@@ -1,4 +1,4 @@
-import { type PracticeItem } from "./load-practice";
+import { type PracticeItem } from "./practice-units";
 
 export function mixCourseStartPractice({
   units,

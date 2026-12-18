@@ -7,6 +7,7 @@ import {
   type PlayableTeachingStepOf,
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
+import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
 import { SpeechPlayerProvider, type VoiceText } from "@zoonk/learn/speech/speech-player-provider";
 import { useLessonPlayer } from "@zoonk/player/lesson/lesson-player-context";
 import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
@@ -85,8 +86,8 @@ function toStep(step: DemoStep, position: number): PlayableLibraryStep {
 
 type DemoLessonProps = {
   answered: boolean;
-  /** Opens on the lesson's end: its one screen is read, so the lesson finishes. */
-  finished: boolean;
+  /** Opens on the lesson's end with this story: its one screen is read, so the lesson finishes. */
+  finished: CompletionStory | null;
   back: string;
   language: string;
   lesson: DemoLessonStory;
@@ -160,7 +161,25 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
     [language, lesson],
   );
 
-  const adapters = useMemo(() => localAdapters(playable), [playable]);
+  const adapters = useMemo(() => {
+    const local = localAdapters(playable);
+
+    if (!finished) {
+      return local;
+    }
+
+    return {
+      ...local,
+      completeLesson: async (input: Parameters<typeof local.completeLesson>[0]) => {
+        const outcome = await local.completeLesson(input);
+
+        return outcome.status === "completed"
+          ? { ...outcome, completion: { ...outcome.completion, story: finished } }
+          : outcome;
+      },
+    };
+  }, [finished, playable]);
+
   const [first] = playable.steps;
   const firstAnswer = answered && first ? rightAnswer(first) : null;
 
@@ -184,7 +203,7 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
         viewer={{ learnerId: PREVIEW_LEARNER_ID }}
       >
         <CheckFirstAnswer enabled={firstAnswer !== null} />
-        <FinishLesson enabled={finished} />
+        <FinishLesson enabled={finished !== null} />
         <LessonPlayerShell />
       </LessonPlayerProvider>
     </SpeechPlayerProvider>

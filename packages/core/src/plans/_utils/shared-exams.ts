@@ -19,9 +19,7 @@ function findSharedExams({
 }): SharedExams {
   const graph = parsePlanGraph(plan.graph);
 
-  const skillAreas = new Map(
-    graph.skills.map((skill) => [skill.skillId, getSkillArea({ graph, skill })]),
-  );
+  const skillAreas = new Map(graph.skills.map((skill) => [skill.skillId, getSkillArea(skill)]));
 
   const held = others.map((other) => ({ ...other, lessons: new Set(other.lessonIds) }));
 

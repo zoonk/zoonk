@@ -1,13 +1,14 @@
-import { type GoalNextSet } from "@zoonk/learn/session/set-stops";
+import { type GoalNextStudy } from "@zoonk/learn/session/set-stops";
 
 const LESSON_ID = crypto.randomUUID();
 
-/** A goal's first set of one lesson, which comes next. */
-export const LESSON_STOP: GoalNextSet["set"]["stops"][number] = {
+/** A goal's first block of one lesson, which comes next. */
+export const LESSON_STOP: GoalNextStudy["block"]["stops"][number] = {
   answeredShare: 0,
-  big: false,
   blockId: null,
   canSkip: true,
+  characterName: null,
+  closes: null,
   fullPaper: false,
   hold: null,
   key: `lesson:${LESSON_ID}`,
@@ -16,25 +17,24 @@ export const LESSON_STOP: GoalNextSet["set"]["stops"][number] = {
   minutes: 6,
   number: null,
   planItemId: null,
+  practiceKey: null,
   questions: null,
   sessionId: null,
+  stage: null,
   status: "todo",
   summary: null,
   title: "Photosynthesis",
   wait: null,
 };
 
-export const LESSON_NEXT: GoalNextSet = {
+export const LESSON_NEXT: GoalNextStudy = {
+  block: { kind: "lessons", stops: [LESSON_STOP], subject: null, title: "Plants" },
   datedMock: null,
   exam: null,
   following: null,
   nextKey: LESSON_STOP.key,
+  returning: null,
   review: null,
-  set: {
-    id: "289775ed-1f10-4589-9c4d-e429b219deaa",
-    kind: "lessons",
-    stops: [LESSON_STOP],
-    title: "Plants",
-  },
-  status: "set",
+  stage: null,
+  status: "study",
 };

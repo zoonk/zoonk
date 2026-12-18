@@ -45,17 +45,13 @@ describe(toGoalPlanGraph, () => {
     });
 
     expect(result).toStrictEqual({
-      phases: [
-        { milestone: "Solve equations", name: "Foundations" },
-        { milestone: "Predict motion", name: "Mechanics" },
-      ],
       skills: [
         {
           area: "Math foundations",
           courseIds: ["course-math"],
           lessons: 3,
           name: "Skill algebra",
-          phase: 0,
+          round: 0,
           skillId: "skill-a",
           topics: [],
           weight: null,
@@ -65,7 +61,7 @@ describe(toGoalPlanGraph, () => {
           courseIds: ["course-math"],
           lessons: 3,
           name: "Skill vectors",
-          phase: 0,
+          round: 0,
           skillId: "skill-v",
           topics: [],
           weight: 4,
@@ -75,7 +71,7 @@ describe(toGoalPlanGraph, () => {
           courseIds: ["course-physics"],
           lessons: 3,
           name: "Skill forces",
-          phase: 1,
+          round: 1,
           skillId: "skill-f",
           topics: [],
           weight: null,
@@ -100,7 +96,7 @@ describe(toGoalPlanGraph, () => {
     expect(result.skills[0]).toMatchObject({
       courseIds: ["course-math", "course-physics"],
       name: "Skill algebra",
-      phase: 0,
+      round: 0,
     });
   });
 

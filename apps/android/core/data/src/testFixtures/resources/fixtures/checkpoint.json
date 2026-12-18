@@ -5,7 +5,6 @@
   "mock": false,
   "nextPhase": null,
   "passMark": 2,
-  "phase": { "index": 0, "name": "Cells" },
   "planItemId": null,
   "questions": [],
   "reinforcementLessons": 0,

@@ -2,6 +2,7 @@
 
 import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { useState } from "react";
+import { type LearnKind } from "../_components/kind-tile";
 import {
   type LessonNotWritten,
   LessonNotWrittenNotice,
@@ -47,6 +48,7 @@ export function Waiting({
   onRunStopped,
   readRun,
   start,
+  stopKind,
 }: {
   barHasMainAction: boolean;
   failed: boolean;
@@ -58,6 +60,7 @@ export function Waiting({
   onRunStopped: () => void;
   readRun?: FollowedRunProps["readGenerationId"];
   start: () => Promise<boolean>;
+  stopKind: LearnKind;
 }) {
   const held = lesson === "ready";
   const runId = useHeldRunId({ generationId, held });
@@ -90,7 +93,7 @@ export function Waiting({
     } else if (kind === "mockPaper") {
       line = <MockWritingProgress run={shown} />;
     } else {
-      line = <WritingSteps held={held} kind={kind} run={shown} />;
+      line = <WritingSteps held={held} kind={kind} run={shown} stopKind={stopKind} />;
     }
 
     return (

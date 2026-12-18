@@ -124,5 +124,5 @@ class TodayRebuildTest {
         return todayViewModel(cache, TodayStore(FakeTodayApi(listOf(failedRebuild())), cache, scope, timeZone = { "UTC" }), planApi)
     }
 
-    private fun failedRebuild() = todayResponse("mid-set", "notice" to "rebuild", "rebuild" to "failed")
+    private fun failedRebuild() = todayResponse("mid-block", "notice" to "rebuild", "rebuild" to "failed")
 }

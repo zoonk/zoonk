@@ -4,11 +4,10 @@ import { type CourseLevel, type Goal, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "../cache/tags";
-import { arePhaseChallengesRequired } from "../checkpoints/_utils/phase-challenge-access";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { loadPathItems } from "../plans/path/path-items";
-import { isPathFinished } from "../plans/path/path-progress";
+import { isPathFinished } from "../plans/path/path-stages";
 import { insertGoalWithPlan, setActiveGoal } from "./_utils/create-goal-records";
 import { findActiveGoalId, loadGoalViews } from "./_utils/goal-view";
 import { trackGoalReached } from "./_utils/track-goal-reached";
@@ -54,14 +53,9 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
 
   const { goal, userId } = owned;
 
-  const [items, phaseChallengesRequired] = await Promise.all([
-    loadPathItems({ goalId }),
-    arePhaseChallengesRequired({ goalKind: goal.kind, userId }),
-  ]);
+  const plan = { goal, items: (await loadPathItems({ goalId })) ?? [] };
 
-  const plan = { goal, items: items ?? [], phaseChallengesRequired };
-
-  if (!isPathFinished(plan)) {
+  if (!isPathFinished(plan.items)) {
     return { status: "notFinished" };
   }
 

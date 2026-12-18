@@ -17,6 +17,7 @@ import { NoVerdictStep } from "./checkpoint-empty";
 import { getDuelResultBeats } from "./checkpoint-result";
 import {
   CheckpointReviewDrawer,
+  CheckpointReviewMenu,
   CheckpointReviewSection,
   useReviewedAnswers,
 } from "./checkpoint-review";
@@ -132,12 +133,8 @@ function useShowdownFacts(): DuelShowdownFacts | null {
   );
 }
 
-function DuelReview() {
-  return useReviewedAnswers().length > 0 ? <CheckpointReviewDrawer /> : null;
-}
-
 function renderReview(beat: StoryBeat) {
-  return beat.kind === "duelOutcome" || beat.kind === "done" ? <DuelReview /> : null;
+  return beat.kind === "duelOutcome" || beat.kind === "done" ? <CheckpointReviewMenu /> : null;
 }
 
 function DuelResult({ facts }: { facts: DuelShowdownFacts }) {
@@ -155,7 +152,7 @@ function DuelResult({ facts }: { facts: DuelShowdownFacts }) {
         facts={{ buddy: buddy ?? null, goalId: null, rematch, testedOut: false }}
         lastActions={<ContinueLink />}
         live={false}
-        secondAction={renderReview}
+        menu={renderReview}
         track={track}
       />
     );
@@ -169,7 +166,7 @@ function DuelResult({ facts }: { facts: DuelShowdownFacts }) {
       lastActions={<ContinueLink />}
       moment={completion}
       rematch={rematch}
-      secondAction={renderReview}
+      menu={renderReview}
     />
   );
 }

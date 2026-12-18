@@ -3,7 +3,7 @@ import { type StudySessionBlock, prisma } from "@zoonk/db";
 import { type BlockPayload, getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { loadSkillSubjects } from "../../view-models/syllabus/_utils/load-syllabus";
 import { type ChallengeTopic } from "../challenge-contract";
-import { getOfferSkillIds } from "./challenge-offer";
+import { type FightPreview } from "./fight-preview";
 import { type OwnedChallenge } from "./owned-challenge";
 
 async function loadPayloadSkillIds(payload: BlockPayload): Promise<string[]> {
@@ -22,20 +22,6 @@ async function loadPayloadSkillIds(payload: BlockPayload): Promise<string[]> {
   return payload.skillIds.filter((skillId) => asked.has(skillId));
 }
 
-async function loadAskedSkillIds({
-  block,
-  challenge,
-}: {
-  block: Pick<StudySessionBlock, "payload"> | null;
-  challenge: OwnedChallenge;
-}): Promise<string[]> {
-  if (block) {
-    return loadPayloadSkillIds(readBlockPayload(block));
-  }
-
-  return getOfferSkillIds(challenge);
-}
-
 async function nameSkills(skillIds: readonly string[]): Promise<Map<string, string>> {
   const skills = await prisma.skill.findMany({
     select: { id: true, name: true },
@@ -49,17 +35,19 @@ export async function loadChallengeTopics({
   block,
   call,
   challenge,
+  preview,
 }: {
   block: Pick<StudySessionBlock, "payload"> | null;
   call: boolean;
   challenge: OwnedChallenge;
+  preview: FightPreview | null;
 }): Promise<ChallengeTopic[]> {
   if (call) {
     return [];
   }
 
   const [skillIds, subjects] = await Promise.all([
-    loadAskedSkillIds({ block, challenge }),
+    block ? loadPayloadSkillIds(readBlockPayload(block)) : (preview?.skillIds ?? []),
     loadSkillSubjects(challenge.goal),
   ]);
 

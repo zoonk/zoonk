@@ -76,7 +76,8 @@ function Shield() {
   const won = status === "done";
   const landed = won ? passMark : 0;
   const chances = questions - passMark + 1;
-  const missed = result ? Math.min(result.total - result.correct, chances) : 0;
+  // A fight still to win starts with every miss unspent, a rematch included.
+  const missed = won && result ? Math.min(result.total - result.correct, chances) : 0;
 
   return (
     <div className="flex w-full max-w-72 flex-col gap-2" data-slot="duel-intro-shield">
@@ -130,7 +131,6 @@ function Prize() {
   );
 }
 
-/** A set's short fight and a phase's fight are one screen, told apart by the plates and the prize. */
 export function DuelIntro({ soundsEnabled }: { soundsEnabled: boolean }) {
   const t = useExtracted();
   const { challenge } = useChallengeScreen();

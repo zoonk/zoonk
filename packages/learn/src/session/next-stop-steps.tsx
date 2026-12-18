@@ -2,6 +2,7 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { type LearnKind } from "../_components/kind-tile";
 import { type PhaseStatus, getPhaseProgress } from "../generation/_utils/phase-progress";
 import {
   type GenerationKind,
@@ -25,13 +26,27 @@ export type StopWritingKind =
   | Extract<GenerationKind, "challengeQuestions" | "mockPaper">
   | "writingPrompt";
 
+/** A practice and a test wait for questions as a fight does, each under its own name. */
+function useQuestionsCopy() {
+  const t = useExtracted();
+
+  return (stopKind: LearnKind): { name: string; ready: string } => {
+    if (stopKind === "practice") {
+      return { name: t("Writing your practice"), ready: t("Your practice is ready") };
+    }
+
+    return stopKind === "test"
+      ? { name: t("Writing your test"), ready: t("Your test is ready") }
+      : { name: t("Writing your challenge"), ready: t("Your challenge is ready") };
+  };
+}
+
 function useReadyText() {
   const t = useExtracted();
 
-  return (kind: LessonKind | StopWritingKind): string => {
+  return (kind: Exclude<LessonKind | StopWritingKind, "challengeQuestions">): string => {
     switch (kind) {
       case "challenge":
-      case "challengeQuestions":
         return t("Your challenge is ready");
       case "lesson":
         return t("Your lesson is ready");
@@ -54,20 +69,29 @@ export function WritingSteps({
   held,
   kind,
   run,
+  stopKind,
 }: {
   held: boolean;
   kind: LessonKind | StopWritingKind;
   run: GenerationRun;
+  stopKind: LearnKind;
 }) {
   const copy = useGenerationCopy(kind);
+  const questionsCopy = useQuestionsCopy();
+  const readyText = useReadyText();
+
+  const { name, ready } =
+    kind === "challengeQuestions"
+      ? questionsCopy(stopKind)
+      : { name: copy.name, ready: readyText(kind) };
+
   const shown = held ? toHeldRun(run) : run;
   const progress = getPhaseProgress({ definition: getGenerationKind(kind), run: shown });
   const step = getActiveStepLabel({ copy: copy.phases, progress, run: shown });
-  const ready = useReadyText()(kind);
 
   return (
-    <div className="flex min-h-6 items-center gap-4" data-slot="writing-steps">
-      <ol aria-label={copy.name} className="flex shrink-0 items-center gap-2.5 px-0.5">
+    <div className="flex min-h-6 items-center justify-center gap-4" data-slot="writing-steps">
+      <ol aria-label={name} className="flex shrink-0 items-center gap-2.5 px-0.5">
         {progress.phases.map((phase) => (
           <li
             className={cn(
@@ -90,7 +114,7 @@ export function WritingSteps({
         aria-live="polite"
         className="text-muted-foreground min-w-0 text-base leading-6 lg:text-xl"
       >
-        {held ? ready : (step ?? copy.name)}
+        {held ? ready : (step ?? name)}
       </p>
     </div>
   );

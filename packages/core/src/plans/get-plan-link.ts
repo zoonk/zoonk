@@ -3,20 +3,11 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag } from "../cache/tags";
 import { getSession } from "../users/get-session";
-import {
-  getLinkSubject,
-  getLinkedCourseSize,
-  keepPublicGraph,
-  loadLinkedPlan,
-} from "./_utils/linked-plan";
-import { type PlanGraph, parsePlanGraph } from "./path/plan-state";
+import { cutLinkStages } from "./_utils/link-stages";
+import { getLinkSubject, keepPublicGraph, loadLinkedPlan } from "./_utils/linked-plan";
+import { parsePlanGraph } from "./path/plan-state";
+import { DEFAULT_LESSON_MINUTES } from "./path/plan-units";
 import { type PathLinkOutline } from "./plan-link-contract";
-
-function countLessons({ graph, phase }: { graph: PlanGraph; phase?: number }): number {
-  return graph.skills
-    .filter((skill) => phase === undefined || skill.phase === phase)
-    .reduce((total, skill) => total + skill.lessons, 0);
-}
 
 /** Anyone with the link reads the subject and the plan's shape; `owner` is set only for its owner. */
 async function readLink(planId: string) {
@@ -34,24 +25,22 @@ async function readLink(planId: string) {
 
   cacheTag(getGoalsCacheTag(plan.goal.userId));
 
-  const [size, graph, subject] = await Promise.all([
-    getLinkedCourseSize(plan.goal),
+  const [graph, subject] = await Promise.all([
     keepPublicGraph(parsePlanGraph(plan.graph)),
     getLinkSubject(plan.goal),
   ]);
 
+  // The count, the time and the stages all describe the plan a newcomer gets from this graph.
+  const stages = cutLinkStages(graph.skills);
+  const lessons = stages.reduce((total, stage) => total + stage.lessons, 0);
+
   return {
     outline: {
-      estimatedMinutes: size?.estimatedMinutes ?? null,
+      estimatedMinutes: lessons * DEFAULT_LESSON_MINUTES,
       goalKind: plan.goal.kind,
       language: plan.goal.language,
-      lessons: size?.lessonCount ?? countLessons({ graph }),
-      phases: graph.phases.map((phase, index) => ({
-        lessons: countLessons({ graph, phase: index }),
-        milestone: phase.milestone,
-        name: phase.name,
-      })),
-      skillCount: graph.skills.length,
+      lessons,
+      stages,
       subject,
       targetLanguage: plan.goal.targetLanguage,
     },

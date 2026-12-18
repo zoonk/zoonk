@@ -3,7 +3,7 @@ import { type Goal, prisma } from "@zoonk/db";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { studyGoalAt } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { loadGoalNext } from "../../sets/_utils/load-goal-next";
+import { loadGoalNext } from "../../stops/_utils/goal-agenda";
 import { loadMissionDocument } from "./goal-missions";
 import { type MissionCompletionSource } from "./settle-missions";
 
@@ -51,7 +51,7 @@ function findGoal({ goalId, userId }: { goalId: string | null | undefined; userI
   return goalId ? prisma.goal.findFirst({ where: { id: goalId, userId } }) : null;
 }
 
-/** An activity outside the set can be the goal's first of the day, before any stop saved its missions. */
+/** An activity outside the path can be the goal's first of the day, before any stop saved its missions. */
 export async function openActivityDay({
   now,
   timeZone,

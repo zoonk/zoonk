@@ -25,13 +25,12 @@ async function goalWithSkills({
   await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Everything" }],
       skills: Object.entries(areas).flatMap(([area, skills]) =>
         skills.map((skill) => ({
           area,
           lessons: 2,
           name: `Skill ${skill.id}`,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         })),
@@ -201,8 +200,9 @@ describe("the subjects a plan shares with the learner's other exams", () => {
         planFixture({
           goalId: goal.id,
           graph: {
-            phases: [{ name: "Reading" }],
-            skills: [{ lessons: 1, name: skill.name, phase: 0, skillId: skill.id }],
+            skills: [
+              { area: "Reading", lessons: 1, name: skill.name, round: 0, skillId: skill.id },
+            ],
           },
         }),
       ),

@@ -6,13 +6,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -63,6 +63,9 @@ class SearchSwitchWindowTest {
     @Test
     fun aSwitchSavedAfterOpeningALessonLeavesTheLessonOpen() = pending(saved = true, leave = false, lesson = true)
 
+    @Test
+    fun aFailedSwitchAfterOpeningALessonSaysNothing() = pending(saved = false, leave = false, lesson = true)
+
     private fun pending(
         saved: Boolean,
         leave: Boolean,
@@ -84,7 +87,7 @@ class SearchSwitchWindowTest {
         try {
             scenario.onActivity { it.compose() }
             rule.runOnIdle { SearchSwitchWindow.navigator.open(AppRoute.Catalog()) }
-            rule.onNodeWithContentDescription(appString(R.string.search_open)).performClick()
+            rule.onNodeWithText(OPEN_SEARCH).performClick()
             val switchRow = hasText(appString(R.string.search_switch_goal, "Learn French"))
             rule.onNode(hasScrollToNodeAction()).performScrollToNode(switchRow)
             rule.onNode(switchRow).performClick()
@@ -114,7 +117,13 @@ class SearchSwitchWindowTest {
             rule.waitForIdle()
             assertEquals(if (lesson) AppRoute.Lesson("lesson-1") else AppRoute.Catalog(), SearchSwitchWindow.navigator.currentRoute)
             assertNull(switching.failed.value)
-            if (!saved && !leave) rule.onNodeWithText(failure()).assertExists() else rule.onNodeWithText(failure()).assertDoesNotExist()
+            if (!saved && !leave &&
+                !lesson
+            ) {
+                rule.onNodeWithText(failure()).assertExists()
+            } else {
+                rule.onNodeWithText(failure()).assertDoesNotExist()
+            }
             rule.runOnIdle { SearchSwitchWindow.navigator.open(AppRoute.Catalog()) }
             setWindowQualifiers("w411dp-h891dp")
             scenario.recreate()
@@ -159,6 +168,8 @@ class SearchSwitchWindowTest {
     private fun failure() = RuntimeEnvironment.getApplication().getString(R.string.goal_switcher_failed)
 }
 
+private const val OPEN_SEARCH = "Open search"
+
 internal object SearchSwitchWindow {
     lateinit var app: AppContainer
     lateinit var navigator: AppNavigator
@@ -180,7 +191,12 @@ class SearchSwitchTestActivity : ComponentActivity() {
                 SearchSwitchWindow.navigator = navigator
                 val snackbars = rememberWindowSnackbars(app)
                 Column {
-                    if (SearchSwitchWindow.visible) SearchHost(app, navigator, signedIn = true) { SearchAction() }
+                    if (SearchSwitchWindow.visible) {
+                        SearchHost(app, navigator) {
+                            val search = LocalAppSearch.current
+                            TextButton(onClick = { search?.open() }) { Text(OPEN_SEARCH) }
+                        }
+                    }
                     snackbars.currentSnackbarData?.let { Text(it.visuals.message) }
                 }
             }

@@ -78,7 +78,7 @@ private fun shared(id: String = ANA) =
     AnalyticsLearner(
         userId = id,
         person = mapOf("analyticsDisabled" to false, "plan" to "plus", "userId" to id, "username" to "ana"),
-        shared = mapOf("goal_kind" to null, "is_guest" to false, "locale" to "pt", "plan_phase" to null, "platform" to "android"),
+        shared = mapOf("goal_kind" to null, "is_guest" to false, "locale" to "pt", "plan_stage" to null, "platform" to "android"),
     )
 
 @OptIn(ExperimentalCoroutinesApi::class)

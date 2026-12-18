@@ -30,6 +30,7 @@ import {
 import { useFormatShare } from "../_utils/percent";
 import { useFormatDuration } from "../_utils/time-format";
 import { useChallengeWinsLabel } from "../collection/use-challenge-wins-label";
+import { usePathStageName } from "../journey/path-stage-row";
 import { LearnLink } from "../learn-link";
 import { useLogbook } from "./logbook-context";
 
@@ -72,12 +73,11 @@ export function WeekRingsSkeleton() {
   );
 }
 
-const ENDS_SENTENCE = /[.!?…]$/u;
-
 export function WeekHeader() {
   const t = useExtracted();
   const { learnerName, recap } = useLogbook();
-  const finished = recap.phasesFinished[0];
+  const stage = recap.stagesCompleted.at(-1);
+  const stageName = usePathStageName();
   const studied = recap.ready && recap.week.daysStudied.length > 0;
 
   return (
@@ -94,12 +94,8 @@ export function WeekHeader() {
         </StepTitle>
       )}
 
-      {studied && finished && (
-        <StepDetail>
-          {ENDS_SENTENCE.test(finished.name)
-            ? t("You finished {name}", { name: finished.name })
-            : t("You finished {name}.", { name: finished.name })}
-        </StepDetail>
+      {studied && stage !== undefined && (
+        <StepDetail>{t("You finished {name}.", { name: stageName(stage) })}</StepDetail>
       )}
       {!studied && recap.ready && <StepDetail>{t("Every week starts fresh.")}</StepDetail>}
     </StepHeader>

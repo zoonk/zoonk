@@ -26,10 +26,8 @@ export async function followWithOutdatedSummary(examBlueprintId: string) {
   await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Basics" }],
-      skills: [{ lessons: 2, name: skill.name, phase: 0, skillId: skill.id }],
+      skills: [{ area: "Reading", lessons: 2, name: skill.name, round: 0, skillId: skill.id }],
     },
-    phases: [],
   });
 
   return goal;

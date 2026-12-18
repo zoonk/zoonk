@@ -85,13 +85,12 @@ export async function estimateNumbersFixture({
   );
 
   const graph = {
-    phases: [{ milestone: null, name: "Exam subjects" }],
     skills: skills.map((skill, index) => ({
       area: names[index] ?? "Math",
       courseIds: [course.id],
       lessons: index < names.length ? 30 : UNWRITTEN_LESSONS,
       name: skill.name,
-      phase: 0,
+      round: 0,
       skillId: skill.id,
       topics: [names[index] ?? "Math"],
       weight: 1,

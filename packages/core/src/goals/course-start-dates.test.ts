@@ -83,7 +83,7 @@ async function examCourse(
                 area: "Engineering",
                 lessons: 2,
                 name: untaught.name,
-                phase: 0,
+                round: 0,
                 skillId: untaught.id,
                 weight: null,
               },

@@ -9,30 +9,32 @@
   "checkpoint_finishing": "d458633fa7da065e9d5638a8908ebb1ff3cccae59941a17673d8be168519f63a",
   "checkpoint_he_won": "92eaa7934f26dd991d4de312dbbca987a1d67a000ccf83d2f8ddfc1c2d1405db",
   "checkpoint_hit": "a4e63cfd91b78a2f71e4fed9242fdb44ae97cdf954049defca8ec420b30204c2",
-  "checkpoint_lost_right": "740af7b9fff3b8c624a15579b9b7faff6d85db5094c755a1d4f0f289b2d1e6e7",
+  "checkpoint_later": "edbf9021b01db6bd9b6dd623c7cac457c2b6953ad007cef4dd155c031f41f334",
   "checkpoint_misses": "5349e80d695f76741aac8c13349d7b58f2693b6e73325cacc9ab46118b628eea",
   "checkpoint_misses_value": "bd3f0d9a70810029ec2ff2a6506225d3fa24c00c659b387c6eaf03dec0edb337",
   "checkpoint_more_and_he_wins": "3a24caabc6a561ad32bb49b6f56991c81d76af32f432deb6ad70f545fc5af735",
   "checkpoint_more_to_win": "e41dd0ef9aaaa1ded28ebfe5ed402703ddbb2ce264c97a2e9cd749cd231ceff7",
   "checkpoint_no_questions_left": "6571f6ce485f68ac02f4b1e547553f6ea5fb8dd7499d134c34b6e101091a6d19",
-  "checkpoint_not_this_time": "c5aeaf1f9ee6ce6c57d5aca860f1d0d5f4c9f9f3700b2edc0b83accdf7109e9e",
   "checkpoint_prize": "53740803116064d644402a1595827a520cf2a60f7d7bf15a1f369bc60c6fd6d5",
   "checkpoint_questions_left": "9ac4b553c92e2dd46729683d94dd2a8640731b1fa1bca18d0df35577c6e486f1",
   "checkpoint_rematch_won": "3a2e19494719e28fd2a913f82d2e1883d7e51a4bf3c8dfd6f5150b1ef38d782f",
   "checkpoint_removed_detail": "22bb78d7074802d452f6f485ac32fb03e15aafe2ab657335cc60e60d54dafcd7",
   "checkpoint_removed_title": "374979fbdf31a4b4ecf6352a2c7812c4cb9f753d961bb48f37226219cab20ec9",
+  "checkpoint_right_label": "5a13ff2bb657bdca0b318f9d5df51ed2d97b37caaf970a227ffa426bf7311a72",
   "checkpoint_right_of": "3fd257346b57fa31e3f30abe82ffbf78dafcb81482208e717d36193bf4ff3bd0",
   "checkpoint_right_to_win": "a9defa2ce0053b9a00f82771019cb150c969086684b14320f272d14226803a97",
   "checkpoint_shield": "11ed5b66d8b2fe3fd6ad664281948d9e84de90d1ce4b1bd7a2ee32317066b4d6",
   "checkpoint_shield_value": "8db880d9c2d564482d9d9c46af44290d7969c612543e818e6e6cd6efc9371091",
+  "checkpoint_to_win": "d389da582e2672243ad545956d82157953039ef8702eb450241e71115c367038",
   "checkpoint_trickster": "182ebd2ba38bcb64330c4cba99ab872d60b957e3a1c75b0c2a08f46bdd0fa0df",
+  "checkpoint_trickster_won": "873fd11717b6295ef7f4a9f3dfe8ed43d593efc468516b08d0a25361338402a1",
   "checkpoint_weekly": "293a3ecad2122ccd51b6cf99d9f1e7f4eb925e68301a193e18994a549d877231",
   "checkpoint_weekly_done": "47dfeed6a2acd4b3895604c92fecc530825d54c30427236b4326bf9a4c7c4318",
   "checkpoint_winning": "9efee69396e88ae304b7e96956c559a906b26616016ca8278d6e44fedc8a4b66",
   "checkpoint_you_won": "4f6dce229de3c1ff2355a228e73b7425976fb1f1bef6a65f4fb08940ea297c70"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="checkpoint_trickster">El Tramposo</string>
     <string name="checkpoint_weekly">Desafío</string>
     <string name="checkpoint_every_answered">Respondiste todas las preguntas.</string>
@@ -63,7 +65,18 @@
     <string name="checkpoint_removed_detail">Aún no habías respondido ninguna, así que este desafío queda sin puntaje. No perdiste nada.</string>
     <string name="checkpoint_weekly_done">Desafío completado</string>
     <string name="checkpoint_beat">¡Venciste al Tramposo!</string>
-    <string name="checkpoint_not_this_time">Esta vez no</string>
+    <!-- Title after a quiz duel the learner didn't win against a character called the Trickster. -->
+    <string name="checkpoint_trickster_won">El Tramposo ganó esta vez</string>
+    <!-- Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as "4" over "right". The number isn't in this text. -->
+    <plurals name="checkpoint_right_label" tools:ignore="ImpliedQuantity">
+        <item quantity="one">acierto</item>
+        <item quantity="many">aciertos</item>
+        <item quantity="other">aciertos</item>
+    </plurals>
+    <!-- Under a number, beside how many the learner got right: how many right answers win the quiz duel, such as "5" over "to win". -->
+    <string name="checkpoint_to_win">para ganar</string>
+    <!-- [button] Beside "Rematch" after a quiz duel the learner didn't win: puts the rematch off and goes on. -->
+    <string name="checkpoint_later">Más tarde</string>
     <string name="checkpoint_answers">Las respuestas</string>
     <!-- Button on a finished challenge: opens its questions with the right answers and why, in the sheet titled checkpoint_answers. Not a review session to start, and not a count of answers. -->
     <string name="checkpoint_answers_button">Ver respuestas</string>
@@ -102,10 +115,5 @@
         <item quantity="other">%1$d aciertos de %2$d</item>
     </plurals>
     <!-- The title after a quiz duel the learner didn't win: what they got right, said as something earned. -->
-    <plurals name="checkpoint_lost_right">
-        <item quantity="one">%d respuesta correcta</item>
-        <item quantity="many">%d respuestas correctas</item>
-        <item quantity="other">%d respuestas correctas</item>
-    </plurals>
     <string name="checkpoint_rematch_won">Ganaste la revancha</string>
 </resources>

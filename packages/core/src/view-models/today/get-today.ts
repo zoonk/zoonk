@@ -14,7 +14,6 @@ import {
 } from "../../language/reading-script/_utils/learner-script";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { getNextMidnight } from "../../learner/_utils/local-time";
-import { readFirstSetFinished } from "../../learner/facts/first-set-finished";
 import { readGoalMissionPicks, readGoalNext, readStudyZone } from "../../learner/facts/goal-next";
 import { readLessonStates } from "../../learner/facts/lesson-states";
 import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
@@ -27,14 +26,15 @@ import {
 import { listGoalChangeNotices } from "../../library/sources/source-change-notices";
 import { getCurrentMemoryInsight } from "../../memory/insights/get-current-memory-insight";
 import { type MemoryInsightView } from "../../memory/memory-contract";
+import { countLessonProgress } from "../../plans/_utils/work-progress";
 import { readPathItems } from "../../plans/path/path-items";
-import { isPathLesson, isPathLessonFinished } from "../../plans/path/path-progress";
+import { isPathLesson, listPathBlocks } from "../../plans/path/path-stages";
 import { getStartOfWeek, toIsoDate } from "../../plans/path/plan-date";
 import { measurePreparation } from "../../preparation/section-preparation";
 import { readLearnerWeek } from "../../progress/_utils/learner-week";
 import { type TodayStudySessionInput } from "../../sessions/contract";
 import { toGoalMissions } from "../../sessions/missions/goal-missions";
-import { type GoalNext } from "../../sets/set-contract";
+import { type GoalNext } from "../../stops/goal-next-contract";
 import { type TodayAdmission, admitToday } from "./_utils/admit-today";
 import { loadOpenExamChoice } from "./_utils/open-exam-choice";
 import { hasPronunciationDue } from "./_utils/today-pronunciation";
@@ -85,14 +85,20 @@ async function loadProgress({
     return { measure: "preparation", value, weekGain: value - before };
   }
 
-  const lessons = ((await readPathItems(userId, goal.id)) ?? []).filter((item) =>
-    isPathLesson(item),
-  );
-
-  const done = lessons.filter((item) => isPathLessonFinished(item)).length;
-  const total = lessons.length;
+  const items = (await readPathItems(userId, goal.id)) ?? [];
+  const { known, studied, total } = countLessonProgress(items.filter((item) => isPathLesson(item)));
+  const done = known + studied;
 
   return { lessons: { done, total }, measure: "lessons", value: total > 0 ? done / total : 0 };
+}
+
+async function hasFinishedBlock(userId: string, goalId: string): Promise<boolean> {
+  return listPathBlocks((await readPathItems(userId, goalId)) ?? []).some(
+    ({ closer, lessons }) =>
+      closer?.status !== "todo" &&
+      lessons.some((item) => item.status === "done") &&
+      lessons.every((item) => item.status !== "todo"),
+  );
 }
 
 /** An empty message has nothing to say. */
@@ -104,7 +110,9 @@ async function loadSourceChange(goalId: string): Promise<string | null> {
 
 async function loadLessonStatus(next: GoalNext): Promise<TodayFields["lessonStatus"]> {
   const lessonIds =
-    next.status === "set" ? next.set.stops.flatMap((stop) => stop.lessonId ?? []) : [];
+    next.status === "study"
+      ? [...next.block.stops, next.returning].flatMap((stop) => stop?.lessonId ?? [])
+      : [];
 
   const states = await readLessonStates(lessonIds);
   return Object.fromEntries([...states].map(([lessonId, state]) => [lessonId, state.status]));
@@ -156,13 +164,13 @@ async function readAdmittedToday({
   const goal = { ...owned.goal, timezone: zone };
   const today = getActivityDay({ finishedAt: now, goal });
 
-  const [next, picks, week, progress, notices, firstSetFinished] = await Promise.all([
+  const [next, picks, week, progress, notices, firstBlockFinished] = await Promise.all([
     readGoalNext(userId, id, zone),
     readGoalMissionPicks(userId, id, zone),
     readLearnerWeek(userId, toIsoDate(today)),
     loadProgress({ now, owned, timeZone: zone, today }),
     loadNotices({ goal, today }),
-    kind === "exam" ? readFirstSetFinished(userId, id) : true,
+    kind === "exam" ? hasFinishedBlock(userId, id) : true,
   ]);
 
   if (!next) {
@@ -172,7 +180,7 @@ async function readAdmittedToday({
   const lessonStatus = await loadLessonStatus(next);
 
   const { practice, ...shown } = notices;
-  const focusTest = readTodayFocusTest({ firstSetFinished, goal });
+  const focusTest = readTodayFocusTest({ firstBlockFinished, goal });
 
   return {
     status: "ready",
@@ -194,7 +202,7 @@ async function readAdmittedToday({
 
 /**
  * Today for the signed-in learner's goal: what comes next, the day's missions, the week and the
- * goal's measure. It makes no write: a stop's start opens its set and the day's record.
+ * goal's measure. It makes no write: a stop's start makes the day's record.
  */
 export async function getToday(input: TodayStudySessionInput): Promise<GoalTodayResult> {
   "use cache: private";

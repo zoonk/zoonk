@@ -125,7 +125,7 @@ async function finishActivePart(
     testedOutPlanItemIds,
   });
 
-  await storeFinishedResult({ attempt, attemptQuestions, current, finish, now, tx });
+  await storeFinishedResult({ attempt, current, finish, now, tx });
 
   await recordTestOutChange({
     goalId,
@@ -209,7 +209,6 @@ export async function finishPlacementAttempt({
     ...(saved.heldUntilTomorrow && { heldUntilTomorrow: saved.heldUntilTomorrow }),
     knownSkillIds: saved.knownSkillIds,
     lessonsSkipped: state.result?.lessonsSkipped ?? saved.lessonsSkipped,
-    phases: state.phases,
     result: state.result,
     testedOutPlanItemIds: saved.testedOutPlanItemIds,
   };

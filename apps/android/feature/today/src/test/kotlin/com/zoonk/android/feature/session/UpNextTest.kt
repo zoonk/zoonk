@@ -3,6 +3,7 @@ package com.zoonk.android.feature.session
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -73,7 +74,7 @@ class UpNextTest {
         answer(LessonReadiness.Status.GENERATING)
         show()
         rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
-        rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotEnabled()
 
         after(6_000)
 
@@ -86,9 +87,9 @@ class UpNextTest {
     @Test
     fun aLessonJustAskedForWaitsThoughItReadsAsNotStarted() {
         answer(LessonReadiness.Status.NOT_STARTED, LessonReadiness.Status.GENERATING)
-        val next = onSet("first-set")
+        val next = studyNext("first-block")
         show(ShownStop(TODAY_GOAL, next, next.next!!, asked = true, generationId = "run-1"))
-        rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotEnabled()
 
         after(6_000)
         rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
@@ -176,7 +177,7 @@ class UpNextTest {
 
     @Test
     fun theCapOffersTheFreeReviewWithoutAskingForItsLesson() {
-        val next = onSet("review-next").let { it.copy(nextKey = it.set.stops[2].key) }
+        val next = studyNext("review-next").let { it.copy(nextKey = it.block.stops[2].key) }
         val limit = Limit.Reached(LimitTier.Free, LimitPeriod.Day)
         show(ShownStop(TODAY_GOAL, next, next.next!!, limit = limit))
 
@@ -211,9 +212,17 @@ class UpNextTest {
                             if (stopped.isCompleted) Generation.Status.FAILED else Generation.Status.RUNNING
                     },
             )
-        val next = onSet("challenges-left")
+        val next =
+            studyNext("mid-block-review-later").let {
+                it.copy(
+                    nextKey =
+                        it.block.stops
+                            .last()
+                            .key,
+                )
+            }
         show(ShownStop(TODAY_GOAL, next, next.next!!, wait = StopWait.Questions, generationId = "run-1"), harness)
-        rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotEnabled()
 
         stopped.complete(Unit)
         after(60_000)
@@ -232,21 +241,21 @@ class UpNextTest {
     fun laterMovesOnlyTheDatedPaperAndShowsWhatFollows() {
         val shown = UpNextHarness.shown("dated-mock-preparing")
         show(shown)
-        rule.onNodeWithText(appString(R.string.session_defer_mock)).performClick()
+        rule.onNodeWithText(appString(R.string.session_defer_dated_mock)).performClick()
         rule.waitForIdle()
 
-        val expected = GoalMockDeferralInput(setId = requireNotNull(shown.stop.turnId), day = 1, timeZone = "UTC")
+        val expected = GoalMockDeferralInput(stopKey = shown.stop.key, day = 1, timeZone = "UTC")
         assertEquals(TODAY_GOAL to expected, harness.api.deferrals.single())
-        assertEquals(onSet("first-set"), harness.viewModel.came)
+        assertEquals(studyNext("first-block"), harness.viewModel.came)
     }
 
     @Test
     fun aStopThatsGoneDrawsWhatCameBackAndNothingLeftGoesToToday() {
         harness.api.start = { FakeGoalStopApi.startChanged(goalNextJson("mock-next")) }
-        val next = onSet("first-set")
-        harness.viewModel.start(next.ref(TODAY_GOAL, next.next!!))
+        val next = studyNext("first-block")
+        harness.viewModel.start(next.next!!.ref(TODAY_GOAL))
         rule.waitForIdle()
-        assertEquals(onSet("mock-next"), harness.viewModel.came)
+        assertEquals(studyNext("mock-next"), harness.viewModel.came)
 
         harness.viewModel.show(GoalNextView.Preparing(writing = false))
         assertEquals(AppRoute.Today, harness.viewModel.route.value)
@@ -256,7 +265,7 @@ class UpNextTest {
     fun aStartThatFailsSaysSoOnlyOnTheVisitThatAsked() {
         harness.api.start = { throw ApiException(ApiError.Network) }
         var visible by mutableStateOf(true)
-        rule.setContent { ZoonkTheme { if (visible) harness.Screen(UpNextHarness.shown("first-set")) } }
+        rule.setContent { ZoonkTheme { if (visible) harness.Screen(UpNextHarness.shown("first-block")) } }
         rule.onNodeWithText(appString(R.string.session_next_start)).performClick()
         rule.onNodeWithText(appString(R.string.today_open_failed)).assertExists()
 

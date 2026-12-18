@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalStop } from "@zoonk/core/sets/set-contract";
+import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { EnterButton, EnterLink } from "../_components/enter-button";
@@ -10,7 +10,8 @@ import { ChangeSaveError } from "../_components/save-error";
 import { isLongStop, useStopTitle } from "../_components/stop-copy";
 import { useSlowWait } from "../_utils/use-slow-wait";
 import { useStopFocus } from "../_utils/use-stop-focus";
-import { type ShownStop, getUpNext } from "../session/set-stops";
+import { PracticeInstead } from "../session/practice-instead";
+import { getUpNext } from "../session/set-stops";
 import { type NextLevel } from "../session/story/story-next-level";
 import { useSessionAction } from "../session/use-session-action";
 import { useGoalSwitchPending } from "../shell/goal-switcher";
@@ -18,12 +19,8 @@ import { TodayBar } from "./today-bar";
 import { useTodayScreen } from "./today-context";
 import { TodayExamOver } from "./today-exam-over";
 
-function useStartLabel({ kind, status }: GoalStop): string {
+function useStartLabel({ status }: GoalStop): string {
   const t = useExtracted();
-
-  if (kind === "mock" && status === "todo") {
-    return t("View test");
-  }
 
   return status === "active"
     ? t("Continue")
@@ -52,22 +49,21 @@ function SkipButton({ disabled, skip }: { disabled: boolean; skip: SessionAction
 
 type SessionAction = ReturnType<typeof useSessionAction>;
 
-/** The next stop's bar: one press starts it or goes on with it, and a long task can be skipped here. */
-function StartStop({ shown }: { shown: ShownStop }) {
-  const { stop } = shown;
+function StartStop({ stop }: { stop: GoalStop }) {
   const t = useExtracted();
   const { actions } = useTodayScreen();
   const label = useStartLabel(stop);
   const focus = useStopFocus();
   const title = useStopTitle();
   const switching = useGoalSwitchPending();
-  const open = actions.open(shown);
+  const open = actions.open(stop);
 
   const start = useSessionAction({
     action: "start" in open ? open.start : () => Promise.resolve(true),
+    secondary: "practice" in open ? open.practice : undefined,
   });
 
-  const skip = useSessionAction({ action: () => actions.skip(shown) });
+  const skip = useSessionAction({ action: () => actions.skip(stop) });
   const wait = useSlowWait(start.isPending);
 
   const note = (start.failed || skip.failed || wait !== "none") && (
@@ -82,7 +78,12 @@ function StartStop({ shown }: { shown: ShownStop }) {
 
   return (
     <TodayBar note={note}>
-      {stop.canSkip && isLongStop(stop) && <SkipButton disabled={start.isPending} skip={skip} />}
+      {start.secondary ? (
+        <PracticeInstead action={start.secondary} disabled={start.primaryPending} />
+      ) : (
+        stop.canSkip &&
+        (isLongStop(stop) || start.failed) && <SkipButton disabled={start.isPending} skip={skip} />
+      )}
 
       {"href" in open ? (
         <EnterLink
@@ -97,12 +98,12 @@ function StartStop({ shown }: { shown: ShownStop }) {
       ) : (
         <EnterButton
           aria-description={title(stop)}
-          busy={start.isPending}
-          disabled={skip.isPending}
+          busy={start.primaryPending}
+          disabled={skip.isPending || start.secondary?.isPending}
           onClick={start.run}
           ref={focus}
         >
-          {label}
+          {start.failed && !start.secondary ? t("Try again") : label}
         </EnterButton>
       )}
     </TodayBar>
@@ -150,9 +151,9 @@ function GetLessons() {
 export function useTodayAction(): React.ReactNode {
   const { examOver, preparing, today } = useTodayScreen();
   const { next } = today;
-  const shown = getUpNext(next);
+  const stop = getUpNext(next);
 
-  if (next.status === "finished" && !shown) {
+  if (next.status === "finished" && !stop) {
     return next.offer && next.offer.kind !== "related" ? <KeepGoing offer={next.offer} /> : null;
   }
 
@@ -160,14 +161,12 @@ export function useTodayAction(): React.ReactNode {
     return <TodayExamOver />;
   }
 
-  if (next.status === "preparing" && !shown) {
+  if (next.status === "preparing" && !stop) {
     return preparing ? null : <GetLessons />;
   }
 
-  const hold = shown?.stop.hold;
-
-  if (hold) {
-    const limit = { status: hold.status, tier: hold.limit.tier };
+  if (stop?.hold) {
+    const limit = { status: stop.hold.status, tier: stop.hold.limit.tier };
 
     return hasWayOn(limit) ? (
       <TodayBar>
@@ -176,5 +175,5 @@ export function useTodayAction(): React.ReactNode {
     ) : null;
   }
 
-  return shown && <StartStop key={shown.stop.key} shown={shown} />;
+  return stop && <StartStop key={stop.key} stop={stop} />;
 }

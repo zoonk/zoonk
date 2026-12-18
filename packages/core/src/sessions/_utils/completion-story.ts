@@ -5,9 +5,9 @@ import {
   toOwnedCertificateFacts,
 } from "../../certificates/_utils/certificate-facts";
 import { loadNextLevelOffer } from "../../goals/next-level-offer";
+import { type NextLevelOffer } from "../../goals/next-level-offer-contract";
 import { countChallengeWins } from "../../milestones/_utils/challenge-wins";
 import { getTrapHunterBadge, pickCeremony } from "../../milestones/milestone-rules";
-import { type NextLevelOffer } from "../../sets/set-contract";
 import { readBlockPayload } from "../block-payload";
 import { type CompletionStory, type StoryBeat } from "../completion-story-contract";
 import { type Mission } from "../missions";
@@ -22,7 +22,7 @@ import {
   loadEarnedAwards,
   milestoneBeat,
 } from "./story-awards";
-import { getSetBeats, inStoryOrder } from "./story-beats";
+import { getEndingBeats, inStoryOrder } from "./story-beats";
 import { findLiveWeek, loadStudiedDay } from "./week-beat";
 
 const LIVE_KINDS: ReadonlySet<StoryBeat["kind"]> = new Set(["certificate", "milestone", "week"]);
@@ -62,7 +62,7 @@ export async function assembleStory(
     completionId: string;
     facts: Pick<
       StoryFacts,
-      "certificateCodes" | "chapter" | "eventId" | "finishedSet" | "glasses" | "opening"
+      "certificateCodes" | "eventId" | "finishedBlock" | "glasses" | "opening" | "stageWon"
     >;
     missions?: MissionFacts;
     offer?: NextLevelOffer | null;
@@ -129,8 +129,7 @@ export async function assembleStory(
       : null,
     milestone && milestoneBeat(milestone),
     certificate && certificateBeat(toOwnedCertificateFacts(certificate)),
-    facts.chapter,
-    ...getSetBeats({ completionId, finishedSet: facts.finishedSet, offer }),
+    ...getEndingBeats({ completionId, facts, offer }),
   ]);
 
   return { beats, completionId, version: 1 };

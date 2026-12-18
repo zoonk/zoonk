@@ -4,7 +4,8 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { MOCK_CHECKLIST } from "../exams/mocks/mock-checklist";
 import { countChallengeWins, findChallengeWin } from "../milestones/_utils/challenge-wins";
 import { listAvailableGlasses } from "../milestones/_utils/owned-glasses";
-import { parsePlanPhases } from "../plans/path/plan-state";
+import { loadPathItems } from "../plans/path/path-items";
+import { listPathStages } from "../plans/path/path-stages";
 import { findOwnedStudyBlock } from "../sessions/_utils/study-session-access";
 import { type BlockPayload, readBlockPayload } from "../sessions/block-payload";
 import { isTricksterDuel } from "../sessions/brain-power";
@@ -13,7 +14,7 @@ import { getSession } from "../users/get-session";
 import { getAskablePassMark } from "./_utils/checkpoint-outcome";
 import { loadCheckpointReinforcement } from "./_utils/checkpoint-reinforcement";
 import { getCheckpointReview } from "./_utils/checkpoint-review";
-import { type CheckpointPhase, type CheckpointView } from "./checkpoint-contract";
+import { type CheckpointView } from "./checkpoint-contract";
 import { getCheckpointReward } from "./checkpoint-reward";
 import { getPassMark, hasPassedCheckpoint } from "./checkpoint-rules";
 
@@ -44,21 +45,26 @@ function getRetry({
     return null;
   }
 
-  if (item.status !== "todo") {
-    return item.status === "done" ? "passed" : null;
+  if (item.status === "done") {
+    return "passed";
   }
 
-  return "open";
+  return item.status === "testedOut" ? null : "open";
 }
 
-async function loadPlanFacts(goalId: string | null): Promise<CheckpointPhase[]> {
-  if (!goalId) {
-    return [];
-  }
+async function findFightStage({
+  goalId,
+  planItemId,
+}: {
+  goalId: string | null;
+  planItemId: string | null;
+}): Promise<number | null> {
+  const items = goalId && planItemId ? await loadPathItems({ goalId }) : null;
 
-  const plan = await prisma.plan.findUnique({ select: { phases: true }, where: { goalId } });
-
-  return parsePlanPhases(plan?.phases).map((phase, index) => ({ index, name: phase.name }));
+  return (
+    listPathStages(items ?? []).find(({ end }) => end?.kind === "boss" && end.id === planItemId)
+      ?.number ?? null
+  );
 }
 
 function savedDuel(payload: BlockPayload) {
@@ -120,7 +126,7 @@ function getWonReward(
   { brainPower, payload }: { brainPower: number; payload: BlockPayload },
 ): CheckpointView["reward"] {
   return payload.storyFacts?.opening.kind === "done"
-    ? { badge: false, brainPower, glasses: null, phaseComplete: false }
+    ? { badge: false, brainPower, glasses: null }
     : { ...reward, brainPower };
 }
 
@@ -169,9 +175,9 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
     return { status: "notFound" };
   }
 
-  const [loaded, phases, glasses, item, reinforcement, savedScore] = await Promise.all([
+  const [loaded, stage, glasses, item, reinforcement, savedScore] = await Promise.all([
     loadStudyBlock(owned),
-    loadPlanFacts(studySession.goalId),
+    findFightStage({ goalId: studySession.goalId, planItemId }),
     listAvailableGlasses(userId),
     planItemId && isUuid(planItemId)
       ? prisma.planItem.findUnique({ where: { id: planItemId } })
@@ -189,7 +195,6 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
       : null,
   ]);
 
-  const phase = phases.find((candidate) => candidate.index === checkpoint.phase) ?? null;
   const { detail } = loaded;
   const result = await getResult({ loaded, payload, savedScore, userId });
   const reward = getCheckpointReward({ ...checkpoint, owned: glasses });
@@ -204,14 +209,9 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
       endedWithoutQuestions: payload.checkpointAbandoned,
       kind: checkpoint.kind,
       mock: checkpoint.mock,
-      nextPhase:
-        phase && checkpoint.kind !== "weekly"
-          ? (phases.find((next) => next.index === phase.index + 1) ?? null)
-          : null,
       passMark:
         savedDuel(payload)?.passMark ??
         getAskablePassMark({ payload, questions: detail.block.questions }),
-      phase,
       planItemId,
       questions: detail.questions,
       reinforcementLessons: reinforcement.length,
@@ -221,6 +221,7 @@ export async function getCheckpoint(blockId: string): Promise<CheckpointResult> 
       reward: won ? getWonReward(reward, { brainPower: detail.block.brainPower, payload }) : reward,
       ...(checkpoint.weeklyActivity && { weeklyActivity: checkpoint.weeklyActivity }),
       sessionId: block.sessionId,
+      stage,
       status: detail.block.status,
       timeLimitMinutes: checkpoint.timeLimitMinutes,
       title: detail.block.title,

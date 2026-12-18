@@ -7,7 +7,7 @@ import com.zoonk.android.feature.session.FakeGoalStopApi
 import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.StopRef
 import com.zoonk.android.feature.session.TODAY_GOAL
-import com.zoonk.android.feature.session.onSet
+import com.zoonk.android.feature.session.studyNext
 import com.zoonk.android.feature.session.todayResponse
 import com.zoonk.android.feature.today.FakeTodayApi
 import com.zoonk.android.feature.today.TodayStore
@@ -68,14 +68,14 @@ class SearchViewModelTest {
     /** Search with the summary's next stop to continue, its start run by the test's scheduler. */
     private fun TestScope.searchWithAStopToContinue(): SearchViewModel {
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + dispatcher))
-        val today = TodayStore(FakeTodayApi(listOf(todayResponse("mid-set"))), cache, backgroundScope, { "UTC" })
+        val today = TodayStore(FakeTodayApi(listOf(todayResponse("mid-block"))), cache, backgroundScope, { "UTC" })
         return SearchViewModel(GoalStopStore(study, cache, today) { "UTC" })
     }
 
     private fun startedStops() = study.starts.map { it.second.stopKey }
 
     private companion object {
-        val NEXT = onSet("mid-set-review-later").nextKey
-        val STOP = StopRef(TODAY_GOAL, onSet("mid-set-review-later").set.id, NEXT.orEmpty())
+        val NEXT = studyNext("mid-block-review-later").nextKey
+        val STOP = StopRef(TODAY_GOAL, NEXT.orEmpty())
     }
 }

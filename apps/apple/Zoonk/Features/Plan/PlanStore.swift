@@ -22,15 +22,16 @@ final class PlanStore {
   @ObservationIgnored private var planEnds: [String: Resource<PlanEnd>] = [:]
   @ObservationIgnored private var syllabi: [String: Resource<GoalSyllabus>] = [:]
   /// What the learner opened on a plan's path, kept above the panes a fold rebuilds.
-  private var phaseDisclosures: [String: [Int: PhaseDisclosure]] = [:]
+  private var stageDisclosures: [String: [Int: StageDisclosure]] = [:]
+  /// The path's folds of stages (a finished run, the far ones) the learner opened, by goal.
+  private var pathFolds: [String: Set<String>] = [:]
   /// What the learner paged to, put off or ticked among a plan's suggestions, kept the same way, for
   /// the session that did it.
   private var suggestionStates: [SuggestionKey: SuggestionState] = [:]
 
-  struct PhaseDisclosure {
-    /// Nil until the learner opens or closes it: the phase they're in starts open.
+  struct StageDisclosure {
+    /// Nil until the learner opens or closes it: the stage they're in starts open.
     var isExpanded: Bool?
-    var showsAllChapters = false
   }
 
   struct SuggestionState {
@@ -79,12 +80,24 @@ final class PlanStore {
     return plan
   }
 
-  func phaseDisclosure(goalId: String, phase: Int) -> PhaseDisclosure {
-    phaseDisclosures[goalId]?[phase] ?? PhaseDisclosure()
+  func stageDisclosure(goalId: String, stage: Int) -> StageDisclosure {
+    stageDisclosures[goalId]?[stage] ?? StageDisclosure()
   }
 
-  func setPhaseDisclosure(goalId: String, phase: Int, _ change: (inout PhaseDisclosure) -> Void) {
-    change(&phaseDisclosures[goalId, default: [:]][phase, default: PhaseDisclosure()])
+  func setStageDisclosure(goalId: String, stage: Int, _ change: (inout StageDisclosure) -> Void) {
+    change(&stageDisclosures[goalId, default: [:]][stage, default: StageDisclosure()])
+  }
+
+  func pathFoldOpen(goalId: String, fold: String) -> Bool {
+    pathFolds[goalId]?.contains(fold) == true
+  }
+
+  func setPathFoldOpen(goalId: String, fold: String, _ isOpen: Bool) {
+    if isOpen {
+      pathFolds[goalId, default: []].insert(fold)
+    } else {
+      pathFolds[goalId]?.remove(fold)
+    }
   }
 
   func suggestionKey(goalId: String) -> SuggestionKey {
@@ -195,6 +208,18 @@ final class PlanStore {
         try await api.skipAlphabet(token: token, goalId: goalId)
       } changed: {
         $0
+      }
+    }
+  }
+
+  /// "Add back" on a skipped row, or "Undo" after a lesson was skipped: the row goes back to its
+  /// place on the path, so the goal is read again.
+  func addBack(goalId: String, key: String) async -> MutationResult<Bool> {
+    await saves.save {
+      await self.write { api, token in
+        try await api.addBack(token: token, goalId: goalId, key: key)
+      } changed: { _ in
+        true
       }
     }
   }

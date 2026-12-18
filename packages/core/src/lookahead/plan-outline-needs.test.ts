@@ -44,13 +44,12 @@ describe(listPlanOutlineNeeds, () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "One" }],
         skills: [notes, written, basics, advanced].map((skill) => ({
           area: null,
           courseIds: [courseOf.get(skill.id) ?? ""],
           lessons: 1,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         })),
@@ -123,13 +122,12 @@ describe(listPlanOutlineNeeds, () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "One" }],
         skills: [
           {
             area: "Inglês",
             lessons: 8,
             name: topic.name,
-            phase: 0,
+            round: 0,
             skillId: topic.id,
             weight: null,
           },
@@ -176,19 +174,18 @@ describe(listPlanOutlineNeeds, () => {
             courseIds: [course.id],
             lessons: 4,
             name: option.name,
-            phase: 0,
+            round: 0,
             skillId: option.id,
             weight: 2,
           },
         ],
-        phases: [{ milestone: null, name: "One" }],
         skills: [
           {
             area: "Ética Profissional",
             courseIds: [course.id],
             lessons: 4,
             name: skill.name,
-            phase: 0,
+            round: 0,
             skillId: skill.id,
             weight: 3,
           },
@@ -197,7 +194,7 @@ describe(listPlanOutlineNeeds, () => {
             courseIds: [otherCourse.id],
             lessons: 4,
             name: otherSkill.name,
-            phase: 1,
+            round: 1,
             skillId: otherSkill.id,
             weight: 3,
           },
@@ -264,13 +261,12 @@ describe(listTaughtStandInSkills, () => {
     ]);
 
     const graph = {
-      phases: [{ milestone: null, name: "One" }],
       skills: [partly, alongside, fresh].map((skill) => ({
         area: null,
         courseIds: [skill.id === fresh.id ? other.id : course.id],
         lessons: 10,
         name: skill.name,
-        phase: 0,
+        round: 0,
         skillId: skill.id,
         weight: null,
       })),

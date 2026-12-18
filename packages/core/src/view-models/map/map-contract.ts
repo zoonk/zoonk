@@ -9,13 +9,6 @@ const countSchema = z.int().min(0);
 
 const progressStateSchema = z.enum(["done", "current", "upcoming"]);
 
-const phaseStateSchema = z
-  .enum(["done", "unfinished", "current", "upcoming", "leftOut"])
-  .meta({
-    description:
-      "The same state as the plan's phase (`GET /v1/goals/{goalId}/plan`). `current` is the earliest phase with work left, and none is once nothing of the plan is left; one before it is `done` once the learner finished its work, `unfinished` while some of it was set aside (missed days the plan couldn't fit back), which isn't done. `leftOut`: the plan holds none of its work (a date too near for its topics), and it doesn't count among the phases done",
-  });
-
 export const mapSkillSchema = z
   .object({
     description: z.string().nullable().meta({ description: "The idea in one sentence" }),
@@ -39,28 +32,21 @@ const mapAreaSchema = z
   .object({
     areaId: z
       .string()
-      .meta({ description: "The chapter's id, or `phase:N` for skills not in a chapter yet" }),
+      .meta({
+        description:
+          "The chapter's id, or `skill:` and the topic's id before its lessons have a chapter",
+      }),
     chapterId: uuidSchema()
       .nullable()
       .meta({ description: "Null before the skills have a chapter" }),
     counts: skillStateCountsSchema,
     courseId: uuidSchema().nullable().meta({ description: "The course the chapter belongs to" }),
     current: z.boolean().meta({ description: "The learner is here: the plan's next lesson" }),
-    phase: z.int().min(0),
     skills: z.array(mapSkillSchema),
     state: progressStateSchema,
     title: z.string(),
   })
   .meta({ id: "MapArea" });
-
-const mapPhaseSchema = z
-  .object({
-    counts: skillStateCountsSchema,
-    index: z.int().min(0),
-    name: z.string().meta({ description: "Empty for exam phases, which apps name by kind" }),
-    state: phaseStateSchema,
-  })
-  .meta({ id: "MapPhase" });
 
 const courseLinkSchema = z.object({
   brandSlug: z.string().meta({ description: "With `courseSlug`, the course's public page" }),
@@ -135,9 +121,8 @@ export const fieldMapViewSchema = z
       .nullable()
       .meta({
         description:
-          "What to study next, once the plan is finished: every lesson studied or tested out and every phase's challenge won (the plan's `end` is `finished`). Null before",
+          "What to study next, once nothing on the plan is left to do (its `state` is `finished`). Null before",
       }),
-    phases: z.array(mapPhaseSchema),
     refresh: z
       .object({
         emphasized: z
@@ -160,18 +145,8 @@ export const fieldMapViewSchema = z
 export type MapSkill = z.infer<typeof mapSkillSchema>;
 export type FieldMapView = z.infer<typeof fieldMapViewSchema>;
 export type MapArea = FieldMapView["areas"][number];
-export type MapPhase = FieldMapView["phases"][number];
 export type StudyNextView = z.infer<typeof studyNextSchema>;
 
-export const fieldPathMapViewSchema = fieldMapViewSchema
-  .extend({
-    next: studyNextSchema
-      .nullable()
-      .meta({ description: "Where the learner can continue after finishing the path" }),
-    phases: z.array(
-      mapPhaseSchema.extend({ state: progressStateSchema }).meta({ id: "PathMapPhase" }),
-    ),
-  })
-  .meta({ id: "FieldPathMap" });
+export const fieldPathMapViewSchema = fieldMapViewSchema.meta({ id: "FieldPathMap" });
 
 export type FieldPathMapView = z.infer<typeof fieldPathMapViewSchema>;

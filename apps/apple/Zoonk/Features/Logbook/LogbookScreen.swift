@@ -18,11 +18,6 @@ struct WeeklyRecap: Decodable, Equatable, Sendable {
     let reviews: Int
   }
 
-  struct PhaseFinished: Decodable, Equatable, Sendable {
-    let name: String
-    let phase: Int
-  }
-
   struct NextFocus: Decodable, Equatable, Sendable {
     let title: String
   }
@@ -40,8 +35,9 @@ struct WeeklyRecap: Decodable, Equatable, Sendable {
   let buddyAte: BuddyAte
   let comparison: Comparison
   let nextFocus: NextFocus?
-  let phasesFinished: [PhaseFinished]
   let ready: Bool
+  /// The numbers of the stages finished in the week, in order.
+  let stagesCompleted: [Int]
   let turnaround: Turnaround?
   let week: Week
   let weekEnd: String
@@ -279,10 +275,8 @@ private struct WeeklySummary: View {
       return Text("Every week starts fresh.", tableName: "Session")
     }
 
-    return recap.phasesFinished.first.map {
-      $0.name.last.map { ".!?…".contains($0) } == true
-        ? Text("You finished \($0.name)", tableName: "Session")
-        : Text("You finished \($0.name).", tableName: "Session")
+    return recap.stagesCompleted.last.map {
+      Text("You finished \(PlanStage.name($0)).", tableName: "Session")
     }
   }
 

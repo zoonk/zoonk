@@ -5,7 +5,7 @@ import { type ExampleLessons } from "@/lib/public/examples/example-set";
 import { getLocaleExampleSet } from "@/lib/public/examples/locale-example-sets";
 import { type SolutionSlug } from "@/lib/public/marketing-pages";
 import todayFixtures from "@zoonk/core/fixtures/today.json";
-import { goalNextSchema } from "@zoonk/core/sets/set-contract";
+import { type GoalStop, goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { todayViewSchema } from "@zoonk/core/view-models/today/today-contract";
 import { getExtracted } from "next-intl/server";
@@ -15,29 +15,91 @@ export type DemoPlan = { goal: string; lessons: ExampleLessons };
 
 export type PlanSolution = Exclude<SolutionSlug, "exam-prep">;
 
-/** What can end a set in place of its practice: the Trickster's fight, a mock, a call or an essay. */
-export type DemoSetEnd = "call" | "essay" | "mock" | "trickster";
+/** A unit's call, as long as the example call (`demo-call-story.ts`) lasts. */
+const CALL_MINUTES = 3;
+
+/** What ends the block in place of its practice: the stage's fight or a language unit's call. */
+type DemoBlockEnd = "call" | "trickster";
+
+/** A long task Today serves alone, between blocks: a mock or an essay. */
+type DemoLongTask = "essay" | "mock";
+
+export type DemoSetEnd = DemoBlockEnd | DemoLongTask;
+
+/** Lessons studied in the stage before a block that ends it, so its three lessons finish the stage. */
+const LESSONS_BEFORE_STAGE_END = 6;
+
+/** Lessons studied in the stage when a long task comes up, between its blocks. */
+const LESSONS_BEFORE_LONG_TASK = 5;
+
+function isLongTask(end: DemoSetEnd | undefined): end is DemoLongTask {
+  return end === "essay" || end === "mock";
+}
+
+/** Lessons studied in the stage before Today's block: none before a block that only starts it. */
+function getLessonsBefore(end: DemoSetEnd | undefined): number {
+  if (isLongTask(end)) {
+    return LESSONS_BEFORE_LONG_TASK;
+  }
+
+  return end ? LESSONS_BEFORE_STAGE_END : 0;
+}
 
 /**
- * The Today every platform's tests draw (core's `today.json`, a learner partway through a set),
- * with this example's lessons in it: the first done, the second next, a practice after the third,
- * or what `end` names in the practice's place.
+ * The Today every platform's tests draw (core's `today.json`, a learner partway through a block),
+ * with this example's lessons in it: the stage it sits in, the first lesson done, the second next,
+ * a practice after the third. `end` puts the stage's fight or a unit's call in the practice's
+ * place, the block that ends the stage, or serves a mock or an essay alone, as Today does a long
+ * task. `stageEnd` is what ends the stage: a language plan's ends with a call.
  */
-export function toToday({ goal, lessons }: DemoPlan, end?: DemoSetEnd): GoalTodayView {
-  const fixture = todayFixtures["mid-set"];
+export function toToday(
+  { goal, lessons }: DemoPlan,
+  {
+    end,
+    mockQuestions,
+    stageEnd = end === "call" ? "call" : "trickster",
+  }: {
+    end?: DemoSetEnd;
+    /** The mock's questions, as the page's mock result counts them. */
+    mockQuestions?: number;
+    stageEnd?: DemoBlockEnd;
+  } = {},
+): GoalTodayView {
+  const fixture = todayFixtures["mid-block"];
   const base = todayViewSchema.parse(fixture);
   const next = goalNextSchema.parse(fixture.next);
 
-  if (next.status !== "set") {
-    throw new Error("The mid-set fixture has no set");
+  const stage = "stage" in next ? next.stage : null;
+  const stageFinish = stage?.end;
+
+  if (next.status !== "study" || !stage || !stageFinish) {
+    throw new Error("The mid-block fixture has no block in a stage");
   }
 
-  const stops = next.set.stops.map((stop, index) => ({
-    ...stop,
-    ...(end && stop.kind === "practice" ? { key: end, kind: end, questions: null } : {}),
+  const endsStage = end === "call" || end === "trickster";
+
+  const closer = (stop: GoalStop): GoalStop =>
+    endsStage && stop.kind === "practice"
+      ? {
+          ...stop,
+          closes: "stage",
+          key: `${end}:${stage.number}`,
+          kind: end,
+          minutes: end === "call" ? CALL_MINUTES : null,
+          questions: null,
+          stage: end === "trickster" ? stage.number : null,
+        }
+      : stop;
+
+  const stops = next.block.stops.map((stop, index) => ({
+    ...closer(stop),
     summary: null,
     title: stop.kind === "lesson" ? (lessons.titles[index] ?? stop.title) : stop.title,
   }));
+
+  const longTask = longTaskStop(end === "essay" ? "essay" : "mock", mockQuestions);
+
+  const lessonsBefore = getLessonsBefore(end);
 
   return {
     ...base,
@@ -47,8 +109,17 @@ export function toToday({ goal, lessons }: DemoPlan, end?: DemoSetEnd): GoalToda
     insight: null,
     next: {
       ...next,
+      block: isLongTask(end)
+        ? { kind: "longTask", stops: [longTask], subject: null, title: null }
+        : { ...next.block, stops, title: lessons.title },
       following: next.following && { ...next.following, title: lessons.next },
-      set: { ...next.set, stops, title: lessons.title },
+      nextKey: isLongTask(end) ? longTask.key : next.nextKey,
+      review: isLongTask(end) ? null : next.review,
+      stage: {
+        ...stage,
+        end: { ...stageFinish, kind: stageEnd, stopKey: `${stageEnd}:${stage.number}` },
+        lessonsDone: Math.min(stage.lessonsDone + lessonsBefore, stage.lessonsTotal),
+      },
     },
     notice: null,
     uploadRequest: null,
@@ -56,39 +127,56 @@ export function toToday({ goal, lessons }: DemoPlan, end?: DemoSetEnd): GoalToda
 }
 
 /**
- * A plan's first set before anything in it is done, as Today shows it: these lessons under the set's
- * name, the first one next, no review and nothing after them.
+ * Today's long task as core's `mock-next` fixture serves it: a mock of the exam's whole paper, with
+ * the questions the page's own mock result counts, or an essay.
  */
-export function toFirstToday({
-  lessons,
-  title,
-}: {
-  lessons: readonly { id: string; title: string }[];
-  title: string;
-}): GoalTodayView {
-  const base = todayViewSchema.parse(todayFixtures["mid-set"]);
-  const next = goalNextSchema.parse(todayFixtures["mid-set"].next);
-  const template = next.status === "set" ? next.set.stops[0] : undefined;
+function longTaskStop(kind: DemoLongTask, questions = 0): GoalStop {
+  const next = goalNextSchema.parse(todayFixtures["mock-next"].next);
+  const [mock] = next.status === "study" ? next.block.stops : [];
 
-  if (next.status !== "set" || !template) {
-    throw new Error("The mid-set fixture has no set");
+  if (!mock) {
+    throw new Error("The mock-next fixture has no long task");
   }
 
-  const stops = lessons.map((lesson) => ({
+  return kind === "mock"
+    ? { ...mock, minutes: null, questions: questions || null }
+    : { ...mock, fullPaper: false, key: "essay:15", kind, minutes: null, questions: null };
+}
+
+/** A plan's first stage, as core cuts it: its first block's lessons, the block after it and its size. */
+export type FirstStage = {
+  block: { lessons: readonly { id: string; title: string }[]; title: string };
+  following: { lessons: number; title: string } | null;
+  lessonsTotal: number;
+};
+
+/**
+ * A plan's first day, as Today shows it: stage 1 with nothing done yet, its first block's lessons
+ * under their chapter's name with the first one next, the block's practice, and the block after it.
+ * A stage of one block ends with the Trickster's fight instead.
+ */
+export function toFirstToday({ block, following, lessonsTotal }: FirstStage): GoalTodayView {
+  const base = todayViewSchema.parse(todayFixtures["first-day"]);
+  const next = goalNextSchema.parse(todayFixtures["first-day"].next);
+  const [template] = next.status === "study" ? next.block.stops : [];
+  const practice = next.status === "study" ? next.block.stops.at(-1) : undefined;
+
+  if (next.status !== "study" || !next.stage?.end || !template || !practice) {
+    throw new Error("The first-day fixture has no block in a stage");
+  }
+
+  const lessons = block.lessons.map((lesson) => ({
     ...template,
-    answeredShare: 0,
-    blockId: null,
-    canSkip: true,
-    hold: null,
     key: `lesson:${lesson.id}`,
     lessonId: lesson.id,
     planItemId: null,
-    sessionId: null,
-    status: "todo" as const,
     summary: null,
     title: lesson.title,
-    wait: null,
   }));
+
+  const closer: GoalStop = following
+    ? { ...practice, planItemId: null }
+    : { ...practice, closes: "stage", key: "trickster:1", kind: "trickster", stage: 1 };
 
   return {
     ...base,
@@ -97,10 +185,11 @@ export function toFirstToday({
     insight: null,
     next: {
       ...next,
-      following: null,
-      nextKey: stops[0]?.key ?? null,
+      block: { ...next.block, stops: [...lessons, closer], title: block.title },
+      following,
+      nextKey: lessons[0]?.key ?? null,
       review: null,
-      set: { ...next.set, stops, title },
+      stage: { ...next.stage, lessonsDone: 0, lessonsTotal, number: 1 },
     },
     notice: null,
     uploadRequest: null,

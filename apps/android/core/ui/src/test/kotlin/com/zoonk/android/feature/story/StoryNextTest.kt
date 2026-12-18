@@ -27,7 +27,7 @@ class StoryNextTest {
             assertNull(name, after(name).ready)
             assertEquals(name, AppRoute.Today, after(name).route)
         }
-        val unowned = StoryNext(goalId = null, next = goalNext("first-set").toView() as GoalNextView.OnSet)
+        val unowned = StoryNext(goalId = null, next = goalNext("first-block").toView() as GoalNextView.Study)
         assertNull(unowned.ready)
         assertEquals(AppRoute.Today, unowned.route)
     }

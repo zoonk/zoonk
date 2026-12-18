@@ -2,9 +2,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { CHIP_CLASS } from "./chip";
 
 /**
- * A centered screen shares the room above and below its group. Up next (`start`) stands a set
- * distance under the header instead, so its line and title hold their place while what's under
- * the title changes (a sentence, a wait, a cap).
+ * A centered screen shares the room above and below its group. The next level's offer (`start`)
+ * stands a set distance under the header instead, its words from the column's edge.
  */
 const STAGE_ALIGN = {
   center:
@@ -25,7 +24,7 @@ export function Stage({
   className,
   ...props
 }: React.ComponentProps<"div"> & {
-  /** `start` is Up next: the day's line of stops, then the next stop's words from the column's edge. */
+  /** `start` is a finished goal's offer: its line of stops, then its words from the column's edge. */
   align?: "center" | "start";
 }) {
   return (
@@ -89,30 +88,15 @@ export function StageTitle({
   );
 }
 
-/**
- * The chip over a stage title, or the time at the end of the line on Up next.
- */
-export function StageKicker({
-  children,
-  className,
-  detail,
-  ...props
-}: React.ComponentProps<"p"> & { detail?: React.ReactNode }) {
+/** The chip over a stage title. */
+export function StageKicker({ children, className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
-      className={cn(
-        "row-start-3 flex min-h-6 w-full items-center justify-between gap-3",
-        className,
-      )}
+      className={cn("row-start-3 flex min-h-6 w-full items-center gap-3", className)}
       data-slot="stage-kicker"
       {...props}
     >
-      {children && <span className={CHIP_CLASS}>{children}</span>}
-      {detail && (
-        <span className="text-muted-foreground ms-auto font-mono text-xs tabular-nums">
-          {detail}
-        </span>
-      )}
+      <span className={CHIP_CLASS}>{children}</span>
     </p>
   );
 }
@@ -125,8 +109,7 @@ const LABEL_TONE = {
 
 /**
  * The one line under the title: what the object is (a mission's name, a course), or the one number
- * that goes with it in its color (`brain` for Brain Power, `success` for a gain). On Up next it's
- * the next stop's one sentence.
+ * that goes with it in its color (`brain` for Brain Power, `success` for a gain).
  */
 export function StageLabel({
   className,

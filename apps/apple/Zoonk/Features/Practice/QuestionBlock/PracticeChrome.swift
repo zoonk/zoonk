@@ -96,7 +96,7 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
       } else {
         QuestionSpread(
           readableWidth: PracticeLayout.readableWidth, spacing: 20, isSpread: kind == .spread,
-          hasPassage: hasPassage,
+          atHingeOnly: kind == .result, hasPassage: hasPassage,
           fillsHeight: fillsHeight, centersContent: centersContent,
           note: actionsHidden ? nil : note, band: actionsHidden ? nil : band,
           usesPracticeBar: !actionsHidden
@@ -157,14 +157,20 @@ private struct PracticeBar: ViewModifier {
   let hasNote: Bool
   var tone: VerdictTone?
 
+  @Environment(\.passageBeside) private var passageBeside
+
   func body(content: Content) -> some View {
+    let room = passageBeside ? 6 : pageMargin
+
     content
       // Main's `BottomBar`: wide, the main action sits at the bar's end at its own width.
       .environment(\.practiceBarIsWide, isWide)
       .frame(maxWidth: .infinity)
       .frame(maxWidth: readableWidth)
       // The bottom bar's inset, so a run's actions sit where every screen's do.
-      .modifier(QuestionPageInsets())
+      .scenePadding(.horizontal)
+      .padding(.top, room)
+      .barFootRoom(room)
       .frame(maxWidth: .infinity)
       .barBackdrop(hairline: !hasNote, tone: tone)
   }
@@ -209,6 +215,9 @@ struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: Vie
   let readableWidth: CGFloat
   let spacing: CGFloat
   var isSpread = true
+  /// A result: its page and its way on get a page each only at a hinge, and one centered column
+  /// elsewhere, as main's.
+  var atHingeOnly = false
   var hasPassage = false
   /// Only one column fills the height: on a spread, the turn's page leaves its bank under the turn.
   var fillsHeight = false
@@ -223,7 +232,7 @@ struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: Vie
   @ViewBuilder let actions: () -> Actions
 
   var body: some View {
-    PaneSplit(isSpread: isSpread, hasPassage: hasPassage) {
+    PaneSplit(isSpread: isSpread, atHingeOnly: atHingeOnly, hasPassage: hasPassage) {
       ScrollingPage(readableWidth: readableWidth, spacing: spacing, content: stimulus)
         .pageHeader(header)
     } secondary: {

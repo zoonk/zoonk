@@ -53,7 +53,7 @@ async function placeGoal(stage: Stage): Promise<Piece> {
 
 const goal: Scene = async (stage) => void (await placeGoal(stage));
 
-/** "Your plan is ready" over the first set, a finger on its first lesson, and the rest of the plan behind it. */
+/** "Your plan is ready" over the first block, a finger on its first lesson, and the rest of the plan behind it. */
 const reveal: Scene = async (stage) => {
   const who = CAST.goal[stage.lang];
   const { wide } = stage;
@@ -74,7 +74,7 @@ const reveal: Scene = async (stage) => {
   stage.light(46, wide ? 38 : 34);
 };
 
-/** Today's open set, a finger on its first lesson, and the missions and week beside it. */
+/** Today's open block, a finger on its first lesson, and the missions and week beside it. */
 const today: Scene = async (stage) => {
   const who = CAST.goal[stage.lang];
   const [day, week] = await Promise.all([
@@ -177,12 +177,12 @@ const clip: Scene = async (stage) => {
   const boxTop1 = top1 + (heading.h + 22) * S1;
   const S2 = wide ? 2.4 : S1;
   const x2 = (size.w - box.w * S2) / 2;
-  // The sentence sits far enough above the plan to be out of frame once the camera rests on the set.
+  // The sentence sits far enough above the plan to be out of frame once the camera rests on the block.
   const boxY2 = wide ? 96 : safe.top - 40;
   const planY = { box: boxY2, plan: boxY2 + box.h * S2 + (wide ? 54 : 70) };
   /** The camera's y for a world point to land on the middle of the words' band, at zoom z. */
   const aim = (y: number, z = 1) => y + (size.h / 2 - middle) / z;
-  // The camera rests on the set; a tall one leaves at the bottom, never at the top.
+  // The camera rests on the block; a tall one leaves at the bottom, never at the top.
   const planRest = Math.min(
     aim(planY.plan + (plan.h * S2) / 2),
     planY.plan + size.h / 2 - (safe.top + 15),
@@ -199,7 +199,7 @@ const clip: Scene = async (stage) => {
   });
   const planAt = mover(tl, plan, { x: x2, y: planY.plan, s: S2, o: 0 });
 
-  // Today is placed so its lessons land exactly on the plan's: the set's rows carry the change of screen.
+  // Today is placed so its lessons land exactly on the plan's: the block's rows carry the change of screen.
   const from = plan.rect('[data-slot="stop-rows"]');
   const to = day.rect('[data-slot="stop-rows"]');
   const S3 = (S2 * from.w) / to.w;
@@ -221,7 +221,7 @@ const clip: Scene = async (stage) => {
   const allCenterY = aim(dayAt0.y + allHeight / 2, zAll);
 
   // The camera never stops: it leans in while the sentence is written, follows the box up, settles on
-  // the first set as it forms, slides to today keeping the lessons in place, and opens out for the week.
+  // the first block as it forms, slides to today keeping the lessons in place, and opens out for the week.
   const cam = camera(tl, world, size, { cx: size.w / 2, cy: size.h / 2, z: 1 });
   cam.zoomTo(opening, B.press - opening, 1.055, EASE.swing);
   cam.cy.to(opening, B.press - opening, aim(middle + 20, 1.055), EASE.swing);
@@ -271,7 +271,7 @@ const clip: Scene = async (stage) => {
   boxAt.y.to(B.toPlan, 0.85, planY.box, EASE.inOut);
   boxAt.s.to(B.toPlan, 0.85, S2, EASE.inOut);
   planAt.o.set(B.toPlan, 1);
-  // The plan's own screen: its line of stops, "Your plan is ready" and the first set, in the app's order.
+  // The plan's own screen: its line of stops, "Your plan is ready" and the first block, in the app's order.
   const title = plan.q('[data-slot="onboarding-heading"]');
   arrive(tl, [...title.children] as HTMLElement[], B.toPlan + 0.32, { stagger: 0.08, rise: 14 });
   const line = plan.q('[data-slot="stops-line"]');

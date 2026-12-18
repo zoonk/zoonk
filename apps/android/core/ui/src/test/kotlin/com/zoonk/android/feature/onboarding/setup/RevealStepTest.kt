@@ -19,9 +19,9 @@ import com.zoonk.android.feature.session.FakeGoalStopApi
 import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.StopRef
 import com.zoonk.android.feature.session.goalNextJson
-import com.zoonk.android.feature.session.onSet
 import com.zoonk.android.feature.session.ref
 import com.zoonk.android.feature.session.route
+import com.zoonk.android.feature.session.studyNext
 import com.zoonk.android.feature.today.FakeTodayApi
 import com.zoonk.android.feature.today.TodayStore
 import com.zoonk.android.navigation.AppNavigator
@@ -52,8 +52,12 @@ class RevealStepTest {
     private val stopApi = FakeGoalStopApi()
     private val lesson = (stopApi.start() as GoalStopStart.GoalStopStartedValue).value.opening.route()
 
-    /** The first set's first stop, which Start opens. */
-    private val first: StopRef = onSet("first-set").let { it.ref(UUID.fromString(GOAL_ID), it.set.stops.first()) }
+    /** The first block's first stop, which Start opens. */
+    private val first: StopRef =
+        studyNext("first-block")
+            .block.stops
+            .first()
+            .ref(UUID.fromString(GOAL_ID))
 
     private fun check(
         mark: suspend () -> Unit = {},
@@ -156,7 +160,7 @@ class RevealStepTest {
     }
 
     @Test
-    fun startWithoutAFirstSetLeadsToTodayOnceWhileTheSetupIsRecreated() {
+    fun startWithoutAFirstBlockLeadsToTodayOnceWhileTheSetupIsRecreated() {
         val prepared = CompletableDeferred<Unit>()
         check(prepareToday = { prepared.await() }) { vm ->
             val navigator = navigator()

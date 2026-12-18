@@ -36,16 +36,9 @@ const attemptSchema = z.object({
 
 const recordSchema = z.object({
   attempt: attemptSchema.nullable(),
+  /** What the result shows of the course is read from the path as it is now. */
   result: placementResultSchema
-    .extend({
-      chapter: placementResultSchema.shape.chapter.default(null),
-      course: placementResultSchema.shape.course.default(null),
-      lessonsSkipped: placementResultSchema.shape.lessonsSkipped.default(0),
-      nextLesson: z
-        .object({ chapter: z.string().nullable().optional(), id: uuidSchema(), title: z.string() })
-        .nullable()
-        .optional(),
-    })
+    .pick({ attemptId: true, finish: true, finishedAt: true, heldUntilTomorrow: true })
     .nullable(),
 });
 

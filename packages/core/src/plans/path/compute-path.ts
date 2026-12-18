@@ -5,15 +5,31 @@ import { type PlanContext } from "../_utils/plan-context";
 import { hashKeyed } from "../_utils/plan-inputs-key";
 import { LEARN_KINDS } from "../path/plan-item-rules";
 import { type PlanState } from "../path/plan-state";
-import { type BuiltPath, buildPath } from "./build-path";
+import { type BuiltPath, buildPath, readPathItem } from "./build-path";
 import { loadPathInputs } from "./load-path-inputs";
-import { getItemKey } from "./path-item";
 
 export function hasSavedPath(inputsKey: string | null): boolean {
-  return inputsKey?.startsWith("path:") ?? false;
+  return inputsKey?.startsWith("stages:") ?? false;
 }
 
-type EffectItem = Pick<BuiltPath["items"][number], "key" | "lessons" | "skillId">;
+type EffectItem = Pick<BuiltPath["items"][number], "key" | "lessonId" | "lessons" | "skillId">;
+
+/** A topic not outlined yet counts once, however many slices the path cuts it into. */
+function sizeLessons(items: readonly EffectItem[]) {
+  const groups = Map.groupBy(items, (item) =>
+    item.lessonId ? item.key : (item.skillId ?? item.key),
+  );
+
+  return new Map(
+    [...groups].map(([key, own]) => [
+      key,
+      {
+        lessons: own.reduce((sum, item) => sum + (item.lessons ?? 1), 0),
+        skillId: own[0]?.skillId ?? null,
+      },
+    ]),
+  );
+}
 
 function netPathChange({
   after,
@@ -22,11 +38,11 @@ function netPathChange({
   after: readonly EffectItem[];
   before: readonly EffectItem[];
 }) {
-  const sizes = new Map(before.map((item) => [item.key, item.lessons ?? 1]));
+  const sizes = sizeLessons(before);
 
-  return after.flatMap((item) => {
-    const added = (item.lessons ?? 1) - (sizes.get(item.key) ?? 0);
-    return added > 0 ? [{ added, skillId: item.skillId }] : [];
+  return [...sizeLessons(after)].flatMap(([key, { lessons, skillId }]) => {
+    const added = lessons - (sizes.get(key)?.lessons ?? 0);
+    return added > 0 ? [{ added, skillId }] : [];
   });
 }
 
@@ -41,17 +57,10 @@ export function getPathEffect({
 }) {
   const before =
     previousPath?.filter((item) => LEARN_KINDS.has(item.kind)) ??
-    context.items.flatMap((item) =>
-      item.kind === "chapter" || item.kind === "lesson"
-        ? [
-            {
-              ...item,
-              key: getItemKey({ ...item, kind: item.kind }),
-              lessons: item.lessons ?? null,
-            },
-          ]
-        : [],
-    );
+    context.items.flatMap((item) => {
+      const saved = LEARN_KINDS.has(item.kind) ? readPathItem(item) : null;
+      return saved ? [saved] : [];
+    });
 
   const after = built.items.filter((item) => LEARN_KINDS.has(item.kind));
   const added = netPathChange({ after, before });
@@ -81,7 +90,7 @@ export function pathInputsKey({
   items: BuiltPath["items"];
   state: PlanState;
 }) {
-  return `path:${hashKeyed({
+  return `stages:${hashKeyed({
     aim: state.goal.aim,
     date: goal.kind === "exam" ? state.goal.targetDate : null,
     graph: state.graph,
@@ -100,7 +109,7 @@ export async function computePath({
   state = context.state,
   wording,
 }: {
-  client?: Pick<TransactionClient, "goalSet" | "lesson">;
+  client?: Pick<TransactionClient, "lesson" | "studySessionBlock">;
   context: PlanContext;
   now?: Date;
   /** A change's preview, which counts the quick lessons its save creates before they exist. */
@@ -128,8 +137,8 @@ export async function computePath({
     effect: getPathEffect({ built, context }),
     examSubjects: loaded.examSubjects,
     inputsKey: pathInputsKey({ goal: context.goal, items: built.items, state: saved }),
-    pathSet: loaded.pathSet,
     reopenedItemIds: loaded.reopenedItemIds,
+    startedItemIds: loaded.startedItemIds,
     state: saved,
   };
 }

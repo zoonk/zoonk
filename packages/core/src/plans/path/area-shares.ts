@@ -23,7 +23,7 @@ export function weighGraphByAreaShares({
     return graph;
   }
 
-  const byArea = Map.groupBy(graph.skills, (skill) => getSkillArea({ graph, skill }));
+  const byArea = Map.groupBy(graph.skills, (skill) => getSkillArea(skill));
   const shared = [...byArea].filter(([area]) => shares.has(area));
 
   const mass = shared.reduce(
@@ -50,7 +50,7 @@ export function weighGraphByAreaShares({
   return {
     ...graph,
     skills: graph.skills.map((skill) => {
-      const factor = factors.get(getSkillArea({ graph, skill }));
+      const factor = factors.get(getSkillArea(skill));
       return factor === undefined ? skill : { ...skill, weight: (skill.weight ?? 1) * factor };
     }),
   };

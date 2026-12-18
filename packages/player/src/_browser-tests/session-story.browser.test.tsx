@@ -15,13 +15,14 @@ const DONE: StoryBeat = {
   id: "done",
   kind: "done",
   netScore: null,
+  stage: null,
   taskKind: "learn",
   total: 10,
 };
 
 const ENDED: StoryMoment = {
   goalId: "goal",
-  goalNext: { datedMock: null, status: "preparing", writing: false },
+  goalNext: { datedMock: null, stage: null, status: "preparing", writing: false },
 };
 
 const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {

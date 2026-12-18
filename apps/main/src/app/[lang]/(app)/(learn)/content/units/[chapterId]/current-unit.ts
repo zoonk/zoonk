@@ -11,7 +11,7 @@ export function isCurrentUnit({
     return false;
   }
 
-  return plan.view.plan.phases
-    .flatMap((phase) => phase.chapters)
+  return plan.view.plan.stages
+    .flatMap((stage) => stage.chapters)
     .some((chapter) => chapter.chapterId === chapterId && chapter.state === "current");
 }

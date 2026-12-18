@@ -1,7 +1,9 @@
-import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
+import {
+  type CompletionStory,
+  type StoryBeat,
+} from "@zoonk/core/sessions/completion-story-contract";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { describe, expect, it } from "vitest";
-import { type StoryBeat } from "../session/story/story-beats";
 import { getDuelResultBeats } from "./checkpoint-result";
 
 const DONE: StoryBeat = {
@@ -10,6 +12,7 @@ const DONE: StoryBeat = {
   id: "done:block",
   kind: "done",
   netScore: null,
+  stage: null,
   taskKind: "checkpoint",
   total: 5,
 };
@@ -18,6 +21,7 @@ const SHOWDOWN: StoryBeat = {
   answered: 5,
   badgeId: "block",
   brainPower: 510,
+  completes: null,
   correct: 5,
   id: "duel:block",
   kind: "duelOutcome",

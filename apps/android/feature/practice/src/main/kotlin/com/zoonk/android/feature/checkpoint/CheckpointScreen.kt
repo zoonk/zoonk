@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -103,11 +104,13 @@ import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.MomentScore
+import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StepBackButton
@@ -602,11 +605,8 @@ private fun DuelEndStory(
         navigate = navigator::open,
         next = next,
         onDone = { if (next == null) viewModel.close() else navigator.leaveTaskFor(next.route) },
-        secondAction = { beat ->
-            if ((beat is StoryBeat.DuelOutcome || beat is StoryBeat.Done) && answers.isNotEmpty()) {
-                OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_answers_button)) }
-            }
-        },
+        // The answers are in the header's menu: the bar holds only the way on.
+        headerActions = { if (answers.isNotEmpty()) AnswersMenu { reviewing = true } },
         duelRematch = rematch,
     )
 
@@ -615,6 +615,25 @@ private fun DuelEndStory(
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
                 Review(duel, answers, app, titleStyle = MaterialTheme.typography.titleLarge)
             }
+        }
+    }
+}
+
+/** Main's `CheckpointReviewMenu`: a finished fight's answers, in the menu at the header's end. */
+@Composable
+private fun AnswersMenu(onOpen: () -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    Box {
+        MoreButton(onClick = { open = true }, contentDescription = stringResource(R.string.feedback_more))
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.checkpoint_answers_button)) },
+                onClick = {
+                    open = false
+                    onOpen()
+                },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_checklist), contentDescription = null) },
+            )
         }
     }
 }

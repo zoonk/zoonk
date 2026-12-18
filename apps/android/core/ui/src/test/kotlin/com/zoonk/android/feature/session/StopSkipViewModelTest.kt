@@ -93,12 +93,12 @@ class StopSkipViewModelTest {
             ask.held.complete(Unit)
             ask.submit()
             advanceUntilIdle()
-            assertEquals(SkippedStop(onSet("review-next"), story = null), ask.model.skipped.value)
+            assertEquals(SkippedStop(studyNext("review-next"), story = null), ask.model.skipped.value)
 
             val stories = ApiJson.parseToJsonElement(File(System.getProperty("zoonk.completionStories").orEmpty()).readText()).jsonObject
             val story =
                 stories
-                    .getValue("set-done")
+                    .getValue("block-done")
                     .jsonObject
                     .getValue("story")
                     .jsonObject
@@ -110,7 +110,7 @@ class StopSkipViewModelTest {
             val route =
                 ask.model.skipped.value
                     ?.story as AppRoute.Session
-            val told = ApiJson.decodeFromJsonElement<StudyBlockCompletion>(stories.getValue("set-done")).story
+            val told = ApiJson.decodeFromJsonElement<StudyBlockCompletion>(stories.getValue("block-done")).story
             assertEquals(told, route.storyId?.let(ask.stops::story))
         }
 }
@@ -134,6 +134,6 @@ internal class HeldStopSkip(
     }
 
     companion object {
-        val STOP = StopRef(TODAY_GOAL, UUID.fromString("2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5002"), "practice")
+        val STOP = StopRef(TODAY_GOAL, "practice")
     }
 }

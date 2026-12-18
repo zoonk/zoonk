@@ -2,11 +2,10 @@ import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
-import { arePhaseChallengesRequired } from "../checkpoints/_utils/phase-challenge-access";
 import { LANGUAGE_AIMS, toLanguageAimView } from "../language/aims/language-aims";
 import { loadPlanCourse } from "../plans/_utils/plan-course";
 import { type PathItem, loadPathItems } from "../plans/path/path-items";
-import { isPathFinished } from "../plans/path/path-progress";
+import { isPathFinished } from "../plans/path/path-stages";
 import { type PlanGraph, parsePlanGraph } from "../plans/path/plan-state";
 import { type PathNextLevelOffer } from "./next-level-offer-contract";
 
@@ -14,7 +13,6 @@ type OfferInput = {
   goal: Goal;
   graph?: PlanGraph;
   items: readonly PathItem[];
-  phaseChallengesRequired: boolean;
   planCourse?: ReturnType<typeof loadPlanCourse>;
 };
 
@@ -97,7 +95,7 @@ async function findRelatedOffer({
 
 /** Where a goal goes on once it's finished; null until then. The caller authorized the goal. */
 export async function getNextLevelOffer(input: OfferInput): Promise<PathNextLevelOffer | null> {
-  if (!isPathFinished(input)) {
+  if (!isPathFinished(input.items)) {
     return null;
   }
 
@@ -115,14 +113,5 @@ export async function loadNextLevelOffer(goalId: string): Promise<PathNextLevelO
     loadPathItems({ goalId }),
   ]);
 
-  if (!goal || !items) {
-    return null;
-  }
-
-  const phaseChallengesRequired = await arePhaseChallengesRequired({
-    goalKind: goal.kind,
-    userId: goal.userId,
-  });
-
-  return getNextLevelOffer({ goal, items, phaseChallengesRequired });
+  return goal && items ? getNextLevelOffer({ goal, items }) : null;
 }

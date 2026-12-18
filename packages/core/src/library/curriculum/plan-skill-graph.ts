@@ -49,7 +49,7 @@ function toGraphSkills({
     name: skill.name,
     outcome: skill.outcome ?? false,
     ...(skill.outlined ? { outlined: true } : {}),
-    phase: skill.phase + 1,
+    phase: skill.round + 1,
     prerequisites: prerequisites.get(skill.skillId) ?? [],
     ...(skill.subject && { subject: skill.subject }),
     topics: skill.topics ?? [],
@@ -123,11 +123,14 @@ export async function buildPlanSkillGraph({
       })),
       estimatedHours: toHours(required),
       ...(extraSkills.length > 0 && { extraSkills }),
-      phases: planGraph.phases.map((phase, index) => ({
-        estimatedHours: toHours(required.filter((skill) => skill.phase === index)),
-        milestone: phase.milestone ?? "",
-        title: phase.name,
-      })),
+      phases: Array.from(
+        { length: Math.max(0, ...required.map((skill) => skill.round + 1)) },
+        (_, index) => ({
+          estimatedHours: toHours(required.filter((skill) => skill.round === index)),
+          milestone: "",
+          title: "",
+        }),
+      ),
       skills,
     },
     idsByKey: Object.fromEntries(

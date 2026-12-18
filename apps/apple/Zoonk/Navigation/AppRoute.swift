@@ -19,6 +19,8 @@ enum AppRoute: Hashable, Identifiable {
   case certificate(code: String)
   case catalog
   case course(courseId: String, title: String)
+  /// Search as a page, for a visitor, whose frame has no Search tab.
+  case search
 
   case session
   case logbook
@@ -29,7 +31,7 @@ enum AppRoute: Hashable, Identifiable {
   /// started with its run, so the lesson opens before its block exists.
   case lesson(
     lessonId: String, sessionId: String? = nil, fromCatalog: Bool = false,
-    activated: Bool = false, blockId: String? = nil, stop: StopRequest? = nil,
+    activated: Bool = false, blockId: String? = nil, stop: StopPlace? = nil,
     firstAnswer: String? = nil)
   case questionBlock(sessionId: String, blockId: String)
   case mistakePractice(MistakePracticeScope = .notebook)
@@ -98,7 +100,7 @@ enum AppRoute: Hashable, Identifiable {
     switch self {
     case .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser, .mistakes,
       .lessons, .speaking, .statistics, .certificates, .certificate,
-      .catalog, .course, .collection:
+      .catalog, .course, .search, .collection:
       .push
     default:
       .task

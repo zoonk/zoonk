@@ -26,8 +26,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.session.SetFollowing
-import com.zoonk.android.feature.session.SetStop
+import com.zoonk.android.feature.session.FollowingBlock
+import com.zoonk.android.feature.session.PathStop
 import com.zoonk.android.feature.session.StepOpenFailed
 import com.zoonk.android.feature.session.StopMark
 import com.zoonk.android.feature.session.StopStatus
@@ -54,11 +54,11 @@ import com.zoonk.android.ui.theme.zoonkType
  */
 @Composable
 fun StopRows(
-    stops: List<SetStop>,
+    stops: List<PathStop>,
     nextKey: String?,
     modifier: Modifier = Modifier,
-    following: SetFollowing? = null,
-    row: @Composable (stop: SetStop, isNext: Boolean, divider: Boolean) -> Unit = { stop, isNext, divider ->
+    following: FollowingBlock? = null,
+    row: @Composable (stop: PathStop, isNext: Boolean, divider: Boolean) -> Unit = { stop, isNext, divider ->
         StopRow(stop, isNext, divider = divider)
     },
 ) {
@@ -78,30 +78,31 @@ fun StopRows(
  */
 @Composable
 fun StopRow(
-    stop: SetStop,
+    stop: PathStop,
     isNext: Boolean,
     modifier: Modifier = Modifier,
     onOpen: (() -> Unit)? = null,
     busy: Boolean = false,
     waiting: Boolean = false,
     openFailed: Boolean = false,
-    locked: Boolean = false,
     mission: Boolean = false,
     divider: Boolean = true,
     footer: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    /** Shown where a long task's minutes go, such as the stage a fight left to win ends. */
+    detail: String? = null,
 ) {
     val tile = isNext && !stop.isOver
     val writing = stop.writing && !stop.isOver
     val title = stopTitle(stop)
     val style = MaterialTheme.typography.titleSmall
-    val hasValue = locked || mission || stop.minutes != null || busy
+    val hasValue = mission || stop.minutes != null || busy
     val facts = stopFacts(stop)
     val line = if (stop.kind.isLong) null else stopLine(stop)
     val hasFooter = tile && (facts.isNotEmpty() || line != null || footer != null)
 
     DayQueueRow(
-        onClick = onOpen.takeUnless { locked && !isNext },
+        onClick = onOpen,
         modifier = modifier,
         leading = {
             if (writing) {
@@ -116,7 +117,7 @@ fun StopRow(
         divider = divider,
         stateDescription =
             listOfNotNull(
-                stopState(stop, tile, writing, locked),
+                stopState(stop, tile, writing),
                 if (mission) stringResource(R.string.today_step_counts_toward_mission) else null,
             ).joinToString(", ").ifEmpty { null },
         supporting = if (openFailed) ({ StepOpenFailed() }) else null,
@@ -132,13 +133,23 @@ fun StopRow(
             },
         headlineStyle = style,
         meta =
-            if (stop.isOver || !hasValue) null else ({ StopValue(stop, locked, mission) }),
+            when {
+                detail != null -> (
+                    {
+                        Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data)
+                    }
+                )
+
+                stop.isOver || !hasValue -> null
+
+                else -> ({ StopValue(stop, mission) })
+            },
         trailing = trailing,
     ) {
         Text(
             title,
             style = if (tile) style.copy(fontWeight = FontWeight.SemiBold) else LocalTextStyle.current,
-            color = if (stop.isOver || locked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            color = if (stop.isOver) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -146,7 +157,7 @@ fun StopRow(
 /** What comes after the set, as its last quiet row. */
 @Composable
 fun FollowingRow(
-    following: SetFollowing,
+    following: FollowingBlock,
     modifier: Modifier = Modifier,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -170,8 +181,7 @@ fun FollowingRow(
 
 @Composable
 private fun StopValue(
-    stop: SetStop,
-    locked: Boolean,
+    stop: PathStop,
     mission: Boolean,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -185,7 +195,6 @@ private fun StopValue(
         }
         val minutes = stop.minutes
         when {
-            locked -> Icon(painterResource(R.drawable.ic_lock), contentDescription = null, Modifier.size(16.dp))
             minutes != null -> StopMinutes(minutes)
             !mission -> Spacer(Modifier.width(16.dp))
         }
@@ -199,7 +208,7 @@ private fun StopMinutes(minutes: Int) {
 
 /** A long task's real size, shown before Start. */
 @Composable
-private fun stopFacts(stop: SetStop): List<String> {
+private fun stopFacts(stop: PathStop): List<String> {
     if (!stop.kind.isLong) return emptyList()
     return listOfNotNull(
         stopQuestionCount(stop) ?: stop.summary,
@@ -216,17 +225,15 @@ private fun StopFacts(facts: List<String>) {
 
 @Composable
 private fun stopState(
-    stop: SetStop,
+    stop: PathStop,
     tile: Boolean,
     writing: Boolean,
-    locked: Boolean,
 ): String? =
     when {
         stop.status == StopStatus.Done -> stringResource(R.string.today_step_done)
         stop.status == StopStatus.Known -> stringResource(R.string.session_stop_known)
         stop.status == StopStatus.Skipped -> stringResource(R.string.today_step_skipped)
         writing -> stringResource(R.string.today_step_being_written)
-        locked -> stringResource(R.string.today_step_locked)
         tile -> stringResource(R.string.today_step_next)
         else -> null
     }

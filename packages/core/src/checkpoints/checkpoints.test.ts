@@ -29,7 +29,7 @@ async function bossSetup({ itemsPerSkill }: { itemsPerSkill?: number } = {}) {
   const fixture = await sessionGoalFixture({ itemsPerSkill, lessons: 3, userId: user.id });
   const [first, second, third] = fixture.planItems;
 
-  await prisma.planItem.update({ data: { phase: 1, position: 5 }, where: { id: third?.id } });
+  await prisma.planItem.update({ data: { position: 5, stage: 2 }, where: { id: third?.id } });
 
   await prisma.planItem.updateMany({
     data: { status: "done" },
@@ -81,7 +81,7 @@ async function playCheckpoint({
   };
 }
 
-describe("phase checkpoint (boss)", () => {
+describe("a stage's fight", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
@@ -91,7 +91,7 @@ describe("phase checkpoint (boss)", () => {
     vi.useRealTimers();
   });
 
-  it("is a duel without hints that, when won, checks the phase off and earns the Star glasses", async () => {
+  it("is a duel without hints that, when won, completes its stage and earns the Star glasses", async () => {
     const { boss, user } = await bossSetup();
 
     const { block, detail, feedback, result } = await playCheckpoint({
@@ -99,7 +99,7 @@ describe("phase checkpoint (boss)", () => {
       right: true,
     });
 
-    expect(block.checkpoint).toMatchObject({ kind: "boss", mock: false, passMark: 5, phase: 0 });
+    expect(block.checkpoint).toMatchObject({ kind: "boss", mock: false, passMark: 5 });
     expect(detail.status === "ready" && detail.detail.hints).toBe(false);
 
     expect(feedback[0]).toMatchObject({
@@ -123,7 +123,7 @@ describe("phase checkpoint (boss)", () => {
       correctAnswer: await pickItemInBlock({ blockId: block.id, itemId: first?.itemId ?? "" }),
     });
 
-    expect(result.completion.brainPower).toBeGreaterThanOrEqual(BRAIN_POWER_BONUS.phaseBoss);
+    expect(result.completion.brainPower).toBeGreaterThanOrEqual(BRAIN_POWER_BONUS.stageFight);
 
     expect(
       result.completion.milestones.map((milestone) => [milestone.kind, milestone.key]),
@@ -210,7 +210,7 @@ describe("phase checkpoint (boss)", () => {
 
     await expect(
       prisma.planItem.findUniqueOrThrow({ where: { id: boss.id } }),
-    ).resolves.toMatchObject({ status: "todo" });
+    ).resolves.toMatchObject({ status: "skipped" });
   });
 
   it("ends once the shield can't break anymore: lost with questions left, it settles as a loss", async () => {
@@ -269,7 +269,7 @@ describe("phase checkpoint (boss)", () => {
 
     await expect(
       prisma.planItem.findUniqueOrThrow({ where: { id: boss.id } }),
-    ).resolves.toMatchObject({ status: "todo" });
+    ).resolves.toMatchObject({ status: "skipped" });
 
     await expect(
       prisma.learningEvent.findFirst({ where: { kind: "checkpoint", userId: user.id } }),
@@ -343,7 +343,7 @@ describe("phase checkpoint (boss)", () => {
       findLastCheckpointResult({ planItemId: boss.id, userId: user.id }),
     ).resolves.toMatchObject({ correct: 3, passed: false, total: 5 });
 
-    await expect(loadMilestoneCounts(user.id)).resolves.toMatchObject({ bossesWon: 0 });
+    await expect(loadMilestoneCounts(user.id)).resolves.toMatchObject({ stages: 0 });
   });
 
   it("keeps a lost duel lost when one of its answered questions is removed", async () => {
@@ -383,7 +383,7 @@ describe("phase checkpoint (boss)", () => {
     });
   });
 
-  it("asks a phase that only goes on with earlier skills about what its lessons study", async () => {
+  it("asks about what its stage's lessons study when they go on with earlier skills", async () => {
     const user = await userFixture();
 
     const { plan, planItems, skills } = await sessionGoalFixture({
@@ -395,14 +395,14 @@ describe("phase checkpoint (boss)", () => {
     const lesson = await libraryLessonFixture({ title: "Skill 1, further" });
 
     const [boss] = await Promise.all([
-      checkpointItemFixture({ kind: "boss", phase: 1, planId: plan.id, position: 4 }),
+      checkpointItemFixture({ kind: "boss", planId: plan.id, position: 4, stage: 2 }),
       lessonSkillFixture({ lessonId: lesson.id, skillId: skills[0]?.id ?? "" }),
       planItemFixture({
         kind: "lesson",
         lessonId: lesson.id,
-        phase: 1,
         planId: plan.id,
         position: 3,
+        stage: 2,
         status: "done",
         titleSnapshot: lesson.title,
       }),
@@ -412,11 +412,11 @@ describe("phase checkpoint (boss)", () => {
       }),
       planItemFixture({
         kind: "boss",
-        phase: 0,
         planId: plan.id,
         position: 2,
+        stage: 1,
         status: "done",
-        titleSnapshot: "Phase 1 challenge",
+        titleSnapshot: "",
       }),
     ]);
 
@@ -427,7 +427,7 @@ describe("phase checkpoint (boss)", () => {
     const payload = readBlockPayload(row);
 
     expect(block).toMatchObject({
-      detail: { block: { checkpoint: { kind: "finalBoss", phase: 1 } } },
+      detail: { block: { checkpoint: { kind: "finalBoss" } } },
       status: "ready",
     });
 

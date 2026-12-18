@@ -3,39 +3,74 @@ import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
 import { recordFollowUps } from "../follow-ups/owe-follow-ups";
+import { listPathBlocks } from "../plans/path/path-stages";
+import { addDays } from "../plans/path/plan-date";
 import {
   StudyBlockStartUnchangedError,
   startBlockInTransaction,
 } from "../sessions/_utils/start-block-transaction";
-import { appendBlock, ensureDayRecord, loadNewDayMissions } from "../sets/_utils/day-record";
-import { loadSetFacts } from "../sets/_utils/set-facts";
-import { planStopBlock } from "../sets/_utils/stop-blocks";
+import { findCurrentBlock, listBlockItems } from "../stops/_utils/current-block";
+import { appendBlock, ensureDayRecord, loadNewDayMissions } from "../stops/_utils/day-record";
+import { loadPathFacts } from "../stops/_utils/path-facts";
+import { planStopBlock } from "../stops/_utils/stop-blocks";
 import { answerSeededMock, sitOwnQuestions, writeOwnQuestions } from "./start-seeded-mock";
 
 type MockStopState = "mock-answered" | "mock-in-progress" | "mock-ready";
 
-/** The mock stop a persona's history was ended on, with the block its start will sit. */
-async function loadMockStop({ goalId, now }: { goalId: string; now: Date }) {
+const DAYS_TO_EXAM = 21;
+
+/**
+ * Puts the persona between two blocks in its exam's last weeks, when a mock comes every week,
+ * whatever the plan's own cadence says.
+ */
+async function reachMock({ goalId, now }: { goalId: string; now: Date }): Promise<void> {
   const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
-  const facts = await loadSetFacts({ goal, now });
-  const set = facts?.openSet;
-  const stop = set?.stops.find((saved) => saved.kind === "mock" && saved.status === "todo");
+  const facts = await loadPathFacts({ goal, now });
 
-  const plan =
-    facts && set && stop
-      ? await planStopBlock({ facts, goal, now, set, stop: { ...stop, title: stop.titleSnapshot } })
-      : null;
-
-  if (!facts || !set || !stop || plan?.status !== "ready") {
-    throw new Error("A mock state needs an exam goal whose paper has questions. Try Ana.");
+  if (!facts) {
+    return;
   }
 
-  return { block: plan.block, facts, goal, set, stop };
+  const blocks = listPathBlocks(facts.items).map((block) => listBlockItems(block));
+  const untouched = blocks.findIndex((items) => items.every((item) => item.status === "todo"));
+
+  const left = blocks
+    .slice(0, untouched)
+    .flat()
+    .flatMap((item) => (item.status === "todo" && item.id ? [item.id] : []));
+
+  await prisma.$transaction([
+    prisma.planItem.updateMany({ data: { status: "skipped" }, where: { id: { in: left } } }),
+    prisma.goal.update({
+      data: { targetDate: addDays(facts.today, DAYS_TO_EXAM) },
+      where: { id: goalId },
+    }),
+  ]);
+}
+
+async function loadMockStop({ goalId, now }: { goalId: string; now: Date }) {
+  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const facts = await loadPathFacts({ goal, now });
+  const current = facts && findCurrentBlock(facts);
+
+  const longTask =
+    current?.kind === "longTask" && current.longTask.task.kind === "mock" ? current.longTask : null;
+
+  const plan =
+    facts && longTask
+      ? await planStopBlock({ facts, goal, now, target: { kind: "longTask", longTask } })
+      : null;
+
+  if (!facts || !longTask || plan?.status !== "ready") {
+    throw new Error("A mock state needs an exam goal on Plus whose paper has questions. Try Ana.");
+  }
+
+  return { block: plan.block, facts, goal };
 }
 
 /** Starts the mock stop as a learner's Start does, from questions written for this copy alone. */
 async function startMockStop({ goalId, now }: { goalId: string; now: Date }): Promise<string> {
-  const { block, facts, goal, stop } = await loadMockStop({ goalId, now });
+  const { block, facts, goal } = await loadMockStop({ goalId, now });
   const missions = await loadNewDayMissions({ facts, goal, now });
   const mockSetup = await loadAnytimeMockSetup({ goal, wording: "store" });
   const perArea = block.payload.checkpoint?.mockQuestions ?? 0;
@@ -49,11 +84,6 @@ async function startMockStop({ goalId, now }: { goalId: string; now: Date }): Pr
           const day = await ensureDayRecord(tx, { goal, missions, today: facts.today });
           const record = await appendBlock(tx, { block, record: day });
           const id = record.blocks.at(-1)?.id ?? "";
-
-          await tx.goalSetStop.update({
-            data: { blockId: id, minutes: block.estimatedMinutes },
-            where: { id: stop.id },
-          });
 
           const started = await startBlockInTransaction({
             blockId: id,
@@ -91,9 +121,9 @@ async function startMockStop({ goalId, now }: { goalId: string; now: Date }): Pr
 }
 
 /**
- * Seed tooling only. Brings a persona whose next stop is a mock to the named state: its questions
- * written and waiting, the mock running, or every question answered and not handed in. A waiting
- * mock opens by its set; a started one by its block.
+ * Seed tooling only. Brings a persona to the named state: a mock next with its questions written
+ * and waiting, the mock running, or every question answered and not handed in. `id` is the started
+ * mock's block; a waiting one opens from Today.
  */
 export async function openSeededMockStop({
   copy,
@@ -104,13 +134,15 @@ export async function openSeededMockStop({
   now: Date;
   state: MockStopState;
 }) {
+  await reachMock({ goalId: copy.goalId, now });
+
   if (state === "mock-ready") {
-    const { block, goal, set } = await loadMockStop({ goalId: copy.goalId, now });
+    const { block, goal } = await loadMockStop({ goalId: copy.goalId, now });
     const perArea = block.payload.checkpoint?.mockQuestions ?? 0;
 
     await prisma.$transaction((tx) => writeOwnQuestions({ goal, perArea, tx }));
 
-    return { id: set.id, kind: state };
+    return;
   }
 
   const id = await startMockStop({ goalId: copy.goalId, now });

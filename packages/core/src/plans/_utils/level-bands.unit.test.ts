@@ -7,13 +7,12 @@ function lesson(lessonId: string, band: PlannerLesson["band"], skillId: string):
 }
 
 const graph = {
-  phases: [{ milestone: null, name: "Basics" }],
   skills: [
     {
       area: "Constitutional",
       lessons: 2,
       name: "Structure",
-      phase: 0,
+      round: 0,
       skillId: "both",
       weight: null,
     },
@@ -21,11 +20,11 @@ const graph = {
       area: "Constitutional",
       lessons: 1,
       name: "State",
-      phase: 0,
+      round: 0,
       skillId: "basics",
       weight: null,
     },
-    { area: "Civil", lessons: 2, name: "Contracts", phase: 0, skillId: "civil", weight: null },
+    { area: "Civil", lessons: 2, name: "Contracts", round: 0, skillId: "civil", weight: null },
   ],
 };
 

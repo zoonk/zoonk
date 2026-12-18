@@ -90,21 +90,21 @@ class ApiServicesTest {
     @Test
     fun aStopStillWrittenArrivesWithWhatItWaitsFor() =
         runTest {
-            val input = GoalStopStartInput(setId = UUID.fromString("2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5002"), stopKey = "mock")
+            val input = GoalStopStartInput(stopKey = "mock")
             server.enqueue(json("""{"generationId":null,"kind":"mock","status":"preparing"}""", code = 202))
-            val answer = runCatching { services.goalSets.startGoalStop(goalId, input) }.exceptionOrNull()
+            val answer = runCatching { services.goalPath.startGoalStop(goalId, input) }.exceptionOrNull()
             assertEquals(GoalStopWriting.Kind.MOCK, (answer as StopWritingAnswer).writing.kind)
-            assertEquals("""{"setId":"2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5002","stopKey":"mock"}""", server.takeRequest().body?.utf8())
+            assertEquals("""{"stopKey":"mock"}""", server.takeRequest().body?.utf8())
         }
 
     @Test
     fun askingForWhatsNextReadsAsItBeingWrittenOnceARunStarts() =
         runTest {
             server.enqueue(json("""{"generationId":"wrun_1","status":"preparing"}""", code = 202))
-            server.enqueue(json("""{"status":"preparing","writing":false}"""))
+            server.enqueue(json("""{"stage":null,"status":"preparing","writing":false}"""))
             val next = { answer: GoalNext? -> (answer as GoalNext.GoalNextPreparingValue).value.writing }
-            assertEquals(true, next(services.goalSets.prepareGoalNext(goalId, GoalNextPreparationInput()).body()))
-            assertEquals(false, next(services.goalSets.getGoalNext(goalId).body()))
+            assertEquals(true, next(services.goalPath.prepareGoalNext(goalId, GoalNextPreparationInput()).body()))
+            assertEquals(false, next(services.goalPath.getGoalNext(goalId).body()))
         }
 
     @Test

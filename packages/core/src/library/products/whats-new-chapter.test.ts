@@ -113,10 +113,7 @@ describe(saveWhatsNewChapter, () => {
       });
 
       await expect(
-        loadLearnerReleases({
-          goal: { primaryCourseId: course.id },
-          graph: { phases: [], skills: [] },
-        }),
+        loadLearnerReleases({ goal: { primaryCourseId: course.id }, graph: { skills: [] } }),
       ).resolves.toMatchObject([
         { chapters: [{ chapterId: saved.chapterId, title: whatsNew.title }] },
       ]);

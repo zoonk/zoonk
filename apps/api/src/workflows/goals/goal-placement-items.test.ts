@@ -430,7 +430,7 @@ describe(placementItemsWorkflow, () => {
 
     const { goal, skills } = await learnerGoalFixture({
       itemsPerSkill: 1,
-      phases: [2],
+      rounds: [2],
       userId: user.id,
     });
 

@@ -4,7 +4,7 @@ import { loadCourseStarts } from "../_utils/course-starts";
 import { parsePlanChangePayload, toPlanChangePayload } from "../_utils/plan-change-payload";
 import { type PlanContext, loadPlanContext } from "../_utils/plan-context";
 import { savePlanSnapshot } from "../_utils/plan-snapshot";
-import { type BuiltPathItem } from "./build-path";
+import { type PathItem } from "./path-item";
 
 export async function applyStartsToNewLessons({
   context,
@@ -12,7 +12,7 @@ export async function applyStartsToNewLessons({
   tx,
 }: {
   context: PlanContext;
-  items: readonly Pick<BuiltPathItem, "id" | "kind" | "status">[];
+  items: readonly Pick<PathItem, "id" | "kind" | "status">[];
   tx: TransactionClient;
 }) {
   const existing = new Set(context.items.map((item) => item.id));

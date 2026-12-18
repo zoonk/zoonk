@@ -9,7 +9,8 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { StepForm } from "../steps/step-form";
 import { TextField } from "../steps/text-field";
-import { OUTCOME_ICON_CLASS, TypedGoal } from "./goal-outcomes";
+import { OUTCOME_ICON_CLASS } from "./goal-outcomes";
+import { TypedGoal } from "./typed-goal";
 import { useClarification } from "./use-clarification";
 
 export function UnclearGoal({

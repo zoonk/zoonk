@@ -2,8 +2,14 @@ import { type AttemptEvidence, type StudySessionBlock } from "@zoonk/db";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type LearnerAnswer } from "../../learner/record-learner-answer";
 import { type applyDrillRules } from "../../mistakes/drill-answer";
-import { getWordBoard, readBlockPayload } from "../block-payload";
+import {
+  type WordBoard,
+  getLessonQuestion,
+  getWordBoard,
+  readBlockPayload,
+} from "../block-payload";
 import { type StudyAnswerInput } from "../contract";
+import { loadLessonMiss } from "./lesson-question";
 import { recordSessionAttempt } from "./record-session-attempt";
 import { type GradedSessionAnswer, type SessionItem } from "./session-items";
 import { settleSavedSessionRecheck } from "./settle-saved-session-recheck";
@@ -49,10 +55,13 @@ export async function recordStudyAnswer({
   const payload = readBlockPayload(block);
   const board = getWordBoard(payload, item.id);
 
+  const lessonQuestion = getLessonQuestion(payload, item.id);
+
   const corrected =
     graded.correction !== undefined &&
-    block.kind === "review" &&
-    payload.capsules.some((capsule) => capsule.itemIds.includes(item.id));
+    (board !== null ||
+      (block.kind === "review" &&
+        payload.capsules.some((capsule) => capsule.itemIds.includes(item.id))));
 
   const restore = passedOverMiss && !corrected;
 
@@ -66,7 +75,9 @@ export async function recordStudyAnswer({
     },
     itemId: item.id,
     language: item.language,
-    mistake: board ? null : getAnswerMistake({ blank, graded }),
+    mistake: lessonQuestion
+      ? await loadLessonMiss({ graded, question: lessonQuestion, userId })
+      : getBankMistake({ blank, board, graded }),
     purpose: "learning",
     skillId: board ? null : item.skillId,
     studySessionId: sessionId,
@@ -106,8 +117,12 @@ export async function recordStudyAnswer({
   return { created: true, recorded, status: "ready" as const };
 }
 
-function getAnswerMistake({ blank, graded }: Pick<StudyAnswerRecord, "blank" | "graded">) {
-  if (blank) {
+function getBankMistake({
+  blank,
+  board,
+  graded,
+}: Pick<StudyAnswerRecord, "blank" | "graded"> & { board: WordBoard | null }) {
+  if (blank || board) {
     return null;
   }
 

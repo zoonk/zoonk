@@ -30,18 +30,24 @@ class SetStoryBeatsTest {
     }
 
     @Test
-    fun aFinishedSetKeepsWhatHappenedAtEachStop() {
-        val beat = beats("set-done-skipped-and-known").last() as StoryBeat.SetDone
+    fun aFinishedBlockKeepsWhatHappenedAtEachStop() {
+        val beat = beats("block-done-skipped-and-known").last() as StoryBeat.Block
         assertEquals(listOf(StopStatus.Done, StopStatus.Known, StopStatus.Done, StopStatus.Skipped), beat.stops.map { it.status })
         assertEquals(2, beat.lessonsDone)
         assertEquals(StopKind.Lesson, beat.nextKind)
-        assertEquals(StopKind.Lesson, (beats("set-done").last() as StoryBeat.SetDone).nextKind)
+        assertEquals(StopKind.Lesson, (beats("block-done").last() as StoryBeat.Block).nextKind)
     }
 
     @Test
-    fun theNextLevelComesAfterTheFinishedSet() {
+    fun aStageCompletedWithoutAFightHasItsOwnScreen() {
+        val beat = beats("stage-won-by-practice").last() as StoryBeat.StageWon
+        assertEquals(true, beat.stage.number > 0 && beat.stage.lessonsDone > 0)
+    }
+
+    @Test
+    fun theNextLevelComesAfterTheFinishedBlock() {
         val beats = beats("next-level")
-        assertEquals(listOf("done", "setDone", "nextLevel"), beats.map { it.screen })
+        assertEquals(listOf("done", "block", "nextLevel"), beats.map { it.screen })
         assertEquals("Living on dividends", ((beats.last() as StoryBeat.NextLevel).offer as NextLevel.Level).title)
     }
 }

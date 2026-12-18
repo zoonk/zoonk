@@ -27,18 +27,24 @@ function isAmongMaxima({ read, stored }: { read: number[]; stored: number[] }): 
 
 type Convention = NonNullable<NonNullable<MockTask["grading"]>["conventions"]>[number];
 
-const ASIDE = /\s*\([^()]*\)/gu;
+/**
+ * An example in brackets ("(например: Q = cm∆T)") restates its rule; any other aside, such as an
+ * exception, can narrow it, so only an example is left out when rules are compared.
+ */
+const EXAMPLE =
+  /\s*\((?:например|напр\.|e\.g\.|for example|for instance|por exemplo|por ejemplo|ex\.|par exemple|z\. ?b\.|ad esempio|zum beispiel)[^()]*\)/gu;
+
 const SENTENCE_END = /(?<=[.!?])\s+/u;
 
 function toSentences(text: string): string[] {
   return text.split(SENTENCE_END).filter((sentence) => sentence.trim());
 }
 
-/** A rule's sentences, as written and without the asides in brackets, such as an example. */
+/** A rule's sentences, as written and without its examples in brackets. */
 function toWordings(text: string): Set<string>[] {
   const normalized = normalizeText(text);
 
-  return [normalized, normalized.replaceAll(ASIDE, "")].map(
+  return [normalized, normalized.replaceAll(EXAMPLE, "")].map(
     (wording) => new Set(toSentences(wording)),
   );
 }

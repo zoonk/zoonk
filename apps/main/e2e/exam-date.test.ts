@@ -62,7 +62,7 @@ async function createTopic({ chapterId, position }: { chapterId: string; positio
     lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
   ]);
 
-  return { area: null, lessons: 1, name: skill.name, phase: 0, skillId: skill.id, weight: null };
+  return { area: null, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null };
 }
 
 async function openExamPlan(
@@ -98,10 +98,7 @@ async function openExamPlan(
 
   const [context, plan] = await Promise.all([
     browser.newContext({ storageState: user.storageState, timezoneId: "UTC" }),
-    planFixture({
-      goalId: goal.id,
-      graph: { phases: [{ milestone: null, name: "Reading" }], skills },
-    }),
+    planFixture({ goalId: goal.id, graph: { skills } }),
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
   ]);
 

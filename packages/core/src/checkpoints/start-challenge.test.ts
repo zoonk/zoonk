@@ -48,8 +48,8 @@ async function challengeSetup({
     kind: "boss",
     mock: false,
     passMark: 0,
-    phase: 0,
     rematch: false,
+    stage: 1,
     timeLimitMinutes: null,
   } as const;
 

@@ -251,7 +251,6 @@ class CheckpointScreenshots {
                                 "badge" to JsonPrimitive(true),
                                 "brainPower" to JsonPrimitive(506),
                                 "glasses" to kotlinx.serialization.json.JsonNull,
-                                "phaseComplete" to JsonPrimitive(true),
                             ),
                         ),
                 ),
@@ -627,7 +626,7 @@ class CheckpointScreenshots {
                     },
                 "reward" to
                     ApiJson.parseToJsonElement(
-                        """{"badge":$paidNow,"brainPower":${if (paidNow) 230 else 30},"glasses":null,"phaseComplete":false}""",
+                        """{"badge":$paidNow,"brainPower":${if (paidNow) 230 else 30},"glasses":null}""",
                     ),
             ),
     )
@@ -679,7 +678,6 @@ class CheckpointScreenshots {
                     "badge" to JsonPrimitive(false),
                     "brainPower" to JsonPrimitive(300),
                     "glasses" to kotlinx.serialization.json.JsonNull,
-                    "phaseComplete" to JsonPrimitive(false),
                 ),
             )
 

@@ -30,7 +30,6 @@
   "search_memory": "2513e0c3cad85e09632d8b9366ca03c8aabe8f55bba4889724e1dc850b06c868",
   "search_mistakes_notebook": "52055d967d4872834f1b558f01d95b8c3b9ab573fc701f9fcd63e76938380ab6",
   "search_mock_exam": "5a6dec66e67ca5c709c62b95c0c4e66ddb92b9c067e6a15354dbbec1f48e7ca6",
-  "search_open": "8cc8f938889d1a65bf9256710bb96388413b1aac03471fe8e115b05903f3b903",
   "search_placeholder": "417de576b5606407e96493b7f6f33621d2eeb3aa159602350ac5c88f3941d4f4",
   "search_practice_mistakes": "fcf8631bc9e21dfb727607c501dc1329a6c816364c3a7a086fba45c544ffd472",
   "search_preferences": "9d74b4e7487ee05755e104385cfa78e26fab1142f82f5efc675630e4d88d7860",
@@ -50,7 +49,6 @@
 -->
 <resources>
     <string name="search_placeholder">検索・質問…</string>
-    <string name="search_open">検索・質問</string>
     <string name="search_close">検索を閉じる</string>
     <string name="search_clear">検索内容を消す</string>
     <string name="search_continue_failed">次のステップを開けませんでした。もう一度お試しください。</string>

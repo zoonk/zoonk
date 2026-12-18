@@ -2,9 +2,9 @@ import "server-only";
 import { type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
 import { type FollowUp } from "../follow-ups/follow-up-contract";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
+import { getActivityDay } from "../learner/_utils/activity-day";
 import { awardMilestones } from "../milestones/award-milestones";
-import { openFinishDay } from "../sets/_utils/day-record";
-import { settleBlockSets } from "../sets/_utils/settle-stop";
+import { openFinishDay } from "../stops/_utils/day-record";
 import { getBlockMilestoneAwards } from "./_utils/block-completion";
 import { keepBlockStory } from "./_utils/completion-story";
 import { type BlockPayload, readBlockPayload } from "./block-payload";
@@ -12,9 +12,31 @@ import { type MissionCompletionSource, settleMissions } from "./missions/settle-
 
 type OwedDay = Extract<FollowUp, { kind: "settleSessionDay" }>["input"];
 
-/**
- * Settle the stop in the finishing transaction and record the work that saves its completion.
- */
+async function keepFinishedDay(
+  tx: TransactionClient,
+  { blockId, timeZone }: { blockId: string; timeZone: string },
+): Promise<void> {
+  const block = await tx.studySessionBlock.findUnique({
+    select: {
+      completedAt: true,
+      session: { select: { goal: { select: { timezone: true } } } },
+      status: true,
+    },
+    where: { id: blockId },
+  });
+
+  if (block?.status === "completed" && block.completedAt) {
+    const finishedOn = getActivityDay({
+      finishedAt: block.completedAt,
+      goal: block.session.goal,
+      timeZone,
+    });
+
+    await tx.studySessionBlock.update({ data: { finishedOn }, where: { id: blockId } });
+  }
+}
+
+/** Call in the transaction that ended a block: records the work that saves its completion. */
 export async function oweBlockCompletion(
   tx: TransactionClient,
   {
@@ -40,7 +62,7 @@ export async function oweBlockCompletion(
     timeZone,
   };
 
-  await settleBlockSets(tx, { blockIds: [block.id], timeZone });
+  await keepFinishedDay(tx, { blockId: block.id, timeZone });
 
   return oweFollowUps({ db: tx, followUps: [{ input, kind: "settleSessionDay" }], userId });
 }

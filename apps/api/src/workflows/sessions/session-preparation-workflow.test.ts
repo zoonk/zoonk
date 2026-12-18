@@ -38,7 +38,7 @@ async function sessionWithLesson() {
   });
 
   const [plan, session, lesson] = await Promise.all([
-    planFixture({ goalId: goal.id, inputsKey: "path:test" }),
+    planFixture({ goalId: goal.id, inputsKey: "stages:test" }),
     studySessionFixture({ goalId: goal.id, localDate: TODAY, userId: user.id }),
     libraryLessonFixture(),
   ]);
@@ -120,10 +120,10 @@ describe("session preparation records admission for its children", () => {
     expect(sleep).not.toHaveBeenCalled();
   });
 
-  it("personalizes the open set's written lessons without waiting for the next set's", async () => {
+  it("personalizes the current block's written lessons without waiting for the next block's", async () => {
     const { goal, lesson, plan, user } = await sessionWithLesson();
 
-    const [written, nextSet] = await Promise.all([
+    const [written, nextBlock] = await Promise.all([
       Promise.all([
         libraryLessonFixture({ contentStatus: "completed" }),
         libraryLessonFixture({ contentStatus: "completed" }),
@@ -137,15 +137,19 @@ describe("session preparation records admission for its children", () => {
         data: { details: { placementDeclined: true, purpose: "work", role: "ICU nurse" } },
         where: { id: goal.id },
       }),
-      ...[...written, ...nextSet].map((later, index) =>
+      ...written.map((later, index) =>
         planItemFixture({ lessonId: later.id, planId: plan.id, position: index + 1 }),
+      ),
+      planItemFixture({ kind: "practice", planId: plan.id, position: 3 }),
+      ...nextBlock.map((later, index) =>
+        planItemFixture({ lessonId: later.id, planId: plan.id, position: index + 4 }),
       ),
     ]);
 
     await expect(
       sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id }),
     ).resolves.toMatchObject({
-      laterLessonIds: [nextSet[0]?.id],
+      laterLessonIds: [nextBlock[0]?.id],
       lessonIds: [],
       status: "prepared",
     });
@@ -186,14 +190,13 @@ describe("session preparation records admission for its children", () => {
         prisma.plan.update({
           data: {
             graph: {
-              phases: [{ milestone: null, name: "Phase" }],
               skills: [
                 {
                   area: null,
                   courseIds: [course.id],
                   lessons: 2,
                   name: skill.name,
-                  phase: 0,
+                  round: 0,
                   skillId: skill.id,
                   weight: null,
                 },
@@ -269,10 +272,6 @@ describe("session preparation records admission for its children", () => {
         [expect.objectContaining({ courseId: course.id, forGuest: guest })],
         { hook: { token: `${token}:${course.id}` } },
       );
-
-      await expect(
-        prisma.goalSet.count({ where: { finishedAt: null, goalId: goal.id } }),
-      ).resolves.toBe(1);
 
       const calls: readonly unknown[][] = vi.mocked(start).mock.calls;
       const children = calls.filter(([workflow]) => workflow === lessonContentWorkflow);

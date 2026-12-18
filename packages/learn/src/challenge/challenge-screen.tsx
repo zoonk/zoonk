@@ -5,7 +5,11 @@ import { GenerationTimelineTitle } from "@zoonk/ui/components/generation-timelin
 import { useExtracted } from "next-intl";
 import { type GenerationRun } from "../generation/generation-run";
 import { GenerationWait, GenerationWaitAction } from "../generation/generation-wait";
-import { TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
+import {
+  SkipAction,
+  TaskStudyBlockSkipMenu,
+  useStudyBlockSkip,
+} from "../session/study-block-skip-menu";
 import { TaskFrame } from "../shell/task-frame";
 import {
   type ChallengeActions,
@@ -28,11 +32,17 @@ export type { ChallengeActions, ChallengeWriting } from "./challenge-context";
 function ChallengeWritingScreen({ run }: { run: GenerationRun }) {
   const t = useExtracted();
   const { hrefs } = useChallengeScreen();
+  const offer = useStudyBlockSkip();
 
   return (
     <TaskFrame
       exitHref={hrefs.exit}
-      footer={<GenerationWaitAction run={run} />}
+      footer={
+        <GenerationWaitAction
+          run={run}
+          secondary={offer && <SkipAction skip={() => offer.skip()} />}
+        />
+      }
       headerEnd={<TaskStudyBlockSkipMenu />}
     >
       <GenerationWait retryInBar kind="challengeQuestions" run={run}>

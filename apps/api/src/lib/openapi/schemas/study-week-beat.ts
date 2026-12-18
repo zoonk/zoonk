@@ -1,6 +1,3 @@
-import { type StoryBeat, storyBeatSchema } from "@zoonk/core/sessions/completion-story-contract";
-import { type z } from "zod";
+import { weekBeatSchema } from "@zoonk/core/sessions/completion-story-contract";
 
-export const studyWeekBeatSchema = storyBeatSchema.options[8].meta({
-  id: "StudyWeekBeat",
-}) satisfies z.ZodType<Extract<StoryBeat, { kind: "week" }>>;
+export const studyWeekBeatSchema = weekBeatSchema.meta({ id: "StudyWeekBeat" });

@@ -8,6 +8,7 @@ import { getPlayableLibraryLesson } from "../lesson-player/get-playable-library-
 import { filterMistakesWithPracticeMaterial } from "../mistakes/mistake-practice-eligibility";
 import { readMistakeSnapshot } from "../mistakes/mistake-snapshot";
 import { getBlockElapsedMs } from "../sessions/_utils/block-timing";
+import { getGoalNext } from "../stops/get-goal-next";
 import { seedPathPersonaCopy } from "./seed";
 
 // Maya's day then has no review, so her second block is a lesson nobody has written yet.
@@ -91,7 +92,7 @@ describe(seedPathPersonaCopy, () => {
       where: { goalId },
     });
 
-    expect(plan.inputsKey).toMatch(/^path:/u);
+    expect(plan.inputsKey).toMatch(/^stages:/u);
 
     const lessons = plan.items.filter(({ kind }) => kind === "lesson");
 
@@ -101,55 +102,37 @@ describe(seedPathPersonaCopy, () => {
   });
 
   it.each(SEED_PERSONA_NAMES)(
-    "turns %s's history into finished sets, the set it's in and records by finish day",
+    "leaves %s inside the block its history reached, its records kept by finish day",
     async (persona) => {
-      const { goalId } = await seedPathPersonaCopy({
-        copyKey: `path-sets-${persona}`,
-        email: `path-sets-${persona}@zoonk.test`,
+      const { goalId, userId } = await seedPathPersonaCopy({
+        copyKey: `path-day-${persona}`,
+        email: `path-day-${persona}@zoonk.test`,
         persona,
       });
 
-      const [sets, studied, blocks] = await Promise.all([
-        prisma.goalSet.findMany({
-          include: { stops: { orderBy: { position: "asc" } } },
-          orderBy: { openedAt: "asc" },
-          where: { goalId },
-        }),
-        prisma.planItem.count({
-          where: { kind: "lesson", lessonId: { not: null }, plan: { goalId }, status: "done" },
-        }),
+      sessionBoundary.getSession.mockResolvedValue({ user: { id: userId } });
+
+      const [items, blocks, read] = await Promise.all([
+        prisma.planItem.findMany({ orderBy: { position: "asc" }, where: { plan: { goalId } } }),
         prisma.studySessionBlock.findMany({
-          include: { session: { select: { localDate: true } }, stop: true },
-          where: { session: { goalId } },
+          include: { session: { select: { localDate: true } } },
+          where: { session: { goalId }, status: "completed" },
         }),
+        getGoalNext({ goalId }),
       ]);
 
-      const stops = sets.flatMap((set) => set.stops);
-      const past = sets.slice(0, -1);
+      const next = items.find((item) => item.status === "todo");
+      const studied = new Set(items.flatMap((item) => (item.status === "done" ? item.id : [])));
 
-      expect(sets.length).toBeGreaterThan(0);
-      expect(past.every((set) => set.finishedAt !== null)).toBe(true);
-
-      expect(
-        sets.flatMap((set) => (set.finishedAt ? set.stops : [])).map((stop) => stop.status),
-      ).not.toContain("todo");
-
-      expect(stops.filter((stop) => stop.kind === "lesson" && stop.status === "done")).toHaveLength(
-        studied,
-      );
+      expect(read.status).toBe("ready");
+      expect(studied.size).toBeGreaterThan(0);
 
       expect(
-        blocks.filter((block) => block.status === "completed" && block.kind === "learn"),
-      ).toSatisfy((learned: typeof blocks) => learned.every((block) => block.stop !== null));
+        items.filter((item) => item.position < (next?.position ?? 0) && item.status === "todo"),
+      ).toStrictEqual([]);
 
-      expect(
-        blocks.flatMap((block) =>
-          block.status === "completed" ? [block.finishedOn?.getTime()] : [],
-        ),
-      ).toStrictEqual(
-        blocks.flatMap((block) =>
-          block.status === "completed" ? [block.session.localDate.getTime()] : [],
-        ),
+      expect(blocks.map((block) => block.finishedOn?.getTime())).toStrictEqual(
+        blocks.map((block) => block.session.localDate.getTime()),
       );
     },
   );

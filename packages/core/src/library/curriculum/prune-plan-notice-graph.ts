@@ -66,7 +66,7 @@ export async function prunePlanNoticeGraph({
         ? skill
         : {
             ...skill,
-            after: remaining.findLast((item) => item.phase <= skill.phase)?.skillId ?? null,
+            after: remaining.findLast((item) => item.round <= skill.round)?.skillId ?? null,
           },
     );
 

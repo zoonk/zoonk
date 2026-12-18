@@ -74,10 +74,10 @@ export const completedLessonFilterSchema = z
           "The groups with completed lessons, the one with the most first. A lesson of none of the plan's groups counts only in `total`",
       }),
     kind: z
-      .enum(["subjects", "modules", "phases"])
+      .enum(["subjects", "modules"])
       .meta({
         description:
-          "What the plan groups its lessons by: an exam's `subjects`, another goal's `modules`, or its `phases` when it has fewer than two of those",
+          "What the plan groups its lessons by: an exam's `subjects` or another goal's `modules`",
       }),
     total: z.int().min(0).meta({ description: "Every completed lesson, whatever `group` asked" }),
   })

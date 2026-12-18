@@ -20,7 +20,7 @@ export const story = {
       goalText: "become a data analyst. I work in sales today",
       title: "Become a data analyst",
       badge: "B",
-      // The plan's first lessons with their module: the first module's three are the first set,
+      // The plan's first lessons with their module: the first module's three are the first block,
       // the next three the second.
       lessons: [
         ["What a data analyst does", "Thinking like an analyst"],

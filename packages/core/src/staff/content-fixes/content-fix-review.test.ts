@@ -82,9 +82,8 @@ describe("content fix regressions", () => {
         primaryCourseId: course.id,
       },
       graph: {
-        phases: [{ milestone: null, name: "Learn" }],
         skills: [
-          { area: null, lessons: 1, name: skill.name, phase: 0, skillId: skill.id, weight: null },
+          { area: null, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null },
         ],
       },
       userId: null,
@@ -120,14 +119,13 @@ describe("content fix regressions", () => {
     const blueprint = await examBlueprintFixture({ language: "en" });
 
     const graph = {
-      phases: [{ milestone: null, name: "Learn" }],
       skills: [
         {
           area: null,
           courseIds: [course.id],
           lessons: 1,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         },
@@ -217,14 +215,13 @@ describe("content fix regressions", () => {
       const skill = await skillFixture();
 
       const graph = {
-        phases: [{ milestone: null, name: "Learn" }],
         skills: [
           {
             area: null,
             courseIds: [draft.id],
             lessons: 1,
             name: skill.name,
-            phase: 0,
+            round: 0,
             skillId: skill.id,
             weight: null,
           },

@@ -135,7 +135,7 @@ describe(listCurrentUserMistakes, () => {
 
     const { goal, plan, planItems, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [1, 1],
+      rounds: [1, 1],
       userId: user.id,
     });
 
@@ -151,11 +151,11 @@ describe(listCurrentUserMistakes, () => {
       prisma.plan.update({
         data: {
           graph: {
-            phases: [{ name: "Removed" }, { name: "Kept" }],
-            skills: [removed, kept].map((skill, phase) => ({
+            skills: [removed, kept].map((skill, round) => ({
+              area: round === 0 ? "Removed" : "Kept",
               lessons: 1,
               name: skill?.name,
-              phase,
+              round,
               skillId: skill?.id,
             })),
           },
@@ -204,7 +204,7 @@ describe(listCurrentUserMistakes, () => {
 
     const { goal, plan, planItems, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [1, 1],
+      rounds: [1, 1],
       userId: user.id,
     });
 
@@ -219,11 +219,11 @@ describe(listCurrentUserMistakes, () => {
       prisma.plan.update({
         data: {
           graph: {
-            phases: [{ name: "Removed" }, { name: "Kept" }],
-            skills: skills.map((skill, phase) => ({
+            skills: skills.map((skill, round) => ({
+              area: round === 0 ? "Removed" : "Kept",
               lessons: 1,
               name: skill.name,
-              phase,
+              round,
               skillId: skill.id,
             })),
           },

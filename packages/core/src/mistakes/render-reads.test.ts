@@ -13,7 +13,7 @@ describe("mistake reads", () => {
 
     const { goal, skills, items } = await learnerGoalFixture({
       itemsPerSkill: 3,
-      phases: [2],
+      rounds: [2],
       userId: user.id,
     });
 

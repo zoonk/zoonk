@@ -63,9 +63,9 @@ function planContext(kind: string): PlanScopeContext {
     goal: { cutoff: null, kind, target: null, targetDate: null, title: "Goal" },
     language: "en",
     mistakes: [],
-    phase: null,
     scope: { kind: "plan" },
     setup: null,
+    stage: null,
     today: null,
     version: 1,
   };

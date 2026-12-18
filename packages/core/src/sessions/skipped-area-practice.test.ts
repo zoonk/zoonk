@@ -20,13 +20,12 @@ async function speakingTakenOut() {
     prisma.plan.update({
       data: {
         graph: {
-          phases: [{ milestone: null, name: "Base" }],
           skills: [
             {
               area: "Reading",
               lessons: 3,
               name: "Read",
-              phase: 0,
+              round: 0,
               skillId: reading?.id,
               weight: 1,
             },
@@ -34,7 +33,7 @@ async function speakingTakenOut() {
               area: "Speaking",
               lessons: 3,
               name: "Speak",
-              phase: 0,
+              round: 0,
               skillId: speaking?.id,
               weight: 1,
             },

@@ -14,7 +14,7 @@ describe("a course start before lessons are laid out", () => {
 
     const { goal, plan, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [4],
+      rounds: [4],
       userId: user.id,
     });
 
@@ -37,11 +37,7 @@ describe("a course start before lessons are laid out", () => {
       throw new Error("Expected a saved provisional start");
     }
 
-    expect(result.completion.result).toMatchObject({
-      chapter: "Phase 1",
-      course: null,
-      nextLesson: null,
-    });
+    expect(result.completion.result).toMatchObject({ course: null, nextLesson: null });
 
     await refreshGoalPath({ goalId: goal.id });
 

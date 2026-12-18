@@ -70,10 +70,10 @@ export function readFocusTestSummary({ goal }: { goal: TestGoal }): FocusTestSum
  * test is started or the learner dismisses it.
  */
 export function readTodayFocusTest({
-  firstSetFinished,
+  firstBlockFinished,
   goal,
 }: {
-  firstSetFinished: boolean;
+  firstBlockFinished: boolean;
   goal: TestGoal;
 }): TodayFocusTest | null {
   const record = readFocusTestRecord(goal);
@@ -84,7 +84,7 @@ export function readTodayFocusTest({
     summary &&
     summary.total > 1 &&
     !record.dismissedAt &&
-    !firstSetFinished &&
+    !firstBlockFinished &&
     !isFocusTestStarted(goal);
 
   const offer = suggests ? toOffer(getSavedOfferQuestions(record)) : null;

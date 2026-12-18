@@ -18,7 +18,7 @@ describe("preparing course placement", () => {
 
     const { goal, plan, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [8],
+      rounds: [8],
       userId: user.id,
     });
 
@@ -108,7 +108,7 @@ describe("preparing course placement", () => {
 
     const { goal, plan, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [4],
+      rounds: [4],
       userId: user.id,
     });
 

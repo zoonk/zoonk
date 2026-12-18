@@ -28,7 +28,7 @@ import { computePath } from "./path/compute-path";
 import { OWN_LEVEL_SOURCE } from "./plan-change-sources";
 import { withPlanRetry } from "./plan-conflict";
 import { type PlanChangeView } from "./plan-view-contract";
-import { type OnPathLessonStates, refreshGoalPath } from "./refresh-goal-path";
+import { refreshGoalPath } from "./refresh-goal-path";
 
 /** For logs and admin only; the apps word the foundations from the change's operations. */
 const OWN_LEVEL_NOTE = "The learner lowered their own level; foundations were added.";
@@ -86,12 +86,10 @@ async function saveLevel({ context, level }: { context: PlanContext; level: OwnL
 async function addPathFoundations({
   context,
   level,
-  onLessonStates,
   operations,
 }: {
   context: PlanContext;
   level: OwnLevel;
-  onLessonStates?: OnPathLessonStates;
   operations: Awaited<ReturnType<typeof findFoundationOperations>>;
 }) {
   const details = isJsonObject(context.goal.details) ? context.goal.details : {};
@@ -118,7 +116,6 @@ async function addPathFoundations({
     computed,
     context,
     extraWrites: (tx) => writeLevel({ context, level, tx }),
-    onLessonStates,
   });
 
   return changeId ? loadPlanChangeView(changeId) : null;
@@ -127,11 +124,9 @@ async function addPathFoundations({
 async function addFoundations({
   context,
   level,
-  onLessonStates,
 }: {
   context: PlanContext;
   level: OwnLevel;
-  onLessonStates?: OnPathLessonStates;
 }): Promise<PlanChangeView | null> {
   const plan = await loadGoalPlan(context.goal.id);
   const operations = await findFoundationOperations({ context, plan });
@@ -141,7 +136,7 @@ async function addFoundations({
     return null;
   }
 
-  return addPathFoundations({ context, level, onLessonStates, operations });
+  return addPathFoundations({ context, level, operations });
 }
 
 const OWN_AUDIENCE_NOTE = "The learner chose whom their lessons are written for.";
@@ -219,12 +214,10 @@ async function changeLevel({
   context,
   goalId,
   level,
-  onLessonStates,
 }: {
   context: PlanContext;
   goalId: string;
   level: OwnLevel;
-  onLessonStates?: OnPathLessonStates;
 }) {
   const direction = getDirection({ from: getOwnLevel({ goal: context.goal }), to: level });
 
@@ -233,7 +226,7 @@ async function changeLevel({
   }
 
   const [change, testOuts] = await Promise.all([
-    direction === "lower" ? addFoundations({ context, level, onLessonStates }) : null,
+    direction === "lower" ? addFoundations({ context, level }) : null,
     direction === "higher"
       ? loadGoalPlan(goalId).then((plan) => findLevelTestOuts({ level, plan }))
       : [],
@@ -245,7 +238,7 @@ async function changeLevel({
     goalId,
   };
 
-  await refreshGoalPath({ ...refresh, keepsOpenUndo: true, onLessonStates });
+  await refreshGoalPath({ ...refresh, keepsOpenUndo: true });
 
   return { change, direction, testOuts };
 }
@@ -253,11 +246,9 @@ async function changeLevel({
 export async function changeOwnLevel({
   goalId,
   input,
-  onLessonStates,
 }: {
   goalId: string;
   input: OwnLevelChangeInput;
-  onLessonStates?: OnPathLessonStates;
 }): Promise<OwnLevelChangeResult> {
   return withPlanRetry(async () => {
     const current = await findOwnedPlan({ goalId, timeZone: input.timeZone });
@@ -277,7 +268,7 @@ export async function changeOwnLevel({
     }
 
     const levelChange = input.level
-      ? await changeLevel({ context, goalId, level: input.level, onLessonStates })
+      ? await changeLevel({ context, goalId, level: input.level })
       : { change: null, direction: "same" as const, testOuts: [] };
 
     return {

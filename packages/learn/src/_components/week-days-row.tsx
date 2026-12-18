@@ -1,10 +1,19 @@
 "use client";
 
+import { isoDateToUtc } from "@zoonk/utils/date-format";
 import { CalendarCheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { DetailsDrawer } from "./details-drawer";
 import { ListRowIcon } from "./list-group";
+import { PAGE_SECTION_TITLE_CLASS, PageSectionDetail, PageSectionHeader } from "./page";
 import { SheetRow } from "./sheet-row";
-import { type StudiedDay, WeekDayRing } from "./week-row";
+import {
+  type StudiedDay,
+  WEEK_DAY_CLASS,
+  WEEK_ROW_CLASS,
+  WeekDayLetter,
+  WeekDayRing,
+} from "./week-row";
 
 type Week = { days: readonly StudiedDay[]; today: string };
 
@@ -69,5 +78,42 @@ export function WeekDaysRow({ children, days, today }: Week & { children: React.
     >
       {children}
     </SheetRow>
+  );
+}
+
+/** The week in full, where there's room for it: a ring and a letter per day; pressed, it opens `children`. */
+export function WeekDaysSection({ children, days, today }: Week & { children: React.ReactNode }) {
+  const t = useExtracted();
+  const daysThisWeek = useDaysThisWeek();
+  const studied = days.filter((day) => day.studied).length;
+
+  return (
+    <DetailsDrawer
+      label={
+        <>
+          <span className="sr-only">{daysThisWeek(days)}</span>
+          <PageSectionHeader aria-hidden="true">
+            <span className={PAGE_SECTION_TITLE_CLASS}>{t("This week")}</span>
+            {studied > 0 && (
+              <PageSectionDetail>
+                {t("{count, plural, one {# day} other {# days}}", { count: studied })}
+              </PageSectionDetail>
+            )}
+          </PageSectionHeader>
+          <span aria-hidden="true" className={WEEK_ROW_CLASS}>
+            {days.map((day) => (
+              <span className={WEEK_DAY_CLASS} key={day.date}>
+                <WeekDayRing isToday={day.date === today} studied={day.studied} />
+                <WeekDayLetter date={isoDateToUtc(day.date)} isToday={day.date === today} />
+              </span>
+            ))}
+          </span>
+        </>
+      }
+      title={daysThisWeek(days)}
+      trigger="section"
+    >
+      {children}
+    </DetailsDrawer>
   );
 }

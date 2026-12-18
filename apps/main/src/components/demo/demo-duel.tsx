@@ -8,11 +8,20 @@ import { useMemo, useRef } from "react";
 import { type DemoDuelStory } from "./demo-duel-story";
 
 /**
- * A challenge graded on the device, with nothing saved: its result counts the visitor's own right
- * answers, and its result and its ✕ lead back to `back`.
+ * A challenge graded on the device, with nothing saved: its result counts the right answers, those
+ * it opened with and the visitor's own, and its result and its ✕ lead back to `back`. One opened
+ * already decided takes a press to finish, as the product's does.
  */
 export function DemoDuel({ back, duel }: { back: string; duel: DemoDuelStory }) {
-  const verdicts = useRef(new Map<string, boolean>());
+  const verdicts = useRef(
+    new Map(
+      duel.checkpoint.questions.flatMap((question) =>
+        question.answered ? [[question.itemId, question.answered.isCorrect] as const] : [],
+      ),
+    ),
+  );
+
+  const decided = duel.checkpoint.questions.some((question) => question.answered);
 
   const actions = useMemo<CheckpointActions>(
     () => ({
@@ -40,7 +49,7 @@ export function DemoDuel({ back, duel }: { back: string; duel: DemoDuelStory }) 
   );
 
   return (
-    <div>
+    <div data-still-enter={decided ? 1 : undefined}>
       <CheckpointScreen
         actions={actions}
         buddy={null}

@@ -1,4 +1,3 @@
-import { findChapterInProgress } from "./chapter-in-progress";
 import { type PlanBase, getBaseChoices } from "./plan-bases";
 import {
   type BaseChoice,
@@ -29,12 +28,10 @@ export function getKeptBaseChoices(
 
 function sizeBases({
   chosen,
-  inProgress,
   lessons,
   skills,
 }: {
   chosen: ReadonlyMap<string, BaseChoice>;
-  inProgress: string | null;
   lessons: readonly PlannerLesson[];
   skills: readonly PlanGraphSkill[];
 }): Map<string, { kept: ReadonlySet<string>; lessons: number }> {
@@ -51,15 +48,8 @@ function sizeBases({
       const own = lessons.filter((lesson) => teaching.get(lesson.lessonId) === skill.skillId);
       const core = countCoreLessons({ outlined: own.length, skill });
 
-      const started = own
-        .slice(core)
-        .filter((lesson) => inProgress !== null && lesson.chapterId === inProgress);
-
       const size = {
-        essential: {
-          kept: [...own.slice(0, core), ...started].map((lesson) => lesson.lessonId),
-          lessons: core + started.length,
-        },
+        essential: { kept: own.slice(0, core).map((lesson) => lesson.lessonId), lessons: core },
         quick: { kept: [], lessons: skill.outlined && own.length === 0 ? 0 : 1 },
         skip: { kept: [], lessons: 0 },
       }[choice];
@@ -73,27 +63,18 @@ function applyBaseChoices({
   bases,
   choices,
   graph,
-  items = [],
   lessons,
   quickLessons = new Map(),
-  setLessonKeys,
 }: {
   bases: readonly ChoiceBase[];
   choices: readonly StoredBaseChoice[];
   graph: PlanGraph;
-  items?: Parameters<typeof findChapterInProgress>[0];
   lessons: readonly PlannerLesson[];
-  setLessonKeys?: ReadonlySet<string>;
   quickLessons?: ReadonlyMap<string, PlannerLesson>;
 }): { graph: PlanGraph; lessons: PlannerLesson[] } {
   const chosen = getBaseChoices({ bases, choices });
 
-  const sized = sizeBases({
-    chosen,
-    inProgress: findChapterInProgress(items, setLessonKeys),
-    lessons,
-    skills: graph.skills,
-  });
+  const sized = sizeBases({ chosen, lessons, skills: graph.skills });
 
   if (sized.size === 0) {
     return { graph, lessons: [...lessons] };
@@ -143,8 +124,6 @@ function applyBaseChoices({
 type BaseInput = Pick<TeachingInput, "graph" | "lessons"> & {
   bases?: readonly ChoiceBase[];
   quickLessons?: ReadonlyMap<string, PlannerLesson>;
-  items: Parameters<typeof findChapterInProgress>[0];
-  setLessonKeys?: ReadonlySet<string>;
 };
 
 export function withBaseChoices<TInput extends BaseInput>({
@@ -160,10 +139,8 @@ export function withBaseChoices<TInput extends BaseInput>({
       bases: input.bases ?? [],
       choices,
       graph: input.graph,
-      items: input.items,
       lessons: input.lessons,
       quickLessons: input.quickLessons,
-      setLessonKeys: input.setLessonKeys,
     }),
   };
 }

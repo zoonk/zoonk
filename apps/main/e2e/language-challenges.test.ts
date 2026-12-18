@@ -6,9 +6,7 @@ import { createLanguageChallenge } from "./language-challenge-fixtures";
 import { answerLiveCalls } from "./live-peer";
 import { openAs } from "./study-flow";
 
-test("a finished phase call reopens its result after the subscription ends", async ({
-  browser,
-}) => {
+test("a finished unit call reopens its result after the subscription ends", async ({ browser }) => {
   const { block, user } = await createLanguageChallenge({ plus: true });
   const page = await openAs(browser, user);
   await answerLiveCalls(page, "answers");

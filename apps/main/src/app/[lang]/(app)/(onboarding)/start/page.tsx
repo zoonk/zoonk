@@ -9,6 +9,7 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { Suspense } from "react";
+import { LazyStartClientOnRead } from "./lazy-start-client";
 import { StartClient } from "./start-client";
 import { DRAFT_PARAM, REVIEW_PARAM, START_AGAIN_PARAM } from "./start-params";
 import { StartSkeleton } from "./start-skeleton";
@@ -27,6 +28,26 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function readParam(value: string | string[] | undefined): string | null {
   return typeof value === "string" ? value : null;
+}
+
+/**
+ * "Start over" comes back here with a new key, so nothing typed before is kept, and opening another
+ * draft or a confirmed card, or a link with other words or another plan, shows those.
+ */
+function getStartKey({
+  draftId,
+  goal,
+  owner,
+  plan,
+  query,
+}: {
+  draftId?: string;
+  goal: string;
+  owner?: string;
+  plan: string | null;
+  query: Awaited<PageProps<"/[lang]/start">["searchParams"]>;
+}) {
+  return `${owner ?? ""}:${readParam(query[START_AGAIN_PARAM]) ?? "start"}:${draftId ?? ""}:${String(query[REVIEW_PARAM])}:${goal}:${plan ?? ""}`;
 }
 
 async function reviewCard(
@@ -76,17 +97,15 @@ async function StartContent({ searchParams }: PageProps<"/[lang]/start">) {
 
   const plan = readParam(query[PLAN_PARAM]);
   const goal = readParam(query[GOAL_PARAM]) ?? "";
+  const Client = draft?.status === "understood" ? LazyStartClientOnRead : StartClient;
 
   return (
     <OnboardingPage
       backHref={hasSession ? "/today" : "/"}
       barEnd={hasSession ? null : <LoginBarLink className="lg:hidden" edge="end" />}
     >
-      <StartClient
-        // "Start over" comes back here with a new key, so nothing typed before is kept, and
-        // opening another draft or a confirmed card, or a link with other words or another plan,
-        // shows those.
-        key={`${unsent?.owner ?? ""}:${readParam(query[START_AGAIN_PARAM]) ?? "start"}:${draft?.id ?? ""}:${String(query[REVIEW_PARAM])}:${goal}:${plan ?? ""}`}
+      <Client
+        key={getStartKey({ draftId: draft?.id, goal, owner: unsent?.owner, plan, query })}
         allowance={allowance}
         canAttach={canAttach}
         confirmation={confirmation}

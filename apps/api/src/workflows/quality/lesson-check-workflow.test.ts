@@ -374,7 +374,7 @@ describe(lessonCheckWorkflow, () => {
 
     const [stored, planItem, steps] = await Promise.all([
       prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-      prisma.planItem.findUniqueOrThrow({ where: { id: item.id } }),
+      prisma.planItem.findUnique({ where: { id: item.id } }),
       prisma.step.findMany({ where: { lessonId: lesson.id } }),
     ]);
 
@@ -385,7 +385,7 @@ describe(lessonCheckWorkflow, () => {
       expect.objectContaining({ repairBase: expect.anything() }),
     );
 
-    expect(planItem.status).toBe("skipped");
+    expect(planItem).toBeNull();
     expect(steps.every((step) => step.version === 1 && step.retiredAt === null)).toBe(true);
   });
 });

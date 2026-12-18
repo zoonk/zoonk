@@ -42,15 +42,7 @@ export type SyllabusSkill = {
 
 export type SyllabusItem = { coverageOnly?: true; subject?: LessonSubject } & Pick<
   ExistingPlanItem,
-  | "chapterId"
-  | "id"
-  | "kind"
-  | "lessonId"
-  | "lessons"
-  | "phase"
-  | "skillId"
-  | "status"
-  | "titleSnapshot"
+  "chapterId" | "id" | "kind" | "lessonId" | "lessons" | "skillId" | "status" | "titleSnapshot"
 >;
 
 export type AreaCourse = { imageUrl: string | null; title: string };

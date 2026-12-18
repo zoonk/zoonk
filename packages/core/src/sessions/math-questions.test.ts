@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { startChallenge } from "../checkpoints/start-challenge";
 import { discountMath, discountQuestion } from "../library/items/_test-utils/math-problems";
+import { dailyReviewFixture } from "./_test-utils/block-questions";
 import {
   SESSION_NOW,
   SESSION_TODAY,
@@ -18,7 +19,6 @@ import {
   dueSkillFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
-import { dailyReviewFixture } from "./_test-utils/set-question-block";
 import { answerStudyQuestion } from "./answer-study-question";
 import { readBlockPayload } from "./block-payload";
 import { finishStudyBlock } from "./finish-study-block";
@@ -54,7 +54,7 @@ async function mathReviewDay() {
   const user = await userFixture();
 
   const { goal, planItems, skills } = await sessionGoalFixture({
-    challengesDone: true,
+    fightsDone: true,
     itemsPerSkill: 0,
     lessons: 1,
     userId: user.id,
@@ -189,7 +189,7 @@ describe("math problems in sessions", () => {
     const user = await userFixture();
 
     const { goal, skills } = await sessionGoalFixture({
-      challengesDone: true,
+      fightsDone: true,
       itemsPerSkill: 0,
       lessons: 1,
       userId: user.id,
@@ -248,7 +248,7 @@ describe("math problems in sessions", () => {
     const [first, second, third] = fixture.planItems;
 
     await Promise.all([
-      prisma.planItem.update({ data: { phase: 1, position: 5 }, where: { id: third?.id } }),
+      prisma.planItem.update({ data: { position: 5, stage: 2 }, where: { id: third?.id } }),
       prisma.planItem.updateMany({
         data: { status: "done" },
         where: { id: { in: [first?.id ?? "", second?.id ?? ""] } },

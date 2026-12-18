@@ -52,7 +52,7 @@ export async function skipConfirmedLanguageLessons({
 
   const finished = await tx.planItem.updateManyAndReturn({
     data: { completedAt: now, status: "testedOut" },
-    select: { id: true, kind: true, phase: true, planId: true },
+    select: { id: true, kind: true, planId: true },
     where: { id: { in: ids }, status: "todo" },
   });
 

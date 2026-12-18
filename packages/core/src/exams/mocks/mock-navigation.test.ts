@@ -70,13 +70,12 @@ async function navigationSetup(navigation: SectionNavigation) {
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      phases: [{ milestone: null, name: "Basics" }],
       skills: [
         {
           area: "Quantitative Reasoning",
           lessons: 1,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         },

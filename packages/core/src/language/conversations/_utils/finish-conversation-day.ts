@@ -10,10 +10,11 @@ import { withActivityMissionMoment } from "../../../sessions/missions/activity-m
 import { settleLearnerMissions } from "../../../sessions/missions/settle-learner-missions";
 import { settleMissions } from "../../../sessions/missions/settle-missions";
 import { NOTHING_REACHED } from "../../../sessions/reached";
-import { openFinishDay } from "../../../sets/_utils/day-record";
 import { type ProgressChange } from "../../../stats/credit-activity";
+import { openFinishDay } from "../../../stops/_utils/day-record";
 import { type LanguageConversationCompletionInput } from "../conversation-contract";
 import { findOwnedConversation } from "../get-language-conversation";
+import { readCallEnding } from "./call-ending";
 import { deliverConversationView } from "./conversation-access";
 
 /** The call commits before mission or session rewards; retrying can repair those rewards. */
@@ -74,7 +75,13 @@ export async function finishConversationDay({
 
     return conversation
       ? withActivityMissionMoment({
-          result: { ...celebration, conversation, status: "completed" as const, week },
+          result: {
+            ...celebration,
+            ...readCallEnding(callEvent?.contentIds),
+            conversation,
+            status: "completed" as const,
+            week,
+          },
           source,
           timeZone,
           userId,
@@ -89,8 +96,10 @@ export async function finishConversationDay({
         ceremony: null,
         certificates: [],
         conversation,
+        finishedBlock: null,
         missionMoment: null,
         reached: NOTHING_REACHED,
+        stageWon: null,
         status: "completed" as const,
         week: null,
       }

@@ -21,11 +21,11 @@ fun plan(extra: String = ""): Plan {
                 """
                 {"access":{"mocksRequirePlus":false},"areas":[],"changes":[],
                  "examChoices":[],"examDocument":"guide",
-                 "goalId":"$GOAL","phases":[],"planId":"$PLAN_ID","ready":true,
+                 "goalId":"$GOAL","planId":"$PLAN_ID","ready":true,"skipped":{"lessons":0,"rows":[]},"stages":[],
                  "steering":{"difficultyBias":"standard","lessonsStudied":0,"practice":{"amount":"usual","until":null},
                  "review":{"off":false,"until":null},"mocks":null,"skippedActivities":[]},
                  "tools":[],"languageAim":null,
-                 "challengesLeft":0,"examDate":null,"keepsStudying":false,"next":null,"state":null,
+                 "examDate":null,"keepsStudying":false,"next":null,"state":null,
                  "numbers":{"known":0,"studied":0,"total":0},
                  "pendingRedos":[]}
                 """.trimIndent(),
@@ -71,33 +71,28 @@ fun chapter(
     total: Int,
     writing: Boolean = false,
     far: Boolean = false,
-    nextDate: String? = null,
     skillId: String? = null,
     cells: List<String>? = null,
 ) = """{"cells":${cells?.joinToString(
     ",",
     "[",
     "]",
-) { "\"$it\"" }},"chapterId":${id?.let { "\"$it\"" }},"deeper":false,"far":$far,"lessonsDone":$done,"lessonsTotal":$total,
-    "nextDate":${nextDate?.let { "\"$it\"" }},"skillId":${skillId?.let { "\"$it\"" }},"skills":[],"state":"$state","testedOut":${!cells
-    .isNullOrEmpty() && cells.all { it == "known" }},
+) { "\"$it\"" }},"chapterId":${id?.let { "\"$it\"" }},"closers":[],"far":$far,"key":"$title","lessonsDone":$done,"lessonsTotal":$total,
+    "skillId":${skillId?.let {
+    "\"$it\""
+}},"skills":[],"state":"$state","subject":null,"lessonsKnown":${cells.orEmpty().count { it == "known" }},
     "title":"$title","writing":$writing,"unitCall":null}"""
 
-fun phase(
-    index: Int,
-    name: String,
+fun stage(
+    number: Int,
     state: String,
-    start: String,
-    end: String,
     done: Int,
     total: Int,
     chapters: List<String> = emptyList(),
-    checkpoint: String? = null,
-    mocks: String = """{"count":0}""",
-    share: Double = 0.25,
-) = """{"chapterCount":${chapters.size},"chapters":[${chapters.joinToString(",")}],"checkpoint":$checkpoint,"startDate":"$start",
-    "endDate":"$end","hours":10,"index":$index,"kind":"learn","lessonShare":$share,"lessonsDone":$done,"lessonsTotal":$total,"mocks":$mocks,
-    "name":"$name","state":"$state"}"""
+    end: String? = null,
+) = """{"chapters":[${chapters.joinToString(
+    ",",
+)}],"end":$end,"lessonsDone":$done,"lessonsTotal":$total,"number":$number,"state":"$state"}"""
 
 fun learnerSummary(
     kind: String = "learn",

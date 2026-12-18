@@ -1,10 +1,9 @@
-import { type GoalNext, type GoalStop, type StopKind } from "@zoonk/core/sets/set-contract";
+import { type GoalNext, type GoalStop, type StopKind } from "@zoonk/core/stops/goal-next-contract";
 import { type LearnKind } from "../_components/kind-tile";
 import { type LineStop } from "../_components/stops-line";
-import { type DayMeterPart } from "../today/day-segments";
 
-/** What's next in a goal while it has a set to study. */
-export type GoalNextSet = Extract<GoalNext, { status: "set" }>;
+/** What's next in a goal while it has a block to study. */
+export type GoalNextStudy = Extract<GoalNext, { status: "study" }>;
 
 const KIND_BY_STOP: Readonly<Record<StopKind, LearnKind>> = {
   call: "conversation",
@@ -21,18 +20,22 @@ export function getStopKind({ kind }: Pick<GoalStop, "kind">): LearnKind {
   return KIND_BY_STOP[kind];
 }
 
-type SetPlace = Pick<GoalNextSet, "nextKey" | "set">;
+export type StartStop = (input: { fightId: string | null; stopKey: string }) => Promise<boolean>;
 
-function isOpen({ status }: GoalStop): boolean {
-  return status === "active" || status === "todo";
+export function getFightId({ kind, planItemId }: GoalStop): string | null {
+  return kind === "trickster" ? planItemId : null;
 }
 
-/** The set's own place: while the day's review comes next, the stop that follows it. */
-function getPlaceKey({ nextKey, set }: SetPlace): string | null {
-  const next = set.stops.find((stop) => stop.key === nextKey);
-  const open = set.stops.filter(isOpen);
-  const lesson = open.find((stop) => stop.kind === "lesson" && !stop.hold);
-  return (next ?? lesson ?? open[0])?.key ?? null;
+export function getStopStarts({ start, stop }: { start: StartStop; stop: GoalStop }) {
+  const { key, kind, practiceKey } = stop;
+
+  return {
+    practice:
+      kind === "call" && practiceKey
+        ? () => start({ fightId: null, stopKey: practiceKey })
+        : undefined,
+    start: () => start({ fightId: getFightId(stop), stopKey: key }),
+  };
 }
 
 type StopStatus = Pick<GoalStop, "status">;
@@ -51,69 +54,58 @@ export function countSetStops(stops: readonly StopStatus[]): { done: number; tot
   return { done: counted.filter((stop) => isDone(stop)).length, total: counted.length };
 }
 
-export function getSetMeterParts(next: SetPlace): DayMeterPart[] {
-  const placeKey = getPlaceKey(next);
+type SetRows = Pick<GoalNextStudy, "block" | "returning" | "review">;
 
-  return next.set.stops
-    .filter((stop) => isCounted(stop))
-    .map((stop): DayMeterPart => {
-      if (isDone(stop)) {
-        return { id: stop.key, state: "done" };
-      }
-
-      return stop.key === placeKey
-        ? { id: stop.key, share: stop.answeredShare, state: "current" }
-        : { id: stop.key, state: "ahead" };
-    });
+/** The block's stops with the day's review where it comes. A lesson that came back is offered beside them. */
+export function getSetRows({ block, review }: Pick<SetRows, "block" | "review">): GoalStop[] {
+  const after = block.stops.findIndex((stop) => stop.key === review?.afterKey);
+  return review ? block.stops.toSpliced(after + 1, 0, review) : block.stops;
 }
 
-/** The set's stops with the day's review where it comes. */
-export function getSetRows({ review, set }: Pick<GoalNextSet, "review" | "set">): GoalStop[] {
-  if (!review) {
-    return set.stops;
+/** A mock the learner dated comes before the rest, with a block to study or without one. */
+function listSetStops(next: SetRows & Pick<GoalNext, "datedMock">): GoalStop[] {
+  return [
+    ...(next.datedMock ? [next.datedMock] : []),
+    ...(next.returning ? [next.returning] : []),
+    ...getSetRows(next),
+  ];
+}
+
+/** Every stop the learner can take now: a finished goal keeps a lesson to redo and fights to win. */
+export function getNextStops(next: GoalNext): GoalStop[] {
+  const dated = next.datedMock ? [next.datedMock] : [];
+
+  switch (next.status) {
+    case "study":
+      return listSetStops(next);
+    case "finished":
+      return [...dated, ...(next.returning ? [next.returning] : []), ...next.fights];
+    case "preparing":
+      return dated;
+    default:
+      return next satisfies never;
   }
-
-  const after = set.stops.findIndex((stop) => stop.key === review.afterKey);
-  return set.stops.toSpliced(after + 1, 0, review);
 }
 
-/** A stop with the id that starting, skipping or moving it sends: its set's, or a dated mock's own. */
-export type ShownStop = { setId: string; stop: GoalStop };
-
-/** What the goal shows, in order: the mock the learner dated, then the set with the day's review. */
-export function getShownStops(next: GoalNext): ShownStop[] {
-  const { datedMock } = next;
-  const dated = datedMock ? [{ setId: datedMock.turnId, stop: datedMock }] : [];
-
-  return next.status === "set"
-    ? [...dated, ...getSetRows(next).map((stop) => ({ setId: next.set.id, stop }))]
-    : dated;
+/** One of the stops the goal shows now: a dated mock, the block's, the day's review or a lesson that came back. */
+export function findSetStop(next: GoalNext, matches: (stop: GoalStop) => boolean): GoalStop | null {
+  return getNextStops(next).find((stop) => matches(stop)) ?? null;
 }
 
-export function findShownStop(
-  next: GoalNext,
-  matches: (stop: GoalStop) => boolean,
-): ShownStop | null {
-  return getShownStops(next).find(({ stop }) => matches(stop)) ?? null;
+/** The stop that comes next: without a block to study, only a dated mock can. */
+export function getUpNext(next: GoalNext): GoalStop | null {
+  return next.status === "study"
+    ? findSetStop(next, ({ key }) => key === next.nextKey)
+    : next.datedMock;
 }
 
-/** The stop that comes next: without a set, only a dated mock can. */
-export function getUpNext(next: GoalNext): ShownStop | null {
-  return next.status === "set"
-    ? findShownStop(next, ({ key }) => key === next.nextKey)
-    : (getShownStops(next)[0] ?? null);
+function isOpen({ status }: GoalStop): boolean {
+  return status === "active" || status === "todo";
 }
 
-const CLOSING_KINDS: ReadonlySet<StopKind> = new Set(["call", "practice", "trickster"]);
-
-/** A set's closing stop asks about its lessons, so it opens once they're over. */
-export function canStartStop({ next, stop }: { next: GoalNext; stop: GoalStop }): boolean {
-  return (
-    isOpen(stop) &&
-    (!CLOSING_KINDS.has(stop.kind) ||
-      stop.status === "active" ||
-      getShownStops(next).every(({ stop: other }) => other.kind !== "lesson" || !isOpen(other)))
-  );
+/** A skipped stop is still the learner's to take. */
+export function canStartStop(stop: GoalStop): boolean {
+  return isOpen(stop) || stop.status === "skipped";
 }
 
 function getLineState(stop: GoalStop): Exclude<LineStop["state"], "next"> {
@@ -122,29 +114,23 @@ function getLineState(stop: GoalStop): Exclude<LineStop["state"], "next"> {
     : "later";
 }
 
-function getLineStops({ next, stopKey }: { next: GoalNext; stopKey: string | null }): GoalStop[] {
-  const dated = next.datedMock?.key === stopKey && next.datedMock ? [next.datedMock] : [];
-
-  if (next.status !== "set") {
-    return dated;
-  }
-
-  return [...dated, ...(next.review?.key === stopKey ? getSetRows(next) : next.set.stops)];
-}
-
 /**
- * The set as a line with the stop at `stopKey` large. The day's review and a dated mock join it
- * only as that stop.
+ * The block as a line, the stop at `stopKey` large. One from outside the block (the day's review, a
+ * dated mock, a lesson that came back) joins only as that stop.
  */
 export function getSetLine({
   next,
-  stopKey = getUpNext(next)?.stop.key ?? null,
+  stopKey = next.nextKey,
 }: {
-  next: GoalNext;
+  next: GoalNextStudy;
   stopKey?: string | null;
 }): LineStop[] {
-  return getLineStops({ next, stopKey }).map((stop) => ({
-    kind: getStopKind(stop),
-    state: stop.key === stopKey ? "next" : getLineState(stop),
-  }));
+  const inBlock = new Set(next.block.stops.map((stop) => stop.key));
+
+  return listSetStops(next)
+    .filter((stop) => stop.key === stopKey || inBlock.has(stop.key))
+    .map((stop) => ({
+      kind: getStopKind(stop),
+      state: stop.key === stopKey ? "next" : getLineState(stop),
+    }));
 }

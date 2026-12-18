@@ -14,6 +14,8 @@
   "story_kind_review": "95b8d84be722d4b43c33af811078a169ecd6d2155590ff84d234c63f99598b37",
   "story_kind_writing": "2fcf6492d11f6c111b88f32438499809a314ade66893e18c28f5aded3e63b693",
   "story_lessons_done": "6466911f8d8317d61d1b9c9ee94a70e9372b89051a5f0e0efbf706970762a522",
+  "story_lessons_left": "edee15e36272af105650c4e03ead7d8783d110cdbe084a2ec05dd06780133cd9",
+  "story_lessons_to_trickster": "06427ba136b6dd1620380f45e150037b4c00cc4e640bb93a076d396aa7b779cb",
   "story_level_brain_power": "74227146f07f07411ffebfed4252aac69de2d4322ab2add3bbdf0e79fabdff56",
   "story_mission_done": "4d1a8916c2019b12fb79cafb6c0888a8c8875738e53622d2d062683d44df41b7",
   "story_missions_done": "49570f2aae998fe6f4249c260911d19ab2ebfab0a8730eb258eb2003965276c3",
@@ -29,6 +31,7 @@
   "story_reminder_title": "008cbad318fb499e11c3a739f7fcbc2013486c7d49b5e2a5aeede4eaa8f24a5f",
   "story_review_complete": "76d1ba781a98ca03cec51d6d8272da9c84f27916e9c507ba81b2cef7944d8525",
   "story_score": "bd0b645b7a70c0c22b4a35da299f8c30f90bdcd120bcae17a20f62427721fe1e",
+  "story_stage_complete": "e8ae10b5c827a537f4163613cb1000247273c5493f45dc6cbf99a40fc7e42961",
   "story_view": "bf23f77083bd893d960fb5fb34878011dcdba540ba6e7592df5893c83382749c",
   "story_writing_complete": "ea6f06bd49e32f4125ef8088876d8bca0a7cd5539c6e645a8ef5233356a65a61"
 }
@@ -90,6 +93,8 @@
     <string name="story_reminder_push">Recordatorio diario por notificación</string>
     <!-- [day-status] What TalkBack says for tomorrow in the week, as in "Thursday: reminder". -->
     <string name="story_reminder_day">recordatorio</string>
+    <!-- The learner finished one of the numbered parts of their plan, each about ten lessons long. -->
+    <string name="story_stage_complete" tools:ignore="PluralsCandidate">Fase %1$d completada</string>
     <!-- Under a large number: how many lessons the learner finished in a group of lessons. The number isn't in this text. -->
     <plurals name="story_lessons_done" tools:ignore="ImpliedQuantity">
         <item quantity="one">lección completada</item>
@@ -105,4 +110,16 @@
     <string name="story_next_level_related">Cursos relacionados</string>
     <!-- Goes on with the finished subject at its next level. -->
     <string name="story_next_level_keep_going">Seguir</string>
+    <!-- After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan. -->
+    <plurals name="story_lessons_to_trickster">
+        <item quantity="one">%d lección para enfrentar al Tramposo</item>
+        <item quantity="many">%d lecciones para enfrentar al Tramposo</item>
+        <item quantity="other">%d lecciones para enfrentar al Tramposo</item>
+    </plurals>
+    <!-- After a finished lesson: how many lessons are left in this part of the plan. -->
+    <plurals name="story_lessons_left">
+        <item quantity="one">%d lección restante</item>
+        <item quantity="many">%d lecciones restantes</item>
+        <item quantity="other">%d lecciones restantes</item>
+    </plurals>
 </resources>

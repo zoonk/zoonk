@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { session as sessionBoundary } from "../../_test-utils/test-boundaries";
 import { getPathGoalPreparation } from "../../preparation/get-goal-preparation";
 import { seedPathPersonaCopy } from "../../seed/seed";
-import { pick, setGoalFixture } from "../../sets/_test-utils/set-goal";
+import { pathGoalFixture, pick } from "../../stops/_test-utils/path-goal";
 import { getPathProgressView } from "../progress/get-progress-view";
 import { getPathSyllabusView } from "../syllabus/get-syllabus-view";
 import { getFieldPathMapView } from "./get-field-map-view";
@@ -47,18 +47,9 @@ describe("ordered goal views", () => {
       version: saved.version,
     });
 
-    expect(map).toMatchObject({
-      map: {
-        phases: expect.arrayContaining([
-          {
-            counts: expect.anything(),
-            index: expect.any(Number),
-            name: expect.any(String),
-            state: "current",
-          },
-        ]),
-      },
-    });
+    expect(map.status === "ready" && map.map.areas.filter((area) => area.current)).toMatchObject([
+      { state: "current" },
+    ]);
 
     const viewed = JSON.stringify([syllabus, progress, prep]);
 
@@ -67,10 +58,10 @@ describe("ordered goal views", () => {
   });
 
   it("opens a chapter on the ordered path without using the dated day", async () => {
-    const { chapters, goal, items, lessons } = await setGoalFixture({
+    const { chapters, goal, items, lessons } = await pathGoalFixture({
       chapters: [
         { lessons: 6, title: "How shares work" },
-        { lessons: 3, phase: 1, title: "Picking dividend payers" },
+        { lessons: 3, round: 1, title: "Picking dividend payers" },
       ],
     });
 
@@ -108,15 +99,6 @@ describe("ordered goal views", () => {
     await prisma.planItem.updateMany({
       data: { status: "done" },
       where: { chapterId: first.id, kind: "lesson", plan: { goalId: goal.id } },
-    });
-
-    await expect(
-      getPathChapterView({ chapterId: next.id, goalId: goal.id }),
-    ).resolves.toMatchObject({ chapter: { chapter: { state: "upcoming" } } });
-
-    await prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { kind: "boss", phase: 0, plan: { goalId: goal.id } },
     });
 
     await expect(

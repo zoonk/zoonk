@@ -6,8 +6,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { loadPathItems, readPathItems } from "./path-items";
 
-async function datedPlanFixture() {
-  const [user, skill, leftOut, withdrawn] = await Promise.all([
+async function earlierPlanFixture() {
+  const [user, skill, taught, withdrawn] = await Promise.all([
     userFixture(),
     skillFixture(),
     libraryLessonFixture(),
@@ -20,36 +20,35 @@ async function datedPlanFixture() {
     planFixture({
       goalId: goal.id,
       graph: {
-        phases: [{ milestone: null, name: "Fundamentals" }],
-        skills: [{ lessons: 2, name: "Fundamentals", outlined: true, phase: 0, skillId: skill.id }],
+        skills: [{ lessons: 2, name: "Fundamentals", outlined: true, round: 0, skillId: skill.id }],
       },
       inputsKey: null,
     }),
     prisma.lessonSkill.createMany({
-      data: [leftOut, withdrawn].map(({ id }) => ({ lessonId: id, skillId: skill.id })),
+      data: [taught, withdrawn].map(({ id }) => ({ lessonId: id, skillId: skill.id })),
     }),
   ]);
 
   await Promise.all(
     [
-      { lessonId: leftOut.id, skillId: skill.id, status: "skipped" as const },
-      { lessonId: withdrawn.id, skillId: skill.id, status: "skipped" as const },
+      { lessonId: taught.id, skillId: skill.id },
+      { lessonId: withdrawn.id, skillId: skill.id },
       { kind: "checkpoint" as const },
       { kind: "boss" as const },
-    ].map((item, position) => planItemFixture({ ...item, planId: plan.id, position })),
+    ].map((item, position) => planItemFixture({ ...item, planId: plan.id, position, stage: null })),
   );
 
-  return { goal, leftOut };
+  return { goal, taught };
 }
 
 describe(loadPathItems, () => {
-  it("brings back lessons left out for time, excludes withdrawn lessons, and drops dated events", async () => {
-    const { goal, leftOut } = await datedPlanFixture();
+  it("excludes withdrawn lessons, drops a weekly challenge and ends the stage with the saved fight", async () => {
+    const { goal, taught } = await earlierPlanFixture();
     const items = await loadPathItems({ goalId: goal.id });
 
     expect(items?.map(({ key, status }) => ({ key, status }))).toStrictEqual([
-      { key: `lesson:${leftOut.id}`, status: "todo" },
-      { key: "boss:0", status: "todo" },
+      { key: `lesson:${taught.id}`, status: "todo" },
+      { key: "boss:1", status: "todo" },
     ]);
 
     await expect(readPathItems(goal.userId, goal.id)).resolves.toStrictEqual(items);

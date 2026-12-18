@@ -69,7 +69,6 @@ describe("guest private course linking", () => {
           create: {
             chapterId: chapter.id,
             kind: "checkpoint",
-            phase: 0,
             position: 0,
             titleSnapshot: "Approval",
           },

@@ -8,7 +8,6 @@ import {
 import { readLearnerGoals, readLearningProfile } from "../learner/facts/learning-profile";
 import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { readRecentCountries } from "../learner/facts/recent-countries";
-import { readActiveSubscription } from "../learner/facts/subscription";
 import { getSession } from "../users/get-session";
 import { currentGoal } from "./_utils/current-goal";
 import { readGoalPathView } from "./_utils/goal-path-view";
@@ -50,7 +49,6 @@ export async function listCurrentUserGoalPaths(): Promise<GoalList | null> {
     goals: ordered,
     readRecentCountries,
     readScripts: readReadingScripts,
-    readSubscription: readActiveSubscription,
   });
 
   return { activeGoalId, goals: await Promise.all(views.map((goal) => readGoalPathView(goal))) };

@@ -28,8 +28,8 @@ describe("the first Focus sitting", () => {
     const skills = keys.map((id, order) => ({
       id,
       order,
-      phase: 0,
       prerequisiteIds: [],
+      round: 0,
       sectionTitle: id,
     }));
 

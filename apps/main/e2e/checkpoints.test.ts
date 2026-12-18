@@ -1,4 +1,3 @@
-import { prisma } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import {
   CHECKPOINT_QUESTIONS,
@@ -13,29 +12,11 @@ import { findTodayStart } from "./study-set";
 
 const question = (number: number) => `Question ${number} of ${CHECKPOINT_QUESTIONS}`;
 
-test.describe("A phase's challenge", () => {
-  test("Today starts the phase's challenge, and the last challenge's story ends on Today", async ({
+test.describe("A stage's fight", () => {
+  test("Today starts the stage's fight, and the last fight's story ends on Today", async ({
     browser,
   }) => {
-    const { block, boss, goal, user } = await createCheckpointLearner();
-
-    await prisma.goalSet.create({
-      data: {
-        goalId: goal.id,
-        number: 2,
-        phase: boss.phase,
-        stops: {
-          create: {
-            blockId: block.id,
-            key: `boss:${boss.phase}`,
-            kind: "phaseEvent",
-            planItemId: boss.id,
-            position: 0,
-            titleSnapshot: boss.titleSnapshot,
-          },
-        },
-      },
-    });
+    const { block, user } = await createCheckpointLearner();
 
     const page = await openAs(browser, user);
     await page.goto("/today");
@@ -44,18 +25,25 @@ test.describe("A phase's challenge", () => {
     await expectHydrated(start);
     await page.keyboard.press("Enter");
 
+    // His intro comes before his first question, with the rule and the prize.
+    await expect(page.getByRole("heading", { level: 1, name: "Beat the Trickster" })).toBeVisible();
+
+    const fight = page.getByRole("button", { exact: true, name: "Start" });
+    await expectHydrated(fight);
+    await fight.click();
+
     await expect(page).toHaveURL((url) => url.pathname === `/checkpoint/${block.id}`);
 
     await playDuel(page);
 
     await expect(
-      page.getByRole("heading", { level: 1, name: "You beat the Trickster!" }),
+      page.getByRole("heading", { level: 1, name: /^Stage \d+ complete$/u }),
     ).toBeVisible();
 
     const enter = () => page.keyboard.press("Enter");
 
     // What the fight earned follows the showdown one screen at a time: the first win's glasses,
-    // then the certificate of the course the plan's last challenge finished.
+    // then the certificate of the course the plan's last fight finished.
     await pressThrough(page, enter, page.getByRole("heading", { level: 1, name: "Star glasses!" }));
 
     await expect(page.getByRole("button", { name: /^Wear them/u })).toBeVisible();
@@ -91,8 +79,8 @@ test.describe("A phase's challenge", () => {
 
     await expect(other.getByRole("progressbar", { name: question(2) })).toBeAttached();
 
-    // The intro reads the duel under way again, so it picks it up instead of starting it.
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    // Read before the other tab answered, the intro still says Start, and picks the duel up there.
+    await page.getByRole("button", { exact: true, name: "Start" }).click();
 
     await expect(page).toHaveURL(checkpointUrl);
     await expect(page.getByRole("progressbar", { name: question(2) })).toBeAttached();

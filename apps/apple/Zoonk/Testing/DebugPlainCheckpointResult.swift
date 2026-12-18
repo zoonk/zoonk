@@ -27,9 +27,9 @@
       }
       let json = #"""
         {"blockId":"b","checklist":[],"kind":"weekly","mock":false,
-         "nextPhase":null,"passMark":2,"phase":null,"planItemId":null,"questions":[],
+         "passMark":2,"stage":null,"planItemId":null,"questions":[],
          "reinforcementLessons":0,"rematch":false,"result":null,"retry":null,
-         "reward":{"badge":false,"brainPower":50,"glasses":null,"phaseComplete":false},
+         "reward":{"badge":false,"brainPower":50,"glasses":null},
          "sessionId":"s","status":"active","timeLimitMinutes":null,"title":null,
          "trueFalseLabels":"trueFalse"}
         """#

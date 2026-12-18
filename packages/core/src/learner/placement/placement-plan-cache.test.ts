@@ -48,7 +48,7 @@ describe("returning to the Plan after answering a test question", () => {
 
     const { goal, skills } = await learnerGoalFixture({
       itemsPerSkill: 0,
-      phases: [5],
+      rounds: [5],
       userId: user.id,
     });
 

@@ -186,7 +186,7 @@ describe(repairLanguagePlanSizes, () => {
     const unrelated = await prisma.languageSkillGraph.create({
       data: {
         generatedAt: new Date(),
-        graph: { phases: [], skills: [] },
+        graph: { skills: [] },
         model: "test",
         promptKey: crypto.randomUUID(),
         promptVersion: "test",

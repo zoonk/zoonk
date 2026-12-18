@@ -2,7 +2,7 @@ import "server-only";
 import { type StudyBlockStartInput } from "../sessions/contract";
 import { needsPlus } from "./_utils/challenge-plus";
 import { findOwnedChallenge } from "./_utils/owned-challenge";
-import { isPathChallenge, startPathChallenge } from "./_utils/path-challenge";
+import { getChallengeKey, startPathChallenge } from "./_utils/path-challenge";
 import { type ChallengeDestination } from "./challenge-contract";
 
 export type StartChallengeResult =
@@ -30,7 +30,9 @@ export async function startChallenge({
     return { status: "notToday" };
   }
 
-  if (!isPathChallenge(owned.challenge)) {
+  const stopKey = getChallengeKey(owned.challenge);
+
+  if (!stopKey) {
     return { status: "notFound" };
   }
 
@@ -38,5 +40,5 @@ export async function startChallenge({
     return { status: "plusRequired" };
   }
 
-  return startPathChallenge({ challenge: owned.challenge, input });
+  return startPathChallenge({ goalId: goal.id, input, stopKey });
 }

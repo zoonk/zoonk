@@ -39,7 +39,6 @@
   "placementtest_test_out": "af198f4465b7e60ae4aa7db1fb2710ceb491cdd461822592d511725ab837aba3",
   "placementtest_test_out_description": "225152815c136c9b23b953ad394ff6cd45ae93bf20b0965a977e72192e8da4bc",
   "placementtest_title": "a1c5e9421a2e3f1c2f6ff33c8a77af1f6723187f25e403b277c535dfc1e14696",
-  "placementtest_up_next": "c249ae7caff5de81cb524425af4b8cf8988b140bba06e6d0a1f6b48490c52aa8",
   "placementtest_up_to_questions": "2dfcf2da11d1defe469553a7c8032f003dd0aea00d96ecc014845272bfc7a546",
   "placementtest_upper_intermediate": "6b00257c9e00a8fdee4c0bf23d81c7aaacc98c79d106f2996f4d00e18add5de8",
   "placementtest_where_to_start": "10e4d3de2311f0818547c99882d5ed308b84697228a372df2de25af4eac36f40",
@@ -76,7 +75,6 @@
     <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
     <string name="placementtest_known_other">이미 알고 있는 레슨들이에요. 계속 복습에 포함돼요.</string>
     <string name="placementtest_retake_tomorrow">오늘 이 레슨들의 건너뛰기를 취소했어요. 내일 다시 답하면 건너뛸 수 있어요.</string>
-    <string name="placementtest_up_next">다음</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">완료</string>
     <string name="placementtest_not_now">나중에</string>

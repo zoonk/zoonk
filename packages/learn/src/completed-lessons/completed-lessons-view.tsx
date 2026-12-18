@@ -35,12 +35,7 @@ function groupByMonth(lessons: readonly CompletedLesson[]) {
 
 export function useGroupsTitle(kind: CompletedLessonFilter["kind"]): string {
   const t = useExtracted();
-
-  if (kind === "subjects") {
-    return t("Subjects");
-  }
-
-  return kind === "modules" ? t("Modules") : t("Phases");
+  return kind === "subjects" ? t("Subjects") : t("Modules");
 }
 
 export function showView(href: string) {

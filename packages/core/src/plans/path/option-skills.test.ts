@@ -12,15 +12,11 @@ import { type PlanGraph, parsePlanGraph } from "./plan-state";
 const ENGLISH = "Lengua Extranjera: inglés";
 const FRENCH = "Lengua Extranjera: francés";
 
-function skill(skillId: string, area: string, phase = 0) {
-  return { area, lessons: 2, name: skillId, phase, skillId, weight: null };
+function skill(skillId: string, area: string, round = 0) {
+  return { area, lessons: 2, name: skillId, round, skillId, weight: null };
 }
 
 const GRAPH: PlanGraph = {
-  phases: [
-    { milestone: null, name: "Bases" },
-    { milestone: null, name: "Práctica" },
-  ],
   skills: [
     skill("reading", "Lengua Castellana"),
     skill("en-1", ENGLISH),
@@ -62,7 +58,7 @@ describe(setAsideOptionSkills, () => {
 });
 
 describe(joinOptionSkills, () => {
-  it("brings a skill whose anchor left the graph back at the end of its phase", () => {
+  it("brings a skill whose anchor left the graph back at the end of its round", () => {
     const graph: PlanGraph = {
       ...GRAPH,
       optionSkills: [{ ...skill("fr-1", FRENCH), after: "gone" }],
@@ -88,13 +84,13 @@ describe(addSharedOptionSkills, () => {
       ...GRAPH,
       skills: GRAPH.skills
         .filter((item) => item.area !== ENGLISH && item.area !== FRENCH)
-        .map((item) => (item.skillId === "history" ? { ...item, phase: 1 } : item)),
+        .map((item) => (item.skillId === "history" ? { ...item, round: 1 } : item)),
     };
 
     const graph = addSharedOptionSkills({ areas: new Set([FRENCH]), graph: old, shared: GRAPH });
 
     expect(ids(graph)).toStrictEqual(["reading", "fr-1", "history", "essay"]);
-    expect(graph.skills.find((item) => item.skillId === "fr-1")?.phase).toBe(0);
+    expect(graph.skills.find((item) => item.skillId === "fr-1")?.round).toBe(0);
   });
 });
 
@@ -140,10 +136,7 @@ describe(chooseExamOptionSkills, () => {
 
     const picks = { examChoices: [], examSubjects: ["Physics"] };
 
-    const graph = {
-      phases: GRAPH.phases,
-      skills: [...translations.values()].map((name) => skill(name, name)),
-    };
+    const graph = { skills: [...translations.values()].map((name) => skill(name, name)) };
 
     const chosen = await chooseExamOptionSkills({ goal, graph, picks });
 
@@ -186,7 +179,6 @@ describe(chooseExamOptionSkills, () => {
     });
 
     const full: PlanGraph = {
-      phases: GRAPH.phases,
       skills: [
         { ...skill("french-reading", french), topics: [reading] },
         { ...skill("french-writing", "Writing"), outcome: true, subject: french },

@@ -30,7 +30,6 @@
   "search_memory": "0abbb4ff06bb92345c2e03538cc5da249f941b93d4f5248be32fca3157ab1715",
   "search_mistakes_notebook": "b2e0a243e5968126c3edbf799f9de0be40f1b11770faf04183f14ecba3fbe19d",
   "search_mock_exam": "18501470e626ed1a78aa2ba2cde47ff9e1e8a8c5b8829bd2e23480a8f4d6d76e",
-  "search_open": "6adbbe07215f15635fe3b5ded045f05cda9fa7777783be39fbcbecefd76cf8b0",
   "search_placeholder": "24ce7097d7eb984d2f6fd0d9b53297b1f007f36e600b760ee56e6fea91683257",
   "search_practice_mistakes": "41db7ed00a1a363d361e67ce7badea0c08102800b57e5ca46a602f9c40f9dd82",
   "search_preferences": "aae11f42980f3265f966e9e72c171d2c3a4344fc6bdea6b8333fbd4115f22e3b",
@@ -50,7 +49,6 @@
 -->
 <resources>
     <string name="search_placeholder">Ara veya sor…</string>
-    <string name="search_open">Ara veya sor</string>
     <string name="search_close">Aramayı kapat</string>
     <string name="search_clear">Aramayı temizle</string>
     <string name="search_continue_failed">Sıradaki adımını açamadık. Tekrar dene.</string>

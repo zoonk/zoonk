@@ -10,6 +10,7 @@ import {
   validateSubjectBinding,
 } from "./exam-skill-placement";
 import { toExamWeight } from "./exam-weight";
+import { normalizeRounds, sumSkillHours } from "./graph-rounds";
 import { fitLessonBudget } from "./lesson-budget";
 import { orderSkillGraph } from "./order-skill-graph";
 import { toSkillLessons } from "./skill-lessons";
@@ -101,10 +102,6 @@ export type SkillGraph = {
   skills: SkillGraphSkill[];
   estimatedHours: number;
 };
-
-/** A 3-minute lesson plus its share of practice and reviews, so 420 hours is about 4,200 lessons. */
-const STUDY_MINUTES_PER_LESSON = 6;
-const MINUTES_PER_HOUR = 60;
 
 function clamp({ max, min, value }: { max: number; min: number; value: number }): number {
   return Math.min(max, Math.max(min, Math.round(value)));
@@ -210,45 +207,17 @@ export function normalizeCourses({
   });
 }
 
-export function toHours(lessons: number): number {
-  return Math.round(((lessons * STUDY_MINUTES_PER_LESSON) / MINUTES_PER_HOUR) * 10) / 10;
-}
-
-function sumSkillHours(skills: readonly SkillGraphSkill[]): number {
-  return toHours(skills.reduce((total, skill) => total + skill.estimatedLessons, 0));
-}
-
-export function normalizePhases(
-  { phases, skills }: { phases: RawSkillGraph["phases"]; skills: readonly SkillGraphSkill[] },
-  keepPhaseSlots = false,
-): { phases: SkillGraphPhase[]; skills: SkillGraphSkill[] } {
-  const used = phases
-    .map((phase, index) => ({ number: index + 1, phase }))
-    .filter(({ number }) => keepPhaseSlots || skills.some((skill) => skill.phase === number));
-
-  const renumber = new Map(used.map(({ number }, index) => [number, index + 1]));
-
-  return {
-    phases: used.map(({ number, phase }) => ({
-      estimatedHours: sumSkillHours(skills.filter((skill) => skill.phase === number)),
-      milestone: toPlainLine(phase.milestone),
-      title: toPlainLine(phase.title),
-    })),
-    skills: skills.map((skill) => ({ ...skill, phase: renumber.get(skill.phase) ?? 1 })),
-  };
-}
-
 function toGraphSkill({
   aliases,
   courseTitles,
   outline,
-  phaseCount,
+  roundCount,
   skill,
 }: {
   aliases: ReadonlyMap<string, string>;
   courseTitles: ReadonlyMap<string, string>;
   outline?: ExamOutline;
-  phaseCount: number;
+  roundCount: number;
   skill: RawSkillGraphSkill;
 }): SkillGraphSkill {
   const key = toKey(skill.course);
@@ -265,7 +234,7 @@ function toGraphSkill({
     level: skill.level,
     ...(skill.libraryId && { libraryId: skill.libraryId }),
     name: skill.name,
-    phase: clamp({ max: phaseCount, min: 1, value: skill.phase }),
+    phase: clamp({ max: roundCount, min: 1, value: skill.phase }),
     prerequisites: resolvePrerequisites({ aliases, skill }),
   };
 }
@@ -287,7 +256,7 @@ function normalizeExtras({
   const area = skills.find((skill) => skill.area.trim())?.area.trim();
 
   return skills.map((skill) => ({
-    ...toGraphSkill({ aliases, courseTitles, phaseCount: phase, skill }),
+    ...toGraphSkill({ aliases, courseTitles, roundCount: phase, skill }),
     ...(area && { area }),
     examWeight: null,
     key: `extra:${skill.key}`,
@@ -302,7 +271,7 @@ export function normalizeSkillGraph(
   raw: RawSkillGraph,
   outline?: ExamOutline,
   lessonBudget?: number | null,
-  { keepPhaseSlots = false }: { keepPhaseSlots?: boolean } = {},
+  { keepRoundSlots = false }: { keepRoundSlots?: boolean } = {},
 ): SkillGraph {
   const courseTitles = new Map(
     raw.courses.map((course) => [toKey(course.key), course.title.trim()]),
@@ -325,7 +294,7 @@ export function normalizeSkillGraph(
     dropChoicePrerequisites({
       outline,
       skills: uniqueSkills.map((skill) =>
-        toGraphSkill({ aliases, courseTitles, outline, phaseCount: raw.phases.length, skill }),
+        toGraphSkill({ aliases, courseTitles, outline, roundCount: raw.phases.length, skill }),
       ),
     }),
   );
@@ -352,16 +321,19 @@ export function normalizeSkillGraph(
     ]),
   });
 
-  const normalized = normalizePhases({ phases: raw.phases, skills: ordered }, keepPhaseSlots);
-  const skills = fitLessonBudget({ budget: lessonBudget, skills: normalized.skills });
+  const { phases, skills } = normalizeRounds({
+    keepRoundSlots,
+    roundCount: raw.phases.length,
+    skills: fitLessonBudget({ budget: lessonBudget, skills: ordered }),
+  });
 
-  const extraSkills = normalizeExtras({ courseTitles, phase: normalized.phases.length, raw });
+  const extraSkills = normalizeExtras({ courseTitles, phase: phases.length, raw });
 
   return {
     courses: normalizeCourses({ courses: raw.courses, skills: [...skills, ...extraSkills] }),
     ...(extraSkills.length > 0 && { extraSkills }),
     estimatedHours: sumSkillHours(skills),
-    phases: normalized.phases,
+    phases,
     skills,
   };
 }

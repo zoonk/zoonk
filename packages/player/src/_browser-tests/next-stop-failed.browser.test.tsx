@@ -43,7 +43,7 @@ describe("the next stop's wait for a lesson whose writing failed", () => {
           goalId={crypto.randomUUID()}
           lesson="failed"
           next={LESSON_NEXT}
-          shown={{ setId: LESSON_NEXT.set.id, stop: LESSON_STOP }}
+          stop={LESSON_STOP}
           warmUp={DECK}
         />
       </LearnProvider>,

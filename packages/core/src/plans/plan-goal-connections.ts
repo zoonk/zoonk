@@ -9,6 +9,7 @@ import { markPlansChanged } from "../learner/_utils/mark-learner-changed";
 import { type CurriculumAnalytics } from "../library/curriculum/curriculum-scope";
 import { revalidatePlanTags } from "./_utils/replan";
 import { type PlanGraph, planGraphSchema } from "./path/plan-state";
+import { toStoredGraph } from "./path/stored-graph";
 
 const OWED_PLANS_PER_SWEEP = 200;
 
@@ -205,7 +206,10 @@ export async function savePlanConnections({
     const covered = skills.every((skill) => skill.goalConnection || read.has(skill.skillId));
 
     await tx.plan.update({
-      data: { ...(covered && { connectionsCheckedAt: new Date() }), graph: { ...graph, skills } },
+      data: {
+        ...(covered && { connectionsCheckedAt: new Date() }),
+        graph: toStoredGraph({ ...graph, skills }),
+      },
       where: { id: request.planId },
     });
 

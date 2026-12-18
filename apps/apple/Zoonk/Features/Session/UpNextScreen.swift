@@ -3,11 +3,12 @@ import SwiftUI
 struct UpNextScreen: View {
   @Environment(AppRouter.self) private var router
   @Environment(ExamStore.self) private var exam
+  @Environment(PlanStore.self) private var plans
   @Environment(StudySessionStore.self) private var store
   @Environment(TodayStore.self) private var today
 
   let goalID: String
-  let read: NextSet
+  let read: StudyNext
   var stopKey: String?
   var story: StoryEnd?
   /// The cap the task's completion said holds the next stop.
@@ -15,9 +16,12 @@ struct UpNextScreen: View {
   var offer: (() -> AnyView)?
   var onLeave: (() -> Void)?
 
-  @State private var came: (from: NextSet, next: NextSet)?
+  @State private var came: (from: StudyNext, next: StudyNext)?
   @State private var starting = VisitRequest<Bool>()
+  /// The stop the start on its way is for: a call, or the practice it offers in its place.
+  @State private var startingKey: String?
   @State private var moving = VisitRequest<Bool>()
+  @State private var undoSkip = VisitRequest<Bool>()
   /// Taps that left a stop waiting here, so a retry the same run answers follows it again.
   @State private var waits = 0
   @State private var lessonRead: LessonRead?
@@ -28,7 +32,7 @@ struct UpNextScreen: View {
   @State private var isReviewIntroOpen = false
   @AccessibilityFocusState private var isStartFocused: Bool
 
-  private var next: NextSet {
+  private var next: StudyNext {
     if let came, came.from == read { came.next } else { read }
   }
 
@@ -58,6 +62,7 @@ struct UpNextScreen: View {
     .onVisitEnd {
       starting.leave()
       moving.leave()
+      undoSkip.leave()
     }
   }
 
@@ -85,7 +90,7 @@ struct UpNextScreen: View {
     .announcesStatus(refusedLine(readiness))
     .studySkipOptions(
       stop.canSkip && !starting.isRunning && !moving.isRunning
-        ? .next(StopRequest(stop, in: next, goalID: goalID), stop, skipped: skipped) : nil,
+        ? .next(StopPlace(stop, goalID: goalID), stop, skipped: skipped) : nil,
       showsOptions: false,
       label: Text("More options for \(stop.displayTitle)", tableName: "Today")
     ) {
@@ -112,17 +117,13 @@ struct UpNextScreen: View {
       }
 
     return NextStopWait(
-      dots: story?.dots, set: next.part(holding: stop),
+      dots: story?.dots, next: next,
       kind: lessonKind, deckID: deckID, goalID: goalID, held: held,
       isWritten: lessonRead?.status == .ready,
       isWaiting: readiness == .writing || held != nil, note: note
-    ) { _ in
-      Section {
-        UpNextLine(
-          next: next, stopKey: stop.key, state: limit == nil ? lineState(readiness) : .locked,
-          arrives: story?.arrives ?? false
-        )
-        .stageStartRoom()
+    ) { isPane in
+      if isPane {
+        UpNextBlock(next: next, stopKey: stop.key)
       }
     } upNext: {
       words(stop, readiness: readiness, limit: limit)
@@ -132,13 +133,9 @@ struct UpNextScreen: View {
     }
   }
 
-  private func lineState(_ readiness: StopReadiness) -> StopsLine.NextState {
-    switch readiness {
-    case .refused: .locked
-    case .failed, .setAside: .failed
-    case .writing: .waiting
-    case .ready: starting.outcome == true ? .failed : .ready
-    }
+  /// A practice goes by what it's on, which its mark can't say; any other stop by its own name.
+  private func shownTitle(_ stop: GoalStop) -> String? {
+    stop.kind == .practice ? next.block.title : nil
   }
 
   @ViewBuilder
@@ -149,10 +146,12 @@ struct UpNextScreen: View {
       Section {
         let words = limit.words(.lessons)
         UpNextWords(
-          stop: stop,
+          stop: stop, title: shownTitle(stop),
           held: words.title.map {
             (String(localized: $0), words.line.map { String(localized: $0) })
-          })
+          }
+        )
+        .stageStartRoom()
       }
 
       if let alternative = alternative(to: stop) {
@@ -169,8 +168,11 @@ struct UpNextScreen: View {
     } else {
       Section {
         UpNextWords(
-          stop: stop, line: readiness == .failed ? Self.unfinished : reviewLine(stop),
-          isReady: readiness == .ready)
+          stop: stop, title: shownTitle(stop),
+          line: readiness == .failed ? failedLine(stop) : nil,
+          isReady: readiness == .ready, failed: readiness == .failed
+        )
+        .stageStartRoom()
 
         if stop.kind == .mock, readiness == .writing {
           MockPreparingNote(
@@ -189,15 +191,23 @@ struct UpNextScreen: View {
           BusyButton(isBusy: moving.isRunning) {
             move(stop, day: paper.day)
           } label: {
-            Text(
-              LocalizedStringResource(
-                "putOffMock", defaultValue: "Later", table: "Session",
-                comment:
-                  "[button] Puts off the mock exam that comes next: it comes back later in the learner's plan."
-              ))
+            if next.isDated(stop) {
+              Text(
+                LocalizedStringResource(
+                  "putOffMock", defaultValue: "Later", table: "Session",
+                  comment:
+                    "[button] Moves a mock exam the learner asked for on a day to their next day."))
+            } else {
+              Text(
+                "Do the next lessons first", tableName: "Session",
+                comment: "Moves this mock exam so the learner can do the next lessons first.")
+            }
           }
           .buttonStyle(.outline)
           .disabled(starting.isRunning)
+          // It sits under the stop's centered words, so it centers with them, as on web and Android.
+          .frame(maxWidth: .infinity)
+          .listRowSeparator(.hidden)
           if moving.outcome == true {
             FailureLine(
               message: LocalizedStringResource(
@@ -249,10 +259,6 @@ struct UpNextScreen: View {
     }
   }
 
-  private func reviewLine(_ stop: GoalStop) -> String? {
-    stop.kind == .review && ReviewIntro.isEarly(goalID: goalID) ? ReviewIntro.earlyLine : nil
-  }
-
   private func waitLine(_ stop: GoalStop, readiness: StopReadiness) -> AnyView? {
     if isWrittenWhileWaiting(stop) {
       return stop.kind == .lesson ? AnyView(Text(Self.lessonReady)) : nil
@@ -264,11 +270,16 @@ struct UpNextScreen: View {
 
     return AnyView(
       Label {
-        Text((stop.kind == .lesson ? lessonKind : .challenge).writingNote)
+        if stop.kind == .lesson {
+          Text(lessonKind.writingNote)
+        } else {
+          Text(stop.kind.writingName)
+        }
       } icon: {
         ProgressView()
       }
-      .foregroundStyle(.mutedForeground))
+      .foregroundStyle(.mutedForeground)
+      .frame(maxWidth: .infinity))
   }
 
   private func refusedLine(_ readiness: StopReadiness) -> String? {
@@ -288,6 +299,16 @@ struct UpNextScreen: View {
     localized: "We couldn’t get this lesson ready", table: "Session",
     comment: "A lesson whose writing failed, offered again with Try again")
 
+  private static let unfinishedStop = String(
+    localized: "We couldn’t get this ready", table: "Session",
+    comment:
+      "A practice, a test or a fight whose questions couldn't be written, offered again with Try again"
+  )
+
+  private func failedLine(_ stop: GoalStop) -> String {
+    stop.kind == .lesson ? Self.unfinished : Self.unfinishedStop
+  }
+
   private static let setAsideTitle = String(
     localized: "This lesson isn’t available", table: "Session",
     comment: "A lesson its quality checks set aside")
@@ -302,7 +323,10 @@ struct UpNextScreen: View {
   {
     if limit == nil, readiness == .ready || readiness == .failed, !isHeld {
       UpNextActions(
-        stop: stop, back: story?.back, isBusy: starting.isRunning, failed: readiness == .failed
+        stop: stop, back: story?.back, isBusy: isStarting(stop), failed: readiness == .failed,
+        instead: stop.practiceInstead.map { practice in
+          (isStarting(practice), { start(practice) })
+        }
       ) {
         start(stop)
       }
@@ -324,6 +348,8 @@ struct UpNextScreen: View {
           Text("Review now", tableName: "Session", comment: "Starts the day's review instead")
         }
         .buttonStyle(.mainAction)
+      } else if readiness == .writing, !isHeld {
+        UpNextActions(stop: stop, isWaiting: true) {}
       } else if readiness == .setAside {
         Button {
           onLeave?()
@@ -344,7 +370,11 @@ struct UpNextScreen: View {
           comment: "Opening the next step failed"))
     }
 
-    return nil
+    // Back on the path, the lesson comes next again.
+    return SkipUndo.note(today: today, plans: plans, undo: undoSkip) {
+      await today.today.refresh()
+      if let next = today.view?.next { draw(next) }
+    }
   }
 
   private func readiness(_ stop: GoalStop) -> StopReadiness {
@@ -392,10 +422,14 @@ struct UpNextScreen: View {
     return warmUp.deckID
   }
 
+  private func isStarting(_ stop: GoalStop) -> Bool {
+    starting.isRunning && startingKey == stop.key
+  }
+
   private func move(_ stop: GoalStop, day: Int?) {
     guard !starting.isRunning, !moving.isRunning else { return }
     starting.outcome = nil
-    let request = StopRequest(stop, in: next, goalID: goalID)
+    let request = StopPlace(stop, goalID: goalID)
     moving.run {
       switch await today.deferMock(request, day: day) {
       case .done(let next):
@@ -412,13 +446,10 @@ struct UpNextScreen: View {
     guard !starting.isRunning, !moving.isRunning else { return }
     moving.outcome = nil
 
-    if stop.kind == .review {
-      ReviewIntro.noteStart(goalID: goalID)
-    }
-
-    let request = StopRequest(stop, in: next, goalID: goalID)
+    let request = StopPlace(stop, goalID: goalID)
     let shown = self.stop?.key
     let afterWriting = ended == stop.key
+    startingKey = stop.key
 
     starting.run {
       switch await today.start(request, afterWriting: afterWriting) {
@@ -531,6 +562,32 @@ struct UpNextScreen: View {
   }
 }
 
+/// Beside Up next where there's room: the block by its name and its stops, the one shown highlighted.
+/// A dated mock isn't part of the block, so it's listed alone, with no block's name over it.
+private struct UpNextBlock: View {
+  let next: StudyNext
+  let stopKey: String
+
+  var body: some View {
+    let dated = next.datedMock.flatMap { $0.key == stopKey ? $0 : nil }
+
+    Section {
+      ForEach(dated.map { [$0] } ?? next.blockStops) { stop in
+        if stop.key == stopKey {
+          StopRow(stop: stop)
+            .currentRow(keepsSeparators: true, fill: .surface3)
+        } else {
+          StopRow(stop: stop)
+        }
+      }
+    } header: {
+      if dated == nil, let title = next.block.title {
+        SectionTitle(Text(verbatim: title))
+      }
+    }
+  }
+}
+
 private struct FollowedStop: Equatable {
   let key: String
   let writing: StopWriting?
@@ -542,22 +599,9 @@ private struct FirstLessonWarmUp {
   let deckID: String
 }
 
-private struct UpNextProgress: ViewModifier {
-  let dots: StepDots?
-  let set: NextSet
-
-  func body(content: Content) -> some View {
-    if let dots {
-      content.taskProgressBar(dots)
-    } else {
-      content.taskProgressBar(set.set.stops.count > 1 ? SetMeter(next: set, height: 4) : nil)
-    }
-  }
-}
-
 private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
   let dots: StepDots?
-  let set: NextSet
+  let next: StudyNext
   let kind: GenerationWait.Kind
   let deckID: String?
   let goalID: String?
@@ -579,7 +623,8 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
       WaitReady(label: Text(words.start), action: held.moveOn)
     }
 
-    PaneSplit {
+    // One column as main's and as in portrait; a foldable's hinge still gives each part a page.
+    PaneSplit(atHingeOnly: true) {
       ZoonkList {
         soFar(true)
       }
@@ -599,7 +644,7 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
       .waitBar(bar(.page, deal, ready: ready))
       .bottomBar(note: note) { actions() }
     }
-    .modifier(UpNextProgress(dots: dots, set: set))
+    .taskProgressBar(dots)
     .waitProgress(deal, title: title, progress: { progress }, bar: bar(.pushed, deal, ready: ready))
     .measuresWait(surface: "nextStop", contentKind: "lesson", isActive: isWaiting, goalID: goalID)
   }
@@ -642,6 +687,26 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
     WaitBar(
       place: place, page: deal.page(visit), dealt: deal.dealt, ready: ready, library: nil,
       extra: { EmptyView() })
+  }
+}
+
+extension GoalStop.Kind {
+  /// A stop that isn't a lesson, while its questions are written: each under its own name.
+  fileprivate var writingName: LocalizedStringResource {
+    switch self {
+    case .practice:
+      LocalizedStringResource(
+        "Writing your practice", table: "Session",
+        comment: "Up next, while a practice's questions are being written")
+    case .test:
+      LocalizedStringResource(
+        "Writing your test", table: "Session",
+        comment: "Up next, while a test's questions are being written")
+    default:
+      LocalizedStringResource(
+        "Writing your challenge", table: "Session",
+        comment: "Up next, while a challenge's questions are being written")
+    }
   }
 }
 

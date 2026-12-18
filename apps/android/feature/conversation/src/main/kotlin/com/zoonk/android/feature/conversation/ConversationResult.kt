@@ -58,8 +58,8 @@ import com.zoonk.api.models.LanguageConversationResultFeedback
 
 /**
  * Main's call result, a step at a time: the stars it earned under the call's title, what went well, what to improve (one
- * better way to say something, goals still to get across, words to practice), then the Brain Power it earned. Only a
- * phase's boss call has a verdict; every other call is a lesson. Each Continue names the step it opens, and the buddy's
+ * better way to say something, goals still to get across, words to practice), then the Brain Power it earned. Only an
+ * older boss call has a verdict; every other call is a lesson. Each Continue names the step it opens, and the buddy's
  * [ask] ends the bar on every step.
  */
 @Composable

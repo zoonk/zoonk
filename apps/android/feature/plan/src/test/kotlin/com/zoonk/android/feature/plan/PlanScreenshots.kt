@@ -50,13 +50,13 @@ import com.zoonk.api.models.PathBase
 import com.zoonk.api.models.PathChapter
 import com.zoonk.api.models.PathExamDate
 import com.zoonk.api.models.PathNextLevelOffer
-import com.zoonk.api.models.PathPhase
-import com.zoonk.api.models.PathPhaseCheckpoint
 import com.zoonk.api.models.PathPlanChangePreview
+import com.zoonk.api.models.PathStageEnd
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanAreasInner
 import com.zoonk.api.models.PlanCertificates
+import com.zoonk.api.models.PlanPathStage
 import com.zoonk.api.models.PlanPlacementTest
 import com.zoonk.api.models.SkillOutline
 import com.zoonk.api.models.SkillOutlineChapter
@@ -190,24 +190,24 @@ class PlanScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h1900dp-xxhdpi")
-    fun startedPhaseBeforeTheCurrentPhone() = capture("plan-started-phase-phone", exam = startedPhaseBeforeTheCurrent())
+    fun startedStageBeforeTheCurrentPhone() = capture("plan-started-stage-phone", exam = startedStageBeforeTheCurrent())
 
     @Test
     @Config(qualifiers = "w1280dp-h900dp-land-xhdpi")
-    fun startedPhaseBeforeTheCurrentExpanded() = capture("plan-started-phase-expanded", exam = startedPhaseBeforeTheCurrent())
+    fun startedStageBeforeTheCurrentExpanded() = capture("plan-started-stage-expanded", exam = startedStageBeforeTheCurrent())
 
-    /** The first phase half studied while the second is the one the learner is in. */
-    private fun startedPhaseBeforeTheCurrent(): PlanPageState {
+    /** The first stage half studied while the second is the one the learner is in. */
+    private fun startedStageBeforeTheCurrent(): PlanPageState {
         val plan = learnPlan()
-        val first = plan.phases.first()
+        val first = plan.stages.first()
         val started =
             first.copy(
-                state = PathPhase.State.UPCOMING,
+                state = PlanPathStage.State.UPCOMING,
                 lessonsDone = 3,
                 chapters = first.chapters.map { it.copy(state = PathChapter.State.UPCOMING, lessonsDone = 3) },
-                checkpoint = first.checkpoint?.copy(state = PathPhaseCheckpoint.State.UPCOMING),
+                end = first.end?.copy(state = PathStageEnd.State.TODO),
             )
-        return page().copy(plan = plan.copy(phases = listOf(started) + plan.phases.drop(1)))
+        return page().copy(plan = plan.copy(stages = listOf(started) + plan.stages.drop(1)))
     }
 
     @Test
@@ -406,14 +406,14 @@ class PlanScreenshots {
                     state = Plan.State.FINISHED,
                     next = ApiJson.decodeFromString<PathNextLevelOffer>(NEXT_LEVEL),
                     numbers = plan.numbers.copy(studied = plan.numbers.total),
-                    phases =
-                        plan.phases.map { phase ->
-                            phase.copy(
-                                state = PathPhase.State.DONE,
-                                lessonsDone = phase.lessonsTotal,
-                                checkpoint = phase.checkpoint?.copy(state = PathPhaseCheckpoint.State.DONE),
+                    stages =
+                        plan.stages.map { stage ->
+                            stage.copy(
+                                state = PlanPathStage.State.DONE,
+                                lessonsDone = stage.lessonsTotal,
+                                end = stage.end?.copy(state = PathStageEnd.State.DONE),
                                 chapters =
-                                    phase.chapters.map { chapter ->
+                                    stage.chapters.map { chapter ->
                                         chapter.copy(
                                             state = PathChapter.State.DONE,
                                             lessonsDone = chapter.lessonsTotal,
@@ -441,7 +441,7 @@ class PlanScreenshots {
         val plan =
             learnPlan().let { plan ->
                 plan.copy(
-                    phases = plan.phases.map { it.asEnem() },
+                    stages = plan.stages.map { it.asEnem() },
                     examDate = ApiJson.decodeFromString<PathExamDate>(date ?: UNKNOWN_DATE),
                 )
             }
@@ -1226,21 +1226,16 @@ class PlanScreenshots {
     }
 }
 
-/** The learn plan's phases and chapters named as an ENEM plan's, so an exam's renders read as that exam. */
+/** The learn plan's chapters named as an ENEM plan's, so an exam's renders read as that exam. */
 private val ENEM_NAMES =
     mapOf(
-        "Python basics" to "Mathematics",
         "Variables and types" to "Functions",
-        "Data structures" to "Natural sciences",
         "Lists" to "Cells",
         "Dictionaries" to "Genetics",
         "Sets and tuples" to "Ecology",
         "Stacks and queues" to "Evolution",
         "Trees" to "Human body",
-        "Web apps" to "Languages",
         "Flask" to "Reading and interpretation",
-        "Projects" to "Humanities",
     )
 
-private fun PathPhase.asEnem() =
-    copy(name = ENEM_NAMES[name] ?: name, chapters = chapters.map { it.copy(title = ENEM_NAMES[it.title] ?: it.title) })
+private fun PlanPathStage.asEnem() = copy(chapters = chapters.map { it.copy(title = ENEM_NAMES[it.title] ?: it.title) })

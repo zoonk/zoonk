@@ -1,13 +1,14 @@
 import "server-only";
-import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
 import { getUnitCallMinutes } from "../../language/conversations/conversation-rules";
 import { readPlanClaimEvents } from "../../learner/facts/plan-claim-events";
 import { type LearnerExamBlueprint, type Wording } from "../../library/exams/words/learner-exam";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
+import { readBlockPayload } from "../../sessions/block-payload";
 import { loadDeepeningPlannerLessons } from "../_utils/deepen-planner-lessons";
 import { loadExtraPlanGraph } from "../_utils/extra-plan-graph";
+import { findLessonFinishes } from "../_utils/lesson-finishes";
 import { type PlanContext } from "../_utils/plan-context";
 import { getLanguageDetails } from "../_utils/plan-unchanged";
 import { loadPlannerExamFacts, loadPlannerInputs } from "../_utils/planner-inputs";
@@ -21,87 +22,49 @@ import { reopenWrittenTestOuts } from "../path/written-test-outs";
 import { type BuildPathInput } from "./build-path";
 import { withLessonSubjects } from "./lesson-subject";
 
-function isUnstarted(stops: readonly { blockId: string | null; status: string }[]) {
-  return stops.every((stop) => stop.status === "todo" && stop.blockId === null);
+export async function loadStartedItemIds(
+  client: Pick<TransactionClient, "studySessionBlock">,
+  goalId: string,
+): Promise<string[]> {
+  const blocks = await client.studySessionBlock.findMany({
+    select: { id: true, payload: true },
+    where: { session: { goalId }, startedAt: { not: null }, status: "active" },
+  });
+
+  return [
+    ...new Set(blocks.flatMap((block) => readBlockPayload(block).planItemId ?? [])),
+  ].toSorted();
 }
 
 /**
- * A mock, essay or test the plan brought on its own that the learner's change now holds back: a
- * mock they dated comes before any of them, and mocks they turned off take the all-topic test too.
+ * A practice an earlier release's set opened and the learner hasn't finished has no place on the
+ * path, which owes it. A path saved with stages has placed it already.
  */
-function heldLongTask({
-  after,
-  before,
-  kind,
+async function hasOldPracticeOpen({
+  client,
+  context,
 }: {
-  after: PlanState["settings"];
-  before: PlanState["settings"];
-  kind: string;
-}): boolean {
-  if (kind === "lessons") {
+  client: Pick<TransactionClient, "studySessionBlock">;
+  context: PlanContext;
+}): Promise<boolean> {
+  if (context.items.some((item) => item.stage !== null)) {
     return false;
   }
 
-  const dates = after.mocks.turns.some(
-    (turn) => !before.mocks.turns.some((old) => old.id === turn.id),
-  );
-
-  return dates || (kind !== "essay" && after.mocks.cadence === "off");
-}
-
-/** A set prepared between lessons can follow a change of subjects or focus until the learner acts on a stop. */
-export async function loadPathSet(
-  client: Pick<TransactionClient, "goalSet">,
-  context: PlanContext,
-  state: PlanState,
-) {
-  const set = await client.goalSet.findFirst({
-    select: {
-      id: true,
-      kind: true,
-      stops: {
-        orderBy: { position: "asc" },
-        select: { blockId: true, key: true, kind: true, status: true },
-      },
+  const blocks = await client.studySessionBlock.findMany({
+    select: { id: true, payload: true },
+    where: {
+      kind: "practice",
+      session: { goalId: context.goal.id },
+      startedAt: { not: null },
+      status: "active",
     },
-    where: { finishedAt: null, goalId: context.goal.id },
   });
 
-  const before = context.state.settings;
-  const after = state.settings;
-
-  if (set && isUnstarted(set.stops) && heldLongTask({ after, before, kind: set.kind })) {
-    return { keys: [], replaceId: set.id };
-  }
-
-  const focusChanged =
-    context.goal.kind === "exam" &&
-    (!isDeepStrictEqual(before.focusAreas, after.focusAreas) ||
-      !isDeepStrictEqual(before.focusParts, after.focusParts) ||
-      !isDeepStrictEqual(before.reducedAreas, after.reducedAreas));
-
-  if (
-    set &&
-    (focusChanged || !isDeepStrictEqual(before.skippedAreas, after.skippedAreas)) &&
-    set.stops.some((stop) => stop.kind === "lesson") &&
-    set.stops.every((stop) => stop.status === "todo" && stop.blockId === null)
-  ) {
-    return { keys: [], replaceId: set.id };
-  }
-
-  return { keys: set?.stops.map((stop) => stop.key) ?? [], replaceId: null };
-}
-
-async function loadSetLessonKeys(
-  client: Pick<TransactionClient, "goalSet">,
-  goalId: string,
-): Promise<Set<string>> {
-  const sets = await client.goalSet.findMany({
-    select: { stops: { select: { key: true }, where: { kind: "lesson" } } },
-    where: { goalId },
+  return blocks.some((block) => {
+    const payload = readBlockPayload(block);
+    return !payload.planItemId && !payload.longTask && !payload.daily;
   });
-
-  return new Set(sets.flatMap((set) => set.stops.map((stop) => stop.key)));
 }
 
 async function loadHeldLessons({
@@ -183,7 +146,7 @@ export async function loadPathInputs({
   state,
   wording,
 }: {
-  client?: Pick<TransactionClient, "goalSet" | "lesson">;
+  client?: Pick<TransactionClient, "lesson" | "studySessionBlock">;
   context: PlanContext;
   known?: {
     resolved: PlanState["graph"];
@@ -199,20 +162,12 @@ export async function loadPathInputs({
 }) {
   const { goal } = context;
 
-  const [{ resolved: source }, pathSet, setLessonKeys, quickLessons] = await Promise.all([
+  const [{ resolved }, startedItemIds, oldPracticeOpen, quickLessons] = await Promise.all([
     known ?? loadExtraPlanGraph({ context, state, wording }),
-    loadPathSet(client, context, state),
-    loadSetLessonKeys(client, goal.id),
+    loadStartedItemIds(client, goal.id),
+    hasOldPracticeOpen({ client, context }),
     loadQuickBaseLessons(state.settings, { standIns: quickLessonStandIns }),
   ]);
-
-  // An older learn graph can name fewer phases than the stops its plan saved; the stops stay.
-  const resolved =
-    goal.kind === "learn" &&
-    state.graph.phases === context.state.graph.phases &&
-    source.phases.length < context.phases.length
-      ? { ...source, phases: context.phases.map(({ milestone, name }) => ({ milestone, name })) }
-      : source;
 
   const details = getLanguageDetails({ goal, state }) ?? goal.details;
   const languageFocus = state.goal.languageFocus ?? "balanced";
@@ -230,7 +185,7 @@ export async function loadPathInputs({
       sources: known?.sources,
       userId: goal.userId,
     }),
-    goal.kind === "language" && targetLanguage && languageFocus === "conversation"
+    goal.kind === "language" && targetLanguage
       ? getSpeakingLevel({ goal, targetLanguage, userId: goal.userId }).then((level) =>
           getUnitCallMinutes(level),
         )
@@ -288,19 +243,38 @@ export async function loadPathInputs({
     ],
   });
 
+  const planned = new Set(items.map((item) => item.lessonId));
+
+  const finishedLessons = await findLessonFinishes({
+    lessonIds: [...inputs.lessons, ...quickLessons.values()].flatMap(({ lessonId }) =>
+      planned.has(lessonId) ? [] : [lessonId],
+    ),
+    planId: context.plan.id,
+    tx: prisma,
+  });
+
   const input: BuildPathInput = {
     ...inputs,
     bases,
+    finishedLessons,
     goal: { kind: goal.kind },
     graph: weighted,
     heldLessonIds,
     items,
-    openSetKeys: new Set(pathSet.keys),
+    lastStage: context.plan.lastStage,
+    oldPracticeOpen,
     quickLessons,
-    setLessonKeys,
     settings,
+    startedItemIds: new Set(startedItemIds),
     unitCallMinutes,
   };
 
-  return { bases, examSubjects: loaded.examSubjects, fullGraph, input, pathSet, reopenedItemIds };
+  return {
+    bases,
+    examSubjects: loaded.examSubjects,
+    fullGraph,
+    input,
+    reopenedItemIds,
+    startedItemIds,
+  };
 }

@@ -44,8 +44,6 @@ async function createGoalLearner() {
   return { goal, user };
 }
 
-const BOSS_TITLE = "Basics boss";
-
 /** A checkpoint takes about a minute and a half a question. */
 const CHECKPOINT_MINUTES = 9;
 
@@ -66,15 +64,14 @@ export async function createCheckpointLearner() {
         status: "done" as const,
         titleSnapshot: lesson.title,
       })),
-      { kind: "boss" as const, titleSnapshot: BOSS_TITLE },
+      { kind: "boss" as const, titleSnapshot: "" },
     ],
-    phases: [{ name: "Basics" }, { name: "Practice" }],
   });
 
   const boss = plan.items.at(-1);
 
   if (!boss) {
-    throw new Error("Expected the phase's boss");
+    throw new Error("Expected the stage's fight");
   }
 
   const [items, session] = await Promise.all([
@@ -102,14 +99,12 @@ export async function createCheckpointLearner() {
         kind: "boss",
         mock: false,
         passMark: CHECKPOINT_PASS_MARK,
-        phase: 0,
         rematch: false,
         timeLimitMinutes: null,
       },
       itemIds: items.map((item) => item.id),
       planItemId: boss.id,
       skillIds: skills.map((skill) => skill.id),
-      title: BOSS_TITLE,
     },
     position: 0,
     sessionId: session.id,

@@ -10,7 +10,7 @@ import { brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { MISTAKE_DRILL_KINDS } from "../mistakes/mistake-drills";
 import { type MistakeLessonReplay } from "../mistakes/mistake-replay";
 import { focusTimingSchema } from "../player/contracts/completion-duration";
-import { mockIdentitySchema, returningLessonSchema } from "./block-identity";
+import { longTaskSchema, mockIdentitySchema, returningLessonSchema } from "./block-identity";
 import { WEEKLY_ACTIVITIES } from "./brain-power";
 import { CAPSULE_FORMATS, MAX_LIGHT_MATCH_PAIRS } from "./capsules";
 import { completionStorySchema } from "./completion-story-contract";
@@ -40,6 +40,25 @@ const drillSchema = z.object({
   mistakeId: z.string(),
 });
 
+/** A lesson's own screen asked as a choice, kept in the block because no bank item holds it. */
+const lessonQuestionSchema = z.object({
+  explanation: z.string().nullable(),
+  id: uuidSchema(),
+  language: z.string(),
+  options: z.array(z.object({ isCorrect: z.boolean(), text: z.string() })).min(2),
+  question: z.string(),
+  skillId: uuidSchema(),
+  /** What the screen asks and answers as its lesson stores it, so the notebook brings a miss back as that screen. Null when the question asks about only part of it. */
+  source: z
+    .object({
+      correctAnswer: z.string(),
+      format: z.enum(["fillBlank", "listening", "reading", "translation"]),
+      question: z.string(),
+    })
+    .nullable(),
+  stepId: uuidSchema(),
+});
+
 export const unitCallBlockSchema = z.object({
   chapterId: uuidSchema(),
   characterName: z.string().optional(),
@@ -59,7 +78,6 @@ const checkpointSchema = z.object({
   mockIdentity: mockIdentitySchema.optional(),
   mockQuestions: z.number().int().nonnegative().optional(),
   passMark: z.number().int(),
-  phase: z.number().int().nullable(),
   rematch: z.boolean().default(false),
   timeLimitMinutes: z.number().int().nullable(),
   unitCall: unitCallBlockSchema.optional(),
@@ -84,9 +102,16 @@ const sayItSchema = z.object({
   source: z.enum(["missed", "due"]),
 });
 
+/** A story the release before this one saved as it was switched off reads as none, so its block still opens. */
+function orNone<Story>(schema: z.ZodType<Story>) {
+  return z
+    .unknown()
+    .transform((value): Story | undefined => schema.safeParse(value).data)
+    .optional();
+}
+
 /** Freeze question ids at build time so revisits ask the same questions. */
 const blockPayloadSchema = z.object({
-  /** A put-off phase challenge: the day's order keeps it behind the lessons. */
   /** A chapter's "Practice now": the area it practices, so a second tap finds it. */
   areaId: z.string().nullable().default(null),
   /** The areas most of a practice block asks about, at most two: what its row is named after. */
@@ -104,13 +129,14 @@ const blockPayloadSchema = z.object({
   /** The goal's one Review of its local day: mistakes first, then the claims to confirm, then the skills due. */
   daily: z.literal(true).optional(),
   drills: z.array(drillSchema).default([]),
-  /** The retained locked calls whose freed time this once-only entitlement replacement filled. */
   /** Extra study earns capped Brain Power. */
   extra: z.boolean().default(false),
   /** Stands in for a missing mock as preparation's test in real conditions. */
   fullReview: z.boolean().default(false),
   itemIds: z.array(z.string()).default([]),
+  lessonQuestions: z.array(lessonQuestionSchema).optional(),
   lessonRedoId: z.string().optional(),
+  longTask: longTaskSchema.optional(),
   maps: z.array(studyMapRefSchema).nullable().default(null),
   /** The paid completion's evidence survives retries without rescoring its answers. */
   milestoneReward: z
@@ -131,6 +157,8 @@ const blockPayloadSchema = z.object({
   mockPreparationReview: z.literal(true).optional(),
   /** Wrong answers cancel right ones and blanks are allowed; swipe capsules score net separately. */
   netScored: z.boolean().default(false),
+  /** Counts only the answers it recorded, as a fight does: it may ask again what its session already answered. */
+  ownsAnswers: z.literal(true).optional(),
   patternId: uuidSchema().nullable().default(null),
   planItemId: z.string().nullable().default(null),
   planItemKey: z.string().nullable().default(null),
@@ -151,8 +179,8 @@ const blockPayloadSchema = z.object({
   skipRevision: uuidSchema().optional(),
   skippedAt: z.iso.datetime().optional(),
   sortsOptions: z.literal(true).optional(),
-  story: completionStorySchema.optional(),
-  storyFacts: storyFactsSchema.optional(),
+  story: orNone(completionStorySchema),
+  storyFacts: orNone(storyFactsSchema),
   /** Focused time survives switching blocks; only the most recently opened clock runs. */
   timing: focusTimingSchema.nullable().default(null),
   title: z.string().nullable().default(null),
@@ -191,6 +219,7 @@ const blockPayloadSchema = z.object({
 
 export type BlockPayload = z.infer<typeof blockPayloadSchema>;
 export type WordBoard = NonNullable<BlockPayload["wordBoard"]>;
+export type LessonQuestion = z.infer<typeof lessonQuestionSchema>;
 export type BlockCapsule = z.infer<typeof capsuleSchema>;
 export type BlockCheckpoint = z.infer<typeof checkpointSchema>;
 export type BlockSayIt = z.infer<typeof sayItSchema>;
@@ -230,6 +259,18 @@ export function getUnservedMistakeIds({
 
 export function getWordBoard(payload: BlockPayload, itemId: string): WordBoard | null {
   return payload.wordBoard?.id === itemId ? payload.wordBoard : null;
+}
+
+export function getLessonQuestion(payload: BlockPayload, itemId: string): LessonQuestion | null {
+  return payload.lessonQuestions?.find((question) => question.id === itemId) ?? null;
+}
+
+/** The questions the block keeps whole. Each one's id is also its answer's, which points at no bank item. */
+export function getSavedQuestionIds(payload: BlockPayload): string[] {
+  return [
+    ...(payload.wordBoard ? [payload.wordBoard.id] : []),
+    ...(payload.lessonQuestions ?? []).map((question) => question.id),
+  ];
 }
 
 /** Answers are saved as shown indexes. Each block keeps the shuffle it opened with. */

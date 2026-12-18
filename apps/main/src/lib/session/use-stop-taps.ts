@@ -1,14 +1,18 @@
 "use client";
 
+import { addBackToPlanAction } from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
 import { useRouter } from "@/i18n/navigation";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
-import { type GoalNext, type GoalStop, type StopKind } from "@zoonk/core/sets/set-contract";
+import { type GoalNext, type GoalStop, type StopKind } from "@zoonk/core/stops/goal-next-contract";
 import { type StudyBlockKind } from "@zoonk/db/enums";
+import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { type OpenStop } from "@zoonk/learn/onboarding/onboarding-actions";
+import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
+import { useExtracted } from "next-intl";
 import { useCallback, useMemo } from "react";
 import { type StopWait } from "./session-stop-param";
 import {
@@ -22,7 +26,8 @@ import { answerHere, openingHere, stayingHere } from "./tap-answer";
 import { SESSION_PATH, useGoToStudyDestination, useOpenSession } from "./use-study-navigation";
 import { useTellStory } from "./use-tell-story";
 
-type TappedStop = { goalId: string; setId: string; stopKey: string };
+/** `fightId` is the plan item of a stop that is the Trickster's fight. */
+type TappedStop = { fightId?: string | null; goalId: string; stopKey: string };
 
 const STOP_WAITS: Readonly<Partial<Record<StopWritingKind, StopWait>>> = {
   essay: "essay",
@@ -49,7 +54,7 @@ export function useStartStop({
 
   const apply = useCallback(
     (outcome: StopStartOutcome, tapped: TappedStop, here: () => Promise<boolean>) => {
-      const { goalId, stopKey } = tapped;
+      const { fightId, goalId, stopKey } = tapped;
 
       switch (outcome.status) {
         case "started":
@@ -58,6 +63,12 @@ export function useStartStop({
           onNext(outcome.next);
           return true;
         case "writing":
+          // His intro waits for his questions itself and opens the fight on its one Start.
+          if (fightId && outcome.kind === "questions") {
+            router.push(`/challenge/${fightId}`);
+            return true;
+          }
+
           openSession({
             generationId: outcome.generationId ?? undefined,
             goalId,
@@ -80,6 +91,7 @@ export function useStartStop({
           router.push(MOCK_ENTRY_HREFS.choose);
           return true;
         case "failed":
+        case "questionsNeeded":
           return false;
         default:
           return outcome satisfies never;
@@ -91,11 +103,28 @@ export function useStartStop({
   return useCallback(
     async (tapped: TappedStop, { afterWriting }: { afterWriting?: boolean } = {}) => {
       const here = openingHere(learner);
+      const { goalId, stopKey } = tapped;
 
-      const answered = await answerHere(
-        noteAppWrite(startStopAction({ ...tapped, afterWriting, timeZone: getLocalTimeZone() })),
-        here,
-      );
+      const send = (afterRun?: boolean) =>
+        answerHere(
+          noteAppWrite(
+            startStopAction({
+              afterWriting: afterRun,
+              goalId,
+              stopKey,
+              timeZone: getLocalTimeZone(),
+            }),
+          ),
+          here,
+        );
+
+      const first = await send(afterWriting);
+
+      // A run that wrote too little leaves nothing to start with, so the same press asks for another.
+      const answered =
+        afterWriting && typeof first !== "string" && first.answer.status === "questionsNeeded"
+          ? await send()
+          : first;
 
       return typeof answered === "string"
         ? answered === "left"
@@ -116,15 +145,43 @@ const BLOCK_KINDS: Readonly<Record<StopKind, StudyBlockKind>> = {
   trickster: "checkpoint",
 };
 
-/** A set whose every stop was skipped, such as a long task passed over, earned nothing to tell. */
+/** A block whose every stop was skipped, such as a long task passed over, earned nothing to tell. */
 function earnedSomething({ beats }: CompletionStory): boolean {
   return beats.some(
-    (beat) => beat.kind !== "setDone" || beat.stops.some(({ status }) => status !== "skipped"),
+    (beat) => beat.kind !== "block" || beat.stops.some(({ status }) => status !== "skipped"),
+  );
+}
+
+/** A skipped lesson leaves the path for the Plan's "Skipped", so one tap brings a slip back. */
+function useOfferUndo() {
+  const t = useExtracted();
+  const saveFailed = useChangeSaveFailed();
+
+  return useCallback(
+    ({ goalId, stop }: { goalId: string; stop: Pick<GoalStop, "key" | "kind"> }) => {
+      if (stop.kind !== "lesson") {
+        return;
+      }
+
+      showSuccessToast(
+        t({
+          description: "A short notice after the learner skipped a lesson, beside an Undo button.",
+          message: "Lesson skipped",
+        }),
+        {
+          label: t("Undo"),
+          onClick: () => {
+            void addBackToPlanAction(goalId, stop.key).then((added) => added || saveFailed());
+          },
+        },
+      );
+    },
+    [saveFailed, t],
   );
 }
 
 /**
- * Skips a stop. One that ended a set the learner studied tells that set's story; otherwise `onNext` draws what's next.
+ * Skips a stop. One that ended a block the learner studied tells that block's story; otherwise `onNext` draws what's next.
  * Resolves to false only for a failure to show.
  */
 export function useSkipStop({
@@ -135,21 +192,18 @@ export function useSkipStop({
   surface: "nextStop" | "task" | "today";
 }) {
   const tellStory = useTellStory();
+  const offerUndo = useOfferUndo();
 
   return useCallback(
     async ({
       goalId,
-      setId,
       stop,
     }: {
       goalId: string;
-      setId: string;
       stop: Pick<GoalStop, "key" | "kind">;
     }): Promise<boolean> => {
       const answered = await answerHere(
-        noteAppWrite(
-          skipStopAction({ goalId, setId, stopKey: stop.key, timeZone: getLocalTimeZone() }),
-        ),
+        noteAppWrite(skipStopAction({ goalId, stopKey: stop.key, timeZone: getLocalTimeZone() })),
         stayingHere(),
       );
 
@@ -168,6 +222,8 @@ export function useSkipStop({
           name: "Study Block Skipped",
           properties: { block_kind: BLOCK_KINDS[stop.kind], surface },
         });
+
+        offerUndo({ goalId, stop });
       }
 
       if (answer.status === "skipped" && answer.story && earnedSomething(answer.story)) {
@@ -177,7 +233,7 @@ export function useSkipStop({
       onNext(answer.next);
       return true;
     },
-    [onNext, surface, tellStory],
+    [offerUndo, onNext, surface, tellStory],
   );
 }
 
@@ -191,7 +247,7 @@ export function useOpenStop(learner?: string): OpenStop {
   return useCallback((tapped) => startStop(tapped), [startStop]);
 }
 
-/** Every tap a goal's set takes on Today: start a stop, skip one, or ask for what's next. */
+/** Every tap a goal's stops take on Today: start a stop, skip one, or ask for what's next. */
 export function useStopTaps({
   goalId,
   learner,
@@ -222,10 +278,8 @@ export function useStopTaps({
 
         return prepared.answer !== null;
       },
-      skip: ({ setId, stop }: { setId: string; stop: GoalStop }) =>
-        skipStop({ goalId, setId, stop }),
-      start: ({ setId, stop }: { setId: string; stop: GoalStop }) =>
-        startStop({ goalId, setId, stopKey: stop.key }),
+      skip: (stop: GoalStop) => skipStop({ goalId, stop }),
+      start: (input: Omit<TappedStop, "goalId">) => startStop({ ...input, goalId }),
       startStop,
     }),
     [goalId, learner, onNext, skipStop, startStop],

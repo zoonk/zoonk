@@ -55,14 +55,13 @@ describe("naming a goal from its resolved course edition", () => {
     await createGoalPath({
       goalId,
       graph: {
-        phases: [{ milestone: null, name: "Introdução" }],
         skills: [
           {
             area: null,
             courseIds: [edition.id],
             lessons: 1,
             name: skill.name,
-            phase: 0,
+            round: 0,
             skillId: skill.id,
             weight: null,
           },
@@ -142,7 +141,7 @@ async function resolvedPair({
           courseIds: multiple ? [edition.id, randomUUID()] : [edition.id],
           lessons: 1,
           name: "Study",
-          phase: 0,
+          round: 0,
           skillId: randomUUID(),
         },
       ],
@@ -192,7 +191,7 @@ describe("linking a resolved course edition", () => {
           courseIds: [edition.id],
           lessons: 1,
           name: skill.name,
-          phase: 0,
+          round: 0,
           skillId: skill.id,
           weight: null,
         },
@@ -279,7 +278,7 @@ describe("linking a resolved course edition", () => {
                 courseIds: [edition.id],
                 lessons: 1,
                 name: "Study",
-                phase: 0,
+                round: 0,
                 skillId: randomUUID(),
               },
             ],

@@ -25,30 +25,24 @@ import {
 } from "../../sessions/_test-utils/session-goal";
 import { addAreaPracticeBlock } from "../../sessions/add-area-practice-block";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
-import { buildDailyReview, toReviewPayload } from "../../sets/_utils/daily-review";
-import { loadSetFacts } from "../../sets/_utils/set-facts";
+import { buildDailyReview, toReviewPayload } from "../../stops/_utils/daily-review";
+import { loadPathFacts } from "../../stops/_utils/path-facts";
 
 function setGraphAreas({
-  phases = 1,
   planId,
   skills,
 }: {
-  phases?: number;
   planId: string;
-  skills: { area: string; phase?: number; skill: Skill }[];
+  skills: { area: string; round?: number; skill: Skill }[];
 }) {
   return prisma.plan.update({
     data: {
       graph: {
-        phases: Array.from({ length: phases }, (_, index) => ({
-          milestone: null,
-          name: `Phase ${index + 1}`,
-        })),
-        skills: skills.map(({ area, phase = 0, skill }) => ({
+        skills: skills.map(({ area, round = 0, skill }) => ({
           area,
           lessons: 1,
           name: skill.name,
-          phase,
+          round,
           skillId: skill.id,
           weight: null,
         })),
@@ -60,12 +54,12 @@ function setGraphAreas({
 
 const LISTENING_GOAL = { kind: "exam", language: "pt", targetLanguage: "en" } as const;
 
-async function listeningLearnerFixture(challengesDone = true) {
+async function listeningLearnerFixture(fightsDone = true) {
   const user = await userFixture();
   const { blueprint } = await listeningExamFixture();
 
   const fixture = await sessionGoalFixture({
-    challengesDone,
+    fightsDone,
     goal: { ...LISTENING_GOAL, examBlueprintId: blueprint.id },
     itemsPerSkill: 6,
     lessons: 4,
@@ -147,7 +141,7 @@ async function recordingFixture(
   );
 }
 
-async function listeningPhaseFixture() {
+async function listeningStageFixture() {
   const fixture = await listeningLearnerFixture(false);
   const { plan, planItems, skills } = fixture;
 
@@ -156,14 +150,13 @@ async function listeningPhaseFixture() {
     ...planItems
       .slice(1)
       .map((item, index) =>
-        prisma.planItem.update({ data: { phase: 1, position: 5 + index }, where: { id: item.id } }),
+        prisma.planItem.update({ data: { position: 5 + index, stage: 2 }, where: { id: item.id } }),
       ),
     setGraphAreas({
-      phases: 2,
       planId: plan.id,
       skills: skills.map((skill, index) => ({
         area: index === 0 ? "Listening" : "Reading",
-        phase: index === 0 ? 0 : 1,
+        round: index === 0 ? 0 : 1,
         skill,
       })),
     }),
@@ -176,7 +169,7 @@ async function listeningPhaseFixture() {
 
 async function readReview(goalId: string, readClaims?: () => Promise<string[]>) {
   const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
-  const facts = await loadSetFacts({ goal, now: new Date() });
+  const facts = await loadPathFacts({ goal, now: new Date() });
 
   if (!facts) {
     throw new Error("Expected a saved path");
@@ -272,7 +265,7 @@ describe("an exam's listening skills outside practice", () => {
 
     const practice = await addAreaPracticeBlock({
       goalId: goal.id,
-      input: { areaId: "phase:0", timeZone: "UTC" },
+      input: { areaId: `skill:${heardId}`, timeZone: "UTC" },
     });
 
     if (practice.status !== "ready") {
@@ -418,7 +411,7 @@ describe("an exam's listening skills outside practice", () => {
     ]);
   });
 
-  it("stays out of its phase's challenge", async () => {
+  it("stays out of its stage's challenge", async () => {
     const { goal, heardId, heardItemIds, plan, planItems, readIds, skills } =
       await listeningLearnerFixture(false);
 
@@ -427,16 +420,15 @@ describe("an exam's listening skills outside practice", () => {
         .slice(2)
         .map((item, index) =>
           prisma.planItem.update({
-            data: { phase: 1, position: 5 + index },
+            data: { position: 5 + index, stage: 2 },
             where: { id: item.id },
           }),
         ),
       setGraphAreas({
-        phases: 2,
         planId: plan.id,
         skills: skills.map((skill, index) => ({
           area: index === 0 ? "Listening" : "Reading",
-          phase: index < 2 ? 0 : 1,
+          round: index < 2 ? 0 : 1,
           skill,
         })),
       }),
@@ -452,8 +444,8 @@ describe("an exam's listening skills outside practice", () => {
     expect(boss?.payload.skillIds).not.toContain(heardId);
   });
 
-  it("makes a listening phase's boss of a whole voiced recording, played like a mock", async () => {
-    const { goal, heardId, heardItemIds } = await listeningPhaseFixture();
+  it("makes a listening stage's fight of a whole voiced recording, played like a mock", async () => {
+    const { goal, heardId, heardItemIds } = await listeningStageFixture();
     const choices = Array.from({ length: 4 }, () => choiceItemContent());
 
     await Promise.all([
@@ -471,8 +463,8 @@ describe("an exam's listening skills outside practice", () => {
     expect(boss?.itemIds.filter((id) => heardItemIds.has(id))).toStrictEqual([]);
   });
 
-  it("holds a listening phase's boss back while no recording can make it", async () => {
-    const { goal, heardId } = await listeningPhaseFixture();
+  it("holds a listening stage's fight back while no recording can make it", async () => {
+    const { goal, heardId } = await listeningStageFixture();
 
     await recordingFixture(heardId, {
       questions: Array.from({ length: 5 }, () => choiceItemContent()),
@@ -577,9 +569,9 @@ describe("an exam's listening skills in text tests", () => {
     const { blueprint } = await listeningExamFixture();
 
     const { chapters, goal, plan, skills } = await learnerGoalFixture({
-      challengesDone: true,
+      fightsDone: true,
       itemsPerSkill: 1,
-      phases: [2, 2],
+      rounds: [2, 2],
       userId: user.id,
     });
 
@@ -589,11 +581,10 @@ describe("an exam's listening skills in text tests", () => {
         where: { id: goal.id },
       }),
       setGraphAreas({
-        phases: 2,
         planId: plan.id,
         skills: skills.map((skill, index) => ({
           area: index < 3 ? "Listening" : "Reading",
-          phase: index < 2 ? 0 : 1,
+          round: index < 2 ? 0 : 1,
           skill,
         })),
       }),

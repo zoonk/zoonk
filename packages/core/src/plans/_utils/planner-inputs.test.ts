@@ -180,14 +180,13 @@ describe(loadGoalPlannerLessons, () => {
     const lessons = await loadGoalPlannerLessons({
       goal,
       graph: {
-        phases: [{ milestone: null, name: "Basics" }],
         skills: [
           {
             area: null,
             courseIds: [course.id],
             lessons: 2,
             name: skill.name,
-            phase: 0,
+            round: 0,
             skillId: skill.id,
             weight: null,
           },
@@ -205,19 +204,17 @@ describe(loadGoalPlannerLessons, () => {
 describe(chooseExamOptionSkills, () => {
   it("loads the same exam estimates for plans with different saved sizes", async () => {
     const blueprint = await choiceBlueprintFixture();
-    const item = { area: MATH, name: "Algebra", phase: 0, skillId: "algebra", weight: 1 };
+    const item = { area: MATH, name: "Algebra", round: 0, skillId: "algebra", weight: 1 };
     const option = { ...item, area: ENGLISH, name: "Read a passage", skillId: "reading" };
     const own = { ...item, lessons: 3, name: "Practice", skillId: "private-skill" };
 
     const small = { ...item, lessons: 2, name: "Read set notation", skillId: "notation" };
 
-    const phases = [{ milestone: null, name: "Start" }];
-
     await prisma.examSkillGraph.create({
       data: {
         examBlueprintId: blueprint.id,
         generatedAt: new Date(),
-        graph: { phases, skills: [{ ...item, lessons: 12 }, { ...option, lessons: 8 }, small] },
+        graph: { skills: [{ ...item, lessons: 12 }, { ...option, lessons: 8 }, small] },
         language: blueprint.language,
         model: "test/fixture",
         promptVersion: "test",
@@ -229,7 +226,7 @@ describe(chooseExamOptionSkills, () => {
       [4, 24].map((lessons) =>
         chooseExamOptionSkills({
           goal: { examBlueprintId: blueprint.id, kind: "exam", language: blueprint.language },
-          graph: { phases, skills: [{ ...item, lessons }, { ...option, lessons }, small, own] },
+          graph: { skills: [{ ...item, lessons }, { ...option, lessons }, small, own] },
           picks: { examChoices: [{ group: FOREIGN, subjects: [ENGLISH] }], examSubjects: [] },
         }),
       ),

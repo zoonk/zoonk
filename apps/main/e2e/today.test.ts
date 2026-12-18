@@ -70,7 +70,7 @@ test.describe("Today", () => {
       deviceDay,
     );
 
-    await expect(page.getByRole("img", { name: "1 of 3 done" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Stage 1, 1 of 9 lessons" })).toBeVisible();
 
     await expect(page.getByRole("link", { name: "Finding the new price" })).toHaveAttribute(
       "href",
@@ -132,7 +132,7 @@ test.describe("Today", () => {
     await context.close();
   });
 
-  test("the day's first finished lesson offers a Review, and Skip returns to the set", async ({
+  test("the day's first finished lesson offers a Review, and Skip returns to the block", async ({
     browser,
   }) => {
     const { chapters, user } = await createStudySet({
@@ -192,7 +192,7 @@ test.describe("Today", () => {
     await goOnTo(page, "Comparing discounts");
     await page.getByRole("link", { name: "Leave" }).click();
 
-    await expect(page.getByRole("img", { name: "2 of 3 done" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Stage 1, 2 of 9 lessons" })).toBeVisible();
     await expect(review).toBeHidden();
 
     await expect(page.getByRole("main")).not.toContainText(RETIRED_PLAN_WORDS, {
@@ -220,10 +220,10 @@ test.describe("Today", () => {
     const main = page.getByRole("main");
 
     expect(before).toMatchObject({
-      inputsKey: null,
+      inputsKey: expect.stringMatching(/^path:/u),
       items: expect.arrayContaining([
-        expect.objectContaining({ lessonId: lesson.id, status: "skipped" }),
-        expect.objectContaining({ status: "skipped", titleSnapshot: withdrawn }),
+        expect.objectContaining({ lessonId: lesson.id, stage: null }),
+        expect.objectContaining({ stage: null, titleSnapshot: withdrawn }),
       ]),
     });
 
@@ -238,7 +238,7 @@ test.describe("Today", () => {
 
     const set = main.getByRole("region", { name: "Percentages" });
 
-    await expect(set.getByRole("img", { name: "0 of 3 done" })).toBeVisible();
+    await expect(main.getByRole("heading", { name: /^Stage 1, 0 of \d+ lessons$/u })).toBeVisible();
     await expect(set.getByRole("link", { name: lesson.title })).toBeVisible();
     await expect(main.getByText(withdrawn, { exact: true })).toBeHidden();
     await expect(main).not.toContainText(RETIRED_PLAN_WORDS, { useInnerText: true });
@@ -254,9 +254,9 @@ test.describe("Today", () => {
     await expect
       .poll(readPlan)
       .toMatchObject({
-        inputsKey: expect.stringMatching(/^path:/u),
+        inputsKey: expect.stringMatching(/^stages:/u),
         items: expect.arrayContaining([
-          expect.objectContaining({ lessonId: lesson.id, status: "todo" }),
+          expect.objectContaining({ lessonId: lesson.id, stage: 1, status: "todo" }),
         ]),
       });
 
@@ -297,8 +297,8 @@ test("a mock is its own stop and skipping it opens the next lessons", async ({ b
     page.getByRole("link", { name: /^Mock exam\b.*, counts toward a mission$/u }),
   ).toBeVisible();
 
-  await expect(page.getByText("Then: Percentages", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "View test" })).toBeVisible();
+  await expect(page.getByText("Then: Percentages", { exact: true })).toBeHidden();
+  await expect(page.getByRole("link", { exact: true, name: "Start" })).toBeVisible();
 
   await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
@@ -307,8 +307,13 @@ test("a mock is its own stop and skipping it opens the next lessons", async ({ b
   await expect(page.getByRole("button", { exact: true, name: "Skip" })).toBeHidden();
 
   await expect(
-    prisma.goalSetStop.findFirstOrThrow({ where: { kind: "mock", set: { goalId: goal.id } } }),
-  ).resolves.toMatchObject({ blockId: null, status: "skipped" });
+    prisma.studySessionBlock.findFirstOrThrow({
+      where: {
+        payload: { equals: "mock", path: ["longTask", "kind"] },
+        session: { goalId: goal.id },
+      },
+    }),
+  ).resolves.toMatchObject({ startedAt: null, status: "skipped" });
 });
 
 test("a mock the learner dated comes before their lessons, and Later keeps it for tomorrow", async ({
@@ -332,7 +337,7 @@ test("a mock the learner dated comes before their lessons, and Later keeps it fo
 
   await expect(page.getByRole("link", { name: lesson.title })).toBeVisible();
 
-  await page.getByRole("link", { name: "View test" }).click();
+  await page.getByRole("link", { exact: true, name: "Start" }).click();
   const upNext = page.locator('[data-slot="next-stop"]');
 
   await expect(upNext).toContainText("Mock exam");
@@ -344,7 +349,12 @@ test("a mock the learner dated comes before their lessons, and Later keeps it fo
   await page.goto("/today");
 
   await expect(page.getByRole("link", { name: lesson.title })).toBeVisible();
-  await expect(page.getByRole("link", { name: "View test" })).toBeHidden();
+
+  await expect(
+    page
+      .getByRole("region", { name: "Your next lessons" })
+      .getByRole("link", { name: /^Mock exam/u }),
+  ).toBeHidden();
 
   const tomorrow = new Date(Date.now() + MS_PER_DAY).toISOString().slice(0, "YYYY-MM-DD".length);
 
@@ -402,7 +412,7 @@ test("Today opens the written day for a decision and moving it leaves the clock 
     await expect(intro).toContainText(/3\s*hr\s*30\s*min/u);
     await expect(page.getByRole("button", { exact: true, name: "Start" })).toBeEnabled();
 
-    await page.getByRole("button", { exact: true, name: "Later" }).click();
+    await page.getByRole("button", { name: "Do the next lessons first" }).click();
 
     await expect(intro).toContainText(lesson.title);
 

@@ -91,7 +91,7 @@ function Stars({
   );
 }
 
-/** Only a phase's boss call has a pass mark; every other call is a lesson, with no verdict. */
+/** Only an older boss call has a pass mark; every other call is a lesson, with no verdict. */
 function isBossCall(conversation: LanguageConversationView) {
   return conversation.challenge === "boss" || conversation.challenge === "finalBoss";
 }

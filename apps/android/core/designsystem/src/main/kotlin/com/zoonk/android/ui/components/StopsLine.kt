@@ -46,17 +46,18 @@ data class LineStop(
 ) {
     constructor(kind: LearnKind, done: Boolean) : this(kind, if (done) State.Done else State.Later)
 
-    /** [Finish] is the flag at a plan's end. */
-    enum class State { Done, Known, Skipped, Later, Finish }
+    /** [Finish] is the flag at a plan's end; [Onto] the stop a finished line runs on to. */
+    enum class State { Done, Known, Skipped, Later, Finish, Onto }
 
-    internal val isOver: Boolean get() = state != State.Later
+    internal val isOver: Boolean get() = state != State.Later && state != State.Onto
 }
 
 enum class NextStopState { Ready, Waiting, Failed, Locked, Later }
 
 /**
  * A path as a line of stops, the one at [next] large. [large] draws the finished ones as the screen's own subject, where they
- * fit. A path that [goesOn] fades out past its last stop. Without a [label], TalkBack skips it.
+ * fit. A path that [goesOn] fades out past its last stop; one that runs [through] comes in from the stage's edge and runs out
+ * to the other. Without a [label], TalkBack skips it.
  */
 @Composable
 fun StopsLine(
@@ -67,6 +68,7 @@ fun StopsLine(
     state: NextStopState = NextStopState.Ready,
     large: Boolean = false,
     goesOn: Boolean = false,
+    through: Boolean = false,
 ) {
     val arrives = celebrates()
     val fill = remember { Animatable(if (arrives) 0f else 1f) }
@@ -90,17 +92,24 @@ fun StopsLine(
             stops.mapIndexed { index, stop ->
                 when {
                     index == next -> minOf(if (narrow) 48.dp else 80.dp, span - STOP_HALO * 2).coerceAtLeast(DOT_STOP)
-                    stop.isOver || size == DOT_STOP -> minOf(size, span)
+                    stop.isOver || stop.state == LineStop.State.Onto || size == DOT_STOP -> minOf(size, span)
                     else -> SMALL_STOP
                 }
             }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        val success = MaterialTheme.colorScheme.tertiary
+        val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+        Row(
+            Modifier.fillMaxWidth().then(if (through) Modifier.drawBehind { pathThrough(success, trackColor) } else Modifier),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             stops.forEachIndexed { index, stop ->
                 if (index > 0) {
                     val done = stops[index - 1].isOver
                     Track(
                         done = done,
                         fades = done && !stop.isOver && (index != next || stops[index - 1].state == LineStop.State.Finish),
+                        onto = done && stop.state == LineStop.State.Onto,
                         share = if (index == next || index == over) fill.value else 1f,
                         modifier =
                             Modifier.width(
@@ -114,6 +123,10 @@ fun StopsLine(
                 when {
                     index == next -> {
                         NextStopMark(stop.kind, state, widths[index])
+                    }
+
+                    stop.state == LineStop.State.Onto -> {
+                        OntoStop(stop.kind, widths[index])
                     }
 
                     stop.isOver -> {
@@ -147,6 +160,7 @@ private fun Track(
     fades: Boolean,
     share: Float,
     modifier: Modifier,
+    onto: Boolean = false,
 ) {
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val success = MaterialTheme.colorScheme.tertiary
@@ -159,13 +173,51 @@ private fun Track(
                     val width = size.width * share
                     val start = if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f
                     drawRect(
-                        if (fades) startToEnd(success, track) else SolidColor(success),
+                        when {
+                            onto -> startToEnd(success, success.copy(alpha = ONTO_TRACK_ALPHA))
+                            fades -> startToEnd(success, track)
+                            else -> SolidColor(success)
+                        },
                         topLeft = Offset(start, 0f),
                         size = size.copy(width = width),
                     )
                 }
             },
     )
+}
+
+/** Main's `PathThrough`: the line in from the stage's edge to the middle, done, and on out to the other edge, ahead. */
+private fun DrawScope.pathThrough(
+    done: Color,
+    ahead: Color,
+) {
+    val edge = THROUGH_EDGE.toPx()
+    val middle = size.width / 2
+    val y = size.height / 2
+    val stroke = LINE_HEIGHT.toPx()
+    val rtl = layoutDirection == LayoutDirection.Rtl
+    drawLine(done, Offset(if (rtl) size.width + edge else -edge, y), Offset(middle, y), stroke)
+    drawLine(ahead, Offset(middle, y), Offset(if (rtl) -edge else size.width + edge, y), stroke)
+}
+
+/** The stop a finished line runs on to: its kind's mark in a ring, with a faint halo. */
+@Composable
+private fun OntoStop(
+    kind: LearnKind,
+    size: Dp,
+) {
+    val success = MaterialTheme.colorScheme.tertiary
+    val stop = if (size == LARGE_STOP) ONTO_STOP else size
+    Box(
+        Modifier
+            .size(stop)
+            .drawBehind { drawCircle(success.copy(alpha = ONTO_HALO_ALPHA), radius = this.size.minDimension / 2 + ONTO_HALO.toPx()) }
+            .background(MaterialTheme.colorScheme.background, CircleShape)
+            .border(2.dp, success, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (size != DOT_STOP) Icon(painterResource(kind.icon), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface)
+    }
 }
 
 @Composable
@@ -292,3 +344,8 @@ private const val SKIPPED_ALPHA = 0.5f
 private const val KNOWN_ALPHA = 0.15f
 private const val SETTLE_FROM = 0.6f
 private const val SETTLE_MILLIS = 650
+private val ONTO_STOP = 44.dp
+private val ONTO_HALO = 4.dp
+private const val ONTO_HALO_ALPHA = 0.2f
+private const val ONTO_TRACK_ALPHA = 0.3f
+private val THROUGH_EDGE = 24.dp

@@ -1,18 +1,5 @@
 import SwiftUI
 
-/// Main's `PhasesMeter`: a plan's phases as one meter, a part per phase as wide as its lessons,
-/// filled as far as it's done.
-struct PhasesMeter: View {
-  let phases: [PlanPhase]
-
-  var body: some View {
-    MeterParts(
-      parts: phases.map { phase in
-        MeterParts.Part(weight: phase.lessonShare * 100, fill: .phase(phase.doneShare))
-      }, minimumWidth: 24)
-  }
-}
-
 /// Main's `PlanSummary`: the goal's measure as the readout, with an exam's day beside it, over the
 /// plan's meter. Each readout opens what it sums up.
 struct PlanSummary: View {
@@ -140,15 +127,15 @@ struct PlanSummary: View {
 
   // MARK: The meter
 
-  /// An exam's preparation as one bar; any other plan's phases, each as wide as its lessons.
+  /// An exam's preparation, or the share of any other plan's lessons, as one bar.
   @ViewBuilder private var meter: some View {
     if context.goal.kind == .exam {
       if let preparation {
         Meter(value: preparation.value, fill: .success)
           .accessibilityHidden(true)
       }
-    } else if !context.plan.walkedPhases.isEmpty {
-      PhasesMeter(phases: context.plan.walkedPhases)
+    } else if context.plan.numbers.total > 0 {
+      Meter(value: context.plan.numbers.share, fill: .success)
         .accessibilityHidden(true)
     }
   }

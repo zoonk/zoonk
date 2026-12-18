@@ -4,6 +4,7 @@ import { findUncoveredTopics } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { joinOptionSkills } from "../../plans/path/option-skills";
 import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
+import { toStoredGraph } from "../../plans/path/stored-graph";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { toGoalCandidateExams } from "../exams/candidate-exams";
 import { MissingExamWordsError } from "../exams/words/exam-words";
@@ -124,7 +125,10 @@ export function saveReconciledExamGraph({
     });
 
     if (!isDeepStrictEqual(parsePlanGraph(current.graph), pruned.graph)) {
-      await tx.examSkillGraph.update({ data: { graph: pruned.graph }, where: { id: current.id } });
+      await tx.examSkillGraph.update({
+        data: { graph: toStoredGraph(pruned.graph) },
+        where: { id: current.id },
+      });
     }
 
     return true;
@@ -203,7 +207,10 @@ export async function prepareNoticeGraphRepair(key: GraphKey) {
     });
 
     if (current && pruned.dropped.length > 0) {
-      await tx.examSkillGraph.update({ data: { graph: pruned.graph }, where: { id: current.id } });
+      await tx.examSkillGraph.update({
+        data: { graph: toStoredGraph(pruned.graph) },
+        where: { id: current.id },
+      });
     }
 
     return toNoticeRepair({ graph: pruned.graph, subjects: currentSubjects });

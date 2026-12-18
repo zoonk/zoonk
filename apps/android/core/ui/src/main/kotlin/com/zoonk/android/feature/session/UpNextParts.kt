@@ -1,59 +1,123 @@
 package com.zoonk.android.feature.session
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.NextStopState
-import com.zoonk.android.ui.components.StageKicker
 import com.zoonk.android.ui.components.StageObject
 import com.zoonk.android.ui.components.StageText
 import com.zoonk.android.ui.components.StageTitle
-import com.zoonk.android.ui.components.StopsLine
+import com.zoonk.android.ui.components.color
+import com.zoonk.android.ui.components.stageIsShort
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
 
 /**
- * Up next on a goal's set: its stops as a line with the next one large, then what the next one is. The day's Review joins the
- * line only while it's the next. It draws on a start-aligned `Stage`; [content] follows the title and its line, which the
- * stop gives unless [title] or [line] says something else, and gives none while it isn't ready.
+ * Main's `NextStopScreen` object and words: the stop's tile, its title and one line of facts (how long, how many questions).
+ * A practice goes by what it's on, which its mark can't say. It draws on a centered `Stage`; [title] and [line] replace
+ * the stop's own words (a limit's), and [content] follows them. A stop that isn't ready shows no facts, a mock excepted.
  */
 @Composable
 fun UpNextStop(
     next: GoalNextView,
     state: NextStopState = NextStopState.Ready,
-    stop: SetStop? = next.next,
+    stop: PathStop? = next.next,
     title: String? = null,
     line: String? = null,
     content: (@Composable () -> Unit)? = null,
 ) {
     if (stop == null) return
-    val set = (next as? GoalNextView.OnSet)?.takeIf { stop.turnId == null }
-    val stops =
-        when {
-            set == null -> listOf(stop)
-            stop.kind == StopKind.Review -> set.setRows
-            else -> set.set.stops
-        }
-    val progress = setProgressWords((set?.set?.stops ?: stops).map { it.status })
+    val shownTitle = title ?: (next as? GoalNextView.Study)?.block?.title?.takeIf { stop.kind == StopKind.Practice } ?: stopTitle(stop)
     val kind = kindName(stop.kind.learnKind)
-    val label = if (state == NextStopState.Locked || kind == stopTitle(stop)) progress else "$progress · $kind"
+    val ready = state == NextStopState.Ready || stop.kind == StopKind.Mock
     StageObject {
-        StopsLine(
-            stops = stops.map { it.lineStop },
-            next = stops.indexOf(stop),
-            label = label,
-            state = state,
-            goesOn = set?.following != null,
+        StopTile(stop.kind, failed = state == NextStopState.Failed, label = kind.takeUnless { it == shownTitle })
+    }
+    StageTitle(shownTitle, readOnShow = false)
+    val words = line ?: stop.summary?.takeIf { stop.kind != StopKind.Lesson && ready && state != NextStopState.Locked }
+    words?.let { StageText(it) }
+    val facts =
+        listOfNotNull(stop.minutes?.let { formatMinutes(it, currentLocale()) }, stopQuestionCount(stop))
+            .factsLine()
+            .takeIf { it.isNotBlank() && ready && (state != NextStopState.Locked) }
+    facts?.let {
+        Text(
+            it,
+            Modifier.padding(top = if (words == null) 20.dp else 8.dp).fillMaxWidth(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.zoonkType.data,
+            textAlign = TextAlign.Center,
         )
     }
-    if (state != NextStopState.Locked) {
-        stop.minutes?.let { StageKicker(chip = null, detail = formatMinutes(it, currentLocale())) }
-    }
-    StageTitle(title ?: stopTitle(stop), readOnShow = false)
-    (line ?: stopLine(stop).takeIf { state == NextStopState.Ready || stop.kind == StopKind.Mock })?.let { StageText(it) }
     content?.invoke()
 }
+
+/**
+ * Main's `StopTile`: one activity as a screen's object, its kind's mark large on its hue. It stays as it is while the
+ * activity is written, and turns to a warning when that failed. [label] names the kind where the screen's title doesn't.
+ */
+@Composable
+fun StopTile(
+    kind: StopKind,
+    modifier: Modifier = Modifier,
+    failed: Boolean = false,
+    label: String? = null,
+) {
+    val short = stageIsShort()
+    val learn = kind.learnKind
+    val trickster = kind == StopKind.Trickster && !failed
+    val tint =
+        when {
+            failed -> MaterialTheme.zoonk.warning.copy(alpha = FAILED_TINT)
+            trickster -> MaterialTheme.colorScheme.surfaceContainerHigh
+            else -> learn.color.copy(alpha = KIND_TINT)
+        }
+    Box(
+        modifier
+            .size(if (short) 64.dp else 96.dp)
+            .background(tint, RoundedCornerShape(18.dp))
+            .clearAndSetSemantics {
+                label?.let {
+                    contentDescription = it
+                    role = Role.Image
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        val mark = if (short) 28.dp else 40.dp
+        when {
+            failed -> Icon(painterResource(R.drawable.ic_error), null, Modifier.size(mark), tint = MaterialTheme.zoonk.warningText)
+            trickster -> Trickster(Modifier.size(if (short) 44.dp else 64.dp), face = true)
+            else -> Icon(painterResource(learn.icon), null, Modifier.size(mark), tint = learn.color)
+        }
+    }
+}
+
+private const val KIND_TINT = 0.15f
+private const val FAILED_TINT = 0.12f
 
 @Composable
 fun kindName(kind: LearnKind): String =

@@ -6,8 +6,6 @@ import { type Lang } from "../story";
 /** A chapter of the path and about how many lessons it holds. */
 type Chapter = { title: string; lessons: number };
 
-type Phase = { name: string; milestone: string; chapters: Chapter[] };
-
 /** An exam subject as the notice lists it, with the notice's own topics. */
 type Subject = { name: string; shortName: string; topics: string[]; questions: number | null };
 
@@ -30,17 +28,17 @@ export type SampleLearner = {
     languageFlag: string | null;
   };
   /** A language goal's path; an exam's plan shows its subjects instead. */
-  phases: Phase[];
+  stages: Chapter[][];
   subjects: Subject[];
   /** An exam option the learner picked, such as ENEM's foreign language. */
   choice: { group: string; options: string[]; picked: string } | null;
-  /** The path's first lessons, in order; the first three are the first set. */
+  /** The capture uses the first three lesson titles in this order. */
   lessons: Lesson[];
-  /** The first set's name: what its lessons share, else its first lesson's chapter. */
+  /** The chapter title above the first block. */
   set: string;
-  /** The chapter the first set finishes, when its last lessons are all in the set (two at most). */
+  /** The first day can offer finishing a chapter with at most two lessons left. */
   finishesChapter: { title: string; lessons: number } | null;
-  /** The next set's name and size, the muted row under the first set. */
+  /** The next block in Today's muted row. */
   following: { lessons: number; title: string } | null;
 };
 
@@ -59,49 +57,31 @@ const madrid: SampleLearner = {
     targetRegion: "ES",
     languageFlag: "es",
   },
-  // The captured first phase ends "in Mexican Spanish", a variety the Madrid goal doesn't ask for.
-  // The phases and lessons are the captured onboarding's; its chapters weren't captured, so they're
-  // named for the lessons they hold, and their sizes cut the sets the way core does (sets/_utils/cut-set.ts).
-  phases: [
-    {
-      name: "Making a first connection",
-      milestone: "Handle simple introductions and immediate everyday needs.",
-      chapters: [
-        { title: "Greetings and introductions", lessons: 3 },
-        { title: "Asking to repeat and spell", lessons: 2 },
-        { title: "Numbers, days and times", lessons: 4 },
-        { title: "Getting around Madrid", lessons: 4 },
-      ],
-    },
-    {
-      name: "Getting by independently",
-      milestone: "Manage familiar daily situations and exchange simple personal information.",
-      chapters: [
-        { title: "Renting a flat", lessons: 4 },
-        { title: "Shopping and paying", lessons: 4 },
-        { title: "Opening a bank account", lessons: 3 },
-        { title: "Your first week at work", lessons: 4 },
-      ],
-    },
-    {
-      name: "Joining the conversation",
-      milestone:
-        "Navigate less predictable situations and sustain conversations about familiar topics.",
-      chapters: [
-        { title: "Making plans with friends", lessons: 4 },
-        { title: "At the doctor", lessons: 4 },
-        { title: "Talking about your past", lessons: 5 },
-      ],
-    },
-    {
-      name: "Taking part with confidence",
-      milestone: "Communicate with detail and flexibility across a range of everyday situations.",
-      chapters: [
-        { title: "Telling a story", lessons: 4 },
-        { title: "Giving your opinion", lessons: 4 },
-        { title: "Sorting out a problem", lessons: 4 },
-      ],
-    },
+  // The lessons are the captured onboarding's; its chapters weren't captured, so they're named for
+  // the lessons they hold, cut into stages the way core does (plans/path/cut-path-stages.ts).
+  stages: [
+    [
+      { title: "Greetings and introductions", lessons: 3 },
+      { title: "Asking to repeat and spell", lessons: 2 },
+      { title: "Numbers, days and times", lessons: 4 },
+      { title: "Getting around Madrid", lessons: 4 },
+    ],
+    [
+      { title: "Renting a flat", lessons: 4 },
+      { title: "Shopping and paying", lessons: 4 },
+      { title: "Opening a bank account", lessons: 3 },
+      { title: "Your first week at work", lessons: 4 },
+    ],
+    [
+      { title: "Making plans with friends", lessons: 4 },
+      { title: "At the doctor", lessons: 4 },
+      { title: "Talking about your past", lessons: 5 },
+    ],
+    [
+      { title: "Telling a story", lessons: 4 },
+      { title: "Giving your opinion", lessons: 4 },
+      { title: "Sorting out a problem", lessons: 4 },
+    ],
   ],
   subjects: [],
   choice: null,
@@ -112,11 +92,10 @@ const madrid: SampleLearner = {
     { title: "Requests for repetition and slower speech", minutes: 3 },
     { title: "Spelling and meaning questions", minutes: 3 },
   ],
-  // A set is named by its lessons' chapter. The next chapter has two lessons, so the next set takes
-  // the one after them too and keeps the first lesson's chapter as its name.
+  // A block is named by its lessons' chapter.
   set: "Greetings and introductions",
   finishesChapter: null,
-  following: { lessons: 3, title: "Asking to repeat and spell" },
+  following: { lessons: 2, title: "Asking to repeat and spell" },
 };
 
 /**
@@ -137,7 +116,7 @@ const ana: SampleLearner = {
     targetRegion: null,
     languageFlag: null,
   },
-  phases: [],
+  stages: [],
   subjects: [
     {
       name: "Linguagens, Códigos e suas Tecnologias",
@@ -235,9 +214,8 @@ const ana: SampleLearner = {
     { title: "Gráficos combinados em painéis", minutes: 3 },
     { title: "Amplitude e comprimento de onda", minutes: 5 },
   ],
-  // Lessons, minutes and chapters are the seeded library's: "Porcentagem" holds the first two, and
-  // "Painéis visuais e representações de ondas" the third and the next set's three. The set spans
-  // two areas, so it keeps its first lesson's chapter as its name and finishes "Porcentagem".
+  // The seeded library gives "Porcentagem" two lessons. The third title in the capture belongs to
+  // "Painéis visuais e representações de ondas".
   set: "Porcentagem",
   finishesChapter: { title: "Porcentagem", lessons: 2 },
   following: { lessons: 3, title: "Painéis visuais e representações de ondas" },

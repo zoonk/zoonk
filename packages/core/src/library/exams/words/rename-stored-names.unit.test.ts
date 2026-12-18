@@ -31,7 +31,6 @@ describe(renameGraphNames, () => {
     const graph = {
       extraSkills: [{ ...skill, skillId: "skill-3" }],
       optionSkills: [{ ...skill, after: null, skillId: "skill-2" }],
-      phases: [{ milestone: null, name: "Алгебра" }],
       skills: [skill],
     };
 
@@ -48,7 +47,6 @@ describe(renameGraphNames, () => {
     ).toStrictEqual({
       extraSkills: [{ ...renamed, skillId: "skill-3" }],
       optionSkills: [{ ...renamed, after: null, skillId: "skill-2" }],
-      phases: graph.phases,
       skills: [renamed],
     });
   });
