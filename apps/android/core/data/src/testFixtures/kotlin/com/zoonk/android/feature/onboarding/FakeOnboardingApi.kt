@@ -21,6 +21,7 @@ import com.zoonk.api.models.LanguageLevelTestResult
 import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.MaterialQuestionInput
 import com.zoonk.api.models.OnboardingDraftSource
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.OnboardingResume
 import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.PathGoalCreateInput
@@ -378,10 +379,12 @@ class FakeOnboardingApi : OnboardingApi {
     var generationId: (String) -> String? = { null }
     val generationReads = mutableListOf<String>()
 
+    var revealedMissions: OnboardingMissions? = null
+
     override suspend fun markPlanRevealed(
         session: AuthenticatedSession,
         goalId: String,
-    ) {}
+    ) = revealedMissions
 
     override suspend fun goalGenerationRun(
         session: AuthenticatedSession,

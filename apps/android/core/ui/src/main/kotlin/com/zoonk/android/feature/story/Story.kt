@@ -336,6 +336,10 @@ fun Story(
                                     MissionsScreen(beat, buddy)
                                 }
 
+                                is StoryBeat.MissionDone -> {
+                                    MissionDoneScreen(beat, buddy)
+                                }
+
                                 is StoryBeat.Milestone -> {
                                     MilestoneScreen(beat, buddy, arrives, accepted[beat.id])
                                 }

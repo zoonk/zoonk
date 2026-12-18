@@ -24,6 +24,7 @@ import com.zoonk.api.models.LanguageLevelTestResult
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.MaterialQuestionInput
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.OnboardingResume
 import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.PathGoalCreateInput
@@ -152,10 +153,11 @@ interface OnboardingApi {
         tailor: Boolean = false,
     ): PathOnboarding
 
+    /** The missions after "See your plan" counted, naming one it finished. */
     suspend fun markPlanRevealed(
         session: AuthenticatedSession,
         goalId: String,
-    )
+    ): OnboardingMissions?
 
     suspend fun goalGenerationRun(
         session: AuthenticatedSession,
@@ -373,9 +375,7 @@ class LiveOnboardingApi(
     override suspend fun markPlanRevealed(
         session: AuthenticatedSession,
         goalId: String,
-    ) {
-        perform { api.clients(session).onboarding.markPlanRevealed(UUID.fromString(goalId)) }
-    }
+    ) = perform { api.clients(session).onboarding.markPlanRevealed(UUID.fromString(goalId)) }.onboardingMissions
 
     override suspend fun goalGenerationRun(
         session: AuthenticatedSession,

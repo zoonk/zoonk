@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.missions.MissionRows
 import com.zoonk.android.feature.missions.MissionsRow
+import com.zoonk.android.feature.missions.OnboardingMissionsRow
 import com.zoonk.android.feature.session.DayMission
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.subscription.LessonAllowance
@@ -60,7 +61,11 @@ internal fun TodayStatusRows(
             LimitRow(it) { aside.navigate(AppRoute.Subscription) }
             HorizontalDivider()
         }
-        if (missions.isNotEmpty()) {
+        val onboarding = model.today.onboardingMissions
+        if (onboarding != null && aside.missions != null) {
+            OnboardingMissionsRow(onboarding, aside.buddy, aside.buddyName, aside.missions, Modifier.bleed(LIST_ITEM_INSET))
+            HorizontalDivider()
+        } else if (missions.isNotEmpty()) {
             MissionsRow(missions.count(DayMission::done), missions.size, aside.buddy, Modifier.bleed(LIST_ITEM_INSET)) {
                 MissionRows(
                     missions,
@@ -88,7 +93,10 @@ private fun TodayStatusFull(
     val locale = currentLocale()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(36.dp)) {
         model.allowance?.let { LimitRow(it) { aside.navigate(AppRoute.Subscription) } }
-        if (missions.isNotEmpty()) {
+        val onboarding = model.today.onboardingMissions
+        if (onboarding != null && aside.missions != null) {
+            OnboardingMissionsRow(onboarding, aside.buddy, aside.buddyName, aside.missions, Modifier.bleed(LIST_ITEM_INSET))
+        } else if (missions.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Buddy(aside.buddy, Modifier.size(20.dp), crop = BuddyCrop.Face)
