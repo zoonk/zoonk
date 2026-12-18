@@ -726,5 +726,908 @@
     "lessonId": null,
     "origin": "eval",
     "subject": "exam"
+  },
+  {
+    "control": false,
+    "id": "it-chemistry",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Distinguere isotopi dello stesso elemento",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Isotopi ed elementi"
+        },
+        {
+          "canDo": "Determinare il numero di elettroni di uno ione",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Atomi neutri, cationi e anioni"
+        },
+        {
+          "canDo": "Calcolare la massa atomica media dalle abbondanze isotopiche",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Massa atomica media e abbondanza isotopica"
+        },
+        {
+          "canDo": "Confrontare specie atomiche usando composizione e carica",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Confronto tra specie atomiche"
+        },
+        {
+          "canDo": "Prendere decisioni con le competenze di questo capitolo",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Sfida: Struttura atomica, isotopi e ioni"
+        }
+      ],
+      "chapterTitle": "Struttura atomica, isotopi e ioni",
+      "courseTitle": "Chimica",
+      "language": "it",
+      "lessonCanDo": "Ricavare quanti protoni e neutroni contiene un nucleo.",
+      "lessonDescription": "Usare numero atomico e numero di massa per riconoscere l'elemento e ricavare la composizione del nucleo.",
+      "lessonTitle": "Numero atomico e numero di massa",
+      "level": "intermediate",
+      "practitioner": false,
+      "skills": ["Determinare protoni e neutroni"]
+    },
+    "lessonId": "01a2854d-7eb3-75f6-9041-f19d2663d2c9",
+    "origin": "production",
+    "subject": "chemistry"
+  },
+  {
+    "control": false,
+    "id": "it-logic",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Valutare congiunzioni e disgiunzioni",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Congiunzione e disgiunzione"
+        },
+        {
+          "canDo": "Valutare un'implicazione anche quando la premessa è falsa",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Implicazione materiale"
+        },
+        {
+          "canDo": "Negare correttamente affermazioni composte",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Negazione dei connettivi"
+        },
+        {
+          "canDo": "Interpretare frasi con connettivi e negazioni annidati",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Ambito dei connettivi"
+        },
+        {
+          "canDo": "Tradurre espressioni comuni in relazioni logiche",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Connettivi nel linguaggio naturale"
+        },
+        {
+          "canDo": "Prendere decisioni con le competenze di questo capitolo",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Sfida: Connettivi e negazioni"
+        }
+      ],
+      "chapterTitle": "Connettivi e negazioni",
+      "courseTitle": "Logica",
+      "language": "it",
+      "lessonCanDo": "Separare le affermazioni complete dalle parole che le collegano",
+      "lessonDescription": "Riconoscere le proposizioni e distinguere le singole affermazioni dalle loro combinazioni, senza confondere verità e struttura.",
+      "lessonTitle": "Proposizioni e connettivi",
+      "level": "intermediate",
+      "practitioner": false,
+      "skills": ["Riconoscere proposizioni", "Analizzare affermazioni composte"]
+    },
+    "lessonId": "01a2854a-eea9-7f9a-b374-2981b203a4ea",
+    "origin": "production",
+    "subject": "logic"
+  },
+  {
+    "control": false,
+    "id": "en-music",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Name the note each guitar string plays without being held down",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Open-string notes"
+        },
+        {
+          "canDo": "Find notes one semitone apart on a string.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Semitones on the guitar"
+        },
+        {
+          "canDo": "Name notes using the chromatic sequence.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "The chromatic sequence"
+        },
+        {
+          "canDo": "Find an octave of an open-string note.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Octaves on a guitar string"
+        },
+        {
+          "canDo": "Find a named note on different strings.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Finding notes on the fretboard"
+        },
+        {
+          "canDo": "Make decisions with this chapter's skills",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Challenge: Notes on the guitar fretboard"
+        }
+      ],
+      "chapterTitle": "Notes on the guitar fretboard",
+      "courseTitle": "Music theory",
+      "language": "en",
+      "lessonCanDo": "Play two different notes on the same guitar string",
+      "lessonDescription": "Play the thickest guitar string with and without pressing it down to hear how its sound changes.",
+      "lessonTitle": "Guitar notes and frets",
+      "level": "beginner",
+      "practitioner": false,
+      "skills": ["Play notes on a guitar string"]
+    },
+    "lessonId": "01a26660-a83c-7814-ad72-ad8a08d7cd89",
+    "origin": "production",
+    "subject": "music"
+  },
+  {
+    "control": false,
+    "id": "en-writing",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Give a scene goal meaningful stakes",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Scene goals and stakes"
+        },
+        {
+          "canDo": "Create resistance that tests a character's goal",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Conflict in a scene"
+        },
+        {
+          "canDo": "Write a turning point that changes the situation",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Scene turning points"
+        },
+        {
+          "canDo": "Choose details that reflect a viewpoint character",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Viewpoint and selective detail"
+        },
+        {
+          "canDo": "Choose where a scene begins and ends",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Scene openings and endings"
+        },
+        {
+          "canDo": "Make decisions with this chapter's skills",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Challenge: Crafting narrative scenes"
+        }
+      ],
+      "chapterTitle": "Crafting narrative scenes",
+      "courseTitle": "Creative Writing",
+      "language": "en",
+      "lessonCanDo": "Draft a moment that leaves a character's situation changed",
+      "lessonDescription": "Turn a character's request for a favor into a scene that unfolds through action, response, and a changed situation.",
+      "lessonTitle": "The narrative scene",
+      "level": "intermediate",
+      "practitioner": false,
+      "skills": ["Draft narrative scenes"]
+    },
+    "lessonId": "01a283e1-9c29-785d-b595-9bf7854dc803",
+    "origin": "production",
+    "subject": "creative writing"
+  },
+  {
+    "control": false,
+    "id": "en-security",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Spot information that has been changed improperly",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Integrity"
+        },
+        {
+          "canDo": "Identify when availability is threatened",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Availability"
+        },
+        {
+          "canDo": "Recognize whether an identity or message is authentic",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Authenticity"
+        },
+        {
+          "canDo": "Identify evidence that supports accountability",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Accountability"
+        },
+        {
+          "canDo": "Distinguish security objectives in a scenario",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Security objective tradeoffs"
+        },
+        {
+          "canDo": "Make decisions with this chapter's skills",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Challenge: Security objectives"
+        }
+      ],
+      "chapterTitle": "Security objectives",
+      "courseTitle": "Information Security Governance and Risk Management",
+      "language": "en",
+      "lessonCanDo": "Spot information reaching people who should not see it",
+      "lessonDescription": "Recognize when information could reach people without permission to see it, even inside the same organization.",
+      "lessonTitle": "Confidentiality",
+      "level": "beginner",
+      "practitioner": false,
+      "skills": ["Identify confidentiality risks"]
+    },
+    "lessonId": "01a25cb6-cd24-7ec5-953a-4e51a652c0c9",
+    "origin": "production",
+    "subject": "cybersecurity"
+  },
+  {
+    "control": false,
+    "id": "en-philosophy",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Use a belief to make a testable prediction.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Beliefs and predictions"
+        },
+        {
+          "canDo": "Revise a belief when an observation contradicts it.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Updating beliefs from evidence"
+        },
+        {
+          "canDo": "Distinguish confidence in a belief from its accuracy.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Confidence and belief accuracy"
+        },
+        {
+          "canDo": "Compare competing beliefs by their predictions.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Comparing beliefs with predictions"
+        },
+        {
+          "canDo": "Make decisions with this chapter's skills",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Challenge: The map and the territory"
+        }
+      ],
+      "chapterTitle": "The map and the territory",
+      "courseTitle": "Rationality",
+      "language": "en",
+      "lessonCanDo": "Separate what someone thinks is in a box from its contents",
+      "lessonDescription": "Use a closed box to distinguish a belief about something from the thing itself, even when the belief is correct.",
+      "lessonTitle": "The map and the territory",
+      "level": "beginner",
+      "practitioner": false,
+      "skills": ["Distinguish beliefs from reality"]
+    },
+    "lessonId": "01a26d74-87f5-7f53-aafe-dcb095567707",
+    "origin": "production",
+    "subject": "philosophy"
+  },
+  {
+    "control": false,
+    "id": "tr-drones",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Termal kamera seçimini arama mesafesine göre değerlendirmek",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Drone ile termal görüntüleme gereksinimleri"
+        },
+        {
+          "canDo": "Görev yükünün uçuş süresine etkisini değerlendirmek",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Drone görev yükü ve uçuş süresi"
+        },
+        {
+          "canDo": "Arama görevi için enerji bütçesi oluşturmak",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Drone enerji bütçesi"
+        },
+        {
+          "canDo": "Arama alanında bağlantı kaybı riskini değerlendirmek",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Drone haberleşme bağlantısı"
+        },
+        {
+          "canDo": "Hava koşullarına göre görev sınırları belirlemek",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Drone görevlerinde çevresel sınırlar"
+        },
+        {
+          "canDo": "Drone gereksinimleri için kabul testleri belirlemek",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Drone gereksinim doğrulama testleri"
+        },
+        {
+          "canDo": "Bu bölümdeki becerilerle karar vermek",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Meydan okuma: İlk müdahale için drone gereksinimleri"
+        }
+      ],
+      "chapterTitle": "İlk müdahale için drone gereksinimleri",
+      "courseTitle": "İnsansız hava araçları",
+      "language": "tr",
+      "lessonCanDo": "Arama alanı ve süresinden ölçülebilir drone gereksinimleri çıkarmak",
+      "lessonDescription": "Kayıp kişi aramasında alanı ve zaman sınırını, net tarama hızı ile uçuş süresi gereksinimlerine dönüştürür.",
+      "lessonTitle": "Drone görev gereksinimleri",
+      "level": "advanced",
+      "practitioner": false,
+      "skills": ["Drone görev gereksinimlerini belirlemek"]
+    },
+    "lessonId": "01a27571-3fbe-7bf4-8781-9858153bcaf0",
+    "origin": "production",
+    "subject": "drones"
+  },
+  {
+    "control": false,
+    "id": "es-units",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Definir qué datos recibirá un programa y qué deberá mostrar",
+          "examples": [],
+          "ideas": [],
+          "order": "before",
+          "title": "Especificación de un programa de cálculo"
+        },
+        {
+          "canDo": "Redactar indicaciones con formato y restricciones claros",
+          "examples": [],
+          "ideas": [],
+          "order": "before",
+          "title": "Indicaciones y formatos de entrada"
+        },
+        {
+          "canDo": "Formatear resultados numéricos para mostrarlos claramente",
+          "examples": [],
+          "ideas": [],
+          "order": "before",
+          "title": "Formato de resultados numéricos"
+        },
+        {
+          "canDo": "Calcular importes a partir de cantidades y precios",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Cálculo de importes"
+        },
+        {
+          "canDo": "Calcular un porcentaje y aplicarlo a un importe",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Porcentajes en programas"
+        },
+        {
+          "canDo": "Calcular una cantidad a partir de resultados intermedios",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Cálculos con resultados intermedios"
+        },
+        {
+          "canDo": "Comprobar un resultado contra una estimación manual",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Estimación de resultados"
+        },
+        {
+          "canDo": "Detectar discrepancias en código generado para un cálculo",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Revisión de cálculos generados por IA"
+        },
+        {
+          "canDo": "Tomar decisiones con las habilidades de este capítulo",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Desafío: Cálculos y resultados de consola"
+        }
+      ],
+      "chapterTitle": "Cálculos y resultados de consola",
+      "courseTitle": "Programación de software",
+      "language": "es",
+      "lessonCanDo": "Combinar metros y centímetros en un cálculo sin mezclarlos",
+      "lessonDescription": "Convertir metros y centímetros en un programa para calcular con cantidades expresadas en la misma unidad.",
+      "lessonTitle": "Conversión de unidades en cálculos",
+      "level": "beginner",
+      "practitioner": false,
+      "skills": ["Convertir unidades en un programa"]
+    },
+    "lessonId": "01a228f7-9dad-71f2-9873-3927a4e5ce4e",
+    "origin": "production",
+    "subject": "unit conversion"
+  },
+  {
+    "control": false,
+    "id": "pt-installments",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Reconhecer o efeito dos juros no custo do crédito",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Juros e custo do crédito"
+        },
+        {
+          "canDo": "Distinguir crédito de dinheiro disponível",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Limite de crédito"
+        },
+        {
+          "canDo": "Reconhecer quando pagar as contas está ficando difícil",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Sinais de endividamento"
+        },
+        {
+          "canDo": "Identificar caminhos para lidar com dívidas",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Negociação de dívidas"
+        },
+        {
+          "canDo": "Imaginar como as ideias deste capítulo funcionam",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "E se? Crédito e dívidas"
+        }
+      ],
+      "chapterTitle": "Crédito e dívidas",
+      "courseTitle": "Educação Financeira",
+      "language": "pt",
+      "lessonCanDo": "Avaliar se uma compra cabe no dinheiro dos próximos meses",
+      "lessonDescription": "Uma compra sem juros também compromete dinheiro dos próximos meses, por isso é preciso olhar além do primeiro pagamento.",
+      "lessonTitle": "Parcelamento e orçamento futuro",
+      "level": "overview",
+      "practitioner": false,
+      "skills": ["Avaliar compras parceladas"]
+    },
+    "lessonId": "01a19de3-dccb-74b4-8f09-36fa9bc668c7",
+    "origin": "production",
+    "subject": "finance over months"
+  },
+  {
+    "control": false,
+    "id": "ja-chemistry",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "反応式の係数から粒子や物質量の比を読み取れる",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "反応式が示す物質量の比"
+        },
+        {
+          "canDo": "物質の質量や気体の体積を物質量に換算できる",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "物質量への換算"
+        },
+        {
+          "canDo": "反応式と既知の物質量から反応物や生成物の量を求められる",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "反応量の計算"
+        },
+        {
+          "canDo": "反応物の量から不足する物質と生成物の最大量を判断できる",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "限量試薬と理論収量"
+        },
+        {
+          "canDo": "理論収量と実際の収量から収率を求められる",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "収率"
+        },
+        {
+          "canDo": "この章のスキルを使って判断する",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "チャレンジ：化学反応式と反応量"
+        }
+      ],
+      "chapterTitle": "化学反応式と反応量",
+      "courseTitle": "化学",
+      "language": "ja",
+      "lessonCanDo": "原子数が保たれるよう反応式を整えられる",
+      "lessonDescription": "反応物と生成物の原子数を照合し、化学反応式の係数を決めます。",
+      "lessonTitle": "化学反応式の係数",
+      "level": "intermediate",
+      "practitioner": false,
+      "skills": ["反応前後の原子数を比較できる", "化学反応式の係数を決められる"]
+    },
+    "lessonId": "01a22510-6ab5-7786-9abf-f2e8e467a335",
+    "origin": "production",
+    "subject": "chemistry"
+  },
+  {
+    "control": false,
+    "id": "ko-exam-reading",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "문항이 요구하는 답의 형식을 파악할 수 있어요",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "답의 형식 파악하기"
+        },
+        {
+          "canDo": "문항의 조건과 범위를 찾아낼 수 있어요",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "문항의 조건과 범위"
+        },
+        {
+          "canDo": "부정 표현과 예외 조건을 놓치지 않을 수 있어요",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "부정 표현과 예외 조건"
+        },
+        {
+          "canDo": "여러 요구가 담긴 문항을 과제로 나눌 수 있어요",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "복합 문항의 요구 정리"
+        },
+        {
+          "canDo": "이 장에서 배운 내용으로 판단하기",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "챌린지: 문항의 요구 파악하기"
+        }
+      ],
+      "chapterTitle": "문항의 요구 파악하기",
+      "courseTitle": "시험 전략",
+      "language": "ko",
+      "lessonCanDo": "문항의 지시어에 맞는 풀이 행동을 구분할 수 있어요",
+      "lessonDescription": "설명하기, 고르기, 비교하기처럼 자주 쓰이는 지시어가 요구하는 답의 행동을 구분해요.",
+      "lessonTitle": "문항의 지시어와 풀이 행동",
+      "level": "beginner",
+      "practitioner": false,
+      "skills": ["문항의 지시어 구분하기"]
+    },
+    "lessonId": "01a1fe3f-1120-7872-a355-cb5a3159a522",
+    "origin": "production",
+    "subject": "exam question reading"
+  },
+  {
+    "control": false,
+    "id": "pt-spring",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Determinar qual conjunto de filtros será aplicado a uma requisição",
+          "examples": [],
+          "ideas": [],
+          "order": "before",
+          "title": "Seleção de cadeias de filtros no Spring Security"
+        },
+        {
+          "canDo": "Prever quais filtros e controladores executarão em uma requisição",
+          "examples": [],
+          "ideas": [],
+          "order": "before",
+          "title": "Execução da cadeia de filtros do Spring Security"
+        },
+        {
+          "canDo": "Distinguir confirmar uma identidade de permitir uma ação no aplicativo",
+          "examples": [],
+          "ideas": [],
+          "order": "before",
+          "title": "Autenticação e autorização em aplicações"
+        },
+        {
+          "canDo": "Determinar se uma configuração permite um pedido à API",
+          "examples": [],
+          "ideas": [],
+          "order": "before",
+          "title": "Autorização de requisições no Spring"
+        },
+        {
+          "canDo": "Decidir se uma conta atende a exigências combinadas de acesso",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Expressões compostas e prefixos no Spring Security"
+        },
+        {
+          "canDo": "Avaliar se uma chamada pode executar uma operação protegida",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Autorização prévia em métodos no Spring"
+        },
+        {
+          "canDo": "Determinar se um resultado protegido será entregue ao chamador",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Autorização pelo retorno no Spring"
+        },
+        {
+          "canDo": "Identificar chamadas que passam sem conferir a permissão anotada",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Limites da segurança por proxy no Spring"
+        },
+        {
+          "canDo": "Corrigir permissões sem bloquear o trabalho necessário",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Privilégio mínimo em configurações Spring"
+        },
+        {
+          "canDo": "Tomar decisões com as habilidades deste capítulo",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Desafio: Controle de acesso com Spring Security"
+        }
+      ],
+      "chapterTitle": "Controle de acesso com Spring Security",
+      "courseTitle": "Tecnologia da Informação",
+      "language": "pt",
+      "lessonCanDo": "Identificar o nome que uma regra exige da conta",
+      "lessonDescription": "Distingue papéis e permissões e mostra como interpretar as comparações de nomes feitas pelas expressões de autorização.",
+      "lessonTitle": "Roles e authorities no Spring Security",
+      "level": "intermediate",
+      "practitioner": false,
+      "skills": ["Interpretar expressões de acesso", "Distinguir papéis e permissões"]
+    },
+    "lessonId": "01a1bc07-99f4-789e-b7d7-8ce7a275e116",
+    "origin": "production",
+    "subject": "programming security"
+  },
+  {
+    "control": false,
+    "id": "pt-functions",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Identificar entradas permitidas e valores produzidos por uma função",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Domínio e imagem"
+        },
+        {
+          "canDo": "Ler valores e tendências em um gráfico de função",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Leitura de gráficos de funções"
+        },
+        {
+          "canDo": "Reconhecer funções lineares, quadráticas, racionais e por partes",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Famílias de funções"
+        },
+        {
+          "canDo": "Descrever deslocamentos e reflexões no gráfico de uma função",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Transformações de gráficos"
+        },
+        {
+          "canDo": "Usar funções exponenciais, logarítmicas e trigonométricas em modelos simples",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Funções exponenciais, logarítmicas e trigonométricas"
+        },
+        {
+          "canDo": "Tomar decisões com as habilidades deste capítulo",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Desafio: Funções e seus gráficos"
+        }
+      ],
+      "chapterTitle": "Funções e seus gráficos",
+      "courseTitle": "Cálculo 1",
+      "language": "pt",
+      "lessonCanDo": "Interpretar como uma grandeza depende de outra por uma função",
+      "lessonDescription": "A notação de função representa uma regra que associa entradas a saídas e ajuda a modelar situações cotidianas.",
+      "lessonTitle": "Funções como relações entre grandezas",
+      "level": "beginner",
+      "practitioner": false,
+      "skills": ["Interpretar funções como relações entre grandezas"]
+    },
+    "lessonId": "01a22f1d-e273-7f4c-a888-23398763e8dc",
+    "origin": "production",
+    "subject": "math"
+  },
+  {
+    "control": false,
+    "id": "es-input",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Crear y ejecutar un programa que muestre mensajes.",
+          "examples": [],
+          "ideas": [],
+          "order": "before",
+          "title": "Programas e instrucciones"
+        },
+        {
+          "canDo": "Distinguir texto y números en un programa.",
+          "examples": [],
+          "ideas": [],
+          "order": "before",
+          "title": "Valores y tipos de datos"
+        },
+        {
+          "canDo": "Guardar y reutilizar datos en variables.",
+          "examples": [],
+          "ideas": [],
+          "order": "before",
+          "title": "Variables y asignación"
+        },
+        {
+          "canDo": "Calcular un subtotal con una expresión aritmética.",
+          "examples": [],
+          "ideas": [],
+          "order": "before",
+          "title": "Expresiones aritméticas"
+        },
+        {
+          "canDo": "Convertir respuestas del teclado en números para calcular un cobro.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Conversión de tipos de datos"
+        },
+        {
+          "canDo": "Comprobar un cálculo comparándolo con una cuenta hecha por separado",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Pruebas de programas"
+        },
+        {
+          "canDo": "Tomar decisiones con las habilidades de este capítulo",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Desafío: Programas con entrada y salida"
+        }
+      ],
+      "chapterTitle": "Programas con entrada y salida",
+      "courseTitle": "Programación de software",
+      "language": "es",
+      "lessonCanDo": "Pedir un nombre y guardar la respuesta en una variable",
+      "lessonDescription": "Usar input() para que un mismo programa reciba distintos nombres de productos sin modificar su código.",
+      "lessonTitle": "Entrada de datos",
+      "level": "beginner",
+      "practitioner": false,
+      "skills": ["Recibir datos de entrada"]
+    },
+    "lessonId": "01a228f3-18e3-704c-94ba-6444d8157593",
+    "origin": "production",
+    "subject": "programming"
   }
 ]

@@ -81,7 +81,7 @@ export type PipelineRun = {
   caseId: string;
   run: number;
   startedAt: string;
-  outcome: "published" | "heldBack" | "reviewHeldBack" | "failed";
+  outcome: "published" | "heldBack" | "reviewHeldBack" | "failed" | "planned";
   failure: { stage: string; message: string } | null;
   stages: Record<string, StageCost>;
   costUsd: number;
@@ -105,6 +105,7 @@ const { positionals, values } = parseArgs({
     case: { multiple: true, type: "string" },
     label: { multiple: true, type: "string" },
     "limit-usd": { default: "3", type: "string" },
+    "plan-only": { default: false, type: "boolean" },
     runs: { default: "1", type: "string" },
   },
 });
@@ -268,7 +269,7 @@ function newRun(testCase: PipelineCase, run: number): CaseRun {
   };
 }
 
-async function planAndWrite(testCase: PipelineCase, { result, stages }: CaseRun): Promise<Written> {
+async function plan(testCase: PipelineCase, { result, stages }: CaseRun): Promise<LessonSpec> {
   const planned = await inStage(stages, "spec", () =>
     generateLessonSpec({ ...testCase.input, activityTemplates: listPlannerTemplates() }),
   );
@@ -281,6 +282,12 @@ async function planAndWrite(testCase: PipelineCase, { result, stages }: CaseRun)
   }
 
   result.spec = spec;
+  return spec;
+}
+
+async function planAndWrite(testCase: PipelineCase, caseRun: CaseRun): Promise<Written> {
+  const { result, stages } = caseRun;
+  const spec = await plan(testCase, caseRun);
 
   const whole = toContext({ input: testCase.input, spec });
   const context = toContext({ input: testCase.input, spec: toReadingSpec(spec) });
@@ -428,11 +435,48 @@ async function passReview(
   return recheck.blocking.length === 0;
 }
 
+/** What runs after the reading lesson publishes: its instruments, then the review. */
+async function settleInBackground({
+  caseRun,
+  input,
+  reading,
+}: {
+  caseRun: CaseRun;
+  input: PipelineInput;
+  reading: Written;
+}): Promise<PipelineRun["outcome"]> {
+  const { result } = caseRun;
+  const instrumented = await addInstruments(reading, caseRun);
+
+  if (instrumented) {
+    const spec = toWrittenSpec({ lesson: instrumented, spec: reading.planned.spec });
+    const version = { ...reading, context: toContext({ input, spec }), lesson: instrumented };
+    const passed = await passReview(version, caseRun, { codeChecked: true });
+    result.instrumentsMs = Date.now() - caseRun.started;
+
+    if (passed) {
+      return "published";
+    }
+
+    if (result.instruments) {
+      result.instruments.fellBack = true;
+    }
+  }
+
+  return (await passReview(reading, caseRun)) ? "published" : "reviewHeldBack";
+}
+
 async function runCase(testCase: PipelineCase, run: number): Promise<PipelineRun> {
   const caseRun = newRun(testCase, run);
   const { result, stages } = caseRun;
 
   try {
+    if (values["plan-only"]) {
+      await plan(testCase, caseRun);
+      result.outcome = "planned";
+      return result;
+    }
+
     const written = await planAndWrite(testCase, caseRun);
     const published = await passCodeChecks(written, caseRun);
 
@@ -442,28 +486,12 @@ async function runCase(testCase: PipelineCase, run: number): Promise<PipelineRun
     }
 
     result.firstLessonMs = Date.now() - caseRun.started;
-    const reading = { ...written, lesson: published };
-    const instrumented = await addInstruments(reading, caseRun);
 
-    if (instrumented) {
-      const spec = toWrittenSpec({ lesson: instrumented, spec: written.planned.spec });
-      const context = toContext({ input: testCase.input, spec });
-      const version = { ...reading, context, lesson: instrumented };
-      const passed = await passReview(version, caseRun, { codeChecked: true });
-      result.instrumentsMs = Date.now() - caseRun.started;
-
-      if (passed) {
-        result.outcome = "published";
-        return result;
-      }
-
-      if (result.instruments) {
-        result.instruments.fellBack = true;
-      }
-    }
-
-    const passed = await passReview(reading, caseRun);
-    result.outcome = passed ? "published" : "reviewHeldBack";
+    result.outcome = await settleInBackground({
+      caseRun,
+      input: testCase.input,
+      reading: { ...written, lesson: published },
+    });
 
     return result;
   } catch (error) {
