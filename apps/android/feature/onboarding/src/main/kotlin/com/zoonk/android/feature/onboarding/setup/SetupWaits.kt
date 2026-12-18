@@ -175,7 +175,10 @@ private fun OnboardingGuide.shownFor(wait: SetupWait): OnboardingGuide {
         }
 
         is SetupWait.Lesson -> {
-            copy(steps = state(OnboardingGuideStepsInner.Key.LESSON, OnboardingGuideStepsInner.State.CURRENT))
+            copy(
+                steps = state(OnboardingGuideStepsInner.Key.LESSON, OnboardingGuideStepsInner.State.CURRENT),
+                lesson = lesson.copy(state = OnboardingGuideLesson.State.WRITING),
+            )
         }
 
         is SetupWait.Plan, SetupWait.PlanReady -> {

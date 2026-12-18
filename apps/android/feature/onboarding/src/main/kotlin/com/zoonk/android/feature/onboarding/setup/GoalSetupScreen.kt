@@ -18,6 +18,7 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -86,6 +87,7 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.buddyName
+import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.BusyContent
@@ -263,6 +265,12 @@ fun GoalSetupScreen(
                     ProvideTextStyle(MaterialTheme.typography.titleSmall) { TestTitle(testing) }
                 }
 
+                vm.tailor -> {
+                    view
+                        ?.let { setupProgress(vm.flow, it.followUps.size, vm.followUpIndex) }
+                        ?.let { StepDots(it.total, it.answered) }
+                }
+
                 frame == SetupFrame.Optional && view?.guide?.firstGoal == true -> {
                     val progress = setupProgress(vm.flow, view.followUps.size, vm.followUpIndex)
                     GuideDashes(progress?.let { it.answered.toFloat() / it.total.coerceAtLeast(1) } ?: 0f)
@@ -430,6 +438,8 @@ private fun ColumnScope.SetupStep(
 
             else -> {
                 questions.SaveableStateProvider(step) {
+                    // A question left for another starts afresh when it comes back.
+                    DisposableEffect(step) { onDispose { questions.removeState(step) } }
                     QuestionStep(
                         step,
                         view,

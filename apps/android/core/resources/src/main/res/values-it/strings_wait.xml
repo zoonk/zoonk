@@ -25,4 +25,8 @@
     <!-- Button beside Start lesson 1: go on with the question on screen before opening the lesson. -->
     <!-- [start-button] Button that starts a learning activity. -->
     <string name="wait_start">Inizia</string>
+    <!-- One line under "Try a lesson" in the sheet that lists them: these lessons are written already, so they start at once. -->
+    <!-- Placeholder of the field that searches the ready lessons by course title. -->
+    <!-- When the search finds no ready lesson. -->
+    <!-- The one action while lesson 1 is written: opens the lessons that are ready, to play one instead of waiting. -->
 </resources>

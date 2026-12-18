@@ -303,7 +303,7 @@ class GoalSetupFlowTest {
         rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
 
         rule.onNodeWithText(appString(R.string.onboarding_purpose_other)).assertIsSelected()
-        rule.onNode(hasSetTextAction() and hasText("work")).assertIsDisplayed()
+        rule.onNode(hasSetTextAction() and hasText("work")).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -360,15 +360,15 @@ class GoalSetupFlowTest {
         second: CompletableDeferred<Unit>,
         onSecond: () -> Unit = {},
     ) {
-        api.setup = { setupView(listOf("purpose", "level", "buddy", "plan")) }
+        api.setup = { setupView(listOf("purpose", "level", "role", "plan")) }
         api.answerGate = first
         api.reply = { _, answer ->
             if (answer is PathOnboardingAnswerInput.PathOnboardingAnswerInputPurposeValue) {
                 api.answerGate = second
-                setupView(listOf("level", "buddy", "plan"))
+                setupView(listOf("level", "role", "plan"))
             } else {
                 onSecond()
-                setupView(listOf("buddy", "plan"))
+                setupView(listOf("role", "plan"))
             }
         }
         show()
@@ -379,7 +379,7 @@ class GoalSetupFlowTest {
         rule.mainClock.advanceTimeBy(500)
         rule.onNodeWithText(appString(R.string.onboarding_level_none)).performScrollTo().performClick()
         rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
-        rule.onNodeWithText(appString(R.string.onboarding_buddy_title)).assertExists()
+        rule.onNodeWithText(appString(R.string.onboarding_role_work_title)).assertExists()
         rule.runOnIdle { assertEquals(1, api.answers.size) }
     }
 
@@ -454,7 +454,7 @@ class GoalSetupFlowTest {
         rule.waitUntil(5_000) { saved.value == listOf("certificate", "To pass the DELE") }
         screen++
 
-        rule.onNodeWithText("To pass the DELE").assertIsDisplayed()
+        rule.onNodeWithText("To pass the DELE").performScrollTo().assertIsDisplayed()
         api.reply = { goalId, _ -> setupView(listOf("plan"), goalId = goalId) }
         rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
@@ -533,61 +533,14 @@ class GoalSetupFlowTest {
     }
 
     @Test
-    fun aLevelThatLeavesTheGoalWithoutItsOpeningNoLongerOffersTheRunsBeginnerLesson() {
-        val beginner = "06ceb0ed-8312-897a-8da2-b9139f6c96e1"
-        // The read saw it being written; the run says when it's ready.
-        val writing = """{"id":"$beginner","minutes":4,"status":"writing","title":"Hello and thank you"}"""
-        var current = setupView(listOf("level", "plan"), kind = "language", planReady = false, firstLesson = writing)
-        api.setup = { current }
-        api.generationId = { "run-1" }
-        api.events =
-            flow {
-                emit(
-                    GenerationEvent(
-                        lessonId = beginner,
-                        lessonTitle = "Hello and thank you",
-                        lessonMinutes = 4,
-                        status = "started",
-                        step = "writeFirstLesson",
-                    ),
-                )
-                emit(GenerationEvent(lessonId = beginner, status = "completed", step = "firstLessonReady"))
-                awaitCancellation()
-            }
-        // "I know it well" leaves no opening at that level: the beginner lesson the run wrote isn't lesson 1 any more.
-        api.reply = { _, _ ->
-            current = setupView(listOf("reason", "plan"), kind = "language", planReady = false)
-            current
-        }
-        show()
-
-        rule.waitUntil(
-            5_000,
-        ) { rule.onAllNodesWithText(appString(R.string.onboarding_start_lesson_one)).fetchSemanticsNodes().isNotEmpty() }
-        // Picking an answer gives the question its own bar back.
-        rule.mainClock.advanceTimeBy(1_000)
-        // Compose stamps the injected touches on its own clock. Bring Android uptime to the same instant.
-        ShadowSystemClock.advanceBy(rule.mainClock.currentTime - SystemClock.uptimeMillis(), TimeUnit.MILLISECONDS)
-        rule.onNodeWithText(appString(R.string.onboarding_level_advanced)).performScrollTo().performClick()
-        // The pick brought Continue back in Start's place; a learner presses it once they've seen it.
-        rule.mainClock.advanceTimeBy(1_000)
-        ShadowSystemClock.advanceBy(rule.mainClock.currentTime - SystemClock.uptimeMillis(), TimeUnit.MILLISECONDS)
-        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
-        rule.waitUntil(5_000) { api.answers.size == 1 }
-        rule.onNodeWithText(appString(R.string.onboarding_reason_title)).assertIsDisplayed()
-
-        rule.onNodeWithText(appString(R.string.onboarding_start_lesson_one)).assertDoesNotExist()
-        rule.onNodeWithText("Hello and thank you").assertDoesNotExist()
-    }
-
-    @Test
     fun aLessonTheRunNamesBeforeTheReadHasItIsOfferedOnceTheGoalIsReadAgain() {
+        planApi.shownPlan = planOf(ready = false)
         val lesson = "7a0c5e1f-4b2d-4e8a-9c3f-1d2e3f4a5b6c"
         var reads = 0
         api.setup = {
             reads++
             val ready = """{"id":"$lesson","minutes":3,"status":"ready","title":"The empire divides"}"""
-            setupView(listOf("level", "plan"), planReady = false, firstLesson = if (reads == 1) "null" else ready)
+            setupView(listOf("plan"), planReady = false, firstLesson = if (reads == 1) "null" else ready)
         }
         api.generationId = { "run-1" }
         api.events =
@@ -614,6 +567,7 @@ class GoalSetupFlowTest {
 
     @Test
     fun lessonOneThatGotReadyWhileItsReadsFailedIsOfferedAfterReconnect() {
+        planApi.shownPlan = planOf(ready = false)
         val lesson = "7a0c5e1f-4b2d-4e8a-9c3f-1d2e3f4a5b6c"
         val writing = """{"id":"$lesson","minutes":3,"status":"writing","title":"The empire divides"}"""
         val ready = """{"id":"$lesson","minutes":3,"status":"ready","title":"The empire divides"}"""
@@ -622,7 +576,7 @@ class GoalSetupFlowTest {
         api.setup = {
             reads++
             if (reads > 1 && !reachable) throw ApiException(ApiError.Network)
-            setupView(listOf("level", "plan"), planReady = false, firstLesson = if (reads == 1) writing else ready)
+            setupView(listOf("plan"), planReady = false, firstLesson = if (reads == 1) writing else ready)
         }
         api.generationId = { "run-1" }
         // The run's stream closes before it says lesson 1 is ready.
@@ -653,14 +607,15 @@ class GoalSetupFlowTest {
 
     @Test
     fun aGoalWhoseReadNamesNoLessonYetIsReadAgainUntilLessonOneIsReady() {
+        planApi.shownPlan = planOf(ready = false)
         val lesson = "7a0c5e1f-4b2d-4e8a-9c3f-1d2e3f4a5b6c"
-        var current = setupView(listOf("level", "plan"), planReady = false)
+        var current = setupView(listOf("plan"), planReady = false)
         api.setup = { current }
         api.generationId = { "run-1" }
         api.generationStatus = Generation.Status.COMPLETED
         api.events = flowOf()
         show()
-        rule.onNodeWithText(appString(R.string.wait_getting_lesson_one_ready)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.wait_writing_lesson_one)).assertIsDisplayed()
 
         current =
             setupView(
@@ -697,6 +652,7 @@ class GoalSetupFlowTest {
 
     @Test
     fun aWaitOffersTheLessonsTheServerListsForItsGoal() {
+        planApi.shownPlan = planOf(ready = false)
         val lesson = "7a0c5e1f-4b2d-4e8a-9c3f-1d2e3f4a5b6c"
         val ownCourse = readyLessons().last()
         lessonApi.lessons = readyLessons() - ownCourse
@@ -717,22 +673,13 @@ class GoalSetupFlowTest {
     }
 
     @Test
-    fun aQuestionWaitWithTheirPlanDoneStillSaysWhenLessonOnesReadsFail() {
-        lessonOneReadsFailThenItsReady(listOf("level", "plan"), planReady = true)
-        show()
-        rule.onNodeWithText(appString(R.string.wait_writing_lesson_one)).assertIsDisplayed()
-
-        reconnectsToLessonOne()
-    }
-
-    @Test
     fun thePlansWaitSaysWhenLessonOnesReadsFailThoughItsPlanCameIn() {
         planApi.shownPlan = planOf(ready = false)
         lessonOneReadsFailThenItsReady(listOf("plan"), planReady = false)
         show()
         rule.waitUntil(
             5_000,
-        ) { rule.onAllNodesWithText(appString(R.string.wait_getting_lesson_one_ready)).fetchSemanticsNodes().isNotEmpty() }
+        ) { rule.onAllNodesWithText(appString(R.string.wait_writing_lesson_one)).fetchSemanticsNodes().isNotEmpty() }
         planApi.shownPlan = planOf()
 
         reconnectsToLessonOne()

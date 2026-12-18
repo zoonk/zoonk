@@ -3,13 +3,6 @@
     <string name="onboarding_start_title">What’s your goal?</string>
     <!-- Under the title when the goal starts from a plan someone shared. -->
     <string name="onboarding_start_description_shared">Your plan starts from the plan someone shared with you.</string>
-    <!-- Aside on wide screens. -->
-    <string name="onboarding_how_it_works">How it works</string>
-    <string name="onboarding_how_it_works_say">Say what you want to achieve</string>
-    <string name="onboarding_how_it_works_play">Play your first lesson</string>
-    <string name="onboarding_how_it_works_follow">Follow your plan, a few lessons at a time</string>
-    <!-- Screen reader state of the step the learner is on in How it works. -->
-    <string name="onboarding_how_it_works_current">current step</string>
     <string name="onboarding_start_free">Start free, no account needed.</string>
     <!-- The goal written for material the learner attached without typing anything. %1$s lists the material's titles. -->
     <string name="onboarding_material_goal_exam">Prepare for an exam on my material: %1$s</string>
@@ -417,29 +410,6 @@
     <string name="onboarding_exam_date_label">Exam date</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">I don’t know yet</string>
-    <!-- A lesson that can be opened at once. -->
-    <string name="onboarding_choice_ready_now">Ready now</string>
-    <string name="onboarding_choice_tailor_first">Tailor my plan first</string>
-    <!-- [setup-count] How many setup questions tailoring the plan asks, as one fact in a line such as "3 questions · about 1 min". -->
-    <plurals name="onboarding_choice_questions">
-        <item quantity="one">%d question</item>
-        <item quantity="other">%d questions</item>
-    </plurals>
-    <!-- The setup questions and the level test tailoring the plan asks, as one fact in a line such as "3 questions, a level test · about 5 min". -->
-    <plurals name="onboarding_choice_questions_and_test">
-        <item quantity="one">%d question, a level test</item>
-        <item quantity="other">%d questions, a level test</item>
-    </plurals>
-    <!-- Tailoring the plan asks only the level test, as one fact in a line such as "A level test · about 5 min". -->
-    <string name="onboarding_choice_level_test">A level test</string>
-    <!-- [play-lesson] Button that opens the first lesson, written already, to study it now. Not audio or a game. -->
-    <string name="onboarding_play">Play</string>
-    <!-- Button that asks for the learner's first lesson, which is then written for them. -->
-    <string name="onboarding_get_lesson_one">Get lesson 1</string>
-    <!-- How long the learner's first lesson takes to write, such as about 2 min to write. -->
-    <string name="onboarding_lesson_one_to_write">about %1$s to write</string>
-    <!-- How long an exam's first lesson takes to prepare, its official documents read first, such as about 4 min to prepare. -->
-    <string name="onboarding_lesson_one_to_prepare">about %1$s to prepare</string>
     <!-- Top bar action that opens what was understood of the learner's goal, to change it. -->
     <string name="onboarding_edit">Edit</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
