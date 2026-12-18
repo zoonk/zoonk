@@ -36,7 +36,8 @@ export type LibraryLessonStartOutcome =
   | Exclude<UsageDecision, { status: "allowed" }>
   | { run: LibraryLessonRun; status: "started" }
   | { status: "notFound" }
-  | { status: "retryable" };
+  | { status: "retryable" }
+  | { status: "setupRequired" };
 
 async function loadRunProgress({
   lessonId,
