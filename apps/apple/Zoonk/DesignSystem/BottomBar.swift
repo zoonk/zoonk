@@ -433,8 +433,6 @@ private struct BarFootRoom: ViewModifier {
   @Environment(\.homeIndicatorRoom) private var homeIndicatorRoom
   @State private var roomBelow: CGFloat = 0
 
-  /// What the safe area already keeps under the bar counts toward its room only when it's the home
-  /// indicator's.
   private var restsOnHomeIndicator: Bool {
     roomBelow > 0 && abs(roomBelow - homeIndicatorRoom) < 1
   }
