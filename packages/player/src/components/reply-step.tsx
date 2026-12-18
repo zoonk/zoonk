@@ -10,7 +10,7 @@ import { LearnerBubble } from "@zoonk/ui/components/message";
 import { cn } from "@zoonk/ui/lib/utils";
 import { UserRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef } from "react";
 import { LESSON_CONTENT_ID } from "../lesson/_utils/lesson-focus";
 import { type PromptAudio } from "../player-audio-context";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
@@ -59,8 +59,8 @@ function bottomOf(element: Element) {
 
 /**
  * Earlier lines leave through the top, whole, until the tallest verdict fits under the bank: the
- * bank rises with the bar into that room, and nothing above it moves. Measured at rest only, since
- * a verdict's bar is what the room is for.
+ * bank rises with the bar into that room, and nothing above it moves. A restored verdict already has its bar, so
+ * only reserve room for it once editing resumes.
  */
 function useLinesThatFit({
   answer,
@@ -72,14 +72,14 @@ function useLinesThatFit({
   reason: string;
 }) {
   const stripRef = useRef<HTMLOListElement>(null);
-  const isAtRest = useEffectEvent(() => atRest);
+  const measuredAtRest = useRef(false);
 
   useLayoutEffect(() => {
     const strip = stripRef.current;
     const layout = strip?.closest("[data-slot=interactive-step-layout]");
     const scroller = document.querySelector(`#${LESSON_CONTENT_ID}`);
 
-    if (!strip || !layout || !scroller) {
+    if (!strip || !layout || !scroller || (!atRest && measuredAtRest.current)) {
       return;
     }
 
@@ -88,7 +88,7 @@ function useLinesThatFit({
       const bank = layout.querySelector("[data-slot=word-bank]");
       const bar = document.querySelector("[data-slot=bottom-bar]");
 
-      if (!isAtRest() || !bubble || !bank) {
+      if (!bubble || !bank || layout.getClientRects().length === 0) {
         return;
       }
 
@@ -112,7 +112,8 @@ function useLinesThatFit({
       let room =
         shownBottom - bottomOf(bank) - padding + Math.max(0, bankTop - bottomOf(bubble) - gap);
 
-      const needed = verdictRoom({ answer, reason, width: layout.clientWidth });
+      measuredAtRest.current = atRest;
+      const needed = atRest ? verdictRoom({ answer, reason, width: layout.clientWidth }) : 0;
 
       for (const line of lines) {
         if (room >= needed) {
@@ -128,10 +129,13 @@ function useLinesThatFit({
 
     const observer = new ResizeObserver(fit);
     observer.observe(scroller);
-    void document.fonts.ready.then(fit);
+    document.fonts.addEventListener("loadingdone", fit);
 
-    return () => observer.disconnect();
-  }, [answer, reason]);
+    return () => {
+      document.fonts.removeEventListener("loadingdone", fit);
+      observer.disconnect();
+    };
+  }, [answer, atRest, reason]);
 
   return stripRef;
 }
@@ -146,27 +150,26 @@ function useLineAudio({
   language: string;
   text: string;
 }): PromptAudio | null {
-  const speech = useSpokenAudio(language);
-  const playedRef = useRef(false);
-  const { speak } = speech;
+  const { cancel, isAvailable, speak, state } = useSpokenAudio(language);
+  const playedRef = useRef(!arrived);
 
   useEffect(() => {
-    if (arrived && !playedRef.current) {
+    if (arrived && isAvailable && !playedRef.current) {
       playedRef.current = true;
       speak({ segments: [text] });
     }
-  }, [arrived, speak, text]);
+  }, [arrived, isAvailable, speak, text]);
 
-  const playing = speech.state.status === "playing" || speech.state.status === "loading";
+  const playing = state.status === "playing" || state.status === "loading";
 
-  if (!speech.isAvailable) {
+  if (!isAvailable) {
     return null;
   }
 
   return {
-    failed: speech.state.status === "failed",
+    failed: state.status === "failed",
     playing: playing ? "normal" : null,
-    toggle: () => (playing ? speech.cancel() : speak({ segments: [text] })),
+    toggle: () => (playing ? cancel() : speak({ segments: [text] })),
     toggleSlow: () => speak({ rate: SLOW_RATE, segments: [text] }),
   };
 }
@@ -245,7 +248,7 @@ function TheirLine({
       )}
     >
       <Bubble variant="outline">
-        <BubbleContent className="text-reading flex flex-col gap-0.5 rounded-bl-sm leading-normal">
+        <BubbleContent className="text-reading flex min-w-11 flex-col gap-0.5 rounded-bl-sm leading-normal [&_button]:after:absolute [&_button]:after:inset-0">
           <span className="sr-only">
             {t({
               description:

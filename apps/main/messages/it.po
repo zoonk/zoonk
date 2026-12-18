@@ -3358,11 +3358,17 @@ msgctxt "marketing.y_eHwc"
 msgid "A taxi in the city center"
 msgstr "Un taxi in centro"
 
-#. What the learner should say next in an example language lesson's conversation with a taxi driver, on a public page.
+#. Instruction for a passenger replying to a taxi driver asking for their destination. The passenger must name the museum and say please.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.lz5x8C"
-msgid "Ask for the museum, politely."
-msgstr "Chiedi cortesemente di andare al museo."
+msgctxt "marketing.yb-RGn"
+msgid "Politely ask the driver to take you to the Museum of Anthropology."
+msgstr "Chiedi gentilmente all’autista di portarti al Museo di Antropologia."
+
+#. Instruction for a passenger replying to a taxi driver asking for their destination. The passenger must name the museum and say please.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.AnsQuc"
+msgid "Politely ask the driver to take you to the Natural History Museum."
+msgstr "Chiedi gentilmente all’autista di portarti al Museo di Storia Naturale."
 
 #. Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.
 #: src/components/demo/demo-dialogue-story.ts
@@ -3376,11 +3382,17 @@ msgctxt "marketing.vm7LBh"
 msgid "Good afternoon! Where can I take you?"
 msgstr "Buon pomeriggio! Dove la porto?"
 
-#. The translation of a reply to a taxi driver in an example language lesson on a public page.
+#. What the passenger says to the taxi driver to name their destination.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.fLE9s4"
-msgid "To the museum, please."
-msgstr "Al museo, per favore."
+msgctxt "marketing.jyQoD6"
+msgid "To the Museum of Anthropology, please."
+msgstr "Al Museo di Antropologia, per favore."
+
+#. What the passenger says to the taxi driver to name their destination.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.2kkXOE"
+msgid "To the Natural History Museum, please."
+msgstr "Al Museo di Storia Naturale, per favore."
 
 #. What the learner should say next in an example language lesson's conversation with a taxi driver, on a public page.
 #: src/components/demo/demo-dialogue-story.ts

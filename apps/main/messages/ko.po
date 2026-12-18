@@ -3358,11 +3358,17 @@ msgctxt "marketing.y_eHwc"
 msgid "A taxi in the city center"
 msgstr "도심의 택시 안"
 
-#. What the learner should say next in an example language lesson's conversation with a taxi driver, on a public page.
+#. Instruction for a passenger replying to a taxi driver asking for their destination. The passenger must name the museum and say please.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.lz5x8C"
-msgid "Ask for the museum, politely."
-msgstr "박물관으로 가 달라고 정중하게 말해 보세요."
+msgctxt "marketing.yb-RGn"
+msgid "Politely ask the driver to take you to the Museum of Anthropology."
+msgstr "운전기사에게 인류학 박물관까지 정중하게 데려다 달라고 요청하세요."
+
+#. Instruction for a passenger replying to a taxi driver asking for their destination. The passenger must name the museum and say please.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.AnsQuc"
+msgid "Politely ask the driver to take you to the Natural History Museum."
+msgstr "운전기사에게 자연사 박물관까지 정중하게 데려다 달라고 요청하세요."
 
 #. Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.
 #: src/components/demo/demo-dialogue-story.ts
@@ -3376,11 +3382,17 @@ msgctxt "marketing.vm7LBh"
 msgid "Good afternoon! Where can I take you?"
 msgstr "안녕하세요! 어디로 모실까요?"
 
-#. The translation of a reply to a taxi driver in an example language lesson on a public page.
+#. What the passenger says to the taxi driver to name their destination.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.fLE9s4"
-msgid "To the museum, please."
-msgstr "박물관으로 가 주세요."
+msgctxt "marketing.jyQoD6"
+msgid "To the Museum of Anthropology, please."
+msgstr "인류학 박물관으로 가 주세요."
+
+#. What the passenger says to the taxi driver to name their destination.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.2kkXOE"
+msgid "To the Natural History Museum, please."
+msgstr "자연사 박물관으로 가 주세요."
 
 #. What the learner should say next in an example language lesson's conversation with a taxi driver, on a public page.
 #: src/components/demo/demo-dialogue-story.ts

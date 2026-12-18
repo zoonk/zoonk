@@ -8,7 +8,7 @@ import {
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
-import { SpeechPlayerProvider, type VoiceText } from "@zoonk/learn/speech/speech-player-provider";
+import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
 import { useLessonPlayer } from "@zoonk/player/lesson/lesson-player-context";
 import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
@@ -23,8 +23,6 @@ import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { type DemoLessonStory, type DemoQuestion, type DemoStep } from "./demo-exam-lesson";
 import { DEMO_BUDDY } from "./demo-tutor";
 import { type DemoLessonTutor } from "./demo-tutor-story";
-
-const noVoice: VoiceText = () => Promise.resolve({ limit: null, status: "failed" });
 
 /** Ids shaped as a learner's lesson has them, which the buddy's questions name. */
 const DEMO_LESSON_ID = "00000000-0000-4000-8000-0000000000e0";
@@ -187,7 +185,7 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
   const firstAnswer = answered && first ? rightAnswer(first) : null;
 
   return (
-    <SpeechPlayerProvider voice={noVoice}>
+    <SpeechPlayerProvider voice={null}>
       <LessonPlayerProvider
         adapters={adapters}
         firstAnswer={firstAnswer}

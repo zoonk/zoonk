@@ -30,15 +30,18 @@ export const SLOW_RATE = 0.7;
 export type PlaybackTime = { elapsedMs: number; totalMs: number };
 
 type SpeechPlayer = {
+  canVoice: boolean;
   load: VoiceText;
   play: (input: {
     autoplay?: boolean;
-    onStart: () => void;
+    onStart?: () => void;
     onTime?: (time: PlaybackTime) => void;
     owner: PlaybackOwner;
     rate: number;
     url: string;
   }) => Promise<PlaybackEnd>;
+  /** A tile tap can interrupt a reading even while the clip is loading. */
+  prepare: (input: { owner: PlaybackOwner; cancel: () => void }) => void;
   /** Stops playback across all owners. */
   silence: () => void;
   stop: (owner: PlaybackOwner) => void;
@@ -53,13 +56,14 @@ function clipKey({ language, personal = false, text }: Parameters<VoiceText>[0])
 }
 
 type Playback = { finish: (end: PlaybackEnd) => void; owner: PlaybackOwner };
+type Loading = Parameters<SpeechPlayer["prepare"]>[0];
 
 function createSpeechPlayer(
-  voice: VoiceText,
+  voice: VoiceText | null,
 ): SpeechPlayer & { dispose: () => void; unlock: () => void } {
   const clips = new Map<string, Promise<SpeechClipOutcome>>();
   let audio: HTMLAudioElement | null = null;
-  let current: Playback | null = null;
+  let current: Playback | Loading | null = null;
 
   const getAudio = () => {
     audio ??= new Audio();
@@ -67,6 +71,10 @@ function createSpeechPlayer(
   };
 
   const load: VoiceText = (input) => {
+    if (!voice) {
+      return Promise.resolve({ limit: null, status: "failed" });
+    }
+
     const key = clipKey(input);
     const cached = clips.get(key);
 
@@ -86,15 +94,29 @@ function createSpeechPlayer(
     return loading;
   };
 
-  const stopCurrent = () => {
-    const playing = current;
+  const stopCurrent = (nextOwner?: PlaybackOwner) => {
+    const previous = current;
     current = null;
+
+    if (previous && "cancel" in previous) {
+      if (previous.owner !== nextOwner) {
+        previous.cancel();
+      }
+
+      return;
+    }
+
     audio?.pause();
-    playing?.finish("stopped");
+    previous?.finish("stopped");
+  };
+
+  const prepare: SpeechPlayer["prepare"] = (input) => {
+    stopCurrent(input.owner);
+    current = input;
   };
 
   const play: SpeechPlayer["play"] = ({ autoplay, onStart, onTime, owner, rate, url }) => {
-    stopCurrent();
+    stopCurrent(owner);
     const element = getAudio();
 
     return new Promise<PlaybackEnd>((resolve) => {
@@ -115,7 +137,7 @@ function createSpeechPlayer(
         element.removeEventListener("timeupdate", tell);
         releaseSounds();
 
-        if (current?.finish === finish) {
+        if (current === playback) {
           current = null;
         }
 
@@ -139,7 +161,7 @@ function createSpeechPlayer(
       element.play().then(
         () => {
           if (current === playback) {
-            onStart();
+            onStart?.();
             tell();
           }
         },
@@ -157,7 +179,7 @@ function createSpeechPlayer(
 
   const stop = (owner: PlaybackOwner) => {
     if (current?.owner === owner) {
-      stopCurrent();
+      stopCurrent(owner);
     }
   };
 
@@ -177,7 +199,16 @@ function createSpeechPlayer(
     audio?.load();
   };
 
-  return { dispose, load, play, silence: stopCurrent, stop, unlock };
+  return {
+    canVoice: voice !== null,
+    dispose,
+    load,
+    play,
+    prepare,
+    silence: stopCurrent,
+    stop,
+    unlock,
+  };
 }
 
 /**
@@ -190,7 +221,7 @@ export function SpeechPlayerProvider({
   voice,
 }: {
   children: React.ReactNode;
-  voice: VoiceText;
+  voice: VoiceText | null;
 }) {
   const player = useMemo(() => createSpeechPlayer(voice), [voice]);
 

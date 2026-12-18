@@ -46,11 +46,18 @@ export async function getDialogueLesson(): Promise<DemoLessonStory> {
     targetLanguage: language,
     turns: [
       {
-        cue: t({
-          description:
-            "What the learner should say next in an example language lesson's conversation with a taxi driver, on a public page.",
-          message: "Ask for the museum, politely.",
-        }),
+        cue:
+          language === "es"
+            ? t({
+                description:
+                  "Instruction for a passenger replying to a taxi driver asking for their destination. The passenger must name the museum and say please.",
+                message: "Politely ask the driver to take you to the Museum of Anthropology.",
+              })
+            : t({
+                description:
+                  "Instruction for a passenger replying to a taxi driver asking for their destination. The passenger must name the museum and say please.",
+                message: "Politely ask the driver to take you to the Natural History Museum.",
+              }),
         distractors: [...spoken.destination.distractors],
         explanation: t({
           description:
@@ -66,11 +73,18 @@ export async function getDialogueLesson(): Promise<DemoLessonStory> {
             message: "Good afternoon! Where can I take you?",
           }),
         },
-        translation: t({
-          description:
-            "The translation of a reply to a taxi driver in an example language lesson on a public page.",
-          message: "To the museum, please.",
-        }),
+        translation:
+          language === "es"
+            ? t({
+                description:
+                  "What the passenger says to the taxi driver to name their destination.",
+                message: "To the Museum of Anthropology, please.",
+              })
+            : t({
+                description:
+                  "What the passenger says to the taxi driver to name their destination.",
+                message: "To the Natural History Museum, please.",
+              }),
       },
       {
         cue: t({

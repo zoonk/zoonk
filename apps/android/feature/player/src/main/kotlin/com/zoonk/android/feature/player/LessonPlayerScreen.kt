@@ -751,9 +751,9 @@ private fun Content(
             val screenKey = "${step.id}:${state.position}"
             // A screen arrives when Continue moves the lesson on to one not answered yet; a reopened lesson, Back or a
             // recreation shows it still.
-            var shownAt by rememberSaveable { mutableStateOf<Int?>(null) }
-            val arrived = remember(screenKey) { shownAt.let { it != null && state.position > it } && step.id !in state.results }
-            SideEffect { shownAt = state.position }
+            var furthest by rememberSaveable { mutableIntStateOf(state.position) }
+            val arrived = remember(screenKey) { state.enteredByContinue && state.position > furthest && !state.reviewing }
+            SideEffect { furthest = maxOf(furthest, state.position) }
             // "From the lesson" sits in the one column or on the page before the fold, so the screens it's open on are kept
             // here, each for its round.
             var openRecaps by rememberSaveable { mutableStateOf(emptyList<String>()) }

@@ -32,6 +32,7 @@ type SpeechPlayer = NonNullable<ReturnType<typeof useSpeechPlayer>>;
 
 type Reading = Required<Pick<SpeakInput, "rate">> &
   Pick<SpeakInput, "onDone" | "onSegment" | "onTime"> & {
+    cancel: () => void;
     isCurrent: () => boolean;
     language: string;
     owner: object;
@@ -78,11 +79,13 @@ async function readFrom(reading: Reading, index: number): Promise<void> {
   const segment = reading.segments[index];
 
   if (segment === undefined) {
+    reading.player.stop(reading.owner);
     reading.setState(IDLE);
     reading.onDone?.();
     return;
   }
 
+  reading.player.prepare({ cancel: reading.cancel, owner: reading.owner });
   const clip = await loadSegment({ ...reading, segment });
 
   if (!reading.isCurrent()) {
@@ -90,6 +93,7 @@ async function readFrom(reading: Reading, index: number): Promise<void> {
   }
 
   if (clip.status === "failed") {
+    reading.player.stop(reading.owner);
     reading.setState(clip);
     return;
   }
@@ -160,12 +164,11 @@ export function useSpokenAudio(language: string) {
 
       runRef.current += 1;
       const run = runRef.current;
-
-      player.stop(ownerRef.current);
       setState(LOADING);
 
       void readFrom(
         {
+          cancel,
           isCurrent: () => runRef.current === run,
           language,
           onDone,
@@ -180,7 +183,7 @@ export function useSpokenAudio(language: string) {
         from,
       );
     },
-    [language, player],
+    [cancel, language, player],
   );
 
   useEffect(
@@ -192,5 +195,10 @@ export function useSpokenAudio(language: string) {
     [player],
   );
 
-  return { cancel, isAvailable: player !== null && isTTSSupportedLanguage(language), speak, state };
+  return {
+    cancel,
+    isAvailable: Boolean(player?.canVoice) && isTTSSupportedLanguage(language),
+    speak,
+    state,
+  };
 }

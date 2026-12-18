@@ -31,7 +31,7 @@ export function useArrivalOf({
 }): ScreenArrival {
   const { state } = useLessonPlayer();
   const previous = state.steps[state.queue[state.position - 1] ?? ""];
-  const arrived = isShown && turn === "forward";
+  const arrived = isShown && turn === "forward" && state.enteredByContinue && !state.reviewing;
   const continues = arrived && step.kind === "reply" && previous?.kind === "reply";
 
   return useMemo(() => ({ arrived, continues }), [arrived, continues]);

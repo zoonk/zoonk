@@ -2,7 +2,7 @@ import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-l
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { type Mock, afterEach, describe, expect, it, vi } from "vitest";
+import { type Mock, afterEach, assert, describe, expect, it, vi } from "vitest";
 import { type Locator, page } from "vitest/browser";
 import { press } from "../_test-utils/activity-player";
 import { TestIntl } from "../_test-utils/render";
@@ -22,6 +22,7 @@ import {
   type LessonRunAnswers,
 } from "../lesson/lesson-player-types";
 import { CHECK_BOUNDS } from "../lesson/use-step-grading";
+import { getPreviewEntry } from "../preview/preview-catalog";
 import { buildLesson } from "../preview/preview-lesson";
 import { activityStep, languageStep, teachingStep } from "../preview/preview-steps";
 
@@ -114,6 +115,20 @@ describe("saving answers", () => {
   afterEach(() => {
     vi.useRealTimers();
     localStorage.clear();
+  });
+
+  it("does not request speech when an offline answer reopens the lesson on a conversation", async () => {
+    const check = teachingStep("check");
+    const reply = getPreviewEntry("language-reply");
+    assert(reply);
+    const lesson = buildLesson([check, reply.screen("answering")], reply.lesson);
+    const voice = vi.fn(async () => ({ limit: null, status: "failed" as const }));
+    keepOnDevice({ isCorrect: true, lesson, stepId: check.id });
+
+    renderLessonPlayer({ lesson, voice });
+
+    await expect.element(page.getByRole("log")).toBeVisible();
+    expect(voice).not.toHaveBeenCalled();
   });
 
   it("asks for dates before Finish when only this device has an earlier timeline order", async () => {

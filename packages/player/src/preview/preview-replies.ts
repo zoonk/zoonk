@@ -12,7 +12,7 @@ type ReplyLine = {
   translation: string;
 };
 
-export type ReplyTurn = {
+type ReplyTurn = {
   cue: string;
   distractors: string[];
   explanation: string;
@@ -132,7 +132,7 @@ export function replyTurn({
 }
 
 /** A Brazilian learner of English asks about a flat to rent, in three turns. */
-export const FLAT_CONVERSATION: ReplyConversation = {
+const FLAT_CONVERSATION: ReplyConversation = {
   language: "pt",
   scene: "Visitando um apartamento em Londres",
   targetLanguage: "en",
