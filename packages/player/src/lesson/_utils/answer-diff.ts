@@ -1,5 +1,6 @@
 import { alignAnswerWords } from "@zoonk/core/player/contracts/align-answer-words";
 import { type AnswerDiffPart } from "@zoonk/learn/_components/answer-diff-parts";
+import { diffCorrection } from "@zoonk/learn/writing/diff-correction";
 
 const EDGE_PUNCTUATION = /^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu;
 
@@ -165,19 +166,18 @@ function placeEach({
 
   return [
     { kind: "same", text: `${answer.slice(from, start)}${lead}` },
-    {
-      kind: "wrong",
-      text: correction.wrong.slice(lead.length, correction.wrong.length - trail.length),
-    },
-    { kind: "right", text: `${lead ? "" : right.lead}${right.core}${trail ? "" : right.trail}` },
+    ...diffCorrection({
+      correction: `${lead ? "" : right.lead}${right.core}${trail ? "" : right.trail}`,
+      quote: correction.wrong.slice(lead.length, correction.wrong.length - trail.length),
+    }),
     { kind: "same", text: trail },
     ...rest,
   ];
 }
 
 /**
- * A checker's corrections placed in the learner's own sentence, each wrong part followed by its
- * fix. The punctuation at a wrong part's ends stays the sentence's own, outside what is struck,
+ * A checker's corrections placed in the learner's own sentence, each wrong word followed by its
+ * fix: a checker may correct a whole phrase, and only its changed words are struck. The punctuation at a wrong part's ends stays the sentence's own, outside what is struck,
  * unless the fix changes it. Null when a part can't be found there in order.
  */
 export function placeCorrections({

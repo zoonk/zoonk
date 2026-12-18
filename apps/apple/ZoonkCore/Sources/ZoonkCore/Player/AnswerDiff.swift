@@ -62,6 +62,7 @@ public enum AnswerDiff {
     return spaceOut(stretches(parts))
   }
 
+  /// A checker may correct a whole phrase, so only its changed words are struck.
   public static func place(
     corrections: [LessonStepResult.Correction], in answer: String
   ) -> [Part]? {
@@ -79,14 +80,9 @@ public enum AnswerDiff {
       let trail = isKept(wrong.trail, right.trail) ? wrong.trail : ""
 
       placed.append(Part(kind: .same, text: String(rest[..<range.lowerBound]) + lead))
-      placed.append(
-        Part(
-          kind: .wrong,
-          text: String(correction.wrong.dropFirst(lead.count).dropLast(trail.count))))
-      placed.append(
-        Part(
-          kind: .right,
-          text: (lead.isEmpty ? right.lead : "") + right.core + (trail.isEmpty ? right.trail : "")))
+      placed += correct(
+        String(correction.wrong.dropFirst(lead.count).dropLast(trail.count)),
+        to: (lead.isEmpty ? right.lead : "") + right.core + (trail.isEmpty ? right.trail : ""))
       placed.append(Part(kind: .same, text: trail))
       rest = rest[range.upperBound...]
     }

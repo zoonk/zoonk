@@ -189,9 +189,16 @@ data class AnswerFix(
     val right: String,
 )
 
+/** One side of a correction's punctuation is the sentence's own unless the fix changes it. */
+private fun isKept(
+    wrong: String,
+    right: String,
+): Boolean = right == wrong || right.isEmpty()
+
 /**
- * Main's `placeCorrections`: a checker's corrections placed in the learner's own sentence, each wrong part followed by its fix.
- * Null when a part can't be found there in order.
+ * Main's `placeCorrections`: a checker's corrections placed in the learner's own sentence, each wrong word followed by its fix:
+ * a checker may correct a whole phrase, and only its changed words are struck. The punctuation at a wrong part's ends stays
+ * the sentence's own, outside what is struck, unless the fix changes it. Null when a part can't be found there in order.
  */
 fun placeCorrections(
     answer: String,
@@ -203,14 +210,22 @@ fun placeCorrections(
     corrections.forEach { correction ->
         val start = if (correction.wrong.isEmpty()) -1 else answer.indexOf(correction.wrong, from)
         if (start == -1) return null
-        if (start > from) parts += AnswerDiffPart(AnswerDiffKind.Same, answer.substring(from, start))
-        parts += AnswerDiffPart(AnswerDiffKind.Wrong, correction.wrong)
-        parts += AnswerDiffPart(AnswerDiffKind.Right, correction.right)
+        val wrong = Token(correction.wrong)
+        val right = Token(correction.right)
+        val lead = wrong.lead.takeIf { isKept(it, right.lead) }.orEmpty()
+        val trail = wrong.trail.takeIf { isKept(it, right.trail) }.orEmpty()
+        val fix = (if (lead.isEmpty()) right.lead else "") + right.core + (if (trail.isEmpty()) right.trail else "")
+
+        parts.addSame(answer.substring(from, start) + lead)
+        diffCorrection(correction.wrong.substring(lead.length, correction.wrong.length - trail.length), fix).forEach { part ->
+            if (part.kind == AnswerDiffKind.Same) parts.addSame(part.text) else parts += part
+        }
+        parts.addSame(trail)
         from = start + correction.wrong.length
     }
 
-    if (from < answer.length) parts += AnswerDiffPart(AnswerDiffKind.Same, answer.substring(from))
-    return parts
+    parts.addSame(answer.substring(from))
+    return parts.filter { it.text.isNotEmpty() }
 }
 
 fun diffCorrection(

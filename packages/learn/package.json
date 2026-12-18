@@ -355,6 +355,7 @@
     "./wait/wait-deck": "./src/wait/wait-deck.tsx",
     "./wait/wait-screen": "./src/wait/wait-screen.tsx",
     "./week/logbook-screen": "./src/week/logbook-screen.tsx",
+    "./writing/diff-correction": "./src/writing/diff-correction.ts",
     "./writing/writing-answer": "./src/writing/writing-answer.tsx",
     "./writing/writing-criteria": "./src/writing/writing-criteria.tsx",
     "./writing/writing-draft-choice": "./src/writing/writing-draft-choice.ts",

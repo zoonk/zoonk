@@ -96,6 +96,29 @@ describe(placeCorrections, () => {
     ]);
   });
 
+  it("marks only the words a wide correction changes", () => {
+    expect(
+      placeCorrections({
+        answer: "There is two bedroom and there are a big kitchen.",
+        corrections: [
+          { right: "There are two bedrooms", wrong: "There is two bedroom" },
+          { right: "there is a big kitchen", wrong: "there are a big kitchen" },
+        ],
+      }),
+    ).toStrictEqual([
+      { kind: "same", text: "There " },
+      { kind: "wrong", text: "is" },
+      { kind: "right", text: "are" },
+      { kind: "same", text: " two " },
+      { kind: "wrong", text: "bedroom" },
+      { kind: "right", text: "bedrooms" },
+      { kind: "same", text: " and there " },
+      { kind: "wrong", text: "are" },
+      { kind: "right", text: "is" },
+      { kind: "same", text: " a big kitchen." },
+    ]);
+  });
+
   it("gives up when a wrong part isn't in the sentence", () => {
     expect(
       placeCorrections({ answer: "Dois pão", corrections: [{ right: "pães", wrong: "pao" }] }),

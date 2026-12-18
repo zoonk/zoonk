@@ -53,6 +53,21 @@ final class AnswerDiffTests: XCTestCase {
     XCTAssertNil(AnswerDiff.place(corrections: [correction("pao", "pães")], in: "Dois pão"))
   }
 
+  func testAWideCorrectionStrikesOnlyTheWordsItChanges() {
+    XCTAssertEqual(
+      AnswerDiff.place(
+        corrections: [
+          correction("There is two bedroom", "There are two bedrooms"),
+          correction("there are a big kitchen", "there is a big kitchen"),
+        ],
+        in: "There is two bedroom and there are a big kitchen."),
+      [
+        same("There "), wrong("is"), right("are"), same(" two "), wrong("bedroom"),
+        right("bedrooms"), same(" and there "), wrong("are"), right("is"),
+        same(" a big kitchen."),
+      ])
+  }
+
   func testAShortStruckWordAndItsFixNeverSplitAcrossLines() {
     let nbsp = "\u{00A0}"
 
