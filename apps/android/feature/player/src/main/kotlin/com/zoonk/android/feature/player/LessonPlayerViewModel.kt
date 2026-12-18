@@ -32,6 +32,8 @@ import com.zoonk.android.feature.audio.toGradeOutcome
 import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.goalcontent.GoalContentStore
 import com.zoonk.android.feature.language.ReadingScriptStore
+import com.zoonk.android.feature.missions.missionsDoneRoutes
+import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.player.engine.CheckIssue
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.DaySkill
@@ -82,6 +84,7 @@ import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.LibraryLessonRunAnswer
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -247,6 +250,8 @@ class LessonPlayerViewModel(
     private val startsForGoalId: String? = null,
     /** A lesson to try, from a goal box or a goal's wait. */
     private val tried: Boolean = false,
+    /** Counts "See your plan" on lesson 1's "See plan", answering with the missions it finished. */
+    private val markPlanRevealed: (suspend (goalId: String) -> WriteOutcome<OnboardingMissions?>)? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<LessonPlayerState?>(null)
     val blockSessionId: String? get() = studySessionId
@@ -1380,6 +1385,44 @@ class LessonPlayerViewModel(
                 MutationResult.Obsolete -> {}
             }
             dismissingOffer = false
+        }
+    }
+
+    /** Lesson 1's "See plan" is counting the plan seen. */
+    var seeingPlan by mutableStateOf(false)
+        private set
+
+    /** Where "See plan" leads once counted: the plan, with a mission it finished over it. */
+    val planSeen = visit.outcome<List<AppRoute>>()
+
+    private val planSeenFailure = visit.outcome<Unit>()
+
+    val seePlanFailed get() = planSeenFailure.value != null
+
+    /**
+     * Lesson 1's "See plan": with the plan ready it counts the first mission's last step, so a mission it finishes plays
+     * before the plan; while the plan is built it leads to its wait, whose own "See plan" counts it.
+     */
+    fun seePlan(
+        goalId: String,
+        planReady: Boolean,
+    ) {
+        if (seeingPlan) return
+        val asked = visit.number
+        val mark = markPlanRevealed
+        if (!planReady || mark == null) {
+            planSeen.send(asked, listOf(AppRoute.GoalSetup(goalId)))
+            return
+        }
+        seeingPlan = true
+        planSeenFailure.clear()
+        viewModelScope.launch {
+            when (val marked = mark(goalId)) {
+                is WriteOutcome.Done -> planSeen.send(asked, missionsDoneRoutes(marked.value, AppRoute.Plan(focusGoalId = goalId)))
+                WriteOutcome.Obsolete -> Unit
+                else -> planSeenFailure.send(asked, Unit)
+            }
+            seeingPlan = false
         }
     }
 

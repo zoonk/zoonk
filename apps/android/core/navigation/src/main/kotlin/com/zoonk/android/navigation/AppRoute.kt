@@ -192,11 +192,27 @@ sealed interface AppRoute : NavKey {
         val attach: Boolean = false,
     ) : AppRoute
 
-    /** [tailor] asks every setup question still ahead, also once lesson 1 was started. */
+    /**
+     * [tailor] asks every setup question still ahead, also once lesson 1 was started. [personalize] opens on the questions:
+     * the learner chose Personalize on the overview before the goal was made, so it isn't shown again.
+     */
     @Serializable
     data class GoalSetup(
         val goalId: String,
         val tailor: Boolean = false,
+        val personalize: Boolean = false,
+    ) : AppRoute
+
+    /**
+     * A whole onboarding mission finished by the press that opened this: one screen of its story over where the press was
+     * going, which its Continue uncovers. [next] is the mission that follows, with its [nextSteps].
+     */
+    @Serializable
+    data class MissionDone(
+        val mission: String,
+        val total: Int,
+        val next: String? = null,
+        val nextSteps: Int = 0,
     ) : AppRoute
 
     @Serializable
@@ -534,7 +550,7 @@ val AppRoute.presentation: Presentation
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.MindMap,
             is AppRoute.MindMapStudy, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap, is AppRoute.SharedMindMap,
             is AppRoute.Pronunciation, is AppRoute.Call, is AppRoute.Conversation, is AppRoute.Explain,
-            is AppRoute.PlanLink, AppRoute.Login,
+            is AppRoute.PlanLink, AppRoute.Login, is AppRoute.MissionDone,
             -> Presentation.Task
 
             is AppRoute.WebPage -> Presentation.Web
@@ -564,7 +580,7 @@ val AppRoute.requirement: Requirement
             AppRoute.Mistakes, is AppRoute.Lessons, is AppRoute.MistakePractice, is AppRoute.Pattern, is AppRoute.Challenge,
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.Pronunciation,
             is AppRoute.Call, is AppRoute.Conversation, is AppRoute.Explain,
-            AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
+            AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates, is AppRoute.MissionDone,
             -> Requirement.Account
 
             else -> Requirement.None

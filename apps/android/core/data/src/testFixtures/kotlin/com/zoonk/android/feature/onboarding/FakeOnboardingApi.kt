@@ -21,6 +21,7 @@ import com.zoonk.api.models.LanguageLevelTestResult
 import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.MaterialQuestionInput
 import com.zoonk.api.models.OnboardingDraftSource
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.OnboardingResume
 import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.PathGoalCreateInput
@@ -66,20 +67,31 @@ fun understoodDraft(
         """{"activeGoalsLeft":$activeGoalsLeft,"opening":$opening,"guide":$guide,"generationId":null,"goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"$prompt","sources":[],"status":"understood","timeZone":"UTC","understanding":$understanding}""",
     )
 
-/** A first goal's guide before it's created: lesson 1 written when [preparationMinutes] is null. */
+/**
+ * A goal's guide: lesson 1 written when [preparationMinutes] is null. [steps] are the four steps' states, goal first; a
+ * later goal passes [firstGoal] false.
+ */
 fun draftGuide(
     preparationMinutes: Int? = 2,
     planQuestions: Int = 2,
     aboutYouQuestions: Int = 0,
     testMinutes: Int? = null,
+    firstGoal: Boolean = true,
+    steps: List<String> = listOf("done", "current", "todo", "todo"),
+    lessonState: String = if (preparationMinutes == null) "ready" else "writing",
+    lessonTitle: String? = null,
+    goalAnswers: List<String> = emptyList(),
+    questionsLater: Boolean = false,
 ): String {
-    val lesson = if (preparationMinutes == null) "ready" else "writing"
-    val steps =
-        listOf("goal" to "done", "personalize" to "current", "lesson" to "todo", "plan" to "todo")
+    val shown =
+        listOf("goal", "personalize", "lesson", "plan")
+            .zip(steps)
             .joinToString(",") { (key, state) -> """{"key":"$key","state":"$state"}""" }
-    return """{"aboutYouQuestions":$aboutYouQuestions,"firstGoal":true,"goalAnswers":[],""" +
-        """"lesson":{"preparationMinutes":$preparationMinutes,"state":"$lesson","title":null},""" +
-        """"planQuestions":$planQuestions,"questionsLater":false,"steps":[$steps],"testMinutes":$testMinutes}"""
+    val title = lessonTitle?.let { "\"$it\"" } ?: "null"
+    val answers = goalAnswers.joinToString(",") { "\"$it\"" }
+    return """{"aboutYouQuestions":$aboutYouQuestions,"firstGoal":$firstGoal,"goalAnswers":[$answers],""" +
+        """"lesson":{"preparationMinutes":$preparationMinutes,"state":"$lessonState","title":$title},""" +
+        """"planQuestions":$planQuestions,"questionsLater":$questionsLater,"steps":[$shown],"testMinutes":$testMinutes}"""
 }
 
 fun failedDraft(): PathOnboardingDraft =
@@ -158,6 +170,8 @@ fun setupView(
     languageAim: String = if (kind == "language") languageAimOf(targetLanguage = targetLanguage) else "null",
     placement: String = "null",
     decidesWhatFollows: List<String> = emptyList(),
+    guide: String = draftGuide(preparationMinutes = null),
+    required: List<String> = emptyList(),
 ): PathOnboarding =
     ApiJson.decodeFromString(
         """
@@ -165,9 +179,9 @@ fun setupView(
             ",",
         ) {
             "\"$it\""
-        }}],"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],"guide":${draftGuide(
-            preparationMinutes = null,
-        )},"required":[],
+        }}],"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],"guide":$guide,"required":[${required.joinToString(
+            ",",
+        ) { "\"$it\"" }}],
          "canTailor":$canTailor,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"steps":[${steps.joinToString(
             ",",
         ) { "\"$it\"" }}],
@@ -378,10 +392,12 @@ class FakeOnboardingApi : OnboardingApi {
     var generationId: (String) -> String? = { null }
     val generationReads = mutableListOf<String>()
 
+    var revealedMissions: OnboardingMissions? = null
+
     override suspend fun markPlanRevealed(
         session: AuthenticatedSession,
         goalId: String,
-    ) {}
+    ) = revealedMissions
 
     override suspend fun goalGenerationRun(
         session: AuthenticatedSession,

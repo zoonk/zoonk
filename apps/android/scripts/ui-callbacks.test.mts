@@ -38,6 +38,7 @@ const REASONS: Record<string, string> = {
     "Private: the store's own change to the map's reads it keeps.",
   "core/data PlanStore.saveGoal(write, saved)":
     "Private: the store's own write and what it records once saved.",
+  "core/data OnboardingMissionStore.change(write)": "Private: the store's own write.",
   "core/data PlanStore.write(write)": "Private: the store's own write.",
   "core/data SessionStore.install(isStillWanted)": "Private: the store's own check.",
   "core/data SessionStore.signIn(obtain)":

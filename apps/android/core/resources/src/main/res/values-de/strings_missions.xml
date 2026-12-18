@@ -70,4 +70,13 @@
     <string name="missions_open_call">Gespräch auswählen</string>
     <!-- %1$s is the learner's buddy's name. -->
     <string name="missions_open_buddy">Zu %1$s gehen</string>
+    <!-- Onboarding missions: a fixed set that shows a new learner what the app can do, one per part of it. -->
+    <!-- The onboarding missions' steps, each something to do once. -->
+    <!-- %1$s is the learner's buddy's name. -->
+    <!-- Why a step can't be done yet, beside it: it needs an account, a goal of its kind, or more lessons first. -->
+    <!-- Today's Missions row: the next step to do, as in "Next: Personalize". -->
+    <!-- Replaces Today's Missions row once every onboarding mission is done or skipped. -->
+    <!-- Brings back a skipped mission or step. -->
+    <!-- TalkBack name of the missions sheet's menu. -->
+    <!-- How many steps the next mission has, as in "6 steps". -->
 </resources>

@@ -29,6 +29,7 @@ internal fun ColumnScope.ReasonStep(
     val canContinue = reason.isNotEmpty() && (!certificate || typed.isNotBlank())
     StepForm(
         title = stringResource(R.string.onboarding_reason_title),
+        why = stringResource(R.string.onboarding_why_reason),
         subject = subject,
         pending = pending,
         canContinue = canContinue,

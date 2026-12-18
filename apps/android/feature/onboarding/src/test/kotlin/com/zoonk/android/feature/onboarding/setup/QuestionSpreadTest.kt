@@ -71,7 +71,7 @@ class QuestionSpreadTest {
         restoration.setContent {
             ZoonkTheme {
                 GoalSetupScreen(
-                    AppRoute.GoalSetup(GOAL_ID),
+                    AppRoute.GoalSetup(GOAL_ID, personalize = true),
                     store,
                     PlanStore(FakePlanApi(), cache),
                     rememberAppNavigator(),

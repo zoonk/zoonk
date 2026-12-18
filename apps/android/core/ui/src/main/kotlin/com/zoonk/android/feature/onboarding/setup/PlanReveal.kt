@@ -35,6 +35,7 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.missions.missionsDoneRoutes
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
@@ -72,6 +73,7 @@ import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.GoalAudience
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.Plan
 import kotlinx.coroutines.delay
@@ -80,6 +82,8 @@ import kotlinx.coroutines.launch
 /** Where a reveal leads: Today, and [step] over it when Start opened the plan's first stop. */
 internal data class Revealed(
     val step: AppRoute? = null,
+    /** The missions after the plan was marked seen, naming one that finished. */
+    val missions: OnboardingMissions? = null,
 )
 
 /**
@@ -124,10 +128,10 @@ class RevealViewModel internal constructor(
         failure.clear()
         val started = visit.number
         viewModelScope.launch {
-            when (store.markPlanRevealed(goalId)) {
+            when (val marked = store.markPlanRevealed(goalId)) {
                 is WriteOutcome.Done -> {
                     // A visit that ended while it marked opens no stop and leads nowhere.
-                    if (visit.number == started) open(started, stop)
+                    if (visit.number == started) open(started, stop, marked.value)
                 }
 
                 WriteOutcome.Obsolete -> {}
@@ -143,11 +147,12 @@ class RevealViewModel internal constructor(
     private suspend fun open(
         started: Int,
         stop: StopRef?,
+        missions: OnboardingMissions?,
     ) {
         val stops = doors.stops
         if (stop == null || stops == null) {
             doors.prepareToday()
-            revealed.send(started, Revealed())
+            revealed.send(started, Revealed(missions = missions))
             return
         }
         when (val result = stops.start(stop)) {
@@ -155,7 +160,7 @@ class RevealViewModel internal constructor(
                 // A stop that changed shows the set it's in now, for the next press.
                 (result.value as? StopStart.Open)?.let {
                     doors.prepareToday()
-                    revealed.send(started, Revealed(it.route))
+                    revealed.send(started, Revealed(it.route, missions))
                 }
             }
 
@@ -191,7 +196,8 @@ internal fun leadToRevealed(
 ) {
     navigator.closeSection()
     navigator.open(AppRoute.Today)
-    revealed.step?.let(navigator::open)
+    // A mission the reveal finished plays first; its Continue uncovers the stop Start opened.
+    missionsDoneRoutes(revealed.missions, revealed.step).forEach(navigator::open)
 }
 
 /** The first set with the stop Start opens. */

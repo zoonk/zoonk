@@ -99,7 +99,7 @@ fun rememberMinutesLeft(
     return if (ranOut) null else minutesLeft(seconds, share)
 }
 
-/** Main's `WaitPanel`: the strip's surface, with anything the strip offers ([TryLessonRow]) under its line. */
+/** Main's `WaitPanel`: the strip's surface, with anything the strip offers under its line. */
 @Composable
 fun WaitPanel(
     modifier: Modifier = Modifier,
@@ -307,33 +307,6 @@ fun StoppedStrip(
             }
         }
         children()
-    }
-}
-
-@Composable
-fun TryLessonRow(
-    onOpen: () -> Unit,
-    enabled: Boolean = true,
-) {
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onOpen)
-            .padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.width(MARK_SIZE * glyphScale()), contentAlignment = Alignment.Center) {
-            Icon(
-                painterResource(R.drawable.ic_play_arrow),
-                contentDescription = null,
-                modifier = Modifier.size(ICON_SIZE * glyphScale()),
-            )
-        }
-        Text(stringResource(R.string.wait_try_lesson), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        ListRowChevron()
     }
 }
 

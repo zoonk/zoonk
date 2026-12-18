@@ -28,6 +28,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.api.models.GoalStopStart
+import com.zoonk.api.models.OnboardingMissions
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -72,7 +73,10 @@ class RevealStepTest {
                     override suspend fun markPlanRevealed(
                         session: AuthenticatedSession,
                         goalId: String,
-                    ) = mark()
+                    ): OnboardingMissions? {
+                        mark()
+                        return null
+                    }
                 }
             val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
             val cache = AppCache(session, backgroundScope)

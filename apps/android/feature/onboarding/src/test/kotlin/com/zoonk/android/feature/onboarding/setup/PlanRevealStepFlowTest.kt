@@ -55,6 +55,7 @@ import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.GoalNext
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.PathGoal
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -107,7 +108,10 @@ class PlanRevealStepFlowTest {
                     override suspend fun markPlanRevealed(
                         session: AuthenticatedSession,
                         goalId: String,
-                    ) = mark()
+                    ): OnboardingMissions? {
+                        mark()
+                        return null
+                    }
                 },
                 cache,
                 session,

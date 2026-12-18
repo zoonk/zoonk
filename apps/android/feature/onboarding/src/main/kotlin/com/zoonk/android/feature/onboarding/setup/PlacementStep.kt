@@ -59,7 +59,6 @@ import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.wait.Announced
 import com.zoonk.android.feature.wait.ReadyStrip
 import com.zoonk.android.feature.wait.StoppedStrip
-import com.zoonk.android.feature.wait.WaitLessons
 import com.zoonk.android.feature.wait.WaitStrip
 import com.zoonk.android.feature.wait.pressGuard
 import com.zoonk.android.feature.wait.rememberMinutesLeft
@@ -150,11 +149,11 @@ internal fun ColumnScope.PlacementWaiting(
             }
         }
     SetupContent {
-        WaitLessons(strip, title = null, lessons = LocalSetupWait.current.lessons) {
-            OnboardingHeading(title)
-            if (!ready) {
-                if (run.status == GenerationRun.Status.Failed) strip() else GenerationWait(kind, run, onRetry, focusRetry = startFailed)
-            }
+        OnboardingHeading(title)
+        when {
+            ready -> strip()
+            run.status == GenerationRun.Status.Failed -> strip()
+            else -> GenerationWait(kind, run, onRetry, focusRetry = startFailed)
         }
         val note =
             setupNotes(

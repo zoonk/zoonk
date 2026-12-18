@@ -37,6 +37,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.missions.OnboardingMissionActions
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
 import com.zoonk.android.feature.session.GoalNextView
@@ -237,6 +238,13 @@ fun TodayGoalPage(
                 pending = { viewModel.pending },
                 failed = { viewModel.failed },
                 navigate = navigator::open,
+                missions =
+                    OnboardingMissionActions(
+                        open = navigator::open,
+                        skip = viewModel::skipMissions,
+                        restore = viewModel::restoreMission,
+                        busy = viewModel.changingMissions,
+                    ),
             )
 
         // While a switch is on its way the page still shows the previous goal; a tap would open its lesson.

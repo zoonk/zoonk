@@ -55,13 +55,13 @@ import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.feature.onboarding.CheckList
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
-import com.zoonk.android.feature.onboarding.LocalQuestionTouch
 import com.zoonk.android.feature.plan.ExamOptionChecks
 import com.zoonk.android.feature.plan.ExamPickLimit
 import com.zoonk.android.feature.plan.UnavailableChoice
 import com.zoonk.android.feature.plan.examChoiceQuestion
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyPicker
+import com.zoonk.android.ui.characters.customBuddyName
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DateLeaf
@@ -70,6 +70,7 @@ import com.zoonk.android.ui.components.DatePickerDialog
 import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
@@ -120,10 +121,14 @@ internal fun ColumnScope.StepForm(
     onSkip: (() -> Unit)? = null,
     skipLabel: String? = null,
     @DrawableRes skipIcon: Int = R.drawable.ic_skip_next,
+    /** Why the question matters, in the buddy's voice. */
+    why: String? = null,
     /** What comes before the question, such as the words it answers. */
     lead: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.(continueStep: () -> Unit) -> Unit = {},
 ) {
+    // A question the plan can't be made without has no Skip.
+    val skip = onSkip.takeUnless { LocalRequired.current }
     SetupContent {
         var sender by rememberSaveable { mutableStateOf<StepSender?>(null) }
         // A save something else starts (a pick, "Use this date") has no sender, and a press that saves nothing keeps none.
@@ -133,19 +138,13 @@ internal fun ColumnScope.StepForm(
             action()
         }
         val continueStep = { send(StepSender.Continue, onContinue) }
-        // A touch counts only for what the wait showed then: lesson 1 getting ready later brings Start back.
-        val waitKey = LocalQuestionWait.current?.wait?.key
-        var touchedOn by rememberSaveable { mutableStateOf<String?>(null) }
 
-        QuestionWaitStrip()
         lead?.invoke(this)
-        StepHeading(title, description, subject)
-        CompositionLocalProvider(LocalQuestionTouch provides { touchedOn = waitKey }) { content(continueStep) }
+        StepHeading(title, description, why = why)
+        content(continueStep)
         PlanStartNotice()
         PageActions {
-            QuestionWaitActions(touched = waitKey != null && touchedOn == waitKey) {
-                StepActions(onSkip, skipLabel, skipIcon, pending, sender, canContinue, continueLabel, send, continueStep)
-            }
+            StepActions(skip, skipLabel, skipIcon, pending, sender, canContinue, continueLabel, send, continueStep)
         }
     }
 }
@@ -167,7 +166,7 @@ private fun StepActions(
             val skip = { send(StepSender.Skip, onSkip) }
             val busy = pending && sender == StepSender.Skip
             if (skipLabel == null) {
-                TextButton(onClick = skip, busy = busy, enabled = !pending, focusableWhenDisabled = pending) {
+                QuietAction(onClick = skip, busy = busy, enabled = !pending, focusableWhenDisabled = pending) {
                     Text(stringResource(R.string.onboarding_skip))
                 }
             } else {
@@ -268,6 +267,7 @@ internal fun ColumnScope.PurposeStep(
 
     StepForm(
         title = stringResource(R.string.onboarding_purpose_title),
+        why = stringResource(R.string.onboarding_why_purpose),
         subject = subject,
         canContinue = purpose != null,
         pending = pending,
@@ -307,6 +307,7 @@ internal fun ColumnScope.LevelStep(
     }
     StepForm(
         title = stringResource(R.string.onboarding_level_title),
+        why = stringResource(R.string.onboarding_why_level),
         subject = subject,
         canContinue = level != null,
         pending = pending,
@@ -762,9 +763,7 @@ internal fun ColumnScope.DateStep(
     }
 
     if (picking) {
-        val touch = LocalQuestionTouch.current
         TargetDatePicker(today, picked, onDismiss = { picking = false }, onPick = {
-            touch()
             date = it.toString()
         })
     }
@@ -861,6 +860,7 @@ internal fun ColumnScope.ExamChoiceStep(
 
     StepForm(
         title = stringResource(R.string.onboarding_row_subjects),
+        why = stringResource(R.string.onboarding_why_exam_choice).takeIf { LocalRequired.current },
         subject = subject,
         canContinue = choices.all { !picks[it.group].isNullOrEmpty() },
         skipLabel = stringResource(R.string.onboarding_decide_later),
@@ -911,6 +911,9 @@ internal fun ColumnScope.ExamChoiceStep(
     }
 }
 
+/** The step shown is one the plan can't be made without: it has no Skip. */
+internal val LocalRequired = staticCompositionLocalOf { false }
+
 /** The learner's own buddy, once setup has saved it, as the buddy question's answer. */
 internal val LocalOwnBuddy = staticCompositionLocalOf<BuddyInput?> { null }
 
@@ -920,34 +923,33 @@ internal fun ColumnScope.BuddyStep(
     pending: Boolean,
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
+    BuddyChoice(initial, pending) { buddy ->
+        onAnswer(
+            PathOnboardingAnswerInput.PathOnboardingAnswerInputBuddyValue(
+                PathOnboardingAnswerInputBuddy(buddy, PathOnboardingAnswerInputBuddy.Question.BUDDY),
+            ),
+        )
+    }
+}
+
+/** Main's buddy screen: a first goal's four buddies, Zu chosen, its name a field in its card, and one Continue. */
+@Composable
+internal fun ColumnScope.BuddyChoice(
+    initial: BuddyInput?,
+    pending: Boolean,
+    onChoose: (BuddyInput) -> Unit,
+) {
     var kind by rememberSaveable { mutableStateOf(initial?.let { BuddyKind.of(it.kind.value) } ?: BuddyKind.Zu) }
     val name = rememberTextFieldState(initial?.name.orEmpty())
+    val custom = customBuddyName(kind, name.text)
 
     StepForm(
         title = stringResource(R.string.onboarding_buddy_title),
         description = stringResource(R.string.onboarding_buddy_description),
         pending = pending,
-        onContinue = {
-            onAnswer(
-                PathOnboardingAnswerInput.PathOnboardingAnswerInputBuddyValue(
-                    PathOnboardingAnswerInputBuddy(
-                        BuddyInput(
-                            kind = BuddyInput.Kind.entries.first { it.value == kind.key },
-                            name =
-                                name.text
-                                    .toString()
-                                    .trim()
-                                    .ifEmpty { null },
-                        ),
-                        PathOnboardingAnswerInputBuddy.Question.BUDDY,
-                    ),
-                ),
-            )
-        },
+        onContinue = { onChoose(BuddyInput(kind = BuddyInput.Kind.entries.first { it.value == kind.key }, name = custom)) },
     ) {
-        val touch = LocalQuestionTouch.current
         BuddyPicker(kind = kind, name = name, onSelect = {
-            touch()
             kind = it
         })
     }
@@ -967,8 +969,6 @@ internal fun AnswerField(
     onDone: (() -> Unit)? = null,
 ) {
     val focus = remember { FocusRequester() }
-    val touch by rememberUpdatedState(LocalQuestionTouch.current)
-    LaunchedEffect(state) { snapshotFlow { state.text.toString() }.drop(1).collect { touch() } }
     OutlinedTextField(
         state = state,
         enabled = enabled,

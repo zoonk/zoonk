@@ -26,11 +26,6 @@
   "onboarding_buddy_description": "f9fb1507f8031b3222a2843c98b10ae2ab92d7aec0940e194ba89a664455d585",
   "onboarding_buddy_title": "4548e539bc22f9d25027261d755a770b90baa4b9c9e808d8279e9c2a5841d063",
   "onboarding_cancel": "6d2896b005f8a5d929164a64bb51f62c8f7f3e338f9efb632d22840bc27dca5b",
-  "onboarding_choice_level_test": "27d44f9819f3e24a4da0f556d79174b7f35b95f6faff579d2da62ec3e8cacef1",
-  "onboarding_choice_questions": "75cb59350fb57a0034e3f3ba9aa1a335fd1c0240f8dc2f09e4f7e5c117c0d921",
-  "onboarding_choice_questions_and_test": "f2ec8e0d565e296cb44780b129ae075d9b57e6159f431c68a4d8656b59106bb3",
-  "onboarding_choice_ready_now": "c1559d5cce801ace5f5f97d05701b50af736dea6df0ee19a0e76269cbfcd65c1",
-  "onboarding_choice_tailor_first": "3936879e2f69b56217f40a3ec17234b58693ce37f938ee9a9c1bbf7e043d7308",
   "onboarding_continue": "f4c1323bd702f30b22713a0bd06010f47d8dccfa03ab79a47f87ed1830ca96d6",
   "onboarding_country_description": "fe927e97458f1bc78377b95850267045c584157c08261ec8fb622e564055a0e2",
   "onboarding_country_from_home": "362f6fe9a680dd79287a95fdb579621491b29a5ed115cef082ab82109f1f834a",
@@ -73,17 +68,11 @@
   "onboarding_finish_later": "b585bc6afde844e6ce28427b93e6b1051e2d89f379fa2984e291b66a7e951d24",
   "onboarding_finish_later_description": "1ca91c59bd501c5a9fcb2e66b2f82e146ae322c8f809d11222d4b7a3791fd1e4",
   "onboarding_fix_something": "6ef1f3d30d3f1f024ae229c6651b350a6709650b2049499c4dc50ccd685d3be1",
-  "onboarding_get_lesson_one": "46b9eb16429e6ba479006ffc4a1f83a725506006f09c6e39f5ba5986d99884ef",
   "onboarding_go_to_plan": "c19b21bc401dec2b000f548c8f117b9ad7c17c25aa4520ecaf0ae45037c659ee",
   "onboarding_goals_at_once_line": "30d30586d44b7fa80e1a09760be925669cf881eac5f38e56ec03e2dbf6b5253d",
   "onboarding_goals_at_once_title": "1839e48d30022e0844589ee030055996d4cec02c9dcb4599e5ff120684e5a299",
   "onboarding_guest_gate_description": "bf640944067b3b7bcb23219d15ad4f2d7b991e3a8f6865d025d4b744bad84606",
   "onboarding_guest_gate_title": "f92fa4cdb9ec414a4924c41f40b1f17a0da7fde91a5c43c193ebd7d802f2b44b",
-  "onboarding_how_it_works": "e3847179f26f6f42e585bbd143443387b40c75a4ba6b0776a27df3455123ee79",
-  "onboarding_how_it_works_current": "8443498367dba6286eaefdf18b27e2252f9f8e96dfd147cdd59ac5800806db72",
-  "onboarding_how_it_works_follow": "b94dd5e0dabf24efa0ea00b01354cb58b3d3f2e20dcc91b236b670fbf6dd9c7d",
-  "onboarding_how_it_works_play": "2b1558fcbf3914fe2993de4d37a9d8af330a392a24bff6a63ca1e87b890d12ed",
-  "onboarding_how_it_works_say": "6d7b85f9216acad277abf151517fe6fc21a50bf3157d963862a6855cdeb16fa3",
   "onboarding_instrument_description": "8f99bf3295d182c6201c232e4ef35f64f984d09e1a1817e036a3e1873b0909ed",
   "onboarding_instrument_title": "a8134e8fa8f8949dd7847d6ca4b0c3d54602f6b127aabb82a3dd82fbbfafa088",
   "onboarding_intent_exam": "eabdf6dac82c24dac510ecb234fa31777c1f05f482769c8640dbd5ed91249a77",
@@ -103,8 +92,6 @@
   "onboarding_language_test_play_again": "6474a097889d9b158feeb4a88d4a96d04674c0d2c255b38f74a86bfca80f8452",
   "onboarding_language_test_reading": "ad1557142f9ba523c89d4df8def17e358cc49e3b53d3399fd6eda4b43139ecc7",
   "onboarding_language_test_use_app_in": "4c78e48f9b8419298b26207e6a9680b16cbbfb5077e28e66e569826f3dfa9514",
-  "onboarding_lesson_one_to_prepare": "32255e1515fd02e8f4c66c5828e855c83aa9427b65e0538f8cae2970c3339d34",
-  "onboarding_lesson_one_to_write": "a7cc8e0e6d4483114ab3fa5915625c3ff8201a1105bffa6874433f10840fe163",
   "onboarding_level_advanced": "1229413e6e4992064fe21876e30bbe7a17308e16ba92a1130cc95ec92be2d3dd",
   "onboarding_level_advanced_description": "191f61e685015cc8e3657852914e4e3bf74f3caef690576d97159d5661f33bad",
   "onboarding_level_basic": "93d456e6f17549a37663b6c3c9f914698cb0f9f003ac0451b354fca1bfbae454",
@@ -158,7 +145,6 @@
   "onboarding_plan_not_started": "ed10d9fb9d690cb3a3f40e216707658392cdaafcba9a0639a5bdecc0776c7fe3",
   "onboarding_plan_so_far": "242521df30ba65966efc29f1b5fda6a9a17a2a4ee54a8f2b3a34dc905d9a85f5",
   "onboarding_plan_stopped": "70f1bb3e3077ab4db36ca834ae53c34502627d71b24fdff2939de43f7e2b2264",
-  "onboarding_play": "5ed96ccd8426d7b866fd1e54e93a024b36546b3892b2d8b04391e7421c4cc9ec",
   "onboarding_position_label": "92342a01caaa650b75221f578d63feb0addabd265afcec523b3bfeb735077a0e",
   "onboarding_position_title": "ebeca67cca2c0444571d2e35057300b9ff1747f941b5ff42a20f74dd18358db5",
   "onboarding_purpose_career_change": "7e56bc51e0d4518bcc410edf2755419d30d4c119ed1f78c5adde619ce4b1d36b",
@@ -310,13 +296,6 @@
     <string name="onboarding_start_title">Qual é o seu objetivo?</string>
     <!-- Under the title when the goal starts from a plan someone shared. -->
     <string name="onboarding_start_description_shared">Seu plano começa com base no plano que alguém compartilhou com você.</string>
-    <!-- Aside on wide screens. -->
-    <string name="onboarding_how_it_works">Como funciona</string>
-    <string name="onboarding_how_it_works_say">Conte o que você quer alcançar</string>
-    <string name="onboarding_how_it_works_play">Comece sua primeira aula</string>
-    <string name="onboarding_how_it_works_follow">Siga seu plano, algumas aulas por vez</string>
-    <!-- Screen reader state of the step the learner is on in How it works. -->
-    <string name="onboarding_how_it_works_current">etapa atual</string>
     <string name="onboarding_start_free">Comece grátis, sem precisar de conta.</string>
     <!-- The goal written for material the learner attached without typing anything. %1$s lists the material's titles. -->
     <string name="onboarding_material_goal_exam">Me preparar para uma prova sobre meu material: %1$s</string>
@@ -720,31 +699,6 @@
     <string name="onboarding_exam_date_label">Data da prova</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">Ainda não sei</string>
-    <!-- A lesson that can be opened at once. -->
-    <string name="onboarding_choice_ready_now">Começar agora</string>
-    <string name="onboarding_choice_tailor_first">Ajustar meu plano primeiro</string>
-    <!-- [setup-count] How many setup questions tailoring the plan asks, as one fact in a line such as "3 questions · about 1 min". -->
-    <plurals name="onboarding_choice_questions">
-        <item quantity="one">%d pergunta</item>
-        <item quantity="many">%d perguntas</item>
-        <item quantity="other">%d perguntas</item>
-    </plurals>
-    <!-- The setup questions and the level test tailoring the plan asks, as one fact in a line such as "3 questions, a level test · about 5 min". -->
-    <plurals name="onboarding_choice_questions_and_test">
-        <item quantity="one">%d pergunta, um teste de nível</item>
-        <item quantity="many">%d perguntas, um teste de nível</item>
-        <item quantity="other">%d perguntas, um teste de nível</item>
-    </plurals>
-    <!-- Tailoring the plan asks only the level test, as one fact in a line such as "A level test · about 5 min". -->
-    <string name="onboarding_choice_level_test">Um teste de nível</string>
-    <!-- [play-lesson] Button that opens the first lesson, written already, to study it now. Not audio or a game. -->
-    <string name="onboarding_play">Estudar</string>
-    <!-- Button that asks for the learner's first lesson, which is then written for them. -->
-    <string name="onboarding_get_lesson_one">Criar a aula 1</string>
-    <!-- How long the learner's first lesson takes to write, such as about 2 min to write. -->
-    <string name="onboarding_lesson_one_to_write">cerca de %1$s para criar</string>
-    <!-- How long an exam's first lesson takes to prepare, its official documents read first, such as about 4 min to prepare. -->
-    <string name="onboarding_lesson_one_to_prepare">cerca de %1$s para preparar</string>
     <!-- Top bar action that opens what was understood of the learner's goal, to change it. -->
     <string name="onboarding_edit">Editar</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
@@ -756,4 +710,27 @@
         <item quantity="many">%d fases</item>
         <item quantity="other">%d fases</item>
     </plurals>
+    <!-- The guided first visit. Heading over the first mission's four steps on the screen after a goal is read. -->
+    <!-- The first mission's steps: set a goal, personalize, lesson 1, see your plan. -->
+    <!-- [personalize] The step and button that asks the optional questions shaping the plan. Verb. -->
+    <!-- Marks the step the learner is on now, for TalkBack. -->
+    <!-- The optional questions the learner put off for lesson 1, on the step list. -->
+    <!-- [setup-count] How many optional questions Personalize asks, as one fact in a line such as "2 questions · Optional". -->
+    <!-- A language goal's optional questions and its level test, as one fact in a line such as "2 questions and a short test · Optional". -->
+    <!-- Says the personalizing questions can be skipped. -->
+    <!-- How long lesson 1 takes to be written, such as "About 2 min to prepare". -->
+    <!-- How much of lesson 1's writing is left, such as "About 1 min left". -->
+    <!-- Quiet action beside Personalize: go to lesson 1 now and answer the questions later. -->
+    <!-- The buddy's one sentence on the first mission, %1$s its name, for a course, a language and an exam. -->
+    <!-- The buddy while lesson 1 is written, and once it's ready. -->
+    <!-- The buddy on a question the plan can't be made without: an exam's country, and an option that is a whole exam. -->
+    <!-- The buddy on an optional question: what its answer changes. -->
+    <!-- A language goal's level test, offered once: "Already know some Hebrew?" -->
+    <!-- The About-you questions' intro: how many, what they're about, now or later. -->
+    <!-- Under the big number of About-you questions, such as "10" then "optional questions". -->
+    <!-- The start page's examples, under "Try a lesson": a tap starts that goal. -->
+    <!-- Name the main national exam where the language is spoken, as goal_box_placeholder does: the SAT in English, the ENEM in Portuguese. -->
+    <!-- %1$s is a language other than the app's, as in goal_box_placeholder. -->
+    <!-- A question answered by a quick explanation, read in a few minutes. -->
+    <!-- Lesson 1's end, its title, then the buddy's line: on to the plan, or Personalize offered once. -->
 </resources>

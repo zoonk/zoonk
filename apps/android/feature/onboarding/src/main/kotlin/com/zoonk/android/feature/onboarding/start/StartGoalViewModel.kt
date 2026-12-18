@@ -32,6 +32,8 @@ import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.goalLimitReason
 import com.zoonk.android.feature.onboarding.sendAttempt
 import com.zoonk.android.feature.onboarding.startError
+import com.zoonk.api.models.Buddy
+import com.zoonk.api.models.BuddyInput
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.OnboardingFirstLesson
@@ -98,21 +100,18 @@ data class StartFlowState(
 enum class WaitlistOutcome { Joined, SignInRequired, Failed }
 
 /**
- * What a goal made from the card opens: its setup's wait, lesson 1 when it's ready ([Play]), a lesson to try from the
- * goal's wait ([Sample]), every question ([Tailor]), or the explanation a question asks for.
+ * What a goal made from a draft opens: its setup ([Setup], the overview once its required questions are answered), its
+ * questions at once ([Personalize], the overview passed), lesson 1 first ([LessonFirst], made with the questions put
+ * off), or the explanation a question asks for.
  */
 sealed interface GoalOpens {
     data object Setup : GoalOpens
 
     data object Explanation : GoalOpens
 
-    data object Play : GoalOpens
+    data object Personalize : GoalOpens
 
-    data object Tailor : GoalOpens
-
-    data class Sample(
-        val lessonId: String,
-    ) : GoalOpens
+    data object LessonFirst : GoalOpens
 }
 
 data class CreatedGoal(
@@ -134,6 +133,8 @@ class StartGoalViewModel(
     private val planId: String?,
     private val analytics: EventTracker = EventTracker {},
     attach: Boolean = false,
+    /** Saves the learner's buddy, picked before a first goal is made. */
+    private val saveBuddy: suspend (Buddy.Kind, String?) -> Boolean = { _, _ -> false },
 ) : ViewModel() {
     /** This visit to the start screen: the goal it made opens, or its failure shows, only on it. */
     val visit = Visit(::stopWaiting)
@@ -148,6 +149,44 @@ class StartGoalViewModel(
     fun editCard(edits: Boolean) {
         editsCard = edits
         handle[EDITS_CARD] = edits
+    }
+
+    /** The buddy was picked on this visit, so the draft shows its overview next. */
+    var buddyChosen by mutableStateOf(handle.get<Boolean>(BUDDY_CHOSEN) ?: false)
+        private set
+
+    var isSavingBuddy by mutableStateOf(false)
+        private set
+
+    private val buddyFailure = visit.outcome<Unit>()
+
+    val buddyFailed get() = buddyFailure.value != null
+
+    /**
+     * Saves the first goal's buddy. A goal with required questions left is made at once ([createWith]): those are asked
+     * in its setup, with the buddy saying why, before its overview.
+     */
+    fun chooseBuddy(
+        buddy: BuddyInput,
+        createWith: PathGoalCreateInput?,
+    ) {
+        if (isSavingBuddy || isCreating) return
+        isSavingBuddy = true
+        buddyFailure.clear()
+        val asked = visit.number
+        val kind = Buddy.Kind.entries.first { it.value == buddy.kind.value }
+        viewModelScope.launch {
+            val saved = saveBuddy(kind, buddy.name)
+            isSavingBuddy = false
+            if (asked != visit.number) return@launch
+            if (!saved) {
+                buddyFailure.send(asked, Unit)
+                return@launch
+            }
+            buddyChosen = true
+            handle[BUDDY_CHOSEN] = true
+            createWith?.let { create(it, GoalOpens.Setup) }
+        }
     }
 
     /** What the press that's making the goal starts, so only that control is busy. */
@@ -1018,3 +1057,4 @@ class StartGoalViewModel(
 }
 
 private const val EDITS_CARD = "editsCard"
+private const val BUDDY_CHOSEN = "buddyChosen"

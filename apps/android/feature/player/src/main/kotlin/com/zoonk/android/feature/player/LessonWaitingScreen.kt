@@ -36,10 +36,10 @@ import com.zoonk.android.feature.player.model.LessonOutline
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.wait.LessonOneReadyStatus
+import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.feature.wait.ReadyStrip
 import com.zoonk.android.feature.wait.StoppedStrip
 import com.zoonk.android.feature.wait.TryLessons
-import com.zoonk.android.feature.wait.WaitLessons
 import com.zoonk.android.feature.wait.WaitStrip
 import com.zoonk.android.feature.wait.pressGuard
 import com.zoonk.android.feature.wait.rememberMinutesLeft
@@ -91,7 +91,7 @@ fun LessonWaitingScreen(
     val kind by viewModel.kind.collectAsStateWithLifecycle()
     val current = writing
     val waits = current == LessonWriting.Writing || current == LessonWriting.Ready
-    val tries = lessons?.takeIf { it.lessons.isNotEmpty() }
+    val tries = lessons
     val offersLessons = tries != null
     // Lesson 1 beside lessons to try waits for Start, so nothing opens over the one the learner is about to pick.
     var started by rememberSaveable { mutableStateOf(false) }
@@ -280,7 +280,7 @@ private fun ReadyNow(
     }
 }
 
-/** Main's `FirstLessonWait`: lesson 1's strip over the lessons to try; Start in the bar once it's ready. */
+/** Main's `FirstLessonWait`: lesson 1's strip, with "Play a lesson now" under it while it's written; Start in the bar once it's ready. */
 @Composable
 private fun ColumnScope.FirstLessonWait(
     outline: LessonOutline,
@@ -292,30 +292,28 @@ private fun ColumnScope.FirstLessonWait(
 ) {
     val readyOnOpen = rememberSaveable { ready }
     val share = rememberGenerationProgress(kind, run)
-    WaitLessons(
-        strip = {
-            LessonOneReadyStatus(ready) {
-                when {
-                    ready -> {
-                        ReadyStrip(outline.title, arrives = !readyOnOpen)
-                    }
+    val strip: @Composable () -> Unit = {
+        LessonOneReadyStatus(ready) {
+            when {
+                ready -> {
+                    ReadyStrip(outline.title, arrives = !readyOnOpen)
+                }
 
-                    run.status == GenerationRun.Status.Failed -> {
-                        StoppedStrip(run.failure ?: GenerationFailure.Generation, onRetry)
-                    }
+                run.status == GenerationRun.Status.Failed -> {
+                    StoppedStrip(run.failure ?: GenerationFailure.Generation, onRetry)
+                }
 
-                    else -> {
-                        WaitStrip(
-                            stringResource(R.string.wait_writing_lesson_one),
-                            rememberMinutesLeft(kind.progress(run).phases.sumOf { it.phase.seconds }, share, run.startedAt()),
-                            share,
-                            { GenerationWait(kind, run, onRetry = null, share = share) },
-                        )
-                    }
+                else -> {
+                    WaitStrip(
+                        stringResource(R.string.wait_writing_lesson_one),
+                        rememberMinutesLeft(kind.progress(run).phases.sumOf { it.phase.seconds }, share, run.startedAt()),
+                        share,
+                        { GenerationWait(kind, run, onRetry = null, share = share) },
+                    )
                 }
             }
-        },
-        title = null,
-        lessons = lessons,
-    ) {}
+        }
+    }
+    strip()
+    if (!ready) PlayLessonNow(lessons, Modifier.fillMaxWidth())
 }

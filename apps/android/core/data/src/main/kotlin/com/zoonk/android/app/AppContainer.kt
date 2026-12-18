@@ -56,8 +56,8 @@ import com.zoonk.android.feature.buddy.BuddyStore
 import com.zoonk.android.feature.buddy.LiveBuddyApi
 import com.zoonk.android.feature.catalog.CatalogStore
 import com.zoonk.android.feature.catalog.LiveCatalogApi
-import com.zoonk.android.feature.catalog.LiveSampleLessonApi
-import com.zoonk.android.feature.catalog.SampleLessonStore
+import com.zoonk.android.feature.catalog.LiveReadyLessonApi
+import com.zoonk.android.feature.catalog.ReadyLessonStore
 import com.zoonk.android.feature.ceremonies.MilestoneViews
 import com.zoonk.android.feature.certificates.CertificateFiles
 import com.zoonk.android.feature.certificates.CertificateStore
@@ -106,6 +106,8 @@ import com.zoonk.android.feature.mindmaps.LiveMindMapApi
 import com.zoonk.android.feature.mindmaps.LiveOwnMindMapApi
 import com.zoonk.android.feature.mindmaps.MindMapStore
 import com.zoonk.android.feature.mindmaps.OwnMindMapStore
+import com.zoonk.android.feature.missions.LiveOnboardingMissionApi
+import com.zoonk.android.feature.missions.OnboardingMissionStore
 import com.zoonk.android.feature.mistakes.LiveMistakesApi
 import com.zoonk.android.feature.mistakes.LiveNotebookApi
 import com.zoonk.android.feature.mistakes.MistakesNotebookStore
@@ -327,6 +329,7 @@ class AppContainer private constructor(
 
     // Today and the session (lane L3).
     val today = TodayStore(LiveTodayApi(api), cache, scope, timeZone)
+    val onboardingMissions = OnboardingMissionStore(LiveOnboardingMissionApi(api), cache, today)
     val goalStops = GoalStopStore(LiveGoalStopApi(api), cache, today, timeZone)
     val recap =
         RecapStore(
@@ -406,7 +409,7 @@ class AppContainer private constructor(
     }
 
     val catalog = CatalogStore(LiveCatalogApi(api), cache)
-    val sampleLessons = SampleLessonStore(LiveSampleLessonApi(api), cache)
+    val readyLessons = ReadyLessonStore(LiveReadyLessonApi(api), cache, sessions)
     val countries = CountryStore(LiveCountryApi(api), cache)
     val codeLanguages = CodeLanguageStore(LiveCodeLanguageApi(api), cache, scope)
     val stats = StatsStore(LiveStatsApi(api), cache)

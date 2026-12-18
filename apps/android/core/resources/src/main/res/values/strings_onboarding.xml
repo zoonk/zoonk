@@ -3,13 +3,6 @@
     <string name="onboarding_start_title">What’s your goal?</string>
     <!-- Under the title when the goal starts from a plan someone shared. -->
     <string name="onboarding_start_description_shared">Your plan starts from the plan someone shared with you.</string>
-    <!-- Aside on wide screens. -->
-    <string name="onboarding_how_it_works">How it works</string>
-    <string name="onboarding_how_it_works_say">Say what you want to achieve</string>
-    <string name="onboarding_how_it_works_play">Play your first lesson</string>
-    <string name="onboarding_how_it_works_follow">Follow your plan, a few lessons at a time</string>
-    <!-- Screen reader state of the step the learner is on in How it works. -->
-    <string name="onboarding_how_it_works_current">current step</string>
     <string name="onboarding_start_free">Start free, no account needed.</string>
     <!-- The goal written for material the learner attached without typing anything. %1$s lists the material's titles. -->
     <string name="onboarding_material_goal_exam">Prepare for an exam on my material: %1$s</string>
@@ -334,7 +327,7 @@
     <string name="onboarding_date_label">Date</string>
     <string name="onboarding_decide_later">Decide later</string>
     <string name="onboarding_buddy_title">Choose your buddy</string>
-    <string name="onboarding_buddy_description">Your buddy grows as you learn.</string>
+    <string name="onboarding_buddy_description">Your AI study buddy will guide you through your first lesson and plan.</string>
     <!-- [other-options] Read by TalkBack for the button that opens additional goal setup options. -->
     <string name="onboarding_more">More</string>
     <string name="onboarding_finish_later">Finish later</string>
@@ -417,29 +410,6 @@
     <string name="onboarding_exam_date_label">Exam date</string>
     <!-- Answers the exam date question when the learner doesn't know the date. -->
     <string name="onboarding_date_dont_know">I don’t know yet</string>
-    <!-- A lesson that can be opened at once. -->
-    <string name="onboarding_choice_ready_now">Ready now</string>
-    <string name="onboarding_choice_tailor_first">Tailor my plan first</string>
-    <!-- [setup-count] How many setup questions tailoring the plan asks, as one fact in a line such as "3 questions · about 1 min". -->
-    <plurals name="onboarding_choice_questions">
-        <item quantity="one">%d question</item>
-        <item quantity="other">%d questions</item>
-    </plurals>
-    <!-- The setup questions and the level test tailoring the plan asks, as one fact in a line such as "3 questions, a level test · about 5 min". -->
-    <plurals name="onboarding_choice_questions_and_test">
-        <item quantity="one">%d question, a level test</item>
-        <item quantity="other">%d questions, a level test</item>
-    </plurals>
-    <!-- Tailoring the plan asks only the level test, as one fact in a line such as "A level test · about 5 min". -->
-    <string name="onboarding_choice_level_test">A level test</string>
-    <!-- [play-lesson] Button that opens the first lesson, written already, to study it now. Not audio or a game. -->
-    <string name="onboarding_play">Play</string>
-    <!-- Button that asks for the learner's first lesson, which is then written for them. -->
-    <string name="onboarding_get_lesson_one">Get lesson 1</string>
-    <!-- How long the learner's first lesson takes to write, such as about 2 min to write. -->
-    <string name="onboarding_lesson_one_to_write">about %1$s to write</string>
-    <!-- How long an exam's first lesson takes to prepare, its official documents read first, such as about 4 min to prepare. -->
-    <string name="onboarding_lesson_one_to_prepare">about %1$s to prepare</string>
     <!-- Top bar action that opens what was understood of the learner's goal, to change it. -->
     <string name="onboarding_edit">Edit</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
@@ -450,4 +420,85 @@
         <item quantity="one">%d stage</item>
         <item quantity="other">%d stages</item>
     </plurals>
+    <!-- The guided first visit. Heading over the first mission's four steps on the screen after a goal is read. -->
+    <string name="onboarding_guide_mission">Your first mission</string>
+    <!-- The first mission's steps: set a goal, personalize, lesson 1, see your plan. -->
+    <string name="onboarding_guide_goal">Set a goal</string>
+    <!-- [personalize] The step and button that asks the optional questions shaping the plan. Verb. -->
+    <string name="onboarding_guide_personalize">Personalize</string>
+    <string name="onboarding_guide_plan">See your plan</string>
+    <string name="onboarding_guide_plan_line">What to study next</string>
+    <!-- Marks the step the learner is on now, for TalkBack. -->
+    <string name="onboarding_guide_now">Now</string>
+    <!-- The optional questions the learner put off for lesson 1, on the step list. -->
+    <string name="onboarding_guide_questions_later">Questions for later</string>
+    <!-- [setup-count] How many optional questions Personalize asks, as one fact in a line such as "2 questions · Optional". -->
+    <plurals name="onboarding_guide_questions">
+        <item quantity="one">%1$d question</item>
+        <item quantity="other">%1$d questions</item>
+    </plurals>
+    <!-- A language goal's optional questions and its level test, as one fact in a line such as "2 questions and a short test · Optional". -->
+    <plurals name="onboarding_guide_questions_and_test">
+        <item quantity="one">%1$d question and a short test</item>
+        <item quantity="other">%1$d questions and a short test</item>
+    </plurals>
+    <string name="onboarding_guide_short_test">A short test</string>
+    <!-- Says the personalizing questions can be skipped. -->
+    <string name="onboarding_guide_optional">Optional</string>
+    <!-- How long lesson 1 takes to be written, such as "About 2 min to prepare". -->
+    <string name="onboarding_guide_lesson_prepare">About %1$s to prepare</string>
+    <!-- How much of lesson 1's writing is left, such as "About 1 min left". -->
+    <string name="onboarding_guide_time_left">About %1$s left</string>
+    <!-- Quiet action beside Personalize: go to lesson 1 now and answer the questions later. -->
+    <string name="onboarding_guide_play_lesson_one">Play lesson 1</string>
+    <string name="onboarding_guide_wait_lesson_one">Wait for lesson 1</string>
+    <!-- The buddy's one sentence on the first mission, %1$s its name, for a course, a language and an exam. -->
+    <string name="onboarding_guide_why_course">I’m %1$s, and I’ll use your answers to choose lessons that fit what you know.</string>
+    <string name="onboarding_guide_why_language">I’m %1$s, and I’ll use your answers to choose lessons that fit what you can already say.</string>
+    <string name="onboarding_guide_why_exam">I’m %1$s, and I’ll use your answers to choose lessons that fit what you need to practice.</string>
+    <!-- The buddy while lesson 1 is written, and once it's ready. -->
+    <string name="onboarding_guide_why_wait">While I write your first lesson, you can play one that’s ready.</string>
+    <string name="onboarding_guide_why_ready">Try your first lesson to see how it works.</string>
+    <string name="onboarding_guide_why_plan">I’m putting your plan together from what you told me.</string>
+    <!-- The buddy on a question the plan can't be made without: an exam's country, and an option that is a whole exam. -->
+    <string name="onboarding_why_country_exam">Each country has its own version, so I need yours to build your plan.</string>
+    <string name="onboarding_why_exam_choice">Each one is a different exam, so I need yours to build your plan.</string>
+    <!-- The buddy on an optional question: what its answer changes. -->
+    <string name="onboarding_why_level">This tells me where your lessons should start.</string>
+    <string name="onboarding_why_purpose">This tells me how deep your lessons should go.</string>
+    <string name="onboarding_why_reason">This tells me which situations to practice first.</string>
+    <!-- A language goal's level test, offered once: "Already know some Hebrew?" -->
+    <string name="onboarding_level_offer_title">Already know some %1$s?</string>
+    <string name="onboarding_level_offer_why">A short test finds the lessons you can skip.</string>
+    <plurals name="onboarding_level_offer_questions">
+        <item quantity="one">Up to %1$d question</item>
+        <item quantity="other">Up to %1$d questions</item>
+    </plurals>
+    <string name="onboarding_level_offer_start">Start test</string>
+    <!-- The About-you questions' intro: how many, what they're about, now or later. -->
+    <string name="onboarding_about_you_title">About you</string>
+    <string name="onboarding_about_you_why">Tell me about yourself so I can use examples you’ll recognize.</string>
+    <!-- Under the big number of About-you questions, such as "10" then "optional questions". -->
+    <plurals name="onboarding_about_you_count">
+        <item quantity="one">optional question</item>
+        <item quantity="other">optional questions</item>
+    </plurals>
+    <string name="onboarding_about_you_work">Work and studies</string>
+    <string name="onboarding_about_you_enjoy">What you enjoy</string>
+    <string name="onboarding_about_you_learning">What helps you learn</string>
+    <string name="onboarding_about_you_later">Later, in Settings</string>
+    <string name="onboarding_about_you_now">Answer now</string>
+    <!-- The start page's examples, under "Try a lesson": a tap starts that goal. -->
+    <string name="onboarding_examples">Examples</string>
+    <!-- Name the main national exam where the language is spoken, as goal_box_placeholder does: the SAT in English, the ENEM in Portuguese. -->
+    <string name="onboarding_example_exam">Pass the SAT</string>
+    <!-- %1$s is a language other than the app's, as in goal_box_placeholder. -->
+    <string name="onboarding_example_language">Speak %1$s for a job interview</string>
+    <string name="onboarding_example_subject">Understand quantum physics</string>
+    <!-- A question answered by a quick explanation, read in a few minutes. -->
+    <string name="onboarding_example_question">How does inflation work?</string>
+    <!-- Lesson 1's end, its title, then the buddy's line: on to the plan, or Personalize offered once. -->
+    <string name="onboarding_lesson_one_done">Lesson 1 done</string>
+    <string name="onboarding_lesson_one_why_plan">Let’s see what comes after your first lesson.</string>
+    <string name="onboarding_lesson_one_why_personalize">Tell me what you know so I can adjust the lessons ahead.</string>
 </resources>

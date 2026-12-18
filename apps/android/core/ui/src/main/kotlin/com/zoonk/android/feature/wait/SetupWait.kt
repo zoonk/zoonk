@@ -17,7 +17,6 @@ import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.READING_RUN
 import com.zoonk.android.data.progress
-import com.zoonk.android.feature.onboarding.setup.StepHeading
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.api.models.ExamDocument
@@ -227,27 +226,6 @@ fun SetupStrip(
             StoppedStrip(wait.failure, wait.retry, modifier, children)
         }
     }
-}
-
-/**
- * Main's `WaitLessons`: what the wait is for leads (the goal's name as the page's [title], then the strip), and the lessons
- * to try sit under it as a side section, titled as on every other screen. Where none can be played meanwhile, the column
- * holds the wait's [own] progress instead.
- */
-@Composable
-fun ColumnScope.WaitLessons(
-    strip: @Composable () -> Unit,
-    title: String?,
-    lessons: TryLessons?,
-    own: @Composable ColumnScope.() -> Unit,
-) {
-    if (lessons == null || lessons.lessons.isEmpty()) {
-        own()
-        return
-    }
-    title?.let { StepHeading(it) }
-    strip()
-    SampleLessons(lessons.lessons, lessons.play, playing = lessons.playing)
 }
 
 private const val TICK_MILLIS = 1_000L

@@ -39,7 +39,7 @@ import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.player.lessonWaitWords
 import com.zoonk.android.feature.story.StoryDots
 import com.zoonk.android.feature.story.StoryEnd
-import com.zoonk.android.feature.wait.SampleLessons
+import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -182,7 +182,7 @@ internal fun UpNextScreen(
         val waitKind = wait?.kind?.takeIf { stopRun != null } ?: known?.kind ?: GenerationKind.Lesson
         val lessonRun by viewModel.run.collectAsStateWithLifecycle()
         val busy = viewModel.starting != null || viewModel.moving || skips.busy
-        val lessons = lessonsFor(goalId.toString(), stop.lessonId?.toString())?.takeIf { waiting && !failed && it.lessons.isNotEmpty() }
+        val lessons = lessonsFor(goalId.toString(), stop.lessonId?.toString())?.takeIf { waiting && !failed }
         if (waiting) {
             TrackVisibleWait(
                 "nextStop",
@@ -393,7 +393,7 @@ internal fun UpNextScreen(
                             StopWriting(waitKind, run, Modifier.padding(top = 24.dp))
                         }
                     }
-                    lessons?.let { SampleLessons(it.lessons, it.play, Modifier.padding(top = 24.dp)) }
+                    lessons?.takeUnless { ready }?.let { PlayLessonNow(it, Modifier.padding(top = 24.dp).fillMaxWidth()) }
                     if (ready && extra != null) {
                         Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { extra() }
                     }

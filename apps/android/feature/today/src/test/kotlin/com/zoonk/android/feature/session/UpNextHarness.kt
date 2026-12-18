@@ -32,7 +32,7 @@ internal class UpNextHarness(
     val ana = AuthenticatedSession("ana", "token-a", "local-a")
     val signIn = FakeSession(ana)
     val api = FakeGoalStopApi()
-    private val cache = AppCache(signIn, scope)
+    val cache = AppCache(signIn, scope)
     private val stops = GoalStopStore(api, cache, TodayStore(FakeTodayApi(emptyList()), cache, scope, { "UTC" })) { "UTC" }
 
     /** Lessons to try while the goal's lesson 1 is written. */

@@ -13,6 +13,7 @@ import com.zoonk.android.data.GenerationFollower
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Visit
+import com.zoonk.android.feature.missions.missionsDoneRoutes
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.placementtest.Sitting
@@ -20,8 +21,10 @@ import com.zoonk.android.feature.profile.ProfileDraft
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.feature.profile.profileSkipAll
 import com.zoonk.android.feature.profile.suggestedSupports
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.PathOnboarding
 import com.zoonk.api.models.PathOnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingAnswerInputQuestionsLater
 import com.zoonk.api.models.PathOnboardingStep
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
@@ -121,13 +124,59 @@ internal class GoalSetupViewModel(
         savedProfiles = profileDrafts - ProfileQuestion.CONDITIONS
     }
 
-    /** The lessons to try cover the question, which keeps what was picked or typed in it. */
-    var showsLessons by mutableStateOf(handle.get<Boolean>(SHOWS_LESSONS) ?: false)
+    /** The overview's Personalize was pressed on this visit: the questions follow. */
+    var overviewPassed by mutableStateOf(handle.get<Boolean>(OVERVIEW_PASSED) ?: false)
         private set
 
-    fun showLessons(shows: Boolean) {
-        showsLessons = shows
-        handle[SHOWS_LESSONS] = shows
+    fun passOverview() {
+        overviewPassed = true
+        handle[OVERVIEW_PASSED] = true
+    }
+
+    /** "Answer now" on the About-you intro, on this visit. */
+    var aboutYouPassed by mutableStateOf(handle.get<Boolean>(ABOUT_YOU_PASSED) ?: false)
+        private set
+
+    fun passAboutYou() {
+        aboutYouPassed = true
+        handle[ABOUT_YOU_PASSED] = true
+    }
+
+    /** The overview's way to lesson 1 is saving. */
+    var puttingOff by mutableStateOf(false)
+        private set
+
+    /** The questions are put off: the lesson 1 that was ready opens, or the wait shows (null). */
+    val lessonFirst = visit.outcome<LessonFirst>()
+
+    /**
+     * The overview's "Play lesson 1" or "Wait for lesson 1": the plan's questions wait until after lesson 1, so its build
+     * waits for none of them. Required questions stay. [lessonId] is lesson 1 when it's ready, to open once saved.
+     */
+    fun putQuestionsOff(lessonId: String?) {
+        if (puttingOff || answerPending) return
+        puttingOff = true
+        clearFailure()
+        val asked = visit.number
+        val input =
+            PathOnboardingAnswerInput.PathOnboardingAnswerInputQuestionsLaterValue(
+                PathOnboardingAnswerInputQuestionsLater(PathOnboardingAnswerInputQuestionsLater.Question.QUESTIONS_LATER),
+            )
+        viewModelScope.launch {
+            when (store.answer(goalId, input, tailor)) {
+                is WriteOutcome.Done -> {
+                    passOverview()
+                    lessonFirst.send(asked, LessonFirst(lessonId))
+                }
+
+                WriteOutcome.Obsolete -> {}
+
+                else -> {
+                    failure.send(asked, SaveFailure())
+                }
+            }
+            puttingOff = false
+        }
     }
 
     /** A request a reclaimed process lost never answered, so it goes out again. */
@@ -288,10 +337,14 @@ internal class GoalSetupViewModel(
         }
     }
 
+    /** A mission an answer finished: its one-screen story over the setup, which its Continue uncovers. */
+    val missionsDone = visit.outcome<List<AppRoute>>()
+
     private fun saved(
         answer: QueuedAnswer,
         view: PathOnboarding,
     ) {
+        missionsDoneRoutes(view.onboardingMissions, null).takeIf { it.isNotEmpty() }?.let { missionsDone.send(visit.number, it) }
         val goalId = view.goal.id.toString()
         val movedGoal = goalId != flow.goalId
         update(flow.saved(answer.id, goalId, view.steps))
@@ -422,4 +475,10 @@ private class SentWords(
 /** Start over that failed on the setup's visit. */
 internal class SaveFailure
 
-private const val SHOWS_LESSONS = "showsLessons"
+/** Lesson 1 to open once the questions are put off, or none while it's written. */
+internal data class LessonFirst(
+    val lessonId: String?,
+)
+
+private const val OVERVIEW_PASSED = "overviewPassed"
+private const val ABOUT_YOU_PASSED = "aboutYouPassed"
