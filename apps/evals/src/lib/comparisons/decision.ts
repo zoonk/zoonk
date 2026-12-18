@@ -255,11 +255,14 @@ function assessReading({
 }) {
   const unresolved = cases.filter((item) => item.result === "unresolved");
 
-  if (unresolved.some((item) => !canAdjudicate(manifest, item))) {
+  if (
+    hasUnreadCases(manifest, cases) ||
+    unresolved.some((item) => !canAdjudicate(manifest, item))
+  ) {
     return assessment(
       result(
         "insufficient evidence",
-        "Resume eval:compare to collect the missing blind reads from qualified model readers.",
+        "Resume eval:compare to collect the missing blind reads from qualified model readers. After a failed read, pass a new --attempt.",
       ),
       decisive,
       true,
@@ -456,8 +459,12 @@ function hardRequirementChoice(hard: Claims) {
   return hard.length > 0 ? hardChoice : null;
 }
 
+function hasUnreadCases(manifest: Comparison["manifest"], cases: Cases) {
+  return cases.some((item) => missingReaderFamilies(manifest, item.votes).length > 0);
+}
+
 function switchCoverage({ cases, manifest }: { cases: Cases; manifest: Comparison["manifest"] }) {
-  if (cases.some((item) => missingReaderFamilies(manifest, item.votes).length > 0)) {
+  if (hasUnreadCases(manifest, cases)) {
     return assessReading({ cases, manifest });
   }
 
@@ -495,14 +502,15 @@ function assessOpenTradeOrReads({
   preferences: ReturnType<typeof preferenceBounds>;
   trade: ReturnType<typeof tradeBounds>;
 }) {
-  const readsMatter = decideWithinBounds(preferences.worst, trade.best).outcome !== best.outcome;
+  const votesMatter = decideWithinBounds(preferences.worst, trade.best).outcome !== best.outcome;
 
   const tradeMatters =
-    !readsMatter || decideWithinBounds(preferences.best, trade.worst).outcome !== best.outcome;
+    !votesMatter || decideWithinBounds(preferences.best, trade.worst).outcome !== best.outcome;
 
   const decisive = tradeMatters ? trade.decisive : [];
 
-  if (readsMatter) {
+  // Even when votes can't decide, an unread pair can add the major claims the trade counts.
+  if (votesMatter || hasUnreadCases(manifest, cases)) {
     return assessReading({ cases, decisive, manifest });
   }
 
@@ -511,7 +519,7 @@ function assessOpenTradeOrReads({
       "insufficient evidence",
       trade.unchecked
         ? "Unfinished code checks could change the quality trade."
-        : "Outstanding major claims could change the quality trade.",
+        : "Outstanding major claims could change the quality trade. Resume eval:compare to verify them. After a failed verification, pass a new --attempt.",
     ),
     decisive,
   );
