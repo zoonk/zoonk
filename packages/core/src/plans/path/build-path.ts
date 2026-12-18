@@ -253,7 +253,8 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
 
   return {
     lessons: addChosenLessons({ additions, lessons: path }),
-    openingKey: opening && opening.lessonId === input.startLessonId ? opening.key : null,
+    openingKey:
+      input.startLessonId && opening?.lessonId === input.startLessonId ? opening.key : null,
     order: getChapterOrder({ goal: input.goal, graph: input.graph, skills: ordered }),
     prerequisites,
     roundOf,
