@@ -14,6 +14,7 @@
   "country_rebuild_body": "76375c4b788ac6c8f5c82f88afcf0e8102d338853fd44285a6dde1cce74501c5",
   "country_rebuild_failed_body": "8364b8d7139391642bae2ad226bbebf74d261358a9f16b67855ab93261d8c788",
   "country_rebuild_failed_title": "115009144fd1000e80e31d8e85342b8f56a1f13b607ce9b2eb4f61f805b3eaa1",
+  "country_rebuild_limit_body": "74e7022259cd4cd9947a1daf645490c8d80cae69ffe18e683a27dd86f8d13ed5",
   "country_rebuild_ready": "324dabb2d56ae3607c2eef1ca3a5b86385ba11c11e07f4ef8bb906869631462d",
   "country_rebuild_sign_up_title": "8597e157d12946728d787104ff576acbe1c0d8d4541fa0000d90b453ecdd6512",
   "country_rebuild_title": "5d7df899ca336c5b7d49717b0ac23b81a4b12e01c6a7e3bfb2078ef3081e8ffa",
@@ -58,7 +59,8 @@
     <string name="country_rebuild_ready">Il tuo nuovo piano è pronto.</string>
     <string name="country_rebuild_failed_title">Non siamo riusciti a creare il tuo nuovo piano</string>
     <string name="country_rebuild_failed_body">Il tuo piano non è cambiato.</string>
+    <!-- Under "Your new plan couldn’t be made", beside "Try again": the new plan the learner asked for (after a new country or audience) wasn't made because they used their allowance for new content. -->
+    <string name="country_rebuild_limit_body">Hai raggiunto il limite.</string>
     <!-- Alone over "Create a free account": the new plan the learner asked for (after a new country or audience) is made once they create a free account. -->
     <string name="country_rebuild_sign_up_title">Per creare il tuo nuovo piano serve un account gratuito</string>
-    <!-- Under "Your new plan couldn’t be made", beside "Try again": the new plan the learner asked for (after a new country or audience) wasn't made because they used their allowance for new content. -->
 </resources>

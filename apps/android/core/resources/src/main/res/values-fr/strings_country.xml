@@ -14,6 +14,7 @@
   "country_rebuild_body": "de4283b70d591ec3b8ddeabd410fa96d47c64377a85efa6568617225c95bc81e",
   "country_rebuild_failed_body": "e5828dcbb33e631921eb33cdda27389b3566ac9218d83bd8d7a9f06fa6c9fb5f",
   "country_rebuild_failed_title": "644563d1bcc2e7c161b42084173609a7a7bbe064d853bb070726cc123d0beb6a",
+  "country_rebuild_limit_body": "a352ea7da971fd575a59888e89e42a08901411fd3bfd2833632c350f4fab694e",
   "country_rebuild_ready": "c5ef1732dd45eb75340ab0ef814e8faae62be8ea5e80222e0a99c800fde5fd84",
   "country_rebuild_sign_up_title": "1c7b05c8789936b8891863f11016279753fa93ebaae91001b963ac5539812e34",
   "country_rebuild_title": "d8d26e8f139dc6e58b2a30bb6a2a4286a2f70b0b5daba1c291308f172f1fa024",
@@ -58,7 +59,8 @@
     <string name="country_rebuild_ready">Ton nouveau plan est prêt.</string>
     <string name="country_rebuild_failed_title">Ton nouveau plan n’a pas pu être préparé</string>
     <string name="country_rebuild_failed_body">Ton plan n’a pas changé.</string>
+    <!-- Under "Your new plan couldn’t be made", beside "Try again": the new plan the learner asked for (after a new country or audience) wasn't made because they used their allowance for new content. -->
+    <string name="country_rebuild_limit_body">Tu as atteint ta limite.</string>
     <!-- Alone over "Create a free account": the new plan the learner asked for (after a new country or audience) is made once they create a free account. -->
     <string name="country_rebuild_sign_up_title">Ton nouveau plan nécessite un compte gratuit</string>
-    <!-- Under "Your new plan couldn’t be made", beside "Try again": the new plan the learner asked for (after a new country or audience) wasn't made because they used their allowance for new content. -->
 </resources>
