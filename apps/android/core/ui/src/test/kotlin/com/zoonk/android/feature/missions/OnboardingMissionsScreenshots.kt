@@ -187,7 +187,7 @@ class OnboardingMissionsScreenshots {
                         "open",
                         listOf("askBuddy", "explain", "mindMap", "saveLesson", "upload", "editPlan").map { step(it, "open") },
                     ),
-                    mission("practice", "open", listOf("practice", "review", "mistakes", "challenge").map { step(it, "open") }),
+                    mission("practice", "open", listOf("pathPractice", "review", "mistakes", "challenge").map { step(it, "open") }),
                     mission(
                         "courses",
                         "open",

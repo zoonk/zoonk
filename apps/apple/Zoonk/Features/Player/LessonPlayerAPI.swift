@@ -202,7 +202,7 @@ struct LessonPlayerAPI: Sendable {
       return .failure(Self.refusal(try? response.body.json, status: 403))
     case .tooManyRequests(let response):
       return .failure(Self.refusal(try? response.body.json, status: 429))
-    case .badRequest, .internalServerError, .undocumented:
+    case .badRequest, .conflict, .internalServerError, .undocumented:
       return .failure(.failed)
     }
   }

@@ -6,6 +6,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { createPathGoals } from "../goals/create-goals";
+import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
+import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { seenQuote } from "../plans/_test-utils/seen-quote";
 import { createGoalPath } from "../plans/create-goal-plan";
@@ -14,12 +16,14 @@ import { proposePathChange } from "../plans/propose-plan-change";
 import { answerProfileQuestion } from "../profile/questions/answer-profile-question";
 import { saveLesson } from "../saved-lessons/save-lesson";
 import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
+import { settleActivityOnboardingMissions } from "./activity-onboarding-missions";
 import { ONBOARDING_MISSIONS, type OnboardingMissionKey } from "./catalog";
 import { getOnboardingMissions } from "./get-onboarding-missions";
 import { loadOnboardingMissionsView } from "./onboarding-missions-view";
 import {
   settleLearnerOnboardingMissions,
   settleOnboardingMissions,
+  trackActivityMissions,
   trackFinishedMissions,
 } from "./settle-onboarding-missions";
 
@@ -110,6 +114,18 @@ describe("the missions a write finished", () => {
     });
   });
 
+  it("names a mission an activity finished in an earlier write of its own, such as a plan change", async () => {
+    const user = await oneStepShort("studyTools", "saveLesson");
+
+    const view = await trackActivityMissions(async () => {
+      await saveLessonRecord(user.id);
+      await settleLearnerOnboardingMissions({ userId: user.id });
+      return settleActivityOnboardingMissions({ userId: user.id });
+    });
+
+    expect(view?.finished).toStrictEqual(["studyTools"]);
+  });
+
   it("names Study tools on the save that finished it, and nothing when the save is sent again", async () => {
     const [user, { lesson }] = await Promise.all([
       oneStepShort("studyTools", "saveLesson"),
@@ -125,6 +141,34 @@ describe("the missions a write finished", () => {
 
     await expect(save()).resolves.toMatchObject({ onboardingMissions: { finished: [] } });
     await expect(readFinished()).resolves.toStrictEqual([]);
+  });
+
+  it("names First steps on the lesson outside a block that finished it, and nothing when it's sent again", async () => {
+    const [user, { lesson }] = await Promise.all([
+      oneStepShort("firstSteps", "lesson"),
+      playableLessonFixture({ steps: ["explanation", "summary"] }),
+    ]);
+
+    await goalFixture({ openingLessonId: lesson.id, userId: user.id });
+    const started = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });
+
+    if (started.status !== "started") {
+      throw new Error(started.status);
+    }
+
+    const complete = () =>
+      completeLibraryLesson({
+        input: { runId: started.run.runId, timeZone: "UTC" },
+        lessonId: lesson.id,
+      });
+
+    await expect(complete()).resolves.toMatchObject({
+      completion: { onboardingMissions: { finished: ["firstSteps"] } },
+    });
+
+    await expect(complete()).resolves.toMatchObject({
+      completion: { onboardingMissions: { finished: [] } },
+    });
   });
 
   it("names First steps on the setup answer that personalized, and nothing on the same answer again", async () => {

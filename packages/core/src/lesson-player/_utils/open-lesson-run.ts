@@ -20,6 +20,7 @@ import { adoptStudyZone } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { pauseRunBlockClocks } from "../../sessions/_utils/block-timing";
 import { startLearningEvent } from "../../stats/record-learning-event";
+import { readPathOnboarding } from "../../view-models/onboarding/get-onboarding";
 import { startLessonClock } from "./lesson-clock";
 import { isOwnExplanation } from "./lesson-rows";
 import { findResumableRun, getRunStudySessionId } from "./lesson-runs";
@@ -27,7 +28,11 @@ import { findResumableRun, getRunStudySessionId } from "./lesson-runs";
 const LIBRARY_LESSON_KIND = "library";
 
 type StartClaim = { lessonId: string; viewer: EntitlementViewer } | null;
-type RefusedStart = { refused: Exclude<UsageDecision, { status: "allowed" }> };
+
+type RefusedStart = {
+  refused: Exclude<UsageDecision, { status: "allowed" }> | { status: "setupRequired" };
+};
+
 type OpenedRun = { clockId: string | null; isNew: boolean; run: LearningEvent };
 type ReopenedRun = Omit<OpenedRun, "isNew"> | { stale: true };
 
@@ -83,6 +88,28 @@ async function findRunGoal({
     })) > 0;
 
   return { chosen: opens, goalId: active };
+}
+
+/** A goal's lesson 1 waits for the questions its plan can't be made without, however it was offered. */
+async function waitsForRequiredSetup({
+  goalId,
+  lessonId,
+  userId,
+}: {
+  goalId: string;
+  lessonId: string;
+  userId: string;
+}): Promise<boolean> {
+  const goal = await prisma.goal.findFirst({
+    where: { id: goalId, openingLessonId: lessonId, openingStartedAt: null, userId },
+  });
+
+  if (!goal) {
+    return false;
+  }
+
+  const read = await readPathOnboarding({ owned: { goal, status: "ready", userId } });
+  return read.status === "ready" && read.onboarding.required.length > 0;
 }
 
 /** Opening the goal's lesson 1 for it is the goal's start, even when the learner tried it before. */
@@ -216,6 +243,10 @@ async function openRun({
     findRunGoal({ goalId: openedFrom, lessonId: lesson.id, studySessionId, userId }),
     findResumableRun(prisma, { askedRedoBlockId, lessonId: lesson.id, now, userId }),
   ]);
+
+  if (chosen && goalId && (await waitsForRequiredSetup({ goalId, lessonId: lesson.id, userId }))) {
+    return { refused: { status: "setupRequired" } };
+  }
 
   const isPlaced = (run: LearningEvent) =>
     (!chosen || run.goalId === goalId) &&

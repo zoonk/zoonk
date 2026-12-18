@@ -4,12 +4,19 @@ import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onbo
 type ProgressInput = {
   current: PathOnboardingStep;
   history: readonly PathOnboardingStep[];
-  view: { steps: readonly PathOnboardingStep[]; followUps?: readonly string[] };
+  view: {
+    followUps?: readonly string[];
+    goal?: { kind: string };
+    steps: readonly PathOnboardingStep[];
+  };
 };
 
-/** A test is a task of its own, so it has no dash; the plan the questions lead to is the last one. */
-function hasDash(step: PathOnboardingStep): boolean {
-  return step !== "placement";
+/**
+ * A test is a task of its own, so it has no dash, except a language's, which opens on its offer, a
+ * question like the others. The plan the questions lead to is the last one.
+ */
+function dashes(view: ProgressInput["view"]): (step: PathOnboardingStep) => boolean {
+  return (step) => step !== "placement" || view.goal?.kind === "language";
 }
 
 /** Every profile screen shares one dot, so the bar keeps its scale. */
@@ -42,6 +49,8 @@ export function getSetupProgress({
   history,
   view,
 }: ProgressInput & { followUpIndex?: number }): { current: number; total: number } | null {
+  const hasDash = dashes(view);
+
   if (!hasDash(current)) {
     return null;
   }

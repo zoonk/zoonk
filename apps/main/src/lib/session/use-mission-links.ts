@@ -8,6 +8,10 @@ import {
   restoreOnboardingMissionAction,
   skipOnboardingMissionsAction,
 } from "@/lib/onboarding-missions/onboarding-mission-skips";
+import {
+  getGoalLevelTestHref,
+  getGoalPlacementTestHref,
+} from "@/lib/placement-test/level-check-href";
 import { type StepOpens } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type MissionLinks, type MissionStop } from "@zoonk/learn/missions/mission-links";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -66,9 +70,9 @@ function getStepHref(opens: StepOpens): string {
     case "mistakes":
       return "/mistakes";
     case "placement":
-      return "/placement-test";
+      return getGoalPlacementTestHref(opens.goalId);
     case "levelTest":
-      return "/level-test";
+      return getGoalLevelTestHref(opens.goalId);
     case "pronunciation":
       return `/pronunciation?goal=${opens.goalId}`;
     case "examFocus":

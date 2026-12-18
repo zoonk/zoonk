@@ -1,6 +1,8 @@
 import { LearnNoGoal } from "@/app/[lang]/(app)/(learn)/_components/learn-no-goal";
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { redirect } from "@/i18n/navigation";
+import { TEST_GOAL_PARAM, getGoalFocusTestHref } from "@/lib/focus-test/focus-test-href";
+import { getGoalLevelTestHref } from "@/lib/placement-test/level-check-href";
 import { getTestGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
@@ -17,8 +19,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { robots: { follow: false, index: false }, title: t("Test what you know") };
 }
 
-async function PlacementTestContent() {
-  const [locale, goal] = await Promise.all([lang(), getTestGoal()]);
+type Props = PageProps<"/[lang]/placement-test">;
+
+async function PlacementTestContent({ searchParams }: Props) {
+  const [locale, query] = await Promise.all([lang(), searchParams]);
+  const named = query[TEST_GOAL_PARAM];
+  const goal = Array.isArray(named) ? null : await getTestGoal(named);
 
   if (!goal) {
     const t = await getExtracted();
@@ -34,12 +40,12 @@ async function PlacementTestContent() {
   }
 
   if (goal.kind === "exam") {
-    redirect({ href: "/focus-test", locale });
+    redirect({ href: named ? getGoalFocusTestHref(goal.id) : "/focus-test", locale });
     return null;
   }
 
   if (goal.kind === "language") {
-    redirect({ href: "/level-test", locale });
+    redirect({ href: named ? getGoalLevelTestHref(goal.id) : "/level-test", locale });
     return null;
   }
 
@@ -63,7 +69,7 @@ async function PlacementTestContent() {
   );
 }
 
-export default function PlacementTestPage() {
+export default function PlacementTestPage(props: Props) {
   return (
     <Suspense
       fallback={
@@ -72,7 +78,7 @@ export default function PlacementTestPage() {
         </OnboardingPage>
       }
     >
-      <PlacementTestContent />
+      <PlacementTestContent {...props} />
     </Suspense>
   );
 }

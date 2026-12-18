@@ -1,7 +1,7 @@
-export const FOCUS_TEST_GOAL_PARAM = "goal";
+export const TEST_GOAL_PARAM = "goal";
 
 export function getGoalFocusTestHref(goalId: string) {
-  return `/focus-test?${FOCUS_TEST_GOAL_PARAM}=${goalId}` as const;
+  return `/focus-test?${TEST_GOAL_PARAM}=${goalId}` as const;
 }
 
 export function getChooseFocusHref(goalId: string) {

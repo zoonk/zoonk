@@ -107,19 +107,15 @@ function OpenMission({
               buddy={buddy}
               isNext={missions.next?.step === step.key && missions.next.mission === mission.key}
               links={links}
+              mission={mission.key}
+              onRestore={
+                step.state === "skipped" && !skipped
+                  ? () => void safeAsync(() => links.restore(step.key))
+                  : null
+              }
               onSkip={skipping ? skipStep : null}
               step={step}
             />
-            {step.state === "skipped" && !skipped && (
-              <Button
-                className="ms-9 -mt-1 mb-1"
-                onClick={() => void safeAsync(() => links.restore(step.key))}
-                size="sm"
-                variant="ghost"
-              >
-                {t("Bring back")}
-              </Button>
-            )}
           </li>
         ))}
       </ul>

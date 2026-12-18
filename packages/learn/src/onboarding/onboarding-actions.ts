@@ -209,7 +209,9 @@ export type RevealedPlan = {
 export type PlanOutcome = (RevealedPlan & { status: "ready" }) | { status: "failed" };
 
 export type OnboardingActions = {
-  readFirstLesson: (goalId: string) => Promise<PathOnboardingView["firstLesson"]>;
+  readFirstLesson: (
+    goalId: string,
+  ) => Promise<Pick<PathOnboardingView, "firstLesson" | "required">>;
   /** `tailor` goes on with every question left, also once lesson 1 was started. */
   answer: (input: {
     goalId: string;

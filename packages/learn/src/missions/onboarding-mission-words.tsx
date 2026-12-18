@@ -51,10 +51,10 @@ export const STEP_ICON: Readonly<Record<OnboardingStepKey, LucideIcon>> = {
   mindMap: NetworkIcon,
   mistakes: RotateCcwIcon,
   mock: ClipboardCheckIcon,
+  pathPractice: DumbbellIcon,
   personalize: SlidersHorizontalIcon,
   placement: GaugeIcon,
   plan: MapIcon,
-  practice: DumbbellIcon,
   pronunciation: MicIcon,
   review: RotateCcwIcon,
   saveLesson: BookmarkIcon,
@@ -111,6 +111,7 @@ export function useStepName(buddy: LearnBuddy | null): (step: OnboardingStepKey)
     mindMap: t("Make a mind map"),
     mistakes: t("Revisit your mistakes"),
     mock: t("Take a mock exam"),
+    pathPractice: t("Practice what you learned"),
     personalize: t({
       description:
         "[mission-step] The step of the first mission that asks the optional questions shaping the plan.",
@@ -119,7 +120,6 @@ export function useStepName(buddy: LearnBuddy | null): (step: OnboardingStepKey)
     }),
     placement: t("Check your level"),
     plan: t("See your plan"),
-    practice: t("Practice what you learned"),
     pronunciation: t("Practice pronunciation"),
     review: t("Review"),
     saveLesson: t("Save a lesson"),
@@ -129,16 +129,39 @@ export function useStepName(buddy: LearnBuddy | null): (step: OnboardingStepKey)
   return (step) => names[step];
 }
 
-/** Why a step can't be done now, in a few words. */
-export function useBlockedWords(): (blocker: StepBlocker) => string {
+/** What a step that needs a goal waits for: one of its mission's kind, or any goal. */
+function useNeededGoalWords(): (mission: OnboardingMissionKey) => string {
   const t = useExtracted();
 
-  return (blocker) => {
+  return (mission) => {
+    switch (mission) {
+      case "courses":
+        return t("Start a course first");
+      case "languages":
+        return t("Start a language first");
+      case "exams":
+        return t("Start an exam first");
+      case "firstSteps":
+      case "practice":
+      case "studyTools":
+        return t("Set a goal first");
+      default:
+        return mission satisfies never;
+    }
+  };
+}
+
+/** Why a step can't be done now, in a few words. */
+export function useBlockedWords(): (blocker: StepBlocker, mission: OnboardingMissionKey) => string {
+  const t = useExtracted();
+  const neededGoal = useNeededGoalWords();
+
+  return (blocker, mission) => {
     switch (blocker) {
       case "account":
         return t("With an account");
       case "goal":
-        return t("Start one first");
+        return neededGoal(mission);
       case "notYet":
         return t("After a few lessons");
       default:

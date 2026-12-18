@@ -12,7 +12,7 @@ struct OnboardingMissions: Decodable, Hashable, Sendable {
     case unrecognized
     case goal, personalize, lesson, plan
     case askBuddy, explain, mindMap, saveLesson, upload, editPlan
-    case practice, review, mistakes, challenge
+    case pathPractice, review, mistakes, challenge
     case courseGoal, placement, chapterTest
     case languageGoal, call, pronunciation, levelTest
     case examGoal, focus, mock, essay
@@ -148,7 +148,7 @@ extension OnboardingMissions.StepKey {
         comment: "Onboarding mission step: upload notes or a document to a goal")
     case .editPlan:
       String(localized: "Change your plan", table: "Today", comment: "Onboarding mission step")
-    case .practice:
+    case .pathPractice:
       String(
         localized: "Practice what you learned", table: "Today", comment: "Onboarding mission step")
     case .review:
@@ -215,7 +215,7 @@ extension OnboardingMissions.StepKey {
     case .saveLesson: "bookmark"
     case .upload: "paperclip"
     case .editPlan: "pencil"
-    case .practice: "dumbbell"
+    case .pathPractice: "dumbbell"
     case .review: "arrow.counterclockwise"
     case .mistakes: "exclamationmark.circle"
     case .challenge: "bolt.shield"

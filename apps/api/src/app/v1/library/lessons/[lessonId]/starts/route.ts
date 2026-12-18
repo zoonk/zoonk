@@ -1,9 +1,10 @@
-import { errors } from "@/lib/api-errors";
+import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { lessonPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { libraryLessonStartInputSchema } from "@zoonk/core/lesson-player/contract";
+import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { startLibraryLesson } from "@zoonk/core/lesson-player/start-library-lesson";
 import { type NextRequest, NextResponse } from "next/server";
 
@@ -30,6 +31,14 @@ async function createLibraryLessonStart(
 
   if (outcome.status === "notFound") {
     return errors.notFound();
+  }
+
+  if (outcome.status === "setupRequired") {
+    return createErrorResponse({
+      code: LESSON_PLAYER_ERROR_CODES.setupRequired,
+      message: "Answer the goal's required question first",
+      status: httpStatus.conflict,
+    });
   }
 
   return usageDecisionError(outcome);

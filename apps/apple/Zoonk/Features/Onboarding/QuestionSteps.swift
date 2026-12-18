@@ -97,7 +97,7 @@ struct QuestionStep: View {
 
   private var givenReason: (reason: String?, words: String)? {
     guard case .PathOnboardingAnswerInputReason(let answer) = given else { return nil }
-    return (answer.reason.rawValue, answer.words ?? "")
+    return (answer.reason?.rawValue, answer.words ?? "")
   }
 
   private var givenTarget: String? {
@@ -730,7 +730,7 @@ private struct ReasonQuestion: View {
       ) {
         picked.map(answer)
       } onSkip: {
-        onAnswer(["question": "reason", "reason": "other"])
+        onAnswer(["question": "reason", "reason": NSNull()])
       }
     }
   }
@@ -1649,7 +1649,7 @@ private struct SubjectsLevelQuestion: View {
           "question": "level",
         ])
       } onSkip: {
-        onAnswer(["level": "none", "question": "level"])
+        onAnswer(["level": NSNull(), "question": "level"])
       }
     }
   }

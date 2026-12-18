@@ -121,4 +121,10 @@ describe(getUnreadLesson, () => {
 
     expect(getUnreadLesson({ read: { ...lesson, id: "beginner" }, run })).toBe("lesson:ready");
   });
+
+  it("asks for a read when the run calls lesson 1 ready before the read does", () => {
+    const run = { ...WAITING_RUN, firstLesson: lesson };
+
+    expect(getUnreadLesson({ read: { ...lesson, status: "writing" }, run })).toBe("lesson:ready");
+  });
 });

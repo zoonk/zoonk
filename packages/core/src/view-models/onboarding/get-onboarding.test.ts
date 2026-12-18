@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -184,6 +185,7 @@ describe(getPathOnboarding, () => {
     await expect(readSetup(true)).resolves.toStrictEqual(setup);
 
     // See plan counts the plan seen before it opens, so its questions are still offered there.
+    await builtPlanFixture({ goalId: goal.id });
     await markPlanRevealed(goal.id);
 
     await expect(readSetup()).resolves.toStrictEqual({ canTailor: true, steps: ["plan"] });

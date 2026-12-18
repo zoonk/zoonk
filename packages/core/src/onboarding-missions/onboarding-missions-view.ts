@@ -1,11 +1,13 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { openVisibleMistakeWhere } from "../mistakes/_utils/visible-mistake";
 import {
   getNextProfileQuestion,
   loadProfileQuestionState,
 } from "../profile/questions/_utils/profile-question-state";
 import { type GoalAgenda } from "../stops/goal-next-contract";
+import { countGuideQuestions } from "../view-models/onboarding/_utils/onboarding-guide";
+import { readPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { loadMissingSteps } from "./_utils/missing-steps";
 import { type MissionState, toMissionStates } from "./_utils/mission-states";
 import {
@@ -29,12 +31,28 @@ type ViewInput = {
   userId: string;
 };
 
+/** The optional questions the goal's tailored setup would still ask, After-reveal included. */
+async function hasSetupQuestionsLeft({ goal, userId }: { goal: Goal; userId: string }) {
+  const result = await readPathOnboarding({
+    owned: { goal, status: "ready", userId },
+    tailor: true,
+  });
+
+  if (result.status !== "ready") {
+    return false;
+  }
+
+  const counts = countGuideQuestions(result.onboarding);
+  return counts.planQuestions + counts.aboutYouQuestions > 0;
+}
+
 async function loadTargetFacts({
+  asksSetup,
   client,
   goalId,
   stops,
   userId,
-}: Omit<ViewInput, "finished"> & { client: Client }): Promise<TargetFacts> {
+}: Omit<ViewInput, "finished"> & { asksSetup: boolean; client: Client }): Promise<TargetFacts> {
   const [user, goals, mistake, profileState, current] = await Promise.all([
     client.user.findUnique({ select: { isAnonymous: true }, where: { id: userId } }),
     client.goal.findMany({
@@ -55,6 +73,13 @@ async function loadTargetFacts({
     goalId ? client.goal.findFirst({ where: { id: goalId, userId } }) : null,
   ]);
 
+  const setupQuestionsLeft = Boolean(
+    asksSetup &&
+    current &&
+    current.kind !== "explain" &&
+    (await hasSetupQuestionsLeft({ goal: current, userId })),
+  );
+
   const targets: TargetGoal[] = goals.map((goal) => ({
     id: goal.id,
     kind: goal.kind,
@@ -70,6 +95,7 @@ async function loadTargetFacts({
     profileQuestionsLeft: Boolean(
       current && profileState && getNextProfileQuestion({ goal: current, state: profileState }),
     ),
+    setupQuestionsLeft,
     stops: current ? (stops ?? null) : null,
   };
 }
@@ -99,9 +125,13 @@ export async function loadOnboardingMissionsView({
     return null;
   }
 
+  const asksSetup = ![...record.done, ...record.skipped].some((key) =>
+    ["personalize", "firstSteps"].includes(key),
+  );
+
   const [missing, facts] = await Promise.all([
     loadMissingSteps(client, input.userId),
-    loadTargetFacts({ ...input, client }),
+    loadTargetFacts({ ...input, asksSetup, client }),
   ]);
 
   const missions = toMissionStates({ missing, record }).map((mission) => ({

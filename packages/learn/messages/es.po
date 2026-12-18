@@ -7765,6 +7765,11 @@ msgctxt "6Fd8_d"
 msgid "Missions"
 msgstr "Misiones"
 
+#: src/missions/onboarding-mission-steps.tsx
+msgctxt "fy6Z45"
+msgid "Bring back"
+msgstr "Recuperar"
+
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "3ell_z"
 msgid "Study tools"
@@ -7875,6 +7880,11 @@ msgctxt "M1Gs1D"
 msgid "Revisit your mistakes"
 msgstr "Repasa tus errores"
 
+#: src/missions/onboarding-mission-words.tsx
+msgctxt "9vENaj"
+msgid "Practice what you learned"
+msgstr "Practica lo que aprendiste"
+
 #. [mission-step] The step of the first mission that asks the optional questions shaping the plan.
 #: src/missions/onboarding-mission-words.tsx
 #: src/onboarding/goal-overview.tsx
@@ -7895,11 +7905,6 @@ msgctxt "SedhMm"
 msgid "See your plan"
 msgstr "Ver tu plan"
 
-#: src/missions/onboarding-mission-words.tsx
-msgctxt "9vENaj"
-msgid "Practice what you learned"
-msgstr "Practica lo que aprendiste"
-
 #. [noun] Names a review activity.
 #: src/missions/onboarding-mission-words.tsx
 #: src/session/use-review-title.ts
@@ -7918,14 +7923,29 @@ msgid "Add your own material"
 msgstr "Agrega tu propio material"
 
 #: src/missions/onboarding-mission-words.tsx
+msgctxt "jgx8zf"
+msgid "Start a course first"
+msgstr "Empieza un curso primero"
+
+#: src/missions/onboarding-mission-words.tsx
+msgctxt "nLcLho"
+msgid "Start a language first"
+msgstr "Empieza a aprender un idioma primero"
+
+#: src/missions/onboarding-mission-words.tsx
+msgctxt "E-TGe9"
+msgid "Start an exam first"
+msgstr "Empieza a preparar un examen primero"
+
+#: src/missions/onboarding-mission-words.tsx
+msgctxt "QBd9gS"
+msgid "Set a goal first"
+msgstr "Crea un objetivo primero"
+
+#: src/missions/onboarding-mission-words.tsx
 msgctxt "IEMzhU"
 msgid "With an account"
 msgstr "Con una cuenta"
-
-#: src/missions/onboarding-mission-words.tsx
-msgctxt "tl9V-d"
-msgid "Start one first"
-msgstr "Empieza uno primero"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "ATDuSB"
@@ -7941,11 +7961,6 @@ msgstr "Siguiente: {step}"
 msgctxt "g5pc3a"
 msgid "Daily missions start tomorrow."
 msgstr "Las misiones diarias empiezan mañana."
-
-#: src/missions/onboarding-missions-sheet.tsx
-msgctxt "fy6Z45"
-msgid "Bring back"
-msgstr "Recuperar"
 
 #: src/missions/onboarding-missions-sheet.tsx
 msgctxt "oiftrw"

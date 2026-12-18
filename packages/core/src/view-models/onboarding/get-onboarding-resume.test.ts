@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -99,7 +100,7 @@ describe(getOnboardingResume, () => {
       userId: user.id,
     });
 
-    await planFixture({ goalId: goal.id });
+    await builtPlanFixture({ goalId: goal.id });
 
     await expect(getOnboardingResume()).resolves.toStrictEqual({
       resume: { goalId: goal.id, kind: "goal", title: goal.title },

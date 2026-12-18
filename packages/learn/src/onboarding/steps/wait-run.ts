@@ -70,7 +70,14 @@ export function getFirstLesson({
   return saved;
 }
 
-/** The run named a lesson the read didn't, so the goal is read again before anything is offered. */
+function isPlayable(lesson: Pick<OnboardingFirstLesson, "status"> | null | undefined): boolean {
+  return lesson?.status === "ready" || lesson?.status === "done";
+}
+
+/**
+ * The run named a lesson the read didn't, or called it playable first, so the goal is read again:
+ * the read also says whether a required question comes before it.
+ */
 export function getUnreadLesson({
   read,
   run,
@@ -79,7 +86,8 @@ export function getUnreadLesson({
   run: GenerationRun | null;
 }): string | null {
   const live = run?.firstLesson;
-  return live && live.id !== read?.id ? `${live.id}:${live.status}` : null;
+  const news = live && (live.id !== read?.id || (isPlayable(live) && !isPlayable(read)));
+  return news ? `${live.id}:${live.status}` : null;
 }
 
 /**

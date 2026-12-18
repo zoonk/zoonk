@@ -3,6 +3,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { openingCourseFixture } from "../goals/_test-utils/opening-course";
+import { readyLessonsQuerySchema } from "./ready-lesson-contract";
 import { listReadyLessons } from "./ready-lessons";
 
 function openingSkill(course: { id: string; title: string }) {
@@ -53,6 +54,34 @@ describe(listReadyLessons, () => {
     await expect(titles({ language, query: "ancient ROME" })).resolves.toStrictEqual([
       "Ancient Rome",
     ]);
+  });
+
+  it("reads past pages with nothing to play, so a page is empty only when it's the last", async () => {
+    const language = "it";
+
+    await Promise.all(
+      Array.from({ length: 12 }, (_, index) =>
+        openingCourseFixture({
+          chapters: [{ written: false }],
+          language,
+          title: `Unwritten ${String(index).padStart(2, "0")}`,
+        }),
+      ),
+    );
+
+    await openingCourseFixture({ language, title: "Written" });
+
+    const first = await listReadyLessons({ language });
+
+    expect(first).toMatchObject({ lessons: [{ course: { title: "Written" } }], nextCursor: null });
+  });
+
+  it("refuses a cursor no page gave", () => {
+    const forged = Buffer.from("intro\nabc").toString("base64url");
+
+    expect(readyLessonsQuerySchema.safeParse({ cursor: forged, language: "en" }).success).toBe(
+      false,
+    );
   });
 
   it("leaves a waiting goal's own course out, before its plan names it too", async () => {

@@ -3,6 +3,7 @@ import { request } from "@playwright/test";
 import { pathOnboardingDraftViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -218,6 +219,7 @@ test.describe("Onboarding API", () => {
     ]);
 
     const goal = await goalFixture({ planRevealedAt: null, userId: user.id });
+    await builtPlanFixture({ goalId: goal.id });
     const onboarding = `/v1/goals/${goal.id}/onboarding`;
     const views = `/v1/goals/${goal.id}/plan-reveal/views`;
 

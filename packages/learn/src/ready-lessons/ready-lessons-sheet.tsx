@@ -78,8 +78,11 @@ function LessonRow({
   );
 }
 
+type PageRequest = { cursor?: string; query: string };
+
 type Shown = {
-  failed: boolean;
+  /** The read that didn't arrive: "Try again" sends it again, and no page is read until then. */
+  failed: PageRequest | null;
   lessons: readonly ReadyLesson[];
   loading: boolean;
   nextCursor: string | null;
@@ -94,12 +97,12 @@ function useShownLessons({
   firstPage: { lessons: readonly ReadyLesson[]; nextCursor: string | null };
   read: ReadyLessonsRead;
 }) {
-  const opening: Shown = { ...firstPage, failed: false, loading: false, query: "" };
+  const opening: Shown = { ...firstPage, failed: null, loading: false, query: "" };
   const [shown, setShown] = useState<Shown>(opening);
   const latest = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const load = async ({ cursor, query }: { cursor?: string; query: string }) => {
+  const load = async ({ cursor, query }: PageRequest) => {
     latest.current += 1;
     const asked = latest.current;
     const page = await read({ cursor, query: query || undefined }).catch(() => null);
@@ -111,13 +114,13 @@ function useShownLessons({
     setShown((current) =>
       page
         ? {
-            failed: false,
+            failed: null,
             lessons: cursor ? [...current.lessons, ...page.lessons] : page.lessons,
             loading: false,
             nextCursor: page.nextCursor,
             query,
           }
-        : { ...current, failed: true, loading: false },
+        : { ...current, failed: { cursor, query }, loading: false },
     );
   };
 
@@ -142,7 +145,14 @@ function useShownLessons({
     }
   };
 
-  return { more, search, shown };
+  const retry = () => {
+    if (shown.failed && !shown.loading) {
+      setShown((current) => ({ ...current, loading: true }));
+      void load(shown.failed);
+    }
+  };
+
+  return { more, retry, search, shown };
 }
 
 /** Reads the next page as the list's end scrolls into view. */
@@ -175,7 +185,7 @@ function ReadyLessonList({
   read,
 }: NonNullable<ReturnType<typeof useReadyLessons>>) {
   const t = useExtracted();
-  const { more, search, shown } = useShownLessons({ firstPage, read });
+  const { more, retry, search, shown } = useShownLessons({ firstPage, read });
   const searching = shown.loading && shown.lessons.length === 0;
 
   return (
@@ -212,7 +222,7 @@ function ReadyLessonList({
         )}
 
         {shown.failed && (
-          <Button className="mt-3 w-full" onClick={more} variant="outline">
+          <Button className="mt-3 w-full" onClick={retry} variant="outline">
             {t("Try again")}
           </Button>
         )}

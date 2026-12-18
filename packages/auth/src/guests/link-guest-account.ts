@@ -23,6 +23,7 @@ import { moveFollowUps } from "./_utils/move-follow-ups";
 import { movePrivateCourses } from "./_utils/move-private-courses";
 import { movePrivateKeys } from "./_utils/move-private-keys";
 import { moveTutorThreads } from "./_utils/move-tutor-threads";
+import { handleGuestLink } from "./guest-link-sink";
 
 const TRANSFER_ATTEMPTS = 3;
 
@@ -169,6 +170,7 @@ async function moveGuestData({
       await mergeLearningProfile({ ...context, ...guestAnswers, sessionId });
       await mergeStudyReminder({ ...context, guestSessionId, sessionId });
       const owesWork = await moveFollowUps(context);
+      await handleGuestLink(transaction, userId);
 
       // Removed here, not in Better Auth's post-link cleanup, so no course is created for the guest in between.
       await transaction.user.delete({ where: { id: guestUserId } });

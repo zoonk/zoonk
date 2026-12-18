@@ -86,7 +86,7 @@ describe(getPlanTabPathView, () => {
     const { goal } = await learnerGoalFixture({ rounds: [1], userId: user.id });
 
     await prisma.goal.update({
-      data: { details: {}, planRevealedAt: null },
+      data: { details: { answered: ["level", "purpose"] }, planRevealedAt: null },
       where: { id: goal.id },
     });
 

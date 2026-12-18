@@ -41,8 +41,10 @@ export async function loadEarnedSteps(
         EXISTS (SELECT 1 FROM profile_answers
           WHERE user_id = ${userId}::uuid AND outcome = 'answered' AND origin = 'said')
         OR EXISTS (SELECT 1 FROM study_goals WHERE
-          (details->'answered' ? 'level' AND coalesce(details->>'level', '') <> '')
-          OR (details->'answered' ? 'purpose' AND coalesce(details->>'purpose', '') <> '')
+          (details->'answered' ? 'level' AND (coalesce(details->>'level', '') <> ''
+            OR coalesce(details->'knownSubjects', '[]'::jsonb) <> '[]'::jsonb))
+          OR (details->'answered' ? 'purpose'
+            AND coalesce(details->>'purpose', 'other') NOT IN ('', 'other'))
           OR (details->'answered' ? 'role' AND (coalesce(details->>'role', '') <> ''
             OR coalesce(details->>'targetPosition', '') <> ''))
           OR (details->'answered' ? 'reason' AND details ? 'reasonChoice')
@@ -70,15 +72,18 @@ export async function loadEarnedSteps(
         WHERE goal_sources.origin = 'upload') AS "upload",
       EXISTS (SELECT 1 FROM edits WHERE kind = 'edited'
         AND coalesce(payload->>'source', 'system') NOT IN ('system', ${NOTICE_SOURCE})) AS "editPlan",
-      EXISTS (SELECT 1 FROM finished_blocks WHERE kind = 'practice') AS "practice",
+      EXISTS (SELECT 1 FROM finished_blocks WHERE kind = 'practice') AS "pathPractice",
       (
         EXISTS (SELECT 1 FROM finished_blocks WHERE kind = 'review')
         OR EXISTS (SELECT 1 FROM events WHERE kind = 'review'
           AND lesson_kind IS DISTINCT FROM 'pronunciationReview'
           AND lesson_kind IS DISTINCT FROM ${CAPSULE_LEDGER_KIND})
       ) AS "review",
-      EXISTS (SELECT 1 FROM mistake_practice_rounds WHERE user_id = ${userId}::uuid
-        AND ended_at IS NOT NULL AND jsonb_array_length(steps) > 0) AS "mistakes",
+      (
+        EXISTS (SELECT 1 FROM mistake_practice_rounds WHERE user_id = ${userId}::uuid
+          AND ended_at IS NOT NULL AND jsonb_array_length(steps) > 0)
+        OR EXISTS (SELECT 1 FROM events WHERE lesson_kind = 'patternDrill')
+      ) AS "mistakes",
       EXISTS (SELECT 1 FROM events WHERE kind = 'checkpoint'
         AND lesson_kind IN ('boss', 'finalBoss')) AS "challenge",
       EXISTS (SELECT 1 FROM study_goals WHERE kind = 'learn') AS "courseGoal",

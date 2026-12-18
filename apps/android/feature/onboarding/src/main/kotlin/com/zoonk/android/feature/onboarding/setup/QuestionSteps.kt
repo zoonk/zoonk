@@ -390,10 +390,7 @@ internal fun ColumnScope.SubjectsLevelStep(
         onSkip = {
             onAnswer(
                 PathOnboardingAnswerInput.PathOnboardingAnswerInputLevelValue(
-                    PathOnboardingAnswerInputLevel(
-                        PathOnboardingAnswerInputLevel.Question.LEVEL,
-                        level = PathOnboardingAnswerInputLevel.Level.NONE,
-                    ),
+                    PathOnboardingAnswerInputLevel(PathOnboardingAnswerInputLevel.Question.LEVEL, level = null),
                 ),
             )
         },

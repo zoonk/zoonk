@@ -15,7 +15,7 @@ export const ONBOARDING_MISSIONS = {
   exams: ["examGoal", "focus", "mock", "essay"],
   firstSteps: ["goal", "personalize", "lesson", "plan"],
   languages: ["languageGoal", "call", "pronunciation", "levelTest"],
-  practice: ["practice", "review", "mistakes", "challenge"],
+  practice: ["pathPractice", "review", "mistakes", "challenge"],
   studyTools: ["askBuddy", "explain", "mindMap", "saveLesson", "upload", "editPlan"],
 } as const satisfies Record<OnboardingMissionKey, readonly string[]>;
 

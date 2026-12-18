@@ -30,7 +30,7 @@ export function SubjectsLevelStep({
       canContinue={known.length > 0}
       description={t("Your plan skips their basics.")}
       onContinue={() => onAnswer({ knownSubjects: known, level: null, question: "level" })}
-      onSkip={() => onAnswer({ level: "none", question: "level" })}
+      onSkip={() => onAnswer({ level: null, question: "level" })}
       pending={pending}
       title={t("Which subjects do you already know well?")}
     >

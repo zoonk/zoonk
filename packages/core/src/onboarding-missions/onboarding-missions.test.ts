@@ -1,15 +1,24 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalFixture, planChangeFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { createPathGoals } from "../goals/create-goals";
 import { markPlanRevealed } from "../goals/mark-plan-revealed";
-import { type OnboardingStepKey } from "./catalog";
+import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
+import { type OnboardingAnswerInput } from "../view-models/onboarding/onboarding-contract";
+import { ONBOARDING_STEP_KEYS, type OnboardingStepKey, isOnboardingMissionKey } from "./catalog";
 import { getOnboardingMissions } from "./get-onboarding-missions";
+import { loadOnboardingMissionsView } from "./onboarding-missions-view";
 import {
   settleLearnerOnboardingMissions,
   settleOnboardingMissions,
@@ -99,6 +108,16 @@ const STEP_FACTS: [OnboardingStepKey, (userId: string) => Promise<unknown>][] = 
       }),
   ],
   ["mock", (userId) => learningEventFixture({ endedAt: new Date(), kind: "mock", userId })],
+  [
+    "mistakes",
+    (userId) =>
+      learningEventFixture({
+        endedAt: new Date(),
+        kind: "questions",
+        lessonKind: "patternDrill",
+        userId,
+      }),
+  ],
 ];
 
 describe("onboarding missions", () => {
@@ -161,6 +180,50 @@ describe("onboarding missions", () => {
     });
   });
 
+  it.each<[string, "exam" | "language" | "learn", OnboardingAnswerInput]>([
+    ["a skipped reason", "language", { question: "reason", reason: null }],
+    ["a skipped purpose", "learn", { purpose: "other", question: "purpose" }],
+    ["skipped known subjects", "exam", { level: null, question: "level" }],
+  ])("doesn't count %s as personalizing", async (_name, kind, input) => {
+    const user = await enrolledLearner();
+
+    const goal = await goalFixture({
+      details: { answered: ["buddy"] },
+      kind,
+      planRevealedAt: null,
+      targetLanguage: kind === "language" ? "es" : null,
+      userId: user.id,
+    });
+
+    await expect(answerPathOnboardingQuestion({ goalId: goal.id, input })).resolves.toMatchObject({
+      status: "saved",
+    });
+
+    await expect(readRecord(user.id)).resolves.toMatchObject({
+      done: expect.not.arrayContaining(["personalize"]),
+    });
+  });
+
+  it("counts the subjects an exam learner already knows as personalizing", async () => {
+    const user = await enrolledLearner();
+
+    const goal = await goalFixture({
+      details: { answered: ["buddy"] },
+      kind: "exam",
+      planRevealedAt: null,
+      userId: user.id,
+    });
+
+    await answerPathOnboardingQuestion({
+      goalId: goal.id,
+      input: { knownSubjects: ["Math"], level: null, question: "level" },
+    });
+
+    await expect(readRecord(user.id)).resolves.toMatchObject({
+      done: expect.arrayContaining(["personalize"]),
+    });
+  });
+
   it("counts only a plan change the learner made, not one the system made", async () => {
     const user = await enrolledLearner();
     const goal = await goalFixture({ userId: user.id });
@@ -201,6 +264,7 @@ describe("onboarding missions", () => {
   it("reports First steps finished once, on the See plan press that finished it", async () => {
     const user = await enrolledLearner({ done: ["goal", "personalize", "lesson"] });
     const goal = await goalFixture({ planRevealedAt: null, userId: user.id });
+    await builtPlanFixture({ goalId: goal.id });
 
     const first = await markPlanRevealed(goal.id);
     const again = await markPlanRevealed(goal.id);
@@ -241,6 +305,30 @@ describe("onboarding missions", () => {
 
     await expect(restoreOnboardingMissionSkip({ key: "exams" })).resolves.toStrictEqual({
       status: "ended",
+    });
+  });
+
+  it("skips one Practice step without skipping the Practice mission", async () => {
+    expect(ONBOARDING_STEP_KEYS.filter((step) => isOnboardingMissionKey(step))).toStrictEqual([]);
+
+    await enrolledLearner();
+    const result = await skipOnboardingMissions({ keys: ["pathPractice"] });
+
+    expect(result).toMatchObject({
+      onboardingMissions: {
+        missions: expect.arrayContaining([
+          expect.objectContaining({
+            key: "practice",
+            state: "open",
+            steps: [
+              expect.objectContaining({ key: "pathPractice", state: "skipped" }),
+              expect.objectContaining({ key: "review", state: "open" }),
+              expect.objectContaining({ key: "mistakes", state: "open" }),
+              expect.objectContaining({ key: "challenge", state: "open" }),
+            ],
+          }),
+        ]),
+      },
     });
   });
 
@@ -295,6 +383,93 @@ describe("onboarding missions", () => {
       key: "mindMap",
       opens: { kind: "mindMaps" },
       state: "open",
+    });
+  });
+
+  it("leads Personalize to a language's questions left for later, after its plan is revealed", async () => {
+    const user = await enrolledLearner({ done: ["goal", "languageGoal", "plan", "lesson"] });
+
+    const goal = await goalFixture({
+      details: { answered: ["buddy"] },
+      kind: "language",
+      questionsLaterAt: new Date(),
+      targetLanguage: "es",
+      userId: user.id,
+    });
+
+    const view = await loadOnboardingMissionsView({ goalId: goal.id, userId: user.id });
+    const personalize = view?.missions[0]?.steps.find((step) => step.key === "personalize");
+
+    expect(personalize).toMatchObject({ opens: { goalId: goal.id, kind: "setup" } });
+  });
+
+  it("celebrates Exams once when a later exam brings an essay, which still counts once written", async () => {
+    const user = await enrolledLearner({ done: ["goal", "examGoal", "focus"] });
+    await goalFixture({ kind: "exam", userId: user.id });
+    await learningEventFixture({ endedAt: new Date(), kind: "mock", userId: user.id });
+
+    const first = await settleLearnerOnboardingMissions({ userId: user.id });
+
+    const written = await examBlueprintFixture({
+      structure: {
+        formats: [],
+        mock: {
+          adaptive: false,
+          citations: [],
+          order: null,
+          scoring: { description: "How scored", method: "raw" },
+          sections: [
+            {
+              day: null,
+              kind: "written",
+              minutes: 70,
+              name: "Written test",
+              questions: 1,
+              tasks: [
+                { count: 1, description: "Explain a cause", key: "short", lines: 20, points: 70 },
+              ],
+            },
+          ],
+          timeLimitMinutes: 70,
+          totalQuestions: 1,
+        },
+        rules: [],
+        subjects: [],
+      },
+    });
+
+    const goal = await goalFixture({ examBlueprintId: written.id, kind: "exam", userId: user.id });
+    const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
+    await studySessionBlockFixture({ kind: "produce", sessionId: session.id, status: "completed" });
+
+    const second = await settleLearnerOnboardingMissions({ userId: user.id });
+    const view = await loadOnboardingMissionsView({ userId: user.id });
+
+    expect([...first.finished, ...second.finished]).toStrictEqual(["exams"]);
+
+    expect(view?.missions.find((mission) => mission.key === "exams")).toMatchObject({
+      done: 4,
+      state: "done",
+      total: 4,
+    });
+  });
+
+  it("leaves See your plan undone for a goal whose plan isn't built", async () => {
+    const user = await enrolledLearner();
+    const goal = await goalFixture({ planRevealedAt: null, userId: user.id });
+
+    await markPlanRevealed(goal.id);
+
+    await expect(
+      prisma.followUp.count({ where: { kind: "rememberOnboarding", userId: user.id } }),
+    ).resolves.toBe(0);
+
+    await expect(readRecord(user.id)).resolves.toMatchObject({
+      done: expect.not.arrayContaining(["plan"]),
+    });
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      planRevealedAt: null,
     });
   });
 

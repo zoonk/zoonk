@@ -3,7 +3,7 @@ import { type GuestLinkContext } from "./merge-keyed-rows";
 /**
  * Run before the guest's goals move. An account with no study goal takes the guest's onboarding
  * missions; one already on them unites both, keeping its own end; one on daily missions stays on
- * them. Done steps never come off.
+ * them. Done steps never come off. Core settles the merged missions once the guest's goals moved.
  */
 export async function mergeOnboardingMissions({
   guestUserId,

@@ -36,6 +36,27 @@ export async function trackFinishedMissions<Result>(
   return { finished: [...finished], result };
 }
 
+/**
+ * Internal: runs an activity so the missions it answers with include every one any settlement in
+ * it finished, a plan change it made in its own transaction included.
+ */
+export async function trackActivityMissions<Result>(write: () => Promise<Result>): Promise<Result> {
+  const { result } = await trackFinishedMissions(write);
+  return result;
+}
+
+/** Internal: missions a part of the tracked write that ran elsewhere, such as a workflow step, finished. */
+export function noteFinishedMissions(keys: readonly OnboardingMissionKey[]): void {
+  const tracked = finishedInWrite.getStore();
+  keys.forEach((key) => tracked?.add(key));
+}
+
+/** The missions the tracked write around this call finished so far, or null outside one. */
+export function readTrackedMissions(): OnboardingMissionKey[] | null {
+  const tracked = finishedInWrite.getStore();
+  return tracked ? [...tracked] : null;
+}
+
 /** Internal. Locks the learner's row; callers hold the learner lock first. */
 export async function lockOnboardingMissions(
   tx: Pick<TransactionClient, "$queryRaw">,
@@ -58,24 +79,21 @@ export async function saveOnboardingMissions(
   const earlier = toMissionStates({ missing, record: before });
   const after = toMissionStates({ missing, record });
   const resolved = isResolved(after);
+  const finished = listFinishedMissions({ after, before: earlier });
+  const done = [...new Set([...record.done, ...finished])];
 
   const changed =
     resolved ||
-    record.done.length !== before.done.length ||
+    done.length !== before.done.length ||
     record.skipped.length !== before.skipped.length;
 
   if (changed) {
     await tx.onboardingMissions.update({
-      data: {
-        done: [...record.done],
-        ...(resolved && { resolvedAt: new Date() }),
-        skipped: [...record.skipped],
-      },
+      data: { done, ...(resolved && { resolvedAt: new Date() }), skipped: [...record.skipped] },
       where: { userId },
     });
   }
 
-  const finished = listFinishedMissions({ after, before: earlier });
   const tracked = finishedInWrite.getStore();
 
   finished.forEach((key) => tracked?.add(key));

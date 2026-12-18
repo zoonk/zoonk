@@ -49,11 +49,7 @@ internal fun ColumnScope.ReasonStep(
         onSkip = {
             onAnswer(
                 PathOnboardingAnswerInput.PathOnboardingAnswerInputReasonValue(
-                    PathOnboardingAnswerInputReason(
-                        PathOnboardingAnswerInputReason.Question.REASON,
-                        PathOnboardingAnswerInputReason.Reason.OTHER,
-                        null,
-                    ),
+                    PathOnboardingAnswerInputReason(PathOnboardingAnswerInputReason.Question.REASON, reason = null),
                 ),
             )
         },

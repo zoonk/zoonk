@@ -4,7 +4,12 @@ import { readFirstLessonAction } from "@/app/[lang]/(app)/(onboarding)/start/fir
 import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
 import { Link } from "@/i18n/navigation";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
-import { type GoalPlace, getGoalLessonHref, getGoalPlaceHref } from "@/lib/public/public-hrefs";
+import {
+  type GoalPlace,
+  getGoalLessonHref,
+  getGoalPlaceHref,
+  getGoalSetupHref,
+} from "@/lib/public/public-hrefs";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
@@ -41,6 +46,8 @@ function OwnLesson({
   onReady: (lessonId: string | null) => void;
 }) {
   const [read, setRead] = useState<FirstLessonRead>(goal);
+  // A required question that came up meanwhile comes before lesson 1.
+  const [setupFirst, setSetupFirst] = useState(false);
 
   const generation = useWorkflowRun({
     generationId: goal.generationId,
@@ -52,6 +59,7 @@ function OwnLesson({
   const { firstLesson, run } = useFirstLesson({
     generation,
     onRead: setRead,
+    onRequired: () => setSetupFirst(true),
     read,
     readFirstLesson: readFirstLessonAction,
   });
@@ -59,7 +67,7 @@ function OwnLesson({
   const wait = getSetupWait({ firstLesson, plan: NO_PLAN, stop: getRunStop(run), tailor: false });
 
   const opened = useFirstValue(wait.kind);
-  const readyId = wait.kind === "lessonReady" ? wait.lesson.id : null;
+  const readyId = wait.kind === "lessonReady" && !setupFirst ? wait.lesson.id : null;
 
   useEffect(() => onReady(readyId), [onReady, readyId]);
 
@@ -69,7 +77,11 @@ function OwnLesson({
       <SetupStrip
         arrives={wait.kind !== opened}
         goalKind={goal.kind}
-        lessonHref={(lessonId) => getGoalLessonHref({ lessonId, place: getPlace(goal) })}
+        lessonHref={(lessonId) =>
+          setupFirst
+            ? getGoalSetupHref(goal.goalId)
+            : getGoalLessonHref({ lessonId, place: getPlace(goal) })
+        }
         run={run}
         wait={wait}
       />
