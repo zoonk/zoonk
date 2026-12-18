@@ -32,6 +32,7 @@ import com.zoonk.android.feature.player.LESSON_ID
 import com.zoonk.android.feature.player.LessonEnding
 import com.zoonk.android.feature.player.LessonPlayer
 import com.zoonk.android.feature.player.LessonPlayerExits
+import com.zoonk.android.feature.player.LessonPlayerHarness
 import com.zoonk.android.feature.player.LessonPlayerStore
 import com.zoonk.android.feature.player.LessonPlayerViewModel
 import com.zoonk.android.feature.player.LocalLessonSpeech
@@ -140,6 +141,32 @@ class LanguageStepsScreenshots {
     @Test
     @Config(qualifiers = "w915dp-h412dp-land-xxhdpi")
     fun landscapePhone() = capture("landscape-phone", repliesOnly = true)
+
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-land-xxhdpi")
+    fun landscapeReplyRetry() {
+        val player = LessonPlayerHarness(compose) { temporary.newFolder() }
+        player.play(reply("italian", 1), withSpeech = true, targetLanguage = "it") {
+            grade = { _, _ -> checkResult(checks.size > 1, "Solo andata means a one-way trip.", correctAnswer = "Solo andata, grazie.") }
+        }
+
+        fun capture(stage: String) {
+            compose.waitForIdle()
+            write("reply-retry-$stage-landscape-phone", compose.onRoot().captureRender().asAndroidBitmap())
+        }
+
+        compose.onNodeWithText("solo").tapForRender()
+        capture("before")
+        compose.onNodeWithText(compose.activity.getString(R.string.player_action_send)).tapForRender()
+        capture("sent")
+        compose.onNodeWithText(compose.activity.getString(R.string.player_action_try_again)).tapForRender()
+        capture("again")
+        compose.onNodeWithText("andata").tapForRender()
+        compose.onNodeWithText("grazie").tapForRender()
+        capture("complete")
+        compose.onNodeWithText(compose.activity.getString(R.string.player_action_send)).tapForRender()
+        capture("right")
+    }
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")

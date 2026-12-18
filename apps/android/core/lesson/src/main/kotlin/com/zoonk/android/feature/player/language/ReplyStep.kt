@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
+import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpeechState
@@ -69,13 +70,14 @@ import com.zoonk.android.feature.player.steps.FillsView
 import com.zoonk.android.feature.player.steps.LocalScreenArrival
 import com.zoonk.android.feature.player.steps.QUESTION_SPACING
 import com.zoonk.android.feature.player.steps.StepPart
-import com.zoonk.android.feature.player.steps.firstThatFits
+import com.zoonk.android.feature.player.steps.rememberLinesFit
 import com.zoonk.android.ui.components.LearnerBubble
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.TakeTaskBarKey
 import com.zoonk.android.ui.components.TaskBarKey
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.scaffold.spreadShows
+import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.zoonk
@@ -102,7 +104,6 @@ internal fun ReplyView(
     val newest = thread.lastOrNull() ?: return
     val earlier = thread.dropLast(1)
     val arrived = LocalScreenArrival.current
-    val partner = @Composable { PartnerRow(content.partner) }
     // The next turn of the conversation moves the thread up into place and their new line fades in (main's `continues`).
     val rise = remember(reply.id) { Animatable(if (arrived && earlier.isNotEmpty()) 1f else 0f) }
     LaunchedEffect(reply.id) {
@@ -112,11 +113,11 @@ internal fun ReplyView(
     val their = @Composable { TheirLine(newest, language, speech, arrived, reply.id, rising.graphicsLayer { alpha = 1f - rise.value }) }
 
     if (part == StepPart.Screen) {
-        ThreadPage(partner, { earlier.forEach { EarlierLine(it, language, rising) } }, their)
+        ThreadPage(!locked && result == null, content.partner, { earlier.forEach { EarlierLine(it, language, rising) } }, their)
         return
     }
 
-    if (part.showsScreen) partner()
+    if (part.showsScreen) PartnerRow(content.partner)
     ArrangeWordsView(
         correctWords =
             remember(exercise, result) {
@@ -159,11 +160,15 @@ internal fun ReplyView(
  */
 @Composable
 private fun ThreadPage(
-    partner: @Composable () -> Unit,
+    atRest: Boolean,
+    partner: String,
     earlier: @Composable () -> Unit,
     their: @Composable () -> Unit,
 ) {
-    Layout(contents = listOf(partner, earlier, their), modifier = Modifier.fillMaxWidth().layoutId(FillsView)) {
+    val fit = rememberLinesFit()
+    val compact = !windowAdaptiveInfo().windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
+    val heading = @Composable { PartnerRow(partner, compact) }
+    Layout(contents = listOf(heading, earlier, their), modifier = Modifier.fillMaxWidth().layoutId(FillsView)) {
         (partnerParts, lineParts, theirParts),
         constraints,
         ->
@@ -172,11 +177,11 @@ private fun ThreadPage(
         val head = partnerParts.map { it.measure(loose) }
         val lines = lineParts.map { it.measure(loose) }
         val newest = theirParts.map { it.measure(loose) }
-        val top = head.sumOf { it.height } + QUESTION_SPACING.roundToPx()
+        val top = head.sumOf { it.height } + (if (compact) 4.dp else QUESTION_SPACING).roundToPx()
         val heights = lines.map { it.height + gap }
-        val room = constraints.minHeight - top - newest.sumOf { it.height }
-        val shown = lines.drop(if (constraints.minHeight == 0) 0 else firstThatFits(heights, room))
-        val height = top + shown.sumOf { it.height + gap } + newest.sumOf { it.height }
+        val occupied = top + newest.sumOf { it.height }
+        val shown = lines.drop(if (constraints.minHeight == 0) 0 else fit.firstShown(atRest, constraints.minHeight, occupied, heights))
+        val height = occupied + shown.sumOf { it.height + gap }
         val width = (head + lines + newest).maxOfOrNull { it.width } ?: 0
         layout(constraints.constrainWidth(width), constraints.constrainHeight(height)) {
             var y = 0
@@ -184,7 +189,7 @@ private fun ThreadPage(
                 it.placeRelative(0, y)
                 y += it.height
             }
-            y += QUESTION_SPACING.roundToPx()
+            y = top
             (shown + newest).forEach {
                 it.placeRelative(0, y)
                 y += it.height + gap
@@ -194,10 +199,13 @@ private fun ThreadPage(
 }
 
 @Composable
-private fun PartnerRow(partner: String) {
+private fun PartnerRow(
+    partner: String,
+    compact: Boolean = false,
+) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.size(MARK_SIZE).background(MaterialTheme.zoonk.secondary, CircleShape),
+            Modifier.size(if (compact) 24.dp else MARK_SIZE).background(MaterialTheme.zoonk.secondary, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
