@@ -64,10 +64,6 @@ extension LessonStep {
     }
   }
 
-  public var showsOwnResult: Bool {
-    kind == .challenge
-  }
-
   public func spokenAnswerMode(
     canSpeak: Bool, cantTalk: Bool, cantListen: Bool, answer: LessonAnswer?,
     heard: SpokenHeard?

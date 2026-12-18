@@ -1128,8 +1128,7 @@ final class LessonPlayerStore {
     }
   }
 
-  /// Device-graded answers show their verdict at once and are recorded in the background; typed and
-  /// spoken answers (and activities graded only by the server) wait for the server.
+  /// Device-graded answers show their verdict at once and are recorded in the background.
   func check(gradeActivity: ((ActivityStepContent, ActivityAnswer) -> Bool)? = nil) async {
     guard let state, state.phase == .playing, let step = state.currentStep,
       let answer = state.answers[step.id]
@@ -1493,7 +1492,7 @@ extension LessonAnswer: PickableAnswer {
 
   var isPick: Bool {
     switch self {
-    case .typedAnswer, .spokenAnswer, .challenge: false
+    case .typedAnswer, .spokenAnswer: false
     default: true
     }
   }
