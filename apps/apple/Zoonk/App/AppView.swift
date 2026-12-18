@@ -73,16 +73,13 @@ struct AppView: View {
       Task {
         await session.reconcileSynchronizedCredential()
 
-        guard let accountID = session.account?.user.id else {
-          return
-        }
-
-        await subscriptions.reconcileUnfinishedTransactions(synchronizationScope: accountID) {
-          signedTransaction, expectedAccountID in
-          await session.synchronizeAppleSubscription(
-            signedTransaction: signedTransaction,
-            expectedAccountID: expectedAccountID)
-        }
+        await subscriptions.reconcileUnfinishedTransactions(
+          owner: { session.subscriptionOwner },
+          synchronize: { signedTransaction, expectedAccountID in
+            await session.synchronizeAppleSubscription(
+              signedTransaction: signedTransaction,
+              expectedAccountID: expectedAccountID)
+          })
       }
     default:
       break

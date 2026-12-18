@@ -58,16 +58,48 @@ final class AppStoreSubscriptionStoreTests: XCTestCase {
       unfinished: [makeTransaction(finishSpy: finishSpy, signedTransaction: "missed")])
     let store = AppStoreSubscriptionStore(client: client)
 
-    await store.reconcileUnfinishedTransactions(synchronizationScope: "account-a") {
-      signedTransaction, _ in
-      await synchronizationSpy.synchronize(signedTransaction)
-    }
+    await store.reconcileUnfinishedTransactions(
+      owner: { signedIn("account-a") },
+      synchronize: { signedTransaction, _ in
+        await synchronizationSpy.synchronize(signedTransaction)
+      })
 
     let signedTransactions = await synchronizationSpy.signedTransactions
     let finishCallCount = await finishSpy.callCount
 
     XCTAssertEqual(signedTransactions, ["missed"])
     XCTAssertEqual(finishCallCount, 1)
+  }
+
+  @MainActor
+  func testComingBackSaysWhetherTheMissedPurchaseIsRecordedNow() async {
+    let client = AppStoreSubscriptionClientStub(
+      unfinished: [makeTransaction(finishSpy: TransactionFinishSpy())])
+    let store = AppStoreSubscriptionStore(client: client)
+
+    await store.reconcileUnfinishedTransactions(
+      owner: { signedIn("account-a") }, synchronize: { _, _ in .failed })
+    XCTAssertEqual(store.alert, .synchronizationFailed)
+
+    await store.reconcileUnfinishedTransactions(
+      owner: { signedIn("account-a") },
+      synchronize: { _, _ in
+        XCTAssertTrue(store.isPurchasing, "Subscribe waits for the purchase being recorded")
+        return .synchronizedActive
+      })
+    XCTAssertNil(store.alert)
+    XCTAssertFalse(store.isPurchasing)
+  }
+
+  @MainActor
+  func testRestoreThatCouldNotReachZoonkSaysRestoreFailed() async {
+    let store = AppStoreSubscriptionStore(
+      client: AppStoreSubscriptionClientStub(
+        currentEntitlements: [makeTransaction(finishSpy: TransactionFinishSpy())]))
+
+    await store.restorePurchases(owner: { signedIn("account-a") }, synchronize: { _, _ in .failed })
+
+    XCTAssertEqual(store.alert, .restoreFailed)
   }
 
   @MainActor

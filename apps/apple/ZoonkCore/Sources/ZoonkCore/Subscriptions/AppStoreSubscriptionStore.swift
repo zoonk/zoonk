@@ -150,18 +150,43 @@ public final class AppStoreSubscriptionStore {
   }
 
   /// A purchase the server couldn't record is tried again each time the learner comes back, as on
-  /// Android, without asking Apple again about subscriptions the server already has.
+  /// Android, without asking Apple again about subscriptions the server already has. It holds
+  /// Subscribe while it runs, so no checkout starts from an account read before it lands, and says
+  /// how it went to the account that is still signed in.
   public func reconcileUnfinishedTransactions(
-    synchronizationScope: String?,
+    owner: @MainActor @Sendable () -> AppStoreSubscriptionOwner?,
     synchronize:
       @escaping @MainActor @Sendable (String, String?) async
       -> AccountSubscriptionSynchronizationResult
   ) async {
-    _ = await synchronizeTransactions(
-      await client.unfinishedTransactions(),
+    guard let confirmer = owner() else {
+      return
+    }
+
+    let transactions = await client.unfinishedTransactions()
+
+    guard !transactions.isEmpty, !isPurchasing else {
+      return
+    }
+
+    isPurchasing = true
+    defer { isPurchasing = false }
+
+    let results = await synchronizeTransactions(
+      transactions,
       with: synchronizationCoordinator,
-      synchronizationScope: synchronizationScope,
+      synchronizationScope: confirmer.accountID,
       using: synchronize)
+
+    guard owner() == confirmer else {
+      return
+    }
+
+    if results.contains(.failed) {
+      alert = .synchronizationFailed
+    } else if alert == .synchronizationFailed {
+      alert = nil
+    }
   }
 
   public func restorePurchases(
@@ -255,7 +280,7 @@ public final class AppStoreSubscriptionStore {
     }
 
     if results.contains(.failed) {
-      return .synchronizationFailed
+      return .restoreFailed
     }
 
     if results.contains(.synchronizedActive) {

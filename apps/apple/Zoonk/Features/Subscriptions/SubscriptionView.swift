@@ -379,9 +379,11 @@ struct SubscriptionView: View {
         comment: "Confirms restored purchases were synchronized with Zoonk")
     case .restoreFailed:
       Text(
-        "Check your connection and try restoring again.",
+        "Try restoring again in a moment.",
         tableName: "Subscriptions",
-        comment: "Recovery guidance after restoring App Store purchases fails")
+        comment:
+          "Under “Couldn’t restore purchases”: the App Store or Zoonk couldn't finish restoring, whatever the cause"
+      )
     case .synchronizationFailed:
       Text(
         "We couldn’t confirm it yet. We’ll try again when you come back.",
@@ -1615,7 +1617,7 @@ extension AttributedString {
 }
 
 extension SessionStore {
-  fileprivate var subscriptionOwner: AppStoreSubscriptionOwner? {
+  var subscriptionOwner: AppStoreSubscriptionOwner? {
     guard let account, let authenticatedSession else {
       return nil
     }
