@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import com.zoonk.android.ui.components.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -35,6 +34,7 @@ import com.zoonk.android.feature.player.model.lessonDrawing
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.Skeleton
 import com.zoonk.api.models.TeachingChange
 import com.zoonk.api.models.TutorFigure
