@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.recode
@@ -74,7 +75,9 @@ internal fun ChallengeView(
     val node = progress.node
     val choice = progress.result
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    val height = LocalStepViewHeight.current
+    val spacing = if (node != null && height != null && height < 480.dp) 8.dp else 16.dp
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing)) {
         when {
             progress.ending != null -> {
                 if (part.showsScreen) QuestionTitle(names.fill(progress.ending.outcome))
@@ -83,12 +86,12 @@ internal fun ChallengeView(
             node != null -> {
                 if (part.showsScreen) {
                     if (progress.screen == 1) {
-                        content.panels.forEach { ChallengePanelView(it, names) }
+                        content.panels.forEach { DecisionPanel(it, names) }
                     } else {
                         progress.moves[progress.screen / 2 - 1]
                             .choice.timeJump
                             ?.panel
-                            ?.let { ChallengePanelView(it, names) }
+                            ?.let { DecisionPanel(it, names) }
                     }
                     node.messages.forEach { ChallengeMessageView(it, content.team, names) }
                     node.visual?.let { visual ->
@@ -220,6 +223,52 @@ private fun ChallengeAvatar(
 
 private val METRIC_NUMBER = Regex("""(?:[^\p{N}\s]{1,3}\s?)?[+−-]?\p{N}[\p{N}.,\s]*(?:%|\s?\p{L}{1,3})?""")
 
+private class MetricValue(
+    value: String,
+) {
+    val number = METRIC_NUMBER.matches(value)
+    val text = if (number) value.replace(' ', '\u00a0') else value
+}
+
+@Composable
+private fun DecisionPanel(
+    panel: ChallengePanel,
+    names: ChallengeNames,
+) {
+    OutlinedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            panel.title?.let {
+                Text(
+                    names.fill(it),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                panel.metrics.forEach { metric ->
+                    val value = MetricValue(names.fill(metric.`value`))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Text(
+                            names.fill(metric.label),
+                            Modifier.weight(1f).alignByBaseline(),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            value.text,
+                            (if (value.number) Modifier else Modifier.weight(1f)).alignByBaseline(),
+                            style = MaterialTheme.typography.bodyLarge.withTabularFigures(),
+                            fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.End,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun ChallengePanelView(
     panel: ChallengePanel,
@@ -240,8 +289,7 @@ private fun ChallengePanelView(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 panel.metrics.forEach { metric ->
-                    val value = names.fill(metric.`value`)
-                    val number = METRIC_NUMBER.matches(value)
+                    val value = MetricValue(names.fill(metric.`value`))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             names.fill(metric.label),
@@ -249,9 +297,9 @@ private fun ChallengePanelView(
                             style = MaterialTheme.typography.bodySmall,
                         )
                         Text(
-                            if (number) value.replace(' ', '\u00a0') else value,
+                            value.text,
                             style =
-                                if (number) {
+                                if (value.number) {
                                     MaterialTheme.typography.titleLarge.withTabularFigures()
                                 } else {
                                     MaterialTheme.typography.bodyLarge
