@@ -109,19 +109,20 @@ enum PathStageRow: Identifiable {
     }
   }
 
-  /// Each run of finished stages becomes one row where it sits; a lone finished stage, and every
-  /// other stage, keeps its own, since a fold around one stage would only repeat its name.
+  /// Each run of stages over the same way (studied, or known before they were studied) becomes one
+  /// row where it sits; a lone one, and every other stage, keeps its own, since a fold around one
+  /// stage would only repeat its name.
   static func foldFinished(_ stages: [PlanStage]) -> [PathStageRow] {
     stages.reduce(into: []) { rows, stage in
-      guard stage.state == .done else {
+      guard let over = stage.over else {
         rows.append(.stage(stage))
         return
       }
 
       switch rows.last {
-      case .finished(let run):
+      case .finished(let run) where run.first?.over == over:
         rows[rows.count - 1] = .finished(run + [stage])
-      case .stage(let previous) where previous.state == .done:
+      case .stage(let previous) where previous.over == over:
         rows[rows.count - 1] = .finished([previous, stage])
       default:
         rows.append(.stage(stage))
@@ -162,7 +163,7 @@ struct PathStageRows: View {
         PlanStageItem(context: context, stage: stage)
       case .finished(let stages):
         PathFoldRow(id: row.id, goalId: context?.goal.id) {
-          PathMark(status: .done)
+          PathMark(status: stages.first?.over == .known ? .skipped : .done)
         } title: {
           Text(verbatim: PlanStage.names(stages))
         } content: {
@@ -331,8 +332,8 @@ struct PathMark: View {
   }
 }
 
-/// Main's `PathStageRowContent`: where a stage stands as the mark a lesson's row has (done, where the
-/// learner is, ahead), its name, and its lessons, as "5 of 12" where the learner is.
+/// Main's `PathStageRowContent`: where a stage stands as the mark a lesson's row has (done, known,
+/// where the learner is, ahead), its name, and its lessons, as "5 of 12" where the learner is.
 struct PathStageLabel: View {
   let stage: PlanStage
   /// Off where a stage's length isn't given, such as where a test starts the learner.
@@ -366,13 +367,19 @@ struct PathStageLabel: View {
   private var mark: StatusMark.Status {
     switch stage.state {
     case .current: .next
-    case .done: .done
+    case .done: stage.over == .known ? .skipped : .done
     case .upcoming: .todo
     }
   }
 
   private var spokenState: String {
     switch (stage.state, stage.progress) {
+    case (.done, _) where stage.over == .known:
+      String(
+        localized: "phaseSkipped", defaultValue: "Skipped", table: "Plan",
+        comment:
+          "[stage-status] Spoken on a stage of the plan whose lessons a test showed the learner already knew"
+      )
     case (.current, _):
       String(
         localized: "You are here", table: "Plan", comment: "Spoken on the learner's current phase")
@@ -547,11 +554,9 @@ struct PlanChapterRow: View {
   }
 
   private var content: some View {
-    let pending = chapter.writing && !chapter.far && chapter.chapterId == nil
-    return ListRow(
+    ListRow(
       title.foregroundStyle(chapter.state == .done ? Color.mutedForeground : Color(.foreground)),
       titleStyle: .rowTitle.weight(.regular),
-      description: pending ? planNotReadyLine(lessons: 0) : nil,
       valuePart: chapter.subject == nil && chapter.cells?.isEmpty == false ? .glyphs : .inferred
     ) {
       PlanChapterMark(chapter: chapter, status: mark)
@@ -616,10 +621,15 @@ struct PlanChapterRow: View {
     Text(verbatim: chapter.shownTitle)
   }
 
-  /// What its mark says that no other words do; its skipped mark is spoken as `markWords`.
+  /// What its mark or its dashed cells say that no other words do; its skipped mark is spoken as
+  /// `markWords`.
   private var spokenNote: Text? {
     if chapter.chapterId == nil, chapter.far {
       return planNotReadyLine(lessons: chapter.lessonsTotal)
+    }
+
+    if chapter.chapterId == nil, chapter.writing {
+      return planNotReadyLine(lessons: 0)
     }
 
     return nil

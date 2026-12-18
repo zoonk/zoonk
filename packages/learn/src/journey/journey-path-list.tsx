@@ -16,7 +16,7 @@ import {
   ListRowContent,
   ListRowTitle,
 } from "../_components/list-group";
-import { DoneMark } from "../_components/status-mark";
+import { DoneMark, StatusMark } from "../_components/status-mark";
 import { usePlanScreen } from "../plan/plan-context";
 import { JourneyChapters } from "./journey-chapters";
 import { type JourneyPathLinks } from "./journey-links";
@@ -123,7 +123,10 @@ function StageRowItem({ row }: { row: PathStageRow<PathStageView> }) {
 
   if (row.kind === "finished") {
     return (
-      <FoldItem label={stagesName(row.stages)} mark={<DoneMark />}>
+      <FoldItem
+        label={stagesName(row.stages)}
+        mark={row.over === "known" ? <StatusMark status="skipped" /> : <DoneMark />}
+      >
         {row.stages.map((stage) => (
           <StageItem key={stage.number} stage={stage} />
         ))}

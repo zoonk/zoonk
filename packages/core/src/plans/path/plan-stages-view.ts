@@ -57,6 +57,10 @@ function toCells({
         return "done" as const;
       }
 
+      if (!item.lessonId) {
+        return "writing" as const;
+      }
+
       return item === next && index === 0 ? ("next" as const) : ("todo" as const);
     }),
   );
@@ -159,6 +163,7 @@ export function toPlanStages({
             stage,
           }),
         ),
+        ...(stage.lessonsKnown > 0 && { lessonsKnown: stage.lessonsKnown }),
         state: stage.complete ? "done" : open,
       },
     ];

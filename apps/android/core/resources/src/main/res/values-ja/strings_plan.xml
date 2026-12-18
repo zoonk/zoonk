@@ -281,6 +281,7 @@
   "plan_skipped": "f2ec8ebeb085a46e5351f009d3ac2d5d1d4ee5e2900542e0eec5a4564bc4b43f",
   "plan_skipped_fold": "ee627d685acb5c56f9f809c2a442dad6672e26b19cde3c8db12c152df12ceec8",
   "plan_skipped_known": "5d867a8a08cba2653ce2fd9394efad95958ded078866497549ce29c41df993c1",
+  "plan_skipped_suffix": "1dff48fbc6ab5fab8e2cee704840593fdd73cce67f7003d295166975573f0621",
   "plan_sources": "abd3e3d97c51bd74fb32ddb59fea5cd88412a2875c2d5bf3aae93f1e256a92cf",
   "plan_stage_number": "a44e87bd061133c520a945ce5394460441e09c0949eb05ca947f8fc125addeca",
   "plan_stage_spoken": "98f054a3f78c47461b7170290c823aef5249828379f724eb8e938743a67d817a",
@@ -383,6 +384,8 @@
     <string name="plan_readout_done">完了：%1$s</string>
     <string name="plan_you_are_here_suffix">、現在地</string>
     <string name="plan_done_suffix">、完了</string>
+    <!-- [stage-status] Read aloud after a stage's name in the plan: a test showed the learner already knew all its lessons. -->
+    <string name="plan_skipped_suffix">（スキップ）</string>
     <!-- Read by screen readers after the name of a plan's phase the learner did lessons in, while their place is a later phase. -->
     <string name="plan_in_progress_suffix">、学習中</string>
     <!-- Names one of the numbered parts of a learning plan, each about ten lessons long. -->

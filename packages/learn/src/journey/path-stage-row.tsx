@@ -10,7 +10,7 @@ import {
 } from "../_components/list-group";
 import { StatusMark } from "../_components/status-mark";
 import { useLessonCount } from "../plan/use-bases-texts";
-import { type PathStageView } from "./path-stages";
+import { type PathStageView, getStageOver } from "./path-stages";
 
 /** A stage's mark, a fold's check or the goal's flag share this column; a row with none in a list of marked rows keeps it. */
 export const STAGE_MARK_CLASS = "flex w-6 shrink-0 items-center justify-center self-center";
@@ -28,7 +28,7 @@ export const STAGE_ROWS_CLASS = "ps-(--row-indent) [--row-indent:--spacing(9)]";
  * rows one level under it (`nested-rows`).
  */
 type ListedStage = Pick<PathStageView, "number"> &
-  Partial<Pick<PathStageView, "lessonsDone" | "lessonsTotal" | "state">>;
+  Partial<Pick<PathStageView, "lessonsDone" | "lessonsKnown" | "lessonsTotal" | "state">>;
 
 export function usePathStageName() {
   const t = useExtracted();
@@ -73,42 +73,68 @@ function useStageValue() {
 function useStageState() {
   const t = useExtracted();
 
-  return ({ lessonsDone = 0, state }: ListedStage): string => {
-    if (state === "current") {
-      return t(", you are here");
+  return (stage: ListedStage & Pick<PathStageView, "state">): string => {
+    const over = getStageOver(stage);
+
+    if (over === "known") {
+      return t({
+        description:
+          "[stage-status] Read aloud after a stage's name in the plan: a test showed the learner already knew all its lessons.",
+        id: "stageSkipped",
+        message: ", skipped",
+      });
     }
 
-    if (state === "done") {
+    if (over === "done") {
       return t(", done");
     }
 
-    return lessonsDone > 0 ? t(", in progress") : "";
+    if (stage.state === "current") {
+      return t(", you are here");
+    }
+
+    return (stage.lessonsDone ?? 0) > 0 ? t(", in progress") : "";
   };
 }
 
-const STAGE_MARKS = { current: "next", done: "done", upcoming: "todo" } as const;
+/** The mark a lesson's row has; a stage whose lessons a test found known has a known chapter's. */
+function getStageMark(stage: ListedStage & Pick<PathStageView, "state">) {
+  const over = getStageOver(stage);
+
+  if (over === "known") {
+    return "skipped";
+  }
+
+  if (over === "done") {
+    return "done";
+  }
+
+  return stage.state === "current" ? "next" : "todo";
+}
 
 /**
- * A stage's row: where it stands as the mark a lesson's row has (done, where the learner is, ahead),
- * its name, and its lessons, as "5 of 12" where the learner is.
+ * A stage's row: where it stands as the mark a lesson's row has (done, known, where the learner is,
+ * ahead), its name, and its lessons, as "5 of 12" where the learner is.
  */
 export function PathStageRowContent({ stage }: { stage: ListedStage }) {
   const name = usePathStageName()(stage.number);
   const value = useStageValue()(stage);
-  const state = useStageState()(stage);
+  const stageState = useStageState();
+  const { state } = stage;
+  const spoken = state ? stageState({ ...stage, state }) : "";
 
   return (
     <>
-      {stage.state && (
+      {state && (
         <span className={STAGE_MARK_CLASS} data-slot="list-row-leading">
-          <StatusMark status={STAGE_MARKS[stage.state]} />
+          <StatusMark status={getStageMark({ ...stage, state })} />
         </span>
       )}
       <ListRowBody>
         <ListRowContent>
-          <ListRowTitle className={cn(stage.state === "done" && "text-muted-foreground")}>
+          <ListRowTitle className={cn(state === "done" && "text-muted-foreground")}>
             {name}
-            {state && <span className="sr-only">{state}</span>}
+            {spoken && <span className="sr-only">{spoken}</span>}
           </ListRowTitle>
         </ListRowContent>
         {value && <ListRowTrailing>{value}</ListRowTrailing>}

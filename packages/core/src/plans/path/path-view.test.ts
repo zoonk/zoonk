@@ -176,6 +176,61 @@ describe(getGoalPath, () => {
     });
   });
 
+  it("counts a stage a test found known, and draws a lesson not written yet apart", async () => {
+    freezeClock();
+    vi.setSystemTime(PATH_NOW);
+
+    const { goal, items } = await pathGoalFixture({
+      chapters: [
+        { lessons: 7, title: "What a stock is" },
+        { lessons: 9, title: "How trading works" },
+      ],
+    });
+
+    const lessons = items.filter((item) => item.kind === "lesson");
+    const known = lessons.filter((item) => item.stage === 2);
+    const unwritten = pick(lessons, 6);
+
+    await settleItems({
+      ids: items.filter((item) => item.stage === 2).map((item) => item.id),
+      status: "testedOut",
+    });
+
+    await settleItems({ ids: [pick(lessons, 0).id] });
+
+    await prisma.planItem.update({
+      data: { chapterId: null, lessonId: null },
+      where: { id: unwritten.id },
+    });
+
+    const result = await getGoalPath(goal.id);
+
+    if (result.status !== "ready") {
+      throw new Error("Expected the goal's path");
+    }
+
+    const [first, second] = result.plan.stages;
+
+    expect(second).toMatchObject({
+      lessonsDone: known.length,
+      lessonsKnown: known.length,
+      lessonsTotal: known.length,
+      state: "done",
+    });
+
+    expect(first?.lessonsKnown).toBeUndefined();
+
+    expect(first?.chapters[0]?.cells).toStrictEqual([
+      "done",
+      "next",
+      "todo",
+      "todo",
+      "todo",
+      "todo",
+      "writing",
+    ]);
+  });
+
   it("marks one place: a chapter while its practice is due, then the fight that ends the stage", async () => {
     freezeClock();
     vi.setSystemTime(PATH_NOW);

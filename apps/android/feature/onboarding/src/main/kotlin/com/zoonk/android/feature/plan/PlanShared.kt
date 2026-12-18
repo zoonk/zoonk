@@ -71,7 +71,7 @@ fun SharedPlanPath(
     val numbered = outline.stages.mapIndexed { index, stage -> (index + 1L) to stage }
 
     Column(modifier) {
-        listPathStageRows(numbered) { false }.forEachIndexed { index, row ->
+        listPathStageRows(numbered) { null }.forEachIndexed { index, row ->
             if (index > 0) ListDivider()
             when (row) {
                 is PathStageRow.Stage -> {
@@ -81,7 +81,7 @@ fun SharedPlanPath(
                 is PathStageRow.Far -> {
                     PathStagesFold(
                         pluralStringResource(R.plurals.plan_more_stages, row.stages.size, row.stages.size),
-                        done = false,
+                        over = null,
                         markColumn = false,
                     ) {
                         row.stages.forEachIndexed { farIndex, (number, stage) ->

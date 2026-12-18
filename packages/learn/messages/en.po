@@ -4920,6 +4920,12 @@ msgctxt "Mu2pW5"
 msgid "Stages {first, number}–{last, number}"
 msgstr "Stages {first, number}–{last, number}"
 
+#. [stage-status] Read aloud after a stage's name in the plan: a test showed the learner already knew all its lessons.
+#: src/journey/path-stage-row.tsx
+msgctxt "stageSkipped"
+msgid ", skipped"
+msgstr ", skipped"
+
 #: src/journey/path-stage-row.tsx
 msgctxt "q1Nj4k"
 msgid ", you are here"

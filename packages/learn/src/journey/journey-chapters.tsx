@@ -19,7 +19,6 @@ import {
   ListRow,
   ListRowBody,
   ListRowContent,
-  ListRowDescription,
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
@@ -107,9 +106,9 @@ function ChapterContent({ chapter }: { chapter: PathChapterView }) {
             {title(chapter)}
           </ListRowTitle>
           {chapter.writing && !chapter.far && !chapter.chapterId && (
-            <ListRowDescription>
+            <span className="sr-only">
               {writingLine({ far: chapter.far, lessons: chapter.lessonsTotal })}
-            </ListRowDescription>
+            </span>
           )}
         </ListRowContent>
         <ListRowTrailing>
