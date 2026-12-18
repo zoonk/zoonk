@@ -136,6 +136,7 @@ struct CodeRunBar: View {
             } icon: {
               Image(systemName: "arrow.counterclockwise")
             }
+            .labelStyle(.iconOnly)
           }
           .buttonStyle(.outline.icon)
           .disabled(isRunning || checked || reset == nil)
