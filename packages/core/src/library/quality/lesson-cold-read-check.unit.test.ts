@@ -7,6 +7,7 @@ vi.mock("@zoonk/ai/tasks/quality/lesson-cold-read", () => ({
   readCold: vi.fn(async () => ({
     data: {
       answer: null,
+      decidedBy: null,
       enoughToAct: true,
       firstMove: null,
       giveaway: null,
@@ -52,5 +53,45 @@ describe(checkColdReads, () => {
     expect(text).toContain(situation.beats[0]?.prompt);
     expect(text).not.toContain("tempting");
     expect(text).not.toContain(situation.outcomes[0]?.text);
+  });
+
+  it("sends a context sentence that settles the decision back to the context screen it's on", () => {
+    const rule = "So a caption can claim only what the outlines show.";
+
+    const context = {
+      content: { text: `Outlines A and B are hollow tubes. ${rule}` },
+      kind: "explanation",
+    };
+
+    const reads = [
+      {
+        data: {
+          answer: null,
+          decidedBy: rule,
+          enoughToAct: true,
+          firstMove: null,
+          giveaway: null,
+          missing: null,
+          object: "Two outlines",
+          task: "Caption them",
+        },
+        index: 2,
+        key: null,
+        opensSituation: true,
+        order: "tryFirst" as const,
+        positions: [0, 1],
+        readSoFar: [{ content: { text: "A lab." }, kind: "explanation" }, context],
+      },
+    ];
+
+    const { problems } = checkColdReads(reads);
+
+    expect(problems).toStrictEqual([
+      { problem: expect.stringContaining(rule), screen: 1, source: "review" },
+    ]);
+
+    const wayBack = checkColdReads(reads.map((read) => ({ ...read, opensSituation: false })));
+
+    expect(wayBack.problems).toStrictEqual([]);
   });
 });

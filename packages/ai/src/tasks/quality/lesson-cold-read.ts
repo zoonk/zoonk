@@ -15,6 +15,7 @@ const coldReadSchema = z.object({
   enoughToAct: z.boolean(),
   missing: z.string().nullable(),
   answer: z.string().nullable(),
+  decidedBy: z.string().nullable(),
   giveaway: z.string().nullable(),
 });
 /* oxlint-enable eslint/sort-keys */

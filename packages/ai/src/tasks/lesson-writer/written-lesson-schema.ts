@@ -127,12 +127,12 @@ const consequence = z.object({
 
 const decisionOption = z.object({ text: z.string(), isSound: z.boolean(), consequence });
 
+/** No picture: the learner acts on it, and a picture that fails to draw would leave them blind. */
 const decisionScreen = z.object({
   kind: z.literal("decision"),
   instruction: z.string(),
   context: z.string().nullable(),
   options: z.array(decisionOption).min(MIN_OPTIONS).max(MAX_DECISION_OPTIONS),
-  image: imageRequestSchema,
   visual,
 });
 

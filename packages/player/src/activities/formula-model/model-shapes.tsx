@@ -41,8 +41,8 @@ function separateTitleAndTick(drawing: HTMLDivElement) {
 
 /** `minLabelSize`: the smallest font size, in the drawing's units, that still draws a 12px label. */
 function PrimitiveMark({ item, minLabelSize }: { item: Primitive; minLabelSize: number }) {
-  const { x, y, opacity, tone } = item;
-  const style = { className: tones[tone], opacity };
+  const { color, x, y, opacity, tone } = item;
+  const style = color ? { color, opacity } : { className: tones[tone], opacity };
 
   const fill = {
     ...style,

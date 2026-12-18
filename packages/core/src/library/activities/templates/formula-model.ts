@@ -66,10 +66,31 @@ function plotIssues(fields: FormulaModelFields) {
   ].filter((item) => item !== false);
 }
 
+/** Fewer stops than this is a pick between moves, which a decision's options ask far better. */
+const MIN_SLIDER_STOPS = 3;
+
+/**
+ * A slider with two stops ("buy now (1) or later (0)") draws half a chair between them and hides
+ * the choice: a pick between moves is a decision's options, or a `simulation` across turns.
+ */
+function choiceSliderIssues(fields: FormulaModelFields) {
+  return fields.variables.flatMap((variable, index) =>
+    Math.floor((variable.max - variable.min) / variable.step) + 1 < MIN_SLIDER_STOPS
+      ? [
+          issue(
+            "inconsistentFields",
+            `fields.variables.${index}`,
+            `"${variable.label}" has only two values, so it's a choice, not a quantity: offer the moves as a decision's options (or a simulation when the choice plays out over turns), or use a what-if event`,
+          ),
+        ]
+      : [],
+  );
+}
+
 export const formulaModelTemplate = defineActivityTemplate({
   checks: ["choice", "numeric"],
   description:
-    "Use shapes instead of a plot for a cut, spectrum or poster: with `shapes`, leave out `plot` and `compareAt`. Draw in 320 × 200 with expressions for all coordinates, sizes and opacity, defined and inside the frame at every slider value, each slider's minimum (often 0) included. Use when to replace singular cases with explicit geometry before evaluation. Describe the drawing in alt and the changing parts in each visible item’s description. Measure the change in outputs. The initial prediction and check inputs must give different results within 4096 stepped combinations. A model of formulas to play with: sliders drive outputs computed from formulas, with one output drawn across one slider's range, like money growing at a rate, where a thrown ball lands, an extra mortgage payment or a coffee cart's profit. Optional what-if `events` are 0/1 names the formulas use, off at the start; a check turns one on with an input of 1. `plot` names the slider on the x axis and the output on the y axis (default: the first of each), and `compareAt` marks one x value to compare with. A numeric check reads `output` (default: the plotted output) with the sliders at `inputs`. Fills: the formulas, the sliders with ranges and units, the outputs, any what-ifs, a short `title` for a named model (\"Projectile\") and the check question.",
+    "Use shapes instead of a plot for a cut, spectrum or poster: with `shapes`, leave out `plot` and `compareAt`. A poster's lines are `text` items whose sizes are the sliders; a spectrum is one strip per sample, each line a vertical `line` with its `wavelength` in nm so it draws in its own color. A slider is a quantity with at least three stops, never a pick between two moves (buy now or later: that's a decision's options). Draw in 320 × 200 with expressions for all coordinates, sizes and opacity, defined and inside the frame at every slider value, each slider's minimum (often 0) included. Use when to replace singular cases with explicit geometry before evaluation. Describe the drawing in alt and the changing parts in each visible item’s description. Measure the change in outputs. The initial prediction and check inputs must give different results within 4096 stepped combinations. A model of formulas to play with: sliders drive outputs computed from formulas, with one output drawn across one slider's range, like money growing at a rate, where a thrown ball lands, an extra mortgage payment or a coffee cart's profit. Optional what-if `events` are 0/1 names the formulas use, off at the start; a check turns one on with an input of 1. `plot` names the slider on the x axis and the output on the y axis (default: the first of each), and `compareAt` marks one x value to compare with. A numeric check reads `output` (default: the plotted output) with the sliders at `inputs`. Fills: the formulas, the sliders with ranges and units, the outputs, any what-ifs, a short `title` for a named model (\"Projectile\") and the check question.",
   family: "model",
   fields: formulaModelFields,
   id: "formulaModel",
@@ -83,6 +104,7 @@ export const formulaModelTemplate = defineActivityTemplate({
     }),
   verify: (fields) => [
     ...formulaModelIssues(fields),
+    ...choiceSliderIssues(fields),
     ...eventIssues(fields),
     ...plotIssues(fields),
   ],

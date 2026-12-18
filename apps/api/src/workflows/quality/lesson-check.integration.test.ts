@@ -48,6 +48,7 @@ vi.mock("@zoonk/ai/tasks/quality/lesson-cold-read", async (importOriginal) => ({
 
 const readable = taskResult({
   answer: null,
+  decidedBy: null,
   enoughToAct: true,
   firstMove: null,
   giveaway: null,

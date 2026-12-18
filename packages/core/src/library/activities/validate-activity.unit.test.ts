@@ -101,6 +101,21 @@ describe(validateActivity, () => {
     expect(issueCodes(nothingToFind)).toContain("missingInteraction");
   });
 
+  it("refuses a two-value slider, which hides a choice between moves as half a quantity", () => {
+    const buyNowOrLater = structuredClone(fixtures.formulaModel);
+    const [slider] = buyNowOrLater.fields.variables;
+
+    buyNowOrLater.fields.variables = [
+      { ...slider!, initial: 0, label: "Buy now (1) or later (0)", max: 1, min: 0, step: 1 },
+    ];
+
+    const result = validateActivity(buyNowOrLater);
+
+    expect(result.ok ? [] : result.issues.map(({ message }) => message)).toContainEqual(
+      expect.stringContaining("it's a choice"),
+    );
+  });
+
   it("rejects a code runner solution the learner can't reach by fixing their lines", () => {
     const otherLine = structuredClone(fixtures.codeRunner);
     otherLine.fields.solution = otherLine.fields.solution.replace("total = 0", "total = 1");
