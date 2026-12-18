@@ -51,13 +51,14 @@ class AnswerDiffTest {
                 part(Same, " "),
                 part(Right, "pães"),
                 part(Same, ", por "),
-                part(Wrong, "favor."),
+                part(Wrong, "fabor"),
                 part(Same, " "),
-                part(Right, "favor!"),
+                part(Right, "favor"),
+                part(Same, "!"),
             ),
             placeCorrections(
-                "Quero dois pão, por favor.",
-                listOf(AnswerFix(wrong = "pão,", right = "pães,"), AnswerFix(wrong = "favor.", right = "favor!")),
+                "Quero dois pão, por fabor.",
+                listOf(AnswerFix(wrong = "pão,", right = "pães,"), AnswerFix(wrong = "fabor.", right = "favor!")),
             ),
         )
     }
@@ -87,6 +88,33 @@ class AnswerDiffTest {
                     AnswerFix(wrong = "there are a big kitchen", right = "there is a big kitchen"),
                 ),
             ),
+        )
+    }
+
+    @Test
+    fun leavesAWordThatDiffersOnlyInCaseOrPunctuationUnstruck() {
+        assertEquals(
+            listOf(part(Same, "There "), part(Wrong, "is"), part(Same, " "), part(Right, "are"), part(Same, " two bedrooms.")),
+            placeCorrections(
+                "there is two bedrooms",
+                listOf(AnswerFix(wrong = "there is two bedrooms", right = "There are two bedrooms.")),
+            ),
+        )
+    }
+
+    @Test
+    fun keepsTheSpacesAtACorrectionsEndsInTheSentence() {
+        assertEquals(
+            listOf(part(Same, "There "), part(Wrong, "is"), part(Same, " "), part(Right, "are"), part(Same, " two rooms.")),
+            placeCorrections("There is two rooms.", listOf(AnswerFix(wrong = "is ", right = "are "))),
+        )
+    }
+
+    @Test
+    fun narrowsAChangeInAScriptWithoutSpacesToTheCharactersThatDiffer() {
+        assertEquals(
+            listOf(part(Same, "私は"), part(Wrong, "犬"), part(Same, " "), part(Right, "猫"), part(Same, "が好きです。")),
+            placeCorrections("私は犬が好きです。", listOf(AnswerFix(wrong = "私は犬が好きです。", right = "私は猫が好きです。"))),
         )
     }
 

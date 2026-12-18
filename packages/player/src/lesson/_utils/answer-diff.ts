@@ -1,6 +1,6 @@
 import { alignAnswerWords } from "@zoonk/core/player/contracts/align-answer-words";
 import { type AnswerDiffPart } from "@zoonk/learn/_components/answer-diff-parts";
-import { diffCorrection } from "@zoonk/learn/writing/diff-correction";
+import { narrowUnspaced } from "@zoonk/learn/_utils/narrow-unspaced";
 
 const EDGE_PUNCTUATION = /^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu;
 
@@ -93,6 +93,19 @@ function spaceOut(stretches: Stretch[]): AnswerDiffPart[] {
   });
 }
 
+function alignWords(said: string[], right: string[]) {
+  return alignAnswerWords({
+    expected: right,
+    normalize: (word) => word.normalize("NFC").replaceAll(EDGE_PUNCTUATION, "").toLowerCase(),
+    placed: said,
+  });
+}
+
+/** Lessons ignore case and punctuation, so a fix only of those leaves the word as it reads. */
+function diffWords({ answer, correct }: { answer: string; correct: string }): AnswerDiffPart[] {
+  return narrowUnspaced(spaceOut(toStretches(alignWords(toWords(answer), toWords(correct)))));
+}
+
 /**
  * The right sentence with the learner's slips in it: what they wrote that isn't in it, then what
  * belongs there. Null when the two share too little to read as one sentence corrected, or nothing
@@ -112,12 +125,7 @@ export function diffAnswer({
     return null;
   }
 
-  const parts = alignAnswerWords({
-    expected: right,
-    normalize: (word) => word.replaceAll(EDGE_PUNCTUATION, "").toLowerCase(),
-    placed: said,
-  });
-
+  const parts = alignWords(said, right);
   const kept = parts.filter((part) => part.kind === "same").length;
   const changed = parts.some((part) => part.kind !== "same");
 
@@ -125,7 +133,7 @@ export function diffAnswer({
     return null;
   }
 
-  return spaceOut(toStretches(parts));
+  return narrowUnspaced(spaceOut(toStretches(parts)));
 }
 
 /** One side of a correction's punctuation is the sentence's own unless the fix changes it. */
@@ -159,25 +167,29 @@ function placeEach({
     return null;
   }
 
-  const wrong = splitEdges(correction.wrong);
-  const right = splitEdges(correction.right);
+  const words = correction.wrong.trim();
+  const before = correction.wrong.slice(0, correction.wrong.indexOf(words));
+  const after = correction.wrong.slice(before.length + words.length);
+  const wrong = splitEdges(words);
+  const right = splitEdges(correction.right.trim());
   const lead = isKept(wrong.lead, right.lead) ? wrong.lead : "";
   const trail = isKept(wrong.trail, right.trail) ? wrong.trail : "";
 
   return [
-    { kind: "same", text: `${answer.slice(from, start)}${lead}` },
-    ...diffCorrection({
-      correction: `${lead ? "" : right.lead}${right.core}${trail ? "" : right.trail}`,
-      quote: correction.wrong.slice(lead.length, correction.wrong.length - trail.length),
+    { kind: "same", text: `${answer.slice(from, start)}${before}${lead}` },
+    ...diffWords({
+      answer: words.slice(lead.length, words.length - trail.length),
+      correct: `${lead ? "" : right.lead}${right.core}${trail ? "" : right.trail}`,
     }),
-    { kind: "same", text: trail },
+    { kind: "same", text: `${trail}${after}` },
     ...rest,
   ];
 }
 
 /**
  * A checker's corrections placed in the learner's own sentence, each wrong word followed by its
- * fix: a checker may correct a whole phrase, and only its changed words are struck. The punctuation at a wrong part's ends stays the sentence's own, outside what is struck,
+ * fix: a checker may correct a whole phrase, and only the words it changes beyond case and
+ * punctuation are struck. The punctuation at a wrong part's ends stays the sentence's own, outside what is struck,
  * unless the fix changes it. Null when a part can't be found there in order.
  */
 export function placeCorrections({

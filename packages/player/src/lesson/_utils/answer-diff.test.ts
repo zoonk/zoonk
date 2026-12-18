@@ -80,10 +80,10 @@ describe(placeCorrections, () => {
   it("leaves a wrong part's punctuation in the sentence unless the fix changes it", () => {
     expect(
       placeCorrections({
-        answer: "Quero dois pão, por favor.",
+        answer: "Quero dois pão, por fabor.",
         corrections: [
           { right: "pães,", wrong: "pão," },
-          { right: "favor!", wrong: "favor." },
+          { right: "favor!", wrong: "fabor." },
         ],
       }),
     ).toStrictEqual([
@@ -91,8 +91,51 @@ describe(placeCorrections, () => {
       { kind: "wrong", text: "pão" },
       { kind: "right", text: "pães" },
       { kind: "same", text: ", por " },
-      { kind: "wrong", text: "favor." },
-      { kind: "right", text: "favor!" },
+      { kind: "wrong", text: "fabor" },
+      { kind: "right", text: "favor" },
+      { kind: "same", text: "!" },
+    ]);
+  });
+
+  it("leaves a word that differs only in case or punctuation unstruck, as grading does", () => {
+    expect(
+      placeCorrections({
+        answer: "there is two bedrooms",
+        corrections: [{ right: "There are two bedrooms.", wrong: "there is two bedrooms" }],
+      }),
+    ).toStrictEqual([
+      { kind: "same", text: "There " },
+      { kind: "wrong", text: "is" },
+      { kind: "right", text: "are" },
+      { kind: "same", text: " two bedrooms." },
+    ]);
+  });
+
+  it("keeps the spaces at a correction's ends in the sentence", () => {
+    expect(
+      placeCorrections({
+        answer: "There is two rooms.",
+        corrections: [{ right: "are ", wrong: "is " }],
+      }),
+    ).toStrictEqual([
+      { kind: "same", text: "There " },
+      { kind: "wrong", text: "is" },
+      { kind: "right", text: "are" },
+      { kind: "same", text: " two rooms." },
+    ]);
+  });
+
+  it("narrows a change in a script written without spaces to the characters that differ", () => {
+    expect(
+      placeCorrections({
+        answer: "私は犬が好きです。",
+        corrections: [{ right: "私は猫が好きです。", wrong: "私は犬が好きです。" }],
+      }),
+    ).toStrictEqual([
+      { kind: "same", text: "私は" },
+      { kind: "wrong", text: "犬" },
+      { kind: "right", text: "猫" },
+      { kind: "same", text: "が好きです。" },
     ]);
   });
 

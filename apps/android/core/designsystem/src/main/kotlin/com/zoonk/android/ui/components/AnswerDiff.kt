@@ -1,6 +1,8 @@
 package com.zoonk.android.ui.components
 
 import androidx.compose.runtime.Immutable
+import java.text.BreakIterator
+import java.text.Normalizer
 
 enum class AnswerDiffKind { Same, Wrong, Right }
 
@@ -16,7 +18,7 @@ private class Token(
     val lead = LEAD.find(text)?.value.orEmpty()
     val trail = if (lead.length == text.length) "" else TRAIL.find(text)?.value.orEmpty()
     val core = text.substring(lead.length, text.length - trail.length)
-    val key = core.lowercase()
+    val key = Normalizer.normalize(core, Normalizer.Form.NFC).lowercase()
 }
 
 private val LEAD = Regex("^[\\p{P}\\p{S}]+")
@@ -180,8 +182,14 @@ fun diffAnswer(
     val changed = parts.any { it.first != AnswerDiffKind.Same }
     if (!changed || kept < right.size * (1 - MOST_OF_IT)) return null
 
-    return spaced(stretches(parts))
+    return narrowUnspaced(spaced(stretches(parts)))
 }
+
+/** Lessons ignore case and punctuation, so a fix only of those leaves the word as it reads. */
+private fun diffLessonWords(
+    answer: String,
+    correct: String,
+): List<AnswerDiffPart> = narrowUnspaced(spaced(stretches(diffWords(tokens(answer), tokens(correct), Token::key))))
 
 @Immutable
 data class AnswerFix(
@@ -197,8 +205,9 @@ private fun isKept(
 
 /**
  * Main's `placeCorrections`: a checker's corrections placed in the learner's own sentence, each wrong word followed by its fix:
- * a checker may correct a whole phrase, and only its changed words are struck. The punctuation at a wrong part's ends stays
- * the sentence's own, outside what is struck, unless the fix changes it. Null when a part can't be found there in order.
+ * a checker may correct a whole phrase, and only the words it changes beyond case and punctuation are struck. The punctuation
+ * and spaces at a wrong part's ends stay the sentence's own, outside what is struck, unless the fix changes the punctuation.
+ * Null when a part can't be found there in order.
  */
 fun placeCorrections(
     answer: String,
@@ -210,17 +219,24 @@ fun placeCorrections(
     corrections.forEach { correction ->
         val start = if (correction.wrong.isEmpty()) -1 else answer.indexOf(correction.wrong, from)
         if (start == -1) return null
-        val wrong = Token(correction.wrong)
-        val right = Token(correction.right)
+        val written = correction.wrong.trim()
+        val before = correction.wrong.takeWhile(Char::isWhitespace)
+        val after =
+            correction.wrong
+                .takeLastWhile(Char::isWhitespace)
+                .takeIf { written.isNotEmpty() }
+                .orEmpty()
+        val wrong = Token(written)
+        val right = Token(correction.right.trim())
         val lead = wrong.lead.takeIf { isKept(it, right.lead) }.orEmpty()
         val trail = wrong.trail.takeIf { isKept(it, right.trail) }.orEmpty()
         val fix = (if (lead.isEmpty()) right.lead else "") + right.core + (if (trail.isEmpty()) right.trail else "")
 
-        parts.addSame(answer.substring(from, start) + lead)
-        diffCorrection(correction.wrong.substring(lead.length, correction.wrong.length - trail.length), fix).forEach { part ->
+        parts.addSame(answer.substring(from, start) + before + lead)
+        diffLessonWords(written.substring(lead.length, written.length - trail.length), fix).forEach { part ->
             if (part.kind == AnswerDiffKind.Same) parts.addSame(part.text) else parts += part
         }
-        parts.addSame(trail)
+        parts.addSame(trail + after)
         from = start + correction.wrong.length
     }
 
@@ -231,7 +247,65 @@ fun placeCorrections(
 fun diffCorrection(
     quote: String,
     correction: String,
-): List<AnswerDiffPart> = spaced(stretches(diffWords(tokens(quote), tokens(correction), Token::text), exact = true))
+): List<AnswerDiffPart> = narrowUnspaced(spaced(stretches(diffWords(tokens(quote), tokens(correction), Token::text), exact = true)))
+
+private val UNSPACED = Regex("[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\\p{IsThai}\\p{IsLao}\\p{IsKhmer}\\p{IsMyanmar}]")
+
+private fun String.isUnspaced() = UNSPACED.containsMatchIn(this) && none(Char::isWhitespace)
+
+private fun String.characters(): List<String> {
+    val breaks = BreakIterator.getCharacterInstance().also { it.setText(this) }
+    return generateSequence(breaks.first()) { breaks.next().takeIf { it != BreakIterator.DONE } }
+        .zipWithNext { start, end -> substring(start, end) }
+        .toList()
+}
+
+private fun narrowChange(
+    wrong: String,
+    right: String,
+): List<AnswerDiffPart> {
+    val from = wrong.characters()
+    val to = right.characters()
+    val lead = from.zip(to).takeWhile { (a, b) -> a == b }.size
+    val trail =
+        from
+            .drop(lead)
+            .asReversed()
+            .zip(to.drop(lead).asReversed())
+            .takeWhile { (a, b) -> a == b }
+            .size
+    val struck = from.subList(lead, from.size - trail).joinToString("")
+    val fix = to.subList(lead, to.size - trail).joinToString("")
+    return listOf(
+        AnswerDiffPart(AnswerDiffKind.Same, from.take(lead).joinToString("")),
+        AnswerDiffPart(AnswerDiffKind.Wrong, struck),
+        AnswerDiffPart(AnswerDiffKind.Same, if (struck.isEmpty() || fix.isEmpty()) "" else " "),
+        AnswerDiffPart(AnswerDiffKind.Right, fix),
+        AnswerDiffPart(AnswerDiffKind.Same, from.takeLast(trail).joinToString("")),
+    )
+}
+
+/**
+ * A script written without spaces keeps a whole sentence in one word, so a change there narrows to the characters that
+ * differ: 私は犬が好きです → 猫 strikes only 犬.
+ */
+private fun narrowUnspaced(parts: List<AnswerDiffPart>): List<AnswerDiffPart> {
+    val narrowed = mutableListOf<AnswerDiffPart>()
+    var index = 0
+    while (index < parts.size) {
+        val part = parts[index]
+        val gap = parts.getOrNull(index + 1)?.takeIf { it.kind == AnswerDiffKind.Same && it.text == " " }
+        val fix = parts.getOrNull(index + if (gap == null) 1 else 2)
+        if (part.kind == AnswerDiffKind.Wrong && fix?.kind == AnswerDiffKind.Right && part.text.isUnspaced() && fix.text.isUnspaced()) {
+            narrowChange(part.text, fix.text).forEach { if (it.kind == AnswerDiffKind.Same) narrowed.addSame(it.text) else narrowed += it }
+            index += if (gap == null) 2 else 3
+        } else {
+            if (part.kind == AnswerDiffKind.Same) narrowed.addSame(part.text) else narrowed += part
+            index++
+        }
+    }
+    return narrowed.filter { it.text.isNotEmpty() }
+}
 
 private fun changedWords(
     wrong: String,
