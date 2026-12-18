@@ -169,6 +169,8 @@ data class ZoonkTypography(
     val passage: TextStyle,
     /** `text-reading`: short text read in a list or a card, such as a mind map's outline. */
     val shortReading: TextStyle,
+    /** A lesson's answer field from main's `sm:` up (`text-lg`): what the learner types on a wide screen. */
+    val wideAnswer: TextStyle,
     /** `text-compact`: a suggestion line's words under its summary. */
     val compact: TextStyle,
     val verdictLabel: TextStyle,
@@ -197,6 +199,7 @@ internal val ZoonkTypeRoles =
             sheetText = bodyLarge.role(15f, 400, 22.5f),
             passage = bodyLarge.role(15f, 400, 24.375f),
             shortReading = bodyLarge.role(15f, 400, 22f),
+            wideAnswer = bodyLarge.role(18f, 400, 28f),
             compact = bodyMedium.role(13f, 400, 18f),
             verdictLabel = labelLarge.role(14f, 500, 20f).balanced(),
             tag = labelSmall.role(11.5f, 550, 16f).balanced(),
@@ -278,6 +281,9 @@ internal fun ZoonkTypography.wrappedFor(language: String): ZoonkTypography {
         question = question.byPhrase(phrase),
         sheetTitle = sheetTitle.byPhrase(phrase),
         sheetText = sheetText.byPhrase(phrase),
+        passage = passage.byPhrase(phrase),
+        shortReading = shortReading.byPhrase(phrase),
+        wideAnswer = wideAnswer.byPhrase(phrase),
         compact = compact.byPhrase(phrase),
         message = message.byPhrase(phrase),
     )
@@ -319,6 +325,9 @@ internal fun ZoonkTypography.startingOn(direction: LayoutDirection): ZoonkTypogr
         lessonText = lessonText.startingOn(direction),
         context = context.startingOn(direction),
         question = question.startingOn(direction),
+        passage = passage.startingOn(direction),
+        shortReading = shortReading.startingOn(direction),
+        wideAnswer = wideAnswer.startingOn(direction),
         verdictLabel = verdictLabel.startingOn(direction),
         tag = tag.startingOn(direction),
         message = message.startingOn(direction),
