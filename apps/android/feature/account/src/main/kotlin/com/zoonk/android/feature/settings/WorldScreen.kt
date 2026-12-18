@@ -50,8 +50,9 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.NotFoundMessage
-import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -124,7 +125,7 @@ internal fun WorldScreen(
     ) {
         when {
             goal != null && world != null -> {
-                PageHeader(world.title, null as String?, Modifier.padding(horizontal = LIST_ITEM_INSET), above = goal.displayName)
+                PageTitleRow(world.title, Modifier.padding(horizontal = LIST_ITEM_INSET))
                 WorldDetails(world, navigator)
                 if (world.decisions.isNotEmpty() || world.dropped.isNotEmpty()) {
                     Column(
@@ -169,17 +170,6 @@ internal fun WorldScreen(
     }
 }
 
-/** Each row says what it is, so a section's title is for screen readers only (main's world screen). */
-@Composable
-private fun ReaderHeading(title: String) {
-    Spacer(
-        Modifier.size(1.dp).clearAndSetSemantics {
-            heading()
-            contentDescription = title
-        },
-    )
-}
-
 @Composable
 private fun WorldDetails(
     world: SituationWorld,
@@ -212,7 +202,7 @@ private fun WorldDetails(
         return measure.format(value, locale)
     }
     if (world.pending.isNotEmpty() || world.propertyValues.isNotEmpty()) {
-        ReaderHeading(stringResource(R.string.situation_carried))
+        SectionHeader(stringResource(R.string.situation_carried), Modifier.padding(horizontal = LIST_ITEM_INSET))
         Column {
             world.pending.forEachIndexed { index, record ->
                 if (index > 0) ListDivider()
@@ -230,7 +220,7 @@ private fun WorldDetails(
         }
     }
     if (world.rules.isNotEmpty()) {
-        ReaderHeading(stringResource(R.string.situation_rules))
+        SectionHeader(stringResource(R.string.situation_rules), Modifier.padding(horizontal = LIST_ITEM_INSET))
         Column {
             world.rules.forEachIndexed { index, rule ->
                 val sentence =
@@ -250,7 +240,7 @@ private fun WorldDetails(
         }
     }
     if (world.decisions.isNotEmpty() || world.dropped.isNotEmpty()) {
-        ReaderHeading(stringResource(R.string.situation_decisions))
+        SectionHeader(stringResource(R.string.situation_decisions), Modifier.padding(horizontal = LIST_ITEM_INSET))
         Column {
             world.dropped.forEachIndexed { index, lesson ->
                 val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -258,13 +248,7 @@ private fun WorldDetails(
                 ListRow(
                     headline = { Text(lesson.lessonTitle, color = muted) },
                     onClick = { navigator.open(AppRoute.Lesson(lesson.lessonId.toString(), replay = lesson.stepId.toString())) },
-                    chevron = false,
-                    meta = {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(painterResource(R.drawable.ic_replay), null, Modifier.size(20.dp), tint = muted)
-                            Text(stringResource(R.string.situation_replay), color = muted, style = MaterialTheme.typography.bodyMedium)
-                        }
-                    },
+                    meta = { Text(stringResource(R.string.situation_replay), color = muted, style = MaterialTheme.typography.bodyMedium) },
                 )
             }
             world.decisions.forEachIndexed { index, decision ->
@@ -272,14 +256,6 @@ private fun WorldDetails(
                 ListRow(
                     headline = { Text(stringResource(R.string.situation_decision, decision.label, decision.turn)) },
                     onClick = { navigator.open(AppRoute.Lesson(decision.lessonId.toString(), replay = decision.stepId.toString())) },
-                    trailing = {
-                        Icon(
-                            painterResource(R.drawable.ic_replay),
-                            null,
-                            Modifier.size(20.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    },
                 )
             }
         }

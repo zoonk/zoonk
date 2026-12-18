@@ -47,7 +47,7 @@ fun WorldRecordDots(record: SituationWorldRecord) {
         maxItemsInEachRow = 6,
     ) {
         repeat(record.count.toInt()) { index ->
-            val color = if (index < done) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surfaceContainerHighest
+            val color = if (index < done) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceContainerHighest
             Box(Modifier.size(10.dp).background(color, CircleShape))
         }
     }
