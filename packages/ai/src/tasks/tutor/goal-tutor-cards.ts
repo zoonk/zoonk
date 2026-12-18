@@ -1,6 +1,6 @@
 import { tool } from "ai";
 import { z } from "zod";
-import { LENS_FORMS, type LensForm } from "../profile/lens-catalog";
+import { DRAWN_FORMS, LENS_FORMS, type LensForm } from "../profile/lens-catalog";
 import {
   GOAL_TUTOR_APP_TOOLS,
   GOAL_TUTOR_APP_TOOLS_DESCRIPTION,
@@ -74,15 +74,6 @@ export type GoalTutorChangeRequest = {
 };
 
 export type ProposeGoalChange = (request: GoalTutorChangeRequest) => Promise<GoalTutorChangeResult>;
-
-/** The forms the app can draw with the lessons' own components. */
-export const DRAWN_FORMS = [
-  "diagram",
-  "explorable",
-  "chart",
-  "timeline",
-  "code",
-] as const satisfies readonly LensForm[];
 
 export type DrawnForm = (typeof DRAWN_FORMS)[number];
 

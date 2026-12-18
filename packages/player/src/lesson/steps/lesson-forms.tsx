@@ -1,23 +1,22 @@
 "use client";
 
 import {
+  type AppliedFigure,
   type FormContent,
   type Presentation,
   type PresentationRequest,
 } from "@zoonk/core/library/presentations/contract";
 import { RichTable } from "@zoonk/learn/_components/rich-table";
-import { CodeBlock } from "@zoonk/learn/code/code-listing";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
-import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { ArrowLeftRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, use, useId, useState } from "react";
 import { keyedByPosition } from "../../activities/_utils/position-keys";
 import { ActivityExplore } from "../../activities/activity-explore";
-import { ModelShapes } from "../../activities/formula-model/model-shapes";
 import { useLessonPlayerConfig } from "../lesson-player-context";
+import { AppliedFigures } from "./applied-figures";
 
 type Form = PresentationRequest["form"];
 
@@ -36,18 +35,32 @@ function useFormLabels() {
   };
 }
 
-function Drawing({ drawing, labelId }: { drawing: FormContent; labelId: string }) {
+function Drawing({
+  drawing,
+  labelId,
+  heading,
+}: {
+  drawing: FormContent;
+  labelId: string;
+  heading?: string;
+}) {
   const t = useExtracted();
 
   switch (drawing.form) {
     case "diagram":
-      return (
-        <div role="img" aria-label={drawing.shapes.alt}>
-          <ModelShapes shapes={drawing.shapes} values={{}} />
-        </div>
-      );
-    case "explorable":
-      return <ActivityExplore content={drawing.explore} labelId={labelId} />;
+    case "chart":
+    case "timeline":
+    case "code":
+    case "explorable": {
+      const { explore } = drawing;
+
+      if (explore.template === "formulaModel" && heading && explore.fields.title === heading) {
+        const { title: _title, ...fields } = explore.fields;
+        return <ActivityExplore content={{ ...explore, fields }} labelId={labelId} />;
+      }
+
+      return <ActivityExplore content={explore} labelId={labelId} />;
+    }
     case "table":
       return (
         <RichTable
@@ -58,11 +71,6 @@ function Drawing({ drawing, labelId }: { drawing: FormContent; labelId: string }
           rows={drawing.table.rows}
         />
       );
-    case "timeline":
-    case "chart":
-      return <LessonVisual visual={drawing.visual} />;
-    case "code":
-      return <CodeBlock code={drawing.code} language={null} />;
     case "scene":
       return (
         <p>
@@ -96,25 +104,53 @@ export function LessonForms({
   const { adapters } = useLessonPlayerConfig();
   const presentation = adapters.presentation;
 
-  if (!presentation || presentation.view.stepId !== stepId) {
+  const applied = use(AppliedFigures).find((item) => item.stepId === stepId);
+  const view = presentation?.view.stepId === stepId ? presentation.view : null;
+
+  if (!view && !applied) {
     return children;
   }
 
   return (
-    <Forms key={stepId} change={presentation.change} idea={idea} initial={presentation.view}>
+    <Forms
+      key={stepId}
+      applied={applied}
+      change={presentation?.change}
+      idea={idea}
+      initial={
+        view ?? { available: [], lead: null, original: null, ready: [], stepId, worldLine: null }
+      }
+    >
       {children}
     </Forms>
   );
 }
 
+export function AppliedStepFigure({ stepId, kind }: { stepId: string; kind: string }) {
+  const applied = use(AppliedFigures).find((item) => item.stepId === stepId);
+  const labelId = useId();
+  const t = useExtracted();
+
+  return applied && kind !== "explanation" ? (
+    <div className="mx-auto w-full max-w-2xl px-4">
+      <span className="sr-only" id={labelId}>
+        {t("Drawing")}
+      </span>
+      <Drawing drawing={applied} labelId={labelId} />
+    </div>
+  ) : null;
+}
+
 function Forms({
+  applied,
   children,
   change,
   idea,
   initial,
 }: {
   children: ReactNode;
-  change: (input: PresentationRequest) => Promise<Presentation | null>;
+  applied?: AppliedFigure;
+  change?: (input: PresentationRequest) => Promise<Presentation | null>;
   idea: string;
   initial: Presentation;
 }) {
@@ -122,14 +158,22 @@ function Forms({
   const labels = useFormLabels();
   const labelId = useId();
   const [view, setView] = useState(initial);
-  const [selected, setSelected] = useState(initial.lead);
+  const [pick, setPick] = useState<{ changeId?: string; form: Form } | null>(null);
+
+  const selected =
+    pick && pick.changeId === applied?.changeId ? pick.form : (applied?.form ?? view.lead);
+
+  const ready = applied
+    ? [applied, ...view.ready.filter((item) => item.form !== applied.form)]
+    : view.ready;
+
   const [pending, setPending] = useState<Form | null>(null);
   const [failed, setFailed] = useState(false);
 
   const forms = [
     ...new Set([
       ...(view.original ? [view.original] : []),
-      ...view.ready.map((item) => item.form),
+      ...ready.map((item) => item.form),
       ...view.available,
     ]),
   ];
@@ -140,7 +184,7 @@ function Forms({
   async function flip(form: Form) {
     setFailed(false);
 
-    if (view.available.includes(form)) {
+    if (change && form !== applied?.form && view.available.includes(form)) {
       setPending(form);
       const { data } = await safeAsync(() => change({ action: "prepare", form, stepId }));
       setPending(null);
@@ -155,8 +199,11 @@ function Forms({
       }
     }
 
-    setSelected(form);
-    await safeAsync(() => change({ action: "picked", form, stepId }));
+    setPick({ changeId: applied?.changeId, form });
+
+    if (change) {
+      await safeAsync(() => change({ action: "picked", form, stepId }));
+    }
   }
 
   return (
@@ -165,15 +212,7 @@ function Forms({
         <span id={labelId} hidden>
           {idea}
         </span>
-        <div className="flex flex-col gap-4" hidden={!view.original || selected !== view.original}>
-          {children}
-        </div>
-        {view.ready.map((item) => (
-          <div key={item.form} hidden={item.form !== selected}>
-            <Drawing drawing={item} labelId={labelId} />
-          </div>
-        ))}
-        <div className="flex flex-wrap justify-center gap-2 empty:hidden">
+        <div className="flex flex-wrap justify-end gap-2 empty:hidden">
           {options.map((form) => (
             <Button
               key={options.length === 1 ? "flip" : form}
@@ -188,6 +227,17 @@ function Forms({
             </Button>
           ))}
         </div>
+        <div
+          className="flex flex-col gap-4"
+          hidden={applied?.form === selected || selected !== view.original}
+        >
+          {children}
+        </div>
+        {ready.map((item) => (
+          <div key={item.form} hidden={item.form !== selected}>
+            <Drawing drawing={item} heading={idea.split("\n\n", 1)[0]} labelId={labelId} />
+          </div>
+        ))}
         <span className="sr-only" role="status">
           {selected && labels[selected]}
         </span>

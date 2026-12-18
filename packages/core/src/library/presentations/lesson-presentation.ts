@@ -3,6 +3,8 @@ import { type LessonForms } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules"
 import { type LensForm } from "@zoonk/ai/tasks/profile/lens-catalog";
 import { prisma } from "@zoonk/db";
 import { z } from "zod";
+import { isDrawnForm } from "../../lesson-questions/figures/figure-template";
+import { sharedFigureTarget } from "../../lesson-questions/figures/tutor-figures";
 import { recordFormPick } from "../../profile/lens/form-evidence";
 import { type GoalLensView } from "../../profile/lens/lens-contract";
 import { loadGoalLens } from "../../profile/lens/load-goal-lens";
@@ -11,7 +13,7 @@ import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { parseStoredLessonSpec } from "../lessons/_utils/stored-lesson-spec";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { explanationContentSchema } from "../steps/contract/teaching-steps";
-import { buddyLesson } from "./buddy-lesson";
+import { appliedFigures, buddyLesson, withApplied } from "./buddy-lesson";
 import { type Presentation, type PresentationRequest, formContentSchema } from "./contract";
 import { getWorld } from "./public-world";
 
@@ -22,6 +24,7 @@ export type PresentationTarget = Scope & {
   stepId: string;
   key: string;
   writing?: boolean;
+  figureId?: string;
 };
 
 function originalForm(content: z.infer<typeof explanationContentSchema>): LensForm | null {
@@ -175,6 +178,10 @@ function present({
   const available = planned.filter((form) => form !== original && !row(form)?.completedAt);
 
   const ready = planned.flatMap((form) => {
+    if (form === original) {
+      return [];
+    }
+
     const saved = formContentSchema.safeParse(row(form)?.content).data;
     return saved?.form === form ? [saved] : [];
   });
@@ -218,8 +225,10 @@ export async function getLessonPresentation(scope: Scope) {
     return null;
   }
 
-  const loaded = await load({ ...scope, userId: session.user.id });
-  return loaded?.view ?? null;
+  const input = { ...scope, userId: session.user.id };
+  const [loaded, applied] = await Promise.all([load(input), appliedFigures(input)]);
+
+  return withApplied(loaded?.view, applied);
 }
 
 export async function requestLessonPresentation({
@@ -279,6 +288,20 @@ export async function listPresentationTargets({
 }
 
 export async function readPresentationSource(target: PresentationTarget) {
+  const { goalId, stepId, userId } = target;
+
+  if (target.figureId) {
+    const figure = await sharedFigureTarget(target.figureId);
+
+    return figure &&
+      figure.stepId === target.stepId &&
+      figure.key === target.key &&
+      figure.userId === target.userId &&
+      figure.goalId === target.goalId
+      ? { screen: { form: figure.key, goalId, stepId, userId } }
+      : null;
+  }
+
   const loaded = await load({ ...target, writing: true });
 
   if (!loaded || loaded.view.stepId !== target.stepId) {
@@ -297,11 +320,17 @@ export async function readPresentationSource(target: PresentationTarget) {
     return null;
   }
 
+  const included = target.writing && form === forms.lead;
+
+  if (isDrawnForm(form)) {
+    return { included, screen: { form, goalId, stepId, userId } };
+  }
+
   const brief =
     forms.alternates.find((item) => item.form === form)?.brief ??
     "Show this case with the given values.";
 
-  return { brief, form, included: target.writing && form === forms.lead, personal, text };
+  return { brief, form, included, personal, text };
 }
 
 function planForms({ forms, lens }: { forms: LessonForms; lens: GoalLensView }) {

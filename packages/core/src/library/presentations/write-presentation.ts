@@ -9,6 +9,8 @@ import { getAllowanceCacheTag } from "../../cache/tags";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { claimUsageInWrite } from "../../entitlements/claim-usage";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { type FigureTry } from "../../lesson-questions/figures/draw-tutor-figure";
+import { type FormContent } from "./contract";
 import { type PresentationTarget, readPresentationSource } from "./lesson-presentation";
 import { proveForm, proveWorldTake, worldCase } from "./proof";
 
@@ -95,7 +97,7 @@ export async function drawPresentation({
   source,
 }: {
   target: Attempt;
-  source: Reservation["source"];
+  source: Exclude<Reservation["source"], { screen: unknown }>;
 }) {
   const { text, personal } = source;
 
@@ -143,7 +145,10 @@ export async function finishPresentation({
   id: string;
   userId: string;
   runId: string;
-  content: Awaited<ReturnType<typeof drawPresentation>>;
+  content:
+    | (FormContent & { provenance?: Extract<FigureTry, { status: "valid" }>["provenance"] })
+    | { line: string }
+    | null;
 }) {
   const now = new Date();
 

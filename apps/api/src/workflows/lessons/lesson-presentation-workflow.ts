@@ -11,6 +11,7 @@ import { getWorkflowMetadata } from "workflow";
 import { settleRunActivity } from "../_shared/run-activity";
 import { startOnce, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
+import { checkedFigure } from "../follow-ups/steps/draw-tutor-figure-steps";
 
 async function claim(input: Parameters<typeof claimPresentation>[0]) {
   "use step";
@@ -37,6 +38,19 @@ async function lessonPresentationWorkflow(input: PresentationTarget) {
   }
 
   const { id, source } = reserved;
+
+  if (source.screen) {
+    const result = await checkedFigure({ screen: source.screen });
+
+    const content =
+      result.status === "valid"
+        ? { explore: result.content, form: source.screen.form, provenance: result.provenance }
+        : null;
+
+    await finish({ content, id, runId: target.runId, userId: target.userId });
+    return;
+  }
+
   const [result] = await settle("lessonPresentation", [draw({ source, target })]);
 
   await finish({

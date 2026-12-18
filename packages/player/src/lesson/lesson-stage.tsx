@@ -21,6 +21,7 @@ import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context"
 import { type LessonPlayerState } from "./lesson-player-state";
 import { type PlayableLibraryStep } from "./lesson-player-types";
 import { usePresentedStep } from "./lesson-prompt";
+import { AppliedStepFigure } from "./steps/lesson-forms";
 import { LessonStepView } from "./steps/lesson-step-view";
 
 const PICTURES_AHEAD = 2;
@@ -120,6 +121,7 @@ export function LessonStage({
         <AnswerFeelContext value={feel}>
           <BoardMissesContext value={onBoardMisses}>{stepView}</BoardMissesContext>
         </AnswerFeelContext>
+        <AppliedStepFigure stepId={step.id} kind={step.kind} />
       </LessonScreenFrame>
 
       {result?.heard && step.kind === "spokenAnswer" && !result.disputed && (

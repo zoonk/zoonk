@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { engineModeFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -8,7 +9,10 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { createLessonQuestionFixture } from "../../lesson-questions/_test-utils/create-question";
+import { decideTeachingChange } from "../../lesson-questions/decide-teaching-change";
+import { startTutorFigure } from "../../lesson-questions/figures/tutor-figures";
 import { loadGoalLens } from "../../profile/lens/load-goal-lens";
+import { exploreActivitySchema } from "../activities/activity-templates";
 import {
   getLessonPresentation,
   listPresentationTargets,
@@ -229,11 +233,11 @@ describe("preparing one view per revision", () => {
 
     await finishPresentation({
       content: {
+        explore: exploreActivitySchema.parse({
+          fields: engineModeFixtures.formulaModel.shapes.fields,
+          template: "formulaModel",
+        }),
         form: "diagram",
-        shapes: {
-          alt: "A displacement.",
-          items: [{ kind: "line", x: "80", x2: "120", y: "160", y2: "60" }],
-        },
       },
       id: claim!.id,
       runId: attempt.runId,
@@ -248,6 +252,108 @@ describe("preparing one view per revision", () => {
 
     await expect(prisma.usageRecord.count({ where: { targetId: claim!.id } })).resolves.toBe(0);
   });
+
+  it.each([0, 1])(
+    "keeps a public redraw on the card until Apply, then only on its own screen %i until Undo",
+    async (index) => {
+      const { lesson, steps, user, question } = await createLessonQuestionFixture({
+        steps: ["explanation", "explanation"],
+      });
+
+      const userId = user.id;
+      const { id: goalId } = await goalFixture({ userId });
+      const stepId = steps[index]!.id;
+      const { fields, data } = engineModeFixtures.formulaModel.calculator;
+      const explore = { data, fields, template: "formulaModel" };
+      const form = "explorable";
+      const questionId = question.id;
+
+      const { id: sayingId } = await prisma.learnerSaying.create({
+        data: { goalId, source: "settings", text: "Let me change the numbers.", userId },
+      });
+
+      await prisma.goalLens.create({
+        data: {
+          entries: [{ facet: "form", sayingId, stance: "lead", value: form }],
+          goalId,
+          userId,
+        },
+      });
+
+      await prisma.step.update({
+        data: {
+          content: {
+            explore: {
+              fields: engineModeFixtures.formulaModel.shapes.fields,
+              template: "formulaModel",
+            },
+            text: "Change the angle.",
+          },
+        },
+        where: { id: steps[0]!.id },
+      });
+
+      await prisma.lessonQuestion.update({
+        data: { goalId, libraryStepId: stepId },
+        where: { id: questionId },
+      });
+
+      const change = await prisma.teachingChange.create({
+        data: { forms: [form], goalId, questionId, text: "Let me change the values", userId },
+      });
+
+      await prisma.stepPresentation.create({
+        data: {
+          completedAt: new Date(),
+          content: {
+            explore,
+            form,
+            provenance: {
+              generatedAt: new Date().toISOString(),
+              model: "model",
+              promptVersion: "test",
+              runId: randomUUID(),
+            },
+          },
+          key: form,
+          runId: randomUUID(),
+          stepId,
+        },
+      });
+
+      await expect(
+        prisma.$transaction((tx) =>
+          startTutorFigure(tx, { brief: null, form, questionId, stepId, userId }),
+        ),
+      ).resolves.toStrictEqual({ status: "ready" });
+
+      const read = () => getLessonPresentation({ goalId, lessonId: lesson.id });
+
+      const before = await read();
+
+      expect(before?.applied).toBeUndefined();
+      expect(before).toMatchObject({ original: form, ready: [] });
+
+      await decideTeachingChange({
+        changeId: change.id,
+        decision: { quote: null, status: "applied" },
+      });
+
+      await expect(read()).resolves.toMatchObject({
+        applied: [{ changeId: change.id, explore, form, stepId }],
+      });
+
+      await decideTeachingChange({
+        changeId: change.id,
+        decision: { quote: null, status: "undone" },
+      });
+
+      const after = await read();
+
+      expect(after?.applied).toBeUndefined();
+      expect(after).toMatchObject({ original: form, ready: [] });
+    },
+  );
 
   it("counts only flips to checked forms on distinct lessons and suspends inference with memory off", async () => {
     const person = await learner();

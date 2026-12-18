@@ -1,5 +1,11 @@
+import { drawFigure } from "@zoonk/ai/tasks/tutor/draw-figure";
 import { generateLessonForm } from "@zoonk/ai/tasks/variants/lesson-presentations";
+import {
+  copySharedFigure,
+  sharedFigureTarget,
+} from "@zoonk/core/lesson-questions/figures/tutor-figures";
 import { prisma } from "@zoonk/db";
+import { engineModeFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -13,7 +19,88 @@ vi.mock("@zoonk/ai/tasks/variants/lesson-presentations", async (original) => ({
   generateLessonForm: vi.fn(),
 }));
 
+vi.mock("@zoonk/ai/tasks/tutor/draw-figure", async (original) => ({
+  ...(await original<object>()),
+  drawFigure: vi.fn(),
+}));
+
 describe("lesson views", () => {
+  it("keeps a buddy redraw for another learner's next lesson without another drawing or charge", async () => {
+    const { lesson, steps } = await playableLessonFixture({
+      steps: [
+        { content: { text: engineModeFixtures.formulaModel.shapes.prompt }, kind: "explanation" },
+      ],
+    });
+
+    const stepId = steps[0]!.id;
+    const { id: userId } = await userFixture();
+    const { id: goalId } = await goalFixture({ userId });
+
+    const thread = await prisma.lessonQuestionThread.create({
+      data: { kind: "lesson", libraryLessonId: lesson.id, userId },
+    });
+
+    const question = await prisma.lessonQuestion.create({
+      data: {
+        contextKind: "step",
+        contextSnapshot: {},
+        goalId,
+        libraryStepId: stepId,
+        question: "Let me explore",
+        requestFingerprint: "test",
+        requestId: crypto.randomUUID(),
+        threadId: thread.id,
+      },
+    });
+
+    const figure = await prisma.tutorFigure.create({
+      data: { form: "explorable", questionId: question.id, stepId, userId },
+    });
+
+    const target = await sharedFigureTarget(figure.id);
+
+    expect(target).not.toBeNull();
+
+    const { fields } = engineModeFixtures.formulaModel.shapes;
+    vi.mocked(drawFigure).mockResolvedValue(taskResult({ fields }));
+
+    const first = await startPresentation(target!);
+    await getRun(first).returnValue;
+    await copySharedFigure(figure.id);
+
+    await expect(
+      prisma.tutorFigure.findUnique({ where: { id: figure.id } }),
+    ).resolves.toMatchObject({ content: { fields }, status: "ready" });
+
+    const other = await userFixture();
+    const goal = await goalFixture({ userId: other.id });
+
+    const saying = await prisma.learnerSaying.create({
+      data: { goalId: goal.id, source: "settings", text: "Use sliders", userId: other.id },
+    });
+
+    await prisma.goalLens.create({
+      data: {
+        entries: [{ facet: "form", sayingId: saying.id, stance: "lead", value: "explorable" }],
+        goalId: goal.id,
+        userId: other.id,
+      },
+    });
+
+    const next = await startPresentation({
+      goalId: goal.id,
+      key: "explorable",
+      lessonId: lesson.id,
+      stepId,
+      userId: other.id,
+    });
+
+    await getRun(next).returnValue;
+
+    expect(drawFigure).toHaveBeenCalledOnce();
+    await expect(prisma.usageRecord.count({ where: { userId: other.id } })).resolves.toBe(0);
+  });
+
   it("draws the requested view once when two requests for an older lesson arrive together", async () => {
     const text = "Move 2 m east and 5 m north.";
 

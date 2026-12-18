@@ -1,12 +1,12 @@
 import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
 import { getWorkflowMetadata } from "workflow";
 import { rememberProposedMemory } from "../_shared/remember-memory";
-import { waitForRunToken } from "../_shared/run-token";
+import { waitForRun, waitForRunToken } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import { judgeGoalAudience } from "../goals/goal-audience";
 import { prepareGoalWarmUp } from "../goals/goal-warm-up";
 import { voiceSilentAudio } from "../language/voice-silent-audio";
-import { preparePresentations } from "../lessons/lesson-presentation-workflow";
+import { preparePresentations, startPresentation } from "../lessons/lesson-presentation-workflow";
 import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { prepareContentFixMedia } from "./content-fix-media";
 import {
@@ -23,7 +23,12 @@ import {
   writeDailyInsightStep,
 } from "./steps/background-task-steps";
 import { finishGoalLensStep, writeGoalLensStep } from "./steps/compile-goal-lens-steps";
-import { drawTutorFigureStep, finishTutorFigureStep } from "./steps/draw-tutor-figure-steps";
+import {
+  checkedFigure,
+  copySharedFigureStep,
+  finishTutorFigureStep,
+  sharedFigureTargetStep,
+} from "./steps/draw-tutor-figure-steps";
 import { endFollowUpStep } from "./steps/follow-up-steps";
 import {
   finishProfileToolSuggestionsStep,
@@ -112,27 +117,18 @@ async function compileGoalLens(task: Extract<BackgroundTask, { kind: "compileGoa
   }
 }
 
-/**
- * One model call per step: a figure the validator rejects gets one more try with what it found,
- * and the save is its own step, so a retried save never asks the model again.
- */
 async function drawTutorFigure(task: Extract<BackgroundTask, { kind: "drawTutorFigure" }>) {
   const { figureId } = task.input;
-  const failed = { status: "failed" as const };
+  const target = await sharedFigureTargetStep(figureId);
 
-  const first = await drawTutorFigureStep({ figureId }).then(
-    (drawn) => drawn,
-    () => failed,
-  );
+  if (target) {
+    const runId = await startPresentation(target);
+    await waitForRun(runId, "1s");
+    await copySharedFigureStep(figureId);
+    return;
+  }
 
-  const result =
-    first.status === "invalid"
-      ? await drawTutorFigureStep({ earlier: first, figureId }).then(
-          (drawn) => drawn,
-          () => failed,
-        )
-      : first;
-
+  const result = await checkedFigure({ figureId });
   await finishTutorFigureStep({ figureId, result });
 }
 
