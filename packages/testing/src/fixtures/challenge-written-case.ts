@@ -18,26 +18,27 @@ function writtenPanel(panel: PanelFixture) {
   };
 }
 
+type FixtureChoice = {
+  note: { example?: string; text: string };
+  timeJump?: { label: string; panel: PanelFixture };
+};
+
+function writtenChoice<TChoice extends FixtureChoice>({ note, timeJump, ...choice }: TChoice) {
+  return {
+    ...choice,
+    note: { example: note.example ?? null, text: note.text },
+    timeJump: timeJump ? { label: timeJump.label, panel: writtenPanel(timeJump.panel) } : null,
+  };
+}
+
 export function writtenChallengeCaseFixture() {
-  const { variant: _variant, ...content } = challengeCaseFixture();
+  const content = challengeCaseFixture();
 
   return {
     ...content,
     nodes: content.nodes.map((node) => ({
       ...node,
-      choices: node.choices.map((choice) => ({
-        ...choice,
-        notes: choice.notes.map((note) => ({
-          example: "example" in note ? note.example : null,
-          kind: note.kind,
-          skill: note.skill,
-          text: note.text,
-        })),
-        timeJump:
-          "timeJump" in choice && choice.timeJump
-            ? { label: choice.timeJump.label, panel: writtenPanel(choice.timeJump.panel) }
-            : null,
-      })),
+      choices: node.choices.map((choice) => writtenChoice(choice)),
       visual: null,
     })),
     panels: content.panels.map((panel) => writtenPanel(panel)),

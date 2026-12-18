@@ -30,11 +30,17 @@ struct AdjustPlanSheet: View {
   let goal: LearnerGoal
   let plan: GoalPlan
   let section: Section
+  /// Closes the sheet, then opens sign-up.
+  let createAccount: () -> Void
 
-  init(goal: LearnerGoal, plan: GoalPlan, section: Section, store: PlanStore) {
+  init(
+    goal: LearnerGoal, plan: GoalPlan, section: Section, store: PlanStore,
+    createAccount: @escaping () -> Void
+  ) {
     self.goal = goal
     self.plan = plan
     self.section = section
+    self.createAccount = createAccount
     _editor = State(initialValue: PlanEditor(goalId: goal.id, store: store))
   }
 
@@ -42,7 +48,7 @@ struct AdjustPlanSheet: View {
     NavigationStack {
       ZoonkList {
         if section == .audience {
-          PlanAudienceSection(goal: goal, visit: audience)
+          PlanAudienceSection(goal: goal, visit: audience, createAccount: createAccount)
         }
 
         if let languageAim = plan.languageAim, !languageAim.choices.isEmpty {
@@ -61,7 +67,7 @@ struct AdjustPlanSheet: View {
 
         AdjustPlanSections(
           editor: editor, goal: goal, plan: plan, audience: section == .audience ? nil : audience,
-          changeBases: { changingBases = true }
+          changeBases: { changingBases = true }, createAccount: createAccount
         ) {
           AdjustPlanLanguageSections(
             goal: goal, open: { picker = $0 }, savingScript: savingScript, pickScript: saveScript)

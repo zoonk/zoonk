@@ -263,7 +263,7 @@ describe("plan links", () => {
     const result = await startGoalFromPathLink({ input: { timeZone: "UTC" }, planId: plan.id });
 
     expect(result).toMatchObject({
-      goal: { audience: { built: "practitioner", choice: null, rebuild: "none", switching: null } },
+      goal: { audience: { built: "practitioner", choice: null, switching: null } },
       status: "created",
     });
 

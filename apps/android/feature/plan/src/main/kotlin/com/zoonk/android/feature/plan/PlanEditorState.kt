@@ -26,6 +26,8 @@ internal data class PlanEditorState(
     val scriptChoices: List<ScriptChoice>,
     val readingScript: ReadingScript?,
     val audience: GoalAudience?,
+    /** The goal's new lessons on their way, which a switching audience's pick shows. */
+    val rebuild: PlanRebuild?,
     val inactiveGoalName: String? = null,
 ) {
     val isExam get() = kind == LearnerSummaryGoal.Kind.EXAM
@@ -49,6 +51,7 @@ internal fun LearnerSummaryGoal.editorState(plan: Plan) =
         scriptChoices,
         readingScript,
         audience,
+        rebuild.shown,
         inactiveGoalName = displayName.takeUnless { isActive },
     )
 
@@ -66,6 +69,7 @@ internal fun PathGoal.editorState(plan: Plan) =
         scriptChoices,
         readingScript,
         audience,
+        rebuild.shown,
     )
 
 private fun variety(

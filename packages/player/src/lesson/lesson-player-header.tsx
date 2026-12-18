@@ -5,7 +5,6 @@ import { TaskClose } from "@zoonk/learn/_components/task-close";
 import {
   TaskHeader,
   TaskHeaderBar,
-  TaskHeaderProgress,
   TaskHeaderSegments,
   TaskHeaderSide,
   TaskHeaderTitle,
@@ -23,7 +22,7 @@ import {
 import { CloudOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTutorBuddy } from "../questions/tutor-buddy";
-import { getChallengeProgress } from "./_utils/challenge-progress";
+import { getChallengeSegments } from "./_utils/challenge-progress";
 import { useCompletionProps } from "./completion/use-completion-props";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
@@ -117,35 +116,28 @@ function LessonBookmark({ saves }: { saves: LessonSaves }) {
   );
 }
 
+function getProgressValue(segments: readonly string[], current: number): number {
+  return segments.length === 0 ? 0 : Math.round((current / segments.length) * 100);
+}
+
 function LessonProgress() {
   const t = useExtracted();
   const { screen, state } = useLessonPlayer();
-  const { current, total } = screen.progress;
   const { step } = screen;
   const label = t("Lesson progress");
 
-  if (step?.kind === "challenge") {
-    const progress = getChallengeProgress({
-      answer: state.answers[step.id],
-      shown: state.revealed[step.id] ?? 0,
-      step,
-    });
+  const segments = step?.kind === "challenge" ? getChallengeSegments(state, step) : screen.segments;
 
-    const share = {
-      deciding:
-        progress.stage === "deciding" ? progress.confirmed.length / step.content.nodes.length : 0,
-      ended: 1,
-      intro: 0,
-    }[progress.stage];
-
-    return <TaskHeaderProgress label={label} value={Math.round(share * 100)} />;
-  }
+  const current =
+    step?.kind === "challenge"
+      ? segments.filter((segment) => segment !== "ahead" && segment !== "current").length
+      : screen.progress.current;
 
   return (
     <TaskHeaderSegments
       label={label}
-      segments={screen.segments}
-      value={total === 0 ? 0 : Math.round((current / total) * 100)}
+      segments={segments}
+      value={getProgressValue(segments, current)}
     />
   );
 }

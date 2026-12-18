@@ -6,7 +6,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { type ChallengeContent } from "../steps/contract/challenge-content";
 import { safeParseStepContent } from "../steps/contract/step-contract";
-import { getChallengeGraphIssues, walkChallenge } from "./challenge-graph";
+import { countChallengeDecisions, getChallengeGraphIssues, walkChallenge } from "./challenge-graph";
 
 type Case = ReturnType<typeof challengeCaseFixture>;
 
@@ -50,6 +50,17 @@ describe(walkChallenge, () => {
   });
 });
 
+describe(countChallengeDecisions, () => {
+  const content = challengeCaseFixture();
+
+  it("counts the picks made and the longest way on from them", () => {
+    expect(countChallengeDecisions(content, [])).toBe(3);
+    expect(countChallengeDecisions(content, ["launch"])).toBe(3);
+    expect(countChallengeDecisions(content, CHALLENGE_WEAK_PATH)).toBe(2);
+    expect(countChallengeDecisions(content, ["keep-testing", "explain-plain"])).toBe(3);
+  });
+});
+
 describe(getChallengeGraphIssues, () => {
   it("passes a case whose every path ends after 2 to 4 decisions", () => {
     expect(getChallengeGraphIssues(challengeCaseFixture())).toStrictEqual([]);
@@ -61,13 +72,7 @@ describe(getChallengeGraphIssues, () => {
       ...node,
       choices: node.choices.map((choice, index) =>
         index === 0
-          ? {
-              ...choice,
-              effects: [{ change: 5, meter: "mood" }],
-              next: "nowhere",
-              notes: [{ kind: "good", skill: "chess", text: "Nice." }],
-              replies: [{ from: "ceo", text: "Hi." }],
-            }
+          ? { ...choice, next: "nowhere", replies: [{ from: "ceo", text: "Hi." }] }
           : choice,
       ),
       messages: [{ from: "intern", text: "Hello." }],
@@ -78,8 +83,6 @@ describe(getChallengeGraphIssues, () => {
         'A message is from "intern", who isn\'t on the team',
         'Choice "launch" leads to "nowhere", which doesn\'t exist',
         'A reply is from "ceo", who isn\'t on the team',
-        'Choice "launch" moves unknown meter "mood"',
-        'A note trains unknown skill "chess"',
       ]),
     );
   });
@@ -126,13 +129,12 @@ describe(getChallengeGraphIssues, () => {
     expect(issuesOf(noneStrong)).toContain(message);
   });
 
-  it("reports two AI colleagues, unknown names, skills nobody trains and a bad start", () => {
+  it("reports two AI colleagues, unknown names and a bad start", () => {
     const base = challengeCaseFixture();
 
     const content = {
       ...base,
       mission: "Help {{boss}} decide.",
-      skills: [...base.skills, { id: "ethics", name: "Ethics", practice: "Think about it." }],
       startNodeId: "shipped",
       team: base.team.map((slot) => ({ ...slot, ai: true })),
     };
@@ -142,7 +144,6 @@ describe(getChallengeGraphIssues, () => {
         "The case must start with a decision",
         "At most one colleague is an AI assistant",
         '"{{boss}}" names someone who isn\'t on the team',
-        'No decision trains skill "ethics"',
       ]),
     );
   });

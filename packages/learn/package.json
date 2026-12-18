@@ -224,7 +224,6 @@
     "./mistakes/mistakes-notebook": "./src/mistakes/mistakes-notebook.tsx",
     "./mock/mock-chooser": "./src/mock/mock-chooser.tsx",
     "./mock/mock-entry": "./src/mock/mock-entry.tsx",
-    "./mock/mock-result-answers": "./src/mock/mock-result-answers.tsx",
     "./mock/mock-result-score": "./src/mock/mock-result-score.tsx",
     "./mock/mock-result-view": "./src/mock/mock-result-view.tsx",
     "./mock/mock-review": "./src/mock/mock-review.tsx",

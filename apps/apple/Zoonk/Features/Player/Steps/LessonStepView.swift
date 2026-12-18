@@ -46,12 +46,16 @@ struct LessonStepView: View {
     case .workedExample(let content):
       WorkedExampleStepView(
         step: step, content: content, shown: state.revealed[step.id] ?? 1, part: part)
-    case .check, .typedAnswer, .spokenAnswer, .activity, .challenge, .language:
+    case .challenge(let content):
+      ChallengeStepView(
+        step: step, content: content, state: state, select: store.select, team: store.challengeTeam,
+        part: part)
+    case .check, .typedAnswer, .spokenAnswer, .activity, .language:
       LessonQuestionStepView(
-        step: step, state: state, context: context, part: part,
+        step: step, context: context, part: part,
         cantTalk: Binding(get: { store.cantTalkToday }, set: { store.cantTalkToday = $0 }),
         cantListen: Binding(get: { store.cantListenToday }, set: { store.cantListenToday = $0 }),
-        team: store.challengeTeam, waitForRun: { await store.ensureRunForAnswer() },
+        waitForRun: { await store.ensureRunForAnswer() },
         studySessionId: { store.studySessionId })
       if part == .turn, step.kind == .check || step.kind == .typedAnswer {
         ExplainFirstButton(state: state, store: store)
@@ -89,12 +93,10 @@ struct LessonStepView: View {
 
 struct LessonQuestionStepView: View {
   let step: LessonStep
-  let state: LessonPlayerState
   let context: LessonStepContext
   let part: LessonStepPart
   @Binding var cantTalk: Bool
   @Binding var cantListen: Bool
-  var team: [String] = []
   var waitForRun: @MainActor () async -> Bool = { true }
   var studySessionId: @MainActor () -> String? = { nil }
   var mistake: SpokenMistakeTarget? = nil
@@ -119,9 +121,6 @@ struct LessonQuestionStepView: View {
       LanguageStepView(
         exercise: exercise, wordHints: hints, context: context, part: part,
         cantListen: $cantListen)
-    case .challenge(let content):
-      ChallengeStepView(
-        step: step, content: content, state: state, select: context.select, team: team, part: part)
     default: EmptyView()
     }
   }

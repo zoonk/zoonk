@@ -415,7 +415,7 @@ class AppContainer private constructor(
     val exams = ExamStore(LiveExamApi(api), cache, timeZone)
     val mocks = MockStore(LiveMockApi(api), cache)
     val mockStarter = MockStarter(LiveMockStartApi(api), cache, mocks)
-    val mockRuns = MockRunStore(LiveMockRunApi(api, baseMaps), cache, drafts, timeZone)
+    val mockRuns = MockRunStore(LiveMockRunApi(api, baseMaps, File(context.cacheDir, "mock-exports")), cache, drafts, timeZone)
     val listeningPlays = ListeningPlays(drafts, scope)
 
     init {

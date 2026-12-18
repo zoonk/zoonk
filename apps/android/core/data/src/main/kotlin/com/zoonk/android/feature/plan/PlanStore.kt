@@ -18,7 +18,6 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ExamChoiceInput
 import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.GoalAudience
-import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.GoalProgress
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -441,6 +440,7 @@ class PlanStore(
                 contentCountry = it.contentCountry,
                 countryDependent = it.countryDependent,
                 examplesCountry = it.examplesCountry,
+                rebuild = LearnerSummaryGoal.Rebuild.valueOf(it.rebuild.name),
                 suggested = it.suggested,
             )
         }
@@ -457,20 +457,15 @@ class PlanStore(
                 audience =
                     current.copy(
                         choice = picked,
-                        rebuild = if (switches) GoalAudience.Rebuild.PREPARING else current.rebuild,
                         switching = if (switches) ApiJson.decodeFromJsonElement(JsonPrimitive(audience)) else null,
                     ),
+                rebuild = if (switches) LearnerSummaryGoal.Rebuild.PREPARING else rebuild,
             )
         }
 
-    /** Prepares the plan for the goal's country again after that failed: only from the learner's tap, since it runs models. */
-    suspend fun retryCountryRebuild(goalId: UUID): MutationResult<Unit> =
-        saveGoal(goalId, setOf(DataDomain.Goals), { api.rebuild(it, goalId) }) {
-            copy(
-                audience = audience?.copy(rebuild = GoalAudience.Rebuild.PREPARING),
-                contentCountry = contentCountry?.copy(rebuild = GoalContentCountry.Rebuild.PREPARING),
-            )
-        }
+    /** Writes the goal's new lessons again after they stopped: only from the learner's tap, since it runs models. */
+    suspend fun retryGoalRebuild(goalId: UUID): MutationResult<Unit> =
+        saveGoal(goalId, setOf(DataDomain.Goals), { api.rebuild(it, goalId) }) { copy(rebuild = LearnerSummaryGoal.Rebuild.PREPARING) }
 
     /** The summary shows what the server saved even when reading it again fails, so a pick never looks undone. */
     private suspend fun <T> saveGoal(

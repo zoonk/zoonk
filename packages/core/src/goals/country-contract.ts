@@ -4,13 +4,21 @@ import { z } from "zod";
 export const countryCodeSchema = z.string().refine(isCountryCode, { error: "Unknown country" });
 export const countryChoiceSchema = z.object({ code: countryCodeSchema, name: z.string() });
 
+export const goalRebuildSchema = z
+  .enum(["none", "preparing", "failed", "limitReached", "signUpRequired"])
+  .meta({
+    description:
+      "The goal's curriculum rebuild, shared by a country and an audience change and by an onboarding answer: `preparing` while new lessons are written (the current ones stay playable), `failed` when writing them stopped and can be retried, `limitReached` when the day's AI allowance refused it and it can be retried on a new day, `signUpRequired` when a guest needs an account for it, which starts it again",
+  });
+
+export type GoalRebuild = z.infer<typeof goalRebuildSchema>;
+
 export const countryPickerChoiceSchema = countryChoiceSchema.meta({ id: "CountryPickerChoice" });
 
 export const goalContentCountrySchema = countryChoiceSchema
   .extend({
     editable: z.boolean(),
     kind: z.enum(["content", "exam"]),
-    rebuild: z.enum(["none", "preparing", "failed"]),
     source: z.enum(["said", "home", "picked", "default"]),
   })
   .meta({ id: "GoalContentCountry" });

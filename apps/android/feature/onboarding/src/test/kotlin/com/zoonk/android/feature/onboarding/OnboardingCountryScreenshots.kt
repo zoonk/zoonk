@@ -107,7 +107,6 @@ class OnboardingCountryScreenshots {
                             "Portugal",
                             editable = true,
                             kind = GoalContentCountry.Kind.CONTENT,
-                            rebuild = GoalContentCountry.Rebuild.NONE,
                             source = GoalContentCountry.Source.HOME,
                         ),
                     suggested = question.suggested,

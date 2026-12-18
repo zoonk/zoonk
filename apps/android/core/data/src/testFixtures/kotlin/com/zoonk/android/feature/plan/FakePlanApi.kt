@@ -184,9 +184,9 @@ class FakePlanApi : PlanApi {
                     country ?: "United States",
                     editable = true,
                     kind = GoalContentCountry.Kind.CONTENT,
-                    rebuild = GoalContentCountry.Rebuild.PREPARING,
                     source = GoalContentCountry.Source.PICKED,
                 ),
+            rebuild = PathGoal.Rebuild.PREPARING,
         )
     }
 

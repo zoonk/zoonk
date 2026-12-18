@@ -209,6 +209,13 @@ struct ExamAPI {
     }
   }
 
+  func exportMock(token: String, blockId: String) async throws -> MockExportFile {
+    let path = URL(filePath: "/mocks").appending(component: blockId).appending(path: "export")
+    let (name, data) = try await clients.attachment(
+      token: token, path: path.path(percentEncoded: true), operationID: "exportMock")
+    return try MockExportFile(name: name, data: data)
+  }
+
   func mock(token: String, blockId: String) async throws -> MockView? {
     try await clients.perform(token: token) { client in
       switch try await client.getMock(path: .init(blockId: blockId)) {

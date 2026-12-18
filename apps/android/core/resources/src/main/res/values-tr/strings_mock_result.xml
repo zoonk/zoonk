@@ -4,6 +4,7 @@
   "mock_result_about_points": "f1676ce633b0df182be5588662f95166a325a575211e015ca079d2249549bdaa",
   "mock_result_about_title": "0c24309f8c43c74f562864519c9e3953587d95ec4d1827e7294267fd0361bcc4",
   "mock_result_after": "0c8f9fc74656f04c91aa972771f309ff6707e8a890594666a96844bb7de30239",
+  "mock_result_answer_key": "c11664eb82290b02964f15c0aaf7f77842fce79879e266373635249cb54595a8",
   "mock_result_answers": "b4ac3afaf2894ad82da294381edd44a65ea8bd3bc2730961f68096cd7c632bf9",
   "mock_result_awaiting_grade": "46f0347edb192c36619f234d06a730cc14209bfcf2aa80a0cc400f63ad18b131",
   "mock_result_below_minimum": "12bf7fbfc9b13f56fcd23c1943f139efaa58995177351454a9a3cea25cf32470",
@@ -16,16 +17,13 @@
   "mock_result_by_topic": "1e662e36c3a0898434f112d6b207cf553dcacd1bf86f94d071e3b514561ce208",
   "mock_result_calibration_detail": "1b20222428d0f730bac31bc805e2aedb91f8a5bc5aaa92f3806a930125bb8ba4",
   "mock_result_continue": "0897f75959b4f02efc8abda3b02612b48cedd47220d35f321b6ad773d5c58177",
-  "mock_result_count_blank": "15f09bca98b23918203e6c97d8add18149817f051085a8693d39b46ed9a9bfa8",
-  "mock_result_count_partly_right": "ce06cfd244ecaa8d1f0292f5b261e3bc71a05358ddf95a57dc42fc004a00f6af",
-  "mock_result_count_right": "953a6947091e5c7c62a688c5c54d18f1c779eeed28a2206cdb46ae7929dddb19",
-  "mock_result_count_wrong": "f513c288b1f90f531aeb5ede09967449b8e54a5a65e6216a81b7634f9466a135",
   "mock_result_details": "0f1ae35a90a23d673224b6ccbf5948c0e793e11bf17b33b831141e25b0114d64",
   "mock_result_down_from": "95a64b02c6cce05d5f13387258aa2cf3789ace07324d2153f64fc2754bf49e46",
   "mock_result_easy_missed": "7fc20f43ae4fe268cf0305f599f4b7ef3d01c0671b723e44b5300ad7d44174c3",
   "mock_result_easy_questions": "d4e6701834f6de241834509b45a2e9f5613f9a84563dc1bfed4d52fae83f1d99",
   "mock_result_estimate_detail": "b5277997e1f8604ae1b769b2f18690ad94abda5d5ef925d01f294ccf34f7a64c",
   "mock_result_every_minimum": "fc2d206b0643276fa31a31464c9d92fcd99564945677da2ea0071351010e772f",
+  "mock_result_export": "5c0ee945ec863a9be262206616431320a42f4504e954218fda5b538bf7fe4ea6",
   "mock_result_grade_it": "3a18c875a628b310118766b06c4172c6d098921d679f56e7c8d18935918d9254",
   "mock_result_grading": "6b8f359c71139173309dad8c2c7db5d9cdfdbad4dda108d48c6a8dd2c2958f41",
   "mock_result_grading_failed": "c5de53f2e624a0d9948fa8c22f230e542459254d07122604d4548ac9fba53175",
@@ -70,6 +68,7 @@
   "mock_result_relative": "a9b7e459da82ae989889dbd0f8d1c749df5ee232ee90cf4fca47d4f80babc804",
   "mock_result_repeats": "ed548b0c0701a31352d5021d445c24a2a818fce11c1b8a2b884c830b36c49e5d",
   "mock_result_right": "1a340437215b5dc41304857daadf6df08f98ffdba0eab98333a7e9133b688a67",
+  "mock_result_right_answer": "088bddad120998657a4fcb0857faedc9579ddb8d0924f5979419d82a794b7dbb",
   "mock_result_right_answers": "b8f37869d7c79efaa5d5b526721e616d38b1a7abeccf172c43a65673f68e26c5",
   "mock_result_right_of": "5167a42ce71475be90fc6131a86f1c729c4c4ae2bb56139c802ef41e0098f895",
   "mock_result_scale": "d7096df108b8413aaed2273a27f465e5c39447e0ce47e30432062e9afb7bf5a4",
@@ -133,23 +132,23 @@
     <string name="mock_result_work_on">Çalışman gereken alan: %1$s.</string>
     <!-- The title of the sheet with a mock result's details. -->
     <string name="mock_result_details">Ayrıntılar</string>
-    <!-- A section in the result's details: how many answers were right, wrong and blank. -->
+    <!-- The title over every question of a finished mock exam, sorted by how each went. -->
     <string name="mock_result_answers">Cevaplar</string>
+    <!-- The accessible name of the button in a mock exam result's top bar that shares the whole mock as a file for the learner's own tools. -->
+    <string name="mock_result_export">Dışa aktar</string>
+    <!-- Read before the right answer under a question in a mock exam's answers, where a check mark shows it. -->
+    <string name="mock_result_right_answer">Doğru cevap</string>
+    <!-- Under a true-or-false question in a mock exam's answers: the answer the exam expected, like "Answer key: False". -->
+    <string name="mock_result_answer_key">Cevap anahtarı: %1$s</string>
     <string name="mock_result_about_title">Bu deneme sınavı hakkında</string>
     <!-- [answer-status] Feedback that the learner answered one mock exam question correctly. -->
     <string name="mock_result_right">Doğru</string>
     <!-- [answer-status] Feedback that the learner answered one question incorrectly, on a review row or through an accessible feedback icon. -->
     <string name="mock_result_wrong">Yanlış</string>
+    <!-- [answer-status] How the learner's answer to one question went, on its review row: it earned part of its points. -->
     <string name="mock_result_partly_right">Kısmen doğru</string>
+    <!-- [answer-status] How the learner's answer to one question went, on its review row: left unanswered. -->
     <string name="mock_result_blank">Boş</string>
-    <!-- After a count of a mock exam's answers in its legend, like "22 right". -->
-    <string name="mock_result_count_right">doğru</string>
-    <!-- After a count of a mock exam's answers in its legend, like "9 wrong". -->
-    <string name="mock_result_count_wrong">yanlış</string>
-    <!-- After a count of a mock exam's answers in its legend, like "2 partly right". -->
-    <string name="mock_result_count_partly_right">kısmen doğru</string>
-    <!-- After a count of a mock exam's answers in its legend, like "3 blank". -->
-    <string name="mock_result_count_blank">boş</string>
     <string name="mock_result_blank_wrong">Boş bırakılan sorular yanlış sayılır.</string>
     <string name="mock_result_to_pass">Geçmek için</string>
     <!-- %1$s is a language's name, such as "Portuguese". -->

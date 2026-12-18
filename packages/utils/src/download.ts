@@ -1,6 +1,5 @@
-export function downloadFile(content: string, filename: string, type: string): void {
-  const blob = new Blob([content], { type });
-  const url = URL.createObjectURL(blob);
+export function saveFile(file: Blob, filename: string): void {
+  const url = URL.createObjectURL(file);
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;
@@ -8,4 +7,8 @@ export function downloadFile(content: string, filename: string, type: string): v
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+}
+
+export function downloadFile(content: string, filename: string, type: string): void {
+  saveFile(new Blob([content], { type }), filename);
 }

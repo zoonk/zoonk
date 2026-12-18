@@ -126,7 +126,9 @@ internal data class PlanEdits(
     val setContentCountry: (String) -> Unit = {},
     val setAudience: (String) -> Unit = {},
     val retryAudienceRebuild: () -> Unit = {},
-    val retryCountryRebuild: () -> Unit = {},
+    val retryRebuild: () -> Unit = {},
+    /** A guest's way on from a rebuild their allowance refused: sign up, which starts it. */
+    val createAccount: () -> Unit = {},
     val chooseFocus: () -> Unit = {},
     val chooseExamOption: (group: String, subjects: List<String>, PlanAsker?) -> Unit = { _, _, _ -> },
     val preview: suspend (List<PlanOp>) -> PathPlanChangePreview? = { null },
@@ -377,7 +379,7 @@ internal fun ColumnScope.PlanEditorBody(
             )
         }
         CountryFacts(page, Modifier.bleed(LIST_ITEM_INSET))
-        page.audience?.let { audience -> PlanAudienceChoice(audience, edits, drafts, Modifier.section(PlanSection.Audience)) }
+        page.audience?.let { audience -> PlanAudienceChoice(audience, page.rebuild, edits, drafts, Modifier.section(PlanSection.Audience)) }
         PlanActivities(page, edits, Modifier.section(PlanSection.Practice))
     }
 }

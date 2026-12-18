@@ -4,7 +4,7 @@
   /// `ZOONK_DEBUG_GALLERY=1` opens every color role and shared piece in one scroll, the native side
   /// of main's `/design` and Android's `GalleryActivity`, to check light, dark, more contrast,
   /// accessibility sizes and right to left in a few screenshots. `=buttons`, `=lists` and the other
-  /// section names open at that section; `=challenge` plays a case with a chart; `=composer` opens
+  /// section names open at that section; `=challenge` plays a prediction case; `=composer` opens
   /// the buddy's composer, ready to type in; `=today` a goal's set, its review, the missions and the
   /// week as Today lists them; `=unitPlan` (`=unitPlanDone`) a unit whose plan leaves
   /// lessons out (one of them done); `=plainResult` a set of questions with no duel, just finished.
@@ -950,7 +950,7 @@
   }
 
   /// `ZOONK_DEBUG_GALLERY=rowStack` draws rows in a scroll's stack with hairlines between them, as
-  /// a lesson's end and a challenge's topics do, outside any list.
+  /// a lesson's end does, outside any list.
   private struct DebugRowStack: View {
     var body: some View {
       ScrollView {

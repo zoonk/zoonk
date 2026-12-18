@@ -461,7 +461,7 @@ describe("mocks taken any time", () => {
       ),
     ).toStrictEqual({ [first?.id ?? ""]: [4, 4], [second?.id ?? ""]: [0, 4] });
 
-    expect(mock.review).toHaveLength(4);
+    expect(mock.review.filter((entry) => entry.outcome !== "right")).toHaveLength(4);
     expect(mock.adapt?.skip).toStrictEqual({ lessons: 1, topics: [first?.name] });
 
     const [attempts, event, progress, testedOut] = await Promise.all([
