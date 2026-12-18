@@ -9,6 +9,7 @@ import { streamGoalTutorAnswer } from "@zoonk/ai/tasks/tutor/goal-tutor";
 import {
   type GoalTutorAppToolRequest,
   type GoalTutorAppToolResult,
+  type UnmetRequestKind,
 } from "@zoonk/ai/tasks/tutor/goal-tutor-cards";
 import {
   type GoalTutorLookUpRequest,
@@ -67,6 +68,8 @@ export type TutorAnswerRun = {
   teachingChanges: TeachingChangeView[];
   /** The learner wrote the question, so its answer's kind is kept for their suggestions. */
   typed: boolean;
+  /** Requests nothing in the app can make true, counted for staff. */
+  unmet: UnmetRequestKind[];
 };
 
 function toTarget(claim: ClaimedAnswer): TutorAnswerTarget {
@@ -79,7 +82,7 @@ function startGoalTutorAnswer(
   const { contextSnapshot } = claim;
   const offers: TutorToolOffer[] = [];
 
-  const { countUnmet, draw, figures, proposals, proposeChange, teachingChanges } =
+  const { countUnmet, draw, figures, proposals, proposeChange, teachingChanges, unmet } =
     createChangeTools({ questionId: claim.questionId, revision: claim.revision });
 
   const offerAppTool = async ({
@@ -162,6 +165,7 @@ function startGoalTutorAnswer(
     target: toTarget(claim),
     teachingChanges,
     typed: claim.typed,
+    unmet,
   };
 }
 
@@ -197,6 +201,7 @@ export function startTutorAnswer(claim: ClaimedAnswer): TutorAnswerRun {
     target: toTarget(claim),
     teachingChanges: [],
     typed: false,
+    unmet: [],
   };
 }
 
@@ -293,9 +298,25 @@ export async function finishTutorAnswer({
   }
 }
 
+/**
+ * A request a card answers (a plan or teaching change, saved only on Apply) or the device already
+ * sets is no fact about the learner to keep, and "Memory updated" would read as a change made.
+ */
+function isHandledElsewhere(run: Pick<TutorAnswerRun, "proposals" | "teachingChanges" | "unmet">) {
+  return (
+    run.proposals.length > 0 ||
+    run.teachingChanges.length > 0 ||
+    run.unmet.includes("deviceSetting")
+  );
+}
+
 /** Call after `finishTutorAnswer`: the answer is saved by then, so a failure is a warning and changes nothing. */
-export async function rememberTutorAnswer(target: TutorAnswerTarget): Promise<MemoryChange[]> {
-  if (target.shareAnswer) {
+export async function rememberTutorAnswer(
+  run: Pick<TutorAnswerRun, "proposals" | "target" | "teachingChanges" | "unmet">,
+): Promise<MemoryChange[]> {
+  const { target } = run;
+
+  if (target.shareAnswer || isHandledElsewhere(run)) {
     return [];
   }
 

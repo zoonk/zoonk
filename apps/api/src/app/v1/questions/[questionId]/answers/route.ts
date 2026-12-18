@@ -92,7 +92,7 @@ function streamGeneratedAnswer({
 
         heldBack.forEach((chunk) => controller.enqueue(chunk));
 
-        const memoryChanges = await rememberTutorAnswer(run.target);
+        const memoryChanges = await rememberTutorAnswer(run);
 
         if (memoryChanges.length > 0) {
           controller.enqueue({ data: memoryChanges, type: LESSON_QUESTION_MEMORY_PART });

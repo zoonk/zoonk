@@ -107,7 +107,7 @@ describe("the tutor's answer", () => {
     const change = { action: "added" as const, fact, previous: null };
     vi.mocked(updateMemoryFromActivity).mockResolvedValue([change]);
 
-    await expect(rememberTutorAnswer(run.target)).resolves.toStrictEqual([change]);
+    await expect(rememberTutorAnswer(run)).resolves.toStrictEqual([change]);
 
     expect(updateMemoryFromActivity).toHaveBeenCalledExactlyOnceWith({
       source: expect.objectContaining({
@@ -120,6 +120,18 @@ describe("the tutor's answer", () => {
       }),
       userId: user.id,
     });
+  });
+
+  it("keeps no memory from a request the device already handles", async () => {
+    mockAnswer({ text: "Your browser's settings can make the text bigger." });
+    const { run } = await startClaimedAnswer();
+    await finishTutorAnswer({ confirmation: null, run });
+
+    await expect(rememberTutorAnswer({ ...run, unmet: ["deviceSetting"] })).resolves.toStrictEqual(
+      [],
+    );
+
+    expect(updateMemoryFromActivity).not.toHaveBeenCalled();
   });
 
   it("marks a failed answer failed and gives back its message, so the learner can ask again", async () => {

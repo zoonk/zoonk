@@ -19,14 +19,6 @@ import { proposeTutorPlanChange } from "../propose-tutor-plan-change";
 import { type TeachingChangeView, type TutorFigureView } from "../teaching-change-contract";
 import { toPlanChangeModelResult } from "./tutor-plan-change-result";
 
-async function countUnmet(kind: UnmetRequestKind): Promise<void> {
-  const { error } = await safeAsync(() => countUnmetRequest(kind));
-
-  if (error) {
-    logWarning("[Goal Tutor Unmet Request Error]", { error, kind });
-  }
-}
-
 /**
  * The buddy's tools that change the plan and how lessons teach, and that draw, for one claimed
  * answer. What they propose collects here, for the stream to send as each tool returns.
@@ -41,6 +33,16 @@ export function createChangeTools({
   const figures: TutorFigureView[] = [];
   const proposals: { change: PlanChangeView; replaced: string[] }[] = [];
   const teachingChanges: TeachingChangeView[] = [];
+  const unmet: UnmetRequestKind[] = [];
+
+  const countUnmet = async (kind: UnmetRequestKind): Promise<void> => {
+    unmet.push(kind);
+    const { error } = await safeAsync(() => countUnmetRequest(kind));
+
+    if (error) {
+      logWarning("[Goal Tutor Unmet Request Error]", { error, kind });
+    }
+  };
 
   const proposePlan = async (requests: GoalTutorChangeRequest["changes"]) => {
     const { data, error } = await safeAsync(() =>
@@ -108,5 +110,5 @@ export function createChangeTools({
     return { plan, teaching: teaching ? await proposeTeaching(teaching) : null };
   };
 
-  return { countUnmet, draw, figures, proposals, proposeChange, teachingChanges };
+  return { countUnmet, draw, figures, proposals, proposeChange, teachingChanges, unmet };
 }
