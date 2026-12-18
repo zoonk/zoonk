@@ -448,6 +448,8 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
         EmptyView()
       }
       .keyboardShortcut(.rightArrow, modifiers: [])
+      // Only a key: no size to tap behind Back, and nothing to see or read.
+      .frame(width: 0, height: 0)
       .opacity(0)
       .accessibilityHidden(true)
     }
