@@ -38,7 +38,11 @@ import java.util.UUID
 sealed interface WritingStartAnswer {
     data class Ready(
         val admissionId: UUID,
-        val newer: EssayDraft? = null,
+    ) : WritingStartAnswer
+
+    /** A rewrite of an answer that another device rewrote and had graded since: nothing started, [newest] is the block's. */
+    data class Moved(
+        val newest: EssayDraft,
     ) : WritingStartAnswer
 
     data class Writing(
@@ -259,7 +263,7 @@ private fun WritingStart.toAnswer(): WritingStartAnswer =
  */
 fun WritingStartAnswer.routeValue(): String? =
     when (this) {
-        is WritingStartAnswer.Ready -> null
+        is WritingStartAnswer.Ready, is WritingStartAnswer.Moved -> null
         is WritingStartAnswer.Writing -> generationId
         is WritingStartAnswer.LimitReached -> WRITING_LIMIT
         WritingStartAnswer.SignUpRequired -> WRITING_SIGN_UP
@@ -387,11 +391,16 @@ class EssayStore(
             if (e.status != CONFLICT || e.code != "CONFLICT") throw e
             val newest = api.essay(session, blockId, timeZone()).drafts.firstOrNull() ?: throw e
             if (newest.attemptId == attemptId) throw e
-            val start = api.startAnswer(session, blockId, newest.attemptId)
-            return if (start is WritingStartAnswer.Ready) start.copy(newer = newest) else start
+            return WritingStartAnswer.Moved(newest)
         }
     }
 
+    /**
+     * A past answer's rewrite, with its text saved as the draft, or the edits this device kept after
+     * it was graded. Edits kept from an earlier answer, and a rewrite already begun elsewhere, stay
+     * this device's copy over what's saved, so the block asks which to keep. A draft closed before
+     * the save (the rewrite this joined was graded elsewhere) opens nothing.
+     */
     suspend fun rewrite(
         answer: WritingAttempt,
         blockId: UUID,
@@ -404,11 +413,13 @@ class EssayStore(
             val start = startRewrite(session, blockId, answer.attemptId)
             if (start is WritingStartAnswer.Ready) {
                 val kept = keptText(session, blockId)
-                val pending = kept.value.first()?.takeIf { it.changesTo(answer.admissionId, answer.text) }
-                val draft = SaveWritingDraft(start.admissionId, 0, pending?.text ?: start.newer?.text ?: answer.text)
-                val saved = api.saveDraft(session, blockId, draft)
-                if (pending != null && saved is DraftSave.Conflict && saved.draft.text != pending.text) {
-                    kept.replace(pending, KeptWriting(pending.text, 0, start.admissionId.toString()))
+                val copy = kept.value.first()
+                val pending = copy?.unsentFor(answer.admissionId, answer.attemptId, answer.text)
+                val ofThis = pending?.text?.takeIf { pending.over == answer.attemptId.toString() }
+                val saved = api.saveDraft(session, blockId, SaveWritingDraft(start.admissionId, 0, ofThis ?: answer.text))
+                check(saved != DraftSave.Closed) { "The rewrite this joined was graded before its draft was saved" }
+                if (pending != null && !(saved is DraftSave.Saved && ofThis != null)) {
+                    kept.replace(copy, KeptWriting(pending.text, 0, start.admissionId.toString()))
                 }
                 opened = api.essay(session, blockId, timeZone())
             }

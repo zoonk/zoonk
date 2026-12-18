@@ -75,7 +75,6 @@ import com.zoonk.android.feature.practice.RunPage
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.result.rememberResultSteps
-import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.TaskBlockMenu
@@ -123,7 +122,6 @@ import com.zoonk.android.ui.components.writingAreaColors
 import com.zoonk.android.ui.components.writingAreaFocusRing
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
-import com.zoonk.android.ui.scaffold.ResultScreen
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.pageTitle
@@ -895,7 +893,7 @@ internal fun WritingResultScreen(
                     )
                 } else if (ui.rewriteIssue != null) {
                     RewriteNote(ui.rewriteIssue)
-                } else if (ui.unsent != null) {
+                } else if (ui.unsent?.over == latest.attemptId.toString()) {
                     UnsentNote()
                 }
             },
@@ -1173,7 +1171,7 @@ private fun RewriteButton(
 
 private class RewriteViewModel : ViewModel() {
     val visit = Visit()
-    val leaving = visit.outcome<AppRoute.Essay>()
+    val leaving = visit.outcome<AppRoute>()
     val refused = visit.outcome<WritingStartAnswer.LimitReached>()
     val issue = visit.outcome<RewriteIssue>()
     var busy by mutableStateOf(false)
@@ -1196,6 +1194,11 @@ private class RewriteViewModel : ViewModel() {
                         started,
                         AppRoute.Essay(blockId.toString(), rewriteAdmissionId = start.admissionId.toString()),
                     )
+                }
+
+                // Another device rewrote it and had it graded since: that newer answer opens in this one's place.
+                is WritingStartAnswer.Moved -> {
+                    leaving.send(started, AppRoute.WritingAnswer(start.newest.attemptId.toString()))
                 }
 
                 is WritingStartAnswer.LimitReached -> {
@@ -1230,7 +1233,7 @@ private fun WritingAnswer(
     val session = app.sessions.current
     val kept = remember(session, block) { if (session != null && block != null) app.essays.keptText(session, block) else null }
     val pending = kept?.value?.collectAsStateWithLifecycle(initialValue = null)?.value
-    val unsent = pending?.changesTo(answer.admissionId, answer.text) == true
+    val unsent = pending?.unsentFor(answer.admissionId, answer.attemptId, answer.text)
     rewrite.refused.value?.let {
         WritingRefused(
             writingTaskTitle(
@@ -1264,12 +1267,12 @@ private fun WritingAnswer(
         note = {
             if (issue != null) {
                 RewriteNote(issue)
-            } else if (unsent) {
+            } else if (unsent?.over == answer.attemptId.toString()) {
                 UnsentNote()
             }
         },
     ) { width ->
-        if (block != null && grade?.canRewrite(unsent) == true) {
+        if (block != null && grade?.canRewrite(unsent != null) == true) {
             RewriteButton(issue, navigator, width, rewrite.busy) { rewrite.rewrite(app.essays, answer, block) }
         }
     }

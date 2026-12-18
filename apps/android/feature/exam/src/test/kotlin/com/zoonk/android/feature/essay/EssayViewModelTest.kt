@@ -11,11 +11,13 @@ import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.WritingRuns
 import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.Essay
+import com.zoonk.api.models.SaveWritingDraft
 import com.zoonk.api.models.WritingAttempt
 import com.zoonk.api.models.WritingDraft
 import kotlinx.coroutines.CompletableDeferred
@@ -475,7 +477,11 @@ class EssayViewModelTest {
                 viewModel.ui.value.latest
                     ?.text,
             )
-            assertEquals("$ANSWER_TEXT Changed after the failure.", viewModel.ui.value.unsent)
+            assertEquals(
+                "$ANSWER_TEXT Changed after the failure.",
+                viewModel.ui.value.unsent
+                    ?.text,
+            )
 
             val kept = checkNotNull(device.keptOnDisk())
             assertEquals(ADMISSION.toString(), kept.admissionId)
@@ -483,14 +489,22 @@ class EssayViewModelTest {
             advanceUntilIdle()
             val restored = with(device) { open() }
             assertEquals(WritingMode.Result, restored.ui.value.mode)
-            assertEquals(kept.text, restored.ui.value.unsent)
+            assertEquals(
+                kept.text,
+                restored.ui.value.unsent
+                    ?.text,
+            )
             assertTrue(restored.ui.value.closed)
             api.starts += WritingStartAnswer.LimitReached(TOMORROW)
             restored.rewrite()
             advanceUntilIdle()
             assertEquals(WritingMode.Refused, restored.ui.value.mode)
             restored.backToResult()
-            assertEquals(kept.text, restored.ui.value.unsent)
+            assertEquals(
+                kept.text,
+                restored.ui.value.unsent
+                    ?.text,
+            )
             assertEquals("", restored.ui.value.text)
 
             api.defaultStart = WritingStartAnswer.Ready(UUID.randomUUID())
@@ -538,10 +552,18 @@ class EssayViewModelTest {
                 writer.ui.value.latest
                     ?.text,
             )
-            assertEquals(changed, writer.ui.value.unsent)
+            assertEquals(
+                changed,
+                writer.ui.value.unsent
+                    ?.text,
+            )
             val restored = with(device) { open() }
             assertEquals(savedAnswer, restored.ui.value.latest)
-            assertEquals(changed, restored.ui.value.unsent)
+            assertEquals(
+                changed,
+                restored.ui.value.unsent
+                    ?.text,
+            )
         }
 
     @Test
@@ -579,7 +601,11 @@ class EssayViewModelTest {
             assertEquals(listOf(ADMISSION to ANSWER_TEXT, ADMISSION to changed), api.submitted.map { it.admissionId to it.text })
             assertEquals(WritingMode.Result, reopened.ui.value.mode)
             assertEquals(api.read.drafts, reopened.ui.value.results)
-            assertEquals(changed, reopened.ui.value.unsent)
+            assertEquals(
+                changed,
+                reopened.ui.value.unsent
+                    ?.text,
+            )
             assertEquals(changed, device.keptOnDisk()?.text)
 
             api.defaultStart = WritingStartAnswer.Ready(UUID.randomUUID())
@@ -589,10 +615,11 @@ class EssayViewModelTest {
         }
 
     @Test
-    fun aRetryShowsItsOwnAnswerAndCarriesEditsToTheNewerAnswersRewrite() =
+    fun aRewriteRefusedForAnAnswerGradedElsewhereShowsTheNewerOneAndKeepsTheEditsForItsRewrite() =
         runTest(dispatcher) {
             val api = FakeEssayApi(essay(draft = ANSWER_TEXT))
-            val writer = opened(api)
+            val device = Device(this, api)
+            val writer = with(device) { open() }
             writer.startWriting()
             api.grade = { throw ApiException(ApiError.Network) }
             writer.send()
@@ -609,22 +636,48 @@ class EssayViewModelTest {
             writer.arrive(api.read)
             assertEquals(WritingMode.Result, writer.ui.value.mode)
             assertEquals(original, writer.ui.value.latest)
-            assertEquals(edits, writer.ui.value.unsent)
+            assertEquals(
+                edits,
+                writer.ui.value.unsent
+                    ?.text,
+            )
 
             api.staleAttempt = original.attemptId
             val rewrite = UUID.randomUUID()
             api.defaultStart = WritingStartAnswer.Ready(rewrite)
             writer.rewrite()
             advanceUntilIdle()
+
+            // Nothing starts without a press on the newer answer: it shows, and the edits wait for its rewrite.
+            assertEquals(listOf(original.attemptId), api.started)
+            assertEquals(listOf(newer, original), writer.ui.value.results)
+            assertEquals(WritingMode.Result, writer.ui.value.mode)
+            assertEquals(
+                edits,
+                writer.ui.value.unsent
+                    ?.text,
+            )
+
+            writer.onStop()
+            advanceUntilIdle()
+            val reopened = with(device) { open() }
+            assertEquals(edits, device.keptOnDisk()?.text)
+            assertEquals(UnsentEdit(edits, original.attemptId.toString()), reopened.ui.value.unsent)
+            assertEquals(newer, reopened.ui.value.latest)
+
+            reopened.rewrite()
+            advanceUntilIdle()
             Snapshot.sendApplyNotifications()
             advanceUntilIdle()
 
             assertEquals(listOf(original.attemptId, newer.attemptId), api.started)
-            assertEquals(listOf(newer, original), writer.ui.value.results)
-            assertEquals(WritingMode.Write, writer.ui.value.mode)
-            assertEquals(edits, writer.ui.value.text)
-            assertEquals(rewrite, api.saved.last().admissionId)
-            assertEquals(edits, api.saved.last().text)
+            assertEquals(WritingMode.Write, reopened.ui.value.mode)
+            assertEquals(edits, reopened.ui.value.text)
+            assertEquals(WritingDraft(rewrite, 0, newer.text), reopened.ui.value.conflict)
+
+            reopened.keepThis()
+            advanceUntilIdle()
+            assertEquals(SaveWritingDraft(rewrite, 0, edits), api.saved.last())
         }
 
     @Test
@@ -682,9 +735,13 @@ class EssayViewModelTest {
             val newer = graded.copy(attemptId = UUID.randomUUID(), text = "Written elsewhere.")
             api.read = read.copy(drafts = listOf(newer, graded))
             api.staleAttempt = graded.attemptId
+            val moved = device.store.rewrite(answer.copy(admissionId = UUID.randomUUID()), ESSAY_BLOCK)
+            assertEquals(MutationResult.Done(WritingStartAnswer.Moved(newer)), moved)
+            assertEquals(listOf(graded.attemptId), api.started)
+            assertEquals(emptyList<Any>(), api.saved)
+            api.staleAttempt = null
             device.store.rewrite(answer.copy(admissionId = UUID.randomUUID()), ESSAY_BLOCK)
-            assertEquals(listOf(graded.attemptId, newer.attemptId), api.started)
-            assertEquals(newer.text, api.saved.last().text)
+            assertEquals(graded.text, api.saved.last().text)
             val other = WritingDraft(rewrite, 1, "Started on another device.")
             api.read = api.read.copy(admissionId = rewrite, draft = other)
             api.saveAnswers += DraftSave.Conflict(other)
@@ -696,17 +753,18 @@ class EssayViewModelTest {
         }
 
     @Test
-    fun anotherAdmissionDoesNotGetTheEditsKeptForAReplayedGrade() =
+    fun editsKeptAfterAGradeWaitForTheNextRewriteWhicheverAdmissionTheBlockNames() =
         runTest(dispatcher) {
             val api = FakeEssayApi(essay(graded = listOf(LEVELS_RESULT)).copy(admissionId = UUID.randomUUID()))
             val device = Device(this, api)
-            with(device) { keptBefore(KeptWriting("Changed text", 1, ADMISSION.toString(), replayed = true)) }
+            val kept = KeptWriting("Changed text", 1, ADMISSION.toString(), graded = UUID.randomUUID().toString())
+            with(device) { keptBefore(kept) }
 
             val restored = with(device) { open() }
 
             assertEquals(WritingMode.Result, restored.ui.value.mode)
-            assertNull(restored.ui.value.unsent)
-            assertNull(device.keptOnDisk())
+            assertEquals(UnsentEdit(kept.text, checkNotNull(kept.graded)), restored.ui.value.unsent)
+            assertEquals(kept.text, device.keptOnDisk()?.text)
             assertEquals(emptyList<Any>(), api.saved)
         }
 

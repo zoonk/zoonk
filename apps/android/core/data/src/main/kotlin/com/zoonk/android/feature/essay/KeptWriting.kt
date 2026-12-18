@@ -19,15 +19,44 @@ data class KeptWriting(
     val admissionId: String,
     val sending: String? = null,
     val writingMs: Long = 0,
-    // The server already graded the earlier text under this admission. These edits are for Rewrite.
-    val replayed: Boolean = false,
+    /**
+     * The answer these are edits of, typed after it was graded (a send whose answer was lost came
+     * back with the grade of the text sent first): kept for the block's next rewrite, whatever
+     * admission the block names by then.
+     */
+    val graded: String? = null,
     val version: String? = null,
 ) {
-    fun changesTo(
+    /**
+     * The edits the next rewrite of the latest answer starts from: typed after one of the block's answers was
+     * graded, or typed under the block's current [admissionId] with nothing saved.
+     */
+    fun unsentFor(
         admissionId: UUID?,
-        graded: String,
-    ): Boolean = this.admissionId == admissionId?.toString() && text.isNotBlank() && text != graded
+        latestId: UUID,
+        latestText: String,
+    ): UnsentEdit? {
+        val over = graded ?: latestId.toString().takeIf { this.admissionId == admissionId?.toString() }
+        return if (over != null && text.isNotBlank() && text != latestText) UnsentEdit(text, over) else null
+    }
+
+    /**
+     * This copy under [admissionId]: typed under it, or edits kept after an answer was graded, which
+     * nothing saved under it has seen yet. Never a copy typed under another admission.
+     */
+    fun offeredUnder(admissionId: String?): KeptWriting? =
+        when {
+            this.admissionId == admissionId -> this
+            graded != null && admissionId != null -> copy(admissionId = admissionId, base = 0, sending = null)
+            else -> null
+        }
 }
+
+/** Edits kept for the block's next rewrite, typed over the answer [over], which another device may have rewritten since. */
+data class UnsentEdit(
+    val text: String,
+    val over: String,
+)
 
 /** Where an opened answer starts: the server's draft, this device's text over it, or both to choose between. */
 sealed interface DraftStart {

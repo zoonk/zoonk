@@ -61,10 +61,11 @@ data class EssayUi(
     /** The last save didn't reach the server; the text is kept on this device until one does. */
     val saveFailed: Boolean = false,
     /**
-     * A grade the server had already recorded for this answer, before the learner changed it: the
-     * changed text the grade isn't for, which a rewrite starts from.
+     * Edits kept after a grade the server had already recorded, before the learner changed the text:
+     * the next rewrite starts from them. Typed over an earlier answer than the one shown, the
+     * learner picks between the two when it starts.
      */
-    val unsent: String? = null,
+    val unsent: UnsentEdit? = null,
     /** A rewrite's start is out. */
     val rewriting: Boolean = false,
     val rewriteIssue: RewriteIssue? = null,
@@ -196,11 +197,14 @@ class EssayViewModel(
             }
     }
 
-    /** "Keep this one": what's typed here goes over the other device's draft. */
+    /**
+     * "Keep this one": what's typed here goes over the other device's draft. At revision 0 the other
+     * version was never saved (a rewrite offering edits kept here), so whichever is picked saves next.
+     */
     fun keepThis() {
         val other = mutableUi.value.conflict ?: return
         revision = other.revision
-        savedText = other.text
+        savedText = other.text.takeIf { other.revision > 0 }
         mutableUi.update { it.copy(conflict = null) }
         replaceKept(currentDraft())
         scope.launch { saveLatest() }
@@ -210,9 +214,10 @@ class EssayViewModel(
     fun useOther() {
         val other = mutableUi.value.conflict ?: return
         revision = other.revision
-        savedText = other.text
+        savedText = other.text.takeIf { other.revision > 0 }
         mutableUi.update { it.copy(conflict = null, saveFailed = false, field = TextFieldState(other.text)) }
         replaceKept(null)
+        scope.launch { saveLatest() }
     }
 
     /** The same answer sent again while its earlier send is out joins that request. */
@@ -252,7 +257,11 @@ class EssayViewModel(
         }
     }
 
-    /** A tap on Rewrite is a start: the grading is admitted here, or refused before anything is written. */
+    /**
+     * A tap on Rewrite is a start: the grading is admitted here, or refused before anything is
+     * written. When another device rewrote the answer shown and had it graded since, nothing starts:
+     * that newer answer shows instead.
+     */
     fun rewrite() {
         val ui = mutableUi.value
         val latest = ui.latest ?: return
@@ -263,23 +272,29 @@ class EssayViewModel(
         viewModelScope.launch {
             val started = store.start(blockId, latest.attemptId)
             when (val answer = (started as? MutationResult.Done)?.value) {
+                is WritingStartAnswer.Moved -> {
+                    mutableUi.update { it.copy(rewriting = false, results = answer.newest.firstIn(it.results.orEmpty())) }
+                }
+
                 is WritingStartAnswer.Ready -> {
                     admission = answer.admissionId
                     revision = 0
                     savedText = null
                     writingMs = 0
                     writingSince = null
+                    val edits = ui.unsent
+                    val other = latest.text.takeIf { edits != null && edits.over != latest.attemptId.toString() }
                     mutableUi.update {
                         it.copy(
                             rewriting = false,
-                            results = answer.newer?.firstIn(it.results.orEmpty()) ?: it.results,
                             unsent = null,
+                            conflict = other?.let { text -> WritingDraft(answer.admissionId, 0, text) },
                             readClosed = false,
                             mode = WritingMode.Write,
                             switched = true,
                         )
                     }
-                    putBack(ui.unsent ?: answer.newer?.text ?: latest.text)
+                    putBack(edits?.text ?: latest.text)
                 }
 
                 is WritingStartAnswer.LimitReached -> {
@@ -356,19 +371,20 @@ class EssayViewModel(
             val latest = results.firstOrNull()
             val graded = draft == null && latest != null
             val unsent =
-                recovery
-                    ?.takeIf {
-                        graded && essay.status != Essay.Status.SKIPPED && it.changesTo(admission, latest.text)
-                    }?.text
-            val start = chooseDraft(recovery?.takeUnless { graded || essay.writingClosed || it.replayed }, draft, admission?.toString())
+                latest?.let { answer ->
+                    recovery?.takeIf { graded && essay.status != Essay.Status.SKIPPED }?.unsentFor(admission, answer.attemptId, answer.text)
+                }
+            val offered = recovery?.offeredUnder(admission?.toString())
+            val start = chooseDraft(offered?.takeUnless { graded || essay.writingClosed }, draft, admission?.toString())
             if (start is DraftStart.Kept) revision = start.base
             if (start !is DraftStart.Saved) writingMs = recovery?.writingMs ?: 0
             // A kept copy that's the saved draft, or another admission's, is gone, so it's never offered again; one
-            // whose admission couldn't be asked stays for the next visit.
+            // whose admission couldn't be asked stays for the next visit. Edits kept after a grade are offered under
+            // whichever admission the block names by then, so they're only gone once that draft holds them.
             if (start is DraftStart.Saved && recovery != null && admission != null && unsent == null) replaceKept(null)
-            if (unsent != null) {
+            if (recovery != null && unsent != null) {
                 closeAdmission()
-                if (!recovery.replayed) replaceKept(recovery.copy(replayed = true))
+                if (recovery.graded == null) replaceKept(recovery.copy(graded = unsent.over))
             }
             mutableUi.update {
                 it.copy(
@@ -411,7 +427,7 @@ class EssayViewModel(
 
     /** The device's copy of what's on screen, with the draft it was typed over; none once the server has it. */
     private fun currentDraft(): KeptWriting? {
-        val admissionId = admission ?: return keptText?.takeIf { it.replayed }
+        val admissionId = admission ?: return keptText?.takeIf { it.graded != null }
         val ui = mutableUi.value
         if (ui.results == null || (ui.text == savedText && sendingText == null && ui.conflict == null)) return null
         return KeptWriting(
@@ -451,7 +467,7 @@ class EssayViewModel(
             while (true) {
                 val ui = mutableUi.value
                 val text = ui.text
-                if (ui.results == null || ui.conflict != null || ui.closed || ui.finished || keptText?.replayed == true) return
+                if (ui.results == null || ui.conflict != null || ui.closed || ui.finished || keptText?.graded != null) return
                 if (text == savedText) return mutableUi.update { it.copy(saveFailed = false) }
                 val admissionId = (admit() as? Admitted.Ready)?.admissionId ?: return
                 sendingText = text
@@ -509,14 +525,14 @@ class EssayViewModel(
         admissionId: UUID,
         text: String,
     ) {
-        val unsent = text.takeUnless { it == latest.text }
+        val unsent = text.takeUnless { it == latest.text }?.let { UnsentEdit(it, latest.attemptId.toString()) }
         val recovery =
             unsent?.let {
                 KeptWriting(
-                    it,
+                    it.text,
                     revision,
                     admissionId.toString(),
-                    replayed = true,
+                    graded = it.over,
                     version = UUID.randomUUID().toString(),
                 )
             }
