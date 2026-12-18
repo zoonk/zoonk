@@ -700,7 +700,7 @@ msgstr "W twoim planie"
 #: src/onboarding/steps/step-parts.tsx
 #: src/plan/plan-bases-sheet.tsx
 #: src/plan/plan-rebuild-notice.tsx
-#: src/ready-lessons/ready-lessons-sheet.tsx
+#: src/ready-lessons/ready-lesson-list.tsx
 #: src/session/failed-moment.tsx
 #: src/session/next-stop-bar.tsx
 #: src/speech/speech-parts.tsx
@@ -7765,41 +7765,41 @@ msgctxt "6Fd8_d"
 msgid "Missions"
 msgstr "Misje"
 
-#: src/missions/onboarding-mission-steps.tsx
-msgctxt "fy6Z45"
-msgid "Bring back"
-msgstr "Przywróć"
-
-#: src/missions/onboarding-mission-words.tsx
+#: src/missions/onboarding-mission-name.ts
 msgctxt "3ell_z"
 msgid "Study tools"
 msgstr "Narzędzia do nauki"
 
 #. [mission] Onboarding mission's name: practice, review and the Trickster.
-#: src/missions/onboarding-mission-words.tsx
+#: src/missions/onboarding-mission-name.ts
 msgctxt "practiceMission"
 msgid "Practice"
 msgstr "Ćwiczenia"
 
-#: src/missions/onboarding-mission-words.tsx
+#: src/missions/onboarding-mission-name.ts
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "Kursy"
 
-#: src/missions/onboarding-mission-words.tsx
+#: src/missions/onboarding-mission-name.ts
 msgctxt "GsBRWL"
 msgid "Languages"
 msgstr "Języki"
 
-#: src/missions/onboarding-mission-words.tsx
+#: src/missions/onboarding-mission-name.ts
 msgctxt "aTYLZQ"
 msgid "Exams"
 msgstr "Egzaminy"
 
-#: src/missions/onboarding-mission-words.tsx
+#: src/missions/onboarding-mission-name.ts
 msgctxt "3_YJkO"
 msgid "First steps"
 msgstr "Pierwsze kroki"
+
+#: src/missions/onboarding-mission-steps.tsx
+msgctxt "fy6Z45"
+msgid "Bring back"
+msgstr "Przywróć"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "COoWE7"
@@ -11977,21 +11977,21 @@ msgctxt "rxqs5U"
 msgid "False"
 msgstr "Fałsz"
 
+#: src/ready-lessons/ready-lesson-list.tsx
+msgctxt "n-IpeF"
+msgid "Search lessons"
+msgstr "Szukaj lekcji"
+
+#: src/ready-lessons/ready-lesson-list.tsx
+msgctxt "WuMIih"
+msgid "No ready lesson matches “{query}”."
+msgstr "Nie znaleziono gotowej lekcji pasującej do „{query}”."
+
 #. Over a list of real lessons anyone can play now, to see how Zoonk works. One lesson each, never a whole course.
 #: src/ready-lessons/ready-lessons-sheet.tsx
 msgctxt "SFqn9B"
 msgid "Try a lesson"
 msgstr "Wypróbuj lekcję"
-
-#: src/ready-lessons/ready-lessons-sheet.tsx
-msgctxt "n-IpeF"
-msgid "Search lessons"
-msgstr "Szukaj lekcji"
-
-#: src/ready-lessons/ready-lessons-sheet.tsx
-msgctxt "WuMIih"
-msgid "No ready lesson matches “{query}”."
-msgstr "Nie znaleziono gotowej lekcji pasującej do „{query}”."
 
 #. Under the title of a list of real lessons that are already written, so they open at once.
 #: src/ready-lessons/ready-lessons-sheet.tsx

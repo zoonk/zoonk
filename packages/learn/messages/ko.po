@@ -700,7 +700,7 @@ msgstr "내 계획에 포함"
 #: src/onboarding/steps/step-parts.tsx
 #: src/plan/plan-bases-sheet.tsx
 #: src/plan/plan-rebuild-notice.tsx
-#: src/ready-lessons/ready-lessons-sheet.tsx
+#: src/ready-lessons/ready-lesson-list.tsx
 #: src/session/failed-moment.tsx
 #: src/session/next-stop-bar.tsx
 #: src/speech/speech-parts.tsx
@@ -7765,41 +7765,41 @@ msgctxt "6Fd8_d"
 msgid "Missions"
 msgstr "미션"
 
-#: src/missions/onboarding-mission-steps.tsx
-msgctxt "fy6Z45"
-msgid "Bring back"
-msgstr "다시 가져오기"
-
-#: src/missions/onboarding-mission-words.tsx
+#: src/missions/onboarding-mission-name.ts
 msgctxt "3ell_z"
 msgid "Study tools"
 msgstr "학습 도구"
 
 #. [mission] Onboarding mission's name: practice, review and the Trickster.
-#: src/missions/onboarding-mission-words.tsx
+#: src/missions/onboarding-mission-name.ts
 msgctxt "practiceMission"
 msgid "Practice"
 msgstr "연습"
 
-#: src/missions/onboarding-mission-words.tsx
+#: src/missions/onboarding-mission-name.ts
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "코스"
 
-#: src/missions/onboarding-mission-words.tsx
+#: src/missions/onboarding-mission-name.ts
 msgctxt "GsBRWL"
 msgid "Languages"
 msgstr "언어"
 
-#: src/missions/onboarding-mission-words.tsx
+#: src/missions/onboarding-mission-name.ts
 msgctxt "aTYLZQ"
 msgid "Exams"
 msgstr "시험"
 
-#: src/missions/onboarding-mission-words.tsx
+#: src/missions/onboarding-mission-name.ts
 msgctxt "3_YJkO"
 msgid "First steps"
 msgstr "첫걸음"
+
+#: src/missions/onboarding-mission-steps.tsx
+msgctxt "fy6Z45"
+msgid "Bring back"
+msgstr "다시 가져오기"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "COoWE7"
@@ -11977,21 +11977,21 @@ msgctxt "rxqs5U"
 msgid "False"
 msgstr "거짓"
 
+#: src/ready-lessons/ready-lesson-list.tsx
+msgctxt "n-IpeF"
+msgid "Search lessons"
+msgstr "레슨 검색"
+
+#: src/ready-lessons/ready-lesson-list.tsx
+msgctxt "WuMIih"
+msgid "No ready lesson matches “{query}”."
+msgstr "“{query}”에 맞는 준비된 레슨이 없어요."
+
 #. Over a list of real lessons anyone can play now, to see how Zoonk works. One lesson each, never a whole course.
 #: src/ready-lessons/ready-lessons-sheet.tsx
 msgctxt "SFqn9B"
 msgid "Try a lesson"
 msgstr "레슨 체험하기"
-
-#: src/ready-lessons/ready-lessons-sheet.tsx
-msgctxt "n-IpeF"
-msgid "Search lessons"
-msgstr "레슨 검색"
-
-#: src/ready-lessons/ready-lessons-sheet.tsx
-msgctxt "WuMIih"
-msgid "No ready lesson matches “{query}”."
-msgstr "“{query}”에 맞는 준비된 레슨이 없어요."
 
 #. Under the title of a list of real lessons that are already written, so they open at once.
 #: src/ready-lessons/ready-lessons-sheet.tsx

@@ -7,7 +7,7 @@ import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { MissionTrack } from "./mission-track";
-import { useMissionName } from "./onboarding-mission-words";
+import { useMissionName } from "./onboarding-mission-name";
 
 const MOMENT_CLASS =
   "border-brain/25 bg-brain/5 dark:bg-brain/10 contrast-more:bg-card flex w-full flex-col rounded-xl border p-4";

@@ -61,33 +61,6 @@ export const STEP_ICON: Readonly<Record<OnboardingStepKey, LucideIcon>> = {
   upload: FileUpIcon,
 };
 
-export function useMissionName(): (mission: OnboardingMissionKey) => string {
-  const t = useExtracted();
-
-  return (mission) => {
-    switch (mission) {
-      case "studyTools":
-        return t("Study tools");
-      case "practice":
-        return t({
-          description: "[mission] Onboarding mission's name: practice, review and the Trickster.",
-          id: "practiceMission",
-          message: "Practice",
-        });
-      case "courses":
-        return t("Courses");
-      case "languages":
-        return t("Languages");
-      case "exams":
-        return t("Exams");
-      case "firstSteps":
-        return t("First steps");
-      default:
-        return mission satisfies never;
-    }
-  };
-}
-
 /** Each step as something to do, in a few words a newcomer knows. */
 export function useStepName(buddy: LearnBuddy | null): (step: OnboardingStepKey) => string {
   const t = useExtracted();
