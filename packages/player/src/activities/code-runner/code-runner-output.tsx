@@ -295,7 +295,8 @@ export function CodeRunnerOutput({
   status: string | null;
 }) {
   const expected = expectedOutput === null ? null : displayedOutput(expectedOutput);
-  const isNeutral = isStale || isForOwnInput || revealed || showsSolution;
+  const failed = run !== null && run.stop !== "done";
+  const isNeutral = isStale || isForOwnInput || revealed || showsSolution || failed;
 
   return (
     <div className="@container flex flex-col gap-3">
