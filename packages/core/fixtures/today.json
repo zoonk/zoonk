@@ -1,5 +1,6 @@
 {
   "mid-block": {
+    "dailyMissionsTomorrow": false,
     "allowance": null,
     "exam": null,
     "examChoice": null,
@@ -208,6 +209,7 @@
     }
   },
   "first-day": {
+    "dailyMissionsTomorrow": false,
     "allowance": null,
     "exam": null,
     "examChoice": null,
@@ -367,6 +369,7 @@
     }
   },
   "mock-next": {
+    "dailyMissionsTomorrow": false,
     "allowance": null,
     "exam": null,
     "examChoice": null,
@@ -465,6 +468,7 @@
     }
   },
   "preparing": {
+    "dailyMissionsTomorrow": false,
     "allowance": null,
     "exam": null,
     "examChoice": null,
@@ -518,6 +522,7 @@
     }
   },
   "finished": {
+    "dailyMissionsTomorrow": false,
     "allowance": null,
     "exam": null,
     "examChoice": null,

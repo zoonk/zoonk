@@ -3,6 +3,7 @@
 import { type goalMissionSchema } from "@zoonk/core/sessions/mission-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useState, useTransition } from "react";
+import { type OnboardingMissionLinks } from "./onboarding-missions-row";
 
 export type GoalMission = ReturnType<typeof goalMissionSchema.parse>;
 
@@ -29,6 +30,8 @@ export type MissionLinks = {
    */
   openPage?: () => void;
   openStop: (stop: MissionStop) => Promise<boolean>;
+  /** The onboarding missions' own targets and skips, where a host shows them. */
+  onboarding?: OnboardingMissionLinks;
 };
 
 type MissionOpen =

@@ -64544,6 +64544,10 @@
             },
             "description": "Whether each lesson of the block is written, and the one that came back, by the lesson's id"
           },
+          "dailyMissionsTomorrow": {
+            "type": "boolean",
+            "description": "Every onboarding mission ended on this local day, so the daily missions start tomorrow"
+          },
           "missions": {
             "type": "array",
             "items": {
@@ -64709,6 +64713,7 @@
           "focusTest",
           "goal",
           "lessonStatus",
+          "dailyMissionsTomorrow",
           "missions",
           "next",
           "notice",

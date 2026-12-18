@@ -63,6 +63,26 @@ async function isOnboardingDay({ goal, now }: Pick<GoalMissionInput, "goal" | "n
   );
 }
 
+/** Every onboarding mission ended on this local day: the daily missions start the next one. */
+export async function endedOnboardingToday({
+  goal,
+  now,
+}: {
+  goal: Pick<Goal, "timezone" | "userId">;
+  now: Date;
+}): Promise<boolean> {
+  const onboarding = await prisma.onboardingMissions.findUnique({
+    select: { resolvedAt: true },
+    where: { userId: goal.userId },
+  });
+
+  return Boolean(
+    onboarding?.resolvedAt &&
+    getActivityDay({ finishedAt: onboarding.resolvedAt, goal }) ===
+      getActivityDay({ finishedAt: now, goal }),
+  );
+}
+
 async function listDoneOutside({ goal, now }: { goal: Goal; now: Date }): Promise<MissionPick[]> {
   const picks = OUTSIDE_KINDS.map((kind) => ({ anchor: {}, kind, total: 1 }));
   const localDate = getActivityDay({ finishedAt: now, goal });
