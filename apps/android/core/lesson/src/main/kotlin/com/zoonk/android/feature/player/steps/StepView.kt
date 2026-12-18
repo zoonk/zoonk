@@ -256,7 +256,7 @@ val LessonStep.drawsTurn: Boolean
             }
 
             is StepContent.Language -> {
-                content.kind != StepKind.Alphabet && content.kind != StepKind.Reply
+                content.kind != StepKind.Alphabet
             }
 
             else -> {

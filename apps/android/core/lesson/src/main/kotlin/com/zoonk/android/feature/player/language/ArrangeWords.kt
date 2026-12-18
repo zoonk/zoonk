@@ -91,8 +91,7 @@ internal enum class ArrangeKind { Reading, Listening, Reply }
 
 /**
  * Build the sentence from the word bank (main's `ArrangeWordsInteraction`): a tap places a word and
- * plays it, a tap on a placed word takes it back, and a long press drags it to another place. A reply
- * lays its placed words and the bank out in its own [scene], inside the learner's bubble.
+ * plays it, a tap on a placed word takes it back, and a long press drags it to another place.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -108,7 +107,7 @@ internal fun ArrangeWordsView(
     onAnswer: (LessonAnswer?) -> Unit,
     onRestore: (LessonAnswer) -> Unit,
     prompt: @Composable () -> Unit,
-    scene: (@Composable (answer: @Composable () -> Unit, bank: @Composable () -> Unit) -> Unit)? = null,
+    history: (@Composable () -> Unit)? = null,
 ) {
     var slots by rememberSaveable(
         stateSaver =
@@ -155,7 +154,6 @@ internal fun ArrangeWordsView(
                 update(next)
             },
             onMove = { from, to -> update(placed.toMutableList().apply { add(to, removeAt(from)) }) },
-            inBubble = scene != null,
         )
     }
     val wordBank = @Composable {
@@ -169,24 +167,22 @@ internal fun ArrangeWordsView(
                 val option = bank[index]
                 option.audioUrl?.let { sounds?.speak(listOf(SpokenText(null, recording = it))) }
                 val next = placed + PlacedWord(option.word, index)
-                focus.placed(index, usedTiles(bank, next), complete = next.size == correctWords.size)
+                focus.placed(index, usedTiles(bank, next), complete = kind != ArrangeKind.Reply && next.size == correctWords.size)
                 update(next)
             },
         )
     }
 
-    if (scene != null) {
-        scene(answerArea, wordBank)
-    } else {
-        WordBankScene(
-            checked = checked && locked,
-            question = {
-                prompt()
-                answerArea()
-            },
-            bank = wordBank,
-        )
-    }
+    WordBankScene(
+        checked = checked && locked,
+        history = history,
+        atRest = !locked && !checked,
+        question = {
+            prompt()
+            answerArea()
+        },
+        bank = wordBank,
+    )
 }
 
 private fun ArrangeKind.answer(words: List<String>): LessonAnswer =
@@ -236,7 +232,6 @@ private fun AnswerArea(
     focus: WordBankFocus,
     onRemove: (Int) -> Unit,
     onMove: (Int, Int) -> Unit,
-    inBubble: Boolean,
 ) {
     if (!editable && placed.isEmpty()) return
     val answerLabel = stringResource(R.string.player_language_your_answer)
@@ -259,19 +254,19 @@ private fun AnswerArea(
         if (to != from) onMove(from, to)
     }
 
-    // In a reply's bubble the cue names the answer and the bubble draws its edge.
     Column(Modifier.revealAnswer(marks != null)) {
         TargetDirection(language) {
             val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
             FlowRow(
                 Modifier
                     .fillMaxWidth()
-                    .then(if (inBubble) Modifier else Modifier.heightIn(min = 64.dp).padding(bottom = 12.dp))
-                    .semantics { if (!inBubble) contentDescription = answerLabel },
+                    .heightIn(min = 64.dp)
+                    .padding(bottom = 12.dp)
+                    .semantics { contentDescription = answerLabel },
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (placed.isEmpty() && !inBubble) {
+                if (placed.isEmpty()) {
                     Text(
                         stringResource(R.string.player_language_pick_words),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -342,7 +337,7 @@ private fun AnswerArea(
                 }
             }
         }
-        if (!inBubble) HorizontalDivider()
+        HorizontalDivider()
     }
 }
 
