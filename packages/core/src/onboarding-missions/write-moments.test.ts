@@ -6,6 +6,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { createPathGoals } from "../goals/create-goals";
+import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
+import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { seenQuote } from "../plans/_test-utils/seen-quote";
 import { createGoalPath } from "../plans/create-goal-plan";
@@ -125,6 +127,34 @@ describe("the missions a write finished", () => {
 
     await expect(save()).resolves.toMatchObject({ onboardingMissions: { finished: [] } });
     await expect(readFinished()).resolves.toStrictEqual([]);
+  });
+
+  it("names First steps on the lesson outside a block that finished it, and nothing when it's sent again", async () => {
+    const [user, { lesson }] = await Promise.all([
+      oneStepShort("firstSteps", "lesson"),
+      playableLessonFixture({ steps: ["explanation", "summary"] }),
+    ]);
+
+    await goalFixture({ openingLessonId: lesson.id, userId: user.id });
+    const started = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });
+
+    if (started.status !== "started") {
+      throw new Error(started.status);
+    }
+
+    const complete = () =>
+      completeLibraryLesson({
+        input: { runId: started.run.runId, timeZone: "UTC" },
+        lessonId: lesson.id,
+      });
+
+    await expect(complete()).resolves.toMatchObject({
+      completion: { onboardingMissions: { finished: ["firstSteps"] } },
+    });
+
+    await expect(complete()).resolves.toMatchObject({
+      completion: { onboardingMissions: { finished: [] } },
+    });
   });
 
   it("names First steps on the setup answer that personalized, and nothing on the same answer again", async () => {
