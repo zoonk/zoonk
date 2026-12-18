@@ -237,4 +237,5 @@ export const worldSchema = z
       "The world's name; the chapter's situations with the same title carry into one world",
     ),
   })
-  .transform(({ title }) => ({ id: worldIdFromTitle(title), title }));
+  .transform(({ title }) => ({ id: worldIdFromTitle(title), title }))
+  .pipe(z.object({ id: idSchema, title: labelSchema }).strict());
