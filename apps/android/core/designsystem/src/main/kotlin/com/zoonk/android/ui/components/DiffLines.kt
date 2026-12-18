@@ -87,7 +87,8 @@ fun DiffLines(
                         DiffKind.Result -> "✓"
                         DiffKind.Context -> null
                     }
-                mark?.let { Text(it, Modifier.width(markWidth), style = style, color = content) }
+                // A plain line keeps the mark's room, so every line's text starts in one column.
+                Text(mark.orEmpty(), Modifier.width(markWidth), style = style, color = content)
                 RichTextLine(SpokenText(line.text, line.spoken), Modifier, style.copy(color = content))
             }
         }

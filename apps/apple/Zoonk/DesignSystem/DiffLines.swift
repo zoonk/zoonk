@@ -50,9 +50,9 @@ struct DiffLines: View {
 
   private func row(_ line: Line) -> some View {
     HStack(alignment: .firstTextBaseline, spacing: 0) {
-      if let sign = Self.sign(line.kind) {
-        Text(verbatim: sign)
-      }
+      // A plain line keeps the sign's room, so every line's text starts in one column.
+      Text(verbatim: Self.sign(line.kind))
+        .opacity(line.kind == .context ? 0 : 1)
       RichInlineText(line.text)
     }
     .foregroundStyle(Self.color(line.kind))
@@ -69,12 +69,11 @@ struct DiffLines: View {
     }
   }
 
-  private static func sign(_ kind: Kind) -> String? {
+  private static func sign(_ kind: Kind) -> String {
     switch kind {
     case .added: "+ "
     case .removed: "− "
-    case .result: "✓ "
-    case .context: nil
+    case .result, .context: "✓ "
     }
   }
 

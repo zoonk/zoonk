@@ -11,7 +11,7 @@ const LINE_CLASS: Readonly<Record<DiffLine["kind"], string>> = {
 
 const LINE_SIGN: Readonly<Record<DiffLine["kind"], string>> = {
   added: "+ ",
-  context: "",
+  context: "✓ ",
   removed: "− ",
   result: "✓ ",
 };
@@ -40,11 +40,13 @@ export function DiffLines({
           // oxlint-disable-next-line react/no-array-index-key -- Lines are positions in the change.
           key={index}
         >
-          {line.kind !== "context" && (
-            <span aria-hidden="true" className="shrink-0 whitespace-pre">
-              {LINE_SIGN[line.kind]}
-            </span>
-          )}
+          <span
+            aria-hidden="true"
+            // A plain line keeps the sign's room, so every line's text starts in one column.
+            className={cn("shrink-0 whitespace-pre", line.kind === "context" && "invisible")}
+          >
+            {LINE_SIGN[line.kind]}
+          </span>
           <span className="min-w-0">
             {line.kind !== "context" && (
               <span className="sr-only">{`${labels[line.kind === "result" ? "added" : line.kind]}: `}</span>
