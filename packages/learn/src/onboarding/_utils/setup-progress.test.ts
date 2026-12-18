@@ -19,6 +19,16 @@ describe(getSetupProgress, () => {
     expect(after).toStrictEqual({ current: 2, total: 4 });
   });
 
+  it("gives a language's level test offer a dash, as a question", () => {
+    expect(
+      getSetupProgress({
+        current: "placement",
+        history: [],
+        view: { goal: { kind: "language" }, steps: ["placement", "plan"] },
+      }),
+    ).toStrictEqual({ current: 0, total: 2 });
+  });
+
   it("ends on the plan, with no dashes for a plan no question led to", () => {
     expect(
       getSetupProgress({
@@ -33,28 +43,21 @@ describe(getSetupProgress, () => {
     ).toBeNull();
   });
 
-  it("shows no dashes while a question that can add another is current or ahead", () => {
-    const steps = ["contentCountry", "purpose", "level", "plan"] as const;
+  it("counts from the first question, and adds a dash ahead for a question an answer brings", () => {
+    const before = getSetupProgress({
+      current: "purpose",
+      history: ["level"],
+      view: { steps: ["purpose", "buddy", "plan"] },
+    });
 
-    expect(
-      getSetupProgress({ current: "contentCountry", history: [], view: { steps } }),
-    ).toBeNull();
+    const after = getSetupProgress({
+      current: "role",
+      history: ["level", "purpose"],
+      view: { steps: ["role", "buddy", "plan"] },
+    });
 
-    expect(
-      getSetupProgress({
-        current: "purpose",
-        history: ["contentCountry"],
-        view: { steps: steps.slice(1) },
-      }),
-    ).toBeNull();
-
-    expect(
-      getSetupProgress({
-        current: "level",
-        history: ["contentCountry", "purpose"],
-        view: { steps: ["level", "role", "plan"] },
-      }),
-    ).toStrictEqual({ current: 2, total: 5 });
+    expect(before).toStrictEqual({ current: 1, total: 4 });
+    expect(after).toStrictEqual({ current: 2, total: 5 });
   });
 
   it("keeps a question's place when its refused answer brings it back", () => {

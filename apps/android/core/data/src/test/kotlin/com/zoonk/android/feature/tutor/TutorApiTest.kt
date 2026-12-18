@@ -5,6 +5,7 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.apiHttpClient
 import com.zoonk.android.data.startOnLoopback
+import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
@@ -33,7 +34,7 @@ class TutorApiTest {
     @Before
     fun start() {
         server.startOnLoopback()
-        api = LiveTutorApi(ApiClients(server.url("/v1/"), apiHttpClient()))
+        api = LiveTutorApi(ApiClients(server.url("/v1/"), apiHttpClient()), MissionMoments())
     }
 
     @After

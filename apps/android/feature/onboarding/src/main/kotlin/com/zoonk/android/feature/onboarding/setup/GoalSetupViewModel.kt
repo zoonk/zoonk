@@ -20,8 +20,11 @@ import com.zoonk.android.feature.profile.ProfileDraft
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.feature.profile.profileSkipAll
 import com.zoonk.android.feature.profile.suggestedSupports
+import com.zoonk.android.navigation.AppRoute
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.PathOnboarding
 import com.zoonk.api.models.PathOnboardingAnswerInput
+import com.zoonk.api.models.PathOnboardingAnswerInputQuestionsLater
 import com.zoonk.api.models.PathOnboardingStep
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
@@ -55,9 +58,8 @@ internal data class SetupProgress(
  * Placement is optional and has no dash. The plan is the last dash. The questions
  * about the learner share one dot, so the setup keeps one display throughout.
  * Each question counts once, where the learner meets it: an earlier one opened again from a later
- * screen keeps its place, and the screen it was opened from is still ahead. Until the count is known
- * there are no dots: a question whose answer can add one (core's `QUESTIONS_THAT_ADD_QUESTIONS`) is
- * current or ahead, and dots would promise an end that moves.
+ * screen keeps its place, and the screen it was opened from is still ahead. A question an answer adds gets its dash
+ * then.
  */
 internal fun setupProgress(
     flow: SetupFlow,
@@ -66,7 +68,6 @@ internal fun setupProgress(
 ): SetupProgress? {
     val steps = flow.stepsAhead
     val current = flow.current?.takeIf(::countsAsQuestion) ?: return null
-    if ((steps + current).any { it in QUESTIONS_THAT_ADD_QUESTIONS }) return null
     val ahead = steps.filter(::countsAsQuestion)
     val behind = flow.history.filter { countsAsQuestion(it) && (it == current || it !in ahead) }
     val order = (behind + current + ahead).map { if (it.profileQuestion != null) PathOnboardingStep.WORK else it }.distinct()
@@ -83,12 +84,6 @@ internal fun setupProgress(
     return SetupProgress(index + offset, order.size + extra)
 }
 
-/**
- * A work or career-change purpose asks the role next; a language reason that names a certificate asks
- * the exam's questions.
- */
-private val QUESTIONS_THAT_ADD_QUESTIONS = setOf(PathOnboardingStep.PURPOSE, PathOnboardingStep.REASON)
-
 internal enum class SetupExit { Back, FinishLater, CloseTest }
 
 private fun countsAsQuestion(step: PathOnboardingStep) =
@@ -104,6 +99,8 @@ internal class GoalSetupViewModel(
     private val drafts: SetupDrafts?,
     private val handle: SavedStateHandle,
     goalId: String,
+    /** The learner asked to tailor the plan: every question, answering as the main action. */
+    val tailor: Boolean = false,
 ) : ViewModel() {
     /** This visit to the setup: what its saves lead to (a failure, lesson 1) shows only on it. */
     val visit = Visit()
@@ -125,6 +122,73 @@ internal class GoalSetupViewModel(
     ) {
         profileDrafts = profileDrafts + (question to draft)
         savedProfiles = profileDrafts - ProfileQuestion.CONDITIONS
+    }
+
+    /** Required questions answered on this visit: the overview follows them, and no other visit brings it back. */
+    private var requiredAnswered by mutableStateOf(handle.get<ArrayList<String>>(REQUIRED_ANSWERED).orEmpty().toSet())
+
+    /** The overview shows next: a required answer on this visit led here, and Personalize isn't pressed yet. */
+    val overviewOwed get() = requiredAnswered.isNotEmpty() && !overviewPassed
+
+    /** The server stops listing a required question once it's answered, but Back still shows it as required. */
+    fun isRequired(
+        step: PathOnboardingStep,
+        view: PathOnboarding,
+    ) = step in view.required || step.value in requiredAnswered
+
+    /** The overview's Personalize was pressed on this visit: the questions follow. */
+    var overviewPassed by mutableStateOf(handle.get<Boolean>(OVERVIEW_PASSED) ?: false)
+        private set
+
+    fun passOverview() {
+        overviewPassed = true
+        handle[OVERVIEW_PASSED] = true
+    }
+
+    /** "Answer now" on the About-you intro, on this visit. */
+    var aboutYouPassed by mutableStateOf(handle.get<Boolean>(ABOUT_YOU_PASSED) ?: false)
+        private set
+
+    fun passAboutYou() {
+        aboutYouPassed = true
+        handle[ABOUT_YOU_PASSED] = true
+    }
+
+    /** The overview's way to lesson 1 is saving. */
+    var puttingOff by mutableStateOf(false)
+        private set
+
+    /** The questions are put off: the lesson 1 that was ready opens, or the wait shows (null). */
+    val lessonFirst = visit.outcome<LessonFirst>()
+
+    /**
+     * The overview's "Play lesson 1" or "Wait for lesson 1": the plan's questions wait until after lesson 1, so its build
+     * waits for none of them. Required questions stay. [lessonId] is lesson 1 when it's ready, to open once saved.
+     */
+    fun putQuestionsOff(lessonId: String?) {
+        if (puttingOff || answerPending) return
+        puttingOff = true
+        clearFailure()
+        val asked = visit.number
+        val input =
+            PathOnboardingAnswerInput.PathOnboardingAnswerInputQuestionsLaterValue(
+                PathOnboardingAnswerInputQuestionsLater(PathOnboardingAnswerInputQuestionsLater.Question.QUESTIONS_LATER),
+            )
+        viewModelScope.launch {
+            when (store.answer(goalId, input, tailor)) {
+                is WriteOutcome.Done -> {
+                    passOverview()
+                    lessonFirst.send(asked, LessonFirst(lessonId))
+                }
+
+                WriteOutcome.Obsolete -> {}
+
+                else -> {
+                    failure.send(asked, SaveFailure())
+                }
+            }
+            puttingOff = false
+        }
     }
 
     /** A request a reclaimed process lost never answered, so it goes out again. */
@@ -183,6 +247,11 @@ internal class GoalSetupViewModel(
         send()
     }
 
+    /** A fresh read of the setup, such as on coming back from lesson 1: a question it no longer lists isn't kept. */
+    fun read(view: PathOnboarding) {
+        if (view.goal.id.toString() == flow.goalId) update(flow.read(view.steps, view.required))
+    }
+
     /**
      * The words of each answer on its way, removed once the server has them unless the learner went Back and typed
      * newer ones.
@@ -205,13 +274,17 @@ internal class GoalSetupViewModel(
     ): Boolean {
         if (answerPending) return false
         val step = flow.current ?: return false
-        val view = (store.onboardings[goalId].state.value as? LoadState.Loaded)?.value
+        val view = (store.onboarding(goalId, tailor).state.value as? LoadState.Loaded)?.value
         val next = flow.answering(input, step, waits = view?.decidesWhatFollows.orEmpty().contains(step))
         if (next === flow) return false
         exitRequested.clear()
         clearFailure()
         if (words != null) drafts?.sending(goalId, step.value)?.let { unsentWords[flow.queue.nextId] = SentWords(it, words) }
         update(next)
+        if (step == PathOnboardingStep.BUDDY || view?.required?.contains(step) == true) {
+            requiredAnswered = requiredAnswered + step.value
+            handle[REQUIRED_ANSWERED] = ArrayList(requiredAnswered)
+        }
         step.profileQuestion?.let { keepProfile(it, profileAnswer, view) }
         send()
         return true
@@ -251,7 +324,7 @@ internal class GoalSetupViewModel(
         val sentWith = answers
         val goal = goalId
         viewModelScope.launch {
-            val outcome = store.answer(goal, answer.input)
+            val outcome = store.answer(goal, answer.input, tailor)
             if (sentWith != answers) return@launch
             when (outcome) {
                 is WriteOutcome.Done -> {
@@ -280,10 +353,14 @@ internal class GoalSetupViewModel(
         }
     }
 
+    /** A mission an answer finished: its one-screen story over the setup, which its Continue uncovers. */
+    val missionsDone = visit.outcome<OnboardingMissions>()
+
     private fun saved(
         answer: QueuedAnswer,
         view: PathOnboarding,
     ) {
+        view.onboardingMissions?.takeIf { it.finished.isNotEmpty() }?.let { missionsDone.send(visit.number, it) }
         val goalId = view.goal.id.toString()
         val movedGoal = goalId != flow.goalId
         update(flow.saved(answer.id, goalId, view.steps))
@@ -343,7 +420,7 @@ internal class GoalSetupViewModel(
         }
         val previous = flow.goingBack() ?: return
         if (previous.current == PathOnboardingStep.FOLLOW_UPS) {
-            val view = (store.onboardings[goalId].state.value as? LoadState.Loaded)?.value
+            val view = (store.onboarding(goalId, tailor).state.value as? LoadState.Loaded)?.value
             followUpIndex =
                 view
                     ?.followUps
@@ -388,7 +465,7 @@ internal class GoalSetupViewModel(
     }
 
     fun reload() {
-        viewModelScope.launch { store.onboardings[goalId].refresh() }
+        viewModelScope.launch { store.onboarding(goalId, tailor).refresh() }
     }
 
     private fun clearFailure() = failure.clear()
@@ -413,3 +490,12 @@ private class SentWords(
 
 /** Start over that failed on the setup's visit. */
 internal class SaveFailure
+
+/** Lesson 1 to open once the questions are put off, or none while it's written. */
+internal data class LessonFirst(
+    val lessonId: String?,
+)
+
+private const val OVERVIEW_PASSED = "overviewPassed"
+private const val REQUIRED_ANSWERED = "requiredAnswers"
+private const val ABOUT_YOU_PASSED = "aboutYouPassed"

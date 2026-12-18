@@ -13,3 +13,7 @@ export const LazyGuestLessonPlayer = dynamic(() =>
 export const LazyLessonGuestGate = dynamic(() =>
   import("./lesson-guest-gate").then((mod) => mod.LessonGuestGate),
 );
+
+export const LazyWaitLessonPlayer = dynamic(() =>
+  import("./wait-lesson-player").then((mod) => mod.WaitLessonPlayer),
+);

@@ -169,6 +169,13 @@ export const goalCreateInputSchema = z
         description:
           "An active goal of the learner's to pause in the same write that creates these goals, freeing a slot when their active goals are at their plan's limit. It's paused only when a goal is created, so a refused start pauses nothing; an id that isn't one of the learner's active goals pauses nothing",
       }),
+    questionsLater: z
+      .literal(true)
+      .optional()
+      .meta({
+        description:
+          "The learner goes to lesson 1 before the questions that shape the plan, as the onboarding answer `questionsLater` does after creation. Required questions stay",
+      }),
     sourceIds: z
       .array(uuidSchema())
       .max(MAX_GOAL_SOURCES)

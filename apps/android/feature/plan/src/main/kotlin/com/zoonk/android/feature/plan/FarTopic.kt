@@ -331,7 +331,7 @@ private fun FarTopicBody(
 
         is FarTopicShown.Ready -> {
             Text(
-                stringResource(R.string.warm_up_ready_to_start),
+                stringResource(R.string.plan_ready_to_start),
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 style = MaterialTheme.typography.titleSmall,
             )

@@ -1,13 +1,20 @@
 import { AuthGate } from "@/components/auth-gate";
 import { LoginBarLink } from "@/components/login-bar-link";
 import { redirect } from "@/i18n/navigation";
+import {
+  OVERVIEW_PARAM,
+  REVEAL_PARAM,
+  TAILOR_PARAM,
+  getTailorHref,
+} from "@/lib/goals/goal-opens-href";
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
+import { getGoalSetupHref } from "@/lib/public/public-hrefs";
+import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import {
   getGoalsCacheTag,
   getLearnerModelCacheTag,
   getLearningProfileCacheTag,
 } from "@zoonk/core/cache/tags";
-import { getWarmUp } from "@zoonk/core/library/warm-ups/get-warm-up";
 import { getSession } from "@zoonk/core/users/get-session";
 import {
   type OnboardingResult,
@@ -23,7 +30,6 @@ import {
   OnboardingTitle,
 } from "@zoonk/learn/onboarding/onboarding-frame";
 import { StepsSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
-import { safeAsync } from "@zoonk/utils/error";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -41,7 +47,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { robots: { follow: false, index: false }, title: t("Your plan") };
 }
 
-async function StepsGate({ goalId }: { goalId: string }) {
+/** Logging in comes back to the same setup, tailoring included. */
+async function StepsGate({ goalId, tailor }: { goalId: string; tailor: boolean }) {
   const t = await getExtracted();
 
   return (
@@ -55,7 +62,7 @@ async function StepsGate({ goalId }: { goalId: string }) {
             </OnboardingDescription>
           </OnboardingHeading>
 
-          <AuthGate next={`/start/${goalId}`} />
+          <AuthGate next={tailor ? getTailorHref(goalId) : getGoalSetupHref(goalId)} />
         </OnboardingColumn>
       </OnboardingFrame>
     </OnboardingPage>
@@ -63,7 +70,15 @@ async function StepsGate({ goalId }: { goalId: string }) {
 }
 
 /** Kept for the learner's browser, so a link's prefetch draws the steps; each answer expires it. */
-async function loadOnboarding({ goalId, lang }: { goalId: string; lang: string }) {
+async function loadOnboarding({
+  goalId,
+  lang,
+  tailor,
+}: {
+  goalId: string;
+  lang: string;
+  tailor: boolean;
+}) {
   "use cache: private";
 
   const session = await getSession();
@@ -80,14 +95,8 @@ async function loadOnboarding({ goalId, lang }: { goalId: string; lang: string }
     goalId,
     includeCurrentTest: true,
     locale: getSupportedLocaleFromLanguage(lang),
+    tailor,
   });
-}
-
-/** A ready deck never changes, so the learner's browser keeps it with the steps. */
-async function loadWarmUp(warmUpId: string) {
-  "use cache: private";
-
-  return getWarmUp(warmUpId);
 }
 
 function toInitialTest({
@@ -102,17 +111,21 @@ function toInitialTest({
     : null;
 }
 
-async function StepsContent({ params }: Props) {
-  const { goalId, lang } = await params;
+async function StepsContent({ params, searchParams }: Props) {
+  const [{ goalId, lang }, query] = await Promise.all([params, searchParams]);
+  const tailor = query[TAILOR_PARAM] === "true";
 
   if (!isUuid(goalId)) {
     return <OnboardingNotFound />;
   }
 
-  const [result, session] = await Promise.all([loadOnboarding({ goalId, lang }), getSession()]);
+  const [result, session] = await Promise.all([
+    loadOnboarding({ goalId, lang, tailor }),
+    getSession(),
+  ]);
 
   if (result.status === "unauthorized") {
-    return <StepsGate goalId={goalId} />;
+    return <StepsGate goalId={goalId} tailor={tailor} />;
   }
 
   if (result.status !== "ready") {
@@ -123,13 +136,20 @@ async function StepsContent({ params }: Props) {
     redirect({ href: `/explain/${goalId}`, locale: lang });
   }
 
-  const { warmUp } = result.onboarding;
+  const { onboarding } = result;
 
-  // A planner failure must not block the earlier answers, and a deck that can't be read leaves the
-  // wait without its card until the run names it.
-  const [initialPlan, deck] = await Promise.all([
-    (result.onboarding.steps[0] ?? "plan") === "plan" ? readRevealedPlan(goalId) : null,
-    warmUp?.status === "ready" ? safeAsync(() => loadWarmUp(warmUp.id)) : null,
+  // A planner failure must not block the earlier answers.
+  const opensOnPlan = (onboarding.steps[0] ?? "plan") === "plan";
+
+  // A plan is revealed once: with nothing left to ask, its goal lives on Today. See plan counts it
+  // seen as it opens it, so the reveal that press opens still shows.
+  if (onboarding.planRevealed && opensOnPlan && !tailor && query[REVEAL_PARAM] !== "true") {
+    redirect({ href: "/today", locale: lang });
+  }
+
+  const [initialPlan, readyLessons] = await Promise.all([
+    opensOnPlan ? readRevealedPlan(goalId) : null,
+    readReadyLessons(goalId),
   ]);
 
   return (
@@ -137,8 +157,14 @@ async function StepsContent({ params }: Props) {
       <StepsClient
         initialPlan={initialPlan}
         initialTest={toInitialTest(result)}
-        deck={deck?.data?.status === "ready" ? deck.data.deck : null}
-        onboarding={result.onboarding}
+        // The router keeps this page's state behind a lesson: once lesson 1 was started, or the
+        // questions left are asked for, it opens on what's ahead now.
+        key={`${goalId}:${tailor}:${opensOnPlan}`}
+        onboarding={onboarding}
+        overview={query[OVERVIEW_PARAM] === "true"}
+        questionsLeft={opensOnPlan && onboarding.canTailor}
+        readyLessons={readyLessons}
+        tailor={tailor}
         userId={session?.user.id ?? ""}
       />
     </OnboardingPage>

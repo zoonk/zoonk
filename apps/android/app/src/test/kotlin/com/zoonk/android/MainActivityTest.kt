@@ -30,7 +30,7 @@ class MainActivityTest {
 
     /** These run signed out, where Today is a visitor's welcome and the frame has no tabs. */
     private fun assertTodayShown() {
-        rule.onNodeWithText(appString(R.string.onboarding_start_title)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_visitor_title)).assertIsDisplayed()
     }
 
     /**

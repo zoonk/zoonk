@@ -205,7 +205,7 @@ describe(followUpsWorkflow, () => {
     await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
-  it("starts each owed warm-up deck ask on a run of its own, so a newer scope's ask isn't folded into a running one", async () => {
+  it("starts each owed audience judgment on a run of its own, so a newer answer isn't folded into a running one", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
 
@@ -213,7 +213,7 @@ describe(followUpsWorkflow, () => {
       data: {
         input: { goalId: goal.id },
         key: goal.id,
-        kind: "prepareGoalWarmUp",
+        kind: "judgeGoalAudience",
         revision: 1,
         userId: user.id,
       },
@@ -223,8 +223,8 @@ describe(followUpsWorkflow, () => {
 
     expect(getStartMock()).toHaveBeenCalledWith(
       backgroundTaskWorkflow,
-      [expect.objectContaining({ id: owed.id, kind: "prepareGoalWarmUp", revision: 1 })],
-      { hook: { token: `prepareGoalWarmUp:${user.id}:${goal.id}:${owed.id}:1` } },
+      [expect.objectContaining({ id: owed.id, kind: "judgeGoalAudience", revision: 1 })],
+      { hook: { token: `judgeGoalAudience:${user.id}:${goal.id}:${owed.id}:1` } },
     );
   });
 

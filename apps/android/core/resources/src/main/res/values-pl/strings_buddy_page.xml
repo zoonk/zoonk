@@ -13,8 +13,6 @@
   "buddy_page_conversations_more_failed": "f8c834eec399ad53bc891057b81e0c960a90259776b62de0675a9e36395929f5",
   "buddy_page_energy_named": "5acdfa2fdc06f100c8dc024ad1c8fca558ec6e8537ba7e235122b9e7a1511f59",
   "buddy_page_goal_greeting": "89e1aafc55f821356a1475b7d0add1550ac29eea435b918d181c1e2f7055eb41",
-  "buddy_page_goal_label": "f8663439b4e3877ae187735479ad03f6a9351f517cf107529e9f1e28d05c5932",
-  "buddy_page_goal_placeholder": "2efa14ecb0d8398bdde85ae1b98d2b16af1ae63db3acfa3844301bdf48cfa68e",
   "buddy_page_greeting": "c12258acf15af57c8f1f535cd1dda6f0b87f4916e3916c9358d3eb74d84feb87",
   "buddy_page_new_conversation": "6b50d945cebcfb4ec634a5b6524760c3f590f125b887c7387fb927aa2dce8a68",
   "buddy_page_past_conversations": "48ca03df11a1dc7cf9bc51b115f32cabecf25a65e9102fcc7959647b18926848",
@@ -35,8 +33,6 @@
     <string name="buddy_page_past_conversations">Wcześniejsze czaty</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="buddy_page_greeting">Cześć! Tu %1$s, twój kumpel do nauki z AI. Zapytaj mnie o cokolwiek lub powiedz, co zmienić w twoim planie.</string>
-    <string name="buddy_page_goal_placeholder">Czego chcesz się nauczyć</string>
-    <string name="buddy_page_goal_label">Twój cel</string>
     <string name="buddy_page_goal_greeting">Cześć! Tu %1$s, twój kumpel do nauki z AI. Powiedz, czego chcesz się nauczyć, a ułożę ci plan.</string>
     <string name="buddy_page_placeholder">Zapytaj o cokolwiek</string>
     <string name="buddy_page_suggest_next">Czego mam się teraz uczyć?</string>

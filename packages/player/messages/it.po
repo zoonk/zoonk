@@ -3006,6 +3006,7 @@ msgctxt "tFFMkF"
 msgid "Pause"
 msgstr "Metti in pausa"
 
+#. [play-audio] Button that plays a recording.
 #: src/components/prompt-audio-button.tsx
 msgctxt "J3ca41"
 msgid "Play"
@@ -3196,24 +3197,46 @@ msgid "Back to chapter"
 msgstr "Torna al capitolo"
 
 #: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "WjqxOk"
-msgid "What’s next"
-msgstr "Prossimi passi"
-
-#: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "Tezxsy"
-msgid "Your plan is ready"
-msgstr "Il tuo piano è pronto"
-
-#: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "PBFmO0"
-msgid "Building your plan"
-msgstr "Stiamo creando il tuo piano"
-
-#: src/lesson/completion/lesson-completion-plan.tsx
 msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "Vedi il piano"
+
+#. [personalize] The button that asks the optional questions shaping the plan. Verb.
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "lnDCLk"
+msgid "Personalize"
+msgstr "Personalizza"
+
+#. [mission-step] The step of the first mission that asks the optional questions shaping the plan.
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "personalizeStep"
+msgid "Personalize"
+msgstr "Personalizza"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "yp1cB1"
+msgid "What to study next"
+msgstr "Cosa studiare dopo"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "SedhMm"
+msgid "See your plan"
+msgstr "Visualizza il tuo piano"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "m-4u6y"
+msgid "Lesson 1 done"
+msgstr "Lezione 1 completata"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "rEyXO-"
+msgid "Tell me what you know so I can adjust the lessons ahead."
+msgstr "Dimmi cosa sai, così posso adattare le prossime lezioni."
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "BuN4JR"
+msgid "Let’s see what comes after your first lesson."
+msgstr "Vediamo cosa c’è dopo la tua prima lezione."
 
 #. [finish-button] Completes an activity, submits answers, or closes the summary.
 #: src/lesson/completion/lesson-completion-ready.tsx

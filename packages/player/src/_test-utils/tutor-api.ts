@@ -240,7 +240,10 @@ export function stubTutorApi({
       const isSameRequest = created.input === JSON.stringify(input);
 
       return isSameRequest && question
-        ? Response.json({ ...question, missionMoment: null }, { status: 201 })
+        ? Response.json(
+            { ...question, missionMoment: null, onboardingMissions: null },
+            { status: 201 },
+          )
         : errorResponse(httpStatus.conflict);
     }
 
@@ -253,7 +256,11 @@ export function stubTutorApi({
 
     threadPathByQuestionId.set(question.id, new URL(request.url).pathname);
     api.questions = [...api.questions, question];
-    return Response.json({ ...question, missionMoment: null }, { status: 201 });
+
+    return Response.json(
+      { ...question, missionMoment: null, onboardingMissions: null },
+      { status: 201 },
+    );
   }
 
   function serveQuestion({ questionId }: { questionId: string; request: Request }) {

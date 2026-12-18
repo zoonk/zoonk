@@ -26,7 +26,11 @@ async function createExamChoice(
     return accessError(result.status);
   }
 
-  return NextResponse.json({ change: result.change, status: result.status });
+  return NextResponse.json({
+    change: result.change,
+    onboardingMissions: result.onboardingMissions,
+    status: result.status,
+  });
 }
 
 export const POST = withApiErrorBoundary("/v1/goals/[goalId]/plan/exam-choices", createExamChoice);

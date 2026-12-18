@@ -10,6 +10,7 @@ const ROUTES = {
   exitTo: "chapter" as const,
   mistakes: "/mistakes",
   nextLesson: "/learn/next",
+  personalize: (goalId: string) => `/start/${goalId}?tailor=true`,
   seePlan: (goalId: string) => `/start/${goalId}`,
   signUp: "/login",
   upgrade: "/subscription",
@@ -21,6 +22,41 @@ async function finishLesson() {
   await page.getByRole("button", { name: /^Continue/u }).click();
 
   await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
+}
+
+function renderFirstLesson({
+  planReady,
+  questionsLater,
+}: {
+  planReady: boolean;
+  questionsLater: boolean;
+}) {
+  const lesson = buildLesson([teachingStep("check")]);
+  const local = localAdapters(lesson);
+
+  const planReveal = {
+    goalId: "goal-1",
+    goalTitle: "Identify birds by their songs",
+    planQuestions: questionsLater ? 2 : 0,
+    planReady,
+    questionsLater,
+    testMinutes: null,
+  };
+
+  renderLessonPlayer({
+    adapters: buildAdapters(lesson, {
+      completeLesson: async (input) => {
+        const outcome = await local.completeLesson(input);
+
+        return outcome.status === "completed"
+          ? { ...outcome, completion: { ...outcome.completion, planReveal } }
+          : outcome;
+      },
+      startLesson: async () => startedRun({ replay: false }),
+    }),
+    lesson,
+    routes: ROUTES,
+  });
 }
 
 describe("a lesson's end", () => {
@@ -78,42 +114,40 @@ describe("a lesson's end", () => {
     expect(page.getByText("Back to chapter", { exact: true }).elements()).toHaveLength(0);
   });
 
-  it("leads a goal's first lesson to the plan the learner hasn't seen yet", async () => {
-    const lesson = buildLesson([teachingStep("check")]);
-    const local = localAdapters(lesson);
+  it.each([true, false])(
+    "ends a goal's first lesson on its steps and See plan, the plan ready: %s",
+    async (planReady) => {
+      renderFirstLesson({ planReady, questionsLater: false });
 
-    const planReveal = {
-      goalId: "goal-1",
-      goalTitle: "Identify birds by their songs",
-      planReady: true,
-    };
+      await finishLesson();
+      await page.getByRole("button", { name: /^Continue/u }).click();
 
-    renderLessonPlayer({
-      adapters: buildAdapters(lesson, {
-        completeLesson: async (input) => {
-          const outcome = await local.completeLesson(input);
+      await expect.element(page.getByRole("heading", { name: "Lesson 1 done" })).toBeVisible();
 
-          return outcome.status === "completed"
-            ? { ...outcome, completion: { ...outcome.completion, planReveal } }
-            : outcome;
-        },
-        startLesson: async () => startedRun({ replay: false }),
-      }),
-      lesson,
-      routes: ROUTES,
-    });
+      // The plan's own page shows it ready or being built, so no screen of the story says so.
+      await expect
+        .element(page.getByRole("link", { name: "See plan" }))
+        .toHaveAttribute("href", "/start/goal-1");
+
+      expect(page.getByRole("link", { name: "Personalize" }).elements()).toHaveLength(0);
+      expect(page.getByText(/Your plan is ready|Building your plan/u).elements()).toHaveLength(0);
+      expect(page.getByRole("link", { name: /^Next lesson/u }).elements()).toHaveLength(0);
+    },
+  );
+
+  it("offers Personalize once after a first lesson played before the questions", async () => {
+    renderFirstLesson({ planReady: true, questionsLater: true });
 
     await finishLesson();
     await page.getByRole("button", { name: /^Continue/u }).click();
 
-    await expect.element(page.getByText("Your plan is ready")).toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: "Personalize" }))
+      .toHaveAttribute("href", "/start/goal-1?tailor=true");
 
     await expect
       .element(page.getByRole("link", { name: "See plan" }))
       .toHaveAttribute("href", "/start/goal-1");
-
-    expect(page.getByRole("link", { name: /^Next lesson/u }).elements()).toHaveLength(0);
-    expect(page.getByRole("link", { name: "Back to chapter" }).elements()).toHaveLength(0);
   });
 
   it("goes back to the lesson's result after Not now on its only offer", async () => {

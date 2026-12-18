@@ -4,6 +4,7 @@ import {
   type MistakePatternView,
   mistakePatternPracticeInputSchema,
 } from "@zoonk/core/language/patterns/pattern-contract";
+import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type MissionMomentView } from "@zoonk/core/sessions/completion-contract";
 import { type ProgressCelebration } from "@zoonk/core/sessions/progress-celebration";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
@@ -18,6 +19,7 @@ export type PatternPracticeResult = ProgressCelebration & {
   brainPower: number;
   correct: number;
   missionMoment?: MissionMomentView | null;
+  onboardingMissions?: OnboardingMissionsView | null;
   total: number;
 };
 

@@ -162,12 +162,21 @@ public struct LevelCheckOffer: Hashable, Sendable, Decodable {
 public struct PlanRevealLead: Hashable, Sendable {
   public let goalID: String
   public let goalTitle: String
-  /// False while the plan is still being built.
-  public let planReady: Bool
+  /// Lesson 1 came before the plan's questions: its end offers Personalize once.
+  public let questionsLater: Bool
+  /// The plan's questions left, the level test not included.
+  public let planQuestions: Int
+  /// How long a language goal's level test takes, when it's offered with the questions.
+  public let testMinutes: Int?
 
-  public init(goalID: String, goalTitle: String, planReady: Bool) {
+  public init(
+    goalID: String, goalTitle: String, questionsLater: Bool = false, planQuestions: Int = 0,
+    testMinutes: Int? = nil
+  ) {
     self.goalID = goalID
     self.goalTitle = goalTitle
-    self.planReady = planReady
+    self.questionsLater = questionsLater
+    self.planQuestions = planQuestions
+    self.testMinutes = testMinutes
   }
 }

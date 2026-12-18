@@ -95,12 +95,11 @@ private val rowsThatWrapAtLargeText: Map<String, Pair<Int, (JsonObject, JsonObje
     )
 
 /**
- * Misses beyond each fixture's own, by case name: the fixture and the learner's answer. The code runner's unedited starter
- * prints its authored mistake's output, so its hint shows; the source comparison's marks need all three entries of its key.
+ * Misses beyond each fixture's own, by case name: the fixture and the learner's answer. The source comparison's marks need all
+ * three entries of its key.
  */
 private val moreMisses: Map<String, Pair<String, String>> =
     mapOf(
-        "codeRunner.unedited" to ("codeRunner" to """{"kind":"output","output":"4950"}"""),
         "sourceComparison.everyKeyEntry" to ("sourceComparison" to """{"kind":"selection","ids":["p2","p1b"]}"""),
     )
 

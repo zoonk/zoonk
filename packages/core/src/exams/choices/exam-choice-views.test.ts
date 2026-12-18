@@ -1,3 +1,4 @@
+import { FE_STRUCTURE } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
 import reading from "./_test-utils/cgu-2026-structure.json";
@@ -5,7 +6,6 @@ import {
   BIOLOGY,
   CHEMISTRY,
   EXANI_STRUCTURE,
-  FE_STRUCTURE,
   MODULES,
   PREMED,
 } from "./_test-utils/choice-blueprint";

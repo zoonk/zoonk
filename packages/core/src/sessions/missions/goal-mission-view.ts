@@ -91,7 +91,6 @@ export function toGoalMission({
   return {
     ...(detail && { detail }),
     done,
-    ...(pick.firstStep && { firstStep: true }),
     kind: pick.kind,
     ...(opens && { opens }),
     status: isDone ? "done" : "todo",

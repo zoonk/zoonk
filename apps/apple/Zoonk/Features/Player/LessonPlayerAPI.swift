@@ -50,6 +50,7 @@ enum LessonLoad: Hashable, Sendable {
 
 enum LessonStartOutcome: Sendable {
   case success(LessonRunStart)
+  case setupRequired
   case failure(LessonRunRefusal)
 }
 
@@ -165,12 +166,14 @@ struct LessonPlayerAPI: Sendable {
   }
 
   /// Resumes the open run (within half an hour) with its answers.
+  /// `goalID`: the goal whose wait the lesson was tried from, so it counts for that goal.
   func startLesson(
-    id: String, studySessionId: String?, runId: String? = nil,
+    id: String, studySessionId: String?, runId: String? = nil, goalID: String? = nil,
     token: String
   ) async throws -> LessonStartOutcome {
     let body = Components.Schemas.LibraryLessonStartInput(
-      runId: runId, studySessionId: studySessionId, timeZone: TimeZone.current.identifier)
+      goalId: goalID, runId: runId, studySessionId: studySessionId,
+      timeZone: TimeZone.current.identifier)
 
     let output = try await clients.perform(token: token) {
       try await $0.createLibraryLessonStart(path: .init(lessonId: id), body: .json(body))
@@ -200,6 +203,11 @@ struct LessonPlayerAPI: Sendable {
       return .failure(Self.refusal(try? response.body.json, status: 403))
     case .tooManyRequests(let response):
       return .failure(Self.refusal(try? response.body.json, status: 429))
+    case .conflict(let response):
+      guard (try? response.body.json.error.code) == "SETUP_REQUIRED" else {
+        return .failure(.failed)
+      }
+      return .setupRequired
     case .badRequest, .internalServerError, .undocumented:
       return .failure(.failed)
     }
@@ -298,6 +306,11 @@ struct LessonPlayerAPI: Sendable {
         try? StudyJSON.recode($0, as: BlockMoment.self)
       }
 
+      var day = block?.day ?? DayResult(completion)
+      day?.onboardingMissions = completion.onboardingMissions.flatMap {
+        OnboardingMissions($0.value1)
+      }
+
       return .completed(
         LessonCompletionSummary(
           brainPower: block?.brainPower ?? completion.brainPower,
@@ -305,10 +318,12 @@ struct LessonPlayerAPI: Sendable {
           correctCount: completion.correctCount, incorrectCount: completion.incorrectCount,
           energyDelta: completion.energyDelta,
           isFirstCompletion: completion.isFirstCompletion,
-          day: block?.day ?? DayResult(completion), block: block,
+          day: day, block: block,
           finishedChapter: completion.finishedChapter?.value1,
           planReveal: completion.planReveal.map {
-            PlanRevealLead(goalID: $0.goalId, goalTitle: $0.goalTitle, planReady: $0.planReady)
+            PlanRevealLead(
+              goalID: $0.goalId, goalTitle: $0.goalTitle, questionsLater: $0.questionsLater,
+              planQuestions: $0.planQuestions, testMinutes: $0.testMinutes)
           },
           placementOffer: completion.placementOffer.flatMap {
             switch $0 {

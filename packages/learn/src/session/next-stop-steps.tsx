@@ -9,7 +9,7 @@ import {
   type LessonKind,
   getGenerationKind,
 } from "../generation/generation-kinds";
-import { type GenerationRun, toHeldRun } from "../generation/generation-run";
+import { type GenerationRun } from "../generation/generation-run";
 import { getActiveStepLabel } from "../generation/generation-step-label";
 import { PhaseStatusText } from "../generation/generation-wait";
 import { useGenerationCopy } from "../generation/use-generation-copy";
@@ -27,67 +27,36 @@ export type StopWritingKind =
   | "writingPrompt";
 
 /** A practice and a test wait for questions as a fight does, each under its own name. */
-function useQuestionsCopy() {
+function useQuestionsName() {
   const t = useExtracted();
 
-  return (stopKind: LearnKind): { name: string; ready: string } => {
+  return (stopKind: LearnKind): string => {
     if (stopKind === "practice") {
-      return { name: t("Writing your practice"), ready: t("Your practice is ready") };
+      return t("Writing your practice");
     }
 
-    return stopKind === "test"
-      ? { name: t("Writing your test"), ready: t("Your test is ready") }
-      : { name: t("Writing your challenge"), ready: t("Your challenge is ready") };
-  };
-}
-
-function useReadyText() {
-  const t = useExtracted();
-
-  return (kind: Exclude<LessonKind | StopWritingKind, "challengeQuestions">): string => {
-    switch (kind) {
-      case "challenge":
-        return t("Your challenge is ready");
-      case "lesson":
-        return t("Your lesson is ready");
-      case "mockPaper":
-        return t("Your mock exam is ready");
-      case "writingPrompt":
-        return t("Your question is ready");
-      default:
-        return kind satisfies never;
-    }
+    return stopKind === "test" ? t("Writing your test") : t("Writing your challenge");
   };
 }
 
 /**
  * The next stop being written, as one line under its title: a dot for each of the run's real steps
- * and the name of the one it's on. `held` is a lesson written while the learner stayed on the
- * wait's quiz: every dot done, and the line says so.
+ * and the name of the one it's on.
  */
 export function WritingSteps({
-  held,
   kind,
   run,
   stopKind,
 }: {
-  held: boolean;
   kind: LessonKind | StopWritingKind;
   run: GenerationRun;
   stopKind: LearnKind;
 }) {
   const copy = useGenerationCopy(kind);
-  const questionsCopy = useQuestionsCopy();
-  const readyText = useReadyText();
-
-  const { name, ready } =
-    kind === "challengeQuestions"
-      ? questionsCopy(stopKind)
-      : { name: copy.name, ready: readyText(kind) };
-
-  const shown = held ? toHeldRun(run) : run;
-  const progress = getPhaseProgress({ definition: getGenerationKind(kind), run: shown });
-  const step = getActiveStepLabel({ copy: copy.phases, progress, run: shown });
+  const questionsName = useQuestionsName();
+  const name = kind === "challengeQuestions" ? questionsName(stopKind) : copy.name;
+  const progress = getPhaseProgress({ definition: getGenerationKind(kind), run });
+  const step = getActiveStepLabel({ copy: copy.phases, progress, run });
 
   return (
     <div className="flex min-h-6 items-center justify-center gap-4" data-slot="writing-steps">
@@ -108,13 +77,11 @@ export function WritingSteps({
         ))}
       </ol>
 
-      {/* Up next's own status region says a lesson is ready, so this line isn't read twice. */}
       <p
-        aria-hidden={held || undefined}
         aria-live="polite"
         className="text-muted-foreground min-w-0 text-base leading-6 lg:text-xl"
       >
-        {held ? ready : (step ?? name)}
+        {step ?? name}
       </p>
     </div>
   );

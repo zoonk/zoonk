@@ -27,6 +27,7 @@ import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.ProfileAnswerInput
+import com.zoonk.api.models.ProfileAnswerResponse
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
 import com.zoonk.api.models.ProfileQuestionViewSaved
@@ -38,6 +39,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -93,9 +95,9 @@ class ProfileQuestionWindowTest {
                 override suspend fun answer(
                     session: AuthenticatedSession,
                     input: ProfileAnswerInput,
-                ): ProfileQuestionView {
+                ): ProfileAnswerResponse {
                     save.await()
-                    return question
+                    return ProfileAnswerResponse(onboardingMissions = null, question = question)
                 }
             }
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
@@ -113,7 +115,7 @@ class ProfileQuestionWindowTest {
             scenario.recreate()
             save.complete(Unit)
             shadowOf(android.os.Looper.getMainLooper()).idle()
-            assertEquals(Unit, model.answered.value)
+            assertNotNull(model.answered.value)
             assertEquals(visit, model.visit.number)
             if (failRead) {
                 refresh.complete(Unit)

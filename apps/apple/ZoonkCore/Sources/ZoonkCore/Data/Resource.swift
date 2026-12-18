@@ -92,6 +92,11 @@ public final class Resource<Value: Equatable & Sendable>: CachedResource {
     return value
   }
 
+  /// The last read failed, whatever is still shown from before it.
+  public var lastReadFailed: Bool {
+    refreshError != nil
+  }
+
   /// Editors must revalidate invalidated content before deriving an answer from it.
   public var freshState: LoadState<Value> {
     let state = state

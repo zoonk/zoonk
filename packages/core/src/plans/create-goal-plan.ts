@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, type PlanSetupTask, type TransactionClient, prisma } from "@zoonk/db";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
+import { oweOpeningLessons } from "../follow-ups/owe-goal-lessons";
 import { verifyGoalRebuild } from "../goals/_utils/verify-goal-rebuild";
 import { unpinnedCourseSourceId } from "../goals/course-start-details";
 import { type GoalRebuildFollowUp } from "../goals/goal-rebuild-follow-up";
@@ -169,11 +170,25 @@ async function planFromGraph({
     if (Object.keys(plan).length > 0) {
       await tx.plan.update({ data: plan, where: { id: context.plan.id } });
     }
+
+    if (isFirst && (await hasFinishedLesson(tx, context.plan.id))) {
+      await oweOpeningLessons(tx, { planIds: [context.plan.id] });
+    }
   };
 
   await commitPath({ computed: layout.computed, context, extraWrites });
 
   return { computed: layout.computed, goal, isFirst, status: "created" as const };
+}
+
+/** Saving a first plan checks off the lessons the learner finished before it existed. */
+async function hasFinishedLesson(tx: TransactionClient, planId: string): Promise<boolean> {
+  const finished = await tx.planItem.findFirst({
+    select: { id: true },
+    where: { kind: "lesson", planId, status: "done" },
+  });
+
+  return finished !== null;
 }
 
 /**

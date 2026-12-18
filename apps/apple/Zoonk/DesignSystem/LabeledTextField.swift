@@ -10,7 +10,8 @@ struct LabeledTextField: View {
   @ViewBuilder let label: Text
 
   var body: some View {
-    field.accessibilityLabel(label)
+    field
+      .accessibilityLabel(label)
   }
 
   @ViewBuilder

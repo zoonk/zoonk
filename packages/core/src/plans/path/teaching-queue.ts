@@ -253,7 +253,7 @@ export function buildTeachingQueue({
   });
 
   const lessonUnits = putStartLessonFirst({
-    lessonId: input.startLessonId ?? findTalkFirstLesson({ input, units: announced }),
+    lessonId: input.startLessonId ? null : findTalkFirstLesson({ input, units: announced }),
     prerequisites: input.prerequisites,
     units: announced,
   });

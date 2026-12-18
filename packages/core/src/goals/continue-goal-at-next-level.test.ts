@@ -9,7 +9,7 @@ import { trackServerEvent } from "../analytics/server";
 import { loadGoalCurriculumInputs } from "../library/curriculum/goal-curriculum-inputs";
 import { courseGoalFixture } from "../view-models/_test-utils/course-goal";
 import { continueGoalAtNextLevel } from "./continue-goal-at-next-level";
-import { startGoalAudienceBuild } from "./goal-audience-wait";
+import { startGoalAudienceBuild } from "./goal-audience-build";
 import { startCoursePath } from "./start-course-goal";
 
 const SAVED_PATH = { inputsKey: "stages:saved" };
@@ -139,9 +139,7 @@ describe(continueGoalAtNextLevel, () => {
         throw new Error(`Expected a continuation, received ${result.status}`);
       }
 
-      await expect(
-        startGoalAudienceBuild({ goalId: result.goal.id, timedOut: false }),
-      ).resolves.toBe("practitioner");
+      await expect(startGoalAudienceBuild(result.goal.id)).resolves.toBe("practitioner");
 
       await expect(
         prisma.goal.findUniqueOrThrow({ where: { id: result.goal.id } }),

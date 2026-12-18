@@ -9,6 +9,7 @@ import {
   planItemFixture,
   plannedSkills,
 } from "@zoonk/testing/fixtures/goals";
+import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -222,6 +223,29 @@ async function answerRight(page: Page) {
   /* oxlint-enable no-await-in-loop */
 }
 
+async function openChapterFromMission({ page, userId }: { page: Page; userId: string }) {
+  const { goal } = await languageGoalFixture({ userId });
+
+  await Promise.all([
+    learningProfileFixture({ activeGoalId: goal.id, userId }),
+    prisma.onboardingMissions.upsert({
+      create: { userId },
+      update: { resolvedAt: null },
+      where: { userId },
+    }),
+  ]);
+
+  await page.goto("/today");
+  await page.getByRole("button", { name: /^Missions/u }).click();
+  const sheet = page.getByRole("dialog", { name: "Missions" });
+  await sheet.getByRole("button", { name: /^Courses/u }).click();
+  await sheet.getByText("Take a chapter test").click();
+
+  await expect(page).toHaveURL(/\/plan$/u);
+
+  await page.getByRole("link", { name: /Percent basics/u }).click();
+}
+
 test.describe("A chapter's test", () => {
   test("reopened from an old link whose run ended without its questions, says writing them failed and offers Try again", async ({
     browser,
@@ -298,7 +322,7 @@ test.describe("A chapter's test", () => {
       }
     });
 
-    await page.goto(`/content/chapters/${chapterId}`);
+    await openChapterFromMission({ page, userId: user.id });
     const offer = page.getByRole("button", { name: "Skip this chapter with a test" });
     await expectHydrated(offer);
     await offer.click();

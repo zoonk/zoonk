@@ -2,6 +2,7 @@ package com.zoonk.android.feature.story
 
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.feature.audio.SoundCue
+import com.zoonk.android.feature.missions.current
 import com.zoonk.android.feature.plan.PathStageView
 import com.zoonk.android.feature.plan.toView
 import com.zoonk.android.feature.session.StopKind
@@ -19,6 +20,7 @@ import com.zoonk.api.models.CompletedLanguageConversationStageWonNext
 import com.zoonk.api.models.FinishedChapter
 import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.MistakePracticeFeedbackReachedLevel
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.OwnedCertificateFacts
 import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.StudyCompletionStory
@@ -150,6 +152,15 @@ sealed interface StoryBeat {
         override val id: String,
         val offer: GoalNextLevel,
     ) : StoryBeat
+
+    /** A whole onboarding mission finished by the press that ended its last step, and the mission that follows it. */
+    data class MissionDone(
+        override val id: String,
+        val mission: String,
+        val total: Int,
+        val next: String?,
+        val nextSteps: Int,
+    ) : StoryBeat
 }
 
 /** A stage of the plan completed: what its lessons earned, and the stage that follows it. */
@@ -203,6 +214,7 @@ val StoryBeat.screen: String
             is StoryBeat.Block -> "block"
             is StoryBeat.StageWon -> "stageWon"
             is StoryBeat.NextLevel -> "nextLevel"
+            is StoryBeat.MissionDone -> "missionDone"
         }
 
 val StoryBeat.sound: SoundCue
@@ -211,7 +223,7 @@ val StoryBeat.sound: SoundCue
             is StoryBeat.Done -> SoundCue.Done
             is StoryBeat.DuelOutcome -> if (won) SoundCue.Shatter else SoundCue.Encore
             is StoryBeat.Level, is StoryBeat.Chapter, is StoryBeat.Block, is StoryBeat.StageWon, is StoryBeat.NextLevel -> SoundCue.Level
-            is StoryBeat.Energy, is StoryBeat.Missions, is StoryBeat.Week -> SoundCue.Mission
+            is StoryBeat.Energy, is StoryBeat.Missions, is StoryBeat.Week, is StoryBeat.MissionDone -> SoundCue.Mission
             is StoryBeat.Milestone, is StoryBeat.Certificate -> SoundCue.Fanfare
         }
 
@@ -446,19 +458,21 @@ fun StudyBlockCompletion.storyBeats(
     fallback: StudyCompletionStory? = null,
 ): List<StoryBeat> {
     val id = blockId.toString()
-    return storyBeats(
-        story ?: fallback,
-        StoryBeat.Done("done:$id", task, brainPower, correct, total, netScore),
-        Earned(
-            id = id,
-            ceremony = ceremony,
-            certificates = certificates,
-            finishedChapter = finished,
-            level = reached.level,
-            energy = reached.energy,
-            missions = earnedMissions(id, missions, completedMissions.map { it.value }),
-        ),
-    )
+    val beats =
+        storyBeats(
+            story ?: fallback,
+            StoryBeat.Done("done:$id", task, brainPower, correct, total, netScore),
+            Earned(
+                id = id,
+                ceremony = ceremony,
+                certificates = certificates,
+                finishedChapter = finished,
+                level = reached.level,
+                energy = reached.energy,
+                missions = earnedMissions(id, missions, completedMissions.map { it.value }),
+            ),
+        )
+    return withMissionsDone(beats, onboardingMissions.doneBeats(id))
 }
 
 fun LibraryLessonCompletion.storyBeats(
@@ -475,18 +489,56 @@ fun LibraryLessonCompletion.storyBeats(
             fallback = story,
         )
     }
-    return storyBeats(
-        story,
-        StoryBeat.Done("done:$lessonId", StoryTask.Learn, brainPower, correct, total),
-        Earned(
-            id = lessonId,
-            ceremony = ceremony,
-            certificates = certificates,
-            finishedChapter = finishedChapter,
-            level = reached.level,
-            energy = reached.energy,
+    return withMissionsDone(
+        storyBeats(
+            story,
+            StoryBeat.Done("done:$lessonId", StoryTask.Learn, brainPower, correct, total),
+            Earned(
+                id = lessonId,
+                ceremony = ceremony,
+                certificates = certificates,
+                finishedChapter = finishedChapter,
+                level = reached.level,
+                energy = reached.energy,
+            ),
         ),
+        onboardingMissions.doneBeats(lessonId),
     )
+}
+
+/**
+ * The onboarding missions a write finished ([OnboardingMissions.finished]), one screen each, with the mission Today's
+ * row goes on to ([current]). Only a write's own answer names them, so a read never plays one.
+ */
+fun OnboardingMissions?.doneBeats(id: String): List<StoryBeat.MissionDone> {
+    val missions = this ?: return emptyList()
+    return missions.finished.mapNotNull { finished ->
+        val done = missions.missions.find { it.key.value == finished.value } ?: return@mapNotNull null
+        val next = missions.current
+        StoryBeat.MissionDone(
+            "missionDone:$id:${finished.value}",
+            finished.value,
+            done.total.toInt(),
+            next?.key?.value,
+            next?.total?.toInt() ?: 0,
+        )
+    }
+}
+
+/** [beats] with the missions a write finished where a day's missions go: after the result, the week, a level and Energy. */
+fun withMissionsDone(
+    beats: List<StoryBeat>,
+    missions: List<StoryBeat.MissionDone>,
+): List<StoryBeat> {
+    if (missions.isEmpty()) return beats
+    val at =
+        beats.indexOfLast {
+            it is StoryBeat.Done || it is StoryBeat.DuelOutcome || it is StoryBeat.Week || it is StoryBeat.Level ||
+                it is StoryBeat.Energy ||
+                it is StoryBeat.Missions
+        } +
+            1
+    return beats.take(at) + missions + beats.drop(at)
 }
 
 fun StudyMissionMoment.storyMissions(id: String): StoryBeat.Missions? = earnedMissions(id, missions, completed.map { it.value })

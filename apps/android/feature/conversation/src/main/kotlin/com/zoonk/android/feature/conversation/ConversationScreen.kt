@@ -39,9 +39,11 @@ import com.zoonk.android.feature.livecall.LiveCallPhase
 import com.zoonk.android.feature.livecall.LiveConversationCalls
 import com.zoonk.android.feature.story.Earned
 import com.zoonk.android.feature.story.Story
+import com.zoonk.android.feature.story.doneBeats
 import com.zoonk.android.feature.story.earnedBeats
 import com.zoonk.android.feature.story.ending
 import com.zoonk.android.feature.story.storyMissions
+import com.zoonk.android.feature.story.withMissionsDone
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -295,16 +297,19 @@ private fun Conversation(
                     ?.takeUnless { fromMock }
                     ?.let { done ->
                         val id = done.id.toString()
-                        earnedBeats(
-                            Earned(
-                                id = id,
-                                ceremony = done.ceremony,
-                                certificates = done.certificates,
-                                level = done.reached.level,
-                                energy = done.reached.energy,
-                                missions = done.missionMoment?.storyMissions(id),
-                                ending = done.ending(),
+                        withMissionsDone(
+                            earnedBeats(
+                                Earned(
+                                    id = id,
+                                    ceremony = done.ceremony,
+                                    certificates = done.certificates,
+                                    level = done.reached.level,
+                                    energy = done.reached.energy,
+                                    missions = done.missionMoment?.storyMissions(id),
+                                    ending = done.ending(),
+                                ),
                             ),
+                            done.onboardingMissions.doneBeats(id),
                         )
                     }.orEmpty()
             }

@@ -195,11 +195,8 @@ final class BuddyStore {
     }
   }
 
-  /// Saves even when the screen that asked goes away first. A failed save puts the buddy before
-  /// back, and only the latest save can report a failure: false when it did.
-  @discardableResult
-  func save(_ choice: BuddyChoice) async -> Bool {
-    guard choice.input != nil else { return false }
+  func save(_ choice: BuddyChoice) async -> MutationResult<Void> {
+    guard choice.input != nil else { return .failed(.unavailable) }
     latestSave += 1
     let request = latestSave
     let previous = status.value?.buddy
@@ -229,11 +226,7 @@ final class BuddyStore {
       return result
     }
 
-    guard request == latestSave, case .failed = result else {
-      return true
-    }
-
-    return false
+    return request == latestSave ? result : .obsolete
   }
 
   /// The buddy has them on at once, here and in the collection. Wears save in the order tapped; when

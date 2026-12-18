@@ -110,12 +110,7 @@ export function CodeRunnerEditor({
                   ? editable.has(number) && original[index] !== line
                   : focus?.kind === "line" && focus.index === number
               }
-              field={canEdit}
-              style={
-                isChecked
-                  ? { paddingBlock: `calc(0.625rem * ${editable.size} / ${lines.length})` }
-                  : undefined
-              }
+              field={editable.has(number)}
               indent={canEdit ? undefined : codeIndent(line)}
               key={number}
               number={number}

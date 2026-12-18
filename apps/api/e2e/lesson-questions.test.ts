@@ -46,8 +46,13 @@ async function askQuestion(input: Parameters<typeof ask>[0]) {
   return readBody({ response: await ask(input), schema: createdLessonQuestionSchema, status: 201 });
 }
 
-function asRead({ missionMoment, ...question }: Awaited<ReturnType<typeof askQuestion>>) {
+function asRead({
+  missionMoment,
+  onboardingMissions,
+  ...question
+}: Awaited<ReturnType<typeof askQuestion>>) {
   expect(missionMoment).toBeNull();
+  expect(onboardingMissions).toBeNull();
 
   return question;
 }

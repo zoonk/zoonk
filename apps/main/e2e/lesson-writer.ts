@@ -31,7 +31,6 @@ export async function confirmLessonWriter({
         kind: "lesson",
         setAside: false,
         status: (written && "ready") || (writing && "generating") || "notStarted",
-        warmUpId: null,
       },
       status: 200,
     });

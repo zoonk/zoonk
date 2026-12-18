@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "language_alphabet_anytime": "d8286df46f56ba9e0f081425bb604d53214c7779b1bffb963d951b78c7228a83",
-  "language_alphabet_first_lesson": "caddbaf2f9254274a6dd00cbf0218cb4c2d1cecbece872613dcef0a758fd170c",
+  "language_alphabet_learn_to_read": "d804b489207616a855fefc54e557177971ac8339d9f67887f054ccd37466123e",
   "language_alphabet_skip": "24c929d940b9746258715ce027de885115f02b73599606efdd826328137025a4",
   "language_alphabet_skip_failed": "c393c5640fb9a641ea91e35305a46f294e52dc4001f1f65a423d48ee333e3a63",
   "language_can_already": "639d161e6ab0910dc590a5ea22647fa09c4d7b71f77a04474b4387a9b159e7c5",
@@ -99,7 +99,8 @@
         <item quantity="other">Sag %d Wörter noch einmal</item>
     </plurals>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->
-    <string name="language_alphabet_first_lesson">Deine erste Lektion</string>
+    <!-- Under an alphabet's or script's name, such as Hangul: opens its lessons. -->
+    <string name="language_alphabet_learn_to_read">Lesen lernen</string>
     <string name="language_alphabet_anytime">Jederzeit üben</string>
     <string name="language_alphabet_skip">Ich kann das schon lesen</string>
     <string name="language_alphabet_skip_failed">Das Speichern hat nicht geklappt. Versuch es noch einmal.</string>

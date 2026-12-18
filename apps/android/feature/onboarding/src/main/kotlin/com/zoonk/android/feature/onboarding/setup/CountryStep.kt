@@ -83,12 +83,14 @@ internal fun ColumnScope.CountryStep(
 
     StepForm(
         title = stringResource(if (exam) R.string.onboarding_country_title_exam else R.string.onboarding_country_title),
+        why = if (exam) stringResource(R.string.onboarding_why_country_exam) else null,
         description = if (exam) null else stringResource(R.string.onboarding_country_description),
         subject = subject,
         canContinue = picked != null,
         pending = pending,
         onContinue = { picked?.let { answer(it.code) } },
-        onSkip = { answer(null) },
+        // An exam can't be planned without its country, so it's never skipped, as web's step.
+        onSkip = if (exam) null else ({ answer(null) }),
     ) {
         Column {
             ChoiceList(

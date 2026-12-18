@@ -662,9 +662,10 @@ msgid "Quick explanation"
 msgstr "짧은 설명"
 
 #: src/app/[lang]/(app)/(learn)/today/page.tsx
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+#: src/app/[lang]/learn/[lessonId]/wait-lesson-player.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "계속하기"
@@ -695,39 +696,17 @@ msgctxt "C2iTEH"
 msgid "Paused"
 msgstr "일시 중지됨"
 
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
 msgctxt "1OPoDO"
 msgid "Your test result is ready"
 msgstr "테스트 결과가 나왔어요"
 
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
 msgctxt "G9nQHt"
 msgid "Continue your test"
 msgstr "테스트 계속하기"
 
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-#: src/components/public/course-start-failure.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "계획 보기"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "Tezxsy"
-msgid "Your plan is ready"
-msgstr "계획이 준비됐어요"
-
-#. [setup-heading] Today's title while the learner still has questions to answer before their plan is made.
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "Bk6B6r"
-msgid "Almost there"
-msgstr "거의 다 됐어요"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "8hg4ei"
-msgid "{count, plural, one {# question left} other {# questions left}}"
-msgstr "{count, plural, other {남은 질문 #개}}"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
 msgctxt "TZTNNl"
 msgid "See your result"
 msgstr "결과 보기"
@@ -1901,11 +1880,6 @@ msgctxt "E_i2ap"
 msgid "What’s your <em>goal?</em>"
 msgstr "어떤 <em>목표</em>를 이루고 싶나요?"
 
-#: src/app/[lang]/(home)/page.tsx
-msgctxt "3GLH-d"
-msgid "Examples"
-msgstr "예시"
-
 #. The home page's statement under the first screen. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "45UKci"
@@ -2245,6 +2219,11 @@ msgctxt "xuyfqZ"
 msgid "I want to understand {topic} in depth"
 msgstr "{topic}에 대해 깊이 이해하고 싶어요"
 
+#: src/app/[lang]/learn/[lessonId]/guest-lesson-player.tsx
+msgctxt "iRb1ZD"
+msgid "Learn something else"
+msgstr "다른 것 배우기"
+
 #: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 #: src/app/auth/callback/route.ts
@@ -2298,7 +2277,9 @@ msgid "Your challenge is ready"
 msgstr "챌린지가 준비됐어요"
 
 #. [start-button] Button to start a lesson or challenge once it is ready.
+#. [start-button] Button that starts a learning activity.
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
+#: src/app/[lang]/learn/[lessonId]/wait-lesson-player.tsx
 msgctxt "mOFG3K"
 msgid "Start"
 msgstr "시작"
@@ -2342,6 +2323,17 @@ msgstr "화면을 나가도 계속 진행돼요."
 msgctxt "SSl2nr"
 msgid "Prepare"
 msgstr "준비하기"
+
+#: src/app/[lang]/learn/[lessonId]/lesson-waiting.tsx
+msgctxt "iCO2M8"
+msgid "Writing lesson 1"
+msgstr "첫 레슨을 만들고 있어요"
+
+#: src/app/[lang]/learn/[lessonId]/see-plan-press.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "계획 보기"
 
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
@@ -5300,6 +5292,12 @@ msgstr "짧은 레슨으로 설명"
 msgctxt "DJPPMA"
 msgid "Type a goal, see the plan"
 msgstr "목표를 입력하고 계획 확인"
+
+#. Over a short list of real lessons anyone can play now, to see how Zoonk works. One lesson each, never a whole course.
+#: src/components/marketing/home-lessons.tsx
+msgctxt "SFqn9B"
+msgid "Try a lesson"
+msgstr "레슨 체험하기"
 
 #. The Career change page's headline, as a visitor changing careers would ask it.
 #: src/components/marketing/marketing-heroes.ts

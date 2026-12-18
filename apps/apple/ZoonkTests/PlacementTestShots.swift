@@ -76,14 +76,11 @@ final class PlacementTestShots: XCTestCase {
         "01-offer-onboarding", true,
         AnyView(
           TestOffer(
-            cards: [
-              TestCopy.courseCard(offer),
-              TestCopy.firstLessonCard(title: "Why companies sell shares"),
-            ],
-            title: Text(TestCopy.whereToStart), description: Text(TestCopy.findsSkips),
+            cards: [TestCopy.courseCard(offer)], title: Text(TestCopy.skipWhatYouKnow),
+            says: Text(verbatim: "A short test finds the lessons you can skip."),
             preselected: .quick,
             context: .init(goalID: id, test: .course, surface: .onboarding), isSaving: false,
-            failed: false, onStart: { _ in }))
+            failed: false, onNotNow: {}, isOnboarding: true, onStart: { _ in }))
       ),
       (
         "02-offer-plan", true,
@@ -263,14 +260,12 @@ final class PlacementTestShots: XCTestCase {
         "13-language-offer-onboarding", false,
         AnyView(
           TestOffer(
-            cards: [
-              TestCopy.testCard(label: "English level test", questions: 12, minutes: 6),
-              TestCopy.firstLessonCard(title: nil),
-            ],
-            title: Text(TestCopy.whereToStart), description: Text(TestCopy.findsSkips),
+            cards: [TestCopy.testCard(label: "English level test", questions: 12, minutes: 6)],
+            title: Text(verbatim: "Already know some English?"),
+            says: Text(verbatim: "A short test finds the lessons you can skip."),
             preselected: .quick,
             context: .init(goalID: id, test: .language, surface: .onboarding), isSaving: false,
-            failed: false, onStart: { _ in }))
+            failed: false, onNotNow: {}, isOnboarding: true, onStart: { _ in }))
       ),
       (
         "14-language-offer-plan", false,

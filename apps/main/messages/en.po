@@ -662,9 +662,10 @@ msgid "Quick explanation"
 msgstr "Quick explanation"
 
 #: src/app/[lang]/(app)/(learn)/today/page.tsx
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
+#: src/app/[lang]/learn/[lessonId]/wait-lesson-player.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Continue"
@@ -695,39 +696,17 @@ msgctxt "C2iTEH"
 msgid "Paused"
 msgstr "Paused"
 
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
 msgctxt "1OPoDO"
 msgid "Your test result is ready"
 msgstr "Your test result is ready"
 
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
 msgctxt "G9nQHt"
 msgid "Continue your test"
 msgstr "Continue your test"
 
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-#: src/components/public/course-start-failure.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "See plan"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "Tezxsy"
-msgid "Your plan is ready"
-msgstr "Your plan is ready"
-
-#. [setup-heading] Today's title while the learner still has questions to answer before their plan is made.
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "Bk6B6r"
-msgid "Almost there"
-msgstr "Almost there"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
-msgctxt "8hg4ei"
-msgid "{count, plural, one {# question left} other {# questions left}}"
-msgstr "{count, plural, one {# question left} other {# questions left}}"
-
-#: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
+#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
 msgctxt "TZTNNl"
 msgid "See your result"
 msgstr "See your result"
@@ -1901,11 +1880,6 @@ msgctxt "E_i2ap"
 msgid "What’s your <em>goal?</em>"
 msgstr "What’s your <em>goal?</em>"
 
-#: src/app/[lang]/(home)/page.tsx
-msgctxt "3GLH-d"
-msgid "Examples"
-msgstr "Examples"
-
 #. The home page's statement under the first screen. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "45UKci"
@@ -2245,6 +2219,11 @@ msgctxt "xuyfqZ"
 msgid "I want to understand {topic} in depth"
 msgstr "I want to understand {topic} in depth"
 
+#: src/app/[lang]/learn/[lessonId]/guest-lesson-player.tsx
+msgctxt "iRb1ZD"
+msgid "Learn something else"
+msgstr "Learn something else"
+
 #: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 #: src/app/auth/callback/route.ts
@@ -2298,7 +2277,9 @@ msgid "Your challenge is ready"
 msgstr "Your challenge is ready"
 
 #. [start-button] Button to start a lesson or challenge once it is ready.
+#. [start-button] Button that starts a learning activity.
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
+#: src/app/[lang]/learn/[lessonId]/wait-lesson-player.tsx
 msgctxt "mOFG3K"
 msgid "Start"
 msgstr "Start"
@@ -2342,6 +2323,17 @@ msgstr "It keeps going if you leave."
 msgctxt "SSl2nr"
 msgid "Prepare"
 msgstr "Prepare"
+
+#: src/app/[lang]/learn/[lessonId]/lesson-waiting.tsx
+msgctxt "iCO2M8"
+msgid "Writing lesson 1"
+msgstr "Writing lesson 1"
+
+#: src/app/[lang]/learn/[lessonId]/see-plan-press.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "See plan"
 
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
@@ -5300,6 +5292,12 @@ msgstr "Explained as a short lesson"
 msgctxt "DJPPMA"
 msgid "Type a goal, see the plan"
 msgstr "Type a goal, see the plan"
+
+#. Over a short list of real lessons anyone can play now, to see how Zoonk works. One lesson each, never a whole course.
+#: src/components/marketing/home-lessons.tsx
+msgctxt "SFqn9B"
+msgid "Try a lesson"
+msgstr "Try a lesson"
 
 #. The Career change page's headline, as a visitor changing careers would ask it.
 #: src/components/marketing/marketing-heroes.ts

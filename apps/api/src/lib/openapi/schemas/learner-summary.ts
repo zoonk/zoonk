@@ -53,7 +53,7 @@ const learnerSummaryGoalSchema = z
       .boolean()
       .meta({
         description:
-          "Questions are left before the goal's plan is set, so continuing it opens its setup instead of Today",
+          "The goal's plan hasn't been shown yet, so continuing it opens its setup instead of Today",
       }),
     kind: z.enum(GoalKind),
     language: z

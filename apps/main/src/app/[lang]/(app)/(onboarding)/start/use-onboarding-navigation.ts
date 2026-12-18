@@ -1,20 +1,22 @@
 "use client";
 
 import { getPathname, useRouter } from "@/i18n/navigation";
+import { getGoalOpensHref, getTailorHref } from "@/lib/goals/goal-opens-href";
 import { GOAL_PARAM, PLAN_PARAM } from "@/lib/public/public-hrefs";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { type OnboardingNavigation } from "@zoonk/learn/onboarding/onboarding-actions";
+import {
+  type ConfirmedCard,
+  type OnboardingNavigation,
+} from "@zoonk/learn/onboarding/onboarding-actions";
 import { renameEntry } from "./renamed-entries";
 import { DRAFT_PARAM, REVIEW_PARAM, START_AGAIN_PARAM } from "./start-params";
-
-type Card = NonNullable<Parameters<OnboardingNavigation["toSteps"]>[1]>;
 
 /** A refresh reads the draft back, and the goals it made while it's still confirmed. */
 function getDraftAddress({
   confirmed,
   draftId,
 }: {
-  confirmed?: Card | null;
+  confirmed?: ConfirmedCard | null;
   draftId: string | null;
 }) {
   const url = new URL(globalThis.location.href);
@@ -40,7 +42,7 @@ export function useOnboardingNavigation({
   confirmed,
   page,
 }: {
-  confirmed?: Card | null;
+  confirmed?: ConfirmedCard | null;
   page?: React.RefObject<HTMLElement | null>;
 } = {}): OnboardingNavigation {
   const router = useRouter();
@@ -59,10 +61,12 @@ export function useOnboardingNavigation({
     showDraft: (draftId) =>
       renameEntry({ page: page?.current ?? null, url: getDraftAddress({ confirmed, draftId }) }),
     toExplanation: (goalId) => router.push(`/explain/${goalId}`),
-    toStart: () => router.push(`/start?${START_AGAIN_PARAM}=${Date.now()}`),
-    toSteps: (goalId, card) => {
+    toGoal: (goalId, opens, card) => {
+      const href = getGoalOpensHref({ goalId, opens });
+
       if (!card) {
-        replaceSteps(goalId);
+        router.replace(href);
+        router.refresh();
         return;
       }
 
@@ -80,9 +84,11 @@ export function useOnboardingNavigation({
       }
 
       renameEntry({ page: null, url });
-      router.push(`/start/${goalId}`);
+      router.push(href);
       router.refresh();
     },
+    toStart: () => router.push(`/start?${START_AGAIN_PARAM}=${Date.now()}`),
+    toTailor: (goalId) => router.push(getTailorHref(goalId)),
     toToday: () => router.push("/today"),
   };
 }

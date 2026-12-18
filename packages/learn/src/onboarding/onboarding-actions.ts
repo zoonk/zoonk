@@ -8,15 +8,17 @@ import { type GuestMaterialBound } from "@zoonk/core/library/sources/guest-mater
 import { type MaterialQuestionAnswer } from "@zoonk/core/library/sources/material-question-contract";
 import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contract";
 import { type LessonVisual } from "@zoonk/core/library/steps/contract/step-contract";
-import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
+import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import {
   type OnboardingAnswerInput,
   type OnboardingDraftView,
+  type OnboardingFirstLesson,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
+import { type BuddyKind } from "@zoonk/utils/buddy";
 import { type FocusTestActions } from "../focus-test/focus-test-actions";
 import { type LanguagePlanTestActions } from "../language/level-test/use-language-plan-test";
 import { type PlacementTestActions } from "../placement-test/placement-test-actions";
@@ -79,10 +81,12 @@ export type GoalLimit = {
 
 export type CreateGoalsOutcome =
   | {
-      /** Null when nothing started: the start failed, or the goal was already the learner's. */
-      generationId: string | null;
+      /** Lesson 1 as just saved; null while it has to be written. */
+      firstLesson?: OnboardingFirstLesson | null;
       goalId: string;
       goalIds?: string[];
+      /** The onboarding missions after the goals were saved, naming those it finished. */
+      onboardingMissions?: OnboardingMissionsView | null;
       status: "created";
     }
   | { status: "failed" }
@@ -93,7 +97,12 @@ export type OnboardingAnswer = Exclude<OnboardingAnswerInput, { question: "sched
 
 /** `refused`: the server won't take that answer as sent; `failed`: it didn't get it, so sending again can work. */
 export type AnswerOutcome =
-  | { onboarding: PathOnboardingView; status: "saved" }
+  | {
+      onboarding: PathOnboardingView;
+      /** The onboarding missions after the answer, naming those it finished. */
+      onboardingMissions: OnboardingMissionsView | null;
+      status: "saved";
+    }
   | { status: "failed" | "refused" };
 
 export type WaitlistOutcome = "failed" | "joined" | "signInRequired";
@@ -114,7 +123,12 @@ export type UsageCap = {
 export type AttachBound = GuestMaterialBound | "size";
 
 export type AttachOutcome =
-  | { source: AttachedSource; status: "attached" }
+  | {
+      /** Set when the upload was linked to a goal: the onboarding missions it may have finished. */
+      onboardingMissions?: OnboardingMissionsView | null;
+      source: AttachedSource;
+      status: "attached";
+    }
   | ({ status: "limitReached" } & UsageCap)
   | { bound: AttachBound; status: "overBound"; title: string }
   | { status: "failed" | "signInRequired" | "slowDown" | "unsupported" };
@@ -195,8 +209,15 @@ export type RevealedPlan = {
 export type PlanOutcome = (RevealedPlan & { status: "ready" }) | { status: "failed" };
 
 export type OnboardingActions = {
-  readFirstLesson: (goalId: string) => Promise<PathOnboardingView["firstLesson"]>;
-  answer: (input: { goalId: string; input: OnboardingAnswer }) => Promise<AnswerOutcome>;
+  readFirstLesson: (
+    goalId: string,
+  ) => Promise<Pick<PathOnboardingView, "firstLesson" | "required">>;
+  /** `tailor` goes on with every question left, also once lesson 1 was started. */
+  answer: (input: {
+    goalId: string;
+    input: OnboardingAnswer;
+    tailor: boolean;
+  }) => Promise<AnswerOutcome>;
   attach: GoalAttachActions;
   createGoals: (input: PathGoalCreateInput) => Promise<CreateGoalsOutcome>;
   /** `fromScratch`: the learner starts with a first lesson instead of a test. */
@@ -211,10 +232,13 @@ export type OnboardingActions = {
     question: string;
     sourceIds: string[];
   }) => Promise<MaterialQuestionOutcome>;
-  /** Null when the deck can't be shown. */
-  readWarmUp: (warmUpId: string) => Promise<WarmUpDeck | null>;
   /** Ends onboarding: until it's saved, Today and resume bring the learner back to the reveal. */
-  markPlanRevealed: (goalId: string) => Promise<boolean>;
+  /** Null when it wasn't saved; the first press can finish an onboarding mission. */
+  markPlanRevealed: (
+    goalId: string,
+  ) => Promise<{ onboardingMissions: OnboardingMissionsView | null } | null>;
+  /** The buddy a first goal's guide speaks with, saved before the goal is; false when it wasn't. */
+  saveBuddy: (buddy: { kind: BuddyKind; name: string | null }) => Promise<boolean>;
   startOver: (goalIds: string[]) => Promise<void>;
   /** Shows the goal's setup in another language of the app, where the learner left it. */
   switchAppLanguage: (input: { goalId: string; language: string }) => void;
@@ -222,15 +246,25 @@ export type OnboardingActions = {
 };
 
 export type OnboardingRoutes = {
-  course: (course: { brandSlug: string; courseSlug: string }) => string;
   focusTest: (goalId: string) => string;
-  lesson: (lessonId: string) => string;
+  /** Lesson 1 opened from the goal's setup, which the start counts for. */
+  lesson: (input: { goalId: string; lessonId: string }) => string;
   signUp: string;
   today: string;
 };
 
 /** Starts a stop and opens it. False only for a failure to show. */
 export type OpenStop = (input: { goalId: string; stopKey: string }) => Promise<boolean>;
+
+export type ConfirmedCard = { draft: OnboardingDraftView; goalIds: string[] };
+
+/**
+ * Where a goal opens once made: lesson 1, its questions, its setup where it goes on, or its
+ * overview after the questions it can't be planned without.
+ */
+export type GoalOpens =
+  | { kind: "lesson"; lessonId: string }
+  | { kind: "overview" | "setup" | "tailor" };
 
 export type OnboardingNavigation = {
   /**
@@ -247,6 +281,7 @@ export type OnboardingNavigation = {
   showDraft: (draftId: string | null) => void;
   toExplanation: (goalId: string) => void;
   toStart: () => void;
-  toSteps: (goalId: string, card?: { draft: OnboardingDraftView; goalIds: string[] }) => void;
+  toGoal: (goalId: string, opens: GoalOpens, card?: ConfirmedCard) => void;
+  toTailor: (goalId: string) => void;
   toToday: () => void;
 };

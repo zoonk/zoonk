@@ -4,6 +4,7 @@ import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { type Page, expect, test } from "./fixtures";
 import { stopRuns } from "./generation-run";
+import { personalizeGoal, reachGoalOverview } from "./onboarding-fixtures";
 
 type Understanding = Parameters<typeof goalUnderstandingFixture>[0]["result"];
 
@@ -18,7 +19,7 @@ function uniqueWords(words: string) {
 async function sendGoal(page: Page, goal: string) {
   await page.goto("/start");
   await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-  await page.getByRole("button", { name: "Build my plan" }).click();
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
 }
 
 async function findDraft(prompt: string) {
@@ -49,7 +50,7 @@ test.describe("Sending a goal", () => {
       "learn to cook for my family",
     );
 
-    await expect(page.getByRole("heading", { name: "What’s your goal?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What do you want to learn?" })).toBeVisible();
 
     await expect
       .poll(() =>
@@ -81,7 +82,10 @@ test.describe("Sending a goal", () => {
     await sendGoal(page, goal);
     await posted.promise;
     const input = page.getByRole("textbox", { name: "I want to" });
-    await page.getByRole("button", { exact: true, name: "Back to What’s your goal?" }).click();
+
+    await page
+      .getByRole("button", { exact: true, name: "Back to What do you want to learn?" })
+      .click();
 
     await expect(input).toHaveValue(goal);
 
@@ -97,7 +101,7 @@ test.describe("Sending a goal", () => {
     await postedResponse.finished();
 
     await expect(input).toHaveValue("My next goal");
-    await expect(page.getByRole("button", { name: "Build my plan" })).toBeEnabled();
+    await expect(page.getByRole("button", { exact: true, name: "Continue" })).toBeEnabled();
   });
 
   test("Back waits while the goal is being made, so its setup never opens over the box", async ({
@@ -106,8 +110,9 @@ test.describe("Sending a goal", () => {
     const goal = uniqueWords("understand quantum physics, made once");
     await goalUnderstandingFixture({ goal, result: QUANTUM, userId: await ensureGuest(page) });
     await sendGoal(page, goal);
+    await reachGoalOverview(page);
 
-    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Quantum physics" })).toBeVisible();
 
     const release = Promise.withResolvers<null>();
 
@@ -122,17 +127,17 @@ test.describe("Sending a goal", () => {
       },
     );
 
-    await page.getByRole("button", { name: /^Looks right/u }).click();
+    await personalizeGoal(page);
 
     await expect(page.getByRole("button", { name: /^Back\b/u })).toBeDisabled();
 
     release.resolve(null);
 
-    await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}$/u);
+    await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}(?:\?tailor=true)?$/u);
 
     const first = page.url();
-    await page.getByRole("button", { name: /^Back to Here/u }).click();
-    await page.getByRole("button", { name: /^Looks right/u }).click();
+    await page.getByRole("button", { name: "Back to Quantum physics" }).click();
+    await personalizeGoal(page);
 
     await expect(page).toHaveURL(first);
     await expect(prisma.goal.count({ where: { prompt: goal } })).resolves.toBe(1);
@@ -185,15 +190,20 @@ test.describe("Coming back", () => {
     await page.getByRole("button", { name: "Build my plan" }).click();
 
     await expect(page).toHaveURL(/\/today\?draft=[0-9a-f-]{36}$/u);
+
+    await reachGoalOverview(page);
+
     await expect(page.getByText("Quantum physics", { exact: true })).toBeVisible();
 
     const draft = await findDraft(goal);
 
     await page.reload();
 
-    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Quantum physics" })).toBeVisible();
 
-    await page.getByRole("button", { exact: true, name: "Back to What’s your goal?" }).click();
+    await page
+      .getByRole("button", { exact: true, name: "Back to What do you want to learn?" })
+      .click();
 
     await expect(box).toHaveValue(goal);
     await expect(offer).toHaveCount(0);
@@ -207,10 +217,10 @@ test.describe("Coming back", () => {
     await offer.getByRole("link", { name: "Continue" }).click();
 
     await expect(page).toHaveURL(`/start?draft=${draft.id}`);
-    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Quantum physics" })).toBeVisible();
   });
 
-  test("a goal that needs one more detail asks for it, and the answer is read with the goal", async ({
+  test("a goal that can't be read keeps the learner's words to finish, and reads them again", async ({
     page,
   }) => {
     const goal = uniqueWords("help me prepare for my exam on December 10");
@@ -227,49 +237,21 @@ test.describe("Coming back", () => {
 
     await page.reload();
 
-    const answer = page.getByRole("textbox", { name: "Which exam are you taking?" });
+    await expect(page.getByRole("heading", { name: "Which exam are you taking?" })).toBeVisible();
+
+    const words = page.getByRole("textbox", { name: "I want to" });
     const send = page.getByRole("button", { name: "Continue" });
 
-    await expect(answer).toBeVisible();
+    await expect(words).toHaveValue(goal);
     await expect(send).toBeDisabled();
 
-    await answer.fill("IELTS");
+    await words.pressSequentially(", the IELTS");
     await send.click();
 
-    const answered = `${goal}\nIELTS`;
+    const finished = `${goal}, the IELTS`;
 
-    await expect(page.getByText(answered)).toBeVisible();
-    await expect.poll(() => prisma.onboardingDraft.count({ where: { prompt: answered } })).toBe(1);
-  });
-
-  test("a full goal can be clarified by editing the original words", async ({ page }) => {
-    const goal = uniqueWords("prepare for my exam").padEnd(2000, "a");
-    await sendGoal(page, goal);
-
-    await expect(page).toHaveURL(DRAFT_URL);
-
-    const draft = await findDraft(goal);
-
-    await prisma.onboardingDraft.update({
-      data: { status: "understood", understanding: { status: "unclear", unclearReason: "exam" } },
-      where: { id: draft.id },
-    });
-
-    await page.reload();
-    const field = page.getByRole("textbox", { name: "Which exam are you taking?" });
-    const send = page.getByRole("button", { name: "Continue" });
-
-    await expect(field).toHaveValue(goal);
-    await expect(send).toBeDisabled();
-
-    const revised = uniqueWords("Prepare for IELTS");
-    await field.fill(revised);
-
-    await expect(send).toBeEnabled();
-
-    await send.click();
-
-    await expect.poll(() => prisma.onboardingDraft.count({ where: { prompt: revised } })).toBe(1);
+    await expect(page.getByText(finished)).toBeVisible();
+    await expect.poll(() => prisma.onboardingDraft.count({ where: { prompt: finished } })).toBe(1);
   });
 
   test("a start that failed offers to try again, which moves on once the words can be read, and a refresh follows a read to the card", async ({
@@ -310,6 +292,7 @@ test.describe("Coming back", () => {
     });
 
     await page.getByRole("button", { name: "Try again" }).click();
+    await reachGoalOverview(page);
 
     await expect(page.getByText("Juggling", { exact: true })).toBeVisible();
 
@@ -348,7 +331,6 @@ test.describe("Coming back", () => {
 
     release.resolve(null);
 
-    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
-    await expect(page.getByText("Juggling", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Juggling" })).toBeVisible();
   });
 });

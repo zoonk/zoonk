@@ -76,9 +76,11 @@ export const reasonAnswerSchema = z
     question: z.literal("reason"),
     reason: z
       .enum(LANGUAGE_REASONS)
+      .nullable()
+      .default(null)
       .meta({
         description:
-          "Why the learner studies the language, which sets the level the course goes up to (`languageAim.reasons`): certificate moves the goal to an exam goal for the certificate `words` names",
+          "Why the learner studies the language, which sets the level the course goes up to (`languageAim.reasons`): certificate moves the goal to an exam goal for the certificate `words` names. Null skips the question: the course aims as `other` does",
       }),
     words: z
       .string()

@@ -37,8 +37,6 @@ Disputed recordings
                                            A learner's voice: never save the output.
 
 Release repairs
-  staff repair-warm-up <goalId> [--apply]  Check whether a first lesson needs a warm-up. With
-                                           --apply, queue the missing deck for that goal.
   staff repair-exam-reading <examBlueprintId> [--apply]
                                            Name the shared exam whose notice would be read again.
                                            With --apply, read it again with this release's
@@ -62,6 +60,15 @@ Release repairs
                                            skill graph a goal with the same answers replaced:
                                            size it from the graph you name, the one that replaced
                                            it. A graph sharing no situation leaves it unverified.
+
+Lessons to try
+  staff write-sample-openings              Per app language, the openings the lessons to try would
+                                           show once written, and those still to write with what
+                                           writing them costs (about $0.60 each).
+  staff write-sample-openings --apply <lessonId>...
+                                           Write the named openings, which the preview must list.
+                                           One written or being written is skipped, so running it
+                                           again writes nothing more.
 
 Lesson activities
   staff lesson-activities <lessonId>... --out <dir>

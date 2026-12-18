@@ -9,6 +9,8 @@ import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getOwnLevel } from "../learner/placement/placement-contract";
 import { type OwnLevel } from "../learner/placement/placement-steps";
+import { settleOnboardingMissions } from "../onboarding-missions/settle-onboarding-missions";
+import { withOnboardingMissions } from "../onboarding-missions/with-onboarding-missions";
 import {
   type LessonAudience,
   getBuiltAudience,
@@ -197,6 +199,8 @@ async function chooseAudience({
         },
       });
 
+      await settleOnboardingMissions(tx, { userId: goal.userId });
+
       return change.id;
     },
   );
@@ -243,13 +247,17 @@ async function changeLevel({
   return { change, direction, testOuts };
 }
 
-export async function changeOwnLevel({
-  goalId,
-  input,
-}: {
-  goalId: string;
-  input: OwnLevelChangeInput;
-}): Promise<OwnLevelChangeResult> {
+type OwnLevelRequest = { goalId: string; input: OwnLevelChangeInput };
+
+export function changeOwnLevel(request: OwnLevelRequest) {
+  return withOnboardingMissions({
+    done: ["ready"],
+    goalId: request.goalId,
+    write: () => changeOwnedLevel(request),
+  });
+}
+
+async function changeOwnedLevel({ goalId, input }: OwnLevelRequest): Promise<OwnLevelChangeResult> {
   return withPlanRetry(async () => {
     const current = await findOwnedPlan({ goalId, timeZone: input.timeZone });
 

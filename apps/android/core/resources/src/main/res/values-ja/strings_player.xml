@@ -62,6 +62,7 @@
   "player_key_points": "f66871e6c930e83546ccc45b024c827704169b1bbe859d5273e430bf5eed1291",
   "player_know_this": "6d1592e3efbf78e1c753c9e61387c4e55725011116916352db1c890020032a16",
   "player_latin_letters": "3bd235ea92d1e8e80a1808d48ec3e75768893775d1e46a123ec48174b4c7c59e",
+  "player_learn_something_else": "ef65be4dffa9f0d24435e6e53ddd81977ce353e0fdd7f41cee7b217761d969b8",
   "player_leave_description": "3ccbee8fe8c80896cd30c4fec66c6bcb6dd838a20fe70268ca3fe3186aa556a6",
   "player_leave_title": "f2b12e61d46133379004c1f86f90e35901d2c3d002ed7a339b701d2220ccf68a",
   "player_lesson_complete": "36d2a70d7cfd4713bcbb94f0dd610c91f8e7f97e6c9069ac6e628758795fa235",
@@ -328,6 +329,8 @@ Marks the learner's answer as wrong. -->
     </plurals>
     <string name="player_build_my_plan">学習計画を作る</string>
     <string name="player_create_account_to_save">無料アカウントを作成する</string>
+    <!-- At the end of a lesson tried without a goal: opens the goal box to name something else to learn. -->
+    <string name="player_learn_something_else">ほかのことを学ぶ</string>
     <string name="player_nothing_left_title">すべて回答済みです</string>
     <string name="player_nothing_left_description">終了すると結果が見られます。</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->

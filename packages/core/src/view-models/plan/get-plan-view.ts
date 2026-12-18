@@ -3,7 +3,6 @@ import { type GoalKind } from "@zoonk/db";
 import { getGoalPath } from "../../plans/get-goal-plan";
 import { type PlanPathView } from "../../plans/plan-path-view-contract";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
-import { isGoalPathSetupLeft } from "../onboarding/onboarding-steps";
 
 type PlanTabView<Plan> = {
   goal: { displayName: string; id: string; kind: GoalKind; title: string };
@@ -11,7 +10,7 @@ type PlanTabView<Plan> = {
 };
 
 export type PlanTabViewResult<Plan = PlanPathView> =
-  | { status: "noGoal" | "notFound" | "preparing" | "unauthorized" }
+  | { status: "noGoal" | "notFound" | "unauthorized" }
   | { status: "ready"; view: PlanTabView<Plan> };
 
 type TabInput = { goalId?: string };
@@ -32,10 +31,6 @@ async function readPlanTab<Plan>({
   }
 
   const { goal } = resolved;
-
-  if (isGoalPathSetupLeft(goal)) {
-    return { status: "preparing" };
-  }
 
   const result = await read(goal.id);
 

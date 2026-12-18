@@ -22,7 +22,6 @@
   "session_next_lesson_ready": "5847d644c59487063c2014a636d4ff4ca45ee7dfba1b7e7ff03ac7d54dce1fd1",
   "session_next_review_now": "710a80b79762b8297c4aa3cd84d9029093203d0c4862a08393c68d579d466553",
   "session_next_start": "de5d9f1ccb04562d8a2c666c94f465bd0987e52694e12a1fc2980f2b25215c3f",
-  "session_next_writing_note": "bedef5c9ea2ce6f6a89f40f97ff11c4e86a189e97a05e5b8266d6cc16c592d22",
   "session_opening_slow": "9cdf7c9eb11c35fa1e33eacf0aaf9673f27c25756c2fed5d62a07275e4cc5193",
   "session_opening_very_slow": "33adaf594e5452d2a088e0dd4b93bb6f0796677a743e021d1598c05682c60ac6",
   "session_review_intro_forget": "5c292738dbdac614e142d5edeef70b65863f4520fe98954e7f72f5b20dc22910",
@@ -87,7 +86,6 @@
     <string name="session_review_intro_spacing">Se rispondi bene, lo rivedi dopo qualche giorno, poi dopo settimane e infine mesi. Se sbagli, lo rivedi prima.</string>
     <string name="session_review_intro_short_title">Sempre breve</string>
     <string name="session_review_intro_short">Al massimo 10 domande, anche dopo qualche giorno di pausa.</string>
-    <string name="session_next_writing_note">Di solito prepariamo la tua lezione in pochi minuti.</string>
     <string name="session_next_lesson_ready">La tua lezione è pronta.</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->
     <string name="session_next_review_now">Ripassa ora</string>

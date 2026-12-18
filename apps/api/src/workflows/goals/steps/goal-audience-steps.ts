@@ -1,15 +1,9 @@
+import { startGoalAudienceBuild } from "@zoonk/core/goals/goal-audience-build";
 import {
   judgeGoalAudience,
   saveGoalAudienceVerdict,
 } from "@zoonk/core/goals/goal-audience-judgment";
-import { readGoalAudienceWait, startGoalAudienceBuild } from "@zoonk/core/goals/goal-audience-wait";
 import { getStepMetadata } from "workflow";
-
-export async function readGoalAudienceWaitStep(goalId: string) {
-  "use step";
-
-  return readGoalAudienceWait(goalId);
-}
 
 export async function judgeGoalAudienceStep(
   input: Omit<Parameters<typeof judgeGoalAudience>[0], "runId">,
@@ -27,10 +21,8 @@ export async function saveGoalAudienceVerdictStep(
   await saveGoalAudienceVerdict(input);
 }
 
-export async function startGoalAudienceBuildStep(
-  input: Parameters<typeof startGoalAudienceBuild>[0],
-) {
+export async function startGoalAudienceBuildStep(goalId: string) {
   "use step";
 
-  return startGoalAudienceBuild(input);
+  return startGoalAudienceBuild(goalId);
 }

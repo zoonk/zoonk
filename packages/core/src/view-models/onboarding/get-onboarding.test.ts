@@ -1,12 +1,15 @@
+import { prisma } from "@zoonk/db";
+import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { warmUpFixture } from "@zoonk/testing/fixtures/warm-ups";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { markPlanRevealed } from "../../goals/mark-plan-revealed";
+import { lessonRunFixture } from "../../lesson-player/_test-utils/lesson-run-fixture";
 import { holdBackLessonDraft } from "../../library/generation/hold-back-lesson";
 import { getPathOnboarding } from "./get-onboarding";
 
@@ -95,9 +98,9 @@ describe(getPathOnboarding, () => {
 
     await expect(Promise.all(goals.map((goal) => readFirstLesson(goal.id)))).resolves.toStrictEqual(
       [
-        { id: writing.id, status: "writing", title: "Why birds sing at dawn" },
-        { id: ready.id, status: "ready", title: ready.title },
-        { id: setAside.id, status: "stopped", title: setAside.title },
+        { id: writing.id, minutes: 4, status: "writing", title: "Why birds sing at dawn" },
+        { id: ready.id, minutes: 4, status: "ready", title: ready.title },
+        { id: setAside.id, minutes: 4, status: "stopped", title: setAside.title },
       ],
     );
   });
@@ -147,6 +150,47 @@ describe(getPathOnboarding, () => {
     await expect(readFirstLesson(stopped.id)).resolves.toMatchObject({ status: "stopped" });
   });
 
+  it("leaves only the plan once the learner opened the first lesson, unless they ask to tailor it", async () => {
+    const [user, lesson] = await Promise.all([
+      userFixture(),
+      libraryLessonFixture({ contentStatus: "completed" }),
+    ]);
+
+    const goal = await goalFixture({
+      details: { answered: [] },
+      openingLessonId: lesson.id,
+      planRevealedAt: null,
+      userId: user.id,
+    });
+
+    const readSetup = async (tailor?: boolean) => {
+      const result = await getPathOnboarding({ goalId: goal.id, tailor });
+
+      return result.status === "ready"
+        ? { canTailor: result.onboarding.canTailor, steps: result.onboarding.steps }
+        : null;
+    };
+
+    mockSession(user.id);
+
+    // A run of the lesson alone isn't the goal's start: the start that opens it for the goal is.
+    await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
+    const setup = await readSetup();
+
+    expect(setup).toMatchObject({ canTailor: true, steps: expect.arrayContaining(["level"]) });
+
+    await prisma.goal.update({ data: { openingStartedAt: new Date() }, where: { id: goal.id } });
+
+    await expect(readSetup()).resolves.toStrictEqual({ canTailor: true, steps: ["plan"] });
+    await expect(readSetup(true)).resolves.toStrictEqual(setup);
+
+    // See plan counts the plan seen before it opens, so its questions are still offered there.
+    await builtPlanFixture({ goalId: goal.id });
+    await markPlanRevealed(goal.id);
+
+    await expect(readSetup()).resolves.toStrictEqual({ canTailor: true, steps: ["plan"] });
+  });
+
   it("reports the goal's first lesson as done once this learner finished it, not a capsule of it", async () => {
     const [learner, other, lesson] = await Promise.all([
       userFixture(),
@@ -177,33 +221,5 @@ describe(getPathOnboarding, () => {
     await learningEventFixture({ contentIds: { lessonId: lesson.id }, userId: learner.id });
 
     await expect(readFirstLesson(goal.id)).resolves.toMatchObject({ status: "done" });
-  });
-
-  it("reports the goal's deck as on its way once claimed, ready once saved, and none once failed", async () => {
-    const [user, writing, ready, failed] = await Promise.all([
-      userFixture(),
-      warmUpFixture({ cards: undefined, status: "writing" }),
-      warmUpFixture(),
-      warmUpFixture({ status: "failed" }),
-    ]);
-
-    const goals = await Promise.all(
-      [writing.id, ready.id, failed.id, null].map((warmUpId) =>
-        goalFixture({ details: { answered: [] }, userId: user.id, warmUpId }),
-      ),
-    );
-
-    mockSession(user.id);
-
-    const reads = await Promise.all(goals.map((goal) => getPathOnboarding({ goalId: goal.id })));
-
-    expect(
-      reads.map((read) => (read.status === "ready" ? read.onboarding.warmUp : "unread")),
-    ).toStrictEqual([
-      { id: writing.id, status: "writing" },
-      { id: ready.id, status: "ready" },
-      null,
-      null,
-    ]);
   });
 });

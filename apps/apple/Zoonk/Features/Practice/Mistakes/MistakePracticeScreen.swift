@@ -692,8 +692,10 @@ private struct PracticeDoneView: View {
   }
 
   private var beats: [StoryBeat] {
+    let missions = summary?.onboardingMissions.flatMap { OnboardingMissions($0.value1) }
+
     if let story = summary.flatMap({ CompletionStory($0.story) }) {
-      return story.shownBeats
+      return story.shownBeats.telling(missions)
     }
 
     return [
@@ -701,7 +703,7 @@ private struct PracticeDoneView: View {
         StoryBeat.Done(
           id: "done:mistakes", brainPower: summary?.brainPower ?? 0, correct: right,
           total: answered, netScore: nil, taskKind: .practice, mistakesFixed: fixed))
-    ]
+    ].telling(missions)
   }
 
   @ViewBuilder

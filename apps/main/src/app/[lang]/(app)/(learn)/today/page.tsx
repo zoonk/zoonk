@@ -7,6 +7,7 @@ import { loadStartView } from "@/app/[lang]/(app)/(onboarding)/start/start-view"
 import { LessonPlayerPreload } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
 import { AuthGatePage } from "@/components/auth-gate";
 import { getMenu } from "@/lib/menu";
+import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { getLearnerSummary } from "@zoonk/core/learner/summary/get-learner-summary";
@@ -31,15 +32,11 @@ import { getExtracted } from "next-intl/server";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { LearnNotFound } from "../_components/learn-not-found";
-import {
-  LazyReminderGoalNotice,
-  LazyTodayClient,
-  LazyTodayPreparingClient,
-} from "./lazy-today-client";
+import { LazyReminderGoalNotice, LazyTodayClient } from "./lazy-today-client";
 import { PrefetchStudyFrame } from "./prefetch-study-frame";
 import { type ReminderGoal } from "./reminder-goal-notice";
 import { TodayGoalPaused } from "./today-goal-paused";
-import { TodayOnboardingLeft, readOnboardingLeft } from "./today-onboarding-left";
+import { TodaySetup } from "./today-setup";
 import { loadTodayScreen } from "./today-view";
 import { type UnfinishedGoal, UnfinishedGoalNotice } from "./unfinished-goal-notice";
 import { nextLessonHref } from "./written-lesson-href";
@@ -116,9 +113,10 @@ async function TodayFirstGoal({
   draftId?: string;
   unfinished?: React.ReactNode;
 }) {
-  const [t, { start, explanation, places }] = await Promise.all([
+  const [t, { start, explanation, places }, readyLessons] = await Promise.all([
     getExtracted(),
     loadFirstGoalView(draftId ?? null),
+    readReadyLessons(),
   ]);
 
   const history = places && (places.lessons || places.readyMistakes > 0);
@@ -152,6 +150,7 @@ async function TodayFirstGoal({
       keepsTitle={explanation !== null || history}
       needsAccount={needsAccount}
       planId={null}
+      readyLessons={readyLessons}
     />
   );
 }
@@ -238,7 +237,7 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
   }
 
   if (result.status === "preparing") {
-    return <TodayPreparingState banner={banner} goal={result.goal} />;
+    return <TodaySetup banner={banner} goalId={result.goal.id} />;
   }
 
   if (result.status !== "ready") {
@@ -263,24 +262,6 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/[lang]/today">, "
       {lessonHref && <LessonPlayerPreload />}
     </>
   );
-}
-
-async function TodayPreparingState({
-  banner,
-  goal,
-}: {
-  banner: React.ReactNode;
-  goal: { displayName: string; id: string; title: string };
-}) {
-  // A goal left halfway through its questions has no plan coming until they're answered, and a
-  // made plan is shown once before its first day.
-  const left = await readOnboardingLeft(goal.id);
-
-  if (left) {
-    return <TodayOnboardingLeft banner={banner} goal={goal} left={left} />;
-  }
-
-  return <LazyTodayPreparingClient banner={banner} goalId={goal.id} goalTitle={goal.displayName} />;
 }
 
 export default function TodayPage({ searchParams }: PageProps<"/[lang]/today">) {

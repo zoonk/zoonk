@@ -8,6 +8,7 @@ import { getUserProgressCacheTag } from "../../cache/tags";
 import { adoptStudyZone } from "../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
+import { trackActivityMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { completeDrillBlock } from "../../sessions/_utils/complete-drill-block";
 import { STUDY_SESSION_INCLUDE } from "../../sessions/_utils/study-session-access";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../sessions/brain-power";
@@ -120,7 +121,7 @@ async function completePatternBlock(
 }
 
 /** Reusing a `requestId` replays the already-counted drill. */
-export async function practiceMistakePattern({
+async function runPracticeMistakePattern({
   input,
   patternId,
 }: {
@@ -270,4 +271,9 @@ export async function practiceMistakePattern({
     }),
     status: "ready",
   };
+}
+
+/** Names every mission the activity finished, whichever of its writes settled it. */
+export function practiceMistakePattern(input: Parameters<typeof runPracticeMistakePattern>[0]) {
+  return trackActivityMissions(() => runPracticeMistakePattern(input));
 }

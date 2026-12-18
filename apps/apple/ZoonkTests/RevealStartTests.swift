@@ -42,7 +42,10 @@ final class RevealStartTests: XCTestCase {
 
     let failure = await RevealStarter(
       router: router,
-      markRevealed: { done.append("revealed") },
+      markRevealed: {
+        done.append("revealed")
+        return nil
+      },
       readToday: { done.append("today") },
       open: {
         done.append("opened")
@@ -55,7 +58,7 @@ final class RevealStartTests: XCTestCase {
 
     // The lesson comes in over the session it goes on into, on the next turn.
     try await waitForTestCondition("Lesson 1 didn't open: \(router.tasks)") {
-      guard case .lesson(let lessonID, _, _, _, _, _, _) = router.tasks.last else {
+      guard case .lesson(let lessonID, _, _, _, _, _, _, _, _) = router.tasks.last else {
         return false
       }
 
@@ -88,7 +91,7 @@ final class RevealStartTests: XCTestCase {
     var opened = false
 
     let failure = await RevealStarter(
-      router: router, markRevealed: {}, readToday: {},
+      router: router, markRevealed: { nil }, readToday: {},
       open: {
         opened = true
         return .done(.today)

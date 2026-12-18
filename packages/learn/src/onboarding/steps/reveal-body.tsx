@@ -19,11 +19,13 @@ import {
   OnboardingDescription,
   OnboardingHeading,
   OnboardingPrimaryButton,
+  OnboardingSecondaryButton,
   OnboardingTitle,
 } from "../onboarding-frame";
 import { useOnboardingSection } from "../onboarding-host";
 import { OnboardingRailSection } from "../onboarding-rail";
 import { RevealPathParts, RevealPathRow } from "./reveal-path";
+import { keepShownStops } from "./reveal-stops";
 
 const PREPARING_STOPS: readonly LineStop[] = [
   { kind: "lesson", state: "next" },
@@ -43,23 +45,40 @@ export function getFirstSet(next: RevealedPlan["next"]): FirstSet | null {
   return stop ? { next, stop } : null;
 }
 
-function FirstSetLine({ next, stop }: FirstSet) {
+/** The plan is ready, so its next stop shows its own mark; a lesson still being written says so on its row. */
+function FirstSetLine({ next }: FirstSet) {
   const progressText = useSetProgressText();
 
   return (
     <StopsLine
       label={progressText(next.block.stops)}
       onward
-      state={stop.wait === "writing" ? "waiting" : "ready"}
+      state="ready"
       stops={getSetLine({ next })}
     />
   );
+}
+
+function useShownNext(read: RevealedPlan["next"]): RevealedPlan["next"] {
+  const [shown, setShown] = useState(read);
+  const next = keepShownStops(shown, read);
+
+  if (next !== shown && shown?.status !== "study") {
+    setShown(next);
+  }
+
+  return next;
 }
 
 function PreparingLine() {
   const t = useExtracted();
 
   return <StopsLine label={t("Getting ready…")} onward state="waiting" stops={PREPARING_STOPS} />;
+}
+
+/** The line of stops already shows the ones done, such as a first lesson finished before the plan. */
+function isAhead({ status }: GoalStop): boolean {
+  return status !== "done" && status !== "known";
 }
 
 function FirstSetRows({
@@ -86,18 +105,20 @@ function FirstSetRows({
       </PageSectionHeader>
 
       <StopRows>
-        {next.block.stops.map((stop) =>
-          stop.key === startStop.key ? (
-            <StopRow
-              current="tile"
-              key={stop.key}
-              open={{ start: onStart }}
-              stop={{ ...stop, summary: null }}
-            />
-          ) : (
-            <StopRow key={stop.key} stop={stop} />
-          ),
-        )}
+        {next.block.stops
+          .filter(isAhead)
+          .map((stop) =>
+            stop.key === startStop.key ? (
+              <StopRow
+                current="tile"
+                key={stop.key}
+                open={{ start: onStart }}
+                stop={{ ...stop, summary: null }}
+              />
+            ) : (
+              <StopRow key={stop.key} stop={stop} />
+            ),
+          )}
       </StopRows>
     </PageSection>
   );
@@ -194,6 +215,7 @@ export function RevealBody({
   goalId,
   goalName,
   markRevealed,
+  onTailor,
   openStop,
   revealed,
   toToday,
@@ -201,6 +223,7 @@ export function RevealBody({
   goalId: string;
   goalName: string;
   markRevealed: () => Promise<boolean>;
+  onTailor?: () => void;
   openStop: OpenStop;
   revealed: RevealedPlan;
   toToday: () => void;
@@ -210,8 +233,9 @@ export function RevealBody({
   const embedded = useOnboardingSection();
   const { stages } = revealed.plan;
   const hasPath = stages.length > 0;
-  const first = getFirstSet(revealed.next);
-  const preparing = revealed.next?.status === "preparing";
+  const next = useShownNext(revealed.next);
+  const first = getFirstSet(next);
+  const preparing = next?.status === "preparing";
 
   const { failure, pending, startFromTile, startNow } = useStart({
     first,
@@ -228,6 +252,11 @@ export function RevealBody({
           failed={failure === "saveFailed"}
           note={failure === "openFailed" && <StepOpenFailed />}
         >
+          {onTailor && (
+            <OnboardingSecondaryButton disabled={pending} onClick={onTailor}>
+              {t("Tailor my plan")}
+            </OnboardingSecondaryButton>
+          )}
           <OnboardingPrimaryButton busy={pending} onClick={startNow}>
             {first && first.stop.status !== "active"
               ? t({
@@ -249,7 +278,7 @@ export function RevealBody({
     >
       <div className="flex flex-col gap-6">
         {(first || preparing) && (
-          <div className="flex items-center ps-2">
+          <div className="flex items-center ps-2 pt-2">
             {first ? <FirstSetLine {...first} /> : <PreparingLine />}
           </div>
         )}

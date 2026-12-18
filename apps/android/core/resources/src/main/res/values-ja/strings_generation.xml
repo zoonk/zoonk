@@ -5,7 +5,6 @@
   "generation_connection_lost_description": "0c0007d56b84bff0928a75c5d767a871f75dcff8942fecc2ceabed5613cd5518",
   "generation_curriculum": "347db21dc8f8caf16cf91a0aa4bfceeb3de1c58a24bbe8959a7249a5ae621a49",
   "generation_curriculum_plan": "7d0d90df285cd012d57af7549327e45400338c8af638e69909aec4c543371cf9",
-  "generation_failed_description": "d187720aba791deb2ebd391a3cc0b9f9a0aee6fd8c1d495b4918e1a803dbad46",
   "generation_failed_ours": "0e4bf1a8882c908340700e6638a0ab3be348879e03765908861abedcae3015e2",
   "generation_first_lesson": "dc54ad1253448d10bd16239ca1c95b0e8a2ce60785c08ec55d30888913927f36",
   "generation_first_lesson_day": "0ebb6a8a7e96045eb204e93864d0f2a086f58f122af6b65f89160a5e460a50a1",
@@ -30,8 +29,6 @@
     <string name="generation_reconnect">再接続する</string>
     <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">サービス側で問題が発生しました</string>
-    <!-- A stopped lesson's line in a list. -->
-    <string name="generation_failed_description">Zoonk側で問題が発生しました。</string>
     <!-- Starts something that failed or never started again. -->
     <string name="generation_try_again">もう一度試す</string>
     <string name="generation_goal">目標の内容を読んでいます</string>

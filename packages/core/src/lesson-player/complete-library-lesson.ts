@@ -6,6 +6,8 @@ import { inLearnerScript } from "../language/reading-script/_utils/learner-scrip
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { loadLessonPlanSkillIds } from "../learner/_utils/lesson-plan-skills";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
+import { type OnboardingMissionKey } from "../onboarding-missions/catalog";
+import { loadOnboardingMissionsView } from "../onboarding-missions/onboarding-missions-view";
 import { scoreLessonAnswers } from "../sessions/score-lesson-answers";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
@@ -22,8 +24,9 @@ import { loadPlayedLesson } from "./_utils/load-played-lesson";
 import { findOwedPlanReveal } from "./_utils/owed-plan-reveal";
 import { loadLessonAttempts } from "./_utils/plan-skill-review";
 import { type LibraryLessonCompletionInput } from "./completion-input-contract";
-import { type LibraryLessonCompletion, lessonPlacementOfferSchema } from "./contract";
+import { type LibraryLessonCompletion } from "./contract";
 import { tallyLessonRun } from "./lesson-run";
+import { lessonPlacementOfferSchema } from "./placement-offer-contract";
 
 export type LibraryLessonCompletionOutcome =
   | { completion: LibraryLessonCompletion; status: "completed" }
@@ -198,14 +201,23 @@ export async function completeLibraryLesson({
     completion: RunCompletion,
     progress?: LessonProgress,
     placementOffer?: LibraryLessonCompletion["placementOffer"],
+    onboardingFinished: OnboardingMissionKey[] = [],
   ): Promise<LibraryLessonCompletion> => {
     const [settled, planReveal] = await Promise.all([
       withStudyBlock({ completion, progress, run: closedRun, timeZone, userId }),
-      findOwedPlanReveal({ lessonId, userId }),
+      findOwedPlanReveal({ goalId: closedRun.goalId, lessonId, userId }),
     ]);
 
+    const onboardingMissions =
+      settled.studyBlock?.onboardingMissions ??
+      (await loadOnboardingMissionsView({
+        finished: onboardingFinished,
+        goalId: closedRun.goalId,
+        userId,
+      }));
+
     return inLearnerScript(
-      { ...settled, ...(placementOffer && { placementOffer }), planReveal },
+      { ...settled, ...(placementOffer && { placementOffer }), onboardingMissions, planReveal },
       { fresh: true, language: lesson.targetLanguage, userId },
     );
   };
@@ -264,6 +276,7 @@ export async function completeLibraryLesson({
       finished?.completion ?? (await readFinishedRun({ run: closedRun, userId })),
       finished?.progress,
       finished ? finished.placementOffer : readOffer(closedRun),
+      finished?.onboardingFinished,
     ),
     status: "completed",
   };

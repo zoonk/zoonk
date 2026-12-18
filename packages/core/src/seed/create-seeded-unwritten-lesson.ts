@@ -73,6 +73,14 @@ export async function createSeededUnwrittenLesson({
 
     await tx.planItem.update({ data: { lessonId: id }, where: { id: item.id } });
 
+    const earlier = await tx.planItem.count({
+      where: { plan: { goalId }, position: { lt: item.position } },
+    });
+
+    if (earlier === 0) {
+      await tx.goal.update({ data: { openingLessonId: id }, where: { id: goalId } });
+    }
+
     return id;
   });
 }

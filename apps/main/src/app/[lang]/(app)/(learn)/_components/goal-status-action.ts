@@ -9,6 +9,7 @@ import { changeOwnLevel } from "@zoonk/core/plans/change-own-level";
 import { ownLevelChangeInputSchema } from "@zoonk/core/plans/own-level-contract";
 import { unlessPlanConflict } from "@zoonk/core/plans/plan-conflict";
 import { type GoalStatusOutcome } from "@zoonk/learn/journey/journey-screen";
+import { type PlanMissions } from "@zoonk/learn/plan/plan-context";
 import { retryGenerationAction } from "../../(onboarding)/start/onboarding-actions";
 
 export async function setGoalStatusAction(
@@ -72,16 +73,20 @@ export async function applyGoalContentCountryAction(
   return (await saveGoalUpdate(goalId, { contentCountry })) ? readLearnerSummary() : null;
 }
 
-export async function setGoalAudienceAction(goalId: string, audience: unknown): Promise<boolean> {
+/** Null when it didn't save. */
+export async function setGoalAudienceAction(
+  goalId: string,
+  audience: unknown,
+): Promise<PlanMissions | null> {
   const input = ownLevelChangeInputSchema.safeParse({ audience });
 
   if (!input.success) {
     await logRefusedInput("setGoalAudienceAction", input.error);
-    return false;
+    return null;
   }
 
   const result = await unlessPlanConflict(() => changeOwnLevel({ goalId, input: input.data }));
-  return result?.status === "ready";
+  return result?.status === "ready" ? { onboardingMissions: result.onboardingMissions } : null;
 }
 
 /** Starts a failed rebuild again; the old plan stays until the new one saves. */

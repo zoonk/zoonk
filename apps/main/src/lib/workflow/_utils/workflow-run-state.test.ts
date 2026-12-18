@@ -29,13 +29,14 @@ describe(workflowRunReducer, () => {
   it("keeps the first lesson the run writes, ready once it reports so, through a replay", () => {
     const writing = event({
       lessonId: "lesson",
+      lessonMinutes: 4,
       lessonTitle: "Why birds sing at dawn",
       status: "started",
       step: "writeFirstLesson",
     });
 
     const ready = event({ lessonId: "lesson", status: "completed", step: "firstLessonReady" });
-    const lesson = { id: "lesson", title: "Why birds sing at dawn" };
+    const lesson = { id: "lesson", minutes: 4, title: "Why birds sing at dawn" };
 
     expect(run([writing]).firstLesson).toStrictEqual({ ...lesson, status: "writing" });
     expect(run([writing, ready]).firstLesson).toStrictEqual({ ...lesson, status: "ready" });
@@ -223,6 +224,7 @@ describe(getRunStatus, () => {
     const state = run([
       event({
         lessonId: "lesson",
+        lessonMinutes: 4,
         lessonTitle: "Dawn",
         status: "started",
         step: "writeFirstLesson",
@@ -239,6 +241,7 @@ describe(getRunStatus, () => {
     const state = run([
       event({
         lessonId: "lesson",
+        lessonMinutes: 4,
         lessonTitle: "Dawn",
         status: "started",
         step: "writeFirstLesson",
@@ -257,6 +260,7 @@ describe(getRunStatus, () => {
       const afterPlan = run([
         event({
           lessonId: "lesson",
+          lessonMinutes: 4,
           lessonTitle: "Dawn",
           status: "started",
           step: "writeFirstLesson",

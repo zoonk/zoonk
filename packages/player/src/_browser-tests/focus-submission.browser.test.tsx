@@ -49,7 +49,6 @@ function focusTest() {
           host="plan"
           initial={initial}
           onDone={onDone}
-          readWarmUp={vi.fn()}
           run={null}
           subject="History"
         />

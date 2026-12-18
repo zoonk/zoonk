@@ -60,7 +60,7 @@ function listLessons(input: BuildPathInput): string[] {
   );
 }
 
-describe("the lesson written to open the plan", () => {
+describe("the first lesson a goal opens on", () => {
   it("stays first once the graph gains a skill ahead of it, and the plan covers the same lessons", () => {
     expect(listLessons(shortExam({ withoutFirst: true }))[0]).toBe(WRITTEN);
 
@@ -72,39 +72,16 @@ describe("the lesson written to open the plan", () => {
     expect(kept.toSorted()).toStrictEqual(reordered.toSorted());
   });
 
-  it("never jumps its own skill's earlier lessons", () => {
-    const lessons = listLessons(shortExam({ startLessonId: "S0-3" }));
+  it.each([
+    ["an earlier round", { rounds: [0, 0, 1, 1], startLessonId: "S2-0" }],
+    [
+      "an exam's focus area",
+      { focusAreas: ["Earth"], kind: "exam" as const, startLessonId: "S1-0" },
+    ],
+  ])("comes before %s, since the learner may already be playing it", (_, input) => {
+    const { items } = buildPath(shortExam(input));
 
-    expect(lessons.slice(0, 4)).toStrictEqual(["S0-0", "S0-1", "S0-2", "S0-3"]);
-  });
-
-  it("never jumps an earlier round", () => {
-    const lessons = listLessons(shortExam({ rounds: [0, 0, 1, 1], startLessonId: "S2-0" }));
-
-    expect(lessons[0]).toBe("S0-0");
-  });
-
-  it("comes after a skill it builds on", () => {
-    const lessons = listLessons(
-      shortExam({ prerequisites: new Map([["S1", ["S0"]]]), startLessonId: WRITTEN }),
-    );
-
-    expect(lessons[0]).toBe("S0-0");
-  });
-
-  it("comes after a skill it builds on in a plan with no exam", () => {
-    const exam = shortExam({ prerequisites: new Map([["S2", ["S1"]]]), startLessonId: "S2-0" });
-
-    const lessons = listLessons({ ...exam, goal: { kind: "learn" } });
-
-    expect(lessons.indexOf("S1-0")).toBeLessThan(lessons.indexOf("S2-0"));
-  });
-
-  it("follows the learner's exam focus area", () => {
-    const lessons = listLessons(
-      shortExam({ focusAreas: ["Earth"], kind: "exam", startLessonId: WRITTEN }),
-    );
-
-    expect(lessons[0]).toBe("Earth-skill-0");
+    expect(items[0]).toMatchObject({ lessonId: input.startLessonId });
+    expect(new Set(items.map((item) => item.key)).size).toBe(items.length);
   });
 });

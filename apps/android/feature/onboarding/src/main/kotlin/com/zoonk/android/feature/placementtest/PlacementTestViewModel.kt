@@ -17,6 +17,7 @@ import com.zoonk.android.feature.onboarding.setup.refreshed
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.tap
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlacementAttempt
 import kotlinx.coroutines.launch
@@ -35,6 +36,11 @@ internal class PlacementTestViewModel(
 
     /** When this visit began and whether it opened a sitting, for the first question's analytics. */
     val sitting = TestVisit()
+
+    /** What closing the test finished, played over wherever the learner goes from its result. */
+    private var earned: OnboardingMissions? = null
+
+    override fun onCleared() = store.missionMoments.hear(earned)
 
     /** Onboarding's "First lesson" saved the learner's choice to start from scratch: the setup goes on. */
     val declined = visit.outcome<Unit>()
@@ -94,7 +100,10 @@ internal class PlacementTestViewModel(
     fun decline() =
         save(Pressed.Main) { asked ->
             val finished = store.finishPlacement(goalId, fromScratch = true)
-            if (finished is WriteOutcome.Done) declined.send(asked, Unit)
+            if (finished is WriteOutcome.Done) {
+                earned = finished.value.onboardingMissions
+                declined.send(asked, Unit)
+            }
             finished is WriteOutcome.Done || finished == WriteOutcome.Obsolete
         }
 
@@ -171,6 +180,7 @@ internal class PlacementTestViewModel(
     ): Boolean {
         val finished = store.finishPlacement(goalId, fromScratch = false, attemptId = attempt.id, answered = answered)
         if (finished is WriteOutcome.Done) {
+            earned = finished.value.onboardingMissions
             show(finished.value.closed(attempt))
             return true
         }

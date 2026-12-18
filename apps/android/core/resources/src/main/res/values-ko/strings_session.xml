@@ -22,7 +22,6 @@
   "session_next_lesson_ready": "33fbd98216ad37d4342ee22ed126450634a737040aaf70c5931b2046d030c2ce",
   "session_next_review_now": "6f6690e71b300a99473b58949af9eee7359ed14e2691797d005edcfc94f24d3d",
   "session_next_start": "4d1aee797aa679091fe800b9113dc3a37ece7507d33e4367695c13d519c2a08f",
-  "session_next_writing_note": "a48ec41de916efdfda996ff6f49be61cefbd02043909a8abaea192d5033a5eb7",
   "session_opening_slow": "6910940508c5ce305852f8c8f5da24274aef65f6c7e1b122971ad459d22ff19f",
   "session_opening_very_slow": "bcf0a280f08f6fc0d9dadf0cfa03146862c89fa4acd85c1227618d6b65559046",
   "session_review_intro_forget": "207e5a9e347524e679ba65784fa9b96f216f4dc71c545d4d6169b2eb4fb5265c",
@@ -83,7 +82,6 @@
     <string name="session_review_intro_spacing">맞히면 복습 간격이 며칠에서 몇 주, 몇 달로 늘어나요. 틀리면 더 빨리 다시 나와요.</string>
     <string name="session_review_intro_short_title">항상 짧게</string>
     <string name="session_review_intro_short">며칠 만에 돌아와도 문제는 최대 10개예요.</string>
-    <string name="session_next_writing_note">레슨은 보통 몇 분 안에 준비돼요.</string>
     <string name="session_next_lesson_ready">레슨이 준비됐어요.</string>
     <!-- A button on the session's next step that starts the day's review instead, while its lesson is written or when it can't be. -->
     <string name="session_next_review_now">지금 복습하기</string>

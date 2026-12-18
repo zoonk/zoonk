@@ -52,9 +52,13 @@ const SERIAL_DATABASE_TESTS = [
   ...TABLE_LOCK_TESTS,
 ];
 
-const ORDERED_TESTS = [LIVE_CALL_POLICY_TEST, ...SERIAL_DATABASE_TESTS];
+/** Reads the Library as the seed wrote it, before other files' courses and goals join its shelves. */
+const SEED_READ_TEST = "src/catalog/seeded-sample-lessons.test.ts";
+
+const ORDERED_TESTS = [SEED_READ_TEST, LIVE_CALL_POLICY_TEST, ...SERIAL_DATABASE_TESTS];
 
 const ISOLATED_MOCK_TESTS = OWN_MOCKS.filter((file) => !ORDERED_TESTS.includes(file));
+const SEED_READ_TEST_GROUP = 0;
 const PARALLEL_TEST_GROUP = 1;
 const MISSION_TEST_GROUP = 2;
 
@@ -91,6 +95,15 @@ export default defineConfig({
         },
       },
       { extends: true, test: { ...DATABASE, include: ISOLATED_MOCK_TESTS, name: "own-mocks" } },
+      {
+        extends: true,
+        test: {
+          ...DATABASE,
+          include: [SEED_READ_TEST],
+          name: "seed-read",
+          sequence: { groupOrder: SEED_READ_TEST_GROUP },
+        },
+      },
       {
         extends: true,
         test: {

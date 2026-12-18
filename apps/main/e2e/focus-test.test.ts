@@ -7,6 +7,7 @@ import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtur
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { pressArrived } from "./arrived-action";
 import { type Page, expect, test } from "./fixtures";
 import { followRun } from "./generation-run";
 import { stopTest, testQuestion } from "./onboarding-fixtures";
@@ -307,7 +308,7 @@ test("a start that doesn't go through once the questions are written offers Try 
 
   await page.goto(`/start/${goal.id}`);
 
-  await expect(page.getByRole("heading", { name: "Getting your test ready" })).toBeVisible();
+  await expect(page.getByText("Getting your test ready")).toBeVisible();
 
   const refused = await refuseStartAfterWait({
     goalId: goal.id,
@@ -315,7 +316,11 @@ test("a start that doesn't go through once the questions are written offers Try 
     writeQuestions: () => mapExamGoal({ examBlueprintId: goal.examBlueprintId, goalId: goal.id }),
   });
 
-  await expect.poll(refused, { timeout: NEXT_CHECK_TIMEOUT_MS }).toBe(true);
+  await pressArrived(page.getByRole("button", { exact: true, name: "Start" }), {
+    timeout: NEXT_CHECK_TIMEOUT_MS,
+  });
+
+  await expect.poll(refused).toBe(true);
 
   await expect(
     page.getByRole("alert").filter({ hasText: "Something went wrong on our side" }),
@@ -359,8 +364,10 @@ test("a skip that doesn't save says so on the wait for questions, and the same b
   await skip.click();
 
   // The skip saved, so onboarding goes on to the plan, whose setup run is the one that failed.
+  await expect(skip).toBeHidden();
+
   await expect(
-    page.getByRole("heading", { level: 1, name: "Building your plan stopped" }),
+    page.getByRole("alert").filter({ hasText: "Something went wrong on our side" }),
   ).toBeVisible();
 
   await expect(page.getByRole("button", { exact: true, name: "Try again" })).toBeVisible();

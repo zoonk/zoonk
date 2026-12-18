@@ -70,7 +70,7 @@ class SetupOutcomesTest {
                     ): LanguageLevelTestResult {
                         gate.await()
                         if (fails) throw ApiException(ApiError.Network)
-                        return LanguageLevelTestResult(levels = emptyList())
+                        return LanguageLevelTestResult(levels = emptyList(), onboardingMissions = null)
                     }
 
                     override suspend fun finishPlacement(

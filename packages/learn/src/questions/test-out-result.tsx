@@ -126,6 +126,7 @@ export function TestOutResult({
     finishedChapter: undo === "done" ? null : outcome.finishedChapter,
     id: "test-out",
     missions: null,
+    onboardingMissions: outcome.onboardingMissions,
     reached: outcome.reached,
   });
 

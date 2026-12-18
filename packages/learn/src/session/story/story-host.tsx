@@ -61,7 +61,7 @@ export function StoryHostProvider({
   return <StoryHostContext value={host}>{children}</StoryHostContext>;
 }
 
-/** Null where no host answers: the story still shows, silent, and marks nothing. */
+/** Null where no host answers: the story still shows and marks nothing. */
 export function useStoryHost(): StoryHost | null {
   return use(StoryHostContext);
 }

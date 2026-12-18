@@ -217,6 +217,20 @@ export function markSending({ id, state }: { id: number; state: FlowState }): Fl
 }
 
 /**
+ * The server stops listing a required question once it's answered, but one asked as required keeps
+ * its frame when Back returns to it: Back only, no menu, no dashes.
+ */
+function keepAskedRequired({
+  state,
+  view,
+}: {
+  state: FlowState;
+  view: PathOnboardingView;
+}): PathOnboardingView {
+  return { ...view, required: [...new Set([...state.view.required, ...view.required])] };
+}
+
+/**
  * A saved answer brings the server's view. The screen shown stays, except a waiting answer's, which
  * moves on now, and a gate's, which goes where the latest steps say once nothing is on its way.
  */
@@ -242,6 +256,8 @@ export function saveAnswer({
     };
   }
 
+  const kept = keepAskedRequired({ state, view });
+
   if (saved && queue.waitingOn === id) {
     const next = findNextStep({ answers, steps: view.steps });
 
@@ -249,7 +265,7 @@ export function saveAnswer({
       current: next,
       history: arrive({ history: [...state.history, saved.step], next }),
       queue: { ...queue, waitingOn: null },
-      view,
+      view: kept,
     };
   }
 
@@ -261,11 +277,41 @@ export function saveAnswer({
       current: next,
       history: arrive({ history: state.history, next }),
       queue,
-      view,
+      view: kept,
     };
   }
 
-  return { ...state, queue, view };
+  return { ...state, queue, view: kept };
+}
+
+/**
+ * A question the goal can't be planned without that came up while the learner waited on a gate
+ * comes first: lesson 1 and the plan wait for it.
+ */
+export function askRequired({
+  required,
+  state,
+}: {
+  required: readonly PathOnboardingStep[];
+  state: FlowState;
+}): FlowState {
+  const steps = [
+    ...required.filter((step) => !state.view.steps.includes(step)),
+    ...state.view.steps,
+  ];
+
+  const view = {
+    ...state.view,
+    required: [...new Set([...state.view.required, ...required])],
+    steps,
+  };
+
+  if (!isGate(state.current)) {
+    return { ...state, view };
+  }
+
+  const next = findNextStep({ answers: state.queue.answers, steps });
+  return { ...state, current: next, history: arrive({ history: state.history, next }), view };
 }
 
 /** A save that didn't reach the server: everything stays, and nothing is sent until "Try again". */
@@ -335,7 +381,7 @@ const STEP_SCREENS = new Set<string>([
   "placement",
 ]);
 
-export function isStepScreen(step: unknown): step is PathOnboardingStep {
+function isStepScreen(step: unknown): step is PathOnboardingStep {
   return typeof step === "string" && STEP_SCREENS.has(step);
 }
 

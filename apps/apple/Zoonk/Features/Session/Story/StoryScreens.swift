@@ -104,6 +104,8 @@ struct StoryBeatScreen: View {
       }
     case .nextLevel(let beat):
       NextLevelStage(offer: beat.offer, arrives: arrives)
+    case .onboardingMission(let moment):
+      MissionMomentStage(moment: moment, arrives: arrives)
     }
   }
 }

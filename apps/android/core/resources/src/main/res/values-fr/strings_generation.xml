@@ -5,7 +5,6 @@
   "generation_connection_lost_description": "cf843fa91352d8506405f612b3d4599773e2e08e7b76e09c15f9add944a33f8d",
   "generation_curriculum": "64afb0c0fa71d9bf715e0b2bb0669c6a809cd18defd3caa4f2949af714305932",
   "generation_curriculum_plan": "8a3f69a7884adac421671c0a35b1267e606160e1af780db16444d7f5ad0b25c1",
-  "generation_failed_description": "99a64e241f1ff5206f41e15df2f890a7676336cc07cb5bda04ff212082b1b3e2",
   "generation_failed_ours": "2371bf7b5547576c2486685ac9cb533da2339b19682c39ce13705b9db3cc40e4",
   "generation_first_lesson": "a4df2276c1492756ad72a207547f339d386175ea363447f67f2737e1c9549b25",
   "generation_first_lesson_day": "dedc540532a38939da99cc7adea7cfb0e89f8c96be68b06e1a663681d8647687",
@@ -30,8 +29,6 @@
     <string name="generation_reconnect">Se reconnecter</string>
     <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">Un problème est survenu de notre côté</string>
-    <!-- A stopped lesson's line in a list. -->
-    <string name="generation_failed_description">Un problème est survenu de notre côté.</string>
     <!-- Starts something that failed or never started again. -->
     <string name="generation_try_again">Réessayer</string>
     <string name="generation_goal">Lecture de ton objectif</string>

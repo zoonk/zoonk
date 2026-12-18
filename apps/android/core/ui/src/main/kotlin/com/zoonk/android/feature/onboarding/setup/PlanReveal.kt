@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,17 +26,16 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
-import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
@@ -62,17 +62,17 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.LineStop
-import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.NextStopState
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StopsLine
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.scaffold.barNoteAlignment
-import com.zoonk.android.ui.scaffold.barNoteTextAlign
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.Plan
 import kotlinx.coroutines.delay
@@ -81,6 +81,8 @@ import kotlinx.coroutines.launch
 /** Where a reveal leads: Today, and [step] over it when Start opened the plan's first stop. */
 internal data class Revealed(
     val step: AppRoute? = null,
+    /** The missions after the plan was marked seen, naming one that finished. */
+    val missions: OnboardingMissions? = null,
 )
 
 /**
@@ -115,6 +117,21 @@ class RevealViewModel internal constructor(
     internal var starting by mutableStateOf(false)
         private set
 
+    /** A mission the wait's "See plan" finished, played over the reveal it shows. */
+    internal val seen = visit.outcome<OnboardingMissions>()
+
+    /**
+     * The wait's "See plan": counts "See your plan" done as the reveal shows. Start counts it again when this didn't
+     * save, so a failure here says nothing.
+     */
+    fun see(goalId: String) {
+        val started = visit.number
+        viewModelScope.launch {
+            val marked = store.markPlanRevealed(goalId)
+            (marked as? WriteOutcome.Done)?.value?.takeIf { it.finished.isNotEmpty() }?.let { seen.send(started, it) }
+        }
+    }
+
     /** [stop] is the first set's stop Start opens; without it (or the goal's sets), the reveal leads to Today. */
     internal fun start(
         goalId: String,
@@ -125,10 +142,10 @@ class RevealViewModel internal constructor(
         failure.clear()
         val started = visit.number
         viewModelScope.launch {
-            when (store.markPlanRevealed(goalId)) {
+            when (val marked = store.markPlanRevealed(goalId)) {
                 is WriteOutcome.Done -> {
                     // A visit that ended while it marked opens no stop and leads nowhere.
-                    if (visit.number == started) open(started, stop)
+                    if (visit.number == started) open(started, stop, marked.value)
                 }
 
                 WriteOutcome.Obsolete -> {}
@@ -144,11 +161,12 @@ class RevealViewModel internal constructor(
     private suspend fun open(
         started: Int,
         stop: StopRef?,
+        missions: OnboardingMissions?,
     ) {
         val stops = doors.stops
         if (stop == null || stops == null) {
             doors.prepareToday()
-            revealed.send(started, Revealed())
+            revealed.send(started, Revealed(missions = missions))
             return
         }
         when (val result = stops.start(stop)) {
@@ -156,7 +174,7 @@ class RevealViewModel internal constructor(
                 // A stop that changed shows the set it's in now, for the next press.
                 (result.value as? StopStart.Open)?.let {
                     doors.prepareToday()
-                    revealed.send(started, Revealed(it.route))
+                    revealed.send(started, Revealed(it.route, missions))
                 }
             }
 
@@ -182,6 +200,7 @@ fun rememberReveal(
     val reveal = viewModel(key = "reveal") { RevealViewModel(store, doors) }
     VisitOf(reveal.visit)
     ActOn(reveal.revealed) { leadToRevealed(navigator, it) }
+    ActOn(reveal.seen, navigator::celebrate)
     return reveal
 }
 
@@ -193,6 +212,8 @@ internal fun leadToRevealed(
     navigator.closeSection()
     navigator.open(AppRoute.Today)
     revealed.step?.let(navigator::open)
+    // A mission the reveal finished plays first; its Continue uncovers the stop Start opened.
+    navigator.celebrate(revealed.missions)
 }
 
 /** The first set with the stop Start opens. */
@@ -210,10 +231,28 @@ class RevealShown(
     val preparing: Boolean,
     val starting: Boolean,
     val failure: RevealFailure?,
-    val isGuest: Boolean,
     val onStart: () -> Unit,
-    val onCreateAccount: () -> Unit,
+    /** The setup's questions still ahead, until Start is pressed. */
+    val onTailor: (() -> Unit)? = null,
 )
+
+private fun GoalNextView.Study.firstKey() = block.stops.firstOrNull()?.key
+
+/**
+ * Main's `keepShownStops`: the stops the reveal showed first, with each one's latest state. A block that gains stops
+ * while the learner looks keeps the ones they saw, so nothing moves under them. Start follows the latest next stop, so a
+ * lesson finished elsewhere meanwhile is never the one it opens; with none of the shown stops left to start, it leads to
+ * Today.
+ */
+internal fun keepShownStops(
+    shown: GoalNextView?,
+    read: GoalNextView?,
+): GoalNextView? {
+    if (shown !is GoalNextView.Study) return read
+    if (read !is GoalNextView.Study || read.firstKey() != shown.firstKey()) return shown
+    val latest = read.block.stops.associateBy { it.key }
+    return shown.copy(nextKey = read.nextKey, block = shown.block.copy(stops = shown.block.stops.map { latest[it.key] ?: it }))
+}
 
 /** Main's `getFirstSet`: the first set with the stop Start opens; null while its lessons are being chosen. */
 internal fun firstSet(next: GoalNextView?): FirstSet? {
@@ -229,16 +268,19 @@ fun rememberRevealShown(
     plans: PlanStore,
     stops: GoalStopStore?,
     reveal: RevealViewModel,
-    isGuest: Boolean,
     navigator: AppNavigator,
+    onTailor: (() -> Unit)? = null,
 ): RevealShown {
     FollowRevealRebuild(goal, plans, stops)
     // Without the goal's sets (a host with none), Start leads to Today.
     val resource = stops?.next?.get(goal.id)
     val nextState = resource?.collectShown()?.value ?: LoadState.Empty
-    val first = firstSet(nextState.value)
+    var shownNext by remember(goal.id) { mutableStateOf<GoalNextView?>(null) }
+    val next = keepShownStops(shownNext, nextState.value)
+    SideEffect { if (shownNext !is GoalNextView.Study) shownNext = next }
+    val first = firstSet(next)
     val reading = nextState == LoadState.Idle || nextState == LoadState.Loading
-    val preparing = nextState.value is GoalNextView.Preparing
+    val preparing = next is GoalNextView.Preparing
     // The first set is being chosen, or its first lesson written: read again until it's there.
     rememberPoll(active = resource != null && (preparing || first?.stop?.writing == true)) { resource?.refreshed() == true }
     return RevealShown(
@@ -248,9 +290,8 @@ fun rememberRevealShown(
         preparing = reading || preparing,
         starting = reveal.starting || reading,
         failure = reveal.failed,
-        isGuest = isGuest,
         onStart = { reveal.start(goal.id.toString(), first?.let { it.stop.ref(goal.id) }) },
-        onCreateAccount = { navigator.open(AppRoute.Login) },
+        onTailor = onTailor.takeUnless { reveal.starting },
     )
 }
 
@@ -299,7 +340,7 @@ fun ColumnScope.RevealContent(
             PreparingLine()
         }
         StepHeading(
-            stringResource(if (shown.preparing) R.string.onboarding_reveal_choosing else R.string.warm_up_plan_ready),
+            stringResource(if (shown.preparing) R.string.onboarding_reveal_choosing else R.string.wait_plan_ready),
             description = goalName,
         )
     }
@@ -314,7 +355,8 @@ private fun FirstSetLine(first: FirstSet) {
         stops = stops.map { it.lineStop },
         next = stops.indexOf(first.stop),
         label = setProgressWords(stops.map { it.status }),
-        state = if (first.stop.writing) NextStopState.Waiting else NextStopState.Ready,
+        // The plan is ready, so its next stop shows its own mark; a lesson still being written says so on its row.
+        state = NextStopState.Ready,
         goesOn = true,
     )
 }
@@ -344,7 +386,9 @@ private fun FirstSetRows(
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(if (untouched) R.string.onboarding_reveal_start_here else R.string.plan_up_next))
-        StopRows(stops, first.stop.key, Modifier.bleed(LIST_ITEM_INSET)) { stop, isNext, divider ->
+        // The line already shows the ones done, such as a first lesson finished before the plan.
+        val ahead = stops.filter { it.status != StopStatus.Done && it.status != StopStatus.Known }
+        StopRows(ahead, first.stop.key, Modifier.bleed(LIST_ITEM_INSET)) { stop, isNext, divider ->
             StopRow(
                 if (isNext) stop.copy(summary = null) else stop,
                 isNext,
@@ -395,27 +439,18 @@ private fun startLabel(shown: RevealShown): String =
 
 @Composable
 fun RevealBar(shown: RevealShown) {
-    Button(busy = shown.starting, onClick = shown.onStart, modifier = Modifier.fillMaxWidth()) { Text(startLabel(shown)) }
+    TaskActions { main ->
+        shown.onTailor?.let { tailor ->
+            OutlinedButton(onClick = tailor) { Text(stringResource(R.string.onboarding_tailor_my_plan)) }
+        }
+        Button(busy = shown.starting, onClick = shown.onStart, modifier = main) { Text(startLabel(shown)) }
+    }
 }
 
 fun RevealShown.barNote(): (@Composable () -> Unit)? =
     when {
         failure != null -> {
             { RevealFailureLine(failure) }
-        }
-
-        isGuest -> {
-            {
-                Column(horizontalAlignment = barNoteAlignment()) {
-                    Text(
-                        stringResource(R.string.onboarding_reveal_save_note),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
-                        textAlign = barNoteTextAlign(),
-                    )
-                    LinkButton(stringResource(R.string.onboarding_create_account), onClick = onCreateAccount)
-                }
-            }
         }
 
         else -> {
@@ -464,18 +499,18 @@ fun TodayPlanReveal(
     buddy: BuddyLook,
     frame: RevealFrame,
     fallback: @Composable () -> Unit,
+    onTailor: (() -> Unit)? = null,
 ) {
-    val session by app.sessions.state.collectAsStateWithLifecycle()
     TodayPlanReveal(
         app.plans,
         app.goalStops,
         reveal,
-        isGuest = (session as? SessionState.SignedIn)?.isGuest == true,
         navigator,
         goal,
         buddy,
         frame,
         fallback,
+        onTailor,
     )
 }
 
@@ -484,12 +519,12 @@ fun TodayPlanReveal(
     plans: PlanStore,
     stops: GoalStopStore?,
     reveal: RevealViewModel,
-    isGuest: Boolean,
     navigator: AppNavigator,
     goal: PathGoal,
     buddy: BuddyLook,
     frame: RevealFrame,
     fallback: @Composable () -> Unit,
+    onTailor: (() -> Unit)? = null,
 ) {
     val state by plans.plan[goal.id].collectShown()
     val plan = state.value?.plan
@@ -497,7 +532,7 @@ fun TodayPlanReveal(
         fallback()
         return
     }
-    val shown = rememberRevealShown(plan, goal, plans, stops, reveal, isGuest, navigator)
+    val shown = rememberRevealShown(plan, goal, plans, stops, reveal, navigator, onTailor)
     CompositionLocalProvider(LocalSetupBuddy provides buddy) {
         frame(
             shown.barNote(),

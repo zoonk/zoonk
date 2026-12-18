@@ -192,6 +192,7 @@ export function UnderstoodScreen({
   material,
   materialEditor,
   onConfirm,
+  onDone,
   onRevise,
   onRewrite,
   signUpHref,
@@ -206,18 +207,19 @@ export function UnderstoodScreen({
   material: Pick<OnboardingDraftView, "materialMissing" | "sources">;
   materialEditor?: React.ReactNode;
   onConfirm: () => void;
+  /** Set when the learner opened the card to change it: closes it, where the goal is started from. */
+  onDone?: () => void;
   onRevise: (edit: OnboardingDraftEdit) => Promise<boolean>;
   onRewrite: (words: string) => void;
   signUpHref: string;
 }) {
   const t = useExtracted();
-  const materialRow = useMaterialRow();
+  const sources = useMaterialRow()(material);
   const [editing, setEditing] = useState<FieldEdit | null>(null);
   const [edited, setEdited] = useState<FieldEdit | null>(null);
-  const [rewriting, setRewriting] = useState(false);
+  const [rewriting, setRewriting] = useState(Boolean(onDone) && !sources?.warning);
   const [isSaving, startSaving] = useTransition();
   const fixButtonRef = useRef<HTMLButtonElement>(null);
-  const sources = materialRow(material);
   const { cardError, plusLimit } = useCardLimit({ draft, error, goalLimit, hasAccount });
 
   const edit = (next: FieldEdit | null) => {
@@ -229,16 +231,28 @@ export function UnderstoodScreen({
     <RowEditBar isSaving={isSaving} onCancel={() => edit(null)} />
   ) : (
     <GoalActions error={cardError} signUpHref={signUpHref}>
-      <OnboardingSecondaryButton
-        disabled={isCreating || rewriting}
-        onClick={() => setRewriting(true)}
-        ref={fixButtonRef}
-      >
-        {t("Fix something")}
-      </OnboardingSecondaryButton>
-      <OnboardingPrimaryButton busy={isCreating} disabled={rewriting} onClick={onConfirm}>
-        {t("Looks right")}
-      </OnboardingPrimaryButton>
+      {!(onDone && rewriting) && (
+        <OnboardingSecondaryButton
+          disabled={isCreating || rewriting}
+          onClick={() => setRewriting(true)}
+          ref={fixButtonRef}
+        >
+          {t("Fix something")}
+        </OnboardingSecondaryButton>
+      )}
+      {onDone ? (
+        <OnboardingPrimaryButton onClick={onDone}>
+          {t({
+            description:
+              "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
+            message: "Done",
+          })}
+        </OnboardingPrimaryButton>
+      ) : (
+        <OnboardingPrimaryButton busy={isCreating} disabled={rewriting} onClick={onConfirm}>
+          {t("Looks right")}
+        </OnboardingPrimaryButton>
+      )}
     </GoalActions>
   );
 
@@ -253,6 +267,7 @@ export function UnderstoodScreen({
         }}
         onRewrite={onRewrite}
         rewriting={rewriting}
+        submitVariant={onDone ? "outline" : "default"}
         words={goal}
       />
 

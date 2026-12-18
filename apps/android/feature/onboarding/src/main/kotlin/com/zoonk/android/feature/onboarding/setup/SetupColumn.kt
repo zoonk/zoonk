@@ -46,8 +46,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.feature.warmup.ReadyHold
-import com.zoonk.android.feature.warmup.watchTouches
+import com.zoonk.android.feature.wait.PressGuard
+import com.zoonk.android.feature.wait.pressGuard
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.NumberKeys
 import com.zoonk.android.ui.scaffold.BarNoteInPage
@@ -92,7 +92,7 @@ internal fun ColumnScope.SetupContent(
 /**
  * One column with the step's actions pinned in a bar under it ([PageActions], [com.zoonk.android.feature.onboarding.start.OnboardingActions]). Across an open book's [fold] it
  * is the page before the fold, with [aside] on the page after it; without an aside, a test's question takes both
- * pages ([QuestionPages]). A held wait's way on is pinned to the page's bottom ([PageHold]).
+ * pages ([QuestionPages]).
  */
 @Composable
 internal fun SetupColumn(
@@ -161,7 +161,7 @@ private fun SetupColumnFrame(
                 else -> {
                     Modifier.fillMaxSize()
                 }
-            }.then(bar?.hold?.let { Modifier.watchTouches(it) } ?: Modifier),
+            },
         ) {
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val height = maxHeight
@@ -199,7 +199,7 @@ private fun SetupColumnFrame(
 
             val failure = LocalSetupLayout.current?.failure
             when {
-                bar != null && bar.visible && (bar.actions != null || bar.hold?.holding == true) -> {
+                bar != null && bar.visible && bar.actions != null -> {
                     SpreadScreen(spreads = beside, hasPassage = beside) { SetupActionBar(bar, noteRoom, failure) }
                 }
 
@@ -235,33 +235,15 @@ internal data class SetupPage(
 internal val LocalSetupPage = compositionLocalOf<SetupPage?> { null }
 
 internal data class PageBar(
-    val hold: ReadyHold?,
-    val action: String,
     val actions: State<@Composable () -> Unit>? = null,
     val visible: Boolean = true,
     val note: State<(@Composable () -> Unit)?>? = null,
     val hasPassage: Boolean = false,
 )
 
-/**
- * Puts a wait's [hold] on the setup's page: a touch anywhere on it starts the hold's quiet second, and while it holds,
- * [action] is the only way on, pinned to the page's bottom so it's in reach under a long card (main's `HeldFooter`).
- */
-@Composable
-internal fun PageHold(
-    hold: ReadyHold,
-    action: String,
-) {
-    val slot = LocalSetupPage.current?.bar ?: return
-    val bar = PageBar(hold, action)
-    SideEffect { slot.value = bar }
-    DisposableEffect(slot) { onDispose { slot.value = null } }
-}
-
 /** The page's actions, pinned in its bottom bar; [note] sits over the bar, where it moves nothing. */
 @Composable
 internal fun PageActions(
-    hold: ReadyHold? = null,
     visible: Boolean = true,
     hasPassage: Boolean = false,
     note: (@Composable () -> Unit)? = null,
@@ -275,7 +257,7 @@ internal fun PageActions(
     }
     val actions = rememberUpdatedState(content)
     val shownNote = rememberUpdatedState(note)
-    val bar = PageBar(hold, "", actions, visible, shownNote, hasPassage)
+    val bar = PageBar(actions, visible, shownNote, hasPassage)
     SideEffect { slot.value = bar }
     DisposableEffect(slot) { onDispose { slot.value = null } }
 }
@@ -294,7 +276,10 @@ internal fun setupNotes(
     }
 }
 
-/** The setup's one bar: a second tap that lands on the next screen's buttons is the stale tap guard's. */
+/** The setup's step, for its bar's press guard: a touch made as the step changed was for the step before. */
+internal val LocalStepPressGuard = compositionLocalOf<PressGuard?> { null }
+
+/** The setup's one bar: a second tap that lands on the next screen's buttons is the press guard's. */
 @Composable
 private fun SetupActionBar(
     bar: PageBar,
@@ -305,13 +290,9 @@ private fun SetupActionBar(
         columnWidth = SETUP_COLUMN_WIDTH,
         note = setupNotes(failure, bar.note?.value),
         noteRoom = noteRoom,
-        modifier = Modifier.staleTaps(LocalStaleTapGuard.current),
+        modifier = Modifier.pressGuard(LocalStepPressGuard.current),
     ) {
-        if (bar.actions != null) {
-            bar.actions.value()
-        } else {
-            Button(onClick = { bar.hold?.moveOn() }, modifier = Modifier.fillMaxWidth()) { Text(bar.action) }
-        }
+        bar.actions?.value?.invoke()
     }
 }
 

@@ -4,6 +4,7 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { isJsonObject } from "@zoonk/utils/json";
 import { expect, test } from "./fixtures";
+import { createTap, deliverTap } from "./late-tap";
 import { asPersona } from "./learn-personas";
 
 const LANGUAGES = "Linguagens";
@@ -64,7 +65,7 @@ async function createChoiceGoal(userId: string) {
   });
 
   const goal = await goalFixture({
-    details: { answered: ["target"], examName: "ENEM" },
+    details: { answered: ["buddy", "target"], examName: "ENEM" },
     examBlueprintId: blueprint.id,
     kind: "exam",
     title: "Passar no ENEM",
@@ -73,26 +74,6 @@ async function createChoiceGoal(userId: string) {
 
   await planFixture({ goalId: goal.id });
   return goal;
-}
-
-function createTap(): Event[] {
-  const pointer = { bubbles: true, cancelable: true, pointerType: "touch" };
-
-  return [
-    new PointerEvent("pointerdown", pointer),
-    new PointerEvent("pointerup", pointer),
-    new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
-  ];
-}
-
-async function deliverTap(button: Element, { afterMs, tap }: { afterMs: number; tap: Event[] }) {
-  await new Promise((resolve) => {
-    setTimeout(resolve, afterMs);
-  });
-
-  for (const event of tap) {
-    button.dispatchEvent(event);
-  }
 }
 
 test("a new exam goal asks which option the learner takes, saves it for the plan and goes on", async ({

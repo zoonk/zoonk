@@ -12,9 +12,11 @@ import com.zoonk.android.data.perform
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.models.LibraryMindMapSave
+import com.zoonk.api.models.MindMapRequestAnswer
 import com.zoonk.api.models.MindMapRequestInput
 import com.zoonk.api.models.MindMapRetryInput
 import com.zoonk.api.models.MindMapShare
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.OwnMindMap
 import com.zoonk.api.models.OwnMindMaps
 import com.zoonk.api.models.PublicMindMap
@@ -38,14 +40,14 @@ interface OwnMindMapApi {
     suspend fun request(
         session: AuthenticatedSession,
         input: MindMapRequestInput,
-    ): OwnMindMap
+    ): MindMapRequestAnswer
 
     /** The failed map's own request again, words and files as first sent: only from the learner's tap. */
     suspend fun retry(
         session: AuthenticatedSession,
         id: UUID,
         clientKey: UUID,
-    ): OwnMindMap
+    ): MindMapRequestAnswer
 
     suspend fun delete(
         session: AuthenticatedSession,
@@ -97,13 +99,13 @@ class LiveOwnMindMapApi(
     override suspend fun request(
         session: AuthenticatedSession,
         input: MindMapRequestInput,
-    ) = perform { api.clients(session).mindMaps.createMindMap(input) }.mindMap
+    ) = perform { api.clients(session).mindMaps.createMindMap(input) }
 
     override suspend fun retry(
         session: AuthenticatedSession,
         id: UUID,
         clientKey: UUID,
-    ) = perform { api.clients(session).mindMaps.retryMindMap(id, MindMapRetryInput(clientKey)) }.mindMap
+    ) = perform { api.clients(session).mindMaps.retryMindMap(id, MindMapRetryInput(clientKey)) }
 
     override suspend fun delete(
         session: AuthenticatedSession,
@@ -146,6 +148,8 @@ sealed interface MindMapAsked {
     /** The learner's map: ready at once, or being read and drawn, or not drawn, which it says itself. */
     data class Made(
         val map: OwnMindMap,
+        /** The onboarding missions making it finished, played over the map once it opens. */
+        val missions: OnboardingMissions? = null,
     ) : MindMapAsked
 
     /** The words or the material can't go further now: [resource] is what ran out (`assist` for reading the words, `mindMap`, `upload`). */
@@ -203,7 +207,7 @@ class OwnMindMapStore(
         val input = MindMapRequestInput(clientKey, written, sourceIds.ifEmpty { null }, words)
         return asked(
             cache.request(invalidating = setOf(DataDomain.Allowance), replacing = {
-                listOf(map[it.id].replacing(it))
+                listOf(map[it.mindMap.id].replacing(it.mindMap))
             }) { api.request(it, input) },
         )
     }
@@ -218,15 +222,15 @@ class OwnMindMapStore(
     ): MindMapAsked? =
         asked(
             cache.request(invalidating = setOf(DataDomain.Allowance), replacing = {
-                listOf(map[it.id].replacing(it))
+                listOf(map[it.mindMap.id].replacing(it.mindMap))
             }) { api.retry(it, id, clientKey) },
         )
 
-    private fun asked(result: MutationResult<OwnMindMap>): MindMapAsked? =
+    private fun asked(result: MutationResult<MindMapRequestAnswer>): MindMapAsked? =
         when (result) {
             is MutationResult.Done -> {
                 list.invalidate()
-                MindMapAsked.Made(result.value)
+                MindMapAsked.Made(result.value.mindMap, result.value.onboardingMissions)
             }
 
             is MutationResult.Failed -> {

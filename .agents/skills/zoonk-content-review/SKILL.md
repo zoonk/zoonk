@@ -18,7 +18,7 @@ Review content created in the 7 days before the run, unless the brief names anot
 What a learner builds on comes first, because one wrong blueprint or plan spreads into everything made from it.
 
 1. **Every new goal and what it produced:** its plan and plan items, and for an exam its blueprint, cutoffs, skill graph and mock; for a language, its skill graph and level. Read it as that learner: does the plan fit the goal, the deadline and the study time? Does the exam look like the real one (sections, days, item counts, written tasks, scoring, penalties, cutoffs)?
-2. **Every new shared structure:** exam blueprints, skill graphs, courses with their chapters and lesson lists, target cutoffs, warm-ups.
+2. **Every new shared structure:** exam blueprints, skill graphs, courses with their chapters and lesson lists, target cutoffs.
 3. **Lessons, items, words and sentences:** too many to read all of. Check all of them for the structural problems below with narrow queries, then read in full:
    - every lesson or item a learner flagged or asked about in the window (`Feedback`, `LessonQuestion`, `ContentReviewFlag`) and every lesson whose `LessonQualityDecision` blocked or kept minor issues;
    - questions most learners got wrong in `Attempt` (often a wrong answer key);

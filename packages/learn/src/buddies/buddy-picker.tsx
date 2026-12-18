@@ -2,119 +2,170 @@
 
 import { BUDDY_NAME_MAX_LENGTH } from "@zoonk/core/profile/buddy-name-limit";
 import { Buddy } from "@zoonk/ui/components/buddy";
-import { Input } from "@zoonk/ui/components/input";
-import { Label } from "@zoonk/ui/components/label";
 import { RadioGroup, RadioGroupItem, RadioGroupOption } from "@zoonk/ui/components/radio-group";
+import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type BeltColor } from "@zoonk/utils/belt-level";
 import { type BuddyGlasses, type BuddyKind } from "@zoonk/utils/buddy";
+import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { CHOICE_CARD_PICKED_CLASS } from "../onboarding/choice-styles";
-import { BUDDY_KINDS, BuddyTagline } from "./buddy-labels";
-import { useBuddyName, useDefaultBuddyName } from "./use-buddy-name";
+import { BUDDY_KINDS } from "./buddy-labels";
+import { useDefaultBuddyName } from "./use-buddy-name";
 
 export type BuddyChoice = { glasses: BuddyGlasses; kind: BuddyKind; name: string };
 
 export type BuddyLook = { beltColor: BeltColor; energy: number | null; studiedToday?: boolean };
 
-const OPTION_CLASS = cn(
-  "border-border has-focus-visible:ring-ring/50 relative flex cursor-pointer flex-col items-center gap-1 rounded-xl border p-3 pt-4 text-center has-focus-visible:ring-[3px]",
-  "@max-[16rem]/picker:grid @max-[16rem]/picker:grid-cols-[auto_1fr_auto] @max-[16rem]/picker:gap-x-1.5 @max-[16rem]/picker:p-2 @max-[16rem]/picker:text-left @max-[16rem]/picker:wrap-anywhere",
+const CARD_CLASS = cn(
+  "border-border has-focus-visible:ring-ring/50 has-data-checked:border-foreground relative rounded-xl border has-focus-visible:ring-[3px]",
   CHOICE_CARD_PICKED_CLASS,
 );
+
+/** The name's row is as tall as a field, whether it's the field or a word, so choosing moves nothing. */
+const NAME_ROW_CLASS = "flex h-10 w-full items-center justify-center";
+
+function NameField({
+  id,
+  onChange,
+  placeholder,
+  value,
+}: {
+  id: string;
+  onChange: (name: string) => void;
+  placeholder: string;
+  value: string;
+}) {
+  const t = useExtracted();
+
+  const field = {
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => onChange(event.target.value),
+    value,
+  };
+
+  // A name typed before the page hydrates stays, as in every other field.
+  const kept = useKeptTyping(field);
+
+  return (
+    <label
+      className="border-input bg-background focus-within:border-ring focus-within:ring-ring/50 absolute inset-x-3 bottom-3 flex h-10 cursor-text items-center justify-center gap-1.5 rounded-lg border px-2 focus-within:ring-[3px]"
+      htmlFor={id}
+    >
+      <input
+        aria-label={t({
+          description:
+            "[profile-or-buddy-name] Label for the field where the learner names their buddy.",
+          message: "Name",
+        })}
+        autoComplete="off"
+        className="placeholder:text-foreground field-sizing-content max-w-full min-w-[3ch] bg-transparent text-center text-sm font-semibold outline-none"
+        id={id}
+        maxLength={BUDDY_NAME_MAX_LENGTH}
+        placeholder={placeholder}
+        {...field}
+        {...kept}
+      />
+      <PencilIcon aria-hidden="true" className="text-muted-foreground size-3.5 shrink-0" />
+    </label>
+  );
+}
 
 function BuddyOption({
   choice,
   kind,
   look,
+  onName,
 }: {
   choice: BuddyChoice;
   kind: BuddyKind;
   look: BuddyLook;
+  onName: (name: string) => void;
 }) {
-  const name = useBuddyName({ kind, name: null });
+  const nameId = useId();
+  const ownName = useDefaultBuddyName()(kind);
+  const picked = choice.kind === kind;
 
   return (
-    <RadioGroupOption className={OPTION_CLASS}>
-      <RadioGroupItem
-        className="absolute top-3 right-3 @max-[16rem]/picker:relative @max-[16rem]/picker:inset-auto @max-[16rem]/picker:col-start-3 @max-[16rem]/picker:row-start-1 @max-[16rem]/picker:scroll-mt-4 @max-[16rem]/picker:scroll-mb-16"
-        value={kind}
-      />
-      <Buddy
-        beltColor={look.beltColor}
-        className="h-23 @max-[16rem]/picker:col-start-1 @max-[16rem]/picker:row-start-1 @max-[16rem]/picker:h-7"
-        energy={look.energy}
-        expression="happy"
-        glasses={choice.kind === kind ? choice.glasses : "round"}
-        kind={kind}
-        studiedToday={look.studiedToday}
-      />
-      <span className="text-sm font-semibold">{name}</span>
-      <span className="text-muted-foreground text-xs @max-[16rem]/picker:col-span-full">
-        <BuddyTagline kind={kind} />
-      </span>
-    </RadioGroupOption>
+    <div className={CARD_CLASS} data-slot="buddy-option">
+      <RadioGroupOption className="flex cursor-pointer flex-col items-center gap-2 p-3 pt-6">
+        <RadioGroupItem className="absolute top-3 right-3" value={kind} />
+        <Buddy
+          beltColor={look.beltColor}
+          className="h-23"
+          energy={look.energy}
+          expression="happy"
+          glasses={picked ? choice.glasses : "round"}
+          kind={kind}
+          studiedToday={look.studiedToday}
+        />
+        <span className={cn(NAME_ROW_CLASS, "text-sm font-semibold", picked && "sr-only")}>
+          {ownName}
+        </span>
+        {picked && <span aria-hidden="true" className={NAME_ROW_CLASS} />}
+      </RadioGroupOption>
+
+      {picked && (
+        <NameField id={nameId} onChange={onName} placeholder={ownName} value={choice.name} />
+      )}
+    </div>
   );
 }
 
-/** An empty name keeps the buddy's own name in each language. */
+/**
+ * The four buddies, the chosen one's name a field in its card that reads as the buddy's own name.
+ * Choosing another moves the field: a name the learner typed goes with it, an untouched one becomes
+ * the new buddy's own. A name left as the buddy's own is saved as none, so it follows the language.
+ */
 export function BuddyPicker({
   choice,
   look,
   onChange,
-  showDefaultName = false,
 }: {
   choice: BuddyChoice;
   look: BuddyLook;
   onChange: (choice: BuddyChoice) => void;
-  showDefaultName?: boolean;
 }) {
   const t = useExtracted();
-  const nameId = useId();
-
-  const getDefaultName = useDefaultBuddyName();
-  const defaultName = getDefaultName(choice.kind);
+  const ownName = useDefaultBuddyName();
 
   return (
-    <div className="@container/picker flex flex-col gap-5" data-slot="buddy-picker">
-      <RadioGroup
-        aria-label={t("Buddy")}
-        className="grid grid-cols-2 gap-3 @max-[16rem]/picker:grid-cols-1 @lg/buddy-pane:grid-cols-4"
-        onValueChange={(value) => {
-          const kind = BUDDY_KINDS.find((item) => item === value);
+    <RadioGroup
+      aria-label={t("Buddy")}
+      className="@container/picker grid grid-cols-2 gap-3 @lg/buddy-pane:grid-cols-4"
+      data-slot="buddy-picker"
+      onValueChange={(value) => {
+        const kind = BUDDY_KINDS.find((item) => item === value);
 
-          if (kind) {
-            const name =
-              showDefaultName && choice.name === defaultName ? getDefaultName(kind) : choice.name;
+        if (!kind) {
+          return;
+        }
 
-            onChange({ ...choice, kind, name });
-          }
-        }}
-        value={choice.kind}
-      >
-        {BUDDY_KINDS.map((kind) => (
-          <BuddyOption choice={choice} key={kind} kind={kind} look={look} />
-        ))}
-      </RadioGroup>
-
-      <div className="flex flex-col gap-2">
-        <Label htmlFor={nameId}>
-          {t({
-            description:
-              "[profile-or-buddy-name] Label for the field where the learner names their buddy.",
-            message: "Name",
-          })}
-        </Label>
-        <Input
-          autoComplete="off"
-          id={nameId}
-          maxLength={BUDDY_NAME_MAX_LENGTH}
-          onChange={(event) => onChange({ ...choice, name: event.target.value })}
-          placeholder={defaultName}
-          value={choice.name}
+        const typed = choice.name.trim();
+        const untouched = !typed || typed === ownName(choice.kind);
+        onChange({ ...choice, kind, name: untouched ? ownName(kind) : choice.name });
+      }}
+      value={choice.kind}
+    >
+      {BUDDY_KINDS.map((kind) => (
+        <BuddyOption
+          choice={choice}
+          key={kind}
+          kind={kind}
+          look={look}
+          onName={(name) => onChange({ ...choice, name })}
         />
-      </div>
-    </div>
+      ))}
+    </RadioGroup>
   );
+}
+
+/** The name to save: none for the buddy's own, so it's said in each language. */
+export function useSavedBuddyName(): (choice: Pick<BuddyChoice, "kind" | "name">) => string | null {
+  const ownName = useDefaultBuddyName();
+
+  return function savedName({ kind, name }) {
+    const typed = name.trim();
+    return typed && typed !== ownName(kind) ? typed : null;
+  };
 }

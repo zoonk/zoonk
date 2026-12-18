@@ -14,7 +14,11 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { getReferenceSyllabusNeed, loadGoalCurriculumInputs } from "./goal-curriculum-inputs";
-import { isAwaitingGraphAnswers, toScopedGraphPrompt } from "./shared-graph-prompt";
+import {
+  getGraphQuestions,
+  isAwaitingGraphAnswers,
+  toScopedGraphPrompt,
+} from "./shared-graph-prompt";
 
 describe(loadGoalCurriculumInputs, () => {
   it("knows a guest and a plan already built, with the courses a rebuild keeps, and skips explain questions", async () => {
@@ -413,7 +417,7 @@ describe(isAwaitingGraphAnswers, () => {
     { kind: "exam", privateGraph: false, readsAnswers: false },
     { kind: "language", privateGraph: false, readsAnswers: false },
   ] as const)(
-    "$kind, private=$privateGraph: waits only for answers its normalized prompt reads",
+    "$kind, private=$privateGraph: a late answer its prompt reads rebuilds it, and none is waited for",
     async ({ kind, privateGraph, readsAnswers }) => {
       const user = await userFixture();
 
@@ -465,11 +469,10 @@ describe(isAwaitingGraphAnswers, () => {
       const beforePrompt = toScopedGraphPrompt({ inputs: before, scope });
       const afterPrompt = toScopedGraphPrompt({ inputs: after, scope });
 
-      expect(isAwaitingGraphAnswers({ inputs: before, scope })).toBe(readsAnswers);
+      expect(getGraphQuestions({ inputs: before, scope }).includes("role")).toBe(readsAnswers);
+      expect(isAwaitingGraphAnswers({ inputs: before, scope })).toBe(false);
 
       expect(JSON.stringify(afterPrompt) === JSON.stringify(beforePrompt)).toBe(!readsAnswers);
-
-      expect(isAwaitingGraphAnswers({ inputs: after, scope })).toBe(false);
     },
   );
 
@@ -509,7 +512,7 @@ describe(isAwaitingGraphAnswers, () => {
     },
   );
 
-  it("keeps an own-material exam waiting for its date, which sizes the graph", async () => {
+  it("rebuilds an own-material exam for its date, which sizes the graph, without waiting for it", async () => {
     const user = await userFixture();
 
     const source = await sourceFixture({
@@ -542,8 +545,11 @@ describe(isAwaitingGraphAnswers, () => {
       throw new Error("Expected curriculum inputs");
     }
 
+    const scope = { ownerId: user.id };
+
     expect(inputs.hasMaterial).toBe(true);
-    expect(isAwaitingGraphAnswers({ inputs, scope: { ownerId: user.id } })).toBe(true);
+    expect(getGraphQuestions({ inputs, scope })).toContain("targetDate");
+    expect(isAwaitingGraphAnswers({ inputs, scope })).toBe(false);
   });
 });
 

@@ -119,6 +119,13 @@ struct ZoonkButtonStyle: ButtonStyle {
   }
 }
 
+extension View {
+  /// Onboarding's one other action on a phone: muted text on its own line above the main one.
+  func quietAction() -> some View {
+    buttonStyle(.ghost).buttonTone(.quiet)
+  }
+}
+
 extension ButtonStyle where Self == ZoonkButtonStyle {
   static var mainAction: ZoonkButtonStyle { ZoonkButtonStyle(variant: .main) }
   static var outline: ZoonkButtonStyle { ZoonkButtonStyle(variant: .outline) }
@@ -257,7 +264,11 @@ private struct ZoonkButton: View {
       return isEnabled ? Color(.primaryForeground) : .mutedForeground
     }
 
-    return tone == .warning ? .warningText : Color(.foreground)
+    switch tone {
+    case .warning: return .warningText
+    case .quiet: return .mutedForeground
+    case .neutral: return Color(.foreground)
+    }
   }
 
   private var fill: Color {
@@ -318,10 +329,12 @@ extension View {
 }
 
 /// Main's toned outline (`border-warning text-warning-text`), for a toggle whose on state is a
-/// warning, such as a mock exam question the learner isn't sure of.
+/// warning, such as a mock exam question the learner isn't sure of. `quiet` is onboarding's one
+/// other action, muted text over the main one.
 enum ButtonTone {
   case neutral
   case warning
+  case quiet
 }
 
 extension View {

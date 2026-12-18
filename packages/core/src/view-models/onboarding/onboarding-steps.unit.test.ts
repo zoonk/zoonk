@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  getMissingQuestions,
-  getPathOnboardingSteps,
-  isGoalPathSetupLeft,
-} from "./onboarding-steps";
+import { getMissingQuestions, getPathOnboardingSteps } from "./onboarding-steps";
 
 const NEW_PROFILE = { hasBuddy: false, hasEarlierGoals: false };
 
@@ -35,7 +31,7 @@ describe(getPathOnboardingSteps, () => {
       profile: NEW_PROFILE,
     });
 
-    expect(steps).toStrictEqual(["purpose", "level", "buddy", "placement", "plan"]);
+    expect(steps).toStrictEqual(["buddy", "level", "purpose", "placement", "plan"]);
   });
 
   it("asks nothing of the next level of a finished plan: only its plan is ahead", () => {
@@ -242,7 +238,7 @@ describe(getPathOnboardingSteps, () => {
       profile: SET_UP_PROFILE,
     });
 
-    expect(steps.slice(0, 3)).toStrictEqual(["purpose", "level", "followUps"]);
+    expect(steps.slice(0, 3)).toStrictEqual(["level", "purpose", "followUps"]);
   });
 
   it("skips placement for someone starting from nothing", () => {
@@ -305,7 +301,7 @@ describe(getPathOnboardingSteps, () => {
       profile: NEW_PROFILE,
     });
 
-    expect(steps).toStrictEqual(["level", "buddy", "placement", "plan"]);
+    expect(steps).toStrictEqual(["buddy", "level", "placement", "plan"]);
   });
 
   it("gives a language course its level test, without asking why they learn it", () => {
@@ -388,7 +384,7 @@ describe(getPathOnboardingSteps, () => {
         profile: SET_UP_PROFILE,
         publicDate: "2027-01-31",
       }),
-    ).toStrictEqual(["targetDate", "examChoice", "plan"]);
+    ).toStrictEqual(["examChoice", "targetDate", "plan"]);
   });
 
   it("has no screens for a quick explanation", () => {
@@ -398,64 +394,6 @@ describe(getPathOnboardingSteps, () => {
         profile: NEW_PROFILE,
       }),
     ).toStrictEqual([]);
-  });
-});
-
-describe(isGoalPathSetupLeft, () => {
-  const courseStart = { chapterId: null };
-
-  it("holds a default plan back while its questions are left, whether words or a course started it", () => {
-    expect(
-      isGoalPathSetupLeft({
-        details: {
-          answered: ["purpose", "targetDate", "level"],
-          level: "basic",
-          purpose: "overview",
-        },
-        kind: "learn",
-        planRevealedAt: null,
-        replacesGoalId: null,
-        targetDate: null,
-      }),
-    ).toBe(true);
-
-    expect(
-      isGoalPathSetupLeft({
-        details: { answered: ["level"], courseStart, level: "basic" },
-        kind: "learn",
-        planRevealedAt: null,
-        replacesGoalId: null,
-        targetDate: null,
-      }),
-    ).toBe(true);
-  });
-
-  it("lets the plan go once its questions are answered, buddy or not", () => {
-    expect(
-      isGoalPathSetupLeft({
-        details: { answered: ["level", "targetDate", "placement"], courseStart },
-        kind: "learn",
-        planRevealedAt: null,
-        replacesGoalId: null,
-        targetDate: null,
-      }),
-    ).toBe(false);
-  });
-
-  it("lets a language goal set up before aims go, though its words gave a reason and no level", () => {
-    const setUp = {
-      details: {
-        answered: ["targetDate", "level", "buddy", "placement"],
-        level: "basic",
-        reason: "Talk with my partner's family",
-      },
-      kind: "language" as const,
-      replacesGoalId: null,
-      targetDate: null,
-    };
-
-    expect(isGoalPathSetupLeft({ ...setUp, planRevealedAt: new Date("2026-10-01") })).toBe(false);
-    expect(isGoalPathSetupLeft({ ...setUp, planRevealedAt: null })).toBe(true);
   });
 });
 

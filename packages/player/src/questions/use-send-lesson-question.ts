@@ -6,7 +6,6 @@ import {
   type LessonScreenSuggestion,
   type TutorTarget,
 } from "@zoonk/core/lesson-questions/contract";
-import { type MissionMomentView } from "@zoonk/core/sessions/completion-contract";
 import { type Dispatch, useCallback, useRef, useState } from "react";
 import {
   type LessonQuestionApiError,
@@ -20,6 +19,7 @@ import { type LessonQuestionSessionAction } from "./lesson-question-sessions";
 import { type LessonQuestionState, type OfferedSuggestion } from "./lesson-question-state";
 import { isLessonQuestionAnswerInProgress } from "./lesson-question-status";
 import { preloadTutorMarkdown } from "./tutor-markdown-preload";
+import { type ChatMissions } from "./tutor-mission-moment";
 
 type PendingQuestionCreateRequest = {
   input: Omit<CreateLessonQuestionInput, "requestId">;
@@ -106,7 +106,7 @@ export function useSendLessonQuestion({
   getState: (context: LessonQuestionContext) => LessonQuestionState;
   target: TutorTarget;
   lessonStepIds: readonly string[];
-  onMissionMoment?: (moment: MissionMomentView | null) => void;
+  onMissionMoment?: (missions: ChatMissions) => void;
   /** The server answered and saved nothing; a lost reply may have saved it, so it isn't one. */
   onQuestionRejected?: (rejected: { context: LessonQuestionContext }) => void;
   onQuestionSaved?: (saved: {
@@ -194,7 +194,7 @@ export function useSendLessonQuestion({
       dispatch({ question: result.data, type: "questionCreated" });
 
       onQuestionSaved?.({ context, question: result.data });
-      onMissionMoment?.(result.data.missionMoment);
+      onMissionMoment?.(result.data);
 
       if (shouldGenerateAnswer(result.data.status)) {
         await streamAnswer({ context, questionId: result.data.id });

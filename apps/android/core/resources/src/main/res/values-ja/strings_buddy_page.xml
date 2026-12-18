@@ -13,8 +13,6 @@
   "buddy_page_conversations_more_failed": "1af8915cdda13b8692f276b772856bfde83bdaa60d6a090130f20e13d733d28e",
   "buddy_page_energy_named": "a67f876c086cc6eff2274044a1ad4ed5c3dde5934fe1939f4c986e30e5b95494",
   "buddy_page_goal_greeting": "c7a9211ffea28db715fcad2ae21b168e227eb21fde6af201c82cfd1e4b26e8b7",
-  "buddy_page_goal_label": "ad71928b3f9d5db26b7d8997b07f49005b6e29899610168913c5a65df0d0ab5b",
-  "buddy_page_goal_placeholder": "b37d2e2b74bb31269a3f814e7b679a4418b572d1241ebcd7ae0f62fb5e4a4966",
   "buddy_page_greeting": "930105520811490f409bf56b43e6a1a0841c092a48b4665b5899c2f72441aeba",
   "buddy_page_new_conversation": "a2a0ef6fb1fa991f9ec2dec76e29ccc399765bec6f2ceff0a21c0278c5266949",
   "buddy_page_past_conversations": "1edc7c0d04438c57a12d023f783acbef0ba1471bb36b2598c7c952c32087e3ad",
@@ -35,8 +33,6 @@
     <string name="buddy_page_past_conversations">過去のチャット</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="buddy_page_greeting">こんにちは！わたしは%1$sです。学習の相棒としてお手伝いするAIです。何でも聞いてください。学習計画で変えたいことも教えてください。</string>
-    <string name="buddy_page_goal_placeholder">学びたいこと</string>
-    <string name="buddy_page_goal_label">目標</string>
     <string name="buddy_page_goal_greeting">こんにちは！わたしは%1$sです。学習の相棒としてお手伝いするAIです。学びたいことを教えてください。学習計画を作ります。</string>
     <string name="buddy_page_placeholder">何でも聞いてください</string>
     <string name="buddy_page_suggest_next">次は何を勉強すればいいですか？</string>

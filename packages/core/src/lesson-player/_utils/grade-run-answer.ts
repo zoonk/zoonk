@@ -9,7 +9,7 @@ import { excuseUncheckedAnswer } from "./unchecked-answers";
 
 /**
  * A written answer or a reply no listed answer matches is graded once per attempt, claiming one of
- * the screen's model grades, only when the answer will be recorded. A reply no model checked is
+ * the screen's model grades, only when the answer will be recorded. An answer no model checked is
  * excused, so the lesson still completes without it.
  */
 export async function gradeRunAnswer({
@@ -70,12 +70,8 @@ export async function gradeRunAnswer({
     userId,
   });
 
-  if (
-    graded.status === "ready" &&
-    !graded.grade.verdict.checked &&
-    isUnlistedReply({ answer: graded.grade.answer, lesson: row.lesson, step })
-  ) {
-    await excuseUncheckedAnswer({ runId: run.id, stepId: row.id });
+  if (graded.status === "ready" && !graded.grade.verdict.checked) {
+    await excuseUncheckedAnswer({ runId: run.id, stepId: row.id, userId });
   }
 
   return graded;

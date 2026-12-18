@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,11 +17,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -65,6 +69,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.LessonFit
 import java.time.Instant
@@ -392,52 +397,61 @@ internal fun WhereItFits(fit: LessonFit) {
             )
             fit.course?.let { course ->
                 val hours = (course.minutes / MINUTES_PER_HOUR.toDouble()).roundToLong().coerceAtLeast(1)
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(course.title, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        pluralStringResource(
-                            R.plurals.player_course_size,
-                            course.chapterCount.toInt(),
-                            count(course.chapterCount.toInt()),
-                            formatDuration(hours * MINUTES_PER_HOUR * SECONDS_PER_MINUTE, locale),
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(
+                        painterResource(R.drawable.ic_menu_book),
+                        contentDescription = null,
+                        modifier = Modifier.padding(top = 4.dp).size(16.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(course.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            pluralStringResource(
+                                R.plurals.player_course_size,
+                                course.chapterCount.toInt(),
+                                count(course.chapterCount.toInt()),
+                                formatDuration(hours * MINUTES_PER_HOUR * SECONDS_PER_MINUTE, locale),
+                            ),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    chapter.title,
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    pluralStringResource(
-                        R.plurals.player_lesson_of,
-                        chapter.lessonCount.toInt(),
-                        count(chapter.lessonNumber.toInt()),
-                        count(chapter.lessonCount.toInt()),
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium,
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        chapter.title,
+                        modifier = Modifier.weight(1f),
+                        fontWeight = FontWeight.Medium,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        pluralStringResource(
+                            R.plurals.player_lesson_of,
+                            chapter.lessonCount.toInt(),
+                            count(chapter.lessonNumber.toInt()),
+                            count(chapter.lessonCount.toInt()),
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.zoonkType.data,
+                    )
+                }
+                MeterParts(
+                    List(lessons) { index ->
+                        MeterPart(
+                            if (index < chapter.lessonNumber) {
+                                MeterPart.Fill.Solid(MaterialTheme.colorScheme.tertiary)
+                            } else {
+                                MeterPart.Fill.Track
+                            },
+                        )
+                    },
                 )
             }
-            MeterParts(
-                List(lessons) { index ->
-                    MeterPart(
-                        if (index <
-                            chapter.lessonNumber
-                        ) {
-                            MeterPart.Fill.Solid(MaterialTheme.colorScheme.tertiary)
-                        } else {
-                            MeterPart.Fill.Track
-                        },
-                    )
-                },
-            )
         }
     }
 }

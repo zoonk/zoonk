@@ -4,8 +4,10 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { openingCourseFixture } from "../../goals/_test-utils/opening-course";
 import { getTargetDateBounds } from "../../plans/target-date-bounds";
 import { getLearnerToday } from "./_utils/understanding-view";
 import { getOnboardingDraft } from "./get-onboarding-draft";
@@ -23,6 +25,25 @@ function examGoal({ targetDate, title }: { targetDate: string; title: string }) 
     },
     examDates: [],
     subjectIsDiscipline: false,
+  };
+}
+
+function subjectCard(subject: string) {
+  return {
+    goals: [
+      {
+        breadth: "field",
+        draft: {
+          details: { subject },
+          kind: "learn",
+          language: "en",
+          prompt: subject,
+          title: subject,
+        },
+        examDates: [],
+      },
+    ],
+    status: "goals",
   };
 }
 
@@ -105,6 +126,54 @@ describe(getOnboardingDraft, () => {
     expect(result.status === "ready" && result.draft.goalId).toBe(goal.id);
     expect(result.status === "ready" && result.draft.goalId).not.toBe(archived.id);
     expect(understanding?.status).toBe("goals");
+  });
+
+  it("guides a first goal: a written lesson 1 or its wait, the questions to personalize, or nothing for several goals", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    const { chapters, course } = await openingCourseFixture({ title: `Comets ${randomUUID()}` });
+
+    const read = async (attrs: { sourceIds?: string[]; understanding: object }) => {
+      const draft = await onboardingDraftFixture({ userId: user.id, ...attrs });
+      const counts = await countDatabaseStatements(() => getOnboardingDraft({ draftId: draft.id }));
+
+      expect(counts.writes).toBe(0);
+
+      return counts.result.status === "ready" ? counts.result.draft : null;
+    };
+
+    const written = await read({ understanding: subjectCard(course.title) });
+
+    expect(written).toMatchObject({
+      guide: {
+        firstGoal: true,
+        lesson: { preparationMinutes: null, state: "ready" },
+        steps: [
+          { key: "goal", state: "done" },
+          { key: "personalize", state: "current" },
+          { key: "lesson", state: "todo" },
+          { key: "plan", state: "todo" },
+        ],
+        testMinutes: null,
+      },
+      opening: { lessonId: chapters[0]?.lessons[0]?.id, minutes: 4 },
+    });
+
+    expect(written?.guide?.planQuestions).toBeGreaterThan(1);
+
+    await expect(
+      read({ understanding: subjectCard(`Unknown ${randomUUID()}`) }),
+    ).resolves.toMatchObject({
+      guide: { lesson: { preparationMinutes: 2, state: "writing", title: null } },
+      opening: null,
+    });
+
+    const { goals } = subjectCard(course.title);
+
+    await expect(
+      read({ understanding: { goals: [...goals, ...goals], status: "goals" } }),
+    ).resolves.toMatchObject({ guide: null, opening: null });
   });
 
   it("shows a card date a new goal can't have as no date", async () => {

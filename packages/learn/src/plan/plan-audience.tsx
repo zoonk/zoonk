@@ -20,6 +20,7 @@ import {
 import { PageSectionTitle } from "../_components/page";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { usePageVisit } from "../_utils/use-page-visit";
+import { useHearMissions } from "../missions/mission-done-context";
 import { ChoiceList } from "../onboarding/choice-list";
 import { useAudienceText } from "../plan-diff/use-audience-text";
 import { useAudienceSwitchWords } from "./audience-words";
@@ -117,6 +118,7 @@ export function usePlanAudienceChoice(open: boolean) {
     visit: number;
   } | null>(null);
 
+  const hear = useHearMissions();
   const [saving, startSaving] = useTransition();
   const [retrying, startRetry] = useTransition();
   const saveFailed = useChangeSaveFailed();
@@ -132,7 +134,9 @@ export function usePlanAudienceChoice(open: boolean) {
     const picked = asking.audience;
 
     startSaving(async () => {
-      const { data: saved } = await safeAsync(() => untilNavigation(audience.onChange(picked)));
+      const { data: saved } = await safeAsync(() =>
+        untilNavigation(hear(audience.onChange(picked))),
+      );
 
       if (saved === LEFT) {
         return;
@@ -142,7 +146,7 @@ export function usePlanAudienceChoice(open: boolean) {
         startSaving(() => {
           cancel();
 
-          if (!saved) {
+          if (saved === null) {
             saveFailed();
           }
         });

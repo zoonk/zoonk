@@ -1235,6 +1235,18 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(retry.value("pairs") as [String: String]?, ["left": "right"])
   }
 
+  func testARequiredQuestionAtLessonStartReturnsTheLearnerToSetup() async throws {
+    let api = LessonPlayerAPI(
+      clients: APIClientFactory(
+        baseURL: URL(string: "https://api.zoonk.test")!,
+        transport: JSONTransport(
+          body: #"{"error":{"code":"SETUP_REQUIRED","message":"Answer the question first"}}"#,
+          status: .conflict)))
+
+    let result = try await api.startLesson(id: "lesson", studySessionId: nil, token: "token")
+    guard case .setupRequired = result else { return XCTFail("Expected setup, got \(result)") }
+  }
+
   /// Answer help's monthly cap gives the day an explanation comes back, as every monthly cap does.
   func testAnExplanationRefusedForTheMonthSaysWhenItComesBack() async throws {
     // The API reads a refusal as received now, so its day sits where the real clock never gets.
@@ -1262,20 +1274,19 @@ final class LessonPlayerLoadingTests: XCTestCase {
       "You’ve used your explanations. More on December 20, or subscribe to keep going.")
   }
 
-  func testAFirstLessonWrittenDuringItsWarmUpWaitsForTheWaitBeforeItStarts() async {
+  /// A lesson to try might be under the learner's finger as lesson 1 gets written.
+  func testALessonOneWrittenWhileLessonsToTryShowWaitsForStart() async {
     let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
     let outline = LessonOutline(id: "lesson", title: "Swarms", description: "")
     let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
       .notGenerated(outline)
     }
     let store = player(cache: cache, content: content, transport: FirstLessonWritingTransport())
+    store.holdsWritten = true
 
     await store.load()
 
     XCTAssertEqual(store.screen, .waiting(outline, .written))
-    XCTAssertEqual(
-      store.warmUp,
-      LessonPlayerStore.WarmUp(deckID: "019a482c-6a00-7000-8000-000000000001", outline: outline))
   }
 
   func testOpeningALessonItsChecksSetAsideSaysWhyInsteadOfOfferingToTryAgain() async {
@@ -1914,7 +1925,7 @@ private actor FirstLessonWritingTransport: ClientTransport {
       return (
         HTTPResponse(status: .ok, headerFields: headerFields),
         HTTPBody(
-          #"{"alternative": null, "generationId": "run-1", "kind": "lesson", "setAside": false, "status": "\#(status)", "warmUpId": "019a482c-6a00-7000-8000-000000000001"}"#
+          #"{"alternative": null, "generationId": "run-1", "kind": "lesson", "setAside": false, "status": "\#(status)"}"#
         )
       )
     case "streamGenerationEvents":
@@ -1945,7 +1956,7 @@ private actor SetAsideLessonTransport: ClientTransport {
     return (
       HTTPResponse(status: .ok, headerFields: headerFields),
       HTTPBody(
-        #"{"alternative": null, "generationId": null, "kind": "lesson", "setAside": true, "status": "failed", "warmUpId": null}"#
+        #"{"alternative": null, "generationId": null, "kind": "lesson", "setAside": true, "status": "failed"}"#
       )
     )
   }

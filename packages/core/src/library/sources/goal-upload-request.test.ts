@@ -115,6 +115,7 @@ describe(answerGoalUploadRequest, () => {
       answerGoalUploadRequest({ goalId: goal.id, sourceIds: [upload.id, unlinked.id] }),
     ).resolves.toStrictEqual({
       goalId: goal.id,
+      onboardingMissions: null,
       researchRunId: null,
       sourceIds: [upload.id, unlinked.id],
       status: "ready",
@@ -313,6 +314,7 @@ describe(answerGoalUploadRequest, () => {
 
     await expect(answerGoalUploadRequest({ goalId: goal.id })).resolves.toStrictEqual({
       goalId: goal.id,
+      onboardingMissions: null,
       researchRunId: null,
       sourceIds: [],
       status: "ready",

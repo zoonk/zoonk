@@ -47,7 +47,9 @@
     <string name="limit_call_time_used">You’ve used your call time</string>
     <!-- The title over "You can try again now." once a call the learner's call time stopped can be made again. -->
     <string name="limit_call_time_back">Your call time is back</string>
-    <string name="limit_lessons_guest">No more lessons without an account</string>
+    <string name="limit_lessons_guest">Keep going with a free account</string>
+    <!-- On the next lesson's screen for a learner without an account at their lesson cap, under that lesson's title; the button under it is "Create a free account". -->
+    <string name="limit_lessons_guest_line">Keep going with a free account. Everything you learned comes with you.</string>
     <string name="limit_lessons_free">You’ve used your free lessons</string>
     <string name="limit_lessons_day">No more new lessons today</string>
     <string name="limit_lesson_ready">Your next free lesson is ready</string>

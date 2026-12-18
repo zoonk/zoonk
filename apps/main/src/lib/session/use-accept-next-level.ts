@@ -6,16 +6,21 @@ import {
 } from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
 import { useRouter } from "@/i18n/navigation";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
+import { useHearMissions } from "@zoonk/learn/missions/mission-done-context";
 import { type NextLevel } from "@zoonk/learn/session/story/story-next-level";
 import { useCallback } from "react";
 import { answerHere, openingHere } from "./tap-answer";
 
-async function accept(offer: NextLevel): Promise<boolean> {
+async function accept(
+  offer: NextLevel,
+  hear: ReturnType<typeof useHearMissions>,
+): Promise<boolean> {
   if (offer.kind === "level") {
     return continueNextLevelAction(offer.goalId);
   }
 
-  const reply = await changePlanAction(offer.goalId, [{ aim: offer.to, kind: "setAim" }]);
+  const reply = await hear(changePlanAction(offer.goalId, [{ aim: offer.to, kind: "setAim" }]));
+
   return reply?.status === "applied";
 }
 
@@ -25,10 +30,11 @@ async function accept(offer: NextLevel): Promise<boolean> {
  */
 export function useAcceptNextLevel() {
   const router = useRouter();
+  const hear = useHearMissions();
 
   return useCallback(
     async (offer: NextLevel): Promise<boolean> => {
-      const answered = await answerHere(noteAppWrite(accept(offer)), openingHere());
+      const answered = await answerHere(noteAppWrite(accept(offer, hear)), openingHere());
 
       if (typeof answered === "string") {
         return answered === "left";
@@ -41,6 +47,6 @@ export function useAcceptNextLevel() {
 
       return answered.answer;
     },
-    [router],
+    [hear, router],
   );
 }

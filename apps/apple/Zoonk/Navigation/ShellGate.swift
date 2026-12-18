@@ -127,25 +127,19 @@ struct ShellGate<Content: View>: View {
     }
   }
 
-  /// An open book faces the box with the goal's examples, as Today's first goal does; the box keeps
-  /// what's typed in it as they come and go. Under it, the Plan's "More" with what needs no goal.
+  /// The box, and under it the Plan's "More" with what needs no goal.
   private var goalBox: some View {
-    PaneBeside(atHingeOnly: true, paneEdge: .trailing, primaryShare: 0.55) {
-      ZoonkList {
-        GoalStartEntry(part: .examples, goal: $goal)
+    ZoonkList {
+      Section {
+        PageHeader(title, supporting: goalDescription)
       }
-    } content: { _ in
-      ZoonkList {
-        Section {
-          PageHeader(title, supporting: goalDescription)
-        }
 
-        GoalStartEntry(part: .box, goal: $goal)
+      GoalStartEntry(part: .box, goal: $goal)
 
-        // Only the Plan starts a goal here; on a phone it leads to Mind maps too, as main's does.
-        PlanNoGoalMoreSection()
-      }
+      // Only the Plan starts a goal here; on a phone it leads to Mind maps too, as main's does.
+      PlanNoGoalMoreSection()
     }
+    .lonePage()
   }
 }
 

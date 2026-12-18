@@ -22,16 +22,6 @@ extension BuddyKind {
       String(localized: "Otto", table: "Settings", comment: "Name of the octopus study buddy")
     }
   }
-
-  var tagline: Text {
-    switch self {
-    case .unrecognized: Text(verbatim: "")
-    case .zu: Text("Curious alien", tableName: "Buddy", comment: "What the Zu buddy is")
-    case .noodle: Text("Brain with legs", tableName: "Buddy", comment: "What the Noodle buddy is")
-    case .beep: Text("Tidy robot", tableName: "Buddy", comment: "What the Beep buddy is")
-    case .otto: Text("Know-it-all octopus", tableName: "Buddy", comment: "What the Otto buddy is")
-    }
-  }
 }
 
 extension BuddyStatus.StagePayload {

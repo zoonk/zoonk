@@ -196,6 +196,8 @@ Marks the learner's answer as wrong. -->
     </plurals>
     <string name="player_build_my_plan">Build my plan</string>
     <string name="player_create_account_to_save">Create a free account</string>
+    <!-- At the end of a lesson tried without a goal: opens the goal box to name something else to learn. -->
+    <string name="player_learn_something_else">Learn something else</string>
     <string name="player_nothing_left_title">Nothing left to answer</string>
     <string name="player_nothing_left_description">Finish to see how it went.</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->

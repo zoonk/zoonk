@@ -21,12 +21,7 @@ import {
   toTestInputs,
 } from "../../session/question-block/question-view";
 import { type PlacementAnswer, type PlacementQuestion } from "../onboarding-actions";
-import {
-  OnboardingBottomBar,
-  OnboardingColumn,
-  OnboardingHeading,
-  OnboardingScreenTop,
-} from "../onboarding-frame";
+import { OnboardingBottomBar, OnboardingColumn, OnboardingHeading } from "../onboarding-frame";
 import { OnboardingTestQuestion } from "../onboarding-host";
 
 type PlacementControl = "confirm" | "dontKnow" | "stop";
@@ -193,7 +188,6 @@ export function PlacementQuestionScreen({
       title={subject}
       total={total}
     >
-      <OnboardingScreenTop />
       <OnboardingColumn
         bar={
           <PlacementActions

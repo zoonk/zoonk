@@ -1,7 +1,7 @@
 import { type GraphBandsFill } from "@zoonk/core/language/aims/fill-graph-bands";
 import { getWorkflowMetadata } from "workflow";
 import { startOnce } from "../_shared/run-token";
-import { prepareCurriculum } from "../goals/goal-curriculum";
+import { prepareCurriculum } from "../goals/prepared-curriculum";
 import {
   decideGoalScopeStep,
   keepMaterialPrivate,

@@ -139,6 +139,7 @@ export async function finishNeutralMoment({
       milestones: [],
       missions,
       netScore: null,
+      onboardingMissions: null,
       reached: { energy: null, level: null },
       sessionId: session.id,
       story,

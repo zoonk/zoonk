@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -45,7 +46,6 @@ import com.zoonk.android.feature.onboarding.setup.labelCase
 import com.zoonk.android.feature.onboarding.setup.rememberPoll
 import com.zoonk.android.feature.onboarding.setup.withPoll
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.warmup.rememberReadyHold
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -190,8 +190,14 @@ internal fun ColumnScope.PlacementTestFlow(
     val waiting = phase == PlacementTestPhase.Waiting
     val run = remember { GenerationRun() }
     val poll = rememberPoll(active = waiting) { vm.check() }
-    val hold = rememberReadyHold(ready = !waiting)
-    val held = if (hold.over) phase else PlacementTestPhase.Waiting
+    // Questions that arrive while the learner waits here wait for their Start; ones ready as it opened open at once.
+    var waited by rememberSaveable { mutableStateOf(false) }
+    var started by rememberSaveable { mutableStateOf(false) }
+    if (waiting && !waited) SideEffect { waited = true }
+    val arrived =
+        waited && !started && !waiting && phase != PlacementTestPhase.Loading && phase != PlacementTestPhase.LoadFailed &&
+            phase !is PlacementTestPhase.PreparationFailed
+    val held = if (arrived) PlacementTestPhase.Waiting else phase
     // A test whose questions arrived but that couldn't open is the wait's failure, which starts it again.
     val shown = if (held == PlacementTestPhase.Arrived && vm.failed) PlacementTestPhase.PreparationFailed(attempt = null) else held
     val attempt = placement.value?.attempt
@@ -268,7 +274,8 @@ internal fun ColumnScope.PlacementTestFlow(
                         poll.stopped -> poll::restart
                         else -> null
                     },
-                hold = hold,
+                ready = arrived,
+                onStart = { started = true },
                 pending = onboarding?.saving == true,
                 // A start that didn't go through says so in the wait's failure, not again beside Skip.
                 failed = vm.failed && held != PlacementTestPhase.Arrived,

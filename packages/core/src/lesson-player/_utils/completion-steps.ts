@@ -42,7 +42,7 @@ export async function recordSkippedWritingSteps({
  * A dictation or a speaking screen is optional: a learner who can't listen or talk today goes on
  * without it, and the server can't tell that from a learner who chose not to. A screen the app
  * can't show is optional, so an installed build older than the content still finishes the lesson,
- * and so is a reply no model could check, which left no answer.
+ * and so is an answer no model could check, which left no verdict.
  */
 export async function loadCompletionSteps({
   lesson,

@@ -1148,4 +1148,31 @@ describe("language conversations", () => {
       startLanguageConversation({ blockId: block.id, kind: "checkpoint" }),
     ).resolves.toStrictEqual({ status: "notLanguage" });
   });
+
+  it("tells the call's end which onboarding mission its review finished, though the review ran apart", async () => {
+    const { renting, user } = await languageGoalFixture();
+    mockSession(user.id);
+
+    await prisma.onboardingMissions.create({
+      data: { done: ["languageGoal", "pronunciation", "levelTest"], userId: user.id },
+    });
+
+    const { conversationId } = await connectPractice(renting.id);
+
+    const completed = await completeLanguageConversation({
+      conversationId,
+      input: testCallCompletionInput(conversationId, COMPLETION),
+      runs: reviewRunsInline,
+    });
+
+    const { reviewRunId } = await prisma.languageConversation.findUniqueOrThrow({
+      where: { id: conversationId },
+    });
+
+    expect(completed).toMatchObject({ onboardingMissions: { finished: ["languages"] } });
+
+    await expect(reviewRunsInline.outcome(reviewRunId ?? "")).resolves.toMatchObject({
+      onboardingFinished: ["languages"],
+    });
+  });
 });

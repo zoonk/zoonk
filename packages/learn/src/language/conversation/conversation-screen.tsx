@@ -5,7 +5,6 @@ import {
   type LanguageConversationCompletionInput,
   type LanguageConversationView,
 } from "@zoonk/core/language/conversations/conversation-contract";
-import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -19,6 +18,7 @@ import { ConversationResult } from "./conversation-result";
 import { getDroppedCall } from "./dropped-call";
 import { DroppedCallScreen } from "./dropped-call-screen";
 import { type CallSoFar, newCallSoFar } from "./live-call-so-far";
+import { holdSavedCall, useSavedCall } from "./saved-call";
 import { SpeakingMockResult } from "./speaking-mock-result";
 import { useCallLeave } from "./use-call-leave";
 import { type CallAudio, type TappedCallAudio } from "./use-call-microphone";
@@ -218,16 +218,8 @@ export function ConversationScreen({
   /** A task of a mock still running saves without a result: the mock shows none until it's over. */
   openMock: (mockId: string) => void;
 }) {
-  // A call opened after it ended told its story then, so it shows its result alone.
-  const [view, setView] = useState<CompletedLanguageConversation>({
-    ...conversation,
-    ceremony: null,
-    certificates: [],
-    finishedBlock: null,
-    missionMoment: null,
-    reached: NOTHING_REACHED,
-    stageWon: null,
-  });
+  const start = useSavedCall(conversation);
+  const [view, setView] = useState<CompletedLanguageConversation>(start.view);
 
   const [run, setRun] = useState<{ attempt: number; earlier: CallSoFar; startWith: RunStart }>(
     () => ({
@@ -237,7 +229,7 @@ export function ConversationScreen({
     }),
   );
 
-  const openedWithResult = useFirstValue(Boolean(conversation.result));
+  const openedWithResult = useFirstValue(Boolean(conversation.result) && !start.held);
   const { result } = view;
   // A locked checkpoint's gate is its only way on.
   const askBuddy = view.locked ? null : ask(view);
@@ -248,6 +240,7 @@ export function ConversationScreen({
       return;
     }
 
+    holdSavedCall(saved);
     setView(saved);
   };
 
@@ -257,6 +250,7 @@ export function ConversationScreen({
     finishedBlock: view.finishedBlock,
     id: view.id,
     missions: view.missionMoment,
+    onboardingMissions: view.onboardingMissions,
     reached: view.reached,
     stageWon: view.stageWon,
   });

@@ -1,6 +1,5 @@
 "use client";
 
-import { type MissionMomentView } from "@zoonk/core/sessions/completion-contract";
 import { useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { useLearnerClock } from "@zoonk/learn/_utils/learner-clock";
 import { type TutorCards } from "@zoonk/learn/conversation/tutor-cards";
@@ -19,7 +18,7 @@ import { useLessonQuestionController } from "./lesson-question-provider";
 import { isLessonQuestionAnswerInProgress } from "./lesson-question-status";
 import { EarlierTurns, QuestionTurn, SENDING_TURN_ID, SendingTurn } from "./lesson-question-turn";
 import { ConversationSkeleton, FirstDay, TurnDay } from "./tutor-conversation-parts";
-import { ConversationMissionMoment } from "./tutor-mission-moment";
+import { type ChatMissions, ConversationMissionMoment } from "./tutor-mission-moment";
 import { WaitForFirstShow } from "./wait-for-first-show";
 
 export type ConversationLogProps = TutorCards & {
@@ -169,7 +168,7 @@ export function ConversationLog({
   missionMoment,
   renderPlanChange,
   renderToolOffer,
-}: ConversationLogProps & { missionMoment: MissionMomentView | null }) {
+}: ConversationLogProps & { missionMoment: ChatMissions | null }) {
   const { canAskQuestions, state } = useLessonQuestionController();
   const ready = state.loadStatus === "ready" && state.error !== "load";
   const answering = state.questions.some((question) => isLessonQuestionAnswerInProgress(question));

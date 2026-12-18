@@ -15,31 +15,6 @@ import { GOAL_ID, HELD, moment } from "./story-fixtures";
 
 const succeed = () => Promise.resolve(true);
 
-const WAIT_QUIZ: NonNullable<React.ComponentProps<typeof UpNext>["warmUp"]> = {
-  cards: [
-    {
-      id: "light",
-      options: [
-        { correct: true, id: "a", text: "Violet" },
-        { correct: false, id: "b", text: "Red" },
-      ],
-      question: "Which color of visible light carries more energy per photon?",
-      reveal: "Violet light has a shorter wavelength, so each photon carries more energy.",
-    },
-    {
-      id: "atom",
-      options: [
-        { correct: false, id: "a", text: "Electron" },
-        { correct: true, id: "b", text: "Proton" },
-      ],
-      question: "Which particle has a positive charge?",
-      reveal: "Protons carry a positive charge.",
-    },
-  ],
-  id: "while-writing",
-  language: "en",
-};
-
 type UpNextProps = React.ComponentProps<typeof UpNext>;
 
 const ACTIONS: UpNextProps["actions"] = {
@@ -151,9 +126,7 @@ function Specimen({ state }: { state: string }) {
     case "next-test":
       return <Next next={readSet("test-next")} />;
     case "next-wait":
-      return (
-        <Next alternative={getReview()} next={readSet("lesson-being-written")} warmUp={WAIT_QUIZ} />
-      );
+      return <Next alternative={getReview()} next={readSet("lesson-being-written")} />;
     case "next-failed":
       return <Next lesson="failed" next={readSet("lesson-being-written")} />;
     case "next-limit":

@@ -585,78 +585,8 @@ private fun ActionBeside(
     }
 }
 
-/** A plan to follow, or a quick explanation read in one go. */
-data class GoalExample(
-    val label: String,
-    val explains: Boolean = false,
-)
-
-/** Main's examples under the goal box: a tap sends the example as the goal. */
-@Composable
-fun GoalExamples(
-    examples: List<GoalExample>,
-    onPick: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        SectionHeader(stringResource(R.string.goal_box_examples))
-        Spacer(Modifier.size(8.dp))
-        val pickLabel = stringResource(R.string.goal_box_example_pick)
-        val quick = stringResource(R.string.today_quick_explanation)
-        val minutes = formatMinutes(QUICK_EXPLANATION_MINUTES, currentLocale())
-        Column(Modifier.bleed(LIST_ITEM_INSET)) {
-            examples.forEachIndexed { index, example ->
-                if (index > 0) ListDivider()
-                ListRow(
-                    headline = { Text(example.label) },
-                    // The row's own tap, named for TalkBack.
-                    modifier = Modifier.semantics { onClick(label = pickLabel, action = null) },
-                    onClick = { onPick(example.label) },
-                    enabled = enabled,
-                    leading = {
-                        if (example.explains) {
-                            MarkIcon(R.drawable.ic_bolt, tint = MaterialTheme.zoonk.energy)
-                        } else {
-                            MarkIcon(R.drawable.ic_map)
-                        }
-                    },
-                    meta =
-                        if (example.explains) {
-                            {
-                                Text(
-                                    minutes,
-                                    Modifier.semantics { contentDescription = "$quick, $minutes" },
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    style = MaterialTheme.zoonkType.data,
-                                )
-                            }
-                        } else {
-                            null
-                        },
-                )
-            }
-        }
-    }
-}
-
-/** Main's five examples, with the local exam and a language that isn't the app's own. */
-@Composable
-fun rememberGoalExamples(): List<GoalExample> {
-    val locale = currentLocale()
-    val language = spokenLanguage(locale)
-
-    return listOf(
-        GoalExample(stringResource(R.string.goal_box_example_exam)),
-        GoalExample(stringResource(R.string.goal_box_example_language, language)),
-        GoalExample(stringResource(R.string.goal_box_example_topic)),
-        GoalExample(stringResource(R.string.goal_box_example_music)),
-        GoalExample(stringResource(R.string.goal_box_example_explanation), explains = true),
-    )
-}
-
 /** Mid-sentence, so the name keeps the language's own casing ("inglês", "Spanish"). */
-private fun spokenLanguage(locale: Locale): String {
+fun spokenLanguage(locale: Locale): String {
     val spoken = if (locale.language == "en") "es" else "en"
     return Locale.forLanguageTag(spoken).getDisplayLanguage(locale)
 }

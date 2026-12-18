@@ -67,7 +67,7 @@ private struct CourseLandingList: View {
         CourseClosingSection(courseID: detail.course.id, goal: goal)
       }
     }
-    .catalogGoalSwitch()
+    .pageGoalSwitch()
   }
 
   @ViewBuilder

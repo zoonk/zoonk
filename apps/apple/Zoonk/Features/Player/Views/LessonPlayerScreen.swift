@@ -104,6 +104,8 @@ struct LessonPlayerScreen: View {
   var blockId: String?
   var stop: StopPlace?
   var firstAnswer: String?
+  var tried: TriedLesson?
+  var goalId: String?
   var host: LessonHost?
   var ending: LessonEndSlot?
   @Environment(AppRouter.self) private var router
@@ -124,8 +126,8 @@ struct LessonPlayerScreen: View {
     }
 
     return LessonPlayerStore(
-      lessonId: lessonId, studySessionId: sessionId, fromCatalog: fromCatalog,
-      firstAnswer: firstAnswer, activated: activated,
+      lessonId: lessonId, studySessionId: sessionId, fromCatalog: fromCatalog, tried: tried,
+      startsForGoalID: goalId ?? tried?.goalID, firstAnswer: firstAnswer, activated: activated,
       api: player.api, cache: player.cache, preferences: player.preferences,
       saveSounds: player.saveSounds, saveReadingScript: player.saveReadingScript,
       lessonResource: player.lesson(id: lessonId, hostedAs: host),
@@ -150,6 +152,8 @@ private struct LessonPlayerContent: View {
   @Environment(LearnerSummaryStore.self) private var learnerSummary: LearnerSummaryStore?
   @Environment(GoalContentStore.self) private var goalContent
   @Environment(SavedLessonsStore.self) private var savedLessons: SavedLessonsStore?
+  @Environment(OnboardingStore.self) private var onboarding
+  @Environment(ReadyLessonsStore.self) private var readyLessons
   @State private var store: LessonPlayerStore
   let ending: LessonEndSlot?
   /// True where a host plays the lesson its own way, as an explanation: it saves no lesson and
@@ -192,7 +196,11 @@ private struct LessonPlayerContent: View {
                 store.state?.progress ?? 0, format: .percent.precision(.fractionLength(0))))
           }
         )
-        .taskTitle(title, isShown: !endShowsTitle && !isInStory, reservesActions: true)
+        // A story's dots take the bar's middle, as main's story frame has them.
+        .taskTitle(
+          !endShowsTitle && !isInStory ? title : nil, name: title,
+          reservesActions: true
+        )
         .taskClose { closeButton }
         .toolbar {
           if showsUnsavedAnswers {
@@ -274,6 +282,15 @@ private struct LessonPlayerContent: View {
       _, isAnonymous in
       store.isGuest = isAnonymous == true
     }
+    .onChange(of: holdsFirstLesson, initial: true) { _, holds in
+      store.holdsWritten = holds
+    }
+    .loads(activeSetup.map { [$0] } ?? [], refreshable: false)
+    .loads(
+      activeSetup?.value.map { [readyLessons.lessons(ReadyLessonsQuery(goalID: $0.goal.id))] }
+        ?? [],
+      refreshable: false
+    )
     .onChange(of: learnerSummary?.summary.value?.activeGoalID, initial: true) { _, goalID in
       store.goalID = goalID
 
@@ -337,19 +354,34 @@ private struct LessonPlayerContent: View {
     audio.owned(by: soundOwner)
   }
 
+  /// The active goal's setup, read only while this lesson waits: is this its lesson 1?
+  private var activeSetup: Resource<GoalOnboarding>? {
+    guard case .waiting = store.screen, let goalID = learnerSummary?.summary.value?.activeGoalID
+    else { return nil }
+    return onboarding.onboarding(goalID: goalID)
+  }
+
+  /// Main's: only a goal's lesson 1, asked for, with lessons to try, waits for Start.
+  private var holdsFirstLesson: Bool {
+    guard let setup = activeSetup?.value, setup.firstLesson?.value1.id == store.lessonId else {
+      return false
+    }
+    return readyLessons.lessons(ReadyLessonsQuery(goalID: setup.goal.id)).value?.lessons.isEmpty
+      == false
+  }
+
   @ViewBuilder
   private var content: some View {
-    if let warmUp = store.warmUp, case .waiting(_, let writing) = store.screen {
-      WaitHold(
-        surface: .lessonWait, isReady: writing == .written,
-        announcement: LessonWaitWords(store.writingKind).ready
-      ) { stage in
+    if store.holdsWritten, case .waiting(let outline, let writing) = store.screen,
+      writing != .notStarted
+    {
+      WaitHold(isReady: writing == .written, announcement: .lessonOneReady) { stage in
         switch stage {
         case .waiting(let holding):
-          LessonWaitingView(
-            outline: warmUp.outline, kind: LessonWaitWords(store.writingKind), writing: writing,
-            progress: store.writingProgress, alternative: store.alternative,
-            warmUpID: warmUp.deckID, goalID: store.goalID, holding: holding
+          FirstLessonWaitView(
+            outline: outline, kind: LessonWaitWords(store.writingKind), writing: writing,
+            progress: store.writingProgress, goalID: store.goalID,
+            holding: holding
           ) {
             Task { await store.writeLesson() }
           }
@@ -378,6 +410,16 @@ private struct LessonPlayerContent: View {
     case .notFound:
       LessonUnavailableView(refusal: .notFound, retry: {})
         .lonePage()
+    case .setupRequired(let goalID):
+      PageLoading()
+        .onAppear {
+          router.dismissTask()
+          if let goalID {
+            router.open(.goalSetup(goalId: goalID))
+          } else {
+            router.showRoot(of: .today)
+          }
+        }
     case .sessionRequired(let outline):
       LessonGuestGateView(outline: outline)
         .lonePage()
@@ -402,7 +444,8 @@ private struct LessonPlayerContent: View {
           LessonCompletionView(
             completion: completion, correct: state.correctCount, answered: state.answeredCount,
             soundsEnabled: store.soundsEnabled,
-            guestEnding: guestEnding, chapterRoute: chapter?.value.map(chapterRoute),
+            guestEnding: guestEnding, triedGoalID: store.tried?.goalID,
+            chapterRoute: chapter?.value.map(chapterRoute),
             nextLessonID: next?.lessonId,
             isChapterLoading: chapter?.state == .idle || chapter?.state == .loading,
             lesson: store.lesson,
@@ -517,11 +560,11 @@ private struct LessonPlayerContent: View {
   }
 
   private var guestEnding: LessonGuestEnding? {
-    guard store.endsAsGuest, let lesson = store.lesson else {
+    guard store.endsAsGuest || store.endsAsTried, let lesson = store.lesson else {
       return nil
     }
 
-    return LessonGuestEnding(lessonTitle: lesson.title, fit: store.fit)
+    return LessonGuestEnding(lessonTitle: lesson.title, fit: store.fit, isTried: store.endsAsTried)
   }
 
   @ViewBuilder

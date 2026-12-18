@@ -37,7 +37,8 @@ export type LibraryLessonStartOutcome =
   | Exclude<UsageDecision, { status: "allowed" }>
   | { run: LibraryLessonRun; status: "started" }
   | { status: "notFound" }
-  | { status: "retryable" };
+  | { status: "retryable" }
+  | { status: "setupRequired" };
 
 async function loadRunProgress({
   lessonId,
@@ -100,7 +101,7 @@ async function loadRunProgress({
       ...getLatePictureStepIds({ rows: lesson.steps, runStartedAt: run.startedAt }),
       ...readExcusedStepIds({
         answers: attempts,
-        uncheckedStepIds: readUncheckedStepIds([...runs, run]),
+        uncheckedStepIds: readUncheckedStepIds(runs.length > 0 ? runs : [run]),
       }),
     ],
   };
@@ -202,6 +203,7 @@ export async function startLibraryLesson({
 
   const opened = await openLessonRun({
     askedRedoBlockId: askedRedo ? askedRedo.id : null,
+    goalId: input.goalId,
     lesson,
     now,
     studySessionId,

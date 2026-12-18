@@ -17,12 +17,10 @@ export function ExamChoiceStep({
   choices,
   onAnswer,
   pending,
-  subject,
 }: {
   choices: ExamChoiceView[];
   onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
-  subject: string;
 }) {
   const t = useExtracted();
 
@@ -33,6 +31,9 @@ export function ExamChoiceStep({
   const isComplete = choices.every((choice) => (picks[choice.group] ?? []).length > 0);
   const required = choices.some((choice) => choice.required);
   const question = useExamChoiceQuestion();
+  // One choice that makes up the whole exam is the screen's question, with the buddy saying why.
+  const [only] = choices;
+  const asked = choices.length === 1 && only?.required ? only : null;
 
   const answerWith = (picked: Picks) =>
     onAnswer({
@@ -55,9 +56,13 @@ export function ExamChoiceStep({
       onContinue={() => answerWith(picks)}
       onSkip={required ? undefined : () => onAnswer({ choices: null, question: "examChoice" })}
       pending={pending}
+      reason={
+        asked
+          ? t("Each option is a different exam, so I need yours to build your plan.")
+          : undefined
+      }
       skipLabel={t("Decide later")}
-      subject={subject}
-      title={t("Subjects")}
+      title={asked ? question(asked) : t("Subjects")}
     >
       {choices.map((choice) => {
         const options = choice.options.map((option) => ({
@@ -67,7 +72,7 @@ export function ExamChoiceStep({
 
         return (
           <section className="flex flex-col gap-1" key={choice.group}>
-            <PageSectionTitle>{question(choice)}</PageSectionTitle>
+            {!asked && <PageSectionTitle>{question(choice)}</PageSectionTitle>}
             <UnavailableChoice choice={choice} />
 
             {choice.take > 1 ? (

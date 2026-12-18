@@ -139,7 +139,7 @@ describe("onboarding an exam with a choice", () => {
         goalId: goal.id,
         input: { choices: [{ group: FOREIGN, subjects: [SPANISH] }], question: "examChoice" },
       }),
-    ).resolves.toStrictEqual({ movedTo: null, status: "saved" });
+    ).resolves.toStrictEqual({ movedTo: null, onboardingMissions: null, status: "saved" });
 
     await expect(loadChoices(plan.id)).resolves.toStrictEqual([
       { group: FOREIGN, subjects: [SPANISH] },

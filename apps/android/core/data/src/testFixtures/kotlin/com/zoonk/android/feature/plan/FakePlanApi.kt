@@ -206,6 +206,7 @@ class FakePlanApi : PlanApi {
         changeAnswer?.let { return it }
         return PathChangeResult(
             change = pathPlanChange(createdAt = createdAt(operations), id = changeId(operations)),
+            onboardingMissions = null,
             status = PathChangeResult.Status.APPLIED,
         )
     }
@@ -242,7 +243,11 @@ class FakePlanApi : PlanApi {
         subjects: List<String>,
     ): PathChangeResult {
         examChoices += group to subjects
-        return PathChangeResult(change = pathPlanChange(), status = PathChangeResult.Status.APPLIED)
+        return PathChangeResult(
+            change = pathPlanChange(),
+            onboardingMissions = null,
+            status = PathChangeResult.Status.APPLIED,
+        )
     }
 
     override suspend fun basesAdvice(

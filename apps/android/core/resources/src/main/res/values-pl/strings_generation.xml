@@ -5,7 +5,6 @@
   "generation_connection_lost_description": "d074045ed13e6be30ef5de8e8d779339a36227e2019dfc3e3a5a5f3b17d353cc",
   "generation_curriculum": "09994e959b0a393427b82f88d73b120e6a05b8462d37f3071959f2b085f1e9ef",
   "generation_curriculum_plan": "183c7bf4735adf61869a88f026aa0e2061490bbb6dbb280131eb1a5b654ca02e",
-  "generation_failed_description": "c9db9dc9374e6ff7d84f34c5687c149f516700a05c59d971422b1b9489bca90b",
   "generation_failed_ours": "7e1ef90cfc03c25d61a5fe605932430830cfe5d8d4038d5420095a4ce3ca5ba3",
   "generation_first_lesson": "68f1ff567341d71a9bfe3925f4e51beef64b17353beb573a1b40ad21a0ea0b02",
   "generation_first_lesson_day": "f678e206cf704d0200f96edcf81aaafa18df22e7f85074b08719ee99a9f7d422",
@@ -30,8 +29,6 @@
     <string name="generation_reconnect">Połącz ponownie</string>
     <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">Coś poszło nie tak po naszej stronie</string>
-    <!-- A stopped lesson's line in a list. -->
-    <string name="generation_failed_description">Coś poszło nie tak po naszej stronie.</string>
     <!-- Starts something that failed or never started again. -->
     <string name="generation_try_again">Spróbuj ponownie</string>
     <string name="generation_goal">Poznajemy twój cel</string>

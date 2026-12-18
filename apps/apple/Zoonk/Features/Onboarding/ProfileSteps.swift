@@ -412,7 +412,7 @@ enum ProfileCopy {
           "About you question: which grammatical forms (feminine, masculine or neutral wording) the app uses for words about the learner, such as 'you're right'. Not a question about pronouns or identity. Translate as a natural, friendly question."
       )
     case .work:
-      Text("What do you do now?", tableName: "AboutYou", comment: "About you question")
+      Text("Do you work or study?", tableName: "AboutYou", comment: "About you question")
     case .tools:
       Text(
         "Which apps and tools do you use most?", tableName: "AboutYou",
@@ -449,7 +449,7 @@ enum ProfileCopy {
     case .work:
       Text(
         "We use this to pick examples you’ll care about.", tableName: "AboutYou",
-        comment: "Under What do you do now?")
+        comment: "Under Do you work or study?")
     case .studies:
       Text(
         "Past or present, finished or not.", tableName: "AboutYou",

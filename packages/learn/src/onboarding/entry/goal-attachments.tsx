@@ -8,6 +8,7 @@ import {
   useEffect,
   useEffectEvent,
   useLayoutEffect,
+  useOptimistic,
   useRef,
   useState,
 } from "react";
@@ -160,11 +161,8 @@ function AttachableGoalEntry({
   error,
   fromSharedPlan,
   material: { attached, setAttached, settle, storage },
-  onSendReady,
   onSubmit,
   routes,
-  showWaiting,
-  waiting,
 }: {
   attach: GoalAttachActions;
   canAttach: boolean;
@@ -172,19 +170,13 @@ function AttachableGoalEntry({
   error: GoalError | null;
   fromSharedPlan: boolean;
   material: Pick<StartMaterial, "attached" | "setAttached" | "settle" | "storage">;
-  /** Hands its send to words picked outside the box, such as an example beside it. */
-  onSendReady?: (send: (words: string) => void) => void;
   onSubmit: (sent: { attached: StartAttachment[]; typed: string }) => void;
   routes: OnboardingRoutes;
-  /** Shown from inside a transition, while a sent goal waits for its material. */
-  showWaiting: (waiting: boolean) => void;
-  /**
-   * The goal waits for its material and goes as the box shows it, so nothing can change the box
-   * meanwhile: not its words, a text put back in them, an example or a second send.
-   */
-  waiting: boolean;
 }) {
   const locale = useAppLocale();
+  // The goal waits for its material and goes as the box shows it, so nothing can change the box
+  // meanwhile: not its words, a text put back in them or a second send.
+  const [waiting, showWaiting] = useOptimistic(false);
   const [added, setAdded] = useState<AttachedSource | null>(null);
   const [heldWords, setHeldWords] = useState<string | null>(null);
   // Always drawn, so it hears focus on the chips that come and go inside it.
@@ -244,18 +236,6 @@ function AttachableGoalEntry({
 
   useTakeCarried({ goal, setItems: setAttached });
 
-  /** An example goes as the box shows it, so it's written in the words before it's sent. */
-  const pick = (example: string) => {
-    if (!waiting) {
-      goal.replace(example);
-      goal.send(example);
-    }
-  };
-
-  useEffect(() => {
-    onSendReady?.(pick);
-  });
-
   // Not the next chip's Remove: a learner still pressing Enter would remove what they added.
   useFocusOnRemovedControl(entry, () =>
     paperclip.current && !paperclip.current.disabled ? paperclip.current : goal.field.ref.current,
@@ -293,7 +273,6 @@ function AttachableGoalEntry({
         fromSharedPlan={fromSharedPlan}
         goal={goal}
         hasAccount={canAttach}
-        onPick={pick}
         material={{
           asksAccount: material.asksAccount,
           chips: attached.length > 0 && (
@@ -328,7 +307,6 @@ function AttachableGoalEntry({
   );
 }
 
-/** A learner who can't start another goal now sees only that: no box to type in, no examples. */
 export function GoalStartEntry({
   atGoalLimit,
   ...entry

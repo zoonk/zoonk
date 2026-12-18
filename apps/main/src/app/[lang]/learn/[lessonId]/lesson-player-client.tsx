@@ -9,6 +9,7 @@ import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { useLessonStorySlots } from "@/components/session/use-lesson-session-slots";
 import { redirect, useRouter } from "@/i18n/navigation";
 import { requestCodeRun } from "@/lib/code-runs/code-run-request";
+import { getTailorHref } from "@/lib/goals/goal-opens-href";
 import { postToApp } from "@/lib/http/post-to-app";
 import { setReadingScriptAction } from "@/lib/language/reading-script-action";
 import { useTutorConfig } from "@/lib/learn/tutor-config";
@@ -24,6 +25,7 @@ import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { checkLessonStep } from "@/lib/lessons/lesson-step-check";
 import { takeStudyNavigation } from "@/lib/lessons/wait-for-user-activation";
 import { getLevelCheckHref } from "@/lib/placement-test/level-check-href";
+import { getGoalSetupHref } from "@/lib/public/public-hrefs";
 import { saveLessonIn } from "@/lib/saved-lessons/save-lesson";
 import { type LessonOpening } from "@/lib/session/lesson-opening";
 import { SESSION_BLOCK_PARAM } from "@/lib/session/session-block-param";
@@ -33,6 +35,8 @@ import { trackEvent } from "@zoonk/core/analytics/client";
 import { type LessonPlaceOutcome } from "@zoonk/core/lesson-player/update-lesson-place";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { MissionDoneProvider } from "@zoonk/learn/missions/mission-done-layer";
+import { useLessonPlayerConfig } from "@zoonk/player/lesson/lesson-player-context";
 import {
   LessonPlayerProvider,
   type LessonPlayerProviderProps,
@@ -49,7 +53,8 @@ import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
 import { completeLibraryLessonAction, getLessonPicturesAction } from "./lesson-player-actions";
-import { startLibraryLesson } from "./start-library-lesson";
+import { renderSeePlan } from "./see-plan-press";
+import { type LessonStartDestination, startLibraryLesson } from "./start-library-lesson";
 
 export type LessonRouting = Pick<LessonPlayerRoutes, "exit" | "exitTo" | "nextLesson">;
 
@@ -75,6 +80,7 @@ function createAdapters({
   goalId,
   learnerId,
   lessonId,
+  startsForGoalId,
   studySessionId,
   opening,
   onOpened,
@@ -83,9 +89,10 @@ function createAdapters({
   /** The active goal: a lesson is saved from one, so without it the player has no bookmark. */
   goalId: string | null;
   opening: LessonOpening;
-  onOpened: () => void;
+  onOpened: (destination: LessonStartDestination) => void;
   learnerId: string | null;
   lessonId: string;
+  startsForGoalId: string | null;
   studySessionId: string | null;
   targetLanguage: string | null;
 }): LessonPlayerAdapters {
@@ -116,6 +123,7 @@ function createAdapters({
     spokenTakes: SPOKEN_TAKE_REQUESTS,
     startLesson: (input) =>
       startLibraryLesson({
+        goalId: startsForGoalId,
         lessonId,
         onOpened,
         onSession: (id) => {
@@ -161,12 +169,23 @@ type LessonPlayerClientProps = {
   finishedBlockId?: string | null;
   opening?: LessonOpening;
   soundsEnabled: boolean;
+  startsForGoalId?: string | null;
   studySessionId: string | null;
   tutor: TutorViewer;
   /** The learner's goal asks one narrow question and this lesson settles part of it. */
   tutorAsksWhy?: boolean;
   tutorWords?: LessonTutorWords;
 };
+
+function LessonWithMissions() {
+  const { buddy, soundsEnabled } = useLessonPlayerConfig();
+
+  return (
+    <MissionDoneProvider buddy={buddy ?? null} soundsEnabled={soundsEnabled}>
+      <LessonPlayerShell />
+    </MissionDoneProvider>
+  );
+}
 
 function LessonPlayerVisit({
   goalId: lessonGoalId = null,
@@ -185,6 +204,7 @@ function LessonPlayerVisit({
   finishedBlockId = null,
   opening = null,
   soundsEnabled,
+  startsForGoalId = null,
   studySessionId,
   tutor: tutorViewer,
   tutorAsksWhy = false,
@@ -201,12 +221,28 @@ function LessonPlayerVisit({
         goalId: lessonGoalId,
         learnerId,
         lessonId: lesson.id,
-        onOpened: () => router.replace("/today"),
+        onOpened: (destination) => {
+          const setupGoalId = startsForGoalId ?? lessonGoalId;
+
+          router.replace(
+            destination === "setup" && setupGoalId ? getGoalSetupHref(setupGoalId) : "/today",
+          );
+        },
         opening,
+        startsForGoalId,
         studySessionId,
         targetLanguage: lesson.targetLanguage,
       }),
-    [learnerId, lesson.id, lesson.targetLanguage, lessonGoalId, opening, router, studySessionId],
+    [
+      learnerId,
+      lesson.id,
+      lesson.targetLanguage,
+      lessonGoalId,
+      opening,
+      router,
+      startsForGoalId,
+      studySessionId,
+    ],
   );
 
   const { buddy, canAsk, goalId } = tutorViewer;
@@ -227,7 +263,7 @@ function LessonPlayerVisit({
   });
 
   const slots = useMemo(
-    () => ({ ...LESSON_FEEDBACK_SLOTS, ...storySlots, ...endingSlots }),
+    () => ({ ...LESSON_FEEDBACK_SLOTS, ...storySlots, ...endingSlots, seePlan: renderSeePlan }),
     [endingSlots, storySlots],
   );
 
@@ -238,6 +274,7 @@ function LessonPlayerVisit({
       ...routing,
       checkLevel: getLevelCheckHref,
       mistakes: "/mistakes",
+      personalize: getTailorHref,
       seePlan: (planGoalId: string) => `/start/${planGoalId}`,
       signUp,
       upgrade: "/subscription",
@@ -279,7 +316,7 @@ function LessonPlayerVisit({
       tutor={tutor}
       viewer={{ guestRuns, learnerId }}
     >
-      <LessonPlayerShell />
+      <LessonWithMissions />
     </LessonPlayerProvider>
   );
 }

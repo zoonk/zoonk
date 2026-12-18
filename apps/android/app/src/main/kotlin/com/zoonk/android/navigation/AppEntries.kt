@@ -41,6 +41,7 @@ import com.zoonk.android.feature.practice.block.MapReview
 import com.zoonk.android.feature.practice.block.practiceBlockEntries
 import com.zoonk.android.feature.pronunciation.pronunciationEntries
 import com.zoonk.android.feature.recap.recapEntries
+import com.zoonk.android.feature.session.missionDoneEntries
 import com.zoonk.android.feature.session.sessionEntries
 import com.zoonk.android.feature.settings.licensesEntries
 import com.zoonk.android.feature.settings.settingsEntries
@@ -72,6 +73,7 @@ fun appEntries(
         planLinkEntries(app, navigator)
         todayEntries(app, navigator)
         sessionEntries(app, navigator)
+        missionDoneEntries(navigator)
         recapEntries(app, navigator)
         playerEntries(app, navigator)
         explainEntries(app, navigator, declined = { question, onNewGoal -> DeclinedGoalPage(question, onNewGoal) })

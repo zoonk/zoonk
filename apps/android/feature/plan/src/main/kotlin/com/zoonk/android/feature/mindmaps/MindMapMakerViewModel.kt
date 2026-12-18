@@ -17,6 +17,7 @@ import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.start.KeptChip
 import com.zoonk.android.feature.onboarding.start.MaterialComposer
+import com.zoonk.api.models.OnboardingMissions
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -163,7 +164,7 @@ class MindMapMakerViewModel(
                     words.clearText()
                     composer.clear()
                     gone = emptySet()
-                    made.send(started, MadeMap(asked.map.id))
+                    made.send(started, MadeMap(asked.map.id, asked.missions))
                 }
 
                 is MindMapAsked.MaterialGone -> {
@@ -201,7 +202,7 @@ class MindMapMakerViewModel(
             when (asked) {
                 // The same map drawn again shows where it is; another opens at its own address.
                 is MindMapAsked.Made -> {
-                    if (asked.map.id != id) made.send(started, MadeMap(asked.map.id))
+                    if (asked.map.id != id) made.send(started, MadeMap(asked.map.id, asked.missions))
                 }
 
                 is MindMapAsked.MaterialGone -> {
@@ -240,4 +241,5 @@ private data class MapAsk(
 /** A map the box asked for, for its screen to open; a class of its own so two asks for one map each open it. */
 class MadeMap(
     val id: UUID,
+    val missions: OnboardingMissions? = null,
 )
