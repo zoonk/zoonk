@@ -87,7 +87,12 @@ class PlanEditorTest {
 
         compose.runOnIdle {
             val opening = (toolAskers.single() as PlanAsker.Sheet).opening
-            sheetAnswers = sheetAnswers + (opening to PathChangeResult(change = pathPlanChange(), status = PathChangeResult.Status.APPLIED))
+            sheetAnswers =
+                sheetAnswers +
+                (
+                    opening to
+                        PathChangeResult(change = pathPlanChange(), onboardingMissions = null, status = PathChangeResult.Status.APPLIED)
+                )
         }
 
         compose.onNodeWithText(appString(R.string.plan_tool_have_question)).assertIsDisplayed()

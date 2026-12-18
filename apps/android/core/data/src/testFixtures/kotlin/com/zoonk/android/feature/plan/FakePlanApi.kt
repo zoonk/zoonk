@@ -210,6 +210,7 @@ class FakePlanApi : PlanApi {
         changeAnswer?.let { return it }
         return PathChangeResult(
             change = pathPlanChange(createdAt = createdAt(operations), id = changeId(operations)),
+            onboardingMissions = null,
             status = PathChangeResult.Status.APPLIED,
         )
     }
@@ -246,7 +247,11 @@ class FakePlanApi : PlanApi {
         subjects: List<String>,
     ): PathChangeResult {
         examChoices += group to subjects
-        return PathChangeResult(change = pathPlanChange(), status = PathChangeResult.Status.APPLIED)
+        return PathChangeResult(
+            change = pathPlanChange(),
+            onboardingMissions = null,
+            status = PathChangeResult.Status.APPLIED,
+        )
     }
 
     override suspend fun chooseTools(
@@ -258,7 +263,9 @@ class FakePlanApi : PlanApi {
         toolFailure?.let { throw it }
         toolAnswers += answer
         setupWritings.removeFirstOrNull()?.let { return Written.Writing(it) }
-        return Written.Ready(PathChangeResult(change = pathPlanChange(), status = PathChangeResult.Status.APPLIED))
+        return Written.Ready(
+            PathChangeResult(change = pathPlanChange(), onboardingMissions = null, status = PathChangeResult.Status.APPLIED),
+        )
     }
 
     /** Runs the next tool choices answer with, one each, before the setup lesson is written. */

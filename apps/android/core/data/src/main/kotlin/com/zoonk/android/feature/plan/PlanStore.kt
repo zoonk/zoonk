@@ -357,7 +357,9 @@ class LivePlanApi(
         session: AuthenticatedSession,
         goalId: UUID,
         key: String,
-    ) = perform { api.clients(session).plans.addBackToPlan(goalId, PlanAddition(key)) }
+    ) {
+        perform { api.clients(session).plans.addBackToPlan(goalId, PlanAddition(key)) }
+    }
 
     override suspend fun end(
         session: AuthenticatedSession,

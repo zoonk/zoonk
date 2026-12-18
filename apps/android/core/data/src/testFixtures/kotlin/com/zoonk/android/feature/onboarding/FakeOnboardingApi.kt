@@ -625,7 +625,7 @@ class FakeOnboardingApi : OnboardingApi {
         return startedLevelTest()
     }
 
-    var levelTestResult = LanguageLevelTestResult(levels = emptyList())
+    var levelTestResult = LanguageLevelTestResult(levels = emptyList(), onboardingMissions = null)
 
     override suspend fun finishLevelTest(
         session: AuthenticatedSession,

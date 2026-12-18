@@ -667,7 +667,7 @@ class PlanViewModelTest {
     fun aSheetsAnswerStaysWithItsOwnOpeningUntilTheEditorOpensAgain() =
         runTest {
             val first = UUID.randomUUID()
-            val saved = PathChangeResult(change = pathPlanChange(), status = PathChangeResult.Status.APPLIED)
+            val saved = PathChangeResult(change = pathPlanChange(), onboardingMissions = null, status = PathChangeResult.Status.APPLIED)
 
             viewModel.chooseTools(ToolAnswer(listOf("Python"), PlanTool.Choice.HAVE), PlanAsker.Sheet(first))
 

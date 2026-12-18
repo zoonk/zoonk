@@ -325,7 +325,7 @@ class LiveOnboardingApi(
         session: AuthenticatedSession,
         courseId: String,
         body: JsonObject,
-    ) = perform { api.clients(session).goals.startCourseGoal(UUID.fromString(courseId), body) }
+    ) = perform { api.clients(session).goals.startCourseGoal(UUID.fromString(courseId), body) }.goal
 
     override suspend fun planLink(
         session: AuthenticatedSession?,
@@ -336,7 +336,7 @@ class LiveOnboardingApi(
         session: AuthenticatedSession,
         planId: String,
         input: PlanLinkStartInput,
-    ) = perform { api.clients(session).plans.createGoalFromPlanLink(UUID.fromString(planId), input) }
+    ) = perform { api.clients(session).plans.createGoalFromPlanLink(UUID.fromString(planId), input) }.goal
 
     override suspend fun joinWaitlist(
         session: AuthenticatedSession,
