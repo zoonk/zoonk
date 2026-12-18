@@ -29,11 +29,13 @@
   "activities_code_hint_decimal": "86499d2a882ebfc94b9465e615c1dbc09e6baa40d5b2ef2c5ed7cfc26d78c17d",
   "activities_code_hint_differs": "dcf24c8c811a358a98deeec66e22b6351bff04ba5143084766495aefdd8af902",
   "activities_code_hint_extra": "27362ceb5fd94372a4cea29679419906d36200070740e68b07986f50024550c0",
+  "activities_code_hint_extra_blank": "d85eb62451d7923d2a9ddfb466145d5071f79eea572f8e41075348f5fa8b9bea",
   "activities_code_hint_failed": "9739c5a2d32c8e27b618c05eabc4ecb7a3219b1c57c24a45afc68b1900cdd80b",
   "activities_code_hint_input_not_read": "4924bfda7e8d9945331e3d335031d3dd8266e4e83536a7320381951aad163585",
   "activities_code_hint_input_partly_read": "36984bae0b250b0994853f2e02ae3da2c6cc90ef12d22c7b773b58f15a61f811",
   "activities_code_hint_letter_case": "a81ed6c94b93ba0453527f5dfe504300adc58c5f5315b06172fbace57160d736",
   "activities_code_hint_missing": "c63330339b6e2a45fdd4e9962e7f58efc3443965621f6431cd3bba70009f4bbc",
+  "activities_code_hint_missing_blank": "22e11fc7191b3487f26a710bd586b4335051080eefca3ce07b07e820b60554c1",
   "activities_code_hint_mistake": "f60d59ecde8dd7b7e05f5e4f1dd747792dd6c39afbfaaae612ce7d56335b586d",
   "activities_code_hint_number_format": "c8e052623eb4a835b110dabc4a89efda93e9019b5d1f9cb6f245836eea962b6d",
   "activities_code_hint_should_be_blank": "d8887fa52b8759ee470ffbd92ec8060193866bc64dbf404eb7517f5a0aabb418",
@@ -146,6 +148,8 @@
     <string name="activities_code_hint_input_partly_read">Twój program odczytał %1$d z %2$d wierszy danych wejściowych.</string>
     <string name="activities_code_hint_missing">Brakuje wiersza %1$d w wyniku. W tym miejscu powinno być `%2$s`.</string>
     <string name="activities_code_hint_extra">Wynik ma o jeden wiersz za dużo: wiersz %1$d zawiera `%2$s`.</string>
+    <string name="activities_code_hint_missing_blank">Brakuje wiersza %1$d w wyniku. W tym miejscu powinien być pusty wiersz.</string>
+    <string name="activities_code_hint_extra_blank">Wiersz %1$d w wyniku jest dodatkowym pustym wierszem.</string>
     <string name="activities_code_hint_blank">Wiersz %1$d wyniku jest pusty, ale powinno być `%2$s`.</string>
     <string name="activities_code_hint_should_be_blank">Wiersz %1$d wyniku powinien być pusty, ale zawiera `%2$s`.</string>
     <string name="activities_code_hint_decimal">Wiersz %1$d zawiera `%2$s`, ale powinno być `%3$s`. To ta sama liczba zapisana z kropką dziesiętną. Wypisz ją jako liczbę całkowitą.</string>

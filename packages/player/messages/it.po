@@ -841,6 +841,16 @@ msgid "Output line {line}, `{actual}`, is one line more than expected."
 msgstr "La riga di Output {line}, `{actual}`, è una riga in più rispetto a quelle previste."
 
 #: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "T0Io5T"
+msgid "Output line {line} is missing. A blank line is expected there."
+msgstr "La riga di output {line} non è presente. In quel punto è prevista una riga vuota."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "F-hvQp"
+msgid "Output line {line} is a blank line more than expected."
+msgstr "La riga di output {line} è una riga vuota in più rispetto al previsto."
+
+#: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "P5oKgl"
 msgid "Output line {line} is blank, but `{expected}` is expected."
 msgstr "La riga di Output {line} è vuota, ma è previsto `{expected}`."

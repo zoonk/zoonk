@@ -841,6 +841,16 @@ msgid "Output line {line}, `{actual}`, is one line more than expected."
 msgstr "出力の{line}行目の`{actual}`は、想定より1行多くなっています。"
 
 #: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "T0Io5T"
+msgid "Output line {line} is missing. A blank line is expected there."
+msgstr "出力の{line}行目がありません。ここには空行が必要です。"
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "F-hvQp"
+msgid "Output line {line} is a blank line more than expected."
+msgstr "出力の{line}行目は、余分な空行です。"
+
+#: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "P5oKgl"
 msgid "Output line {line} is blank, but `{expected}` is expected."
 msgstr "出力の{line}行目が空ですが、`{expected}`が必要です。"

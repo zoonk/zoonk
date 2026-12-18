@@ -2600,6 +2600,65 @@
         }
       }
     },
+    "Output line %lld is a blank line more than expected." : {
+      "comment" : "Hint: the program printed one more line than expected, and it's blank",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeile %lld in der Ausgabe ist eine Leerzeile zu viel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea %lld de la salida es una línea en blanco adicional."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ligne %lld de la sortie est une ligne vide en trop."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La riga di output %lld è una riga vuota in più rispetto al previsto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出力の%lld行目は、余分な空行です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출력의 %lld번째 줄에 예상보다 빈 줄이 하나 더 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiersz %lld w wyniku jest dodatkowym pustym wierszem."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A linha %lld da saída é uma linha em branco a mais do que o esperado."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çıktıdaki %lld numaralı satır, olması gerekenden fazla bir boş satır."
+          }
+        }
+      }
+    },
     "Output line %lld is blank, but `%@` is expected." : {
       "comment" : "Hint: the program printed an empty line where text was expected",
       "localizations" : {
@@ -2726,6 +2785,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld. çıktı satırı eksik. Burada `%2$@` olması bekleniyor."
+          }
+        }
+      }
+    },
+    "Output line %lld is missing. A blank line is expected there." : {
+      "comment" : "Hint: the program stopped printing where a blank line was expected",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Ausgabe fehlt Zeile %lld. Dort wird eine Leerzeile erwartet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta la línea %lld de la salida. Ahí se esperaba una línea en blanco."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ligne %lld de la sortie est manquante. Une ligne vide est attendue à cet endroit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La riga di output %lld non è presente. In quel punto è prevista una riga vuota."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出力の%lld行目がありません。ここには空行が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출력의 %lld번째 줄이 누락됐어요. 해당 위치에는 빈 줄이 있어야 해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brakuje wiersza %lld w wyniku. W tym miejscu powinien być pusty wiersz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A linha %lld da saída está faltando. Era esperado que houvesse uma linha em branco nesse lugar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çıktıda %lld numaralı satır eksik. Burada boş bir satır olması bekleniyor."
           }
         }
       }
@@ -6058,12 +6176,6 @@
           }
         }
       }
-    },
-    "Output line %lld is a blank line more than expected." : {
-      "comment" : "Hint: the program printed one more line than expected, and it's blank"
-    },
-    "Output line %lld is missing. A blank line is expected there." : {
-      "comment" : "Hint: the program stopped printing where a blank line was expected"
     }
   },
   "version" : "1.1"

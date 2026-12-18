@@ -841,6 +841,16 @@ msgid "Output line {line}, `{actual}`, is one line more than expected."
 msgstr "Wynik ma o jeden wiersz za dużo: wiersz {line} zawiera `{actual}`."
 
 #: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "T0Io5T"
+msgid "Output line {line} is missing. A blank line is expected there."
+msgstr "Brakuje wiersza {line} w wyniku. W tym miejscu powinien być pusty wiersz."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "F-hvQp"
+msgid "Output line {line} is a blank line more than expected."
+msgstr "Wiersz {line} w wyniku jest dodatkowym pustym wierszem."
+
+#: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "P5oKgl"
 msgid "Output line {line} is blank, but `{expected}` is expected."
 msgstr "Wiersz {line} wyniku jest pusty, ale powinno być `{expected}`."

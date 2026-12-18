@@ -29,11 +29,13 @@
   "activities_code_hint_decimal": "c9b5804192aa099a8da2e0359da272e6b84d64af87317e1ee7e6d3257961eb9d",
   "activities_code_hint_differs": "9652cf0cc75ffb2d49644fc11e1a01515f611f2ee33e63b29fcd2691280ef2b1",
   "activities_code_hint_extra": "03dc478b0491432e0fa633f7526923c090d49c977af472005aef615e1c270100",
+  "activities_code_hint_extra_blank": "cb150c1a04fe545c2f55f93bd14555da465086de08b9b3cfc750724662de588d",
   "activities_code_hint_failed": "112f623bfff636069ddcaa862bfb4dc437f52e27f0baadbe45e426206ae4172b",
   "activities_code_hint_input_not_read": "ac1220ab6fbccf923138b18adfafe8b70d4607637c3341920c9d70edd4407261",
   "activities_code_hint_input_partly_read": "d268c18ed9aa7b07866ddc634426a887639cb63764bd08e7e3fbc8732b4e9306",
   "activities_code_hint_letter_case": "e0205119d2e01935c9bbbbbb25358eb804e8488f9bd908cb8b2cf9bfd776169a",
   "activities_code_hint_missing": "2ac3c225ba89cdb020b90cfcdec95fa2dde08151c37d2cb882cde4f38da2c51e",
+  "activities_code_hint_missing_blank": "5bfc429b1f24a98b54f5bfb8cacb34e36c86765a08770f025443b2ec3245445f",
   "activities_code_hint_mistake": "46583f122a7bd1bf656aad10c4a61126fc208b3d0a56b5ec3ff78eb55018dac4",
   "activities_code_hint_number_format": "ba2dada9d9fca3494694618b64240f8fff106f762ebee462d769ca1fdf53b778",
   "activities_code_hint_should_be_blank": "4362acb622e9151003a80477b1fa627c5fb9ac5203604ac36a0f3f88745bf539",
@@ -146,6 +148,8 @@
     <string name="activities_code_hint_input_partly_read">Il tuo programma ha letto %1$d delle %2$d righe di Input.</string>
     <string name="activities_code_hint_missing">Manca la riga di Output %1$d. In quella posizione è previsto `%2$s`.</string>
     <string name="activities_code_hint_extra">La riga di Output %1$d, `%2$s`, è una riga in più rispetto a quelle previste.</string>
+    <string name="activities_code_hint_missing_blank">La riga di output %1$d non è presente. In quel punto è prevista una riga vuota.</string>
+    <string name="activities_code_hint_extra_blank">La riga di output %1$d è una riga vuota in più rispetto al previsto.</string>
     <string name="activities_code_hint_blank">La riga di Output %1$d è vuota, ma è previsto `%2$s`.</string>
     <string name="activities_code_hint_should_be_blank">La riga di Output %1$d dovrebbe essere vuota, ma contiene `%2$s`.</string>
     <string name="activities_code_hint_decimal">La riga di Output %1$d contiene `%2$s`, ma è previsto `%3$s`. È lo stesso numero con la virgola decimale: stampalo come numero intero.</string>

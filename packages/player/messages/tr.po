@@ -841,6 +841,16 @@ msgid "Output line {line}, `{actual}`, is one line more than expected."
 msgstr "{line}. çıktı satırı `{actual}`, beklenenden bir satır fazla."
 
 #: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "T0Io5T"
+msgid "Output line {line} is missing. A blank line is expected there."
+msgstr "Çıktıda {line} numaralı satır eksik. Burada boş bir satır olması bekleniyor."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "F-hvQp"
+msgid "Output line {line} is a blank line more than expected."
+msgstr "Çıktıdaki {line} numaralı satır, olması gerekenden fazla bir boş satır."
+
+#: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "P5oKgl"
 msgid "Output line {line} is blank, but `{expected}` is expected."
 msgstr "{line}. çıktı satırı boş, ama `{expected}` olması bekleniyor."

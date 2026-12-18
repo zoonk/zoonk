@@ -29,11 +29,13 @@
   "activities_code_hint_decimal": "ea940d1b6364364f3baf4647520678408550356ca7771dc28b2bbb65861d1b3c",
   "activities_code_hint_differs": "23699e598b0b64a612f3a6517372fbd9c9c4bd4776c2f4635f6207e60281f505",
   "activities_code_hint_extra": "439af8bf24b7689bcf638a31d3738ec320a0415cbf92e5459ea5a0f2f5b97014",
+  "activities_code_hint_extra_blank": "7a686dce121a2ba7e1ce379dc950cf9fb0d2bf825b4751c29abb3af7705f99c1",
   "activities_code_hint_failed": "36c9122c18b00d3341fe98a3328820146661e6a9954517488b0da51cb5561dbd",
   "activities_code_hint_input_not_read": "6718eaad286c8d094f8140e206aaae8927be5b9a20ef7be90464aeeb5667fc27",
   "activities_code_hint_input_partly_read": "13da7e9ddb2a1f3a06c771e7bca38e28c6c20c9823bb0fbe1d3d570d1f73fd58",
   "activities_code_hint_letter_case": "898fc1249bb6050a17b252ad8a46e94ea6df5008c194fc86977d8c2ed94e6e46",
   "activities_code_hint_missing": "a549f3a5c06eadef5cfa002bf2f54ed405f686fa1c5b3267acef41fa62772bdb",
+  "activities_code_hint_missing_blank": "b3e579efc15ddfbdec8bfd119a4aab994e75ca307f191975976f1dd6f8d81b0b",
   "activities_code_hint_mistake": "73e147f149d61eb4564c499f2cacbff844445d540b6fba85da77fb1e26f90485",
   "activities_code_hint_number_format": "3730bb1657df63b0a7b8b0db1fb3edf3ae16bdbedc829d76f27a3d0e8c7cf058",
   "activities_code_hint_should_be_blank": "85f8e08f43be7c999320d8cdf418b8c1643e4cf378b5ec9a6052a068aa0ee436",
@@ -146,6 +148,8 @@
     <string name="activities_code_hint_input_partly_read">Tu programa leyó %1$d de las %2$d líneas de entrada.</string>
     <string name="activities_code_hint_missing">Falta la línea de salida %1$d. Se esperaba `%2$s`.</string>
     <string name="activities_code_hint_extra">La línea de salida %1$d, `%2$s`, es una línea de más.</string>
+    <string name="activities_code_hint_missing_blank">Falta la línea %1$d de la salida. Ahí se esperaba una línea en blanco.</string>
+    <string name="activities_code_hint_extra_blank">La línea %1$d de la salida es una línea en blanco adicional.</string>
     <string name="activities_code_hint_blank">La línea de salida %1$d está vacía, pero se esperaba `%2$s`.</string>
     <string name="activities_code_hint_should_be_blank">La línea de salida %1$d debería estar vacía, pero contiene `%2$s`.</string>
     <string name="activities_code_hint_decimal">La línea de salida %1$d es `%2$s`, pero se esperaba `%3$s`. Es el mismo número con punto decimal: imprímelo como entero.</string>

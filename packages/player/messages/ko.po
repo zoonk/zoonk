@@ -841,6 +841,16 @@ msgid "Output line {line}, `{actual}`, is one line more than expected."
 msgstr "출력 {line}번째 줄의 `{actual}`은 예상보다 한 줄 더 많아요."
 
 #: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "T0Io5T"
+msgid "Output line {line} is missing. A blank line is expected there."
+msgstr "출력의 {line}번째 줄이 누락됐어요. 해당 위치에는 빈 줄이 있어야 해요."
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "F-hvQp"
+msgid "Output line {line} is a blank line more than expected."
+msgstr "출력의 {line}번째 줄에 예상보다 빈 줄이 하나 더 있어요."
+
+#: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "P5oKgl"
 msgid "Output line {line} is blank, but `{expected}` is expected."
 msgstr "출력 {line}번째 줄이 비어 있지만 `{expected}`가 있어야 해요."
