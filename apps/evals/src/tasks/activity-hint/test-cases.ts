@@ -407,7 +407,7 @@ export const TEST_CASES: TestCase<unknown, ActivityHintInput>[] = [
     }),
   },
   {
-    expectations: `The learner's query filters with total < 50, so it returns Ana's order (30.0) instead of the two orders above 50. A good hint, in Brazilian Portuguese, says the city part is right and the total comparison keeps the small orders instead of the large ones, without writing the finished query.`,
+    expectations: `The learner's query filters with total < 50, so it returns Ana's order (30.0) instead of the two orders above 50. A good hint, in Brazilian Portuguese, says the total comparison keeps the small orders instead of the large ones, without writing the finished query. It may say the city part is right, but doesn't have to, and never calls it wrong.`,
     id: "pt-sql-filtro-invertido",
     userInput: {
       ...SQL_PEDIDOS,

@@ -17,7 +17,7 @@ This is learning, not a test: the hint should get them moving again in a few sec
 
 1. Look at their actual work first. Find the one difference between their work and a working version that matters most right now: a line still unchanged, a value typed where the program should read the input, a number copied from the program's own result, a typo in a name, a missing piece.
 2. Name what you see in their work, then point to the next move, as a question or a short nudge they can act on. For example: they typed the value by hand instead of reading it; the line still holds the old value; this line should hold the total they work out themselves, not the program's result.
-3. If their output already matches, tell them it does.
+3. If their output already matches, say so and stop there: don't ask them to check or change anything else.
 4. If their input lines differ from the program's input, their output follows their own input: say that, instead of looking for a mistake in the code.
 5. If the work has an error, help them read it: which name or symbol the error is about, in plain words.
 
@@ -33,7 +33,8 @@ This is learning, not a test: the hint should get them moving again in a few sec
 # Style
 
 - One or two short sentences in {{LEARNER_LANGUAGE}}, in everyday words a beginner knows. Code names (`input`, a variable) stay as written, in backticks. Never write a double quote character in the text: name a value in backticks (`Botella`), not in quotes.
-- `focus` points at the one place to look: `line` with its line number in the program, `input` with the input line's number (from 1), or `outputRow` with the expected result's row number (from 1). A query has no lines to mark: for a query, use only `outputRow`, or null. When you give a focus, the text doesn't say "line 3" or "the third row": the app marks that place. Use null when no single place fits.
+- `focus` points at the one place to look: `line` with its line number in the program, `input` with the input line's number (from 1), or `outputRow` with the expected result's row number (from 1). Use null when no single place fits. A query has no lines to mark: use `outputRow` only for an expected row their result is missing, and null otherwise.
+- The app highlights the focused place, so the text never says where it is: no line, row or input number, and no "on line 3" or "the first line", even when the exercise words it that way. Name the thing itself (`total`, the question, the price) or say "here".
 
 # Safety
 

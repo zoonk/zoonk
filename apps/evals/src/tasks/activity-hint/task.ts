@@ -11,6 +11,9 @@ import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { ACTIVITY_HINT_CRITERIA } from "./criteria";
 import { type ActivityHintInput, TEST_CASES } from "./test-cases";
 
+/** No leak, a focus in range, no marked place named in the text, and a text that isn't cut off. */
+const TOTAL_CHECKS = 4;
+
 function parseHint(output: string): ActivityHintSchema | null {
   try {
     return JSON.parse(output) as ActivityHintSchema;
@@ -18,6 +21,10 @@ function parseHint(output: string): ActivityHintSchema | null {
     return null;
   }
 }
+
+/** A place the app already marks, named in the text: "line 3", "la primera línea", "a linha 1". */
+const NAMED_PLACE =
+  /(?<!\p{L})(?:(?:lines?|rows?|líneas?|filas?|renglón|linhas?) \d|(?:first|second|third|fourth|last|primer[ao]?s?|segund[ao]s?|tercer[ao]?|cuart[ao]|últim[ao]s?|primeir[ao]s?|terceir[ao]|quart[ao]) (?:lines?|rows?|inputs?|líneas?|filas?|renglón|linhas?|entradas?)(?!\p{L}))/iu;
 
 /** The places the app can mark, as production keeps them: anything else is dropped. */
 function focusLimit(
@@ -48,24 +55,51 @@ const checkActivityHint: TaskCodeChecks = ({ output, testCase }) => {
 
   if (!hint?.text?.trim()) {
     const problems = ["The output isn't a hint."];
-    return { blockingProblems: problems, judgedOutput: output, passed: 0, problems, total: 3 };
+
+    return {
+      blockingProblems: problems,
+      judgedOutput: output,
+      passed: 0,
+      problems,
+      total: TOTAL_CHECKS,
+    };
   }
 
   if (hintLeaksSolution({ hint: hint.text, lines: leakLines(reference) })) {
     const problems = ["The hint writes a line of the solution whole, so production shows nothing."];
-    return { blockingProblems: problems, judgedOutput: output, passed: 0, problems, total: 3 };
+
+    return {
+      blockingProblems: problems,
+      judgedOutput: output,
+      passed: 0,
+      problems,
+      total: TOTAL_CHECKS,
+    };
   }
 
-  const problems = [
-    ...(hint.focus && hint.focus.index > focusLimit(reference, hint.focus.kind)
-      ? [`The focus (${hint.focus.kind} ${hint.focus.index}) is out of range, so the app drops it.`]
-      : []),
-    ...(hint.text.split("`").length % 2 === 0
-      ? ["The text leaves a code mark open, so it reads cut off."]
-      : []),
+  const outOfRange =
+    hint.focus !== null && hint.focus.index > focusLimit(reference, hint.focus.kind);
+
+  const namesPlace = hint.focus !== null && NAMED_PLACE.test(hint.text);
+  const isCutOff = hint.text.split("`").length % 2 === 0;
+
+  const focusProblems = [
+    ...(outOfRange ? ["The focus is out of range, so the app drops it."] : []),
+    ...(namesPlace ? ["The text names the place the app already marks."] : []),
   ];
 
-  return { judgedOutput: output, passed: 3 - problems.length, problems, total: 3 };
+  const problems = [
+    ...focusProblems,
+    ...(isCutOff ? ["The text leaves a code mark open, so it reads cut off."] : []),
+  ];
+
+  return {
+    criteria: [...(focusProblems.length > 0 ? ["focus"] : []), ...(isCutOff ? ["glance"] : [])],
+    judgedOutput: output,
+    passed: TOTAL_CHECKS - problems.length,
+    problems,
+    total: TOTAL_CHECKS,
+  };
 };
 
 const scoreActivityHint: TaskScorer = ({ criteria, output, testCase }) =>
