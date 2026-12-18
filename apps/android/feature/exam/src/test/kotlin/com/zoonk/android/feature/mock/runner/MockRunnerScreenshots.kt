@@ -105,6 +105,10 @@ class MockRunnerScreenshots {
     fun phoneMarked() = capture("mock-phone-marked", marked())
 
     @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi-keysexposed-qwerty")
+    fun expandedMarkedWithKeyboard() = capture("mock-expanded-marked-keyboard", marked())
+
+    @Test
     @Config(qualifiers = "w360dp-h740dp-night-xxhdpi")
     fun smallPhoneMarkedDark() = capture("mock-small-phone-marked-dark", marked(), dark = true)
 

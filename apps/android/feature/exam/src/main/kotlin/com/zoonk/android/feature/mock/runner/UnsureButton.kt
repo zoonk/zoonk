@@ -2,6 +2,8 @@ package com.zoonk.android.feature.mock.runner
 
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -80,7 +82,6 @@ internal fun UnsureButton(
                     toggleableState = ToggleableState(on)
                 },
             leadingIcon = { ButtonIcon(if (on) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark) },
-            trailingIcon = keyHint("U"),
             colors =
                 ButtonDefaults.outlinedButtonColors(
                     contentColor = if (on) MaterialTheme.zoonk.warningText else MaterialTheme.colorScheme.onSurface,
@@ -88,6 +89,11 @@ internal fun UnsureButton(
             border = if (on) BorderStroke(1.dp, MaterialTheme.zoonk.warning) else ButtonDefaults.outlinedButtonBorder(enabled = true),
         ) {
             Text(stringResource(R.string.mock_not_sure))
+            // Its bookmark is its state, so the key follows the words, as main's keycap does.
+            keyHint("U")?.let {
+                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                it()
+            }
         }
     }
 }
