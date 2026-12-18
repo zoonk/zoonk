@@ -66,7 +66,6 @@ describe("computing activities", () => {
     openActivity({ content: engineModeFixtures.codeRunner.html, template: "codeRunner" });
     await editableLine(2).fill("  <h1>Night Market</h1>");
     await page.getByRole("button", { name: "Run" }).click();
-    await checkActivity();
     await expectVerdict("Correct!");
   });
 
