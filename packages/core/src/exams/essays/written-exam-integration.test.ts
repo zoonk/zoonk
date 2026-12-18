@@ -541,11 +541,24 @@ describe("CGU written exam preparation", () => {
       state: "solid",
     });
 
-    // Rewriting that replayed answer can't join its graded rewrite: the edits go into a rewrite of
-    // the newer answer, and they're what gets graded.
+    // Rewriting that replayed answer can't join its graded rewrite, and the refusal admits nothing:
+    // the block still offers its newest answer, which the learner rewrites with the edits.
+    const admissions = await prisma.writingAdmission.count({ where: { userId: user.id } });
+
     await expect(
       startWriting({ blockId: block.id, previousAttemptId: first.id }),
     ).resolves.toStrictEqual({ status: "invalidRewrite" });
+
+    await expect(prisma.writingAdmission.count({ where: { userId: user.id } })).resolves.toBe(
+      admissions,
+    );
+
+    await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
+      essay: {
+        admissionId: rewrite.admissionId,
+        drafts: [{ attemptId: latestId }, { attemptId: first.id }],
+      },
+    });
 
     const next = await startWriting({ blockId: block.id, previousAttemptId: latestId });
 
