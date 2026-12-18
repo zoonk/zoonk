@@ -16,27 +16,14 @@ import {
   type ReadyLesson,
   type ReadyLessonsPage,
   type ReadyLessonsQuery,
+  readReadyCursor,
+  writeReadyCursor,
 } from "./ready-lesson-contract";
 import { findSampleStart, listPopularOpenings } from "./sample-lessons";
 
 const PAGE_SIZE = 12;
 
 type PageCourse = Pick<Course, "format" | "id" | "normalizedTitle" | "targetLanguage" | "title">;
-
-type Cursor = { id: string; title: string };
-
-function readCursor(cursor: string | undefined): Cursor | null {
-  if (!cursor) {
-    return null;
-  }
-
-  const [title, id] = Buffer.from(cursor, "base64url").toString("utf8").split("\n");
-  return title !== undefined && id ? { id, title } : null;
-}
-
-function writeCursor({ id, normalizedTitle }: PageCourse): string {
-  return Buffer.from(`${normalizedTitle}\n${id}`, "utf8").toString("base64url");
-}
 
 function toKind({ format }: Pick<Course, "format">): ReadyLesson["kind"] {
   if (format === "language" || format === "exam") {
@@ -102,7 +89,7 @@ async function loadReadyPage({
   cacheLife("catalog");
   cacheTag(COURSE_LIST_CACHE_TAG);
 
-  const after = readCursor(cursor ?? undefined);
+  const after = cursor ? readReadyCursor(cursor) : null;
 
   const courses = await prisma.course.findMany({
     orderBy: [{ normalizedTitle: "asc" }, { id: "asc" }],
@@ -129,7 +116,10 @@ async function loadReadyPage({
 
   return {
     lessons: await toReadyLessons(page),
-    nextCursor: courses.length > PAGE_SIZE && last ? writeCursor(last) : null,
+    nextCursor:
+      courses.length > PAGE_SIZE && last
+        ? writeReadyCursor({ id: last.id, title: last.normalizedTitle })
+        : null,
   };
 }
 
@@ -147,23 +137,40 @@ function isOwnCourse(
   );
 }
 
+type Keep = (lesson: ReadyLesson) => boolean;
+
+/** Reads on past pages with nothing to play, so a page is empty only when it's the last. */
+async function loadPlayablePage({
+  keep,
+  ...page
+}: Parameters<typeof loadReadyPage>[0] & { keep: Keep }): Promise<ReadyLessonsPage> {
+  const read = await loadReadyPage(page);
+  const lessons = read.lessons.filter(keep);
+
+  return lessons.length > 0 || !read.nextCursor
+    ? { lessons, nextCursor: read.nextCursor }
+    : loadPlayablePage({ ...page, cursor: read.nextCursor, keep });
+}
+
 async function loadReadyLessons({
   cursor,
+  keep,
   language,
   query,
-}: Omit<ReadyLessonsQuery, "goalId">): Promise<ReadyLessonsPage> {
+}: Omit<ReadyLessonsQuery, "goalId"> & { keep: Keep }): Promise<ReadyLessonsPage> {
   const locale = getContentLocale(language) ?? language;
   const words = query ? normalizeString(query) : null;
   const popular = words ? [] : await listPopularOpenings(locale);
 
-  const page = await loadReadyPage({
+  const page = await loadPlayablePage({
     cursor: cursor ?? null,
+    keep,
     language: locale,
     leftOut: popular.map(({ course }) => course.id),
     query: words,
   });
 
-  return { ...page, lessons: cursor ? page.lessons : [...popular, ...page.lessons] };
+  return { ...page, lessons: cursor ? page.lessons : [...popular.filter(keep), ...page.lessons] };
 }
 
 export type ReadyLessonsResult =
@@ -179,7 +186,7 @@ export async function listReadyLessons({
   ...input
 }: ReadyLessonsQuery): Promise<ReadyLessonsResult> {
   if (!goalId) {
-    return { ...(await loadReadyLessons(input)), status: "ready" };
+    return { ...(await loadReadyLessons({ ...input, keep: () => true })), status: "ready" };
   }
 
   const owned = await getOwnedGoal(goalId);
@@ -188,11 +195,6 @@ export async function listReadyLessons({
     return owned;
   }
 
-  const page = await loadReadyLessons(input);
-
-  return {
-    ...page,
-    lessons: page.lessons.filter((lesson) => !isOwnCourse(owned.goal, lesson)),
-    status: "ready",
-  };
+  const keep: Keep = (lesson) => !isOwnCourse(owned.goal, lesson);
+  return { ...(await loadReadyLessons({ ...input, keep })), status: "ready" };
 }

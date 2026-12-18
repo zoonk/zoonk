@@ -1,3 +1,4 @@
+import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { learnerLanguageSchema } from "../view-models/onboarding/learner-language-schema";
@@ -39,11 +40,24 @@ const readyLessonSchema = z
 
 export type ReadyLesson = z.infer<typeof readyLessonSchema>;
 
+type ReadyCursor = { id: string; title: string };
+
+/** Where a page ends in title order: the last course read's title and id. */
+export function readReadyCursor(cursor: string): ReadyCursor | null {
+  const [title, id, ...rest] = Buffer.from(cursor, "base64url").toString("utf8").split("\n");
+  return title !== undefined && id && isUuid(id) && rest.length === 0 ? { id, title } : null;
+}
+
+export function writeReadyCursor({ id, title }: ReadyCursor): string {
+  return Buffer.from(`${title}\n${id}`, "utf8").toString("base64url");
+}
+
 export const readyLessonsQuerySchema = z
   .strictObject({
     cursor: z
       .string()
       .min(1)
+      .refine((cursor) => readReadyCursor(cursor) !== null, "Not a page's `nextCursor`")
       .optional()
       .meta({ description: "`nextCursor` from the page before; left out for the first page" }),
     goalId: uuidSchema()
@@ -71,7 +85,7 @@ export const readyLessonsResponseSchema = z
       .array(readyLessonSchema)
       .meta({
         description:
-          "First lessons that are written and can start at once. Without `query`, the first page opens with the courses most goals followed lately. A page can hold fewer lessons than the next one",
+          "First lessons that are written and can start at once. Without `query`, the first page opens with the courses most goals followed lately. A page can hold fewer lessons than the next one, but never none while `nextCursor` reads more",
       }),
     nextCursor: z
       .string()

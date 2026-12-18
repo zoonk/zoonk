@@ -32927,7 +32927,7 @@
             "items": {
               "$ref": "#/components/schemas/ReadyLesson"
             },
-            "description": "First lessons that are written and can start at once. Without `query`, the first page opens with the courses most goals followed lately. A page can hold fewer lessons than the next one"
+            "description": "First lessons that are written and can start at once. Without `query`, the first page opens with the courses most goals followed lately. A page can hold fewer lessons than the next one, but never none while `nextCursor` reads more"
           },
           "nextCursor": {
             "nullable": true,
