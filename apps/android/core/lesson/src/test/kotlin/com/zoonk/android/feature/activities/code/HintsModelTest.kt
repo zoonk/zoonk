@@ -124,7 +124,7 @@ class HintsModelTest {
             model.ask(work)
             runCurrent()
             answer(MutationResult.Failed(ApiError.Network))
-            assertEquals(HintProblem.Failed, model.problem)
+            assertNull(model.problem)
             assertTrue(model.solution)
         }
 

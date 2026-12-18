@@ -182,10 +182,13 @@ internal class HintsModel(
 
                     is MutationResult.Failed -> {
                         val limit = Limit.of(result, clock.instant())?.takeUnless { result.status == ALREADY_ASKED }
-                        problem = limit?.let(HintProblem::Refused) ?: HintProblem.Failed
-                        if (result.status == ALREADY_ASKED) return@launch
+                        if (result.status == ALREADY_ASKED) {
+                            problem = HintProblem.Failed
+                            return@launch
+                        }
                         if (limit == null) failures += 1
                         if (limit != null || failures == FAILURES_BEFORE_SOLUTION) solution = true
+                        problem = limit?.let(HintProblem::Refused) ?: HintProblem.Failed.takeUnless { solution }
                     }
 
                     MutationResult.Obsolete -> {}
@@ -364,9 +367,9 @@ internal fun HintButton(
 }
 
 /**
- * Main's `HintNote`: the hint's one row, in the canvas's last place: the screen's own note for the output a run printed
- * ([authored]), which a written hint replaces, or why no hint came. It holds its room while one is on its way, and once
- * checked it keeps its room unseen, so nothing below it moves.
+ * Main's `HintNote`: the hint's one row, under the comparison for code and under Run for a query: the screen's own note for
+ * the output a run printed ([authored]), which a written hint replaces, or why no hint came. It holds its room once one was
+ * asked for, and once checked it keeps its room unseen, so nothing below it moves.
  */
 @Composable
 internal fun HintNote(
@@ -379,10 +382,11 @@ internal fun HintNote(
     val hint = model?.previous?.takeIf { model.showsPrevious } ?: authored
     // A hint the work outgrew leaves, its room kept, so nothing below it moves.
     val outgrown = model?.previous.takeIf { hint == null }
+    val held = model?.asked == true || model?.loading == true
     val loading = model?.loading == true
     val limit = liveLimit((problem as? HintProblem.Refused)?.limit)
     val failed = problem == HintProblem.Failed
-    if (hint == null && outgrown == null && !loading && !failed && limit == null) return
+    if (hint == null && outgrown == null && !held && !failed && limit == null) return
 
     Box(
         Modifier

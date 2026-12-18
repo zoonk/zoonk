@@ -284,6 +284,8 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
             }
         }
 
+        HintNote(hints, authored = null, isChecked = props.isChecked, navigator = props.navigator)
+
         if (showsSolution) {
             if (result != null && expected != null) ExpectedSqlResult(expected)
         } else {
@@ -315,7 +317,6 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
                 )
             }
         }
-        HintNote(hints, authored = null, isChecked = props.isChecked, navigator = props.navigator)
     }
 }
 
