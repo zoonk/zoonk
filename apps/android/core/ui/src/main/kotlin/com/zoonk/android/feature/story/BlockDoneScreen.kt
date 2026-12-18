@@ -49,10 +49,7 @@ import com.zoonk.android.ui.theme.zoonkType
 
 /** The finished block as a line of checks running on to what follows it. Only what was earned gets a readout. */
 @Composable
-internal fun BlockDoneScreen(
-    beat: StoryBeat.Block,
-    map: (@Composable () -> Unit)?,
-) {
+internal fun BlockDoneScreen(beat: StoryBeat.Block) {
     val following = beat.nextKind?.let { LineStop(it.learnKind, LineStop.State.Onto) }
     StageObject {
         Box(Modifier.padding(bottom = if (stageIsShort()) 0.dp else 16.dp)) {
@@ -73,9 +70,6 @@ internal fun BlockDoneScreen(
     )
 
     PathReadouts(beat.lessonsDone, beat.brainPower)
-    map?.let {
-        Box(Modifier.padding(top = 16.dp).fillMaxWidth()) { it() }
-    }
 }
 
 /** A stage completed by a practice, a call or its last lesson, under the buddy; a fight's win has its own showdown. */

@@ -693,7 +693,6 @@ msgstr "In your plan"
 #: src/language/exam-speaking/exam-speaking-result.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/mind-maps/finished-chapter-map.tsx
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-row.tsx
 #: src/mind-maps/not-made-yet.tsx
@@ -7162,27 +7161,6 @@ msgctxt "to7ZbS"
 msgid "Change undone"
 msgstr "Change undone"
 
-#: src/mind-maps/finished-chapter-map.tsx
-#: src/mind-maps/mind-map-copy.ts
-#: src/mind-maps/not-made-yet.tsx
-#: src/topic-outline/far-topic-sheet.tsx
-msgctxt "OOPNmG"
-msgid "We couldn’t reach the server. Check your connection."
-msgstr "We couldn’t reach the server. Check your connection."
-
-#: src/mind-maps/finished-chapter-map.tsx
-#: src/mind-maps/mind-map-aside.tsx
-#: src/mind-maps/mind-map-row.tsx
-msgctxt "RIuQL5"
-msgid "Mind map"
-msgstr "Mind map"
-
-#: src/mind-maps/finished-chapter-map.tsx
-#: src/session/story/story-screens.tsx
-msgctxt "2DLM14"
-msgid "Chapter finished"
-msgstr "Chapter finished"
-
 #: src/mind-maps/maps-left.tsx
 msgctxt "1gz9Ym"
 msgid "{count, plural, one {# map left} other {# maps left}}"
@@ -7199,6 +7177,12 @@ msgstr "Full screen"
 msgctxt "F7hTXT"
 msgid "Its picture had mistakes, so here’s the mind map as text."
 msgstr "Its picture had mistakes, so here’s the mind map as text."
+
+#: src/mind-maps/mind-map-aside.tsx
+#: src/mind-maps/mind-map-row.tsx
+msgctxt "RIuQL5"
+msgid "Mind map"
+msgstr "Mind map"
 
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-row.tsx
@@ -7250,6 +7234,13 @@ msgstr "Drawing the mind map…"
 msgctxt "vT6voC"
 msgid "It couldn’t be made this time."
 msgstr "It couldn’t be made this time."
+
+#: src/mind-maps/mind-map-copy.ts
+#: src/mind-maps/not-made-yet.tsx
+#: src/topic-outline/far-topic-sheet.tsx
+msgctxt "OOPNmG"
+msgid "We couldn’t reach the server. Check your connection."
+msgstr "We couldn’t reach the server. Check your connection."
 
 #: src/mind-maps/mind-map-description.tsx
 msgctxt "v3MXM4"
@@ -12408,6 +12399,11 @@ msgstr "Energy"
 msgctxt "uYOU-0"
 msgid "Wearing them"
 msgstr "Wearing them"
+
+#: src/session/story/story-screens.tsx
+msgctxt "2DLM14"
+msgid "Chapter finished"
+msgstr "Chapter finished"
 
 #. Under a number: how many lessons the learner just finished, such as “3”.
 #: src/session/story/story-set-done.tsx

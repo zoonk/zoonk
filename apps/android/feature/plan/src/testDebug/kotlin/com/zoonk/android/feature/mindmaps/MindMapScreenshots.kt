@@ -386,19 +386,15 @@ class MindMapScreenshots {
             plus: Boolean = false,
         ) {
             val map = chapterMindMap(status, image, lessonsToWrite).facts
-            // Where a chapter ends, the row sits in the result's column, its words lined up with the column's.
-            val finish = place == MindMapPlace.Finish
-            MindMapRow(map, place, shown, local, cap, plus, ROW_ACTIONS, if (finish) Modifier.bleed(LIST_ITEM_INSET) else Modifier)
+            MindMapRow(map, place, shown, local, cap, plus, ROW_ACTIONS)
         }
 
         @Composable
         fun Rows(place: MindMapPlace) {
-            val inset = if (place == MindMapPlace.Finish) LIST_ITEM_INSET else 0.dp
             Column(
-                Modifier.verticalScroll(rememberScrollState()).padding(horizontal = inset, vertical = 16.dp),
+                Modifier.verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (place == MindMapPlace.Finish) SectionLabel(stringResource(R.string.mindmaps_chapter_finished))
                 Row("available", place)
                 Row("available", place, lessonsToWrite = 4)
                 Row("available", place, lessonsToWrite = 4, plus = true)
@@ -447,7 +443,6 @@ class MindMapScreenshots {
                 "mind-maps-saved-empty" to { Library(tab = StudyTab.Saved, saved = emptyList()) },
                 "mind-maps-empty" to { Library(chapters = emptyList(), groups = emptyList(), saved = emptyList()) },
                 "mind-map-rows-chapter" to { Rows(MindMapPlace.Chapter) },
-                "mind-map-rows-finish" to { Rows(MindMapPlace.Finish) },
                 "study-chapter" to { Study(chapterSlide(false)) },
                 "study-chapter-saved" to { Study(chapterSlide(true)) },
                 "study-lesson" to {

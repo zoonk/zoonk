@@ -71,7 +71,6 @@
   "mindmaps_own_failed_title": "36a7b139a0603631c2bd5724008cbe3dde820993b03820e5b459a3f864f25cf8",
   "mindmaps_previous": "9ad286cdd04b4d379d1794f0f3128dcb01f7d99ae73f439c4d90cc9cb93464ca",
   "mindmaps_read_as_text": "146660a46a5e5d28db592f359d5eb04b2a6dff7668ce916196261410c73f2f2c",
-  "mindmaps_ready": "c97de6c670e9be309cc8c186fb923990a23bd4fdf0ed10f3f77dac3cb627d6e6",
   "mindmaps_refused_line": "3854cf9d758a56529491643e37f35dbc04bf79c50026b2c888de1e056025e1c5",
   "mindmaps_refused_title": "4402479ae6d9cfa0cf7e9ef0bd91cede2b2c7fd94633530de985ffcfe6049610",
   "mindmaps_remove": "670f5ff5c94774c358dfd067773563841db930070d2512576bffdec7e7cdfbe6",
@@ -79,7 +78,6 @@
   "mindmaps_remove_spoken": "e73e52c2d95d8650026a33ef58fa650d09b4c7ff5096620dd193a576fac05ee5",
   "mindmaps_review_empty": "16cb7c463c9e4a373f29a8d4db4a658ae00dabb73476216b6570217dec74499a",
   "mindmaps_review_progress": "93dada43283b1428c902ef8df48f40db940d06795625861950c0ed364c194eba",
-  "mindmaps_row_description_finish": "86deac97ce24d6d4df55cd3cb7fa38d8b10bf1d9d088e87b105eb0fd6e9d8823",
   "mindmaps_row_title": "4998cf011ea764b08d0d8052f4fb23ea23ee4440aad2855c9faaf6f5c7aefcff",
   "mindmaps_save": "da0294eeddcc67470db5a8da2ec4494a74c9448161c8e5e03a4b5f3b8de0c962",
   "mindmaps_save_failed": "6b4cb87ed426d671c18e51df2777a066b84bf8e7f2d081fb7a02895b0eaf7ae7",
@@ -154,7 +152,6 @@
     <string name="mindmaps_read_as_text">Czytaj jako tekst</string>
     <string name="mindmaps_row_title">Mapa myśli</string>
     <!-- Under a finished chapter's name at a lesson's end. -->
-    <string name="mindmaps_row_description_finish">Mapa myśli z najważniejszymi zagadnieniami</string>
     <string name="mindmaps_shown_as_text">W formie tekstu</string>
     <!-- A chapter whose lessons aren't written yet, for a free learner or a guest. %1$s is how many. -->
     <plurals name="mindmaps_lessons_first_free">
@@ -183,7 +180,6 @@
     <string name="mindmaps_drawing">Rysujemy mapę myśli…</string>
     <string name="mindmaps_drawing_wait">Około pół minuty. Możesz wyjść, a mapa będzie tu czekać.</string>
     <!-- A finished chapter's mind map that's ready to open, where the chapter ends. -->
-    <string name="mindmaps_ready">Mapa myśli gotowa</string>
     <string name="mindmaps_chapter_finished">Rozdział ukończony</string>
     <string name="mindmaps_create">Utwórz</string>
     <string name="mindmaps_open">Otwórz</string>

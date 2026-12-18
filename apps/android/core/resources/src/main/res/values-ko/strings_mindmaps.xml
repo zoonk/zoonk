@@ -71,7 +71,6 @@
   "mindmaps_own_failed_title": "1707d8d3772ccc751a35fe20d92151b39c099c746b3be0d1c75f205f0f280142",
   "mindmaps_previous": "7ea41e66412b1f448090f075e39282689498a9c381600d68511b5289c7696941",
   "mindmaps_read_as_text": "c0daf3d76b943cf3bf3044a39b49aca2714da2ca25cd8d84256e7cd95929b05a",
-  "mindmaps_ready": "dffdd162f0144d7998be93acfd953a7a72a597211a0b792a4ea508e3a80244e9",
   "mindmaps_refused_line": "d00c9c04a8a135c59ca8c4f003ac989281cded7d6b851162ed29f5aee65c373c",
   "mindmaps_refused_title": "79a37f3431b8b66697e8b626317739227abb1133d0b4c47707ab0ce1a278f1e5",
   "mindmaps_remove": "128dc00cde1dbfca579da4fbec5845ddaa405edb4c77d123d51e4adaea76ddf7",
@@ -79,7 +78,6 @@
   "mindmaps_remove_spoken": "f5b3ab142863422f8fd552e2c406094aa87bd87ed9bf47b6482d64a116f5b022",
   "mindmaps_review_empty": "65c45635855707556a9731947b78598631d6352073f9b638e37a09f8468586b9",
   "mindmaps_review_progress": "df89c3c066c0334423a4819b6ccf52f3edfcdc102b31173d6c7ee83b74649219",
-  "mindmaps_row_description_finish": "0897dc2d122fba2df44ca5dc966adef4f68b54d8d80e393deb5c124900534cf3",
   "mindmaps_row_title": "ea5cdbe5619dc623adc6a0a0ebd68f71a88c59d770b1733e5dd5257ea47599ba",
   "mindmaps_save": "f544f560fb86fe878002cb20c10b618337c0faba9e44d5b3cb746ee00bff82bc",
   "mindmaps_save_failed": "f0be6a5120b4154fc091d51044d14c3b27e455a74de1d72028c2ca9c3fc58605",
@@ -151,7 +149,6 @@
     <string name="mindmaps_read_as_text">텍스트로 보기</string>
     <string name="mindmaps_row_title">마인드맵</string>
     <!-- Under a finished chapter's name at a lesson's end. -->
-    <string name="mindmaps_row_description_finish">핵심 내용을 정리한 마인드맵</string>
     <string name="mindmaps_shown_as_text">텍스트로 표시됨</string>
     <!-- A chapter whose lessons aren't written yet, for a free learner or a guest. %1$s is how many. -->
     <plurals name="mindmaps_lessons_first_free">
@@ -171,7 +168,6 @@
     <string name="mindmaps_drawing">마인드맵을 그리고 있어요…</string>
     <string name="mindmaps_drawing_wait">30초 정도 걸려요. 화면을 나가도 나중에 여기서 확인할 수 있어요.</string>
     <!-- A finished chapter's mind map that's ready to open, where the chapter ends. -->
-    <string name="mindmaps_ready">마인드맵 준비 완료</string>
     <string name="mindmaps_chapter_finished">챕터 완료</string>
     <string name="mindmaps_create">만들기</string>
     <string name="mindmaps_open">열기</string>

@@ -71,7 +71,6 @@
   "mindmaps_own_failed_title": "2e00ee2e86e13abc50e2ed980c364d7d0505176e881cc9c306b96c77c32b8810",
   "mindmaps_previous": "812d68b1afc486ff9d9cc735cd9e2429105d841e70afa7f6c53913a380c7f36a",
   "mindmaps_read_as_text": "d4625c92f710bb0a2b1759c724e37bfdee41846d81aa5e00634539981f25fde9",
-  "mindmaps_ready": "88fb4e4bd0bba729e35b82c768aa9116163f3d283a4ea03908a382e149e01572",
   "mindmaps_refused_line": "03a0769e1ccb644e7c724570607469cd766c59a2bffd86143c3c5f462ce92d92",
   "mindmaps_refused_title": "1563a02f497b61948e4862ea1151ab8456992b38177a0538b4f0ae206a200bd2",
   "mindmaps_remove": "c3b1320ec9351aa22f182ff61b9f17fce1f3420d9adcf32b5d2d1e97382c10b9",
@@ -79,7 +78,6 @@
   "mindmaps_remove_spoken": "4b111d559dc7db25def6d41710ab8550ea69174815564c0c5c23ce6b7fff89ba",
   "mindmaps_review_empty": "3e5b3a2c11ead4628d29e13eea5d8a729218e18bc056c47bae8137b65827ff8d",
   "mindmaps_review_progress": "4c8762d893d98671385392d3866d3f96cb0d3a3a08139e6d6b607351a7fb3b18",
-  "mindmaps_row_description_finish": "4d8c4cf1c19e2c31df19efc886890ed434a6c37d9f7db267de81e5a3f923e295",
   "mindmaps_row_title": "08b9111f6c4932a7085cb1a81c83af2a3090722fd96c6709bcba097831f8b3e0",
   "mindmaps_save": "e275efab4fd9811b549124a1b15de6a3792df9447efd19a5d8aded2c7b6992c8",
   "mindmaps_save_failed": "716119d906556a6394a3fe5ae2e68dff3eadee3b0e127c96a87f5b9b9882b850",
@@ -153,7 +151,6 @@
     <string name="mindmaps_read_as_text">Ler como texto</string>
     <string name="mindmaps_row_title">Mapa mental</string>
     <!-- Under a finished chapter's name at a lesson's end. -->
-    <string name="mindmaps_row_description_finish">Um mapa mental das principais ideias</string>
     <string name="mindmaps_shown_as_text">Exibido como texto</string>
     <!-- A chapter whose lessons aren't written yet, for a free learner or a guest. %1$s is how many. -->
     <plurals name="mindmaps_lessons_first_free">
@@ -179,7 +176,6 @@
     <string name="mindmaps_drawing">Desenhando o mapa mental…</string>
     <string name="mindmaps_drawing_wait">Cerca de meio minuto. Pode sair; o mapa vai estar aqui.</string>
     <!-- A finished chapter's mind map that's ready to open, where the chapter ends. -->
-    <string name="mindmaps_ready">Mapa mental pronto</string>
     <string name="mindmaps_chapter_finished">Capítulo concluído</string>
     <string name="mindmaps_create">Criar</string>
     <string name="mindmaps_open">Abrir</string>

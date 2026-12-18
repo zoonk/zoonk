@@ -469,7 +469,7 @@ struct CheckpointResultView: View {
     }
 
     return ResultStory(
-      earned: earned, goalID: moment?.goalId, live: state.completion != nil,
+      earned: earned, live: state.completion != nil,
       openingSound: state.completion != nil
     ) { page in
       PracticeTaskLayout(isResult: true) {

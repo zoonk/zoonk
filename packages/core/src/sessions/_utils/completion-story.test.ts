@@ -54,7 +54,6 @@ async function finishedBlock(facts: (goalId: string) => Partial<StoryFacts>) {
 
 const FINISHED_BLOCK = {
   brainPower: 90,
-  chapterId: null,
   id: "block:1",
   kind: "block",
   lessonsDone: 2,

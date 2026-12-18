@@ -56,7 +56,6 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.ChapterMindMap
-import com.zoonk.api.models.FinishedChapter
 import com.zoonk.api.models.GoalMindMap
 import com.zoonk.api.models.MindMapImage
 import java.util.UUID
@@ -65,9 +64,6 @@ import java.util.UUID
 enum class MindMapPlace {
     /** The chapter's page: titled "Mind map", with the wait spelled out. */
     Chapter,
-
-    /** Where a lesson or a test that finished the chapter ends: titled with the chapter. */
-    Finish,
 
     /** The Mind maps page: titled with the chapter over its number; a ready map opens from the whole row. */
     Library,
@@ -122,31 +118,6 @@ fun chapterMindMapShown(
     if (mindMapsHost(app) == null) return false
     val read by app.mindMaps.chapter[key].collectShown()
     return read.value?.let { it.status != ChapterMindMap.Status.UNAVAILABLE } == true
-}
-
-/**
- * The finished chapter's map row, under the story's "Chapter finished" screen. The map is owed when the chapter's lessons
- * are written, so it opens drawing; Continue never waits for it.
- */
-@Composable
-fun FinishedChapterMoment(
-    finished: FinishedChapter,
-    app: AppContainer,
-    navigate: (AppRoute) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val host = mindMapsHost(app) ?: return
-    val read by app.mindMaps.chapter[ChapterKey(finished.goalId, finished.chapterId)].collectShown()
-    val map = read.value?.takeIf { it.status != ChapterMindMap.Status.UNAVAILABLE } ?: return
-
-    ConnectedMindMapRow(
-        map.facts.copy(title = finished.title),
-        finished.goalId,
-        MindMapPlace.Finish,
-        host,
-        navigate,
-        modifier.bleed(LIST_ITEM_INSET),
-    )
 }
 
 /** A row that makes, follows and opens its map with the screen's maps for [goalId]. */
@@ -341,9 +312,6 @@ private fun MapFacts.statusLine(
 ): String? {
     val library = place == MindMapPlace.Library
     val chapter = place == MindMapPlace.Chapter
-    // The chapter's row says no more than its name until there's a cost or a wait to tell.
-    val offer = if (place == MindMapPlace.Finish) stringResource(R.string.mindmaps_row_description_finish) else null
-
     return when (shown) {
         MindMapShown.Available, MindMapShown.Refused -> {
             val count = lessonsToWrite.toInt()
@@ -353,11 +321,8 @@ private fun MapFacts.statusLine(
                     plus -> R.plurals.mindmaps_lessons_first_plus
                     else -> R.plurals.mindmaps_lessons_first_free
                 }
-            when {
-                count > 0 -> pluralStringResource(toWrite, count, formatNumber(count.toDouble(), currentLocale()))
-                library -> null
-                else -> offer
-            }
+            // The chapter's row says no more than its name until there's a cost or a wait to tell.
+            if (count > 0) pluralStringResource(toWrite, count, formatNumber(count.toDouble(), currentLocale())) else null
         }
 
         MindMapShown.WritingLessons -> {
@@ -369,12 +334,7 @@ private fun MapFacts.statusLine(
         }
 
         MindMapShown.Ready -> {
-            when {
-                image == null -> stringResource(R.string.mindmaps_shown_as_text)
-                place == MindMapPlace.Finish -> stringResource(R.string.mindmaps_ready)
-                library -> null
-                else -> offer
-            }
+            if (image == null) stringResource(R.string.mindmaps_shown_as_text) else null
         }
 
         MindMapShown.Failed -> {

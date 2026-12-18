@@ -116,7 +116,7 @@ struct MockResultView: View {
   /// The score is final at once, while what it earned arrives a moment later: its dots count only
   /// the report's steps, and Continue waits for what follows it.
   var body: some View {
-    ResultStory(earned: view.earned, goalID: view.goalId) { page in
+    ResultStory(earned: view.earned) { page in
       ResultSteps(
         page: page, steps: steps, ask: .mock(blockId: view.blockId), aside: aside,
         countsEarned: false, waits: view.settling, leave: { dismiss() }

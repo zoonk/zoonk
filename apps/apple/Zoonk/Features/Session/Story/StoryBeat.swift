@@ -210,8 +210,6 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
 
     let id: String
     let brainPower: Int
-    /// The chapter the block finished; nil while it has lessons left.
-    let chapterId: String?
     let lessonsDone: Int
     /// The stop that comes next; nil when none is ready.
     let nextKind: GoalStop.Kind?

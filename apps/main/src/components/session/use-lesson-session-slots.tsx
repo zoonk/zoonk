@@ -10,7 +10,7 @@ import { storyUpNext } from "./lazy-story-up-next";
 
 type LessonPlayerSlots = NonNullable<LessonPlayerProviderProps["slots"]>;
 
-const LessonStory = dynamic(() => import("./lesson-story").then((mod) => mod.LessonStory));
+const MainStoryHost = dynamic(() => import("./main-story-host").then((mod) => mod.MainStoryHost));
 
 const SessionLessonMoment = dynamic(() =>
   import("./lesson-story").then((mod) => mod.SessionLessonMoment),
@@ -35,6 +35,7 @@ export function useLessonStorySlots({
   useEffect(() => {
     function warmEnding() {
       void import("./lesson-story").catch(() => null);
+      void import("./main-story-host").catch(() => null);
       void storyScreens.load();
       void storyUpNext.load();
 
@@ -54,9 +55,9 @@ export function useLessonStorySlots({
 
   return useMemo(() => {
     const providers = (story: React.ReactNode, soundsEnabled: boolean) => (
-      <LessonStory buddy={buddy} soundsEnabled={soundsEnabled}>
+      <MainStoryHost buddy={buddy} soundsEnabled={soundsEnabled}>
         {story}
-      </LessonStory>
+      </MainStoryHost>
     );
 
     if (!inSession) {

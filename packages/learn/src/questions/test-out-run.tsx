@@ -172,13 +172,7 @@ function TestOutResult({
   const wayOn = <TaskMainLink href={closeHref}>{t("Continue")}</TaskMainLink>;
 
   return (
-    <ResultStory
-      buddy={buddy}
-      earned={earned}
-      exitHref={closeHref}
-      goalId={outcome.finishedChapter?.goalId}
-      wayOn={wayOn}
-    >
+    <ResultStory buddy={buddy} earned={earned} exitHref={closeHref} wayOn={wayOn}>
       {(page) => (
         <Steps
           after={page.after}

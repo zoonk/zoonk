@@ -1,4 +1,3 @@
-import { MainFinishedChapterMaps } from "@/components/learn/main-finished-chapter-map";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { StoryHostView } from "@/components/session/story-host-view";
@@ -176,9 +175,7 @@ export default function TestOutPage(props: Props) {
   return (
     <Suspense fallback={<TestOutSkeleton />}>
       <MainLearnProvider>
-        <MainFinishedChapterMaps>
-          <TestOutBody {...props} />
-        </MainFinishedChapterMaps>
+        <TestOutBody {...props} />
       </MainLearnProvider>
     </Suspense>
   );

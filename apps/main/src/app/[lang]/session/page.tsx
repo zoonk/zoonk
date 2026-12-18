@@ -1,5 +1,4 @@
 import { AuthGateScreen } from "@/components/auth-gate";
-import { MainFinishedChapterMaps } from "@/components/learn/main-finished-chapter-map";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { StoryHostView } from "@/components/session/story-host-view";
 import { redirect } from "@/i18n/navigation";
@@ -277,19 +276,17 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
 export default function SessionPage({ searchParams }: Props) {
   return (
     <MainLearnProvider>
-      <MainFinishedChapterMaps>
-        <Suspense
-          fallback={
-            <SessionMain>
-              <SessionSkeleton />
-            </SessionMain>
-          }
-        >
-          <StoryHostView>
-            <SessionContent searchParams={searchParams} />
-          </StoryHostView>
-        </Suspense>
-      </MainFinishedChapterMaps>
+      <Suspense
+        fallback={
+          <SessionMain>
+            <SessionSkeleton />
+          </SessionMain>
+        }
+      >
+        <StoryHostView>
+          <SessionContent searchParams={searchParams} />
+        </StoryHostView>
+      </Suspense>
     </MainLearnProvider>
   );
 }

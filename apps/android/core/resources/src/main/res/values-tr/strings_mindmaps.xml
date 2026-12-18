@@ -71,7 +71,6 @@
   "mindmaps_own_failed_title": "408089e532b314f40b783a81bd107563dde5fdce4f9c6e4b12de6b41dce921c4",
   "mindmaps_previous": "e3ac41d699b781e3f2d5b7aa090800991504674c8bf1950e64d5c122a8e6f500",
   "mindmaps_read_as_text": "15cec066bd4e5bd86fb58e07e374c3581c3fc6456affbee8cc89e35b78f42a6d",
-  "mindmaps_ready": "0516c9487d72f6a40140ff66a33990435286e2ab0b8a5d77c4678075d236231d",
   "mindmaps_refused_line": "14e5adae302bbc1decb0271b4c45271f9870df555a064e5fbbf5dcc0b3c32531",
   "mindmaps_refused_title": "46d7b4f247cfe0b5820548bf93fe3734ff0d17dd28726eec87fe2ed2b89fda4a",
   "mindmaps_remove": "9d85b1552e2be2eecbab1dfee4d1f260aaaf4485abe734084081006be37f6956",
@@ -79,7 +78,6 @@
   "mindmaps_remove_spoken": "32ef42f7fdc03b64f0a365cff21dd3d7cbe44d0c02d7be0bf1f73474e165951e",
   "mindmaps_review_empty": "441bd95fe0b1720ec179a3f7f98f5252ac3148ea4163883d39a50a1ebccf53d7",
   "mindmaps_review_progress": "a0e8bdc5559cb437860a62b2166d614028c677508f95f41a9c7ab52fbf6ed0eb",
-  "mindmaps_row_description_finish": "33bba190b67b3bec6061869bb3e51752874de4fddbb1ce4d618a2d10e8d6c87e",
   "mindmaps_row_title": "66858ed33aa31d5d49a19b4bae7e37ede863966cfc751847b8e3a66eb67bf318",
   "mindmaps_save": "10a84a5b5d7c489b2475721d25fa111249b0463e674e8c0cbe2420405ef409cc",
   "mindmaps_save_failed": "d6f220aeeacf8bf806132b2545c5b6ed1fe3d21a33f19959c553d7154da5fbbc",
@@ -152,7 +150,6 @@
     <string name="mindmaps_read_as_text">Metin olarak oku</string>
     <string name="mindmaps_row_title">Zihin haritası</string>
     <!-- Under a finished chapter's name at a lesson's end. -->
-    <string name="mindmaps_row_description_finish">Ana kavramlarını gösteren bir zihin haritası</string>
     <string name="mindmaps_shown_as_text">Metin olarak gösteriliyor</string>
     <!-- A chapter whose lessons aren't written yet, for a free learner or a guest. %1$s is how many. -->
     <plurals name="mindmaps_lessons_first_free">
@@ -175,7 +172,6 @@
     <string name="mindmaps_drawing">Zihin haritasını çiziyoruz…</string>
     <string name="mindmaps_drawing_wait">Yaklaşık yarım dakika sürer. Sayfadan ayrılabilirsin; haritan hazır olduğunda burada olacak.</string>
     <!-- A finished chapter's mind map that's ready to open, where the chapter ends. -->
-    <string name="mindmaps_ready">Zihin haritası hazır</string>
     <string name="mindmaps_chapter_finished">Ünite tamamlandı</string>
     <string name="mindmaps_create">Oluştur</string>
     <string name="mindmaps_open">Aç</string>

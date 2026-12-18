@@ -8,12 +8,10 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.SoundCue
-import com.zoonk.android.feature.mindmaps.FinishedChapterMoment
 import com.zoonk.android.feature.session.StoryUpNext
 import com.zoonk.android.feature.session.keepGoing
 import com.zoonk.android.feature.story.StoryHost
 import com.zoonk.api.models.Buddy
-import com.zoonk.api.models.FinishedChapter
 import kotlinx.coroutines.launch
 
 @Composable
@@ -24,9 +22,6 @@ fun rememberStoryHost(
     LaunchedEffect(app.sounds) { app.sounds.preload(storySounds) }
     return remember(app, navigator) {
         StoryHost(
-            chapterMap = { goalId, chapter ->
-                FinishedChapterMoment(FinishedChapter(chapter.chapterId, goalId, chapter.title), app, navigator::open)
-            },
             upNext = { StoryUpNext(it, app, navigator) },
             learnerBuddy = {
                 val summary by app.learnerSummary.summary.collectShown()

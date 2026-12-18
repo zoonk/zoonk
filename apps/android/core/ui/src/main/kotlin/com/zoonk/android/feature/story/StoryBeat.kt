@@ -135,8 +135,6 @@ sealed interface StoryBeat {
         override val id: String,
         /** Null for a long task. */
         val title: String?,
-        /** The chapter the block finished; null while it has lessons left. */
-        val chapterId: UUID?,
         val stops: List<StoryBlockStop>,
         val lessonsDone: Int,
         val brainPower: Long,
@@ -303,7 +301,6 @@ private fun StudyStoryBeatBlock.toBeat(): StoryBeat.Block =
     StoryBeat.Block(
         id = id,
         title = title,
-        chapterId = chapterId,
         stops = stops.mapNotNull { it.toBlockStop() },
         lessonsDone = lessonsDone.toInt(),
         brainPower = brainPower,
@@ -319,7 +316,6 @@ fun CompletedLanguageConversation.ending(): StoryBeat? {
         StoryBeat.Block(
             id = block.id,
             title = block.title,
-            chapterId = block.chapterId,
             stops = block.stops.mapNotNull { it.toBlockStop() },
             lessonsDone = block.lessonsDone.toInt(),
             brainPower = block.brainPower,

@@ -81,12 +81,7 @@ export function SessionStory({
     <Story
       beats={beats}
       exitHref={exitHref}
-      facts={{
-        buddy,
-        goalId: moment.goalId ?? moment.finishedChapter?.goalId ?? null,
-        rematch,
-        testedOut,
-      }}
+      facts={{ buddy, rematch, testedOut }}
       hosted={hosted}
       lastActions={lastActions}
       lastSecondAction={lastSecondAction}
@@ -111,7 +106,6 @@ export function GoalStory({
   beats,
   buddy,
   exitHref,
-  goalId,
   live,
   onDone,
   renderEnd,
@@ -119,7 +113,6 @@ export function GoalStory({
   beats: readonly StoryBeat[];
   buddy: LearnBuddy | null;
   exitHref: string;
-  goalId: string;
   live: boolean;
   onDone: () => Promise<boolean>;
   renderEnd?: (story: StoryEnd) => ReactNode;
@@ -130,7 +123,7 @@ export function GoalStory({
     <Story
       beats={getShownBeats(beats)}
       exitHref={exitHref}
-      facts={{ buddy, goalId, testedOut: false }}
+      facts={{ buddy, testedOut: false }}
       live={live}
       onDone={onDone}
       renderEnd={renderEnd}

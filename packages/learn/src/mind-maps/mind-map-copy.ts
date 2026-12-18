@@ -5,9 +5,9 @@ import { useExtracted } from "next-intl";
 import { type MindMapShown } from "./use-mind-map-request";
 
 /**
- * Where the row sits changes only its words: the chapter page and a chapter's end name it "Mind
- * map" and say no more until there's a cost or a wait to tell; the Mind maps page (`library`)
- * names the chapter, and uses the row only for maps not made yet.
+ * Where the row sits changes only its words: the chapter page names it "Mind map" and says no
+ * more until there's a cost or a wait to tell; the Mind maps page (`library`) names the chapter,
+ * and uses the row only for maps not made yet.
  */
 export type MindMapRowPlace = "chapter" | "library";
 

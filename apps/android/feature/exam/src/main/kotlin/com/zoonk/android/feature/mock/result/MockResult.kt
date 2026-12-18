@@ -137,7 +137,6 @@ internal fun MockResult(
         live = !viewModel.openedFinished,
         onClose = navigator::closeTask,
         navigate = navigator::open,
-        goalId = view.goalId,
         lastActions = { main ->
             secondary?.let { OutlinedButton(onClick = onContinue) { Text(it) } }
             MainAction(practice, navigator, onContinue, main)

@@ -750,8 +750,6 @@
           MindMapRow(goalId: "debug", map: map, place: .chapter)
         }
 
-        MindMapRow(goalId: "debug", map: Self.map(.drawing, id: "finish"), place: .finish)
-        MindMapRow(goalId: "debug", map: Self.map(.ready, id: "finish-text"), place: .finish)
         MindMapRow(
           goalId: "debug", map: Self.map(.available, id: "library", lessons: 3), place: .library)
         MindMapRow(goalId: "debug", map: Self.map(.ready, id: "library-text"), place: .library)
