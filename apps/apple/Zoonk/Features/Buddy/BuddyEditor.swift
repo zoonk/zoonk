@@ -204,12 +204,12 @@ private struct BuddyNameField: View {
 
   var body: some View {
     HStack(spacing: 6) {
-      TextField(
-        text: $text,
-        prompt: Text(kind.name)
-      ) {
-        Text(
-          "Name", tableName: "Buddy", comment: "[profile-or-buddy-name] The buddy's custom name")
+      FittedTextInput(text: $text, limit: buddyNameMaxLength, showsCount: false) {
+        text, selection in
+        TextField(text: text, selection: selection, prompt: Text(kind.name)) {
+          Text(
+            "Name", tableName: "Buddy", comment: "[profile-or-buddy-name] The buddy's custom name")
+        }
       }
       .typeStyle(.rowTitle.weight(.semibold))
       .multilineTextAlignment(.center)
@@ -233,12 +233,6 @@ private struct BuddyNameField: View {
     .contentShape(.rect)
     .onTapGesture { isFocused = true }
     .onChange(of: text) { _, typed in
-      let limited = String(typed.prefix(buddyNameMaxLength))
-      if limited != typed {
-        text = limited
-        return
-      }
-
       let trimmed = typed.trimmingCharacters(in: .whitespacesAndNewlines)
       name = trimmed == kind.name ? "" : trimmed
     }

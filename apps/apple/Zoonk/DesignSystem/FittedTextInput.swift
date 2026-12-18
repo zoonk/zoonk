@@ -24,11 +24,13 @@ private struct RefusedEdit {
 /// count in a small row under its last line, at the text's trailing edge. A field that grows with
 /// its text (`growsWithText`) keeps the height its text takes as the count appears, so the row
 /// moves nothing outside it and the text scrolls up by the row; one that opens with the count lays
-/// the row out from the start. A code of exact length (`digitsOnly`) shows none.
+/// the row out from the start. A code of exact length (`digitsOnly`) shows none, nor does a field
+/// main draws without one (`showsCount`).
 struct FittedTextInput<Content: View>: View {
   @Binding var text: String
   let limit: Int
   var digitsOnly = false
+  var showsCount = true
   var axis: Axis = .horizontal
   var growsWithText = false
   var opensWithCaretAtEnd = false
@@ -52,7 +54,7 @@ struct FittedTextInput<Content: View>: View {
         selection = TextSelection(insertionPoint: text.endIndex)
       }
 
-    if digitsOnly {
+    if digitsOnly || !showsCount {
       field
     } else {
       let left = CharactersLeft.shown(in: text, limit: limit)
