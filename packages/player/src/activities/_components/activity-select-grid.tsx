@@ -47,6 +47,19 @@ export function ActivitySelectGridItem({
   reserveMarker?: boolean;
   resultState?: SelectState;
 }) {
+  const marker = resultState && (
+    <LineMarker>
+      {resultState === "correct" ? (
+        <Check
+          aria-hidden="true"
+          className="in-data-arrives:animate-draw size-4 [--draw-from:-24]"
+        />
+      ) : (
+        <X aria-hidden="true" className="in-data-arrives:animate-draw size-4" />
+      )}
+    </LineMarker>
+  );
+
   return (
     <button
       aria-pressed={isSelected}
@@ -68,22 +81,11 @@ export function ActivitySelectGridItem({
       type="button"
     >
       <span className="flex items-center gap-1.5">
-        {reserveMarker && !resultState && <span aria-hidden="true" className="size-4 flex-none" />}
-        {resultState && (
-          <LineMarker>
-            {resultState === "correct" ? (
-              <Check
-                aria-hidden="true"
-                className="in-data-arrives:animate-draw size-4 [--draw-from:-24]"
-              />
-            ) : (
-              <X aria-hidden="true" className="in-data-arrives:animate-draw size-4" />
-            )}
-          </LineMarker>
-        )}
+        {!reserveMarker && marker}
         <span className="min-w-0 text-balance">
           <SpokenMath>{children}</SpokenMath>
         </span>
+        {reserveMarker && (marker ?? <span aria-hidden="true" className="size-4 flex-none" />)}
       </span>
     </button>
   );
