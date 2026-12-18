@@ -194,10 +194,11 @@ const WHAT_IF_PREDICTIONS = 2;
 
 /**
  * A "What if" asks for predictions: the time jump's panel is the answer, so every guess reveals
- * the same panel, with nothing said under it.
+ * the same panel, with nothing said under it. One message sets each up, so the question and every
+ * guess fit one phone screen.
  */
 function getPredictionProblems(written: WrittenChallengeCase): string[] {
-  return written.nodes.flatMap(({ choices, id }) => {
+  return written.nodes.flatMap(({ choices, id, messages }) => {
     const reveals = new Set(choices.map(({ timeJump }) => JSON.stringify(timeJump)));
     const isSameReveal = reveals.size === 1 && choices.every(({ timeJump }) => timeJump);
 
@@ -209,6 +210,9 @@ function getPredictionProblems(written: WrittenChallengeCase): string[] {
           ]),
       ...(choices.some(({ replies }) => replies.length > 0)
         ? [`Prediction "${id}": the revealed panel is the answer, so its choices have no replies`]
+        : []),
+      ...(messages.length > 1
+        ? [`Prediction "${id}": one message before the guess, with the change and its inputs`]
         : []),
     ];
   });
