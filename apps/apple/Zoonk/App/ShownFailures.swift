@@ -146,6 +146,7 @@ extension AppRoute {
     case .certificates: .certificates
     case .certificate: .certificate
     case .catalog, .course: .catalog
+    case .search: .search
     case .session, .questionBlock: .session
     case .logbook: .logbook
     case .collection: .collection
@@ -188,7 +189,6 @@ extension AppSheet {
     case .feedback: .support
     case .chooseFocus, .makeRoom, .makeRoomForPlan: .plan
     case .mindMapMaker: .mindMaps
-    case .search: .search
     case .signIn, .signInAfterLesson: .login
     case .subscription: .subscription
     case .tutor: .buddy

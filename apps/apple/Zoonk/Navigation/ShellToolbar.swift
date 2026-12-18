@@ -114,7 +114,7 @@ struct ShellToolbar: ViewModifier {
     case .signedOut:
       ToolbarItem(placement: .topBarLeading) {
         Button {
-          router.present(.search)
+          router.open(.search)
         } label: {
           Label {
             Text(AppTab.search.title)

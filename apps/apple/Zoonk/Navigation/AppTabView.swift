@@ -49,17 +49,12 @@ struct AppTabView: View {
       .onChange(of: isStudyShown ? Set(studyTabs + AppTab.stats) : [], initial: true) {
         router.sidebarTabs = $1
       }
-      .onChange(of: isVisitor) {
-        if isVisitor {
-          router.showRoot(of: .today)
-        }
-      }
       .onChange(of: router.selectedTab) { _, tab in
         if isVisitor, tab != .today {
           router.selectedTab = .today
 
           if tab == .search {
-            router.present(.search)
+            router.open(.search)
           }
         }
       }
@@ -344,12 +339,6 @@ struct AppSheetView: View {
           router.sheet = nil
           router.showRoot(of: .today)
         }
-      case .search:
-        NavigationStack {
-          SearchScreen()
-            .sheetClose { router.sheet = nil }
-        }
-        .closesOnNavigation()
       case .subscription:
         SubscriptionScreen()
       case .tutor(let scope, let quote):

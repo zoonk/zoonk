@@ -166,12 +166,16 @@ fun ZoonkApp(
     val session by app.sessions.state.collectAsStateWithLifecycle()
     var shown by rememberSaveable(stateSaver = ShownLearner.Saver) { mutableStateOf(ShownLearner()) }
 
-    // As main reloads its tabs when someone signs in: another learner's screens aren't theirs. Logging out leaves a
-    // visitor's frame, which has no tabs, so it goes to Today, a visitor's home.
+    // As main reloads its tabs when someone signs in: another learner's screens aren't theirs. Logging out closes the
+    // learner's screens there and then, on Today, a visitor's home in a frame with no tabs; an ended session keeps them
+    // under its gate for the same learner's return.
     LaunchedEffect(session) {
         val current = session
         if (current is SessionState.SignedIn && shown.startsAnother(current)) navigator.popToRoots(keeping = AppRoute.Login)
-        if (current is SessionState.SignedOut && shown.signedIn) navigator.showRoot(AppTab.Today)
+        if (current is SessionState.SignedOut && !current.sessionEnded && shown.accountId != null) {
+            navigator.popToRoots()
+            navigator.showRoot(AppTab.Today)
+        }
         shown = shown.after(current)
     }
 
@@ -279,26 +283,24 @@ private val VISITOR_BAR_SEARCH_INK = (48.dp - 24.dp) / 2 + 4.dp
 internal data class ShownLearner(
     val accountId: String? = null,
     val guest: Boolean = false,
-    val signedIn: Boolean = false,
 ) {
     /** A guest who signs in brings their work into the account, so only that change keeps the screens open. */
     fun startsAnother(next: SessionState.SignedIn): Boolean =
         accountId != null && accountId != next.session.accountId && !(guest && !next.isGuest)
 
-    /** A guest whose session ended brings nothing into the next account. */
+    /**
+     * A guest whose session ended brings nothing into the next account. Logging out leaves no one: what a visitor opens
+     * next is theirs when they sign in.
+     */
     fun after(state: SessionState): ShownLearner =
         when (state) {
-            is SessionState.SignedIn -> ShownLearner(state.session.accountId, state.isGuest, signedIn = true)
-            is SessionState.SignedOut -> copy(guest = false, signedIn = false)
+            is SessionState.SignedIn -> ShownLearner(state.session.accountId, state.isGuest)
+            is SessionState.SignedOut -> if (state.sessionEnded) copy(guest = false) else ShownLearner()
             else -> this
         }
 
     companion object {
-        val Saver =
-            listSaver<ShownLearner, Any?>(
-                { listOf(it.accountId, it.guest, it.signedIn) },
-                { ShownLearner(it[0] as String?, it[1] as Boolean, it[2] as Boolean) },
-            )
+        val Saver = listSaver<ShownLearner, Any?>({ listOf(it.accountId, it.guest) }, { ShownLearner(it[0] as String?, it[1] as Boolean) })
     }
 }
 
