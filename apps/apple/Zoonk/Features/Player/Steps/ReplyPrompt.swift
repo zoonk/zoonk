@@ -32,7 +32,7 @@ struct ReplyPrompt: View {
   @Environment(\.lessonPageHeight) private var height
   @Environment(\.isPaneSplit) private var split
   @Environment(\.answerArrives) private var arrives
-  @ScaledMetric(relativeTo: .body) private var turnReserve: CGFloat = 590
+  @ScaledMetric(relativeTo: .body) private var turnReserve: CGFloat = 542
   @Environment(\.replyLine) private var reply
   @Environment(\.sentReplies) private var sent
   @Environment(\.lessonAudio) private var audio
@@ -174,56 +174,6 @@ extension LanguageExercise.Content.Line.Speaker {
           "[spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as \"They say:\". After a miss the line is the right reply, which the learner didn't say."
       )
     }
-  }
-}
-
-struct ReplyBubble<Tiles: View>: View {
-  @Environment(\.layoutDirection) private var direction
-  let cue: String
-  let isEmpty: Bool
-  let isRight: Bool
-  let hasReadings: Bool
-  @ViewBuilder let tiles: Tiles
-
-  var body: some View {
-    let shape = UnevenRoundedRectangle(
-      topLeadingRadius: Radius.xxl, bottomLeadingRadius: Radius.xxl,
-      bottomTrailingRadius: Radius.sm, topTrailingRadius: Radius.xxl, style: .continuous)
-    ShareRow(share: 0.8, edge: .trailing) {
-      VStack(alignment: .trailing, spacing: 8) {
-        Text(cue)
-          .typeStyle(.body)
-          .multilineTextAlignment(.trailing)
-          .wholeWords(
-            LineBreaks.pieces(of: cue).joined(separator: " "), in: .body, alignment: .trailing,
-            balanced: true
-          )
-          .accessibilityHidden(true)
-        tiles
-          .frame(maxWidth: .infinity, minHeight: hasReadings ? 124 : 96, alignment: .topLeading)
-          // A page that fills the screen would squeeze the box to its least height, under its words.
-          .fixedSize(horizontal: false, vertical: true)
-          .padding(8)
-          .background(isRight ? Color.success.opacity(0.09) : .clear, in: shape)
-          .overlay(
-            shape.strokeBorder(
-              isRight ? Color.success : Color(.input),
-              style: StrokeStyle(lineWidth: 1, dash: isEmpty ? [4, 3] : []))
-          )
-          .overlay(alignment: .bottomLeading) {
-            if isRight {
-              Image(systemName: "checkmark")
-                .typeStyle(.note)
-                .foregroundStyle(.success)
-                .padding(.bottom, 8)
-                .offset(x: direction == .rightToLeft ? 26 : -26)
-                .accessibilityHidden(true)
-            }
-          }
-      }
-    }
-    .accessibilityElement(children: .contain)
-    .accessibilityLabel(Text(verbatim: cue))
   }
 }
 

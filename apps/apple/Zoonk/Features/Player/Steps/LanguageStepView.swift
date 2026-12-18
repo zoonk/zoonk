@@ -754,23 +754,22 @@ struct ArrangeWordsView: View {
     let slots = self.slots
     let arranged = self.arranged
     let marks = self.marks
-    let tiles = FlowLayout(spacing: 8) {
-      if arranged.isEmpty && !context.isLocked && !isReply {
+    let row = FlowLayout(spacing: 8) {
+      if arranged.isEmpty && !context.isLocked {
         Text(
           "Pick words to build your answer", tableName: "Player",
           comment: "Hint in an empty answer made from word tiles"
         )
-        .typeStyle(.note)
+        .typeStyle(.body)
         .foregroundStyle(.mutedForeground)
       }
       ForEach(arranged.indices, id: \.self) { position in
         let option = slots[position].map { exercise.wordBankOptions[$0] }
         let word = option?.label ?? arranged[position]
 
-        if marks != nil || isReply {
-          let mark = marks?[position]
+        if let marks {
           let tile = CheckedWord(
-            word: word, romanization: option?.romanization, isRight: mark)
+            word: word, romanization: option?.romanization, isRight: marks[position])
           if context.isLocked {
             tile
           } else {
@@ -781,7 +780,7 @@ struct ArrangeWordsView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(placedWord(word, at: position))
-            .accessibilityValue(mark.map { CheckedWord.verdict(isRight: $0) } ?? Text(verbatim: ""))
+            .accessibilityValue(CheckedWord.verdict(isRight: marks[position]))
             .accessibilityFocused($focus, equals: .placed(position))
           }
         } else {
@@ -798,26 +797,23 @@ struct ArrangeWordsView: View {
         }
       }
     }
+    .frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
+    .padding(.bottom, 12)
+    .overlay(alignment: .bottom) { RowDivider() }
+    .revealsAnswer(context)
+
     if isReply {
-      ReplyBubble(
-        cue: exercise.content.cue ?? "", isEmpty: arranged.isEmpty,
-        isRight: context.result?.isCorrect == true,
-        hasReadings: exercise.wordBankOptions.contains { $0.romanization != nil }
-      ) {
-        tiles
-          .typeStyle(.button)
+      VStack(alignment: .leading, spacing: 8) {
+        Text(exercise.content.cue ?? "")
+          .typeStyle(.body.weight(.medium))
+        row
           .environment(\.layoutDirection, replyLine?.direction ?? .leftToRight)
       }
-      .revealsAnswer(context)
     } else {
-      tiles
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-        .padding(8)
-        .panel()
-        .revealsAnswer(context)
+      row
     }
 
-    LessonWordBank(isChecked: !isReply && context.isLocked && context.result != nil) {
+    LessonWordBank(isChecked: context.isLocked && context.result != nil) {
       ForEach(exercise.wordBankOptions.indices, id: \.self) { index in
         let option = exercise.wordBankOptions[index]
 
