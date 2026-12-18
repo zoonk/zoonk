@@ -56,7 +56,9 @@ class ShownFailuresTest {
     @Test
     fun anAnswerThisAppCouldNotReadIsReportedAsWhatTheLearnerSaw() =
         runTest {
-            cache().mutate(shows = ShownFailure.AnswersNotSent) { throw SerializationException("unexpected field") }
+            cache().mutate(shows = ShownFailure.AnswersNotSent) {
+                throw SerializationException("Expected a number, but had 'Ana' instead at path: $.score")
+            }
 
             assertEquals(
                 listOf(
@@ -64,7 +66,7 @@ class ShownFailuresTest {
                         "answers that didn't go through",
                         "plan",
                         cause = "SerializationException",
-                        reason = "unexpected field",
+                        reason = "at path: $.score",
                     ),
                 ),
                 sent,

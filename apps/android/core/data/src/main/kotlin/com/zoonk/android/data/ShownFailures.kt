@@ -1,5 +1,7 @@
 package com.zoonk.android.data
 
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.MissingFieldException
 import kotlinx.serialization.SerializationException
 
 /** What a learner was shown when something failed, in main's words where main shows the same (`reportShownFailure`). */
@@ -81,10 +83,14 @@ object ShownFailures {
 }
 
 /**
- * The decoder names the field, the type and where in the answer, then quotes the answer itself, which can carry what a
- * learner wrote, so the quote is left out.
+ * A missing field's message is made of the contract's names and where in the answer. Other decoding messages can quote
+ * the answer, which can carry what a learner wrote, so only where in the answer is kept.
  */
-private fun SerializationException.reason(): String? = message?.substringBefore("\nJSON input:")?.trim()
+@OptIn(ExperimentalSerializationApi::class)
+private fun SerializationException.reason(): String? =
+    if (this is MissingFieldException) message else message?.let(ANSWER_PATH::find)?.value
+
+private val ANSWER_PATH = Regex("at path: \\S+")
 
 /**
  * Being offline, a session that ended and something that's gone are expected, and so are the API's admission refusals
