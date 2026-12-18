@@ -14,6 +14,8 @@ function getAnswerFingerprint(answer: LessonQuestionAnswer): unknown[] {
       return [answer.kind, answer.choiceIds];
     case "check":
       return [answer.kind, answer.optionId];
+    case "simulation":
+      return [answer.kind, answer.optionId ?? null, answer.choices ?? null];
     case "spokenAnswer":
     case "typedAnswer":
       return [answer.kind, answer.text];

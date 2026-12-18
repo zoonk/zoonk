@@ -10,6 +10,7 @@ import { type ActivityExpected } from "../library/activities/activity-expected-a
 import { matchActivityCredit } from "../library/activities/match-attempts";
 import { timelineOrder } from "../library/activities/templates/_utils/timeline";
 import { gradeChallengePath } from "../library/challenges/challenge-run";
+import { gradeSimulationTwist } from "../library/simulations/situation-twist-grade";
 import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-schema";
 import { fillBlankSentence } from "../player/contracts/check-answer";
 import { checkStepAnswer } from "../player/contracts/check-step-answer";
@@ -203,7 +204,9 @@ function describeExerciseAnswer({
 }
 
 function isExerciseAnswer(answer: LessonStepAnswer): answer is SelectedAnswer & LessonStepAnswer {
-  return !["activity", "challenge", "check", "spokenAnswer", "typedAnswer"].includes(answer.kind);
+  return !["activity", "challenge", "check", "simulation", "spokenAnswer", "typedAnswer"].includes(
+    answer.kind,
+  );
 }
 
 function gradeExercise({
@@ -299,6 +302,12 @@ export function gradeStepAnswer({
 
   if (step.kind === "challenge") {
     return answer.kind === "challenge" ? gradeChallenge({ answer, step }) : null;
+  }
+
+  if (step.kind === "simulation") {
+    return answer.kind === "simulation"
+      ? gradeSimulationTwist({ answer, content: step.content, locale: language })
+      : null;
   }
 
   if (step.kind === "spokenAnswer") {

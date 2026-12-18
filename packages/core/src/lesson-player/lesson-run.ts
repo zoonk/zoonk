@@ -9,8 +9,29 @@ const READ_ONLY_KINDS = new Set<PlayableLibraryStep["kind"]>([
   "workedExample",
 ]);
 
-/** Every answerable step is required to finish unless an explicit completion exception applies. */
-export function isAnswerableStep(step: Pick<PlayableLibraryStep, "kind">): boolean {
+function isTwistScreen(content: unknown): boolean {
+  if (typeof content !== "object" || content === null || !("screen" in content)) {
+    return false;
+  }
+
+  const { screen } = content;
+
+  return (
+    typeof screen === "object" && screen !== null && "kind" in screen && screen.kind === "twist"
+  );
+}
+
+/**
+ * Every answerable step is required to finish unless an explicit completion exception applies. A
+ * situation's decisions, way back and rule never count, so only its twist screen is answerable.
+ */
+export function isAnswerableStep(
+  step: Pick<PlayableLibraryStep, "kind"> & { content?: unknown },
+): boolean {
+  if (step.kind === "simulation") {
+    return isTwistScreen(step.content);
+  }
+
   return !READ_ONLY_KINDS.has(step.kind);
 }
 

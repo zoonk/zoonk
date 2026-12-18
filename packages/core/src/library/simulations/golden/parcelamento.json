@@ -1,0 +1,229 @@
+{
+  "id": "parcelamento",
+  "turns": [
+    { "label": "jan", "name": "janeiro" },
+    { "label": "fev", "name": "fevereiro" },
+    { "label": "mar", "name": "março" },
+    { "label": "abr", "name": "abril" },
+    { "label": "mai", "name": "maio" },
+    { "label": "jun", "name": "junho" }
+  ],
+  "facts": [
+    {
+      "id": "free",
+      "label": "Livre por mês",
+      "unit": { "kind": "money", "currency": "BRL", "minorDigits": 2 },
+      "value": [12000, 10000, 5000, 10000, 9000, 8000]
+    },
+    {
+      "id": "installment",
+      "label": "Parcela",
+      "unit": { "kind": "money", "currency": "BRL", "minorDigits": 2 },
+      "value": 8000
+    },
+    { "id": "installments", "label": "Parcelas", "unit": { "kind": "count" }, "value": 6 }
+  ],
+  "quantities": [
+    {
+      "id": "month",
+      "label": "Sobra do mês",
+      "unit": { "kind": "money", "currency": "BRL", "minorDigits": 2 },
+      "start": 0,
+      "min": -20000,
+      "max": 20000
+    },
+    {
+      "id": "reserve",
+      "label": "Guardado",
+      "unit": { "kind": "money", "currency": "BRL", "minorDigits": 2 },
+      "start": 0,
+      "min": 0,
+      "max": 20000,
+      "carry": { "min": 0, "max": 3000, "step": 1000 }
+    },
+    {
+      "id": "bought",
+      "label": "Máquina",
+      "unit": { "kind": "count" },
+      "start": 0,
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "records": [
+    { "id": "parcela", "label": "Parcela", "target": "month", "maxPending": 2, "maxCount": 12 }
+  ],
+  "eachTurn": {
+    "start": [{ "op": "set", "quantity": "month", "value": "free" }],
+    "end": [
+      {
+        "op": "transfer",
+        "from": "reserve",
+        "to": "month",
+        "amount": "min(reserve, -month)",
+        "when": { "op": "lt", "left": "month", "right": "0" }
+      }
+    ]
+  },
+  "beats": [
+    {
+      "id": "jan",
+      "turn": 0,
+      "prompt": "O salário caiu. A máquina de lavar sai em 6x de R$ 80, mesmo preço à vista. Leve só se todo mês fechar.",
+      "moves": [
+        {
+          "id": "buy",
+          "label": "Levar em 6x de R$ 80",
+          "decision": "Máquina em 6x",
+          "inputs": [
+            {
+              "id": "save",
+              "label": "Guardar em janeiro",
+              "unit": { "kind": "money", "currency": "BRL", "minorDigits": 2 },
+              "min": 0,
+              "max": 6000,
+              "step": 1000,
+              "start": 0,
+              "inRun": false
+            }
+          ],
+          "ops": [
+            { "op": "set", "quantity": "bought", "value": "1" },
+            {
+              "op": "schedule",
+              "record": "parcela",
+              "amount": "-installment",
+              "count": "installments"
+            },
+            {
+              "op": "transfer",
+              "from": "month",
+              "to": "reserve",
+              "amount": "save",
+              "when": { "op": "gt", "left": "save", "right": "0" }
+            }
+          ]
+        },
+        { "id": "wait", "label": "Agora não", "decision": "Sem a máquina", "inputs": [], "ops": [] }
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "short",
+      "kind": "bite",
+      "check": "eachTurn",
+      "when": { "op": "lt", "left": "month", "right": "0" },
+      "title": "{turn} não fecha.",
+      "text": "Em {turn} você tem {free} livres, e a parcela é {installment}.",
+      "basis": {
+        "position": 1,
+        "quote": "A parcela sai todo mês, inclusive nos meses em que sobra menos."
+      }
+    },
+    {
+      "id": "skipped",
+      "kind": "neutral",
+      "check": "end",
+      "when": { "op": "eq", "left": "bought", "right": "0" },
+      "title": "Sem parcela, todo mês fecha.",
+      "text": "Você continua sem a máquina, e nenhum mês fica no vermelho.",
+      "basis": {
+        "position": 1,
+        "quote": "A parcela sai todo mês, inclusive nos meses em que sobra menos."
+      }
+    },
+    {
+      "id": "closes",
+      "kind": "sound",
+      "check": "end",
+      "title": "Todo mês fecha.",
+      "text": "A máquina está em casa, e o que você guardou cobriu o mês mais apertado.",
+      "basis": {
+        "position": 1,
+        "quote": "Guardar no começo cobre o mês em que a parcela pesa mais."
+      }
+    }
+  ],
+  "readings": [
+    {
+      "id": "janLeft",
+      "label": "Sobra em janeiro",
+      "quantity": "month",
+      "turn": 0,
+      "negative": "falta {value}"
+    },
+    { "id": "saved", "label": "Guardado em janeiro", "quantity": "reserve", "turn": 0 },
+    { "id": "march", "label": "Março", "quantity": "month", "turn": 2, "negative": "falta {value}" }
+  ],
+  "view": {
+    "kind": "ledger",
+    "fact": "free",
+    "factLabel": "Livre por mês",
+    "quantity": "month",
+    "quantityLabel": "Sobra depois da parcela"
+  },
+  "paths": {
+    "tempting": [{ "beat": "jan", "move": "buy", "inputs": { "save": 0 }, "tagged": true }],
+    "sound": [{ "beat": "jan", "move": "buy", "inputs": { "save": 3000 } }]
+  },
+  "wayBack": {
+    "afterBite": "De volta a janeiro, com a máquina em casa. Faça março fechar.",
+    "afterSound": "De volta a janeiro. Veja como cada mês fica com outra escolha.",
+    "readings": ["janLeft", "saved", "march"]
+  },
+  "ruleSlots": [
+    {
+      "id": "reserveRule",
+      "prompt": "Faça uma regra para a próxima compra parcelada.",
+      "triggers": [{ "id": "onBuy", "label": "parcelar", "move": "buy" }],
+      "actions": [
+        {
+          "id": "keep",
+          "label": "guardar",
+          "input": {
+            "id": "ruleSave",
+            "label": "Guardar",
+            "unit": { "kind": "money", "currency": "BRL", "minorDigits": 2 },
+            "min": 0,
+            "max": 6000,
+            "step": 1000,
+            "start": 3000,
+            "inRun": true
+          },
+          "ops": [
+            {
+              "op": "transfer",
+              "from": "month",
+              "to": "reserve",
+              "amount": "ruleSave",
+              "when": { "op": "gt", "left": "ruleSave", "right": "0" }
+            }
+          ]
+        }
+      ],
+      "practice": {
+        "facts": { "free": [11000, 9000, 6000, 10000, 9000, 8000] },
+        "choices": [{ "beat": "jan", "move": "buy", "inputs": { "save": 0 } }]
+      },
+      "readout": { "reading": "march", "text": "Com a regra, março fica em {value}" },
+      "words": { "beforeTrigger": "Quando eu", "beforeAction": "vou", "afterAmount": "no 1º mês" }
+    }
+  ],
+  "twists": [
+    {
+      "id": "twelve",
+      "kind": "predict",
+      "prompt": "Outra loja vende a máquina em 12x de R$ 40. Sem guardar nada, como fica março?",
+      "facts": { "installment": 4000, "installments": 12 },
+      "choices": [{ "beat": "jan", "move": "buy", "inputs": { "save": 0 } }],
+      "reading": "march",
+      "options": [
+        { "id": "short", "text": "Faltam R$ 30", "value": -3000 },
+        { "id": "zero", "text": "Fica R$ 0", "value": 0 },
+        { "id": "left", "text": "Sobram R$ 10", "value": 1000 }
+      ]
+    }
+  ],
+  "world": { "id": "minhaCasa", "title": "Minha casa" }
+}

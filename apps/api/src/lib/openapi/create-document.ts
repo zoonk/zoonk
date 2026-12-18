@@ -76,6 +76,7 @@ import { researchSourcePaths } from "./paths/research-sources";
 import { reviewFlagPaths } from "./paths/review-flags";
 import { savedLessonPaths } from "./paths/saved-lessons";
 import { sessionPaths } from "./paths/sessions";
+import { situationPaths } from "./paths/situations";
 import { skillOutlinePaths } from "./paths/skill-outlines";
 import { speechClipPaths } from "./paths/speech-clips";
 import { spokenTakePaths } from "./paths/spoken-takes";
@@ -181,6 +182,7 @@ const paths = withInternalErrorResponses({
   ...ownMindMapPaths,
   ...sharedMindMapPaths,
   ...savedLessonPaths,
+  ...situationPaths,
   ...skillOutlinePaths,
   ...mistakePaths,
   ...mockPaths,
