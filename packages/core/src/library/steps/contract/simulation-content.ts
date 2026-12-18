@@ -59,7 +59,7 @@ const outcomeSchema = z
     id: idSchema,
     kind: z.enum(["bite", "sound", "neutral"]).describe("bite is the loss the situation teaches"),
     text: explanationSchema.describe(
-      "What happened, as a fact from the run. {turn} names the turn it happened; {name} a quantity's or fact's value then",
+      "What happened, as a fact from the run, true of every run that ends here, a twist's included. {turn} names the turn it happened; {name} a quantity's or fact's value then. Every number is a {name}, never written out",
     ),
     title: promptSchema.describe("Fills {turn} and {name} like `text`"),
     when: situationPredicateSchema

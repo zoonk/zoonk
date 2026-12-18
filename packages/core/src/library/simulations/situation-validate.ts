@@ -18,6 +18,7 @@ type SituationIssueCode =
   | "invalidPath"
   | "margin"
   | "noOutcome"
+  | "outcomeNumber"
   | "pending"
   | "rounding"
   | "ruleProtectsNothing"
@@ -27,10 +28,16 @@ type SituationIssueCode =
   | "temptingMissesBite"
   | "tooManyCombinations"
   | "twistAnswer"
+  | "twistRefusesSound"
   | "twistTrivial"
   | "unreachableOutcome";
 
 type SituationIssue = { code: SituationIssueCode; message: string };
+
+const TOO_MANY_COMBINATIONS: SituationIssue = {
+  code: "tooManyCombinations",
+  message: `More than ${SITUATION_COMBINATION_BUDGET} runs: use fewer or coarser steps`,
+};
 
 function flagIssues(run: Ended, label: string): SituationIssue[] {
   const seen = new Set<string>();
@@ -71,18 +78,25 @@ function exhaustiveIssues(situation: Situation): SituationIssue[] {
     );
 
     if (!complete) {
-      return [
-        {
-          code: "tooManyCombinations",
-          message: `More than ${SITUATION_COMBINATION_BUDGET} runs: use fewer or coarser steps`,
-        },
-      ];
+      return [TOO_MANY_COMBINATIONS];
+    }
+  }
+
+  for (const twist of situation.twists) {
+    const context = { facts: twist.facts };
+    const onEnd = (run: Ended) => reached.add(run.outcome.id);
+
+    if (!enumerate(situation, [], { budget, context, onEnd }, [])) {
+      return [TOO_MANY_COMBINATIONS];
     }
   }
 
   for (const outcome of situation.outcomes) {
     if (!reached.has(outcome.id)) {
-      issues.push({ code: "unreachableOutcome", message: `No run ends in "${outcome.id}"` });
+      issues.push({
+        code: "unreachableOutcome",
+        message: `No run ends in "${outcome.id}", on the situation's facts or a twist's`,
+      });
     }
   }
 
@@ -164,6 +178,20 @@ function pathIssues(situation: Situation): SituationIssue[] {
   return issues;
 }
 
+/** Code fills an outcome's numbers from the run, so its words hold on a twist's facts too. */
+function outcomeNumberIssues(situation: Situation): SituationIssue[] {
+  return situation.outcomes.flatMap((outcome): SituationIssue[] =>
+    /\d/u.test(`${outcome.title} ${outcome.text}`)
+      ? [
+          {
+            code: "outcomeNumber",
+            message: `Outcome "${outcome.id}" writes a number: write each value as {name} (a quantity or fact id) and the turn as {turn}, so code fills it from the run`,
+          },
+        ]
+      : [],
+  );
+}
+
 function ruleIssues(situation: Situation): SituationIssue[] {
   return situation.ruleSlots.flatMap((slot): SituationIssue[] => {
     const context = { facts: slot.practice.facts };
@@ -220,7 +248,18 @@ function twistIssues(situation: Situation): SituationIssue[] {
         return [{ code: "twistTrivial", message: `Twist "${twist.id}": every plan passes` }];
       }
 
-      return [];
+      const refused = ends.find(
+        (run) => run.outcome.kind === "sound" && !twist.accept.includes(run.outcome.id),
+      );
+
+      return refused
+        ? [
+            {
+              code: "twistRefusesSound",
+              message: `Twist "${twist.id}": a plan that ends in "${refused.outcome.id}", a sound end, fails. Accept every sound end, or ask a predict twist when that makes every plan pass`,
+            },
+          ]
+        : [];
     }
 
     const run = endOf(situation, twist.choices, { facts: twist.facts });
@@ -265,6 +304,7 @@ export function validateSituation(situation: Situation): SituationIssue[] {
 
   return [
     ...exhaustive,
+    ...outcomeNumberIssues(situation),
     ...pathIssues(situation),
     ...ruleIssues(situation),
     ...twistIssues(situation),
