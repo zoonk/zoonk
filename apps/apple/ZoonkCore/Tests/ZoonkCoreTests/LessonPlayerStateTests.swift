@@ -1198,7 +1198,7 @@ final class LessonGradingTests: XCTestCase {
   }
 
   func testArrangedTextWithoutSpacesIsTheSameAnswerHoweverItsTilesSplitIt() throws {
-    let step = try step(japaneseReading)
+    let step = try step(japaneseExercise(kind: "reading"))
 
     let olderSplit = LessonGrading.grade(
       .reading(arrangedWords: ["私", "は", "学", "生", "です。"]), step: step)
@@ -1209,6 +1209,14 @@ final class LessonGradingTests: XCTestCase {
       olderSplit?.isCorrect, true, "a bank split before a fix still spells the sentence")
     XCTAssertEqual(right?.isCorrect, true)
     XCTAssertEqual(wrong?.isCorrect, false)
+  }
+
+  func testJapaneseReplyKeepsTheAnswerTogether() throws {
+    let reply = try step(japaneseExercise(kind: "reply"))
+    let grade = LessonGrading.grade(.reply(arrangedWords: ["私", "は", "学生", "です。"]), step: reply)
+
+    XCTAssertEqual(grade?.isCorrect, true)
+    XCTAssertEqual(grade?.answerText, "私は学生です。")
   }
 
   func testRepeatedMatchLabelsEachTakeOneTile() {
@@ -1560,14 +1568,16 @@ private let reading = language(
      "readsItself": false}
     """#, sentenceWords: ["Je", "suis", "Marie."])
 
-private let japaneseReading = language(
-  "reading-ja", kind: "reading", content: "{}",
-  sentence: #"""
-    {"id": "s", "sentence": "私は学生です。", "translation": "I am a student.", "explanation": null,
-     "audioUrl": null, "romanization": null, "distractors": ["学", "生"],
-     "translationDistractors": [], "ordersPending": false, "otherSentenceOrders": [], "otherTranslationOrders": [],
-     "readsItself": false}
-    """#, sentenceWords: ["私", "は", "学生", "です。"])
+private func japaneseExercise(kind: String) -> String {
+  language(
+    "japanese", kind: kind, content: "{}",
+    sentence: #"""
+      {"id": "s", "sentence": "私は学生です。", "translation": "I am a student.", "explanation": null,
+       "audioUrl": null, "romanization": null, "distractors": ["学", "生"],
+       "translationDistractors": [], "ordersPending": false, "otherSentenceOrders": [], "otherTranslationOrders": [],
+       "readsItself": false}
+      """#, sentenceWords: ["私", "は", "学生", "です。"])
+}
 
 private let numericActivity = teaching(
   "numeric", kind: "activity",

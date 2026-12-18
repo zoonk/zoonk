@@ -296,7 +296,7 @@ public enum LessonGrading {
       // Right in another order, the verdict still shows the lesson's own version.
       return LocalGrade(
         isCorrect: isCorrect,
-        answerText: words.joined(separator: " "),
+        answerText: words.joined(separator: exercise.kind == .reply && joiner.isEmpty ? "" : " "),
         correctAnswer: isLessonOrder ? nil : isListening ? sentence.translation : sentence.sentence,
         feedback: sentence.explanation)
     case (.matchColumns, .matchColumns(let pairs, let mistakes)):

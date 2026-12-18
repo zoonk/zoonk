@@ -227,6 +227,7 @@ struct LessonStageView: View {
                 // One container, so the id names the whole turn rather than each of its views.
                 VStack(alignment: .leading, spacing: spread?.passageBeside == true ? 8 : 20) {
                   LessonStepView(step: step, state: state, store: store, part: .turn)
+                    .id(visit(step))
 
                   if offersHelp {
                     LessonScreenHelp(store: store)
