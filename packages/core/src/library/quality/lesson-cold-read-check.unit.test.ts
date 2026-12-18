@@ -63,7 +63,7 @@ describe(checkColdReads, () => {
       kind: "explanation",
     };
 
-    const { problems } = checkColdReads([
+    const reads = [
       {
         data: {
           answer: null,
@@ -77,14 +77,21 @@ describe(checkColdReads, () => {
         },
         index: 2,
         key: null,
-        order: "tryFirst",
+        opensSituation: true,
+        order: "tryFirst" as const,
         positions: [0, 1],
         readSoFar: [{ content: { text: "A lab." }, kind: "explanation" }, context],
       },
-    ]);
+    ];
+
+    const { problems } = checkColdReads(reads);
 
     expect(problems).toStrictEqual([
       { problem: expect.stringContaining(rule), screen: 1, source: "review" },
     ]);
+
+    const wayBack = checkColdReads(reads.map((read) => ({ ...read, opensSituation: false })));
+
+    expect(wayBack.problems).toStrictEqual([]);
   });
 });

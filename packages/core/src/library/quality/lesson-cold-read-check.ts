@@ -71,6 +71,26 @@ function isScored(screen: ShownScreen): boolean {
   return !isJsonObject(content) || (content.variant !== "guess" && content.situation === undefined);
 }
 
+/**
+ * A situation's first move, before anything explains it: a way back, a twist or a guess comes
+ * after teaching that may rightly settle it.
+ */
+function isFirstMove(screen: ShownScreen): boolean {
+  const simulation = readSimulation(screen);
+
+  if (simulation) {
+    return simulation.screen.kind === "run";
+  }
+
+  const { content } = screen;
+
+  return (
+    isJsonObject(content) &&
+    isJsonObject(content.situation) &&
+    content.situation.replays === undefined
+  );
+}
+
 /** What a situation's screen shows before a move: its case and moves, never its paths or outcomes. */
 function toSimulationView({ screen, situation }: SituationContent): object {
   const twist =
@@ -210,6 +230,7 @@ export function listColdReads({
               serviceTier,
             },
             key: findKey(screen),
+            opensSituation: isFirstMove(screen),
             order: read.order,
             positions: read.readSoFar.filter((position) => screens[position]?.ok),
           },
@@ -275,7 +296,7 @@ export function checkColdReads(results: readonly Awaited<ReturnType<typeof readL
       });
     }
 
-    if (data.decidedBy && read.order === "tryFirst") {
+    if (data.decidedBy && read.opensSituation && read.order === "tryFirst") {
       problems.push({
         problem: `Cold read: "${data.decidedBy}" settles the decision before the learner makes it. A context screen says what the object is and what the job needs, never the rule that picks a move: say that rule on an explanation after the decision.`,
         screen: findQuotedScreen({ ...result, sentence: data.decidedBy }),
