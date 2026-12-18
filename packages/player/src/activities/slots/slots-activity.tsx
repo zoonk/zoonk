@@ -10,16 +10,11 @@ import {
   ActivityCanvas,
   ActivityCanvasLabel,
 } from "../_components/activity-canvas";
-import { ExplainLine, ExplainLines } from "../_components/activity-explain-lines";
 import { ActivitySelectGrid, ActivitySelectGridItem } from "../_components/activity-select-grid";
-import { type ActivityCheckedProps, type ActivityRendererProps } from "../activity-renderer";
+import { type ActivityRendererProps } from "../activity-renderer";
+import { type Slot, selectedCard } from "./selected-card";
 
 type Props = ActivityRendererProps<"slots">;
-type Slot = Props["content"]["fields"]["slots"][number];
-
-function selected(slot: Slot, ids: readonly string[]) {
-  return slot.cards.find((card) => ids.includes(card.id));
-}
 
 export function SlotsActivity({
   answer,
@@ -42,7 +37,7 @@ export function SlotsActivity({
   const [partial, setPartial] = useState(() =>
     slots.map(
       (slot) =>
-        slot.initial ?? (phase === "explore" ? selected(slot, solution)?.id : undefined) ?? "",
+        slot.initial ?? (phase === "explore" ? selectedCard(slot, solution)?.id : undefined) ?? "",
     ),
   );
 
@@ -50,7 +45,7 @@ export function SlotsActivity({
   const correction = checked ? closestSlots(fields, ids) : [];
 
   function choose(slot: Slot, id: string) {
-    const next = slots.map((item) => (item === slot ? id : (selected(item, ids)?.id ?? "")));
+    const next = slots.map((item) => (item === slot ? id : (selectedCard(item, ids)?.id ?? "")));
     setPartial(next);
     onAnswerChange(next.every(Boolean) ? { ids: next, kind: "selection" } : null);
   }
@@ -65,7 +60,7 @@ export function SlotsActivity({
             className={cn("me-2 inline-block min-w-16 border-b font-medium", ACTIVITY_EMPTY_CLASS)}
             key={slot.label}
           >
-            {selected(slot, ids)?.text ?? "\u00A0"}
+            {selectedCard(slot, ids)?.text ?? "\u00A0"}
           </span>
         ))}
       </div>
@@ -99,25 +94,5 @@ export function SlotsActivity({
         </div>
       ))}
     </ActivityCanvas>
-  );
-}
-
-export function SlotsExplain({ answer, content }: ActivityCheckedProps<"slots">) {
-  const ids = answer?.kind === "selection" ? answer.ids : [];
-
-  return (
-    <ExplainLines>
-      {content.fields.slots.map((slot) => {
-        const card = selected(slot, ids);
-
-        return (
-          card && (
-            <ExplainLine key={card.id} note={<LessonRichText text={card.why} />}>
-              {card.text}
-            </ExplainLine>
-          )
-        );
-      })}
-    </ExplainLines>
   );
 }

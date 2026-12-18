@@ -1,4 +1,5 @@
 import { drawShapes } from "@zoonk/core/library/activities/templates/shapes";
+import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { keyedByPosition } from "../_utils/position-keys";
 
 type Primitive = NonNullable<ReturnType<typeof drawShapes>>[number];
@@ -59,19 +60,19 @@ export function ModelShapes({
   shapes: Parameters<typeof drawShapes>[0];
   values: Parameters<typeof drawShapes>[1];
 }) {
+  const space = useSentenceSpace();
   const items = drawShapes(shapes, values) ?? [];
 
   return (
-    <svg
-      aria-label={[shapes.alt, ...items.map((item) => item.description)].filter(Boolean).join(" ")}
-      aria-live="polite"
-      className="mx-auto w-full max-w-sm"
-      role="img"
-      viewBox="0 0 320 200"
-    >
-      {keyedByPosition(items, (item) => item.kind).map(({ item, key }) => (
-        <PrimitiveMark key={key} item={item} />
-      ))}
-    </svg>
+    <>
+      <svg aria-hidden="true" className="mx-auto w-full max-w-sm" viewBox="0 0 320 200">
+        {keyedByPosition(items, (item) => item.kind).map(({ item, key }) => (
+          <PrimitiveMark key={key} item={item} />
+        ))}
+      </svg>
+      <p aria-live="polite" className="sr-only">
+        {items.flatMap((item) => item.description ?? []).join(space)}
+      </p>
+    </>
   );
 }
