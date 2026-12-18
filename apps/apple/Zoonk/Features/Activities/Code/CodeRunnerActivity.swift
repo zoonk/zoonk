@@ -32,9 +32,143 @@ struct CodeRunnerFields: Decodable, Sendable {
       return false
     }
 
-    return CodeOutputRow.sameOutput(output, fields.expectedOutput)
+    return ProgramOutput.same(output, fields.expectedOutput)
+  }
+}
+
+struct CodeOutputDifference: Equatable {
+  let output: Range<Int>?
+  let expected: Range<Int>?
+
+  static func comparing(_ output: String, expected: String) -> Self? {
+    let actual = comparableRows(output)
+    let target = comparableRows(expected)
+    guard !actual.isEmpty else { return nil }
+
+    for index in 0..<max(actual.count, target.count) {
+      let printed = actual.indices.contains(index) ? actual[index] : nil
+      let wanted = target.indices.contains(index) ? target[index] : nil
+      if let printed, let wanted, printed.elementsEqual(wanted) {
+        continue
+      }
+
+      let left = printed.map { Array($0) } ?? []
+      let right = wanted.map { Array($0) } ?? []
+      let prefix = zip(left, right).prefix { $0 == $1 }.count
+      let suffix = zip(left.dropFirst(prefix).reversed(), right.dropFirst(prefix).reversed())
+        .prefix { $0 == $1 }.count
+
+      return Self(
+        output: range(printed, in: output, prefix: prefix, suffix: suffix),
+        expected: range(wanted, in: expected, prefix: prefix, suffix: suffix))
+    }
+    return nil
   }
 
+  private static func comparableRows(_ text: String) -> [Substring.UnicodeScalarView] {
+    let scalars = text.unicodeScalars
+    let isVisible = { !ProgramOutput.javaScriptSpace.contains($0) }
+    guard let first = scalars.firstIndex(where: isVisible),
+      let last = scalars.lastIndex(where: isVisible)
+    else {
+      return []
+    }
+
+    return text[first..<scalars.index(after: last)].split(
+      omittingEmptySubsequences: false, whereSeparator: { $0 == "\r" || $0 == "\n" || $0 == "\r\n" }
+    )
+    .map { row in
+      let trailing = row.unicodeScalars.reversed().prefix { $0 == " " || $0 == "\t" }.count
+      return row.unicodeScalars.dropLast(trailing)
+    }
+  }
+
+  private static func range(
+    _ row: Substring.UnicodeScalarView?, in text: String, prefix: Int, suffix: Int
+  ) -> Range<Int>? {
+    guard let row, row.count > prefix + suffix else { return nil }
+    let scalars = text.unicodeScalars
+    let offset = scalars.distance(from: scalars.startIndex, to: row.startIndex)
+    return (offset + prefix)..<(offset + row.count - suffix)
+  }
+}
+
+/// Shown in the hint note the moment a run settles, with values as inline code.
+extension CodeRunHint {
+  var text: String {
+    switch self {
+    case .authored(let feedback):
+      feedback
+    case .inputNotRead:
+      String(
+        localized:
+          "Your program never read the Input. Read it in your code instead of typing the value yourself.",
+        table: "ActivitiesCode", locale: .appLanguage,
+        comment: "Hint after a run that ignored the activity's Input")
+    case .inputPartlyRead(let read, let count):
+      String(
+        localized: "Your program read \(read) of the \(count) Input lines.",
+        table: "ActivitiesCode", locale: .appLanguage,
+        comment: "Hint after a run that read only some of the Input's lines")
+    case .missing(let line, let expected):
+      String(
+        localized: "Output line \(line) is missing. `\(expected)` is expected there.",
+        table: "ActivitiesCode", locale: .appLanguage,
+        comment: "Hint: the program printed fewer lines than expected")
+    case .extra(let line, let actual):
+      String(
+        localized: "Output line \(line), `\(actual)`, is one line more than expected.",
+        table: "ActivitiesCode", locale: .appLanguage,
+        comment: "Hint: the program printed more lines than expected")
+    case .blank(let line, let expected):
+      String(
+        localized: "Output line \(line) is blank, but `\(expected)` is expected.",
+        table: "ActivitiesCode", locale: .appLanguage,
+        comment: "Hint: the program printed an empty line where text was expected")
+    case .shouldBeBlank(let line, let actual):
+      String(
+        localized: "Output line \(line) should be blank, but it’s `\(actual)`.",
+        table: "ActivitiesCode", locale: .appLanguage,
+        comment: "Hint: the program printed text where an empty line was expected")
+    case .decimal(let line, let actual, let expected):
+      String(
+        localized: """
+          Output line \(line) is `\(actual)`, but `\(expected)` is expected. \
+          Same number with a decimal point: print it as a whole number.
+          """,
+        table: "ActivitiesCode", locale: .appLanguage,
+        comment: "Hint: the program printed a whole number with a decimal point")
+    case .numberFormat(let line, let actual, let expected):
+      String(
+        localized: """
+          Output line \(line) is `\(actual)`, but `\(expected)` is expected. \
+          Same number, written another way.
+          """,
+        table: "ActivitiesCode", locale: .appLanguage,
+        comment: "Hint: the program printed the expected number in another form")
+    case .spacing(let line, let actual, let expected):
+      String(
+        localized: """
+          Output line \(line) is `\(actual)`, but `\(expected)` is expected. \
+          Only the spaces differ.
+          """,
+        table: "ActivitiesCode", locale: .appLanguage,
+        comment: "Hint: the printed line differs from the expected one only in spaces")
+    case .letterCase(let line, let actual, let expected):
+      String(
+        localized: """
+          Output line \(line) is `\(actual)`, but `\(expected)` is expected. \
+          Only capital letters differ.
+          """,
+        table: "ActivitiesCode", locale: .appLanguage,
+        comment: "Hint: the printed line differs from the expected one only in capital letters")
+    case .differs(let line, let actual, let expected):
+      String(
+        localized: "Output line \(line) is `\(actual)`, but `\(expected)` is expected.",
+        table: "ActivitiesCode", locale: .appLanguage,
+        comment: "Hint: the first printed line that differs from the expected one")
+    }
+  }
 }
 
 extension ActivityAnswer {
@@ -155,12 +289,14 @@ private struct CodeRunnerCanvas: View {
   }
 
   private var matches: Bool {
-    run.map { CodeOutputRow.sameOutput($0.output, fields.expectedOutput) } ?? false
+    run.map { ProgramOutput.same($0.output, fields.expectedOutput) } ?? false
   }
 
-  private var mistake: String? {
+  private var runHint: CodeRunHint? {
     guard let run, showsRunFeedback else { return nil }
-    return fields.mistakes.first { CodeOutputRow.sameOutput($0.output, run.output) }?.feedback
+    return CodeRunHint.of(
+      expected: fields.expectedOutput, output: run.output, input: fields.inputLines,
+      readLines: run.readLines, mistakes: fields.mistakes.map { ($0.output, $0.feedback) })
   }
 
   private var showsRunFeedback: Bool {
@@ -208,9 +344,7 @@ private struct CodeRunnerCanvas: View {
 
   var body: some View {
     let expectedOutput = isExploring ? nil : fields.expectedOutput
-    let mistake = mistake
-
-    VStack(alignment: .leading, spacing: 8) {
+    VStack(alignment: .leading, spacing: 12) {
       codePanel
 
       if !fields.inputLines.isEmpty {
@@ -219,10 +353,7 @@ private struct CodeRunnerCanvas: View {
             get: { (showsWorkingCode ? nil : inputText) ?? ProgramInput.text(fields.inputLines) },
             set: { editInput($0) }),
           isEditable: !isChecked, canReset: !isChecked && isOwnInput, isFocused: $isEditingInput,
-          reset: { editInput(nil) },
-          reservesMarks: language.runsOnDevice,
-          readLines: isStale || revealed || showsWorkingCode ? nil : run?.readLines,
-          lineCount: input.count, focusedLine: isChecked ? nil : hints?.focused(.input))
+          reset: { editInput(nil) }, focusedLine: isChecked ? nil : hints?.focused(.input))
       }
 
       runControls(refusal: isRefusalLifted ? nil : refusal)
@@ -230,12 +361,12 @@ private struct CodeRunnerCanvas: View {
       CodeRunnerOutput(
         run: run, expectedOutput: expectedOutput,
         language: language, isStale: isStale, isInputStale: editorRun.isInputStale,
-        isOwnInput: isOwnInput, isRunning: activeRun != nil,
-        focusedRow: isChecked ? nil : hints?.focused(.outputRow),
+        isOwnInput: isOwnInput, isRunning: activeRun != nil, matches: matches,
+        showsOutputDifference: showsRunFeedback && !revealed && !showsWorkingCode,
         revealed: revealed, showsSolution: showsWorkingCode,
         status: phaseLine, problem: problem)
 
-      CodeHintNote(checked: isChecked, authored: mistake)
+      CodeHintNote(checked: isChecked, authored: runHint?.text)
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
@@ -552,16 +683,15 @@ private struct CodeRunnerCanvas: View {
     }
     guard !isStale, result.stop != .unavailable, !isExploring, !isChecked else { return }
     let comparable = result.stop == .done && !isOwnInput
-    if comparable && CodeOutputRow.sameOutput(result.output, fields.expectedOutput) {
+    if comparable && ProgramOutput.same(result.output, fields.expectedOutput) {
       context.complete(.output(result.output, runID: result.runID))
       if let hints { UsageAnalytics.track(.activitySelfChecked(lessonID: hints.lessonID)) }
       return
     }
-    let rows =
-      comparable
-      ? CodeOutputRow.compare(expected: fields.expectedOutput, output: result.output) : []
     hints?.progress.finish(
-      error: result.stop != .done, matches: Set(rows.filter { $0.matches == true }.map(\.id)))
+      error: result.stop != .done,
+      matches: comparable
+        ? ProgramOutput.matchedLines(expected: fields.expectedOutput, output: result.output) : [])
   }
 }
 
@@ -578,20 +708,42 @@ private struct CodeRunnerOutput: View {
   let isOwnInput: Bool
   /// A run answers the note that the code changed, which comes back only if the code changes again.
   let isRunning: Bool
-  let focusedRow: Int?
-  /// The step was answered with the Solution, so a run's notes are over.
+  let matches: Bool
+  let showsOutputDifference: Bool
+  /// The step was answered with the Solution, so a run is neither right nor wrong anymore.
   let revealed: Bool
   let showsSolution: Bool
   /// What a run is doing, in the last output's place and room until the new one comes.
   let status: String?
   let problem: RunProblem?
 
+  @ScaledMetric(relativeTo: .body) private var sideBySide: CGFloat = 448
+
+  private var difference: CodeOutputDifference? {
+    guard showsOutputDifference, let run, let expectedOutput else { return nil }
+    return CodeOutputDifference.comparing(
+      displayOutput(run.output), expected: displayOutput(expectedOutput))
+  }
+
   var body: some View {
+    let difference = difference
+
     VStack(alignment: .leading, spacing: 12) {
-      OutputComparison(
-        expected: expectedOutput, run: run, isOwnInput: isOwnInput,
-        isStale: isStale, focusedRow: focusedRow, revealed: revealed, showsSolution: showsSolution,
-        status: status)
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .top, spacing: 0) {
+          cells(difference)
+        }
+        .frame(
+          minWidth: expectedOutput == nil ? 0 : sideBySide,
+          idealWidth: expectedOutput == nil ? 0 : sideBySide, maxWidth: .infinity)
+
+        VStack(alignment: .leading, spacing: 0) {
+          cells(difference)
+        }
+      }
+      .fixedSize(horizontal: false, vertical: true)
+      .activityBox()
+
       Group {
         if !revealed, run != nil, isStale, !isRunning {
           ActivityCaption(
@@ -624,7 +776,6 @@ private struct CodeRunnerOutput: View {
                 .foregroundStyle(.mutedForeground)
             }
           }
-
         }
       }
       .opacity(showsSolution ? 0 : 1)
@@ -634,16 +785,101 @@ private struct CodeRunnerOutput: View {
     .announcesStatus(outputAnnouncement)
   }
 
+  /// A divider between them runs down beside a row and across under a stacked cell.
+  @ViewBuilder
+  private func cells(_ difference: CodeOutputDifference?) -> some View {
+    cell(status: status) {
+      Text("Output", tableName: "ActivitiesCode")
+    } content: {
+      printed(underline: difference?.output)
+    }
+    .opacity(!showsSolution && isStale && run != nil ? 0.6 : 1)
+
+    if let expectedOutput {
+      Divider()
+
+      cell {
+        Text("Expected", tableName: "ActivitiesCode")
+      } content: {
+        ProgramOutputText(
+          text: displayOutput(expectedOutput), underlineScalars: difference?.expected)
+      }
+    }
+  }
+
   private var outputAnnouncement: String? {
     guard let run, !isStale else {
       return nil
     }
 
     let output =
-      CodeOutputRow.isBlank(run.output)
-      ? String(localized: Self.nothingPrinted) : run.output.trimmingCharacters(in: .newlines)
+      ProgramOutput.isBlank(run.output)
+      ? String(localized: Self.nothingPrinted) : displayOutput(run.output)
     let stop = stopMessage(run).map { String($0.characters) }
     return [output, stop].compactMap { $0 }.joined(separator: "\n")
+  }
+
+  private func cell(
+    status: String? = nil,
+    @ViewBuilder label: () -> some View, @ViewBuilder content: () -> some View
+  ) -> some View {
+    VStack(alignment: .leading, spacing: 2) {
+      label()
+        .typeStyle(.meta.weight(.medium))
+        .foregroundStyle(.mutedForeground)
+
+      ZStack(alignment: .topLeading) {
+        content()
+          .opacity(status == nil ? 1 : 0)
+          .accessibilityHidden(status != nil)
+
+        if let status {
+          Text(verbatim: status)
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+      }
+    }
+    .padding(.horizontal, 14)
+    .padding(.vertical, 12)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .accessibilityElement(children: .combine)
+  }
+
+  /// Revealed, or beside the working code, the learner's last run is neither right nor wrong.
+  @ViewBuilder
+  private func printed(underline: Range<Int>?) -> some View {
+    if let run {
+      if ProgramOutput.isBlank(run.output) {
+        Text(Self.nothingPrinted)
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+      } else if expectedOutput != nil && !isStale && !isOwnInput && !revealed && !showsSolution {
+        ProgramOutputText(text: displayOutput(run.output), underlineScalars: underline)
+          .foregroundStyle(matches ? Color.successText : .destructiveText)
+          .accessibilityValue(
+            matches
+              ? Text(
+                "Matches the expected output", tableName: "ActivitiesCode",
+                comment: "VoiceOver: the program printed what it should")
+              : Text(
+                "Doesn’t match the expected output", tableName: "ActivitiesCode",
+                comment: "VoiceOver: the program printed something else"))
+      } else {
+        ProgramOutputText(text: displayOutput(run.output))
+      }
+    } else {
+      Text("Run the code to see it", tableName: "ActivitiesCode")
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+        .opacity(revealed ? 0 : 1)
+        .accessibilityHidden(revealed)
+    }
+  }
+
+  private func displayOutput(_ text: String) -> String {
+    text.last == "\n" || text.last == "\r\n" || text.last == "\r" ? String(text.dropLast()) : text
   }
 
   private static let nothingPrinted = LocalizedStringResource(

@@ -300,8 +300,7 @@ private struct SQLPlaygroundCanvas: View {
           columns: result.columns, rows: result.rows,
           marks: extra.map { indices in
             result.rows.indices.map { indices.contains($0) ? .extra : .plain }
-          },
-          focusedRow: isChecked ? nil : hints?.focused(.outputRow))
+          })
       }
     }
     .opacity(isStale ? 0.6 : 1)
@@ -488,7 +487,6 @@ private struct SQLRowsTable: View {
   let columns: [String]
   let rows: [[JSONValue]]
   var marks: [Mark]?
-  var focusedRow: Int?
   var isEmbedded = false
 
   var body: some View {
@@ -549,14 +547,7 @@ private struct SQLRowsTable: View {
         ForEach(rows.keys.sorted(), id: \.self) { row in
           let bounds = (rows[row] ?? []).reduce(CGRect.null) { $0.union(geometry[$1]) }
           Rectangle()
-            .fill(
-              row == -1
-                ? Color.muted
-                : focusedRow == row + 1 ? Color.vizHighlightSoft : markColor(mark(at: row))
-            )
-            .overlay(alignment: .leading) {
-              if focusedRow == row + 1 { Rectangle().fill(.vizHighlight).frame(width: 3) }
-            }
+            .fill(row == -1 ? Color.muted : markColor(mark(at: row)))
             .frame(height: bounds.height)
             .offset(y: bounds.minY)
         }

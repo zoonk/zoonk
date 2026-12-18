@@ -35,7 +35,6 @@ final class CodeHints {
   func rerun() {
     problem = nil
     if progress.pending { change() }
-    if focus?.kind == .outputRow { focus = nil }
   }
 
   func clearWhenAvailable(_ limit: HelpLimit) async {

@@ -103,9 +103,7 @@ struct ProgramInputField: View {
   let canReset: Bool
   let isFocused: FocusState<Bool>.Binding
   let reset: () -> Void
-  let reservesMarks: Bool
-  let readLines: Int?
-  let lineCount: Int
+  /// The line a hint points at.
   let focusedLine: Int?
 
   @Environment(\.colorSchemeContrast) private var contrast
@@ -132,36 +130,13 @@ struct ProgramInputField: View {
               .hidden()
               .frame(maxWidth: .infinity, alignment: .leading)
               .codeFocus(focusedLine == index + 1)
-              .overlay(alignment: .topTrailing) {
-                if let readLines, index < lineCount {
-                  Image(systemName: index < readLines ? "checkmark" : "circle")
-                    .typeStyle(.meta.weight(.medium))
-                    .foregroundStyle(index < readLines ? Color.successText : .mutedForeground)
-                    .frame(width: 16)
-                    .offset(x: 30, y: 3)
-                    .accessibilityLabel(
-                      index < readLines
-                        ? Text(
-                          "Read", tableName: "ActivitiesCode",
-                          comment: "VoiceOver: the program read this line")
-                        : Text(
-                          "Line \(index + 1) not read", tableName: "ActivitiesCode",
-                          comment: "VoiceOver: the program did not read this input line"))
-                }
-              }
           }
         }
         .environment(\.layoutDirection, .leftToRight)
         .allowsHitTesting(false)
       }
-      .accessibilityHint(
-        Text(
-          "Input, \(readLines ?? 0) of \(lineCount) lines read", tableName: "ActivitiesCode",
-          comment: "VoiceOver: a trace's input box and how many of its lines the program has read"),
-        isEnabled: readLines != nil
-      )
       .padding(.horizontal, 6)
-      .padding(.vertical, 8)
+      .padding(.vertical, 4)
       .background(isEditable ? Color.boxBackground : .clear, in: .rect(cornerRadius: Radius.sm))
       .overlay {
         if isEditable {
@@ -169,7 +144,6 @@ struct ProgramInputField: View {
             .strokeBorder(Color.vizAccent.opacity(contrast == .increased ? 1 : 0.4))
         }
       }
-      .padding(.trailing, reservesMarks ? 24 : 0)
     } label: {
       // Reset hangs over the label's row rather than growing it, so the box's label sits where the
       // code box's does.
@@ -191,5 +165,17 @@ struct ProgramInputField: View {
           .accessibilityHidden(!canReset)
         }
     }
+  }
+}
+
+extension View {
+  /// A hint's mark on the line it points at.
+  func codeFocus(_ active: Bool) -> some View {
+    padding(.horizontal, 6)
+      .background(active ? Color.vizHighlightSoft : .clear, in: .rect(cornerRadius: Radius.sm))
+      .overlay(alignment: .leading) {
+        if active { Rectangle().fill(.vizHighlight).frame(width: 3) }
+      }
+      .padding(.horizontal, -6)
   }
 }

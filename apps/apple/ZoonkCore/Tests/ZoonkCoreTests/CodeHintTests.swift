@@ -3,20 +3,10 @@ import Testing
 import ZoonkCore
 
 struct CodeHintTests {
-  @Test func everyDifferingRowKeepsItsSharedPrefixAndSuffix() {
-    let rows = CodeOutputRow.compare(
-      expected: "🧪 test\n  too!\nabc\nend", output: "\n🧪 test \t\n  two!\nabbc\n")
-    #expect(rows.map(\.matches) == [true, false, false, false])
-    #expect(rows[1].expectedRange == 3..<4)
-    #expect(rows[1].printedRange == 3..<4)
-    #expect(rows[2].expectedRange == nil)
-    #expect(rows[2].printedRange == 2..<3)
-    #expect(rows[3].printed == nil)
-    #expect(rows[3].expectedRange == 0..<3)
-    #expect(CodeOutputRow.compare(expected: "x", output: nil).first?.matches == nil)
-    let extra = CodeOutputRow.compare(expected: "é", output: "e\u{301}\nmore")
-    #expect(extra.map(\.matches) == [false, false])
-    #expect(extra[1].expected == nil)
+  @Test func progressCountsTheExpectedLinesPrintedInTheirPlace() {
+    #expect(ProgramOutput.matchedLines(expected: "a\nb\nc", output: "\na \t\nx\nc\nd\n") == [1, 3])
+    #expect(ProgramOutput.matchedLines(expected: "é", output: "e\u{301}").isEmpty)
+    #expect(ProgramOutput.matchedLines(expected: "a", output: "").isEmpty)
   }
 
   @Test func onlyANewMatchOrResolvedErrorRestartsTheOfferClock() throws {
