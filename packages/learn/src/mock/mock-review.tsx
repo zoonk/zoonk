@@ -18,7 +18,9 @@ import {
 } from "./mock-review-row";
 
 /** A view of the answers: one outcome, or the ones the learner marked as unsure. */
-type View = MockOutcome | "unsure";
+export type MockReviewView = MockOutcome | "unsure";
+
+type View = MockReviewView;
 
 /** The meter's order: what went right first, then what didn't. */
 const OUTCOMES: readonly MockOutcome[] = ["right", "wrong", "partial", "blank"];
@@ -153,10 +155,13 @@ function countViews(review: readonly MockReviewEntry[]) {
  * answer, and opens in place to the passage, both answers and why.
  */
 export function MockReview({
+  opensOn,
   review,
   sections,
   trueFalseLabels,
 }: {
+  /** Where a public page's example opens, to show the view its words are about. */
+  opensOn?: MockReviewView;
   review: readonly MockReviewEntry[];
   sections: readonly MockSectionView[];
   trueFalseLabels: TrueFalseLabels;
@@ -169,7 +174,10 @@ export function MockReview({
   }
 
   const { counts, unsure, views } = countViews(review);
-  const first = FIRST_VIEWS.find((view) => views.includes(view)) ?? "right";
+  const first =
+    (opensOn && views.includes(opensOn) ? opensOn : null) ??
+    FIRST_VIEWS.find((view) => views.includes(view)) ??
+    "right";
   const several = sections.filter((section) => section.questions > 0).length > 1;
   const sectionOf: Sectioned = (entry) => (several ? sections[entry.section] : undefined);
 

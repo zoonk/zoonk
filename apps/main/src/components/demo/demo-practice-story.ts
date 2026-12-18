@@ -76,8 +76,8 @@ function entry(
     set: null,
     topic: null,
     total: REVIEWED,
-    // A review lists a right answer only when the learner marked it as a guess.
-    unsure: fields.outcome === "right",
+    // Every example answer was marked as a guess, so the guess that went right shows beside the miss.
+    unsure: true,
     ...fields,
   };
 }
