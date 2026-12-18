@@ -100,7 +100,7 @@ export function TodayRebuild({ asked = false }: { asked?: boolean }) {
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
-        <ListRowDescription>{body}</ListRowDescription>
+        {body && <ListRowDescription>{body}</ListRowDescription>}
         {/* Under the words, as Plan's notice has it, so a narrow column never squeezes them. */}
         {shown !== "preparing" && (
           <span className="mt-2 flex">

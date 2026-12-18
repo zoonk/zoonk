@@ -32,17 +32,19 @@ export function isStoppedRebuild(rebuild: GoalRebuild): rebuild is StoppedRebuil
 /** One set of words for new lessons on their way, on the Plan and on Today alike. */
 export function useRebuildWords() {
   const t = useExtracted();
-  const asWas = t("Your plan is as it was.");
 
   return {
-    failed: { body: asWas, title: t("Your new plan couldn’t be made") },
-    limitReached: { body: asWas, title: t("Your new plan couldn’t be made today") },
+    failed: { body: t("Your plan is as it was."), title: t("Your new plan couldn’t be made") },
+    limitReached: {
+      body: t("Try again tomorrow."),
+      title: t("Your new plan couldn’t be made today"),
+    },
     preparing: {
       body: t("Keep studying this one until then."),
       title: t("Getting your new plan ready"),
     },
-    signUpRequired: { body: asWas, title: t("Your new plan needs a free account") },
-  } satisfies Record<Exclude<GoalRebuild, "none">, { body: string; title: string }>;
+    signUpRequired: { body: null, title: t("Your new plan needs a free account") },
+  } satisfies Record<Exclude<GoalRebuild, "none">, { body: string | null; title: string }>;
 }
 
 /** A broken run warns; a refusal is a limit, drawn as every limit is. */
@@ -93,13 +95,7 @@ function PreparingNotice() {
   );
 }
 
-function RebuildRetryButton({
-  onRetry,
-  retrying,
-}: {
-  onRetry: () => void;
-  retrying: boolean;
-}) {
+function RebuildRetryButton({ onRetry, retrying }: { onRetry: () => void; retrying: boolean }) {
   const t = useExtracted();
 
   return (
@@ -149,7 +145,7 @@ function StoppedNotice({
       </NoticeCardLeading>
       <NoticeCardContent>
         <NoticeCardTitle>{words.title}</NoticeCardTitle>
-        <NoticeCardDescription>{words.body}</NoticeCardDescription>
+        {words.body && <NoticeCardDescription>{words.body}</NoticeCardDescription>}
         <NoticeCardActions>
           <StoppedRebuildAction onRetry={retry} rebuild={rebuild} retrying={retrying} />
         </NoticeCardActions>
