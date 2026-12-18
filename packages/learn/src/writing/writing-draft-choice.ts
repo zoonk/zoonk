@@ -133,6 +133,26 @@ export function openDraft({
   };
 }
 
+/** What's typed when a grade came back for `answer`, kept for the block's next rewrite if it differs. */
+export function keptAfterGrade({
+  answer,
+  position,
+  typed,
+}: {
+  answer: { attemptId: string; text: string };
+  position: DraftPosition;
+  typed: string;
+}): Kept | null {
+  return answer.text === typed
+    ? null
+    : {
+        admissionId: position.admissionId,
+        base: position.revision,
+        graded: answer.attemptId,
+        text: typed,
+      };
+}
+
 /**
  * A save of `sent` came back as `revision`: the server holds it now. Anything typed since stays
  * this device's copy, over the new revision, to be saved next; nothing typed is kept when it's all

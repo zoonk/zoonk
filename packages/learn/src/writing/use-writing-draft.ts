@@ -11,6 +11,7 @@ import {
   type ServerDraft,
   acknowledgeSave,
   keepDraftText,
+  keptAfterGrade,
   keptDraftKey,
   keptFor,
   openDraft,
@@ -78,6 +79,9 @@ function useKeptDraft(blockId: string, openedRaw: () => string | null) {
     return owned.current;
   }
 
+  // Edits typed after a replayed grade, for this visit's rewrite even when the device keeps nothing.
+  const [held, setHeld] = useState<Kept | null>(null);
+
   function keep(draft: Kept) {
     owned.current = keepDraftText(blockId, draft);
   }
@@ -96,7 +100,13 @@ function useKeptDraft(blockId: string, openedRaw: () => string | null) {
     }
   }
 
-  return { claimOpened, keep, replace };
+  /** Edits of a graded answer: held for this visit, and kept on the device for opening it again. */
+  function hold(edits: Kept | null) {
+    setHeld(edits);
+    replace(edits);
+  }
+
+  return { claimOpened, held, hold, keep, replace };
 }
 
 /**
@@ -260,8 +270,8 @@ export function useWritingDraft({
   }
 
   /**
-   * A rewrite opens with `from`. `other`: the newer answer another device wrote since `from` was
-   * typed, so the learner picks which of the two to rewrite before anything is saved.
+   * A rewrite opens with `from`. `other`: a newer answer from another device; the learner picks one
+   * first, and until then the device keeps the edits as they were, so a reload asks again.
    */
   function restart({ admissionId, from, other = null }: Restart) {
     gradedAdmission.current = false;
@@ -269,8 +279,11 @@ export function useWritingDraft({
     position.current = { admissionId, revision: 0, text: null };
     clock.reset();
     show({ conflict: other === null ? null : { revision: 0, text: other }, text: from });
-    keep(from);
-    timer.current = setTimeout(() => void flush(), DRAFT_SAVE_MS);
+
+    if (other === null) {
+      keep(from);
+      timer.current = setTimeout(() => void flush(), DRAFT_SAVE_MS);
+    }
   }
 
   return {
@@ -286,14 +299,9 @@ export function useWritingDraft({
      */
     graded: (answer: { attemptId: string; text: string }) => {
       gradedAdmission.current = true;
-
-      const { admissionId, revision: base } = at();
-      const { text: typed } = live.current;
-
-      kept.replace(
-        answer.text === typed ? null : { admissionId, base, graded: answer.attemptId, text: typed },
-      );
+      kept.hold(keptAfterGrade({ answer, position: at(), typed: live.current.text }));
     },
+    held: kept.held,
     keepMine: () => answerConflict(true),
     /** While an answer is out for grading, the field takes no edits. */
     lock: (value: boolean) => {

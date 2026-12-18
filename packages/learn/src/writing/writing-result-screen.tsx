@@ -106,7 +106,6 @@ export function ResultScreen({
         />
       }
       items={items}
-      key={graded.attemptId}
       note={note()}
       startAtEnd={closed && !gradedHere}
       title={label}

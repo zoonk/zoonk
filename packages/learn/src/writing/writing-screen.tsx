@@ -4,11 +4,11 @@ import { type EssayDraft } from "@zoonk/core/exams/essays/essay-contract";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { afterPageLoad } from "@zoonk/utils/after-page-load";
 import { useExtracted } from "next-intl";
-import { Suspense, useEffect, useState } from "react";
-import { PendingMeter } from "../_components/pending-readout";
+import { useEffect, useState } from "react";
 import { TaskHeaderTitle } from "../_components/task-header";
 import { TaskActions } from "../_components/task-layout";
 import { TaskStudyBlockSkipItem } from "../session/study-block-skip-menu";
+import { createOnDemandTaskScreen } from "../shell/on-demand-task-screen";
 import { TaskFrame, TaskMainButton } from "../shell/task-frame";
 import { useDeviceDraft } from "./use-device-draft";
 import { type WritingDraftState, useWritingDraft } from "./use-writing-draft";
@@ -34,36 +34,18 @@ type Mode = "question" | "refused" | "result" | "write";
 type Hrefs = { answers?: string | null; exit: string };
 
 const resultScreen = createOnDemand(() => import("./writing-result-screen"));
-
-function LoadedResultScreen(props: ResultScreenProps) {
-  const { ResultScreen } = resultScreen.useRequiredModule();
-  return <ResultScreen {...props} />;
-}
+const ResultScreenWhenLoaded = createOnDemandTaskScreen(resultScreen);
 
 /** Writing comes first, so the walk's code loads after the page and is in before a grade opens it. */
 function OnDemandResultScreen(props: ResultScreenProps) {
   const label = useHeaderLabel();
 
-  // Server rendering and hydration wait here, so the result is drawn with no boundary that could
-  // stream or flash its placeholder; only code that failed to load waits in one.
-  const loaded = resultScreen.useModule();
-
-  if (loaded) {
-    return <loaded.ResultScreen {...props} />;
-  }
-
   return (
-    <Suspense
-      fallback={
-        <TaskFrame exitHref={props.hrefs.exit} headerTitle={<TaskHeaderTitle title={label} />}>
-          <div aria-busy="true">
-            <PendingMeter />
-          </div>
-        </TaskFrame>
-      }
-    >
-      <LoadedResultScreen {...props} />
-    </Suspense>
+    <ResultScreenWhenLoaded
+      exitHref={props.hrefs.exit}
+      headerTitle={<TaskHeaderTitle title={label} />}
+      render={({ ResultScreen }) => <ResultScreen {...props} />}
+    />
   );
 }
 
@@ -133,7 +115,7 @@ export function WritingScreen({
 
   const edit =
     latest && essay.status !== "skipped"
-      ? getUnsentEdit({ admissionId: essay.admissionId ?? null, kept, latest })
+      ? getUnsentEdit({ admissionId: essay.admissionId ?? null, kept: draft.held ?? kept, latest })
       : null;
 
   const backToResult = async () => {
@@ -204,6 +186,7 @@ export function WritingScreen({
           graded={latest}
           gradedHere={gradedHere}
           hrefs={hrefs}
+          key={latest.attemptId}
           onRewrite={() => void rewrite(latest)}
           refused={refused}
           rewriting={rewriting}

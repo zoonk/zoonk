@@ -58,11 +58,12 @@ export function AnswerClient({
       return "failed";
     }
 
-    if (unsent) {
+    // Edits of an earlier answer stay as they were kept, so the block asks until the learner picks.
+    if (editsOfThis !== null) {
       keepDraftText(block, {
         admissionId,
-        base: saved.status === "saved" && editsOfThis !== null ? saved.draft.revision : 0,
-        text: unsent.text,
+        base: saved.status === "saved" ? saved.draft.revision : 0,
+        text: editsOfThis,
       });
     }
 
