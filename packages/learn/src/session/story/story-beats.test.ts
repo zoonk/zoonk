@@ -304,22 +304,18 @@ describe(getLessonStoryBeats, () => {
   });
 });
 
+function openMission(key: "courses" | "studyTools", total: number) {
+  return { done: 0, key, state: "open" as const, steps: [], total };
+}
+
 describe(getOnboardingMissionBeats, () => {
   it("names the mission Today goes on to, the current goal's first, not the list's first open", () => {
-    const open = (key: "courses" | "studyTools", total: number) => ({
-      done: 0,
-      key,
-      state: "open" as const,
-      steps: [],
-      total,
-    });
-
     const beats = getOnboardingMissionBeats({
       finished: ["firstSteps"],
       missions: [
         { done: 4, key: "firstSteps", state: "done", steps: [], total: 4 },
-        open("studyTools", 6),
-        open("courses", 3),
+        openMission("studyTools", 6),
+        openMission("courses", 3),
       ],
       next: { mission: "courses", step: "placement" },
     });

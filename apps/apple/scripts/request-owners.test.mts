@@ -58,11 +58,11 @@ const OWNERS: Record<string, string> = {
     "The Mind maps page, which holds its PaneBeside, above the box drawn in its list.",
   "Features/MindMaps/OwnMindMapScreen.swift: deleting, maker, sharing, stopping":
     "A learner's map, a task with no split; closing it is leaving the map.",
+  "Features/Missions/OnboardingMissionsRow.swift: request":
+    "The missions sheet, presented over Today; closing it ends its skips' outcome, and the write itself still saves.",
   "Features/Mock/MockChooserScreen.swift: starting": "The mock chooser, which holds its PaneSplit.",
   "Features/Mock/MockScreen.swift: closing":
     "The learner's own close of the mock, held above its panes.",
-  "Features/Missions/OnboardingMissionsRow.swift: request":
-    "The missions sheet, presented over Today; closing it ends its skips' outcome, and the write itself still saves.",
   "Features/Onboarding/CourseStartScreen.swift: startTask": "A course's start has no split.",
   "Features/Onboarding/GoalSetupScreen.swift: flow, startingOver":
     "GoalSteps owns the pending dismissal and restart above the step screens that can relayout.",
