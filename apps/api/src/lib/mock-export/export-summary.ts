@@ -186,7 +186,13 @@ export function writeBreakdown({
 }): string[] {
   const { columns } = words;
   const bySubject = Map.groupBy(file.questions, (question) => question.subject ?? "");
-  const byTopic = Map.groupBy(file.questions, (question) => question.topic ?? "");
+
+  // One topic name can belong to two subjects, so a topic's row is its subject's too.
+  const byTopic = Map.groupBy(
+    file.questions.filter((question) => question.topic),
+    (question) => JSON.stringify([question.subject, question.topic]),
+  );
+
   const scored = file.subjects.some((subject) => subject.estimate ?? subject.points);
   const partly = file.questions.some((question) => question.outcome === "partial");
 
@@ -214,15 +220,14 @@ export function writeBreakdown({
     ];
   });
 
-  const topicRows = [...byTopic]
-    .filter(([name]) => name !== "")
-    .map(([name, entries]) => ({ counts: countBy(entries), entries, name }))
+  const topicRows = [...byTopic.values()]
+    .map((entries) => ({ counts: countBy(entries), entries }))
     .toSorted(
       (first, second) =>
         first.counts.right / first.entries.length - second.counts.right / second.entries.length,
     )
-    .map(({ counts, entries, name }) => [
-      oneLine(name),
+    .map(({ counts, entries }) => [
+      oneLine(entries[0]?.topic ?? ""),
       oneLine(entries[0]?.subject ?? ""),
       ...tallies(counts),
       words.count(entries.length),
