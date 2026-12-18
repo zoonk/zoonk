@@ -173,11 +173,15 @@ function writeMinute({
   );
 }
 
+const DATED_LOG_PATTERN = /^(?:queue-)?(?<day>\d{4}-\d{2}-\d{2})\.jsonl$/u;
+
 function pruneOldDays(now: number): void {
   const oldest = new Date(now - KEEP_DAYS * DAY_MS).toISOString().slice(0, 10);
 
   for (const name of readdirSync(LOAD_DIRECTORY)) {
-    if (name.endsWith(".jsonl") && name.slice(0, 10) < oldest) {
+    const day = DATED_LOG_PATTERN.exec(name)?.groups?.day;
+
+    if (day && day < oldest) {
       rmSync(path.join(LOAD_DIRECTORY, name), { force: true });
     }
   }

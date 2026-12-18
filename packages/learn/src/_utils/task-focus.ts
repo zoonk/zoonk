@@ -1,6 +1,8 @@
 import { firstTaskControl } from "./first-task-control";
 
-const MAIN_ACTION_SELECTOR = "[data-enter]:not(:disabled, [aria-disabled='true'])";
+/** Never one Enter must not press (`enter="off"`), since focus there would let Enter press it. */
+const MAIN_ACTION_SELECTOR =
+  "[data-enter]:not([data-enter='off'], :disabled, [aria-disabled='true'])";
 
 export function getTaskMainAction(): HTMLElement | null {
   return (

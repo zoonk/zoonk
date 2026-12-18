@@ -12,8 +12,8 @@ import { loadLearnerBlueprint } from "../../../library/exams/words/learner-exam"
 import { listBlueprintWritingTasks } from "../../../sessions/_utils/writing-block-tasks";
 import { handedInSql } from "../../mocks/_utils/handed-in-mock";
 import {
+  type SavedWritingResult,
   type WritingConditions,
-  type WritingResult,
   writtenAnswerSchema,
 } from "../writing-contract";
 import {
@@ -35,15 +35,13 @@ export async function gradeWriting({
   analytics,
   content,
   language,
-  previousNextSteps,
   text,
 }: {
   analytics?: Parameters<typeof gradeWritingEvidence>[0]["analytics"];
   content: EssayContent;
   language: string;
-  previousNextSteps: readonly string[];
   text: string;
-}): Promise<WritingResult & { estimatedLines: number; grader?: WritingGrader }> {
+}): Promise<SavedWritingResult & { estimatedLines: number; grader?: WritingGrader }> {
   const basis = content.writing;
 
   const { estimatedLines, ignoredFrom } = countWritingLines({
@@ -65,18 +63,11 @@ export async function gradeWriting({
       errors: [],
       limits: [],
       nextStep: null,
-      onTopicQuote: null,
       zeroKind: signedLine ? "identification" : null,
       zeroQuote: signedLine,
     };
 
-    const feedback = buildWritingFeedback({
-      basis,
-      eligible,
-      evidence,
-      ignoredFrom,
-      previousNextSteps,
-    });
+    const feedback = buildWritingFeedback({ basis, eligible, evidence, ignoredFrom });
 
     const result = applyWritingArithmetic({
       basis,
@@ -102,13 +93,7 @@ export async function gradeWriting({
     text: eligible,
   });
 
-  const feedback = buildWritingFeedback({
-    basis,
-    eligible,
-    evidence,
-    ignoredFrom,
-    previousNextSteps,
-  });
+  const feedback = buildWritingFeedback({ basis, eligible, evidence, ignoredFrom });
 
   const grade = applyWritingArithmetic({
     basis,
@@ -121,6 +106,7 @@ export async function gradeWriting({
   });
 
   const grader = provenance && { model: provenance.model, promptVersion: provenance.promptVersion };
+
   return { ...grade, estimatedLines, ...(grade.kind === "points" && grader && { grader }) };
 }
 

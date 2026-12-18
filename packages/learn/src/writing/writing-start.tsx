@@ -33,6 +33,11 @@ export function toWritingStartState(
     return { generationId: answer.generationId };
   }
 
+  // Only a rewrite's start answers that its answer moved on.
+  if (answer.status === "moved") {
+    return { status: "failed" };
+  }
+
   if (answer.status !== "limitReached") {
     return { status: answer.status };
   }

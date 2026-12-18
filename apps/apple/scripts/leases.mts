@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { closeSync, ftruncateSync, readFileSync, writeSync } from "node:fs";
-import { availableParallelism, homedir, loadavg } from "node:os";
+import { homedir } from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { listCrashReports } from "../../../scripts/dev/crash-reports.mts";
@@ -11,8 +11,7 @@ import { joinWaitLine } from "./simulator-wait-line.mts";
 import { type Simulator, TEMPORARY_TEST_SIMULATOR_NAME, listSimulators } from "./simulators.mts";
 import { isSlimmingEnabled, restoreSimulator, slimSimulator } from "./slim-simulator.mts";
 
-const BUSY_MAX_BOOTED_SIMULATORS = 3;
-const QUIET_MAX_BOOTED_SIMULATORS = 6;
+const MAX_BOOTED_SIMULATORS = 3;
 const POLL_MS = 5000;
 const REPORT_INTERVAL_MS = 30_000;
 const DEFAULT_WAIT_SECONDS = 600;
@@ -39,11 +38,7 @@ type Reservation = {
 export type Lease = Reservation & { reportsBefore: Set<string>; shutDownAfter: boolean };
 
 function getMaxBootedSimulators() {
-  const [lastMinute = Infinity] = loadavg();
-
-  return lastMinute < availableParallelism()
-    ? QUIET_MAX_BOOTED_SIMULATORS
-    : BUSY_MAX_BOOTED_SIMULATORS;
+  return MAX_BOOTED_SIMULATORS;
 }
 
 export function getBootedSimulators(): Simulator[] {

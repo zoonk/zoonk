@@ -2,11 +2,7 @@ import { type PlanItemStatus, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
-import {
-  chapterLessonFixture,
-  lessonSkillFixture,
-  libraryLessonFixture,
-} from "@zoonk/testing/fixtures/library-lessons";
+import { chapterLessonFixture, lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -190,26 +186,6 @@ export async function settleItems({
   await prisma.planItem.updateMany({
     data: { completedAt: status === "done" ? PATH_NOW : null, status },
     where: { id: { in: [...ids] } },
-  });
-}
-
-export async function studiedLessonsFixture({ count, goalId }: { count: number; goalId: string }) {
-  const [plan, lessons] = await Promise.all([
-    prisma.plan.findUniqueOrThrow({ where: { goalId } }),
-    Promise.all(Array.from({ length: count }, () => libraryLessonFixture())),
-  ]);
-
-  await prisma.planItem.createMany({
-    data: lessons.map((lesson, index) => ({
-      completedAt: PATH_NOW,
-      kind: "lesson" as const,
-      lessonId: lesson.id,
-      planId: plan.id,
-      position: index - count,
-      stage: 0,
-      status: "done" as const,
-      titleSnapshot: lesson.title,
-    })),
   });
 }
 

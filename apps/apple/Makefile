@@ -47,7 +47,7 @@ test ui-test: api-client
 	$(TEST_ON_DESTINATION) -scheme "$(SCHEME)" CODE_SIGNING_ALLOWED=NO $(WARNINGS_AS_ERRORS) -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)" test
 
 test-core:
-	swift test --package-path ZoonkCore $(if $(ONLY_TESTING),--filter "$(ONLY_TESTING)")
+	$(if $(CI),,node ../../scripts/dev/queue.mts )swift test $(if $(CI),,-j "$$(node -e 'import("./scripts/xcodebuild-args.mts").then(({computeXcodeJobs})=>process.stdout.write(String(computeXcodeJobs())))')" )--package-path ZoonkCore $(if $(ONLY_TESTING),--filter "$(ONLY_TESTING)")
 
 test-mac: MAC_TEST_ACTION := test
 build-mac-tests: MAC_TEST_ACTION := build-for-testing

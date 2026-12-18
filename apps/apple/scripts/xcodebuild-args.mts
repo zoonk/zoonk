@@ -12,7 +12,7 @@ import { swiftPackagesArguments } from "./swift-packages.mts";
 const appleDirectory = path.resolve(import.meta.dirname, "..");
 
 const DEFAULT_CAS_LIMIT_MB = 16_384;
-const MAX_DEFAULT_JOBS = 8;
+const MAX_DEFAULT_JOBS = 6;
 
 export const xcodeCasDirectory = path.join(homedir(), ".cache", "zoonk", "xcode-cas");
 
@@ -38,13 +38,11 @@ function resolveRealPath(target: string): string {
 }
 
 function macosPrivateAlias(canonical: string): string | undefined {
-  for (const root of MACOS_PRIVATE_SYMLINKS) {
-    if (canonical === root || canonical.startsWith(`${root}/`)) {
-      return canonical.slice("/private".length);
-    }
-  }
+  const root = MACOS_PRIVATE_SYMLINKS.find(
+    (prefix) => canonical === prefix || canonical.startsWith(`${prefix}/`),
+  );
 
-  return undefined;
+  return root ? canonical.slice("/private".length) : undefined;
 }
 
 function prefixMappingEntries({ alias, target }: { alias: string; target: string }): string[] {
@@ -63,13 +61,11 @@ function prefixMappingEntries({ alias, target }: { alias: string; target: string
 }
 
 function logicalWorkingDirectory(environment: Record<string, string | undefined>): string {
-  const pwd = environment.PWD;
+  const { PWD: pwd } = environment;
 
-  if (pwd && path.isAbsolute(pwd) && resolveRealPath(pwd) === resolveRealPath(process.cwd())) {
-    return path.resolve(pwd);
-  }
-
-  return process.cwd();
+  return pwd && path.isAbsolute(pwd) && resolveRealPath(pwd) === resolveRealPath(process.cwd())
+    ? path.resolve(pwd)
+    : process.cwd();
 }
 
 export function readXcodeBuildVersion(): string | undefined {
@@ -79,51 +75,53 @@ export function readXcodeBuildVersion(): string | undefined {
 
   try {
     const output = execFileSync("xcodebuild", ["-version"], { encoding: "utf8" });
-    const match = /Build version\s+(?<build>\S+)/u.exec(output);
-    cachedXcodeBuild = match?.groups?.build ?? "";
-    return cachedXcodeBuild || undefined;
+    cachedXcodeBuild = /Build version\s+(?<build>\S+)/u.exec(output)?.groups?.build ?? "";
   } catch {
     cachedXcodeBuild = "";
+  }
+
+  return cachedXcodeBuild || undefined;
+}
+
+function parsePositiveInt(raw: string | undefined, name: string): number | undefined {
+  if (!raw) {
     return undefined;
-  }
-}
-
-/**
- * Caps each local xcodebuild's parallel compile jobs so concurrent queue slots don't oversubscribe
- * the Mac's cores. `ZOONK_XCODE_JOBS` overrides the automatic cap for local benchmarks.
- */
-export function computeXcodeJobs({
-  cpus = availableParallelism(),
-  override = process.env.ZOONK_XCODE_JOBS,
-  slots = queueSlots,
-}: { cpus?: number; override?: string; slots?: number } = {}): number {
-  if (override !== undefined && override !== "") {
-    const parsed = Number(override);
-
-    if (Number.isInteger(parsed) && parsed > 0) {
-      return parsed;
-    }
-
-    throw new Error("ZOONK_XCODE_JOBS must be a positive integer.");
-  }
-
-  const effectiveSlots = Math.max(1, slots);
-  return Math.max(1, Math.min(MAX_DEFAULT_JOBS, Math.floor(cpus / effectiveSlots)));
-}
-
-function parseCasLimitMb(raw: string | undefined): number {
-  if (raw === undefined || raw === "") {
-    return DEFAULT_CAS_LIMIT_MB;
   }
 
   const parsed = Number(raw);
 
-  if (Number.isInteger(parsed) && parsed > 0) {
-    return parsed;
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    throw new Error(`${name} must be a positive integer.`);
   }
 
-  throw new Error("ZOONK_XCODE_CAS_LIMIT_MB must be a positive integer.");
+  return parsed;
 }
+
+export function computeXcodeJobs(
+  options: { cpus?: number; override?: string; queueCores?: string; slots?: number } = {},
+): number {
+  const cpus = options.cpus ?? availableParallelism();
+  const slots = options.slots ?? queueSlots;
+  const override = "override" in options ? options.override : process.env.ZOONK_XCODE_JOBS;
+  const queueCores = "queueCores" in options ? options.queueCores : process.env.ZOONK_QUEUE_CORES;
+  const explicit = parsePositiveInt(override, "ZOONK_XCODE_JOBS");
+
+  if (explicit !== undefined) {
+    return explicit;
+  }
+
+  const parsedQueueCores = Number(queueCores);
+
+  const byBudget =
+    Number.isInteger(parsedQueueCores) && parsedQueueCores > 0
+      ? parsedQueueCores
+      : Math.floor(cpus / Math.max(1, slots));
+
+  return Math.max(1, Math.min(MAX_DEFAULT_JOBS, byBudget));
+}
+
+const parseCasLimitMb = (raw: string | undefined) =>
+  parsePositiveInt(raw, "ZOONK_XCODE_CAS_LIMIT_MB") ?? DEFAULT_CAS_LIMIT_MB;
 
 function prepareCasDirectory({
   baseDirectory = xcodeCasDirectory,
@@ -176,7 +174,13 @@ export function xcodebuildLocalArguments({
   }
 
   const resolvedPackages = packagesArgs ?? swiftPackagesArguments();
-  const jobs = computeXcodeJobs({ cpus, override: environment.ZOONK_XCODE_JOBS, slots });
+
+  const jobs = computeXcodeJobs({
+    cpus,
+    override: environment.ZOONK_XCODE_JOBS,
+    queueCores: environment.ZOONK_QUEUE_CORES,
+    slots,
+  });
 
   const base = [...resolvedPackages, "COMPILER_INDEX_STORE_ENABLE=NO", "-jobs", String(jobs)];
 
@@ -329,24 +333,19 @@ export function splitXcodebuildTestArgs({
   return state;
 }
 
-function parseWrapperArgs({ argv, cwd }: { argv: string[]; cwd: string }): {
-  command?: string;
-  commandArgs: string[];
-  configuration: string;
-  derivedDataPath: string;
-} {
+function parseWrapperArgs({ argv, cwd }: { argv: string[]; cwd: string }) {
   let configuration = "Debug";
   let derivedDataPath = path.join(cwd, "DerivedData", "Make");
   let index = 0;
 
   while (index < argv.length) {
-    const arg = argv[index];
+    const [arg, next] = [argv[index], argv[index + 1]];
 
-    if (arg === "--derived-data" && argv[index + 1]) {
-      derivedDataPath = path.resolve(cwd, argv[index + 1] ?? derivedDataPath);
+    if (arg === "--derived-data" && next) {
+      derivedDataPath = path.resolve(cwd, next);
       index += 2;
-    } else if (arg === "--configuration" && argv[index + 1]) {
-      configuration = argv[index + 1] ?? configuration;
+    } else if (arg === "--configuration" && next) {
+      configuration = next;
       index += 2;
     } else {
       break;

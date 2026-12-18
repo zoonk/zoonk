@@ -220,19 +220,40 @@ describe("writing receipts and drafts", () => {
       throw new Error(initial.status);
     }
 
-    async function record(admissionId: string, version: "firstDraft" | "rewrite") {
+    const evidence = {
+      comment: "",
+      id: "evidence",
+      level: "partial",
+      name: "Evidence",
+      quote: null,
+    };
+
+    const step = {
+      criterionId: "evidence",
+      example: null,
+      kind: "criterion",
+      quote: null,
+      text: "Tie the evidence to the conclusion.",
+      title: null,
+    };
+
+    // A rewrite graded before its progress was measured from the version before it saved its own
+    // mark: the same award again read as better.
+    const legacy = { progress: { fixed: ["evidence"], persists: [] } };
+
+    async function record(admissionId: string, version: "firstDraft" | "rewrite", saved?: object) {
       return prisma.attempt.create({
         data: {
           answer: {
             conditions: { admissionId, estimatedLines: 3, origin: "block", timed: false, version },
             examBlueprintId: item.examBlueprintId,
             grade: {
-              criteria: [],
+              criteria: [evidence],
               errors: [],
               ignoredFrom: null,
               kind: "levels",
-              nextStep: null,
-              progress: null,
+              nextStep: step,
+              ...saved,
             },
             itemId: item.id,
             text: "My first attempt",
@@ -241,6 +262,10 @@ describe("writing receipts and drafts", () => {
               part: null,
             }),
           },
+          // The rewrite comes after the answer it rewrites.
+          answeredAt: new Date(
+            version === "rewrite" ? "2026-11-20T13:00:00Z" : "2026-11-20T12:00:00Z",
+          ),
           durationMs: 5000,
           fromLesson: false,
           hour: 12,
@@ -267,7 +292,22 @@ describe("writing receipts and drafts", () => {
 
     expect(first.admissionId).not.toBe(initial.admissionId);
 
-    const rewritten = await record(first.admissionId, "rewrite");
+    // Another device's rewrite of the same answer, still being written, is joined.
+    await expect(rewrite()).resolves.toStrictEqual(first);
+
+    const rewritten = await record(first.admissionId, "rewrite", legacy);
+
+    await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
+      essay: {
+        drafts: [
+          { attemptId: rewritten.id, grade: { progress: { fixed: [], persists: ["evidence"] } } },
+          { attemptId: version.id, grade: { progress: null } },
+        ],
+      },
+    });
+
+    // Once it's graded, the older answer's rewrite is refused rather than replaying that grade.
+    await expect(rewrite()).resolves.toStrictEqual({ status: "invalidRewrite" });
 
     await expect(
       startWriting({ blockId: block.id, previousAttemptId: rewritten.id }),

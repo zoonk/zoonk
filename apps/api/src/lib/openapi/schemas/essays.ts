@@ -1,9 +1,12 @@
-import { type EssayView } from "@zoonk/core/exams/essays/essay-contract";
+import {
+  type EssayView,
+  essayDraftSchema,
+  writingGoalIdSchema,
+} from "@zoonk/core/exams/essays/essay-contract";
 import {
   writingDraftSchema,
   writingPacingSchema,
   writingPromptSchema,
-  writingResultSchema,
   writingTaskSchema,
 } from "@zoonk/core/exams/essays/writing-contract";
 import { StudyBlockStatus } from "@zoonk/db";
@@ -16,15 +19,8 @@ export const essayViewResponseSchema = z
     blockId: uuidSchema(),
     context: z.string().nullable(),
     draft: writingDraftSchema.nullable(),
-    drafts: z.array(
-      z.object({
-        attemptId: uuidSchema(),
-        grade: writingResultSchema,
-        submittedAt: z.iso.datetime(),
-        text: z.string(),
-        writingTask: writingTaskSchema.optional(),
-      }),
-    ),
+    drafts: z.array(essayDraftSchema),
+    goalId: writingGoalIdSchema,
     gradesLeft: z
       .number()
       .int()
@@ -32,6 +28,7 @@ export const essayViewResponseSchema = z
       .describe(
         "Extra writing starts left today. An essay the goal's plan holds, or an answer already admitted, can still be submitted.",
       ),
+    itemId: uuidSchema().describe("The question, as a problem report names it"),
     pacing: writingPacingSchema,
     question: z.string(),
     sessionId: uuidSchema(),

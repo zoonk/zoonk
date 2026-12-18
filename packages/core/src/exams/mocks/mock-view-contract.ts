@@ -7,8 +7,8 @@ import { type ItemSetView } from "../../library/items/item-set-view";
 import { type ItemCitation } from "../../library/sources/source-citation";
 import {
   type WritingPrompt,
+  type WritingResult,
   writingNeedsChoiceSchema,
-  type writtenAnswerSchema,
   writtenTasksSchema,
 } from "../essays/writing-contract";
 import { type ExamAreaColorKey } from "../exam-area-colors";
@@ -96,7 +96,7 @@ export type MockEssayView = {
   writing: WritingPrompt;
   area: string | null;
   context: string | null;
-  grade: z.infer<typeof writtenAnswerSchema>["grade"] | null;
+  grade: WritingResult | null;
   grading?: boolean;
   itemId: string;
   question: string;

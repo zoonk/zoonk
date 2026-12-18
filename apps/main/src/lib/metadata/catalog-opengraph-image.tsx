@@ -3,7 +3,7 @@ import { countEms } from "@/lib/certificates/certificate-layout";
 import { ImageResponse } from "next/og";
 import { type ReactNode } from "react";
 import { truncateCatalogImageText } from "./catalog-opengraph-description";
-import { OpenGraphBrand } from "./open-graph-brand";
+import { OpenGraphLogo } from "./open-graph-logo";
 import { getOpenGraphTitleWeight } from "./open-graph-title-weight";
 import {
   getOpenGraphPieces,
@@ -241,7 +241,7 @@ function ShareCardLayout({
           width: CARD_INSET + TITLE_WIDTH,
         }}
       >
-        <OpenGraphBrand size={40} />
+        <OpenGraphLogo size={40} />
 
         <div style={{ display: "flex", flexDirection: "column", marginTop: "auto" }}>
           {lead && <div style={{ display: "flex", marginBottom: 22 }}>{lead}</div>}

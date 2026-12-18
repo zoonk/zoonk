@@ -2,13 +2,13 @@
 
 import { getLearnerSummaryState, subscribeToLearnerSummary } from "@/lib/learner/learner-store";
 import { hasSessionHint } from "@/lib/learner/session-hint";
-import { runWhenIdle } from "@/lib/run-when-idle";
 import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import {
   listenForCommandPaletteRequest,
   openCommandPalette,
 } from "@zoonk/ui/lib/command-palette-event";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
+import { afterPageLoad } from "@zoonk/utils/after-page-load";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 const paletteDialog = createOnDemand(() => import("./app-command-palette-dialog"));
@@ -48,13 +48,12 @@ export function usePaletteAllowed(): boolean {
   return useSyncExternalStore(subscribeToPaletteScope, canOpenPalette, () => false);
 }
 
-function usePreloadOnIdle() {
+/** After the page's own scripts: an idle moment while they download would put the palette's first. */
+function usePreloadAfterPage() {
   useEffect(() => {
-    if (!canOpenPalette()) {
-      return;
+    if (canOpenPalette()) {
+      void afterPageLoad().then(() => paletteDialog.load());
     }
-
-    return runWhenIdle(() => void paletteDialog.load());
   }, []);
 }
 
@@ -64,7 +63,7 @@ export function AppCommandPalette() {
   const Dialog = paletteDialog.useModule({ enabled: requested && allowed })?.default;
   const mounted = Boolean(Dialog);
 
-  usePreloadOnIdle();
+  usePreloadAfterPage();
 
   // Until the palette mounts and takes the key itself, the key asks for it.
   useShortcut("search", () => (canOpenPalette() ? openCommandPalette() : false), {

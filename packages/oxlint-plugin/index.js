@@ -27,6 +27,7 @@ import noPromptWording from "./rules/no-prompt-wording.js";
 import noSilentCatch from "./rules/no-silent-catch.js";
 import noTFunctionAsArgument from "./rules/no-t-function-as-argument.js";
 import noUncaughtTransitionAwait from "./rules/no-uncaught-transition-await.js";
+import noWordmark from "./rules/no-wordmark.js";
 import noWorkflowAiTask from "./rules/no-workflow-ai-task.js";
 import oneAnswerOption from "./rules/one-answer-option.js";
 import oneGlyphButton from "./rules/one-glyph-button.js";
@@ -75,6 +76,7 @@ export default eslintCompatPlugin({
     "no-object-params-in-cache": noObjectParamsInCache,
     "no-t-function-as-argument": noTFunctionAsArgument,
     "no-uncaught-transition-await": noUncaughtTransitionAwait,
+    "no-wordmark": noWordmark,
     "one-answer-option": oneAnswerOption,
     "one-glyph-button": oneGlyphButton,
     "one-question-action-bar": oneQuestionActionBar,

@@ -30,6 +30,11 @@ test.describe("Written exam practice", () => {
 
       await saved;
 
+      // With the question's panel closed, a long question must not push the field off the screen.
+      await page.getByRole("button", { name: "Collapse sidebar" }).click();
+
+      await expect(field).toBeInViewport();
+
       await expect
         .poll(async () => {
           const block = await prisma.studySessionBlock.findUniqueOrThrow({

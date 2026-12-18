@@ -1,7 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { gradeWritingEvidence } from "@zoonk/ai/tasks/grading/grade-essay";
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  studiedLessonsFixture,
+} from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -16,7 +21,7 @@ import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { getPathGoalPreparation } from "../../preparation/get-goal-preparation";
 import { SESSION_NOW, SESSION_TODAY } from "../../sessions/_test-utils/session-goal";
-import { studiedLessonsFixture } from "../../stops/_test-utils/path-goal";
+import { PATH_NOW } from "../../stops/_test-utils/path-goal";
 import { readNext } from "../../stops/_test-utils/play-stop";
 import { loadMockPaper } from "../../stops/_utils/long-task-size";
 import { getGoalNext } from "../../stops/get-goal-next";
@@ -70,7 +75,6 @@ const EVIDENCE = {
   errors: [],
   limits: [],
   nextStep: null,
-  onTopicQuote: null,
   zeroKind: null,
   zeroQuote: null,
 };
@@ -679,15 +683,7 @@ describe("written mock sittings", () => {
         writtenPractice: {
           subjects: [
             {
-              answers: [
-                {
-                  estimatedLines: 167,
-                  range: null,
-                  taskKey: "short",
-                  title: "Topic for short",
-                  versions: 1,
-                },
-              ],
+              answers: [{ range: null, taskKey: "short", title: "Topic for short" }],
               minutes: 210,
               points: { standing: "unmeasured" },
               questions: 2,
@@ -755,7 +751,10 @@ describe("written mock sittings", () => {
     const before = await readHistory();
 
     expect(before).toMatchObject({
-      detail: { attempt: { writingTask: { lines: 30, number: 1, total: 2 } }, status: "ready" },
+      detail: {
+        attempt: { goalId: goal.id, writingTask: { lines: 30, number: 1, total: 2 } },
+        status: "ready",
+      },
       evidence: [{ attemptId: attempt.id, kind: "writing", skillId: writing.id }],
       mock: {
         essays: [{ itemId: short.id, status: "graded" }, { status: "blank" }],
@@ -1207,7 +1206,7 @@ describe("written mock sittings", () => {
 
   it("keeps a mixed day a full mock and counts its objective questions separately", async () => {
     const { goal } = await setup();
-    await studiedLessonsFixture({ count: 15, goalId: goal.id });
+    await studiedLessonsFixture({ completedAt: PATH_NOW, count: 15, goalId: goal.id });
     const { block } = await readNext(goal.id);
 
     expect(block.stops).toMatchObject([
@@ -1223,7 +1222,7 @@ describe("written mock sittings", () => {
 
   it("resumes the planned paper after a different practice request", async () => {
     const { goal } = await setup({ shortOnly: true });
-    await studiedLessonsFixture({ count: 15, goalId: goal.id });
+    await studiedLessonsFixture({ completedAt: PATH_NOW, count: 15, goalId: goal.id });
     const input = { goalId: goal.id, timeZone: "UTC" };
 
     await expect(startStop({ ...input, stopKey: "mock:15" })).resolves.toMatchObject({
@@ -1249,7 +1248,7 @@ describe("written mock sittings", () => {
 
   it("keeps one request across starts and reloads while the written paper is being prepared", async () => {
     const { goal, user } = await setup({ shortOnly: true, structure: writtenOnly() });
-    await studiedLessonsFixture({ count: 15, goalId: goal.id });
+    await studiedLessonsFixture({ completedAt: PATH_NOW, count: 15, goalId: goal.id });
     const input = { goalId: goal.id, stopKey: "mock:15", timeZone: "UTC" };
 
     await expect(startStop(input)).resolves.toMatchObject({
@@ -1288,7 +1287,7 @@ describe("written mock sittings", () => {
   it("admits a mock stop's essays after the day's extra writing is used", async () => {
     const { goal, user } = await setup({ structure: writtenOnly() });
 
-    await studiedLessonsFixture({ count: 15, goalId: goal.id });
+    await studiedLessonsFixture({ completedAt: PATH_NOW, count: 15, goalId: goal.id });
     const { block } = await readNext(goal.id);
 
     expect(block.stops).toMatchObject([

@@ -1,6 +1,8 @@
 import { examChoiceInputSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
-import { essaySubmissionInputSchema } from "@zoonk/core/exams/essays/essay-contract";
-import { writingResultSchema } from "@zoonk/core/exams/essays/writing-contract";
+import {
+  essayDraftSchema,
+  essaySubmissionInputSchema,
+} from "@zoonk/core/exams/essays/essay-contract";
 import { examResultInputSchema } from "@zoonk/core/exams/results/exam-result-contract";
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
 import { studySessionErrorCodes } from "../../study-session-errors";
@@ -50,7 +52,7 @@ export const examPaths = {
   "/essays/{blockId}/submissions": {
     post: {
       description:
-        "Grades an admitted draft against its assigned prompt and returns its saved feedback.",
+        "Grades an admitted draft against its assigned prompt and returns the answer it saved. Sending the same admission again returns that same answer, by its attempt: the text sent first and its grade, even when the retry carries later edits.",
       operationId: "submitEssay",
       requestBody: {
         content: { "application/json": { schema: essaySubmissionInputSchema } },
@@ -59,8 +61,8 @@ export const examPaths = {
       requestParams: { path: essayPathParamsSchema },
       responses: {
         "200": {
-          content: { "application/json": { schema: writingResultSchema } },
-          description: "The grade",
+          content: { "application/json": { schema: essayDraftSchema } },
+          description: "The saved answer and its grade",
         },
         ...commonErrors,
         "409": {

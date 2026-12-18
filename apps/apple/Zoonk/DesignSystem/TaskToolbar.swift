@@ -14,8 +14,9 @@ extension View {
     }
   }
 
-  /// A task whose title shows on some of its screens only, such as a test's questions: nil leaves
-  /// the bar's middle empty, and `name` names the screen for the system meanwhile.
+  /// A task whose title shows on some of its screens only, such as a test's questions: with nil,
+  /// `name` names the screen for the system, and the bar shows it as its own title unless the
+  /// screen also removes `.title` from its toolbar.
   func taskTitle(_ title: Text?, name: Text) -> some View {
     modifier(TaskTitleToolbar(title: title, name: name))
   }

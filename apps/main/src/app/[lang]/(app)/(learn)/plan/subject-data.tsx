@@ -1,6 +1,7 @@
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { hasChapterMindMaps } from "@zoonk/core/mind-maps/mind-map-contract";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
+import { findSubjectPage } from "@zoonk/core/view-models/syllabus/written-subject-page";
 import { getExtracted } from "next-intl/server";
 import { LearnNotFound } from "../_components/learn-not-found";
 import { SubjectProvider } from "./subject-screen-client";
@@ -27,6 +28,9 @@ export async function SubjectData({ children, subjectKey }: Props) {
     );
   }
 
+  const chosen =
+    subjectKey === undefined ? null : findSubjectPage({ ...result.syllabus, name: subjectKey });
+
   return (
     <SubjectProvider
       goalId={result.syllabus.goal.id}
@@ -34,7 +38,7 @@ export async function SubjectData({ children, subjectKey }: Props) {
       subjects={
         subjectKey === undefined
           ? result.syllabus.subjects
-          : result.syllabus.subjects.filter((subject) => subject.key === subjectKey)
+          : result.syllabus.subjects.filter((subject) => subject === chosen)
       }
       missing={<LearnNotFound />}
       fallbackTitle={t("Plan")}

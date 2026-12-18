@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.alpha
@@ -99,7 +100,15 @@ fun FeedbackForm(
             minHeight = 128.dp,
             label = messageLabel.takeIf { topic == null },
             placeholder = { Text(stringResource(topic.placeholder)) },
-            supportingText = form.target.contentId?.let { { Text(stringResource(R.string.feedback_screen_attached)) } },
+            supportingText =
+                form.target.contentId?.let {
+                    {
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(painterResource(R.drawable.ic_attach_file), contentDescription = null, modifier = Modifier.size(16.dp))
+                            Text(stringResource(R.string.feedback_screen_attached))
+                        }
+                    }
+                },
             readOnly = isSending,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         )
@@ -325,13 +334,17 @@ fun ReportProblemMenu(
  * while writing keeps the sheet open with its draft.
  */
 @Composable
-fun ReportProblemMenu(report: FeedbackSheet) {
+fun ReportProblemMenu(
+    report: FeedbackSheet,
+    items: @Composable (close: () -> Unit) -> Unit = {},
+) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
 
     Box {
         MoreButton(onClick = { isOpen = true }, contentDescription = stringResource(R.string.feedback_more))
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             ReportProblemItem(report) { isOpen = false }
+            items { isOpen = false }
         }
     }
 }

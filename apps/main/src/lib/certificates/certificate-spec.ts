@@ -22,11 +22,10 @@ export const TEXT = {
   smallestSize: 20,
 } as const;
 
-/** Satori's weights for the design's: kind and chips 560, readouts 620, the brand 640. */
-export const FONT_WEIGHTS = { brand: 800, kind: 600, readout: 700 } as const;
+/** Satori's weights for the design's: kind and chips 560, readouts 620, titles 640. */
+export const FONT_WEIGHTS = { kind: 600, readout: 700, title: 800 } as const;
 
 export const SHEET = {
-  brand: { gap: 10, logo: 30, size: 22 },
   covered: { above: 34, labelSize: 12, listGap: 10, moreGap: 4, rowGap: 8 },
   footer: {
     above: 22,
@@ -49,6 +48,7 @@ export const SHEET = {
   height: 2480,
   kind: { above: 84, lineHeight: 1.2, size: 20 },
   ladder: { bandGap: 10, cellGap: 3, cellHeight: 12, labelGap: 9, labelSize: 13, radius: 3 },
+  logo: 30,
   marginX: 72,
   marginY: 49,
   meta: {
@@ -120,12 +120,12 @@ export const SHEET_SCALES = {
 export const SHARE = {
   link: {
     bottom: { above: 18, size: 21 },
-    brand: { gap: 10, logo: 38, size: 29 },
     graph: { above: 40 },
     height: 630,
     inset: 28,
     kind: { size: 25 },
     ladder: { bandGap: 10, cellGap: 3, cellHeight: 14, labelGap: 9, labelSize: 21, radius: 4 },
+    logo: 38,
     name: {
       above: 0,
       largest: 96,
@@ -164,12 +164,12 @@ export const SHARE = {
   },
   post: {
     bottom: { above: 52, rule: 2, ruleGap: 26, size: 23 },
-    brand: { gap: 10, logo: 44, size: 34 },
     graph: { above: 76 },
     height: 1350,
     inset: 40,
     kind: { size: 34 },
     ladder: { bandGap: 10, cellGap: 3, cellHeight: 14, labelGap: 9, labelSize: 21, radius: 4 },
+    logo: 44,
     name: {
       above: 16,
       largest: 156,

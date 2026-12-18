@@ -105,6 +105,7 @@ function PlainResult() {
               id: "outcome",
             },
           ]}
+          kept={page.kept}
           startAtEnd={page.startAtEnd}
         />
       )}

@@ -1,15 +1,29 @@
 import { type WritingEvidence } from "@zoonk/ai/tasks/grading/grade-essay";
-import { type WritingResult } from "../writing-contract";
+import { type SavedWritingResult } from "../writing-contract";
 
-type Feedback = Extract<WritingResult, { kind: "levels" }>;
-type PointRow = Extract<WritingResult, { kind: "points" }>["rows"][number];
+type Feedback = Extract<SavedWritingResult, { kind: "levels" }>;
+type PointRow = Extract<SavedWritingResult, { kind: "points" }>["rows"][number];
 const LEVEL_GAP = { complete: 0, missing: 3, partial: 2, strong: 1 };
 
 export function writingRuleNextStep(kind: "limit" | "short" | "zero") {
   return { criterionId: "", example: null, kind, quote: null, text: "", title: null };
 }
 
-export function withSavedNextStep(grade: WritingResult): WritingResult {
+/**
+ * A zeroed answer's step is the rule it broke. Where the grader read the answer and found it on
+ * another topic or in another form, its own step says how to start on what was asked.
+ */
+export function zeroNextStep(
+  { nextStep }: Pick<WritingEvidence, "nextStep">,
+  zeroQuote: string | null,
+) {
+  return {
+    ...writingRuleNextStep("zero"),
+    ...(zeroQuote && nextStep && { example: nextStep.example, text: nextStep.text.trim() }),
+  };
+}
+
+export function withSavedNextStep<Grade extends SavedWritingResult>(grade: Grade): Grade {
   const { nextStep, ignoredFrom } = grade;
 
   if (nextStep?.kind) {
@@ -22,22 +36,20 @@ export function withSavedNextStep(grade: WritingResult): WritingResult {
 
   const target = nextStep && grade.criteria.find(({ id }) => id === nextStep.criterionId);
 
-  const row =
-    nextStep && grade.kind === "points" && grade.rows.find(({ id }) => id === nextStep.criterionId);
-
-  if (
-    nextStep &&
-    (row ? (row.range?.low ?? row.earned) < row.max : target && target.level !== "complete")
-  ) {
+  if (nextStep && target && target.level !== "complete") {
     return { ...grade, nextStep: { ...nextStep, kind: "criterion" } };
   }
 
   return ignoredFrom === null ? grade : { ...grade, nextStep: writingRuleNextStep("limit") };
 }
 
+/**
+ * The grader's own step while its criterion is still short; else text past the line limit; else the
+ * criterion furthest from full marks, in its own words.
+ */
 export function selectNextStep(
   { criteria, ignoredFrom, nextStep }: Pick<Feedback, "criteria" | "ignoredFrom" | "nextStep">,
-  evidence: WritingEvidence,
+  examples: readonly { example?: string | null; id: string }[],
   rows?: readonly PointRow[],
 ): Feedback["nextStep"] {
   const pointGaps = new Map(rows?.map((row) => [row.id, row.max - (row.range?.low ?? row.earned)]));
@@ -65,10 +77,26 @@ export function selectNextStep(
 
   return {
     criterionId: criterion.id,
-    example: evidence.criteria.find(({ id }) => id === criterion.id)?.example ?? null,
+    example: examples.find(({ id }) => id === criterion.id)?.example ?? null,
     kind: "criterion",
     quote: criterion.quote,
     text: criterion.comment,
     title: null,
   };
+}
+
+/**
+ * The step a grade's reader works on: the grader's own, or for answers graded before it always
+ * named one, the rule the answer broke, the line limit, or the criterion furthest from full marks.
+ */
+export function findNextStep(grade: SavedWritingResult): SavedWritingResult["nextStep"] {
+  const saved = withSavedNextStep(grade).nextStep;
+
+  return saved?.kind
+    ? saved
+    : selectNextStep(
+        { ...grade, nextStep: null },
+        grade.criteria,
+        grade.kind === "points" ? grade.rows : undefined,
+      );
 }

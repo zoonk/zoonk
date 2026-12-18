@@ -7125,9 +7125,9 @@ msgid "How to fix it, with an example"
 msgstr "Bir örnekle nasıl düzelteceğin"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.JKlHTh"
-msgid "One criterion’s comment: say where the essay is going, with the learner’s sentence and an example."
-msgstr "Bir ölçüte dair yorum: öğrencinin cümlesi ve bir örnekle kompozisyonun nasıl ilerlediği."
+msgctxt "marketing.FUKIDg"
+msgid "Two criteria with their levels, Structure (Good) and Language (Good), each with a comment, the learner’s sentence and an example."
+msgstr "İki ölçüt ve düzeyleri: Yapı (İyi) ve Dil (İyi); her biri için bir yorum, öğrenenin cümlesi ve bir örnek."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.u4ti40"
@@ -7146,9 +7146,9 @@ msgid "The criteria depend on the exam. In this example, see how to back up an a
 msgstr "Ölçütler sınava göre değişir. Bu örnekte, bir görüşü kanıtlarla nasıl destekleyeceğini gör."
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.JA3xcD"
-msgid "The comment on arguments and evidence: back up the answer to the objection, with the learner’s sentence."
-msgstr "Savlar ve kanıtlarla ilgili yorum: öğrencinin cümlesini kullanarak itiraza verilen yanıtı destekle."
+msgctxt "marketing.XKVxO6"
+msgid "The Arguments and evidence criterion, rated Partial: a comment, the learner’s sentence and an example of how to back it up."
+msgstr "Kısmen olarak değerlendirilen Argümanlar ve kanıtlar ölçütü: bir yorum, öğrenenin cümlesi ve bunu nasıl destekleyeceğine dair bir örnek."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.HytGnz"

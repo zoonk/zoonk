@@ -5,7 +5,7 @@ import { closeSync, ftruncateSync, lstatSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { parseElapsedMs } from "../../../scripts/dev/process-time.mts";
-import { deviceClaims } from "./device-claims.mts";
+import { type DeviceClaimDetail, deviceClaimDetails } from "./device-claims.mts";
 import { getBootedSimulators, isAbandonedTest, tryLocking, underChoosingLock } from "./leases.mts";
 import { type Simulator, TEMPORARY_TEST_SIMULATOR_NAME, listSimulators } from "./simulators.mts";
 import { isSlimmingEnabled, slimSimulator } from "./slim-simulator.mts";
@@ -22,9 +22,10 @@ const POSTER_STORE = path.join(
 const POSTER_STORE_LIMIT_BYTES = 1024 ** 3;
 const MAX_REUSABLE_TEST_SIMULATORS = 3;
 
-/** As for Android emulators: long enough for any pause in someone's work. */
-const IDLE_SIMULATOR_MS = 2 * 60 * 60 * 1000;
-const HOUR_MS = 60 * 60 * 1000;
+/** Idle simulators hold ~5 GB of RAM each and reboot in under a minute when needed again. */
+export const IDLE_SIMULATOR_MS = 30 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
 // Every process's full command line passes Node's 1 MB default on a busy machine.
 const PS_OUTPUT_BYTES = 100 * 1024 ** 2;
 
@@ -44,9 +45,11 @@ function isBooted(udid: string): boolean {
   return getBootedSimulators().some((device) => device.udid === udid);
 }
 
-function readClaimsOrSkip(report: (line: string) => void): Map<string, string> | undefined {
+function readClaimsOrSkip(
+  report: (line: string) => void,
+): Map<string, DeviceClaimDetail> | undefined {
   try {
-    return deviceClaims();
+    return deviceClaimDetails();
   } catch (error) {
     report(
       `Skipped simulator reclamation: could not read agent-device claims (${error instanceof Error ? error.message : String(error)}).`,
@@ -177,31 +180,52 @@ function deleteExcessTestDevice({
 
   const result = spawnSync("xcrun", ["simctl", "delete", device.udid], { encoding: "utf8" });
 
-  if (result.status !== 0) {
-    report(
-      `Failed to delete excess test simulator ${device.name} (${device.udid}): ${result.stderr.trim() || `exit ${result.status ?? 1}`}.`,
-    );
-
-    return;
-  }
-
-  report(`Deleted excess test simulator ${device.name} (${device.udid}).`);
+  report(
+    result.status === 0
+      ? `Deleted excess test simulator ${device.name} (${device.udid}).`
+      : `Failed to delete excess test simulator ${device.name} (${device.udid}): ${result.stderr.trim() || `exit ${result.status ?? 1}`}.`,
+  );
 }
 
-function inspectUnheldBootedDevice({
+function formatIdle(idleMs: number): string {
+  return idleMs >= HOUR_MS
+    ? `${(idleMs / HOUR_MS).toFixed(1)} h`
+    : `${Math.round(idleMs / MINUTE_MS)} min`;
+}
+
+function inspectOwnedDevice({
+  claim,
   device,
   dryRun,
+  keptShutdown,
   lock,
   processes,
   report,
 }: {
+  claim?: DeviceClaimDetail;
   device: Simulator;
   dryRun: boolean;
+  keptShutdown: { count: number };
   lock: number;
   processes: RunningProcess[];
   report: (line: string) => void;
 }): void {
-  if (device.name === TEMPORARY_TEST_SIMULATOR_NAME || hasAbandonedTestMark(device.udid)) {
+  if (device.state === "Shutdown") {
+    if (!claim && device.name === TEMPORARY_TEST_SIMULATOR_NAME) {
+      keptShutdown.count += 1;
+
+      if (keptShutdown.count > MAX_REUSABLE_TEST_SIMULATORS) {
+        deleteExcessTestDevice({ device, dryRun, report });
+      }
+    }
+
+    return;
+  }
+
+  if (
+    !claim &&
+    (device.name === TEMPORARY_TEST_SIMULATOR_NAME || hasAbandonedTestMark(device.udid))
+  ) {
     const subject = `orphaned test simulator ${device.name} (${device.udid})`;
     shutDownSimulator({ device, dryRun, lock, report, subject });
     return;
@@ -210,51 +234,24 @@ function inspectUnheldBootedDevice({
   const idle = getSimulatorIdleMs({ processes, udid: device.udid });
 
   if (idle !== undefined && idle >= IDLE_SIMULATOR_MS) {
-    const subject = `simulator ${device.name} (${device.udid}), unused for ${(idle / HOUR_MS).toFixed(1)} h`;
+    const qualifier = claim?.workspaceGone ? " (claimed by a deleted workspace)" : "";
+    const subject = `simulator ${device.name} (${device.udid})${qualifier}, unused for ${formatIdle(idle)}`;
     shutDownSimulator({ device, dryRun, lock, report, subject });
     return;
   }
 
-  report(
-    `Note: named simulator ${device.name} (${device.udid}) is booted without a lease or agent-device claim.`,
-  );
-}
-
-function inspectOwnedDevice({
-  device,
-  dryRun,
-  keptShutdown,
-  lock,
-  processes,
-  report,
-}: {
-  device: Simulator;
-  dryRun: boolean;
-  keptShutdown: { count: number };
-  lock: number;
-  processes: RunningProcess[];
-  report: (line: string) => void;
-}): void {
-  if (device.state !== "Shutdown") {
-    inspectUnheldBootedDevice({ device, dryRun, lock, processes, report });
-    return;
-  }
-
-  const isOwnedTestDevice = device.name === TEMPORARY_TEST_SIMULATOR_NAME;
-
-  if (isOwnedTestDevice) {
-    keptShutdown.count += 1;
-
-    if (keptShutdown.count > MAX_REUSABLE_TEST_SIMULATORS) {
-      deleteExcessTestDevice({ device, dryRun, report });
-    }
+  if (!claim) {
+    report(
+      `Note: named simulator ${device.name} (${device.udid}) is booted without a lease or agent-device claim.`,
+    );
   }
 }
 
 /**
- * Shuts down simulators nobody leases or claims that are Zoonk test devices left by crashed runs, or
- * that launched no app for `IDLE_SIMULATOR_MS`: an idle simulator holds about 4 GB the machine's
- * builds then page out. Deletes excess shut-down test simulators beyond the reusable pool.
+ * Shuts down simulators nobody actively leases or claims that are Zoonk test devices left by crashed
+ * runs, or that launched no app for `IDLE_SIMULATOR_MS` (including simulators whose agent-device
+ * claim points at a deleted workspace, without closing that session): an idle simulator holds ~5 GB
+ * that builds then page out. Deletes excess shut-down test simulators beyond the reusable pool.
  */
 export function reclaimOrphanedTestSimulators({
   dryRun = false,
@@ -277,7 +274,10 @@ export function reclaimOrphanedTestSimulators({
     const iosDevices = Object.entries(listSimulators().devices)
       .filter(([runtime]) => runtime.includes(".SimRuntime.iOS-"))
       .flatMap(([, devices]) =>
-        devices.filter((device) => device.isAvailable && !claims.has(device.udid)),
+        devices.filter((device) => {
+          const claim = claims.get(device.udid);
+          return device.isAvailable && (!claim || claim.workspaceGone);
+        }),
       );
 
     const keptShutdown = { count: 0 };
@@ -288,7 +288,15 @@ export function reclaimOrphanedTestSimulators({
 
       if (lock !== undefined) {
         try {
-          inspectOwnedDevice({ device, dryRun, keptShutdown, lock, processes, report });
+          inspectOwnedDevice({
+            claim: claims.get(device.udid),
+            device,
+            dryRun,
+            keptShutdown,
+            lock,
+            processes,
+            report,
+          });
         } finally {
           closeSync(lock);
         }
@@ -340,12 +348,12 @@ export function trimSimulators(
   remove: (target: string) => void,
   { dryRun = false }: { dryRun?: boolean } = {},
 ): void {
-  let claims: Map<string, string> | undefined;
+  let claims: Map<string, DeviceClaimDetail> | undefined;
 
   try {
-    claims = deviceClaims();
+    claims = deviceClaimDetails();
   } catch {
-    claims = undefined;
+    return;
   }
 
   const devices = Object.entries(listSimulators().devices).flatMap(([runtime, entries]) =>
@@ -356,15 +364,17 @@ export function trimSimulators(
 
   const simulatorsDirectory = path.join(homedir(), "Library", "Developer", "CoreSimulator");
   const storeOf = (udid: string) => path.join(simulatorsDirectory, "Devices", udid, POSTER_STORE);
-  const slim = !dryRun && isSlimmingEnabled() && claims !== undefined;
+  const slim = !dryRun && isSlimmingEnabled();
 
   for (const device of devices) {
-    const storePath = storeOf(device.udid);
-    const oversized = sizeOf(storePath) > POSTER_STORE_LIMIT_BYTES;
-    const canSlim = slim && device.isIos && !claims?.has(device.udid);
+    if (!claims.has(device.udid)) {
+      const storePath = storeOf(device.udid);
+      const oversized = sizeOf(storePath) > POSTER_STORE_LIMIT_BYTES;
+      const canSlim = slim && device.isIos;
 
-    if (oversized || canSlim) {
-      trimShutdownDevice({ device, oversized, remove, slim: canSlim, storePath });
+      if (oversized || canSlim) {
+        trimShutdownDevice({ device, oversized, remove, slim: canSlim, storePath });
+      }
     }
   }
 }

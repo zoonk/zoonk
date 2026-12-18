@@ -198,10 +198,10 @@ footer {
   color: var(--soft);
 }
 .brand {
-  font-size: 26px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  color: var(--text);
 }
 
 /* 4:5 stacks the numbers under the chart, three across. */

@@ -127,7 +127,32 @@ describe(projectWritten, () => {
     });
 
     expect(writtenHistory(samples)).toMatchObject([
-      { latestRewrite: { range: { high: 21, low: 21 } }, range: { high: 2, low: 2 }, versions: 3 },
+      {
+        latestRewrite: { max: 30, range: { high: 21, low: 21 } },
+        max: 30,
+        range: { high: 2, low: 2 },
+      },
+    ]);
+
+    const tooShortForPoints = sample({ high: 2, key: "short", low: 2, numericEligible: false });
+    const [switched] = writtenHistory([rewrite(21), tooShortForPoints]);
+
+    expect(switched).toMatchObject({ max: 30, range: { high: 21, low: 21 } });
+
+    expect(switched).not.toHaveProperty("latestRewrite");
+  });
+
+  it("keeps a zeroed answer at zero beside its maximum, in points or in criteria", () => {
+    const criteria = [{ id: "content", level: "complete" as const }];
+    const zeroReason = "An answer with a name or a signature scores zero.";
+    const points = sample({ high: 12, key: "short", low: 12, numericEligible: false });
+    points.answer.grade = { ...points.answer.grade, criteria, zeroReason };
+    const levels = sample({ high: 12, key: "short", low: 12, numericEligible: false });
+    levels.answer.grade = { criteria, errorCount: 0, kind: "levels", zeroReason };
+
+    expect(writtenHistory([points, levels])).toMatchObject([
+      { max: 30, range: { high: 0, low: 0 } },
+      { criteria: { complete: 0, total: 1 }, range: null },
     ]);
   });
 

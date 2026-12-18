@@ -200,6 +200,7 @@
     "zoonk/no-network-idle": "error",
     "zoonk/no-t-function-as-argument": "error",
     "zoonk/no-uncaught-transition-await": "error",
+    "zoonk/no-wordmark": "error",
     "zoonk/no-page-top-spacing": "error",
     "zoonk/no-plus-badge": "error",
     "zoonk/no-hand-made-fold": "error",
