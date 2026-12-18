@@ -1,30 +1,54 @@
 package com.zoonk.android.feature.player.engine
 
-import com.zoonk.android.feature.player.challengeContent
+import com.zoonk.android.feature.player.chartChallengeStep
+import com.zoonk.android.feature.player.model.LessonAnswer
+import com.zoonk.android.ui.components.TaskSegment
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ChallengeWalkTest {
-    private val content = challengeContent()
-
     @Test
-    fun metersMoveWithEachDecisionAndStayWithinTheirRange() {
-        val walk = walkChallenge(content, listOf("ask")) as ChallengeWalk.Ended
-
-        val meter = challengeMeters(content, walk.moves).single()
-
-        assertEquals(100L, meter.value)
-        assertEquals(30L, meter.change)
+    fun takingTheShorterBranchClosesProgressAtItsLastDecision() {
+        val start = LessonPlayerState.initial("lesson", listOf(chartChallengeStep("case")), 0)
+        val deciding = reduce(start, LessonAction.Continue, 0)
+        assertEquals(listOf(TaskSegment.Current, TaskSegment.Ahead), deciding.screen().segments)
+        val picked = reduce(deciding, LessonAction.SelectAnswer("case", LessonAnswer.Challenge(listOf("park-c"))), 0)
+        val result = reduce(picked, LessonAction.Continue, 0)
+        assertEquals(listOf(TaskSegment.Wrong), result.screen().segments)
+        assertTrue(result.screen().primary!!.isCheck)
     }
 
     @Test
-    fun theDebriefOffersPracticeForTheSkillMostNotesSaidToImprove() {
-        val walk = walkChallenge(content, listOf("quote")) as ChallengeWalk.Ended
+    fun lookingBackKeepsThePendingPickAndLocksEarlierDecisions() {
+        var state = LessonPlayerState.initial("lesson", listOf(chartChallengeStep("case")), 0)
 
-        val debrief = challengeDebrief(content, walk.moves)
+        fun act(action: LessonAction) {
+            state = reduce(state, action, 0)
+        }
 
-        assertEquals("listen", debrief.practice?.id)
-        assertEquals(listOf("Listen before quoting rules."), debrief.improve.map { it.text })
-        assertEquals(false, gradeChallengePath(content, listOf("quote"))?.isCorrect)
+        act(LessonAction.Continue)
+        assertFalse(state.screen().primary!!.enabled)
+        act(LessonAction.SelectAnswer("case", LessonAnswer.Challenge(listOf("fine-scan"))))
+        act(LessonAction.Continue)
+        assertEquals(listOf(TaskSegment.Right, TaskSegment.Ahead), state.screen().segments)
+        act(LessonAction.Continue)
+        val pending = LessonAnswer.Challenge(listOf("fine-scan", "park-c-anyway"))
+        act(LessonAction.SelectAnswer("case", pending))
+        repeat(3) { act(LessonAction.GoBack) }
+        assertEquals(0, state.challengeProgress?.screen)
+        act(LessonAction.Continue)
+        act(LessonAction.SelectAnswer("case", LessonAnswer.Challenge(listOf("park-a"))))
+        assertEquals(pending, state.answers["case"])
+        act(LessonAction.Continue)
+        assertEquals("fine-scan", state.challengeProgress?.result?.id)
+        assertTrue(state.reviewing)
+        act(LessonAction.Continue)
+        assertEquals("park-c-anyway", state.challengeProgress?.pick?.id)
+        act(LessonAction.Continue)
+        assertFalse(state.reviewing)
+        assertEquals(listOf(TaskSegment.Right, TaskSegment.Almost), state.screen().segments)
+        assertTrue(state.screen().primary!!.isCheck)
     }
 }

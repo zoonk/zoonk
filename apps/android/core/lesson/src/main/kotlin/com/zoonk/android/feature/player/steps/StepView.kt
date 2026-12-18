@@ -13,7 +13,6 @@ import com.zoonk.android.data.Resource
 import com.zoonk.android.feature.activities.choiceAnswer
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.VoiceRecording
-import com.zoonk.android.feature.player.engine.ChallengeProgress
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
@@ -181,7 +180,7 @@ fun StepView(
             }
 
             is StepContent.Challenge -> {
-                ChallengeView(step, content, answer, result, state, actions, part)
+                ChallengeView(content.content, state, actions, part)
             }
 
             is StepContent.Language -> {
@@ -194,9 +193,7 @@ fun StepView(
         }
     }
 
-    // Once checked, the source moves into Explain with the rest of what the verdict leaves out; a challenge's debrief keeps it.
-    val explained = checked && step.kind != StepKind.Challenge
-    if (part.showsScreen && !explained && !step.isLanguageStep) step.citation?.let { LessonCitation(it) }
+    if (part.showsScreen && !checked && step.kind != StepKind.Challenge && !step.isLanguageStep) step.citation?.let { LessonCitation(it) }
 }
 
 val LessonStep.hasPassage: Boolean
@@ -301,19 +298,10 @@ fun keyPick(
 
     val content = step.content
     if (content is StepContent.Challenge) {
-        val progress =
-            challengeProgress(
-                content.content,
-                state.answers[step.id],
-                state.revealed[step.id] ?: 0,
-            ) as? ChallengeProgress.Deciding
-        val choice =
-            progress
-                ?.walk
-                ?.node
-                ?.choices
-                ?.getOrNull(index) ?: return null
-        return KeyPick(pickChallengeChoice(choice.id.takeUnless { it == progress.pendingChoiceId }, progress.confirmed))
+        if (state.challengeBack > 0) return null
+        val progress = state.challengeProgress ?: return null
+        val choice = progress.node?.choices?.getOrNull(index) ?: return null
+        return KeyPick(pickChallengeChoice(choice.id.takeUnless { it == progress.pick?.id }, progress.confirmed))
     }
 
     val answer =

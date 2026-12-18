@@ -1,16 +1,15 @@
 package com.zoonk.android.feature.player.engine
 
+import com.zoonk.android.feature.player.Verdict
 import com.zoonk.android.feature.player.model.ChallengeChoice
 import com.zoonk.android.feature.player.model.ChallengeEnding
-import com.zoonk.android.feature.player.model.ChallengeMeter
 import com.zoonk.android.feature.player.model.ChallengeNode
-import com.zoonk.android.feature.player.model.ChallengeNote
-import com.zoonk.android.feature.player.model.ChallengeSkill
 import com.zoonk.android.feature.player.model.ChallengeSlot
 import com.zoonk.android.feature.player.model.ChallengeStepContent
 import com.zoonk.android.feature.player.model.LessonAnswer
+import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.api.models.PlayableLibraryStepChallengeContentNodesInnerChoicesInner.Quality
-import com.zoonk.api.models.PlayableLibraryStepChallengeContentNodesInnerChoicesInnerNotesInner.Kind as NoteKind
 
 data class ChallengeMove(
     val node: ChallengeNode,
@@ -50,48 +49,75 @@ fun walkChallenge(
     return content.endings.find { it.id == at }?.let { ChallengeWalk.Ended(it, moves) } ?: ChallengeWalk.Invalid
 }
 
-/** Where a challenge screen stands: its intro, a decision (with the pick not yet confirmed), or its end. */
-sealed interface ChallengeProgress {
-    data object Intro : ChallengeProgress
-
-    data class Deciding(
-        val confirmed: List<String>,
-        val pendingChoiceId: String?,
-        val walk: ChallengeWalk.Deciding,
-    ) : ChallengeProgress
-
-    data class Ended(
-        val confirmed: List<String>,
-        val walk: ChallengeWalk.Ended,
-    ) : ChallengeProgress
-}
-
-/** [shown] counts the intro and each confirmed decision. */
-fun challengeProgress(
-    content: ChallengeStepContent,
-    answer: LessonAnswer?,
-    shown: Int,
-): ChallengeProgress {
-    if (shown == 0) return ChallengeProgress.Intro
-
-    val picks = (answer as? LessonAnswer.Challenge)?.choiceIds.orEmpty()
-    val confirmed = picks.take(shown - 1)
-
-    return when (val walk = walkChallenge(content, confirmed)) {
-        is ChallengeWalk.Ended -> {
-            ChallengeProgress.Ended(confirmed, walk)
+val ChallengeChoice.verdict: Verdict
+    get() =
+        when (quality) {
+            Quality.STRONG -> Verdict.Correct
+            Quality.FAIR -> Verdict.Almost
+            Quality.WEAK -> Verdict.Incorrect
+            Quality.UNKNOWN_DEFAULT_OPEN_API -> error("Unsupported choice quality")
         }
 
-        ChallengeWalk.Invalid -> {
-            ChallengeProgress.Intro
-        }
+data class ChallengeProgress(
+    val content: ChallengeStepContent,
+    val reached: Int,
+    val screen: Int,
+    val moves: List<ChallengeMove>,
+    val node: ChallengeNode?,
+    val pick: ChallengeChoice?,
+    val ending: ChallengeEnding?,
+    val lastResult: Boolean,
+) {
+    val confirmed get() = moves.map { it.choice.id }
+    val result get() = pick?.takeIf { screen > 0 && screen % 2 == 0 && ending == null }
 
-        is ChallengeWalk.Deciding -> {
-            val pending = picks.getOrNull(shown - 1)?.takeIf { id -> walk.node.choices.any { it.id == id } }
-            ChallengeProgress.Deciding(confirmed, pending, walk)
+    fun segments(): List<TaskSegment> {
+        fun remaining(id: String): Int {
+            val next = content.nodes.find { it.id == id } ?: return 0
+            return 1 + next.choices.maxOf { remaining(it.next) }
         }
+        val done =
+            moves.map {
+                when (it.choice.verdict) {
+                    Verdict.Correct -> TaskSegment.Right
+                    Verdict.Almost -> TaskSegment.Almost
+                    else -> TaskSegment.Wrong
+                }
+            }
+        val left = remaining(moves.lastOrNull()?.choice?.next ?: content.startNodeId)
+        return done + List(left) { if (it == 0 && reached % 2 == 1) TaskSegment.Current else TaskSegment.Ahead }
     }
 }
+
+val LessonPlayerState.challengeProgress: ChallengeProgress?
+    get() {
+        val step = currentStep ?: return null
+        val content = (step.content as? StepContent.Challenge)?.content ?: return null
+        val picks = (answers[step.id] as? LessonAnswer.Challenge)?.choiceIds.orEmpty()
+        val reached = revealed[step.id] ?: 0
+        val walk = walkChallenge(content, picks.take(reached / 2))
+        val moves =
+            when (walk) {
+                is ChallengeWalk.Deciding -> walk.moves
+                is ChallengeWalk.Ended -> walk.moves
+                ChallengeWalk.Invalid -> emptyList()
+            }
+        val screen = if (walk == ChallengeWalk.Invalid) 0 else reached - challengeBack
+        val ending = (walk as? ChallengeWalk.Ended)?.ending?.takeIf { screen % 2 == 1 && screen / 2 == moves.size }
+        val index = (screen - 1) / 2
+        val node = if (screen % 2 == 1) moves.getOrNull(index)?.node ?: (walk as? ChallengeWalk.Deciding)?.node else null
+        val pick = moves.getOrNull(index)?.choice ?: node?.choices?.find { it.id == picks.getOrNull(index) }
+        return ChallengeProgress(
+            content,
+            reached,
+            screen,
+            moves,
+            node,
+            pick,
+            ending,
+            walk is ChallengeWalk.Ended && screen == reached && ending == null,
+        )
+    }
 
 /** The answer after picking [choiceId] (or clearing the pick) at the decision in view. */
 fun pickChallengeChoice(
@@ -100,79 +126,6 @@ fun pickChallengeChoice(
 ): LessonAnswer? {
     val choiceIds = if (choiceId == null) confirmed else confirmed + choiceId
     return if (choiceIds.isEmpty()) null else LessonAnswer.Challenge(choiceIds)
-}
-
-private const val PASS_SCORE = 0.5
-
-private val Quality.score: Double?
-    get() =
-        when (this) {
-            Quality.UNKNOWN_DEFAULT_OPEN_API -> null
-            Quality.STRONG -> 1.0
-            Quality.FAIR -> 0.5
-            Quality.WEAK -> 0.0
-        }
-
-data class ChallengeGrade(
-    val ending: ChallengeEnding,
-    val isCorrect: Boolean,
-    val score: Double,
-    val moves: List<ChallengeMove>,
-)
-
-/** Core's `gradeChallengePath`: the mean quality of the decisions; half or more passes. */
-fun gradeChallengePath(
-    content: ChallengeStepContent,
-    choiceIds: List<String>,
-): ChallengeGrade? {
-    val walk = walkChallenge(content, choiceIds) as? ChallengeWalk.Ended ?: return null
-    val score = if (walk.moves.isEmpty()) 0.0 else walk.moves.sumOf { it.choice.quality.score ?: return null } / walk.moves.size
-
-    return ChallengeGrade(walk.ending, score >= PASS_SCORE, score, walk.moves)
-}
-
-private const val METER_MAX = 100L
-
-/** A meter after the moves so far, and how the last move changed it. */
-data class ChallengeMeterState(
-    val meter: ChallengeMeter,
-    val value: Long,
-    val change: Long,
-)
-
-/** Core's `getChallengeMeters`: each meter from its start through every move, kept within 0 to 100. */
-fun challengeMeters(
-    content: ChallengeStepContent,
-    moves: List<ChallengeMove>,
-): List<ChallengeMeterState> =
-    content.meters.map { meter ->
-        val value = moves.fold(meter.start) { current, move -> (current + move.change(meter.id)).coerceIn(0, METER_MAX) }
-        ChallengeMeterState(meter, value, moves.lastOrNull()?.change(meter.id) ?: 0)
-    }
-
-private fun ChallengeMove.change(meterId: String): Long = choice.effects.firstOrNull { it.meter == meterId }?.change ?: 0
-
-data class ChallengeDebrief(
-    val good: List<ChallengeNote>,
-    val improve: List<ChallengeNote>,
-    /** The skill most notes said to improve, offered as practice. */
-    val practice: ChallengeSkill?,
-)
-
-/** Core's `getChallengeDebrief`. */
-fun challengeDebrief(
-    content: ChallengeStepContent,
-    moves: List<ChallengeMove>,
-): ChallengeDebrief {
-    val notes = moves.flatMap { it.choice.notes }
-    val improve = notes.filter { it.kind == NoteKind.IMPROVE }
-    val counts = improve.groupingBy { it.skill }.eachCount()
-    val practice =
-        content.skills.fold<ChallengeSkill, ChallengeSkill?>(null) { weakest, skill ->
-            if ((counts[skill.id] ?: 0) > (weakest?.let { counts[it.id] } ?: 0)) skill else weakest
-        }
-
-    return ChallengeDebrief(notes.filter { it.kind == NoteKind.GOOD }, improve, practice)
 }
 
 private val CHALLENGE_NAME = Regex("\\{\\{([\\w-]+)\\}\\}")

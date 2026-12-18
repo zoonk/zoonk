@@ -43,11 +43,9 @@ fun LessonColumnBeforeFold(content: @Composable ColumnScope.() -> Unit) {
 fun PrimaryLabel.actionLabel(): Int =
     when (this) {
         PrimaryLabel.Check -> R.string.player_action_check
-        PrimaryLabel.Confirm -> R.string.player_action_confirm
         PrimaryLabel.Continue -> R.string.player_action_continue
         PrimaryLabel.NextStep -> R.string.player_action_next_step
         PrimaryLabel.SeeAnswer -> R.string.player_action_see_answer
-        PrimaryLabel.SeeHowItWent -> R.string.player_action_see_how_it_went
         PrimaryLabel.Start -> R.string.player_action_start
         PrimaryLabel.TryAgain -> R.string.player_action_try_again
     }
