@@ -20,13 +20,19 @@ const scoreRead: TaskScorer<LessonColdReadExpected> = ({ output, testCase }) => 
   }
 
   const read = JSON.parse(output) as ColdRead;
-  const { enoughToAct, key } = testCase.expected;
+  const { decidedBy, enoughToAct, key } = testCase.expected;
   const solved = key === null || (read.answer !== null && matchesColdReadKey(read.answer, key));
-  const isRight = read.enoughToAct === enoughToAct && (!enoughToAct || solved);
+  const decided = decidedBy === undefined || Boolean(read.decidedBy) === decidedBy;
+  const isRight = read.enoughToAct === enoughToAct && (!enoughToAct || solved) && decided;
+
+  const decidedNote =
+    decidedBy === undefined
+      ? ""
+      : ` Quoted ${read.decidedBy ? `"${read.decidedBy}"` : "nothing"} as settling the move; expected ${decidedBy ? "a sentence" : "none"}.`;
 
   return {
     ...createFixedScore({
-      conclusion: `Said ${label(read.enoughToAct)}${read.missing ? ` (missing: ${read.missing})` : ""}${key ? ` and picked "${read.answer}" for "${key}"` : ""}; expected ${label(enoughToAct)}.`,
+      conclusion: `Said ${label(read.enoughToAct)}${read.missing ? ` (missing: ${read.missing})` : ""}${key ? ` and picked "${read.answer}" for "${key}"` : ""}; expected ${label(enoughToAct)}.${decidedNote}`,
       score: isRight ? RIGHT_SCORE : WRONG_SCORE,
     }),
     classification: {

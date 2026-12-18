@@ -211,6 +211,7 @@ export function listColdReads({
             },
             key: findKey(screen),
             order: read.order,
+            positions: read.readSoFar.filter((position) => screens[position]?.ok),
           },
         ]
       : [];
@@ -229,14 +230,30 @@ export async function readLessonScreen({
   ...read
 }: ReturnType<typeof listColdReads>[number]) {
   const { data } = await readCold(input);
-  return { data, ...read };
+  return { data, readSoFar: input.readSoFar, ...read };
+}
+
+/** The screen a reader quoted from, so the fix goes where the sentence is; the move's own if none. */
+function findQuotedScreen({
+  index,
+  positions,
+  readSoFar,
+  sentence,
+}: Pick<Awaited<ReturnType<typeof readLessonScreen>>, "index" | "positions" | "readSoFar"> & {
+  sentence: string;
+}): number {
+  const quoted = sentence.trim();
+  const found = readSoFar.findIndex((screen) => JSON.stringify(screen).includes(quoted));
+
+  return positions[found] ?? index;
 }
 
 /**
  * The cold read and the blind solve: a reader with only the screens before each acting screen must
- * know what the object is and what to do, and must reach a graded screen's key without seeing it.
- * `problems` go to the fix round; `giveaways` are recorded only, since a reader flags a fact the
- * question needs about as often as a real leak.
+ * know what the object is and what to do, must reach a graded screen's key without seeing it, and
+ * must not find the move already settled by a context sentence. `problems` go to the fix round;
+ * `giveaways` are recorded only, since a reader flags a fact the question needs about as often as a
+ * real leak.
  */
 export function checkColdReads(results: readonly Awaited<ReturnType<typeof readLessonScreen>>[]) {
   const problems: LessonGateProblem[] = [];
@@ -254,6 +271,14 @@ export function checkColdReads(results: readonly Awaited<ReturnType<typeof readL
       problems.push({
         problem: `Cold read${where}: a newcomer who read only the screens before this one can't act on it. Missing: ${data.missing ?? "what it is or what to do"}. Introduce it on a context screen before it, or say it on this screen.`,
         screen: read.index,
+        source: "review",
+      });
+    }
+
+    if (data.decidedBy && read.order === "tryFirst") {
+      problems.push({
+        problem: `Cold read: "${data.decidedBy}" settles the decision before the learner makes it. A context screen says what the object is and what the job needs, never the rule that picks a move: say that rule on an explanation after the decision.`,
+        screen: findQuotedScreen({ ...result, sentence: data.decidedBy }),
         source: "review",
       });
     }
