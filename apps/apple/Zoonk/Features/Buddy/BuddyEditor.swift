@@ -204,19 +204,26 @@ private struct BuddyNameField: View {
 
   var body: some View {
     HStack(spacing: 6) {
-      FittedTextInput(text: $text, limit: buddyNameMaxLength, showsCount: false) {
-        text, selection in
-        TextField(text: text, selection: selection, prompt: Text(kind.name)) {
-          Text(
-            "Name", tableName: "Buddy", comment: "[profile-or-buddy-name] The buddy's custom name")
+      // As wide as the name, up to the card: a text field alone is as wide as it's let be.
+      Text(verbatim: text.isEmpty ? kind.name : text)
+        .lineLimit(1)
+        .padding(.horizontal, 2)
+        .hidden()
+        .overlay {
+          FittedTextInput(text: $text, limit: buddyNameMaxLength, showsCount: false) {
+            text, selection in
+            TextField(text: text, selection: selection, prompt: Text(kind.name)) {
+              Text(
+                "Name", tableName: "Buddy",
+                comment: "[profile-or-buddy-name] The buddy's custom name")
+            }
+          }
+          .focused($isFocused)
         }
-      }
-      .typeStyle(.rowTitle.weight(.semibold))
-      .multilineTextAlignment(.center)
-      .textInputAutocapitalization(.sentences)
-      .submitLabel(.done)
-      .focused($isFocused)
-      .fixedSize()
+        .typeStyle(.rowTitle.weight(.semibold))
+        .multilineTextAlignment(.center)
+        .textInputAutocapitalization(.sentences)
+        .submitLabel(.done)
 
       Image(systemName: "pencil")
         .typeStyle(.rowTitle)

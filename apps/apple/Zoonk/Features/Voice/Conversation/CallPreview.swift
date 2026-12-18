@@ -138,9 +138,11 @@ struct CallPreview: View {
       "Choose a situation", tableName: "Voice", comment: "Choose a private call topic")
     Section {
       PageHeader(heading)
-      MultilineTextField(
-        text: $situation, limit: 240, prompt: Text(verbatim: ""), label: heading
-      )
+      FittedTextInput(text: $situation, limit: 240, axis: .vertical) { text, selection in
+        LabeledTextField(
+          text: text, selection: selection, prompt: Text(verbatim: ""), axis: .vertical
+        ) { heading }
+      }
       .textFieldStyle(.plain)
       .lineLimit(4...8)
       .focused($isFocused)
