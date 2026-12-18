@@ -13,19 +13,24 @@ import { type CourseLevel } from "@zoonk/db";
 import { removeCodeFences } from "@zoonk/utils/code-fence";
 import { removeMarkdownTables } from "@zoonk/utils/markdown-table";
 import { findOptionPositionReferences } from "../_utils/answer-options";
+import { linkSituationSteps, resolveWayBacks } from "../steps/situation-steps";
 import { type ConvertedScreen, toStepContent } from "../steps/written-screens";
 import { findArithmeticErrors } from "./_utils/arithmetic";
+import { checkDecisions } from "./_utils/decision-checks";
+import { findExploreProblems } from "./_utils/explore-problems";
 import { getLessonMapProblems } from "./_utils/lesson-map-checks";
+import {
+  getRepeatProblems,
+  getRepeatedQuestionProblems,
+  getTermOrderProblems,
+} from "./_utils/lesson-order-problems";
 import { findLessonPhrases } from "./_utils/lesson-phrases";
 import { findLongSentences } from "./_utils/reading-level";
-import { type RepeatedExample, findRepeatedExamples } from "./_utils/repeated-examples";
-import { findRepeatedQuestions } from "./_utils/repeated-questions";
 import { findAnswerFlaws, findTextFlaws } from "./_utils/screen-flaws";
 import { getScreenSourceCredit } from "./_utils/screen-source-credit";
 import { getScreenTexts } from "./_utils/screen-texts";
 import { canHaveImage, getScreenVisualProblems } from "./_utils/screen-visuals";
 import { type DataTables } from "./_utils/table-cells";
-import { findTermsUsedBeforeExplained } from "./_utils/term-order";
 import { type DrawnScreen, drawLessonScreens, withDrawnSources } from "./drawn-screens";
 import { checkInstrumentBases } from "./instrument-bases";
 import { type LessonFlowCheckCode, checkLessonFlow } from "./lesson-flow-checks";
@@ -37,7 +42,9 @@ type LessonCheckCode =
   | "activityTemplate"
   | "answerKey"
   | "arithmetic"
+  | "consequence"
   | "duplicateOptions"
+  | "explore"
   | "filler"
   | "invalidContent"
   | "lessonFraming"
@@ -46,11 +53,12 @@ type LessonCheckCode =
   | "optionPosition"
   | "placeholder"
   | "rawMath"
-  | "readingLevel"
+  | "longSentence"
   | "repeatedExample"
   | "repeatedQuestion"
   | "screenCount"
   | "screenKind"
+  | "situationFallback"
   | "summary"
   | "termOrder"
   | "visual"
@@ -79,7 +87,10 @@ function getKindProblems({
   const kinds = getWrittenKinds({ ...specScreen, shortAnswers });
   const plannedActivity = isPlannedActivity(specScreen);
 
-  const fallback = allowActivityFallback && plannedActivity && screen.kind === "check";
+  const fallback =
+    (allowActivityFallback && plannedActivity && screen.kind === "check") ||
+    (specScreen.kind === "decision" && screen.kind === "hookGuess") ||
+    specScreen.kind === "wayBack";
 
   return [
     !kinds.includes(screen.kind) &&
@@ -102,9 +113,8 @@ function hasShuffledOptions(screen: WrittenScreen): boolean {
 
 function getTextProblems({
   language,
-  level,
   screen,
-}: Pick<ScreenCheckInput, "language" | "level"> & { screen: WrittenScreen }): Problem[] {
+}: Pick<ScreenCheckInput, "language"> & { screen: WrittenScreen }): Problem[] {
   const texts = getScreenTexts(screen);
 
   const answers = texts
@@ -131,10 +141,10 @@ function getTextProblems({
         code: "filler" as const,
         problem: `Uses filler ("${phrase}"); cut it and say the idea directly.`,
       })),
-      ...(prose ? findLongSentences({ level, text: removeMarkdownTables(words) }) : []).map(
+      ...(prose ? findLongSentences({ language, text: removeMarkdownTables(words) }) : []).map(
         (sentence) => ({
-          code: "readingLevel" as const,
-          problem: `This sentence is too long for a ${level} learner; split it: "${sentence}"`,
+          code: "longSentence" as const,
+          problem: `This sentence is too long to read at a glance; split it into two short ones: "${sentence}"`,
         }),
       ),
       ...findArithmeticErrors({ answers, language, role, text: words }).map((error) => ({
@@ -150,11 +160,7 @@ function getTextProblems({
   return [...textProblems, ...findAnswerFlaws({ language, screen })];
 }
 
-export function checkScreenText(input: {
-  language: string;
-  level: CourseLevel;
-  screen: WrittenScreen;
-}): string[] {
+export function checkScreenText(input: { language: string; screen: WrittenScreen }): string[] {
   return getTextProblems(input).flatMap((problem) => (problem ? [problem.problem] : []));
 }
 
@@ -173,9 +179,15 @@ function checkScreen(input: ScreenCheckInput): {
     ? []
     : converted.problems.map((problem) => ({ code: "invalidContent", problem }));
 
+  const exploreProblems: Problem[] = findExploreProblems(input.screen).map((problem) => ({
+    code: "explore",
+    problem,
+  }));
+
   const problems = [
     ...getKindProblems(input),
     ...contentProblems,
+    ...exploreProblems,
     ...getTextProblems(input),
     ...getScreenVisualProblems({ ...input, allowImage, explores: exploresTemplate(converted) }).map(
       (problem) => ({ code: "visual" as const, problem }),
@@ -185,40 +197,6 @@ function checkScreen(input: ScreenCheckInput): {
     .map((problem) => ({ ...problem, screen: input.index }));
 
   return { converted, problems };
-}
-
-function getTermOrderProblems(lesson: WrittenLesson): LessonCheckProblem[] {
-  return findTermsUsedBeforeExplained(lesson.screens).map(({ introducedAt, term, usedAt }) => ({
-    code: "termOrder",
-    problem: `Uses "${term}" before screen ${introducedAt + 1} explains it. Explain it in everyday words before this screen uses it, or say it here without the term.`,
-    screen: usedAt,
-  }));
-}
-
-function describeRepeat({ numbers, repeats }: RepeatedExample): string {
-  const shared = numbers.join(", ");
-
-  return "lesson" in repeats
-    ? `Reuses the numbers ${shared} from the earlier lesson "${repeats.lesson}". Use a new case with its own numbers that teaches the same thing, on every screen that uses it.`
-    : `The application reuses the numbers ${shared} from screen ${repeats.screen + 1}. Give it a new situation with its own numbers that takes one step further than the checks.`;
-}
-
-function getRepeatProblems(
-  input: Parameters<typeof findRepeatedExamples>[0],
-): LessonCheckProblem[] {
-  return findRepeatedExamples(input).map((repeat) => ({
-    code: "repeatedExample",
-    problem: describeRepeat(repeat),
-    screen: repeat.screen,
-  }));
-}
-
-function getRepeatedQuestionProblems(screens: readonly WrittenScreen[]): LessonCheckProblem[] {
-  return findRepeatedQuestions(screens).map(({ repeats, screen }) => ({
-    code: "repeatedQuestion",
-    problem: `Asks the question of screen ${repeats + 1} again with other numbers or names. Keep this screen's idea but ask something new about it: the reverse question, a harder case, a mistake to spot or a decision in a real situation.`,
-    screen,
-  }));
 }
 
 export function toReviewedLesson({
@@ -260,7 +238,7 @@ export function checkWrittenLesson({
   shortAnswers = false,
 }: {
   allowActivityFallback?: boolean;
-  chapterLessons?: Parameters<typeof findRepeatedExamples>[0]["chapterLessons"];
+  chapterLessons?: Parameters<typeof getRepeatProblems>[0]["chapterLessons"];
   data?: DataTables;
   language: string;
   lesson: WrittenLesson;
@@ -271,7 +249,15 @@ export function checkWrittenLesson({
   shortAnswers?: boolean;
 }): { problems: LessonCheckProblem[]; screens: ConvertedScreen[] } {
   const lessonInput = { allowActivityFallback, language, level, shortAnswers };
-  const { drawings, lesson: drawn } = drawLessonScreens({ lesson, tables: data });
+  const { drawings, lesson: drawnLesson } = drawLessonScreens({ lesson, tables: data });
+
+  const decided = checkDecisions({
+    allowFallback: allowActivityFallback,
+    lesson: resolveWayBacks({ lesson: drawnLesson, spec }),
+    quotedOnly: Boolean(sources),
+  });
+
+  const drawn = decided.lesson;
 
   const checked = drawn.screens.flatMap((screen, index) => {
     const specScreen = spec.screens[index];
@@ -295,16 +281,20 @@ export function checkWrittenLesson({
           },
         ];
 
-  const { screens, problems } = checkInstrumentBases(
-    checked.map((result, index) =>
+  const based = checkInstrumentBases({
+    allowFallback: allowActivityFallback,
+    converted: checked.map((result, index) =>
       withDrawnSources({ converted: result.converted, tables: drawings[index]?.tables ?? [] }),
     ),
-  );
+  });
+
+  const screens = linkSituationSteps({ screens: based.screens, spec });
 
   return {
     problems: [
-      ...problems,
+      ...based.problems,
       ...countProblem,
+      ...decided.problems,
       ...dataProblems,
       ...checked.flatMap((result) => result.problems),
       ...checkLessonFlow({ lesson: drawn, screens, spec }),

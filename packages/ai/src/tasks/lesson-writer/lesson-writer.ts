@@ -14,6 +14,7 @@ import { getNoviceVariants } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getOptionCharacterTarget, getScreenCharacterTarget } from "../_utils/screen-length";
 import typedQuestionRules from "../items/item-rules/typed-question.prompt.md";
+import { hasSituation } from "../lesson-spec/lesson-spec-rules";
 import activityRules from "./activity.prompt.md";
 import {
   type LessonProblem,
@@ -110,6 +111,7 @@ function buildSystemPrompt(params: WriteLessonDraftParams): string {
       practitioner: Boolean(params.practitioner),
       setup: Boolean(params.setup),
       shortAnswers: Boolean(params.shortAnswers),
+      situations: hasSituation(params.spec),
       sources: Boolean(params.sources),
       spotAiMistake: params.spec.screens.some(
         (screen) => screen.activityTemplate === FIND_ERROR_TEMPLATE,
@@ -141,7 +143,11 @@ ${formatLessonProblems(problems)}
 
 /** Both already pick prompt variants, so this adds no new system prompt to cache. */
 export function getWrittenLessonScope(params: LessonWritingContext): WrittenLessonScope {
-  return { data: Boolean(params.data?.length), shortAnswers: Boolean(params.shortAnswers) };
+  return {
+    data: Boolean(params.data?.length),
+    shortAnswers: Boolean(params.shortAnswers),
+    situations: hasSituation(params.spec),
+  };
 }
 
 /** Callers run the lesson checks in `@zoonk/core` and send what fails to `fixLessonDraft`. */

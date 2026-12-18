@@ -16,9 +16,11 @@ function getQuestion(screen: WrittenScreen): string | null {
     case "typedAnswer":
       return screen.question;
     case "activity":
+    case "decision":
     case "explanation":
     case "hookGuess":
     case "hookText":
+    case "wayBack":
     case "workedExample":
       return null;
     default:

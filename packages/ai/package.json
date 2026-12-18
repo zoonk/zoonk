@@ -201,6 +201,7 @@
     "./tasks/profile/lens-catalog": "./src/tasks/profile/lens-catalog.ts",
     "./tasks/profile/suggest-profile-tools": "./src/tasks/profile/suggest-profile-tools.ts",
     "./tasks/quality/challenge-quality-check": "./src/tasks/quality/challenge-quality-check.ts",
+    "./tasks/quality/lesson-cold-read": "./src/tasks/quality/lesson-cold-read.ts",
     "./tasks/quality/lesson-quality-check": "./src/tasks/quality/lesson-quality-check.ts",
     "./tasks/research/changing-facts": "./src/tasks/research/changing-facts.ts",
     "./tasks/research/check-cited-facts": "./src/tasks/research/check-cited-facts.ts",

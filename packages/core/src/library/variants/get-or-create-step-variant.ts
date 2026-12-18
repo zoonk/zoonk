@@ -87,7 +87,6 @@ async function generateVariantContent({
 
   const converted = toVariantContent({
     language: lesson.language,
-    level: lesson.level,
     original: step.content,
     stepKind: step.kind,
     written: data,

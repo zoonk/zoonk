@@ -11,6 +11,7 @@ import { repairWrittenLesson } from "../../quality/lesson-repairs";
 import { type SourceVersion, toSourceVersions } from "../../sources/content-review-flags";
 import { formatMaterialPages } from "../../sources/material-pages";
 import { addQuestionBases } from "../../steps/question-bases";
+import { toStoredLinks } from "../../steps/situation-steps";
 import { type ConvertedScreen } from "../../steps/written-screens";
 import { type LessonWritingInputs } from "./lesson-writing-inputs";
 import { type LessonScreenToSave, type ScreenProvenance } from "./save-lesson-content";
@@ -102,7 +103,7 @@ export function toScreensToSave({
     return [
       {
         citation: citations[index] ?? null,
-        content: screen.content,
+        content: toStoredLinks({ content: screen.content, positions }),
         kind: screen.kind,
         mathItem: screen.mathItem,
         provenance: withTableSources({ provenance, tables: screen.sources ?? [] }),

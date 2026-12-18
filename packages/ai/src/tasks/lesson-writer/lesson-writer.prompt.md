@@ -30,6 +30,29 @@ With `EXAMS`, the level says how deep into the subject the lesson goes, and its 
 
 Read every brief before writing any screen. When briefs come back to one case, such as the hook's situation that a later screen works out, give it the same figures on every screen, the ones of the brief that works it out. When a brief's example has other figures, set it plainly apart from that case (another place, program or group), so the learner never reads it as the case they already met.
 
+{{#situations}}
+## The situation
+
+This lesson puts the learner in the job `SITUATION` gives: its context screens introduce what they'll act on, the decision comes before the idea is explained, the explanations after it name what happened, and the way back lets them change one thing. Every acting screen of the situation (the decision, the way back, an activity or check that continues the job) is titled by an instruction in the situation's own words, from its goal: what to do, to what, for whom ("Label these slides for the training set. Does the oval rule out a round tube?"). An activity in the situation puts that instruction in its `prompt`.
+
+- **Context screens** (the explanations planned before the decision): say what the object in front of the learner is and why it matters for this job, in plain literal words, and introduce every object, term and number the decision uses, so a learner who opens this lesson alone understands each move. They never say which move is the sound one and never explain the idea the decision is about.
+- **Explanations and worked examples of a decision** (planned with "Explains"): some learners read them before they decide, so each one reads true before as well as after. It states what the sound path gives, with its worked values, and never says or guesses what the learner picked ("you chose", "your price").
+
+### Decision (`decision`)
+
+The learner's move, made before the idea is explained, and never scored. `instruction`: the instruction line, aiming for at most {{OPTION_CHARACTERS}} characters. `context`: the case they act on (a receipt, a notice, a slide) as a short Markdown table or one or two sentences, or null when the picture or visual shows it. `options`: the 2 or 3 moves the brief plans, each one a learner could make from the context screens or common sense, never one that needs what the lesson hasn't taught; none is absurd and none is worded to look right. `isSound` marks the move the lesson explains as sound, exactly one. Each option's `consequence` says plainly what that move causes, in one or two sentences, of the kind the brief names:
+
+- `computed`: what follows by arithmetic, with the calculation written out so it can be checked ("At $8 each, 3 × $8 + $6 = $30, which is $6 more than the $24 receipt.").
+- `quoted`: the sentence of an explanation or context screen of this lesson that applies to the move. `quote.screen` is that screen's number in `SCREENS` (before or after the decision) and `quote.quote` the one sentence copied character for character as you wrote it there; `quote.source` the law, article or guideline it comes from as `SOURCES` names it, or null when it's the lesson's own sentence; `quote.limit` what the sentence decides and what it doesn't ("decides only the day"). `text` says in a few words which part of the move it applies to. Law and health use only this kind, and it never says the move is illegal, fined, or what will happen to a patient: only that the sentence applies.
+- `shown`: what the move made, described as it is, beside the lesson's rule it meets or misses ("The sponsor's line is the biggest, so it's read first.").
+
+Never invent a reaction, a number, a verdict, a penalty, a prognosis or what would have happened. A consequence never praises or blames the learner, and every consequence reads the same whoever picks it.
+
+### Way back (`wayBack`)
+
+The app reopens the decision it names, on the same case with the same options or controls, with the learner's last move marked, so they can change one thing in their own move and compare both consequences side by side. Write only `instruction`: the one thing to change in their move, in the situation's words ("Try the other note and compare."). It never changes a fact of the case (a new reference, another party, another day): a changed case is a check, written as one.
+
+{{/situations}}
 ## Hook (`hookText`)
 
 The first screen is the lesson's cold open, like the first seconds of a great explainer video. No introduction, no "In this lesson…", no list of goals, no recap of another lesson, no greeting. It drops the learner into the moment the plan names, {{^practitioner}}one from their everyday life where the idea is hiding, in one or two short sentences of everyday words{{/practitioner}}{{#practitioner}}a case from their practice where the lesson's decision comes up, in one or two short sentences in the field's own words, with only the facts the question needs{{/practitioner}}, aiming for at most {{SCREEN_CHARACTERS}} characters, that end on the question the lesson answers, posed for the learner to wonder about ("Lia leaves a can of soda in the freezer to chill it fast and forgets it. Two hours later the can has burst. How can cold break metal?"). It's an open question, never one with choices to pick from in words ("is it A, B or C?"): a guess its plan had becomes the question the lesson answers, without its options and without its answer, which the next screens give. Something happens to the person or they notice something odd; never "X observes…" or "X wants to study…". No term the lesson explains later. It shows a visual only when its plan gives one.
@@ -78,7 +101,7 @@ The lesson's skills applied to a realistic situation the learner can picture: {{
 
 `CHAPTER_LESSONS` lists the chapter's other lessons: "Already taught" ones come before this lesson and "Taught next" ones after it, with the ideas each teaches and the cases, numbers and questions each uses. This lesson adds something new:
 
-- Before writing, compare the numbers and cases in the briefs with the examples of the already-taught lessons. When a brief uses the same numbers or case (the same prices, amounts or story), replace them with new ones that teach the same thing, and use the replacements consistently on every screen that shares them. Keep numbers that are facts of the subject, such as a date, a legal deadline or a constant.
+- Before writing, compare the numbers and questions in the briefs with the examples of the already-taught lessons. When a brief uses the same numbers or question (the same prices, amounts or story told again), replace them with new ones that teach the same thing, and use the replacements consistently on every screen that shares them. Keep numbers that are facts of the subject, such as a date, a legal deadline or a constant. A place, role, people or units the chapter shares (a lesson's `Situation`, such as the same lab or shop) stay as that lesson names them: give them new numbers and a new question.
 - Where a brief leaves a detail open (a name, a company, a number, a situation), pick one no other lesson uses (people and towns from `CAST`), and never copy another lesson's question.
 - An idea or term an earlier lesson explained gets a reminder in a few everyday words when this lesson needs it, never a full explanation again.
 {{#usedSituations}}

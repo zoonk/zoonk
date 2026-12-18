@@ -37,6 +37,35 @@ export const citationSchema = z
   })
   .strict();
 
+/**
+ * An acting step inside a lesson's situation: the learner's run never counts (no verdict, retry or
+ * skill attempt). A way back reopens the decision at step position `replays` to change one thing.
+ */
+export const situationSchema = z
+  .object({ replays: z.number().int().nonnegative().optional() })
+  .strict();
+
+export const CONSEQUENCE_KINDS = ["computed", "quoted", "shown"] as const;
+
+/**
+ * What a decision's move causes. `quoted` shows a sentence of one of the lesson's teaching steps
+ * that applies, with its source and what it decides; never a verdict.
+ */
+export const consequenceSchema = z
+  .object({
+    kind: z.enum(CONSEQUENCE_KINDS),
+    quote: z
+      .object({
+        limit: optionTextSchema.optional(),
+        source: optionTextSchema.optional(),
+        text: explanationSchema,
+      })
+      .strict()
+      .optional(),
+    text: explanationSchema,
+  })
+  .strict();
+
 /** Link generated files through `Step.mediaAssetId`; do not store their URLs in step JSON. */
 export const pictureRequestSchema = z
   .object({ alt: optionTextSchema, prompt: explanationSchema })

@@ -119,6 +119,22 @@ export function mapScreenTexts(screen: WrittenScreen, map: TextMap): WrittenScre
 
       return { ...screen, options, question, reveal };
     }
+    case "decision": {
+      const [context, instruction] = [mapOptional(screen.context, ask), ask(screen.instruction)];
+
+      const options = screen.options.map((option) => ({
+        ...option,
+        consequence: {
+          ...option.consequence,
+          text: (option.isSound ? answer : feedback)(option.consequence.text),
+        },
+        text: optionLabel(option.isSound)(option.text),
+      }));
+
+      return { ...screen, context, instruction, options };
+    }
+    case "wayBack":
+      return { ...screen, instruction: ask(screen.instruction) };
     case "hookText":
       return { ...screen, text: prose(screen.text) };
     case "explanation": {

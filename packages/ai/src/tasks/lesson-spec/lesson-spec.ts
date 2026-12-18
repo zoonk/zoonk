@@ -19,6 +19,7 @@ import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getVerbForm } from "../_utils/verb-form";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
+import { LENS_FORMS, type LensForm } from "../profile/lens-catalog";
 import activityRules from "./activities.prompt.md";
 import {
   LESSON_SCREEN_KINDS,
@@ -72,30 +73,54 @@ const skillSchema = z.object({
   useCase: z.string(),
 });
 
+const EXPLANATION_SCREEN_KINDS = LESSON_SCREEN_KINDS.filter(
+  (kind) => kind !== "decision" && kind !== "wayBack",
+);
+
 const screenSchema = z.object({
   activityTemplate: z.string().nullable(),
   brief: z.string(),
-  kind: z.enum(LESSON_SCREEN_KINDS),
+  kind: z.enum(EXPLANATION_SCREEN_KINDS),
   skills: z.array(z.number().int()),
   visual: z.string().nullable(),
   visualKind: z.enum(LESSON_VISUAL_KINDS),
 });
 
+const formsSchema = z.object({
+  alternates: z.array(z.object({ brief: z.string(), form: z.enum(LENS_FORMS) })),
+  lead: z.enum(LENS_FORMS),
+});
+
 const lessonSchema = z.object({
   canDo: z.string(),
   description: z.string(),
+  forms: formsSchema,
   screens: z.array(screenSchema),
   skills: z.array(skillSchema),
   title: z.string(),
 });
 
-const schema = z.object({ lessons: z.array(lessonSchema) });
+/** A plan that may put the learner in a situation: its screens can decide and go back. */
+const situationLessonSchema = z.object({
+  ...lessonSchema.shape,
+  screens: z.array(
+    z.object({
+      ...screenSchema.shape,
+      decision: z.number().int().nullable(),
+      kind: z.enum(LESSON_SCREEN_KINDS),
+    }),
+  ),
+  situation: z.object({ goal: z.string(), role: z.string(), stakes: z.string() }).nullable(),
+});
 
 const deepeningSchema = z.object({ lessons: z.array(lessonSchema).length(1) });
 
 const secondTakeSchema = z.object({
   lessons: z.array(z.object({ opensOn: z.number().int(), ...lessonSchema.shape })),
 });
+
+/** How a learner said they learn, for the lesson their goal writes first. */
+export type LessonLens = { lead?: LensForm; excluded?: LensForm[]; world?: string };
 
 type ActivityTemplateOption = { id: string; description: string; explore: boolean };
 
@@ -134,6 +159,8 @@ export type LessonSpecParams = {
   quick?: boolean;
   /** The skill taught again another way, for learners who keep missing it after its lesson. */
   secondTake?: SecondTakeInput;
+  /** The first learner's lens, when their goal causes this lesson's first write. */
+  lens?: LessonLens | null;
   model?: string;
   fallbackModels?: readonly string[];
   serviceTier?: ServiceTier;
@@ -147,6 +174,21 @@ type LessonSpecResult = { lessons: LessonSpec[] };
 
 function formatList(items: readonly string[]): string {
   return items.length === 0 ? "none" : items.map((item) => `\n- ${item}`).join("");
+}
+
+/** Quick lessons, second takes, follow-ups and setup lessons stay explanation lessons. */
+function plansSituations(params: LessonSpecParams): boolean {
+  return !params.quick && !params.secondTake && !params.deepening && !params.setup;
+}
+
+function formatLens(lens: LessonLens): string {
+  return [
+    lens.lead ? `lead with ${lens.lead}` : null,
+    lens.excluded?.length ? `never lead with ${lens.excluded.join(", ")}` : null,
+    lens.world ? `world: ${lens.world}` : null,
+  ]
+    .filter((part) => part !== null)
+    .join("; ");
 }
 
 function buildSystemPrompt(params: LessonSpecParams): string {
@@ -166,6 +208,7 @@ function selectSystemPrompt(params: LessonSpecParams): string {
       deepening: Boolean(params.deepening),
       exams: (params.exams?.length ?? 0) > 0,
       languageCourse: Boolean(params.targetLanguage),
+      lens: Boolean(params.lens),
       material: Boolean(params.material),
       noData: !params.data?.length,
       practitioner: Boolean(params.practitioner),
@@ -173,6 +216,7 @@ function selectSystemPrompt(params: LessonSpecParams): string {
       product: Boolean(params.product),
       setup: Boolean(params.setup),
       shortAnswers: Boolean(params.shortAnswers),
+      situations: plansSituations(params),
       sources: Boolean(params.sources),
     },
   });
@@ -212,8 +256,22 @@ ${formatLocalContext({ ...place, shared: !params.isPrivate && !params.material }
     ${formatLessonExams(params.exams)}
     OUTLINE_SKILLS: ${formatList(params.skills ?? [])}
     CHAPTER_LESSONS: ${formatChapterLessons(params.chapterLessons)}
-    ACTIVITY_TEMPLATES: ${formatList(templates)}
+    ACTIVITY_TEMPLATES: ${formatList(templates)}${params.lens ? `\n    LENS: ${formatLens(params.lens)}` : ""}
 ${formatLessonDocuments({ data: formatDataTables(params.data ?? []), material: params.material, sources: params.sources })}${params.secondTake ? formatSecondTake(params.secondTake) : ""}${params.deepening ? `\n${formatUntrustedInput({ ALREADY_TAUGHT: JSON.stringify(params.deepening.anchor), OBJECTIVE: params.deepening.objective })}` : ""}  `;
+}
+
+function selectOutputSchema(params: LessonSpecParams) {
+  if (params.deepening) {
+    return deepeningSchema;
+  }
+
+  if (params.secondTake) {
+    return secondTakeSchema;
+  }
+
+  return z.object({
+    lessons: z.array(plansSituations(params) ? situationLessonSchema : lessonSchema),
+  });
 }
 
 async function planLesson(params: LessonSpecParams) {
@@ -235,8 +293,7 @@ async function planLesson(params: LessonSpecParams) {
     params.activityTemplates.flatMap((template) => (template.explore ? [template.id] : [])),
   );
 
-  const regularSchema = params.secondTake ? secondTakeSchema : schema;
-  const outputSchema = params.deepening ? deepeningSchema : regularSchema;
+  const outputSchema = selectOutputSchema(params);
 
   const { provenance, result } = await runTaskGeneration({
     analytics,
@@ -249,7 +306,8 @@ async function planLesson(params: LessonSpecParams) {
         providerOptions,
         reasoning,
       }),
-    libraryInput: !params.deepening,
+    // A lens's world is a learner's own words; its form choices are catalog values.
+    libraryInput: !params.deepening && !params.lens?.world,
     systemPrompt: instructions,
     task: "lesson-spec",
   });

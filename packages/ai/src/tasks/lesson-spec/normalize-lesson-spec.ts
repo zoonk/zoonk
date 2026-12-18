@@ -1,9 +1,12 @@
 import { toPlainLine } from "@zoonk/utils/text-repairs";
 import {
+  type LessonForms,
   type LessonScreen,
   type LessonScreenKind,
+  type LessonSituation,
   type LessonSpec,
   type LessonSpecSkill,
+  MAX_ALTERNATE_FORMS,
   estimateLessonMinutes,
   isPlannedActivity,
 } from "./lesson-spec-rules";
@@ -12,6 +15,8 @@ import { type LessonVisualKind } from "./lesson-visuals";
 /** Skills are numbered from 1 in the order the lesson lists them. */
 type RawLessonScreen = {
   activityTemplate: string | null;
+  /** The decision's number in the plan, from 1. */
+  decision?: number | null;
   brief: string;
   kind: LessonScreenKind;
   skills: number[];
@@ -26,6 +31,8 @@ export type RawLessonSpec = {
   skills: LessonSpecSkill[];
   title: string;
   opensOn?: number;
+  situation?: LessonSituation | null;
+  forms?: LessonForms;
 };
 
 function cleanSkill(skill: LessonSpecSkill): LessonSpecSkill {
@@ -75,6 +82,10 @@ function normalizeActivity({
     return { activityTemplate: exploreIds.has(template) ? template : null, kind: screen.kind };
   }
 
+  if (screen.kind === "decision" || screen.kind === "wayBack") {
+    return { activityTemplate: templateIds.has(template) ? template : null, kind: screen.kind };
+  }
+
   if (isPlannedActivity(screen) && templateIds.has(template)) {
     return { activityTemplate: template, kind: screen.kind };
   }
@@ -110,7 +121,7 @@ function toVisual({
   const nothing: ScreenVisual = { activityTemplate: null, visual: null, visualKind: "none" };
 
   // An activity draws itself; its picture is one its template asks for.
-  if (isPlannedActivity({ activityTemplate, kind })) {
+  if (isPlannedActivity({ activityTemplate, kind }) || (kind === "wayBack" && activityTemplate)) {
     return { activityTemplate, visual: picture || null, visualKind: "template" };
   }
 
@@ -148,8 +159,65 @@ function normalizeScreen({
       visualKind: screen.visualKind,
     }),
     brief: screen.brief.trim(),
+    decision: toDecisionIndex(screen.decision),
     skills: toSkillIndexes({ kind: screen.kind, numbers: screen.skills, skillCount }),
   };
+}
+
+function toDecisionIndex(number: number | null | undefined): number | null {
+  return typeof number === "number" && Number.isInteger(number) && number >= 1 ? number - 1 : null;
+}
+
+/** A way back reopens its decision, so it is made the same way: with its template, or as picks. */
+function withDecisionTemplates(screens: LessonScreen[]): LessonScreen[] {
+  return screens.map((screen) => {
+    const decision = screen.decision === null ? null : screens[screen.decision ?? -1];
+
+    if (screen.kind !== "wayBack" || decision?.kind !== "decision") {
+      return screen;
+    }
+
+    const { activityTemplate } = decision;
+
+    return {
+      ...screen,
+      activityTemplate,
+      visualKind: activityTemplate ? "template" : screen.visualKind,
+    };
+  });
+}
+
+function cleanSituation(situation: LessonSituation | null | undefined): LessonSituation | null {
+  if (!situation) {
+    return null;
+  }
+
+  const cleaned = {
+    goal: toPlainLine(situation.goal),
+    role: toPlainLine(situation.role),
+    stakes: toPlainLine(situation.stakes),
+  };
+
+  return cleaned.goal && cleaned.role ? cleaned : null;
+}
+
+/** Up to two alternates, each a form the lead isn't, with the brief it would draw. */
+function cleanForms(forms: LessonForms | undefined): LessonForms | undefined {
+  if (!forms) {
+    return undefined;
+  }
+
+  const alternates = forms.alternates
+    .map((alternate) => ({ brief: toPlainLine(alternate.brief), form: alternate.form }))
+    .filter(
+      (alternate, index, all) =>
+        alternate.brief &&
+        alternate.form !== forms.lead &&
+        all.findIndex((other) => other.form === alternate.form) === index,
+    )
+    .slice(0, MAX_ALTERNATE_FORMS);
+
+  return { alternates, lead: forms.lead };
 }
 
 export function normalizeLessonSpec({
@@ -159,16 +227,22 @@ export function normalizeLessonSpec({
 }: TemplateSets & { raw: RawLessonSpec }): LessonSpec {
   const skills = raw.skills.map((skill) => cleanSkill(skill));
 
-  const screens = raw.screens.map((screen) =>
-    normalizeScreen({ exploreIds, screen, skillCount: skills.length, templateIds }),
+  const screens = withDecisionTemplates(
+    raw.screens.map((screen) =>
+      normalizeScreen({ exploreIds, screen, skillCount: skills.length, templateIds }),
+    ),
   );
+
+  const forms = cleanForms(raw.forms);
 
   return {
     canDo: toPlainLine(raw.canDo),
     description: toPlainLine(raw.description),
     estimatedMinutes: estimateLessonMinutes(screens.map((screen) => screen.kind)),
+    ...(forms ? { forms } : {}),
     ...(raw.opensOn === undefined ? {} : { opensOn: raw.opensOn }),
     screens,
+    situation: cleanSituation(raw.situation),
     skills,
     title: toPlainLine(raw.title),
   };

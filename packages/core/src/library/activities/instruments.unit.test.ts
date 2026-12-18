@@ -142,19 +142,28 @@ describe("instrument publication and grading", () => {
     expect(result.ok ? [] : result.issues.map((item) => item.code)).toContain(code);
   });
 
-  it("keeps an instrument only while the lesson teaches its quote, and the reading either way", () => {
+  it("keeps an instrument only while the lesson teaches its quote, and fixes an explore's quote before dropping it", () => {
     const { check: _check, prompt: _prompt, ...explore } = ruleBoard;
     const screen = { content: ruleBoard, kind: "activity", mathItem: null, ok: true } as const;
 
     const taught = reading(weekendRule.basis);
     const changed = weekendRule.basis.replace("Sunday", "Monday");
 
-    expect(checkInstrumentBases([screen, taught])).toStrictEqual({
-      problems: [],
-      screens: [screen, taught],
+    expect(
+      checkInstrumentBases({ allowFallback: false, converted: [screen, taught] }),
+    ).toStrictEqual({ problems: [], screens: [screen, taught] });
+
+    const misquoted = [screen, reading(changed, explore)];
+
+    expect(checkInstrumentBases({ allowFallback: false, converted: misquoted })).toMatchObject({
+      problems: [
+        { code: "instrumentBasis", screen: 0 },
+        { code: "instrumentBasis", screen: 1 },
+      ],
+      screens: [{ ok: false }, reading(changed, explore)],
     });
 
-    expect(checkInstrumentBases([screen, reading(changed, explore)])).toMatchObject({
+    expect(checkInstrumentBases({ allowFallback: true, converted: misquoted })).toMatchObject({
       problems: [{ code: "instrumentBasis", screen: 0 }],
       screens: [{ ok: false }, reading(changed)],
     });

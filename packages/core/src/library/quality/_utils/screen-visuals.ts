@@ -60,7 +60,7 @@ export function getScreenVisualProblems({
   language: string;
   screen: DrawnScreen;
 }): string[] {
-  if (screen.kind === "activity" || screen.kind === "mathCheck") {
+  if (screen.kind === "activity" || screen.kind === "mathCheck" || screen.kind === "wayBack") {
     return [];
   }
 

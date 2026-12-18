@@ -1,0 +1,730 @@
+[
+  {
+    "control": false,
+    "id": "en-pathology",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Identify nuclei and cytoplasm on H&E slides",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Nuclei and cytoplasm on H&E slides"
+        },
+        {
+          "canDo": "Recognize epithelial tissue and its organization",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Epithelial tissue"
+        },
+        {
+          "canDo": "Recognize connective tissue and extracellular matrix",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Connective tissue and extracellular matrix"
+        },
+        {
+          "canDo": "Distinguish muscle and nerve tissue",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Muscle and nerve tissue"
+        },
+        {
+          "canDo": "Recognize blood vessels and common blood cells",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Blood vessels and blood cells"
+        },
+        {
+          "canDo": "Make decisions with this chapter's skills",
+          "examples": [],
+          "ideas": [
+            "Relate tissue sections to three-dimensional structures",
+            "Identify nuclei and cytoplasm on H&E slides",
+            "Recognize epithelial tissue",
+            "Recognize connective tissue",
+            "Recognize muscle and nerve tissue",
+            "Recognize blood vessels"
+          ],
+          "order": "after",
+          "title": "Challenge: Cells and tissues on histology slides"
+        }
+      ],
+      "chapterTitle": "Cells and tissues on histology slides",
+      "country": null,
+      "courseTitle": "Computational Pathology",
+      "language": "en",
+      "lessonCanDo": "Explain why the same tube can look different on a slide",
+      "lessonDescription": "Connect flat tissue outlines to the solid structures they come from, so differences in cutting angle are not mistaken for different structures.",
+      "lessonTitle": "Tissue sections and three-dimensional structure",
+      "level": "beginner",
+      "practitioner": false,
+      "skills": ["Relate tissue sections to three-dimensional structures"]
+    },
+    "lessonId": "01a1e2c5-50a2-7997-82c1-142b1bce82a7",
+    "origin": "production",
+    "subject": "pathology"
+  },
+  {
+    "control": false,
+    "id": "en-math",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Solve equations with variables on both sides",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Equations with variables on both sides"
+        },
+        {
+          "canDo": "Classify linear equations as having zero, one, or infinitely many solutions",
+          "examples": [],
+          "ideas": ["Classify linear equations by solution count"],
+          "order": "after",
+          "title": "Identities and contradictions"
+        },
+        {
+          "canDo": "Check an equation’s solution against the original situation",
+          "examples": [],
+          "ideas": ["Check equation solutions by substitution", "Interpret solutions in context"],
+          "order": "after",
+          "title": "Checking solutions in context"
+        },
+        {
+          "canDo": "Rearrange a formula for a chosen variable",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Solving formulas for a variable"
+        },
+        {
+          "canDo": "Make decisions with this chapter's skills",
+          "examples": [],
+          "ideas": [
+            "Solve linear equations",
+            "Classify equation solutions",
+            "Check equation solutions",
+            "Interpret solutions in context",
+            "Rearrange formulas"
+          ],
+          "order": "after",
+          "title": "Challenge: Linear equations"
+        }
+      ],
+      "chapterTitle": "Linear equations",
+      "country": null,
+      "courseTitle": "Mathematics",
+      "language": "en",
+      "lessonCanDo": "Find an unknown amount by undoing the calculations around it",
+      "lessonDescription": "Solve one-variable linear equations by making matching changes to both sides, including equations with negatives, parentheses, and fractions.",
+      "lessonTitle": "Solving linear equations",
+      "level": "intermediate",
+      "practitioner": false,
+      "skills": ["Solve linear equations in one variable"]
+    },
+    "lessonId": "01a1a275-5e92-71dd-a934-15221ae5e846",
+    "origin": "production",
+    "subject": "math"
+  },
+  {
+    "control": false,
+    "id": "en-vectors",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Relate a vector's arrow to its direction and length.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Geometric representation of vectors"
+        },
+        {
+          "canDo": "Combine two displacements by adding vectors.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Vector addition"
+        },
+        {
+          "canDo": "Predict how scaling changes a vector.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Scalar multiplication"
+        },
+        {
+          "canDo": "Combine scaled vectors to describe a displacement.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Linear combinations"
+        },
+        {
+          "canDo": "Describe which displacements a set of vectors can produce.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Span of vectors"
+        },
+        {
+          "canDo": "Imagine how this chapter's ideas play out",
+          "examples": [],
+          "ideas": [
+            "Represent quantities as vectors",
+            "Represent vectors as arrows",
+            "Add vectors",
+            "Scale vectors",
+            "Form linear combinations of vectors",
+            "Describe the span of vectors"
+          ],
+          "order": "after",
+          "title": "What if? Representing and combining vectors"
+        }
+      ],
+      "chapterTitle": "Representing and combining vectors",
+      "country": null,
+      "courseTitle": "Linear algebra",
+      "language": "en",
+      "lessonCanDo": "Describe a location change using amounts in a fixed order",
+      "lessonDescription": "Use eastward and northward movement to see why a vector keeps amounts in a fixed order.",
+      "lessonTitle": "Vectors as ordered quantities",
+      "level": "overview",
+      "practitioner": false,
+      "skills": ["Represent displacement as a vector"]
+    },
+    "lessonId": "01a27a30-7c9d-7fe7-b4b0-e9cfa4d8147d",
+    "origin": "production",
+    "subject": "vectors"
+  },
+  {
+    "control": false,
+    "id": "en-vectors-lens",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Relate a vector's arrow to its direction and length.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Geometric representation of vectors"
+        },
+        {
+          "canDo": "Combine two displacements by adding vectors.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Vector addition"
+        },
+        {
+          "canDo": "Predict how scaling changes a vector.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Scalar multiplication"
+        },
+        {
+          "canDo": "Combine scaled vectors to describe a displacement.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Linear combinations"
+        },
+        {
+          "canDo": "Describe which displacements a set of vectors can produce.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Span of vectors"
+        },
+        {
+          "canDo": "Imagine how this chapter's ideas play out",
+          "examples": [],
+          "ideas": [
+            "Represent quantities as vectors",
+            "Represent vectors as arrows",
+            "Add vectors",
+            "Scale vectors",
+            "Form linear combinations of vectors",
+            "Describe the span of vectors"
+          ],
+          "order": "after",
+          "title": "What if? Representing and combining vectors"
+        }
+      ],
+      "chapterTitle": "Representing and combining vectors",
+      "country": null,
+      "courseTitle": "Linear algebra",
+      "language": "en",
+      "lessonCanDo": "Describe a location change using amounts in a fixed order",
+      "lessonDescription": "Use eastward and northward movement to see why a vector keeps amounts in a fixed order.",
+      "lessonTitle": "Vectors as ordered quantities",
+      "level": "overview",
+      "practitioner": false,
+      "skills": ["Represent displacement as a vector"],
+      "lens": { "lead": "diagram", "excluded": ["scene"] }
+    },
+    "lessonId": "01a27a30-7c9d-7fe7-b4b0-e9cfa4d8147d",
+    "origin": "production",
+    "subject": "vectors, first written for a learner who said \"for visuals, do mathematical visuals\""
+  },
+  {
+    "control": false,
+    "id": "en-physics",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Explain why a hydrogen atom cannot have just any energy",
+          "examples": [
+            "Mei's lab has a dial that tunes the energy it gives hydrogen gas in tiny steps. Can a hydrogen atom's own energy be set just as freely, to any value on that dial?",
+            "Mei finds two neighboring energies that whole hydrogen atoms can have. Then she searches between them with a much finer setting. What will she find?",
+            "The picture shows three neighboring energy states of hydrogen, with no other states between them. Can a whole hydrogen atom have the energy marked Proposed reading in the picture?",
+            "You're reviewing a hydrogen simulation from Brightlab, a made-up company that builds science apps for high school classes. Its energy slider can leave a whole atom at any energy between two neighboring energy states. Which design should you approve?"
+          ],
+          "ideas": [
+            "A whole hydrogen atom can only have certain energies, never the values between them.",
+            "A finer dial won't find allowed energies between two neighboring allowed energies, because the limit comes from the atom, not from the equipment.",
+            "Each energy a hydrogen atom is allowed to have is called an energy state, drawn as a line with empty space between neighbors.",
+            "A higher line in an energy diagram means more energy, not a higher place in space, so the lines aren't shelves inside the atom."
+          ],
+          "order": "before",
+          "title": "Atomic energy states"
+        },
+        {
+          "canDo": "Tell whether an atom has the least energy it can have",
+          "examples": [
+            "In a lab, a hydrogen atom gives off some of its energy. Yet the researcher says it still has energy it could give off. How can an atom lose energy and still have more to lose?",
+            "A lab gives hydrogen atoms extra energy, so they sit above their ground state. How many allowed energies could those atoms have up there?",
+            "A hydrogen atom starts at its lowest allowed energy. It gains a little energy and reaches the very next allowed energy above that. Which state is the atom in now?",
+            "A hydrogen atom is already in its ground state. Could it move to another allowed state with less energy?",
+            "A university lab in Boise is preparing hydrogen gas for a measurement. Every atom in the sample must have no lower allowed energy left to lose. Which batch of atoms should the lab use?"
+          ],
+          "ideas": [
+            "A hydrogen atom's ground state is its lowest allowed energy, with no allowed energy below it.",
+            "Any allowed state above the ground state is an excited state, so an atom that loses some energy can still be excited.",
+            "Hydrogen has many allowed energies above its ground state, and every one of them is an excited state, not just one high setting."
+          ],
+          "order": "before",
+          "title": "Ground and excited states"
+        },
+        {
+          "canDo": "Explain why some light can give an atom more energy",
+          "examples": [
+            "Hannah shines a light beam through a tube of gas and turns it brighter and brighter. Still, the gas atoms don't take in any of its energy. What is the light missing?",
+            "A photon brings a bit more energy than an atom needs to reach its next higher state, but too little to reach any state above that. What happens?",
+            "Which photon in the picture can move this atom from the starting state to the higher state?",
+            "In a university physics lab in Albuquerque, you need to lift gas atoms up one exact jump to a higher state. You have two lasers: a dim one whose photons match that jump, and a very bright one whose photons fall a bit short. Which laser should you use?"
+          ],
+          "ideas": [
+            "Light carries energy in tiny separate packets called photons.",
+            "When an atom jumps up by taking in a single photon, that photon's energy must match the gap between the two states.",
+            "In absorption, an atom takes in a whole photon, whose energy leaves the light and lifts the atom to the higher state.",
+            "Making light of the same color brighter sends more photons each second, but each photon still carries the same energy."
+          ],
+          "order": "before",
+          "title": "Photon absorption"
+        },
+        {
+          "canDo": "Explain where an atom’s emitted light gets its energy",
+          "examples": [
+            "Fatima flips a switch in her lab, and electricity runs through a glass tube of hydrogen gas. The tube starts to glow pink. Where does the light coming out of its atoms get its energy?",
+            "Two hydrogen atoms start in the same high energy state. The first drops to the middle state, and the second drops to the lowest. Each sends out one photon. Which photon carries more energy?",
+            "A detector in a lab catches one photon sent out by a single atom, with nothing else around it. Compared with that photon's energy, how much energy did the atom lose?",
+            "A science museum in Omaha has a glowing-gas display. Its caption says: _Whenever an atom releases a photon, it ends in its lowest energy state._ What should the museum do with this caption?"
+          ],
+          "ideas": [
+            "Light comes in packets called photons, and each photon carries energy away from whatever sends it out.",
+            "An atom can move to a lower energy state by sending out a photon that carries away the energy it loses, which is called photon emission.",
+            "Each photon carries exactly the energy difference between where its atom started and where it ended.",
+            "Sending out a photon doesn't have to leave an atom in its lowest state, so it may still have energy to release in another drop."
+          ],
+          "order": "before",
+          "title": "Photon emission"
+        },
+        {
+          "canDo": "Imagine how this chapter's ideas play out",
+          "examples": [],
+          "ideas": [
+            "Describe atomic energy states",
+            "Distinguish ground and excited states",
+            "Describe photon absorption",
+            "Describe photon emission",
+            "Relate atomic transitions to spectra"
+          ],
+          "order": "after",
+          "title": "What if? Atomic energy states and light"
+        }
+      ],
+      "chapterTitle": "Atomic energy states and light",
+      "country": null,
+      "courseTitle": "Quantum Physics",
+      "language": "en",
+      "lessonCanDo": "Explain how colored lines reveal which atoms are glowing",
+      "lessonDescription": "Connect atoms’ allowed energy drops to distinct colors of light and use their line patterns to identify an element.",
+      "lessonTitle": "Atomic emission spectra",
+      "level": "overview",
+      "practitioner": false,
+      "skills": ["Explain atomic spectral lines"]
+    },
+    "lessonId": "01a26e31-862a-7837-b9a8-06f9e93f73be",
+    "origin": "production",
+    "subject": "physics"
+  },
+  {
+    "control": false,
+    "id": "en-programming",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Derive boundary cases from a feature requirement",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Boundary value analysis"
+        },
+        {
+          "canDo": "Handle invalid inputs at a feature boundary",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Input validation"
+        },
+        {
+          "canDo": "Write automated tests for a feature",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Automated unit tests"
+        },
+        {
+          "canDo": "Connect a feature to a caller",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Function interfaces"
+        },
+        {
+          "canDo": "Check a feature after a requirement changes",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Regression testing"
+        },
+        {
+          "canDo": "Make decisions with this chapter's skills",
+          "examples": [],
+          "ideas": [
+            "Implement a small software feature",
+            "Derive boundary cases from requirements",
+            "Validate feature inputs",
+            "Write automated feature tests",
+            "Connect a feature to a caller",
+            "Check features for regressions"
+          ],
+          "order": "after",
+          "title": "Challenge: Implementing a small feature"
+        }
+      ],
+      "chapterTitle": "Implementing a small feature",
+      "country": null,
+      "courseTitle": "Software engineering",
+      "language": "en",
+      "lessonCanDo": "Write shipping-cost code and check the fees it produces",
+      "lessonDescription": "Turn a shipping policy into a Python function and compare its output with the fees the policy requires.",
+      "lessonTitle": "Implementing a software feature",
+      "level": "intermediate",
+      "practitioner": false,
+      "skills": ["Implement and check a software feature"]
+    },
+    "lessonId": "01a27887-5348-746b-bf95-7e409ca05edc",
+    "origin": "production",
+    "subject": "programming"
+  },
+  {
+    "control": false,
+    "id": "pt-law",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Reconhecer quando preço baixo não compensa um serviço ruim",
+          "examples": [
+            "A Viação Horizonte faz a revisão dos ônibus em dia e mantém tudo limpo. Mesmo assim, toda manhã há passageiros que ficam no ponto, porque os ônibus já chegam lotados. Se os veículos estão bem cuidados, por que o serviço ainda falha?",
+            "Os ônibus da Viação Horizonte continuam bem conservados, mas a procura cresceu e muita gente fica no ponto. O que a lei exige da empresa nesse caso?",
+            "A empresa Rota Azul se defende assim: _Nossos ônibus não são os mais novos do mercado, mas usam tecnologia apropriada, estão conservados e dão conta da procura. A idade, sozinha, não prova que o serviço é inadequado._ Qual avaliação dessa defesa está correta?",
+            "Para reduzir gastos, uma operadora de ônibus acaba com a manutenção preventiva da frota. O risco de acidentes aumenta, mas ela anuncia a medida como um ganho de eficiência. A operadora está certa ao chamar isso de eficiência?",
+            "Na central de atendimento da Rota Azul, Igor pergunta se pode levar a bicicleta no ônibus. O atendente explica a regra sem nenhum erro, mas debocha: _Até criança sabe disso_. Qual condição do serviço adequado foi desrespeitada diretamente?",
+            "Um relatório admite que a passagem de R$ 5,00 da Rota Azul é razoável e cabe no orçamento dos usuários. Mesmo assim, conclui que ela viola a modicidade, só porque existe cobrança. Essa conclusão do relatório procede?"
+          ],
+          "ideas": [
+            "Serviço adequado é o que cumpre, ao mesmo tempo, todas as condições que a lei lista, e uma qualidade sozinha não basta.",
+            "A atualidade exige técnicas e equipamentos modernos e conservados, além de melhorar e expandir o serviço quando a procura cresce, sem obrigar a trocar tudo pelo último modelo.",
+            "O serviço deve seguir os padrões fixados, obter bons resultados com bom uso dos recursos e proteger os usuários contra riscos, e cortar custos, sozinho, não prova eficiência.",
+            "O serviço atende a todos sem discriminações indevidas, respeitando requisitos legítimos, e trata o usuário com respeito mesmo quando a resposta está certa.",
+            "A modicidade das tarifas exige cobrança razoável, que caiba no bolso de quem usa e mantenha o serviço adequado, e não tarifa zero."
+          ],
+          "order": "before",
+          "title": "Serviço público adequado e modicidade tarifária"
+        },
+        {
+          "canDo": "Avaliar quem pode assumir um serviço por contrato com prazo definido",
+          "examples": [],
+          "ideas": ["Avaliar o regime da concessão"],
+          "order": "after",
+          "title": "Concessão de serviços públicos"
+        },
+        {
+          "canDo": "Avaliar uma contratação que permite operar um serviço sem assegurar permanência",
+          "examples": [],
+          "ideas": ["Avaliar o regime da permissão"],
+          "order": "after",
+          "title": "Permissão de serviços públicos"
+        },
+        {
+          "canDo": "Avaliar quando uma autorização pode permitir a exploração de um serviço",
+          "examples": [],
+          "ideas": ["Avaliar o cabimento da autorização"],
+          "order": "after",
+          "title": "Autorização e regimes setoriais de serviços públicos"
+        },
+        {
+          "canDo": "Avaliar exigências e atendimento de uma prestadora de serviço público",
+          "examples": [],
+          "ideas": ["Avaliar direitos e deveres dos usuários"],
+          "order": "after",
+          "title": "Direitos e deveres dos usuários de serviços delegados"
+        },
+        {
+          "canDo": "Distinguir formas de extinção da concessão",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Extinção das concessões de serviço público"
+        },
+        {
+          "canDo": "Distinguir modalidades de parceria público-privada",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Parcerias público-privadas"
+        },
+        {
+          "canDo": "Tomar decisões com as habilidades deste capítulo",
+          "examples": [],
+          "ideas": [
+            "Identificar princípios dos serviços públicos",
+            "Distinguir formas de delegação de serviços públicos",
+            "Identificar direitos de usuários de serviços públicos",
+            "Avaliar fiscalização de serviços delegados",
+            "Distinguir formas de extinção de concessões",
+            "Distinguir modalidades de parceria público-privada"
+          ],
+          "order": "after",
+          "title": "Desafio: Serviços públicos e delegação"
+        }
+      ],
+      "chapterTitle": "Serviços públicos e delegação",
+      "country": null,
+      "courseTitle": "Direito Administrativo",
+      "language": "pt",
+      "lessonCanDo": "Avaliar quando uma empresa pode interromper um serviço público",
+      "lessonDescription": "A continuidade e suas exceções legais permitem avaliar interrupções por emergência, razões técnicas ou falta de pagamento.",
+      "lessonTitle": "Continuidade dos serviços públicos e interrupções",
+      "level": "intermediate",
+      "practitioner": false,
+      "skills": ["Avaliar interrupções de serviços públicos"],
+      "sources": "<page ref=\"S1:9\" of=\"Constituição da República Federativa do Brasil, Art. 5º, part 5\">\nArt. 5º\na) para assegurar o conhecimento de informações relativas à pessoa do impetrante, constantes de registros ou bancos de dados de entidades governamentais ou de caráter público;\nb) para a retificação de dados, quando não se prefira fazê-lo por processo sigiloso, judicial ou administrativo;\nLXXIII - qualquer cidadão é parte legítima para propor ação popular que vise a anular ato lesivo ao patrimônio público ou de entidade de que o Estado participe, à moralidade administrativa, ao meio ambiente e ao patrimônio histórico e cultural, ficando o autor, salvo comprovada má-fé, isento de custas judiciais e do ônus da sucumbência;\nLXXIV - o Estado prestará assistência jurídica integral e gratuita aos que comprovarem insuficiência de recursos;\nLXXV - o Estado indenizará o condenado por erro judiciário, assim como o que ficar preso além do tempo fixado na sentença;\nLXXVI - são gratuitos para os reconhecidamente pobres, na forma da lei:               (Vide Lei nº 7.844, de 1989)\na) o registro civil de nascimento;\nb) a certidão de óbito;\nLXXVII - são gratuitas as ações de habeas corpus e habeas data, e, na forma da lei, os atos necessários ao exercício da cidadania.            (Regulamento)\nLXXVIII - a todos, no âmbito judicial e administrativo, são assegurados a razoável duração do processo e os meios que garantam a celeridade de sua tramitação.             (Incluído pela Emenda Constitucional nº 45, de 2004)        (Vide ADIN 3392)\nLXXIX - é assegurado, nos termos da lei, o direito à proteção dos dados pessoais, inclusive nos meios digitais.   (Incluído pela Emenda Constitucional nº 115, de 2022)\n§ 1º As normas definidoras dos direitos e garantias fundamentais têm aplicação imediata.\n§ 2º Os direitos e garantias expressos nesta Constituição não excluem outros decorrentes do regime e dos princípios por ela adotados, ou dos tratados internacionais em que a República Federativa do Brasil seja parte.\n§ 3º Os tratados e convenções internacionais sobre direitos humanos que forem aprovados, em cada Casa do Congresso Nacional, em dois turnos, por três quintos dos votos dos respectivos membros, serão equivalentes às emendas constitucionais.            (Incluído pela Emenda Constitucional nº 45, de 2004)      (Vide ADIN 3392)      (Vide Atos decorrentes do disposto no § 3º do art. 5º da Constituição)\n§ 4º O Brasil se submete à jurisdição de Tribunal Penal Internacional a cuja criação tenha manifestado adesão.               (Incluído pela Emenda Constitucional nº 45, de 2004)\nCAPÍTULO II\nDOS DIREITOS SOCIAIS\n</page>\n<page ref=\"S1:47\" of=\"Constituição da República Federativa do Brasil, Art. 34\">\nArt. 34. A União não intervirá nos Estados nem no Distrito Federal, exceto para:\nI - manter a integridade nacional;\nII - repelir invasão estrangeira ou de uma unidade da Federação em outra;\nIII - pôr termo a grave comprometimento da ordem pública;\nIV - garantir o livre exercício de qualquer dos Poderes nas unidades da Federação;\nV - reorganizar as finanças da unidade da Federação que:\na) suspender o pagamento da dívida fundada por mais de dois anos consecutivos, salvo motivo de força maior;\nb) deixar de entregar aos Municípios receitas tributárias fixadas nesta Constituição, dentro dos prazos estabelecidos em lei;\nVI - prover a execução de lei federal, ordem ou decisão judicial;\nVII - assegurar a observância dos seguintes princípios constitucionais:\na) forma republicana, sistema representativo e regime democrático;\nb) direitos da pessoa humana;\nc) autonomia municipal;\nd) prestação de contas da administração pública, direta e indireta.\ne) aplicação do mínimo exigido da receita resultante de impostos estaduais, compreendida a proveniente de transferências, na manutenção e desenvolvimento do ensino e nas ações e serviços públicos de saúde.            (Redação dada pela Emenda Constitucional nº 29, de 2000)\n</page>\n<page ref=\"S1:84\" of=\"Constituição da República Federativa do Brasil, Art. 61\">\nArt. 61. A iniciativa das leis complementares e ordinárias cabe a qualquer membro ou Comissão da Câmara dos Deputados, do Senado Federal ou do Congresso Nacional, ao Presidente da República, ao Supremo Tribunal Federal, aos Tribunais Superiores, ao Procurador-Geral da República e aos cidadãos, na forma e nos casos previstos nesta Constituição.\n§ 1º São de iniciativa privativa do Presidente da República as leis que:\nI - fixem ou modifiquem os efetivos das Forças Armadas;\nII - disponham sobre:\na) criação de cargos, funções ou empregos públicos na administração direta e autárquica ou aumento de sua remuneração;\nb) organização administrativa e judiciária, matéria tributária e orçamentária, serviços públicos e pessoal da administração dos Territórios;\nc) servidores públicos da União e Territórios, seu regime jurídico, provimento de cargos, estabilidade e aposentadoria;            (Redação dada pela Emenda Constitucional nº 18, de 1998)\nd) organização do Ministério Público e da Defensoria Pública da União, bem como normas gerais para a organização do Ministério Público e da Defensoria Pública dos Estados, do Distrito Federal e dos Territórios;\ne) criação e extinção de Ministérios e órgãos da administração pública, observado o disposto no art. 84, VI;              (Redação dada pela Emenda Constitucional nº 32, de 2001)\nf) militares das Forças Armadas, seu regime jurídico, provimento de cargos, promoções, estabilidade, remuneração, reforma e transferência para a reserva.              (Incluída pela Emenda Constitucional nº 18, de 1998)\n§ 2º A iniciativa popular pode ser exercida pela apresentação à Câmara dos Deputados de projeto de lei subscrito por, no mínimo, um por cento do eleitorado nacional, distribuído pelo menos por cinco Estados, com não menos de três décimos por cento dos eleitores de cada um deles.\n</page>\n<page ref=\"S1:261\" of=\"Constituição da República Federativa do Brasil, Art. 175\">\nArt. 175. Incumbe ao Poder Público, na forma da lei, diretamente ou sob regime de concessão ou permissão, sempre através de licitação, a prestação de serviços públicos.\nParágrafo único. A lei disporá sobre:\nI - o regime das empresas concessionárias e permissionárias de serviços públicos, o caráter especial de seu contrato e de sua prorrogação, bem como as condições de caducidade, fiscalização e rescisão da concessão ou permissão;\nII - os direitos dos usuários;\nIII - política tarifária;\nIV - a obrigação de manter serviço adequado.\n</page>\n<page ref=\"S2:6\" of=\"Lei nº 8.987/1995, Art. 6o\">\nArt. 6o Toda concessão ou permissão pressupõe a prestação de serviço adequado ao pleno atendimento dos usuários, conforme estabelecido nesta Lei, nas normas pertinentes e no respectivo contrato.\n§ 1o Serviço adequado é o que satisfaz as condições de regularidade, continuidade, eficiência, segurança, atualidade, generalidade, cortesia na sua prestação e modicidade das tarifas.\n§ 2o A atualidade compreende a modernidade das técnicas, do equipamento e das instalações e a sua conservação, bem como a melhoria e expansão do serviço.\n§ 3o Não se caracteriza como descontinuidade do serviço a sua interrupção em situação de emergência ou após prévio aviso, quando:\nI - motivada por razões de ordem técnica ou de segurança das instalações; e,\nII - por inadimplemento do usuário, considerado o interesse da coletividade.\n§ 4º  A interrupção do serviço na hipótese prevista no inciso II do § 3º deste artigo não poderá iniciar-se na sexta-feira, no sábado ou no domingo, nem em feriado ou no dia anterior a feriado.       (Incluído pela Lei nº 14.015, de 2020)\nCapítulo III\nDOS DIREITOS E OBRIGAÇÕES DOS USUÁRIOS\n</page>\n<page ref=\"S2:7\" of=\"Lei nº 8.987/1995, Art. 7º\">\nArt. 7º. Sem prejuízo do disposto na Lei no 8.078, de 11 de setembro de 1990, são direitos e obrigações dos usuários:\nI - receber serviço adequado;\nII - receber do poder concedente e da concessionária informações para a defesa de interesses individuais ou     coletivos;\nIII - obter e utilizar o serviço, com liberdade de escolha entre vários prestadores de serviços, quando for o caso, observadas as normas do poder concedente.                  (Redação dada pela Lei nº 9.648, de 1998)\nIV - levar ao conhecimento do poder público e da concessionária as irregularidades de que tenham conhecimento, referentes ao serviço prestado;\nV - comunicar às autoridades competentes os atos ilícitos praticados pela concessionária na prestação do serviço;\nVI - contribuir para a permanência das boas condições dos bens públicos através dos quais lhes são prestados os serviços.\n</page>\n<page ref=\"S2:32\" of=\"Lei nº 8.987/1995, Art. 28\">\nArt. 28. Nos contratos de financiamento, as concessionárias poderão oferecer em garantia os direitos emergentes da concessão, até o limite que não comprometa a operacionalização e a continuidade da prestação do serviço.\nParágrafo único.                        (Revogado pela Lei no 9.074, de 1995)\n</page>"
+    },
+    "lessonId": "01a2621a-3824-7a5a-aef0-74d0167f3cde",
+    "origin": "production",
+    "subject": "law"
+  },
+  {
+    "control": false,
+    "id": "en-design",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Arrange shapes so a design feels steady or lively",
+          "examples": [],
+          "ideas": ["Balance visual elements"],
+          "order": "after",
+          "title": "Visual balance"
+        },
+        {
+          "canDo": "Use contrast to distinguish visual elements",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Contrast"
+        },
+        {
+          "canDo": "Group related content with proximity",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Proximity"
+        },
+        {
+          "canDo": "Use repetition to connect related elements",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Repetition"
+        },
+        {
+          "canDo": "Use empty space to separate content",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Negative space"
+        },
+        {
+          "canDo": "Make decisions with this chapter's skills",
+          "examples": [],
+          "ideas": [
+            "Create visual hierarchy",
+            "Balance visual elements",
+            "Apply visual contrast",
+            "Group content by proximity",
+            "Apply visual repetition",
+            "Use negative space"
+          ],
+          "order": "after",
+          "title": "Challenge: Visual composition"
+        }
+      ],
+      "chapterTitle": "Visual composition",
+      "country": null,
+      "courseTitle": "Graphic Design",
+      "language": "en",
+      "lessonCanDo": "Make the most important message stand out in a design",
+      "lessonDescription": "Use size, color, and position to guide attention toward the information viewers need first.",
+      "lessonTitle": "Visual hierarchy",
+      "level": "beginner",
+      "practitioner": false,
+      "skills": ["Create visual hierarchy"]
+    },
+    "lessonId": "01a260cd-19cc-75e2-b77e-50942b9f712e",
+    "origin": "production",
+    "subject": "design"
+  },
+  {
+    "control": false,
+    "id": "pt-finance",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Reconhecer o efeito dos juros no custo do crédito",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Juros e custo do crédito"
+        },
+        {
+          "canDo": "Distinguir crédito de dinheiro disponível",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Limite de crédito"
+        },
+        {
+          "canDo": "Reconhecer quando pagar as contas está ficando difícil",
+          "examples": [],
+          "ideas": ["Identificar sinais de dificuldade com dívidas"],
+          "order": "after",
+          "title": "Sinais de endividamento"
+        },
+        {
+          "canDo": "Identificar caminhos para lidar com dívidas",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Negociação de dívidas"
+        },
+        {
+          "canDo": "Imaginar como as ideias deste capítulo funcionam",
+          "examples": [],
+          "ideas": [
+            "Avaliar compras parceladas",
+            "Reconhecer custos do crédito",
+            "Distinguir crédito de renda",
+            "Identificar sinais de endividamento",
+            "Identificar opções para lidar com dívidas"
+          ],
+          "order": "after",
+          "title": "E se? Crédito e dívidas"
+        }
+      ],
+      "chapterTitle": "Crédito e dívidas",
+      "country": null,
+      "courseTitle": "Educação Financeira",
+      "language": "pt",
+      "lessonCanDo": "Avaliar se uma compra cabe no dinheiro dos próximos meses",
+      "lessonDescription": "Uma compra sem juros também compromete dinheiro dos próximos meses, por isso é preciso olhar além do primeiro pagamento.",
+      "lessonTitle": "Parcelamento e orçamento futuro",
+      "level": "overview",
+      "practitioner": false,
+      "skills": ["Avaliar compras parceladas no orçamento futuro"]
+    },
+    "lessonId": "01a19de3-dccb-74b4-8f09-36fa9bc668c7",
+    "origin": "production",
+    "subject": "finance"
+  },
+  {
+    "control": true,
+    "id": "pt-language",
+    "input": {
+      "chapterLessons": [{ "order": "after", "title": "Afirmação atribuída e relato do autor" }],
+      "chapterTitle": "Atribuição de informações em textos ingleses",
+      "courseTitle": "Língua inglesa",
+      "exams": [
+        {
+          "name": "Concurso Câmara dos Deputados, Analista Legislativo - Registro e Redação",
+          "style": "trueFalse: Itens julgados CERTO ou ERRADO. essay: Duas questões discursivas sobre conhecimentos específicos, com até 20 linhas cada."
+        }
+      ],
+      "language": "pt",
+      "lessonCanDo": "Identificar quem disse uma frase citada em inglês",
+      "lessonDescription": "Como as aspas e os verbos de fala mostram quem disse cada frase de um texto em inglês.",
+      "lessonTitle": "Citações diretas e autoria",
+      "level": "intermediate",
+      "skills": ["Identificar quem disse uma citação direta"],
+      "country": null
+    },
+    "lessonId": null,
+    "origin": "eval",
+    "subject": "language"
+  },
+  {
+    "control": true,
+    "id": "pt-exam",
+    "input": {
+      "chapterLessons": [
+        { "order": "before", "title": "Consultoria, assessoria e direção jurídicas" },
+        { "order": "after", "title": "Cargos e funções incompatíveis" }
+      ],
+      "chapterTitle": "Atividade da advocacia e suas restrições",
+      "courseTitle": "Estatuto da Advocacia e da OAB, Regulamento Geral e Código de Ética e Disciplina da OAB",
+      "exams": [
+        {
+          "name": "OAB Exame de Ordem Unificado, 1ª fase",
+          "style": "multipleChoice (4 options): Questões de múltipla escolha com 4 opções (A, B, C e D) e uma única resposta correta."
+        }
+      ],
+      "language": "pt",
+      "lessonCanDo": "Distinguir incompatibilidade de impedimento no exercício da advocacia",
+      "lessonDescription": "A diferença entre a proibição total de advogar e a proibição parcial, e os casos de cada uma no Estatuto.",
+      "lessonTitle": "Incompatibilidade e impedimento",
+      "level": "intermediate",
+      "skills": ["Distinguir incompatibilidade de impedimento"],
+      "country": null
+    },
+    "lessonId": null,
+    "origin": "eval",
+    "subject": "exam"
+  }
+]

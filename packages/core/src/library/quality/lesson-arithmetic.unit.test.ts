@@ -19,7 +19,7 @@ const options = [
 ];
 
 function problems(screen: WrittenScreen) {
-  return checkScreenText({ language: "en", level: "beginner", screen });
+  return checkScreenText({ language: "en", screen });
 }
 
 const activity = (text: string) =>

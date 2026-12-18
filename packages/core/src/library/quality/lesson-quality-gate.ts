@@ -12,6 +12,7 @@ import {
   checkWrittenLesson,
   toReviewedLesson,
 } from "./lesson-code-checks";
+import { type ColdReadStats, checkColdReads } from "./lesson-cold-read-check";
 import { checkLessonPrograms } from "./lesson-program-checks";
 import { toReviewProblems } from "./lesson-review-problems";
 
@@ -45,12 +46,15 @@ const ADVISORY_CODES = new Set<LessonCheckProblem["code"]>([
   "moneyFormat",
   "newTerms",
   "plannedVisual",
-  "readingLevel",
   "repeatedExample",
+  "situationFallback",
   "repeatedQuestion",
   "repeatedVisual",
   "termOrder",
 ]);
+
+/** Sent to the fix round once; a draft the fix leaves with them still publishes. */
+const FIRST_DRAFT_CODES = new Set<LessonCheckProblem["code"]>(["explore", "longSentence"]);
 
 export type LessonGateProblem = {
   code?: LessonCheckProblem["code"];
@@ -61,6 +65,8 @@ export type LessonGateProblem = {
 
 type LessonGateResult = {
   blocking: LessonGateProblem[];
+  /** How the cold read and the blind solve went, when the lesson was reviewed. */
+  coldRead: ColdReadStats | null;
   minor: LessonGateProblem[];
   reviewerRunId: string | null;
   screens: ConvertedScreen[];
@@ -124,19 +130,29 @@ export async function runLessonQualityGate({
 
   const programProblems = await checkLessonPrograms(checked.screens);
 
-  const reviewer = review
-    ? await reviewLesson({
-        analytics,
-        context,
-        lesson,
-        screens: checked.screens,
-        serviceTier,
-        writerModel,
-      })
-    : null;
+  const [reviewer, coldRead] = review
+    ? await Promise.all([
+        reviewLesson({
+          analytics,
+          context,
+          lesson,
+          screens: checked.screens,
+          serviceTier,
+          writerModel,
+        }),
+        checkColdReads({
+          analytics,
+          language: context.language,
+          screens: checked.screens,
+          serviceTier,
+        }),
+      ])
+    : [null, null];
 
   const codeProblems = [...checked.problems, ...programProblems].map((problem) => ({
-    isMinor: ADVISORY_CODES.has(problem.code),
+    isMinor:
+      ADVISORY_CODES.has(problem.code) ||
+      (allowActivityFallback && FIRST_DRAFT_CODES.has(problem.code)),
     problem: {
       code: problem.code,
       problem: problem.problem,
@@ -145,12 +161,21 @@ export async function runLessonQualityGate({
     },
   }));
 
+  // A cold read sends a screen to the fix round once; a fixed draft it still trips publishes.
+  const coldProblems = coldRead?.problems ?? [];
+
   return {
     blocking: [
       ...codeProblems.filter((entry) => !entry.isMinor).map((entry) => entry.problem),
       ...(reviewer?.problems ?? []),
+      ...(allowActivityFallback ? [] : coldProblems),
     ],
-    minor: codeProblems.filter((entry) => entry.isMinor).map((entry) => entry.problem),
+    coldRead: coldRead?.stats ?? null,
+    minor: [
+      ...codeProblems.filter((entry) => entry.isMinor).map((entry) => entry.problem),
+      ...(allowActivityFallback ? coldProblems : []),
+      ...(coldRead?.giveaways ?? []),
+    ],
     reviewerRunId: reviewer?.runId ?? null,
     screens: checked.screens,
   };

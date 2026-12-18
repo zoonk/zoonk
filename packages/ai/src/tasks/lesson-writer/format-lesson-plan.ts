@@ -12,6 +12,7 @@ import {
   type LessonScreen,
   type LessonSpec,
   type LessonSpecSkill,
+  hasSituation,
   isPlannedActivity,
 } from "../lesson-spec/lesson-spec-rules";
 import { type LessonVisualKind, findSharedPicture } from "../lesson-spec/lesson-visuals";
@@ -119,7 +120,32 @@ function formatScreen({
     `   Skills: ${skillNames.length > 0 ? skillNames.join("; ") : "none"}`,
     `   Brief: ${screen.brief}`,
     formatVisual({ index, screen, screens }),
-  ].join("\n");
+    formatDecisionLink(screen),
+  ]
+    .filter((line) => line !== null)
+    .join("\n");
+}
+
+function formatDecisionLink(screen: LessonScreen): string | null {
+  const decision = screen.decision ?? null;
+
+  if (decision === null) {
+    return null;
+  }
+
+  return screen.kind === "wayBack"
+    ? `   Reopens: the decision on screen ${decision + 1}`
+    : `   Explains: the decision on screen ${decision + 1}`;
+}
+
+function formatSituation(spec: LessonSpec): string {
+  const { situation } = spec;
+
+  if (!situation || !hasSituation(spec)) {
+    return "";
+  }
+
+  return `\nSITUATION:\n- Role: ${situation.role}\n- Goal: ${situation.goal}\n- Stakes: ${situation.stakes}\n`;
 }
 
 function formatTemplates(templates: readonly LessonActivityTemplate[]): string {
@@ -174,7 +200,7 @@ CHAPTER_LESSONS: ${formatChapterLessons(context.chapterLessons)}${formatUsedSitu
 
 SKILLS:
 ${spec.skills.map((skill, index) => formatSkill(skill, index)).join("\n")}
-
+${formatSituation(spec)}
 SCREENS (${spec.screens.length}):
 ${screens.join("\n")}
 

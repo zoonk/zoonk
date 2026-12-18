@@ -61,6 +61,7 @@ export const checkLessonWriterOutput: TaskCodeChecks = async ({ output, testCase
 
         switch (screen.kind) {
           case "check":
+          case "decision":
           case "hookGuess":
           case "mathCheck":
           case "typedAnswer":
@@ -75,6 +76,7 @@ export const checkLessonWriterOutput: TaskCodeChecks = async ({ output, testCase
           }
           case "explanation":
           case "hookText":
+          case "wayBack":
           case "workedExample":
             return screen;
           default:
