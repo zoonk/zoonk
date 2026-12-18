@@ -331,7 +331,14 @@ internal class TutorViewModelTest : TutorFixture() {
             vm.send()
             advanceUntilIdle()
 
-            assertEquals(listOf("simpler", null), api.asked.map { it.suggestion })
+            val learned = listOf(TutorSuggestion("Compare", "comparison")).withLearnedSuggestion("Show it as a table").single()
+            vm.offer(learned)
+            vm.send()
+            advanceUntilIdle()
+            vm.send(learned)
+            advanceUntilIdle()
+
+            assertEquals(listOf("simpler", null, "personal", "personal"), api.asked.map { it.suggestion })
         }
 
     /** Android closing the app in the background keeps the question being written and the suggestion it started from. */
@@ -1094,6 +1101,21 @@ internal class TutorViewModelTest : TutorFixture() {
                     .single()
                     .planChange
                     ?.status,
+            )
+            vm.decideTeachingChange(vm.turns.single())
+            advanceUntilIdle()
+            val reapplied = vm.turns.single()
+            assertEquals(TeachingChange.Status.APPLIED, reapplied.teachingChange?.status)
+            assertEquals(PlanChange.Status.APPLIED, reapplied.planChange?.status)
+
+            api.teachingDecision = { _, _ -> throw ApiException(ApiError.Unavailable, status = 409) }
+            vm.decideTeachingChange(reapplied)
+            advanceUntilIdle()
+            assertEquals(reapplied, vm.turns.single())
+            assertTrue(teaching.id in vm.state.value.refusedUndos)
+            assertTrue(
+                vm.state.value.failedDecisions
+                    .isEmpty(),
             )
         }
 

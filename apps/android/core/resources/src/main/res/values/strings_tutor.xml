@@ -207,7 +207,9 @@
     <string name="tutor_timelines">Timelines</string>
     <string name="tutor_worked_steps">Worked steps</string>
     <string name="tutor_pictures">Pictures</string>
-    <string name="tutor_this_screen">This screen</string>
-    <string name="tutor_next_lessons">Next lessons</string>
+    <string name="tutor_apply_here_lessons_plan">Apply here, to next lessons and your plan</string>
+    <string name="tutor_apply_here_lessons">Apply here and to next lessons</string>
+    <string name="tutor_apply_lessons_plan">Apply to next lessons and your plan</string>
+    <string name="tutor_apply_lessons">Apply to next lessons</string>
     <string name="tutor_teaching_undone">Undone. Your lessons stay as they were.</string>
 </resources>

@@ -502,17 +502,6 @@ private fun LatestChange(latest: EditorChange) {
     }
 }
 
-/** An undo the plan refused, said as the fact it is, never as a failed connection. */
-@Composable
-internal fun UndoRefusedText(modifier: Modifier = Modifier) {
-    Text(
-        stringResource(R.string.plan_undo_refused),
-        modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
-    )
-}
-
 @Composable
 internal fun SaveFailedText(modifier: Modifier = Modifier) {
     InlineFailure(stringResource(R.string.plan_save_failed), modifier, politeness = LiveRegionMode.Assertive)
