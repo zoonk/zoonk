@@ -16,6 +16,8 @@ struct SearchScreen: View {
   @Environment(TodayStore.self) private var today
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   @Environment(\.openURL) private var openURL
+  @Environment(\.isInSheet) private var isInSheet
+  @Environment(\.dismiss) private var dismiss
   @ScaledMetric(relativeTo: .body) private var markColumn = MarkColumnMetrics.width
   @State private var query = ""
   @State private var isFeedbackPresented = false
@@ -252,6 +254,11 @@ struct SearchScreen: View {
       router.open(route)
     case .select(let tab):
       router.showRoot(of: tab)
+
+      // A visitor's search, over Today, closes even when the tab it goes to is the one under it.
+      if isInSheet {
+        dismiss()
+      }
     case .present(let sheet):
       router.present(sheet)
     case .feedback:

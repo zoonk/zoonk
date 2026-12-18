@@ -12,6 +12,8 @@ enum AppSheet: Hashable, Identifiable {
   case mindMapMaker
   case signIn
   case signInAfterLesson
+  /// Search over the page, for a visitor, whose frame has no Search tab.
+  case search
   case subscription
   /// The buddy's panel an Ask button opens, over the screen for the same reason.
   case tutor(TutorScope, quote: String?)

@@ -188,6 +188,7 @@ extension AppSheet {
     case .feedback: .support
     case .chooseFocus, .makeRoom, .makeRoomForPlan: .plan
     case .mindMapMaker: .mindMaps
+    case .search: .search
     case .signIn, .signInAfterLesson: .login
     case .subscription: .subscription
     case .tutor: .buddy

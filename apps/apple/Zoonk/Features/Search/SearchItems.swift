@@ -403,6 +403,13 @@ private var visitorPages: SearchGroup {
         systemImage: "target",
         action: .select(.today)),
       SearchItem(
+        id: "pricing",
+        title: String(
+          localized: "Pricing", table: "Search",
+          comment: "Search row for someone not logged in that opens the plans and their prices"),
+        systemImage: "tag",
+        action: .present(.subscription)),
+      SearchItem(
         id: "login",
         title: String(localized: "Log in", table: "Search", comment: "Search row to log in"),
         systemImage: "person.crop.circle",
