@@ -185,6 +185,35 @@ describe(validateSituation, () => {
     expect(codes(situation)).toStrictEqual(["twistRefusesSound"]);
   });
 
+  it("a plan twist never passes a plan that ends in the bite", () => {
+    const situation = edited(casaAbril, (draft) => {
+      draft.twists = [
+        {
+          accept: ["short", "closes"],
+          facts: { pizza: 3000 },
+          id: "newPizza",
+          kind: "plan",
+          prompt: "Choose a pizza without going over budget.",
+        },
+      ];
+    });
+
+    expect(codes(situation)).toStrictEqual(["twistAcceptsBite"]);
+  });
+
+  it("a plan twist refuses a move the learner can pick but the run can't finish", () => {
+    const situation = edited(atomicLight, (draft) => {
+      const op = draft.beats[0]!.moves[0]!.ops[1]!;
+
+      if (op.op === "set") {
+        op.value = "level * (2.1 - 2.6) / (gap - 2.6)";
+      }
+    });
+
+    expect(validateSituation(atomicLight)).toStrictEqual([]);
+    expect(codes(situation)).toContain("invalidPath");
+  });
+
   it("the schema refuses unknown names and backward jumps", () => {
     const unknownName = edited(parcelamento, (draft) => {
       draft.eachTurn.start[0] = { op: "set", quantity: "month", value: "salary" };
