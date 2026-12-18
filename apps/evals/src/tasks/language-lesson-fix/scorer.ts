@@ -9,6 +9,10 @@ import { type LanguageLessonFixExpected, type LanguageLessonFixInput } from "./t
 /** A fix changes the item a finding names and what quotes it, never the rest of the lesson. */
 const MAX_CHANGED_ITEMS = 2;
 
+function withReadingIpa(lesson: LanguageLessonContent) {
+  return { ...lesson, words: lesson.words.map((word) => ({ readingIpa: null, ...word })) };
+}
+
 function countChangedItems(before: LanguageLessonContent, after: LanguageLessonContent): number {
   const lists = ["words", "sentences", "practice"] as const;
 
@@ -41,7 +45,7 @@ export const scoreLanguageLessonFix: TaskScorer<LanguageLessonFixExpected> = ({
     return createFixedScore({ conclusion: problems.join(" "), score: 0 });
   }
 
-  const changed = countChangedItems(input.lesson, fixed);
+  const changed = countChangedItems(withReadingIpa(input.lesson), withReadingIpa(fixed));
 
   if ("kept" in expected) {
     return changed === 0

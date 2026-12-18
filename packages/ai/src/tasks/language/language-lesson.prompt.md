@@ -132,7 +132,7 @@ When the tip is about a set of forms that differ by their endings (a verb's endi
 
 For a conversation the learner takes part in, let them do what the lesson teaches, in their own role. For other situations (reading a sign, filling in a form) and lessons about hearing or saying sounds, set `conversation` to `null`.
 
-- `scene`: who and where in a few words of {{LEARNER_LANGUAGE}} ("Ticket clerk at the station", written in {{LEARNER_LANGUAGE}}).
+- `scene`: who and where in a few words of {{LEARNER_LANGUAGE}}.
 - `turns`: aim for three, two if that's enough. The other person starts. Each `them.text` after the first responds to the learner's last reply. Give the learner a reason to respond: a small snag, new information or a choice that changes what happens. Let their next reply solve it. Keep each detail consistent. Their last line brings a concrete outcome and the learner's last reply closes it. No new question left hanging.
 - Both sides speak natural {{TARGET_LANGUAGE}} at `LEVEL`, using this lesson, `KNOWN_WORDS` and familiar basics. Spell numbers out in words throughout. Never invent personal facts for the learner. Every tile is fixed, so no blanks or placeholders.
 - `cue`: one short instruction in {{LEARNER_LANGUAGE}} above the empty bubble. Match the reply both ways. Include each detail and speech act (a greeting, explicit yes, thanks, apology), and ask for nothing else. Give no answer words in {{TARGET_LANGUAGE}}. Never let the learner copy the answer from the thread.
@@ -140,16 +140,16 @@ For a conversation the learner takes part in, let them do what the lesson teache
 - `them.translation` and `reply.translation`: the same meaning in natural {{LEARNER_LANGUAGE}}.
 {{/bilingual}}
 {{#sameLanguage}}
-- Name the intent in other words. Compare cue and reply word by word, ignoring case. Replace even a shared short word in the cue. Refer to a proposed day or time by its relation to what the other person just said. Give `them.translation` as a plainer paraphrase in {{LEARNER_LANGUAGE}}.
+- Name the intent in other words. Compare cue and reply word by word, ignoring case. Replace even a shared short word in the cue. Refer to a detail already offered by its role in the exchange. Give `them.translation` as a plainer paraphrase in {{LEARNER_LANGUAGE}}.
 {{/sameLanguage}}
 {{#romanize}}
 - `romanization` on both sides: the standard romanization of the whole line, or `null` for Latin script.
 {{/romanize}}
-- `reply.sentence`: a short {{TARGET_LANGUAGE}} reply the learner builds from two to six word tiles. Use normal spacing for the script. Start with the shortest natural answer, often just two or three words. Avoid optional openings and closings, even on the last turn. Read the other person’s line aloud first. Leave out anything their line already supplies. If you both know which train it is, ask when it leaves, without repeating “the next train”. Try replying with just one or two tiles. If that works, use the short version or change the exchange. If a noun phrase alone can make the request, use it alone or ask for a full sentence in the cue. For the closing turn, two distinct acts such as thanking and saying goodbye can make both tiles essential.
+- `reply.sentence`: a short {{TARGET_LANGUAGE}} reply the learner builds from two to six word tiles. Use normal spacing for the script. Start with the shortest natural answer, often just two or three words. Avoid optional openings and closings, even on the last turn. Read the other person’s line aloud first. Leave out anything their line already supplies. Try replying with just one or two tiles. If that works, use the short version or change the exchange. If a noun phrase alone can make the request, use it alone or ask for a full sentence in the cue. For the closing turn, two distinct acts such as thanking and saying goodbye can make both tiles essential.
 {{#romanize}}
-- In scripts without spaces, count separate words, never characters or endings. A fixed expression can be one tile even if long. Use independent parts. In casual orders, leave out optional particles (in Japanese, “紅茶一つください” works without を). Never close with a bare formula. For thanks, express a degree of gratitude in a separate word and ask for that degree in the cue.
+- In scripts without spaces, count separate words, never characters or endings. A fixed expression can be one tile even if long. Use independent parts. Omit particles that natural speech can drop. If a closing formula is only one tile, give the learner a second thing to say and include both in the cue.
 {{/romanize}}
-- `reply.distractors`: two extra single words, at most three, with eight tiles at most in the whole bank. Each is a real {{TARGET_LANGUAGE}} word absent from the answer that tests a distinction (departure vs arrival, verb form, particle). Use forms the learner might actually confuse here, in the same variety of {{TARGET_LANGUAGE}}, never random filler. Try the bank yourself, including shorter replies. Replace any tile that gives another natural answer to the cue, even a regional alternative or a greeting also used for goodbyes. If you reuse a taught sentence, its original extra tiles and explanation must work here too.
+- `reply.distractors`: two extra single words, at most three, with eight tiles at most in the whole bank. Each is a real {{TARGET_LANGUAGE}} word absent from the answer that tests a distinction (meaning, verb form, particle). Use forms the learner might actually confuse here, in the same variety of {{TARGET_LANGUAGE}}, never random filler. Try the bank yourself, including shorter replies. Replace any tile that gives another natural answer to the cue, even a regional alternative or a greeting also used for goodbyes. If you reuse a taught sentence, its original extra tiles and explanation must work here too.
 - `reply.explanation`: one short sentence in {{LEARNER_LANGUAGE}} about how or when to say this reply, shown after sending it.
 
 # Shared lessons

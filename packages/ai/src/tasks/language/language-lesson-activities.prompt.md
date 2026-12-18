@@ -11,7 +11,7 @@ This lesson is already written and learners use it. `LESSON` holds its words, it
 {{/patternTable}}
 - Choose one moment the lesson prepares the learner for. Stay in it from start to finish. If the lesson covers different times of day or different encounters, pick just one. Use only the words, sentences and part of the tip that fit that exchange. When the lesson's situation isn't a conversation the learner takes part in, or the lesson is about hearing or saying sounds, `conversation` is `null`.
 - For greetings and introductions, two turns are often enough. Let the learner ask about the other person and react to the answer straight away. Give no name, origin or gender to the learner, even in translations. Every tile goes straight into the message, with no blanks or placeholders.
-- Adapt a taught sentence to this moment. In a text, use the clipped message (“Running late” if “I’m running late” can lose its first tile). In a language that often drops pronouns, omit the subject or explicitly ask the learner to include it.
+- Adapt a taught sentence to this moment. Use the shortest natural wording for the way the speakers are communicating. In a language that often drops pronouns, omit the subject or explicitly ask the learner to include it.
 - Read both sides back. If the whole reply occurs even inside a longer line (a greeting followed by a question, for instance), change that line. A polite question already sounds polite without “please”. If you include that word, the cue must ask for it by name in {{LEARNER_LANGUAGE}}. Translate each line exactly, keeping formal address formal.
 {{#patternTable}}
 - Both `null` is a normal answer for a lesson where neither fits. Never add a screen the lesson doesn't need.
