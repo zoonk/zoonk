@@ -121,11 +121,13 @@ final class ResultStepsPictures: XCTestCase {
         }
       }
 
-      try await capture(
-        settling ? "mock-export-error" : "mock-export", size: .phone,
-        walk: ["Export"], returns: false, dependencies: dependencies
-      ) {
-        report
+      for size in [Size.phone, .phoneDark, .ipad] {
+        try await capture(
+          settling ? "mock-export-error" : "mock-export", size: size,
+          walk: ["Details", "Export"], returns: false, dependencies: dependencies
+        ) {
+          report
+        }
       }
 
       if !settling {
@@ -276,6 +278,12 @@ final class ResultStepsPictures: XCTestCase {
     for label in walk {
       if name.hasPrefix("mock-export") {
         try await activate(label, in: window)
+        if name == "mock-export", label == "Export" {
+          try await waitForTestCondition("The share sheet did not open over Details") {
+            let details = window.rootViewController?.presentedViewController
+            return details?.presentedViewController?.isBeingPresented == false
+          }
+        }
       } else if try await !press(label, in: window) {
         break
       }

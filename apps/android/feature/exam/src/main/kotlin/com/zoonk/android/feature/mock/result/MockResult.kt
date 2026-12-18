@@ -83,9 +83,6 @@ internal fun MockResult(
     val offersViewModel =
         viewModel(key = "mock-offers-$blockId-${app.sessions.current?.localId}") { MockPlanOffersViewModel(store, app.sessions, blockId) }
     val offers by offersViewModel.state.collectAsStateWithLifecycle()
-    val exportViewModel =
-        viewModel(key = "mock-export-$blockId-${app.sessions.current?.localId}") { MockExportViewModel(store, blockId) }
-    ExportOutcomes(exportViewModel, app)
     val practice = view.mockId?.takeIf { view.practiceAvailable }?.let { AppRoute.MistakePractice(mockId = it.toString()) }
     val essays = essaySteps(view)
     val speaking = view.speaking
@@ -105,7 +102,6 @@ internal fun MockResult(
             if (speaking != null) add(MockResultPart.Speaking)
             if (planned) add(MockResultPart.Plan)
         }
-    val about = result?.let { mockAboutLines(view) }.orEmpty()
     val onContinue = { navigator.continueAfter(route) }
     // A result opened again was celebrated then: it tells what it earned no more. What it earned is only known once settled.
     val earned =
@@ -311,10 +307,7 @@ internal fun MockResult(
                         modifier = Modifier.screenKeys(pager::onKey),
                         title = { StepsTitle(mockTitle(view.number), pager.dots, pager.position) },
                         actions = {
-                            ExportButton(exportViewModel)
-                            if (result != null && hasDetails(view, result, about)) {
-                                TextButton(onClick = { detailsOpen = true }) { Text(stringResource(R.string.mock_result_details)) }
-                            }
+                            TextButton(onClick = { detailsOpen = true }) { Text(stringResource(R.string.mock_result_details)) }
                             essays.firstOrNull { it.id == current.id && it.essay.grade != null }?.let {
                                 WritingFeedbackMenu(
                                     writingReport(app, "mock-result", it.essay.itemId),
@@ -373,11 +366,16 @@ internal fun MockResult(
                     }
                 }
 
-                if (detailsOpen && result != null) {
+                if (detailsOpen) {
+                    val exportViewModel =
+                        viewModel(key = "mock-export-$blockId-${app.sessions.current?.localId}") { MockExportViewModel(store, blockId) }
                     TitledSheet(
                         stringResource(R.string.mock_result_details),
                         onDismiss = { detailsOpen = false },
-                    ) { ScoreDetails(view, result, about) }
+                        footer = { ExportButton(exportViewModel) },
+                    ) {
+                        if (result != null) ScoreDetails(view, result)
+                    }
                 }
             }
         },

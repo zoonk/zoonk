@@ -7,23 +7,20 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.app.LocalSnackbarHostState
-import com.zoonk.android.app.rememberWindowSnackbars
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
@@ -55,7 +52,7 @@ import java.io.File
 
 /**
  * A mock's file opens the share sheet once, though the window changes width, both ways, while it's prepared; one
- * ready, or failed, after the learner left the result shows nothing.
+ * ready, or failed, after the learner closed Details shows nothing.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w411dp-h891dp")
@@ -95,25 +92,25 @@ class MockExportWindowTest {
         held.complete(Unit)
         rule.waitForIdle()
 
-        assertEquals(1, shownFailures())
+        rule.onNodeWithText(appString(R.string.settings_download_failed)).assertExists()
     }
 
     @Test
-    fun aFileReadyAfterTheLearnerLeftOpensNothing() {
+    fun aFileReadyAfterClosingDetailsOpensNothing() {
         val held = export(file())
 
-        leaveUntil(held)
+        reopenDetails(held)
 
         assertNull(shadowOf(application).nextStartedActivity)
     }
 
     @Test
-    fun aFailureAfterTheLearnerLeftSaysNothing() {
+    fun aFailureAfterClosingDetailsSaysNothing() {
         val held = export(null)
 
-        leaveUntil(held)
+        reopenDetails(held)
 
-        assertEquals(0, shownFailures())
+        rule.onNodeWithText(appString(R.string.settings_download_failed)).assertDoesNotExist()
     }
 
     private fun recreateBothWays() {
@@ -125,25 +122,16 @@ class MockExportWindowTest {
         rule.waitForIdle()
     }
 
-    private fun leaveUntil(held: CompletableDeferred<Unit>) {
-        MockExportTest.visible = false
+    private fun reopenDetails(held: CompletableDeferred<Unit>) {
+        rule
+            .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss))
+            .onFirst()
+            .performSemanticsAction(SemanticsActions.Dismiss)
+        rule.waitForIdle()
+        rule.onNodeWithText(appString(R.string.mock_result_details)).performClick()
         rule.waitForIdle()
         held.complete(Unit)
         rule.waitForIdle()
-        MockExportTest.visible = true
-        rule.waitForIdle()
-    }
-
-    /** How many times the failure is said, each dismissed in turn. */
-    private fun shownFailures(): Int {
-        var shown = 0
-        while (true) {
-            val snackbar = MockExportTest.snackbars.currentSnackbarData ?: return shown
-            assertEquals(appString(R.string.settings_download_failed), snackbar.visuals.message)
-            shown++
-            snackbar.dismiss()
-            rule.waitForIdle()
-        }
     }
 
     private fun file(): File =
@@ -178,7 +166,6 @@ class MockExportWindowTest {
                 it.exportGate = held
             }
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-        MockExportTest.visible = true
         MockExportTest.app = AppContainer.preview(application)
         MockExportTest.store =
             MockRunStore(api, AppCache(FakeSession(AuthenticatedSession("ana", "token", "local")), scope), DraftStore(folder.root, scope)) {
@@ -186,7 +173,8 @@ class MockExportWindowTest {
             }
         scenario = ActivityScenario.launch(MockExportTestActivity::class.java)
         rule.waitForIdle()
-        rule.onNodeWithContentDescription(appString(R.string.mock_result_export)).performClick()
+        rule.onNodeWithText(appString(R.string.mock_result_details)).performClick()
+        rule.onNodeWithText(appString(R.string.mock_result_export)).performClick()
         rule.waitForIdle()
         // The test's own activity is the first one started.
         shadowOf(application).clearNextStartedActivities()
@@ -196,11 +184,8 @@ class MockExportWindowTest {
 
 /** What outlives [MockExportTestActivity]'s recreations, as the app's container does. */
 object MockExportTest {
-    /** False while the learner is away from the result, its view models kept, as a task over it keeps them. */
-    var visible by mutableStateOf(true)
     lateinit var app: AppContainer
     lateinit var store: MockRunStore
-    lateinit var snackbars: SnackbarHostState
 }
 
 class MockExportTestActivity : ComponentActivity() {
@@ -209,11 +194,7 @@ class MockExportTestActivity : ComponentActivity() {
         setContent {
             ZoonkTheme {
                 val navigator = rememberAppNavigator()
-                val snackbars = rememberWindowSnackbars(MockExportTest.app)
-                MockExportTest.snackbars = snackbars
-                CompositionLocalProvider(LocalSnackbarHostState provides snackbars) {
-                    if (MockExportTest.visible) MockScreen(AppRoute.Mock(RUN_BLOCK), MockExportTest.app, navigator, MockExportTest.store)
-                }
+                MockScreen(AppRoute.Mock(RUN_BLOCK), MockExportTest.app, navigator, MockExportTest.store)
             }
         }
     }

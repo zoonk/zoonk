@@ -3,94 +3,80 @@ package com.zoonk.android.feature.mock.result
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.R
-import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.certificates.CertificateFiles
 import com.zoonk.android.feature.mock.runner.MockRunStore
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
-import com.zoonk.android.ui.components.BusyContent
+import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.InlineFailure
+import com.zoonk.android.ui.components.OutlinedButton
 import kotlinx.coroutines.launch
 import java.io.File
-
-/** What an export came to for the visit that asked: the file to share, or a failure to say. */
-sealed interface MockExported {
-    data class Ready(
-        val file: File,
-    ) : MockExported
-
-    data object Failed : MockExported
-}
 
 /** Main's `MockResultExport`: the finished mock as one file the learner can hand to their own AI tools. */
 class MockExportViewModel(
     private val store: MockRunStore,
     private val blockId: String,
 ) : ViewModel() {
-    /** This visit to the result: a file prepared after it ended opens no share sheet. */
-    val visit = Visit()
-
-    val exported = visit.outcome<MockExported>()
+    val visit = Visit { exporting = false }
+    val exported = visit.outcome<File>()
+    val failed = visit.outcome<Unit>()
 
     var exporting by mutableStateOf(false)
         private set
 
     fun export() {
         if (exporting) return
+        failed.clear()
         exporting = true
         val started = visit.number
         viewModelScope.launch {
             try {
                 when (val result = store.export(blockId)) {
-                    is MutationResult.Done -> exported.send(started, MockExported.Ready(result.value))
-                    is MutationResult.Failed -> exported.send(started, MockExported.Failed)
+                    is MutationResult.Done -> exported.send(started, result.value)
+                    is MutationResult.Failed -> failed.send(started, Unit)
                     MutationResult.Obsolete -> Unit
                 }
             } finally {
-                exporting = false
+                if (visit.number == started) exporting = false
             }
         }
     }
 }
 
-/** Where the result shows: a prepared file opens Android's share sheet, so the learner saves it or sends it to an app of theirs. */
-@Composable
-internal fun ExportOutcomes(
-    viewModel: MockExportViewModel,
-    app: AppContainer,
-) {
-    val context = LocalContext.current
-    VisitOf(viewModel.visit)
-    ActOn(viewModel.exported) { outcome ->
-        when (outcome) {
-            is MockExported.Ready -> context.shareFile(outcome.file)
-            MockExported.Failed -> app.snackbars.show(R.string.settings_download_failed)
-        }
-    }
-}
-
-/** The bar's Export, drawn as Android's share: the file goes wherever the learner sends it. */
 @Composable
 internal fun ExportButton(viewModel: MockExportViewModel) {
-    IconButton(onClick = viewModel::export) {
-        BusyContent(viewModel.exporting) {
-            Icon(painterResource(R.drawable.ic_share), contentDescription = stringResource(R.string.mock_result_export))
-        }
+    val context = LocalContext.current
+    VisitOf(viewModel.visit)
+    ActOn(viewModel.exported) { context.shareFile(it) }
+    if (viewModel.failed.value != null) {
+        InlineFailure(stringResource(R.string.settings_download_failed), Modifier.padding(bottom = 12.dp))
     }
+    OutlinedButton(
+        onClick = viewModel::export,
+        modifier = Modifier.fillMaxWidth(),
+        busy = viewModel.exporting,
+        leadingIcon = { ButtonIcon(R.drawable.ic_share) },
+        size = ButtonSize.Large,
+    ) { Text(stringResource(R.string.mock_result_export)) }
 }
 
 private fun Context.shareFile(file: File) {

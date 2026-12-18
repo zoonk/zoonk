@@ -94,7 +94,6 @@ internal fun ScoreStep(
 internal fun ScoreDetails(
     view: MockExam,
     result: MockResult,
-    about: List<String>,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
         result.points?.takeIf { hasTestRows(it) }?.let { PointsByTest(it, view.scoreNotes) }
@@ -109,6 +108,7 @@ internal fun ScoreDetails(
             }
         }
         if (hasInsights(result)) Insights(result)
+        val about = mockAboutLines(view)
         if (about.isNotEmpty() || view.sizeSource.pastEdition != null) {
             ResultSection(stringResource(R.string.mock_result_about_title)) { MockAbout(view, about) }
         }
@@ -116,26 +116,12 @@ internal fun ScoreDetails(
 }
 
 /** What a learner can misread in the score: an estimate's reach, and blanks counted as misses. */
-private fun scoreRuleIds(result: MockResult): List<Int> =
-    listOfNotNull(
-        R.string.mock_result_range_help.takeIf { result.irt != null },
-        R.string.mock_result_blank_wrong.takeIf { result.net == null && result.blank > 0 },
-    )
-
 @Composable
-private fun scoreRules(result: MockResult): List<String> = scoreRuleIds(result).map { stringResource(it) }
-
-internal fun hasDetails(
-    view: MockExam,
-    result: MockResult,
-    about: List<String>,
-): Boolean =
-    hasTestRows(result.points) ||
-        view.passMarks != null || view.scoreNotes.scale?.passScore != null ||
-        scoreRuleIds(result).isNotEmpty() ||
-        hasInsights(result) ||
-        about.isNotEmpty() ||
-        view.sizeSource.pastEdition != null
+private fun scoreRules(result: MockResult): List<String> =
+    listOfNotNull(
+        if (result.irt != null) stringResource(R.string.mock_result_range_help) else null,
+        if (result.net == null && result.blank > 0) stringResource(R.string.mock_result_blank_wrong) else null,
+    )
 
 /** One sentence on what the number means for the learner's next days, or nothing: the subjects core names. */
 @Composable

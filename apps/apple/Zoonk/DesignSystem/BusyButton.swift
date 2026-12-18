@@ -103,6 +103,7 @@ enum ActionIcon: String {
   case retry = "arrow.clockwise"
   case send = "paperplane"
   case setDate = "calendar.badge.checkmark"
+  case share = "square.and.arrow.up"
   case skip = "forward.end"
   case stop = "stop.circle"
   case undo = "arrow.uturn.backward"

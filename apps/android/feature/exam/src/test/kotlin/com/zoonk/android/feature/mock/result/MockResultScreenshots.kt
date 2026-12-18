@@ -345,6 +345,21 @@ class MockResultScreenshots {
         captureDetails("result-details-score-rules")
     }
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun phoneScoreRulesInDetailsDark() {
+        show(enem(), dark = true)
+        capture("result-phone-1-score-dark")
+        captureDetails("result-details-score-rules-dark")
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneExportOnly() {
+        show(finishedMock(result = result(extra = """"areas":[],"topics":[]""")))
+        captureDetails("result-details-export")
+    }
+
     /** Wrong, wrong and not sure, right and not sure, blank and not sure: every row opened. */
     private fun reviewUnsure(
         name: String,

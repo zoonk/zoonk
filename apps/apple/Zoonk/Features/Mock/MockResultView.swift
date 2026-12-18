@@ -57,7 +57,7 @@ struct MockResultView: View {
   var body: some View {
     ResultStory(earned: view.earned) { page in
       ResultSteps(
-        page: page, steps: steps, ask: .mock(blockId: view.blockId), note: export.outcome?.note,
+        page: page, steps: steps, ask: .mock(blockId: view.blockId),
         aside: aside,
         countsEarned: false, waits: view.settling, leave: { dismiss() },
         quietFinal: { AnyView(quietActions($0)) }
@@ -66,37 +66,12 @@ struct MockResultView: View {
       }
       .announcesStatus(gradesEssays ? MockEssaySections.grading : nil)
       .navigationTitle(MockLabels.title(number: view.number))
-      .onVisitEnd { export.leave() }
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) {
-          let title = Text(
-            "Export", tableName: "Mock", comment: "Shares a mock exam report as a file")
-          BusyButton(isBusy: export.isRunning) {
-            export.run {
-              switch await exam.cache.mutate({ session in
-                try await exam.api.exportMock(token: session.bearerToken, blockId: view.blockId)
-              }) {
-              case .done(let file): .ready(file)
-              case .failed: .failed
-              case .obsolete: nil
-              }
-            }
+          Button {
+            choices.showsDetails = true
           } label: {
-            Image(systemName: "square.and.arrow.up")
-          }
-          .accessibilityLabel(title)
-          .popover(item: Binding(get: { export.outcome?.file }, set: { _ in export.outcome = nil }))
-          { file in
-            MockShareSheet(file: file)
-          }
-        }
-        if hasDetails {
-          ToolbarItem(placement: .topBarTrailing) {
-            Button {
-              choices.showsDetails = true
-            } label: {
-              Text("Details", tableName: "Mock")
-            }
+            Text("Details", tableName: "Mock")
           }
         }
       }
@@ -271,22 +246,10 @@ struct MockResultView: View {
     }
   }
 
-  /// Main's `Details` holds something only then; a mock with nothing behind its number has no way in.
-  private var hasDetails: Bool {
-    guard let result = view.result else { return false }
-
-    return result.points?.hasTests == true || view.passMarks != nil
-      || view.scoreNotes.scale?.passScore != nil
-      || MockInsightsSection(result: result).hasInsights
-      || MockScoreSections(view: view, result: result, part: .details).hasScoreNote
-      || MockNotesSection(view: view).hasNotes
-  }
-
-  /// Main's `Details` drawer: each test, what it takes to pass, what stood out and every caveat,
-  /// said once.
   private var details: some View {
     DetailsSheet(
-      title: Text("Details", tableName: "Mock", comment: "Title of a mock exam's details")
+      title: Text("Details", tableName: "Mock", comment: "Title of a mock exam's details"),
+      note: export.outcome?.note
     ) {
       if let result = view.result {
         MockScoreSections(view: view, result: result, part: .details)
@@ -294,7 +257,27 @@ struct MockResultView: View {
       }
 
       MockNotesSection(view: view)
+    } footer: {
+      BusyButton(isBusy: export.isRunning, icon: .share) {
+        export.run {
+          switch await exam.cache.mutate({ session in
+            try await exam.api.exportMock(token: session.bearerToken, blockId: view.blockId)
+          }) {
+          case .done(let file): .ready(file)
+          case .failed: .failed
+          case .obsolete: nil
+          }
+        }
+      } label: {
+        Text("Export", tableName: "Mock", comment: "Shares a mock exam report as a file")
+      }
+      .buttonStyle(.outline)
+      .popover(item: Binding(get: { export.outcome?.file }, set: { _ in export.outcome = nil })) {
+        file in
+        MockShareSheet(file: file)
+      }
     }
+    .onVisitEnd { export.leave() }
   }
 
   @ViewBuilder
@@ -672,7 +655,6 @@ struct MockScoreSections: View {
 
   private var blankCountsAsWrong: Bool { result.net == nil && result.blank > 0 }
   private var hasScoreRules: Bool { result.irt != nil || blankCountsAsWrong }
-  var hasScoreNote: Bool { hasScoreRules || scoreNote != nil }
 
   /// Main's one sentence under the number: every minimum reached, or the subjects core names.
   /// A missed minimum's headline stands alone.
@@ -1060,7 +1042,7 @@ private struct MockInsightsSection: View {
     }
   }
 
-  var hasInsights: Bool {
+  private var hasInsights: Bool {
     slowestArea != nil || result.unansweredAtTimeout > 0 || incoherent != nil || unsure != nil
   }
 
@@ -1636,7 +1618,7 @@ private struct MockNotesSection: View {
     }
   }
 
-  var hasNotes: Bool {
+  private var hasNotes: Bool {
     !view.leftOut.compactMap(MockLabels.leftOut).isEmpty || short != nil
       || view.sizeSource.pastEdition != nil
       || view.sizeSource.questions != .notice || view.sizeSource.time != .notice
