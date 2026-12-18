@@ -87,7 +87,7 @@ import com.zoonk.android.ui.components.planLessons
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.scaffold.PAGE_GAP
+import com.zoonk.android.ui.scaffold.DETAIL_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.scaffold.pageTitle
@@ -316,7 +316,7 @@ internal fun ChapterPage(
     ) { asideBeside ->
         if (lessons.isNotEmpty()) {
             item(key = "lessons", contentType = "lessons") {
-                Column(Modifier.padding(top = PAGE_GAP)) {
+                Column(Modifier.padding(top = DETAIL_GAP)) {
                     LessonList(
                         lessons,
                         upNext = true,
@@ -336,8 +336,8 @@ internal fun ChapterPage(
             item(
                 key = "practice",
                 contentType = "practice",
-            ) { ChapterPractice(chapter, practice, actions, finished, Modifier.padding(top = PAGE_GAP)) }
-            item(key = "reference", contentType = "reference") { ChapterReference(chapter, shownMap, Modifier.padding(top = PAGE_GAP)) }
+            ) { ChapterPractice(chapter, practice, actions, finished, Modifier.padding(top = DETAIL_GAP)) }
+            item(key = "reference", contentType = "reference") { ChapterReference(chapter, shownMap, Modifier.padding(top = DETAIL_GAP)) }
         }
     }
 }
