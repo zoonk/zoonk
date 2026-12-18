@@ -742,6 +742,16 @@ msgctxt "NEmX0O"
 msgid "You didn’t finish setting this up."
 msgstr "Tu n’as pas terminé de définir cet objectif."
 
+#: src/app/[lang]/(app)/(learn)/worlds/[worldId]/page.tsx
+msgctxt "q4NxwU"
+msgid "Your world"
+msgstr "Ton monde"
+
+#: src/app/[lang]/(app)/(learn)/worlds/[worldId]/world-restart.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "Recommencer"
+
 #: src/app/[lang]/(app)/(onboarding)/focus-test/page.tsx
 msgctxt "-3M8u-"
 msgid "Focus test"
@@ -865,6 +875,13 @@ msgstr "{count, plural, one {# profil} other {# profils}}"
 msgctxt "95pnlV"
 msgid "Your account"
 msgstr "Ton compte"
+
+#. A page inside Settings with the learner's own sentences about how they learn and how lessons start.
+#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(app)/(settings)/settings/how-you-learn/page.tsx
+msgctxt "MtgfzO"
+msgid "How you learn"
+msgstr "Ta façon d’apprendre"
 
 #. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
@@ -3415,6 +3432,12 @@ msgstr "Prendre un taxi"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.LiXGNJ"
+msgid "A comparison: speaking to a driver you’ve just met is like writing a short note to a neighbor. You greet them, say what you need and add *please*. Where it stops matching: when you speak, the greeting changes with the time of day."
+msgstr "Une comparaison : parler à un chauffeur que tu viens de rencontrer, c’est comme écrire un petit mot à un voisin. Tu le salues, lui dis ce dont tu as besoin et ajoutes *s’il te plaît*. Là où la comparaison s’arrête : à l’oral, la salutation change selon le moment de la journée."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-dialogue-story.ts
 msgctxt "marketing.moT1Fd"
 msgid "With someone you’ve just met, the polite words do the work your tone can’t: a greeting and *please*. Leave them out and a short answer can sound rude, even when you don’t mean it."
 msgstr "Avec quelqu’un que tu viens de rencontrer, les formules de politesse compensent ce que ton ton ne peut pas exprimer : un bonjour et *s’il te plaît*. Sans eux, une réponse courte peut sembler impolie, même si ce n’est pas ton intention."
@@ -3601,6 +3624,12 @@ msgstr "Laquelle de ces choses se comporte aussi comme une onde ?"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-exam-lesson.ts
+msgctxt "marketing.VWMWSC"
+msgid "A comparison: a percent change is like a price tag that says **{step} off**: it’s measured against the price you started with. Where it stops matching: a tag only takes off, while a percent change can also add on, measured the same way."
+msgstr "Une comparaison : une variation en pourcentage, c’est comme une étiquette de prix qui indique **{step} de réduction** : elle est calculée à partir du prix de départ. Là où la comparaison s’arrête : une étiquette indique seulement une réduction, alors qu’une variation en pourcentage peut aussi représenter une hausse, calculée de la même façon."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.eLSmPx"
 msgid "A percent change always compares with **where it started**. That’s why going up {step} and then down {step} leaves you below the start: the drop is taken from the bigger number."
 msgstr "Une variation en pourcentage se calcule toujours par rapport à **la valeur de départ**. C’est pourquoi une hausse de {step}, suivie d’une baisse de {step}, te fait passer sous la valeur de départ : la baisse s’applique au nombre le plus grand."
@@ -3744,6 +3773,12 @@ msgstr "Associer des lignes de deux tables"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.1GHwU1"
+msgid "A comparison: `JOIN` works like seating guests from a list. Each order looks for the customer whose `id` is its `customer_id`, the way each guest looks for their name. Where it stops matching: a customer with no order isn’t in the result at all, unless you use `LEFT JOIN`."
+msgstr "Une comparaison : `JOIN`, c’est comme placer des invités à partir d’une liste. Chaque commande cherche le client dont l’`id` correspond à son `customer_id`, comme chaque invité cherche son nom. Là où la comparaison s’arrête : un client sans commande n’apparaît pas du tout dans le résultat, sauf si tu utilises `LEFT JOIN`."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.UTRtpv"
 msgid "`JOIN` keeps only the rows that find a match, so a customer who never ordered drops out. To keep every customer, put customers first and use `LEFT JOIN`: their orders show up empty."
 msgstr "`JOIN` ne garde que les lignes qui trouvent une correspondance : un client qui n’a jamais commandé disparaît donc du résultat. Pour garder tous les clients, place la table des clients en premier et utilise `LEFT JOIN` : leurs commandes apparaissent alors vides."
@@ -3817,6 +3852,12 @@ msgstr "Où ils cherchent déjà"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.C74jbs"
+msgid "A comparison: a new café gets its first visitors from the people who already walk past it, and each of them tells a friend. First customers work the same way. Where it stops matching: online, the street you’re on is the groups and pages where people with the need already ask for help."
+msgstr "Une comparaison : un nouveau café accueille d’abord les gens qui passent déjà devant, et chacun en parle à un ami. Les premiers clients arrivent de la même façon. Là où la comparaison s’arrête : en ligne, la rue où se trouve le café, ce sont les groupes et les pages où les personnes concernées demandent déjà de l’aide."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.7eHlwp"
 msgid "First customers come from trust more than reach. Ask the first few **who else** has the same need and where they look for help. Each answer shows you the next place to be."
 msgstr "Au début, les premiers clients viennent davantage de la confiance que de la visibilité. Demande aux premiers **qui d’autre** a le même besoin et où ces personnes cherchent de l’aide. Chaque réponse t’indique où aller ensuite."
@@ -3884,6 +3925,12 @@ msgstr "Les deux à la fois"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.ooWn6I"
+msgid "A comparison: water waves going through two gaps in a wall make the same stripes of high and low water as light does. Where it stops matching: a water wave reaches the whole shore at once, while light arrives one packet at a time, each on one spot."
+msgstr "Une comparaison : les vagues d’eau qui traversent deux fentes dans un mur créent les mêmes bandes de crêtes et de creux que la lumière. Là où la comparaison s’arrête : une vague d’eau atteint tout le rivage à la fois, tandis que la lumière arrive par paquets, chacun en un point."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.dHds9D"
 msgid "Send light through two slits one particle at a time and it still builds stripes, the way waves do. Yet each particle lands on **one spot**, the way particles do. So light is both."
 msgstr "Envoie de la lumière à travers deux fentes, une particule à la fois : elle forme quand même des bandes, comme le feraient des ondes. Pourtant, chaque particule arrive en **un seul point**, comme le ferait une particule. La lumière est donc les deux."
@@ -3901,50 +3948,56 @@ msgid "Light spreads out like a wave while it travels, and arrives in tiny packe
 msgstr "La lumière se propage comme une onde pendant son trajet, puis arrive en minuscules paquets, comme une particule, lorsqu’elle rencontre quelque chose. Selon la façon dont tu l’observes, elle montre l’un ou l’autre de ces aspects."
 
 #. Why an answer is right, in an example linear algebra review question on a public page.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.FH5c_f"
 msgid "Right: a row holds one equation’s numbers, x’s, then y’s, then the answer."
 msgstr "Exact : une ligne contient les nombres d’une équation, d’abord le coefficient de x, puis celui de y, puis le résultat."
 
 #. Why an answer is wrong, in an example linear algebra review question on a public page.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.W8GZsz"
 msgid "That takes x from both equations. A row holds one equation."
 msgstr "Tu as pris les x des deux équations. Une ligne correspond à une équation."
 
 #. Why an answer is wrong, in an example linear algebra review question on a public page.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.TmfdjV"
 msgid "That’s the first equation backwards. Keep x, then y, then the answer."
 msgstr "C’est la première équation écrite à l’envers. Garde x, puis y, puis le résultat."
 
 #. An example review question on a public page, from an earlier lesson on writing a system of equations as a matrix. Keep the equations as written.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.bpPigB"
 msgid "x + 2y = 5 and 3x − y = 4. What is the first row of their matrix?"
 msgstr "x + 2y = 5 et 3x − y = 4. Quelle est la première ligne de leur matrice ?"
 
 #. [noun] The title of a review session in an example study plan on a public page.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 #: src/components/demo/demo-percent-story.ts
 msgctxt "marketing.exampleReviewTitle"
 msgid "Review"
 msgstr "Révision"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
+msgctxt "marketing.3o1TC_"
+msgid "A comparison: a matrix row is like a line on a receipt, with the same columns in the same order every time: x’s number, y’s number, then the answer. Where it stops matching: a receipt only adds its lines, while row reduction also subtracts rows and multiplies them by numbers."
+msgstr "Une comparaison : une ligne de matrice, c’est comme une ligne sur un reçu, avec toujours les mêmes colonnes dans le même ordre : la valeur de x, celle de y, puis le résultat. Là où la comparaison s’arrête : un reçu ne fait qu’additionner les montants de ses lignes, tandis que la réduction par lignes soustrait aussi des lignes et les multiplie par des nombres."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.JM-vy1"
 msgid "Each row is one equation and each column one unknown, so the last column holds the answers. Row reduction then works on the rows the way you’d work on the equations."
 msgstr "Chaque ligne correspond à une équation et chaque colonne à une inconnue, donc la dernière colonne contient les résultats. La réduction par lignes s’applique ensuite aux lignes comme tu le ferais aux équations."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.UGoSVn"
 msgid "Take 2x + y = 7. Its row is **(2, 1, 7)**: 2 for x, 1 for y, and the answer, 7."
 msgstr "Prenons 2x + y = 7. Sa ligne est **(2, 1, 7)** : 2 pour x, 1 pour y et le résultat, 7."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.uZPWM5"
 msgid "Write down only the numbers of each equation, in the same order every time: x’s number, y’s number, then the answer."
 msgstr "Note seulement les nombres de chaque équation, toujours dans le même ordre : le coefficient de x, celui de y, puis le résultat."

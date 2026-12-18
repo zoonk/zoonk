@@ -325,92 +325,6 @@ msgctxt "SsDv5j"
 msgid "Split across the height"
 msgstr "División de la altura"
 
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "6Sj2lN"
-msgid "Claim"
-msgstr "Afirmación"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "R-Q4nL"
-msgid "Take the quote out"
-msgstr "Quitar la cita"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "LyB4NV"
-msgid "Pick or drag the quote that best supports the claim"
-msgstr "Elige o arrastra la cita que mejor respalde la afirmación"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "6g7-6N"
-msgid "Evidence"
-msgstr "Evidencia"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "xB8fgK"
-msgid "Take the reasoning out"
-msgstr "Quitar el razonamiento"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "IyaCYo"
-msgid "Pick or drag how the quote proves the claim"
-msgstr "Elige o arrastra la explicación de cómo la cita demuestra la afirmación"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "HmrHXg"
-msgid "Next: explain how the quote proves the claim"
-msgstr "Después: explica cómo la cita demuestra que la afirmación es cierta"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "Aw3qRf"
-msgid "Reasoning"
-msgstr "Razonamiento"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "T_sgLI"
-msgid "Your argument is ready. Check it, or take a part out to change it."
-msgstr "Tu argumento está listo. Compruébalo o quita una parte para cambiarlo."
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "Ezea5B"
-msgid "An argument in three parts: the claim, then the evidence, then the reasoning. Pick one quote as evidence, then one line of reasoning."
-msgstr "Un argumento en tres partes: primero la afirmación, luego la evidencia y después el razonamiento. Elige una cita como evidencia y luego un razonamiento."
-
-#: src/activities/argument-builder/argument-builder-explain.tsx
-msgctxt "WPG8Nu"
-msgid "Stronger evidence"
-msgstr "Evidencia más sólida"
-
-#: src/activities/argument-builder/argument-builder-explain.tsx
-msgctxt "kvFa7J"
-msgid "Stronger reasoning"
-msgstr "Razonamiento más sólido"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "epJ5ty"
-msgid "Quotes"
-msgstr "Citas"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "jrae52"
-msgid "Use as evidence: {quote}, {citation}"
-msgstr "Usar como evidencia: {quote}, {citation}"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "X9GWFv"
-msgid "Use as reasoning: {text}"
-msgstr "Usar como razonamiento: {text}"
-
-#: src/activities/argument-builder/argument-parts.tsx
-msgctxt "NOTA3a"
-msgid "Strong"
-msgstr "Convincente"
-
-#: src/activities/argument-builder/argument-parts.tsx
-msgctxt "fx99AL"
-msgid "Weak"
-msgstr "Débil"
-
 #: src/activities/balance/balance-activity.tsx
 msgctxt "zgPGAm"
 msgid "Heavier"
@@ -464,6 +378,7 @@ msgstr "Dividir ambos lados en {count} grupos iguales"
 #: src/activities/balance/balance-controls.tsx
 #: src/activities/categorize/categorize-sorting.tsx
 #: src/activities/molecule-builder/molecule-palette.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "Deshacer"
@@ -720,6 +635,8 @@ msgstr "{count, plural, one {Edita la línea {lines}} other {Edita las líneas {
 
 #: src/activities/code-runner/code-runner-editor.tsx
 #: src/activities/code-tracer/tracer-parts.tsx
+#: src/lesson/steps/lesson-forms.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "Código"
@@ -1124,12 +1041,14 @@ msgid "What-if events"
 msgstr "Eventos hipotéticos"
 
 #: src/activities/formula-model/formula-model-events.tsx
+#: src/lesson/steps/simulation/situation-compare.tsx
 msgctxt "tgvES0"
 msgid "Now"
 msgstr "Ahora"
 
 #: src/activities/formula-model/formula-model-events.tsx
 #: src/activities/line-crossing/line-crossing-chart.tsx
+#: src/lesson/steps/simulation/situation-compare.tsx
 msgctxt "VWGEKN"
 msgid "Before"
 msgstr "Antes"
@@ -2532,6 +2451,16 @@ msgctxt "eP7OeM"
 msgid "A rhythm of {length} steps with a beat every {perBeat}. Tap on steps {hits}, over a click on every beat."
 msgstr "Un ritmo de {length} pasos con un pulso cada {perBeat} pasos. Toca en los pasos {hits} mientras suena un clic en cada pulso."
 
+#: src/activities/rule-board/rule-board-activity.tsx
+msgctxt "JiQRc8"
+msgid "{rule} applies"
+msgstr "{rule} se aplica"
+
+#: src/activities/rule-board/rule-board-activity.tsx
+msgctxt "4xRp1J"
+msgid "{rule} doesn’t apply"
+msgstr "{rule} no se aplica"
+
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "Kl2YjL"
 msgid "What to mark: {passages}."
@@ -2656,6 +2585,7 @@ msgstr "Tabla {name}"
 
 #: src/activities/step-solver/step-solver-activity.tsx
 #: src/lesson/lesson-aside.tsx
+#: src/lesson/steps/lesson-forms.tsx
 #: src/lesson/steps/worked-example-content.tsx
 msgctxt "huCHmk"
 msgid "Steps"
@@ -3026,6 +2956,11 @@ msgctxt "NU9JUx"
 msgid "What you’ll learn in this lesson"
 msgstr "Lo que aprenderás en esta lección"
 
+#: src/lesson/_components/rule-parts.tsx
+msgctxt "dUCA4K"
+msgid "Not now"
+msgstr "Ahora no"
+
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "q5JxBr"
 msgid "You can still review and practice your mistakes."
@@ -3181,12 +3116,6 @@ msgctxt "qxNLfl"
 msgid "I didn’t get this"
 msgstr "No entendí"
 
-#. Button the learner taps to see the lesson's explanation before answering this question.
-#: src/lesson/controls/explain-first-button.tsx
-msgctxt "cd_q95"
-msgid "Explain first"
-msgstr "Ver primero la explicación"
-
 #. A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map.
 #: src/lesson/controls/lesson-map-sheet.tsx
 #: src/lesson/lesson-aside.tsx
@@ -3324,6 +3253,24 @@ msgctxt "Bvu2Yr"
 msgid "Turn back on"
 msgstr "Volver a activar"
 
+#. Button beside the line saying lessons now start differently: plays this lesson the other way and keeps that choice for the course.
+#: src/lesson/lesson-notice.tsx
+msgctxt "BY343C"
+msgid "Change"
+msgstr "Cambiar"
+
+#. Shown once, on the first screen of a lesson, after the app changed the course's lessons to put the situation (something to decide or try) before its explanation, because the learner kept choosing that.
+#: src/lesson/lesson-notice.tsx
+msgctxt "sGb-3t"
+msgid "Lessons now let you try first, since you often pick that."
+msgstr "Las lecciones ahora te dejan probar primero, porque sueles elegir esa opción."
+
+#. Shown once, on the first screen of a lesson, after the app changed the course's lessons to put the explanation before the situation, because the learner kept choosing that.
+#: src/lesson/lesson-notice.tsx
+msgctxt "yAOGhA"
+msgid "Lessons now explain first, since you often pick that."
+msgstr "Las lecciones ahora explican primero, porque sueles elegir esa opción."
+
 #: src/lesson/lesson-notice.tsx
 msgctxt "bG3ACS"
 msgid "An answer wasn’t saved."
@@ -3417,6 +3364,18 @@ msgctxt "3-xPzy"
 msgid "Latin letters"
 msgstr "Letras latinas"
 
+#. Lesson menu item: plays the rest of this lesson with each explanation before the question or task it explains
+#: src/lesson/lesson-screen-menu.tsx
+msgctxt "cRLMfZ"
+msgid "Explain this lesson first"
+msgstr "Explicar primero esta lección"
+
+#. Lesson menu item: plays the rest of this lesson with each question or task before the explanation of it
+#: src/lesson/lesson-screen-menu.tsx
+msgctxt "tQZZeQ"
+msgid "Try this lesson first"
+msgstr "Probar primero esta lección"
+
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "GscVFm"
 msgid "Skip writing questions today"
@@ -3426,112 +3385,6 @@ msgstr "Saltar las preguntas de respuesta escrita por hoy"
 msgctxt "JfMPi0"
 msgid "I already know this"
 msgstr "Ya lo sé"
-
-#. Opens the figures shown at the start of a challenge.
-#: src/lesson/steps/challenge/challenge-conversation.tsx
-msgctxt "sMBshP"
-msgid "Starting figures"
-msgstr "Datos iniciales"
-
-#: src/lesson/steps/challenge/challenge-conversation.tsx
-msgctxt "bbucHz"
-msgid "Your options"
-msgstr "Tus opciones"
-
-#: src/lesson/steps/challenge/challenge-conversation.tsx
-msgctxt "gegfoA"
-msgid "Conversation"
-msgstr "Conversación"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "l_-Tz5"
-msgid "Nicely done"
-msgstr "Bien hecho"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "A4Mc64"
-msgid "To improve"
-msgstr "Por mejorar"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "uaHswU"
-msgid "Scenario complete"
-msgstr "Escenario completado"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "kFK6Dd"
-msgid "Challenge complete"
-msgstr "Desafío completado"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "3SY66E"
-msgid "What you practiced"
-msgstr "Lo que practicaste"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "4B-api"
-msgid "Next time, try…"
-msgstr "La próxima vez, intenta…"
-
-#: src/lesson/steps/challenge/challenge-intro.tsx
-msgctxt "M55cZV"
-msgid "Your team"
-msgstr "Tu equipo"
-
-#: src/lesson/steps/challenge/challenge-intro.tsx
-msgctxt "YTtnhN"
-msgid "What if · {setting}"
-msgstr "Qué pasaría si · {setting}"
-
-#: src/lesson/steps/challenge/challenge-intro.tsx
-msgctxt "KV-6ml"
-msgid "Your mission"
-msgstr "Tu misión"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "eppyrx"
-msgid "no change"
-msgstr "sin cambios"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "PCaH9F"
-msgid "much lower"
-msgstr "bajó mucho"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "PSDUKP"
-msgid "much higher"
-msgstr "subió mucho"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "xklNWu"
-msgid "a bit lower"
-msgstr "bajó un poco"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "V_h7Wv"
-msgid "a bit higher"
-msgstr "subió un poco"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "jzSjBX"
-msgid "How the case is going"
-msgstr "Cómo va el caso"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "yeDos5"
-msgid "higher is better"
-msgstr "cuanto más alto, mejor"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "B_mzOz"
-msgid "lower is better"
-msgstr "cuanto más bajo, mejor"
-
-#: src/lesson/steps/challenge/challenge-parts.tsx
-msgctxt "hYkLAU"
-msgid "You:"
-msgstr "Tú:"
 
 #: src/lesson/steps/example-line.tsx
 msgctxt "ziwOEf"
@@ -3549,10 +3402,178 @@ msgctxt "cSoCkw"
 msgid "Just a guess, it doesn’t count"
 msgstr "Solo una suposición, no cuenta"
 
+#. Small mark on one option when the lesson brings the learner back to a decision they already made: the option they picked that time, so they can try another.
+#: src/lesson/steps/last-move.tsx
+msgctxt "p0j2lP"
+msgid "Last time"
+msgstr "La vez pasada"
+
 #: src/lesson/steps/lesson-answer-field.tsx
 msgctxt "YAXwBl"
 msgid "Write your answer"
 msgstr "Escribe tu respuesta"
+
+#: src/lesson/steps/lesson-forms.tsx
+msgctxt "nFVuBO"
+msgid "Chart"
+msgstr "Gráfica"
+
+#: src/lesson/steps/lesson-forms.tsx
+msgctxt "PBUs06"
+msgid "Diagram"
+msgstr "Diagrama"
+
+#: src/lesson/steps/lesson-forms.tsx
+msgctxt "7JlauX"
+msgid "Explore"
+msgstr "Explorar"
+
+#: src/lesson/steps/lesson-forms.tsx
+msgctxt "NHZUNM"
+msgid "Scene"
+msgstr "Escena"
+
+#: src/lesson/steps/lesson-forms.tsx
+msgctxt "IeBejt"
+msgid "Table"
+msgstr "Tabla"
+
+#: src/lesson/steps/lesson-forms.tsx
+msgctxt "zWkvNO"
+msgid "Timeline"
+msgstr "Línea de tiempo"
+
+#: src/lesson/steps/lesson-forms.tsx
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "jPQp7Q"
+msgid "Drawing"
+msgstr "Dibujando"
+
+#: src/lesson/steps/lesson-forms.tsx
+msgctxt "dUCYRj"
+msgid "This view is unavailable."
+msgstr "Esta vista no está disponible."
+
+#. Opens the figures shown at the start of a challenge.
+#: src/lesson/steps/simulation/case/case-conversation.tsx
+msgctxt "sMBshP"
+msgid "Starting figures"
+msgstr "Datos iniciales"
+
+#: src/lesson/steps/simulation/case/case-conversation.tsx
+msgctxt "bbucHz"
+msgid "Your options"
+msgstr "Tus opciones"
+
+#: src/lesson/steps/simulation/case/case-conversation.tsx
+msgctxt "gegfoA"
+msgid "Conversation"
+msgstr "Conversación"
+
+#: src/lesson/steps/simulation/case/case-debrief.tsx
+msgctxt "l_-Tz5"
+msgid "Nicely done"
+msgstr "Bien hecho"
+
+#: src/lesson/steps/simulation/case/case-debrief.tsx
+msgctxt "A4Mc64"
+msgid "To improve"
+msgstr "Por mejorar"
+
+#: src/lesson/steps/simulation/case/case-debrief.tsx
+msgctxt "uaHswU"
+msgid "Scenario complete"
+msgstr "Escenario completado"
+
+#: src/lesson/steps/simulation/case/case-debrief.tsx
+msgctxt "kFK6Dd"
+msgid "Challenge complete"
+msgstr "Desafío completado"
+
+#: src/lesson/steps/simulation/case/case-debrief.tsx
+msgctxt "3SY66E"
+msgid "What you practiced"
+msgstr "Lo que practicaste"
+
+#: src/lesson/steps/simulation/case/case-debrief.tsx
+msgctxt "4B-api"
+msgid "Next time, try…"
+msgstr "La próxima vez, intenta…"
+
+#: src/lesson/steps/simulation/case/case-intro.tsx
+msgctxt "M55cZV"
+msgid "Your team"
+msgstr "Tu equipo"
+
+#: src/lesson/steps/simulation/case/case-intro.tsx
+msgctxt "YTtnhN"
+msgid "What if · {setting}"
+msgstr "Qué pasaría si · {setting}"
+
+#: src/lesson/steps/simulation/case/case-intro.tsx
+msgctxt "KV-6ml"
+msgid "Your mission"
+msgstr "Tu misión"
+
+#: src/lesson/steps/simulation/case/case-meters.tsx
+msgctxt "eppyrx"
+msgid "no change"
+msgstr "sin cambios"
+
+#: src/lesson/steps/simulation/case/case-meters.tsx
+msgctxt "PCaH9F"
+msgid "much lower"
+msgstr "bajó mucho"
+
+#: src/lesson/steps/simulation/case/case-meters.tsx
+msgctxt "PSDUKP"
+msgid "much higher"
+msgstr "subió mucho"
+
+#: src/lesson/steps/simulation/case/case-meters.tsx
+msgctxt "xklNWu"
+msgid "a bit lower"
+msgstr "bajó un poco"
+
+#: src/lesson/steps/simulation/case/case-meters.tsx
+msgctxt "V_h7Wv"
+msgid "a bit higher"
+msgstr "subió un poco"
+
+#: src/lesson/steps/simulation/case/case-meters.tsx
+msgctxt "jzSjBX"
+msgid "How the case is going"
+msgstr "Cómo va el caso"
+
+#: src/lesson/steps/simulation/case/case-meters.tsx
+msgctxt "yeDos5"
+msgid "higher is better"
+msgstr "cuanto más alto, mejor"
+
+#: src/lesson/steps/simulation/case/case-meters.tsx
+msgctxt "B_mzOz"
+msgid "lower is better"
+msgstr "cuanto más bajo, mejor"
+
+#: src/lesson/steps/simulation/case/case-parts.tsx
+msgctxt "hYkLAU"
+msgid "You:"
+msgstr "Tú:"
+
+#: src/lesson/steps/simulation/situation-compare.tsx
+msgctxt "ZoDO4s"
+msgid "What changed"
+msgstr "Qué cambió"
+
+#: src/lesson/steps/simulation/situation-stepper.tsx
+msgctxt "mgIHXN"
+msgid "Less {label}"
+msgstr "Menos {label}"
+
+#: src/lesson/steps/simulation/situation-stepper.tsx
+msgctxt "Pdpa8s"
+msgid "More {label}"
+msgstr "Más {label}"
 
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
@@ -4194,6 +4215,11 @@ msgid "This step isn’t available anymore."
 msgstr "Este paso ya no está disponible."
 
 #: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.UaTosf"
+msgid "Give me a comparison"
+msgstr "Dame una comparación"
+
+#: src/questions/tutor-suggestion-words.ts
 msgctxt "tutorSuggestions.yRBVPE"
 msgid "Explain in more detail"
 msgstr "Explícalo con más detalle"
@@ -4220,10 +4246,160 @@ msgctxt "R4-YWM"
 msgid "Why am I studying this?"
 msgstr "¿Por qué estoy estudiando esto?"
 
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.eTGQLH"
+msgid "Show me {term} in code"
+msgstr "Muéstrame {term} en código"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.BN7fiy"
+msgid "Check that I understood {term}"
+msgstr "Comprueba si entendí {term}"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.vmRJsh"
+msgid "What does {term} mean?"
+msgstr "¿Qué significa {term}?"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.e2XcjY"
+msgid "How is {term} different from similar ideas?"
+msgstr "¿En qué se diferencia {term} de ideas similares?"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.z3Sxll"
+msgid "How does {term} show up on the exam?"
+msgstr "¿Cómo aparece {term} en el examen?"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.fLbm_C"
+msgid "How do I remember {term}?"
+msgstr "¿Cómo puedo recordar {term}?"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.rBea7h"
+msgid "Show me {term} step by step"
+msgstr "Muéstrame {term} paso a paso"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.v8s1tn"
+msgid "Show {term} as a table"
+msgstr "Muestra {term} en una tabla"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.k1XpCn"
+msgid "Why is {term} like this?"
+msgstr "¿Por qué {term} es así?"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.L2DR-Z"
+msgid "Show me this in code"
+msgstr "Muéstrame esto en código"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.JePXs8"
+msgid "Check that I understood this"
+msgstr "Comprueba si entendí esto"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.z59ra6"
+msgid "What does this mean?"
+msgstr "¿Qué significa esto?"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.ujldIX"
+msgid "How is this different from similar ideas?"
+msgstr "¿En qué se diferencia esto de ideas similares?"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.BdiFVK"
+msgid "How does this show up on the exam?"
+msgstr "¿Cómo aparece esto en el examen?"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.dOi0qU"
+msgid "How do I remember this?"
+msgstr "¿Cómo puedo recordar esto?"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.fVRVcA"
+msgid "Show me this step by step"
+msgstr "Muéstrame esto paso a paso"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.Ivlfeo"
+msgid "Show it as a table"
+msgstr "Muéstralo en una tabla"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.P9FFbZ"
+msgid "Why is it like this?"
+msgstr "¿Por qué es así?"
+
 #: src/questions/tutor-suggestions.tsx
 msgctxt "8ToTqX"
 msgid "Suggested questions"
 msgstr "Preguntas sugeridas"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "7-XI7z"
+msgid "Diagrams"
+msgstr "Diagramas"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "b7YdZ_"
+msgid "Tables"
+msgstr "Tablas"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "KlQHun"
+msgid "Charts"
+msgstr "Gráficas"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "wqCmQm"
+msgid "Timelines"
+msgstr "Líneas de tiempo"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "wb21Cr"
+msgid "Worked steps"
+msgstr "Pasos resueltos"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "DOPilz"
+msgid "Pictures"
+msgstr "Imágenes"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "cD9Yz0"
+msgid "Next lessons"
+msgstr "Próximas lecciones"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "Plan"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "yjlAjE"
+msgid "This screen"
+msgstr "Esta pantalla"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "BMtZzB"
+msgid "Drawing it…"
+msgstr "Dibujando…"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "lDAxhf"
+msgid "Undone. Your lessons stay as they were."
+msgstr "Se deshizo el cambio. Tus lecciones siguen igual."
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "EWw_tK"
+msgid "Apply"
+msgstr "Aplicar"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"

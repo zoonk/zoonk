@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eloqnt-fingerprints-v1
+{
+  "situation_before": "f27f3d473a32ce8128aba9d6e2b0dee45b5607ce0edb64b129043e20c5a19089",
+  "situation_carried": "b6f2ae964dfc87f9cdf8651cd3afc4a2297c212efef5c3a4c84d5cc903b7d5c0",
+  "situation_continue": "f6bdfdc9f86c7da39633be5184c06bcb969f60ed2a24b57b18fcc9f9563ae5fe",
+  "situation_decision": "565a9e6dd186f383fc1eed7960f264d57c83e5961887abfccb3b7998d9d1a32c",
+  "situation_decisions": "902913fcbee4a58bc3201afab5008d8b6f39987c2ea6ed795aea9d5b334a387e",
+  "situation_done": "1a2e7f92ec1688fd8e47c134f75e26932c6a0a45c17711af7ff23d942d164042",
+  "situation_last_time": "716b4525d9d8e4b1a3dc4367859867bffd618eba912c814a750e78f31c39dd44",
+  "situation_now": "c31dc439ab9f9d39251411975121089a215de5136a0affee0f6c813199e54fac",
+  "situation_replay": "015e292ea195992e1f5afd67824f61aa51f7556d62bf368c390d87610724c1b3",
+  "situation_restart": "896524b1dc9e822742c81cd9716c74e4dffaf747bc6752f9f8dbc8835d324211",
+  "situation_rules": "f43218b734a22fcb2d3bf99f6e7cd23966e1a2b2b26300fff8909d14e96e3988",
+  "situation_skip": "b6f2884368eda4ccf2d14be0215e7a3fd455ae3bd2f0b0320035c652d34bdf03",
+  "situation_world": "588fa7324284f18d7b6266575de3810c212f35b96083c4e2ea639b8722d0159c"
+}
+-->
+<resources>
+    <string name="situation_last_time">지난번</string>
+    <string name="situation_before">변경 전</string>
+    <string name="situation_now">현재</string>
+    <string name="situation_skip">나중에</string>
+    <string name="situation_world">내 세계</string>
+    <string name="situation_carried">이어받은 내용</string>
+    <string name="situation_rules">내 규칙</string>
+    <string name="situation_decisions">선택</string>
+    <string name="situation_restart">처음부터 다시 시작하기</string>
+    <string name="situation_continue">계속하기</string>
+    <string name="situation_done">%1$d/%2$d</string>
+    <string name="situation_decision">%1$s · %2$s</string>
+    <string name="situation_replay">다시 하기</string>
+</resources>

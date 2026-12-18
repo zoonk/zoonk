@@ -5,6 +5,7 @@
   "settings_about_you_value": "c3cbb2373644b91273212d4f10c72985a4875b8878a41c907bb78e5a6a6b053c",
   "settings_account_deleted": "33347416de15d07d33a93dfe86370352777b445611ad05c1fb168ce20113cb4c",
   "settings_account_deleted_title": "c555066c777269bafc0e4acfb0ce939542974d52efcb8b79779525ecbaeadc88",
+  "settings_add": "268830a5ed8d2396d9dbd0823772de4efaa3444e0b8fa1f1495db7182fff4c4f",
   "settings_apple_not_revoked": "06a97b42e6d386fb23df5b4717f863da3dfefecc7cf0d0d0bdd442b3c76034aa",
   "settings_cancel": "bd3f9e320ab73446c9bceb4ff700a0496a03ecff52e08e9e24a88d2608eb4aa8",
   "settings_delete_account": "31bc45042cf5e8e2e9150fa261b2fcc37517af0cfdac5f8e11d2510100f794b4",
@@ -20,8 +21,12 @@
   "settings_download": "05ea479a7e445a07f1bd1ad1c61e98fb8ffc1b07af3386acad744c3c6f37598f",
   "settings_download_data": "32ba8c38044a807beebbe312d7c711b9b0d4bc52606d609a65ff95371e6f3c8a",
   "settings_download_failed": "16a2038b070ef2b2408db0e02d8e382f19652c16a9abfffb0f80b289d30d8a2b",
+  "settings_edit_saying": "622db12f0555a4c8c06731598c31439c402b488bcb5174db8464612b0edb2208",
+  "settings_explanations_first": "264b24d097c214980c8b3aefca1044883403290a500c80253c115bb7fa88ea8c",
+  "settings_follows_study": "b6a0036eb1754f98ec2122a04a8e3774580eb07399bfbb9a5b19a3f3ffefdeaa",
   "settings_home_country": "886c1b0c65863dbb7d33a77e8cd1b661ebf076f73635cb4b8091e12e840d89c0",
   "settings_home_country_none": "8933e54b3f2f758150bacdfc0dfc792c9380a89484e3463585f1bd4d2eb19ddb",
+  "settings_how_you_learn": "9f70db678acf5d539857e538cfc79dca5185f03f5f7712aa9a8f9bde1e039dae",
   "settings_licenses": "fbe7585e243de3d879cab9bc628e1a0ae9a39efac5b33ae30a1aa3f1ee15f5db",
   "settings_licenses_read": "140a819a1e6a448e833657273c88187a9ff532e27ddd432fb4d173f96eb267c1",
   "settings_licenses_website": "769ef0aeb62f23ff2895af6ba281781c64cad8ce029d70bc0dea31d58f45d395",
@@ -43,6 +48,9 @@
   "settings_reminders_off": "9e42bcd5e114dde14174d098b9c6b73310fa49bfdb2cc67e4eb82a36f6d2aee9",
   "settings_save": "35b8be4801431ac07ee5fa6ec224525c029e447a0affba8c8799168d4dbf9b4c",
   "settings_saved": "b3b251b90045eb9523310ff6fef29ac210104486299e278809b35317696b41ee",
+  "settings_saying_example": "8206f29dda38bd15c1db38c73003653863df891f1b44fd7e7f9b4caebaff2625",
+  "settings_situations_first": "8725f97683d7a7b045d6a0fa6951392f47fdc3914439e06990aa105c156ff115",
+  "settings_study_order": "5334932cb408a6c054856657213f21768c4927c542f4a47191e52b0f6840a361",
   "settings_your_account": "77a3e8f47840f14b3b29f238a137fc180434c119ab78b3931aca24668954d337",
   "settings_your_data": "14310c75319104f6ba78b3d9a0b93ae550d193408eed01a422954cb4020eadd7"
 }
@@ -103,4 +111,12 @@
     <string name="settings_home_country_none">Belirtilmedi</string>
     <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
     <string name="settings_about_you_value">%1$s / %2$s</string>
+    <string name="settings_how_you_learn">Öğrenme şeklin</string>
+    <string name="settings_add">Ekle</string>
+    <string name="settings_edit_saying">Düzenle</string>
+    <string name="settings_saying_example">Futbol örnekleriyle açıkla</string>
+    <string name="settings_situations_first">Önce denemek</string>
+    <string name="settings_explanations_first">Önce açıklama</string>
+    <string name="settings_study_order">Dersler nasıl başlıyor</string>
+    <string name="settings_follows_study">Çalışma şekline göre ayarlanır</string>
 </resources>

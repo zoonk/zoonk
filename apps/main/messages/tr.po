@@ -742,6 +742,16 @@ msgctxt "NEmX0O"
 msgid "You didn’t finish setting this up."
 msgstr "Bu hedefi oluşturmayı tamamlamadın."
 
+#: src/app/[lang]/(app)/(learn)/worlds/[worldId]/page.tsx
+msgctxt "q4NxwU"
+msgid "Your world"
+msgstr "Dünyan"
+
+#: src/app/[lang]/(app)/(learn)/worlds/[worldId]/world-restart.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "Baştan başla"
+
 #: src/app/[lang]/(app)/(onboarding)/focus-test/page.tsx
 msgctxt "-3M8u-"
 msgid "Focus test"
@@ -865,6 +875,13 @@ msgstr "{count, plural, other {# profil}}"
 msgctxt "95pnlV"
 msgid "Your account"
 msgstr "Hesabın"
+
+#. A page inside Settings with the learner's own sentences about how they learn and how lessons start.
+#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(app)/(settings)/settings/how-you-learn/page.tsx
+msgctxt "MtgfzO"
+msgid "How you learn"
+msgstr "Öğrenme şeklin"
 
 #. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
@@ -3415,6 +3432,12 @@ msgstr "Taksiye binmek"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.LiXGNJ"
+msgid "A comparison: speaking to a driver you’ve just met is like writing a short note to a neighbor. You greet them, say what you need and add *please*. Where it stops matching: when you speak, the greeting changes with the time of day."
+msgstr "Bir benzetme: Yeni tanıştığın bir şoförle konuşmak, komşuna kısa bir not yazmaya benzer. Selam verir, neye ihtiyacın olduğunu söyler ve *lütfen* dersin. Benzetmenin uymadığı nokta şu: Konuşurken selamlaşma, günün saatine göre değişir."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-dialogue-story.ts
 msgctxt "marketing.moT1Fd"
 msgid "With someone you’ve just met, the polite words do the work your tone can’t: a greeting and *please*. Leave them out and a short answer can sound rude, even when you don’t mean it."
 msgstr "Yeni tanıştığın biriyle konuşurken ses tonunun anlatamadığını nazik ifadeler anlatır: selam vermek ve *lütfen* demek. Bunları kullanmazsan kısa bir cevap, kaba olmak istemesen bile kaba gelebilir."
@@ -3601,6 +3624,12 @@ msgstr "Bunlardan hangisi dalga gibi de davranır?"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-exam-lesson.ts
+msgctxt "marketing.VWMWSC"
+msgid "A comparison: a percent change is like a price tag that says **{step} off**: it’s measured against the price you started with. Where it stops matching: a tag only takes off, while a percent change can also add on, measured the same way."
+msgstr "Bir benzetme: Yüzde değişim, üzerinde **{step} indirim** yazan bir fiyat etiketi gibidir: Başlangıçtaki fiyata göre hesaplanır. Benzetmenin uymadığı nokta şu: Etiket yalnızca indirim yapar, yüzde değişim ise aynı ölçüyle artış da gösterebilir."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.eLSmPx"
 msgid "A percent change always compares with **where it started**. That’s why going up {step} and then down {step} leaves you below the start: the drop is taken from the bigger number."
 msgstr "Yüzde değişim her zaman **başlangıç değerine** göre hesaplanır. Bu yüzden {step} artıp sonra {step} azalınca başlangıç değerinin altında kalırsın: azalma daha büyük sayı üzerinden hesaplanır."
@@ -3744,6 +3773,12 @@ msgstr "İki tablodaki eşleşen satırlar"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.1GHwU1"
+msgid "A comparison: `JOIN` works like seating guests from a list. Each order looks for the customer whose `id` is its `customer_id`, the way each guest looks for their name. Where it stops matching: a customer with no order isn’t in the result at all, unless you use `LEFT JOIN`."
+msgstr "Bir benzetme: `JOIN`, listedeki konukları oturtmaya benzer. Her sipariş, `customer_id` değeri kendi `id` değeriyle eşleşen müşteriyi arar; tıpkı her konuğun adını araması gibi. Benzetmenin uymadığı nokta şu: Siparişi olmayan bir müşteri, `LEFT JOIN` kullanmadığın sürece sonuçta yer almaz."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.UTRtpv"
 msgid "`JOIN` keeps only the rows that find a match, so a customer who never ordered drops out. To keep every customer, put customers first and use `LEFT JOIN`: their orders show up empty."
 msgstr "`JOIN` yalnızca eşleşen satırları tutar; bu yüzden hiç sipariş vermemiş bir müşteri sonuçta görünmez. Tüm müşterileri tutmak için müşterileri ilk sıraya koyup `LEFT JOIN` kullan: siparişleri boş görünür."
@@ -3817,6 +3852,12 @@ msgstr "Zaten nerelere bakıyorlar?"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.C74jbs"
+msgid "A comparison: a new café gets its first visitors from the people who already walk past it, and each of them tells a friend. First customers work the same way. Where it stops matching: online, the street you’re on is the groups and pages where people with the need already ask for help."
+msgstr "Bir benzetme: Yeni açılan bir kafeye ilk müşterilerini, önünden zaten geçen insanlar getirir ve her biri bir arkadaşına söyler. İlk müşteriler de aynı şekilde gelir. Benzetmenin uymadığı nokta şu: İnternette bulunduğun sokak, ihtiyacı olan kişilerin zaten yardım istediği gruplar ve sayfalardır."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.7eHlwp"
 msgid "First customers come from trust more than reach. Ask the first few **who else** has the same need and where they look for help. Each answer shows you the next place to be."
 msgstr "İlk müşterilerini bulurken erişim alanından çok güven önemlidir. İlk birkaç müşterine aynı ihtiyacı olan **başka kimlerin** olduğunu ve nereden yardım aldıklarını sor. Her cevap, sıradaki adımını gösterir."
@@ -3884,6 +3925,12 @@ msgstr "İkisi birden"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.ooWn6I"
+msgid "A comparison: water waves going through two gaps in a wall make the same stripes of high and low water as light does. Where it stops matching: a water wave reaches the whole shore at once, while light arrives one packet at a time, each on one spot."
+msgstr "Bir benzetme: Duvardaki iki aralıktan geçen su dalgaları, ışığın oluşturduğu gibi yüksek ve alçak su şeritleri oluşturur. Benzetmenin uymadığı nokta şu: Su dalgası kıyının tamamına aynı anda ulaşırken ışık, her seferinde tek bir noktaya bir parçacık hâlinde ulaşır."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.dHds9D"
 msgid "Send light through two slits one particle at a time and it still builds stripes, the way waves do. Yet each particle lands on **one spot**, the way particles do. So light is both."
 msgstr "Işığı iki yarıktan teker teker parçacıklar hâlinde gönder; yine de dalgalar gibi çizgiler oluşturur. Ama her parçacık, parçacıkların yaptığı gibi **tek bir noktaya** düşer. Demek ki ışık ikisi birden."
@@ -3901,50 +3948,56 @@ msgid "Light spreads out like a wave while it travels, and arrives in tiny packe
 msgstr "Işık yol alırken dalga gibi yayılır, bir şeye çarptığında ise parçacık gibi minicik paketler hâlinde ulaşır. Ona nasıl baktığına bağlı olarak bu iki özelliğinden birini görürsün."
 
 #. Why an answer is right, in an example linear algebra review question on a public page.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.FH5c_f"
 msgid "Right: a row holds one equation’s numbers, x’s, then y’s, then the answer."
 msgstr "Doğru: Bir satırda tek bir denklemin sayıları bulunur: önce x’ler, sonra y’ler, ardından cevap."
 
 #. Why an answer is wrong, in an example linear algebra review question on a public page.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.W8GZsz"
 msgid "That takes x from both equations. A row holds one equation."
 msgstr "Bu, her iki denklemdeki x’i alıyor. Bir satırda tek bir denklem bulunur."
 
 #. Why an answer is wrong, in an example linear algebra review question on a public page.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.TmfdjV"
 msgid "That’s the first equation backwards. Keep x, then y, then the answer."
 msgstr "Bu, ilk denklemin tersten yazılmış hâli. Önce x, sonra y, ardından cevap."
 
 #. An example review question on a public page, from an earlier lesson on writing a system of equations as a matrix. Keep the equations as written.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.bpPigB"
 msgid "x + 2y = 5 and 3x − y = 4. What is the first row of their matrix?"
 msgstr "x + 2y = 5 ve 3x − y = 4. Bu denklemlerin matrisindeki ilk satır nedir?"
 
 #. [noun] The title of a review session in an example study plan on a public page.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 #: src/components/demo/demo-percent-story.ts
 msgctxt "marketing.exampleReviewTitle"
 msgid "Review"
 msgstr "Tekrar"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
+msgctxt "marketing.3o1TC_"
+msgid "A comparison: a matrix row is like a line on a receipt, with the same columns in the same order every time: x’s number, y’s number, then the answer. Where it stops matching: a receipt only adds its lines, while row reduction also subtracts rows and multiplies them by numbers."
+msgstr "Bir benzetme: Matris satırı, fişteki bir kalem gibidir; sütunlar her seferinde aynı sıradadır: x’in sayısı, y’nin sayısı, ardından cevap. Benzetmenin uymadığı nokta şu: Fişte yalnızca kalemler toplanır, satır indirgeme ise satırları çıkarır ve sayılarla çarpar."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.JM-vy1"
 msgid "Each row is one equation and each column one unknown, so the last column holds the answers. Row reduction then works on the rows the way you’d work on the equations."
 msgstr "Her satır bir denklemi, her sütun da bir bilinmeyeni gösterir; bu yüzden en son sütunda cevaplar bulunur. Satır indirgeme de satırlar üzerinde, denklemler üzerinde çalışır gibi işlem yapar."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.UGoSVn"
 msgid "Take 2x + y = 7. Its row is **(2, 1, 7)**: 2 for x, 1 for y, and the answer, 7."
 msgstr "2x + y = 7 denklemini ele alalım. Satırı **(2, 1, 7)** olur: x için 2, y için 1 ve cevap olarak 7."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.uZPWM5"
 msgid "Write down only the numbers of each equation, in the same order every time: x’s number, y’s number, then the answer."
 msgstr "Her denklemin yalnızca sayılarını, her seferinde aynı sırayla yaz: x’in sayısı, y’nin sayısı, ardından cevap."

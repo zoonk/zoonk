@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eloqnt-fingerprints-v1
+{
+  "situation_before": "2d179ffc917fc1f77f17dbf3cd20ec406f4f2e6d1c8caffda13ac3a9e661638e",
+  "situation_carried": "f11a3e28fb1cd15d1bcd73933cfa780e26adfb7581594b5f7219f633e07f5538",
+  "situation_continue": "05808e3a95d41d409d25f43242329a19e5258576c61c854517c0f4f4863f6530",
+  "situation_decision": "e9a1188fd6d5a3111233621f6194aee98e876926609fb244201427261faca407",
+  "situation_decisions": "1e785d89ed5e89a2ff8207e67f4905239616b25ccbac0d12b82dfb46c518cd72",
+  "situation_done": "121587203a8ed185a07cc30648da80f8d2550dc8a3da0f85d6a72c818ff77fab",
+  "situation_last_time": "1a3f1c595ae14eec562d46f703f578d69727571fbb156322c81b9622625bb5c1",
+  "situation_now": "189f8b3bcf961ff184afc58a31d2b60fb5debf9073e60d9383bdfa56b62c5c08",
+  "situation_replay": "9c92e0f988a61dc1556671c9454f100c2fd27a7da26f7536717acb903828b78d",
+  "situation_restart": "65aec325ade1eab340514c350621c53df28dfbe6f14e71def9cf10f2a267e824",
+  "situation_rules": "607a7f8c32b64ed53e88db6e8b25e47a12cf327654e2b851fb015b4968c3ba20",
+  "situation_skip": "abe09a65c0d46257bbcb6f1941960b7a821281947a892f78d9d32a0a807c1798",
+  "situation_world": "9a7de4bffb6ed960162ffdfc93f805673542f0f5c569e3dd9c7cd0b83d067d8f"
+}
+-->
+<resources>
+    <string name="situation_last_time">Letztes Mal</string>
+    <string name="situation_before">Vorher</string>
+    <string name="situation_now">Jetzt</string>
+    <string name="situation_skip">Jetzt nicht</string>
+    <string name="situation_world">Deine Welt</string>
+    <string name="situation_carried">Übernommen</string>
+    <string name="situation_rules">Meine Regeln</string>
+    <string name="situation_decisions">Entscheidungen</string>
+    <string name="situation_restart">Von vorn beginnen</string>
+    <string name="situation_continue">Weiter</string>
+    <string name="situation_done">%1$d von %2$d</string>
+    <string name="situation_decision">%1$s · %2$s</string>
+    <string name="situation_replay">Wiederholen</string>
+</resources>

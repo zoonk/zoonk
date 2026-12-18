@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eloqnt-fingerprints-v1
+{
+  "situation_before": "0be128d094a26e05734320e44178ee34723d8f46799c134db7bd50fe45503cd6",
+  "situation_carried": "67d8746fc5550052763d73a9e862a8bb390c4d5f0b93c1d08e58810c21bb1a27",
+  "situation_continue": "eb520f722e533798beef8bae2214cc8d898f29ff6da55d0d5ff44b898cdbaa95",
+  "situation_decision": "1f175e788a0cd2fdd76c74759cd47da7454dba0a69b68bbf3677bc37620aac92",
+  "situation_decisions": "3267e15c9561c511b3b002e17b20cc9a21b40fbed160d3a7e0b1590e552fb1ae",
+  "situation_done": "87bacdc390e1c95d0f1718118c303ff274ce8062939bc89e850283b76d68f3f9",
+  "situation_last_time": "0b6176d5d636021adc34a90edee093d24e18a85ab7a896470d69ab384261eae2",
+  "situation_now": "2a240e7e6603ffd299533fb71d33d64c679daac3eb6adc874a10b43b67a96a05",
+  "situation_replay": "e2cd96fac1783d3c0b0e2ff93a55b06f25463800c403e82a9121f53c9d7e3246",
+  "situation_restart": "6972692ad478a90620ead6b0ad843951d1d24546694c88feda59b4df79d3eef8",
+  "situation_rules": "bb83e2f9282752c5b05a11c973f1aca000a64b01e1493b74fb902b5a7a00e474",
+  "situation_skip": "f890cb2736398945a73975bac1693ff5638c1f5906951ae09bc33fcdd361a6e2",
+  "situation_world": "f81fe29a959be2165ce76730056d4baa47555b1af14f8683da5561bd4ab72c5f"
+}
+-->
+<resources>
+    <string name="situation_last_time">Son sefer</string>
+    <string name="situation_before">Öncesi</string>
+    <string name="situation_now">Şu an</string>
+    <string name="situation_skip">Şimdi değil</string>
+    <string name="situation_world">Dünyan</string>
+    <string name="situation_carried">Öncekilerden kalanlar</string>
+    <string name="situation_rules">Kurallarım</string>
+    <string name="situation_decisions">Kararlar</string>
+    <string name="situation_restart">Baştan başla</string>
+    <string name="situation_continue">Devam et</string>
+    <string name="situation_done">%1$d / %2$d</string>
+    <string name="situation_decision">%1$s · %2$s</string>
+    <string name="situation_replay">Yeniden oyna</string>
+</resources>

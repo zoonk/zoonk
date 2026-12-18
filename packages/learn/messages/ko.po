@@ -142,6 +142,7 @@ msgstr "내가 정한 단계 순서"
 
 #: src/_components/checklist.tsx
 #: src/collection/glasses-preview-sheet.tsx
+#: src/worlds/world-row.tsx
 msgctxt "hd07WZ"
 msgid "{done} of {total}"
 msgstr "{done}/{total}"
@@ -342,6 +343,7 @@ msgstr "{days, plural, other {약 #일 남았어요}}"
 #: src/session/story/result-story.tsx
 #: src/syllabus/subject-write-bar.tsx
 #: src/today/today-action.tsx
+#: src/worlds/world-screen.tsx
 #: src/writing/writing-refused.tsx
 #: src/writing/writing-screen.tsx
 #: src/writing/writing-start.tsx
@@ -945,6 +947,14 @@ msgctxt "2O2sfp"
 msgid "Finish"
 msgstr "완료"
 
+#. After changing one move and comparing, keeps the new run as the learner's.
+#. A choice between two versions of one written answer: keep what's typed on this device and save it over the other.
+#: src/_components/question-actions.tsx
+#: src/writing/writing-conflict-dialog.tsx
+msgctxt "qigA3g"
+msgid "Keep this one"
+msgstr "이 버전 유지"
+
 #. [navigation-action] Advance to the next question, screen, map, or suggestion.
 #: src/_components/question-actions.tsx
 msgctxt "9-Ddtu"
@@ -956,6 +966,11 @@ msgstr "다음"
 msgctxt "d-qgix"
 msgid "Next step"
 msgstr "다음 단계"
+
+#: src/_components/question-actions.tsx
+msgctxt "eN-yub"
+msgid "Save rule"
+msgstr "규칙 저장"
 
 #: src/_components/question-actions.tsx
 msgctxt "ylGsid"
@@ -1350,6 +1365,25 @@ msgstr "나중에 마무리하기"
 msgctxt "8Zf--i"
 msgid "Stop and use my answers"
 msgstr "그만 풀고 내 답변 반영하기"
+
+#: src/_components/text-item-row.tsx
+msgctxt "2ho8uo"
+msgid "Options for “{fact}”"
+msgstr "“{fact}” 옵션"
+
+#. Title of the sheet where the learner rewrites one sentence about how they learn.
+#: src/_components/text-item-row.tsx
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "wEQDC6"
+msgid "Edit"
+msgstr "수정"
+
+#: src/_components/text-item-row.tsx
+#: src/buddies/delete-conversation.tsx
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "K3r6DQ"
+msgid "Delete"
+msgstr "삭제"
 
 #: src/_components/use-match-board.ts
 msgctxt "Y-oZiJ"
@@ -2007,13 +2041,6 @@ msgstr "메시지는 영구 삭제되지만 진도와 계획, 짝꿍의 메모�
 msgctxt "g-uSBA"
 msgid "Couldn’t delete the conversation. Try again."
 msgstr "채팅을 삭제하지 못했어요. 다시 시도해 보세요."
-
-#: src/buddies/delete-conversation.tsx
-#: src/memory/memory-fact-row.tsx
-#: src/mind-maps/own-map-controls.tsx
-msgctxt "K3r6DQ"
-msgid "Delete"
-msgstr "삭제"
 
 #: src/buddies/use-buddy-name.ts
 msgctxt "buddyNames.WsAzWR"
@@ -4760,6 +4787,55 @@ msgctxt "8Lpa5Z"
 msgid "Writing the setup for your device"
 msgstr "기기에 맞는 초기 설정 안내를 만들고 있어요"
 
+#. The field where the learner writes, in their own words, how they learn best.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "MtgfzO"
+msgid "How you learn"
+msgstr "학습 방식"
+
+#. Adds the tool typed in the field to the learner's list.
+#: src/how-you-learn/how-you-learn-screen.tsx
+#: src/profile-questions/profile-chip-bodies.tsx
+msgctxt "2_2yg-"
+msgid "Add"
+msgstr "추가"
+
+#. An example the learner could write about how they learn best.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "EEsMt0"
+msgid "Explain with football examples"
+msgstr "축구 예시로 설명해 보기"
+
+#: src/how-you-learn/how-you-learn-screen.tsx
+#: src/profile-questions/profile-question-copy.ts
+msgctxt "lHniDt"
+msgid "How do you learn best?"
+msgstr "어떻게 배우는 게 가장 잘 맞나요?"
+
+#. A way to order a course's lessons: each starts with something to decide or try, then explains it.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "CQFGC9"
+msgid "Try it first"
+msgstr "먼저 해 보기"
+
+#. A way to order a course's lessons: each explains the idea before the learner decides or tries something.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "DrK2Kv"
+msgid "Explain it first"
+msgstr "먼저 설명 듣기"
+
+#. Names the choice of how a course's lessons are ordered, for screen readers.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "bLYmtI"
+msgid "How lessons start"
+msgstr "레슨 시작 방식"
+
+#. Under the choice of how lessons start: until the learner picks, the app may change it from how they study.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "l8lBKr"
+msgid "Follows how you study"
+msgstr "학습 방식에 맞춰져요"
+
 #: src/journey/course-certificate.tsx
 msgctxt "n-Px0T"
 msgid "Get your certificate"
@@ -7037,16 +7113,6 @@ msgstr "대본"
 msgctxt "IKiWjm"
 msgid "{count, plural, =0 {Questions on this recording (#)} one {Question on this recording (#)} other {Questions on this recording (#)}}"
 msgstr "{count, plural, =0 {이 녹음에 관한 문제 #개} other {이 녹음에 관한 문제 #개}}"
-
-#: src/memory/memory-fact-row.tsx
-msgctxt "2ho8uo"
-msgid "Options for “{fact}”"
-msgstr "“{fact}” 옵션"
-
-#: src/memory/memory-fact-row.tsx
-msgctxt "wEQDC6"
-msgid "Edit"
-msgstr "수정"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx
@@ -11295,10 +11361,11 @@ msgctxt "jw9Bdh"
 msgid "For fun"
 msgstr "취미와 관심사"
 
+#. A group of questions about how lessons address the learner and the conditions they adapt to.
 #: src/profile-questions/about-you-names.tsx
-msgctxt "MtgfzO"
-msgid "How you learn"
-msgstr "학습 방식"
+msgctxt "hpDyPp"
+msgid "Your needs"
+msgstr "필요한 점"
 
 #: src/profile-questions/about-you-names.tsx
 msgctxt "bZA4ph"
@@ -11443,12 +11510,6 @@ msgctxt "DXGCS2"
 msgid "E.g., baking bread, cars, astronomy"
 msgstr "예: 빵 굽기, 자동차, 천문학"
 
-#. Adds the tool typed in the field to the learner's list.
-#: src/profile-questions/profile-chip-bodies.tsx
-msgctxt "2_2yg-"
-msgid "Add"
-msgstr "추가"
-
 #: src/profile-questions/profile-chip-bodies.tsx
 msgctxt "3o2Lj7"
 msgid "From your earlier answer"
@@ -11536,11 +11597,6 @@ msgctxt "tbsHp9"
 msgid "Do any of these apply to you?"
 msgstr "이 중 해당하는 게 있나요?"
 
-#: src/profile-questions/profile-question-copy.ts
-msgctxt "W7cEaa"
-msgid "What helps you learn?"
-msgstr "배울 때 무엇이 도움이 되나요?"
-
 #. Asks which grammatical forms (feminine, masculine or neutral wording) the app should use for words about the learner, such as 'you're right'. Not a question about pronouns or identity. Translate as a natural, friendly question.
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "MgGE60"
@@ -11568,45 +11624,34 @@ msgctxt "zJoq3-"
 msgid "Optional. We use what you pick to adapt the content to your needs. You can remove it anytime in Settings."
 msgstr "선택 사항이에요. 선택한 내용을 바탕으로 필요에 맞게 학습 내용을 조정해요. 설정에서 언제든 삭제할 수 있어요."
 
-#: src/profile-questions/profile-question-copy.ts
-msgctxt "FfWAhT"
-msgid "Pick anything that helps."
-msgstr "도움이 되는 항목은 모두 고르세요."
-
 #: src/profile-questions/profile-row-bodies.tsx
 msgctxt "_UlXsX"
 msgid "What should we know?"
 msgstr "어떤 점을 알아 두면 좋을까요?"
 
+#. A suggestion the learner can add to their answer about how they learn best: they want to try or decide something before it's explained.
 #: src/profile-questions/profile-row-bodies.tsx
-msgctxt "9q8VFC"
-msgid "Something else that helps"
-msgstr "도움이 되는 다른 방법"
+msgctxt "UXvPMc"
+msgid "Let me try it first"
+msgstr "먼저 해 보고 싶어요"
 
+#. A suggestion the learner can add to their answer about how they learn best: they want the explanation before they try.
 #: src/profile-questions/profile-row-bodies.tsx
-msgctxt "tYICNi"
-msgid "What helps you, in your words (optional)"
-msgstr "무엇이 도움이 되는지 자유롭게 적어 주세요 (선택)"
+msgctxt "y4vl4g"
+msgid "Explain it before I try"
+msgstr "해 보기 전에 설명을 듣고 싶어요"
 
+#. A suggestion the learner can add to their answer about how they learn best: short explanations and answers.
 #: src/profile-questions/profile-row-bodies.tsx
-msgctxt "dcwrhI"
-msgid "E.g., I understand diagrams better than text"
-msgstr "예: 글보다 도표로 보면 더 잘 이해해요"
+msgctxt "_-7axm"
+msgid "Keep explanations short"
+msgstr "설명은 짧게 해 주세요"
 
+#. Names, for screen readers, the sentences the learner can add with one tap.
 #: src/profile-questions/profile-row-bodies.tsx
-msgctxt "DJ5LVk"
-msgid "We’ll remember this. You can delete it anytime."
-msgstr "이 내용을 기억해 둘게요. 언제든 삭제할 수 있어요."
-
-#: src/profile-questions/profile-row-bodies.tsx
-msgctxt "-UFtb0"
-msgid "We’ll remember this. You can delete it anytime in Settings."
-msgstr "이 내용을 기억해 둘게요. 설정에서 언제든 삭제할 수 있어요."
-
-#: src/profile-questions/profile-row-bodies.tsx
-msgctxt "opT2q1"
-msgid "We checked what often helps with what you picked. Change anything you like."
-msgstr "선택한 내용에 맞춰 도움이 되는 경우가 많은 방법을 미리 골라 뒀어요. 원하는 대로 바꿔 보세요."
+msgctxt "Hv0XJn"
+msgid "Suggestions"
+msgstr "추천 질문"
 
 #: src/questions/item-set-stimulus.tsx
 msgctxt "_pDdit"
@@ -13419,6 +13464,26 @@ msgctxt "HZneUP"
 msgid "{topic} · {from} to {to}"
 msgstr "{topic} · {from}에서 {to}로"
 
+#: src/worlds/world-screen.tsx
+msgctxt "N0f1af"
+msgid "Carried over"
+msgstr "이어받은 내용"
+
+#: src/worlds/world-screen.tsx
+msgctxt "4mQLDz"
+msgid "My rules"
+msgstr "내 규칙"
+
+#: src/worlds/world-screen.tsx
+msgctxt "Xyh2gH"
+msgid "Decisions"
+msgstr "선택"
+
+#: src/worlds/world-screen.tsx
+msgctxt "5yUsUe"
+msgid "Replay"
+msgstr "다시 하기"
+
 #. A score estimate on its scale, such as “54–61 of 100”: <big> is drawn large and the rest small beside it. Put the scale where your language says it, before or after the score.
 #: src/writing/points-readout.tsx
 msgctxt "1OFkqD"
@@ -13473,12 +13538,6 @@ msgstr "답변 없음"
 msgctxt "ngstJD"
 msgid "Use the other"
 msgstr "다른 버전 사용"
-
-#. A choice between two versions of one written answer: keep what's typed on this device and save it over the other.
-#: src/writing/writing-conflict-dialog.tsx
-msgctxt "qigA3g"
-msgid "Keep this one"
-msgstr "이 버전 유지"
 
 #: src/writing/writing-criteria.tsx
 msgctxt "nw1-I3"

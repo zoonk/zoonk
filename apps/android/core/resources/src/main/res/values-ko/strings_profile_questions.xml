@@ -14,8 +14,9 @@
   "profile_questions_conditions_title": "bce95a4ed34a4949d7129238dbb29007fa643ec30c8f2685f6d8d4cb13af0212",
   "profile_questions_description": "e7f568a1ab9f0e9e49553cb79a8f45c94cf00fe642172cec96da4aa68067f639",
   "profile_questions_earlier_answer": "f373e12eaed9d468453acf3a59b9110831490b5fd2d04519632421fc938093cd",
+  "profile_questions_explain": "632d251809a72b06d7f3ff43a2dd63c7f7781ba676565535b0a74721bab5157a",
   "profile_questions_for_fun": "61cebf06ede07778804c245084c77da8fa5e09da0930cd142856b6bd5c4181dc",
-  "profile_questions_how_learn": "e65be1d74194a836e3c047181beb3eb5d1fe660accf51b84e0b404726c41a71b",
+  "profile_questions_how_learn": "0935d7ffb851923aa901c733d9ba3882edbfa021d4edb89c1ca284ed99f3904b",
   "profile_questions_job": "4de97517875f851a8e16e1b4983722de8babfc7a8ef59f9395934f5401aea8cb",
   "profile_questions_job_placeholder": "34e36cdfdf16d49902690bee377c08844bd34e22d0fb1fbe28717e679016b445",
   "profile_questions_listen_favorites": "f80073de1e607afa77a08a63ea8724dbbe990315141356d77fcd87ef9baf1d6d",
@@ -46,17 +47,19 @@
   "profile_questions_row_watch": "04c1fc6daae636c234e62d51e9e9f04a0b428666f806f797fda1f378b4baef8c",
   "profile_questions_row_work": "a83839fcff89255a74280ca87a17d63ab9c7b86703098e59eaf3f6495c8fc2fb",
   "profile_questions_saved": "33cdb0b6e655f36b4cf0a3b6a0e6f2ba28ea4c45c4d15fe6296018ff4ef36289",
+  "profile_questions_short": "ffb5173a2a5764fce245e654d168293fc74ec57a3cbe5abfdb8e45671f576178",
   "profile_questions_skip_all": "8af4869f68403606c4ae5f24eec49d4b74e9cd8fed286343594b39b39c4b3af8",
   "profile_questions_skip_all_label": "ac0c63d5f16b8d2c194670d49f3d7814f2d7378b1c6d3fb97d2c3345de9bb02e",
   "profile_questions_studies_description": "b3d83978fd32d7093650c594042435be5de21098c569f99f13a09f66a81278b0",
   "profile_questions_studies_title": "e14c285ef2ceab27f292a0ed5a8e0ee8a8a0fc1e73dc0355d9df533cc006ffe0",
   "profile_questions_subject": "cf5ef773bf0b44aaf54021e2587e5df4ebbc6a2791ee3a0312a3f8138e0969db",
   "profile_questions_subject_placeholder": "d9db78d22795893216ca39625948bde3ca4093fa8c645573c7aace4856540fd6",
-  "profile_questions_support_title": "6c63a5c8df930e77602bc900ae1d6c847b62dc5341d7c1731ea4ec769a7b6875",
+  "profile_questions_support_title": "dc1785d4c5a20320cbc7486fa764b74aee2f2c4eb437ed59d718d1cd2270b80f",
   "profile_questions_title": "857f8c31ee0982a4fe211bde3446e4aa6964f5a73c212821fa510a467867e4ba",
   "profile_questions_tools_other": "499069591c3e635c58439e9d30521f42877b3ff2ef649ecb1165539502403e94",
   "profile_questions_tools_placeholder": "5427a4b77702686600d00bb2132a373cc9cf77686bc5445e02a211ead1ae0ab2",
   "profile_questions_tools_title": "396412e9433a296d5614ad3d952cd5e20fbb27b34ed89a7a88c6889014b0cda7",
+  "profile_questions_try": "70fa3bb6e6c40ce18aeff2695c54e8f287ae0526016c28eff031abad2a675efb",
   "profile_questions_watch_favorites": "ad8597b9635600133cc5913b34712d3aeb9fb33d0282d5b059f3b3944a78642c",
   "profile_questions_watch_placeholder": "1cea9e0e40e905d38ffd1b775b0f37ffe8b57a4faeb01b9ed06c5cdfeb86fd87",
   "profile_questions_watch_title": "8811f3e2be668e1a80d59c41821a05a70c98fa6410fea5a9b938fb2bfc1edd9e",
@@ -107,12 +110,15 @@
     <string name="profile_questions_conditions_description">선택 사항이에요. 선택한 내용을 바탕으로 필요에 맞게 학습 내용을 조정해요. 설정에서 언제든 삭제할 수 있어요.</string>
     <string name="profile_questions_conditions_description_settings">선택 사항이에요. 선택한 내용에 맞춰 레슨이 달라져요.</string>
     <string name="profile_questions_condition_note">어떤 점을 알아 두면 좋을까요?</string>
-    <string name="profile_questions_support_title">배울 때 무엇이 도움이 되나요?</string>
+    <string name="profile_questions_support_title">어떻게 배우는 게 가장 잘 맞나요?</string>
+    <string name="profile_questions_try">먼저 해 보고 싶어요</string>
+    <string name="profile_questions_explain">해 보기 전에 설명을 듣고 싶어요</string>
+    <string name="profile_questions_short">설명은 짧게 해 주세요</string>
     <!-- Asks which grammatical forms (feminine, masculine or neutral wording) the app should use for words about the learner, such as "you're right". Not a question about pronouns or identity. -->
     <string name="profile_questions_address_title">여성형, 남성형, 중립형 중 어떤 표현이 좋을까요?</string>
     <string name="profile_questions_your_day">내 일상</string>
     <string name="profile_questions_for_fun">취미와 관심사</string>
-    <string name="profile_questions_how_learn">학습 방식</string>
+    <string name="profile_questions_how_learn">필요한 점</string>
     <string name="profile_questions_row_work">지금 하는 일</string>
     <string name="profile_questions_row_tools">앱과 도구</string>
     <string name="profile_questions_row_studies">지금까지 공부한 내용</string>

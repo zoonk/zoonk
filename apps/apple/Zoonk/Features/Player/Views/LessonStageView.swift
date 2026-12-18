@@ -645,7 +645,7 @@ struct LessonActionBar: View {
           title: LocalizedStringResource(
             "Keep this one", table: "Player",
             comment:
-              "[situation-keep] After changing one move and comparing, keeps the new run as the learner's."
+              "After changing one move and comparing, keeps the new run as the learner's."
           ))
       case .rule:
         return PrimaryAction(

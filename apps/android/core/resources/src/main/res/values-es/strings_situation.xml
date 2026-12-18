@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eloqnt-fingerprints-v1
+{
+  "situation_before": "45229daed5794d918b1e5f3a6e4e1570f25f12e82b13fddc65824b1f776b20ac",
+  "situation_carried": "aefbb8a8190934f5b75dfcfe10bdb73aadc093c1555fa4b0ca36d78a989ea631",
+  "situation_continue": "9e1b708e398bc41a1e12ea0e077b080de8eafe692236c7b8790a29bd8f2466b7",
+  "situation_decision": "ba6641a1ab5c6998a0a699e13aa75f43c6f1fd9eb87bad55e74db0af0d42e52e",
+  "situation_decisions": "fb294c3644433ff9e91360ab3f6892867fadb1c8fd2ac27070b78d7fd8c165b2",
+  "situation_done": "cad77b9cebfad6315bbd810992d24fecda45444f8cf995079121b53558450d8b",
+  "situation_last_time": "0efe90d90c9861f9f9ce5842db846edf92b8f7f1600d75a7558a5f83cfdc6deb",
+  "situation_now": "90480f5aef4c5522cd2fc38fe978d32c7e4dac6b05651b257b68120b29a23035",
+  "situation_replay": "8953dfc6e7f6b4c076e4fc9675d904b8ed10c60540aa11b0d7e4068f0ba8f754",
+  "situation_restart": "e9c63a602969aca560a70917285e39dc6f39a243edd1aa23654bdfd0eacdedde",
+  "situation_rules": "ead3ab9837163010cab415ca4d12cbcafccdfd72b25a05fb1f40c924b5d1547a",
+  "situation_skip": "56faf0505ca69e93fc7c95926fe7dc45ede3a5d6596b31ef94565c2e1e3ca6cf",
+  "situation_world": "6bca76215e755ee1b86813c44e70b34deba27eb02c8a085ab31fdf93a35ce3db"
+}
+-->
+<resources>
+    <string name="situation_last_time">La vez pasada</string>
+    <string name="situation_before">Antes</string>
+    <string name="situation_now">Ahora</string>
+    <string name="situation_skip">Ahora no</string>
+    <string name="situation_world">Tu mundo</string>
+    <string name="situation_carried">Se conservan</string>
+    <string name="situation_rules">Mis reglas</string>
+    <string name="situation_decisions">Decisiones</string>
+    <string name="situation_restart">Volver a empezar</string>
+    <string name="situation_continue">Continuar</string>
+    <string name="situation_done">%1$d de %2$d</string>
+    <string name="situation_decision">%1$s · %2$s</string>
+    <string name="situation_replay">Volver a jugar</string>
+</resources>

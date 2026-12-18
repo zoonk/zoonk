@@ -742,6 +742,16 @@ msgctxt "NEmX0O"
 msgid "You didn’t finish setting this up."
 msgstr "この目標の設定がまだ終わっていません。"
 
+#: src/app/[lang]/(app)/(learn)/worlds/[worldId]/page.tsx
+msgctxt "q4NxwU"
+msgid "Your world"
+msgstr "ワールド"
+
+#: src/app/[lang]/(app)/(learn)/worlds/[worldId]/world-restart.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "最初からやり直す"
+
 #: src/app/[lang]/(app)/(onboarding)/focus-test/page.tsx
 msgctxt "-3M8u-"
 msgid "Focus test"
@@ -865,6 +875,13 @@ msgstr "{count, plural, other {#件}}"
 msgctxt "95pnlV"
 msgid "Your account"
 msgstr "アカウント"
+
+#. A page inside Settings with the learner's own sentences about how they learn and how lessons start.
+#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(app)/(settings)/settings/how-you-learn/page.tsx
+msgctxt "MtgfzO"
+msgid "How you learn"
+msgstr "学び方"
 
 #. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
@@ -3415,6 +3432,12 @@ msgstr "タクシーに乗る"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.LiXGNJ"
+msgid "A comparison: speaking to a driver you’ve just met is like writing a short note to a neighbor. You greet them, say what you need and add *please*. Where it stops matching: when you speak, the greeting changes with the time of day."
+msgstr "たとえると、初対面の運転手に話しかけるのは、近所の人に短いメモを書くようなものです。あいさつをして、用件を伝え、「お願いします」を添えます。違うのは、話すときは時間帯によってあいさつが変わることです。"
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-dialogue-story.ts
 msgctxt "marketing.moT1Fd"
 msgid "With someone you’ve just met, the polite words do the work your tone can’t: a greeting and *please*. Leave them out and a short answer can sound rude, even when you don’t mean it."
 msgstr "初対面の人には、丁寧な言葉で口調だけでは伝わらないことを補えます。あいさつと「*お願いします*」です。これらを省くと、そんなつもりがなくても、短い返事が失礼に聞こえることがあります。"
@@ -3601,6 +3624,12 @@ msgstr "次のうち、波のように振る舞うものはどれですか？"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-exam-lesson.ts
+msgctxt "marketing.VWMWSC"
+msgid "A comparison: a percent change is like a price tag that says **{step} off**: it’s measured against the price you started with. Where it stops matching: a tag only takes off, while a percent change can also add on, measured the same way."
+msgstr "たとえると、パーセント変化は「**{step}引き**」と書かれた値札のようなものです。最初の価格を基準にして測ります。違うのは、値札は値下げだけですが、パーセント変化は同じ基準で値上げも表せることです。"
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.eLSmPx"
 msgid "A percent change always compares with **where it started**. That’s why going up {step} and then down {step} leaves you below the start: the drop is taken from the bigger number."
 msgstr "パーセントの変化は、必ず**最初の値**と比べます。そのため、{step}上がってから{step}下がると、最初の値より低くなります。下がるときは、より大きい数から差し引くからです。"
@@ -3744,6 +3773,12 @@ msgstr "2つのテーブルの行を照合する"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.1GHwU1"
+msgid "A comparison: `JOIN` works like seating guests from a list. Each order looks for the customer whose `id` is its `customer_id`, the way each guest looks for their name. Where it stops matching: a customer with no order isn’t in the result at all, unless you use `LEFT JOIN`."
+msgstr "たとえると、`JOIN`は名簿を見ながら席に案内するようなものです。それぞれの注文について、注文の`customer_id`と一致する`id`を持つ顧客を探します。招待客が自分の名前を探すのと同じです。違うのは、注文のない顧客は結果に含まれないことです。ただし、`LEFT JOIN`を使う場合は別です。"
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.UTRtpv"
 msgid "`JOIN` keeps only the rows that find a match, so a customer who never ordered drops out. To keep every customer, put customers first and use `LEFT JOIN`: their orders show up empty."
 msgstr "`JOIN`では一致する行だけが残るため、一度も注文していない顧客は結果から外れます。すべての顧客を残すには、顧客を先にして`LEFT JOIN`を使います。注文がない場合、注文の情報は空欄になります。"
@@ -3817,6 +3852,12 @@ msgstr "お客さんがすでに探している場所"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.C74jbs"
+msgid "A comparison: a new café gets its first visitors from the people who already walk past it, and each of them tells a friend. First customers work the same way. Where it stops matching: online, the street you’re on is the groups and pages where people with the need already ask for help."
+msgstr "たとえると、新しいカフェには、まず前を通る人たちが訪れ、その一人ひとりが友人に話します。最初のお客さんを得る方法も同じです。違うのは、オンラインでは、必要としている人たちがすでに助けを求めているグループやページが、カフェの前の通りにあたることです。"
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.7eHlwp"
 msgid "First customers come from trust more than reach. Ask the first few **who else** has the same need and where they look for help. Each answer shows you the next place to be."
 msgstr "最初の顧客を見つけるには、広く知らせることより信頼が大切です。まず数人の顧客に、同じニーズを持つ人がほかに誰か、どこに助けを求めるかを聞いてみましょう。答えを聞くたびに、次に行く場所が見えてきます。"
@@ -3884,6 +3925,12 @@ msgstr "両方同時に"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.ooWn6I"
+msgid "A comparison: water waves going through two gaps in a wall make the same stripes of high and low water as light does. Where it stops matching: a water wave reaches the whole shore at once, while light arrives one packet at a time, each on one spot."
+msgstr "たとえると、壁に開いた2つの隙間を通る水の波は、光と同じように、水面に高いところと低いところのしま模様を作ります。違うのは、水の波は岸全体に一度に届きますが、光は一つずつ粒となって、それぞれ一点に届くことです。"
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.dHds9D"
 msgid "Send light through two slits one particle at a time and it still builds stripes, the way waves do. Yet each particle lands on **one spot**, the way particles do. So light is both."
 msgstr "光を1粒子ずつ2つのスリットに通すと、波のような縞模様ができます。それでも各粒子は、粒子らしく**1つの点**に到達します。つまり、光は波でもあり粒子でもあります。"
@@ -3901,50 +3948,56 @@ msgid "Light spreads out like a wave while it travels, and arrives in tiny packe
 msgstr "光は進む間は波のように広がり、何かに当たると粒子のような小さなかたまりとして届きます。見方によって、どちらか一方の性質が現れます。"
 
 #. Why an answer is right, in an example linear algebra review question on a public page.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.FH5c_f"
 msgid "Right: a row holds one equation’s numbers, x’s, then y’s, then the answer."
 msgstr "正解です。1行には1つの方程式の数を並べます。xの係数、yの係数、そして右辺の数の順です。"
 
 #. Why an answer is wrong, in an example linear algebra review question on a public page.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.W8GZsz"
 msgid "That takes x from both equations. A row holds one equation."
 msgstr "それでは両方の方程式からxを取ることになります。1行には1つの方程式を並べます。"
 
 #. Why an answer is wrong, in an example linear algebra review question on a public page.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.TmfdjV"
 msgid "That’s the first equation backwards. Keep x, then y, then the answer."
 msgstr "最初の方程式の順序が逆です。x、y、右辺の数の順に並べます。"
 
 #. An example review question on a public page, from an earlier lesson on writing a system of equations as a matrix. Keep the equations as written.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.bpPigB"
 msgid "x + 2y = 5 and 3x − y = 4. What is the first row of their matrix?"
 msgstr "x + 2y = 5 と 3x − y = 4 です。それらの行列の1行目は何ですか？"
 
 #. [noun] The title of a review session in an example study plan on a public page.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 #: src/components/demo/demo-percent-story.ts
 msgctxt "marketing.exampleReviewTitle"
 msgid "Review"
 msgstr "復習"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
+msgctxt "marketing.3o1TC_"
+msgid "A comparison: a matrix row is like a line on a receipt, with the same columns in the same order every time: x’s number, y’s number, then the answer. Where it stops matching: a receipt only adds its lines, while row reduction also subtracts rows and multiplies them by numbers."
+msgstr "たとえると、行列の1行はレシートの1行のようなものです。列はいつも同じ順番で、xの値、yの値、答えが並びます。違うのは、レシートでは行を足すだけですが、行基本変形では行を引いたり、数を掛けたりもすることです。"
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.JM-vy1"
 msgid "Each row is one equation and each column one unknown, so the last column holds the answers. Row reduction then works on the rows the way you’d work on the equations."
 msgstr "各行が1つの方程式、各列が1つの未知数に対応するので、最後の列には方程式の右辺の数が入ります。行基本変形では、方程式を扱うのと同じように行列の行を操作します。"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.UGoSVn"
 msgid "Take 2x + y = 7. Its row is **(2, 1, 7)**: 2 for x, 1 for y, and the answer, 7."
 msgstr "たとえば、2x + y = 7 なら、対応する行は **(2, 1, 7)** です。xの係数が2、yの係数が1、右辺が7です。"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.uZPWM5"
 msgid "Write down only the numbers of each equation, in the same order every time: x’s number, y’s number, then the answer."
 msgstr "各方程式の数だけを書き、順番を統一します。xの係数、yの係数、右辺の数の順です。"

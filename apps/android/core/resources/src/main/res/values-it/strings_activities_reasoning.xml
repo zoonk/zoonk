@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "activities_reasoning_applies": "a7e79cab6ac3534c418f8ab3fff7cb89ffffc2e6ce88fb6922b0be11883ddf48",
   "activities_reasoning_grid_all_filled": "97f8bbbfbebded1e8159f1cd3657a4fac8977974fb0d2fe02ef06fb59d0dffac",
   "activities_reasoning_grid_counted": "bddf361984e5711e3df9a9d0c06788aac197c49a3cc0dce8a47414e5df3959d5",
   "activities_reasoning_grid_filled": "cf2a0b2cd5d23ac729308548460675f864bf5f5ee1aa5e66121c4eb612a35290",
@@ -51,6 +52,7 @@
   "activities_reasoning_map_usa_states": "6fc3f8a2355a292389130788e5bebd72bab870d5ed8215f3d0c7128521023d7f",
   "activities_reasoning_map_world": "54cdb5014cd52b72b42567f8988e29ca89e0f862ab06a70554c962e2dbf56221",
   "activities_reasoning_map_world_continents": "a342b2838790d90f48ca7f65da699c1eaf7c7bfedda362da997831dfa92051b7",
+  "activities_reasoning_not_applicable": "074dbffc3e506b8d915504296fc7538559b2e42f71da44ae439bbd5bd22c309b",
   "activities_reasoning_source_mark": "065a283c3476f4d4fbb4dae72ca5731a80a457b924e2f2882df13c2a19c5feb1",
   "activities_reasoning_source_missed": "1956681971404c11f85a4ea078235f84ee5d35b8cd05d9dc1287337d65b11f15",
   "activities_reasoning_source_missed_passages": "824283094d2ad616d6d5da79b821f81c8ddde09102d07ad14f96ffda00da1565",
@@ -183,4 +185,6 @@
     <!-- What tapping a quote does, read by TalkBack as "Double-tap to use as evidence". -->
     <!-- What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning". -->
     <!-- A quote from a source, in the language's quotation marks. -->
+    <string name="activities_reasoning_applies">%1$s si applica</string>
+    <string name="activities_reasoning_not_applicable">%1$s non si applica</string>
 </resources>

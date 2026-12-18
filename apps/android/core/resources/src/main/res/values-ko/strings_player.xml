@@ -68,9 +68,16 @@
   "player_explain_answer": "696bb8bba68f09deb7f74b89660e84fb9a085956d07863915eb2273a24ced96d",
   "player_explain_answer_failed": "8cd7146dd3b561025a5e560eefdb3d2f9d8e965791139a953f712803ab9babf7",
   "player_explain_answer_title": "ddc809722a496e6200c40b71624c7e282834c840f18e3b954068d9462eae7c8b",
-  "player_explain_first": "ab18d48bda79cec1ac244fec9ccc3771748ae88947c2be55f521e547a615dd2f",
+  "player_explain_first": "11bcd3dc0afd1797df42091bc093ac897adaa5591130d83938badadfd31593f0",
   "player_finish": "96a20a3c7ab6c68256924fbd3a91d150149ede891e4edc1067024c877cec14d6",
   "player_first_try": "a9283d0b268c97c65191e2d96f5890cc5cac36bec784be6fa5d71fadca49b075",
+  "player_form_chart": "8bcd6b06755d81a2c7f60b53f79327a92f4562efb790fcc53361eab737d869c5",
+  "player_form_diagram": "5708d948c63198bc6894aa3277262c302f8010db7a39df6542c642ec873c24b7",
+  "player_form_explore": "962eb8f37166e6e86054bc4ba169f6759529c10049aacbd95803389638aa9b56",
+  "player_form_scene": "3a9d0081c25b6b954f7eed7a3fdcef59e13374eefcefa583b40e4abc0aa7bf02",
+  "player_form_table": "9b56ef9d0f23002921ce0293d156bb874f1c4b7df9fc95c83b9d4da7194b70f3",
+  "player_form_timeline": "c5b405036185d53fb5d660465a7d853f2dfef2eb5c05ac5aaa7cd4758b19b44f",
+  "player_form_unavailable": "b05ccd4dcf353e573d3ccb032977509d3e42ba8f79b8bdf7f64b4d60897acb07",
   "player_from_the_lesson": "f7ebfc3a79c53236843b8d7692359028aa89df52fd702c5d8f6e5aa6dd9f94bb",
   "player_generation_done": "6af3e1761446e9b4fd74fa96b51084709facedb5c70b43339825c2bca32a1613",
   "player_get_it_ready": "c290bf4d4eb633a4f04fbc45178bd411e07c9ccfd31caa330a1bd7182463966d",
@@ -81,6 +88,7 @@
   "player_how_to_say": "1b44aa7cc563615bee92d7f9c2a3abb66a0d79b7bd7d2e4ffb500c048bc34c18",
   "player_idea_position": "db451d50c0547389429d4d38cf4f99eb085e300e909cd1f121dccc9e1e06ffd8",
   "player_in_your_own_words": "c30664fcfa24a2b51a5afe52427107df4c8c98726bcf5204852186a9cc68ea1c",
+  "player_keep_this_one": "f1eb91c95e79a3297277a6f33949a7964a1274a593ad52bbb45ae2c7575e8b23",
   "player_keep_writing": "7ceda197774c7298330b217aaf218ff9068180c1cb1cb1a9ab4ddb4e5d38d881",
   "player_key_points": "c049aca14b1cb2b4e3e61ae2f605374d98a7903f9eb3742b30920f84d4b4ff10",
   "player_know_this": "cc3868c56986bdfa8058b7bc385a000a44cfabc4ea4cf7334b00b168281cabc2",
@@ -110,6 +118,9 @@
   "player_open_failed": "f394f8905dd34cd8f27b0924f7f989042b4ecc2813689a6f302889746dfa7e63",
   "player_opening_lesson": "618017a49e2989cd25325d46e02b675a2825b32184dac3a73c4ce2f50f1b40b9",
   "player_opening_map_title": "c1abadfe266a3e18cda2c2ea1099ad61e09410b5e343e7ab3826e248f27f6617",
+  "player_order_change": "1bcfc664ded939c89ee44702c19dc8c06da658b107b0b0bdb37f2097ba638d61",
+  "player_order_explain": "f272682f0e268ee5867bab65632b31ca99977f575380d60b8b0ffe905273c1ae",
+  "player_order_try": "c68f326aa3f4baeb7ef41da82f6c4adc4b8856dc236864596502098c0076192b",
   "player_part_of": "7d2914e20a90516fbe7db40b8ea3ca218d1b56bad42e062e1b1553306288da70",
   "player_phase_draw": "be77300cce4ba36e21c2f912cb0decb87cb3d21a6046a86ef7f2d58111438420",
   "player_phase_mark": "abe097bff1687c0f0d7b893c1f58a41badacb94f6c224f01fffd6f214db040db",
@@ -120,6 +131,7 @@
   "player_quick_check": "f754b1f9784bfa066d7402ec7c9daf34948f9227ac6e7deedacb7a251468223b",
   "player_ready_now": "f6bfb3ff7c6efea7e4ef0b58f3ada3ca33b0902b6b9ba039307cea8354d44ba4",
   "player_review_ideas": "aa6c1037d8c827cab9204117f9f72f5b2aea492b0b09038a44e58715e67afd5a",
+  "player_save_rule": "feb8ea9bcdd3a9c2779e04563c687e1a19c218b368aa49b3921a927ebbfc2916",
   "player_saving_progress": "e0f0153d3008188529aa478cfb12799887e47643c9b0df520bc9dc9cd890e614",
   "player_screen_options": "83c1b103275fc5175d841f5494cbb41ac2e95263767b268e1c8ae3fb6092e016",
   "player_set_aside_description": "dbdbeb9f44cc3855f56225a801b97a0a6c2ac9a2743010786479e7edaa57918e",
@@ -139,6 +151,7 @@
   "player_summary": "b1e7534e6d1b7cd9a4a00a7fd258d05d7d2ba318491faee45ec20ee2333c2ce9",
   "player_summary_ideas": "a6dc0d55f20dbdeca0d505f4f16fc49e09285343be58a38d9fd518ae3e9f93ca",
   "player_try_again": "95737d2eb9a6f0f443a636e4cc818c39e187a282219e4a7012c86b1e02f40484",
+  "player_try_first": "6eb3b7632ca8fff085ad89a575cf27ddf6f94c2ba1393c4e609a4d77bd2916a1",
   "player_turn_back_on": "15c4c3fb952b165e2b481342edfc1d6e04b2a86f657202a2ee6895f3d815bb60",
   "player_unchecked_already_checked": "ed1a646213b5d4eccadb517d48eb8d6165dc0dc705d1b5c92f1eea3dc26dafc3",
   "player_unchecked_updated": "6f3c9b083dfd6f2e0d81b4fbc54b3c3298cc78729f78f0fab35643d5f0e4319c",
@@ -258,7 +271,13 @@ Marks the learner's answer as wrong. -->
     <string name="player_in_your_own_words">내 말로 설명하기</string>
     <string name="player_cant_write_now">오늘은 글로 답하는 문제 건너뛰기</string>
     <!-- Button the learner taps to see the lesson's explanation before answering this question. -->
-    <string name="player_explain_first">설명 먼저 보기</string>
+    <string name="player_explain_first">이 레슨에서 설명 먼저 보기</string>
+    <string name="player_try_first">이 레슨에서 먼저 해 보기</string>
+    <string name="player_order_change">바꾸기</string>
+    <string name="player_order_try">자주 먼저 해 보기를 고르셔서, 이제 레슨에서 먼저 해 볼 수 있어요.</string>
+    <string name="player_order_explain">자주 설명부터 보기를 고르셔서, 이제 레슨에서 설명을 먼저 볼 수 있어요.</string>
+    <string name="player_keep_this_one">이 버전 유지</string>
+    <string name="player_save_rule">규칙 저장</string>
     <string name="player_enter_hint">Enter를 눌러 답을 확인하고, Shift+Enter를 눌러 줄을 바꾸세요.</string>
     <string name="player_your_answer">내 답</string>
     <string name="player_write_your_answer">답을 써 주세요</string>
@@ -387,4 +406,11 @@ Marks the learner's answer as wrong. -->
     <string name="player_not_found_description">오래된 링크이거나 주소가 잘못 입력되었을 수 있어요.</string>
     <!-- In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic -->
     <string name="player_latin_letters">라틴 문자</string>
+    <string name="player_form_chart">도표</string>
+    <string name="player_form_diagram">도식</string>
+    <string name="player_form_explore">탐색</string>
+    <string name="player_form_table">표</string>
+    <string name="player_form_scene">장면</string>
+    <string name="player_form_timeline">타임라인</string>
+    <string name="player_form_unavailable">이 화면을 사용할 수 없어요.</string>
 </resources>

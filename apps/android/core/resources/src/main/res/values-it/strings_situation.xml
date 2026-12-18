@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eloqnt-fingerprints-v1
+{
+  "situation_before": "ace64cc00062c9596987dc7f137b86bfcb69875c1caa7a0227aa69aff362cadc",
+  "situation_carried": "f74658fecfd2dbde4b4a1eaffa5f6cc15055a2eff26958f8095adbbebb1633bd",
+  "situation_continue": "8dd7a64566c7ff762258e104a0956f69559365f1e8923131ab0a80437c7eb310",
+  "situation_decision": "9fa83b2f3c1c5a422e46dfbaa41b91e0823b4eee11b030fa60752bc64273628b",
+  "situation_decisions": "79db144257c389d711baa65fd4f5faa58a84c0e0349da44b9dbd8d1d76dff6e3",
+  "situation_done": "65a292cbd4b17e8cdccc688ea8f5284d085935f97a093202bfa7b1109296c987",
+  "situation_last_time": "94379a23f346e2f37db62263c3bc0031e51ea5b7d04213ce02d76f1dd342df11",
+  "situation_now": "e59fbaba55aba613cfe0e3e233fbf2f4988b550209cc3f7da0fb3412e3b0bc2a",
+  "situation_replay": "ceba799a2a64632539b1afd39e97befa32e7582fab31123c869fce9770acbce2",
+  "situation_restart": "bea85c04ec2d481dc357198112c1387424befa1c0ea14d72b6de79f25f017b43",
+  "situation_rules": "9ac14425d73a616c8b35d72ad40b160fde0bda6a42db8a0789bcfac84186f14e",
+  "situation_skip": "67723b5ae580af202d375f65438cdb225ba4fdf58490ad3155f5dc719219b210",
+  "situation_world": "d673eb158e6ab42e542683cca3deffdb41b5a476d4c7e4fcf00d1b58b03378ad"
+}
+-->
+<resources>
+    <string name="situation_last_time">Scelta precedente</string>
+    <string name="situation_before">Prima</string>
+    <string name="situation_now">Ora</string>
+    <string name="situation_skip">Non ora</string>
+    <string name="situation_world">Il tuo mondo</string>
+    <string name="situation_carried">Ripreso</string>
+    <string name="situation_rules">Le mie regole</string>
+    <string name="situation_decisions">Decisioni</string>
+    <string name="situation_restart">Ricomincia</string>
+    <string name="situation_continue">Continua</string>
+    <string name="situation_done">%1$d su %2$d</string>
+    <string name="situation_decision">%1$s · %2$s</string>
+    <string name="situation_replay">Rigioca</string>
+</resources>

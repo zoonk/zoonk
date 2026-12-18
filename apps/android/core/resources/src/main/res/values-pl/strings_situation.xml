@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eloqnt-fingerprints-v1
+{
+  "situation_before": "c329a8c0958b2f2b72f540d56d781f4e1b5b69b7eb08b691460a7486e9a12167",
+  "situation_carried": "d978d15b74495799642aaf1bfb16c5585df2f24f5eedd4f9f217988912777f39",
+  "situation_continue": "4c9ee2af778acc35842e9a4a1ecda01d10754132eb75ded004cd0dae18776005",
+  "situation_decision": "de253c8287f3fa919785339378ef04d2b34698a79cd1497498c6f935834468b4",
+  "situation_decisions": "9eff258aa9b93e24450e2e33a2becfd63818daa3213544a86b1130e2c5116175",
+  "situation_done": "50be771b982f71bd7b8e029a1d66e849039a1d2e33bc98c26ab23a6a6d96e332",
+  "situation_last_time": "d03c2a3ee0d0c5f66c4fa8d3a764fd8d2036eeeb5807240c65fcda69b723378d",
+  "situation_now": "cae09d8a1c0bd5cbae4f74641b5bd41e0cfb0397ae866756f36340102e829425",
+  "situation_replay": "54eb5250bc5db2bf848742bfc875e0b4aa10d23f4734c70f642a2c7652cef38f",
+  "situation_restart": "0da4f944179b23be1f5c43ca30947ff02e734eb993e91ec1807d0d128fb9fbb0",
+  "situation_rules": "19879504d22d71fb4e0a4aed551abec4fbd9db613446557ebb1581236922ba18",
+  "situation_skip": "301f85983e8b3997345055ee363421b05590d420a6ab5581fa180e041a0c2ae1",
+  "situation_world": "052c699d0deceb2fca3f8f8cef95c9aa34bb4dc32ff02bc44367617ee38d0bb9"
+}
+-->
+<resources>
+    <string name="situation_last_time">Poprzednio</string>
+    <string name="situation_before">Wcześniej</string>
+    <string name="situation_now">Teraz</string>
+    <string name="situation_skip">Nie teraz</string>
+    <string name="situation_world">Twój świat</string>
+    <string name="situation_carried">Przeniesione</string>
+    <string name="situation_rules">Moje zasady</string>
+    <string name="situation_decisions">Decyzje</string>
+    <string name="situation_restart">Zacznij od nowa</string>
+    <string name="situation_continue">Kontynuuj</string>
+    <string name="situation_done">%1$d z %2$d</string>
+    <string name="situation_decision">%1$s · %2$s</string>
+    <string name="situation_replay">Powtórz</string>
+</resources>

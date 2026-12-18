@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eloqnt-fingerprints-v1
+{
+  "situation_before": "69032d8a2757ecaeda3fb5dc56700a0c15c5e4e8154825a3c4bab7bdf4c8d59e",
+  "situation_carried": "452dc90913e164e3e5b59e64bda152b54407b3d1c4cd5b289a4afc22a5e9bbfd",
+  "situation_continue": "a3a8b9665665b5a504bd75ce7002761d23089a803ae8fd6b8309f459b3d753af",
+  "situation_decision": "cedc470f12e517ffd63ac515047a2aab52f24204734e516be2a526b7cd4cbba8",
+  "situation_decisions": "ee8985615b28a21f65275c2a017a7a1754946d2249875cef73ebf6a0797df4c3",
+  "situation_done": "837ac9c3e9b964156a9b21ccf7b8d402430891eae1bf00853cd850273649422c",
+  "situation_last_time": "c8116da9e9a5bb53f86282a70ac8b8515c8d3c7b4b58a113dcd1269376c50b8f",
+  "situation_now": "471215ba655ef157683786a7b243f4be5e75a4f168a2871e52cf50a9e6e494dd",
+  "situation_replay": "606060ef184a39dd86ea79aa8cc4466bb22649367e4317088b92819fc7f688b9",
+  "situation_restart": "12ffbb04a3b64073ea434a345e28f2405095ba7f2cd816635c46468c2cf627cc",
+  "situation_rules": "cbd48688ddb2071ce28ba1a596460b4e964baf75e32a5bfdb7bc47c602265cff",
+  "situation_skip": "77427dfdd2c68a13f56aa1a13476c0a35d3c0f0b7215180cf3fbbea420f690c3",
+  "situation_world": "f6256d439df395a544ffb73aeb48f605e1a5bd159ddceeba4cab24916961d562"
+}
+-->
+<resources>
+    <string name="situation_last_time">前回</string>
+    <string name="situation_before">変更前</string>
+    <string name="situation_now">現在</string>
+    <string name="situation_skip">今はやめておく</string>
+    <string name="situation_world">ワールド</string>
+    <string name="situation_carried">引き継いだ内容</string>
+    <string name="situation_rules">自分のルール</string>
+    <string name="situation_decisions">決めたこと</string>
+    <string name="situation_restart">最初からやり直す</string>
+    <string name="situation_continue">続ける</string>
+    <string name="situation_done">%1$d/%2$d</string>
+    <string name="situation_decision">%1$s・%2$s</string>
+    <string name="situation_replay">もう一度プレイする</string>
+</resources>

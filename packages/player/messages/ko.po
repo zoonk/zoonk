@@ -325,92 +325,6 @@ msgctxt "SsDv5j"
 msgid "Split across the height"
 msgstr "높이를 나누는 위치"
 
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "6Sj2lN"
-msgid "Claim"
-msgstr "주장"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "R-Q4nL"
-msgid "Take the quote out"
-msgstr "인용문 빼기"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "LyB4NV"
-msgid "Pick or drag the quote that best supports the claim"
-msgstr "주장을 가장 잘 뒷받침하는 인용문을 고르거나 끌어다 놓으세요"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "6g7-6N"
-msgid "Evidence"
-msgstr "근거"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "xB8fgK"
-msgid "Take the reasoning out"
-msgstr "논리적 설명 빼기"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "IyaCYo"
-msgid "Pick or drag how the quote proves the claim"
-msgstr "인용문이 주장을 입증하는 이유를 고르거나 끌어다 놓으세요"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "HmrHXg"
-msgid "Next: explain how the quote proves the claim"
-msgstr "다음: 인용문이 주장을 어떻게 뒷받침하는지 설명하기"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "Aw3qRf"
-msgid "Reasoning"
-msgstr "논리적 설명"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "T_sgLI"
-msgid "Your argument is ready. Check it, or take a part out to change it."
-msgstr "논증이 완성됐어요. 확인하거나, 바꾸고 싶은 부분을 빼 보세요."
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "Ezea5B"
-msgid "An argument in three parts: the claim, then the evidence, then the reasoning. Pick one quote as evidence, then one line of reasoning."
-msgstr "논증은 주장, 근거, 논리적 설명의 세 부분으로 이루어져요. 근거로 쓸 인용문을 하나 고른 뒤, 논리적 설명을 하나 고르세요."
-
-#: src/activities/argument-builder/argument-builder-explain.tsx
-msgctxt "WPG8Nu"
-msgid "Stronger evidence"
-msgstr "더 설득력 있는 근거"
-
-#: src/activities/argument-builder/argument-builder-explain.tsx
-msgctxt "kvFa7J"
-msgid "Stronger reasoning"
-msgstr "더 설득력 있는 논리적 설명"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "epJ5ty"
-msgid "Quotes"
-msgstr "인용문"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "jrae52"
-msgid "Use as evidence: {quote}, {citation}"
-msgstr "근거로 사용하기: {quote}, {citation}"
-
-#: src/activities/argument-builder/argument-candidates.tsx
-msgctxt "X9GWFv"
-msgid "Use as reasoning: {text}"
-msgstr "논리적 설명으로 사용하기: {text}"
-
-#: src/activities/argument-builder/argument-parts.tsx
-msgctxt "NOTA3a"
-msgid "Strong"
-msgstr "설득력 있음"
-
-#: src/activities/argument-builder/argument-parts.tsx
-msgctxt "fx99AL"
-msgid "Weak"
-msgstr "설득력 부족"
-
 #: src/activities/balance/balance-activity.tsx
 msgctxt "zgPGAm"
 msgid "Heavier"
@@ -464,6 +378,7 @@ msgstr "양쪽을 각각 {count}묶음으로 똑같이 나누기"
 #: src/activities/balance/balance-controls.tsx
 #: src/activities/categorize/categorize-sorting.tsx
 #: src/activities/molecule-builder/molecule-palette.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "실행 취소"
@@ -720,6 +635,8 @@ msgstr "{count, plural, other {{lines}번 줄을 수정하세요}}"
 
 #: src/activities/code-runner/code-runner-editor.tsx
 #: src/activities/code-tracer/tracer-parts.tsx
+#: src/lesson/steps/lesson-forms.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "코드"
@@ -1124,12 +1041,14 @@ msgid "What-if events"
 msgstr "가상 상황"
 
 #: src/activities/formula-model/formula-model-events.tsx
+#: src/lesson/steps/simulation/situation-compare.tsx
 msgctxt "tgvES0"
 msgid "Now"
 msgstr "현재"
 
 #: src/activities/formula-model/formula-model-events.tsx
 #: src/activities/line-crossing/line-crossing-chart.tsx
+#: src/lesson/steps/simulation/situation-compare.tsx
 msgctxt "VWGEKN"
 msgid "Before"
 msgstr "변경 전"
@@ -2532,6 +2451,16 @@ msgctxt "eP7OeM"
 msgid "A rhythm of {length} steps with a beat every {perBeat}. Tap on steps {hits}, over a click on every beat."
 msgstr "리듬은 총 {length}칸이고 {perBeat}칸마다 한 박자예요. 박자마다 나는 클릭 소리를 들으며 {hits}번 칸에서 탭하세요."
 
+#: src/activities/rule-board/rule-board-activity.tsx
+msgctxt "JiQRc8"
+msgid "{rule} applies"
+msgstr "{rule}이(가) 적용돼요"
+
+#: src/activities/rule-board/rule-board-activity.tsx
+msgctxt "4xRp1J"
+msgid "{rule} doesn’t apply"
+msgstr "{rule}이(가) 적용되지 않아요"
+
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "Kl2YjL"
 msgid "What to mark: {passages}."
@@ -2656,6 +2585,7 @@ msgstr "{name} 테이블"
 
 #: src/activities/step-solver/step-solver-activity.tsx
 #: src/lesson/lesson-aside.tsx
+#: src/lesson/steps/lesson-forms.tsx
 #: src/lesson/steps/worked-example-content.tsx
 msgctxt "huCHmk"
 msgid "Steps"
@@ -3026,6 +2956,11 @@ msgctxt "NU9JUx"
 msgid "What you’ll learn in this lesson"
 msgstr "이 레슨에서 배울 내용"
 
+#: src/lesson/_components/rule-parts.tsx
+msgctxt "dUCA4K"
+msgid "Not now"
+msgstr "나중에"
+
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "q5JxBr"
 msgid "You can still review and practice your mistakes."
@@ -3181,12 +3116,6 @@ msgctxt "qxNLfl"
 msgid "I didn’t get this"
 msgstr "이해가 안 돼요"
 
-#. Button the learner taps to see the lesson's explanation before answering this question.
-#: src/lesson/controls/explain-first-button.tsx
-msgctxt "cd_q95"
-msgid "Explain first"
-msgstr "설명 먼저 보기"
-
 #. A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map.
 #: src/lesson/controls/lesson-map-sheet.tsx
 #: src/lesson/lesson-aside.tsx
@@ -3324,6 +3253,24 @@ msgctxt "Bvu2Yr"
 msgid "Turn back on"
 msgstr "다시 켜기"
 
+#. Button beside the line saying lessons now start differently: plays this lesson the other way and keeps that choice for the course.
+#: src/lesson/lesson-notice.tsx
+msgctxt "BY343C"
+msgid "Change"
+msgstr "바꾸기"
+
+#. Shown once, on the first screen of a lesson, after the app changed the course's lessons to put the situation (something to decide or try) before its explanation, because the learner kept choosing that.
+#: src/lesson/lesson-notice.tsx
+msgctxt "sGb-3t"
+msgid "Lessons now let you try first, since you often pick that."
+msgstr "자주 먼저 해 보기를 고르셔서, 이제 레슨에서 먼저 해 볼 수 있어요."
+
+#. Shown once, on the first screen of a lesson, after the app changed the course's lessons to put the explanation before the situation, because the learner kept choosing that.
+#: src/lesson/lesson-notice.tsx
+msgctxt "yAOGhA"
+msgid "Lessons now explain first, since you often pick that."
+msgstr "자주 설명부터 보기를 고르셔서, 이제 레슨에서 설명을 먼저 볼 수 있어요."
+
 #: src/lesson/lesson-notice.tsx
 msgctxt "bG3ACS"
 msgid "An answer wasn’t saved."
@@ -3417,6 +3364,18 @@ msgctxt "3-xPzy"
 msgid "Latin letters"
 msgstr "라틴 문자"
 
+#. Lesson menu item: plays the rest of this lesson with each explanation before the question or task it explains
+#: src/lesson/lesson-screen-menu.tsx
+msgctxt "cRLMfZ"
+msgid "Explain this lesson first"
+msgstr "이 레슨에서 설명 먼저 보기"
+
+#. Lesson menu item: plays the rest of this lesson with each question or task before the explanation of it
+#: src/lesson/lesson-screen-menu.tsx
+msgctxt "tQZZeQ"
+msgid "Try this lesson first"
+msgstr "이 레슨에서 먼저 해 보기"
+
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "GscVFm"
 msgid "Skip writing questions today"
@@ -3426,112 +3385,6 @@ msgstr "오늘은 글로 답하는 문제 건너뛰기"
 msgctxt "JfMPi0"
 msgid "I already know this"
 msgstr "이미 알고 있어요"
-
-#. Opens the figures shown at the start of a challenge.
-#: src/lesson/steps/challenge/challenge-conversation.tsx
-msgctxt "sMBshP"
-msgid "Starting figures"
-msgstr "시작 수치"
-
-#: src/lesson/steps/challenge/challenge-conversation.tsx
-msgctxt "bbucHz"
-msgid "Your options"
-msgstr "선택지"
-
-#: src/lesson/steps/challenge/challenge-conversation.tsx
-msgctxt "gegfoA"
-msgid "Conversation"
-msgstr "대화"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "l_-Tz5"
-msgid "Nicely done"
-msgstr "잘했어요"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "A4Mc64"
-msgid "To improve"
-msgstr "보완할 점"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "uaHswU"
-msgid "Scenario complete"
-msgstr "시나리오 완료"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "kFK6Dd"
-msgid "Challenge complete"
-msgstr "챌린지 완료"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "3SY66E"
-msgid "What you practiced"
-msgstr "연습한 내용"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "4B-api"
-msgid "Next time, try…"
-msgstr "다음에는 이렇게 해 보세요…"
-
-#: src/lesson/steps/challenge/challenge-intro.tsx
-msgctxt "M55cZV"
-msgid "Your team"
-msgstr "내 팀"
-
-#: src/lesson/steps/challenge/challenge-intro.tsx
-msgctxt "YTtnhN"
-msgid "What if · {setting}"
-msgstr "만약에 · {setting}"
-
-#: src/lesson/steps/challenge/challenge-intro.tsx
-msgctxt "KV-6ml"
-msgid "Your mission"
-msgstr "내 미션"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "eppyrx"
-msgid "no change"
-msgstr "변화 없음"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "PCaH9F"
-msgid "much lower"
-msgstr "훨씬 낮아짐"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "PSDUKP"
-msgid "much higher"
-msgstr "훨씬 높아짐"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "xklNWu"
-msgid "a bit lower"
-msgstr "조금 낮아짐"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "V_h7Wv"
-msgid "a bit higher"
-msgstr "조금 높아짐"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "jzSjBX"
-msgid "How the case is going"
-msgstr "현재 상황"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "yeDos5"
-msgid "higher is better"
-msgstr "높을수록 좋아요"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "B_mzOz"
-msgid "lower is better"
-msgstr "낮을수록 좋아요"
-
-#: src/lesson/steps/challenge/challenge-parts.tsx
-msgctxt "hYkLAU"
-msgid "You:"
-msgstr "나:"
 
 #: src/lesson/steps/example-line.tsx
 msgctxt "ziwOEf"
@@ -3549,10 +3402,178 @@ msgctxt "cSoCkw"
 msgid "Just a guess, it doesn’t count"
 msgstr "예상일 뿐, 점수에는 반영되지 않아요"
 
+#. Small mark on one option when the lesson brings the learner back to a decision they already made: the option they picked that time, so they can try another.
+#: src/lesson/steps/last-move.tsx
+msgctxt "p0j2lP"
+msgid "Last time"
+msgstr "지난번"
+
 #: src/lesson/steps/lesson-answer-field.tsx
 msgctxt "YAXwBl"
 msgid "Write your answer"
 msgstr "답을 써 주세요"
+
+#: src/lesson/steps/lesson-forms.tsx
+msgctxt "nFVuBO"
+msgid "Chart"
+msgstr "도표"
+
+#: src/lesson/steps/lesson-forms.tsx
+msgctxt "PBUs06"
+msgid "Diagram"
+msgstr "도식"
+
+#: src/lesson/steps/lesson-forms.tsx
+msgctxt "7JlauX"
+msgid "Explore"
+msgstr "탐색"
+
+#: src/lesson/steps/lesson-forms.tsx
+msgctxt "NHZUNM"
+msgid "Scene"
+msgstr "장면"
+
+#: src/lesson/steps/lesson-forms.tsx
+msgctxt "IeBejt"
+msgid "Table"
+msgstr "표"
+
+#: src/lesson/steps/lesson-forms.tsx
+msgctxt "zWkvNO"
+msgid "Timeline"
+msgstr "타임라인"
+
+#: src/lesson/steps/lesson-forms.tsx
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "jPQp7Q"
+msgid "Drawing"
+msgstr "그리는 중"
+
+#: src/lesson/steps/lesson-forms.tsx
+msgctxt "dUCYRj"
+msgid "This view is unavailable."
+msgstr "이 화면을 사용할 수 없어요."
+
+#. Opens the figures shown at the start of a challenge.
+#: src/lesson/steps/simulation/case/case-conversation.tsx
+msgctxt "sMBshP"
+msgid "Starting figures"
+msgstr "시작 수치"
+
+#: src/lesson/steps/simulation/case/case-conversation.tsx
+msgctxt "bbucHz"
+msgid "Your options"
+msgstr "선택지"
+
+#: src/lesson/steps/simulation/case/case-conversation.tsx
+msgctxt "gegfoA"
+msgid "Conversation"
+msgstr "대화"
+
+#: src/lesson/steps/simulation/case/case-debrief.tsx
+msgctxt "l_-Tz5"
+msgid "Nicely done"
+msgstr "잘했어요"
+
+#: src/lesson/steps/simulation/case/case-debrief.tsx
+msgctxt "A4Mc64"
+msgid "To improve"
+msgstr "보완할 점"
+
+#: src/lesson/steps/simulation/case/case-debrief.tsx
+msgctxt "uaHswU"
+msgid "Scenario complete"
+msgstr "시나리오 완료"
+
+#: src/lesson/steps/simulation/case/case-debrief.tsx
+msgctxt "kFK6Dd"
+msgid "Challenge complete"
+msgstr "챌린지 완료"
+
+#: src/lesson/steps/simulation/case/case-debrief.tsx
+msgctxt "3SY66E"
+msgid "What you practiced"
+msgstr "연습한 내용"
+
+#: src/lesson/steps/simulation/case/case-debrief.tsx
+msgctxt "4B-api"
+msgid "Next time, try…"
+msgstr "다음에는 이렇게 해 보세요…"
+
+#: src/lesson/steps/simulation/case/case-intro.tsx
+msgctxt "M55cZV"
+msgid "Your team"
+msgstr "내 팀"
+
+#: src/lesson/steps/simulation/case/case-intro.tsx
+msgctxt "YTtnhN"
+msgid "What if · {setting}"
+msgstr "만약에 · {setting}"
+
+#: src/lesson/steps/simulation/case/case-intro.tsx
+msgctxt "KV-6ml"
+msgid "Your mission"
+msgstr "내 미션"
+
+#: src/lesson/steps/simulation/case/case-meters.tsx
+msgctxt "eppyrx"
+msgid "no change"
+msgstr "변화 없음"
+
+#: src/lesson/steps/simulation/case/case-meters.tsx
+msgctxt "PCaH9F"
+msgid "much lower"
+msgstr "훨씬 낮아짐"
+
+#: src/lesson/steps/simulation/case/case-meters.tsx
+msgctxt "PSDUKP"
+msgid "much higher"
+msgstr "훨씬 높아짐"
+
+#: src/lesson/steps/simulation/case/case-meters.tsx
+msgctxt "xklNWu"
+msgid "a bit lower"
+msgstr "조금 낮아짐"
+
+#: src/lesson/steps/simulation/case/case-meters.tsx
+msgctxt "V_h7Wv"
+msgid "a bit higher"
+msgstr "조금 높아짐"
+
+#: src/lesson/steps/simulation/case/case-meters.tsx
+msgctxt "jzSjBX"
+msgid "How the case is going"
+msgstr "현재 상황"
+
+#: src/lesson/steps/simulation/case/case-meters.tsx
+msgctxt "yeDos5"
+msgid "higher is better"
+msgstr "높을수록 좋아요"
+
+#: src/lesson/steps/simulation/case/case-meters.tsx
+msgctxt "B_mzOz"
+msgid "lower is better"
+msgstr "낮을수록 좋아요"
+
+#: src/lesson/steps/simulation/case/case-parts.tsx
+msgctxt "hYkLAU"
+msgid "You:"
+msgstr "나:"
+
+#: src/lesson/steps/simulation/situation-compare.tsx
+msgctxt "ZoDO4s"
+msgid "What changed"
+msgstr "바뀐 내용"
+
+#: src/lesson/steps/simulation/situation-stepper.tsx
+msgctxt "mgIHXN"
+msgid "Less {label}"
+msgstr "{label} 줄이기"
+
+#: src/lesson/steps/simulation/situation-stepper.tsx
+msgctxt "Pdpa8s"
+msgid "More {label}"
+msgstr "{label} 늘리기"
 
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
@@ -4194,6 +4215,11 @@ msgid "This step isn’t available anymore."
 msgstr "이 단계는 더 이상 이용할 수 없어요."
 
 #: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.UaTosf"
+msgid "Give me a comparison"
+msgstr "비교해서 알려 주세요"
+
+#: src/questions/tutor-suggestion-words.ts
 msgctxt "tutorSuggestions.yRBVPE"
 msgid "Explain in more detail"
 msgstr "더 자세히 설명해 주세요"
@@ -4220,10 +4246,160 @@ msgctxt "R4-YWM"
 msgid "Why am I studying this?"
 msgstr "이걸 왜 공부하고 있나요?"
 
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.eTGQLH"
+msgid "Show me {term} in code"
+msgstr "{term}을(를) 코드로 보여 주세요"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.BN7fiy"
+msgid "Check that I understood {term}"
+msgstr "제가 {term}을(를) 이해했는지 확인해 주세요"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.vmRJsh"
+msgid "What does {term} mean?"
+msgstr "{term}은(는) 무슨 뜻인가요?"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.e2XcjY"
+msgid "How is {term} different from similar ideas?"
+msgstr "{term}은(는) 비슷한 개념과 어떻게 다른가요?"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.z3Sxll"
+msgid "How does {term} show up on the exam?"
+msgstr "시험에서 {term}은(는) 어떻게 나오나요?"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.fLbm_C"
+msgid "How do I remember {term}?"
+msgstr "{term}을(를) 어떻게 기억하면 좋을까요?"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.rBea7h"
+msgid "Show me {term} step by step"
+msgstr "{term}을(를) 단계별로 보여 주세요"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.v8s1tn"
+msgid "Show {term} as a table"
+msgstr "{term}을(를) 표로 보여 주세요"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.k1XpCn"
+msgid "Why is {term} like this?"
+msgstr "왜 {term}은(는) 이런가요?"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.L2DR-Z"
+msgid "Show me this in code"
+msgstr "이 내용을 코드로 보여 주세요"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.JePXs8"
+msgid "Check that I understood this"
+msgstr "제가 제대로 이해했는지 확인해 주세요"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.z59ra6"
+msgid "What does this mean?"
+msgstr "이건 무슨 뜻인가요?"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.ujldIX"
+msgid "How is this different from similar ideas?"
+msgstr "이건 비슷한 개념과 어떻게 다른가요?"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.BdiFVK"
+msgid "How does this show up on the exam?"
+msgstr "시험에서 이건 어떻게 나오나요?"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.dOi0qU"
+msgid "How do I remember this?"
+msgstr "이걸 어떻게 기억하면 좋을까요?"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.fVRVcA"
+msgid "Show me this step by step"
+msgstr "단계별로 보여 주세요"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.Ivlfeo"
+msgid "Show it as a table"
+msgstr "표로 보여 주세요"
+
+#: src/questions/tutor-suggestion-words.ts
+msgctxt "tutorSuggestions.P9FFbZ"
+msgid "Why is it like this?"
+msgstr "왜 이런가요?"
+
 #: src/questions/tutor-suggestions.tsx
 msgctxt "8ToTqX"
 msgid "Suggested questions"
 msgstr "추천 질문"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "7-XI7z"
+msgid "Diagrams"
+msgstr "도표"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "b7YdZ_"
+msgid "Tables"
+msgstr "표"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "KlQHun"
+msgid "Charts"
+msgstr "차트"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "wqCmQm"
+msgid "Timelines"
+msgstr "타임라인"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "wb21Cr"
+msgid "Worked steps"
+msgstr "풀이 과정"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "DOPilz"
+msgid "Pictures"
+msgstr "그림"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "cD9Yz0"
+msgid "Next lessons"
+msgstr "다음 레슨"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "계획"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "yjlAjE"
+msgid "This screen"
+msgstr "이 화면"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "BMtZzB"
+msgid "Drawing it…"
+msgstr "그림을 그리고 있어요…"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "lDAxhf"
+msgid "Undone. Your lessons stay as they were."
+msgstr "되돌렸어요. 레슨은 이전 상태 그대로예요."
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "EWw_tK"
+msgid "Apply"
+msgstr "적용"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"

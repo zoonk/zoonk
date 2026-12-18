@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eloqnt-fingerprints-v1
+{
+  "situation_before": "deaecbe9f81d4a65dfe2a22eda32a46cd0e23bb14fad1ead56ed26de29152ec9",
+  "situation_carried": "999bd30696680c693abf5d7b4a8301c018ea272a2510f081934638965081462f",
+  "situation_continue": "249d7725e79422940a2d32aae4ca120887ef1c0d1cfcb383d25e5c561881c2b4",
+  "situation_decision": "df09c6d6cd60e0475ffb455f0879deb31ad83acedf500e84979457872c1c3596",
+  "situation_decisions": "a3adc584192122059c536c1a72c319ec3aa60e6a9306fb15c661858de71172cf",
+  "situation_done": "2ef498e6e5665083115763aab03d5706557a7f250deca6268af01779ce354bc6",
+  "situation_last_time": "886cbc6599ebee116fba0c70423dceb9a5659a64fb820e149b089fb3624d5523",
+  "situation_now": "48fb118f73f8c7027128156e7ceeaf9e90200edf19b2fcc6eba616d9bbc8ed4e",
+  "situation_replay": "2f35735b2ef9393eb282710670ed9f9976234909e06af43594ae616934835a78",
+  "situation_restart": "4a69fadd50ed75d95bf1d6d6a957ab951138df55a8ce391aab2dd2a824132642",
+  "situation_rules": "279f59505ec4e5e8ede708e6fe3bcbca680d36fcb6a987c3465d7d77b4364a52",
+  "situation_skip": "75787231db4466be5780d717e3ac154d1aa7c77ff9c68730fb2e943f1e572f77",
+  "situation_world": "8b0950bd358f4b39a8be483227a10b4d5ddaae726f43e164482a8d922d9f6dce"
+}
+-->
+<resources>
+    <string name="situation_last_time">Da última vez</string>
+    <string name="situation_before">Antes</string>
+    <string name="situation_now">Agora</string>
+    <string name="situation_skip">Agora não</string>
+    <string name="situation_world">Seu mundo</string>
+    <string name="situation_carried">Levados adiante</string>
+    <string name="situation_rules">Minhas regras</string>
+    <string name="situation_decisions">Decisões</string>
+    <string name="situation_restart">Recomeçar</string>
+    <string name="situation_continue">Continuar</string>
+    <string name="situation_done">%1$d de %2$d</string>
+    <string name="situation_decision">%1$s · %2$s</string>
+    <string name="situation_replay">Rever</string>
+</resources>

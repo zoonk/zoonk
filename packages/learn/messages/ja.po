@@ -142,6 +142,7 @@ msgstr "手順（並べた順）"
 
 #: src/_components/checklist.tsx
 #: src/collection/glasses-preview-sheet.tsx
+#: src/worlds/world-row.tsx
 msgctxt "hd07WZ"
 msgid "{done} of {total}"
 msgstr "{done}/{total}"
@@ -342,6 +343,7 @@ msgstr "{days, plural, other {あと約#日}}"
 #: src/session/story/result-story.tsx
 #: src/syllabus/subject-write-bar.tsx
 #: src/today/today-action.tsx
+#: src/worlds/world-screen.tsx
 #: src/writing/writing-refused.tsx
 #: src/writing/writing-screen.tsx
 #: src/writing/writing-start.tsx
@@ -945,6 +947,14 @@ msgctxt "2O2sfp"
 msgid "Finish"
 msgstr "終了"
 
+#. After changing one move and comparing, keeps the new run as the learner's.
+#. A choice between two versions of one written answer: keep what's typed on this device and save it over the other.
+#: src/_components/question-actions.tsx
+#: src/writing/writing-conflict-dialog.tsx
+msgctxt "qigA3g"
+msgid "Keep this one"
+msgstr "この内容を残す"
+
 #. [navigation-action] Advance to the next question, screen, map, or suggestion.
 #: src/_components/question-actions.tsx
 msgctxt "9-Ddtu"
@@ -956,6 +966,11 @@ msgstr "次へ"
 msgctxt "d-qgix"
 msgid "Next step"
 msgstr "次のステップ"
+
+#: src/_components/question-actions.tsx
+msgctxt "eN-yub"
+msgid "Save rule"
+msgstr "ルールを保存"
 
 #: src/_components/question-actions.tsx
 msgctxt "ylGsid"
@@ -1350,6 +1365,25 @@ msgstr "あとで続ける"
 msgctxt "8Zf--i"
 msgid "Stop and use my answers"
 msgstr "ここで終えて回答を使う"
+
+#: src/_components/text-item-row.tsx
+msgctxt "2ho8uo"
+msgid "Options for “{fact}”"
+msgstr "「{fact}」の操作"
+
+#. Title of the sheet where the learner rewrites one sentence about how they learn.
+#: src/_components/text-item-row.tsx
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "wEQDC6"
+msgid "Edit"
+msgstr "編集"
+
+#: src/_components/text-item-row.tsx
+#: src/buddies/delete-conversation.tsx
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "K3r6DQ"
+msgid "Delete"
+msgstr "削除"
 
 #: src/_components/use-match-board.ts
 msgctxt "Y-oZiJ"
@@ -2007,13 +2041,6 @@ msgstr "メッセージは完全に削除されますが、学習の進捗や学
 msgctxt "g-uSBA"
 msgid "Couldn’t delete the conversation. Try again."
 msgstr "チャットを削除できませんでした。もう一度お試しください。"
-
-#: src/buddies/delete-conversation.tsx
-#: src/memory/memory-fact-row.tsx
-#: src/mind-maps/own-map-controls.tsx
-msgctxt "K3r6DQ"
-msgid "Delete"
-msgstr "削除"
 
 #: src/buddies/use-buddy-name.ts
 msgctxt "buddyNames.WsAzWR"
@@ -4760,6 +4787,55 @@ msgctxt "8Lpa5Z"
 msgid "Writing the setup for your device"
 msgstr "端末に合った設定手順を作成しています"
 
+#. The field where the learner writes, in their own words, how they learn best.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "MtgfzO"
+msgid "How you learn"
+msgstr "学び方"
+
+#. Adds the tool typed in the field to the learner's list.
+#: src/how-you-learn/how-you-learn-screen.tsx
+#: src/profile-questions/profile-chip-bodies.tsx
+msgctxt "2_2yg-"
+msgid "Add"
+msgstr "追加"
+
+#. An example the learner could write about how they learn best.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "EEsMt0"
+msgid "Explain with football examples"
+msgstr "サッカーの例を使って説明する"
+
+#: src/how-you-learn/how-you-learn-screen.tsx
+#: src/profile-questions/profile-question-copy.ts
+msgctxt "lHniDt"
+msgid "How do you learn best?"
+msgstr "どんな学び方が合っていますか？"
+
+#. A way to order a course's lessons: each starts with something to decide or try, then explains it.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "CQFGC9"
+msgid "Try it first"
+msgstr "まずやってみる"
+
+#. A way to order a course's lessons: each explains the idea before the learner decides or tries something.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "DrK2Kv"
+msgid "Explain it first"
+msgstr "まず説明を読む"
+
+#. Names the choice of how a course's lessons are ordered, for screen readers.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "bLYmtI"
+msgid "How lessons start"
+msgstr "レッスンの始め方"
+
+#. Under the choice of how lessons start: until the learner picks, the app may change it from how they study.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "l8lBKr"
+msgid "Follows how you study"
+msgstr "学習の進め方に合わせて変わります"
+
 #: src/journey/course-certificate.tsx
 msgctxt "n-Px0T"
 msgid "Get your certificate"
@@ -7037,16 +7113,6 @@ msgstr "文字起こし"
 msgctxt "IKiWjm"
 msgid "{count, plural, =0 {Questions on this recording (#)} one {Question on this recording (#)} other {Questions on this recording (#)}}"
 msgstr "{count, plural, =0 {この音声の問題（#問）} other {この音声の問題（#問）}}"
-
-#: src/memory/memory-fact-row.tsx
-msgctxt "2ho8uo"
-msgid "Options for “{fact}”"
-msgstr "「{fact}」の操作"
-
-#: src/memory/memory-fact-row.tsx
-msgctxt "wEQDC6"
-msgid "Edit"
-msgstr "編集"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx
@@ -11295,10 +11361,11 @@ msgctxt "jw9Bdh"
 msgid "For fun"
 msgstr "趣味や好きなこと"
 
+#. A group of questions about how lessons address the learner and the conditions they adapt to.
 #: src/profile-questions/about-you-names.tsx
-msgctxt "MtgfzO"
-msgid "How you learn"
-msgstr "学び方"
+msgctxt "hpDyPp"
+msgid "Your needs"
+msgstr "学習での希望"
 
 #: src/profile-questions/about-you-names.tsx
 msgctxt "bZA4ph"
@@ -11443,12 +11510,6 @@ msgctxt "DXGCS2"
 msgid "E.g., baking bread, cars, astronomy"
 msgstr "例：パン作り、車、天文学"
 
-#. Adds the tool typed in the field to the learner's list.
-#: src/profile-questions/profile-chip-bodies.tsx
-msgctxt "2_2yg-"
-msgid "Add"
-msgstr "追加"
-
 #: src/profile-questions/profile-chip-bodies.tsx
 msgctxt "3o2Lj7"
 msgid "From your earlier answer"
@@ -11536,11 +11597,6 @@ msgctxt "tbsHp9"
 msgid "Do any of these apply to you?"
 msgstr "次のうち、当てはまるものはありますか？"
 
-#: src/profile-questions/profile-question-copy.ts
-msgctxt "W7cEaa"
-msgid "What helps you learn?"
-msgstr "どんなことがあると学びやすいですか？"
-
 #. Asks which grammatical forms (feminine, masculine or neutral wording) the app should use for words about the learner, such as 'you're right'. Not a question about pronouns or identity. Translate as a natural, friendly question.
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "MgGE60"
@@ -11568,45 +11624,34 @@ msgctxt "zJoq3-"
 msgid "Optional. We use what you pick to adapt the content to your needs. You can remove it anytime in Settings."
 msgstr "任意です。選んだ項目をもとに、学びやすいように内容を調整します。設定でいつでも削除できます。"
 
-#: src/profile-questions/profile-question-copy.ts
-msgctxt "FfWAhT"
-msgid "Pick anything that helps."
-msgstr "学びやすくなるものを自由に選んでください。"
-
 #: src/profile-questions/profile-row-bodies.tsx
 msgctxt "_UlXsX"
 msgid "What should we know?"
 msgstr "知っておいてほしいことはありますか？"
 
+#. A suggestion the learner can add to their answer about how they learn best: they want to try or decide something before it's explained.
 #: src/profile-questions/profile-row-bodies.tsx
-msgctxt "9q8VFC"
-msgid "Something else that helps"
-msgstr "ほかに役立つこと"
+msgctxt "UXvPMc"
+msgid "Let me try it first"
+msgstr "まず試してみたい"
 
+#. A suggestion the learner can add to their answer about how they learn best: they want the explanation before they try.
 #: src/profile-questions/profile-row-bodies.tsx
-msgctxt "tYICNi"
-msgid "What helps you, in your words (optional)"
-msgstr "学びやすくなることを自分の言葉で（任意）"
+msgctxt "y4vl4g"
+msgid "Explain it before I try"
+msgstr "試す前に説明してほしい"
 
+#. A suggestion the learner can add to their answer about how they learn best: short explanations and answers.
 #: src/profile-questions/profile-row-bodies.tsx
-msgctxt "dcwrhI"
-msgid "E.g., I understand diagrams better than text"
-msgstr "例：文章より図のほうがわかりやすいです"
+msgctxt "_-7axm"
+msgid "Keep explanations short"
+msgstr "説明や答えは短めにしてほしい"
 
+#. Names, for screen readers, the sentences the learner can add with one tap.
 #: src/profile-questions/profile-row-bodies.tsx
-msgctxt "DJ5LVk"
-msgid "We’ll remember this. You can delete it anytime."
-msgstr "この内容を覚えておきます。いつでも削除できます。"
-
-#: src/profile-questions/profile-row-bodies.tsx
-msgctxt "-UFtb0"
-msgid "We’ll remember this. You can delete it anytime in Settings."
-msgstr "この内容を覚えておきます。設定でいつでも削除できます。"
-
-#: src/profile-questions/profile-row-bodies.tsx
-msgctxt "opT2q1"
-msgid "We checked what often helps with what you picked. Change anything you like."
-msgstr "選んだ内容に合わせて、役立つことの多い項目にチェックを入れました。自由に変更できます。"
+msgctxt "Hv0XJn"
+msgid "Suggestions"
+msgstr "質問の候補"
 
 #: src/questions/item-set-stimulus.tsx
 msgctxt "_pDdit"
@@ -13419,6 +13464,26 @@ msgctxt "HZneUP"
 msgid "{topic} · {from} to {to}"
 msgstr "{topic}・{from}から{to}へ"
 
+#: src/worlds/world-screen.tsx
+msgctxt "N0f1af"
+msgid "Carried over"
+msgstr "引き継いだ内容"
+
+#: src/worlds/world-screen.tsx
+msgctxt "4mQLDz"
+msgid "My rules"
+msgstr "自分のルール"
+
+#: src/worlds/world-screen.tsx
+msgctxt "Xyh2gH"
+msgid "Decisions"
+msgstr "決めたこと"
+
+#: src/worlds/world-screen.tsx
+msgctxt "5yUsUe"
+msgid "Replay"
+msgstr "もう一度プレイする"
+
 #. A score estimate on its scale, such as “54–61 of 100”: <big> is drawn large and the rest small beside it. Put the scale where your language says it, before or after the score.
 #: src/writing/points-readout.tsx
 msgctxt "1OFkqD"
@@ -13473,12 +13538,6 @@ msgstr "回答なし"
 msgctxt "ngstJD"
 msgid "Use the other"
 msgstr "別の端末の内容を使う"
-
-#. A choice between two versions of one written answer: keep what's typed on this device and save it over the other.
-#: src/writing/writing-conflict-dialog.tsx
-msgctxt "qigA3g"
-msgid "Keep this one"
-msgstr "この内容を残す"
 
 #: src/writing/writing-criteria.tsx
 msgctxt "nw1-I3"

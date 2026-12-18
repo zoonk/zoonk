@@ -142,6 +142,7 @@ msgstr "Pasos en el orden que elegiste"
 
 #: src/_components/checklist.tsx
 #: src/collection/glasses-preview-sheet.tsx
+#: src/worlds/world-row.tsx
 msgctxt "hd07WZ"
 msgid "{done} of {total}"
 msgstr "{done} de {total}"
@@ -342,6 +343,7 @@ msgstr "{days, plural, one {Queda aproximadamente # día} other {Quedan aproxima
 #: src/session/story/result-story.tsx
 #: src/syllabus/subject-write-bar.tsx
 #: src/today/today-action.tsx
+#: src/worlds/world-screen.tsx
 #: src/writing/writing-refused.tsx
 #: src/writing/writing-screen.tsx
 #: src/writing/writing-start.tsx
@@ -945,6 +947,14 @@ msgctxt "2O2sfp"
 msgid "Finish"
 msgstr "Finalizar"
 
+#. After changing one move and comparing, keeps the new run as the learner's.
+#. A choice between two versions of one written answer: keep what's typed on this device and save it over the other.
+#: src/_components/question-actions.tsx
+#: src/writing/writing-conflict-dialog.tsx
+msgctxt "qigA3g"
+msgid "Keep this one"
+msgstr "Conservar esta"
+
 #. [navigation-action] Advance to the next question, screen, map, or suggestion.
 #: src/_components/question-actions.tsx
 msgctxt "9-Ddtu"
@@ -956,6 +966,11 @@ msgstr "Siguiente"
 msgctxt "d-qgix"
 msgid "Next step"
 msgstr "Siguiente paso"
+
+#: src/_components/question-actions.tsx
+msgctxt "eN-yub"
+msgid "Save rule"
+msgstr "Guardar regla"
 
 #: src/_components/question-actions.tsx
 msgctxt "ylGsid"
@@ -1350,6 +1365,25 @@ msgstr "Terminar después"
 msgctxt "8Zf--i"
 msgid "Stop and use my answers"
 msgstr "Parar y usar mis respuestas"
+
+#: src/_components/text-item-row.tsx
+msgctxt "2ho8uo"
+msgid "Options for “{fact}”"
+msgstr "Opciones para “{fact}”"
+
+#. Title of the sheet where the learner rewrites one sentence about how they learn.
+#: src/_components/text-item-row.tsx
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "wEQDC6"
+msgid "Edit"
+msgstr "Editar"
+
+#: src/_components/text-item-row.tsx
+#: src/buddies/delete-conversation.tsx
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "K3r6DQ"
+msgid "Delete"
+msgstr "Eliminar"
 
 #: src/_components/use-match-board.ts
 msgctxt "Y-oZiJ"
@@ -2007,13 +2041,6 @@ msgstr "Esto elimina los mensajes de forma permanente, pero conserva tu progreso
 msgctxt "g-uSBA"
 msgid "Couldn’t delete the conversation. Try again."
 msgstr "No se pudo eliminar el chat. Inténtalo de nuevo."
-
-#: src/buddies/delete-conversation.tsx
-#: src/memory/memory-fact-row.tsx
-#: src/mind-maps/own-map-controls.tsx
-msgctxt "K3r6DQ"
-msgid "Delete"
-msgstr "Eliminar"
 
 #: src/buddies/use-buddy-name.ts
 msgctxt "buddyNames.WsAzWR"
@@ -4760,6 +4787,55 @@ msgctxt "8Lpa5Z"
 msgid "Writing the setup for your device"
 msgstr "Preparando la guía de instalación para tu dispositivo"
 
+#. The field where the learner writes, in their own words, how they learn best.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "MtgfzO"
+msgid "How you learn"
+msgstr "Cómo aprendes"
+
+#. Adds the tool typed in the field to the learner's list.
+#: src/how-you-learn/how-you-learn-screen.tsx
+#: src/profile-questions/profile-chip-bodies.tsx
+msgctxt "2_2yg-"
+msgid "Add"
+msgstr "Agregar"
+
+#. An example the learner could write about how they learn best.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "EEsMt0"
+msgid "Explain with football examples"
+msgstr "Explica con ejemplos de fútbol"
+
+#: src/how-you-learn/how-you-learn-screen.tsx
+#: src/profile-questions/profile-question-copy.ts
+msgctxt "lHniDt"
+msgid "How do you learn best?"
+msgstr "¿Cómo aprendes mejor?"
+
+#. A way to order a course's lessons: each starts with something to decide or try, then explains it.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "CQFGC9"
+msgid "Try it first"
+msgstr "Probar primero"
+
+#. A way to order a course's lessons: each explains the idea before the learner decides or tries something.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "DrK2Kv"
+msgid "Explain it first"
+msgstr "Explicar primero"
+
+#. Names the choice of how a course's lessons are ordered, for screen readers.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "bLYmtI"
+msgid "How lessons start"
+msgstr "Cómo empiezan las lecciones"
+
+#. Under the choice of how lessons start: until the learner picks, the app may change it from how they study.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "l8lBKr"
+msgid "Follows how you study"
+msgstr "Se adapta a cómo estudias"
+
 #: src/journey/course-certificate.tsx
 msgctxt "n-Px0T"
 msgid "Get your certificate"
@@ -7037,16 +7113,6 @@ msgstr "Transcripción"
 msgctxt "IKiWjm"
 msgid "{count, plural, =0 {Questions on this recording (#)} one {Question on this recording (#)} other {Questions on this recording (#)}}"
 msgstr "{count, plural, =0 {# preguntas sobre esta grabación} one {# pregunta sobre esta grabación} other {# preguntas sobre esta grabación}}"
-
-#: src/memory/memory-fact-row.tsx
-msgctxt "2ho8uo"
-msgid "Options for “{fact}”"
-msgstr "Opciones para “{fact}”"
-
-#: src/memory/memory-fact-row.tsx
-msgctxt "wEQDC6"
-msgid "Edit"
-msgstr "Editar"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx
@@ -11295,10 +11361,11 @@ msgctxt "jw9Bdh"
 msgid "For fun"
 msgstr "Por diversión"
 
+#. A group of questions about how lessons address the learner and the conditions they adapt to.
 #: src/profile-questions/about-you-names.tsx
-msgctxt "MtgfzO"
-msgid "How you learn"
-msgstr "Cómo aprendes"
+msgctxt "hpDyPp"
+msgid "Your needs"
+msgstr "Tus necesidades"
 
 #: src/profile-questions/about-you-names.tsx
 msgctxt "bZA4ph"
@@ -11443,12 +11510,6 @@ msgctxt "DXGCS2"
 msgid "E.g., baking bread, cars, astronomy"
 msgstr "P. ej., hornear pan, autos, astronomía"
 
-#. Adds the tool typed in the field to the learner's list.
-#: src/profile-questions/profile-chip-bodies.tsx
-msgctxt "2_2yg-"
-msgid "Add"
-msgstr "Agregar"
-
 #: src/profile-questions/profile-chip-bodies.tsx
 msgctxt "3o2Lj7"
 msgid "From your earlier answer"
@@ -11536,11 +11597,6 @@ msgctxt "tbsHp9"
 msgid "Do any of these apply to you?"
 msgstr "¿Tienes alguna de estas condiciones?"
 
-#: src/profile-questions/profile-question-copy.ts
-msgctxt "W7cEaa"
-msgid "What helps you learn?"
-msgstr "¿Qué te ayuda a aprender?"
-
 #. Asks which grammatical forms (feminine, masculine or neutral wording) the app should use for words about the learner, such as 'you're right'. Not a question about pronouns or identity. Translate as a natural, friendly question.
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "MgGE60"
@@ -11568,45 +11624,34 @@ msgctxt "zJoq3-"
 msgid "Optional. We use what you pick to adapt the content to your needs. You can remove it anytime in Settings."
 msgstr "Opcional. Usamos lo que elijas para adaptar el contenido a tus necesidades. Puedes eliminarlo cuando quieras en Configuración."
 
-#: src/profile-questions/profile-question-copy.ts
-msgctxt "FfWAhT"
-msgid "Pick anything that helps."
-msgstr "Elige lo que te ayude."
-
 #: src/profile-questions/profile-row-bodies.tsx
 msgctxt "_UlXsX"
 msgid "What should we know?"
 msgstr "¿Qué deberíamos saber?"
 
+#. A suggestion the learner can add to their answer about how they learn best: they want to try or decide something before it's explained.
 #: src/profile-questions/profile-row-bodies.tsx
-msgctxt "9q8VFC"
-msgid "Something else that helps"
-msgstr "Algo más que te ayude"
+msgctxt "UXvPMc"
+msgid "Let me try it first"
+msgstr "Quiero probarlo primero"
 
+#. A suggestion the learner can add to their answer about how they learn best: they want the explanation before they try.
 #: src/profile-questions/profile-row-bodies.tsx
-msgctxt "tYICNi"
-msgid "What helps you, in your words (optional)"
-msgstr "Lo que te ayuda, con tus propias palabras (opcional)"
+msgctxt "y4vl4g"
+msgid "Explain it before I try"
+msgstr "Quiero que me lo expliquen antes de intentarlo"
 
+#. A suggestion the learner can add to their answer about how they learn best: short explanations and answers.
 #: src/profile-questions/profile-row-bodies.tsx
-msgctxt "dcwrhI"
-msgid "E.g., I understand diagrams better than text"
-msgstr "P. ej., entiendo mejor los diagramas que el texto"
+msgctxt "_-7axm"
+msgid "Keep explanations short"
+msgstr "Explicaciones breves"
 
+#. Names, for screen readers, the sentences the learner can add with one tap.
 #: src/profile-questions/profile-row-bodies.tsx
-msgctxt "DJ5LVk"
-msgid "We’ll remember this. You can delete it anytime."
-msgstr "Lo recordaremos. Puedes eliminarlo cuando quieras."
-
-#: src/profile-questions/profile-row-bodies.tsx
-msgctxt "-UFtb0"
-msgid "We’ll remember this. You can delete it anytime in Settings."
-msgstr "Lo recordaremos. Puedes eliminarlo cuando quieras en Configuración."
-
-#: src/profile-questions/profile-row-bodies.tsx
-msgctxt "opT2q1"
-msgid "We checked what often helps with what you picked. Change anything you like."
-msgstr "Marcamos las opciones que suelen ayudar según lo que elegiste. Cambia lo que quieras."
+msgctxt "Hv0XJn"
+msgid "Suggestions"
+msgstr "Sugerencias"
 
 #: src/questions/item-set-stimulus.tsx
 msgctxt "_pDdit"
@@ -13419,6 +13464,26 @@ msgctxt "HZneUP"
 msgid "{topic} · {from} to {to}"
 msgstr "{topic} · de {from} a {to}"
 
+#: src/worlds/world-screen.tsx
+msgctxt "N0f1af"
+msgid "Carried over"
+msgstr "Se conservan"
+
+#: src/worlds/world-screen.tsx
+msgctxt "4mQLDz"
+msgid "My rules"
+msgstr "Mis reglas"
+
+#: src/worlds/world-screen.tsx
+msgctxt "Xyh2gH"
+msgid "Decisions"
+msgstr "Decisiones"
+
+#: src/worlds/world-screen.tsx
+msgctxt "5yUsUe"
+msgid "Replay"
+msgstr "Volver a jugar"
+
 #. A score estimate on its scale, such as “54–61 of 100”: <big> is drawn large and the rest small beside it. Put the scale where your language says it, before or after the score.
 #: src/writing/points-readout.tsx
 msgctxt "1OFkqD"
@@ -13473,12 +13538,6 @@ msgstr "Respuesta vacía"
 msgctxt "ngstJD"
 msgid "Use the other"
 msgstr "Usar la otra"
-
-#. A choice between two versions of one written answer: keep what's typed on this device and save it over the other.
-#: src/writing/writing-conflict-dialog.tsx
-msgctxt "qigA3g"
-msgid "Keep this one"
-msgstr "Conservar esta"
 
 #: src/writing/writing-criteria.tsx
 msgctxt "nw1-I3"

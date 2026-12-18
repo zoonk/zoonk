@@ -14,8 +14,9 @@
   "profile_questions_conditions_title": "cadb145425011809388e2f2954eeae01a2623c2f822159185a52edce89777602",
   "profile_questions_description": "09737b02de8f6a6a0013ebe3c3e8d30c9b7c3e28f1c5646ba708fe941af6a123",
   "profile_questions_earlier_answer": "90b240362418afb2f966535b67754f0f46c9edcb53c90845a6308dc2481255d6",
+  "profile_questions_explain": "f6244d39c778d184b8aaedddbe4f7d7763ca0903edf83c6750f28d1a59e469a2",
   "profile_questions_for_fun": "3082b76376316693c1c5d0296b3958e353ced92a8e9ed5730db8f6a7de8507c8",
-  "profile_questions_how_learn": "77465e7305b0abd137c82484ee95e6474a2d93e046f11a3cf83e6bb24fdbd97b",
+  "profile_questions_how_learn": "06486a5240be2ec40f13c5d7c362db314426ffbcac71ca93c2b1bedf35de0ea4",
   "profile_questions_job": "fc92fc3bd65d78dd70efe08a6e462d3795fae3af6ad68b9f2a2c05bf69e2d963",
   "profile_questions_job_placeholder": "65be8768dd5f0866015f9196f2b7a905d1b8376b6dd931ffe556b2af832959bd",
   "profile_questions_listen_favorites": "2ea429b58cf8f1f1469126bc2483a45bb41bf1cc615a185d8ba4aa64b02d134e",
@@ -46,17 +47,19 @@
   "profile_questions_row_watch": "f5133320c8e175df4a1402ec6af79ddb0505b9651767cf7c7e850aad94a9cb48",
   "profile_questions_row_work": "8ec15345d060f0a10977b7cf6a0c929178dc34dfb533efcb2a4a7f31aef87679",
   "profile_questions_saved": "68d9f0b30255125fb03be94f176641790c206a0923153892720eb1f095bdf0f8",
+  "profile_questions_short": "723435698482f25835d3b912a061a920ec9f7c1067a2cd97de2433113a6c8d34",
   "profile_questions_skip_all": "9218caeca3e351e7e6165d5b251d8e6cc41bf02f964936a6891fd79a1f56ef14",
   "profile_questions_skip_all_label": "7e0c89cd93c05a8accb8a5b6cf8575f20994da19d7d103f2a9398c9d88427b3b",
   "profile_questions_studies_description": "d88bb7d0467febbe5dabb7cf1507e790ca424fa35511c4c488e30770f676ef58",
   "profile_questions_studies_title": "9bafda741be87e066b67e66dda667db7d964fc86d5ed169a2a5a3455fae3b766",
   "profile_questions_subject": "93a89b0fe53a7a67a95f29734f2adb72e5aaee329fe8286f8f358e2f41c676f9",
   "profile_questions_subject_placeholder": "9511fcd427d8d6521c6dfcdfa08fe1c876148139fb9bfd06146a62c8a365d83c",
-  "profile_questions_support_title": "b4c8bddbdc597c740671cf04e432182acd2f42770794dedc5c6c2406e7865fe0",
+  "profile_questions_support_title": "3190327db3ffd9362e5e593c6757b29e25f0828b72bd842b7ab59ff0d3a035a1",
   "profile_questions_title": "0681c17a4c741381e8c9ffbcdcc0f4af5444c9a5a39b0c05f06d8a0940b3fff8",
   "profile_questions_tools_other": "fc6b323840a9892a7a57486670ebafc072ffdff1b53762d4c32f4dd3b586671b",
   "profile_questions_tools_placeholder": "4466f004b14875dceee71ce974f79a85d4bed2f87cf0a1d4344e180e35efa80a",
   "profile_questions_tools_title": "de543972e1c7693d24ca698d38f4a4936da1d61b82e1a498ca207bcef1f1d8b8",
+  "profile_questions_try": "c3e26aab46f2ad1dd549dc33c12a97ca51af33030743eb8e979910bcc41c91a5",
   "profile_questions_watch_favorites": "a38d59dfb2c335a8bb45d1da3fa6183fecbf19cd6a8de307f84d52a36a22524b",
   "profile_questions_watch_placeholder": "ff796cc230c2c6c9fe663cf433128164751636a9a3175d13c3a810b1195cdecc",
   "profile_questions_watch_title": "3230e0d6113f843a5b72eea77cd4bb07d8fa09b7b770312b408b456974185584",
@@ -107,12 +110,15 @@
     <string name="profile_questions_conditions_description">İsteğe bağlı. İçeriği ihtiyaçlarına göre uyarlamak için seçtiklerini kullanıyoruz. Bunları istediğin zaman Ayarlar’dan kaldırabilirsin.</string>
     <string name="profile_questions_conditions_description_settings">İsteğe bağlı. Seçimlerine göre derslerin uyarlanır.</string>
     <string name="profile_questions_condition_note">Bilmemiz gereken neler var?</string>
-    <string name="profile_questions_support_title">Öğrenmene neler yardımcı olur?</string>
+    <string name="profile_questions_support_title">En iyi nasıl öğreniyorsun?</string>
+    <string name="profile_questions_try">Önce kendim deneyeyim</string>
+    <string name="profile_questions_explain">Önce açıklansın, sonra deneyeyim</string>
+    <string name="profile_questions_short">Açıklamalar kısa olsun</string>
     <!-- Asks which grammatical forms (feminine, masculine or neutral wording) the app should use for words about the learner, such as "you're right". Not a question about pronouns or identity. -->
     <string name="profile_questions_address_title">Sana nasıl hitap edelim?</string>
     <string name="profile_questions_your_day">Günlük hayatın</string>
     <string name="profile_questions_for_fun">Keyif aldıkların</string>
-    <string name="profile_questions_how_learn">Öğrenme şeklin</string>
+    <string name="profile_questions_how_learn">İhtiyaçların</string>
     <string name="profile_questions_row_work">Şu anki uğraşın</string>
     <string name="profile_questions_row_tools">Uygulamalar ve araçlar</string>
     <string name="profile_questions_row_studies">Eğitim aldığın alanlar</string>

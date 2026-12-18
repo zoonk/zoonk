@@ -5,6 +5,7 @@
   "settings_about_you_value": "4d1ca99948896b132bb814b76a5cb829c99956fc059cf212713dcede26fef4d4",
   "settings_account_deleted": "5a4c26a7aa736ec24587d1013d769471d5d86addd9fe565c2535a39faa7f4e47",
   "settings_account_deleted_title": "b94b9ee7abcb1f8e792c1f101c504bf31c0d8d41058b2b71ee2b38c5059e2043",
+  "settings_add": "5fed7d0bfcf361d00ea407fdcb6c9fb22dd07724f3070eb45d0f76ba49aa22e3",
   "settings_apple_not_revoked": "3bebfde1df03b6d40a545199db59723889e7a882260739fda5606ad296d80abb",
   "settings_cancel": "3e74c1bebf2410579b702e6923602c3de0c99b0e094b61d4ae3b5e3cc449ff44",
   "settings_delete_account": "4dae1103810d1431c932025ecda549571db813e7600061b232149098e1ead898",
@@ -20,8 +21,12 @@
   "settings_download": "cb81e59ace03621a9cc2a68e43d84b385d3d0061a17a077a672b01f467b48e85",
   "settings_download_data": "9bc296b3949cd29eab6a3b5360f1c146bd89ce8f4c3a92f344bbb1b3e854dc7d",
   "settings_download_failed": "6bfa2cdb548964535164dca7cde98498bc5087cf983cbc7f43e7bf539aef4e69",
+  "settings_edit_saying": "516403057246e809630e3471879f6323f916b63e5675880668f2b788da697c31",
+  "settings_explanations_first": "9af0cf1c7bffb7b2522f0d8b42fc3ad81b6487e3149c679f07c12d0a03bacec8",
+  "settings_follows_study": "bea03deaf0717b8c6d9b780c64c8344c3e861befc72cf077910e223c569d6630",
   "settings_home_country": "625f4beb2ffca149a760dc9785692d4157a127d9b83b55294a79c91c8bb9114b",
   "settings_home_country_none": "a6143b5fc5b513f09316b1ab80f4e53346c8b832a33420abfed4c9bb3da02ce0",
+  "settings_how_you_learn": "7a53f4b255b624ecbd3eb995917cd5606ba7b46655b849a475112a6142ed8ee8",
   "settings_licenses": "3f23ae170af001ac0ebc41a308407a3ea3dd762aad0d113c6869d383ca309771",
   "settings_licenses_read": "84f5cfd8cb25b136324ec19523b6bed8462da62dacc1acdff0f839753f20a63c",
   "settings_licenses_website": "86223ccf13dd4be2fc4c5c8f85321def04de2937de128691ee69deb29e4ffc43",
@@ -43,6 +48,9 @@
   "settings_reminders_off": "9bff03d254ce7d96ac220b7008ad56a5eea6d09d08360f4d00f08a140d6361d9",
   "settings_save": "1f754d4239310a6ab2245a737c2c4075009f9db1e10d5367a68b755ef9cef402",
   "settings_saved": "ae7022e51ed168e0b235bf55d148b2c4c5d7bba71ba20013bcf938bc801f8ca4",
+  "settings_saying_example": "c38bec9b8d65c62502482dd4e7c895a16eb383105391fff794dfdca588f5b9de",
+  "settings_situations_first": "2a3c413f7aa9faa390d9f84c8bad1cc6c586cc6fc258106bdaea59a5a6db1c17",
+  "settings_study_order": "f12627687f5642a8a604bd1284341c3fef41dea651081762d31d9559e17bb61c",
   "settings_your_account": "3dc2a733783af94ac624e639a0e8c9f5b9e1303869687e09a65ef19a2b502644",
   "settings_your_data": "bca91e0a14e024f5b4636048504fc05555de5f75ece2a9c6ccb52bc6ff7b9cb1"
 }
@@ -103,4 +111,12 @@
     <string name="settings_home_country_none">Não informado</string>
     <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
     <string name="settings_about_you_value">%1$s de %2$s</string>
+    <string name="settings_how_you_learn">Como você aprende</string>
+    <string name="settings_add">Adicionar</string>
+    <string name="settings_edit_saying">Editar</string>
+    <string name="settings_saying_example">Explique com exemplos de futebol</string>
+    <string name="settings_situations_first">Experimente primeiro</string>
+    <string name="settings_explanations_first">Explique primeiro</string>
+    <string name="settings_study_order">Como as aulas começam</string>
+    <string name="settings_follows_study">Segue seu jeito de estudar</string>
 </resources>

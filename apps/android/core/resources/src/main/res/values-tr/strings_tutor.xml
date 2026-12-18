@@ -27,6 +27,7 @@
   "tutor_ask_speaking_mock": "e67c77eee76a893a214cfbab7c42d2bf025a66ec1d66804b0a0c8ef8125a8f80",
   "tutor_ask_subject": "fc5d447377858aae104b01221e32091618f4e26f9bc9a42a97234b838066373b",
   "tutor_ask_task": "1a6a14a33e47b0ba197b8452f36313a22d10892a5581561a3bdd54b48d76a721",
+  "tutor_charts": "734f4e70470d4ec481d54f275d27d87b3ee5a1c892e99249e20a53384dcf4537",
   "tutor_check_again": "f97e1a5c3148294521fda85d6d5457db4f4cb8191e90d5ccdc7e1e98c8ce1aee",
   "tutor_close": "65e6c8aa4ff596718d13b0647cb26e38d232374594c01124b172b5acd7b826ae",
   "tutor_deepen_added": "786274ea5f00c28f4de7b724f2c89c89e081caaab48bab9716d06093d1da5788",
@@ -51,6 +52,8 @@
   "tutor_description_step": "b7cf82f64115fc91d7f9214a974d1b5914893b20357f6a2c5f43f61138a1bd5c",
   "tutor_description_subject": "e80fa32d3737e79cffc7ebf55c1cac8fd977d5ceb9dd51d97fce637514476b87",
   "tutor_description_task": "ea41452ccb1e745c2ebdafa43a354a32cf97952a766e420b154748bc3d1b781b",
+  "tutor_diagrams": "ce7e382074a10efb1e480e902caaea853dba3379f4b7ebb1c1d5cf6a101efc6e",
+  "tutor_drawing": "038264904218e91bacac82a29e22c70872904cde5652201cb86593fb4c1dd590",
   "tutor_empty_ai": "82b106140f639845fc0efb7cb133c199b8ed1bb8a86e2dc280e81ba46f7ee253",
   "tutor_error_failed": "ece9f17ab86ac5dd44f29d7f467c50fe7133aa30dd02d97c9aebb44541749aef",
   "tutor_error_gone": "16e530ff0a4271f68b4f303867eec9c84bb18f94183a1956ef71685f728bac2b",
@@ -67,6 +70,7 @@
   "tutor_load_earlier": "c7121ab54afdd2b0dd2e2208c502241f39a2c4a991d11d93e1cc372bca7fffe1",
   "tutor_load_earlier_failed": "b6a535082bb31f872d4943edd71e52e2f8d00463799c1d16ead0dc21a72d451a",
   "tutor_loading": "9306a2deda15acfea3877d641620cf6f9ea56d679e85df02886bc8781ef31b49",
+  "tutor_next_lessons": "0eeeb27db93ad1b4881dccb5e8ea040f06dd6b7cf7746a728a7b479a30a3c931",
   "tutor_no_answer": "931f71d08ee1bb42451fe45ab45944c4bf5c5d5272587518499ab638cb0b426d",
   "tutor_not_answered": "9a1e413d9ea8ad07b0b812f2b6d686e3a044a7dc0f0083dd27d7853c47c6f5ca",
   "tutor_offer_call": "9496668facb124ae857a7998b5967600d3abcc45d41d7c0dc93be54d74227e4b",
@@ -113,6 +117,7 @@
   "tutor_offer_variety_applied": "19931206484a79fa8722ae654cb98addc0c43288efab6b8aa68a0e538577d219",
   "tutor_offer_variety_description": "0f90ea439abd2d132eb43bf2a5d3c0825ad4e810aae776ad9ba0f1c04dab0b77",
   "tutor_page_sign_up": "b21cf9fdcce86db8fb7fdcc78b8af677020d2a760a8b4791e963debb0931b5c0",
+  "tutor_pictures": "789e71d629f0ff6ed2f18cdf0dccaa4e56166fc09bd2612f1cd1f9ff6fce11a9",
   "tutor_plan_change_apply": "6c3287eab6a6bf85875c89600f5b9fc1e5659940dd31329f79bae0eb1559d8ae",
   "tutor_plan_change_declined": "356aee17920e73a1c4fa98c86ebf4d581c6758488e299d620dad7e41105521ab",
   "tutor_plan_change_failed": "a47468ab83538304dfc4d6c489ec2d22a24b0649aeb1351dfbf1ab64aba9896b",
@@ -134,6 +139,7 @@
   "tutor_suggest_call_next": "79e20038ca8693ba5145db64f8958fef6a9b38ccb5393ca257a207d3969d4eff",
   "tutor_suggest_call_word": "31a61063a3f8f2f3ada3245c509844e4568c241093b117b0d70ab5c2fca326b7",
   "tutor_suggest_chapter": "dfc5b06d671d323676bfffef23180a163a6385507b07ab0103b8d6fe689e6a4f",
+  "tutor_suggest_comparison": "29490c25afe5d3271dd7014ff16a08873d27bbca85a607d9b95330bab1f1aa9e",
   "tutor_suggest_deeper": "839bc4d9e25144bf46792978b6e076407d0ff1c0ed7bcea4eccdf8371d76349e",
   "tutor_suggest_estimate": "d58ce3a0926d89cd3f08b06d3470a46c61e5c006bb93589bd5629c59d252508a",
   "tutor_suggest_example": "5eda036691071f55e024504fa01b697fbfc9e72d426d3ed00d20dd6354883308",
@@ -147,9 +153,14 @@
   "tutor_suggest_subject_left": "7818a326c8d5b0d0023452565eaa3a9ae80d4642e54e492548f52f7457d831ee",
   "tutor_suggest_walk_through": "0894aa14fb0bcc3693ffc758f19838387b43c28d21be265fc6a7e66d2b51b774",
   "tutor_suggest_why": "67be807eaa8e9dca478750be0de8ae78ea06d234973460fbee706f672c3271b9",
+  "tutor_tables": "5be8c44a4d56f6cd203e834e005e1214564df78661e1df3e6d1292dec8b45e44",
+  "tutor_teaching_undone": "72954939db002da3b854ac08fb4c51b25446ce2a734ba1242b6624f5c8b13ac0",
   "tutor_thinking": "8d539ef13e07a301b1da74bf592babb7f5e6eb09861d9d12c953dc00b38d5563",
+  "tutor_this_screen": "a5f3c8d36cd02c4c4d3b06a6d584a830f29083c527a5c62b8904f0d2697f3765",
+  "tutor_timelines": "505861530296c8c63233bd38fbe569f8eb0f0957d704d272c9b90bf2f1590876",
   "tutor_today": "746857dc2294d8fb6e0f474c6724eb4b8a671317805fe4d62a89246b36ab5095",
   "tutor_try_again": "2a18a7e1a6cd6259e52d8733ed819291c7da31985a252168d381f9d14a98d28e",
+  "tutor_worked_steps": "6bfaca569252149736def7ccf54e248584fb8aefa9a56453bb5655a93a81385d",
   "tutor_yesterday": "b66d95d5224e586ed665004819b2e7d51f4fe148a7e8595af46039b6573590c5",
   "tutor_your_buddy": "eea6dd0872aa26f6a018218c7910df223554e1bef7291a916c9df07694464426"
 }
@@ -342,4 +353,15 @@
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Kaydedildi. Yeni planını hazırlıyoruz, bu sırada çalışmaya devam edebilirsin.</string>
     <string name="tutor_offer_home_country_saved">Kaydedildi. Tercihler bölümünden değiştirebilirsin.</string>
+    <string name="tutor_suggest_comparison">Karşılaştırma yap</string>
+    <string name="tutor_drawing">Çiziliyor…</string>
+    <string name="tutor_diagrams">Diyagramlar</string>
+    <string name="tutor_tables">Tablolar</string>
+    <string name="tutor_charts">Grafikler</string>
+    <string name="tutor_timelines">Zaman çizelgeleri</string>
+    <string name="tutor_worked_steps">Çözüm adımları</string>
+    <string name="tutor_pictures">Görseller</string>
+    <string name="tutor_this_screen">Bu ekran</string>
+    <string name="tutor_next_lessons">Sonraki dersler</string>
+    <string name="tutor_teaching_undone">Geri alındı. Derslerin değişmeden kaldı.</string>
 </resources>

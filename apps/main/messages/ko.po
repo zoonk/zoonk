@@ -742,6 +742,16 @@ msgctxt "NEmX0O"
 msgid "You didn’t finish setting this up."
 msgstr "아직 목표 설정을 마치지 않았어요."
 
+#: src/app/[lang]/(app)/(learn)/worlds/[worldId]/page.tsx
+msgctxt "q4NxwU"
+msgid "Your world"
+msgstr "내 세계"
+
+#: src/app/[lang]/(app)/(learn)/worlds/[worldId]/world-restart.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "처음부터 다시 시작하기"
+
 #: src/app/[lang]/(app)/(onboarding)/focus-test/page.tsx
 msgctxt "-3M8u-"
 msgid "Focus test"
@@ -865,6 +875,13 @@ msgstr "{count, plural, other {#곳}}"
 msgctxt "95pnlV"
 msgid "Your account"
 msgstr "내 계정"
+
+#. A page inside Settings with the learner's own sentences about how they learn and how lessons start.
+#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(app)/(settings)/settings/how-you-learn/page.tsx
+msgctxt "MtgfzO"
+msgid "How you learn"
+msgstr "학습 방식"
 
 #. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
@@ -3415,6 +3432,12 @@ msgstr "택시 타기"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.LiXGNJ"
+msgid "A comparison: speaking to a driver you’ve just met is like writing a short note to a neighbor. You greet them, say what you need and add *please*. Where it stops matching: when you speak, the greeting changes with the time of day."
+msgstr "비교해 보면, 처음 만난 운전기사에게 말하는 건 이웃에게 짧은 쪽지를 쓰는 것과 비슷해요. 인사를 하고, 필요한 걸 말한 다음 *부탁해요*라고 덧붙이죠. 다른 점은 말할 때는 시간대에 따라 인사말이 달라진다는 거예요."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-dialogue-story.ts
 msgctxt "marketing.moT1Fd"
 msgid "With someone you’ve just met, the polite words do the work your tone can’t: a greeting and *please*. Leave them out and a short answer can sound rude, even when you don’t mean it."
 msgstr "처음 만난 사람과 이야기할 때는 말투만으로 전하기 어려운 예의를 인사와 *please*가 채워 줘요. 이 말을 빼면 짧은 대답이 무례하게 들릴 수 있어요. 그런 뜻이 아니더라도요."
@@ -3601,6 +3624,12 @@ msgstr "이 중 파동처럼 행동하는 것은 무엇일까요?"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-exam-lesson.ts
+msgctxt "marketing.VWMWSC"
+msgid "A comparison: a percent change is like a price tag that says **{step} off**: it’s measured against the price you started with. Where it stops matching: a tag only takes off, while a percent change can also add on, measured the same way."
+msgstr "비교해 보면, 퍼센트 변화는 가격표에 **{step} 할인**이라고 적혀 있는 것과 비슷해요. 처음 가격을 기준으로 계산하죠. 다른 점은 가격표에는 할인만 표시되지만, 퍼센트 변화는 같은 방식으로 계산해 더해질 수도 있다는 거예요."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-exam-lesson.ts
 msgctxt "marketing.eLSmPx"
 msgid "A percent change always compares with **where it started**. That’s why going up {step} and then down {step} leaves you below the start: the drop is taken from the bigger number."
 msgstr "퍼센트 변화는 항상 **처음 값**을 기준으로 비교해요. 그래서 {step}만큼 올랐다가 다시 {step}만큼 내려가면 처음보다 낮아져요. 더 큰 숫자를 기준으로 감소분을 계산하기 때문이에요."
@@ -3744,6 +3773,12 @@ msgstr "두 테이블의 행 매칭하기"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.1GHwU1"
+msgid "A comparison: `JOIN` works like seating guests from a list. Each order looks for the customer whose `id` is its `customer_id`, the way each guest looks for their name. Where it stops matching: a customer with no order isn’t in the result at all, unless you use `LEFT JOIN`."
+msgstr "비교해 보면, `JOIN`은 명단을 보고 손님을 자리에 앉히는 것과 비슷해요. 각 주문은 손님마다 이름을 찾듯 `customer_id`와 일치하는 고객의 `id`를 찾아요. 다른 점은 주문이 없는 고객은 결과에 나오지 않는다는 거예요. `LEFT JOIN`을 쓰지 않는 한요."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.UTRtpv"
 msgid "`JOIN` keeps only the rows that find a match, so a customer who never ordered drops out. To keep every customer, put customers first and use `LEFT JOIN`: their orders show up empty."
 msgstr "`JOIN`은 일치하는 행만 남기기 때문에 주문한 적 없는 고객은 빠져요. 모든 고객을 포함하려면 고객을 앞에 두고 `LEFT JOIN`을 사용하세요. 주문이 없는 고객의 주문 정보는 비어 있어요."
@@ -3817,6 +3852,12 @@ msgstr "고객이 이미 찾아보는 곳"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.C74jbs"
+msgid "A comparison: a new café gets its first visitors from the people who already walk past it, and each of them tells a friend. First customers work the same way. Where it stops matching: online, the street you’re on is the groups and pages where people with the need already ask for help."
+msgstr "비교해 보면, 새 카페는 이미 앞을 지나가는 사람들 덕분에 첫 손님을 맞고, 손님들은 저마다 친구에게 카페를 알려 줘요. 첫 고객을 얻는 과정도 비슷해요. 다른 점은 온라인에서는 필요한 사람들에게 이미 도움을 주고받는 그룹과 페이지가 카페 앞 거리 역할을 한다는 거예요."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.7eHlwp"
 msgid "First customers come from trust more than reach. Ask the first few **who else** has the same need and where they look for help. Each answer shows you the next place to be."
 msgstr "처음 고객을 얻을 때는 도달 범위보다 신뢰가 더 중요해요. 처음 몇 명에게 **같은 필요가 있는 사람이 또 누구인지**, 어디서 도움을 찾는지 물어보세요. 답변마다 다음에 찾아갈 곳을 알 수 있어요."
@@ -3884,6 +3925,12 @@ msgstr "둘 다 동시에"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
+msgctxt "marketing.ooWn6I"
+msgid "A comparison: water waves going through two gaps in a wall make the same stripes of high and low water as light does. Where it stops matching: a water wave reaches the whole shore at once, while light arrives one packet at a time, each on one spot."
+msgstr "비교해 보면, 벽의 두 틈을 통과한 물결은 빛과 똑같이 물이 높고 낮은 줄무늬를 만들어요. 다른 점은 물결은 해안 전체에 한꺼번에 닿지만, 빛은 한 번에 한 지점에 입자 하나씩 도달한다는 거예요."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-lesson-stories.ts
 msgctxt "marketing.dHds9D"
 msgid "Send light through two slits one particle at a time and it still builds stripes, the way waves do. Yet each particle lands on **one spot**, the way particles do. So light is both."
 msgstr "입자를 한 번에 하나씩 두 개의 틈으로 통과시켜 빛을 보내도 파동처럼 줄무늬가 생겨요. 하지만 각 입자는 입자처럼 **한 지점**에 도달해요. 빛은 두 가지 성질을 모두 지닌 셈이에요."
@@ -3901,50 +3948,56 @@ msgid "Light spreads out like a wave while it travels, and arrives in tiny packe
 msgstr "빛은 이동하는 동안 파동처럼 퍼지고, 무언가에 부딪힐 때는 입자처럼 작은 알갱이로 도달해요. 어떻게 관찰하느냐에 따라 어느 한쪽 성질이 드러나요."
 
 #. Why an answer is right, in an example linear algebra review question on a public page.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.FH5c_f"
 msgid "Right: a row holds one equation’s numbers, x’s, then y’s, then the answer."
 msgstr "맞아요. 한 행에는 방정식 하나의 숫자가 들어가요. x의 계수, y의 계수, 그다음 답 순서예요."
 
 #. Why an answer is wrong, in an example linear algebra review question on a public page.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.W8GZsz"
 msgid "That takes x from both equations. A row holds one equation."
 msgstr "그렇게 하면 두 방정식에서 x를 가져오게 돼요. 한 행에는 방정식 하나가 들어가요."
 
 #. Why an answer is wrong, in an example linear algebra review question on a public page.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.TmfdjV"
 msgid "That’s the first equation backwards. Keep x, then y, then the answer."
 msgstr "첫 번째 방정식의 순서를 거꾸로 썼어요. x, y, 그다음 답 순서로 적으세요."
 
 #. An example review question on a public page, from an earlier lesson on writing a system of equations as a matrix. Keep the equations as written.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.bpPigB"
 msgid "x + 2y = 5 and 3x − y = 4. What is the first row of their matrix?"
 msgstr "x + 2y = 5 and 3x − y = 4. 행렬의 첫 번째 행은 무엇인가요?"
 
 #. [noun] The title of a review session in an example study plan on a public page.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 #: src/components/demo/demo-percent-story.ts
 msgctxt "marketing.exampleReviewTitle"
 msgid "Review"
 msgstr "복습"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
+msgctxt "marketing.3o1TC_"
+msgid "A comparison: a matrix row is like a line on a receipt, with the same columns in the same order every time: x’s number, y’s number, then the answer. Where it stops matching: a receipt only adds its lines, while row reduction also subtracts rows and multiplies them by numbers."
+msgstr "비교해 보면, 행렬의 한 행은 영수증의 한 줄과 비슷해요. 매번 같은 열이 같은 순서로 나오죠. x의 값, y의 값, 그리고 답이에요. 다른 점은 영수증에서는 각 항목을 더하기만 하지만, 행을 줄이는 과정에서는 행을 빼거나 숫자를 곱하기도 한다는 거예요."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.JM-vy1"
 msgid "Each row is one equation and each column one unknown, so the last column holds the answers. Row reduction then works on the rows the way you’d work on the equations."
 msgstr "각 행은 방정식 하나를, 각 열은 미지수 하나를 나타내므로 마지막 열에 답이 들어가요. 행 소거법은 방정식에 적용하듯 각 행에 적용하면 돼요."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.UGoSVn"
 msgid "Take 2x + y = 7. Its row is **(2, 1, 7)**: 2 for x, 1 for y, and the answer, 7."
 msgstr "2x + y = 7을 예로 들어 볼게요. 이 방정식의 행은 **(2, 1, 7)**이에요. x의 계수 2, y의 계수 1, 그리고 답 7이죠."
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
-#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-matrix-lesson.ts
 msgctxt "marketing.uZPWM5"
 msgid "Write down only the numbers of each equation, in the same order every time: x’s number, y’s number, then the answer."
 msgstr "각 방정식의 숫자만 늘 같은 순서로 적으세요. x의 계수, y의 계수, 그다음 답이에요."

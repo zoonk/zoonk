@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "activities_reasoning_applies": "3778c626a009c9c26498d41683212b572f70f8de187028f1c04a8269aefd3bef",
   "activities_reasoning_grid_all_filled": "b531a3a42c172922f8296b4965d58e23066300c49df66acc23e3446c682ae998",
   "activities_reasoning_grid_counted": "396cd8d32ff24a8824dbf4e3ec172168c28ce7d76d99bca731f00a861b83446e",
   "activities_reasoning_grid_filled": "e7fd4319fa9fcd6f97fb1b4457c9d84b2281f77cd36c34014a3d488a95b78ec7",
@@ -51,6 +52,7 @@
   "activities_reasoning_map_usa_states": "9d63908011cb06c25c51ad836a2fc22ebf41f55db4583da77d079f5d65bbfb4a",
   "activities_reasoning_map_world": "8d0a1097da9da9c5015512e9eb35c4210832e2ee97a9588e0fa51a0ff2f8f622",
   "activities_reasoning_map_world_continents": "36aa32e7002425a219c9d133d085e1e1042a4c7b16c2ed6afa700b0dc889bf5f",
+  "activities_reasoning_not_applicable": "a16f7c77ca0a17e5f4e8acfc421ba254bbcda906ba12ff966b2d4eb8bee70e0c",
   "activities_reasoning_source_mark": "c2783d55c6aee2591a7ed5ad110e2593e566ee2768885af72bff2b11d7ff8fcb",
   "activities_reasoning_source_missed": "40e5fa0de80f31e2731b6a0b637e2bfe7c5dab8b5a6a0bcbc06e92f4a531ba3d",
   "activities_reasoning_source_missed_passages": "bf0c8df50a5ef769858cf0eae685e5e611ab7a550521cb4fbafaca89b6d1b99c",
@@ -177,4 +179,6 @@
     <!-- What tapping a quote does, read by TalkBack as "Double-tap to use as evidence". -->
     <!-- What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning". -->
     <!-- A quote from a source, in the language's quotation marks. -->
+    <string name="activities_reasoning_applies">%1$sに当てはまります</string>
+    <string name="activities_reasoning_not_applicable">%1$sに当てはまりません</string>
 </resources>
