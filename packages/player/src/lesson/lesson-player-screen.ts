@@ -119,12 +119,14 @@ function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): L
     };
   }
 
-  // A board checked pair by pair checks itself with its last pair, so its action waits as Continue.
+  const selfChecks =
+    checksEachPair(step) || (step.kind === "activity" && step.content.template === "codeRunner");
+
   return {
     action: "check",
     busy: false,
     disabled: !isAnswerReady(state.answers[step.id]),
-    label: checksEachPair(step) ? "continue" : "check",
+    label: selfChecks ? "continue" : "check",
   };
 }
 

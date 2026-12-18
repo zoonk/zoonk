@@ -10,12 +10,38 @@ import { SqlRowsTable } from "./sql-table";
 
 type ExpectedRows = Extract<ActivityExpectedAnswer, { kind: "rows" }>;
 
+export function ExpectedSqlResult({
+  expected,
+  found,
+}: {
+  expected: ExpectedRows;
+  found?: readonly boolean[];
+}) {
+  const t = useExtracted();
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <ActivityCanvasLabel className="font-medium">
+        {expected.orderMatters ? t("Expected result, in this order") : t("Expected result")}
+      </ActivityCanvasLabel>
+      <SqlRowsTable
+        caption={t("Expected result")}
+        columns={expected.columns}
+        rowStates={found?.map((present) => (present ? "plain" : "missing"))}
+        rows={expected.rows}
+      />
+    </div>
+  );
+}
+
 export function SqlResult({
   expected,
+  focusedRow,
   isStale,
   result,
   status,
 }: {
+  focusedRow?: number;
   expected: ExpectedRows | null;
   isStale: boolean;
   result: QueryResult;
@@ -47,6 +73,7 @@ export function SqlResult({
         {result.columns.length > 0 && (
           <SqlRowsTable
             caption={t("Your result")}
+            focusedRow={focusedRow}
             columns={result.columns}
             rowStates={rowStates}
             rows={result.rows}

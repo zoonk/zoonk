@@ -2,6 +2,7 @@
 
 import { type ActivityCell } from "@zoonk/core/library/activities/activity-expected-answer";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { CODE_FOCUS_CLASS } from "@zoonk/learn/code/code-listing";
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -70,9 +71,11 @@ function SqlRow({
   row,
   state,
   formats,
+  focused,
 }: {
   row: readonly ActivityCell[];
   state: RowState;
+  focused: boolean;
   formats: ReturnType<typeof columnFormat>[];
 }) {
   const t = useExtracted();
@@ -82,6 +85,7 @@ function SqlRow({
     <tr
       className={cn(
         "border-t",
+        focused && CODE_FOCUS_CLASS,
         state === "extra" && "bg-destructive/10",
         state === "missing" && "bg-success/10",
       )}
@@ -112,11 +116,13 @@ export function SqlRowsTable({
   className,
   columns,
   rowStates,
+  focusedRow,
   rows,
 }: {
   caption: string;
   className?: string;
   columns: readonly string[];
+  focusedRow?: number;
   rowStates?: readonly RowState[];
   rows: readonly (readonly ActivityCell[])[];
 }) {
@@ -148,6 +154,7 @@ export function SqlRowsTable({
           <tbody>
             {keyedByPosition(rows, (row) => JSON.stringify(row)).map(({ item, key }, position) => (
               <SqlRow
+                focused={focusedRow === position + 1}
                 formats={formats}
                 key={key}
                 row={item}

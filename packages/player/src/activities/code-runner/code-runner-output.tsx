@@ -1,11 +1,11 @@
 "use client";
 
+import { type ActivityHint } from "@zoonk/core/library/activities/hints/activity-hint-contract";
 import {
   type ProgramLanguage,
   isSandboxLanguage,
 } from "@zoonk/core/library/activities/programs/program-languages";
 import { PROGRAM_TIME_LIMIT_MS } from "@zoonk/core/library/activities/programs/program-limits";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
@@ -125,7 +125,8 @@ export function CodeRunnerOutput({
   isRunning,
   isStale,
   language,
-  hint,
+  focus,
+  showsSolution,
   problem,
   run,
   status,
@@ -136,42 +137,39 @@ export function CodeRunnerOutput({
   isRunning: boolean;
   isStale: boolean;
   language: ProgramLanguage;
-  hint: string | null;
+  focus: ActivityHint["focus"];
+  showsSolution: boolean;
   problem: RunProblem | null;
   run: ProgramRun | null;
   status: string | null;
 }) {
-  const settled = !isStale && !isRunning;
-
   return (
     <div className="@container flex flex-col gap-3">
       <OutputComparison
+        focusedRow={focus?.kind === "outputRow" ? focus.index : undefined}
+        showsSolution={showsSolution}
         expected={expectedOutput}
         isForOwnInput={isForOwnInput}
-        isStale={isStale}
+        isStale={isStale && run !== null}
         run={run}
         status={status}
       />
 
-      {run && !isRunning && (
-        <RunNote changed={changed} isForOwnInput={isForOwnInput} isStale={isStale} />
-      )}
+      <div className={showsSolution ? "invisible contents" : "contents"}>
+        {run && !isRunning && (
+          <RunNote changed={changed} isForOwnInput={isForOwnInput} isStale={isStale} />
+        )}
 
-      {problem && (
-        <RunFailure role="alert" tone={problem.tone}>
-          {problem.text}
-        </RunFailure>
-      )}
+        {problem && (
+          <RunFailure role="alert" tone={problem.tone}>
+            {problem.text}
+          </RunFailure>
+        )}
 
-      {run && !isStale && !problem && <StopNotice language={language} run={run} />}
+        {run && !isStale && !problem && <StopNotice language={language} run={run} />}
 
-      {run && !isStale && <ErrorOutput run={run} />}
-
-      {hint && settled && (
-        <p className="text-muted-foreground text-sm" role="status">
-          <LessonRichText text={hint} />
-        </p>
-      )}
+        {run && !isStale && <ErrorOutput run={run} />}
+      </div>
     </div>
   );
 }

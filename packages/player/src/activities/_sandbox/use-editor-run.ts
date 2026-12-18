@@ -44,6 +44,7 @@ export function useEditorRun<Answer>({
     const current = edited.current === null || edited.current === shown.current.code;
     setIsStale(!current);
     onAnswerChange(current ? shown.current.answer : null);
+    return current;
   }
 
   function edit(code: string) {
@@ -53,7 +54,7 @@ export function useEditorRun<Answer>({
 
   function show(code: string, answer: Answer | null) {
     shown.current = { answer, code };
-    settle();
+    return settle();
   }
 
   function reset() {

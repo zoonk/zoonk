@@ -2,10 +2,13 @@
 
 import { getFromBrowser, postFromBrowser } from "@/lib/api/browser-api";
 import { readRefusedLimit } from "@/lib/api/refused-limit";
+import { activityHintSchema } from "@zoonk/core/library/activities/hints/activity-hint-contract";
 import {
   type AnswerExplanationOutcome,
   type ExampleLine,
+  type LessonPlayerAdapters,
 } from "@zoonk/player/lesson/lesson-player-types";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 
 async function readBody(response: Response): Promise<unknown> {
@@ -66,3 +69,30 @@ export async function requestAnswerExplanation({
 
   return readRefusedLimit({ body, status: response.status }) ?? { status: "failed" };
 }
+
+export const requestActivityHint: NonNullable<LessonPlayerAdapters["hint"]> = async ({
+  stepId,
+  ...input
+}) => {
+  const response = await postFromBrowser({
+    body: input,
+    path: `/v1/steps/${encodeURIComponent(stepId)}/hints`,
+  });
+
+  if (!response) {
+    return { status: "failed" };
+  }
+
+  if (response.status === httpStatus.conflict) {
+    return { status: "alreadyAsked" };
+  }
+
+  const body = await readBody(response);
+
+  if (!response.ok) {
+    return readRefusedLimit({ body, status: response.status }) ?? { status: "failed" };
+  }
+
+  const hint = activityHintSchema.safeParse(body);
+  return hint.success ? { ...hint.data, status: "hinted" } : { status: "failed" };
+};

@@ -16,11 +16,13 @@ import {
 import { useRef, useState } from "react";
 import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { type CodeRunOutcome } from "../../lesson/lesson-player-types";
+import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { runOnServer } from "../_sandbox/run-on-server";
 import { type ProgramRun, runProgram } from "../_sandbox/run-program";
 import { type ServerRunProblem } from "../_sandbox/sandbox-run-bar";
 import { useEditorRun } from "../_sandbox/use-editor-run";
 import { useSandboxRuntime } from "../_sandbox/use-sandbox-runtime";
+import { outputRows, sameOutput } from "./code-runner-program";
 
 /** What a run ran: the code and the lines it read. */
 export type RunSource = { code: string; input: readonly string[] };
@@ -49,18 +51,21 @@ function runFromAnswer(answer: ActivityAnswer | null): ProgramRun | null {
  */
 export function useCodeRun({
   activityInput,
+  expected,
   answer,
   isChecked,
   language,
   onAnswerChange,
 }: {
   activityInput: readonly string[];
+  expected: string | null;
   answer: ActivityAnswer | null;
   isChecked: boolean;
   language: ProgramLanguage;
   onAnswerChange: (answer: ActivityAnswer | null) => void;
 }) {
-  const { adapters } = useLessonPlayerConfig();
+  const { adapters, lesson, track } = useLessonPlayerConfig();
+  const check = useCheckWhenAnswered(answer?.kind === "output");
   const runsOnServer = isSandboxLanguage(language);
   const runtime = useSandboxRuntime(runsOnServer ? null : language);
   const [run, setRun] = useState<ProgramRun | null>(() => runFromAnswer(answer));
@@ -104,7 +109,10 @@ export function useCodeRun({
       : outcome;
   }
 
-  async function start(source: RunSource) {
+  async function start(
+    source: RunSource,
+    finish: (run: { error: boolean; matches: number[] }) => void,
+  ) {
     const started = isChecked || limit ? null : editorRun.start();
 
     if (started === null) {
@@ -136,16 +144,45 @@ export function useCodeRun({
       return;
     }
 
-    const { result } = outcome;
+    showResult(outcome.result, source, finish);
+  }
+
+  function showResult(
+    result: ProgramRun & { runId?: string },
+    source: RunSource,
+    finish: (run: { error: boolean; matches: number[] }) => void,
+  ) {
     setRun(result);
     setRan(source);
 
-    editorRun.show(
-      runKey(source),
-      result.stop === "unavailable" || !sameInput(source.input, activityInput)
-        ? null
-        : { kind: "output", output: result.output, ...(result.runId && { runId: result.runId }) },
-    );
+    const current = editorRun.show(runKey(source), null);
+
+    if (!current || expected === null || result.stop === "unavailable") {
+      return;
+    }
+
+    const done = result.stop === "done";
+    const comparable = done && sameInput(source.input, activityInput);
+
+    if (comparable && sameOutput(result.output, expected)) {
+      onAnswerChange({
+        kind: "output",
+        output: result.output,
+        ...(result.runId && { runId: result.runId }),
+      });
+
+      check();
+
+      track({
+        name: "Activity Self Checked",
+        properties: { lesson_id: lesson.id, template: "codeRunner" },
+      });
+
+      return;
+    }
+
+    const rows = comparable ? outputRows({ expected, output: result.output }) : [];
+    finish({ error: !done, matches: rows.filter((row) => row.matches).map((row) => row.number) });
   }
 
   function edit(source: RunSource) {

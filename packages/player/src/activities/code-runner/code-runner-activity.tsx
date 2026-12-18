@@ -6,14 +6,12 @@ import {
   WaitOverStatus,
   hasWayOn,
 } from "@zoonk/learn/_components/help-limit-notice";
-import { Button } from "@zoonk/ui/components/button";
-import { cn } from "@zoonk/ui/lib/utils";
-import { Code } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { LessonHelpLimitNotice } from "../../lesson/_components/help-limit-notice";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { type ProgramRun } from "../_sandbox/run-program";
+import { useSandboxHints } from "../_sandbox/sandbox-hints";
 import { SandboxRunBar, useRunProblem, useRunStatus } from "../_sandbox/sandbox-run-bar";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { CodeRunnerEditor } from "./code-runner-editor";
@@ -54,65 +52,6 @@ function RunLimit({ limit, shortBreak }: { limit: HelpLimit | null; shortBreak: 
   );
 }
 
-/**
- * Run's place: the bar with the notice of a refused run under it, or, for a refusal that offers a
- * way on, the notice in the bar's place. Those two share room that holds both, so the bar coming
- * back after a missed check, for the working code, moves nothing under them.
- */
-function RunPlace({
-  bar,
-  limit,
-  notice,
-  showsBar,
-}: {
-  bar: React.ReactNode;
-  limit: HelpLimit | null;
-  notice: React.ReactNode;
-  showsBar: boolean;
-}) {
-  if (!limit || !hasWayOn(limit)) {
-    return (
-      <>
-        {bar}
-        {notice}
-      </>
-    );
-  }
-
-  return (
-    <div className="grid *:col-start-1 *:row-start-1">
-      <div className={cn("flex flex-col gap-3", !showsBar && "invisible")}>{bar}</div>
-      <div className={cn("flex flex-col gap-3", showsBar && "invisible")}>{notice}</div>
-    </div>
-  );
-}
-
-/** Start over's place after a miss, holding the room of both its labels. */
-function SolutionToggle({
-  onToggle,
-  showsSolution,
-}: {
-  onToggle: () => void;
-  showsSolution: boolean;
-}) {
-  const t = useExtracted();
-
-  return (
-    <Button
-      className="text-start"
-      icon={<Code aria-hidden="true" />}
-      onClick={onToggle}
-      size="lg"
-      variant="outline"
-    >
-      <span className="grid *:col-start-1 *:row-start-1">
-        <span className={cn(!showsSolution && "invisible")}>{t("Show your code")}</span>
-        <span className={cn(showsSolution && "invisible")}>{t("Show working code")}</span>
-      </span>
-    </Button>
-  );
-}
-
 function finishedReads(run: ProgramRun | null) {
   return run?.stop === "done" ? run.readLines : null;
 }
@@ -127,17 +66,107 @@ function whatChanged({ program, ran }: { program: string; ran: RunSource | null 
 }
 
 function authoredRunHint({
-  enabled,
+  isExploring,
+  matches,
+  onOwnInput,
   fields,
   run,
 }: {
-  enabled: boolean;
+  isExploring: boolean;
+  matches: boolean;
+  onOwnInput: boolean;
   fields: CodeRunnerProps["content"]["fields"];
   run: ProgramRun | null;
 }) {
-  return enabled && run?.stop === "done"
+  return !isExploring && !matches && !onOwnInput && run?.stop === "done"
     ? (mistakeFor(run.output, fields.mistakes)?.feedback ?? null)
     : null;
+}
+
+function ProgramAlternative({
+  count,
+  expected,
+  language,
+}: {
+  count: number;
+  expected: string | null;
+  language: string;
+}) {
+  const t = useExtracted();
+
+  return (
+    <ActivityTextAlternative>
+      {expected === null
+        ? t(
+            "A {language} program of {count, plural, one {# line} other {# lines}}. Run it to see what it prints.",
+            { count, language },
+          )
+        : t(
+            "A {language} program of {count, plural, one {# line} other {# lines}}. Edit your lines, run it, and compare its output with the expected output: {expected}",
+            { count, expected, language },
+          )}
+    </ActivityTextAlternative>
+  );
+}
+
+function ProgramControls({
+  codeRun,
+  hint,
+  isChecked,
+  isExploring,
+  onRun,
+  onReset,
+  solution,
+}: Pick<
+  React.ComponentProps<typeof SandboxRunBar>,
+  "hint" | "isExploring" | "onRun" | "onReset" | "solution"
+> & { codeRun: ReturnType<typeof useCodeRun>; isChecked: boolean }) {
+  const { limit, run, isRunning } = codeRun;
+
+  return (
+    <>
+      <SandboxRunBar
+        primary={!isExploring}
+        hint={hint}
+        notice={
+          limit && hasWayOn(limit) ? (
+            <RunLimit limit={limit} shortBreak={codeRun.shortBreak} />
+          ) : null
+        }
+        canRun={limit === null}
+        isLocked={isChecked}
+        hasRun={run !== null}
+        isRunning={isRunning}
+        isExploring={isExploring}
+        onReset={onReset}
+        onRetry={codeRun.runsOnServer ? onRun : codeRun.retryRuntime}
+        onRun={onRun}
+        problem={codeRun.problem}
+        runtimeStatus={codeRun.runtimeStatus}
+        solution={solution}
+      />
+      {(!limit || !hasWayOn(limit)) && <RunLimit limit={limit} shortBreak={codeRun.shortBreak} />}
+    </>
+  );
+}
+
+function codeWork({
+  edits,
+  input,
+  run,
+}: {
+  edits: Record<number, string>;
+  input: readonly string[];
+  run: ProgramRun | null;
+}) {
+  return {
+    edits: Object.entries(edits).map(([line, text]) => ({ line: Number(line), text })),
+    input: [...input],
+    kind: "code" as const,
+    run: run
+      ? { error: run.error?.message ?? null, output: run.output, readLines: run.readLines }
+      : null,
+  };
 }
 
 export function CodeRunnerActivity({
@@ -147,26 +176,34 @@ export function CodeRunnerActivity({
   onAnswerChange,
   phase,
 }: CodeRunnerProps) {
-  const t = useExtracted();
   const { fields } = content;
   const { language } = fields;
   const isChecked = phase === "checked";
   const isExploring = phase === "explore";
-  const [showsSolution, setShowsSolution] = useState(false);
+  const [toggled, setToggled] = useState(false);
+  const showsSolution = isChecked && (answer?.kind === "revealed") !== toggled;
   const [edits, setEdits] = useState<Record<number, string>>({});
-  const programInput = useProgramInput({ input: fields.input, isChecked });
-  const { activityInput } = programInput;
-  const input = programInput.lines;
-  // A run on the learner's own input can't print the expected output, so it's shown as it is.
+  const programInput = useProgramInput({ input: fields.input, showsSolution });
+  const { activityInput, lines: input } = programInput;
   const onOwnInput = programInput.isEdited && !isExploring;
-  const codeRun = useCodeRun({ activityInput, answer, isChecked, language, onAnswerChange });
-  const { isRunning, isStale, limit, run } = codeRun;
-  const shownRun = isStale ? null : run;
-  const matches = run !== null && !onOwnInput && sameOutput(run.output, fields.expectedOutput);
+
+  const codeRun = useCodeRun({
+    activityInput,
+    answer,
+    expected: isExploring ? null : fields.expectedOutput,
+    isChecked,
+    language,
+    onAnswerChange,
+  });
+
+  const { isRunning, isStale, run } = codeRun;
+  const shownRun = isStale || showsSolution ? null : run;
+  const matches = answer?.kind === "output" && sameOutput(answer.output, fields.expectedOutput);
   const edited = Object.keys(edits).length > 0;
   const base = baseProgram({ edited, fields, matches, phase });
-  const program = showsSolution ? fields.solution : programWithEdits(base, edits);
-  const count = program.split("\n").length;
+  const ownProgram = programWithEdits(base, edits);
+  const program = showsSolution ? fields.solution : ownProgram;
+
   const runtimeName = PROGRAM_LANGUAGES[language].name;
 
   const problem = useRunProblem({
@@ -181,21 +218,36 @@ export function CodeRunnerActivity({
     runtimeStatus: codeRun.runtimeStatus,
   });
 
-  const canShowSolution = isChecked && !matches;
-  const graded = !isExploring && !matches && !onOwnInput;
-  const hint = authoredRunHint({ enabled: graded, fields, run: shownRun });
+  const hints = useSandboxHints({
+    answer,
+    authored: authoredRunHint({
+      fields,
+      isExploring,
+      matches,
+      onOwnInput,
+      run: isStale ? null : run,
+    }),
+    isRunning,
+    onAnswerChange,
+    phase,
+    template: "codeRunner",
+    work: () => codeWork({ edits, input, run: shownRun }),
+  });
 
   function handleRun() {
-    void codeRun.start({ code: program, input });
+    hints.change("outputRow");
+    void codeRun.start({ code: program, input }, hints.finish);
   }
 
   function edit(lineNumber: number, value: string) {
     const next = { ...edits, [lineNumber]: value };
+    hints.change("line", lineNumber);
     setEdits(next);
     codeRun.edit({ code: programWithEdits(base, next), input });
   }
 
   function reset() {
+    hints.change("reset");
     setEdits({});
     programInput.reset();
     codeRun.reset();
@@ -204,6 +256,8 @@ export function CodeRunnerActivity({
   return (
     <ActivityCanvas className="gap-3" labelId={labelId}>
       <CodeRunnerEditor
+        focus={hints.focus}
+        ownProgram={ownProgram}
         errorLine={shownRun?.error?.line}
         fields={fields}
         isChecked={isChecked}
@@ -222,70 +276,53 @@ export function CodeRunnerActivity({
               ? null
               : { count: input.length, readLines: finishedReads(shownRun) }
           }
-          onChange={(text) => codeRun.edit({ code: program, input: programInput.edit(text) })}
+          focus={hints.focus}
+          onChange={(text) => {
+            hints.editInput(input, text);
+            codeRun.edit({ code: program, input: programInput.edit(text) });
+          }}
           isEdited={programInput.isEdited}
-          onReset={() => codeRun.edit({ code: program, input: programInput.reset() })}
+          onReset={() => {
+            hints.change("input");
+            codeRun.edit({ code: program, input: programInput.reset() });
+          }}
           value={programInput.text}
         />
       )}
 
-      <RunPlace
-        bar={
-          <SandboxRunBar
-            canRun={limit === null}
-            isLocked={isChecked}
-            hasRun={run !== null}
-            isRunning={isRunning}
-            isExploring={isExploring}
-            onReset={hasUndo({ edited: edited || programInput.isEdited, run }) ? reset : undefined}
-            onRetry={codeRun.runsOnServer ? handleRun : codeRun.retryRuntime}
-            onRun={handleRun}
-            problem={codeRun.problem}
-            runtimeStatus={codeRun.runtimeStatus}
-            swap={
-              isExploring
-                ? undefined
-                : {
-                    content: (
-                      <SolutionToggle
-                        onToggle={() => setShowsSolution(!showsSolution)}
-                        showsSolution={showsSolution}
-                      />
-                    ),
-                    isShown: canShowSolution,
-                  }
-            }
-          />
-        }
-        limit={limit}
-        notice={<RunLimit limit={limit} shortBreak={codeRun.shortBreak} />}
-        showsBar={canShowSolution}
+      <ProgramControls
+        codeRun={codeRun}
+        hint={hints.button}
+        isChecked={isChecked}
+        isExploring={isExploring}
+        onRun={handleRun}
+        onReset={hasUndo({ edited: edited || programInput.isEdited, run }) ? reset : undefined}
+        solution={{
+          available: isChecked && !matches,
+          onToggle: () => setToggled(!toggled),
+          showsSolution,
+        }}
       />
-
       <CodeRunnerOutput
         expectedOutput={isExploring ? null : fields.expectedOutput}
         changed={whatChanged({ program, ran: codeRun.ran })}
-        hint={hint}
+        focus={hints.focus}
         isForOwnInput={onOwnInput}
         isRunning={isRunning}
         isStale={isStale}
         language={language}
         problem={problem}
         run={run}
+        showsSolution={showsSolution}
         status={status}
       />
 
-      <ActivityTextAlternative>
-        {isExploring
-          ? t(
-              "A {language} program of {count, plural, one {# line} other {# lines}}. Run it to see what it prints.",
-              { count, language: runtimeName },
-            )
-          : t(
-              "A {language} program of {count, plural, one {# line} other {# lines}}. Edit your lines, run it, and compare its output with the expected output: {expected}",
-              { count, expected: fields.expectedOutput, language: runtimeName },
-            )}
-      </ActivityTextAlternative>
+      {hints.note}
+      <ProgramAlternative
+        count={program.split("\n").length}
+        expected={isExploring ? null : fields.expectedOutput}
+        language={runtimeName}
+      />
     </ActivityCanvas>
   );
 }

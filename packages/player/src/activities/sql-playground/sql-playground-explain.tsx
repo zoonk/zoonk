@@ -12,8 +12,8 @@ import { ExplainLine, ExplainLines } from "../_components/activity-explain-lines
 import { runQuery } from "../_sandbox/run-query";
 import { expectedInteraction } from "../_utils/activity-expected";
 import { type ActivityCheckedProps } from "../activity-renderer";
+import { ExpectedSqlResult } from "./sql-result";
 import { compareRows } from "./sql-rows";
-import { SqlRowsTable } from "./sql-table";
 
 type SqlContent = ActivityContentFor<"sqlPlayground">;
 
@@ -67,19 +67,7 @@ export function SqlPlaygroundExplain({
 
   return (
     <div className="flex flex-col gap-4" data-slot="activity-explain">
-      {!isCorrect && (
-        <div className="flex flex-col gap-1.5">
-          <ActivityCanvasLabel className="font-medium">
-            {expected.orderMatters ? t("Expected result, in this order") : t("Expected result")}
-          </ActivityCanvasLabel>
-          <SqlRowsTable
-            caption={t("Expected result")}
-            columns={expected.columns}
-            rowStates={expectedFound.map((found) => (found ? "plain" : "missing"))}
-            rows={expected.rows}
-          />
-        </div>
-      )}
+      {!isCorrect && <ExpectedSqlResult expected={expected} found={expectedFound} />}
 
       {!isCorrect && content.fields.mistakes.length > 0 && (
         <ExplainLines>

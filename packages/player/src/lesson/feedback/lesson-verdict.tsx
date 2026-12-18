@@ -74,6 +74,10 @@ export function useShownVerdict(): ShownVerdict | null {
   return state.phase === "feedback" && result ? { answer, fixing: false, result, step } : null;
 }
 
+function isSolution(answer: LessonPlayerAnswer | undefined) {
+  return answer?.kind === "activity" && answer.answer.kind === "revealed";
+}
+
 export function getVerdict({ result, step }: Pick<ShownVerdict, "result" | "step">): Verdict {
   if (result.disputed) {
     return "notCounted";
@@ -95,7 +99,7 @@ export function getVerdict({ result, step }: Pick<ShownVerdict, "result" | "step
 }
 
 export function getVerdictTone(shown: ShownVerdict): VerdictTone {
-  return VERDICT_TONE[getVerdict(shown)];
+  return isSolution(shown.answer) ? "neutral" : VERDICT_TONE[getVerdict(shown)];
 }
 
 /**
@@ -242,6 +246,20 @@ export function LessonVerdict({
 
   const visible = useVisibleCorrection(shown);
   const revealed = revealsGuess(shown, answer, reason);
+
+  if (isSolution(shown.answer)) {
+    return (
+      <VerdictBar aria-label={t("Answer feedback")} tone="neutral">
+        {result.feedback && (
+          <VerdictBarReason className="block!">
+            <LessonRichText text={result.feedback} />
+          </VerdictBarReason>
+        )}
+        <ComesBack shown={shown} />
+        {explains && <VerdictExplainRow />}
+      </VerdictBar>
+    );
+  }
 
   if (result.disputed) {
     return (

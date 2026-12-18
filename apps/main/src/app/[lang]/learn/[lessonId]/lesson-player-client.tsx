@@ -16,6 +16,7 @@ import { useTutorCards } from "@/lib/learn/use-tutor-cards";
 import { sendLessonClock } from "@/lib/lessons/lesson-clock-request";
 import {
   getExampleLine,
+  requestActivityHint,
   requestAnswerExplanation,
   requestExampleLine,
 } from "@/lib/lessons/lesson-help-requests";
@@ -103,6 +104,7 @@ function createAdapters({
     getExampleLine,
     getLessonPictures: (stepIds) => getLessonPicturesAction(lessonId, stepIds),
     gradeSpokenAnswer: (input) => requestSpokenGrade({ ...input, studySessionId: visit.sessionId }),
+    hint: requestActivityHint,
     requestExampleLine,
     runCode: requestCodeRun,
     ...(goalId && { saveLesson: saveLessonIn(goalId) }),

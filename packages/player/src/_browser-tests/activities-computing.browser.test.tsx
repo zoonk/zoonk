@@ -1,9 +1,10 @@
+import { act } from "@testing-library/react";
 import {
   activityContentFixtures,
   engineModeFixtures,
   programInputFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import {
   checkActivity,
@@ -17,6 +18,7 @@ import {
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { runProgram } from "../activities/_sandbox/run-program";
 import { REGEX_TIME_LIMIT_MS } from "../activities/_sandbox/sandbox-host";
+import { type ActivityHintOutcome, type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
 import { activityStep } from "../preview/preview-steps";
 
@@ -77,11 +79,10 @@ describe("computing activities", () => {
       .element(page.getByText("You changed the code. Run it again to see the new output."))
       .toBeVisible();
 
-    await expect.element(page.getByRole("button", { name: "Check" })).toBeDisabled();
+    await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeDisabled();
 
     await page.getByRole("button", { name: "Run" }).click();
-    await expectCount(page.getByText("5050", { exact: true }), 2);
-    await checkActivity();
+    await expectCount(page.getByText("5050", { exact: true }), 1);
     await expectVerdict("Correct!");
     await page.getByRole("button", { name: /^Continue/u }).click();
 
@@ -97,36 +98,180 @@ describe("computing activities", () => {
     expect(adapters.completeLesson).toHaveBeenCalledOnce();
   });
 
-  it("code runner: a run still going at Check never replaces the checked output", async () => {
-    const slow = {
+  it("never checks matching output if the program then throws", async () => {
+    const content = {
       ...javascriptRunner,
       fields: {
         ...javascriptRunner.fields,
-        starterCode:
-          'const until = Date.now() + 800;\nwhile (Date.now() < until) {}\nconsole.log("ran at " + Date.now());',
+        starterCode: 'console.log("[ 2, 4, 6 ]");\nthrow Error("broken");',
       },
     };
 
-    openActivity({ content: slow, template: "codeRunner" });
+    openActivity({ content, template: "codeRunner" });
     await page.getByRole("button", { name: "Run" }).click();
-    const printed = page.getByText(/^ran at \d+$/u);
 
-    await expect.element(printed).toBeVisible();
+    await expect.element(page.getByText("Error: broken")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeDisabled();
+    expect(page.getByRole("img", { name: "Matches" }).query()).toBeNull();
+  });
 
-    const checked = printed.element().textContent;
+  it("offers a hint on repeated stalls, skips duplicates and records a neutral reveal for retry", async () => {
+    const lesson = buildLesson([activityStep({ content: javascriptRunner })]);
 
-    await editableLine(2).click();
-    await userEvent.keyboard("{Enter}");
-    await checkActivity();
-    await expectVerdict("Not quite");
+    const hint = vi
+      .fn<NonNullable<LessonPlayerAdapters["hint"]>>()
+      .mockResolvedValueOnce({ status: "alreadyAsked" })
+      .mockResolvedValueOnce({
+        focus: { index: 1, kind: "outputRow" },
+        status: "hinted",
+        text: "Look at the array.",
+      })
+      .mockResolvedValueOnce({
+        focus: { index: 2, kind: "line" },
+        status: "hinted",
+        text: "Double each item.",
+      });
 
-    await new Promise<void>((resolve) => {
-      setTimeout(resolve, 1500);
+    const adapters = buildAdapters(lesson, { hint });
+    renderLessonPlayer({ adapters, lesson });
+    const ask = page.getByRole("button", { exact: true, name: "Hint" });
+    const run = page.getByRole("button", { exact: true, name: "Run" });
+    await run.click();
+
+    await expect.element(page.getByText("map returns a new array.")).toBeVisible();
+
+    await run.click();
+
+    await expect.poll(() => document.querySelector("[data-slot=hint-offer]")).not.toBeNull();
+    expect(hint).not.toHaveBeenCalled();
+
+    await ask.click();
+
+    await expect.element(page.getByText(/couldn’t get a hint/u)).toBeVisible();
+
+    await ask.click();
+
+    await expect.element(page.getByText("Look at the array.")).toBeVisible();
+
+    await editableLine(2).fill("const doubled = numbers;");
+    await ask.click();
+
+    await expect.element(page.getByText("Double each item.")).toBeVisible();
+
+    expect(hint.mock.calls[2]?.[0]).toMatchObject({
+      previousHint: "Look at the array.",
+      work: { edits: [{ line: 2, text: "const doubled = numbers;" }], kind: "code", run: null },
     });
 
-    await expect.element(page.getByText(checked ?? "", { exact: true })).toBeVisible();
+    expect(new Set(hint.mock.calls.map(([input]) => input.requestId)).size).toBe(3);
 
-    await expectCount(page.getByText(/^ran at \d+$/u), 1);
+    await page.getByRole("button", { exact: true, name: "Solution" }).click();
+
+    await expect.element(page.getByRole("button", { name: "Show your code" })).toBeVisible();
+    expect(page.getByText("Not quite", { exact: true }).query()).toBeNull();
+
+    expect(adapters.checkStep).toHaveBeenCalledWith(
+      expect.objectContaining({ answer: { answer: { kind: "revealed" }, kind: "activity" } }),
+    );
+
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect.element(editableLine(2)).toBeEnabled();
+    await expect.element(ask).toBeVisible();
+  });
+
+  it("drops a hint that arrives after a match", async () => {
+    const lesson = buildLesson([activityStep({ content: javascriptRunner })]);
+    const delayed = Promise.withResolvers<ActivityHintOutcome>();
+    const adapters = buildAdapters(lesson, { hint: () => delayed.promise });
+    renderLessonPlayer({ adapters, lesson });
+    await page.getByRole("button", { exact: true, name: "Hint" }).click();
+    await editableLine(2).fill("const doubled = numbers.map((n) => n * 2);");
+    await page.getByRole("button", { name: "Run" }).click();
+    await expectVerdict("Correct!");
+
+    await act(async () => {
+      delayed.resolve({ focus: null, status: "hinted", text: "Old work" });
+      await delayed.promise;
+    });
+
+    expect(page.getByText("Old work").query()).toBeNull();
+  });
+
+  it("drops a hint after an edit and counts a match only after a hint the learner saw", async () => {
+    const lesson = buildLesson([activityStep({ content: javascriptRunner })]);
+    const delayed = Promise.withResolvers<ActivityHintOutcome>();
+
+    const hint = vi
+      .fn<NonNullable<LessonPlayerAdapters["hint"]>>()
+      .mockReturnValueOnce(delayed.promise)
+      .mockResolvedValueOnce({ focus: null, status: "hinted", text: "Look at each item." });
+
+    const track = vi.fn();
+    renderLessonPlayer({ adapters: buildAdapters(lesson, { hint }), lesson, track });
+    const ask = page.getByRole("button", { exact: true, name: "Hint" });
+    await ask.click();
+    await editableLine(2).fill("const doubled = numbers;");
+
+    await act(async () => {
+      delayed.resolve({ focus: null, status: "hinted", text: "Old work" });
+      await delayed.promise;
+    });
+
+    expect(page.getByText("Old work").query()).toBeNull();
+
+    expect(track).not.toHaveBeenCalledWith(
+      expect.objectContaining({ name: "Activity Hint Shown" }),
+    );
+
+    await ask.click();
+
+    await expect.element(page.getByText("Look at each item.")).toBeVisible();
+    await expect.element(page.getByRole("button", { exact: true, name: "Solution" })).toBeVisible();
+
+    await editableLine(2).fill("const doubled = numbers.map((n) => n * 2);");
+    await page.getByRole("button", { name: "Run" }).click();
+    await expectVerdict("Correct!");
+
+    const properties = { lesson_id: lesson.id, template: "codeRunner" };
+
+    expect(track).toHaveBeenCalledWith({ name: "Activity Self Checked", properties });
+    expect(track).toHaveBeenCalledWith({ name: "Activity Matched After Hint", properties });
+  });
+
+  it("sends the SQL query and rows and can reveal even with Check enabled", async () => {
+    const lesson = buildLesson([activityStep({ content: activityContentFixtures.sqlPlayground })]);
+
+    const hint = vi
+      .fn<NonNullable<LessonPlayerAdapters["hint"]>>()
+      .mockResolvedValue({ status: "failed" });
+
+    const adapters = buildAdapters(lesson, { hint });
+    renderLessonPlayer({ adapters, lesson });
+    await page.getByRole("textbox", { name: "Query" }).fill("SELECT 1 AS n");
+    await page.getByRole("button", { name: "Run" }).click();
+
+    await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeEnabled();
+
+    expect(page.getByText("Expected result, in this order").query()).toBeNull();
+
+    await page.getByRole("button", { exact: true, name: "Hint" }).click();
+
+    expect(hint.mock.calls[0]?.[0].work).toStrictEqual({
+      kind: "sql",
+      query: "SELECT 1 AS n",
+      run: { columns: ["n"], error: null, rows: [[1]] },
+    });
+
+    await page.getByRole("button", { exact: true, name: "Solution" }).click();
+
+    await expect
+      .element(page.getByRole("textbox", { name: "Query" }))
+      .toHaveValue(activityContentFixtures.sqlPlayground.fields.solution);
+
+    await expect.element(page.getByText("Expected result, in this order")).toBeVisible();
+
+    await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeEnabled();
   });
 
   it("code tracer: predicting the traced value is right", async () => {
@@ -185,6 +330,7 @@ describe("computing activities", () => {
     await page.getByRole("button", { name: "Run" }).click();
 
     await expect.element(page.getByText("2 x milk")).toBeVisible();
+    await expect.element(page.getByRole("img", { name: "Line 2 read" })).toBeVisible();
 
     await expect
       .element(
@@ -192,7 +338,7 @@ describe("computing activities", () => {
       )
       .toBeVisible();
 
-    await expect.element(page.getByRole("button", { name: "Check" })).toBeDisabled();
+    await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeDisabled();
 
     await page.getByRole("button", { name: "Reset input" }).click();
 
@@ -203,7 +349,6 @@ describe("computing activities", () => {
       .toBeVisible();
 
     await page.getByRole("button", { name: "Run" }).click();
-    await checkActivity();
     await expectVerdict("Correct!");
   });
 
@@ -218,7 +363,6 @@ describe("computing activities", () => {
     await expect.element(page.getByRole("button", { name: "Reset input" })).not.toBeInTheDocument();
 
     await page.getByRole("button", { name: "Run" }).click();
-    await checkActivity();
     await expectVerdict("Correct!");
   });
 

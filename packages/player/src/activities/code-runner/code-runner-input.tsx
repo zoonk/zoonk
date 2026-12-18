@@ -1,6 +1,11 @@
 "use client";
 
-import { CODE_EDITOR_TEXT, EDITABLE_CODE_CLASS } from "@zoonk/learn/code/code-listing";
+import { type ActivityHint } from "@zoonk/core/library/activities/hints/activity-hint-contract";
+import {
+  CODE_EDITOR_TEXT,
+  CODE_FOCUS_CLASS,
+  EDITABLE_CODE_CLASS,
+} from "@zoonk/learn/code/code-listing";
 import { Button } from "@zoonk/ui/components/button";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -15,6 +20,7 @@ import { CODE_INPUT_TEXT } from "../_components/activity-code";
  * learner edits. The header holds Reset input's room, so nothing moves when it comes and goes.
  */
 export function CodeRunnerInput({
+  focus,
   isEdited,
   isLocked,
   marks,
@@ -22,6 +28,7 @@ export function CodeRunnerInput({
   onReset,
   value,
 }: {
+  focus: ActivityHint["focus"];
   isEdited: boolean;
   isLocked: boolean;
   marks: { readLines: number | null; count: number } | null;
@@ -66,6 +73,12 @@ export function CodeRunnerInput({
 
             return (
               <span className="relative min-w-0" key={number}>
+                {focus?.kind === "input" && focus.index === number && (
+                  <span
+                    aria-hidden="true"
+                    className={cn("absolute -inset-x-1.5 inset-y-0", CODE_FOCUS_CLASS)}
+                  />
+                )}
                 <span aria-hidden="true" className="invisible wrap-anywhere whitespace-pre-wrap">
                   {line || "\u200B"}
                 </span>

@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import {
   checkActivity,
-  expectCount,
   expectVerdict,
   pressOnSlider,
   sortCard,
@@ -135,8 +134,7 @@ describe("going back to reread", () => {
     const line = page.getByRole("textbox", { name: "Line 2, yours to edit" });
     await line.fill(DOUBLED_LINE);
     await page.getByRole("button", { name: "Run" }).click();
-    await expectCount(page.getByText("[ 2, 4, 6 ]", { exact: true }), 2);
-    await checkActivity();
+
     await expectVerdict("Correct!");
     await page.getByRole("button", { name: /^Continue/u }).click();
 
