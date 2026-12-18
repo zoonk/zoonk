@@ -130,7 +130,6 @@ async function toOperations({
 
 type ToolChoiceRequest = { goalId: string; input: PlanToolChoiceInput };
 
-/** Chosen tools are a plan edit, which can finish an onboarding mission. */
 export function choosePlanTools(request: ToolChoiceRequest) {
   return withOnboardingMissions({
     done: ["applied"],

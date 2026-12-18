@@ -82,7 +82,6 @@ async function declinePlacement(goal: Goal) {
  */
 type PlacementFinish = { goalId: string; input: PlacementCompletionInput };
 
-/** A finished placement can finish an onboarding mission (Courses' check your level, Personalize). */
 export function finishGoalPlacement(request: PlacementFinish) {
   return withOnboardingMissions({
     done: ["ready"],

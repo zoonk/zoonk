@@ -73,7 +73,7 @@ export async function applyGoalContentCountryAction(
   return (await saveGoalUpdate(goalId, { contentCountry })) ? readLearnerSummary() : null;
 }
 
-/** Null when it didn't save; a switch is a plan edit, which can finish an onboarding mission. */
+/** Null when it didn't save. */
 export async function setGoalAudienceAction(
   goalId: string,
   audience: unknown,

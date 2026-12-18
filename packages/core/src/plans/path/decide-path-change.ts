@@ -187,7 +187,6 @@ async function answerPathChange({
   return count === 0 ? { status: "gone" as const } : null;
 }
 
-/** An accepted proposal can finish an onboarding mission, named with the decided change. */
 export function decidePathChange(input: Input) {
   return withOnboardingMissions({
     done: ["updated"],

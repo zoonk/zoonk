@@ -6,7 +6,7 @@ import { answerProfileQuestion } from "@zoonk/core/profile/questions/answer-prof
 import { profileAnswerInputSchema } from "@zoonk/core/profile/questions/profile-question-contract";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 
-/** Null when it wasn't saved; a saved answer brings the onboarding missions it may have finished. */
+/** Null when it wasn't saved. */
 export async function answerProfileQuestionAction(
   input: unknown,
   language: string,

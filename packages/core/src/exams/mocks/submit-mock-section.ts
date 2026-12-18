@@ -124,7 +124,6 @@ function refuseHandIn({
 /** Scores and moves the section from the sitting read under the learner's lock, which saves take too. */
 type SectionSubmit = { blockId: string; input: MockTimeZoneInput; section: number };
 
-/** The last section hands the mock in, which can finish an onboarding mission (Exams' mock). */
 export function submitMockSection(request: SectionSubmit) {
   return withOnboardingMissions({
     done: ["expired", "finished", "next", "notRunning"],

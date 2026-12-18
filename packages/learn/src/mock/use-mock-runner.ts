@@ -130,7 +130,6 @@ function stepAfterSaves<T>({
     .finally(() => attempt.abort());
 }
 
-/** The runner shows the mock; the missions a hand-in finished are the end screen's. */
 async function readHandedIn(sent: Promise<MockHandIn | null>): Promise<MockView | null> {
   const handedIn = await sent;
   return handedIn?.mock ?? null;

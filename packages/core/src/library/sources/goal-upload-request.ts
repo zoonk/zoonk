@@ -184,7 +184,6 @@ type ResearchStart =
       onboardingMissions: OnboardingMissionsView | null;
     });
 
-/** The uploads that answer a goal's request are linked to it, which can finish an onboarding mission. */
 export async function answerGoalUploadRequest({
   goalId,
   sourceIds = [],

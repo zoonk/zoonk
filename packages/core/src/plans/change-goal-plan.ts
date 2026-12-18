@@ -5,7 +5,6 @@ import { revalidatePlanTags } from "./_utils/replan";
 import { type AppliedEdit, type PathEditInput, applyPathEdit } from "./path/edit-path";
 import { withPlanRetry } from "./plan-conflict";
 
-/** An applied or unchanged edit comes back with the onboarding missions it may have finished. */
 export function changeGoalPath({ goalId, input }: PathEditInput) {
   return withOnboardingMissions({
     done: ["applied", "unchanged"],

@@ -246,7 +246,6 @@ async function changeLevel({
 
 type OwnLevelRequest = { goalId: string; input: OwnLevelChangeInput };
 
-/** A changed level is a plan edit, which can finish an onboarding mission. */
 export function changeOwnLevel(request: OwnLevelRequest) {
   return withOnboardingMissions({
     done: ["ready"],

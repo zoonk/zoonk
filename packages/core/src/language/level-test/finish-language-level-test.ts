@@ -181,7 +181,6 @@ async function recordLevelTestResult({
   return saved;
 }
 
-/** A finished level test can finish an onboarding mission (Languages, Personalize). */
 export function finishLanguageLevelTest(goalId: string, attemptId?: string) {
   return withOnboardingMissions({
     done: ["ready"],

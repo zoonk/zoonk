@@ -6,7 +6,6 @@ import { getString, isJsonObject } from "@zoonk/utils/json";
 import { postFromBrowser } from "../api/browser-api";
 import { readSentOnboardingMissions } from "../onboarding-missions/read-sent-missions";
 
-/** The uploads that answer the ask are linked to the goal, which can finish an onboarding mission. */
 export type UploadRequestAnswer = {
   onboardingMissions: OnboardingMissionsView | null;
   outcome: UploadAnswer;

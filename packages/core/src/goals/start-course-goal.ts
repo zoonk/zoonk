@@ -283,7 +283,6 @@ export function findCoursePathStart(courseId: string) {
   return findCourseStart(courseId);
 }
 
-/** A started course is a new goal, which can finish an onboarding mission. */
 export function startCoursePath({
   courseId,
   input,

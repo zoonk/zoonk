@@ -205,7 +205,6 @@ async function withOfferedChoice<Result>(
   });
 }
 
-/** A picked option is a plan edit, which can finish an onboarding mission. */
 export function choosePathExamOption(request: ChoiceRequest) {
   return withOnboardingMissions({
     done: ["applied"],

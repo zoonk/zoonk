@@ -25,7 +25,6 @@ function refuseFinish(status: string | undefined): "expired" | "finished" | "not
 
 type MockFinish = { blockId: string; input: MockTimeZoneInput };
 
-/** The hand-in can finish an onboarding mission (Exams' mock). */
 export function finishMock(request: MockFinish) {
   return withOnboardingMissions({
     done: ["expired", "finished", "notRunning"],

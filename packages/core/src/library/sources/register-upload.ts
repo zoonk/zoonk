@@ -39,7 +39,6 @@ type StoredUpload =
   | RefusedUsage
   | { checkVisibility: boolean; source: UploadedSource; status: "ready" };
 
-/** A goal's upload can finish an onboarding mission. */
 export type SourceUploadResult =
   | Exclude<StoredUpload, { status: "ready" }>
   | (Extract<StoredUpload, { status: "ready" }> & {
