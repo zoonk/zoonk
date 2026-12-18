@@ -13,6 +13,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
@@ -87,21 +88,21 @@ class MockResultScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phonePlan() {
         show(enem())
-        capture("result-phone-2-plan", continues = 1)
+        capture("result-phone-3-plan", continues = 2)
     }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phonePlanMoved() {
         show(enem(moved = true))
-        capture("result-phone-2-plan-moved", continues = 1)
+        capture("result-phone-3-plan-moved", continues = 2)
     }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phonePlanMovedOnly() {
         show(enem(moved = true, preparation = false))
-        capture("result-phone-2-plan-moved-only", continues = 1)
+        capture("result-phone-3-plan-moved-only", continues = 2)
     }
 
     @Test
@@ -136,14 +137,14 @@ class MockResultScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneSettlingPlan() {
         show(settling())
-        capture("result-phone-settling-2-plan", continues = 1)
+        capture("result-phone-settling-3-plan", continues = 2)
     }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun phoneSettlingPlanDark() {
         show(settling(), dark = true)
-        capture("result-phone-settling-2-plan-dark", continues = 1)
+        capture("result-phone-settling-3-plan-dark", continues = 2)
     }
 
     @Test
@@ -151,7 +152,7 @@ class MockResultScreenshots {
     fun phoneSettlingPlanAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
         show(settling())
-        capture("result-phone-settling-2-plan-font200", continues = 1)
+        capture("result-phone-settling-3-plan-font200", continues = 2)
     }
 
     /** Continue pressed on a last step with no offer before what the mock earned is recorded. */
@@ -159,14 +160,14 @@ class MockResultScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phoneSettlingContinue() {
         show(settling(adapt = false))
-        capture("result-phone-settling-3-continue", continues = 2)
+        capture("result-phone-settling-4-continue", continues = 3)
     }
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun phonePlanUnchanged() {
         show(enem(unchanged = true))
-        capture("result-phone-2-plan-unchanged", continues = 1)
+        capture("result-phone-3-plan-unchanged", continues = 2)
     }
 
     @Test
@@ -195,12 +196,21 @@ class MockResultScreenshots {
     private fun openQuestions() {
         val rows =
             compose.onAllNodes(
-                SemanticsMatcher("a question to review") {
-                    it.config.getOrNull(SemanticsProperties.StateDescription)?.startsWith("Question ") == true
+                SemanticsMatcher("a question to review") { node ->
+                    val state = node.config.getOrNull(SemanticsProperties.StateDescription).orEmpty()
+                    OUTCOME_WORDS.any { state.startsWith(appString(it)) }
                 },
             )
         repeat(rows.fetchSemanticsNodes().size) { rows[it].tapForRender() }
         compose.waitForIdle()
+    }
+
+    /** On a phone the answers are the step after the score; where the aside fits, they're under it. */
+    private fun answersStep() {
+        if (compose.activity.resources.configuration.screenWidthDp < 840) {
+            compose.onNodeWithText(appString(R.string.steps_continue)).tapForRender()
+            compose.waitForIdle()
+        }
     }
 
     private fun reviewMath(
@@ -208,6 +218,7 @@ class MockResultScreenshots {
         dark: Boolean = false,
     ) {
         show(finishedMock(extra = """"review":$MATH_REVIEW"""), dark = dark)
+        answersStep()
         openQuestions()
         capture(name)
     }
@@ -232,15 +243,90 @@ class MockResultScreenshots {
     @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
     fun phoneReview() {
         show(enem())
-        capture("result-phone-review")
+        capture("result-phone-2-answers", continues = 1)
     }
 
     @Test
     @Config(qualifiers = "w411dp-h2400dp-xxhdpi")
     fun phoneReviewOpen() {
         show(enem())
+        answersStep()
         openQuestions()
-        capture("result-phone-review-open")
+        capture("result-phone-2-answers-open")
+    }
+
+    /** A Certo/Errado paper: every outcome, some marked not sure, the key worded by the exam's labels. */
+    private fun certoErrado(
+        name: String,
+        dark: Boolean = false,
+        unsureTab: Boolean = false,
+        open: Boolean = false,
+    ) {
+        show(cgu(), dark = dark)
+        answersStep()
+        if (unsureTab) compose.onNodeWithContentDescription(appString(R.string.mock_not_sure)).tapForRender()
+        if (open) compose.onAllNodes(hasStateDescriptionStarting(appString(R.string.mock_result_wrong)))[0].tapForRender()
+        capture(name)
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneAnswers() = certoErrado("answers-phone")
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun phoneAnswersDark() = certoErrado("answers-phone-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
+    fun phoneAnswersUnsure() = certoErrado("answers-phone-unsure", unsureTab = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1400dp-night-xxhdpi")
+    fun phoneAnswersUnsureDark() = certoErrado("answers-phone-unsure-dark", dark = true, unsureTab = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneAnswersOpen() = certoErrado("answers-phone-open", open = true)
+
+    @Test
+    @Config(qualifiers = "w360dp-h891dp-xhdpi")
+    fun phoneAnswersAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        certoErrado("answers-phone-font200")
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h900dp-land-xhdpi")
+    fun expandedAnswers() = certoErrado("answers-expanded")
+
+    @Test
+    @Config(qualifiers = "w1280dp-h900dp-land-night-xhdpi")
+    fun expandedAnswersUnsureDark() = certoErrado("answers-expanded-unsure-dark", dark = true, unsureTab = true)
+
+    /** A paper of two sections, its rows under each one's name. */
+    @Test
+    @Config(qualifiers = "w411dp-h1100dp-xxhdpi")
+    fun phoneAnswersBySection() {
+        show(cgu(sections = true))
+        answersStep()
+        compose.onNodeWithContentDescription(appString(R.string.mock_result_right)).tapForRender()
+        capture("answers-phone-sections")
+    }
+
+    @Test
+    @Config(qualifiers = BOOK)
+    fun bookAnswers() {
+        show(cgu())
+        compose.unfoldBook(folds)
+        capture("answers-book")
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneScoreRulesInDetails() {
+        show(enem())
+        captureDetails("result-details-score-rules")
     }
 
     /** Wrong, wrong and not sure, right and not sure, blank and not sure: every row opened. */
@@ -249,6 +335,9 @@ class MockResultScreenshots {
         dark: Boolean = false,
     ) {
         show(finishedMock(extra = """"review":$UNSURE_REVIEW"""), dark = dark)
+        answersStep()
+        compose.onNodeWithContentDescription(appString(R.string.mock_not_sure)).tapForRender()
+        compose.waitForIdle()
         openQuestions()
         capture(name)
     }
@@ -374,7 +463,7 @@ class MockResultScreenshots {
     fun phoneLastStepAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)
         show(enem())
-        capture("result-phone-font200-last", continues = 1)
+        capture("result-phone-font200-last", continues = 2)
     }
 
     @Test
@@ -618,6 +707,61 @@ class MockResultScreenshots {
                 "scoreNotes":{"counts":"rightAnswers","noticeScoring":null,"relative":false,"scale":{"max":1000,"min":0,"name":"ENEM","passScore":null,"score":null}}""",
     )
 
+    /** A CGU sitting on Cebraspe's Certo/Errado: wrong, blank and right answers, a third of them marked not sure. */
+    private fun cgu(sections: Boolean = false): MockExam {
+        val outcomes = listOf("wrong", "right", "blank", "wrong", "right", "right", "wrong", "blank", "right", "wrong", "right", "right")
+        val questions =
+            listOf(
+                "A Lei de Acesso à Informação aplica-se apenas aos órgãos do Poder Executivo federal.",
+                "O controle interno deve apoiar o controle externo no exercício de sua missão institucional.",
+                "A transparência passiva corresponde à divulgação de informações por iniciativa da própria administração.",
+                "O sigilo bancário pode ser oposto à CGU em qualquer hipótese de auditoria.",
+                "A improbidade administrativa exige dolo para a sua configuração, conforme a redação atual da lei.",
+                "Os princípios da administração pública incluem legalidade, impessoalidade, moralidade, publicidade e eficiência.",
+                "O acordo de leniência extingue integralmente a responsabilidade da pessoa jurídica.",
+                "A auditoria operacional avalia a economicidade, a eficiência e a eficácia da gestão.",
+                "O orçamento público brasileiro segue o princípio da anualidade.",
+                "A Controladoria-Geral da União integra o Poder Legislativo.",
+                "Os restos a pagar processados correspondem a despesas liquidadas e não pagas.",
+                "A ouvidoria recebe denúncias, reclamações, sugestões e elogios dos cidadãos.",
+            )
+        val entries =
+            outcomes.mapIndexed { index, outcome ->
+                val key = if (index % 3 == 0) "false" else "true"
+                val learner =
+                    when (outcome) {
+                        "blank" -> "null"
+                        "right" -> "\"$key\""
+                        else -> "\"${if (key == "true") "false" else "true"}\""
+                    }
+                """{"area":"${if (index < 6) "Controle" else "Administração Pública"}","citation":null,"context":null,"correctAnswer":"$key",
+                "explanation":"Explicação da questão ${index + 1}.","format":"trueFalse","itemId":"00000000-0000-4000-8000-0000000001${"%02d".format(
+                    index,
+                )}",
+                "learnerAnswer":$learner,"number":${index * 7 + 4},"options":null,"outcome":"$outcome","question":"${questions[index]}",
+                "seconds":40,"set":null,"topic":"Tópico ${index + 1}","total":120,"section":${if (sections) index / 6 else 0},"unsure":${index % 3 != 1}}"""
+            }
+        val papers =
+            listOf("Conhecimentos Básicos", "Conhecimentos Específicos").mapIndexed { index, name ->
+                """{"breakAfterMinutes":null,"colorKey":"math","essays":0,"index":$index,"minutes":30,"name":"$name","navigation":null,
+                "questions":6,"status":"done","tools":null}"""
+            }
+        return finishedMock(
+            result =
+                result(
+                    scoring = "net",
+                    extra = """"net":{"blank":2,"max":120,"net":3,"partial":0,"penalty":1,"right":6,"wrong":4},"previous":null""",
+                ),
+            extra = """"examName":"CGU","scoring":"net","trueFalseLabels":"rightWrong","review":[${entries.joinToString(",")}]
+                ${if (sections) ""","sections":[${papers.joinToString(",")}]""" else ""}""",
+        )
+    }
+
+    private fun hasStateDescriptionStarting(prefix: String) =
+        SemanticsMatcher("a row that went $prefix") {
+            it.config.getOrNull(SemanticsProperties.StateDescription)?.startsWith(prefix) == true
+        }
+
     private fun cebraspe() =
         finishedMock(
             result =
@@ -732,6 +876,8 @@ class MockResultScreenshots {
     }
 
     private companion object {
+        val OUTCOME_WORDS =
+            listOf(R.string.mock_result_wrong, R.string.mock_result_right, R.string.mock_result_blank, R.string.mock_result_partly_right)
         const val BOOK = "w852dp-h883dp-xhdpi"
         const val SKIP_OFFER = """"adapt":{"skip":{"lessons":2,"topics":["Addition","Fractions"]}},"""
         const val GALAXY = "w707dp-h823dp-xhdpi"
@@ -741,42 +887,42 @@ class MockResultScreenshots {
         const val MATH_REVIEW =
             """[{"area":"Mathematics","citation":null,"context":null,"correctAnswer":"${'$'}x = 2${'$'} e ${'$'}x = 3${'$'}","explanation":"Fatorando, ${'$'}(x - 2)(x - 3) = 0${'$'}.",
             "format":"multipleChoice","itemId":"00000000-0000-4000-8000-0000000000e1","learnerAnswer":"${'$'}x = 1${'$'} e ${'$'}x = 6${'$'}","number":1,"outcome":"wrong",
-            "question":"Quais são as raízes de ${'$'}x^2 - 5x + 6 = 0${'$'}?","set":null,"unsure":false},
+            "question":"Quais são as raízes de ${'$'}x^2 - 5x + 6 = 0${'$'}?","options":null,"seconds":0,"set":null,"topic":null,"unsure":false},
             {"area":"Mathematics","citation":null,"context":null,"correctAnswer":"${'$'}x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a} \\text{, com } a \\neq 0 \\text{ e } \\Delta = b^2 - 4ac \\geq 0${'$'}","explanation":"É a fórmula de Bhaskara.",
             "format":"multipleChoice","itemId":"00000000-0000-4000-8000-0000000000e2","learnerAnswer":"${'$'}x = \\frac{b \\pm \\sqrt{b^2 + 4ac}}{2a}${'$'}","number":2,"outcome":"wrong",
-            "question":"Qual expressão dá as raízes de ${'$'}ax^2 + bx + c = 0${'$'}?","set":null,"unsure":false},
+            "question":"Qual expressão dá as raízes de ${'$'}ax^2 + bx + c = 0${'$'}?","options":null,"seconds":0,"set":null,"topic":null,"unsure":false},
             {"area":"Mathematics","citation":null,"context":null,"correctAnswer":"60","explanation":"${'$'}\\frac{3}{4} \\times 80 = 60${'$'}.",
             "format":"numeric","itemId":"00000000-0000-4000-8000-0000000000e3","learnerAnswer":"45","number":3,"outcome":"wrong",
-            "question":"Quanto é ${'$'}\\frac{3}{4}${'$'} de ${'$'}80${'$'}?","set":null,"unsure":false},
+            "question":"Quanto é ${'$'}\\frac{3}{4}${'$'} de ${'$'}80${'$'}?","options":null,"seconds":0,"set":null,"topic":null,"unsure":false},
             {"area":"Mathematics","citation":null,"context":null,"correctAnswer":"__init__","explanation":"O nome tem dois sublinhados de cada lado.",
             "format":"typed","itemId":"00000000-0000-4000-8000-0000000000e4","learnerAnswer":"init","number":4,"outcome":"wrong",
-            "question":"Que método inicia um objeto em Python?","set":null,"unsure":false},
+            "question":"Que método inicia um objeto em Python?","options":null,"seconds":0,"set":null,"topic":null,"unsure":false},
             {"area":"Mathematics","citation":null,"context":null,"correctAnswer":"false","explanation":"${'$'}25\\%${'$'} de ${'$'}80${'$'} é ${'$'}20${'$'}.",
             "format":"trueFalse","itemId":"00000000-0000-4000-8000-0000000000e5","learnerAnswer":"true","number":5,"outcome":"wrong",
-            "question":"${'$'}25\\%${'$'} de ${'$'}80${'$'} é ${'$'}25${'$'}.","set":null,"unsure":false}]"""
+            "question":"${'$'}25\\%${'$'} de ${'$'}80${'$'} é ${'$'}25${'$'}.","options":null,"seconds":0,"set":null,"topic":null,"unsure":false}]"""
 
         const val UNSURE_REVIEW =
             """[{"area":"Chemistry","citation":null,"context":null,"correctAnswer":"Covalent","explanation":"They share electrons.",
             "format":"multipleChoice","itemId":"00000000-0000-4000-8000-0000000000f3","learnerAnswer":"Ionic","number":3,"outcome":"wrong",
-            "question":"Which type of chemical bond holds each hydrogen atom to the oxygen atom in a single water molecule?","set":null,"unsure":false},
+            "question":"Which type of chemical bond holds each hydrogen atom to the oxygen atom in a single water molecule?","options":null,"seconds":0,"set":null,"topic":null,"unsure":false},
             {"area":"Chemistry","citation":null,"context":null,"correctAnswer":"7","explanation":"Pure water is neutral.",
             "format":"multipleChoice","itemId":"00000000-0000-4000-8000-0000000000f7","learnerAnswer":"5","number":7,"outcome":"wrong",
-            "question":"What is the pH of pure water at 25 °C?","set":null,"unsure":true},
+            "question":"What is the pH of pure water at 25 °C?","options":null,"seconds":0,"set":null,"topic":null,"unsure":true},
             {"area":"Biology","citation":null,"context":null,"correctAnswer":"Mitochondria","explanation":"They make most of the cell's ATP.",
             "format":"multipleChoice","itemId":"00000000-0000-4000-8000-0000000000fc","learnerAnswer":"Mitochondria","number":12,"outcome":"right",
-            "question":"Which organelle makes most of a cell's energy?","set":null,"unsure":true},
+            "question":"Which organelle makes most of a cell's energy?","options":null,"seconds":0,"set":null,"topic":null,"unsure":true},
             {"area":"Physics","citation":null,"context":null,"correctAnswer":"Newton","explanation":"Force is measured in newtons.",
             "format":"multipleChoice","itemId":"00000000-0000-4000-8000-0000000000ff","learnerAnswer":null,"number":15,"outcome":"blank",
-            "question":"What is the SI unit of force?","set":null,"unsure":true}]"""
+            "question":"What is the SI unit of force?","options":null,"seconds":0,"set":null,"topic":null,"unsure":true}]"""
 
         const val STATEMENT =
             """{"area":"Mathematics","citation":null,"context":null,"correctAnswer":"false","explanation":"Zero is even.",
             "format":"trueFalse","itemId":"$ITEM_TWO","learnerAnswer":"true","number":2,"outcome":"wrong",
-            "question":"Zero is an odd number.","set":null,"unsure":false}"""
+            "question":"Zero is an odd number.","options":null,"seconds":0,"set":null,"topic":null,"unsure":false}"""
 
         const val BLANK_STATEMENT =
             """{"area":"Mathematics","citation":null,"context":null,"correctAnswer":"false","explanation":"Zero is even.",
             "format":"trueFalse","itemId":"$ITEM_TWO","learnerAnswer":null,"number":2,"outcome":"blank",
-            "question":"Zero is an odd number.","set":null,"unsure":false}"""
+            "question":"Zero is an odd number.","options":null,"seconds":0,"set":null,"topic":null,"unsure":false}"""
     }
 }

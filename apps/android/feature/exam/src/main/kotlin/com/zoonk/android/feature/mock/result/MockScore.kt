@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.mock.result
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,19 +9,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,19 +31,13 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.ui.components.BandScale
-import com.zoonk.android.ui.components.DisclosureRow
-import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.MeterPart
-import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockResult
 import com.zoonk.api.models.MockScoreNotes
@@ -112,12 +99,31 @@ internal fun ScoreDetails(
     Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
         result.points?.takeIf { hasTestRows(it) }?.let { PointsByTest(it, view.scoreNotes) }
         PassMarks(view)
+        scoreRules(result).takeIf { it.isNotEmpty() }?.let { lines ->
+            ResultSection(stringResource(R.string.exam_scoring_title)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    lines.forEach {
+                        Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
         if (hasInsights(result)) Insights(result)
         if (about.isNotEmpty() || view.sizeSource.pastEdition != null) {
             ResultSection(stringResource(R.string.mock_result_about_title)) { MockAbout(view, about) }
         }
     }
 }
+
+/** What a learner can misread in the score: an estimate's reach, and blanks counted as misses. */
+private fun scoreRuleIds(result: MockResult): List<Int> =
+    listOfNotNull(
+        R.string.mock_result_range_help.takeIf { result.irt != null },
+        R.string.mock_result_blank_wrong.takeIf { result.net == null && result.blank > 0 },
+    )
+
+@Composable
+private fun scoreRules(result: MockResult): List<String> = scoreRuleIds(result).map { stringResource(it) }
 
 internal fun hasDetails(
     view: MockExam,
@@ -126,6 +132,7 @@ internal fun hasDetails(
 ): Boolean =
     hasTestRows(result.points) ||
         view.passMarks != null || view.scoreNotes.scale?.passScore != null ||
+        scoreRuleIds(result).isNotEmpty() ||
         hasInsights(result) ||
         about.isNotEmpty() ||
         view.sizeSource.pastEdition != null
@@ -311,16 +318,6 @@ private fun ScoreHeader(
                     )
                 }
             }
-            var expanded by rememberSaveable { mutableStateOf(false) }
-            DisclosureRow(
-                modifier = Modifier.bleed(LIST_ITEM_INSET),
-                title = listOfNotNull(view.examName, stringResource(R.string.exam_scoring_title)).factsLine(),
-                expanded = expanded,
-                onExpandedChange = { expanded = it },
-                leading = null,
-            ) {
-                Text(stringResource(R.string.mock_result_range_help), style = MaterialTheme.typography.bodyMedium)
-            }
         }
         val objective =
             result.points?.takeIf { !it.written.isNullOrEmpty() }?.let {
@@ -401,83 +398,6 @@ private fun Delta(result: MockResult) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = style,
         )
-    }
-}
-
-private data class AnswerCounts(
-    val right: Double,
-    val wrong: Double,
-    val partial: Long,
-    val blank: Long,
-)
-
-/** Net scores count each kind of answer; an estimated score shows them too, since blanks count as wrong there. */
-private fun answerCounts(result: MockResult): AnswerCounts? {
-    result.net?.let { return AnswerCounts(it.right.toDouble(), it.wrong.toDouble(), it.partial, it.blank) }
-    if (result.irt == null) return null
-    return AnswerCounts(result.correct, result.total - result.correct - result.blank, 0, result.blank)
-}
-
-internal fun hasAnswerCounts(result: MockResult): Boolean = answerCounts(result) != null || (result.net == null && result.blank > 0)
-
-/** Main's `MockResultAnswers`: how the answers went as one meter, each part named with its count under it. */
-@Composable
-internal fun AnswerMeter(result: MockResult) {
-    val counts = answerCounts(result)
-    val locale = currentLocale()
-    val right = MaterialTheme.colorScheme.tertiary
-    val wrong = MaterialTheme.colorScheme.error
-    val quiet = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        counts?.let {
-            val parts =
-                listOfNotNull(
-                    AnswerPart(R.string.mock_result_count_right, it.right, right),
-                    AnswerPart(R.string.mock_result_count_wrong, it.wrong, wrong),
-                    AnswerPart(R.string.mock_result_count_partly_right, it.partial.toDouble(), quiet).takeIf { part -> part.count > 0 },
-                    AnswerPart(R.string.mock_result_count_blank, it.blank.toDouble(), null).takeIf { part -> part.count > 0 },
-                )
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MeterParts(
-                    parts.filter { part -> part.count > 0 }.map { part ->
-                        MeterPart(part.color?.let { color -> MeterPart.Fill.Solid(color) } ?: MeterPart.Fill.Track, part.count.toFloat())
-                    },
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    parts.forEach { part -> AnswerLegendItem(part, formatNumber(part.count, locale), quiet) }
-                }
-            }
-        }
-        if (result.net == null && result.blank > 0) NoteLines(listOf(stringResource(R.string.mock_result_blank_wrong)))
-    }
-}
-
-/** A blank answer has no [color]: its part is the meter's track and its dot a ring. */
-private class AnswerPart(
-    val label: Int,
-    val count: Double,
-    val color: Color?,
-)
-
-@Composable
-private fun AnswerLegendItem(
-    part: AnswerPart,
-    value: String,
-    ring: Color,
-) {
-    Row(
-        Modifier.semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier.size(8.dp).then(
-                part.color?.let { Modifier.background(it, CircleShape) } ?: Modifier.border(1.dp, ring, CircleShape),
-            ),
-        )
-        Text(value, style = MaterialTheme.zoonkType.data)
-        Text(stringResource(part.label), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

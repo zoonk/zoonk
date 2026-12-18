@@ -22,8 +22,14 @@
     <string name="mock_result_work_on">Work on: %1$s.</string>
     <!-- The title of the sheet with a mock result's details. -->
     <string name="mock_result_details">Details</string>
-    <!-- A section in the result's details: how many answers were right, wrong and blank. -->
+    <!-- The title over every question of a finished mock exam, sorted by how each went. -->
     <string name="mock_result_answers">Answers</string>
+    <!-- The accessible name of the button in a mock exam result's top bar that shares the whole mock as a file for the learner's own tools. -->
+    <string name="mock_result_export">Export</string>
+    <!-- Read before the right answer under a question in a mock exam's answers, where a check mark shows it. -->
+    <string name="mock_result_right_answer">Right answer</string>
+    <!-- Under a true-or-false question in a mock exam's answers: the answer the exam expected, like "Answer key: False". -->
+    <string name="mock_result_answer_key">Answer key: %1$s</string>
     <string name="mock_result_about_title">About this mock exam</string>
     <!-- [answer-status] Feedback that the learner answered one mock exam question correctly. -->
     <string name="mock_result_right">Right</string>
@@ -31,14 +37,6 @@
     <string name="mock_result_wrong">Wrong</string>
     <string name="mock_result_partly_right">Partly right</string>
     <string name="mock_result_blank">Blank</string>
-    <!-- After a count of a mock exam's answers in its legend, like "22 right". -->
-    <string name="mock_result_count_right">right</string>
-    <!-- After a count of a mock exam's answers in its legend, like "9 wrong". -->
-    <string name="mock_result_count_wrong">wrong</string>
-    <!-- After a count of a mock exam's answers in its legend, like "2 partly right". -->
-    <string name="mock_result_count_partly_right">partly right</string>
-    <!-- After a count of a mock exam's answers in its legend, like "3 blank". -->
-    <string name="mock_result_count_blank">blank</string>
     <string name="mock_result_blank_wrong">Blank answers count as wrong.</string>
     <string name="mock_result_to_pass">To pass</string>
     <!-- %1$s is a language's name, such as "Portuguese". -->
