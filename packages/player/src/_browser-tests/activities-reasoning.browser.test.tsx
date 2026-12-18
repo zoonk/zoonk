@@ -107,8 +107,8 @@ describe("reasoning activities", () => {
 
   it("slots accept a compatible alternative and explain the chosen cards", async () => {
     openActivity({ template: "slots" });
-    await page.getByRole("button", { name: /She pocketed/u }).click();
-    await page.getByRole("button", { name: /I need it/u }).click();
+    await page.getByRole("radio", { name: /She pocketed/u }).click();
+    await page.getByRole("radio", { name: /I need it/u }).click();
     await checkActivity();
     await expectVerdict("Correct!");
     const explain = await openExplain();
@@ -128,6 +128,22 @@ describe("reasoning activities with only a keyboard", () => {
     await expect.element(sortedStatus()).toHaveFocus();
 
     await press("Enter");
+    await expectVerdict("Correct!");
+  });
+
+  it("slots: Enter on a focused card leaves it unpicked, Space picks it and Enter checks", async () => {
+    openActivity({ template: "slots" });
+    const keys = page.getByRole("radio", { name: /She handed him/u });
+    await focusOn(keys);
+    await press("Enter");
+
+    await expect.element(keys).not.toBeChecked();
+
+    await press(" ");
+    await page.getByRole("radio", { name: /Bring it back/u }).click();
+    await press("Enter");
+
+    await expect.element(keys).toBeChecked();
     await expectVerdict("Correct!");
   });
 });
