@@ -1,5 +1,6 @@
 "use client";
 
+import { shownAt } from "@zoonk/core/library/simulations/situation-drawing";
 import { type SituationChoice } from "@zoonk/core/library/steps/contract/simulation-content";
 import {
   PlayerChoiceScene,
@@ -15,7 +16,9 @@ import {
   learnerRun,
 } from "./simulation-progress";
 import { SituationCompare } from "./situation-compare";
+import { SituationDrawing } from "./situation-drawing";
 import { useCarried, useSituationHost } from "./situation-host";
+import { SituationLedger } from "./situation-ledger";
 import { SituationMoves } from "./situation-moves";
 import { SituationInputRow } from "./situation-stepper";
 import { useSituationWords } from "./use-situation-words";
@@ -66,10 +69,30 @@ export function SimulationWayBackView({
   const prompt =
     back.claim === "protected" ? situation.wayBack.afterSound : situation.wayBack.afterBite;
 
+  const { view } = situation;
+  const shown = back.now ?? back.before;
+
   return (
     <PlayerChoiceScene>
       <PlayerChoiceScenePrompt>
         <LessonQuestion>{prompt}</LessonQuestion>
+
+        {view.kind === "ledger" && (
+          <SituationLedger
+            bars={words.quantityBars(view.quantity, shown.state)}
+            caption={view.quantityLabel}
+            ghost={words.quantityBars(view.quantity, back.before.state)}
+            marked={shown.outcomeTurn}
+          />
+        )}
+
+        {view.kind === "drawing" && (
+          <SituationDrawing
+            ghost={shownAt(back.before)}
+            shown={shownAt(shown)}
+            situation={situation}
+          />
+        )}
       </PlayerChoiceScenePrompt>
 
       {back.fixedMove ? (
@@ -100,7 +123,7 @@ export function SimulationWayBackView({
         />
       )}
 
-      <SituationCompare rows={rows} />
+      <SituationCompare hidden={view.kind !== "conversation"} rows={rows} />
     </PlayerChoiceScene>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { shownAt, shownBeforeEnd } from "@zoonk/core/library/simulations/situation-drawing";
 import { type SituationChoice } from "@zoonk/core/library/steps/contract/simulation-content";
 import { useEffect, useRef } from "react";
 import {
@@ -11,6 +12,7 @@ import { LessonQuestion, LessonStepHeading } from "../../_components/lesson-step
 import { useLessonPlayer } from "../../lesson-player-context";
 import { type LessonStepViewProps } from "../lesson-step-view-props";
 import { type SimulationStep, getRunProgress, pickRunChoice } from "./simulation-progress";
+import { SituationDrawing } from "./situation-drawing";
 import { useCarried, useSituationHost } from "./situation-host";
 import { SituationLedger } from "./situation-ledger";
 import { SituationMoves } from "./situation-moves";
@@ -57,13 +59,19 @@ export function SimulationRunView({
       <PlayerReadScene>
         <LessonStepHeading>{words.fill(outcome.title, run, outcomeTurn)}</LessonStepHeading>
 
-        {view.kind === "ledger" ? (
+        {view.kind === "ledger" && (
           <SituationLedger
             bars={words.quantityBars(view.quantity, run)}
             caption={view.quantityLabel}
             marked={outcomeTurn}
           />
-        ) : (
+        )}
+
+        {view.kind === "drawing" && (
+          <SituationDrawing shown={shownAt(progress.run)} situation={situation} />
+        )}
+
+        {view.kind === "conversation" && (
           <SituationReadings readings={view.readings} run={run} words={words} />
         )}
 
@@ -88,6 +96,13 @@ export function SimulationRunView({
             bars={words.factBars(view.fact)}
             caption={view.factLabel}
             current={beat.turn}
+          />
+        )}
+
+        {view.kind === "drawing" && (
+          <SituationDrawing
+            shown={shownBeforeEnd(situation, pending ? [...played, pending] : played, carried)}
+            situation={situation}
           />
         )}
 

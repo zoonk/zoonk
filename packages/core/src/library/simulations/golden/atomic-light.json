@@ -190,7 +190,8 @@
         "y": "80",
         "rx": "18",
         "ry": "18",
-        "tone": "secondary",
+        "tone": "ink",
+        "opacity": "0.35",
         "when": { "name": "photon", "values": [0] },
         "description": "The lamp is off."
       },
@@ -261,8 +262,8 @@
         "y": "55",
         "width": "110",
         "height": "50",
-        "tone": "secondary",
-        "opacity": "0.6",
+        "tone": "ink",
+        "opacity": "0.35",
         "description": "A glass tube of gas."
       },
       {
