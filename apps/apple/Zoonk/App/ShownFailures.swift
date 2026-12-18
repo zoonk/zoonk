@@ -161,7 +161,7 @@ extension AppRoute {
     case .essay, .writingAnswer: .essay
     case .pronunciation: .pronunciation
     case .conversation, .call: .conversation
-    case .startGoal, .goalSetup, .courseStart: .start
+    case .startGoal, .goalSetup, .courseStart, .missionDone: .start
     case .explain: .explain
     case .planLink: .planLink
     }

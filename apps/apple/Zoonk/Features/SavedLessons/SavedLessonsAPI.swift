@@ -2,6 +2,8 @@ import Foundation
 
 struct SavedLessonsAPI: SavedLessonsAPIClient {
   let clients: APIClientFactory
+  /// Saving a lesson is a Study tools step, which can finish the mission.
+  var moments: MissionMomentInbox?
 
   func list(token: String, goalId: String) async throws -> [SavedLesson] {
     try await clients.perform(token: token) { client in
@@ -26,7 +28,10 @@ struct SavedLessonsAPI: SavedLessonsAPIClient {
       switch try await client.saveLesson(
         path: .init(goalId: goalId), body: .json(input))
       {
-      case .ok(let response): return try response.body.json.saved
+      case .ok(let response):
+        let state = try response.body.json
+        await moments?.hear(state.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
+        return state.saved
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
       default: throw APIError.unavailable

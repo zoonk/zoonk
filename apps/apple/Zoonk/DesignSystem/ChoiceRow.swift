@@ -4,18 +4,6 @@ import SwiftUI
 /// to pick. Its words, then its `ChoiceMark`, the picked row on the pick's tint, so the rows read as
 /// choices before any is picked. What a pick leads to is the screen's action, in its bar. For
 /// `ZoonkList`'s rows and `DividedRows`.
-extension EnvironmentValues {
-  /// Told when the learner presses or types one of a question's answers, so a screen whose bar
-  /// changes once they start answering, such as setup's over a ready lesson 1, can follow.
-  @Entry var touchesAnswer: AnswerTouches?
-}
-
-struct AnswerTouches {
-  let touched: () -> Void
-
-  func callAsFunction() { touched() }
-}
-
 struct ChoiceRow<Words: View>: View {
   var picks: ChoiceMark.Kind = .one
   let isPicked: Bool
@@ -30,13 +18,9 @@ struct ChoiceRow<Words: View>: View {
   @ViewBuilder let words: Words
 
   @Environment(\.isEnabled) private var isEnabled
-  @Environment(\.touchesAnswer) private var touchesAnswer
 
   var body: some View {
-    let button = Button {
-      touchesAnswer?()
-      action()
-    } label: {
+    let button = Button(action: action) {
       ChoiceRowLabel(picks: picks, isPicked: isPicked, isLocked: isLocked) {
         words
       }

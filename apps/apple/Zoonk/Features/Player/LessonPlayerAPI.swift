@@ -310,7 +310,7 @@ struct LessonPlayerAPI: Sendable {
           day: block?.day ?? DayResult(completion), block: block,
           finishedChapter: completion.finishedChapter?.value1,
           planReveal: completion.planReveal.map {
-            PlanRevealLead(goalID: $0.goalId)
+            PlanRevealLead(goalID: $0.goalId, questionsLater: $0.questionsLater)
           },
           placementOffer: completion.placementOffer.flatMap {
             switch $0 {
@@ -326,7 +326,10 @@ struct LessonPlayerAPI: Sendable {
             }
           },
           // A set's lesson tells its block's story, which brings the week and the reminder ask.
-          story: completion.story.flatMap { CompletionStory($0) } ?? block?.story))
+          story: completion.story.flatMap { CompletionStory($0) } ?? block?.story,
+          onboardingMissions: completion.onboardingMissions.flatMap {
+            OnboardingMissions($0.value1)
+          }))
     case .unprocessableContent:
       return .incomplete
     case .unauthorized:

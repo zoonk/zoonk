@@ -23,6 +23,8 @@ protocol SettingsAPIClient: Sendable {
 
 struct SettingsAPI: SettingsAPIClient {
   let clients: APIClientFactory
+  /// An About you answer can finish Personalize, and with it a mission.
+  var moments: MissionMomentInbox?
 
   func getPreferences(token: String) async throws -> LearningPreferences {
     try await clients.perform(token: token) { client in
@@ -77,7 +79,9 @@ struct SettingsAPI: SettingsAPIClient {
     try await clients.perform(token: token) { client in
       switch try await client.answerCurrentUserProfileQuestion(body: .json(input)) {
       case .ok(let response):
-        return try response.body.json.question
+        let answer = try response.body.json
+        await moments?.hear(answer.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
+        return answer.question
       case .unauthorized:
         throw APIError.unauthorized
       default:

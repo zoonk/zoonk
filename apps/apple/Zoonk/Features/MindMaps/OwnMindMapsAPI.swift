@@ -35,6 +35,8 @@ protocol OwnMindMapsAPIClient: Sendable {
 
 struct OwnMindMapsAPI: OwnMindMapsAPIClient {
   let clients: APIClientFactory
+  /// A map linked as it's made is a Study tools step, which can finish the mission.
+  var moments: MissionMomentInbox?
 
   func list(token: String) async throws -> OwnMindMapList {
     try await clients.perform(token: token) { client in
@@ -69,9 +71,13 @@ struct OwnMindMapsAPI: OwnMindMapsAPIClient {
 
       switch output {
       case .ok(let response):
-        return .made(try PracticeJSON.recode(try response.body.json.mindMap))
+        let answer = try response.body.json
+        await moments?.hear(answer.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
+        return .made(try PracticeJSON.recode(answer.mindMap))
       case .accepted(let response):
-        return .made(try PracticeJSON.recode(try response.body.json.mindMap))
+        let answer = try response.body.json
+        await moments?.hear(answer.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
+        return .made(try PracticeJSON.recode(answer.mindMap))
       case .unprocessableContent(let response):
         let ids = Self.sourceIds(try? response.body.json)
         return .refused(.materialUnavailable(ids))
@@ -94,9 +100,13 @@ struct OwnMindMapsAPI: OwnMindMapsAPIClient {
 
       switch output {
       case .ok(let response):
-        return .made(try PracticeJSON.recode(try response.body.json.mindMap))
+        let answer = try response.body.json
+        await moments?.hear(answer.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
+        return .made(try PracticeJSON.recode(answer.mindMap))
       case .accepted(let response):
-        return .made(try PracticeJSON.recode(try response.body.json.mindMap))
+        let answer = try response.body.json
+        await moments?.hear(answer.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
+        return .made(try PracticeJSON.recode(answer.mindMap))
       case .unprocessableContent(let response):
         return .refused(.materialUnavailable(Self.sourceIds(try? response.body.json)))
       case .code402(let response):

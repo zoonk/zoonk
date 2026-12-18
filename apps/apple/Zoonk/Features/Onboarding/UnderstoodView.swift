@@ -116,9 +116,12 @@ struct ReadDraftView: View {
 
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
-  /// The learner opened what was read of the goal, over the choice of how to start. Material that
-  /// couldn't be read opens it at once.
+  /// The learner opened what was read of the goal, over the overview. Material that couldn't be
+  /// read opens it at once.
   @State private var editing: Bool?
+  /// The buddy was chosen on this visit, so the overview follows it.
+  @State private var pickedBuddy = false
+  @State private var pressed: OverviewPress?
 
   /// The card's controls wait while its goal is made, and while a draft read again since may
   /// already have one.
@@ -136,18 +139,29 @@ struct ReadDraftView: View {
     case .PathGoalUnderstandingGoals(let understood):
       Group {
         if draft.offersChoice, !(editing ?? draft.hasUnreadMaterial),
-          let goal = understood.goals.first?.draft
+          let goal = understood.goals.first?.draft, let guide = draft.guide?.value1
         {
-          GoalChoiceView(
-            draft: draft, goal: goal, isCreating: isWaiting, error: creation.error,
-            onStart: { confirm(understood, start: $0) }, onEdit: { editing = true })
+          BuddyFirst(
+            asks: guide.firstGoal && !pickedBuddy, isSaving: creation.isCreating,
+            onPicked: { buddyPicked(understood: understood, goalKind: goal.kind) }
+          ) {
+            GoalOverview(
+              name: goal.displayName ?? goal.title, kind: GoalOverview.Kind(goal.kind.rawValue),
+              guide: guide, busy: creation.isCreating ? pressed : nil, isDisabled: isWaiting,
+              error: creation.error,
+              onPress: { press in
+                pressed = press
+                confirm(understood, press: press)
+              },
+              onEdit: { editing = true })
+          }
         } else {
           UnderstoodCard(
             visit: visit, draft: draft, understood: understood, isCreating: isWaiting,
             error: creation.error, onRewrite: onRewrite,
             onDone: draft.offersChoice ? { editing = false } : nil
           ) {
-            confirm(understood, start: nil)
+            confirm(understood, press: nil)
           }
         }
       }
@@ -179,7 +193,7 @@ struct ReadDraftView: View {
         create {
           try await onboarding.createMusicianship(draft: draft, instrument: instrument.instrument)
         } then: {
-          onCreated($0, .wait)
+          onCreated($0, .setup(tailor: false))
         }
       }
     case .PathGoalUnderstandingStatus(let declined) where declined.status == .unsafe:
@@ -191,24 +205,38 @@ struct ReadDraftView: View {
     }
   }
 
-  /// `start` is what the choice's press asked for; the card's "Looks right" opens the goal's setup.
+  /// `press` is what the overview's press asked for; the card's "Looks right" and the buddy's
+  /// Continue open the goal's setup, which asks what's required, then shows the overview.
   private func confirm(
-    _ understood: Components.Schemas.PathGoalUnderstandingGoals, start: GoalChoiceStart?
+    _ understood: Components.Schemas.PathGoalUnderstandingGoals, press: OverviewPress?
   ) {
     if let confirmation = visit.confirmation {
       onCreated(
-        confirmation.goals.first,
-        GoalOpens(start ?? .wait, firstLesson: confirmation.goals.firstLesson))
+        confirmation.goals.first, GoalOpens(press, firstLesson: confirmation.goals.firstLesson))
       return
     }
 
     creation.create(from: card) {
       try await onboarding.createGoals(
         understood.startableGoals(left: draft.activeGoalsLeft).map(\.draft),
-        from: draft.id, timeZone: draft.timeZone)
+        from: draft.id, timeZone: draft.timeZone, questionsLater: press == .lesson)
     } then: { goals in
       visit.confirmation = DraftVisit.Confirmation(draft: draft, goals: goals)
-      onCreated(goals.first, GoalOpens(start ?? .wait, firstLesson: goals.firstLesson))
+      onCreated(goals.first, GoalOpens(press, firstLesson: goals.firstLesson))
+      router.celebrate(goals.missions)
+    }
+  }
+
+  /// An exam asks what it can't be planned without next, so its goal is made with the buddy's
+  /// press; any other goal shows its overview first.
+  private func buddyPicked(
+    understood: Components.Schemas.PathGoalUnderstandingGoals,
+    goalKind: Components.Schemas.PathGoalDraftOutput.KindPayload
+  ) {
+    pickedBuddy = true
+
+    if goalKind == .exam {
+      confirm(understood, press: nil)
     }
   }
 
@@ -1239,10 +1267,6 @@ private struct UnclearOutcome: View {
 
   @State private var answer: String?
 
-  private var editing: Bool {
-    goal.utf16.count + 1 + onboardingAnswerLimit > SentGoal.promptLimit
-  }
-
   private var clarification: (title: Text, description: Text) {
     switch reason {
     case .exam:
@@ -1275,39 +1299,74 @@ private struct UnclearOutcome: View {
     }
   }
 
+  /// The learner's own words stay in the field, to finish instead of retype.
   var body: some View {
-    let field = Binding(get: { answer ?? (editing ? goal : "") }, set: { answer = $0 })
-    let trimmed = field.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
-    let words = editing ? trimmed : "\(goal)\n\(trimmed)"
-    let canContinue = !trimmed.isEmpty && words != goal && words.utf16.count <= SentGoal.promptLimit
+    let field = Binding(get: { answer ?? goal }, set: { answer = $0 })
+    let words = field.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
+    let canContinue = !words.isEmpty && words != goal && words.utf16.count <= SentGoal.promptLimit
 
     QuestionForm {
-      if !editing {
-        LearnerBubble(words: goal)
-          .listRowSeparator(.hidden)
-      }
-
-      OutcomeHeader(
-        systemImage: "questionmark.bubble",
-        title: clarification.title, description: clarification.description)
+      StepHeader(title: clarification.title, description: clarification.description)
 
       Section {
         LabeledField(
           label: clarification.title,
           prompt: Text(
             "Your answer", tableName: "Onboarding", comment: "Box answering a follow-up question"),
-          text: field,
-          limit: editing ? SentGoal.promptLimit : onboardingAnswerLimit,
-          multiline: editing, hideLabel: true
+          text: field, limit: SentGoal.promptLimit, multiline: true, hideLabel: true
         )
-        .onSubmit {
-          if canContinue && !editing { onAnswer(words) }
-        }
       }
     } buttons: {
       StepButtons(canContinue: canContinue) {
         onAnswer(words)
       }
     }
+  }
+}
+
+/// A first goal's buddy comes before its overview, unless the learner picked one already. The
+/// buddy is saved on the profile before the goal exists, so setup no longer asks for it.
+private struct BuddyFirst<Overview: View>: View {
+  let asks: Bool
+  let isSaving: Bool
+  let onPicked: () -> Void
+  @ViewBuilder let overview: () -> Overview
+
+  var body: some View {
+    if asks {
+      BuddyPick(isSaving: isSaving, onPicked: onPicked, overview: overview)
+    } else {
+      overview()
+    }
+  }
+}
+
+private struct BuddyPick<Overview: View>: View {
+  let isSaving: Bool
+  let onPicked: () -> Void
+  @ViewBuilder let overview: () -> Overview
+
+  @Environment(BuddyStore.self) private var buddies
+
+  var body: some View {
+    if buddies.status.value == nil, !buddies.status.lastReadFailed {
+      StepLoading()
+        .loads(buddies.status, refreshable: false)
+    } else if buddies.status.value?.buddy.picked == false {
+      BuddyQuestion(onAnswer: pick)
+        .environment(\.isSavingAnswer, isSaving)
+    } else {
+      overview()
+    }
+  }
+
+  private func pick(_ answer: [String: Any]) {
+    guard let buddy = answer["buddy"] as? [String: Any],
+      let kind = (buddy["kind"] as? String).flatMap(BuddyKind.init(rawValue:))
+    else { return }
+
+    let choice = BuddyChoice(kind: kind, name: buddy["name"] as? String, glasses: .round)
+    Task { await buddies.save(choice) }
+    onPicked()
   }
 }

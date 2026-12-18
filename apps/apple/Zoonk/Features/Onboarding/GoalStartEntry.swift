@@ -5,9 +5,6 @@ import SwiftUI
 struct GoalStartEntry: View {
   enum Part {
     case whole
-    /// All but the lessons to try, which face it on a spread.
-    case form
-    case lessons
     /// The catalog's box: only the words and "Build my plan", since the courses below are its
     /// examples.
     case box
@@ -29,17 +26,10 @@ struct GoalStartEntry: View {
   @Environment(OnboardingStore.self) private var onboarding
 
   var body: some View {
-    if part == .lessons {
-      if composer?.items.isEmpty != false {
-        SampleLessonsSection(tried: .entry)
-          .disabled(composer?.isSending ?? false)
-      }
-    } else {
-      GoalEntrySections(
-        words: $goal.words, isSection: part != .box && keepsTitle, showsLessons: part == .whole,
-        notesFreeStart: notesFreeStart, composer: part != .box ? composer : nil, example: example,
-        onSubmit: send)
-    }
+    GoalEntrySections(
+      words: $goal.words, isSection: part != .box && keepsTitle, showsLessons: part == .whole,
+      notesFreeStart: notesFreeStart, composer: part != .box ? composer : nil, example: example,
+      onSubmit: send)
   }
 
   private func send(_ words: String) {
@@ -254,6 +244,8 @@ enum GoalEntrySubmission {
 struct GoalEntrySubmit: View {
   let words: String
   var composer: MaterialComposer?
+  /// The start page's bar goes on to the buddy or the overview, so it says Continue.
+  var continues = false
   let onSubmit: (String) -> Void
 
   @Environment(AppRouter.self) private var router
@@ -274,10 +266,10 @@ struct GoalEntrySubmit: View {
         focusesBoxWords?()
       }
     } label: {
-      if composer?.items.isEmpty == false {
+      if continues || composer?.items.isEmpty == false {
         Text(
           "Continue", tableName: "Onboarding",
-          comment: "Sends material to study or ask about")
+          comment: "Sends the typed goal, or material to study or ask about")
       } else {
         Text(
           "Build my plan", tableName: "Onboarding",
@@ -349,6 +341,13 @@ struct GoalEntrySections: View {
         .listRowSeparator(.hidden)
         .rowInsets(.top, 4)
       }
+
+      if showsLessons, composer?.items.isEmpty != false {
+        // A goal waiting on its material goes as the box shows it.
+        TryLessonCard(isDisabled: composer?.isSending ?? false)
+          .listRowSeparator(.hidden)
+          .rowInsets(.top, 12)
+      }
     } header: {
       if isSection {
         SectionTitle(
@@ -362,11 +361,6 @@ struct GoalEntrySections: View {
       GoalErrorSection(error: error)
     }
 
-    if showsLessons, composer?.items.isEmpty != false {
-      SampleLessonsSection(tried: .entry)
-        // A goal waiting on its material goes as the box shows it.
-        .disabled(composer?.isSending ?? false)
-    }
   }
 
   private func submit() {
@@ -427,6 +421,93 @@ struct GoalEntrySections: View {
       LocalizedStringResource(
         "do well on the YKS, speak \(language)…", table: "Onboarding",
         comment: "Example goal in the empty goal box; the language is one the learner could speak")
+    }
+  }
+}
+
+/// The start page's examples under "Try a lesson": an exam, a language, a subject and a quick
+/// question, as a local learner would put them. A tap sends one as the goal.
+struct GoalExamples: View {
+  let isDisabled: Bool
+  let send: (String) -> Void
+
+  var body: some View {
+    Section {
+      example(Self.exam, symbol: "graduationcap")
+      example(
+        String(
+          localized: "Speak \(LocalExample.language) for a job interview", table: "Onboarding",
+          comment: "Example goal on the start page; the language is one the learner could speak"),
+        symbol: "translate")
+      example(
+        String(
+          localized: "Understand quantum physics", table: "Onboarding",
+          comment: "Example goal on the start page: a subject to learn"),
+        symbol: "book")
+      example(
+        String(
+          localized: "How does inflation work?", table: "Onboarding",
+          comment: "Example on the start page: a question explained in a few minutes"),
+        symbol: "bolt", tint: .warning, minutes: 5)
+    } header: {
+      SectionTitle(
+        Text(
+          "Examples", tableName: "Onboarding",
+          comment: "Over goals a learner can tap to start with, on the start page"))
+    }
+    .disabled(isDisabled)
+  }
+
+  private func example(
+    _ words: String, symbol: String, tint: Color = .mutedForeground, minutes: Int? = nil
+  ) -> some View {
+    Button {
+      send(words)
+    } label: {
+      ListRow(Text(verbatim: words)) {
+        RowSymbol(symbol)
+          .foregroundStyle(tint)
+      } trailing: {
+        if let minutes {
+          Text(studyDuration(minutes: minutes))
+            .typeStyle(.data)
+            .foregroundStyle(.mutedForeground)
+        }
+      }
+      .disclosureChevron()
+      .contentShape(.rect)
+    }
+    .tint(.primary)
+  }
+
+  private static var exam: String {
+    switch LocalExample.exam {
+    case .abitur:
+      String(localized: "Pass the Abitur", table: "Onboarding", comment: "Example goal: an exam")
+    case .bac:
+      String(localized: "Pass the bac", table: "Onboarding", comment: "Example goal: an exam")
+    case .enem:
+      String(localized: "Pass the ENEM", table: "Onboarding", comment: "Example goal: an exam")
+    case .exani:
+      String(localized: "Pass the EXANI-II", table: "Onboarding", comment: "Example goal: an exam")
+    case .kyotsu:
+      String(
+        localized: "Do well on the Common Test", table: "Onboarding",
+        comment:
+          "Example goal: Japan's Common Test for University Admissions, 共通テスト")
+    case .matura:
+      String(localized: "Pass the matura", table: "Onboarding", comment: "Example goal: an exam")
+    case .maturita:
+      String(
+        localized: "Pass the maturità", table: "Onboarding", comment: "Example goal: an exam")
+    case .sat:
+      String(localized: "Pass the SAT", table: "Onboarding", comment: "Example goal: an exam")
+    case .suneung:
+      String(
+        localized: "Do well on the CSAT", table: "Onboarding",
+        comment: "Example goal: South Korea's college entrance exam, 수능")
+    case .yks:
+      String(localized: "Do well on the YKS", table: "Onboarding", comment: "Example goal: an exam")
     }
   }
 }

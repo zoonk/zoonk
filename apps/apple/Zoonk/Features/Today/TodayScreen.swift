@@ -104,26 +104,19 @@ private struct TodayStartGoal: View {
   @State private var composer = MaterialComposer()
 
   var body: some View {
-    // The box keeps what's typed or pasted in it, and an open editor, as the lessons come and go.
-    PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
-      ZoonkList {
-        GoalStartEntry(part: .lessons, goal: $goal, composer: composer)
+    ZoonkList {
+      TodayTitle(title: isVisitor ? TodayTitle.visitor : TodayTitle.today)
+      resume
+      if showsPractice {
+        TodayPracticeSection(goalID: nil)
       }
-    } content: { isBeside in
-      ZoonkList {
-        TodayTitle(title: isVisitor ? TodayTitle.visitor : TodayTitle.today)
-        resume
-        if showsPractice {
-          TodayPracticeSection(goalID: nil)
-        }
-        GoalStartEntry(
-          part: isBeside ? .form : .whole, keepsTitle: hasExplanation || showsPractice,
-          notesFreeStart: isVisitor || learner.summary.value?.identity.isAnonymous == true,
-          goal: $goal, composer: composer)
-      }
+      GoalStartEntry(
+        keepsTitle: hasExplanation || showsPractice,
+        notesFreeStart: isVisitor || learner.summary.value?.identity.isAnonymous == true,
+        goal: $goal, composer: composer)
     }
+    .lonePage()
     .loads(onboarding.resume, refreshable: false)
-    .loadsSampleLessons()
     .onDisappear { composer.leave() }
   }
 
@@ -246,9 +239,7 @@ private struct TodayPreparing: View {
 
     Group {
       if revealLeft, let view = setup.value {
-        PlanStep(
-          view: view,
-          onTailor: { router.open(.goalSetup(goalId: view.goal.id, tailor: true)) })
+        PlanStep(view: view)
       } else if let test = setup.value?.returningTest {
         setupLeft(
           title: Text(test.resultReady ? TestCopy.resultReady : TestCopy.resume),
@@ -339,8 +330,8 @@ private struct TodayPreparing: View {
   }
 }
 
-/// Main's `TodayPreparing`: lesson 1's strip, or lesson 1 ready with "Start lesson 1", and the
-/// lessons to try while it's written. Nothing opens by itself.
+/// Main's `TodayPreparing`: lesson 1's strip with "Play a lesson now" while it's written, or lesson 1
+/// ready with "Start lesson 1". Nothing opens by itself.
 private struct TodaySetupWait: View {
   let view: GoalOnboarding
   let run: FollowedRun
@@ -367,8 +358,6 @@ private struct TodaySetupWait: View {
           SetupStrip(wait: wait, goalKind: view.goal.kind, run: run, startLesson: start)
         }
         .listRowSeparator(.hidden)
-
-        SampleLessonsSection(tried: .wait(goalId: view.goal.id))
       }
     }
     .bottomBar {
@@ -380,16 +369,17 @@ private struct TodaySetupWait: View {
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
+      } else {
+        PlayLessonNowButton(goalID: view.goal.id)
       }
     }
-    .loadsSampleLessons(goalID: view.goal.id)
     .onAppear {
       if openedReady == nil { openedReady = ready != nil }
     }
     .onChange(of: ready != nil) { _, isReady in
       guard isReady, openedReady == false else { return }
       arrivedAt = .now
-      announcePolitely(String(localized: QuestionWaitStrip.lessonReady))
+      announcePolitely(String(localized: .lessonOneReady))
     }
   }
 

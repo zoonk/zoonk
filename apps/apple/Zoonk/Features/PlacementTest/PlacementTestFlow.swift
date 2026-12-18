@@ -146,7 +146,7 @@ struct PlacementTestFlow: View {
         TestOffer(
           cards: [TestCopy.courseCard(offer)], title: Text(TestCopy.skipWhatYouKnow),
           description: Text(TestCopy.findsSkips), preselected: .quick, context: context,
-          isSaving: pressed != nil, failed: failed, onNotNow: notNow
+          isSaving: pressed != nil, failed: failed, onNotNow: notNow, isOnboarding: isOnboarding
         ) { _ in
           save(.main) { try await start() }
         }

@@ -143,16 +143,18 @@ extension EnvironmentValues {
 @MainActor
 struct RevealStarter {
   let router: AppRouter
-  let markRevealed: () async throws -> Void
+  /// Counts "See your plan" done; the missions it finished play their moment once Start lands.
+  let markRevealed: () async throws -> OnboardingMissions?
   /// The stop opens over Today, which reads what's next.
   let readToday: () async -> Void
   let open: () async -> MutationResult<StudyDestination>
 
   func start(opens: Bool) async -> RevealStartFailure? {
     let shown = router.shown
+    let missions: OnboardingMissions?
 
     do {
-      try await markRevealed()
+      missions = try await markRevealed()
     } catch is CancellationError {
       return nil
     } catch {
@@ -168,6 +170,7 @@ struct RevealStarter {
 
     guard opens else {
       router.showRoot(of: .today)
+      router.celebrate(missions)
       return nil
     }
 
@@ -175,6 +178,7 @@ struct RevealStarter {
     case .done(let destination) where !Task.isCancelled && router.shown == shown:
       router.showRoot(of: .today)
       router.openStudy(destination)
+      router.celebrate(missions)
     case .failed:
       return .open
     case .done, .obsolete:

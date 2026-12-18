@@ -5,14 +5,22 @@ import Observation
 struct SetupReply: Equatable, Sendable {
   let goalID: String
   let steps: [Components.Schemas.PathOnboardingStep]
+  /// The onboarding missions after the answer, naming those it finished.
+  var missions: OnboardingMissions?
 
-  init(goalID: String, steps: [Components.Schemas.PathOnboardingStep]) {
+  init(
+    goalID: String, steps: [Components.Schemas.PathOnboardingStep],
+    missions: OnboardingMissions? = nil
+  ) {
     self.goalID = goalID
     self.steps = steps
+    self.missions = missions
   }
 
   init(_ view: GoalOnboarding) {
-    self.init(goalID: view.goal.id, steps: view.steps)
+    self.init(
+      goalID: view.goal.id, steps: view.steps,
+      missions: view.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
   }
 }
 
@@ -67,6 +75,8 @@ final class GoalSetupFlow {
 
   private(set) var answers: SetupAnswers
   private(set) var followUpIndex = 0
+  /// The onboarding missions the last saved answer finished, for their moment.
+  private(set) var finishedMissions: OnboardingMissions?
   /// When the screen shown came on from a touch on the bar, which a second touch may follow.
   private(set) var shownByTouchAt: ContinuousClock.Instant?
   private var pendingLeave: (control: LeaveControl, onSaved: () -> Void)?
@@ -312,6 +322,9 @@ final class GoalSetupFlow {
     switch outcome {
     case .success(let reply):
       answers.save(id, goalID: reply.goalID, steps: reply.steps)
+      if reply.missions?.finished.isEmpty == false {
+        finishedMissions = reply.missions
+      }
     case .failure(let refusal as OnboardingError) where refusal.isAnswer:
       answers.refuse(id, because: refusal)
     case .failure:

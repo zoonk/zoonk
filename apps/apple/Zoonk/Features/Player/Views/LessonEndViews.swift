@@ -123,11 +123,28 @@ struct LessonCompletionView: View {
     Story(
       beats: beats(summary), goalID: summary.finishedChapter?.goalId ?? summary.block?.goalId,
       testedOut: completion.testedOut, live: true, soundsOverride: soundsEnabled,
-      end: hasLeads ? { end in AnyView(leads(end)) } : nil,
-      lastActions: hasLeads ? nil : { AnyView(actionBar) })
+      end: hasLeads || planReveal != nil
+        ? { end in
+          if let planReveal, completion.summary?.placementOffer == nil {
+            AnyView(
+              LessonOneEnd(
+                lead: planReveal, end: end, seePlan: { seePlan(planReveal) },
+                personalize: {
+                  router.dismissTask()
+                  router.open(.goalSetup(goalId: planReveal.goalID, tailor: true))
+                }))
+          } else {
+            AnyView(leads(end))
+          }
+        } : nil,
+      lastActions: hasLeads || planReveal != nil ? nil : { AnyView(actionBar) })
   }
 
   private func beats(_ summary: LessonCompletionSummary) -> [StoryBeat] {
+    storyBeats(summary).telling(summary.onboardingMissions)
+  }
+
+  private func storyBeats(_ summary: LessonCompletionSummary) -> [StoryBeat] {
     if let story = summary.story {
       return story.shownBeats
     }
@@ -143,8 +160,7 @@ struct LessonCompletionView: View {
         id: id)
   }
 
-  /// As on main, the plan needs no page of its own: the story's last screen has "See plan", and the
-  /// plan's own page shows it ready or being built.
+  /// Lesson 1's end is a page of its own (`LessonOneEnd`), after the story.
   private var hasLeads: Bool {
     (completion.summary?.placementOffer != nil && offerDismissal.outcome != true)
       || guestEnding?.fit != nil || triedGoalID != nil

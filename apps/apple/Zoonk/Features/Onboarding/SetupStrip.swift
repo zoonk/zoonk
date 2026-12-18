@@ -1,17 +1,5 @@
 import SwiftUI
 
-/// Main's `QuestionWaitActions`: "Start lesson 1" alone in a question's bar until the learner starts
-/// answering it, a control apart from Continue, so a press already under way can't start it.
-struct SetupLessonStart {
-  let start: () -> Void
-}
-
-extension EnvironmentValues {
-  @Entry var setupLessonStart: SetupLessonStart?
-  /// The wait's strip over a setup question, drawn over its heading.
-  @Entry var setupStrip: AnyView?
-}
-
 /// Main's `SetupStrip`: one strip for whatever setup waits for. Lesson 1 ready is its own way in;
 /// a run that stopped offers to start again.
 struct SetupStrip<Extra: View>: View {
@@ -101,90 +89,10 @@ extension SetupStrip where Extra == EmptyView {
   }
 }
 
-/// Main's `QuestionWaitStrip`: the strip over a question, with "Try a lesson" one row under it. The
-/// row keeps its place when lesson 1 becomes ready, so the question under it never moves; it's gone
-/// from the next question on.
-struct QuestionWaitStrip: View {
-  let wait: SetupWait
-  let goalKind: Components.Schemas.PathGoal.KindPayload
-  let run: FollowedRun
-  let offersLessons: Bool
-  let onTry: () -> Void
-  let startLesson: (GenerationWait.FirstLesson) -> Void
-
-  @State private var openedReady: Bool?
-
-  var body: some View {
-    let isReady = if case .lessonReady = wait { true } else { false }
-    let opened = openedReady ?? isReady
-
-    SetupStrip(
-      wait: wait, goalKind: goalKind, run: run, arrives: !opened, startLesson: startLesson
-    ) {
-      if offersLessons, !opened {
-        TryLessonRow(open: onTry)
-      }
-    }
-    .onAppear {
-      if openedReady == nil { openedReady = isReady }
-    }
-    .onChange(of: isReady) { _, ready in
-      if ready, openedReady == false {
-        announcePolitely(String(localized: Self.lessonReady))
-      }
-    }
-  }
-
-  static var lessonReady: LocalizedStringResource {
+extension LocalizedStringResource {
+  static var lessonOneReady: LocalizedStringResource {
     LocalizedStringResource(
       "Lesson 1 is ready", table: "Onboarding",
-      comment: "Said when the learner's first lesson gets ready while they answer a question")
-  }
-}
-
-/// Main's `QuestionWaitLessons`: the lessons to try in a question's place, from the strip's row.
-/// Back returns to the question as it was left.
-struct SetupLessonsPage: View {
-  let wait: SetupWait
-  let goalKind: Components.Schemas.PathGoal.KindPayload
-  let run: FollowedRun
-  let subject: String
-  let goalID: String
-  let startLesson: (GenerationWait.FirstLesson) -> Void
-
-  @State private var openedReady: Bool?
-
-  var body: some View {
-    let ready: GenerationWait.FirstLesson? =
-      if case .lessonReady(let lesson) = wait { lesson } else { nil }
-
-    ZoonkList {
-      WaitTitle(subject: subject)
-
-      Section {
-        SetupStrip(
-          wait: wait, goalKind: goalKind, run: run, arrives: (openedReady ?? true) == false,
-          startLesson: startLesson)
-      }
-      .listRowSeparator(.hidden)
-
-      SampleLessonsSection(tried: .wait(goalId: goalID))
-    }
-    .bottomBar {
-      if let ready {
-        Button {
-          startLesson(ready)
-        } label: {
-          Text("Start lesson 1", tableName: "Onboarding")
-        }
-        .buttonStyle(.mainAction)
-        .buttonSizing(.flexible)
-        .keyboardShortcut(.defaultAction)
-      }
-    }
-    .barName(Text(verbatim: subject))
-    .onAppear {
-      if openedReady == nil { openedReady = ready != nil }
-    }
+      comment: "Said when the learner's first lesson gets ready while they wait")
   }
 }

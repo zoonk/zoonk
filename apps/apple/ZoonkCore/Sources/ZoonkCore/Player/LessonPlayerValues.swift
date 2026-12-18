@@ -161,8 +161,11 @@ public struct LevelCheckOffer: Hashable, Sendable, Decodable {
 /// Where the goal's first lesson leads when the learner hasn't seen their plan yet.
 public struct PlanRevealLead: Hashable, Sendable {
   public let goalID: String
+  /// Lesson 1 came before the plan's questions: its end offers Personalize once.
+  public let questionsLater: Bool
 
-  public init(goalID: String) {
+  public init(goalID: String, questionsLater: Bool = false) {
     self.goalID = goalID
+    self.questionsLater = questionsLater
   }
 }

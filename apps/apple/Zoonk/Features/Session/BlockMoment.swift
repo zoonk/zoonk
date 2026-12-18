@@ -18,8 +18,15 @@ struct BlockMoment: Decodable, Hashable, Sendable {
   let reached: DayResult.Reached?
   let story: CompletionStory?
   let total: Int?
+  /// The onboarding missions after the task, naming those it finished: one screen each in its
+  /// story.
+  var onboardingMissions: OnboardingMissions? = nil
 
   func storyBeats(taskKind: StoryBeat.TaskKind = .practice) -> [StoryBeat] {
+    toldBeats(taskKind: taskKind).telling(onboardingMissions)
+  }
+
+  private func toldBeats(taskKind: StoryBeat.TaskKind) -> [StoryBeat] {
     if let story {
       return story.shownBeats
     }

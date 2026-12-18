@@ -18,6 +18,8 @@ struct LessonCompletionSummary: Hashable, Sendable {
   /// After a run of easy lessons: a check that can skip what the learner already knows.
   var placementOffer: LevelCheckOffer?
   var story: CompletionStory?
+  /// The onboarding missions after the lesson, naming those it finished.
+  var onboardingMissions: OnboardingMissions?
 }
 
 extension PlayableLesson {

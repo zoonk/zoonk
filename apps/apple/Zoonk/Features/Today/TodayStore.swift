@@ -43,6 +43,15 @@ final class TodayStore {
     }
   }
 
+  /// The onboarding missions a write answered with, on Today at once.
+  func show(_ missions: OnboardingMissions?) {
+    today.update { content in
+      guard case .goal(var view) = content else { return content }
+      view.onboardingMissions = missions
+      return .goal(view)
+    }
+  }
+
   func languageToday(goalID: String) -> Resource<LanguageTodayView> {
     if let resource = languageTodays[goalID] {
       return resource

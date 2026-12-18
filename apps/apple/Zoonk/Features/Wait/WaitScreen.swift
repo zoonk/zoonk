@@ -17,16 +17,13 @@ extension EnvironmentValues {
 }
 
 /// Main's `WaitLessons`, one screen for every wait: what it waits for leads (the goal's name and the
-/// strip), and the lessons to try sit under it as a side offer, titled as on every other screen, so
-/// there's a real lesson to play meanwhile. Where none can be played, the column holds the wait's
-/// own progress. A press on the strip shows the work's steps in a sheet.
+/// strip), and "Play a lesson now" in the bar opens the lessons ready to play, so there's a real
+/// lesson to play meanwhile. A press on the strip shows the work's steps in a sheet.
 struct WaitScreen<Strip: View, Progress: View, Extra: View>: View {
   /// The goal's name as the page's title, on a page no other title names it on.
   var subject: String?
-  /// A goal's wait shows the goal's own lessons to try, which leave its course out.
+  /// A goal's wait offers the goal's own ready lessons, which leave its course out.
   let tried: TriedLesson
-  /// False where lesson 1 is all there is to show: the wait's own progress has the column.
-  var showsLessons = true
   let stepsTitle: Text
   var ready: WaitReady?
   var extraNote: BarNote?
@@ -36,42 +33,33 @@ struct WaitScreen<Strip: View, Progress: View, Extra: View>: View {
   /// More of the screen's own actions, under the main one in the bar.
   @ViewBuilder var extra: () -> Extra
 
-  @Environment(SampleLessonsStore.self) private var sampleLessons
   @State private var showsSteps = false
 
   var body: some View {
-    let lessons = sampleLessons.shown(goalID: tried.goalID)
-
     ZoonkList {
-      if lessons.isEmpty || !showsLessons {
-        progress()
-      } else {
-        if let subject {
-          WaitTitle(subject: subject)
-        }
-
-        Section {
-          strip()
-            .environment(\.showWaitSteps, WaitSteps { showsSteps = true })
-        }
-        .listRowSeparator(.hidden)
-
-        SampleLessonsSection(tried: tried)
+      if let subject {
+        WaitTitle(subject: subject)
       }
+
+      Section {
+        strip()
+          .environment(\.showWaitSteps, WaitSteps { showsSteps = true })
+      }
+      .listRowSeparator(.hidden)
     }
     .bottomBar(note: note) {
-      if let ready {
-        VStack(spacing: 12) {
+      VStack(spacing: 12) {
+        if let ready {
           Button(action: ready.action) {
             ready.label
           }
           .buttonStyle(.mainAction)
           .buttonSizing(.flexible)
           .keyboardShortcut(.defaultAction)
-
-          extra()
+        } else if let goalID = tried.goalID {
+          PlayLessonNowButton(goalID: goalID)
         }
-      } else if Extra.self != EmptyView.self {
+
         extra()
       }
     }
@@ -82,7 +70,6 @@ struct WaitScreen<Strip: View, Progress: View, Extra: View>: View {
       }
       .zoonkSheet()
     }
-    .loadsSampleLessons(goalID: tried.goalID)
   }
 
   private var note: BarNote? {
@@ -119,7 +106,6 @@ extension WaitScreen where Extra == EmptyView {
   init(
     subject: String? = nil,
     tried: TriedLesson,
-    showsLessons: Bool = true,
     stepsTitle: Text,
     ready: WaitReady? = nil,
     extraNote: BarNote? = nil,
@@ -127,8 +113,7 @@ extension WaitScreen where Extra == EmptyView {
     @ViewBuilder progress: @escaping () -> Progress
   ) {
     self.init(
-      subject: subject, tried: tried, showsLessons: showsLessons,
-      stepsTitle: stepsTitle, ready: ready,
+      subject: subject, tried: tried, stepsTitle: stepsTitle, ready: ready,
       extraNote: extraNote, strip: strip, progress: progress, extra: { EmptyView() })
   }
 }

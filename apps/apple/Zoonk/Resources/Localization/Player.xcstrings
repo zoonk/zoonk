@@ -10565,6 +10565,7 @@
       }
     },
     "See plan" : {
+      "comment" : "Leaves lesson 1's end for the learner's plan",
       "localizations" : {
         "de" : {
           "stringUnit" : {
