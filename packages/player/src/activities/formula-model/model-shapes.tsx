@@ -1,6 +1,8 @@
 import { drawShapes } from "@zoonk/core/library/activities/templates/shapes";
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
+import { useLayoutEffect } from "react";
+import { touchesBox } from "../_utils/drawing-label";
 import { keyedByPosition } from "../_utils/position-keys";
 
 type Primitive = NonNullable<ReturnType<typeof drawShapes>>[number];
@@ -15,6 +17,27 @@ const tones = {
   ink: "text-foreground",
   secondary: "text-viz-secondary",
 };
+
+function separateTitleAndTick(drawing: HTMLDivElement) {
+  const labels = [...drawing.querySelectorAll("text")].map((node) => ({
+    box: DOMRect.fromRect(node.getBBox()),
+    node,
+    numeric: /^[+−-]?\p{N}/u.test(node.textContent.trim()),
+  }));
+
+  const tick = labels.filter((label) => label.numeric).toSorted((a, b) => a.box.top - b.box.top)[0];
+
+  for (const { box, node, numeric } of labels) {
+    if (tick && !numeric && box.top <= tick.box.top && touchesBox(box, tick.box)) {
+      const gap = tick.box.height / 2;
+      const shift = tick.box.right + gap - box.left;
+      const top = Math.max(0, -box.top);
+      node.setAttribute("transform", `translate(${shift} ${top})`);
+    } else {
+      node.removeAttribute("transform");
+    }
+  }
+}
 
 /** `minLabelSize`: the smallest font size, in the drawing's units, that still draws a 12px label. */
 function PrimitiveMark({ item, minLabelSize }: { item: Primitive; minLabelSize: number }) {
@@ -74,6 +97,19 @@ export function ModelShapes({
   const items = drawShapes(shapes, values) ?? [];
   const { measured, ref, width } = useMeasuredWidth<HTMLDivElement>();
   const minLabelSize = measured ? (MIN_LABEL_PIXELS * DRAWING_WIDTH) / width : 0;
+
+  useLayoutEffect(() => {
+    const drawing = ref.current;
+
+    if (!drawing) {
+      return;
+    }
+
+    const place = () => separateTitleAndTick(drawing);
+    place();
+    document.fonts.addEventListener("loadingdone", place);
+    return () => document.fonts.removeEventListener("loadingdone", place);
+  });
 
   return (
     <>
