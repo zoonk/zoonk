@@ -324,6 +324,19 @@ test.describe("Mocks whenever the learner wants", () => {
       await settle();
 
       await expect(seeFeedback).toBeHidden();
+
+      // A move of the learner's own takes the waiting press back: the report stays theirs to read.
+      await hold();
+      await continueToStep(page, "Thesis");
+      await goOn.click();
+
+      await expect(goOn).toHaveAttribute("aria-busy", "true");
+
+      await page.getByRole("button", { exact: true, name: "Back" }).click();
+      await continueToStep(page, "Thesis");
+
+      await expect(seeFeedback).toBeVisible();
+      await expect(goOn).not.toHaveAttribute("aria-busy", "true");
     } finally {
       await page.context().close();
     }

@@ -4,6 +4,7 @@ import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { type RefObject, useEffect, useEffectEvent } from "react";
 import { useStepsShown } from "../_components/steps";
+import { type KeptStepsPlace } from "../_components/use-steps-place";
 import { LearnLink } from "../learn-link";
 import { type ResultPage } from "../session/story/result-story";
 import { TaskMainButton, TaskMainLink } from "../shell/task-frame";
@@ -125,17 +126,30 @@ export function MockFinalAction({
   return page.next ?? <MockResultActions />;
 }
 
+/** The report's kept place, where a move of the learner's own takes back a way on still waiting. */
+export function cancelOnMove(kept: KeptStepsPlace, cancel: () => void): KeptStepsPlace {
+  return {
+    keep: (place) => {
+      cancel();
+      kept.keep(place);
+    },
+    place: kept.place,
+  };
+}
+
 /**
  * Goes on once the mock settles after its way on was pressed while it still did. It sits beside the
  * steps, so it keeps the press while the bar it came from changes (a late grade opening its
- * feedback), and goes on once.
+ * feedback), and spends it once (`onDone`): coming back to the report later stays there.
  */
 export function QueuedWayOn({
   exit,
+  onDone,
   page,
   queued,
 }: {
   exit: RefObject<HTMLAnchorElement | null>;
+  onDone: () => void;
   page: ResultPage;
   /** The screens the report showed when it was pressed; null until then. */
   queued: number | null;
@@ -143,6 +157,8 @@ export function QueuedWayOn({
   const { settling } = useMockScreen().runner.view;
 
   const goOn = useEffectEvent((shown: number) => {
+    onDone();
+
     if (page.advance) {
       page.advance(shown);
     } else {

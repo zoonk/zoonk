@@ -8,7 +8,7 @@ import { PendingMeter } from "../_components/pending-readout";
 import { StepCard } from "../_components/step-card";
 import { Steps, type StepsItem } from "../_components/steps";
 import { TaskAsideSection } from "../_components/task-layout";
-import { ResultStory } from "../session/story/result-story";
+import { type ResultPage, ResultStory } from "../session/story/result-story";
 import { getEarnedBeats } from "../session/story/story-beats";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { useMockScreen } from "./mock-context";
@@ -18,6 +18,7 @@ import {
   MockResultActions,
   MockResultContinue,
   QueuedWayOn,
+  cancelOnMove,
 } from "./mock-result-actions";
 import { MockResultAnswers, hasAnswerCounts } from "./mock-result-answers";
 import { MockResultBreakdown, hasBreakdown } from "./mock-result-breakdown";
@@ -287,6 +288,16 @@ function MockResultSteps({ result }: { result: MockResult }) {
         week: view.week,
       });
 
+  const wayOn = (page: ResultPage, quiet?: string) => (
+    <MockFinalAction
+      exit={exit}
+      onQueue={setQueued}
+      page={page}
+      queued={queued !== null}
+      quiet={quiet}
+    />
+  );
+
   return (
     <ResultStory
       buddy={buddy}
@@ -298,36 +309,21 @@ function MockResultSteps({ result }: { result: MockResult }) {
     >
       {(page) => (
         <>
-          <QueuedWayOn exit={exit} page={page} queued={queued} />
+          <QueuedWayOn exit={exit} onDone={() => setQueued(null)} page={page} queued={queued} />
           <Steps
             // The report counts its own steps; what it earned counts itself after Continue.
             after={0}
             aside={aside}
             ask={ask}
             exitHref={hrefs.exit}
-            finalAction={
-              <MockFinalAction
-                exit={exit}
-                onQueue={setQueued}
-                page={page}
-                queued={queued !== null}
-              />
-            }
+            finalAction={wayOn(page)}
             finalSecondAction={
               page.next || view.settling || queued !== null ? null : <MockResultContinue />
             }
             headerEnd={<MockResultDetails result={result} />}
             items={items}
-            kept={page.kept}
-            renderQuietFinal={(label) => (
-              <MockFinalAction
-                exit={exit}
-                onQueue={setQueued}
-                page={page}
-                queued={queued !== null}
-                quiet={label}
-              />
-            )}
+            kept={cancelOnMove(page.kept, () => setQueued(null))}
+            renderQuietFinal={(label) => wayOn(page, label)}
             startAtEnd={page.startAtEnd}
             title={title(runner.view)}
           />
