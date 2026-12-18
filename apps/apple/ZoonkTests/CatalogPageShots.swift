@@ -54,6 +54,16 @@ final class CatalogPageShots: XCTestCase {
         CourseView(course: CourseReference(Self.course)), shot: "catalog-course-outline",
         variant: name, scheme: scheme, size: size, in: folder, signedIn: false,
         api: ShotsCatalog(course: Self.course, chapters: ShotsCatalog.outline))
+      // A learner whose plan is at the third chapter sees the plan's mark in its number's place.
+      try await write(
+        ZoonkList {
+          CourseOutlineSections(
+            detail: CourseDetail(course: Self.course, chapters: ShotsCatalog.outline),
+            example: nil, lead: nil,
+            learner: .follows(chapterID: ShotsCatalog.outline[2].id, level: .beginner),
+            disclosures: .constant(CourseOutlineDisclosures()))
+        }, shot: "catalog-course-outline-here", variant: name, scheme: scheme, size: size,
+        in: folder)
       try await write(
         AllCoursesView(category: .constant(.health)), shot: "catalog-category", variant: name,
         scheme: scheme, size: size, in: folder, signedIn: false)

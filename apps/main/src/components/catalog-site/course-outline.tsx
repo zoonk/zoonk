@@ -3,13 +3,15 @@ import { Link } from "@/i18n/navigation";
 import { getChapterHref, getLessonHref } from "@/lib/public/public-hrefs";
 import { getLevelLabels } from "@/lib/public/public-labels";
 import { listCourseLevels } from "@zoonk/core/library/courses/course-levels";
-import { type CourseFormat } from "@zoonk/db/enums";
+import { type CourseFormat, type CourseLevel } from "@zoonk/db/enums";
 import { ChevronRightIcon, MinusIcon, PlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { OutlineArrival } from "./outline-arrival";
+import { OutlineChapterNumber, OutlineLevelHere } from "./outline-here";
 import { OutlineMore } from "./outline-more";
 
 type Params = { brandSlug: string; courseSlug: string };
+type CellParams = Params & { courseId: string };
 type OutlineChapter = LibraryOutline["levels"][number]["chapters"][number];
 
 /** A group longer than this shows its first chapters and folds the rest behind a button. */
@@ -38,21 +40,25 @@ function twoDigits(number: number): string {
 async function ChapterCell({
   chapter,
   number,
-  params,
+  params: { courseId, ...params },
 }: {
   chapter: OutlineChapter;
   number: number;
-  params: Params;
+  params: CellParams;
 }) {
   const t = await getExtracted();
   const chapterHref = getChapterHref({ ...params, chapterSlug: chapter.slug });
+
+  const chapterNumber = (
+    <OutlineChapterNumber chapterId={chapter.id} courseId={courseId} number={twoDigits(number)} />
+  );
 
   // On a phone a press anywhere on the row opens it, so its chapter's page is the last line inside.
   // A link can't sit in the row that opens, so a laptop's head, whose name is the link, is its own.
   return (
     <details className="st-och" id={getOutlineChapterId(number)} open={number === 1}>
       <summary className="st-och-head">
-        <i className="st-och-num">{twoDigits(number)}</i>
+        {chapterNumber}
         <h3 className="st-och-heading">
           <span className="st-och-title">{chapter.title}</span>
         </h3>
@@ -69,7 +75,7 @@ async function ChapterCell({
       </summary>
 
       <div className="st-och-top">
-        <i className="st-och-num">{twoDigits(number)}</i>
+        {chapterNumber}
         <h3 className="st-och-heading">
           <Link className="st-och-title" href={chapterHref}>
             {chapter.title}
@@ -108,6 +114,8 @@ type OutlineGroup = {
   chapters: { chapter: OutlineChapter; number: number }[];
   key: string;
   label: string | null;
+  /** A level's group, which shows where the learner's plan is while its lesson isn't in a chapter. */
+  level: CourseLevel | null;
   /** A level whose chapters aren't written yet: its name and when they are ready. */
   waiting: boolean;
 };
@@ -117,7 +125,7 @@ async function ChapterCells({
   params,
 }: {
   chapters: OutlineGroup["chapters"];
-  params: Params;
+  params: CellParams;
 }) {
   const t = await getExtracted();
 
@@ -165,7 +173,10 @@ async function getOutlineGroups({
     if (order.filter((area) => grouped.has(area)).length > 1) {
       return order.flatMap((area) => {
         const list = grouped.get(area);
-        return list ? [{ chapters: numbered(list), key: area, label: area, waiting: false }] : [];
+
+        return list
+          ? [{ chapters: numbered(list), key: area, label: area, level: null, waiting: false }]
+          : [];
       });
     }
   }
@@ -173,7 +184,7 @@ async function getOutlineGroups({
   const levels = listCourseLevels({ format, written: outline.levels.map((band) => band.level) });
 
   if (levels.length <= 1) {
-    return [{ chapters: numbered(chapters), key: "all", label: null, waiting: false }];
+    return [{ chapters: numbered(chapters), key: "all", label: null, level: null, waiting: false }];
   }
 
   return levels.map((level) => {
@@ -183,6 +194,7 @@ async function getOutlineGroups({
       chapters: numbered(band?.chapters ?? []),
       key: level,
       label: levelLabels[level],
+      level,
       waiting: !band,
     };
   });
@@ -195,11 +207,13 @@ async function getOutlineGroups({
  */
 export async function CourseOutline({
   areas,
+  courseId,
   format,
   outline,
   params,
 }: {
   areas: ReadonlyMap<string, string> | null;
+  courseId: string;
   format: CourseFormat;
   outline: LibraryOutline;
   params: Params;
@@ -216,7 +230,10 @@ export async function CourseOutline({
         <div className="st-ogroup" key={group.key}>
           {group.label && (
             <p className="st-ogroup-head">
-              <b>{group.label}</b>
+              <b>
+                {group.label}
+                {group.level && <OutlineLevelHere courseId={courseId} level={group.level} />}
+              </b>
               <span>
                 {group.waiting
                   ? t({
@@ -233,7 +250,7 @@ export async function CourseOutline({
 
           {group.chapters.length > 0 && (
             <div className="st-ogrid">
-              <ChapterCells chapters={group.chapters} params={params} />
+              <ChapterCells chapters={group.chapters} params={{ ...params, courseId }} />
             </div>
           )}
         </div>

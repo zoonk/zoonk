@@ -137,9 +137,6 @@ struct CourseOutlineSections: View {
 
       if detail.course.levels.count == 1, let band = bands.first, bands.count == 1 {
         Section {
-          if learner.isHere(level: band.level) {
-            YouAreHere()
-          }
           OutlineChapterRows(
             chapters: chapters, course: detail.course, learner: learner, disclosures: $disclosures,
             key: "level:\(band.level)")
@@ -318,49 +315,36 @@ private struct LevelTitle: View {
   let isHere: Bool
 
   var body: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(alignment: .firstTextBaseline, spacing: 12) {
-        title
-        here
-      }
+    HStack(alignment: .firstTextBaseline, spacing: 12) {
+      Text(level.title(audience: audience))
+        .typeStyle(.body.weight(.semibold))
+        .layoutPart(.label, text: Text(level.localizedTitle))
 
-      VStack(alignment: .leading, spacing: 2) {
-        title
-        here
+      if isHere {
+        HereMark()
       }
     }
-  }
-
-  private var title: some View {
-    Text(level.title(audience: audience))
-      .typeStyle(.body.weight(.semibold))
-      .layoutPart(.label, text: Text(level.localizedTitle))
-  }
-
-  @ViewBuilder
-  private var here: some View {
-    if isHere {
-      YouAreHere()
-    }
+    .accessibilityElement(children: .combine)
+    .accessibilityValue(isHere ? HereMark.spoken : Text(verbatim: ""))
   }
 }
 
-/// Marks the chapter of the next lesson in the learner's plan, or its level while that lesson isn't
-/// written into a chapter yet.
-private struct YouAreHere: View {
-  var body: some View {
-    HStack(spacing: 6) {
-      Image(systemName: "smallcircle.filled.circle.fill")
-        .symbolRenderingMode(.hierarchical)
-        .imageScale(.small)
-        .accessibilityHidden(true)
+/// Main's `OutlineChapterNumber`: the plan's mark for where the learner is, on the chapter of the next
+/// lesson in their plan, or on its level while that lesson isn't written into a chapter yet. Its
+/// words are only spoken, as the plan's are.
+private struct HereMark: View {
+  static let spoken = Text(
+    "You are here", tableName: "Courses",
+    comment: "On a course's outline, marks the chapter or level the learner's plan is at")
 
-      Text(
-        "You are here", tableName: "Courses",
-        comment: "On a course's outline, marks the chapter or level the learner's plan is at")
-    }
-    .typeStyle(.note)
-    .foregroundStyle(.successText)
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
+
+  var body: some View {
+    let capHeight = TypeStyle.body.uiFont(dynamicTypeSize, legibility: legibility).capHeight
+
+    StatusMark(status: .next)
+      .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + capHeight / 2 }
   }
 }
 
@@ -468,11 +452,8 @@ private struct OutlineChapterRow: View {
 
   var body: some View {
     HStack(alignment: .firstTextBaseline, spacing: Self.spacing) {
-      Text(chapter.position + 1, format: .number)
+      lead
         .layoutPart(.lead)
-        .typeStyle(.data)
-        .capitalsLevel(.data, with: .body.weight(.semibold))
-        .foregroundStyle(.faint)
         .frame(minWidth: numberWidth, alignment: .leading)
 
       VStack(alignment: .leading, spacing: 4) {
@@ -480,10 +461,6 @@ private struct OutlineChapterRow: View {
           .typeStyle(.body.weight(.semibold))
           .fixedSize(horizontal: false, vertical: true)
           .layoutPart(.label, text: Text(chapter.title))
-
-        if isHere {
-          YouAreHere()
-        }
 
         if !chapter.lessons.isEmpty {
           Text(verbatim: chapter.lessons.map(\.title).joinedFacts())
@@ -494,5 +471,19 @@ private struct OutlineChapterRow: View {
       }
     }
     .layoutRow(.listGroup)
+    .accessibilityElement(children: .combine)
+    .accessibilityValue(isHere ? HereMark.spoken : Text(verbatim: ""))
+  }
+
+  @ViewBuilder
+  private var lead: some View {
+    if isHere {
+      HereMark()
+    } else {
+      Text(chapter.position + 1, format: .number)
+        .typeStyle(.data)
+        .capitalsLevel(.data, with: .body.weight(.semibold))
+        .foregroundStyle(.faint)
+    }
   }
 }

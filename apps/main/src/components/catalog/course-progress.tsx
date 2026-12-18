@@ -115,7 +115,7 @@ export function CourseProgressScope({
   return <ProgressKeyContext value={key}>{children}</ProgressKeyContext>;
 }
 
-function useCourseGoal(courseId: string, forStart = false): LearnerSummaryGoal | null {
+export function useCourseGoal(courseId: string, forStart = false): LearnerSummaryGoal | null {
   const learner = useLearnerSummary();
 
   return learner.status === "ready"
