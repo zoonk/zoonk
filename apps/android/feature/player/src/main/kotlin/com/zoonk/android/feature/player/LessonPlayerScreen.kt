@@ -229,10 +229,10 @@ fun LessonPlayer(
     viewModel: LessonPlayerViewModel,
     exits: LessonPlayerExits,
     navigator: AppNavigator,
+    tutor: LessonTutor,
     endSlot: LessonEndSlot? = null,
     buddy: LearnerSummaryBuddy? = null,
     freeLessons: FreeLessons? = null,
-    tutor: LessonTutor? = null,
     onReportSaveFailure: () -> Unit = {},
     bookmark: (@Composable () -> Unit)? = null,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
@@ -338,21 +338,21 @@ fun LessonPlayer(
     var pending by remember(stepId) { mutableStateOf<TutorOffer?>(null) }
     var closedOffers by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val closeOffer = { if (stepId != null) closedOffers = closedOffers + stepId }
-    val simpler = tutor?.suggestions?.firstOrNull { it.id == SIMPLER_SUGGESTION }
+    val simpler = tutor.suggestions.firstOrNull { it.id == SIMPLER_SUGGESTION }
     val nudge = simpler?.takeIf { screen?.struggleOffer != null && stepId !in closedOffers }
     val ask = { suggestion: TutorOffer? ->
-        pending = suggestion.takeIf { tutor?.canAsk == true }
+        pending = suggestion.takeIf { tutor.canAsk }
         asking = true
         closeOffer()
     }
     val touches = remember { mutableIntStateOf(0) }
     val offer: (@Composable () -> Unit)? =
-        if (tutor == null || simpler == null || stepId in closedOffers) {
+        if (simpler == null || stepId in closedOffers) {
             null
         } else {
             { AskBuddyOffer(tutor.identity, onAsk = { ask(TutorOffer(simpler)) }, onDismiss = closeOffer) }
         }
-    val beside = tutor?.canAsk == true && shownStep?.teachesInText == true
+    val beside = tutor.canAsk && shownStep?.teachesInText == true
     val unsent = screen?.unsentAnswer == true
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     // Escape leaves as back does, so leaving with an unsent answer asks first.
@@ -382,7 +382,7 @@ fun LessonPlayer(
         explainRow.requestFocus()
     }
     val askButton: @Composable () -> Unit = {
-        if (context != null && tutor != null && !(beside && spreadShows())) {
+        if (context != null && !(beside && spreadShows())) {
             TutorAskButton(context.scope, tutor.identity, nudged = nudge != null) {
                 ask(nudge?.let { TutorOffer(it) })
             }
@@ -429,7 +429,7 @@ fun LessonPlayer(
             }
         if (docked && asking) {
             SideEffect { asking = false }
-        } else if (asking && context != null && tutor != null) {
+        } else if (asking && context != null) {
             tutor.conversation(context, tutor.suggestions, pending, { pending = null }) { asking = false }
         }
         TaskScaffold(
