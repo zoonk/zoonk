@@ -3372,9 +3372,9 @@ msgstr "Demande poliment au chauffeur de te conduire au Muséum d’histoire nat
 
 #. Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.PBriXT"
-msgid "Say where you’re going, then please: polite with someone you don’t know."
-msgstr "Dis où tu vas, puis ajoute « s’il vous plaît » : c’est poli quand on parle à quelqu’un qu’on ne connaît pas."
+msgctxt "marketing.uojlJf"
+msgid "Say where you’re going and please: polite with someone you don’t know."
+msgstr "Dis où tu vas et ajoute « s’il vous plaît » : c’est poli avec quelqu’un que tu ne connais pas."
 
 #. The translation of what a taxi driver says in an example language lesson on a public page.
 #: src/components/demo/demo-dialogue-story.ts

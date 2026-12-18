@@ -3372,9 +3372,9 @@ msgstr "運転手に自然史博物館までお願いしますと丁寧に伝え
 
 #. Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.PBriXT"
-msgid "Say where you’re going, then please: polite with someone you don’t know."
-msgstr "行き先を伝えてから「お願いします」と添えます。知らない人にも丁寧な言い方です。"
+msgctxt "marketing.uojlJf"
+msgid "Say where you’re going and please: polite with someone you don’t know."
+msgstr "行き先と「お願いします」を伝えます。知らない人に対する丁寧な言い方です。"
 
 #. The translation of what a taxi driver says in an example language lesson on a public page.
 #: src/components/demo/demo-dialogue-story.ts

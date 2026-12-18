@@ -31,7 +31,11 @@ const TAXI = {
     },
     destination: {
       distractors: ["del", "para"],
-      otherAnswers: ["Museo de Antropología, por favor.", "Por favor, al Museo de Antropología."],
+      otherAnswers: [
+        "Museo de Antropología, por favor.",
+        "Por favor, al Museo de Antropología.",
+        "Por favor, Museo de Antropología.",
+      ],
       sentence: "Al Museo de Antropología, por favor.",
     },
     them: {
@@ -73,7 +77,7 @@ export async function getDialogueLesson(): Promise<DemoLessonStory> {
         explanation: t({
           description:
             "Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.",
-          message: "Say where you’re going, then please: polite with someone you don’t know.",
+          message: "Say where you’re going and please: polite with someone you don’t know.",
         }),
         otherAnswers: [...spoken.destination.otherAnswers],
         sentence: spoken.destination.sentence,

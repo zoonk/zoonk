@@ -166,6 +166,7 @@ const FLAT_CONVERSATION: ReplyConversation = {
       cue: "Pergunte quanto é o aluguel.",
       distractors: ["many", "are"],
       explanation: "How much vem antes do verbo, como quanto em português.",
+      otherAnswers: ["How much is rent?"],
       sentence: "How much is the rent?",
       them: {
         text: "Five minutes on foot. Any other questions?",
@@ -183,7 +184,7 @@ const COFFEE_CONVERSATION: ReplyConversation = {
   targetLanguage: "ja",
   turns: [
     {
-      cue: "Ask for a coffee.",
+      cue: "Ask for a coffee and say please.",
       distractors: ["が", "です"],
       explanation: "を marks the coffee as what you want, and ください asks politely.",
       otherAnswers: ["コーヒーください。"],
@@ -211,9 +212,9 @@ const BAKERY_CONVERSATION: ReplyConversation = {
   targetLanguage: "ar",
   turns: [
     {
-      cue: "Ask for bread.",
+      cue: "Ask for bread and say please.",
       distractors: ["ماء", "شكرا"],
-      explanation: "من فضلك after what you want makes it polite.",
+      explanation: "من فضلك, please, is what makes the request polite.",
       otherAnswers: ["من فضلك، خبز."],
       sentence: "خبز من فضلك.",
       them: { text: "صباح الخير! ماذا تريد؟", translation: "Good morning! What would you like?" },

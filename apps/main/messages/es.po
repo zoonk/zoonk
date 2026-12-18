@@ -3372,9 +3372,9 @@ msgstr "Pídele al conductor que te lleve al Museo de Historia Natural, por favo
 
 #. Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.PBriXT"
-msgid "Say where you’re going, then please: polite with someone you don’t know."
-msgstr "Di adónde vas y luego agrega «por favor»: así eres amable con alguien que no conoces."
+msgctxt "marketing.uojlJf"
+msgid "Say where you’re going and please: polite with someone you don’t know."
+msgstr "Di a dónde vas y usa «por favor» para hablar con cortesía a alguien que no conoces."
 
 #. The translation of what a taxi driver says in an example language lesson on a public page.
 #: src/components/demo/demo-dialogue-story.ts

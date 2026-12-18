@@ -3372,9 +3372,9 @@ msgstr "Bitte den Fahrer höflich, dich zum Naturkundemuseum zu fahren."
 
 #. Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.PBriXT"
-msgid "Say where you’re going, then please: polite with someone you don’t know."
-msgstr "Nenn zuerst dein Ziel und sag dann bitte: So bist du höflich zu jemandem, den du nicht kennst."
+msgctxt "marketing.uojlJf"
+msgid "Say where you’re going and please: polite with someone you don’t know."
+msgstr "Sag, wohin du möchtest, und sag „bitte“, um gegenüber einer fremden Person höflich zu sein."
 
 #. The translation of what a taxi driver says in an example language lesson on a public page.
 #: src/components/demo/demo-dialogue-story.ts

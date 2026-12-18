@@ -3372,9 +3372,9 @@ msgstr "Grzecznie poproś kierowcę, żeby zawiózł cię do Muzeum Historii Nat
 
 #. Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.PBriXT"
-msgid "Say where you’re going, then please: polite with someone you don’t know."
-msgstr "Powiedz, dokąd jedziesz, a potem dodaj „proszę”: tak grzecznie zwracasz się do kogoś, kogo nie znasz."
+msgctxt "marketing.uojlJf"
+msgid "Say where you’re going and please: polite with someone you don’t know."
+msgstr "Powiedz, dokąd jedziesz, i dodaj „proszę”: tak uprzejmie zwracasz się do osoby, której nie znasz."
 
 #. The translation of what a taxi driver says in an example language lesson on a public page.
 #: src/components/demo/demo-dialogue-story.ts

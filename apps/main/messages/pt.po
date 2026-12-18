@@ -3372,9 +3372,9 @@ msgstr "Peça educadamente ao motorista para levar você ao Museu de História N
 
 #. Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.PBriXT"
-msgid "Say where you’re going, then please: polite with someone you don’t know."
-msgstr "Diga para onde quer ir e depois diga “por favor”: assim você fala com educação com alguém que não conhece."
+msgctxt "marketing.uojlJf"
+msgid "Say where you’re going and please: polite with someone you don’t know."
+msgstr "Diga para onde você está indo e use “por favor”: é uma forma educada de falar com alguém que você não conhece."
 
 #. The translation of what a taxi driver says in an example language lesson on a public page.
 #: src/components/demo/demo-dialogue-story.ts

@@ -3372,9 +3372,9 @@ msgstr "Şoförden seni Doğa Tarihi Müzesi’ne götürmesini kibarca rica et.
 
 #. Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.PBriXT"
-msgid "Say where you’re going, then please: polite with someone you don’t know."
-msgstr "Nereye gittiğini söyle, ardından lütfen de: tanımadığın birine karşı nazik ol."
+msgctxt "marketing.uojlJf"
+msgid "Say where you’re going and please: polite with someone you don’t know."
+msgstr "Nereye gideceğini söyleyip lütfen demek, tanımadığın birine karşı nazik olmaktır."
 
 #. The translation of what a taxi driver says in an example language lesson on a public page.
 #: src/components/demo/demo-dialogue-story.ts
