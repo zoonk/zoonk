@@ -376,6 +376,91 @@
   },
   {
     "control": false,
+    "id": "en-physics-absorption",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Explain why a hydrogen atom cannot have just any energy",
+          "examples": [
+            "Mei's lab has a dial that tunes the energy it gives hydrogen gas in tiny steps. Can a hydrogen atom's own energy be set just as freely, to any value on that dial?",
+            "Mei finds two neighboring energies that whole hydrogen atoms can have. Then she searches between them with a much finer setting. What will she find?",
+            "The picture shows three neighboring energy states of hydrogen, with no other states between them. Can a whole hydrogen atom have the energy marked Proposed reading in the picture?",
+            "You're reviewing a hydrogen simulation from Brightlab, a made-up company that builds science apps for high school classes. Its energy slider can leave a whole atom at any energy between two neighboring energy states. Which design should you approve?"
+          ],
+          "ideas": [
+            "A whole hydrogen atom can only have certain energies, never the values between them.",
+            "A finer dial won't find allowed energies between two neighboring allowed energies, because the limit comes from the atom, not from the equipment.",
+            "Each energy a hydrogen atom is allowed to have is called an energy state, drawn as a line with empty space between neighbors.",
+            "A higher line in an energy diagram means more energy, not a higher place in space, so the lines aren't shelves inside the atom."
+          ],
+          "order": "before",
+          "title": "Atomic energy states"
+        },
+        {
+          "canDo": "Tell whether an atom has the least energy it can have",
+          "examples": [
+            "In a lab, a hydrogen atom gives off some of its energy. Yet the researcher says it still has energy it could give off. How can an atom lose energy and still have more to lose?",
+            "A lab gives hydrogen atoms extra energy, so they sit above their ground state. How many allowed energies could those atoms have up there?",
+            "A hydrogen atom starts at its lowest allowed energy. It gains a little energy and reaches the very next allowed energy above that. Which state is the atom in now?",
+            "A hydrogen atom is already in its ground state. Could it move to another allowed state with less energy?",
+            "A university lab in Boise is preparing hydrogen gas for a measurement. Every atom in the sample must have no lower allowed energy left to lose. Which batch of atoms should the lab use?"
+          ],
+          "ideas": [
+            "A hydrogen atom's ground state is its lowest allowed energy, with no allowed energy below it.",
+            "Any allowed state above the ground state is an excited state, so an atom that loses some energy can still be excited.",
+            "Hydrogen has many allowed energies above its ground state, and every one of them is an excited state, not just one high setting."
+          ],
+          "order": "before",
+          "title": "Ground and excited states"
+        },
+        {
+          "canDo": "Explain where an atom’s emitted light gets its energy",
+          "examples": [
+            "Fatima flips a switch in her lab, and electricity runs through a glass tube of hydrogen gas. The tube starts to glow pink. Where does the light coming out of its atoms get its energy?",
+            "Two hydrogen atoms start in the same high energy state. The first drops to the middle state, and the second drops to the lowest. Each sends out one photon. Which photon carries more energy?",
+            "A detector in a lab catches one photon sent out by a single atom, with nothing else around it. Compared with that photon's energy, how much energy did the atom lose?",
+            "A science museum in Omaha has a glowing-gas display. Its caption says: _Whenever an atom releases a photon, it ends in its lowest energy state._ What should the museum do with this caption?"
+          ],
+          "ideas": [
+            "Light comes in packets called photons, and each photon carries energy away from whatever sends it out.",
+            "An atom can move to a lower energy state by sending out a photon that carries away the energy it loses, which is called photon emission.",
+            "Each photon carries exactly the energy difference between where its atom started and where it ended.",
+            "Sending out a photon doesn't have to leave an atom in its lowest state, so it may still have energy to release in another drop."
+          ],
+          "order": "before",
+          "title": "Photon emission"
+        },
+        {
+          "canDo": "Imagine how this chapter's ideas play out",
+          "examples": [],
+          "ideas": [
+            "Describe atomic energy states",
+            "Distinguish ground and excited states",
+            "Describe photon absorption",
+            "Describe photon emission",
+            "Relate atomic transitions to spectra"
+          ],
+          "order": "after",
+          "title": "What if? Atomic energy states and light"
+        }
+      ],
+      "chapterTitle": "Atomic energy states and light",
+      "country": null,
+      "courseTitle": "Quantum Physics",
+      "language": "en",
+      "lessonCanDo": "Predict which light a gas takes in from the gap between its energy levels",
+      "lessonDescription": "Shine lamps of different colors on a gas and see which photons its atoms take in.",
+      "lessonTitle": "Photon absorption",
+      "level": "overview",
+      "practitioner": false,
+      "skills": ["Predict which photons an atom absorbs"]
+    },
+    "lessonId": null,
+    "origin": "eval",
+    "subject": "physics"
+  },
+  {
+    "control": false,
     "id": "en-programming",
     "input": {
       "chapterLessons": [
