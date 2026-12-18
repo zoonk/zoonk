@@ -6,6 +6,7 @@ import { exploreActivitySchema } from "../../activities/activity-templates";
 import {
   choiceOptionSchema,
   choiceOptionsSchema,
+  consequenceSchema,
   explanationSchema,
   idSchema,
   languageCodeSchema,
@@ -13,6 +14,7 @@ import {
   pictureRequestSchema,
   promptSchema,
   richTextSchema,
+  situationSchema,
   stepImageRequestSchema,
 } from "./content-schemas";
 import { grammarTipSchema } from "./grammar-tip-schema";
@@ -26,12 +28,21 @@ const visualSchema = lessonVisualSchema.optional();
 export const hookContentSchema = z.discriminatedUnion("variant", [
   z
     .object({
+      context: richTextSchema.optional(),
       image: stepImageRequestSchema.optional(),
       options: choiceOptionsSchema(
-        z.object({ id: idSchema, isCorrect: z.boolean(), text: optionTextSchema }).strict(),
+        z
+          .object({
+            consequence: consequenceSchema.optional(),
+            id: idSchema,
+            isCorrect: z.boolean(),
+            text: optionTextSchema,
+          })
+          .strict(),
       ),
       question: promptSchema,
       reveal: explanationSchema,
+      situation: situationSchema.optional(),
       variant: z.literal("guess"),
       visual: visualSchema,
     })
