@@ -55,6 +55,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MoreButton
+import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.fadingVerticalScroll
@@ -229,7 +230,7 @@ class OnboardingMissionActions(
 /**
  * Main's onboarding Missions row on Today: the ring around the buddy's face with the current mission's arcs, "Next:" and
  * the step, and the mission's count. It opens the missions sheet on the current mission. Once every mission is done or
- * skipped it's one line: daily missions start tomorrow.
+ * skipped, Today shows [DailyMissionsTomorrow] instead.
  */
 @Composable
 fun OnboardingMissionsRow(
@@ -240,22 +241,7 @@ fun OnboardingMissionsRow(
     modifier: Modifier = Modifier,
 ) {
     val title = stringResource(R.string.today_missions_row)
-    val current = missions.current
-    if (current == null || missions.over) {
-        ListRow(
-            headline = { Text(stringResource(R.string.missions_daily_tomorrow)) },
-            modifier = modifier,
-            leadingIsGlyph = false,
-            leading = {
-                MissionsRing(
-                    1,
-                    1,
-                    Modifier.size(rowMarkSize()),
-                ) { Buddy(buddy, Modifier.size(rowMarkSize() * 0.75f), crop = BuddyCrop.Face) }
-            },
-        )
-        return
-    }
+    val current = missions.current ?: return
     var open by rememberSaveable { mutableStateOf(false) }
     val locale = currentLocale()
     ListRow(
@@ -286,6 +272,16 @@ fun OnboardingMissionsRow(
         },
     )
     if (open) OnboardingMissionsSheet(missions, buddyName, actions, onDismiss = { open = false })
+}
+
+/** The day the onboarding missions end: the row says when the daily ones begin. */
+@Composable
+fun DailyMissionsTomorrow(modifier: Modifier = Modifier) {
+    ListRow(
+        headline = { Text(stringResource(R.string.missions_daily_tomorrow), color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        modifier = modifier,
+        leading = { PlaceMark(R.drawable.ic_event_available) },
+    )
 }
 
 /**

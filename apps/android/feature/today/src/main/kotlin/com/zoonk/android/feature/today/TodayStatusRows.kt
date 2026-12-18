@@ -15,9 +15,11 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.missions.DailyMissionsTomorrow
 import com.zoonk.android.feature.missions.MissionRows
 import com.zoonk.android.feature.missions.MissionsRow
 import com.zoonk.android.feature.missions.OnboardingMissionsRow
+import com.zoonk.android.feature.missions.over
 import com.zoonk.android.feature.session.DayMission
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.subscription.LessonAllowance
@@ -39,6 +41,7 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.OnboardingMissions
 
 /**
  * Main's `TodayStatusRows`: the free lessons when few are left, the missions, and the week. Each opens a sheet titled by its
@@ -61,9 +64,12 @@ internal fun TodayStatusRows(
             LimitRow(it) { aside.navigate(AppRoute.Subscription) }
             HorizontalDivider()
         }
-        val onboarding = model.today.onboardingMissions
+        val onboarding = model.onboardingMissions
         if (onboarding != null && aside.missions != null) {
             OnboardingMissionsRow(onboarding, aside.buddy, aside.buddyName, aside.missions, Modifier.bleed(LIST_ITEM_INSET))
+            HorizontalDivider()
+        } else if (model.dailyMissionsTomorrow) {
+            DailyMissionsTomorrow(Modifier.bleed(LIST_ITEM_INSET))
             HorizontalDivider()
         } else if (missions.isNotEmpty()) {
             MissionsRow(missions.count(DayMission::done), missions.size, aside.buddy, Modifier.bleed(LIST_ITEM_INSET)) {
@@ -93,9 +99,11 @@ private fun TodayStatusFull(
     val locale = currentLocale()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(36.dp)) {
         model.allowance?.let { LimitRow(it) { aside.navigate(AppRoute.Subscription) } }
-        val onboarding = model.today.onboardingMissions
+        val onboarding = model.onboardingMissions
         if (onboarding != null && aside.missions != null) {
             OnboardingMissionsRow(onboarding, aside.buddy, aside.buddyName, aside.missions, Modifier.bleed(LIST_ITEM_INSET))
+        } else if (model.dailyMissionsTomorrow) {
+            DailyMissionsTomorrow(Modifier.bleed(LIST_ITEM_INSET))
         } else if (missions.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -125,6 +133,12 @@ private fun TodayStatusFull(
         TodayWeekRow(model.read.week, Modifier, aside.navigate, full = true)
     }
 }
+
+/** The onboarding missions while one is still open. */
+private val TodayModel.onboardingMissions: OnboardingMissions? get() = today.onboardingMissions?.takeUnless { it.over }
+
+/** The day the onboarding missions end, read from Today or from the write that ended them. */
+private val TodayModel.dailyMissionsTomorrow: Boolean get() = today.dailyMissionsTomorrow || today.onboardingMissions?.over == true
 
 private val DayMission.tap: TodayTap? get() = (opens as? MissionOpens.Stop)?.let { TodayTap.Mission(it.stop.key) }
 
