@@ -199,10 +199,16 @@ function answerToneClass({
   return picked ? cn(ANSWER_TONE.picked, "enabled:hover:bg-selected-tint") : undefined;
 }
 
+/**
+ * With a keyboard, Space picks an answer and Enter goes on to the screen's main action, as a form's
+ * radios do, unless it `keepsEnter` (a pick that is final at once, with no main action), where Enter
+ * picks it too.
+ */
 export function AnswerOption({
   children,
   className,
   guessed = false,
+  keepsEnter = false,
   layout = "row",
   marker,
   onKeyDown,
@@ -213,6 +219,7 @@ export function AnswerOption({
   ...props
 }: React.ComponentProps<"button"> & {
   guessed?: boolean;
+  keepsEnter?: boolean;
   layout?: "row" | "stacked";
   marker: React.ReactNode;
   picked: boolean;
@@ -223,6 +230,7 @@ export function AnswerOption({
   const picks = type !== "submit";
 
   const mark = getPickMark({ hasAction: Boolean(props.onClick), picks, role: props.role });
+  const passesEnter = mark !== null && !keepsEnter;
 
   return (
     <button
@@ -239,10 +247,14 @@ export function AnswerOption({
       data-result={result ?? undefined}
       data-slot="answer-option"
       onKeyDown={(event) => {
-        if (picks) {
+        if (passesEnter) {
           leaveEnterToScreen(event);
         } else {
           ignoreHeldEnter(event);
+        }
+
+        if (keepsEnter && event.key === "Enter") {
+          event.stopPropagation();
         }
 
         onKeyDown?.(event);
