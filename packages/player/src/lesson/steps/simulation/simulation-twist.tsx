@@ -51,6 +51,16 @@ function reachedBeats(situation: Situation, twist: PlanTwist, picks: readonly Si
   };
 }
 
+/** A twist's own figures, drawn as the decision draws its case, so nothing is remembered from earlier. */
+function TwistLedger({ situation, twist }: { situation: Situation; twist: SituationTwist }) {
+  const words = useSituationWords(situation);
+  const { view } = situation;
+
+  return view.kind === "ledger" ? (
+    <SituationLedger bars={words.factBars(view.fact, twist.facts)} caption={view.factLabel} />
+  ) : null;
+}
+
 function PlanTwistView({
   answer,
   isLocked,
@@ -75,6 +85,7 @@ function PlanTwistView({
     <PlayerChoiceScene>
       <PlayerChoiceScenePrompt>
         <LessonQuestion>{twist.prompt}</LessonQuestion>
+        <TwistLedger situation={situation} twist={twist} />
       </PlayerChoiceScenePrompt>
 
       {beats.map((beat, index) => (
@@ -98,7 +109,6 @@ function PlanTwistView({
 export function SimulationTwistView(props: LessonStepViewProps<SimulationStep>) {
   const { answer, isLocked, onAnswer, result, step } = props;
   const { screen, situation } = step.content;
-  const words = useSituationWords(situation);
 
   const twist = situation.twists.find(
     (item) => screen.kind === "twist" && item.id === screen.twist,
@@ -117,16 +127,12 @@ export function SimulationTwistView(props: LessonStepViewProps<SimulationStep>) 
     : null;
 
   const selectedId = answer?.kind === "simulation" ? (answer.optionId ?? null) : null;
-  const { view } = situation;
 
   return (
     <PlayerChoiceScene>
       <PlayerChoiceScenePrompt>
         <LessonQuestion>{twist.prompt}</LessonQuestion>
-
-        {view.kind === "ledger" && (
-          <SituationLedger bars={words.factBars(view.fact, twist.facts)} caption={view.factLabel} />
-        )}
+        <TwistLedger situation={situation} twist={twist} />
       </PlayerChoiceScenePrompt>
 
       <LessonChoiceOptions
