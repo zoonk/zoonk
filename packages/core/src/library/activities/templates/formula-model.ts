@@ -66,6 +66,27 @@ function plotIssues(fields: FormulaModelFields) {
   ].filter((item) => item !== false);
 }
 
+/** Fewer stops than this is a pick between moves, which a decision's options ask far better. */
+const MIN_SLIDER_STOPS = 3;
+
+/**
+ * A slider with two stops ("buy now (1) or later (0)") draws half a chair between them and hides
+ * the choice: a pick between moves is a decision's options, or a `simulation` across turns.
+ */
+function choiceSliderIssues(fields: FormulaModelFields) {
+  return fields.variables.flatMap((variable, index) =>
+    Math.floor((variable.max - variable.min) / variable.step) + 1 < MIN_SLIDER_STOPS
+      ? [
+          issue(
+            "inconsistentFields",
+            `fields.variables.${index}`,
+            `"${variable.label}" has only two values, so it's a choice, not a quantity: offer the moves as a decision's options (or a simulation when the choice plays out over turns), or use a what-if event`,
+          ),
+        ]
+      : [],
+  );
+}
+
 export const formulaModelTemplate = defineActivityTemplate({
   checks: ["choice", "numeric"],
   description:
@@ -83,6 +104,7 @@ export const formulaModelTemplate = defineActivityTemplate({
     }),
   verify: (fields) => [
     ...formulaModelIssues(fields),
+    ...choiceSliderIssues(fields),
     ...eventIssues(fields),
     ...plotIssues(fields),
   ],
