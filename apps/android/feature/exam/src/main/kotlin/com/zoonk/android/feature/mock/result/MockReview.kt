@@ -65,6 +65,7 @@ import com.zoonk.android.feature.questions.ItemCitationNote
 import com.zoonk.android.feature.questions.ItemLine
 import com.zoonk.android.feature.questions.ItemSet
 import com.zoonk.android.feature.questions.ItemSetText
+import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.ItemText
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.trueFalseLabel
@@ -453,7 +454,12 @@ private fun ReviewEntry(
                 )
                 // A row opens on its own, so a passage shared with the question before it shows whole.
                 entry.set?.let { ItemSetText(it.recode<_, ItemSet>(), continued = false) }
-                entry.context?.let { ItemText(it, style = muted) }
+                ItemSupport(
+                    context = entry.context,
+                    image = entry.image?.recode(),
+                    visual = entry.visual?.recode(),
+                    contextStyle = muted,
+                )
                 ReviewAnswers(entry, words)
                 entry.explanation?.let { ItemText(it, style = MaterialTheme.typography.bodyMedium) }
                 Row(verticalAlignment = Alignment.CenterVertically) {

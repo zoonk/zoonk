@@ -1,6 +1,9 @@
 package com.zoonk.android.feature.mock.result
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
@@ -19,6 +22,11 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import coil3.ImageLoader
+import coil3.asImage
+import coil3.decode.DataSource
+import coil3.intercept.Interceptor
+import coil3.request.SuccessResult
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ANA
@@ -26,6 +34,7 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.PrivateImages
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
 import com.zoonk.android.feature.mock.runner.FakeMockRunApi
@@ -37,6 +46,8 @@ import com.zoonk.android.feature.mock.runner.runningMock
 import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.components.LocalPrivatePictures
+import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
@@ -48,6 +59,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -265,7 +277,7 @@ class MockResultScreenshots {
         show(cgu(), dark = dark)
         answersStep()
         if (unsureTab) compose.onNodeWithContentDescription(appString(R.string.mock_not_sure)).tapForRender()
-        if (open) compose.onAllNodes(hasStateDescriptionStarting(appString(R.string.mock_result_wrong)))[0].tapForRender()
+        if (open) repeat(2) { compose.onAllNodes(hasStateDescriptionStarting(appString(R.string.mock_result_wrong)))[it].tapForRender() }
         capture(name)
     }
 
@@ -286,8 +298,12 @@ class MockResultScreenshots {
     fun phoneAnswersUnsureDark() = certoErrado("answers-phone-unsure-dark", dark = true, unsureTab = true)
 
     @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    @Config(qualifiers = "w411dp-h1800dp-xxhdpi")
     fun phoneAnswersOpen() = certoErrado("answers-phone-open", open = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1800dp-night-xxhdpi")
+    fun phoneAnswersOpenDark() = certoErrado("answers-phone-open-dark", dark = true, open = true)
 
     @Test
     @Config(qualifiers = "w360dp-h891dp-xhdpi")
@@ -739,6 +755,7 @@ class MockResultScreenshots {
                     index,
                 )}",
                 "learnerAnswer":$learner,"number":${index * 7 + 4},"options":null,"outcome":"$outcome","question":"${questions[index]}",
+                "image":${if (index == 3) PICTURE else "null"},"visual":${if (index == 0) CHART else "null"},
                 "seconds":40,"set":null,"topic":"Tópico ${index + 1}","total":120,"section":${if (sections) index / 6 else 0},"unsure":${index % 3 != 1}}"""
             }
         val papers =
@@ -846,13 +863,36 @@ class MockResultScreenshots {
                     }
                 }
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
-                CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+                val pictures = remember { questionPictures() }
+                CompositionLocalProvider(LocalLayoutDirection provides layoutDirection, LocalPrivatePictures provides pictures) {
                     Surface { MockScreen(AppRoute.Mock(RUN_BLOCK), app, rememberAppNavigator(), store) }
                 }
             }
         }
         compose.waitForIdle()
         return api
+    }
+
+    /** Answers every picture with one drawn here, so it loads without the network. */
+    private fun questionPictures(): PrivatePictures {
+        val image = Bitmap.createBitmap(640, 400, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(image)
+        val ink = Paint(Paint.ANTI_ALIAS_FLAG)
+        canvas.drawColor(Color.rgb(248, 250, 252))
+        ink.color = Color.rgb(30, 41, 59)
+        ink.textSize = 36f
+        ink.textAlign = Paint.Align.CENTER
+        listOf("Planejar", "Executar", "Avaliar").forEachIndexed { index, step -> canvas.drawText(step, 120f + index * 200f, 212f, ink) }
+        ink.style = Paint.Style.STROKE
+        ink.strokeWidth = 4f
+        repeat(3) { canvas.drawRoundRect(30f + it * 200f, 150f, 210f + it * 200f, 250f, 16f, 16f, ink) }
+        val loader =
+            ImageLoader
+                .Builder(compose.activity)
+                .components {
+                    add(Interceptor { SuccessResult(image.asImage(), it.request, DataSource.MEMORY) })
+                }.build()
+        return PrivatePictures(PrivateImages("https://api.zoonk.test/v1/".toHttpUrl(), loader), session = null)
     }
 
     private fun capture(
@@ -879,6 +919,13 @@ class MockResultScreenshots {
         val OUTCOME_WORDS =
             listOf(R.string.mock_result_wrong, R.string.mock_result_right, R.string.mock_result_blank, R.string.mock_result_partly_right)
         const val BOOK = "w852dp-h883dp-xhdpi"
+
+        const val CHART =
+            """{"kind":"chart","chart":"bar","axisStart":null,"title":"Pedidos de acesso à informação, por poder","categoryLabel":"Poder",
+            "valueLabel":"Pedidos","unit":null,"categories":["Executivo","Legislativo","Judiciário"],
+            "series":[{"name":"Pedidos","values":[420,260,180]}],"source":null}"""
+        const val PICTURE =
+            """{"alt":"As etapas da auditoria: planejar, executar e avaliar","height":400,"url":"https://cdn.zoonk.test/audit.webp","width":640}"""
         const val SKIP_OFFER = """"adapt":{"skip":{"lessons":2,"topics":["Addition","Fractions"]}},"""
         const val GALAXY = "w707dp-h823dp-xhdpi"
         const val MEDIUM = "w700dp-h840dp-xhdpi"
