@@ -39,6 +39,7 @@ const STRUCTURE = {
 };
 
 const savedSchema = z.object({ mindMap: ownMindMapSchema });
+
 const requestedSchema = savedSchema.extend({
   onboardingMissions: onboardingMissionsSchema.nullable(),
 });

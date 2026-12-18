@@ -77,6 +77,7 @@ test.describe("Saved lessons API", () => {
       onboardingMissions: null,
       saved: false,
     });
+
     await expect(list()).resolves.toStrictEqual({ lessons: [] });
 
     await api.dispose();

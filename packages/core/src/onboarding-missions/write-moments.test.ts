@@ -40,6 +40,20 @@ function saveLessonRecord(userId: string) {
   });
 }
 
+function createLearnGoal(title: string) {
+  return createPathGoals({
+    goals: [{ kind: "learn", language: "en", prompt: title, title }],
+    timeZone: "UTC",
+  });
+}
+
+function answerWork() {
+  return answerProfileQuestion({
+    input: { answer: { declined: false, job: "Nurse", status: "work" }, question: "work" },
+    locale: "en",
+  });
+}
+
 async function readFinished() {
   const read = await getOnboardingMissions();
   return read.status === "ready" ? read.onboardingMissions?.finished : null;
@@ -70,6 +84,7 @@ describe("the missions a write finished", () => {
               userId: rolledBack.id,
             },
           });
+
           await settleOnboardingMissions(tx, { userId: rolledBack.id });
           throw new Error("rolled back");
         })
@@ -84,18 +99,12 @@ describe("the missions a write finished", () => {
   it("names Courses on the goal that started it, and nothing on the next goal", async () => {
     await oneStepShort("courses", "courseGoal");
 
-    const create = (title: string) =>
-      createPathGoals({
-        goals: [{ kind: "learn", language: "en", prompt: title, title }],
-        timeZone: "UTC",
-      });
-
-    await expect(create("Byzantine history")).resolves.toMatchObject({
+    await expect(createLearnGoal("Byzantine history")).resolves.toMatchObject({
       onboardingMissions: { finished: ["courses"] },
       status: "created",
     });
 
-    await expect(create("Roman history")).resolves.toMatchObject({
+    await expect(createLearnGoal("Roman history")).resolves.toMatchObject({
       onboardingMissions: { finished: [] },
       status: "created",
     });
@@ -113,6 +122,7 @@ describe("the missions a write finished", () => {
     await expect(save()).resolves.toMatchObject({
       onboardingMissions: { finished: ["studyTools"] },
     });
+
     await expect(save()).resolves.toMatchObject({ onboardingMissions: { finished: [] } });
     await expect(readFinished()).resolves.toStrictEqual([]);
   });
@@ -141,18 +151,12 @@ describe("the missions a write finished", () => {
   it("names First steps on the About-you answer that personalized, and nothing on the same answer again", async () => {
     await oneStepShort("firstSteps", "personalize");
 
-    const answer = () =>
-      answerProfileQuestion({
-        input: { answer: { declined: false, job: "Nurse", status: "work" }, question: "work" },
-        locale: "en",
-      });
-
-    await expect(answer()).resolves.toMatchObject({
+    await expect(answerWork()).resolves.toMatchObject({
       onboardingMissions: { finished: ["firstSteps"] },
       status: "saved",
     });
 
-    await expect(answer()).resolves.toMatchObject({
+    await expect(answerWork()).resolves.toMatchObject({
       onboardingMissions: { finished: [] },
       status: "saved",
     });
