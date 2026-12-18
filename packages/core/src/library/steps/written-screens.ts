@@ -1,9 +1,11 @@
+import { SIMULATION_TEMPLATE } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type LessonVisual } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { type StepKind } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getOptionId, shuffleAnswerOptions } from "../_utils/answer-options";
 import { validateActivity, validateExploreActivity } from "../activities/validate-activity";
 import { type DrawnScreen } from "../quality/drawn-screens";
+import { readWrittenSimulation } from "../simulations/written-simulation";
 import { type SourceVersion } from "../sources/content-review-flags";
 import { type MathCheckInput, toMathCheckContent } from "./_utils/math-check-content";
 import { describeContentIssues, safeParseStepContent } from "./contract/step-contract";
@@ -251,6 +253,14 @@ function parseActivityJson(
 }
 
 function toActivityStep(screen: Extract<DrawnScreen, { kind: "activity" }>): ConvertedScreen {
+  if (screen.template === SIMULATION_TEMPLATE) {
+    const read = readWrittenSimulation(screen.content);
+
+    return read.ok
+      ? { content: read.content, kind: "simulation", mathItem: null, ok: true }
+      : { ok: false, problems: read.problems };
+  }
+
   const parsed = parseActivityJson(screen.content);
 
   if (!parsed.ok) {

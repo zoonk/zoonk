@@ -18,7 +18,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
 import { claimLibraryGeneration } from "../claims/generation-claim";
-import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
+import { readingTemperatureLesson } from "../quality/_test-utils/reading-lessons";
+import { temperatureSpec } from "../quality/_test-utils/written-lessons";
 
 const SOL = "openai/gpt-6-sol";
 const OPUS = "anthropic/claude-opus-5.5";
@@ -45,7 +46,7 @@ function taskResult<T>(data: T, model: string) {
 const FILLER = "It's worth noting that zero is a mark.";
 
 function mockDraft({ heldBack, model }: { heldBack: boolean; model: string }) {
-  const written = writtenTemperatureLesson();
+  const written = readingTemperatureLesson();
 
   const lesson = heldBack
     ? {

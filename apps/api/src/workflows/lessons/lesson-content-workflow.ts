@@ -348,7 +348,10 @@ export async function lessonContentWorkflow(
       await startLanguageLessonRuns({ analytics: input.analytics, lessonId });
     }
 
-    if (outcome.check && (outcome.check.review || outcome.check.cite)) {
+    if (
+      outcome.check &&
+      (outcome.check.review || outcome.check.cite || outcome.check.instruments)
+    ) {
       const check = { analytics: input.analytics, forExam: input.forExam, lessonId };
       await start(lessonCheckWorkflow, [{ ...check, plan: outcome.check }]);
     }

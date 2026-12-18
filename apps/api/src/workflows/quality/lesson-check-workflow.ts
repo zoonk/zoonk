@@ -17,13 +17,16 @@ import {
   checkPublishedDraftStep,
   checkPublishedLessonStep,
   citePublishedLessonStep,
+  draftPublishedInstrumentsStep,
   fixPublishedDraftStep,
   publishFixedVersionStep,
   readLessonImageScopeStep,
   recheckPublishedDraftStep,
   redraftPublishedLessonStep,
+  rewritePublishedInstrumentsStep,
   setAsidePublishedLessonStep,
   stagePublishedDraftStep,
+  writePublishedInstrumentsStep,
 } from "./steps/lesson-check-steps";
 
 export type LessonCheckInput = {
@@ -151,6 +154,35 @@ async function settlePublishedLesson({
   return settled.status;
 }
 
+/**
+ * The reading lesson published without the screens a template runs. They're written and proved
+ * here, then reviewed with the lesson as a whole; a version that can't pass leaves them out.
+ */
+async function addInstruments({
+  context,
+  plan,
+}: {
+  context: CheckContext;
+  plan: LessonCheckPlan;
+}): Promise<PublishedLessonOutcome | null> {
+  const written = await writePublishedInstrumentsStep({ ...context, plan });
+
+  if (written.status !== "written") {
+    return written.status === "replaced" ? { status: "replaced" } : null;
+  }
+
+  const proved =
+    written.failed.length > 0 ? await rewritePublishedInstrumentsStep(written) : written;
+
+  if (proved.status !== "written") {
+    return proved.status === "replaced" ? { status: "replaced" } : null;
+  }
+
+  const outcome = await finishDraft(await draftPublishedInstrumentsStep(proved));
+
+  return outcome.status === "passed" || outcome.status === "heldBack" ? null : outcome;
+}
+
 async function checkAndSettle({
   context,
   plan,
@@ -158,6 +190,12 @@ async function checkAndSettle({
   context: CheckContext;
   plan: LessonCheckPlan;
 }): Promise<LessonCheckStatus> {
+  const instrumented = plan.instruments ? await addInstruments({ context, plan }) : null;
+
+  if (instrumented) {
+    return settlePublishedLesson({ context, outcome: instrumented, version: plan.version });
+  }
+
   const outcome: PublishedLessonOutcome = plan.review
     ? await finishDraft(await checkPublishedLessonStep({ ...context, plan }))
     : { status: "passed" };

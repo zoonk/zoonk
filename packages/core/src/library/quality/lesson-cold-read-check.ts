@@ -2,6 +2,10 @@ import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type ColdReadScreen, readCold } from "@zoonk/ai/tasks/quality/lesson-cold-read";
 import { isJsonObject } from "@zoonk/utils/json";
+import {
+  type SimulationContent,
+  simulationContentSchema,
+} from "../steps/contract/simulation-content";
 import { type ConvertedScreen } from "../steps/written-screens";
 import { type LessonGateProblem } from "./lesson-quality-gate";
 
@@ -42,14 +46,59 @@ function withoutKeys(value: unknown): unknown {
   );
 }
 
+function readSimulation(screen: ShownScreen): SimulationContent | null {
+  if (screen.kind !== "simulation") {
+    return null;
+  }
+
+  const parsed = simulationContentSchema.safeParse(screen.content);
+  return parsed.success ? parsed.data : null;
+}
+
 /** A guess and a situation's moves are never scored, so the reader isn't asked to be right. */
 function isScored(screen: ShownScreen): boolean {
+  const simulation = readSimulation(screen);
+
+  if (simulation) {
+    return simulation.screen.kind === "twist";
+  }
+
   const { content } = screen;
   return !isJsonObject(content) || (content.variant !== "guess" && content.situation === undefined);
 }
 
+/** What a situation's screen shows before a move: its case and moves, never its paths or outcomes. */
+function toSimulationView({ screen, situation }: SimulationContent): object {
+  const twist =
+    screen.kind === "twist" ? situation.twists.find((entry) => entry.id === screen.twist) : null;
+
+  return {
+    beats: situation.beats.map(({ lines, moves, prompt }) => ({
+      lines,
+      moves: moves.map(({ inputs, label }) => ({
+        inputs: inputs.map((input) => ({ ...input, id: undefined })),
+        label,
+      })),
+      prompt,
+    })),
+    facts: situation.facts.map(({ label, unit, value }) => ({ label, unit, value })),
+    quantities: situation.quantities.map(({ label, start, unit }) => ({ label, start, unit })),
+    turns: situation.turns.map(({ name }) => name),
+    ...(twist
+      ? {
+          twist: {
+            facts: twist.facts,
+            options: twist.kind === "predict" ? twist.options.map(({ text }) => text) : undefined,
+            prompt: twist.prompt,
+          },
+        }
+      : {}),
+  };
+}
+
 function toColdScreen(screen: ShownScreen): ColdReadScreen {
-  const content = withoutKeys(screen.content);
+  const simulation = readSimulation(screen);
+  const content = simulation ? toSimulationView(simulation) : withoutKeys(screen.content);
   const scored = isActing(screen) ? { scored: isScored(screen) } : {};
 
   return {
@@ -61,6 +110,10 @@ function toColdScreen(screen: ShownScreen): ColdReadScreen {
 function isActing(screen: ShownScreen): boolean {
   if (screen.kind === "hook") {
     return isJsonObject(screen.content) && screen.content.variant === "guess";
+  }
+
+  if (screen.kind === "simulation") {
+    return readSimulation(screen)?.screen.kind !== "rule";
   }
 
   return screen.kind === "check" || screen.kind === "activity" || screen.kind === "typedAnswer";
@@ -91,14 +144,16 @@ function explainsOf(screen: ConvertedScreen | undefined): number | null {
     : null;
 }
 
-type Read = { index: number; order: "explainFirst" | "tryFirst"; readSoFar: number[] };
+type Read = { index: number; order: "explainFirst" | "tryFirst" };
+
+type ReadPositions = Read & { readSoFar: number[] };
 
 /**
  * Each acting screen read cold after the screens before it; a decision is also read the way a
  * learner who reads first meets it, after the explanations that name it.
  */
-function listReads(screens: readonly ConvertedScreen[]): Read[] {
-  return screens.flatMap((screen, index): Read[] => {
+function listReads(screens: readonly ConvertedScreen[]): ReadPositions[] {
+  return screens.flatMap((screen, index): ReadPositions[] => {
     if (!screen.ok || !isActing(screen)) {
       return [];
     }
@@ -117,6 +172,36 @@ function listReads(screens: readonly ConvertedScreen[]): Read[] {
         ? [{ index, order: "explainFirst" as const, readSoFar: [...before, ...explanations] }]
         : []),
     ];
+  });
+}
+
+type ColdReadInput = Read & {
+  /** The option a graded screen accepts, or null when there's none to solve against. */
+  key: string | null;
+  screen: ColdReadScreen;
+  readSoFar: ColdReadScreen[];
+};
+
+/** What each cold read is given: the acting screen and the screens before it, keys removed. */
+function listColdReads(screens: readonly ConvertedScreen[]): ColdReadInput[] {
+  const shown = (position: number) => {
+    const screen = screens[position];
+    return screen?.ok ? [toColdScreen(screen)] : [];
+  };
+
+  return listReads(screens).flatMap((read) => {
+    const screen = screens[read.index];
+
+    return screen?.ok
+      ? [
+          {
+            ...read,
+            key: findKey(screen),
+            readSoFar: read.readSoFar.flatMap((position) => shown(position)),
+            screen: toColdScreen(screen),
+          },
+        ]
+      : [];
   });
 }
 
@@ -158,30 +243,17 @@ export async function checkColdReads({
   problems: LessonGateProblem[];
   stats: ColdReadStats;
 }> {
-  const shown = (position: number) => {
-    const screen = screens[position];
-    return screen?.ok ? [toColdScreen(screen)] : [];
-  };
-
-  const reads = listReads(screens);
-
   const results = await Promise.all(
-    reads.map(async (read) => {
-      const screen = screens[read.index];
-
-      if (!screen?.ok) {
-        return null;
-      }
-
+    listColdReads(screens).map(async (read) => {
       const { data } = await readCold({
         analytics,
         language,
-        readSoFar: read.readSoFar.flatMap((position) => shown(position)),
-        screen: toColdScreen(screen),
+        readSoFar: read.readSoFar,
+        screen: read.screen,
         serviceTier,
       });
 
-      return { data, key: findKey(screen), read };
+      return { data, key: read.key, read };
     }),
   );
 
@@ -189,7 +261,7 @@ export async function checkColdReads({
   const giveaways: LessonGateProblem[] = [];
   const stats: ColdReadStats = { coldFailed: 0, mismatched: 0, reads: 0, solves: 0 };
 
-  for (const result of results.filter((entry) => entry !== null)) {
+  for (const result of results) {
     const { data, key, read } = result;
     const where = read.order === "explainFirst" ? " (read after its explanations)" : "";
     stats.reads += 1;

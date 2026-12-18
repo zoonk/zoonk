@@ -2,6 +2,7 @@ import "server-only";
 import {
   type LessonSpec,
   type LessonSpecSkill,
+  toReadingSpec,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type CourseLevel, type Skill, prisma } from "@zoonk/db";
 import { isSetupSkillIdentityKey } from "@zoonk/utils/identity-key";
@@ -191,6 +192,25 @@ export function toWritingContext(inputs: LessonWritingInputs): LessonWritingCont
       : undefined,
     usedSituations: inputs.usedSituations,
   };
+}
+
+/** The context of a lesson written to `spec`, describing only the templates it uses. */
+export function withLessonSpec(
+  context: LessonWritingContext,
+  spec: LessonSpec,
+): LessonWritingContext {
+  return {
+    ...context,
+    activityTemplates: describeActivityTemplates(
+      spec.screens.flatMap((screen) => screen.activityTemplate ?? []),
+    ),
+    spec,
+  };
+}
+
+/** The first write's context: the lesson to read, its instruments written after it publishes. */
+export function toReadingContext(inputs: LessonWritingInputs): LessonWritingContext {
+  return withLessonSpec(toWritingContext(inputs), toReadingSpec(inputs.spec));
 }
 
 /** Does not require a generation claim; use for reviewing already-published content. */

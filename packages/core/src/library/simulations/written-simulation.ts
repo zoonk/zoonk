@@ -1,0 +1,79 @@
+import { readFileSync } from "node:fs";
+import { SIMULATION_TEMPLATE } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import { isJsonObject, parseJsonOrNull } from "@zoonk/utils/json";
+import { z } from "zod";
+import {
+  type SimulationContent,
+  simulationContentSchema,
+  situationSchema,
+} from "../steps/contract/simulation-content";
+import { validateSituation } from "./situation-validate";
+
+type SimulationScreen = SimulationContent["screen"];
+
+type WrittenSimulation =
+  | { content: SimulationContent; ok: true }
+  | { ok: false; problems: string[] };
+
+const GOLDEN_EXAMPLE = readFileSync(new URL("golden/parcelamento.json", import.meta.url), "utf8");
+
+/**
+ * A situation's screen as the writer leaves it: the situation alone plays its run; a way back or a
+ * twist reopens the same situation on that screen.
+ */
+export function readWrittenSimulation(text: string): WrittenSimulation {
+  const value = parseJsonOrNull(text);
+
+  if (!isJsonObject(value)) {
+    return { ok: false, problems: ["The situation isn't a JSON object."] };
+  }
+
+  const content = "screen" in value ? value : { screen: { kind: "run" }, situation: value };
+  const parsed = simulationContentSchema.safeParse(content);
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      problems: parsed.error.issues.map((issue) =>
+        issue.path.length > 0 ? `${issue.path.join(".")}: ${issue.message}` : issue.message,
+      ),
+    };
+  }
+
+  const issues = validateSituation(parsed.data.situation);
+
+  return issues.length > 0
+    ? { ok: false, problems: issues.map((issue) => `${issue.code}: ${issue.message}`) }
+    : { content: parsed.data, ok: true };
+}
+
+/** The same situation on another of its screens, or null when it can't be read. */
+export function reopenSimulation(text: string, screen: SimulationScreen): string | null {
+  const value = parseJsonOrNull(text);
+
+  if (!isJsonObject(value)) {
+    return null;
+  }
+
+  const situation = "screen" in value ? value.situation : value;
+  return JSON.stringify({ screen, situation });
+}
+
+/** The twist a lesson's graded check plays: the situation's first. */
+export function readFirstTwist(text: string): string | null {
+  const read = readWrittenSimulation(text);
+  return read.ok ? (read.content.situation.twists[0]?.id ?? null) : null;
+}
+
+export function describeSimulationTemplate() {
+  const schema = z.toJSONSchema(situationSchema, { io: "input", unrepresentable: "any" });
+
+  return {
+    description: [
+      "A situation over turns, as a JSON object of this schema: the learner picks a move at each beat (and sets its inputs), and code runs every move's operations on the quantities turn by turn until an outcome holds. Amounts are expressions over quantity, fact and input ids; money is in whole minor units (cents). The tempting path is the move people really make and reaches the `bite` outcome; the sound path avoids it, and flipping only the moves tagged on the tempting path flips the outcome. Every outcome is reachable, every move's change is said in words, and the twists replay the situation on new facts for the lesson's graded check. Keep it small: few turns, two or three moves per beat, stepped inputs, since code tries every combination and refuses more than 20,000.",
+      `A complete example, from another lesson: ${GOLDEN_EXAMPLE}`,
+    ].join("\n\n"),
+    id: SIMULATION_TEMPLATE,
+    schema: JSON.stringify(schema),
+  };
+}

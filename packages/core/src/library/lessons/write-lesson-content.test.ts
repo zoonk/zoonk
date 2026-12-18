@@ -17,7 +17,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
 import { claimLibraryGeneration } from "../claims/generation-claim";
-import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
+import { readingTemperatureLesson } from "../quality/_test-utils/reading-lessons";
+import { temperatureSpec } from "../quality/_test-utils/written-lessons";
 import { PAGE_BREAK } from "../sources/source-contract";
 import { PPTX_CONTENT_TYPE } from "../sources/source-limits";
 import { STEP_CONTRACT_VERSION, parseStepContent } from "../steps/contract/step-contract";
@@ -120,7 +121,7 @@ describe(writeLessonContent, () => {
 
   it("saves a lesson as soon as its code checks pass, leaving its readiness to the workflow and the reviewer to the check after it", async () => {
     const { lesson, skill, workflowRunId } = await createClaimedLesson();
-    const written = writtenTemperatureLesson();
+    const written = readingTemperatureLesson();
     const draft = mockDraft(written);
 
     const result = await writeLessonContent({ lessonId: lesson.id, workflowRunId });
@@ -128,6 +129,7 @@ describe(writeLessonContent, () => {
     expect(result).toStrictEqual({
       check: {
         cite: false,
+        instruments: true,
         lesson: written,
         repairBase: expect.any(String),
         review: true,
@@ -155,7 +157,7 @@ describe(writeLessonContent, () => {
 
     expect(stored).toMatchObject({ contentRunId: workflowRunId, contentStatus: "running" });
 
-    expect(stored.summary).toStrictEqual(writtenTemperatureLesson().summary);
+    expect(stored.summary).toStrictEqual(readingTemperatureLesson().summary);
 
     expect(steps.map((step) => [step.position, step.kind, step.runId, step.skillId])).toStrictEqual(
       [
@@ -164,7 +166,7 @@ describe(writeLessonContent, () => {
         "workedExample",
         "check",
         "explanation",
-        "activity",
+        "check",
         "check",
         "check",
       ].map((kind, position) => [position, kind, draft.runId, position === 0 ? null : skill.id]),
@@ -185,7 +187,7 @@ describe(writeLessonContent, () => {
       skillId: skill.id,
     });
 
-    expect(steps.filter((step) => step.itemId !== null)).toHaveLength(2);
+    expect(steps.filter((step) => step.itemId !== null)).toHaveLength(3);
 
     for (const { content, contractVersion, kind } of steps) {
       expect(() => parseStepContent(kind, content)).not.toThrow();
@@ -195,7 +197,7 @@ describe(writeLessonContent, () => {
 
   it("stores the sentence each question rests on when its quote is on that screen, and stores null for one that is not", async () => {
     const { lesson, workflowRunId } = await createClaimedLesson();
-    const written = writtenTemperatureLesson();
+    const written = readingTemperatureLesson();
     const application = written.screens[7];
 
     if (application?.kind !== "check") {
@@ -218,7 +220,7 @@ describe(writeLessonContent, () => {
       undefined,
       { position: 1, quote: "A rise always moves **up** the thermometer." },
       undefined,
-      ["First climb to zero: that takes 3 degrees."],
+      { position: 4, quote: "Count the degrees to zero, then the degrees after it." },
       { position: 2, quote: "First climb to zero: that takes 3 degrees." },
       null,
     ]);
@@ -226,7 +228,7 @@ describe(writeLessonContent, () => {
 
   it("fixes what the code checks found, then records the fix's run on the screens it changed", async () => {
     const { lesson, workflowRunId } = await createClaimedLesson();
-    const written = writtenTemperatureLesson();
+    const written = readingTemperatureLesson();
 
     const framed = {
       ...written.screens[1],
@@ -256,7 +258,7 @@ describe(writeLessonContent, () => {
     const { lesson, workflowRunId } = await createClaimedLesson();
 
     const filler = withScreen(
-      writtenTemperatureLesson(),
+      readingTemperatureLesson(),
       4,
       explanation("It's worth noting that zero is a mark."),
     );
@@ -304,7 +306,7 @@ describe(writeLessonContent, () => {
     const item = await planItemFixture({ lessonId: lesson.id, planId: plan.id, stage: 1 });
 
     const filler = withScreen(
-      writtenTemperatureLesson(),
+      readingTemperatureLesson(),
       4,
       explanation("It's worth noting that zero is a mark."),
     );
@@ -333,7 +335,7 @@ describe(writeLessonContent, () => {
   it("never reviews a private lesson, even one with math that a rewrite asks to review", async () => {
     const user = await userFixture();
     const { lesson, workflowRunId } = await createClaimedLesson({ ownerId: user.id });
-    mockDraft(writtenTemperatureLesson());
+    mockDraft(readingTemperatureLesson());
 
     await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
       { check: { cite: false, review: false }, status: "published" },
@@ -343,7 +345,7 @@ describe(writeLessonContent, () => {
   it("sends a long sentence to one fix and publishes the lesson even when the fix keeps it", async () => {
     const { lesson, workflowRunId } = await createClaimedLesson();
     const long = `A rise ${"always moves the mark up the thermometer ".repeat(5)}even below zero.`;
-    const draft = withScreen(writtenTemperatureLesson(), 1, explanation(long));
+    const draft = withScreen(readingTemperatureLesson(), 1, explanation(long));
 
     mockDraft(draft);
     mockFix({ changedScreens: [], lesson: draft });
@@ -380,7 +382,7 @@ describe(writeLessonContent, () => {
     ]);
 
     await learnerSourceFixture({ goalId: goal.id, sourceId: slides.id, userId: user.id });
-    mockDraft(writtenTemperatureLesson());
+    mockDraft(readingTemperatureLesson());
 
     await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
       { check: { cite: true, review: false }, status: "published" },
@@ -411,7 +413,7 @@ describe(writeLessonContent, () => {
       claimLibraryGeneration({ id: lesson.id, target: "lessonContent", workflowRunId }),
     ).resolves.toBe("claimed");
 
-    mockDraft(writtenTemperatureLesson());
+    mockDraft(readingTemperatureLesson());
 
     await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
       { check: { version: 2 }, status: "published" },
@@ -430,7 +432,7 @@ describe(writeLessonContent, () => {
 
   it("saves nothing when another run took the claim while this one was writing", async () => {
     const { lesson, workflowRunId } = await createClaimedLesson();
-    const draft = writtenTemperatureLesson();
+    const draft = readingTemperatureLesson();
 
     vi.mocked(writeLessonDraft).mockImplementationOnce(async () => {
       await prisma.lesson.update({
