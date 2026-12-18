@@ -137,6 +137,7 @@ private struct TodayStartGoal: View {
           ) {
             Image(systemName: "play")
           }
+          .disclosureChevron()
         }
         .tint(.primary)
         .currentRow()

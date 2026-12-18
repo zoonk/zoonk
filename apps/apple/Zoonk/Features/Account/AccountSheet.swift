@@ -713,6 +713,7 @@ private struct AccountSectionLink<Label: View>: View {
         sectionOpen.open(destination)
       } label: {
         label
+          .disclosureChevron()
       }
       .foregroundStyle(.primary)
       .currentRow(isShown)
