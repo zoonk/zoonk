@@ -20,6 +20,8 @@ import com.zoonk.android.feature.player.model.StepVisual
 import com.zoonk.android.feature.player.model.SummaryStepContent
 import com.zoonk.android.feature.player.model.TypedAnswerStepContent
 import com.zoonk.android.feature.player.model.WorkedExampleStepContent
+import com.zoonk.android.feature.tutor.TutorIdentity
+import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.LessonMap
@@ -29,6 +31,9 @@ import com.zoonk.api.models.PlayableLibraryStepSummaryContentIdeasInner
 import com.zoonk.api.models.PlayableLibraryStepWorkedExampleContentStepsInner
 import com.zoonk.api.models.PlayableLibraryStepActivityContentLabeledDiagramFieldsPicture as OptionPicture
 import com.zoonk.api.models.PlayableLibraryStepExplanationContentExampleLineSlot as ExampleLineSlot
+
+/** The learner's buddy, as every lesson has one: its ask holds the bar's end. */
+val testTutor = LessonTutor(TutorIdentity("Sam", BuddyLook())) { _, _, _, _, _ -> }
 
 fun explanationStep(
     id: String,

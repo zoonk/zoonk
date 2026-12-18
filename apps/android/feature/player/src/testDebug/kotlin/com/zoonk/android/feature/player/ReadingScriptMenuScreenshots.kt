@@ -139,7 +139,7 @@ class ReadingScriptMenuScreenshots {
                     LocalSnackbarHostState provides SnackbarHostState(),
                     LocalLessonSpeech provides previewSpeech(),
                 ) {
-                    LessonPlayer(lesson, state, LessonEnding(), viewModel, exits, rememberAppNavigator(), soundsEnabled = true)
+                    LessonPlayer(lesson, state, LessonEnding(), viewModel, exits, rememberAppNavigator(), testTutor, soundsEnabled = true)
                 }
             }
         }

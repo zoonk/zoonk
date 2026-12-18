@@ -48,6 +48,7 @@ import com.zoonk.android.feature.player.model.TitledTip
 import com.zoonk.android.feature.player.model.grammarTip
 import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.player.playable
+import com.zoonk.android.feature.player.testTutor
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.captureRender
@@ -314,7 +315,9 @@ class LanguageStepsScreenshots {
                 }
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
                 CompositionLocalProvider(LocalSnackbarHostState provides SnackbarHostState(), LocalLessonSpeech provides previewSpeech()) {
-                    key(index) { LessonPlayer(lesson, at(steps, *actions), LessonEnding(), viewModel, exits, rememberAppNavigator()) }
+                    key(
+                        index,
+                    ) { LessonPlayer(lesson, at(steps, *actions), LessonEnding(), viewModel, exits, rememberAppNavigator(), testTutor) }
                 }
             }
         }

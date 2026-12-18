@@ -53,10 +53,8 @@ import com.zoonk.android.feature.player.model.StepVisual
 import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.player.steps.LocalChallengeTeam
 import com.zoonk.android.feature.savedlessons.LessonBookmark
-import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
-import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
@@ -417,7 +415,6 @@ class LessonPlayerScreenshots {
             )
         val lesson = playable(steps)
         var index by mutableIntStateOf(0)
-        val tutor = LessonTutor(TutorIdentity("Sam", look = BuddyLook())) { _, _, _, _, _ -> }
         val exits =
             object : LessonPlayerExits {
                 override fun close() = Unit
@@ -453,7 +450,7 @@ class LessonPlayerScreenshots {
                             viewModel,
                             exits,
                             rememberAppNavigator(),
-                            tutor = tutor,
+                            tutor = testTutor,
                             bookmark = { LessonBookmark(saved = index % 2 == 1) {} },
                         )
                     }

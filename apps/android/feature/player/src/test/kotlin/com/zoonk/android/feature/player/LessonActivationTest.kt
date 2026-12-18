@@ -86,7 +86,7 @@ class LessonActivationTest {
                     val ending by viewModel.ending.collectAsState()
                     LaunchedEffect(Unit) { viewModel.open(lesson) }
                     androidx.compose.foundation.layout.Box(Modifier.testTag("activation")) {
-                        LessonPlayer(lesson, state, ending, viewModel, exits, rememberAppNavigator())
+                        LessonPlayer(lesson, state, ending, viewModel, exits, rememberAppNavigator(), testTutor)
                     }
                 }
             }
