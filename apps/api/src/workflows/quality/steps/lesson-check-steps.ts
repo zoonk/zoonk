@@ -4,6 +4,13 @@ import { getLessonImageScope } from "@zoonk/core/library/lessons/lesson-write-ta
 import { type LessonCheckPlan } from "@zoonk/core/library/lessons/write-lesson-content";
 import { citePublishedLesson } from "@zoonk/core/library/quality/cite-published-lesson";
 import {
+  type InstrumentsOutcome,
+  type InstrumentsStage,
+  draftPublishedInstruments,
+  rewritePublishedInstruments,
+  writePublishedInstruments,
+} from "@zoonk/core/library/quality/published-instruments";
+import {
   type PublishedDraftOutcome,
   checkPublishedDraft,
   checkPublishedLesson,
@@ -88,4 +95,25 @@ export async function recheckPublishedDraftStep(
 ) {
   "use step";
   return recheckPublishedDraft(input);
+}
+
+export async function writePublishedInstrumentsStep(
+  input: CheckStepInput & { plan: LessonCheckPlan },
+): Promise<InstrumentsOutcome> {
+  "use step";
+  return writePublishedInstruments(input);
+}
+
+export async function rewritePublishedInstrumentsStep(
+  stage: InstrumentsStage,
+): Promise<InstrumentsOutcome> {
+  "use step";
+  return rewritePublishedInstruments(stage);
+}
+
+export async function draftPublishedInstrumentsStep(
+  stage: InstrumentsStage,
+): Promise<PublishedDraftOutcome> {
+  "use step";
+  return draftPublishedInstruments(stage);
 }

@@ -21,7 +21,8 @@ import {
   signInProposer,
 } from "../../staff/content-fixes/_test-utils/content-fix-steps";
 import { completeLessonContent } from "../generation/lesson-generation-state";
-import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
+import { readingTemperatureLesson } from "../quality/_test-utils/reading-lessons";
+import { temperatureSpec } from "../quality/_test-utils/written-lessons";
 import { createSourceChangeNotice } from "../sources/content-review-flags";
 import { draftLessonActivities } from "./_test-utils/draft-lesson-activities";
 import {
@@ -107,10 +108,12 @@ function mockWrite(content: object, template = "codeRunner") {
     data: [
       { index: PRACTICE, screen: { content: JSON.stringify(content), kind: "activity", template } },
     ],
+    explores: [],
     provenance: provenance(),
     systemPrompt: "",
     usage: {} as never,
     userPrompt: "",
+    wayBacks: [],
   });
 }
 
@@ -138,7 +141,7 @@ async function publishLesson() {
   await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
 
   vi.mocked(writeLessonDraft).mockResolvedValueOnce({
-    data: writtenTemperatureLesson(),
+    data: readingTemperatureLesson(),
     provenance: provenance(),
     systemPrompt: "",
     usage: {} as never,

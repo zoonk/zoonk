@@ -30,7 +30,8 @@ import { readLessonRepairBase } from "../lessons/_utils/lesson-repair-base";
 import { readLessonMap, readSavedLessonMap } from "../lessons/lesson-map";
 import { PAGE_BREAK } from "../sources/source-contract";
 import { PDF_CONTENT_TYPE, PPTX_CONTENT_TYPE } from "../sources/source-limits";
-import { temperatureSpec, writtenTemperatureLesson } from "./_test-utils/written-lessons";
+import { readingTemperatureLesson } from "./_test-utils/reading-lessons";
+import { temperatureSpec } from "./_test-utils/written-lessons";
 import { citePublishedLesson } from "./cite-published-lesson";
 import {
   publishFixedVersion,
@@ -135,17 +136,17 @@ const wrongRise: ReviewIssue = {
 };
 
 const writtenWrong = () =>
-  withScreen(writtenTemperatureLesson(), 4, explanation("A rise moves the mark down below zero."));
+  withScreen(readingTemperatureLesson(), 4, explanation("A rise moves the mark down below zero."));
 
 const writtenRight = () =>
   withScreen(
-    writtenTemperatureLesson(),
+    readingTemperatureLesson(),
     4,
     explanation("A rise moves the mark up, even below zero."),
   );
 
 async function publishLesson({
-  lesson: written = writtenTemperatureLesson(),
+  lesson: written = readingTemperatureLesson(),
   ownerId = null,
   prepare,
 }: {
@@ -241,7 +242,7 @@ describe(checkPublishedLesson, () => {
 
     mockFix({
       changedScreens: [1, 4],
-      lesson: withScreen(writtenTemperatureLesson(), 1, writtenRight().screens[4]!),
+      lesson: withScreen(readingTemperatureLesson(), 1, writtenRight().screens[4]!),
     });
 
     mockReview([{ ...wrongRise, screen: 1 }]);
@@ -271,7 +272,7 @@ describe(checkPublishedLesson, () => {
   });
 
   it("holds back a moved explanation that lost its picture in the new slot", async () => {
-    const written = writtenTemperatureLesson();
+    const written = readingTemperatureLesson();
     const { lesson, plan } = await publishLesson({ lesson: written });
     mockReview([{ ...wrongRise, screen: 1 }]);
 
@@ -441,7 +442,7 @@ describe(checkPublishedLesson, () => {
 
     expect(checkLessonQuality).toHaveBeenCalledWith(
       expect.objectContaining({
-        lesson: expect.objectContaining({ summary: writtenTemperatureLesson().summary }),
+        lesson: expect.objectContaining({ summary: readingTemperatureLesson().summary }),
         serviceTier: "flex",
         writerModel: draft.model,
       }),
@@ -756,7 +757,7 @@ describe(setAsidePublishedLesson, () => {
     const published = await listSteps(lesson.id);
     const asked = published.flatMap((step) => step.itemId ?? []);
 
-    expect(asked).toHaveLength(2);
+    expect(asked).toHaveLength(3);
 
     const item = await planItemFixture({
       lessonId: lesson.id,
