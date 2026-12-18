@@ -49,12 +49,7 @@ export type LanguagePlanTestActions = {
 
 /** Where the flow runs. In onboarding a test the learner asked for (`direct`) starts as it opens. */
 export type LevelTestHost =
-  | {
-      /** The learner told us their level, so the first lesson starts there. */
-      firstLessonTitle: string | null;
-      mode: "direct" | "offer" | "resume";
-      surface: "onboarding";
-    }
+  | { mode: "direct" | "offer" | "resume"; surface: "onboarding" }
   | { surface: "plan" };
 
 type TestPhase = Extract<LevelTestPhase, { kind: "test" }>;
