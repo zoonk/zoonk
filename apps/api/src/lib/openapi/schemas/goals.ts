@@ -6,7 +6,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
 export { pathGoalCreateInputSchema as goalCreateRequestSchema } from "@zoonk/core/goals/goal-path-contract";
-export const goalResponseSchema = pathGoalSchema;
+const goalResponseSchema = pathGoalSchema;
 
 export const goalListResponseSchema = z
   .object({

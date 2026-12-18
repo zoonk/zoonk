@@ -17,7 +17,7 @@ import { MS_PER_HOUR } from "@zoonk/utils/date";
 import {
   goalCreateResponseSchema,
   goalListResponseSchema,
-  goalResponseSchema,
+  goalStartResponseSchema,
   goalUpdateResponseSchema,
 } from "../src/lib/openapi/schemas/goals";
 import { planLinkResponseSchema } from "../src/lib/openapi/schemas/plans";
@@ -403,9 +403,9 @@ test.describe("Goals and plans API", () => {
 
     expect(JSON.stringify(outline)).not.toContain(goal.id);
 
-    const started = await readBody({
+    const { goal: started } = await readBody({
       response: await visitor.post(`/v1/plan-links/${plan.id}/goals`, { data: {} }),
-      schema: goalResponseSchema,
+      schema: goalStartResponseSchema,
       status: 201,
     });
 

@@ -78,6 +78,7 @@ describe("a file attached to a goal", () => {
     expect(request).not.toHaveBeenCalled();
 
     await expect(attachGoalFile({ file, language })).resolves.toStrictEqual({
+      onboardingMissions: null,
       source,
       status: "attached",
     });
@@ -97,6 +98,7 @@ describe("a file attached to a goal", () => {
     vi.stubGlobal("fetch", request);
 
     await expect(attachGoalFile({ file, goalId: "goal", language })).resolves.toStrictEqual({
+      onboardingMissions: null,
       source,
       status: "attached",
     });
