@@ -739,10 +739,11 @@ struct ArrangeWordsView: View {
     }
   }
 
-  private var marks: [Bool]? {
-    context.result.flatMap {
-      LessonGrading.arrangedWordMarks(arranged, exercise: exercise, result: $0)
-    }
+  /// A checked row's marks; a verdict the server couldn't give leaves each tile plain, as main's.
+  private var marks: [Bool?]? {
+    guard let result = context.result else { return nil }
+    return LessonGrading.arrangedWordMarks(arranged, exercise: exercise, result: result)
+      ?? Array(repeating: nil, count: arranged.count)
   }
 
   @ViewBuilder
@@ -776,7 +777,7 @@ struct ArrangeWordsView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(placedWord(word, at: position))
-            .accessibilityValue(CheckedWord.verdict(isRight: marks[position]))
+            .accessibilityValue(marks[position].map(CheckedWord.verdict) ?? Text(verbatim: ""))
             .accessibilityFocused($focus, equals: .placed(position))
           }
         } else {
