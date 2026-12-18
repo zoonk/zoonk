@@ -147,7 +147,7 @@ internal fun ChallengeView(
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                             HorizontalDivider(Modifier.weight(1f))
                             Icon(
-                                painterResource(R.drawable.ic_event_upcoming),
+                                painterResource(R.drawable.ic_calendar_clock),
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
