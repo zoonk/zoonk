@@ -111,7 +111,6 @@ type GoalStartFlowProps = {
   unsent?: MaterialStorage;
 };
 
-/** Beside the flow: how it works, with the step the learner is on. */
 function StartRail({ hasAccount, state }: { hasAccount: boolean; state: StartState }) {
   return <OnboardingHowItWorks done={state.kind === "draft" ? 1 : 0} hasAccount={hasAccount} />;
 }

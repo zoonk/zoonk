@@ -2,7 +2,6 @@ import { type Command } from "./args.ts";
 import { usageError } from "./errors.ts";
 import { sampleOpeningsNote } from "./notes.ts";
 
-/** Previews the lessons to try left to write, or writes the ones named with `--apply`. */
 export function sampleOpeningsCommand(
   lessonIds: string[],
   { apply }: { apply?: boolean },
