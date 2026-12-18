@@ -179,9 +179,10 @@ private struct PlanWaitView: View {
       isActive: !Self.isReady(wait), goalID: view.goal.id, onboardingID: view.onboardingID)
   }
 
-  private var says: Text {
+  private var says: Text? {
     switch wait {
-    case .lesson, .stopped:
+    case .stopped: nil
+    case .lesson:
       Text(
         "While I write your first lesson, you can play one that’s ready.",
         tableName: "Onboarding", comment: "The buddy while the learner's first lesson is written")
@@ -229,17 +230,17 @@ private struct PlanWaitView: View {
       let seconds = GenerationWait.usualSeconds(.curriculum)
       let started = run.wait.runStartedAt ?? since
       let share = run.wait.shownShare(at: date)
-      lesson = lessonDone(writtenTitle)
+      lesson = lessonRow(writtenTitle)
       plan = GuideStep(
         id: "plan", state: .working, symbol: "map",
         title: phase == .notice ? noticeTitle : Text(SetupStrip<EmptyView>.building),
         detail: minutesLeft(seconds: seconds, share: share, since: started, at: date),
         share: share)
     case .planReady:
-      lesson = lessonDone(writtenTitle)
+      lesson = lessonRow(writtenTitle)
       plan = .plan(state: .current)
     case .stopped:
-      lesson = GuideStep.lesson(guide, title: writtenTitle, state: .todo)
+      lesson = lessonRow(writtenTitle, done: guide.state(.lesson) == .done)
       plan = .plan()
     }
 
@@ -250,9 +251,9 @@ private struct PlanWaitView: View {
     return [.goal(guide), personalize, lesson, plan]
   }
 
-  private func lessonDone(_ title: String?) -> GuideStep {
+  private func lessonRow(_ title: String?, done: Bool = true) -> GuideStep {
     GuideStep(
-      id: "lesson", state: .done, symbol: "book",
+      id: "lesson", state: done ? .done : .todo, symbol: "book",
       title: title.map { Text(verbatim: $0) } ?? Text(OnboardingCopy.lessonOne))
   }
 

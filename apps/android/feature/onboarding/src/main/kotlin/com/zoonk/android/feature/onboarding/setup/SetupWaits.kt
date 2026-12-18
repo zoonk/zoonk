@@ -123,13 +123,12 @@ internal fun ColumnScope.PlanWait(
                 StepHeading(
                     subject,
                     why =
-                        stringResource(
-                            when (wait) {
-                                is SetupWait.LessonReady -> R.string.onboarding_guide_why_ready
-                                is SetupWait.Plan, SetupWait.PlanReady -> R.string.onboarding_guide_why_plan
-                                else -> R.string.onboarding_guide_why_wait
-                            },
-                        ),
+                        when (wait) {
+                            is SetupWait.LessonReady -> stringResource(R.string.onboarding_guide_why_ready)
+                            is SetupWait.Plan, SetupWait.PlanReady -> stringResource(R.string.onboarding_guide_why_plan)
+                            is SetupWait.Lesson -> stringResource(R.string.onboarding_guide_why_wait)
+                            is SetupWait.Stopped -> null
+                        },
                 )
             }
             GuideSteps(guideSteps(guide.shownFor(wait), waitWriting(wait, context.goalKind, run)))
@@ -151,7 +150,7 @@ internal fun ColumnScope.PlanWait(
                         }
                     }
 
-                    context.lessons != null && wait !is SetupWait.Stopped -> {
+                    context.lessons != null -> {
                         PlayLessonNow(context.lessons, main)
                     }
                 }
@@ -195,7 +194,17 @@ private fun OnboardingGuide.shownFor(wait: SetupWait): OnboardingGuide {
         }
 
         is SetupWait.Stopped -> {
-            this
+            copy(
+                steps =
+                    steps.map {
+                        if (it.state == OnboardingGuideStepsInner.State.CURRENT) {
+                            it.copy(state = OnboardingGuideStepsInner.State.TODO)
+                        } else {
+                            it
+                        }
+                    },
+                lesson = lesson.copy(preparationMinutes = null),
+            )
         }
     }
 }

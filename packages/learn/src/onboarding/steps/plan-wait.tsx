@@ -41,10 +41,6 @@ type PlanWaitProps = {
   wait: SetupWait;
 };
 
-function isLessonPast(wait: SetupWait): boolean {
-  return wait.kind === "plan" || wait.kind === "planReady";
-}
-
 function useTimeLeft(): (minutes: number | null) => string | null {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
@@ -91,11 +87,11 @@ function useWaitSteps({
       : {
           icon: BookOpenIcon,
           key: "lesson",
-          state: "done",
+          state: wait.kind === "stopped" && guide.lesson.state !== "done" ? "todo" : "done",
           title: guide.lesson.title ?? t("Lesson 1"),
         };
 
-  const lesson = wait.kind === "lessonReady" || isLessonPast(wait) ? written : writing;
+  const lesson = wait.kind === "lesson" ? writing : written;
 
   const plan: GuideStepRow =
     wait.kind === "plan"

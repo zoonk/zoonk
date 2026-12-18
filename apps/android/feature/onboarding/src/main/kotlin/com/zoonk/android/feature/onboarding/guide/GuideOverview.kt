@@ -66,6 +66,7 @@ internal fun guideSteps(
 ): List<GuideStep> {
     val locale = currentLocale()
     val lesson = guide.lesson
+    val preparation = lesson.preparationMinutes
     val lessonOne = stringResource(R.string.wait_lesson_one)
     val steps =
         guide.steps.mapNotNull { step ->
@@ -122,15 +123,17 @@ internal fun guideSteps(
                             )
                         }
 
+                        preparation == null -> {
+                            GuideStep("lesson", mark, R.drawable.ic_menu_book, lesson.title ?: lessonOne)
+                        }
+
                         else -> {
                             GuideStep(
                                 "lesson",
                                 mark,
                                 R.drawable.ic_schedule,
                                 lessonOne,
-                                lesson.preparationMinutes?.let {
-                                    stringResource(R.string.onboarding_guide_lesson_prepare, formatDuration(it * 60L, locale))
-                                },
+                                stringResource(R.string.onboarding_guide_lesson_prepare, formatDuration(preparation * 60L, locale)),
                             )
                         }
                     }
