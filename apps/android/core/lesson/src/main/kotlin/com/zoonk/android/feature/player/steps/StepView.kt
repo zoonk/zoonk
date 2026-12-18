@@ -145,7 +145,9 @@ fun StepView(
             is StepContent.Unsupported -> if (part.showsScreen) UnsupportedStepView()
         }
         if (part.showsScreen && step.content !is StepContent.Explanation) {
-            LocalLessonForms.current?.applied(step.id)?.let { AppliedDrawing(it, step.id, actions.cantListen, navigator) }
+            LocalLessonForms.current?.applied(step.id)?.let { drawing ->
+                CompositionLocalProvider(LocalScreenWork provides null) { AppliedDrawing(drawing, step.id, actions.cantListen, navigator) }
+            }
         }
     }
 
@@ -182,29 +184,29 @@ val LessonStep.standaloneCheck: Boolean
         return image == null && picture == null && check.context.isNullOrBlank() && check.visual == null
     }
 
-val LessonStep.drawsTurn: Boolean
-    get() =
-        when (val content = content) {
-            is StepContent.Summary, is StepContent.Map, is StepContent.Unsupported -> {
-                false
-            }
-
-            is StepContent.Explanation -> {
-                image != null || isOwnPictureDrawing || content.content.visual != null || content.explore != null
-            }
-
-            is StepContent.Fact -> {
-                image != null || isOwnPictureDrawing || content.content.visual != null
-            }
-
-            is StepContent.Language -> {
-                content.kind != StepKind.Alphabet
-            }
-
-            else -> {
-                true
-            }
+fun LessonStep.drawsTurn(forms: LessonForms?): Boolean =
+    when (val content = content) {
+        is StepContent.Summary, is StepContent.Map, is StepContent.Unsupported -> {
+            false
         }
+
+        is StepContent.Explanation -> {
+            (forms?.suppressesPicture(id) != true && (image != null || isOwnPictureDrawing)) ||
+                content.content.visual != null || content.explore != null || forms?.hasContent(id) == true
+        }
+
+        is StepContent.Fact -> {
+            image != null || isOwnPictureDrawing || content.content.visual != null
+        }
+
+        is StepContent.Language -> {
+            content.kind != StepKind.Alphabet
+        }
+
+        else -> {
+            true
+        }
+    }
 
 /**
  * The number keys a screen's views take while they show ([StepActions.takeKeyPicks], [StepActions.takeNumberKeys]), for a

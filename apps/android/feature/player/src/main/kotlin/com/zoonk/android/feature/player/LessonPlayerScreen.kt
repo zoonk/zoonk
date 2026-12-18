@@ -414,7 +414,7 @@ fun LessonPlayer(
     // A screen with nothing for the learner's page, and no buddy's help beside its text, stays one centered column.
     val standalone = shownStep?.standaloneCheck == true && !hasRecap && !beside
     val forms = LocalLessonForms.current
-    val turnShows = screen?.step?.let { it.drawsTurn || beside || forms?.forStep(it.id) != null } != false
+    val turnShows = screen?.step?.let { beside || it.drawsTurn(forms) || forms?.applied(it.id) != null } != false
     SpreadScreen(
         result = state?.phase == LessonPhase.Completed && state.run !is LessonRun.Refused,
         spreads = state?.run !is LessonRun.Refused && turnShows,
@@ -866,7 +866,9 @@ private fun Content(
                     }
 
                     if (fold != null && help != null) {
-                        Box(Modifier.fillMaxSize().padding(start = fold.end).semantics { isTraversalGroup = true }) { help() }
+                        Box(Modifier.fillMaxSize().padding(start = fold.end).semantics { isTraversalGroup = true }) {
+                            CompositionLocalProvider(LocalScreenWork provides null) { help() }
+                        }
                     } else if (fold != null) {
                         StepColumn(
                             Modifier
