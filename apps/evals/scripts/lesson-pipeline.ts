@@ -329,9 +329,10 @@ async function plan(
   { result, saved, stages }: CaseRun,
 ): Promise<LessonSpec> {
   if (saved?.spec) {
-    result.spec = saved.spec;
+    const spec = values["force-simulation"] ? forceSimulation(saved.spec) : saved.spec;
+    result.spec = spec;
     result.splitInto = saved.splitInto;
-    return saved.spec;
+    return spec;
   }
 
   const planned = await inStage(stages, "spec", () =>
