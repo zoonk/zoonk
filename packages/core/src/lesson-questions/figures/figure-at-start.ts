@@ -43,6 +43,7 @@ export function describeFigureAtStart(content: ExploreActivityContent): string {
 
   const marks = drawn.map(({ description, kind, opacity: _opacity, tone: _tone, ...mark }) => {
     const numbers = Object.entries(mark)
+      .filter(([, value]) => value !== null && value !== undefined)
       .map(([key, value]) => `${key} ${typeof value === "number" ? round(value) : value}`)
       .join(", ");
 
