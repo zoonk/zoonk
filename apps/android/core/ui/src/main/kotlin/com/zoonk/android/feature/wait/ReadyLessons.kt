@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
@@ -223,7 +224,8 @@ fun ReadyLessonsSheet(
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
-        Column(Modifier.navigationBarsPadding().imePadding()) {
+        // As tall as the window allows, so a search that finds fewer lessons never moves the sheet.
+        Column(Modifier.fillMaxHeight().navigationBarsPadding().imePadding()) {
             Row(Modifier.fillMaxWidth().padding(start = SHEET_MARGIN, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 WholeWordsText(
                     stringResource(R.string.wait_try_lesson),
@@ -245,7 +247,7 @@ fun ReadyLessonsSheet(
                 leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
                 lineLimits = TextFieldLineLimits.SingleLine,
             )
-            LazyColumn(Modifier.fillMaxWidth(), listState) {
+            LazyColumn(Modifier.fillMaxWidth().weight(1f), listState) {
                 when {
                     page == null && state is LoadState.Failed -> {
                         item("failed") { LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } }) }
