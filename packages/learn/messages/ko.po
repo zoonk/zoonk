@@ -10530,9 +10530,9 @@ msgid "Your new plan couldn’t be made"
 msgstr "새 계획을 만들지 못했어요"
 
 #: src/plan/plan-rebuild-notice.tsx
-msgctxt "TQpkk0"
-msgid "Your new plan couldn’t be made today"
-msgstr "오늘은 새 계획을 만들 수 없어요"
+msgctxt "iJOts1"
+msgid "You’ve reached your limit."
+msgstr "한도에 도달했어요."
 
 #: src/plan/plan-rebuild-notice.tsx
 msgctxt "UyJ0-k"

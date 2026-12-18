@@ -10530,9 +10530,9 @@ msgid "Your new plan couldn’t be made"
 msgstr "Non siamo riusciti a creare il tuo nuovo piano"
 
 #: src/plan/plan-rebuild-notice.tsx
-msgctxt "TQpkk0"
-msgid "Your new plan couldn’t be made today"
-msgstr "Oggi non è stato possibile creare il tuo nuovo piano"
+msgctxt "iJOts1"
+msgid "You’ve reached your limit."
+msgstr "Hai raggiunto il limite."
 
 #: src/plan/plan-rebuild-notice.tsx
 msgctxt "UyJ0-k"

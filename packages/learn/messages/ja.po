@@ -10530,9 +10530,9 @@ msgid "Your new plan couldn’t be made"
 msgstr "新しい学習計画を作成できませんでした"
 
 #: src/plan/plan-rebuild-notice.tsx
-msgctxt "TQpkk0"
-msgid "Your new plan couldn’t be made today"
-msgstr "今日は新しい学習計画を作成できませんでした"
+msgctxt "iJOts1"
+msgid "You’ve reached your limit."
+msgstr "上限に達しました。"
 
 #: src/plan/plan-rebuild-notice.tsx
 msgctxt "UyJ0-k"

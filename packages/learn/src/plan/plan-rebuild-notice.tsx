@@ -36,8 +36,8 @@ export function useRebuildWords() {
   return {
     failed: { body: t("Your plan is as it was."), title: t("Your new plan couldn’t be made") },
     limitReached: {
-      body: t("Try again tomorrow."),
-      title: t("Your new plan couldn’t be made today"),
+      body: t("You’ve reached your limit."),
+      title: t("Your new plan couldn’t be made"),
     },
     preparing: {
       body: t("Keep studying this one until then."),

@@ -308,7 +308,11 @@ describe("a guest's rebuild before and after the plan is revealed", () => {
 
     await expect(
       prisma.usageRecord.findFirstOrThrow({ where: { kind: "assist", userId: user.id } }),
-    ).resolves.toMatchObject({ costMicros: 0, guestSpendMicros: costMicros });
+    ).resolves.toMatchObject({
+      costMicros: 0,
+      guestSpendMicros: costMicros,
+      releasedAt: expect.any(Date),
+    });
 
     await expect(admitGoalRebuild(await oweRebuildFor(goal))).resolves.toBeNull();
     await expect(loadGoalRebuild(goal)).resolves.toBe("signUpRequired");
@@ -326,5 +330,26 @@ describe("a guest's rebuild before and after the plan is revealed", () => {
 
     expect(retried).toMatchObject({ goal: { followUp: { revision: 1 } }, status: "ready" });
     await expect(loadGoalRebuild(goal)).resolves.toBe("preparing");
+  });
+
+  it("covers the retry of an onboarding rebuild whose run broke before its graph", async () => {
+    const { goal } = await guestGoal();
+    const first = await oweRebuildFor(goal);
+
+    await expect(admitGoalRebuild(first)).resolves.toMatchObject({ graphSaved: false });
+
+    await finishGoalRebuild({ ...first, failed: true, generationId: "current-run" });
+
+    await expect(loadGoalRebuild(goal)).resolves.toBe("failed");
+
+    const retried = await getGoalGenerationAccess({ goalId: goal.id });
+
+    if (retried.status !== "ready" || !retried.goal.followUp) {
+      throw new Error("The retry must owe the rebuild again");
+    }
+
+    await expect(
+      admitGoalRebuild({ followUp: retried.goal.followUp, goalId: goal.id }),
+    ).resolves.toMatchObject({ graphSaved: false });
   });
 });

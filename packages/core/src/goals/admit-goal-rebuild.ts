@@ -2,7 +2,6 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { type GoalAudienceChoice } from "@zoonk/db/enums";
-import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
@@ -19,6 +18,7 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import {
   type GoalRebuildFollowUp,
   getAudienceRebuildTarget,
+  getCoveredRebuildTarget,
   goalRebuildGraphWasSaved,
   toRebuildRefusal,
 } from "./goal-rebuild-follow-up";
@@ -27,8 +27,9 @@ type RebuildWork = { audience?: GoalAudienceChoice; graphSaved: boolean } | "mis
 
 /**
  * A rebuild owed before the plan is revealed answers a question onboarding asked while the first
- * build ran ahead, so the goal's own admission covers the first one: it takes nothing from the
- * learner's day, and a guest's still comes out of the day all guests share. Any later rebuild of
+ * build ran ahead, so the goal's own admission covers the first one: its marker row is released, so
+ * it takes nothing from the learner's allowance, and a guest's still comes out of the day all
+ * guests share. Any later rebuild of
  * the goal, such as an answer changed back and forth, is paid for like one asked from the plan.
  */
 async function claimRebuild({
@@ -43,7 +44,7 @@ async function claimRebuild({
   viewer: EntitlementViewer;
 }): Promise<UsageDecision> {
   const costMicros = getEstimatedCostMicros({ generated: true, kind: "goal" });
-  const coveredTarget = getHashedUuid(`rebuildGoalCurriculum:${goalId}`);
+  const coveredTarget = getCoveredRebuildTarget(goalId);
   const { userId } = viewer;
 
   await lockUsageForViewer({ transaction, userId });
@@ -76,6 +77,7 @@ async function claimRebuild({
       createdAt: now,
       guestSpendMicros: viewer.isGuest ? costMicros : 0,
       kind: "assist",
+      releasedAt: now,
       targetId: coveredTarget,
       userId,
     },
