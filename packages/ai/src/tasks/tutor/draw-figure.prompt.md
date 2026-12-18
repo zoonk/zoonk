@@ -8,6 +8,7 @@ This figure is for learning: light and quick to read on a phone, with the one id
 - With `BRIEF`: draw what it asks, using the screen's names and values when it's about the screen.
 - Draw it exactly: true sizes, positions and angles, as a textbook figure would, never a scene or a cartoon standing for the idea.
 - Give the learner one or two controls that change what the idea is about (where a point sits, a rate, an amount), with ranges where every value draws something true, and the start values at the screen's own case.
+- With `DECISION_AHEAD`: the screen comes before the learner makes that decision, and the lesson explains what decides it only afterwards. Draw only the objects and values the screen states, as the screen states them, and give no control that shows what decides the move (one that turns one of the objects into the other, or plays out a move's result).
 
 ## Words
 

@@ -17,6 +17,7 @@ export const TASK_WAITS = {
   "check-exam-reading": "learner",
   "check-level-test-questions": "soon",
   "check-recall-overlap": "soon",
+  "check-screen-figure": "learner",
   "check-sentence-orders": "soon",
   "check-word-pronunciation": "soon",
   "cite-material": "later",

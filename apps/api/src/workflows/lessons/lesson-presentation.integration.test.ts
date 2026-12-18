@@ -1,3 +1,4 @@
+import { checkScreenFigure } from "@zoonk/ai/tasks/tutor/check-screen-figure";
 import { drawFigure } from "@zoonk/ai/tasks/tutor/draw-figure";
 import { generateLessonForm } from "@zoonk/ai/tasks/variants/lesson-presentations";
 import {
@@ -9,7 +10,7 @@ import { engineModeFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { startPresentation } from "./lesson-presentation-workflow";
@@ -24,7 +25,70 @@ vi.mock("@zoonk/ai/tasks/tutor/draw-figure", async (original) => ({
   drawFigure: vi.fn(),
 }));
 
+vi.mock("@zoonk/ai/tasks/tutor/check-screen-figure", async (original) => ({
+  ...(await original<object>()),
+  checkScreenFigure: vi.fn(),
+}));
+
+const AGREES = { contradiction: null, givesAway: null };
+
 describe("lesson views", () => {
+  beforeEach(() => {
+    vi.mocked(checkScreenFigure).mockResolvedValue(taskResult(AGREES));
+  });
+
+  it("draws a screen's view again when it disagrees with the lesson, and keeps the one that agrees", async () => {
+    const { lesson, steps } = await playableLessonFixture({
+      steps: [
+        { content: { text: engineModeFixtures.formulaModel.shapes.prompt }, kind: "explanation" },
+      ],
+    });
+
+    const stepId = steps[0]!.id;
+    const { id: userId } = await userFixture();
+    const { id: goalId } = await goalFixture({ userId });
+    const { fields } = engineModeFixtures.formulaModel.shapes;
+    const contradiction = "The screen calls B an oval, and the figure draws a circle.";
+
+    const saying = await prisma.learnerSaying.create({
+      data: { goalId, source: "settings", text: "Use sliders", userId },
+    });
+
+    await prisma.goalLens.create({
+      data: {
+        entries: [{ facet: "form", sayingId: saying.id, stance: "lead", value: "explorable" }],
+        goalId,
+        userId,
+      },
+    });
+
+    vi.mocked(drawFigure).mockResolvedValue(taskResult({ fields }));
+
+    vi.mocked(checkScreenFigure)
+      .mockResolvedValueOnce(taskResult({ contradiction, givesAway: null }))
+      .mockResolvedValueOnce(taskResult(AGREES));
+
+    const run = await startPresentation({
+      goalId,
+      key: "explorable",
+      lessonId: lesson.id,
+      stepId,
+      userId,
+    });
+
+    await getRun(run).returnValue;
+
+    expect(drawFigure).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        problems: [expect.objectContaining({ message: expect.stringContaining(contradiction) })],
+      }),
+    );
+
+    await expect(
+      prisma.stepPresentation.findFirst({ where: { key: "explorable", stepId } }),
+    ).resolves.toMatchObject({ content: expect.objectContaining({ form: "explorable" }) });
+  });
+
   it("keeps a buddy redraw for another learner's next lesson without another drawing or charge", async () => {
     const { lesson, steps } = await playableLessonFixture({
       steps: [

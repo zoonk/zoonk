@@ -14,6 +14,7 @@ import { checkClipReadingTask } from "./check-clip-reading/task";
 import { checkExamReadingTask } from "./check-exam-reading/task";
 import { checkLevelTestQuestionsTask } from "./check-level-test-questions/task";
 import { checkRecallOverlapTask } from "./check-recall-overlap/task";
+import { checkScreenFigureTask } from "./check-screen-figure/task";
 import { checkSentenceOrdersTask } from "./check-sentence-orders/task";
 import { checkWordPronunciationTask } from "./check-word-pronunciation/task";
 import { citeMaterialTask } from "./cite-material/task";
@@ -280,6 +281,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       suggestProfileToolsTask,
       compileLensTask,
       drawFigureTask,
+      checkScreenFigureTask,
       backgroundPlacementTask,
       practitionerAudienceTask,
     ],

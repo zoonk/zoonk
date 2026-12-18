@@ -30,6 +30,8 @@ type DrawFigureInput = {
   screen: { text: string; title: string | null } | null;
   /** What to draw, in the buddy's words; null draws the screen itself. */
   brief: string | null;
+  /** The decision the screen comes before, which the figure must leave open. */
+  decisionAhead?: string | null;
   /** Only public Library text reaches the model: no brief and a public screen. */
   libraryInput: boolean;
   template: DrawFigureTemplate;
@@ -45,7 +47,7 @@ export type DrawFigureParams = DrawFigureInput & {
 };
 
 function buildUserPrompt(input: DrawFigureInput): string {
-  const { brief, earlier, lessonTitle, problems = [], screen, template } = input;
+  const { brief, decisionAhead, earlier, lessonTitle, problems = [], screen, template } = input;
 
   const retry =
     problems.length > 0
@@ -61,6 +63,7 @@ TEMPLATE_SCHEMA: ${template.schema}
 
 ${formatUntrustedInput({
   BRIEF: brief ?? "",
+  DECISION_AHEAD: decisionAhead ?? "",
   LESSON: lessonTitle ?? "",
   SCREEN: screen ? [screen.title, screen.text].filter(Boolean).join("\n\n") : "",
 })}
