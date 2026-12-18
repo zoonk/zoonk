@@ -49,8 +49,9 @@ describe("GET /v1/goals/[goalId]/explanation", () => {
 
     expect(ready.lesson?.tutorSuggestions).toStrictEqual([
       { id: "simpler", label: "pt Explain it more simply" },
-      { id: "deeper", label: "pt Explain in more detail" },
       { id: "example", label: "pt Give me another example" },
+      { id: "deeper", label: "pt Explain in more detail" },
+      { id: "comparison", label: "pt Give me a comparison" },
     ]);
   });
 });

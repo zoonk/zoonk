@@ -22,6 +22,15 @@ import { useId, useRef, useState, useTransition } from "react";
 import { ActivityExplore } from "../activities/activity-explore";
 import { useLessonQuestionController } from "./lesson-question-provider";
 
+/**
+ * In the laptop panel a drawing leaves the buddy's avatar indent (size-8 and gap-3) and, in a card,
+ * the card's padding, so it gets the panel's whole width; the phone sheet keeps its layout.
+ */
+const DOCKED_WIDE_CLASS =
+  "in-data-[slot=tutor-docked-conversation]:-ms-11 in-data-[slot=tutor-docked-conversation]:w-[calc(100%+2.75rem)]";
+
+const DOCKED_BLEED_CLASS = "in-data-[slot=tutor-docked-conversation]:-mx-4";
+
 type Form = TeachingChangeView["forms"][number];
 type Reach = TeachingChangeView["reach"][number];
 
@@ -109,7 +118,7 @@ export function TutorFigure({ figure }: { figure: TutorFigureView }) {
   }
 
   return (
-    <figure className={cn(TUTOR_CARD_WIDTH_CLASS, "flex flex-col gap-2")}>
+    <figure className={cn(TUTOR_CARD_WIDTH_CLASS, DOCKED_WIDE_CLASS, "flex flex-col gap-2")}>
       <figcaption className="sr-only" id={labelId}>
         {t("Drawing")}
       </figcaption>
@@ -188,6 +197,7 @@ export function TutorTeachingCard({
       className={cn(
         SURFACE_CLASS,
         TUTOR_CARD_WIDTH_CLASS,
+        DOCKED_WIDE_CLASS,
         "focus-visible:ring-ring/50 flex flex-col gap-4 p-4 outline-none focus-visible:ring-[3px]",
       )}
       data-status={change.status}
@@ -199,7 +209,9 @@ export function TutorTeachingCard({
       </h3>
 
       {figure && change.reach.includes("screen") && (
-        <FigureFrame figure={figure} labelId={titleId} />
+        <div className={DOCKED_BLEED_CLASS}>
+          <FigureFrame figure={figure} labelId={titleId} />
+        </div>
       )}
 
       <ReachMarks reach={change.reach} />

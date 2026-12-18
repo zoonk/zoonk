@@ -3,7 +3,7 @@ import { PreferenceSetBy, SayingSource } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
-export const sayingSchema = z
+const sayingSchema = z
   .object({
     createdAt: z.iso.datetime(),
     goalId: uuidSchema()

@@ -78,7 +78,7 @@ type InstrumentsSummary = {
   fellBack: boolean;
 };
 
-export type PipelineRun = {
+type PipelineRun = {
   caseId: string;
   run: number;
   startedAt: string;
@@ -105,14 +105,14 @@ const { positionals, values } = parseArgs({
   options: {
     case: { multiple: true, type: "string" },
     "force-simulation": { default: false, type: "boolean" },
+    from: { type: "string" },
+    "instruments-only": { default: false, type: "boolean" },
     label: { multiple: true, type: "string" },
     "limit-usd": { default: "3", type: "string" },
     "plan-only": { default: false, type: "boolean" },
     runs: { default: "1", type: "string" },
   },
 });
-
-/* ---------- running the pipeline ---------- */
 
 const CONCURRENT_RUNS = 4;
 
@@ -231,17 +231,27 @@ async function fixLesson({
   });
 }
 
-type CaseRun = { result: PipelineRun; stages: Record<string, StageCost>; started: number };
+/** `saved`: the same case's run under `--from`, whose plan it keeps instead of planning again. */
+type CaseRun = {
+  result: PipelineRun;
+  saved: PipelineRun | null;
+  stages: Record<string, StageCost>;
+  started: number;
+};
 
-/** `context` is the reading lesson's; `planned` the whole plan's, instruments included. */
+/**
+ * `context` is the reading lesson's; `planned` the whole plan's, instruments included. `reused`: the
+ * published reading lesson came from the `--from` run, so its code checks already passed.
+ */
 type Written = {
   context: LessonWritingContext;
   lesson: WrittenLesson;
   planned: LessonWritingContext;
+  reused: boolean;
   writerModel: string;
 };
 
-function newRun(testCase: PipelineCase, run: number): CaseRun {
+function newRun(testCase: PipelineCase, run: number, saved: PipelineRun | null): CaseRun {
   const stages: Record<string, StageCost> = {};
   const started = Date.now();
 
@@ -266,6 +276,7 @@ function newRun(testCase: PipelineCase, run: number): CaseRun {
       stages,
       startedAt: new Date(started).toISOString(),
     },
+    saved,
     stages,
     started,
   };
@@ -305,7 +316,16 @@ function forceSimulation(spec: LessonSpec): LessonSpec {
   };
 }
 
-async function plan(testCase: PipelineCase, { result, stages }: CaseRun): Promise<LessonSpec> {
+async function plan(
+  testCase: PipelineCase,
+  { result, saved, stages }: CaseRun,
+): Promise<LessonSpec> {
+  if (saved?.spec) {
+    result.spec = saved.spec;
+    result.splitInto = saved.splitInto;
+    return saved.spec;
+  }
+
   const planned = await inStage(stages, "spec", () =>
     generateLessonSpec({ ...testCase.input, activityTemplates: listPlannerTemplates() }),
   );
@@ -329,6 +349,12 @@ async function planAndWrite(testCase: PipelineCase, caseRun: CaseRun): Promise<W
   const whole = toContext({ input: testCase.input, spec });
   const context = toContext({ input: testCase.input, spec: toReadingSpec(spec) });
   const writerModel = getLessonWriterModel({ reuse: "bounded" });
+  const { saved } = caseRun;
+
+  if (saved?.lesson && saved.outcome === "published" && !saved.fixedReview) {
+    result.lesson = saved.lesson;
+    return { context, lesson: saved.lesson, planned: whole, reused: true, writerModel };
+  }
 
   const draft = await inStage(stages, "write", () =>
     writeLessonDraft({ ...context, model: writerModel }),
@@ -342,7 +368,7 @@ async function planAndWrite(testCase: PipelineCase, caseRun: CaseRun): Promise<W
 
   result.lesson = lesson;
 
-  return { context, lesson, planned: whole, writerModel };
+  return { context, lesson, planned: whole, reused: false, writerModel };
 }
 
 /** The checks a learner waits on: code checks and one fix. Null when the lesson is held back. */
@@ -503,8 +529,12 @@ async function settleInBackground({
   return (await passReview(reading, caseRun)) ? "published" : "reviewHeldBack";
 }
 
-async function runCase(testCase: PipelineCase, run: number): Promise<PipelineRun> {
-  const caseRun = newRun(testCase, run);
+async function runCase(
+  testCase: PipelineCase,
+  run: number,
+  saved: PipelineRun | null,
+): Promise<PipelineRun> {
+  const caseRun = newRun(testCase, run, saved);
   const { result, stages } = caseRun;
 
   try {
@@ -515,14 +545,20 @@ async function runCase(testCase: PipelineCase, run: number): Promise<PipelineRun
     }
 
     const written = await planAndWrite(testCase, caseRun);
-    const published = await passCodeChecks(written, caseRun);
+    const published = written.reused ? written.lesson : await passCodeChecks(written, caseRun);
 
     if (!published) {
       result.outcome = "heldBack";
       return result;
     }
 
-    result.firstLessonMs = Date.now() - caseRun.started;
+    result.firstLessonMs = written.reused ? null : Date.now() - caseRun.started;
+
+    if (values["instruments-only"]) {
+      await addInstruments({ ...written, lesson: published }, caseRun);
+      result.outcome = "published";
+      return result;
+    }
 
     result.outcome = await settleInBackground({
       caseRun,
@@ -569,7 +605,7 @@ function describeRun(run: PipelineRun): string {
   return `${run.caseId}#${run.run}: ${run.outcome}${failure}, $${run.costUsd.toFixed(3)}, first code ${firstCode}, review ${run.review?.problems.length ?? "-"}; spent $${budgetSpent.toFixed(2)}`;
 }
 
-type Todo = { run: number; testCase: PipelineCase };
+type Todo = { run: number; saved: PipelineRun | null; testCase: PipelineCase };
 
 /** One worker takes the next run until none is left or the budget is spent. */
 async function drain({
@@ -589,7 +625,7 @@ async function drain({
     return;
   }
 
-  const run = await runCase(next.testCase, next.run);
+  const run = await runCase(next.testCase, next.run, next.saved);
   results.push(run);
   await saveRuns(label, results);
   print(describeRun(run));
@@ -612,14 +648,19 @@ async function runPipeline() {
   );
 
   const saved = await readRuns(label);
+  const from = values.from ? await readRuns(values.from) : null;
 
   const done = new Set(
     saved.filter((run) => run.outcome !== "failed").map((run) => `${run.caseId}#${run.run}`),
   );
 
   const todo = selected.flatMap((testCase) =>
-    Array.from({ length: Number(values.runs) }, (_, run) => ({ run: run + 1, testCase })).filter(
-      ({ run }) => !done.has(`${testCase.id}#${run}`),
+    Array.from({ length: Number(values.runs) }, (_, index) => {
+      const run = index + 1;
+      const earlier = from?.find((entry) => entry.caseId === testCase.id && entry.run === run);
+      return { run, saved: earlier ?? null, testCase };
+    }).filter(
+      ({ run, saved: earlier }) => !done.has(`${testCase.id}#${run}`) && (!from || earlier?.spec),
     ),
   );
 
@@ -632,8 +673,6 @@ async function runPipeline() {
     Array.from({ length: CONCURRENT_RUNS }, () => drain({ label, limitUsd, results, todo })),
   );
 }
-
-/* ---------- report ---------- */
 
 function percent(count: number, total: number): string {
   return total === 0 ? "-" : `${Math.round((100 * count) / total)}% (${count}/${total})`;
@@ -827,6 +866,6 @@ if (command === "run") {
   await report();
 } else {
   print(
-    "Usage: eval:lesson-pipeline run --label <name> [--case <id>] [--runs n] [--limit-usd n] | report --label <name>...",
+    "Usage: eval:lesson-pipeline run --label <name> [--case <id>] [--runs n] [--limit-usd n] [--from <label> --instruments-only] | report --label <name>...",
   );
 }

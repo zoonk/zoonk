@@ -88,3 +88,15 @@ export async function preparePresentations(input: Parameters<typeof listPresenta
     }),
   );
 }
+
+export async function prepareWrittenLessonViews({
+  goalId,
+  lessonId,
+}: {
+  goalId: string;
+  lessonId: string;
+}) {
+  await settle("initialPresentations", [
+    preparePresentations({ goalId, lessonIds: [lessonId], writing: true }),
+  ]);
+}

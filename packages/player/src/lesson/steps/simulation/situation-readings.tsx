@@ -1,5 +1,3 @@
-"use client";
-
 import { type SituationSnapshot } from "@zoonk/core/library/simulations/situation-run";
 import { type SituationBeat } from "@zoonk/core/library/steps/contract/simulation-content";
 import { type useSituationWords } from "./use-situation-words";

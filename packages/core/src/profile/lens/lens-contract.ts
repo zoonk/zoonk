@@ -20,7 +20,7 @@ export const lessonOrderSchema = z
 
 const fromSaying = { sayingId: uuidSchema() };
 
-export const lensEntrySchema = z.discriminatedUnion("facet", [
+const lensEntrySchema = z.discriminatedUnion("facet", [
   z.object({
     ...fromSaying,
     facet: z.literal("world"),

@@ -36,7 +36,9 @@ async function WorldBody({ params }: Props) {
     <WorldScreen
       hrefs={HREFS}
       restart={
-        world.decisions.length > 0 && <WorldRestart goalId={goal.id} worldId={world.worldId} />
+        (world.decisions.length > 0 || world.dropped.length > 0) && (
+          <WorldRestart goalId={goal.id} worldId={world.worldId} />
+        )
       }
       subtitle={goal.displayName}
       world={world}

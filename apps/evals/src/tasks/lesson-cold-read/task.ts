@@ -1,18 +1,14 @@
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
-import { type ColdRead, readCold } from "@zoonk/ai/tasks/quality/lesson-cold-read";
+import {
+  type ColdRead,
+  matchesColdReadKey,
+  readCold,
+} from "@zoonk/ai/tasks/quality/lesson-cold-read";
 import { type LessonColdReadExpected, type LessonColdReadInput, TEST_CASES } from "./test-cases";
 
 const RIGHT_SCORE = 10;
 const WRONG_SCORE = 2;
-
-function normalize(text: string): string {
-  return text.trim().replaceAll(/\s+/gu, " ").toLowerCase();
-}
-
-function sameOption(left: string, right: string): boolean {
-  return normalize(left) === normalize(right);
-}
 
 function label(canAct: boolean): string {
   return canAct ? "can act" : "can't act";
@@ -25,7 +21,7 @@ const scoreRead: TaskScorer<LessonColdReadExpected> = ({ output, testCase }) => 
 
   const read = JSON.parse(output) as ColdRead;
   const { enoughToAct, key } = testCase.expected;
-  const solved = key === null || (read.answer !== null && sameOption(read.answer, key));
+  const solved = key === null || (read.answer !== null && matchesColdReadKey(read.answer, key));
   const isRight = read.enoughToAct === enoughToAct && (!enoughToAct || solved);
 
   return {

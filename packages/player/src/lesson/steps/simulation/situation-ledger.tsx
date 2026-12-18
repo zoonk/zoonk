@@ -1,5 +1,3 @@
-"use client";
-
 import { cn } from "@zoonk/ui/lib/utils";
 
 const CHART_HEIGHT = 160;
@@ -7,7 +5,6 @@ const VALUE_ROOM = 24;
 
 export type LedgerBar = { label: string; text: string; value: number };
 
-/** A table says the same as the bars to screen readers. */
 export function SituationLedger({
   bars,
   caption,

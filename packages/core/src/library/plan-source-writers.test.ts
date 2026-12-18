@@ -586,6 +586,13 @@ const REGISTRY: Record<string, Registration[]> = {
       writes: ["examBlueprint.create"],
     },
   ],
+  "seed/write-situation-lessons.ts": [
+    {
+      verdict: "covered",
+      why: "seed tooling: the public demo situation lessons, written by key before any plan links to them",
+      writes: ["lesson.upsert"],
+    },
+  ],
   "staff/content-fixes/_utils/apply-content-fix.ts": [
     {
       fields: ["updatedAt"],

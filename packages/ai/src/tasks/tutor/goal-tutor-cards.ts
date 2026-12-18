@@ -86,13 +86,7 @@ export type GoalTutorDrawResult =
 export type DrawGoalFigure = (request: GoalTutorDrawRequest) => Promise<GoalTutorDrawResult>;
 
 /** What a request nothing in the app can make true asked for, counted for staff without its words. */
-export const UNMET_REQUEST_KINDS = [
-  "media",
-  "deviceSetting",
-  "lessonFormat",
-  "feature",
-  "other",
-] as const;
+const UNMET_REQUEST_KINDS = ["media", "deviceSetting", "lessonFormat", "feature", "other"] as const;
 
 export type UnmetRequestKind = (typeof UNMET_REQUEST_KINDS)[number];
 

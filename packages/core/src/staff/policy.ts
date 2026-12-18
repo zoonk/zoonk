@@ -63,6 +63,7 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   SourceChangeNotice: ["previousHash", "contentHash"],
   StaffJob: ["key"],
   StepExampleLine: ["contextKey"],
+  StepPresentation: ["key"],
   StepSource: ["contentHash"],
   StepVariant: ["key"],
   StepVariantGeneration: ["key"],

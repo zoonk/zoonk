@@ -15,6 +15,33 @@ import { saveSituationRule } from "./save-situation-rule";
 
 const buy = (save: number): SituationChoice[] => [{ beat: "jan", inputs: { save }, move: "buy" }];
 
+const pizza = (move: string): SituationChoice[] => [{ beat: "abr", inputs: {}, move }];
+
+/** April's lesson with May only while something is saved: with nothing saved it skips to June. */
+function savedMaySituation(): Situation {
+  const { casaAbril } = goldenSituations;
+  const [april] = casaAbril.beats;
+
+  if (!april) {
+    throw new Error("casaAbril has an April beat");
+  }
+
+  const skip = {
+    beat: "jun",
+    op: "goto",
+    when: { left: "reserve", op: "eq", right: "0" },
+  } as const;
+
+  return {
+    ...casaAbril,
+    beats: [
+      { ...april, moves: april.moves.map((move) => ({ ...move, ops: [...move.ops, skip] })) },
+      { ...april, id: "mai", turn: 1 },
+      { ...april, id: "jun", turn: 2 },
+    ],
+  };
+}
+
 async function situationLesson(
   lessonAttrs: { ownerId?: string; visibility?: "private" } = {},
   situation: Situation = goldenSituations.parcelamento,
@@ -87,6 +114,77 @@ describe("situation worlds", () => {
 
     await expect(keep(second.step.id, large)).resolves.toMatchObject({
       world: { pending: [], values: [{ quantity: "reserve", value: 0 }] },
+    });
+  });
+
+  it("replays every later decision on what a replayed lesson now leaves", async () => {
+    const [{ goal }, first, second] = await Promise.all([
+      learner(),
+      situationLesson(),
+      situationLesson({}, goldenSituations.casaAbril),
+    ]);
+
+    const keep = (stepId: string, choices: SituationChoice[]) =>
+      keepSituationRun({ goalId: goal.id, input: { choices, stepId } });
+
+    await keep(first.step.id, buy(6000));
+    await keep(second.step.id, pizza("large"));
+
+    const replayed = await keep(first.step.id, [{ beat: "jan", inputs: {}, move: "wait" }]);
+
+    expect(replayed).toMatchObject({
+      status: "kept",
+      world: {
+        decisions: [
+          { lessonId: second.lesson.id, start: { pending: [], values: { reserve: 0 } } },
+          { label: "Sem a máquina", lessonId: first.lesson.id, start: null },
+        ],
+        dropped: [],
+        pending: [],
+        values: [{ quantity: "reserve", value: 0 }],
+      },
+    });
+  });
+
+  it("drops a later decision that no longer applies until its lesson is played again", async () => {
+    const [{ goal }, first, second] = await Promise.all([
+      learner(),
+      situationLesson(),
+      situationLesson({}, savedMaySituation()),
+    ]);
+
+    const keep = (stepId: string, choices: SituationChoice[]) =>
+      keepSituationRun({ goalId: goal.id, input: { choices, stepId } });
+
+    const everyMonth = ["abr", "mai", "jun"].map((beat) => ({ beat, inputs: {}, move: "home" }));
+
+    await keep(first.step.id, buy(6000));
+
+    await expect(keep(second.step.id, everyMonth)).resolves.toMatchObject({
+      world: { decisions: [{ lessonId: second.lesson.id }, { lessonId: first.lesson.id }] },
+    });
+
+    const replayed = await keep(first.step.id, buy(3000));
+
+    expect(replayed).toMatchObject({
+      status: "kept",
+      world: {
+        decisions: [{ lessonId: first.lesson.id }],
+        dropped: [{ lessonId: second.lesson.id, stepId: second.step.id }],
+        values: [{ quantity: "reserve", value: 0 }],
+      },
+    });
+
+    const skipped = [
+      { beat: "abr", inputs: {}, move: "home" },
+      { beat: "jun", inputs: {}, move: "home" },
+    ];
+
+    await expect(keep(second.step.id, skipped)).resolves.toMatchObject({
+      world: {
+        decisions: [{ lessonId: second.lesson.id }, { lessonId: first.lesson.id }],
+        dropped: [],
+      },
     });
   });
 

@@ -17,7 +17,6 @@ const REFRESH_EVERY_MS = 2000;
 /** A drawing takes one or two model calls; past this it's given up on for this visit. */
 const REFRESH_FOR_MS = 120_000;
 
-/** Reads a question again while its drawing is being made and checked, until it's there or failed. */
 export function useRefreshTutorFigures({
   connection,
   dispatch,
@@ -78,7 +77,6 @@ export type DecideTeachingChange = (input: {
   status: "applied" | "undone";
 }) => Promise<boolean>;
 
-/** Applies or undoes the change and puts the answer, and its plan change's, on the question. */
 export function useDecideTeachingChange({
   connection,
   dispatch,

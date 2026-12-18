@@ -13,7 +13,7 @@ import systemPrompt from "./draw-figure.prompt.md";
  * repair try), GPT-6 Luna and Terra passed all 8 with the screen's numbers, Luna at $3/1k to
  * Terra's $25/1k. Gemini 3.8 Flash passed 6 ($63/1k); Haiku 5.5 wrote no JSON on 2.
  */
-export const DRAW_FIGURE_MODEL = "openai/gpt-6-luna";
+const DRAW_FIGURE_MODEL = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
 
 export type DrawFigureTemplate = {
@@ -23,7 +23,7 @@ export type DrawFigureTemplate = {
   schema: string;
 };
 
-export type DrawFigureInput = {
+type DrawFigureInput = {
   language: string;
   lessonTitle: string | null;
   /** The lesson screen the figure draws again, or the one the learner asked from. */

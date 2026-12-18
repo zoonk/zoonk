@@ -39,6 +39,21 @@ vi.mock("@zoonk/ai/tasks/quality/lesson-quality-check", async (importOriginal) =
   checkLessonQuality: vi.fn(),
 }));
 
+vi.mock("@zoonk/ai/tasks/quality/lesson-cold-read", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  readCold: vi.fn(async () => ({
+    data: {
+      answer: null,
+      enoughToAct: true,
+      firstMove: null,
+      giveaway: null,
+      missing: null,
+      object: "",
+      task: "",
+    },
+  })),
+}));
+
 type Draft = Awaited<ReturnType<typeof writeLessonDraft>>["data"];
 const recorded = recordedOutput<Draft>("lesson-draft");
 const [recordedSpec] = recordedOutput<{ lessons: object[] }>("lesson-spec").lessons;

@@ -132,12 +132,37 @@ export function WorldScreen({
         </Section>
       )}
 
-      {world.decisions.length > 0 && (
+      {(world.decisions.length > 0 || world.dropped.length > 0) && (
         <Section id="world-decisions" title={t("Decisions")}>
+          {world.dropped.map((lesson) => (
+            <li key={lesson.stepId}>
+              <ListRowLink
+                end={
+                  <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 self-center">
+                    <RotateCcwIcon aria-hidden="true" className="size-5" />
+                    {t("Replay")}
+                  </span>
+                }
+                href={hrefs.lesson(lesson.lessonId)}
+              >
+                <ListRowContent>
+                  <ListRowTitle className="text-muted-foreground">
+                    {lesson.lessonTitle}
+                  </ListRowTitle>
+                </ListRowContent>
+              </ListRowLink>
+            </li>
+          ))}
+
           {world.decisions.map((decision) => (
             <li key={decision.stepId}>
               <ListRowLink
-                end={<RotateCcwIcon aria-hidden="true" className="text-muted-foreground size-5" />}
+                end={
+                  <RotateCcwIcon
+                    aria-hidden="true"
+                    className="text-muted-foreground size-5 shrink-0 self-center"
+                  />
+                }
                 href={hrefs.lesson(decision.lessonId)}
               >
                 <ListRowContent>

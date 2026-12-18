@@ -10,12 +10,13 @@ import {
 } from "../../library/steps/contract/simulation-content";
 import { type SituationWorld, situationWorldSchema } from "../contract";
 
-const { decisions, pending, rules, values } = situationWorldSchema.shape;
+const { decisions, dropped, pending, rules, values } = situationWorldSchema.shape;
 
 /** Parts that no longer parse read as empty, so an old world never fails the screen. */
 export function toSituationWorld(row: SituationWorldRow): SituationWorld {
   return {
     decisions: decisions.safeParse(row.decisions).data ?? [],
+    dropped: dropped.safeParse(row.dropped).data ?? [],
     pending: pending.safeParse(row.pending).data ?? [],
     rules: rules.safeParse(row.rules).data ?? [],
     title: row.title,
@@ -31,26 +32,20 @@ export type SituationStep = {
   stepId: string;
 };
 
-async function findSituationStep({
-  stepId,
-  userId,
-}: {
-  stepId: string;
-  userId: string;
-}): Promise<SituationStep | null> {
-  const step = await prisma.step.findFirst({
-    select: { content: true, id: true, lesson: { select: { id: true, title: true } } },
-    where: {
-      id: stepId,
-      kind: "simulation",
-      lesson: startableLessonWhere(userId),
-      ...CURRENT_STEPS,
-    },
-  });
+const situationStepSelect = {
+  content: true,
+  id: true,
+  lesson: { select: { id: true, title: true } },
+} as const;
 
-  const content = step ? simulationContentSchema.safeParse(step.content) : null;
+function toSituationStep(step: {
+  content: unknown;
+  id: string;
+  lesson: { id: string; title: string } | null;
+}): SituationStep | null {
+  const content = simulationContentSchema.safeParse(step.content);
 
-  if (!step?.lesson || !content?.success) {
+  if (!step.lesson || !content.success) {
     return null;
   }
 
@@ -60,6 +55,51 @@ async function findSituationStep({
     situation: content.data.situation,
     stepId: step.id,
   };
+}
+
+async function findSituationStep({
+  stepId,
+  userId,
+}: {
+  stepId: string;
+  userId: string;
+}): Promise<SituationStep | null> {
+  const step = await prisma.step.findFirst({
+    select: situationStepSelect,
+    where: {
+      id: stepId,
+      kind: "simulation",
+      lesson: startableLessonWhere(userId),
+      ...CURRENT_STEPS,
+    },
+  });
+
+  return step ? toSituationStep(step) : null;
+}
+
+/** The screens decisions were kept on, current or not, so a replay runs the situation that was played. */
+export async function findKeptSteps({
+  stepIds,
+  userId,
+}: {
+  stepIds: string[];
+  userId: string;
+}): Promise<Map<string, SituationStep>> {
+  if (stepIds.length === 0) {
+    return new Map();
+  }
+
+  const steps = await prisma.step.findMany({
+    select: situationStepSelect,
+    where: { id: { in: stepIds }, kind: "simulation", lesson: startableLessonWhere(userId) },
+  });
+
+  return new Map(
+    steps.flatMap((step) => {
+      const found = toSituationStep(step);
+      return found ? [[found.stepId, found]] : [];
+    }),
+  );
 }
 
 export async function findWorld({ goalId, worldId }: { goalId: string; worldId: string }) {
@@ -79,6 +119,7 @@ export async function storeWorld({
 }) {
   const data = {
     decisions: world.decisions,
+    dropped: world.dropped,
     pending: world.pending,
     rules: world.rules,
     title: world.title,
@@ -133,7 +174,15 @@ export async function findStepWorld<Input extends { stepId: string }>({
   const stored = world ? await findWorld({ goalId: owned.goal.id, worldId: world.id }) : null;
 
   const empty = world
-    ? { decisions: [], pending: [], rules: [], title: world.title, values: [], worldId: world.id }
+    ? {
+        decisions: [],
+        dropped: [],
+        pending: [],
+        rules: [],
+        title: world.title,
+        values: [],
+        worldId: world.id,
+      }
     : null;
 
   return {

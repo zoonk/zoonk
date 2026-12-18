@@ -119,7 +119,6 @@ async function keepSentence({ found, userId }: { found: FoundChange; userId: str
   });
 }
 
-/** Takes the sentence back out of the goal's lessons. */
 async function takeBackSentence({ found, userId }: { found: FoundChange; userId: string }) {
   await writeLearnerChange({ userId }, async (tx) => {
     const claimed = await tx.teachingChange.updateMany({

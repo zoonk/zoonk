@@ -61,6 +61,7 @@ describe("situation screens", () => {
     await expect
       .element(page.getByText("Faça uma regra para a próxima compra parcelada."))
       .toBeVisible();
+
     await pressOnPage("ArrowRight");
 
     expect(adapters.saveRule).toHaveBeenCalledWith({

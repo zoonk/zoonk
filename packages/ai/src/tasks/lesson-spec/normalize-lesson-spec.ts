@@ -212,7 +212,6 @@ function cleanSituation(situation: LessonSituation | null | undefined): LessonSi
   return cleaned.goal && cleaned.role ? cleaned : null;
 }
 
-/** Up to two alternates, each a form the lead isn't, with the brief it would draw. */
 function cleanForms(forms: LessonForms | undefined): LessonForms | undefined {
   if (!forms) {
     return undefined;
