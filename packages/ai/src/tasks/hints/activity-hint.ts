@@ -14,8 +14,15 @@ const basePrompt = `${taskPrompt}\n${NEUTRAL_ADDRESS_PROMPT}`;
 
 const HINT_TARGET = 220;
 
+/**
+ * On 19 cases × 3 runs (18 Dec 2026), Luna passed every code check at 1.5 s p50 and $0.36/1k
+ * (comparisons `default-haiku-none`, `default-flash-lite`). Without reasoning it took 1.0 s, but
+ * blind readers leaned to the default (`luna-none`). Flash Lite answers in 0.9 s at $1.31/1k and
+ * backs it up, though it told learners 4 times in 57 something false about their output. Haiku 5.5
+ * took 3.2 s, over the 2 s budget, and without reasoning sent them to a line they can't edit.
+ */
 const defaultModel = "openai/gpt-6-luna";
-const fallbackModels = ["google/gemini-3.8-flash"] as const;
+const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
 
 const focusSchema = z
   .object({ index: z.number().int().positive(), kind: z.enum(["line", "input", "outputRow"]) })
