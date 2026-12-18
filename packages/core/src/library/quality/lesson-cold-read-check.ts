@@ -1,6 +1,10 @@
 import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
-import { type ColdReadScreen, readCold } from "@zoonk/ai/tasks/quality/lesson-cold-read";
+import {
+  type ColdReadScreen,
+  matchesColdReadKey,
+  readCold,
+} from "@zoonk/ai/tasks/quality/lesson-cold-read";
 import { isJsonObject } from "@zoonk/utils/json";
 import {
   type SimulationContent,
@@ -176,13 +180,11 @@ function listReads(screens: readonly ConvertedScreen[]): ReadPositions[] {
 }
 
 type ColdReadInput = Read & {
-  /** The option a graded screen accepts, or null when there's none to solve against. */
   key: string | null;
   screen: ColdReadScreen;
   readSoFar: ColdReadScreen[];
 };
 
-/** What each cold read is given: the acting screen and the screens before it, keys removed. */
 function listColdReads(screens: readonly ConvertedScreen[]): ColdReadInput[] {
   const shown = (position: number) => {
     const screen = screens[position];
@@ -212,19 +214,9 @@ export type ColdReadStats = {
   mismatched: number;
 };
 
-function normalizeOption(text: string): string {
-  return text.trim().replaceAll(/\s+/gu, " ").toLowerCase();
-}
-
-function sameOption(left: string, right: string): boolean {
-  return normalizeOption(left) === normalizeOption(right);
-}
-
 /**
  * The cold read and the blind solve: a reader with only the screens before each acting screen must
  * know what the object is and what to do, and must reach a graded screen's key without seeing it.
- */
-/**
  * `problems` go to the fix round; `giveaways` are recorded only, since a reader flags a fact the
  * question needs about as often as a real leak.
  */
@@ -287,7 +279,7 @@ export async function checkColdReads({
     if (key !== null && data.answer !== null && read.order === "tryFirst") {
       stats.solves += 1;
 
-      if (!sameOption(data.answer, key)) {
+      if (!matchesColdReadKey(data.answer, key)) {
         stats.mismatched += 1;
 
         problems.push({

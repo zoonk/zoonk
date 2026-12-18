@@ -19,7 +19,6 @@ function isLearnedKind(kind: string | null): kind is LearnedKind {
   return kind !== null && kind !== "other" && QUESTION_KINDS.some((known) => known === kind);
 }
 
-/** A kind the learner typed in 3 of their last 10 questions, asked in at least 2 lessons. */
 function pickLearnerKind(
   recent: readonly { kind: string | null; lessonId: string | null }[],
 ): LearnedKind | null {
@@ -48,7 +47,6 @@ function pickLearnerKind(
   return best?.[0] ?? null;
 }
 
-/** On a kind of screen, what at least 10 people asked and a fifth of its typed questions ask. */
 export function pickScreenKind({
   counts,
   people,
@@ -106,7 +104,6 @@ const BOLD = /\*\*(?<term>[^*\n]{1,60})\*\*/gu;
 /** A bold point label (**A**) names a mark, not the idea the screen teaches. */
 const MIN_TERM_LENGTH = 3;
 
-/** The screen's first bold term, which fills the suggestion's object. */
 function findTerm(content: unknown): string | null {
   if (!isJsonObject(content) || typeof content.text !== "string") {
     return null;

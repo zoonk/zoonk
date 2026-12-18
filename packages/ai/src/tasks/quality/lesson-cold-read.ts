@@ -26,7 +26,6 @@ export type ColdReadScreen = { kind: string; content: unknown };
 
 export type ReadColdParams = {
   language: string;
-  /** The screens the learner has read before this one, in the order they read them. */
   readSoFar: readonly ColdReadScreen[];
   screen: ColdReadScreen;
   model?: string;
@@ -35,6 +34,14 @@ export type ReadColdParams = {
   useFallback?: boolean;
   analytics?: AiGenerationContext;
 };
+
+function normalizeOption(text: string): string {
+  return text.trim().replaceAll(/\s+/gu, " ").toLowerCase();
+}
+
+export function matchesColdReadKey(answer: string, key: string): boolean {
+  return normalizeOption(answer) === normalizeOption(key);
+}
 
 function formatScreens(screens: readonly ColdReadScreen[]): string {
   return screens.length === 0

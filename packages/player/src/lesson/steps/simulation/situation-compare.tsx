@@ -1,5 +1,3 @@
-"use client";
-
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 

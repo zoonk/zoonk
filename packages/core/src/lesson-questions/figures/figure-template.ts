@@ -33,7 +33,6 @@ function getFigureTemplateId(form: DrawnForm): ExploreTemplateId {
   return FORM_TEMPLATES[form];
 }
 
-/** What the formula model draws for each form: an exact drawing with shapes, or a plot. */
 const FORM_RULES: Partial<Record<DrawnForm, string>> = {
   chart: "Draw it as a plot of one output across one slider: give `plot`, and leave out `shapes`.",
   diagram:

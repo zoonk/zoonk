@@ -112,7 +112,7 @@ function linkedScreens({ index, spec }: { index: number; spec: LessonSpec }) {
 /**
  * Every instrument the candidate carries goes through the lesson's code checks and its programs;
  * one with a blocking problem, or one the writer left out, stays its reading screen. A rewrite's
- * long sentence, like a fixed draft's, no longer holds it back.
+ * long sentence, like a fixed draft's, doesn't hold it back.
  */
 async function prove({
   base,

@@ -47,7 +47,6 @@ export function readWrittenSimulation(text: string): WrittenSimulation {
     : { content: parsed.data, ok: true };
 }
 
-/** The same situation on another of its screens, or null when it can't be read. */
 export function reopenSimulation(text: string, screen: SimulationScreen): string | null {
   const value = parseJsonOrNull(text);
 
