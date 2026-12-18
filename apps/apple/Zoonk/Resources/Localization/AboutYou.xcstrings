@@ -3760,6 +3760,9 @@
         }
       }
     },
+    "Your needs" : {
+      "comment" : "About you group: how the learner is addressed and their conditions"
+    },
     "Your job (optional)" : {
       "comment" : "Box for the learner's job, under I work",
       "localizations" : {

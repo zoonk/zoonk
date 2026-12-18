@@ -6,8 +6,7 @@ import { type ProfileQuestion } from "./profile-draft";
 export const ABOUT_YOU_GROUPS = [
   { id: "day", questions: ["work", "studies", "tools"] },
   { id: "fun", questions: ["watch", "listen", "play", "read", "activities"] },
-  // How they learn best has its own page, where the learner's sentences live.
-  { id: "learn", questions: ["addressForm", "conditions"] },
+  { id: "needs", questions: ["addressForm", "conditions"] },
 ] as const satisfies { id: string; questions: ProfileQuestion[] }[];
 
 /**

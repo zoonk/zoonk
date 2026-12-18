@@ -121,7 +121,7 @@ private fun AboutYouRows(
             SectionHeader(stringResource(title), Modifier.padding(horizontal = LIST_ITEM_INSET))
             questions.forEachIndexed { index, question ->
                 if (index > 0) ListDivider()
-                QuestionRow(question, editable = view.memoryEnabled || question.id in HOW_YOU_LEARN) {
+                QuestionRow(question, editable = view.memoryEnabled || question.id in EDITABLE_WITHOUT_MEMORY) {
                     navigator.open(AppRoute.ProfileQuestionEdit(question.id.value))
                 }
             }
@@ -218,14 +218,16 @@ private const val FAINT = 0.6f
 private const val ANSWERED_ALPHA = 0.6f
 private val SUMMARY_WIDTH = 180.dp
 
-private val HOW_YOU_LEARN = listOf(ProfileQuestion.ADDRESS_FORM, ProfileQuestion.CONDITIONS, ProfileQuestion.LEARNING_SUPPORT)
+private val YOUR_NEEDS = listOf(ProfileQuestion.ADDRESS_FORM, ProfileQuestion.CONDITIONS)
+
+private val EDITABLE_WITHOUT_MEMORY = YOUR_NEEDS + ProfileQuestion.LEARNING_SUPPORT
 
 private val ABOUT_YOU_GROUPS =
     listOf(
         R.string.profile_questions_your_day to listOf(ProfileQuestion.WORK, ProfileQuestion.STUDIES, ProfileQuestion.TOOLS),
         R.string.profile_questions_for_fun to
             listOf(ProfileQuestion.WATCH, ProfileQuestion.LISTEN, ProfileQuestion.PLAY, ProfileQuestion.READ, ProfileQuestion.ACTIVITIES),
-        R.string.profile_questions_how_learn to HOW_YOU_LEARN,
+        R.string.profile_questions_how_learn to YOUR_NEEDS,
     )
 
 @Composable
@@ -293,7 +295,7 @@ fun ProfileQuestionScreen(
     VisitOf(editor.visit)
     ActOn(editor.answered) { navigator.back() }
     val memoryEnabled = loaded?.memoryEnabled == true
-    val canEdit = memoryEnabled || question?.id in HOW_YOU_LEARN
+    val canEdit = memoryEnabled || question?.id in EDITABLE_WITHOUT_MEMORY
     ProfilePage(
         navigator,
         stringResource(R.string.profile_questions_title),

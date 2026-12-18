@@ -58,7 +58,7 @@ struct AboutYouView: View {
           [.watch, .listen, .play, .read, .activities], in: profile)
         group(
           Text(
-            "How you learn", tableName: "AboutYou",
+            "Your needs", tableName: "AboutYou",
             comment: "About you group: how the learner is addressed and their conditions"),
           [.addressForm, .conditions], in: profile)
       }
