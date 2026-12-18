@@ -71,7 +71,7 @@ export function ArrangeWordsInteraction({
       return;
     }
 
-    void play?.(tile.audioUrl);
+    play?.(tile.audioUrl);
 
     const next = [...placedWords, tile];
     setPlacedWords(next);

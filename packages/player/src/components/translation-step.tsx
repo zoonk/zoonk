@@ -57,7 +57,7 @@ export function TranslationStep({
   const play = useOptionAudio(options);
 
   const handleSelect = (id: string) => {
-    void play?.(options.find((word) => word.id === id)?.audioUrl ?? null);
+    play?.(options.find((word) => word.id === id)?.audioUrl ?? null);
     onSelectAnswer({ kind: "translation", selectedOptionId: id });
   };
 
