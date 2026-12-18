@@ -9,7 +9,6 @@ export type ExampleLineContext = {
   facts: { id: string; statement: string }[];
   goal: string | null;
   key: string;
-  plainWords: boolean;
 };
 
 async function findEligibleFacts({
@@ -39,18 +38,14 @@ async function findEligibleFacts({
   });
 }
 
-function hashContext({
-  facts,
-  goal,
-  learnerHomeCountry,
-  plainWords,
-}: Omit<ExampleLineContext, "key">): string {
+function hashContext({ facts, goal, learnerHomeCountry }: Omit<ExampleLineContext, "key">): string {
   const statements = facts.map((fact) => fact.statement).toSorted();
   // Lines saved before learners could say where they live keep their key while they still haven't.
   const home = learnerHomeCountry ? { learnerHomeCountry } : {};
 
+  // Every line is literal now; `plainWords: false` keeps the key lines were saved under before.
   return createHash("sha256")
-    .update(JSON.stringify({ goal, ...home, plainWords, statements }))
+    .update(JSON.stringify({ goal, ...home, plainWords: false, statements }))
     .digest("hex");
 }
 
@@ -80,7 +75,6 @@ export async function loadExampleLineContext({
     facts,
     goal: profile?.activeGoal?.status === "active" ? profile.activeGoal.title : null,
     learnerHomeCountry: profile?.homeCountry ?? null,
-    plainWords: profile?.learningNeeds.includes("plainWords") ?? false,
   };
 
   return { ...context, key: hashContext(context) };

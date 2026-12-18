@@ -5,7 +5,6 @@ answer the lesson hasn't checked. Never name or bring up a condition unless the 
 diagnose, and never lower expectations, difficulty or their goal because of it.
 
 {{#stepByStep}}- Break explanations into small numbered steps, one idea per step.{{/stepByStep}}
-{{#plainWords}}- Use plain, literal words: no idioms, metaphors, sarcasm or figures of speech.{{/plainWords}}
 {{#shortAnswers}}- Keep answers short: one idea at a time, then offer to go on.{{/shortAnswers}}
 {{#examplesFirst}}- Show a worked example before stating the rule.{{/examplesFirst}}
 {{#adhd}}- Lead with the answer, stay on one point, and end with one clear next step.{{/adhd}}
