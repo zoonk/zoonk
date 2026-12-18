@@ -91,26 +91,34 @@ extension AppRoute {
     switch self {
     case .subject(let subjectKey):
       SubjectScreen(subjectKey: subjectKey)
+        .detailLayout()
     case .chapter(let chapterId):
       ChapterScreen(chapterId: chapterId)
+        .detailLayout()
     case .languageUnit(let chapterId):
       LanguageUnitScreen(chapterId: chapterId)
+        .detailLayout()
     case .mindMaps(let subjectKey):
       MindMapsScreen(subjectKey: subjectKey)
+        .detailLayout()
     case .exam(let speaking):
       ExamScreen(opensAtSpeaking: speaking)
+        .detailLayout()
     case .mockChooser:
       MockChooserScreen()
     case .mistakes:
       MistakesScreen()
+        .detailLayout()
     case .lessons(let saved):
       LessonsScreen(opensOnSaved: saved)
+        .detailLayout()
     case .speaking:
       SpeakingScreen()
     case .statistics(let section):
       StatisticsScreen(section: section)
     case .certificates:
       CertificatesTabScreen()
+        .detailLayout()
     case .certificate(let code):
       CertificateScreen(code: code)
     case .catalog:
@@ -128,6 +136,7 @@ extension AppRoute {
       LogbookScreen()
     case .collection:
       CollectionScreen()
+        .detailLayout()
     case .lesson(
       let lessonId, let sessionId, let fromCatalog, let activated, let blockId, let stop,
       let firstAnswer):
@@ -164,6 +173,7 @@ extension AppRoute {
       MindMapReader(goalId: goalId, tab: tab, start: start)
     case .ownMindMap(let id):
       OwnMindMapScreen(id: id)
+        .detailLayout()
     case .publicMindMap(let slug):
       LinkedMindMapScreen(link: .page(slug: slug))
     case .sharedMindMap(let code):

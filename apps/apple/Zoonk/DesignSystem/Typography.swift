@@ -333,8 +333,15 @@ private struct TypeStyleModifier: ViewModifier {
       .environment(\.typeStyle, style)
       .layoutType(style)
 
-    // Main's line box, half its leading above a line and half below, as CSS lays a line out.
-    styled.lineHeight(style.lineHeight.map { .exact(points: $0 * pointSize) })
+    let extra = style.lineHeight.map { ($0 - style.face.ownLineHeight) * pointSize } ?? 0
+
+    // A role tighter than Geist's own line (a title, a readout) trims its box to main's line height,
+    // as CSS does, so the room around it is main's; one looser adds the rest between its lines.
+    if extra < 0 {
+      styled.padding(.vertical, extra / 2)
+    } else {
+      styled.lineSpacing(extra)
+    }
   }
 }
 

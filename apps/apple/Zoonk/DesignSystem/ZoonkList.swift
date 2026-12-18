@@ -15,6 +15,9 @@ import SwiftUI
 /// space between a list's sections too.
 let listSectionGap: CGFloat = 28
 
+/// A detail page's (`detailLayout()`): main's `DetailLayout` gap (`gap-8`).
+let detailSectionGap: CGFloat = 32
+
 /// A row's padding above and below its words, as main's rows have on a touch screen.
 let rowPadding: CGFloat = 12
 
@@ -29,6 +32,7 @@ struct ZoonkList<Content: View>: View {
 
   @Environment(\.listRowGutter) private var rowMargin
   @Environment(\.isInSheet) private var isInSheet
+  @Environment(\.pageGap) private var pageGap
 
   var body: some View {
     ScrollViewReader { scroll in
@@ -60,8 +64,12 @@ struct ZoonkList<Content: View>: View {
     // After a resize UIKit lays the separators of retained cells out from its 8pt margin,
     // even with wider row insets. Keep the rest inside the row so its guides move with its text.
     let cellInset: CGFloat = 8
-    // A section whose rows all drew nothing takes no room, as main's empty block takes none.
-    let drawn = sections.filter { !$0.content.isEmpty || !$0.footer.isEmpty }
+    // A section that draws nothing, rows or a title, takes no room, as main's empty block takes none.
+    let drawn = sections.filter { section in
+      let spokenOnly = section.header.first?.containerValues.spokenHeadingOnly == true
+      return !section.content.isEmpty || !section.footer.isEmpty
+        || (!section.header.isEmpty && !spokenOnly)
+    }
     return List {
       // A row as wide as the list's column, so its hairline ends where the column does even when
       // its words are short.
@@ -101,11 +109,11 @@ struct ZoonkList<Content: View>: View {
               ?? (followsTitle
                 ? 4
                 : values.isListBlock && !isFirst
-                  ? listSectionGap
+                  ? pageGap
                   : values.isListBlock && opensList && section.header.isEmpty
                     ? rowPadding : padding)
             let bottomInset =
-              values.rowBottomInset ?? (values.isListBlock && !isLast ? listSectionGap : padding)
+              values.rowBottomInset ?? (values.isListBlock && !isLast ? pageGap : padding)
 
             row
               .frame(
@@ -163,7 +171,7 @@ struct ZoonkList<Content: View>: View {
               .listRowInsets(EdgeInsets())
           }
         }
-        .sectionTraits(section.containerValues)
+        .sectionTraits(section.containerValues, gap: pageGap)
       }
     }
   }
@@ -221,6 +229,12 @@ extension View {
     containerValue(\.sectionSeparatorEdges, edges)
   }
 
+  /// A detail page, as main's `DetailLayout`: a chapter, a subject, a unit, a collection. Its
+  /// blocks sit main's detail gap apart rather than a page's.
+  func detailLayout() -> some View {
+    environment(\.pageGap, detailSectionGap)
+  }
+
   /// A block in a `ZoonkList` rather than a row: the page's header, a readout, a panel. It has no
   /// padding of its own, so the page's gap alone separates it from what's around it, as on main.
   func listBlock() -> some View {
@@ -240,10 +254,10 @@ extension View {
     }
   }
 
-  fileprivate func sectionTraits(_ values: ContainerValues) -> some View {
+  fileprivate func sectionTraits(_ values: ContainerValues, gap: CGFloat) -> some View {
     self
       .listSectionSeparator(.hidden)
-      .listSectionSpacing(values.sectionSpacing ?? .custom(listSectionGap))
+      .listSectionSpacing(values.sectionSpacing ?? .custom(gap))
       .listSectionMargins(values.sectionMargins?.edges ?? [], values.sectionMargins?.length)
   }
 }
@@ -286,6 +300,8 @@ extension EnvironmentValues {
   @Entry fileprivate var pageColumnFillsRoom = false
   /// Inside a sheet (`zoonkSheet()`).
   @Entry var isInSheet = false
+  /// The space between a list's blocks: a page's, or a detail page's (`detailLayout()`).
+  @Entry var pageGap = listSectionGap
   /// Rows drawn on a path's rail: no hairline crosses the line, so a fold or a current row keeps
   /// them hidden too.
   @Entry var hidesRowSeparators = false
