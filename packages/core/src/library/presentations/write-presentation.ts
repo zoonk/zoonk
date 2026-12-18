@@ -58,7 +58,13 @@ export async function claimPresentation(target: Attempt, checkOwner?: CheckOwner
 
   const claim = await writeLearnerChange({ userId }, async (tx) => {
     await tx.stepPresentation.deleteMany({
-      where: { completedAt: { not: null }, content: { equals: DbNull }, key, runId: { not: runId }, stepId },
+      where: {
+        completedAt: { not: null },
+        content: { equals: DbNull },
+        key,
+        runId: { not: runId },
+        stepId,
+      },
     });
 
     const [created] = await tx.stepPresentation.createManyAndReturn({

@@ -47,13 +47,7 @@ for (const concept of concepts) {
 }
 
 export function getWorld(lens: GoalLensView) {
-  for (const entry of lens.world) {
-    const world = worlds.get(entry.value.trim().normalize().toLowerCase());
-
-    if (world) {
-      return world;
-    }
-  }
-
-  return;
+  return lens.world
+    .map(({ value }) => worlds.get(value.trim().normalize().toLowerCase()))
+    .find((world) => world !== undefined);
 }
