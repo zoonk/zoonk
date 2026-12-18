@@ -232,7 +232,7 @@ private struct CodeRunnerCanvas: View {
         language: language, isStale: isStale, isInputStale: editorRun.isInputStale,
         isOwnInput: isOwnInput, isRunning: activeRun != nil,
         focusedRow: isChecked ? nil : hints?.focused(.outputRow),
-        showsSolution: revealed || showsWorkingCode,
+        revealed: revealed, showsSolution: showsWorkingCode,
         status: phaseLine, problem: problem)
 
       CodeHintNote(checked: isChecked, authored: mistake)
@@ -579,6 +579,8 @@ private struct CodeRunnerOutput: View {
   /// A run answers the note that the code changed, which comes back only if the code changes again.
   let isRunning: Bool
   let focusedRow: Int?
+  /// The step was answered with the Solution, so a run's notes are over.
+  let revealed: Bool
   let showsSolution: Bool
   /// What a run is doing, in the last output's place and room until the new one comes.
   let status: String?
@@ -588,9 +590,10 @@ private struct CodeRunnerOutput: View {
     VStack(alignment: .leading, spacing: 12) {
       OutputComparison(
         expected: expectedOutput, run: run, isOwnInput: isOwnInput,
-        isStale: isStale, focusedRow: focusedRow, showsSolution: showsSolution, status: status)
+        isStale: isStale, focusedRow: focusedRow, revealed: revealed, showsSolution: showsSolution,
+        status: status)
       Group {
-        if run != nil, isStale, !isRunning {
+        if !revealed, run != nil, isStale, !isRunning {
           ActivityCaption(
             isInputStale
               ? Text(
@@ -599,7 +602,7 @@ private struct CodeRunnerOutput: View {
               : Text(
                 "You changed the code. Run it again to see the new output.",
                 tableName: "ActivitiesCode"))
-        } else if run != nil, !isStale, isOwnInput, expectedOutput != nil {
+        } else if !revealed, run != nil, !isStale, isOwnInput, expectedOutput != nil {
           ActivityCaption(
             Text(
               "This output is for your input. Reset the input to check your answer.",

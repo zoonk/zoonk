@@ -6,6 +6,7 @@ struct OutputComparison: View {
   let isOwnInput: Bool
   let isStale: Bool
   let focusedRow: Int?
+  let revealed: Bool
   let showsSolution: Bool
   let status: String?
 
@@ -56,6 +57,8 @@ struct OutputComparison: View {
               .typeStyle(.note)
               .foregroundStyle(.mutedForeground)
               .padding(.vertical, 6)
+              .opacity(run == nil && revealed ? 0 : 1)
+              .accessibilityHidden(run == nil && revealed)
             }
           }
         }
