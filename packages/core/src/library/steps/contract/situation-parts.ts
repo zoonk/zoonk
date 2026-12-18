@@ -224,7 +224,7 @@ export const moveSchema = z
   .strict();
 
 /** "Minha casa" → "minhaCasa": one world per title in a goal, so a written id can't merge two. */
-export function worldIdFromTitle(title: string): string {
+function worldIdFromTitle(title: string): string {
   const words = removeAccents(title)
     .toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)

@@ -32,7 +32,6 @@ export {
   type SituationOperation,
   type SituationPredicate,
   situationNameSchema,
-  worldIdFromTitle,
 } from "./situation-parts";
 
 const MAX_BEATS = 12;

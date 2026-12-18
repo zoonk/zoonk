@@ -69,6 +69,7 @@ function toReplay(
 /**
  * Puts what the writer returned in its screens, and each screen that replays a situation (its twist
  * check, the learner's rule) as the decision's situation reopened on that screen.
+ * @internal Its test runs a written lesson to the player's steps without a model call.
  */
 export function placeInstruments({
   lesson,

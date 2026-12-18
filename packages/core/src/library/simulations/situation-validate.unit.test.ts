@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  type Situation,
-  situationSchema,
-  worldIdFromTitle,
-} from "../steps/contract/simulation-content";
+import { type Situation, situationSchema } from "../steps/contract/simulation-content";
+import { worldSchema } from "../steps/contract/situation-parts";
 import { goldenSituations } from "./situation-fixtures";
 import { validateSituation } from "./situation-validate";
 
@@ -325,10 +322,10 @@ describe(validateSituation, () => {
   });
 });
 
-describe(worldIdFromTitle, () => {
+describe("a situation's world", () => {
   it("keys a world by its title, so a written id can't merge two worlds", () => {
-    expect(worldIdFromTitle("Minha casa")).toBe(parcelamento.world?.id);
-    expect(worldIdFromTitle("Café da Manhã!")).toBe("cafeDaManha");
+    expect(worldSchema.parse({ title: "Minha casa" }).id).toBe(parcelamento.world?.id);
+    expect(worldSchema.parse({ title: "Café da Manhã!" }).id).toBe("cafeDaManha");
 
     const copied = situationSchema.parse({
       ...structuredClone(parcelamento),
