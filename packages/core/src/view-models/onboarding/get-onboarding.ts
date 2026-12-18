@@ -135,7 +135,7 @@ function readSetup({
   const planRevealed = !isPlanRevealOwed(goal);
 
   return {
-    canTailor: !planRevealed && whole.length > 1,
+    canTailor: whole.length > 1,
     placement: steps.includes("placement") && test ? test.placement : null,
     planRevealed,
     steps,

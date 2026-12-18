@@ -183,9 +183,10 @@ describe(getPathOnboarding, () => {
     await expect(readSetup()).resolves.toStrictEqual({ canTailor: true, steps: ["plan"] });
     await expect(readSetup(true)).resolves.toStrictEqual(setup);
 
+    // See plan counts the plan seen before it opens, so its questions are still offered there.
     await markPlanRevealed(goal.id);
 
-    await expect(readSetup()).resolves.toStrictEqual({ canTailor: false, steps: ["plan"] });
+    await expect(readSetup()).resolves.toStrictEqual({ canTailor: true, steps: ["plan"] });
   });
 
   it("reports the goal's first lesson as done once this learner finished it, not a capsule of it", async () => {

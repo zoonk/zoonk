@@ -73,7 +73,7 @@ export const onboardingViewSchema = z
       .boolean()
       .meta({
         description:
-          "Whether `tailor=true` lists anything besides the plan: setup questions or a test this goal still has. Always false once `planRevealed`",
+          "Whether `tailor=true` lists anything besides the plan: setup questions or a test this goal still has, before or after the plan was seen",
       }),
     contentCountry: z.object({
       defaultCountry: countryChoiceSchema
