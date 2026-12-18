@@ -29833,7 +29833,7 @@
             "type": "string"
           },
           "usedHelp": {
-            "description": "The learner opened a hint before answering. Reading the explanation first never sets it",
+            "description": "The learner opened a hint before answering",
             "type": "boolean"
           }
         },
