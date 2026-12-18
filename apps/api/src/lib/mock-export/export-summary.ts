@@ -20,14 +20,15 @@ function countBy(questions: readonly Question[]): Record<Outcome, number> & { un
   };
 }
 
-function scoreLine({ result, words }: { result: Result; words: ExportWords }): string {
+/** Null on a paper with only writing: its parts' estimates stand for the score. */
+function scoreLine({ result, words }: { result: Result; words: ExportWords }): string | null {
   if (result.estimate) {
     const { high, low, scale } = result.estimate;
     return words.estimate(low, high, scale.min, scale.max);
   }
 
   if (result.points) {
-    return words.points(result.points.earned, result.points.asked);
+    return result.points.asked > 0 ? words.points(result.points.earned, result.points.asked) : null;
   }
 
   return result.net
@@ -63,7 +64,15 @@ function partLines({ result, words }: { result: Result; words: ExportWords }): s
       : [`- ${part.name}: ${words.minimum(part.earned, part.asked, minimum, part.met ?? null)}`];
   });
 
-  return lines.length > 0 ? ["", `## ${words.partsHeading}`, "", ...lines] : [];
+  const written = (result.points?.written ?? []).flatMap((part) =>
+    part.range && part.max !== null
+      ? [`- ${part.name}: ${words.writtenRange(part.range.low, part.range.high, part.max)}`]
+      : [],
+  );
+
+  const all = [...lines, ...written];
+
+  return all.length > 0 ? ["", `## ${words.partsHeading}`, "", ...all] : [];
 }
 
 /** The score, how the exam scores, and what stood out, at the top of the file. */
@@ -75,6 +84,8 @@ export function writeSummary({ file, words }: { file: MockExport; words: ExportW
     return [`# ${title}`, "", words.date(exam.date)];
   }
 
+  const score = scoreLine({ result, words });
+
   const verdict = [
     result.verdict?.strongest ? words.strongest(result.verdict.strongest) : null,
     result.verdict?.weakest ? words.workOn(result.verdict.weakest) : null,
@@ -84,8 +95,7 @@ export function writeSummary({ file, words }: { file: MockExport; words: ExportW
     `# ${title}`,
     "",
     words.date(exam.date),
-    "",
-    `**${words.scoreLabel}:** ${scoreLine({ result, words })}`,
+    ...(score ? ["", `**${words.scoreLabel}:** ${score}`] : []),
     "",
     words.unsureSplit(countBy(questions)),
     ...ruleLines({ file, words }).flatMap((line) => ["", line]),
@@ -150,15 +160,27 @@ export function writeBreakdown({
   const bySubject = Map.groupBy(file.questions, (question) => question.subject ?? "");
   const byTopic = Map.groupBy(file.questions, (question) => question.topic ?? "");
   const scored = file.subjects.some((subject) => subject.estimate ?? subject.points);
+  const partly = file.questions.some((question) => question.outcome === "partial");
+
+  const tallies = (counts: ReturnType<typeof countBy>) =>
+    [counts.right, counts.wrong, ...(partly ? [counts.partial] : []), counts.blank].map((value) =>
+      words.count(value),
+    );
+
+  const tallyColumns = [
+    columns.right,
+    columns.wrong,
+    ...(partly ? [columns.partial] : []),
+    columns.blank,
+  ];
 
   const subjectRows = file.subjects.map((subject) => {
     const counts = countBy(bySubject.get(subject.name) ?? []);
 
     return [
       oneLine(subject.name),
-      ...[counts.right, counts.wrong, counts.blank, counts.unsure].map((value) =>
-        words.count(value),
-      ),
+      ...tallies(counts),
+      words.count(counts.unsure),
       words.count(Math.round(subject.secondsPerQuestion)),
       ...(scored ? [subjectScore(subject, words)] : []),
     ];
@@ -174,9 +196,8 @@ export function writeBreakdown({
     .map(({ counts, entries, name }) => [
       oneLine(name),
       oneLine(entries[0]?.subject ?? ""),
-      ...[counts.right, counts.wrong, counts.blank, entries.length].map((value) =>
-        words.count(value),
-      ),
+      ...tallies(counts),
+      words.count(entries.length),
     ]);
 
   return [
@@ -188,9 +209,7 @@ export function writeBreakdown({
           ...table(
             [
               columns.subject,
-              columns.right,
-              columns.wrong,
-              columns.blank,
+              ...tallyColumns,
               columns.unsure,
               columns.seconds,
               ...(scored ? [columns.score] : []),
@@ -204,17 +223,7 @@ export function writeBreakdown({
           "",
           `## ${words.byTopic}`,
           "",
-          ...table(
-            [
-              columns.topic,
-              columns.subject,
-              columns.right,
-              columns.wrong,
-              columns.blank,
-              columns.questions,
-            ],
-            topicRows,
-          ),
+          ...table([columns.topic, columns.subject, ...tallyColumns, columns.questions], topicRows),
         ]
       : []),
   ];

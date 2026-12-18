@@ -102,6 +102,7 @@ async function columnWords(locale: string, tally: Record<Outcome, string>) {
 
   return {
     blank: tally.blank,
+    partial: tally.partial,
     questions: t({
       description:
         "[count-label] A column in a table of a learner's exported mock exam file: how many questions each topic had.",

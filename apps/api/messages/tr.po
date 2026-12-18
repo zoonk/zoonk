@@ -303,6 +303,12 @@ msgctxt "Bal_u0"
 msgid "Work on: {subject}"
 msgstr "Üzerinde çalışılacak branş: {subject}"
 
+#. A written part's estimated points in a learner's exported mock exam file, like "51–56 of 100 points, estimated".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "O3vSth"
+msgid "{low}–{high} of {max} points, estimated"
+msgstr "{max} puan üzerinden tahmini {low}–{high} puan"
+
 #. A heading in a learner's exported mock exam file: the answers the learner marked as unsure.
 #: src/lib/mock-export/export-score-words.ts
 msgctxt "HHr49b"

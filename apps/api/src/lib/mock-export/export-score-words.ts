@@ -119,6 +119,13 @@ export async function scoreWords(locale: string) {
         message: "Work on: {subject}",
         values: { subject },
       }),
+    writtenRange: (low: number, high: number, max: number) =>
+      t({
+        description:
+          "A written part's estimated points in a learner's exported mock exam file, like \"51–56 of 100 points, estimated\".",
+        message: "{low}–{high} of {max} points, estimated",
+        values: { high: number.format(high), low: number.format(low), max: number.format(max) },
+      }),
   };
 }
 
