@@ -35,11 +35,13 @@ import com.zoonk.android.feature.country.countryDisclosure
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.SubjectLabel
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CourseResource
@@ -190,11 +192,11 @@ private fun CourseHero(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        stringResource(R.string.catalog_edition_notice),
+                        stringResource(R.string.catalog_edition_notice, languageName(edition.language, locale)),
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
+                    ListRowChevron()
                 }
             }
         }

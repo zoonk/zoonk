@@ -57,10 +57,22 @@ class CoursePageScreenshots {
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun phoneDark() = capture("catalog-course-outline-phone-dark")
 
-    private fun capture(name: String) {
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun editionNotice() = capture("catalog-course-edition-phone", EditionCatalogApi(), scrollTo = null)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun editionNoticeDark() = capture("catalog-course-edition-phone-dark", EditionCatalogApi(), scrollTo = null)
+
+    private fun capture(
+        name: String,
+        api: CatalogApi = OutlineCatalogApi(),
+        scrollTo: Int? = 2,
+    ) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val app = AppContainer.preview(RuntimeEnvironment.getApplication())
-        val catalog = CatalogStore(OutlineCatalogApi(), AppCache(FakeSession(null), scope))
+        val catalog = CatalogStore(api, AppCache(FakeSession(null), scope))
 
         compose.setContent {
             ZoonkTheme {
@@ -68,7 +80,7 @@ class CoursePageScreenshots {
             }
         }
         compose.waitForIdle()
-        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(2)
+        scrollTo?.let { compose.onNode(hasScrollToIndexAction()).performScrollToIndex(it) }
         compose.waitForIdle()
         writeRender(File(folder, "$name.png"), compose.onRoot().captureRender().asAndroidBitmap())
         scope.cancel()
@@ -83,4 +95,28 @@ private class OutlineCatalogApi(
         session: AuthenticatedSession?,
         courseId: String,
     ): CourseResource = base.course(session, courseId).copy(tryLesson = null)
+}
+
+/** The catalog fixture's course in Portuguese, with its edition in the reader's English. */
+private class EditionCatalogApi(
+    private val base: FakeCatalogApi = FakeCatalogApi(),
+) : CatalogApi by base {
+    override suspend fun course(
+        session: AuthenticatedSession?,
+        courseId: String,
+    ): CourseResource {
+        val course = ApiJson.encodeToJsonElement(CourseResource.serializer(), base.course(session, courseId)).jsonObject
+        val edition =
+            JsonObject(
+                mapOf(
+                    "id" to JsonPrimitive("00000000-0000-4000-8000-0000000000e1"),
+                    "language" to JsonPrimitive("en"),
+                    "title" to JsonPrimitive("Atoms"),
+                ),
+            )
+        val withEdition: Map<String, JsonElement> =
+            course + mapOf("language" to JsonPrimitive("pt"), "editions" to JsonArray(listOf(edition)))
+
+        return ApiJson.decodeFromJsonElement(CourseResource.serializer(), JsonObject(withEdition))
+    }
 }
