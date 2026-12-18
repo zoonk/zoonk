@@ -132,7 +132,6 @@ class PlanEditorResizeTest {
                         "Brazil",
                         editable = true,
                         kind = GoalContentCountry.Kind.CONTENT,
-                        rebuild = GoalContentCountry.Rebuild.NONE,
                         source = GoalContentCountry.Source.SAID,
                     ),
                 suggested = listOf(LearningProfileSuggestedInner("PT", "Portugal", null)),
@@ -140,7 +139,6 @@ class PlanEditorResizeTest {
                     GoalAudience(
                         built = GoalAudience.Built.GENERAL,
                         choice = null,
-                        rebuild = GoalAudience.Rebuild.NONE,
                         switching = null,
                     ),
             )

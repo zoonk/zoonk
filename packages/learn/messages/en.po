@@ -10530,6 +10530,11 @@ msgid "Your new plan couldn’t be made"
 msgstr "Your new plan couldn’t be made"
 
 #: src/plan/plan-rebuild-notice.tsx
+msgctxt "iJOts1"
+msgid "You’ve reached your limit."
+msgstr "You’ve reached your limit."
+
+#: src/plan/plan-rebuild-notice.tsx
 msgctxt "UyJ0-k"
 msgid "Keep studying this one until then."
 msgstr "Keep studying this one until then."
@@ -10538,6 +10543,11 @@ msgstr "Keep studying this one until then."
 msgctxt "pTY-Gt"
 msgid "Getting your new plan ready"
 msgstr "Getting your new plan ready"
+
+#: src/plan/plan-rebuild-notice.tsx
+msgctxt "Lkjujc"
+msgid "Your new plan needs a free account"
+msgstr "Your new plan needs a free account"
 
 #: src/plan/plan-rebuild-notice.tsx
 msgctxt "jvdY5E"

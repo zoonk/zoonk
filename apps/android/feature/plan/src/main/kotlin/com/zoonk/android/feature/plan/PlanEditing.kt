@@ -18,6 +18,7 @@ import com.zoonk.api.models.Plan
 @Composable
 internal fun planEdits(
     viewModel: PlanViewModel,
+    onCreateAccount: () -> Unit,
     onChooseFocus: () -> Unit,
 ): PlanEdits {
     val pending by viewModel.pending.collectAsStateWithLifecycle()
@@ -45,7 +46,8 @@ internal fun planEdits(
         setContentCountry = viewModel::setContentCountry,
         setAudience = viewModel::setAudience,
         retryAudienceRebuild = viewModel::retryAudienceRebuild,
-        retryCountryRebuild = viewModel::retryCountryRebuild,
+        retryRebuild = viewModel::retryRebuild,
+        createAccount = onCreateAccount,
         chooseFocus = onChooseFocus,
         chooseExamOption = viewModel::chooseExamOption,
         preview = viewModel::preview,
@@ -93,7 +95,11 @@ fun rememberGoalPlanEditor(
         var choosingFocus by rememberSaveable { mutableStateOf(false) }
         section?.let { editingAt ->
             val page = goal.editorState(plan)
-            val edits = planEdits(model) { choosingFocus = true }
+            val edits =
+                planEdits(model, onCreateAccount = {
+                    section = null
+                    navigator.open(AppRoute.Login)
+                }) { choosingFocus = true }
             PlanEditor(page, edits, editingAt, onDismiss = {
                 section = null
                 choosingFocus = false

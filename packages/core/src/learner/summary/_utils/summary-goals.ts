@@ -75,7 +75,7 @@ export async function toSummaryGoals({
     countries
       .filter(({ goal }) => goal.status !== "archived")
       .toSorted((a, b) => Number(b.goal.id === activeGoalId) - Number(a.goal.id === activeGoalId))
-      .map(async ({ audience, countries: countryView, goal }) => {
+      .map(async ({ audience, countries: countryView, goal, rebuild }) => {
         const next = followsCourse(goal) ? nextByGoal.get(goal.id) : undefined;
 
         const row = goal.examBlueprintId ? byId.get(goal.examBlueprintId) : null;
@@ -105,6 +105,7 @@ export async function toSummaryGoals({
           kind: goal.kind,
           language: goal.language,
           languageFlag: getGoalLanguageFlag(goal),
+          rebuild,
           regionChoices: getGoalRegionChoices(goal),
           startCourseIds: (startsByGoal.get(goal.id) ?? []).map(([id]) => id),
           status: goal.status,

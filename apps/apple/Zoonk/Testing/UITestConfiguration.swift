@@ -208,7 +208,7 @@
     func setContentCountry(token: String, goalID: String, country: String?) async throws
       -> ContentCountryChange
     {
-      .saved(nil)
+      .saved(nil, rebuild: .none)
     }
 
     func retryRebuild(token: String, goalID: String) async throws {}

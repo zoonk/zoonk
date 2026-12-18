@@ -33051,15 +33051,6 @@
               "__unknown_api_value__"
             ]
           },
-          "rebuild": {
-            "type": "string",
-            "enum": [
-              "none",
-              "preparing",
-              "failed",
-              "__unknown_api_value__"
-            ]
-          },
           "source": {
             "type": "string",
             "enum": [
@@ -33076,7 +33067,6 @@
           "name",
           "editable",
           "kind",
-          "rebuild",
           "source"
         ]
       },
@@ -36271,6 +36261,18 @@
             "type": "string",
             "description": "What the learner typed"
           },
+          "rebuild": {
+            "type": "string",
+            "enum": [
+              "none",
+              "preparing",
+              "failed",
+              "limitReached",
+              "signUpRequired",
+              "__unknown_api_value__"
+            ],
+            "description": "The goal's curriculum rebuild, shared by a country and an audience change and by an onboarding answer: `preparing` while new lessons are written (the current ones stay playable), `failed` when writing them stopped and can be retried, `limitReached` when the day's AI allowance refused it and it can be retried on a new day, `signUpRequired` when a guest needs an account for it, which starts it again"
+          },
           "regionChoices": {
             "type": "array",
             "items": {
@@ -36328,6 +36330,7 @@
           "plan",
           "primaryCourseId",
           "prompt",
+          "rebuild",
           "regionChoices",
           "status",
           "targetLanguage",
@@ -36358,16 +36361,6 @@
               "__unknown_api_value__"
             ]
           },
-          "rebuild": {
-            "type": "string",
-            "enum": [
-              "none",
-              "preparing",
-              "failed",
-              "__unknown_api_value__"
-            ],
-            "description": "The goal's curriculum rebuild, shared with a country change: `preparing` while new lessons are written (the current ones stay playable), `failed` when it stopped and can be retried"
-          },
           "switching": {
             "nullable": true,
             "description": "The audience a rebuild is writing new lessons for; null when none is, or when the rebuild is for another reason",
@@ -36382,7 +36375,6 @@
         "required": [
           "built",
           "choice",
-          "rebuild",
           "switching"
         ]
       },
@@ -44604,6 +44596,18 @@
             "description": "A language goal's flag, as flag-icons names it: its `targetRegion`'s when set, else its language's, as a language course's (a country's two-letter code, or a region's: `es-ct`, `gb-wls`, `arab`); null for other goals",
             "type": "string"
           },
+          "rebuild": {
+            "type": "string",
+            "enum": [
+              "none",
+              "preparing",
+              "failed",
+              "limitReached",
+              "signUpRequired",
+              "__unknown_api_value__"
+            ],
+            "description": "The goal's curriculum rebuild, shared by a country and an audience change and by an onboarding answer: `preparing` while new lessons are written (the current ones stay playable), `failed` when writing them stopped and can be retried, `limitReached` when the day's AI allowance refused it and it can be retried on a new day, `signUpRequired` when a guest needs an account for it, which starts it again"
+          },
           "regionChoices": {
             "type": "array",
             "items": {
@@ -44664,6 +44668,7 @@
           "kind",
           "language",
           "languageFlag",
+          "rebuild",
           "regionChoices",
           "status",
           "targetLanguage",
@@ -62789,11 +62794,13 @@
           },
           "rebuild": {
             "nullable": true,
-            "description": "New lessons the learner asked for (another content country or audience) while they're written, or `failed` when writing them stopped. Null when none are owed",
+            "description": "New lessons for the goal (another content country or audience, or an onboarding answer) while they're written, `failed` when writing them stopped, `limitReached` when the day's AI allowance refused them, or `signUpRequired` when a guest needs an account for them. Null when none are owed",
             "type": "string",
             "enum": [
               "preparing",
               "failed",
+              "limitReached",
+              "signUpRequired",
               "__unknown_api_value__"
             ]
           },

@@ -110,7 +110,7 @@ final class CourseCountryShots: XCTestCase {
     ]
     course["contentCountry"] = [
       "code": "GB", "name": "United Kingdom", "kind": "content", "editable": false,
-      "source": "default", "rebuild": "none",
+      "source": "default",
       "lessonVariety": ["language": "en", "region": "US"],
     ]
     return try JSONDecoder().decode(

@@ -73,7 +73,6 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.scaffold.barNoteAlignment
 import com.zoonk.android.ui.scaffold.barNoteTextAlign
 import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.GoalAudience
 import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.Plan
 import kotlinx.coroutines.delay
@@ -262,7 +261,7 @@ private fun FollowRevealRebuild(
     plans: PlanStore,
     stops: GoalStopStore?,
 ) {
-    val preparing = goal.audience?.rebuild == GoalAudience.Rebuild.PREPARING
+    val preparing = goal.rebuild == PathGoal.Rebuild.PREPARING
     var followed by remember(goal.id) { mutableStateOf(false) }
 
     WhileShown(preparing, goal.id) {

@@ -10530,6 +10530,11 @@ msgid "Your new plan couldn’t be made"
 msgstr "Yeni planın hazırlanamadı"
 
 #: src/plan/plan-rebuild-notice.tsx
+msgctxt "iJOts1"
+msgid "You’ve reached your limit."
+msgstr "Sınırına ulaştın."
+
+#: src/plan/plan-rebuild-notice.tsx
 msgctxt "UyJ0-k"
 msgid "Keep studying this one until then."
 msgstr "O zamana kadar bu planla çalışmaya devam et."
@@ -10538,6 +10543,11 @@ msgstr "O zamana kadar bu planla çalışmaya devam et."
 msgctxt "pTY-Gt"
 msgid "Getting your new plan ready"
 msgstr "Yeni planını hazırlıyoruz"
+
+#: src/plan/plan-rebuild-notice.tsx
+msgctxt "Lkjujc"
+msgid "Your new plan needs a free account"
+msgstr "Yeni planın için ücretsiz hesap gerekiyor"
 
 #: src/plan/plan-rebuild-notice.tsx
 msgctxt "jvdY5E"

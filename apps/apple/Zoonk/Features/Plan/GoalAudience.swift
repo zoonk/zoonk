@@ -9,8 +9,6 @@ struct GoalAudience: Codable, Equatable, Sendable {
   let built: Audience
   /// The learner's own choice, which no later reading of their background overrides.
   var choice: Audience?
-  /// Shared with a country change: the goal has one rebuild.
-  var rebuild: ContentCountry.Rebuild
   var switching: Audience?
 
   var shown: Audience { switching ?? built }

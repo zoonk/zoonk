@@ -141,7 +141,11 @@ private fun OtherGoalFocus(
             plan != null && plan.ready -> {
                 ChooseFocusBody(
                     page = goal.editorState(plan),
-                    edits = planEdits(model) {},
+                    edits =
+                        planEdits(model, onCreateAccount = {
+                            close()
+                            navigator.open(AppRoute.Login)
+                        }) {},
                     onFocusTest = {
                         close()
                         navigator.open(AppRoute.FocusTest(goal.id.toString()))

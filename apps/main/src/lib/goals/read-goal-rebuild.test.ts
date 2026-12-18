@@ -7,10 +7,10 @@ describe(readGoalRebuild, () => {
     vi.unstubAllGlobals();
   });
 
-  it.each(["preparing", "failed", "none"] as const)(
-    "reads an audience-only rebuild as %s",
+  it.each(["preparing", "failed", "signUpRequired", "none"] as const)(
+    "reads a goal's rebuild as %s, with or without a country or audience",
     async (rebuild) => {
-      const goal = { audience: { rebuild }, contentCountry: null, id: "goal" };
+      const goal = { audience: null, contentCountry: null, id: "goal", rebuild };
       const summary = { ...summaryOf("learner"), goals: [goal] };
 
       vi.stubGlobal(

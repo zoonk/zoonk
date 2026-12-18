@@ -10530,6 +10530,11 @@ msgid "Your new plan couldn’t be made"
 msgstr "新しい学習計画を作成できませんでした"
 
 #: src/plan/plan-rebuild-notice.tsx
+msgctxt "iJOts1"
+msgid "You’ve reached your limit."
+msgstr "上限に達しました。"
+
+#: src/plan/plan-rebuild-notice.tsx
 msgctxt "UyJ0-k"
 msgid "Keep studying this one until then."
 msgstr "それまでは今の計画で学習を続けてください。"
@@ -10538,6 +10543,11 @@ msgstr "それまでは今の計画で学習を続けてください。"
 msgctxt "pTY-Gt"
 msgid "Getting your new plan ready"
 msgstr "新しい学習計画を準備しています"
+
+#: src/plan/plan-rebuild-notice.tsx
+msgctxt "Lkjujc"
+msgid "Your new plan needs a free account"
+msgstr "新しい学習計画の作成には無料アカウントが必要です"
 
 #: src/plan/plan-rebuild-notice.tsx
 msgctxt "jvdY5E"
