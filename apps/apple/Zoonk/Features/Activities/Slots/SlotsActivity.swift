@@ -29,6 +29,7 @@ private struct SlotsCanvas: View {
   let context: ActivityCanvasContext
 
   @ActivityState private var picks: [String]
+  @Environment(\.legibilityWeight) private var legibility
 
   init(fields: SlotsFields, context: ActivityCanvasContext) {
     self.fields = fields
@@ -92,7 +93,7 @@ private struct SlotsCanvas: View {
     }
   }
 
-  /// Main's sentence: the lead, then each slot's card in bold over a dashed line, or the dashed line
+  /// Main's sentence: the lead, then each slot's card in medium weight over a dashed line, or the dashed line
   /// alone while it's empty.
   private var sentence: some View {
     let picked = fields.slots.map { $0.picked(in: picks)?.text }
@@ -102,7 +103,7 @@ private struct SlotsCanvas: View {
       var part = AttributedString(text ?? String(repeating: "\u{2007}", count: 8))
       part.underlineStyle = Text.LineStyle(pattern: .dash, color: Color(.mutedForeground))
       if text != nil {
-        part.inlinePresentationIntent = .stronglyEmphasized
+        part.font = TypeStyle.body.weight(.medium).runFont(legibility: legibility)
       }
       sentence += AttributedString(" ") + part
     }
