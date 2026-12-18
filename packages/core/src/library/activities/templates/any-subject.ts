@@ -39,6 +39,7 @@ export const beforeAfterTemplate = defineActivityTemplate({
   checks: ["choice", "numeric"],
   description:
     "Compare two states side by side to see what a change really did, like Ford's factory before and after the moving assembly line. Both states list the same facts; the computed number is the after/before ratio of the fact named in `output` (default: the first). Fills: both states, what changed, the numbers with sources and the check question.",
+  family: "model",
   fields: z.object({ after: stateSchema, before: stateSchema, change: explanationSchema }).strict(),
   id: "beforeAfter",
   needsData: true,

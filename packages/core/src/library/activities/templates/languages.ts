@@ -53,6 +53,7 @@ export const patternTableTemplate = defineActivityTemplate({
       ),
     ),
   }),
+  family: "investigate",
   fields: patternTableFields,
   id: "patternTable",
   needsData: false,
@@ -91,6 +92,7 @@ export const dialogueSimulatorTemplate = defineActivityTemplate({
     ids: fields.replies.filter((reply) => reply.isBest).map((reply) => reply.id),
     kind: "selection",
   }),
+  family: "investigate",
   fields: z
     .object({
       language: languageCodeSchema,

@@ -59,6 +59,7 @@ export const keyboardFretboardTemplate = defineActivityTemplate({
     const pitchClasses = targetPitchClasses(fields.target);
     return pitchClasses ? { kind: "pitchClasses", pitchClasses } : null;
   },
+  family: "make",
   fields: z
     .object({
       byEar: z.boolean().optional(),
@@ -86,6 +87,7 @@ export const notationPlayerTemplate = defineActivityTemplate({
   checks: ["choice"],
   description:
     "Read a short melody on the staff or as guitar tab while it plays, like Ode to Joy. Notes are written in ABC notation with T: (title), optional C: (composer), M: (meter), L: (unit length) and K: (key) headers, the notes last. Fills: the notes in ABC, the tempo, staff or tab and the check question.",
+  family: "investigate",
   fields: z
     .object({
       notation: aimForCharacters(z.string().min(1), NOTATION_TARGET),
@@ -130,6 +132,7 @@ export const rhythmTapperTemplate = defineActivityTemplate({
     tapTimesMs: rhythmTapTimes(fields),
     toleranceMs: fields.toleranceMs,
   }),
+  family: "make",
   fields: rhythmFields,
   id: "rhythmTapper",
   needsData: false,

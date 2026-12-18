@@ -70,6 +70,7 @@ export function checkWrittenExplore(explore: { content: string; template: string
   const value = isJsonObject(parsed.value) ? parsed.value : {};
 
   const validated = validateExploreActivity({
+    basis: value.basis,
     data: value.data,
     fields: value.fields,
     template: explore.template,

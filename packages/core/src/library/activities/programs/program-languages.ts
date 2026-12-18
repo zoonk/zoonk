@@ -90,7 +90,11 @@ export const PROGRAM_LANGUAGES = {
   },
   html: {
     aliases: ["htm", "xml", "svg"],
+    convention:
+      "Use an HTML fragment without input. Prints the parsed tree in order, two spaces per depth, one opening tag (attributes in double quotes) or double-quoted trimmed text per line. No end tags, comments or blank lines. Scripts never run.",
+    fileName: "index.html",
     name: "HTML",
+    runs: "device",
     syntax: syntax({
       blockComments: [{ close: "-->", open: "<!--" }],
       requires: ["markup"],

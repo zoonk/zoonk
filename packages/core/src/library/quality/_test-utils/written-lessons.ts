@@ -97,6 +97,7 @@ export function temperatureSpec(): LessonSpec {
 }
 
 const numberLineActivity = {
+  basis: ["First climb to zero: that takes 3 degrees."],
   check: {
     answer: 5,
     explanation: "−3 + 8 = 5, so it's 5 °C at noon.",

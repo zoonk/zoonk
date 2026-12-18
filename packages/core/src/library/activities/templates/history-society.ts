@@ -68,6 +68,7 @@ export const timelineTemplate = defineActivityTemplate({
   description:
     "Place events on a true-to-scale axis to see how far apart they really are. Ask when each event happened. Whole years are negative for BCE and skip zero. Guesses must be near the date and respect the anchors. Fills: the axis range, anchor events with dates, the events to place and the check question.",
   expected: (fields) => ({ kind: "timeline", targets: timelineTargets(fields) }),
+  family: "investigate",
   fields: timelineFields,
   id: "timeline",
   needsData: false,
@@ -108,6 +109,7 @@ function mapExplorerIssues(fields: MapExplorerFields): ActivityIssue[] {
 export const mapExplorerTemplate = defineActivityTemplate({
   checks: ["choice"],
   description: `Tap places on a map to uncover evidence, like John Snow tracing the 1854 cholera outbreak to one pump. Pick a base map and give each place real coordinates inside it (latitude north positive, longitude east positive). Base maps: ${describeBaseMaps()}. Fills: the base map, places with coordinates, what each tap reveals and the check question.`,
+  family: "model",
   fields: z
     .object({
       baseMapId: slugSchema,
@@ -198,6 +200,7 @@ export const causeEffectChainTemplate = defineActivityTemplate({
     kind: "links",
     links: fields.links.map((link) => ({ from: link.from, to: link.to })),
   }),
+  family: "investigate",
   fields: causeEffectFields,
   id: "causeEffectChain",
   needsData: false,
@@ -232,12 +235,16 @@ function passageIssues(fields: SourceComparisonFields) {
     ),
     ...fields.sources.flatMap((source, index) =>
       source.passages
-        .filter((passage) => !source.excerpt.includes(passage.text))
+        .filter(
+          (passage) =>
+            !source.excerpt.includes(passage.text) ||
+            source.excerpt.indexOf(passage.text) !== source.excerpt.lastIndexOf(passage.text),
+        )
         .map(() =>
           issue(
             "inconsistentFields",
             `fields.sources.${index}.passages`,
-            "A passage isn't quoted from its excerpt",
+            "A passage must occur exactly once in its excerpt",
           ),
         ),
     ),
@@ -266,6 +273,7 @@ export const sourceComparisonTemplate = defineActivityTemplate({
     ),
     kind: "selection",
   }),
+  family: "investigate",
   fields: z
     .object({
       markPrompt: promptSchema,

@@ -1,34 +1,11 @@
 import { type ActivityOutput, type ActivityVariable } from "../../activity-schemas";
-import {
-  type ActivityCheckTarget,
-  type ActivityFormula,
-  type ActivityIssue,
-} from "../../define-activity-template";
-import { type ExpressionRange } from "../../expression/sample-expression";
+import { type ActivityCheckTarget, type ActivityIssue } from "../../define-activity-template";
 import {
   duplicateIssues,
   evaluateOrNull,
   resolveSliderValues,
-  toRange,
   variableIssues,
 } from "./template-helpers";
-
-export function outputFormulas(params: {
-  extraRanges?: readonly ExpressionRange[];
-  outputs: readonly ActivityOutput[];
-  variables: readonly ActivityVariable[];
-}): ActivityFormula[] {
-  const ranges = [
-    ...params.variables.map((variable) => toRange(variable)),
-    ...(params.extraRanges ?? []),
-  ];
-
-  return params.outputs.map((output, index) => ({
-    expression: output.formula,
-    path: `fields.outputs.${index}.formula`,
-    ranges,
-  }));
-}
 
 export function computeOutput(params: {
   defaultOutput: string | undefined;

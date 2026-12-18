@@ -105,6 +105,7 @@ export const lineCrossingTemplate = defineActivityTemplate({
     direction: fields.shift.direction,
     kind: "curveShift",
   }),
+  family: "model",
   fields: lineCrossingFields,
   id: "lineCrossing",
   needsData: true,

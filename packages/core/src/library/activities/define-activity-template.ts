@@ -11,6 +11,8 @@ import {
 } from "./activity-schemas";
 import { type ExpressionRange } from "./expression/sample-expression";
 
+export type ActivityFamily = "model" | "make" | "investigate" | "decide";
+
 export type ActivityIssueCode =
   | "answerMismatch"
   | "checkNotAllowed"
@@ -63,6 +65,7 @@ type ActivityTemplateDefinition<
   TId extends string,
   TFields extends z.ZodType,
 > = ActivityTemplateHooks<z.output<TFields>> & {
+  family: ActivityFamily;
   checks: readonly ActivityCheckKind[];
   checksFor?: (fields: z.output<TFields>) => readonly ActivityCheckKind[];
   choicesNeedValues?: FieldsRule<z.output<TFields>>;
@@ -92,6 +95,7 @@ function buildContentSchema<TId extends string, TFields extends z.ZodType>(
 ) {
   return z
     .object({
+      basis: z.array(z.string().trim().min(1)).min(1).optional(),
       check: activityCheckSchema,
       data: activityDataSchema.optional(),
       fields,
@@ -107,7 +111,12 @@ function buildExploreSchema<TId extends string, TFields extends z.ZodType>(
   fields: TFields,
 ) {
   return z
-    .object({ data: activityDataSchema.optional(), fields, template: z.literal(id) })
+    .object({
+      basis: z.array(z.string().trim().min(1)).min(1).optional(),
+      data: activityDataSchema.optional(),
+      fields,
+      template: z.literal(id),
+    })
     .strict();
 }
 
@@ -193,6 +202,7 @@ type DrawnFields = { fields: unknown; problems: string[] };
 
 export type ActivityTemplate = {
   allowedChecks: (fields: unknown) => readonly ActivityCheckKind[];
+  family: ActivityFamily;
   checks: readonly ActivityCheckKind[];
   choicesNeedValues: (fields: unknown) => boolean;
   computeExpected: (fields: unknown) => ActivityExpectedAnswer | null;

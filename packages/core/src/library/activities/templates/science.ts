@@ -35,6 +35,7 @@ export const processOrderTemplate = defineActivityTemplate({
   description:
     "Arrange the steps of a process in order, like photosynthesis, and learn why each needs the one before. Steps are written in their true order; the player shuffles them. Fills: the steps, an icon for each from the allowed Lucide names and why each step comes after the previous one.",
   expected: (fields) => ({ ids: fields.steps.map((step) => step.id), kind: "order" }),
+  family: "investigate",
   fields: z
     .object({
       steps: uniqueIdsSchema(processStepSchema, { min: 3 }).describe(aimForItems(STEPS_TARGET)),
@@ -114,6 +115,7 @@ export const moleculeBuilderTemplate = defineActivityTemplate({
     const elements = parseMolecularFormula(fields.formula);
     return elements ? { elements, kind: "molecule" } : null;
   },
+  family: "make",
   fields: moleculeFields,
   id: "moleculeBuilder",
   needsData: false,

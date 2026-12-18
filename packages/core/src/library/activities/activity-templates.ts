@@ -34,12 +34,13 @@ import { patternTesterTemplate } from "./templates/pattern-tester";
 import { chartReaderTemplate, distributionExplorerTemplate } from "./templates/probability-data";
 import { randomSimulationTemplate } from "./templates/random-simulation";
 import {
-  argumentBuilderTemplate,
   categorizeTemplate,
   findErrorTemplate,
   matchPairsTemplate,
 } from "./templates/reasoning-writing";
+import { ruleBoardTemplate } from "./templates/rule-board";
 import { moleculeBuilderTemplate, processOrderTemplate } from "./templates/science";
+import { slotsTemplate } from "./templates/slots";
 
 export const activityTemplates = [
   formulaModelTemplate,
@@ -70,7 +71,8 @@ export const activityTemplates = [
   sourceComparisonTemplate,
   categorizeTemplate,
   matchPairsTemplate,
-  argumentBuilderTemplate,
+  slotsTemplate,
+  ruleBoardTemplate,
   findErrorTemplate,
   keyboardFretboardTemplate,
   notationPlayerTemplate,
@@ -109,7 +111,8 @@ export const activityContentSchema = z.discriminatedUnion("template", [
   sourceComparisonTemplate.content,
   categorizeTemplate.content,
   matchPairsTemplate.content,
-  argumentBuilderTemplate.content,
+  slotsTemplate.content,
+  ruleBoardTemplate.content,
   findErrorTemplate.content,
   keyboardFretboardTemplate.content,
   notationPlayerTemplate.content,
@@ -126,6 +129,8 @@ export type ActivityContentFor<TId extends ActivityTemplateId> = Extract<
 
 export const exploreActivitySchema = z.discriminatedUnion("template", [
   formulaModelTemplate.explore,
+  ruleBoardTemplate.explore,
+  slotsTemplate.explore,
   numberLineTemplate.explore,
   areaModelTemplate.explore,
   balanceTemplate.explore,

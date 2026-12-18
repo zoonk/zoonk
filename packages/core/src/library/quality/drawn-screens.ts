@@ -6,7 +6,8 @@ import {
 import { type LessonVisual } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { parseJsonOrNull } from "@zoonk/utils/json";
 import { drawActivityData } from "../activities/activity-data";
-import { drawWrittenVisual } from "./_utils/drawn-visuals";
+import { type ConvertedScreen } from "../steps/written-screens";
+import { drawWrittenVisual, listDrawnSources } from "./_utils/drawn-visuals";
 import { type DataTables } from "./_utils/table-cells";
 
 type WithDrawnVisual<SCREEN> = SCREEN extends { visual: unknown }
@@ -105,4 +106,16 @@ export function drawLessonScreens({
   const drawings = lesson.screens.map((screen) => drawScreen({ screen, tables }));
 
   return { drawings, lesson: { ...lesson, screens: drawings.map((drawing) => drawing.screen) } };
+}
+
+export function withDrawnSources({
+  converted,
+  tables,
+}: {
+  converted: ConvertedScreen;
+  tables: Parameters<typeof listDrawnSources>[0];
+}): ConvertedScreen {
+  return converted.ok && tables.length > 0
+    ? { ...converted, sources: listDrawnSources(tables) }
+    : converted;
 }

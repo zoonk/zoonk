@@ -1,19 +1,33 @@
 import "server-only";
-import { activityContentSchema } from "../activities/activity-templates";
+import { exploreAsActivity } from "../activities/activity-expected";
+import { activityContentSchema, exploreActivitySchema } from "../activities/activity-templates";
 import { verifyActivityPrograms } from "../activities/programs/verify-activity-programs";
 import { type ConvertedScreen } from "../steps/written-screens";
 import { type LessonCheckProblem } from "./lesson-code-checks";
+
+function exploredProgram(content: object) {
+  if (!("explore" in content)) {
+    return null;
+  }
+
+  const parsed = exploreActivitySchema.safeParse(content.explore);
+  return parsed.success ? exploreAsActivity(parsed.data) : null;
+}
 
 export async function checkLessonPrograms(
   screens: readonly ConvertedScreen[],
 ): Promise<LessonCheckProblem[]> {
   const activities = screens.flatMap((screen, index) => {
-    const parsed =
-      screen.ok && screen.kind === "activity"
-        ? activityContentSchema.safeParse(screen.content)
-        : null;
+    if (!screen.ok) {
+      return [];
+    }
 
-    return parsed?.success ? [{ content: parsed.data, index }] : [];
+    const { content } = screen;
+
+    const activity =
+      screen.kind === "activity" ? activityContentSchema.parse(content) : exploredProgram(content);
+
+    return activity ? [{ content: activity, index }] : [];
   });
 
   const issues = await verifyActivityPrograms(activities.map(({ content }) => content));

@@ -51,7 +51,7 @@ function OutputCell({
 function useTimeoutText(language: ProgramLanguage): string {
   const t = useExtracted();
 
-  if (isSandboxLanguage(language)) {
+  if (language === "html" || isSandboxLanguage(language)) {
     return t("Stopped because it took too long. Is there a loop that never ends?");
   }
 

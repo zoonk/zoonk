@@ -1,0 +1,95 @@
+import { z } from "zod";
+import { explanationSchema, labelSchema } from "../../steps/contract/content-schemas";
+import { expressionSchema, identifierSchema } from "../activity-schemas";
+import { evaluateOrNull } from "./_utils/template-helpers";
+
+const coordinate = expressionSchema;
+
+const common = {
+  description: explanationSchema.optional(),
+  opacity: coordinate.optional(),
+  tone: z.enum(["accent", "background", "ink", "secondary"]).optional(),
+  when: z.strictObject({ name: identifierSchema, values: z.array(z.number()).min(1) }).optional(),
+  x: coordinate,
+  y: coordinate,
+};
+
+const primitive = z.discriminatedUnion("kind", [
+  z.strictObject({ ...common, kind: z.literal("line"), x2: coordinate, y2: coordinate }),
+  z.strictObject({
+    ...common,
+    height: coordinate,
+    kind: z.literal("rectangle"),
+    width: coordinate,
+  }),
+  z.strictObject({ ...common, kind: z.literal("ellipse"), rx: coordinate, ry: coordinate }),
+  z.strictObject({ ...common, kind: z.literal("text"), size: coordinate, text: labelSchema }),
+]);
+export const shapesSchema = z.strictObject({
+  alt: explanationSchema,
+  items: z.array(primitive).min(1),
+});
+type Shape = z.output<typeof primitive>;
+type Values = Readonly<Record<string, number>>;
+const WIDTH = 320;
+const HEIGHT = 200;
+
+function inside(x: number, y: number) {
+  return x >= 0 && x <= WIDTH && y >= 0 && y <= HEIGHT;
+}
+
+function draw(item: Shape, values: Values) {
+  const number = (expression: string) => evaluateOrNull(expression, values) ?? Number.NaN;
+  const x = number(item.x);
+  const y = number(item.y);
+  const opacity = number(item.opacity ?? "1");
+
+  if (!(inside(x, y) && opacity >= 0 && opacity <= 1)) {
+    return null;
+  }
+
+  const base = { description: item.description, opacity, tone: item.tone ?? "accent", x, y };
+
+  switch (item.kind) {
+    case "line": {
+      const x2 = number(item.x2);
+      const y2 = number(item.y2);
+
+      return inside(x2, y2) ? { ...base, kind: item.kind, x2, y2 } : null;
+    }
+    case "rectangle": {
+      const width = number(item.width);
+      const height = number(item.height);
+
+      return width > 0 && height > 0 && inside(x + width, y + height)
+        ? { ...base, height, kind: item.kind, width }
+        : null;
+    }
+    case "ellipse": {
+      const rx = number(item.rx);
+      const ry = number(item.ry);
+
+      return rx > 0 && ry > 0 && inside(x - rx, y - ry) && inside(x + rx, y + ry)
+        ? { ...base, kind: item.kind, rx, ry }
+        : null;
+    }
+    case "text": {
+      const size = number(item.size);
+      return size > 0 && size <= y ? { ...base, kind: item.kind, size, text: item.text } : null;
+    }
+    default:
+      return item satisfies never;
+  }
+}
+
+export function drawShapes(shapes: z.output<typeof shapesSchema>, values: Values) {
+  const visible = shapes.items.filter(
+    ({ when }) => !when || when.values.some((value) => values[when.name] === value),
+  );
+
+  const drawn = visible.map((item) => draw(item, values));
+
+  return drawn.some((item) => item === null) || !drawn.some((item) => item && item.opacity > 0)
+    ? null
+    : drawn.filter((item) => item !== null).filter((item) => item.opacity > 0);
+}

@@ -66,6 +66,7 @@ export const labeledDiagramTemplate = defineActivityTemplate({
     kind: "assignment",
     pairs: Object.fromEntries(fields.parts.map((part, index) => [spotNumber(index), part.label])),
   }),
+  family: "investigate",
   fields: labeledDiagramFields,
   id: "labeledDiagram",
   needsData: false,

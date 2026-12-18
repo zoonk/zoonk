@@ -73,6 +73,7 @@ export const guessRevealTemplate = defineActivityTemplate({
           }
         : fields,
   },
+  family: "model",
   fields: guessRevealFields,
   formulas: (fields) =>
     fields.truth.kind === "computed"

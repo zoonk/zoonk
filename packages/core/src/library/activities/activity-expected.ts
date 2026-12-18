@@ -29,9 +29,9 @@ export function getExploreExpected(explore: ExploreActivityContent): ActivityExp
     return null;
   }
 
-  return getActivityExpected({
-    ...explore,
-    check: { explanation: "", kind: "interaction" },
-    prompt: "",
-  });
+  return getActivityExpected(exploreAsActivity(explore));
+}
+
+export function exploreAsActivity(explore: ExploreActivityContent): ActivityStepContent {
+  return { ...explore, check: { explanation: "", kind: "interaction" }, prompt: "" };
 }

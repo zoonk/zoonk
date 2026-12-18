@@ -105,15 +105,15 @@ describe("reasoning activities", () => {
     await expect.poll(() => onExit).toHaveBeenCalledOnce();
   });
 
-  it("argument builder: the strong quote and reasoning are right", async () => {
-    openActivity({ template: "argumentBuilder" });
-    await page.getByRole("button", { name: /Use as evidence: It is too rash/u }).click();
-    await page.getByRole("button", { name: /Use as reasoning: Juliet herself/u }).click();
+  it("slots accept a compatible alternative and explain the chosen cards", async () => {
+    openActivity({ template: "slots" });
+    await page.getByRole("button", { name: /She pocketed/u }).click();
+    await page.getByRole("button", { name: /I need it/u }).click();
     await checkActivity();
     await expectVerdict("Correct!");
     const explain = await openExplain();
 
-    await expect.element(explain.getByText("It names the speed.")).toBeVisible();
+    await expect.element(explain.getByText("Keeping the keys shows refusal.")).toBeVisible();
   });
 });
 

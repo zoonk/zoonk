@@ -57,6 +57,31 @@ function timelineMarks(result: "check" | "x") {
 }
 
 describe("money and society activities", () => {
+  it("ruleBoard changes the quoted rule independently of the question", async () => {
+    openActivity({ template: "ruleBoard" });
+
+    await expect.element(page.getByText("Weekend rule doesn’t apply")).toBeVisible();
+
+    await page.getByRole("button", { name: "Saturday" }).click();
+
+    await expect.element(page.getByText("Weekend rule applies")).toBeVisible();
+    await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
+  });
+
+  it("formulaModel-shapes replaces the ring with two bands at the lengthwise cut", async () => {
+    openActivity({ content: engineModeFixtures.formulaModel.shapes, template: "formulaModel" });
+    await pressOnSlider("Cut angle", "ArrowRight", 1);
+
+    await expect.element(page.getByRole("img", { name: /one ring/u })).toBeVisible();
+
+    await pressOnSlider("Cut angle", "ArrowRight", 1);
+
+    await expect.element(page.getByRole("img", { name: /separate bands/u })).toBeVisible();
+
+    await checkActivity();
+    await expectVerdict("Correct!");
+  });
+
   it("line crossing: moving the cost line up gives the new break-even", async () => {
     openActivity({ content: breakEven, template: "lineCrossing" });
 

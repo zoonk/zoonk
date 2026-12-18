@@ -2,9 +2,9 @@ import { z } from "zod";
 import { idSchema, labelSchema, uniqueIdsSchema } from "../../steps/contract/content-schemas";
 import { aimForItems, identifierSchema, outputSchema, variableSchema } from "../activity-schemas";
 import { defineActivityTemplate } from "../define-activity-template";
-import { parseExpression } from "../expression/parse-expression";
-import { computeOutput, formulaModelIssues, outputFormulas } from "./_utils/formula-model";
+import { computeOutput, formulaModelIssues } from "./_utils/formula-model";
 import { duplicateIssues, issue } from "./_utils/template-helpers";
+import { shapesSchema } from "./shapes";
 
 const VARIABLES_TARGET = 4;
 const OUTPUTS_TARGET = 4;
@@ -18,6 +18,7 @@ const formulaModelFields = z
     events: z.array(eventSchema).describe(aimForItems(EVENTS_TARGET)).optional(),
     outputs: uniqueIdsSchema(outputSchema, { min: 1 }).describe(aimForItems(OUTPUTS_TARGET)),
     plot: z.object({ x: identifierSchema, y: idSchema }).strict().optional(),
+    shapes: shapesSchema.optional(),
     title: labelSchema.optional(),
     variables: z.array(variableSchema).min(1).describe(aimForItems(VARIABLES_TARGET)),
   })
@@ -36,25 +37,11 @@ function defaultOutputId(fields: FormulaModelFields): string | undefined {
 function eventIssues(fields: FormulaModelFields) {
   const events = fields.events ?? [];
 
-  const used = new Set(
-    fields.outputs.flatMap((output) => {
-      const parsed = parseExpression(output.formula);
-      return parsed.ok ? parsed.expression.variables : [];
-    }),
+  return duplicateIssues(
+    [...fields.variables.map((variable) => variable.name), ...events.map((event) => event.name)],
+    "fields.events",
+    "Name",
   );
-
-  return [
-    ...duplicateIssues(
-      [...fields.variables.map((variable) => variable.name), ...events.map((event) => event.name)],
-      "fields.events",
-      "Name",
-    ),
-    ...events
-      .filter((event) => !used.has(event.name))
-      .map((event) =>
-        issue("missingInteraction", "fields.events", `Event "${event.name}" changes nothing`),
-      ),
-  ];
 }
 
 function plotIssues(fields: FormulaModelFields) {
@@ -63,6 +50,9 @@ function plotIssues(fields: FormulaModelFields) {
   const axis = plot ? x : fields.variables[0];
 
   return [
+    fields.shapes !== undefined &&
+      (plot !== undefined || compareAt !== undefined) &&
+      issue("inconsistentFields", "fields.shapes", "Choose a drawing or a plot"),
     plot !== undefined &&
       !x &&
       issue("inconsistentFields", "fields.plot.x", "The x axis must be a slider"),
@@ -79,20 +69,11 @@ function plotIssues(fields: FormulaModelFields) {
 export const formulaModelTemplate = defineActivityTemplate({
   checks: ["choice", "numeric"],
   description:
-    "A model of formulas to play with: sliders drive outputs computed from formulas, with one output drawn across one slider's range, like money growing at a rate, where a thrown ball lands, an extra mortgage payment or a coffee cart's profit. Optional what-if `events` are 0/1 names the formulas use, off at the start; a check turns one on with an input of 1. `plot` names the slider on the x axis and the output on the y axis (default: the first of each), and `compareAt` marks one x value to compare with. A numeric check reads `output` (default: the plotted output) with the sliders at `inputs`. Fills: the formulas, the sliders with ranges and units, the outputs, any what-ifs, a short `title` for a named model (\"Projectile\") and the check question.",
+    "Use shapes instead of a plot for a cut, spectrum or poster. Draw in 320 × 200 with expressions for all coordinates, sizes and opacity. Use when to replace singular cases with explicit geometry before evaluation. Describe the drawing in alt and the changing parts in each visible item’s description. Measure the change in outputs. The initial prediction and check inputs must give different results within 4096 stepped combinations. A model of formulas to play with: sliders drive outputs computed from formulas, with one output drawn across one slider's range, like money growing at a rate, where a thrown ball lands, an extra mortgage payment or a coffee cart's profit. Optional what-if `events` are 0/1 names the formulas use, off at the start; a check turns one on with an input of 1. `plot` names the slider on the x axis and the output on the y axis (default: the first of each), and `compareAt` marks one x value to compare with. A numeric check reads `output` (default: the plotted output) with the sliders at `inputs`. Fills: the formulas, the sliders with ranges and units, the outputs, any what-ifs, a short `title` for a named model (\"Projectile\") and the check question.",
+  family: "model",
   fields: formulaModelFields,
-  formulas: (fields) =>
-    outputFormulas({
-      ...fields,
-      extraRanges: (fields.events ?? []).map((event) => ({
-        max: 1,
-        min: 0,
-        name: event.name,
-        step: 1,
-      })),
-    }),
   id: "formulaModel",
-  needsData: true,
+  needsData: (fields) => !fields.shapes,
   value: (fields, target) =>
     computeOutput({
       ...fields,
