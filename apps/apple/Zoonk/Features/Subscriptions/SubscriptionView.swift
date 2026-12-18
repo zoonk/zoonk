@@ -386,7 +386,7 @@ struct SubscriptionView: View {
       )
     case .synchronizationFailed:
       Text(
-        "We couldn’t confirm it yet. We’ll try again when you come back.",
+        "Plus isn’t on yet. We’ll try again when you come back.",
         tableName: "Subscriptions",
         comment:
           "Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again"

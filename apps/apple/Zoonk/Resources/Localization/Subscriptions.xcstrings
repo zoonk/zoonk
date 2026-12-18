@@ -5976,6 +5976,65 @@
         }
       }
     },
+    "Plus isn’t on yet. We’ll try again when you come back." : {
+      "comment" : "Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus ist noch nicht aktiv. Wir versuchen es noch einmal, wenn du zurückkommst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus aún no está activo. Lo intentaremos de nuevo cuando vuelvas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus n’est pas encore activé. On réessaiera quand tu reviendras."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus non è ancora attivo. Ci riproveremo quando tornerai."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plusはまだ有効になっていません。アプリに戻ったときにもう一度試します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus가 아직 활성화되지 않았어요. 앱에 다시 들어오면 다시 시도할게요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus nie jest jeszcze aktywny. Spróbujemy ponownie, gdy wrócisz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Plus ainda não foi ativado. Vamos tentar de novo quando você voltar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus henüz etkin değil. Uygulamaya tekrar geldiğinde yeniden deneyeceğiz."
+          }
+        }
+      }
+    },
     "Purchase couldn’t be linked" : {
       "comment" : "Title shown when Zoonk cannot accept a verified App Store purchase",
       "localizations" : {
@@ -8173,65 +8232,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bugünkü yüklemeler"
-          }
-        }
-      }
-    },
-    "We couldn’t confirm it yet. We’ll try again when you come back." : {
-      "comment" : "Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir konnten den Kauf noch nicht bestätigen. Wir versuchen es noch einmal, wenn du zurückkommst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no pudimos confirmarla. Lo intentaremos de nuevo cuando vuelvas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nous n’avons pas encore pu confirmer l’achat. Nous réessaierons quand tu reviendras."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non siamo ancora riusciti a confermarlo. Ci riproveremo quando tornerai."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "まだ確認できませんでした。アプリを開き直すと、もう一度確認します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 확인하지 못했어요. 앱에 다시 오면 다시 시도할게요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało nam się jeszcze tego potwierdzić. Spróbujemy ponownie, gdy wrócisz."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não conseguimos confirmar. Vamos tentar de novo quando você voltar."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz doğrulayamadık. Uygulamayı tekrar açtığında yeniden deneyeceğiz."
           }
         }
       }

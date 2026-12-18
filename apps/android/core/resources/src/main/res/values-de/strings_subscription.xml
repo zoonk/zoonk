@@ -60,7 +60,7 @@
   "subscription_per_year": "232a325e4d9c0fa9dff0f4ee0c4150152c8d1a040c618c2ba10e668272269903",
   "subscription_period_ends_on": "94713729c5f09fb1cb51b7237fc2f2fa6cc55e6b38894d2856ec148bb07e185f",
   "subscription_plus": "61dd82cd0834f9fba78dce9843236be8f4d01b8076a3eb5ed56498c25b6e5025",
-  "subscription_purchase_confirm_failed": "aec1819c50e821c2bda32d0b0a073d50aaaf6851c974c80b8d45079e2c339175",
+  "subscription_purchase_confirm_failed": "1377836020b679df8604846f702afb31cf4db2645621efc8c58a69b76346c3bf",
   "subscription_purchase_confirming": "0abf9e5532d36473b14636ec6e66fd31798f2afdfd4b0ecc45ea9ced0a013954",
   "subscription_purchase_other_account": "f66b0df68ef65087aed7cb3d4c5d6373982f4959324807badb79b747decd2c80",
   "subscription_purchase_pending": "28bce9f4228d4368e0522e5dedb85906705e0c2bf929c4425fade3d568b28bb1",
@@ -128,7 +128,8 @@
     <string name="subscription_purchase_confirming">Wir aktivieren Plus…</string>
     <string name="subscription_purchase_other_account">Dieses Abo bei Google Play gehört zu einem anderen Zoonk-Konto. Meld dich mit diesem Konto an, um es zu nutzen.</string>
     <string name="subscription_purchase_play_failed">Google Play konnte den Kauf nicht abschließen. Versuch es noch einmal.</string>
-    <string name="subscription_purchase_confirm_failed">Dein Kauf war erfolgreich, aber wir konnten ihn noch nicht bestätigen. Wir versuchen es noch einmal, wenn du zurückkommst.</string>
+    <!-- Zoonk couldn't record a purchase Google Play completed, whether the connection or Zoonk failed; the app retries when it's opened again. -->
+    <string name="subscription_purchase_confirm_failed">Dein Kauf war erfolgreich, aber Plus ist noch nicht aktiv. Wir versuchen es noch einmal, wenn du zurückkommst.</string>
     <!-- Shown instead of a second purchase when the learner tries to subscribe but already has Plus. -->
     <string name="subscription_already_plus">Du hast bereits Plus.</string>
     <string name="subscription_already_plus_apple">Du hast bereits Plus über den App Store.</string>

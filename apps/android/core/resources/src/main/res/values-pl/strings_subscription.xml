@@ -60,7 +60,7 @@
   "subscription_per_year": "58bdb0677b7c8ce5120bf023f56422452174cf87c0002c2a47dbb1e1f8aad5ef",
   "subscription_period_ends_on": "0103d3a81c726eb323ae8843fa5357a757870a6bce0592792432d085f1499b5b",
   "subscription_plus": "e358b2b848a7f894aa06799e9010fdee46acd6dc1ac9f79c413598f8e6a9c027",
-  "subscription_purchase_confirm_failed": "4e8a3cc015d087fbdac37abe18e2f5957125e6c6c11b50bc16c939164b6a3f8f",
+  "subscription_purchase_confirm_failed": "509fac9d3cd56cbc0eff2454b91bcd3dd0cc7aa3e7aaf953d55d08046e5eea48",
   "subscription_purchase_confirming": "ec053ce4f8f1f0525f475e73cb5cbd619393d960de8b211dae06e3ce261a7128",
   "subscription_purchase_other_account": "4eee2aefac3afeee90f1abb4ab6dc122c9a634d8bccfcdba26c587d788885f4a",
   "subscription_purchase_pending": "cf1f319fcfc5f623f74ab368b60d56e19e1084f0bd154c184bd43fe31e58e959",
@@ -128,7 +128,8 @@
     <string name="subscription_purchase_confirming">Włączamy Plus…</string>
     <string name="subscription_purchase_other_account">Ta subskrypcja Google Play jest przypisana do innego konta w Zoonku. Zaloguj się na to konto, aby z niej korzystać.</string>
     <string name="subscription_purchase_play_failed">Nie udało się dokończyć zakupu w Google Play. Spróbuj ponownie.</string>
-    <string name="subscription_purchase_confirm_failed">Zakup się powiódł, ale nie udało nam się go jeszcze potwierdzić. Spróbujemy ponownie, gdy wrócisz.</string>
+    <!-- Zoonk couldn't record a purchase Google Play completed, whether the connection or Zoonk failed; the app retries when it's opened again. -->
+    <string name="subscription_purchase_confirm_failed">Zakup się powiódł, ale Plus nie jest jeszcze aktywny. Spróbujemy ponownie, gdy wrócisz.</string>
     <!-- Shown instead of a second purchase when the learner tries to subscribe but already has Plus. -->
     <string name="subscription_already_plus">Masz już Plus.</string>
     <string name="subscription_already_plus_apple">Masz już Plus wykupiony w App Store.</string>
