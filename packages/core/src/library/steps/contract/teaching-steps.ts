@@ -101,7 +101,7 @@ export const workedExampleContentSchema = z
   })
   .strict();
 
-const questionBasisSchema = z
+export const questionBasisSchema = z
   .object({ position: z.number().int().min(0), quote: explanationSchema })
   .strict();
 

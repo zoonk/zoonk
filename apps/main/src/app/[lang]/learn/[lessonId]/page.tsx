@@ -14,6 +14,7 @@ import {
 } from "@/lib/public/public-hrefs";
 import { readLessonOpening } from "@/lib/session/lesson-opening";
 import { readStopSkip } from "@/lib/session/read-stop-skip";
+import { loadLessonSituations } from "@/lib/situations/load-lesson-situations";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getFinishedLessonStudyBlock } from "@zoonk/core/lesson-player/get-finished-study-block";
 import { getLessonVisit } from "@zoonk/core/lesson-player/get-lesson-progress";
@@ -237,6 +238,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     routing,
     skip,
     order,
+    situations,
   ] = await Promise.all([
     lessonRead,
     sessionRead,
@@ -250,6 +252,12 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     routingRead,
     skipRead,
     getLessonOrder(),
+    Promise.all([lessonRead, getActiveGoalId()]).then(([lessonResult, activeGoalId]) =>
+      loadLessonSituations({
+        goalId: activeGoalId,
+        lesson: lessonResult?.status === "ready" ? lessonResult.lesson : null,
+      }),
+    ),
   ]);
 
   const isGuest = isGuestLesson({ origin, session, studySessionId });
@@ -293,6 +301,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
             resume={resume}
             saved={saved}
             routing={routing}
+            situations={situations}
             finishedBlockId={finishedBlockId}
             opening={opening}
             soundsEnabled={soundsEnabled}

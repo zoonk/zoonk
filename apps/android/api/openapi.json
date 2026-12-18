@@ -21433,6 +21433,575 @@
         }
       }
     },
+    "/goals/{goalId}/explorations": {
+      "get": {
+        "description": "The learner's last values on these screens in this goal, so each reopens where they left it. Screens with none are left out.",
+        "operationId": "listExplorations",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "List exploration inputs",
+        "tags": [
+          "Learner"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goalId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Goal ID"
+            },
+            "required": true,
+            "description": "Goal ID"
+          },
+          {
+            "in": "query",
+            "name": "stepIds",
+            "schema": {
+              "description": "Comma-separated step ids, such as one lesson's",
+              "type": "string"
+            },
+            "required": true,
+            "description": "Comma-separated step ids, such as one lesson's"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The saved values",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplorationList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "description": "Replaces what the learner last left on an explorable screen in this goal. Separate from answers: grading never reads it.",
+        "operationId": "saveExploration",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Save exploration input",
+        "tags": [
+          "Learner"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goalId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Goal ID"
+            },
+            "required": true,
+            "description": "Goal ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveExplorationInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goalId}/worlds": {
+      "get": {
+        "description": "The learner's worlds in this goal: what their Decide situations carried, pending records, saved rules and kept decisions, most recently played first. A goal with no kept run has none.",
+        "operationId": "listSituationWorlds",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "List worlds",
+        "tags": [
+          "Learner"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goalId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Goal ID"
+            },
+            "required": true,
+            "description": "Goal ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The goal's worlds",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SituationWorldList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goalId}/worlds/kept-runs": {
+      "post": {
+        "description": "Keeps a run of a situation as the learner's: the server replays the moves on the world's carried values and stores what the situation carries. A first run is kept by default; a run from the way back replaces it. Never an answer.",
+        "operationId": "keepSituationRun",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Keep a situation run",
+        "tags": [
+          "Learner"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goalId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Goal ID"
+            },
+            "required": true,
+            "description": "Goal ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeepSituationRunInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The learner's world after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SituationWorld"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "The situation belongs to no world, so nothing carries; nothing was stored"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The moves or the rule don't fit the situation: a beat, move or value it doesn't have",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goalId}/worlds/rules": {
+      "post": {
+        "description": "Saves a rule the learner built from a situation's rule slot. A world keeps three at most, newest first; a rule for the same slot replaces the earlier one.",
+        "operationId": "saveSituationRule",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Save a situation rule",
+        "tags": [
+          "Learner"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goalId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Goal ID"
+            },
+            "required": true,
+            "description": "Goal ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSituationRuleInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The learner's world after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SituationWorld"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "The situation belongs to no world, so nothing carries; nothing was stored"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The moves or the rule don't fit the situation: a beat, move or value it doesn't have",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goalId}/worlds/{worldId}/restarts": {
+      "post": {
+        "description": "Starts the world over from its seeded state: carried values, pending records and kept decisions are cleared; saved rules stay.",
+        "operationId": "restartSituationWorld",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Restart a world",
+        "tags": [
+          "Learner"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goalId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "worldId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The learner's world after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SituationWorld"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/goals/{goalId}/skills/{skillId}/outline": {
       "get": {
         "description": "A topic of the goal's plan as its lesson plan stands. The plan outlines a topic's lessons as the learner gets close (the current block of lessons and the two after it); a topic further away shows what the plan knows (its lesson count on the syllabus) until its course is outlined. `ready` lists the chapters that teach it; `writing` means the learner asked for it and it's being written; `available` means nothing is written yet, and POST `/goals/{goalId}/skills/{skillId}/outline/generations` writes it now. A skill outside the goal's plan isn't found.",
@@ -28439,6 +29008,9 @@
             "$ref": "#/components/schemas/LessonStepAnswerChallenge"
           },
           {
+            "$ref": "#/components/schemas/LessonStepAnswerSimulation"
+          },
+          {
             "$ref": "#/components/schemas/LessonStepAnswerFillBlank"
           },
           {
@@ -28458,6 +29030,34 @@
           }
         ],
         "type": "object"
+      },
+      "SituationChoice": {
+        "type": "object",
+        "properties": {
+          "beat": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "The value given to each input of the move, by input id"
+          },
+          "move": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "beat",
+          "inputs",
+          "move"
+        ],
+        "additionalProperties": false
       },
       "LessonRegenerationRequest": {
         "type": "object",
@@ -30064,6 +30664,92 @@
         ],
         "additionalProperties": false
       },
+      "SaveExplorationInput": {
+        "type": "object",
+        "properties": {
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "values": {
+            "$ref": "#/components/schemas/ExplorationValues"
+          }
+        },
+        "required": [
+          "stepId",
+          "values"
+        ],
+        "additionalProperties": false
+      },
+      "ExplorationValues": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/__schema1"
+        },
+        "description": "What the learner last left on the screen, in the screen's own shape: a situation's `choices`, a slider's value. Never graded"
+      },
+      "KeepSituationRunInput": {
+        "type": "object",
+        "properties": {
+          "choices": {
+            "minItems": 1,
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SituationChoice"
+            },
+            "description": "One choice per beat reached, in the order played"
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Any `simulation` screen of the situation"
+          }
+        },
+        "required": [
+          "choices",
+          "stepId"
+        ],
+        "additionalProperties": false
+      },
+      "SaveSituationRuleInput": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "slot": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "trigger": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "action",
+          "slot",
+          "stepId",
+          "trigger",
+          "value"
+        ],
+        "additionalProperties": false
+      },
       "MistakePracticeFinishInput": {
         "type": "object",
         "properties": {
@@ -31358,6 +32044,36 @@
           },
           {
             "$ref": "#/components/schemas/__schema0Empty"
+          }
+        ]
+      },
+      "__schema1": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              null
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/__schema1"
+            }
+          },
+          {
+            "$ref": "#/components/schemas/__schema1Empty"
           }
         ]
       },
@@ -45771,6 +46487,9 @@
             "$ref": "#/components/schemas/PlayableLibraryStepHook"
           },
           {
+            "$ref": "#/components/schemas/PlayableLibraryStepSimulation"
+          },
+          {
             "$ref": "#/components/schemas/PlayableLibraryStepSpokenAnswer"
           },
           {
@@ -45988,6 +46707,19 @@
           "value"
         ],
         "additionalProperties": false
+      },
+      "SituationPredicate": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/SituationPredicateLeftOpRight"
+          },
+          {
+            "$ref": "#/components/schemas/SituationPredicateOfOp"
+          },
+          {
+            "$ref": "#/components/schemas/SituationPredicateUnknown"
+          }
+        ]
       },
       "LessonExercise": {
         "oneOf": [
@@ -58582,6 +59314,304 @@
         ],
         "additionalProperties": false
       },
+      "ExplorationList": {
+        "type": "object",
+        "properties": {
+          "explorations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Exploration"
+            }
+          }
+        },
+        "required": [
+          "explorations"
+        ],
+        "additionalProperties": false
+      },
+      "Exploration": {
+        "type": "object",
+        "properties": {
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "values": {
+            "$ref": "#/components/schemas/ExplorationValuesOutput"
+          }
+        },
+        "required": [
+          "stepId",
+          "updatedAt",
+          "values"
+        ],
+        "additionalProperties": false
+      },
+      "SituationWorldList": {
+        "type": "object",
+        "properties": {
+          "worlds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SituationWorld"
+            }
+          }
+        },
+        "required": [
+          "worlds"
+        ],
+        "additionalProperties": false
+      },
+      "SituationWorld": {
+        "type": "object",
+        "properties": {
+          "decisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SituationWorldDecision"
+            }
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SituationWorldRecord"
+            }
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SituationWorldRule"
+            }
+          },
+          "title": {
+            "type": "string"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SituationWorldValue"
+            },
+            "description": "Carried quantities, from the server's replay of the last kept run"
+          },
+          "worldId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "decisions",
+          "pending",
+          "rules",
+          "title",
+          "values",
+          "worldId"
+        ],
+        "additionalProperties": false
+      },
+      "SituationWorldDecision": {
+        "type": "object",
+        "properties": {
+          "choices": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SituationChoice"
+            },
+            "description": "One choice per beat reached, in the order played"
+          },
+          "keptAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "label": {
+            "type": "string",
+            "description": "The kept choice, as the situation names it"
+          },
+          "lessonId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "lessonTitle": {
+            "type": "string",
+            "description": "The lesson's title when the choice was kept"
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "turn": {
+            "type": "string",
+            "description": "The turn the choice was made in, as the situation labels it"
+          }
+        },
+        "required": [
+          "choices",
+          "keptAt",
+          "label",
+          "lessonId",
+          "lessonTitle",
+          "stepId",
+          "turn"
+        ],
+        "additionalProperties": false
+      },
+      "SituationWorldRecord": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "Added to its quantity each turn; negative takes"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Turns it runs in all"
+          },
+          "label": {
+            "type": "string"
+          },
+          "record": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "remaining": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Turns still to run"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/SituationUnit"
+          }
+        },
+        "required": [
+          "amount",
+          "count",
+          "label",
+          "record",
+          "remaining",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "SituationUnit": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SituationUnitMoney"
+          },
+          {
+            "$ref": "#/components/schemas/SituationUnitCount"
+          },
+          {
+            "$ref": "#/components/schemas/SituationUnitMeasure"
+          },
+          {
+            "$ref": "#/components/schemas/SituationUnitUnknown"
+          }
+        ],
+        "description": "Money is in whole minor units (`minorDigits` 2: 3000 is 30.00)",
+        "type": "object"
+      },
+      "SituationWorldRule": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "actionLabel": {
+            "type": "string"
+          },
+          "afterAmount": {
+            "nullable": true,
+            "type": "string"
+          },
+          "beforeAction": {
+            "type": "string"
+          },
+          "beforeTrigger": {
+            "type": "string"
+          },
+          "slot": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "trigger": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "triggerLabel": {
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/SituationUnit"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "action",
+          "actionLabel",
+          "afterAmount",
+          "beforeAction",
+          "beforeTrigger",
+          "slot",
+          "stepId",
+          "trigger",
+          "triggerLabel",
+          "unit",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "A rule the learner saved, as the parts of its sentence in order: beforeTrigger, triggerLabel, beforeAction, actionLabel, value, afterAmount"
+      },
+      "SituationWorldValue": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "unit": {
+            "$ref": "#/components/schemas/SituationUnit"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "quantity",
+          "unit",
+          "value"
+        ],
+        "additionalProperties": false
+      },
       "SkillOutline": {
         "type": "object",
         "properties": {
@@ -64455,7 +65485,7 @@
         ],
         "additionalProperties": false
       },
-      "__schema1": {
+      "__schema2": {
         "anyOf": [
           {
             "type": "string"
@@ -64476,11 +65506,40 @@
           {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/__schema1"
+              "$ref": "#/components/schemas/__schema2"
             }
           },
           {
-            "$ref": "#/components/schemas/__schema1Empty"
+            "$ref": "#/components/schemas/__schema2Empty"
+          }
+        ]
+      },
+      "__schema3": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              null
+            ]
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/__schema3"
+            }
+          },
+          {
+            "$ref": "#/components/schemas/__schema3Empty"
           }
         ]
       },
@@ -64757,7 +65816,7 @@
           "details": {
             "type": "object",
             "additionalProperties": {
-              "$ref": "#/components/schemas/__schema1"
+              "$ref": "#/components/schemas/__schema2"
             },
             "description": "What onboarding understood: exam, date, target score, course or position, level, reason, purpose, role. At most 8000 characters as JSON"
           },
@@ -64890,6 +65949,9 @@
             "$ref": "#/components/schemas/LessonStepAnswerOutputChallenge"
           },
           {
+            "$ref": "#/components/schemas/LessonStepAnswerOutputSimulation"
+          },
+          {
             "$ref": "#/components/schemas/LessonStepAnswerOutputFillBlank"
           },
           {
@@ -64912,6 +65974,13 @@
           }
         ],
         "type": "object"
+      },
+      "ExplorationValuesOutput": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/__schema3"
+        },
+        "description": "What the learner last left on the screen, in the screen's own shape: a situation's `choices`, a slider's value. Never graded"
       },
       "WritingResultOutput": {
         "oneOf": [
@@ -66536,6 +67605,37 @@
           "choiceIds",
           "kind"
         ]
+      },
+      "LessonStepAnswerSimulation": {
+        "type": "object",
+        "properties": {
+          "choices": {
+            "description": "A plan twist: the learner's moves, which the server replays",
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SituationChoice"
+            }
+          },
+          "optionId": {
+            "description": "A predict twist: the option picked",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "simulation"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "A situation's twist: the option picked (predict) or the moves made (plan). Only a twist screen records an answer"
       },
       "LessonStepAnswerFillBlank": {
         "type": "object",
@@ -69154,6 +70254,12 @@
         "type": "object",
         "additionalProperties": {
           "$ref": "#/components/schemas/__schema0"
+        }
+      },
+      "__schema1Empty": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/__schema1"
         }
       },
       "WritingResultLevels": {
@@ -86577,6 +87683,2934 @@
         ],
         "type": "object"
       },
+      "PlayableLibraryStepSimulation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "skillId": {
+            "nullable": true,
+            "description": "The skill the screen teaches or checks, when it has its own",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "citation": {
+            "$ref": "#/components/schemas/LessonStepCitation"
+          },
+          "content": {
+            "type": "object",
+            "properties": {
+              "screen": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentScreenRun"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentScreenWayBack"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentScreenRule"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentScreenTwist"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentScreenUnknown"
+                  }
+                ],
+                "type": "object"
+              },
+              "situation": {
+                "type": "object",
+                "properties": {
+                  "beats": {
+                    "minItems": 1,
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "lines": {
+                          "maxItems": 3,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "speaker": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 40 characters or fewer."
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 400 characters or fewer."
+                              }
+                            },
+                            "required": [
+                              "speaker",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "moves": {
+                          "minItems": 2,
+                          "maxItems": 4,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "decision": {
+                                "description": "How the world home names this choice among past decisions, e.g. Máquina em 6x",
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40
+                              },
+                              "inputs": {
+                                "minItems": 0,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+                                      "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+                                    },
+                                    "inRun": {
+                                      "type": "boolean",
+                                      "description": "False keeps the default in the first run; the way back lets the learner change it"
+                                    },
+                                    "label": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Aim for 40 characters or fewer."
+                                    },
+                                    "max": {
+                                      "type": "number"
+                                    },
+                                    "min": {
+                                      "type": "number"
+                                    },
+                                    "start": {
+                                      "type": "number"
+                                    },
+                                    "step": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "exclusiveMinimum": true
+                                    },
+                                    "unit": {
+                                      "oneOf": [
+                                        {
+                                          "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemInputsItemUnitMoney"
+                                        },
+                                        {
+                                          "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemInputsItemUnitCount"
+                                        },
+                                        {
+                                          "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemInputsItemUnitMeasure"
+                                        },
+                                        {
+                                          "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemInputsItemUnitUnknown"
+                                        }
+                                      ],
+                                      "description": "How a value is stored, rounded and shown",
+                                      "type": "object"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "inRun",
+                                    "label",
+                                    "max",
+                                    "min",
+                                    "start",
+                                    "step",
+                                    "unit"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 160 characters or fewer."
+                              },
+                              "ops": {
+                                "maxItems": 12,
+                                "type": "array",
+                                "items": {
+                                  "oneOf": [
+                                    {
+                                      "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemOpsItemOpQuantityValue"
+                                    },
+                                    {
+                                      "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemOpsItemAmountOpQuantity"
+                                    },
+                                    {
+                                      "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemOpsItemAmountFromOpTo"
+                                    },
+                                    {
+                                      "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemOpsItemAmountCountOpRecord"
+                                    },
+                                    {
+                                      "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemOpsItemFactOp"
+                                    },
+                                    {
+                                      "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemOpsItemBeatOp"
+                                    },
+                                    {
+                                      "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemOpsItemUnknown"
+                                    }
+                                  ],
+                                  "type": "object"
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "inputs",
+                              "label",
+                              "ops"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "prompt": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "The instruction: role, goal and stakes, as the screen's title"
+                        },
+                        "turn": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "moves",
+                        "prompt",
+                        "turn"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "eachTurn": {
+                    "type": "object",
+                    "properties": {
+                      "end": {
+                        "maxItems": 12,
+                        "type": "array",
+                        "items": {
+                          "oneOf": [
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationEachTurnEndItemOpQuantityValue"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationEachTurnEndItemAmountOpQuantity"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationEachTurnEndItemAmountFromOpTo"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationEachTurnEndItemAmountCountOpRecord"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationEachTurnEndItemFactOp"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationEachTurnEndItemBeatOp"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationEachTurnEndItemUnknown"
+                            }
+                          ],
+                          "type": "object"
+                        }
+                      },
+                      "start": {
+                        "maxItems": 12,
+                        "type": "array",
+                        "items": {
+                          "oneOf": [
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationEachTurnStartItemOpQuantityValue"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationEachTurnStartItemAmountOpQuantity"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationEachTurnStartItemAmountFromOpTo"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationEachTurnStartItemAmountCountOpRecord"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationEachTurnStartItemFactOp"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationEachTurnStartItemBeatOp"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationEachTurnStartItemUnknown"
+                            }
+                          ],
+                          "type": "object"
+                        }
+                      }
+                    },
+                    "required": [
+                      "end",
+                      "start"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "facts": {
+                    "minItems": 0,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+                          "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 40 characters or fewer."
+                        },
+                        "unit": {
+                          "oneOf": [
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationFactsItemUnitMoney"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationFactsItemUnitCount"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationFactsItemUnitMeasure"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationFactsItemUnitUnknown"
+                            }
+                          ],
+                          "description": "How a value is stored, rounded and shown",
+                          "type": "object"
+                        },
+                        "value": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "minItems": 1,
+                              "maxItems": 24,
+                              "type": "array",
+                              "items": {
+                                "type": "number"
+                              }
+                            }
+                          ],
+                          "description": "One value, or one per turn; expressions read the current turn's"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "unit",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "outcomes": {
+                    "minItems": 2,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "basis": {
+                          "type": "object",
+                          "properties": {
+                            "position": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "quote": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Aim for 400 characters or fewer."
+                            }
+                          },
+                          "required": [
+                            "position",
+                            "quote"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "check": {
+                          "type": "string",
+                          "enum": [
+                            "eachTurn",
+                            "end"
+                          ],
+                          "description": "eachTurn: the first turn it holds ends that way; end: read once all turns ran"
+                        },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "bite",
+                            "sound",
+                            "neutral"
+                          ],
+                          "description": "bite is the loss the situation teaches"
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "What happened, as a fact from the run. {turn} names the turn it happened; {name} a quantity's or fact's value then"
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Fills {turn} and {name} like `text`"
+                        },
+                        "when": {
+                          "description": "Left out on the last outcome: any other end",
+                          "allOf": [
+                            {
+                              "$ref": "#/components/schemas/SituationPredicate"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "basis",
+                        "check",
+                        "id",
+                        "kind",
+                        "text",
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "paths": {
+                    "type": "object",
+                    "properties": {
+                      "sound": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "beat": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "inputs": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "number"
+                              }
+                            },
+                            "move": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "tagged": {
+                              "description": "On the tempting path: a move that, flipped to the sound path's, flips the outcome",
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "beat",
+                            "inputs",
+                            "move"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "tempting": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "beat": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "inputs": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "number"
+                              }
+                            },
+                            "move": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "tagged": {
+                              "description": "On the tempting path: a move that, flipped to the sound path's, flips the outcome",
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "beat",
+                            "inputs",
+                            "move"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "sound",
+                      "tempting"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "quantities": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "carry": {
+                          "description": "Set when the value crosses lessons in the learner's world: the stepped range it may arrive with",
+                          "type": "object",
+                          "properties": {
+                            "max": {
+                              "type": "number"
+                            },
+                            "min": {
+                              "type": "number"
+                            },
+                            "step": {
+                              "type": "number",
+                              "minimum": 0,
+                              "exclusiveMinimum": true
+                            }
+                          },
+                          "required": [
+                            "max",
+                            "min",
+                            "step"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+                          "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 40 characters or fewer."
+                        },
+                        "max": {
+                          "type": "number"
+                        },
+                        "min": {
+                          "type": "number",
+                          "description": "The floor: no run may take the value below it"
+                        },
+                        "start": {
+                          "type": "number"
+                        },
+                        "unit": {
+                          "oneOf": [
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationQuantitiesItemUnitMoney"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationQuantitiesItemUnitCount"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationQuantitiesItemUnitMeasure"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationQuantitiesItemUnitUnknown"
+                            }
+                          ],
+                          "description": "How a value is stored, rounded and shown",
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "max",
+                        "min",
+                        "start",
+                        "unit"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "readings": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 40 characters or fewer."
+                        },
+                        "negative": {
+                          "description": "How a value below zero reads, with {value} for its size, e.g. falta {value}",
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "quantity": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+                          "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+                        },
+                        "turn": {
+                          "description": "The turn it's read after; left out reads the end",
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "quantity"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "records": {
+                    "minItems": 0,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "What one pending record is, e.g. Parcela"
+                        },
+                        "maxCount": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 60
+                        },
+                        "maxPending": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 6
+                        },
+                        "target": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+                          "description": "The quantity each turn's amount is added to"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "maxCount",
+                        "maxPending",
+                        "target"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "ruleSlots": {
+                    "minItems": 0,
+                    "maxItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "actions": {
+                          "minItems": 1,
+                          "maxItems": 3,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40
+                              },
+                              "input": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+                                    "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+                                  },
+                                  "inRun": {
+                                    "type": "boolean",
+                                    "description": "False keeps the default in the first run; the way back lets the learner change it"
+                                  },
+                                  "label": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Aim for 40 characters or fewer."
+                                  },
+                                  "max": {
+                                    "type": "number"
+                                  },
+                                  "min": {
+                                    "type": "number"
+                                  },
+                                  "start": {
+                                    "type": "number"
+                                  },
+                                  "step": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "exclusiveMinimum": true
+                                  },
+                                  "unit": {
+                                    "oneOf": [
+                                      {
+                                        "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemInputUnitMoney"
+                                      },
+                                      {
+                                        "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemInputUnitCount"
+                                      },
+                                      {
+                                        "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemInputUnitMeasure"
+                                      },
+                                      {
+                                        "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemInputUnitUnknown"
+                                      }
+                                    ],
+                                    "description": "How a value is stored, rounded and shown",
+                                    "type": "object"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "inRun",
+                                  "label",
+                                  "max",
+                                  "min",
+                                  "start",
+                                  "step",
+                                  "unit"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 40 characters or fewer."
+                              },
+                              "ops": {
+                                "minItems": 1,
+                                "maxItems": 12,
+                                "type": "array",
+                                "items": {
+                                  "oneOf": [
+                                    {
+                                      "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemOpsItemOpQuantityValue"
+                                    },
+                                    {
+                                      "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemOpsItemAmountOpQuantity"
+                                    },
+                                    {
+                                      "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemOpsItemAmountFromOpTo"
+                                    },
+                                    {
+                                      "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemOpsItemAmountCountOpRecord"
+                                    },
+                                    {
+                                      "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemOpsItemFactOp"
+                                    },
+                                    {
+                                      "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemOpsItemBeatOp"
+                                    },
+                                    {
+                                      "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemOpsItemUnknown"
+                                    }
+                                  ],
+                                  "type": "object"
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "input",
+                              "label",
+                              "ops"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "practice": {
+                          "type": "object",
+                          "properties": {
+                            "choices": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "beat": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 40
+                                  },
+                                  "inputs": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "move": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 40
+                                  },
+                                  "tagged": {
+                                    "description": "On the tempting path: a move that, flipped to the sound path's, flips the outcome",
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "beat",
+                                  "inputs",
+                                  "move"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "facts": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "minItems": 1,
+                                    "maxItems": 24,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "number"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "choices"
+                          ],
+                          "additionalProperties": false,
+                          "description": "A separate case the rule runs on, never the lesson's own run"
+                        },
+                        "prompt": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 240 characters or fewer."
+                        },
+                        "readout": {
+                          "type": "object",
+                          "properties": {
+                            "reading": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "text": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "With {value}, e.g. Com a regra, março fica em {value}"
+                            }
+                          },
+                          "required": [
+                            "reading",
+                            "text"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "triggers": {
+                          "minItems": 1,
+                          "maxItems": 3,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40
+                              },
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 40 characters or fewer."
+                              },
+                              "move": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "label",
+                              "move"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "words": {
+                          "type": "object",
+                          "properties": {
+                            "afterAmount": {
+                              "description": "e.g. no 1º mês",
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "beforeAction": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "e.g. vou"
+                            },
+                            "beforeTrigger": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "e.g. Quando eu"
+                            }
+                          },
+                          "required": [
+                            "beforeAction",
+                            "beforeTrigger"
+                          ],
+                          "additionalProperties": false,
+                          "description": "The sentence's own words around its chips and amount"
+                        }
+                      },
+                      "required": [
+                        "actions",
+                        "id",
+                        "practice",
+                        "prompt",
+                        "readout",
+                        "triggers",
+                        "words"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "turns": {
+                    "minItems": 1,
+                    "maxItems": 24,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Short, under a bar: jan"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "In a sentence: março"
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "twists": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationTwistsItemPredict"
+                        },
+                        {
+                          "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationTwistsItemPlan"
+                        },
+                        {
+                          "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationTwistsItemUnknown"
+                        }
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "view": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationViewLedger"
+                      },
+                      {
+                        "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationViewConversation"
+                      },
+                      {
+                        "$ref": "#/components/schemas/PlayableLibraryStepSimulationContentSituationViewUnknown"
+                      }
+                    ],
+                    "type": "object"
+                  },
+                  "wayBack": {
+                    "type": "object",
+                    "properties": {
+                      "afterBite": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 240 characters or fewer."
+                      },
+                      "afterSound": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 240 characters or fewer."
+                      },
+                      "readings": {
+                        "minItems": 1,
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        }
+                      }
+                    },
+                    "required": [
+                      "afterBite",
+                      "afterSound",
+                      "readings"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "world": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40,
+                        "description": "Shared by the chapter's situations that carry into one world"
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 40 characters or fewer."
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "beats",
+                  "eachTurn",
+                  "facts",
+                  "id",
+                  "outcomes",
+                  "paths",
+                  "quantities",
+                  "readings",
+                  "records",
+                  "ruleSlots",
+                  "turns",
+                  "twists",
+                  "view",
+                  "wayBack"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "screen",
+              "situation"
+            ],
+            "additionalProperties": false
+          },
+          "image": {
+            "nullable": true,
+            "description": "The screen's image and its text alternative",
+            "type": "object",
+            "properties": {
+              "alt": {
+                "type": "string"
+              },
+              "height": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "The image's media asset, to vote on the image itself"
+              },
+              "url": {
+                "type": "string"
+              },
+              "width": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "alt",
+              "height",
+              "id",
+              "url",
+              "width"
+            ],
+            "additionalProperties": false
+          },
+          "imagePending": {
+            "type": "boolean",
+            "description": "The screen asks for a picture that is still being drawn (the lesson was written moments ago): read the lesson again in a few seconds for `image`"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "simulation"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "marks": {
+            "$ref": "#/components/schemas/StepMarks"
+          },
+          "optionPictures": {
+            "description": "A question whose options are pictures: each drawn picture by option id. An option without one (still being drawn, or taken out of use) shows its `picture.alt`",
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "alt": {
+                  "type": "string"
+                },
+                "height": {
+                  "nullable": true,
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "The image's media asset, to vote on the image itself"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "width": {
+                  "nullable": true,
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "alt",
+                "height",
+                "id",
+                "url",
+                "width"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "picture": {
+            "$ref": "#/components/schemas/ScreenPicture"
+          },
+          "pictureWaitStartedAt": {
+            "description": "Original screen-generation time in epoch milliseconds. Missing pictures may arrive for five minutes from this time; reopening does not restart the wait",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "skillId",
+          "citation",
+          "content",
+          "image",
+          "imagePending",
+          "kind",
+          "marks",
+          "picture"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentScreenRun": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "run"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "Decide, then see the consequence"
+      },
+      "PlayableLibraryStepSimulationContentScreenWayBack": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "wayBack"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "Back to the causal move; Before / Now"
+      },
+      "PlayableLibraryStepSimulationContentScreenRule": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rule"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "slot": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "kind",
+          "slot"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentScreenTwist": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "twist"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "twist": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "kind",
+          "twist"
+        ],
+        "additionalProperties": false,
+        "description": "The graded check"
+      },
+      "PlayableLibraryStepSimulationContentScreenUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "run",
+              "wayBack",
+              "rule",
+              "twist",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemInputsItemUnitMoney": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "money"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          }
+        },
+        "required": [
+          "currency",
+          "kind",
+          "minorDigits"
+        ],
+        "additionalProperties": false,
+        "description": "Money in whole minor units (cents): R$ 30 is 3000 with minorDigits 2"
+      },
+      "PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemInputsItemUnitCount": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "count"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "Whole things"
+      },
+      "PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemInputsItemUnitMeasure": {
+        "type": "object",
+        "properties": {
+          "decimals": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "measure"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "symbol": {
+            "type": "string",
+            "maxLength": 12
+          }
+        },
+        "required": [
+          "decimals",
+          "kind",
+          "symbol"
+        ],
+        "additionalProperties": false,
+        "description": "A real measurement, compared only by a margin, never for equality"
+      },
+      "PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemInputsItemUnitUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "money",
+              "count",
+              "measure",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemOpsItemOpQuantityValue": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "set"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "A formula over quantity, fact and input names and `turn`, e.g. `free - 8000` or `min(reserve, -month)`"
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "op",
+          "quantity",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemOpsItemAmountOpQuantity": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "A formula over quantity, fact and input names and `turn`, e.g. `free - 8000` or `min(reserve, -month)`"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "add"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "op",
+          "quantity"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemOpsItemAmountFromOpTo": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "A formula over quantity, fact and input names and `turn`, e.g. `free - 8000` or `min(reserve, -month)`"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "transfer"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "from",
+          "op",
+          "to"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemOpsItemAmountCountOpRecord": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Added to the record's target every turn, negative to take"
+          },
+          "count": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "How many turns it runs, this one included"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "schedule"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "record": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "count",
+          "op",
+          "record"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemOpsItemFactOp": {
+        "type": "object",
+        "properties": {
+          "fact": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "reveal"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "fact",
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemOpsItemBeatOp": {
+        "type": "object",
+        "properties": {
+          "beat": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "goto"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "beat",
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationBeatsItemMovesItemOpsItemUnknown": {
+        "properties": {
+          "op": {
+            "enum": [
+              "set",
+              "add",
+              "transfer",
+              "schedule",
+              "reveal",
+              "goto",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "type": "object"
+      },
+      "PlayableLibraryStepSimulationContentSituationEachTurnEndItemOpQuantityValue": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "set"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "A formula over quantity, fact and input names and `turn`, e.g. `free - 8000` or `min(reserve, -month)`"
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "op",
+          "quantity",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationEachTurnEndItemAmountOpQuantity": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "A formula over quantity, fact and input names and `turn`, e.g. `free - 8000` or `min(reserve, -month)`"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "add"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "op",
+          "quantity"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationEachTurnEndItemAmountFromOpTo": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "A formula over quantity, fact and input names and `turn`, e.g. `free - 8000` or `min(reserve, -month)`"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "transfer"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "from",
+          "op",
+          "to"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationEachTurnEndItemAmountCountOpRecord": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Added to the record's target every turn, negative to take"
+          },
+          "count": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "How many turns it runs, this one included"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "schedule"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "record": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "count",
+          "op",
+          "record"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationEachTurnEndItemFactOp": {
+        "type": "object",
+        "properties": {
+          "fact": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "reveal"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "fact",
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationEachTurnEndItemBeatOp": {
+        "type": "object",
+        "properties": {
+          "beat": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "goto"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "beat",
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationEachTurnEndItemUnknown": {
+        "properties": {
+          "op": {
+            "enum": [
+              "set",
+              "add",
+              "transfer",
+              "schedule",
+              "reveal",
+              "goto",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "type": "object"
+      },
+      "PlayableLibraryStepSimulationContentSituationEachTurnStartItemOpQuantityValue": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "set"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "A formula over quantity, fact and input names and `turn`, e.g. `free - 8000` or `min(reserve, -month)`"
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "op",
+          "quantity",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationEachTurnStartItemAmountOpQuantity": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "A formula over quantity, fact and input names and `turn`, e.g. `free - 8000` or `min(reserve, -month)`"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "add"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "op",
+          "quantity"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationEachTurnStartItemAmountFromOpTo": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "A formula over quantity, fact and input names and `turn`, e.g. `free - 8000` or `min(reserve, -month)`"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "transfer"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "from",
+          "op",
+          "to"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationEachTurnStartItemAmountCountOpRecord": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Added to the record's target every turn, negative to take"
+          },
+          "count": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "How many turns it runs, this one included"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "schedule"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "record": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "count",
+          "op",
+          "record"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationEachTurnStartItemFactOp": {
+        "type": "object",
+        "properties": {
+          "fact": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "reveal"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "fact",
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationEachTurnStartItemBeatOp": {
+        "type": "object",
+        "properties": {
+          "beat": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "goto"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "beat",
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationEachTurnStartItemUnknown": {
+        "properties": {
+          "op": {
+            "enum": [
+              "set",
+              "add",
+              "transfer",
+              "schedule",
+              "reveal",
+              "goto",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "type": "object"
+      },
+      "PlayableLibraryStepSimulationContentSituationFactsItemUnitMoney": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "money"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          }
+        },
+        "required": [
+          "currency",
+          "kind",
+          "minorDigits"
+        ],
+        "additionalProperties": false,
+        "description": "Money in whole minor units (cents): R$ 30 is 3000 with minorDigits 2"
+      },
+      "PlayableLibraryStepSimulationContentSituationFactsItemUnitCount": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "count"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "Whole things"
+      },
+      "PlayableLibraryStepSimulationContentSituationFactsItemUnitMeasure": {
+        "type": "object",
+        "properties": {
+          "decimals": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "measure"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "symbol": {
+            "type": "string",
+            "maxLength": 12
+          }
+        },
+        "required": [
+          "decimals",
+          "kind",
+          "symbol"
+        ],
+        "additionalProperties": false,
+        "description": "A real measurement, compared only by a margin, never for equality"
+      },
+      "PlayableLibraryStepSimulationContentSituationFactsItemUnitUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "money",
+              "count",
+              "measure",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "PlayableLibraryStepSimulationContentSituationQuantitiesItemUnitMoney": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "money"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          }
+        },
+        "required": [
+          "currency",
+          "kind",
+          "minorDigits"
+        ],
+        "additionalProperties": false,
+        "description": "Money in whole minor units (cents): R$ 30 is 3000 with minorDigits 2"
+      },
+      "PlayableLibraryStepSimulationContentSituationQuantitiesItemUnitCount": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "count"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "Whole things"
+      },
+      "PlayableLibraryStepSimulationContentSituationQuantitiesItemUnitMeasure": {
+        "type": "object",
+        "properties": {
+          "decimals": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "measure"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "symbol": {
+            "type": "string",
+            "maxLength": 12
+          }
+        },
+        "required": [
+          "decimals",
+          "kind",
+          "symbol"
+        ],
+        "additionalProperties": false,
+        "description": "A real measurement, compared only by a margin, never for equality"
+      },
+      "PlayableLibraryStepSimulationContentSituationQuantitiesItemUnitUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "money",
+              "count",
+              "measure",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemInputUnitMoney": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "money"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          }
+        },
+        "required": [
+          "currency",
+          "kind",
+          "minorDigits"
+        ],
+        "additionalProperties": false,
+        "description": "Money in whole minor units (cents): R$ 30 is 3000 with minorDigits 2"
+      },
+      "PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemInputUnitCount": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "count"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "Whole things"
+      },
+      "PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemInputUnitMeasure": {
+        "type": "object",
+        "properties": {
+          "decimals": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "measure"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "symbol": {
+            "type": "string",
+            "maxLength": 12
+          }
+        },
+        "required": [
+          "decimals",
+          "kind",
+          "symbol"
+        ],
+        "additionalProperties": false,
+        "description": "A real measurement, compared only by a margin, never for equality"
+      },
+      "PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemInputUnitUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "money",
+              "count",
+              "measure",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemOpsItemOpQuantityValue": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "set"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "A formula over quantity, fact and input names and `turn`, e.g. `free - 8000` or `min(reserve, -month)`"
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "op",
+          "quantity",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemOpsItemAmountOpQuantity": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "A formula over quantity, fact and input names and `turn`, e.g. `free - 8000` or `min(reserve, -month)`"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "add"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "op",
+          "quantity"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemOpsItemAmountFromOpTo": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "A formula over quantity, fact and input names and `turn`, e.g. `free - 8000` or `min(reserve, -month)`"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "transfer"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "from",
+          "op",
+          "to"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemOpsItemAmountCountOpRecord": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Added to the record's target every turn, negative to take"
+          },
+          "count": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "How many turns it runs, this one included"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "schedule"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "record": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "count",
+          "op",
+          "record"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemOpsItemFactOp": {
+        "type": "object",
+        "properties": {
+          "fact": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "An identifier (letters, digits, underscore) that expressions read by this name"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "reveal"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "fact",
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemOpsItemBeatOp": {
+        "type": "object",
+        "properties": {
+          "beat": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "goto"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "when": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationPredicate"
+              }
+            ]
+          }
+        },
+        "required": [
+          "beat",
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationRuleSlotsItemActionsItemOpsItemUnknown": {
+        "properties": {
+          "op": {
+            "enum": [
+              "set",
+              "add",
+              "transfer",
+              "schedule",
+              "reveal",
+              "goto",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "type": "object"
+      },
+      "PlayableLibraryStepSimulationContentSituationTwistsItemPredict": {
+        "type": "object",
+        "properties": {
+          "choices": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "beat": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "inputs": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                },
+                "move": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "tagged": {
+                  "description": "On the tempting path: a move that, flipped to the sound path's, flips the outcome",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "beat",
+                "inputs",
+                "move"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The moves the twist plays for the learner"
+          },
+          "facts": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "minItems": 1,
+                  "maxItems": 24,
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              ]
+            }
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "predict"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "options": {
+            "minItems": 2,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 160 characters or fewer."
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "text",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 240 characters or fewer."
+          },
+          "reading": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "choices",
+          "facts",
+          "id",
+          "kind",
+          "options",
+          "prompt",
+          "reading"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationTwistsItemPlan": {
+        "type": "object",
+        "properties": {
+          "accept": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "description": "Outcomes a plan may end in to pass"
+          },
+          "facts": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "minItems": 1,
+                  "maxItems": 24,
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              ]
+            }
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "plan"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 240 characters or fewer."
+          }
+        },
+        "required": [
+          "accept",
+          "facts",
+          "id",
+          "kind",
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationTwistsItemUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "predict",
+              "plan",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 240 characters or fewer."
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "PlayableLibraryStepSimulationContentSituationViewLedger": {
+        "type": "object",
+        "properties": {
+          "fact": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "Bars per turn shown while deciding, e.g. free money"
+          },
+          "factLabel": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ledger"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$",
+            "description": "Bars per turn after the run"
+          },
+          "quantityLabel": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          }
+        },
+        "required": [
+          "fact",
+          "factLabel",
+          "kind",
+          "quantity",
+          "quantityLabel"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationViewConversation": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "conversation"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "readings": {
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "description": "Rows shown with the outcome"
+          }
+        },
+        "required": [
+          "kind",
+          "readings"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepSimulationContentSituationViewUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "ledger",
+              "conversation",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "PlayableLibraryStepSpokenAnswer": {
         "type": "object",
         "properties": {
@@ -88348,6 +92382,7 @@
               "check",
               "explanation",
               "hook",
+              "simulation",
               "spokenAnswer",
               "summary",
               "typedAnswer",
@@ -88840,6 +92875,87 @@
         },
         "required": [
           "kind"
+        ],
+        "type": "object"
+      },
+      "SituationPredicateLeftOpRight": {
+        "type": "object",
+        "properties": {
+          "left": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "A formula over quantity, fact and input names and `turn`, e.g. `free - 8000` or `min(reserve, -month)`"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "lt",
+              "lte",
+              "eq",
+              "gte",
+              "gt"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "right": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "A formula over quantity, fact and input names and `turn`, e.g. `free - 8000` or `min(reserve, -month)`"
+          }
+        },
+        "required": [
+          "left",
+          "op",
+          "right"
+        ],
+        "additionalProperties": false
+      },
+      "SituationPredicateOfOp": {
+        "type": "object",
+        "properties": {
+          "of": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SituationPredicate"
+            }
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "all",
+              "any"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "of",
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "SituationPredicateUnknown": {
+        "properties": {
+          "op": {
+            "enum": [
+              "lt",
+              "lte",
+              "eq",
+              "gte",
+              "gt",
+              "all",
+              "any",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "op"
         ],
         "type": "object"
       },
@@ -94892,6 +99008,92 @@
         ],
         "type": "object"
       },
+      "SituationUnitMoney": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "money"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "currency",
+          "kind",
+          "minorDigits"
+        ],
+        "additionalProperties": false
+      },
+      "SituationUnitCount": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "count"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "SituationUnitMeasure": {
+        "type": "object",
+        "properties": {
+          "decimals": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "measure"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "symbol": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "decimals",
+          "kind",
+          "symbol"
+        ],
+        "additionalProperties": false
+      },
+      "SituationUnitUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "money",
+              "count",
+              "measure",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "MistakeSnapshotVisualMap": {
         "type": "object",
         "properties": {
@@ -96019,10 +100221,16 @@
         ],
         "type": "object"
       },
-      "__schema1Empty": {
+      "__schema2Empty": {
         "type": "object",
         "additionalProperties": {
-          "$ref": "#/components/schemas/__schema1"
+          "$ref": "#/components/schemas/__schema2"
+        }
+      },
+      "__schema3Empty": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/__schema3"
         }
       },
       "WritingStartReady": {
@@ -96844,6 +101052,37 @@
         ],
         "additionalProperties": false
       },
+      "LessonStepAnswerOutputSimulation": {
+        "type": "object",
+        "properties": {
+          "choices": {
+            "description": "A plan twist: the learner's moves, which the server replays",
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SituationChoice"
+            }
+          },
+          "optionId": {
+            "description": "A predict twist: the option picked",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "simulation"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "A situation's twist: the option picked (predict) or the moves made (plan). Only a twist screen records an answer"
+      },
       "LessonStepAnswerOutputFillBlank": {
         "type": "object",
         "properties": {
@@ -97015,6 +101254,7 @@
               "spokenAnswer",
               "activity",
               "challenge",
+              "simulation",
               "fillBlank",
               "listening",
               "matchColumns",

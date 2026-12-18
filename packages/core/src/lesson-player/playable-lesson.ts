@@ -15,6 +15,7 @@ export type TeachingStepKind =
   | "check"
   | "explanation"
   | "hook"
+  | "simulation"
   | "spokenAnswer"
   | "summary"
   | "typedAnswer"

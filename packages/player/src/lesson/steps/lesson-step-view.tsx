@@ -8,6 +8,7 @@ import { ExerciseStepView } from "./exercise-step";
 import { ExplanationStepView } from "./explanation-step";
 import { HookStepView } from "./hook-step";
 import { type LessonStepViewProps } from "./lesson-step-view-props";
+import { SimulationStepView } from "./simulation/simulation-step";
 import { SpokenAnswerStepView } from "./spoken-answer-step";
 import { SummaryStepView } from "./summary-step";
 import { TypedAnswerStepView } from "./typed-answer-step";
@@ -31,6 +32,8 @@ export function LessonStepView(props: LessonStepViewProps) {
       return <ExplanationStepView {...props} step={step} />;
     case "hook":
       return <HookStepView {...props} step={step} />;
+    case "simulation":
+      return <SimulationStepView {...props} step={step} />;
     case "spokenAnswer":
       return <SpokenAnswerStepView {...props} step={step} />;
     case "summary":

@@ -46,6 +46,7 @@ const TEACHING_KINDS = new Set<StepKind>([
   "check",
   "explanation",
   "hook",
+  "simulation",
   "spokenAnswer",
   "summary",
   "typedAnswer",
@@ -153,6 +154,8 @@ function toTeachingStep({
       return buildExplanationStep(row);
     case "hook":
       return buildTeachingStep("hook", row);
+    case "simulation":
+      return buildTeachingStep("simulation", row);
     case "spokenAnswer":
       return buildSpokenAnswerStep({ listening, row });
     case "summary":

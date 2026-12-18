@@ -1,6 +1,7 @@
 import { isAnswerableStep, isRetryStep } from "@zoonk/core/lesson-player/lesson-run";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
+import { isRunDeciding } from "../steps/simulation/simulation-action";
 import { getChallengeProgress } from "./challenge-progress";
 import { hasAttemptAt } from "./lesson-attempts";
 import { finishScreens, isAtEnd } from "./lesson-end";
@@ -202,6 +203,25 @@ export function continueReading(state: LessonPlayerState): LessonPlayerState {
   }
 
   return { ...state, revealed: { ...state.revealed, [step.id]: shown + 1 } };
+}
+
+/** The run confirms its picked move, and once the run has ended, goes on from its consequence. */
+export function continueSimulationRun(state: LessonPlayerState): LessonPlayerState {
+  const step = getCurrentStep(state);
+
+  if (step?.kind !== "simulation") {
+    return state;
+  }
+
+  const confirmed = state.revealed[step.id] ?? 0;
+  const answer = state.answers[step.id];
+  const picked = answer?.kind === "simulation" ? (answer.choices?.length ?? 0) : 0;
+
+  if (picked > confirmed) {
+    return { ...state, revealed: { ...state.revealed, [step.id]: confirmed + 1 } };
+  }
+
+  return isRunDeciding(state, step) ? state : advance(state);
 }
 
 export function continueChallenge(state: LessonPlayerState): LessonPlayerState {

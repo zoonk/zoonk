@@ -12,5 +12,5 @@ export function getLessonScreenSkillId({
 }
 
 export function isNotebookQuestionStep(step: { kind: StepKind }): boolean {
-  return step.kind !== "challenge" && isAnswerableStep(step);
+  return step.kind !== "challenge" && step.kind !== "simulation" && isAnswerableStep(step);
 }

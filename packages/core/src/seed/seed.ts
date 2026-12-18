@@ -14,6 +14,7 @@ import { openSeededMockStop } from "./open-seeded-mock-stop";
 import { pathSeededGoal, saveSeededPath } from "./plan-seeded-goal";
 import { type ScenarioState, findSeededCallResult, writeScenarioState } from "./scenario-states";
 import { writeForeignExamPlan } from "./write-foreign-exam-plan";
+import { writeSituationLessons } from "./write-situation-lessons";
 
 /** Seed tooling only: the persona scripts read them. @internal */
 export { SCENARIO_STATES, type ScenarioState } from "./scenario-states";
@@ -105,6 +106,7 @@ async function pathSeededLearner({
 /** Seed tooling only; safe to run on an existing database. @internal */
 export async function seedPath() {
   const { learners, now } = await writeSeed(prisma);
+  await writeSituationLessons();
 
   await Object.values(learners).reduce<Promise<void>>(
     (previous, { goalId, past, today, userId }) =>
