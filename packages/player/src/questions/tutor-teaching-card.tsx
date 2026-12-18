@@ -12,6 +12,7 @@ import {
   TUTOR_CARD_WIDTH_CLASS,
   useTutorActionVariant,
 } from "@zoonk/learn/conversation/tutor-offer-card";
+import { UndoRefusedNote } from "@zoonk/learn/plan/undo-refused-note";
 import { Button } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -138,13 +139,13 @@ function useDecision({
 }) {
   const { decideTeachingChange } = useLessonQuestionController();
   const [isPending, startTransition] = useTransition();
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState<"failed" | "refused" | null>(null);
 
   const decide = (status: "applied" | "undone") => {
-    setFailed(false);
+    setError(null);
 
     startTransition(async () => {
-      const { data: saved } = await safeAsync(() =>
+      const { data: result } = await safeAsync(() =>
         decideTeachingChange({
           change,
           questionId: question.id,
@@ -153,12 +154,12 @@ function useDecision({
         }),
       );
 
-      setFailed(!saved);
+      setError(result === "saved" ? null : (result ?? "failed"));
       cardRef.current?.focus();
     });
   };
 
-  return { decide, failed, isPending };
+  return { decide, error, isPending };
 }
 
 function useStatusLine(status: TeachingChangeView["status"]): string | null {
@@ -187,7 +188,7 @@ export function TutorTeachingCard({
   const formName = useFormName();
   const variant = useTutorActionVariant("default");
   const statusLine = useStatusLine(change.status);
-  const { decide, failed, isPending } = useDecision({ cardRef, change, question });
+  const { decide, error, isPending } = useDecision({ cardRef, change, question });
   const [lead] = change.forms;
   const { figure } = question;
 
@@ -232,7 +233,9 @@ export function TutorTeachingCard({
         </Button>
       )}
 
-      {change.status === "applied" && (
+      {error === "refused" && <UndoRefusedNote />}
+
+      {change.status === "applied" && error !== "refused" && (
         <div className="self-start">
           <Button
             busy={isPending}
@@ -246,7 +249,7 @@ export function TutorTeachingCard({
         </div>
       )}
 
-      {failed && <ChangeSaveError />}
+      {error === "failed" && <ChangeSaveError />}
     </section>
   );
 }

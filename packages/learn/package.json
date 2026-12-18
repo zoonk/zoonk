@@ -259,6 +259,7 @@
     "./plan-diff/plan-effect-diff": "./src/plan-diff/plan-effect-diff.tsx",
     "./plan/plan-context": "./src/plan/plan-context.tsx",
     "./plan/shared-plan-path": "./src/plan/shared-plan-path.tsx",
+    "./plan/undo-refused-note": "./src/plan/undo-refused-note.tsx",
     "./privacy/usage-data-setting": "./src/privacy/usage-data-setting.tsx",
     "./profile-questions/about-you-order": "./src/profile-questions/about-you-order.ts",
     "./profile-questions/about-you-question-screen": "./src/profile-questions/about-you-question-screen.tsx",
