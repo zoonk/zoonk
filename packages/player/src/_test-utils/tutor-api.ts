@@ -256,6 +256,7 @@ export function stubTutorApi({
 
     threadPathByQuestionId.set(question.id, new URL(request.url).pathname);
     api.questions = [...api.questions, question];
+
     return Response.json(
       { ...question, missionMoment: null, onboardingMissions: null },
       { status: 201 },

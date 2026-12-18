@@ -256,8 +256,13 @@ export type OpenStop = (input: { goalId: string; stopKey: string }) => Promise<b
 
 export type ConfirmedCard = { draft: OnboardingDraftView; goalIds: string[] };
 
-/** Where a goal opens once made: lesson 1, its questions, or its setup, where it goes on. */
-export type GoalOpens = { kind: "lesson"; lessonId: string } | { kind: "setup" | "tailor" };
+/**
+ * Where a goal opens once made: lesson 1, its questions, its setup where it goes on, or its
+ * overview after the questions it can't be planned without.
+ */
+export type GoalOpens =
+  | { kind: "lesson"; lessonId: string }
+  | { kind: "overview" | "setup" | "tailor" };
 
 export type OnboardingNavigation = {
   /**

@@ -71,9 +71,11 @@ async function reviewCard(
 
   const { goalIds } = setup.onboarding;
 
+  // A confirmed card's guide is its goal's: the draft has none once the goal exists.
   const card = {
     ...draft,
     activeGoalsLeft: draft.activeGoalsLeft === null ? null : draft.activeGoalsLeft + goalIds.length,
+    guide: draft.guide ?? setup.onboarding.guide,
   };
 
   return { draft: card, goalIds };

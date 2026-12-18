@@ -13,8 +13,8 @@ import { useCardLimit } from "../understood/understood-limit";
 import { GoalErrorMessage } from "./goal-error";
 import { GoalLimitBar } from "./goal-limit-notice";
 
-/** Where the goal goes once made: lesson 1, its questions, or its setup. */
-export type GoalStart = GoalOverviewPress | "setup";
+/** Where the goal goes once made: lesson 1, its questions, or its overview after what's required. */
+export type GoalStart = GoalOverviewPress | "overview";
 
 function isGoalLeft(guide: NonNullable<OnboardingDraftView["guide"]>): boolean {
   return guide.steps.some((step) => step.key === "goal" && step.state === "current");
@@ -94,13 +94,13 @@ export function DraftStart({
           setSavingBuddy(false);
 
           if (isGoalLeft(guide)) {
-            start("setup");
+            start("overview");
             return;
           }
 
           buddy.keep();
         }}
-        pending={savingBuddy || (isCreating && pressed === "setup")}
+        pending={savingBuddy || (isCreating && pressed === "overview")}
       />
     );
   }
@@ -111,7 +111,7 @@ export function DraftStart({
       guide={guide}
       kind={goal.kind}
       onPress={start}
-      pressed={isCreating && pressed !== "setup" ? pressed : null}
+      pressed={isCreating && pressed !== "overview" ? pressed : null}
       title={goal.displayName ?? goal.title}
       waits={blocked}
     >

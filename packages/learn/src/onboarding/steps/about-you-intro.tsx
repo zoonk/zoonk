@@ -98,9 +98,8 @@ export function AboutYouIntro({
               message: "Later, in Settings",
             })}
           </OnboardingSecondaryButton>
-          <OnboardingPrimaryButton busy={pending} disabled={pending} onClick={onAnswerNow}>
-            {t("Answer now")}
-          </OnboardingPrimaryButton>
+          {/* Opening the questions writes nothing, so it never waits for an answer still saving. */}
+          <OnboardingPrimaryButton onClick={onAnswerNow}>{t("Answer now")}</OnboardingPrimaryButton>
         </OnboardingActions>
       }
     >

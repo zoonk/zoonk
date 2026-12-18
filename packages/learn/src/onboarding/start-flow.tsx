@@ -59,6 +59,10 @@ function toOpens({
     return { kind: "tailor" };
   }
 
+  if (start === "overview") {
+    return { kind: "overview" };
+  }
+
   return start === "lesson" && firstLesson?.status === "ready"
     ? { kind: "lesson", lessonId: firstLesson.id }
     : { kind: "setup" };

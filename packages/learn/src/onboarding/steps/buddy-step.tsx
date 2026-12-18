@@ -5,7 +5,6 @@ import { type BuddyKind } from "@zoonk/utils/buddy";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type BuddyChoice, BuddyPicker, useSavedBuddyName } from "../../buddies/buddy-picker";
-import { useDefaultBuddyName } from "../../buddies/use-buddy-name";
 import { StepForm } from "./step-form";
 
 const NEW_BUDDY_LOOK = { beltColor: "white" as const, energy: 50 };
@@ -23,14 +22,14 @@ export function BuddyStep({
   pending: boolean;
 }) {
   const t = useExtracted();
-  const ownName = useDefaultBuddyName();
   const savedName = useSavedBuddyName();
-  const kind = initialBuddy?.kind ?? DEFAULT_BUDDY.kind;
 
+  // Empty until typed: the field shows the buddy's own name, and a name typed before the page
+  // hydrates is kept.
   const [choice, setChoice] = useState<BuddyChoice>(() => ({
     ...DEFAULT_BUDDY,
-    kind,
-    name: initialBuddy?.name || ownName(kind),
+    kind: initialBuddy?.kind ?? DEFAULT_BUDDY.kind,
+    name: initialBuddy?.name ?? "",
   }));
 
   return (

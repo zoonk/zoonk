@@ -50,6 +50,7 @@ export function StepsClient({
   initialPlan,
   initialTest,
   onboarding,
+  overview,
   questionsLeft,
   readyLessons,
   tailor,
@@ -58,6 +59,7 @@ export function StepsClient({
   initialPlan: RevealedPlan | null;
   initialTest: InitialTest | null;
   onboarding: PathOnboardingView;
+  overview: boolean;
   questionsLeft: boolean;
   readyLessons: ReadyLessonsPage;
   tailor: boolean;
@@ -103,6 +105,7 @@ export function StepsClient({
               : undefined
           }
           openStop={openStop}
+          overview={overview}
           questionsLeft={questionsLeft}
           routes={routes}
           summaryAudience={audience}

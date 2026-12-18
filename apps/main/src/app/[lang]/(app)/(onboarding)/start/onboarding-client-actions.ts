@@ -9,6 +9,7 @@ import {
   attachGoalText,
   readUploadStatus,
 } from "@/lib/goals/goal-uploads";
+import { saveOnboardingBuddy } from "@/lib/goals/save-onboarding-buddy";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { readLearnerSummaryAgain } from "@/lib/learner/learner-store";
 import { getGoalLessonHref } from "@/lib/public/public-hrefs";
@@ -30,7 +31,6 @@ import {
   getPlanAction,
   joinWaitlistAction,
   releaseSetupAction,
-  saveOnboardingBuddyAction,
   startOverAction,
 } from "./onboarding-actions";
 import { getPlacementTestActions } from "./placement-test-client-actions";
@@ -83,7 +83,7 @@ export const WEB_ONBOARDING_ACTIONS: OnboardingActions = {
   placementTest: getPlacementTestActions,
   readFirstLesson: readFirstLessonAction,
   saveBuddy: async (buddy) => {
-    const saved = await saveOnboardingBuddyAction({ ...buddy, glasses: "round" });
+    const saved = await saveOnboardingBuddy(buddy);
 
     // The frame and the next screens draw the buddy just picked, not the one read before.
     if (saved) {

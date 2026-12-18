@@ -57,6 +57,8 @@ type StepsFlowProps = {
   /** Returns to the screen this opened from: the goal's card, or the plan whose questions are left. */
   onBackToCard?: () => void;
   openStop: OpenStop;
+  /** Opened right after the goal was made, its overview still to show. */
+  overview?: boolean;
   /** Questions were left behind when lesson 1 was started, so the plan offers them. */
   questionsLeft?: boolean;
   routes: OnboardingRoutes;
@@ -161,6 +163,7 @@ function SetupSteps({
   onboarding,
   onBackToCard,
   openStop,
+  overview = false,
   questionsLeft = false,
   routes,
   summaryAudience,
@@ -208,10 +211,10 @@ function SetupSteps({
     firstLesson,
     navigation,
     onLater: () => void answer({ forever: true, question: "skipProfile" }),
+    overview,
     pending,
     shown,
     state,
-    tailor,
   });
 
   useFocusTitleOnNewScreen(intro ? "intro" : followUp.screen);

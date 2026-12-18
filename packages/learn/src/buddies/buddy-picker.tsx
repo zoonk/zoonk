@@ -3,6 +3,7 @@
 import { BUDDY_NAME_MAX_LENGTH } from "@zoonk/core/profile/buddy-name-limit";
 import { Buddy } from "@zoonk/ui/components/buddy";
 import { RadioGroup, RadioGroupItem, RadioGroupOption } from "@zoonk/ui/components/radio-group";
+import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type BeltColor } from "@zoonk/utils/belt-level";
 import { type BuddyGlasses, type BuddyKind } from "@zoonk/utils/buddy";
@@ -38,6 +39,14 @@ function NameField({
 }) {
   const t = useExtracted();
 
+  const field = {
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => onChange(event.target.value),
+    value,
+  };
+
+  // A name typed before the page hydrates stays, as in every other field.
+  const kept = useKeptTyping(field);
+
   return (
     <label
       className="border-input bg-background focus-within:border-ring focus-within:ring-ring/50 absolute inset-x-3 bottom-3 flex h-10 cursor-text items-center justify-center gap-1.5 rounded-lg border px-2 focus-within:ring-[3px]"
@@ -50,12 +59,12 @@ function NameField({
           message: "Name",
         })}
         autoComplete="off"
-        className="field-sizing-content max-w-full min-w-[3ch] bg-transparent text-center text-sm font-semibold outline-none"
+        className="placeholder:text-foreground field-sizing-content max-w-full min-w-[3ch] bg-transparent text-center text-sm font-semibold outline-none"
         id={id}
         maxLength={BUDDY_NAME_MAX_LENGTH}
-        onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        value={value}
+        {...field}
+        {...kept}
       />
       <PencilIcon aria-hidden="true" className="text-muted-foreground size-3.5 shrink-0" />
     </label>
@@ -104,7 +113,7 @@ function BuddyOption({
 }
 
 /**
- * The four buddies, the chosen one's name a field in its card, filled with the buddy's own name.
+ * The four buddies, the chosen one's name a field in its card that reads as the buddy's own name.
  * Choosing another moves the field: a name the learner typed goes with it, an untouched one becomes
  * the new buddy's own. A name left as the buddy's own is saved as none, so it follows the language.
  */

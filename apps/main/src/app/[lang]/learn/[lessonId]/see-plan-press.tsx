@@ -2,6 +2,7 @@
 
 import { markPlanRevealedAction } from "@/app/[lang]/(app)/(onboarding)/start/plan-reveal-action";
 import { useRouter } from "@/i18n/navigation";
+import { getRevealHref } from "@/lib/goals/goal-opens-href";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { getGoalSetupHref } from "@/lib/public/public-hrefs";
 import { trackEvent } from "@zoonk/core/analytics/client";
@@ -38,7 +39,7 @@ function SeePlanPress({ reveal }: { reveal: NonNullable<LibraryLessonCompletion[
       }
 
       const { data: saved } = await safeAsync(() => markPlanRevealedAction(reveal.goalId));
-      moment.play(saved?.onboardingMissions, () => router.push(href));
+      moment.play(saved?.onboardingMissions, () => router.push(getRevealHref(reveal.goalId)));
     });
 
   return (

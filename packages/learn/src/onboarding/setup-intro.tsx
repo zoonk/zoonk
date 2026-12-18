@@ -15,12 +15,12 @@ function isOptionalStep({ current, view }: FlowState): boolean {
 }
 
 /**
- * Personalize waits for the learner's choice: the overview shows before the first optional question
- * of a goal opened to go on, such as an exam whose required question was just answered.
+ * Personalize waits for the learner's choice: a goal made before its overview (an exam with a
+ * required question) shows it after that question, before the first optional one.
  */
-function showsOverview({ state, tailor }: { state: FlowState; tailor: boolean }): boolean {
+function showsOverview({ overview, state }: { overview: boolean; state: FlowState }): boolean {
   const personalize = state.view.guide.steps.find((step) => step.key === "personalize");
-  return !tailor && personalize?.state === "current" && isOptionalStep(state);
+  return overview && personalize?.state === "current" && isOptionalStep(state);
 }
 
 /**
@@ -32,19 +32,20 @@ export function useSetupIntro({
   firstLesson,
   navigation,
   onLater,
+  overview,
   pending,
   shown,
   state,
-  tailor,
 }: {
   actions: OnboardingActions;
   firstLesson: GenerationFirstLesson | null;
   navigation: OnboardingNavigation;
   onLater: () => void;
+  /** Opened right after the goal was made, its overview still to show. */
+  overview: boolean;
   pending: boolean;
   shown: FlowState;
   state: FlowState;
-  tailor: boolean;
 }): React.ReactNode {
   const [overviewPress, setOverviewPress] = useState<GoalOverviewPress | null>(null);
   const [aboutYouOpened, setAboutYouOpened] = useState(false);
@@ -77,7 +78,7 @@ export function useSetupIntro({
     navigation.toGoal(goalId, lesson ? { kind: "lesson", lessonId: lesson.id } : { kind: "setup" });
   };
 
-  if (showsOverview({ state, tailor })) {
+  if (showsOverview({ overview, state })) {
     return (
       <GoalOverview
         guide={state.view.guide}
@@ -92,7 +93,10 @@ export function useSetupIntro({
     );
   }
 
-  if (isProfileQuestion(state.current) && !aboutYouOpened) {
+  // A learner who answered or skipped one already knows what About you is.
+  const aboutYouBegun = state.view.profile.questions.some((question) => question.status !== null);
+
+  if (isProfileQuestion(state.current) && !aboutYouOpened && !aboutYouBegun) {
     return (
       <AboutYouIntro
         count={state.view.guide.aboutYouQuestions}
