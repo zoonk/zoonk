@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.FOCUS_RING
 import com.zoonk.android.ui.components.arrowKeyScroll
+import com.zoonk.android.ui.components.cardColor
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.theme.layoutEnd
 import com.zoonk.android.ui.theme.layoutStart
@@ -65,6 +66,7 @@ fun RichTable(
         modifier
             .fillMaxWidth()
             .clip(shape)
+            .background(cardColor)
             .border(
                 if (focused) FOCUS_RING else 1.dp,
                 if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,

@@ -25,8 +25,8 @@ extension View {
       .background(
         Color.muted,
         in: UnevenRoundedRectangle(
-          topLeadingRadius: Radius.xl, bottomLeadingRadius: Radius.xl,
-          bottomTrailingRadius: Radius.sm, topTrailingRadius: Radius.xl)
+          topLeadingRadius: 12, bottomLeadingRadius: 12,
+          bottomTrailingRadius: 4, topTrailingRadius: 12)
       )
   }
 }

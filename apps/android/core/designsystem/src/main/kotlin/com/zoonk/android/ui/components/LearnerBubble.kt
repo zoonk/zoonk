@@ -20,10 +20,10 @@ fun LearnerBubble(
         modifier = Modifier.widthIn(max = 480.dp).then(modifier),
         shape =
             RoundedCornerShape(
-                topStart = ZoonkRadius.xl,
-                topEnd = ZoonkRadius.xl,
+                topStart = 12.dp,
+                topEnd = 12.dp,
                 bottomEnd = 4.dp,
-                bottomStart = ZoonkRadius.xl,
+                bottomStart = 12.dp,
             ),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {

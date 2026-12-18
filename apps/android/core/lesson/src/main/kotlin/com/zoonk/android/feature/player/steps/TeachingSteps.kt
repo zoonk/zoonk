@@ -24,7 +24,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.adaptive.allVerticalHingeBounds
@@ -114,6 +113,7 @@ import com.zoonk.android.ui.components.MissingPicture
 import com.zoonk.android.ui.components.NumberedLine
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PendingPicture
 import com.zoonk.android.ui.components.PictureFrame
@@ -507,11 +507,7 @@ internal fun WorkedExampleView(
             }
 
             if (isDone) {
-                Surface(
-                    modifier = Modifier.bringIntoViewRequester(newest),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    shape = MaterialTheme.shapes.medium,
-                ) {
+                OutlinedCard(Modifier.bringIntoViewRequester(newest)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = stringResource(R.string.player_worked_example_result),

@@ -67,6 +67,21 @@ class MaterialComponentDetectorTest : LintDetectorTest() {
         """,
         ).indented()
 
+    fun testAFeaturesOwnCardsFileIsReported() {
+        lint()
+            .files(
+                material,
+                kotlin(
+                    "src/com/zoonk/android/feature/plan/Cards.kt",
+                    """
+                package com.zoonk.android.feature.plan
+                fun PlanCard() = androidx.compose.material3.OutlinedCard {}
+                """,
+                ).indented(),
+            ).run()
+            .expectErrorCount(1)
+    }
+
     fun testMaterialsButtonsFieldsAndCardsAreReportedOutsideTheSharedOnes() {
         lint()
             .files(

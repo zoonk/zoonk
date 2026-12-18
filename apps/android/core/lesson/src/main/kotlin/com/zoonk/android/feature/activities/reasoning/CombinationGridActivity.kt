@@ -425,7 +425,7 @@ private fun RowScope.CellButton(
             .fillMaxHeight()
             .heightIn(min = if (compact) 48.dp else ROOMY_HEIGHT)
             .drawBehind {
-                val corner = CORNER.toPx()
+                val corner = cellCorner(compact).toPx()
                 if (active) {
                     val ring = RING.toPx()
                     drawRoundRect(
@@ -455,7 +455,7 @@ private fun RowScope.CellButton(
                                 },
                         ),
                 )
-            }.clip(RoundedCornerShape(CORNER))
+            }.clip(RoundedCornerShape(cellCorner(compact)))
             .selectable(selected = active, role = Role.Button, onClick = onClick)
             .clearAndSetSemantics { contentDescription = description }
             .padding(horizontal = 4.dp, vertical = if (compact) 4.dp else 8.dp),
@@ -482,7 +482,7 @@ private fun RowScope.CheckedCell(
 ) {
     val colors = MaterialTheme.colorScheme
     val wrong = learner != null && !sameCell(learner, expected)
-    val shape = RoundedCornerShape(CORNER)
+    val shape = RoundedCornerShape(cellCorner(compact))
     val border =
         when {
             wrong -> colors.error.copy(alpha = MARK_ALPHA)
@@ -730,7 +730,9 @@ private const val MAX_SIDE_SHARE = 0.3f
 private val MIN_SQUARE: Dp = 48.dp
 private val ROOMY_HEIGHT: Dp = 72.dp
 private val GAP = 8.dp
-private val CORNER = ZoonkRadius.xl
+
+private fun cellCorner(compact: Boolean) = if (compact) ZoonkRadius.lg else ZoonkRadius.xl
+
 private val RING = 4.dp
 private val DASH = 4.dp
 private val UNDERLINE = 2.dp

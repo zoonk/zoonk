@@ -241,13 +241,14 @@ private fun NameChip(
     val label = activeNumber?.let { stringResource(R.string.activities_sorting_put_on_spot, name, it) } ?: name
     val colors = MaterialTheme.colorScheme
     val placeable = activeNumber != null
+    val shape = RoundedCornerShape(ZoonkRadius.lg)
     Row(
         modifier
-            .activityDraggable(dragDrop, name, enabled, CircleShape, actions)
+            .activityDraggable(dragDrop, name, enabled, shape, actions)
             .heightIn(min = 48.dp)
-            .clip(CircleShape)
+            .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, if (placeable) colors.outline else colors.outlineVariant, CircleShape)
+            .border(1.dp, if (placeable) colors.outline else colors.outlineVariant, shape)
             .clickable(enabled = enabled && placeable, role = Role.Button, onClick = onPlace)
             .semantics { contentDescription = label }
             .padding(start = 10.dp, end = 14.dp),
@@ -277,7 +278,7 @@ private fun LeftOverName(name: String) {
                 min = 48.dp,
             ).background(
                 MaterialTheme.colorScheme.surfaceContainer,
-                RoundedCornerShape(ZoonkRadius.xl),
+                RoundedCornerShape(ZoonkRadius.lg),
             ).padding(horizontal = LEFT_OVER_PADDING),
         contentAlignment = Alignment.Center,
     ) {

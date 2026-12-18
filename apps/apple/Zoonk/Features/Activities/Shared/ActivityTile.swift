@@ -35,6 +35,7 @@ struct ActivityTileStyle: ButtonStyle {
   var isCompact = false
   /// A tile in main's select grid, whose pick takes a line as its mark.
   var isGridChoice = false
+  var cornerRadius = Radius.xl
 
   func makeBody(configuration: Configuration) -> some View {
     content(configuration)
@@ -43,7 +44,7 @@ struct ActivityTileStyle: ButtonStyle {
       .padding(.horizontal, isCompact ? 4 : 12)
       .padding(.vertical, isCompact ? 6 : 10)
       .frame(minHeight: 44)
-      .answerSurface(tone, isPressed: configuration.isPressed)
+      .answerSurface(tone, cornerRadius: cornerRadius, isPressed: configuration.isPressed)
       .gridChoicePick(isGridChoice && mark == .selected)
       .opacity(mark == .dimmed ? 0.6 : 1)
   }

@@ -146,7 +146,7 @@ private struct LabeledDiagramCanvas: View {
     } label: {
       Text(name)
     }
-    .buttonStyle(ActivityTileStyle(mark: isChecked ? .dimmed : .plain))
+    .buttonStyle(ActivityTileStyle(mark: isChecked ? .dimmed : .plain, cornerRadius: Radius.lg))
     .disabled(isChecked)
     .draggable(ActivityDragItem(id: name))
     .accessibilityLabel(
