@@ -2,6 +2,10 @@
     <string name="situation_last_time">Last time</string>
     <string name="situation_before">Before</string>
     <string name="situation_now">Now</string>
+    <!-- Names the button that lowers an amount on a situation screen, for TalkBack: %1$s is the amount's label -->
+    <string name="situation_less">Less %1$s</string>
+    <!-- Names the button that raises an amount on a situation screen, for TalkBack: %1$s is the amount's label -->
+    <string name="situation_more">More %1$s</string>
     <string name="situation_skip">Not now</string>
     <string name="situation_world">Your world</string>
     <string name="situation_carried">Carried over</string>

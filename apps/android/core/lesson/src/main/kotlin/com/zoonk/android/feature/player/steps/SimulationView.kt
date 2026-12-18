@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.player.steps
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,11 +25,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityAnnouncement
@@ -51,7 +58,6 @@ import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.SelectionChips
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -323,13 +329,30 @@ private fun Amount(
     locked: Boolean,
     change: (Double) -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        TextButton(
+    // Main's `SituationStepper`: one outlined group, its value between a less and a more button.
+    Row(
+        Modifier
+            .height(56.dp)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+            .padding(horizontal = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(
             onClick = { change((value - input.step).coerceAtLeast(input.min)) },
             enabled = !locked && value > input.min,
-        ) { Text("−") }
-        Text(input.unit.format(value, currentLocale()), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        TextButton(onClick = { change((value + input.step).coerceAtMost(input.max)) }, enabled = !locked && value < input.max) { Text("+") }
+        ) { Icon(painterResource(R.drawable.ic_remove), stringResource(R.string.situation_less, input.label)) }
+        Text(
+            input.unit.format(value, currentLocale()),
+            Modifier.widthIn(min = 80.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            style = MaterialTheme.typography.titleMedium.withTabularFigures(),
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+        )
+        IconButton(
+            onClick = { change((value + input.step).coerceAtMost(input.max)) },
+            enabled = !locked && value < input.max,
+        ) { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.situation_more, input.label)) }
     }
 }
 
