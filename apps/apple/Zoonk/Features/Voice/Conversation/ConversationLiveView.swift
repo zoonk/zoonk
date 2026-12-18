@@ -127,7 +127,9 @@ struct ConversationLiveView: View {
             controls(besideAside: besideAside)
           }
         }
-        .scenePadding()
+        .scenePadding(.horizontal)
+        .padding(.top, pageMargin)
+        .barFootRoom()
         .keepsOffFold()
       }
   }
