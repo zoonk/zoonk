@@ -112,6 +112,7 @@ test("holds a handoff that leaves a find for a thread nobody started", () => {
   for (const message of [
     "**Unfiled bug:** the comparison tool stops early. It needs its own thread.",
     "One find outside this task, not filed: the picker crashes on rotation.",
+    "The comparison tool stops early. It needs its own thread.",
     "- The timer drifts: [Timer](t3-thread://v2/env/thread-1).\n- Unfiled bug: the picker crashes on rotation.",
   ]) {
     expect(unstartedFindReason(message)).toContain("t3_thread_launch");

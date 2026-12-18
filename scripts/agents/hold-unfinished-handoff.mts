@@ -186,7 +186,7 @@ export function holdReason({
 }
 
 const NAMED_FIND =
-  /\b(?:needs?|deserves?|warrants?|gets?|calls? for) (?:its own|a (?:new |separate )?)thread\b|(?<!\bno )\b(?:un-?filed|not filed)\b/iu;
+  /\b(?:needs?|deserves?|warrants?|gets?|calls? for) (?:its own |a (?:new |separate )?)thread\b|(?<!\bno )\b(?:un-?filed|not filed)\b/iu;
 
 /** A paragraph or a list item, so a link that covers one find doesn't cover the next. */
 function findBlocks(message: string): string[] {
