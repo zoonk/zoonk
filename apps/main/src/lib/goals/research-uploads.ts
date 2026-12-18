@@ -27,7 +27,7 @@ export async function answerUploadRequest({
   const body: unknown = await response.json().catch(() => null);
 
   if (response.ok) {
-    return { onboardingMissions: readSentOnboardingMissions(body), outcome: "answered" };
+    return { onboardingMissions: await readSentOnboardingMissions(body), outcome: "answered" };
   }
 
   const code = getString(isJsonObject(body) ? body.error : null, "code");

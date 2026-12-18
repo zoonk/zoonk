@@ -61,7 +61,7 @@ async function toOutcome({
 
   if (response.ok && id && readStatus) {
     return {
-      onboardingMissions: readSentOnboardingMissions(body),
+      onboardingMissions: await readSentOnboardingMissions(body),
       source: { id, readStatus, title: getString(source, "title") ?? "" },
       status: "attached",
     };
