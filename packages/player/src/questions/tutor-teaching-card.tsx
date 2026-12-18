@@ -16,7 +16,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
-import { LayersIcon, RouteIcon, SmartphoneIcon, Undo2Icon } from "lucide-react";
+import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useRef, useState, useTransition } from "react";
 import { ActivityExplore } from "../activities/activity-explore";
@@ -60,29 +60,21 @@ function useFormName(): (form: Form) => string {
   };
 }
 
-function ReachMarks({ reach }: { reach: readonly Reach[] }) {
+/** Apply's label says what it reaches, so the scope needs no words of its own. */
+function useApplyLabel(reach: readonly Reach[]): string {
   const t = useExtracted();
+  const here = reach.includes("screen");
+  const plan = reach.includes("plan");
 
-  const marks = {
-    lessons: { icon: LayersIcon, label: t("Next lessons") },
-    plan: { icon: RouteIcon, label: t("Plan") },
-    screen: { icon: SmartphoneIcon, label: t("This screen") },
-  } satisfies Record<Reach, { icon: typeof LayersIcon; label: string }>;
+  if (here && plan) {
+    return t("Apply here, to next lessons and your plan");
+  }
 
-  return (
-    <ul className="text-muted-foreground flex flex-wrap gap-x-5 gap-y-1 text-sm">
-      {reach.map((part) => {
-        const { icon: Icon, label } = marks[part];
+  if (here) {
+    return t("Apply here and to next lessons");
+  }
 
-        return (
-          <li className="flex items-center gap-1.5" key={part}>
-            <Icon aria-hidden="true" className="size-4" />
-            {label}
-          </li>
-        );
-      })}
-    </ul>
-  );
+  return plan ? t("Apply to next lessons and your plan") : t("Apply to next lessons");
 }
 
 /** Holds the drawing's final size while it's drawn and checked, so nothing moves when it lands. */
@@ -167,9 +159,10 @@ function useStatusLine(status: TeachingChangeView["status"]): string | null {
 }
 
 /**
- * A change to how the goal's lessons teach: it leads with the screen drawn in the new form, marks
- * what it reaches, and changes nothing until Apply, which shows only once the drawing passed its
- * checks.
+ * A change to how the goal's lessons teach: Apply, labeled with what it reaches, comes right under
+ * the title so a phone reaches it without scrolling past the drawing of this screen in the new
+ * form, which follows as its preview. Apply shows once the drawing passed its checks, and again
+ * after Undo.
  */
 export function TutorTeachingCard({
   change,
@@ -186,6 +179,7 @@ export function TutorTeachingCard({
   const t = useExtracted();
   const formName = useFormName();
   const variant = useTutorActionVariant("default");
+  const applyLabel = useApplyLabel(change.reach);
   const statusLine = useStatusLine(change.status);
   const { decide, failed, isPending } = useDecision({ cardRef, change, question });
   const [lead] = change.forms;
@@ -208,19 +202,9 @@ export function TutorTeachingCard({
         {lead ? formName(lead) : change.text}
       </h3>
 
-      {figure && change.reach.includes("screen") && (
-        <div className={DOCKED_BLEED_CLASS}>
-          <FigureFrame figure={figure} labelId={titleId} />
-        </div>
-      )}
-
-      <ReachMarks reach={change.reach} />
-
       {plan}
 
-      <StatusRegion className="text-muted-foreground text-sm">{statusLine}</StatusRegion>
-
-      {change.status === "proposed" && change.canApply && (
+      {change.status !== "applied" && change.canApply && (
         <Button
           className="w-full"
           disabled={isPending}
@@ -228,7 +212,7 @@ export function TutorTeachingCard({
           onClick={() => decide("applied")}
           variant={variant}
         >
-          {t("Apply")}
+          {applyLabel}
         </Button>
       )}
 
@@ -246,7 +230,15 @@ export function TutorTeachingCard({
         </div>
       )}
 
+      <StatusRegion className="text-muted-foreground text-sm">{statusLine}</StatusRegion>
+
       {failed && <ChangeSaveError />}
+
+      {figure && change.reach.includes("screen") && (
+        <div className={DOCKED_BLEED_CLASS}>
+          <FigureFrame figure={figure} labelId={titleId} />
+        </div>
+      )}
     </section>
   );
 }
