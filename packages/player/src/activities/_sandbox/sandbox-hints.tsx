@@ -22,20 +22,17 @@ type Problem = Exclude<ActivityHintOutcome, { status: "hinted" | "alreadyAsked" 
 
 function showHint(row: HTMLElement) {
   const scroller = row.closest(`#${LESSON_CONTENT_ID}`);
-  const step = row.closest('[data-slot="activity-step"]')?.firstElementChild;
 
-  if (!scroller || !step) {
+  if (!scroller) {
     return;
   }
 
-  const view = scroller.getBoundingClientRect();
   const bar = scroller.querySelector('[data-slot="bottom-bar"]');
-  const bottom = bar?.getBoundingClientRect().top ?? view.bottom;
+  const bottom = bar?.getBoundingClientRect().top ?? scroller.getBoundingClientRect().bottom;
   const needed = row.getBoundingClientRect().bottom - bottom;
-  const room = step.getBoundingClientRect().top - view.top;
 
-  if (needed > 0 && room > 0) {
-    scroller.scrollBy({ top: Math.min(needed, room) });
+  if (needed > 0) {
+    scroller.scrollBy({ top: needed });
   }
 }
 
