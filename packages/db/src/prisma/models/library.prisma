@@ -30,7 +30,9 @@ enum StepKind {
   translation
   alphabet
   summary
-  /// Unused: chapter cases are retired.
+  /// Unused: chapter cases are retired. The release before this one could still write one, so the
+  /// migration that drops the value first retires any lesson whose identity key ends in
+  /// `challenge:<uuid>` the way 20261218224015_retire_chapter_cases does.
   challenge
 
   @@map("LibraryStepKind")
