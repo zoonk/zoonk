@@ -51,7 +51,7 @@ export function ChallengeDecide({
 
   return (
     <PlayerReadScene className="items-stretch gap-5 sm:gap-6">
-      <ChallengePanels fill={fill} panels={screen.panels} />
+      <ChallengePanels dense fill={fill} panels={screen.panels} />
       <ChallengeMessages messages={node.messages} names={names} slots={content.team} />
 
       {node.visual && (

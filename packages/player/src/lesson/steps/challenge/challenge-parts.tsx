@@ -29,13 +29,54 @@ function ChallengeAvatar({ name, slot }: { name: string; slot: ChallengeSlot | u
 /** "R$ 700,00", "3.4%" and "12 kg" are figures too; one never breaks between its mark and its number. */
 const METRIC_NUMBER = /^(?:[^\p{N}\s]{1,3}\s?)?[+−-]?\p{N}[\p{N}.,\s]*(?:%|\s?\p{L}{1,3})?$/u;
 
-export function ChallengePanelView({
+function MetricValue({ value }: { value: string }) {
+  return METRIC_NUMBER.test(value) ? value.replaceAll(" ", "\u00A0") : value;
+}
+
+/** A decision keeps its figures to one line each, so the question and every option fit above the bar. */
+function ChallengeDensePanel({
   fill,
   panel,
 }: {
   fill: (text: string) => string;
   panel: ChallengePanel;
 }) {
+  return (
+    <div
+      className="border-border flex w-full flex-col gap-2 rounded-xl border px-4 py-3"
+      data-slot="challenge-panel"
+    >
+      {panel.title && (
+        <p className="text-muted-foreground text-xs font-medium">{fill(panel.title)}</p>
+      )}
+
+      <dl className="flex flex-col gap-1">
+        {panel.metrics.map((metric) => (
+          <div className="flex items-baseline justify-between gap-4" key={metric.label}>
+            <dt className="text-muted-foreground min-w-0 text-sm">{fill(metric.label)}</dt>
+            <dd className="text-foreground text-end font-semibold tabular-nums">
+              <MetricValue value={metric.value} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function ChallengePanelView({
+  dense = false,
+  fill,
+  panel,
+}: {
+  dense?: boolean;
+  fill: (text: string) => string;
+  panel: ChallengePanel;
+}) {
+  if (dense) {
+    return <ChallengeDensePanel fill={fill} panel={panel} />;
+  }
+
   return (
     <div
       className="border-border flex w-full flex-col gap-3 rounded-xl border p-4"
@@ -56,9 +97,7 @@ export function ChallengePanelView({
                   METRIC_NUMBER.test(metric.value) && "text-xl tabular-nums",
                 )}
               >
-                {METRIC_NUMBER.test(metric.value)
-                  ? metric.value.replaceAll(" ", "\u00A0")
-                  : metric.value}
+                <MetricValue value={metric.value} />
               </span>
               {metric.note && (
                 <span className="text-muted-foreground text-xs">{fill(metric.note)}</span>
@@ -78,15 +117,17 @@ export function ChallengePanelView({
 }
 
 export function ChallengePanels({
+  dense,
   fill,
   panels,
 }: {
+  dense?: boolean;
   fill: (text: string) => string;
   panels: readonly ChallengePanel[];
 }) {
   return panels.map((panel, index) => {
     const key = `panel-${index}`;
-    return <ChallengePanelView fill={fill} key={key} panel={panel} />;
+    return <ChallengePanelView dense={dense} fill={fill} key={key} panel={panel} />;
   });
 }
 
