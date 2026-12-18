@@ -1871,7 +1871,7 @@
   },
   {
     "id": "activity-codeRunner-html",
-    "missed": { "answer": { "kind": "output", "output": "0" }, "kind": "activity" },
+    "missed": { "answer": { "kind": "revealed" }, "kind": "activity" },
     "step": {
       "citation": null,
       "content": {
