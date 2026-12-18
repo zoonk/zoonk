@@ -50,6 +50,7 @@ fun LessonPlayerState.round(stepId: String): Int = rounds[stepId] ?: 0
 fun LessonPlayerState.enterPosition(
     position: Int,
     now: Long,
+    byContinue: Boolean = false,
 ): LessonPlayerState {
     val id = queue.getOrNull(position)
     val isFirstRetry = id != null && queue.indexOf(id) < position && id !in firstAttempts
@@ -66,6 +67,7 @@ fun LessonPlayerState.enterPosition(
         position = position,
         challengeBack = 0,
         reviewing = answered || (steps[id]?.content is StepContent.Challenge && (entered.revealed[id] ?: 0) > 1),
+        enteredByContinue = byContinue,
         stepStartedAt = now,
     )
 }
@@ -121,7 +123,7 @@ fun LessonPlayerState.advance(now: Long): LessonPlayerState {
 
     if (next >= available.size) return state.finish(CompletionStatus.Saving, now)
 
-    return state.enterPosition(next, now)
+    return state.enterPosition(next, now, byContinue = true)
 }
 
 fun LessonPlayerState.leaveOutAhead(

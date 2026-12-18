@@ -5,6 +5,7 @@
   "player_action_continue": "d690057eb89774f2dd55524804319930a11f79de10bed83454a0c8fe47f2c652",
   "player_action_next_step": "13c9e82296003f19ea2ed64b4ad3a7b7a9c8c817f57b08f3b790b623eea6ac33",
   "player_action_see_answer": "e2a39c3256608cea76c353d140db6a4719b723fb3937709613cb55c0ae42c67c",
+  "player_action_send": "1dc7d2be3cce214d912a3efd82d658227860024ea8bf038366b4bedd7d7893fa",
   "player_action_start": "6267a08b0c1e86ebf3b7d408f2f0888449af414b302e623e608231eff3c1c54f",
   "player_action_try_again": "9b61add211032d1b54e46e105719d3c84c65c673c6fa5c29cf0c6ed1a36ac1f3",
   "player_again": "f1821f3275ead8d68adb6276042cf3066146ab49085906f73a9ba6aa4f930727",
@@ -170,6 +171,8 @@
     <string name="player_action_continue">Kontynuuj</string>
     <string name="player_action_next_step">Następny krok</string>
     <string name="player_action_see_answer">Zobacz odpowiedź</string>
+    <!-- Main action on a conversation's turn: sends the reply the learner built from word tiles. -->
+    <string name="player_action_send">Wyślij</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_action_start">Zacznij</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->

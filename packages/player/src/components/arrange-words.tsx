@@ -18,15 +18,18 @@ export function ArrangeWordsInteraction({
   onSelectAnswer,
   result,
   selectedAnswer,
+  tileLanguage,
   wordBankOptions,
 }: {
-  answerKind: "reading" | "listening";
+  answerKind: "reading" | "listening" | "reply";
   children: React.ReactNode;
   correctWords: string[];
   isLocked: boolean;
   onSelectAnswer: (answer: SelectedAnswer | null) => void;
   result?: StepResult;
   selectedAnswer?: SelectedAnswer;
+  /** The language the tiles are written in. */
+  tileLanguage?: string;
   wordBankOptions: WordBankOption[];
 }) {
   const { trigger } = useWebHaptics();
@@ -66,7 +69,7 @@ export function ArrangeWordsInteraction({
       return;
     }
 
-    void play?.(tile.audioUrl);
+    play?.(tile.audioUrl);
 
     const next = [...placedWords, tile];
     setPlacedWords(next);
@@ -98,6 +101,7 @@ export function ArrangeWordsInteraction({
       <ArrangeWordsAnswerArea
         correctWords={expected}
         isLocked={isLocked}
+        language={tileLanguage}
         onDragStart={() => void trigger("selection")}
         onMove={handleMove}
         onRemove={handleRemove}
@@ -107,7 +111,8 @@ export function ArrangeWordsInteraction({
 
       <WordBank
         disabled={isLocked}
-        fillsAnswer={placedWords.length + 1 === correctWords.length}
+        fillsAnswer={answerKind !== "reply" && placedWords.length + 1 === correctWords.length}
+        language={tileLanguage}
         onPlace={handlePlace}
         options={wordBankOptions}
         placed={placedWords}

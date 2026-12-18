@@ -20,10 +20,13 @@ import { type SelectedAnswer, type StepResult } from "../step-answer";
 import { ArrangeWordsInteraction } from "./arrange-words";
 import { QuestionText } from "./question-text";
 
-function PromptWord({
+export function PromptWord({
+  above,
   promptWord,
   standalone,
 }: {
+  /** Opens the meaning above this element instead of under the word, so it covers nothing below. */
+  above?: React.RefObject<HTMLElement | null>;
   promptWord: ReadingPromptWord;
   standalone: boolean;
 }) {
@@ -37,7 +40,7 @@ function PromptWord({
     <Popover>
       <PopoverTrigger
         className={cn(
-          "group focus-visible:border-ring focus-visible:ring-ring/50 rounded-sm border-0 bg-transparent p-0 font-[inherit] text-inherit outline-none focus-visible:ring-[3px]",
+          "group focus-visible:border-ring focus-visible:ring-ring/50 rounded-sm border-0 bg-transparent p-0 text-start font-[inherit] text-inherit outline-none focus-visible:ring-[3px]",
           standalone ? "inline-flex min-h-11 min-w-11 items-center" : "inline",
         )}
       >
@@ -49,8 +52,10 @@ function PromptWord({
       </PopoverTrigger>
 
       <PopoverContent
+        anchor={above}
         backdrop={false}
         className="w-fit max-w-(--available-width) min-w-0 gap-0 rounded-xl px-3 py-2 shadow-md"
+        side={above ? "top" : "bottom"}
         sideOffset={8}
       >
         <PopoverHeader className="gap-0.5">
@@ -85,12 +90,15 @@ function ReadingPromptText({
 
 export function ReadingStep({
   isLocked,
+  language,
   onSelectAnswer,
   result,
   selectedAnswer,
   step,
 }: {
   isLocked: boolean;
+  /** The language the sentence's tiles are written in. */
+  language: string;
   onSelectAnswer: (answer: SelectedAnswer | null) => void;
   result?: StepResult;
   selectedAnswer?: SelectedAnswer;
@@ -110,6 +118,7 @@ export function ReadingStep({
       onSelectAnswer={onSelectAnswer}
       result={result}
       selectedAnswer={selectedAnswer}
+      tileLanguage={language}
       wordBankOptions={step.wordBankOptions}
     >
       <div className="flex flex-col gap-2">

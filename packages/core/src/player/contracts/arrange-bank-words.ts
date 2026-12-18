@@ -2,6 +2,8 @@ import { sanitizeDistractors } from "@zoonk/utils/distractors";
 import { segmentLearnerWords, segmentWords, stripPunctuation } from "@zoonk/utils/string";
 
 const WORD_BANK_DISTRACTOR_LIMIT = 4;
+const REPLY_BANK_LIMIT = 8;
+const REPLY_DISTRACTOR_LIMIT = 3;
 
 export type BankSentence = { distractors: string[]; sentence: string };
 
@@ -49,27 +51,32 @@ export function getArrangeBankWords({
   language,
   sentence,
 }: {
-  kind: "listening" | "reading";
+  kind: "listening" | "reading" | "reply";
   language: string;
   sentence: ArrangeBankSentence;
 }): { correctWords: string[]; distractors: string[] } {
   const words =
-    kind === "reading"
-      ? getReadingBankWords(sentence)
-      : {
+    kind === "listening"
+      ? {
           correctWords: segmentLearnerWords(sentence.translation),
           distractors: sanitizeDistractors({
             distractors: sentence.translationDistractors,
             input: sentence.translation,
             shape: "single-learner-word",
           }),
-        };
+        }
+      : getReadingBankWords(sentence);
 
   return {
     correctWords: words.correctWords,
     distractors: removeCanonicalWordCollisions({ ...words, language }).slice(
       0,
-      WORD_BANK_DISTRACTOR_LIMIT,
+      kind === "reply"
+        ? Math.min(
+            REPLY_DISTRACTOR_LIMIT,
+            Math.max(0, REPLY_BANK_LIMIT - words.correctWords.length),
+          )
+        : WORD_BANK_DISTRACTOR_LIMIT,
     ),
   };
 }

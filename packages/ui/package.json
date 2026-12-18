@@ -13,6 +13,7 @@
     "./hooks/use-command-palette-search": "./src/hooks/use-command-palette-search.ts",
     "./hooks/use-first-value": "./src/hooks/use-first-value.ts",
     "./hooks/use-hide-element": "./src/hooks/use-hide-element.ts",
+    "./hooks/use-hug-lines": "./src/hooks/use-hug-lines.ts",
     "./hooks/use-infinite-list": "./src/hooks/use-infinite-list.ts",
     "./hooks/use-is-mounted": "./src/hooks/use-is-mounted.ts",
     "./hooks/use-kept-typing": "./src/hooks/use-kept-typing.ts",

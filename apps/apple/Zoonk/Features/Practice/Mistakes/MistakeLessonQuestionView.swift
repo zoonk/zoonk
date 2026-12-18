@@ -195,6 +195,7 @@ struct MistakeLessonQuestionView: View {
       actionRow
     }
     .environment(work)
+    .environment(\.replyLine, ReplyLine(step: replay.step, language: replay.targetLanguage))
     .environment(recordInBar)
     .trackQuestionTime($shownAt)
     .environment(prompt)
@@ -266,11 +267,13 @@ struct MistakeLessonQuestionView: View {
         // A board checked pair by pair sends itself with its last pair, so its action waits as
         // Continue.
         PracticeMainButton(
-          title: replay.step.checksEachPair
-            ? LocalizedStringResource(
-              "Continue", table: "Practice")
-            : LocalizedStringResource(
-              "Check", table: "Practice"),
+          title: replay.step.kind == .reply
+            ? LessonActionBar.sendTitle
+            : replay.step.checksEachPair
+              ? LocalizedStringResource(
+                "Continue", table: "Practice")
+              : LocalizedStringResource(
+                "Check", table: "Practice"),
           isBusy: (state.phase == .checking && !sentDontKnow) || speechChecking,
           isDisabled: !canCheck
         ) {
@@ -313,7 +316,12 @@ struct MistakeLessonQuestionView: View {
 
   private func show(_ feedback: MistakePracticeGrade) {
     var result = feedback
-    if case .typedAnswer(let text) = sent { result.lessonResult?.answerText = text }
+    switch sent {
+    case .typedAnswer, .reading, .reply, .listening: result.lessonResult?.answerText = sent?.text
+    default: break
+    }
+    let checked = result.lessonResult?.checked
+    result.lessonResult?.isSampleAnswer = sentDontKnow && checked == false
     if sentDontKnow, let sample = replay.step.spokenSampleAnswer(mode: mode) {
       result.lessonResult?.correctAnswer = sample
     }

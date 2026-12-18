@@ -701,11 +701,7 @@ extension MistakePracticeGrade {
       isCorrect: grade.isCorrect,
       reached: try PracticeJSON.recode(grade.reached), trap: grade.trap,
       requiresLaterDay: grade.requiresLaterDay,
-      lessonResult: grade.lessonResult.map {
-        var result = LessonStepResult($0.value1)
-        result.isSampleAnswer = !result.checked && grade.answerId != nil
-        return result
-      },
+      lessonResult: grade.lessonResult.map { LessonStepResult($0.value1) },
       workedSteps: grade.workedSteps)
   }
 }

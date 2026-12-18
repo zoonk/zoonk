@@ -36,7 +36,7 @@ export async function findPublishedLanguageLesson(lessonId: string) {
         select: {
           distractors: true,
           explanation: true,
-          sentence: { select: { sentence: true } },
+          sentence: { select: { romanization: true, sentence: true } },
           sentenceId: true,
           translation: true,
           translationDistractors: true,
@@ -77,6 +77,14 @@ export async function findPublishedLanguageLesson(lessonId: string) {
   });
 }
 
+export function taughtSentences(lesson: StoredLanguageLesson) {
+  const taught = new Set(
+    lesson.steps.filter((step) => step.kind !== "reply").map((step) => step.sentenceId),
+  );
+
+  return lesson.sentences.filter(({ sentenceId }) => taught.has(sentenceId));
+}
+
 export function toPublishedLanguageReviewScreens({
   lesson,
   screens,
@@ -91,6 +99,7 @@ export function toPublishedLanguageReviewScreens({
   const sentences = new Map(lesson.sentences.map((row) => [row.sentenceId, row]));
 
   return listStoredLanguageReviewScreens(
+    lesson.targetLanguage ?? "und",
     screens.map((step) => {
       const word = step.wordId ? words.get(step.wordId) : undefined;
       const sentence = step.sentenceId ? sentences.get(step.sentenceId) : undefined;

@@ -27,6 +27,8 @@ import com.zoonk.android.feature.player.engine.isLanguageStep
 import com.zoonk.android.feature.player.engine.shownStep
 import com.zoonk.android.feature.player.engine.verdict
 import com.zoonk.android.feature.player.language.ExerciseContent
+import com.zoonk.android.feature.player.language.ReplyLine
+import com.zoonk.android.feature.player.language.replyLines
 import com.zoonk.android.feature.player.language.toExercise
 import com.zoonk.android.feature.player.model.AnswerCorrection
 import com.zoonk.android.feature.player.model.AnswerKeyPoint
@@ -102,6 +104,7 @@ data class ShownVerdict(
     val answer: LessonAnswer?,
     val result: StepResult,
     val fixing: Boolean,
+    val conversation: List<ReplyLine> = emptyList(),
 ) {
     val verdict: Verdict get() = verdictOf(step.kind, result)
 
@@ -131,9 +134,8 @@ fun LessonPlayerState.shownVerdict(
 ): ShownVerdict? {
     val step = currentStep ?: return null
     if (step.kind == StepKind.Challenge || phase == LessonPhase.Completed) return null
+    val result = missedTry ?: results[step.id]?.takeIf { phase == LessonPhase.Feedback } ?: return null
     val shown = shownStep(step, cantTalk, cantListen)
-    missedTry?.let { return ShownVerdict(shown, answers[step.id], it, fixing = true) }
-    val result = results[step.id]?.takeIf { phase == LessonPhase.Feedback } ?: return null
     val sample =
         if (step.content is StepContent.SpokenAnswer && !result.checked && result.answerText == null && step.id !in answers) {
             when (val content = shown.content) {
@@ -155,7 +157,13 @@ fun LessonPlayerState.shownVerdict(
         } else {
             null
         }
-    return ShownVerdict(shown, answers[step.id], sample?.let { result.copy(correctAnswer = it) } ?: result, fixing = false)
+    return ShownVerdict(
+        shown,
+        answers[step.id],
+        sample?.let { result.copy(correctAnswer = it) } ?: result,
+        fixing = missedTry != null,
+        conversation = replyLines(step, includeAnswer = true),
+    )
 }
 
 @Immutable
@@ -173,7 +181,8 @@ sealed interface BarAnswer {
     ) : BarAnswer
 }
 
-private val SENTENCE_KINDS = setOf(StepKind.FillBlank, StepKind.Listening, StepKind.Reading, StepKind.SpokenAnswer, StepKind.TypedAnswer)
+private val SENTENCE_KINDS =
+    setOf(StepKind.FillBlank, StepKind.Listening, StepKind.Reading, StepKind.Reply, StepKind.SpokenAnswer, StepKind.TypedAnswer)
 
 private const val BLANK = "[BLANK]"
 
@@ -303,6 +312,7 @@ internal fun ShownVerdict.rightReason(): String? {
 private fun ShownVerdict.barFeedback(): String? {
     if (fixing) return null
     if (!result.checked) return result.feedback.takeIf { result.answerText == null }
+    if (step.kind == StepKind.Reply && result.isCorrect && result.correctAnswer != null) return null
     val board = (step.content as? StepContent.Activity)?.content as? CategorizeContent
     val placed = (answer as? LessonAnswer.Activity)?.answer.assignmentPairs
     val expected = result.expected.assignmentPairs
@@ -348,6 +358,7 @@ fun ShownVerdict.explains(
         result.shownKeyPoints() != null ||
         rightReason() != null ||
         step.content.wordHints != null ||
+        step.kind == StepKind.Reply ||
         canAskWhy() ||
         boardMisses ||
         step.boardExplains(this.answer, result) ||
@@ -407,6 +418,7 @@ fun LessonVerdict(
     val unchecked =
         when {
             result.checked || result.answerText == null -> null
+            shown.step.kind == StepKind.Reply && result.correctAnswer != null -> null
             result.correctAnswer == null -> stringResource(R.string.player_unchecked_updated)
             else -> stringResource(R.string.player_unchecked_already_checked)
         }

@@ -170,7 +170,7 @@ type BankWordsInput = { sentences: ReadonlyMap<string, BankSentence> };
 function getReadingTileWords({ sentences, step }: BankWordsInput & { step: BankStep }): string[] {
   const sentence = step.sentenceId ? sentences.get(step.sentenceId) : undefined;
 
-  if (step.kind !== "reading" || !sentence) {
+  if ((step.kind !== "reading" && step.kind !== "reply") || !sentence) {
     return [];
   }
 
@@ -193,7 +193,7 @@ function toBankWords(words: string[]): string[] {
 
 type BankWordsList = BankWordsInput & { steps: readonly BankStep[] };
 
-/** The target-language words a lesson's reading and fill-in-the-blank tiles show, as their Word rows save them. */
+/** The target-language words a lesson's reading, reply and fill-in-the-blank tiles show, as their Word rows save them. */
 export function listTargetBankWords({ sentences, steps }: BankWordsList): string[] {
   return toBankWords(
     steps.flatMap((step) => [
@@ -203,7 +203,7 @@ export function listTargetBankWords({ sentences, steps }: BankWordsList): string
   );
 }
 
-/** The tile words that get a clip: only reading tiles, since fill-in-the-blank tiles stay silent. */
+/** The tile words that get a clip: reading and reply tiles, since fill-in-the-blank tiles stay silent. */
 export function listVoicedBankWords({ sentences, steps }: BankWordsList): string[] {
   return toBankWords(steps.flatMap((step) => getReadingTileWords({ sentences, step })));
 }
@@ -218,19 +218,22 @@ function getWordBankConfig(
   step: SerializedStep,
   languages: LessonLanguages,
 ): WordBankConfig | null {
-  if ((step.kind !== "reading" && step.kind !== "listening") || !step.sentence) {
+  if (
+    (step.kind !== "reading" && step.kind !== "reply" && step.kind !== "listening") ||
+    !step.sentence
+  ) {
     return null;
   }
 
-  const isReading = step.kind === "reading";
+  const buildsSentence = step.kind !== "listening";
 
   return {
     ...getArrangeBankWords({
       kind: step.kind,
-      language: isReading ? languages.targetLanguage : languages.language,
+      language: buildsSentence ? languages.targetLanguage : languages.language,
       sentence: step.sentence,
     }),
-    usesTargetLanguageMetadata: isReading,
+    usesTargetLanguageMetadata: buildsSentence,
   };
 }
 

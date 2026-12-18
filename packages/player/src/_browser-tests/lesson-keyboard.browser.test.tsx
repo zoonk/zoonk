@@ -1,7 +1,7 @@
 import { act } from "@testing-library/react";
 import { collectMathMarkup } from "@zoonk/learn/rich-text/math-markup";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import {
   expectCount,
@@ -22,6 +22,7 @@ import {
   type PlayableLanguageStep,
   type PlayableLibraryStep,
 } from "../lesson/lesson-player-types";
+import { getPreviewEntry, previewLesson } from "../preview/preview-catalog";
 import { buildLesson } from "../preview/preview-lesson";
 import {
   activityStep,
@@ -737,6 +738,28 @@ describe("lesson by keyboard", () => {
 
       await expect.element(verdict("Correct!")).toBeVisible();
       await expect.element(page.getByRole("heading", { name: "Summary" })).not.toBeInTheDocument();
+    });
+  });
+
+  it("a reply keeps keyboard focus in the word bank once it has as many words as the example reply, since another length can be right", async () => {
+    const reply = getPreviewEntry("language-reply-later");
+    assert(reply);
+
+    await atViewport(DESKTOP, async () => {
+      renderLessonPlayer({ lesson: previewLesson(reply, "answering") });
+
+      for (const word of ["how", "much", "is", "the", "rent"]) {
+        // oxlint-disable-next-line no-await-in-loop -- The words go in one at a time, in order.
+        await pressEnterOn(bankTile(word));
+      }
+
+      await expectCount(page.getByRole("group", { name: "Your answer" }).getByRole("button"), 5);
+
+      await expect.element(page.getByRole("button", { name: /^Send/u })).not.toHaveFocus();
+
+      expect(
+        page.getByRole("group", { name: "Word bank" }).element().contains(document.activeElement),
+      ).toBe(true);
     });
   });
 

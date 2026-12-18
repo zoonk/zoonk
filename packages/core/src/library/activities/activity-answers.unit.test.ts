@@ -300,28 +300,6 @@ describe(checkActivityAnswer, () => {
       ],
     });
 
-    const dialogue = content("dialogueSimulator", {
-      language: "es",
-      lines: [{ speaker: "them", text: "¿Qué necesita?", translation: "What do you need?" }],
-      replies: [
-        {
-          id: "polite",
-          isBest: true,
-          text: "Quería algo.",
-          translation: "I'd like something.",
-          why: "Polite.",
-        },
-        {
-          id: "blunt",
-          isBest: false,
-          text: "Dame algo.",
-          translation: "Give me something.",
-          why: "Blunt.",
-        },
-      ],
-      scene: "A pharmacy.",
-    });
-
     expect(
       grade(categorize, {
         kind: "assignment",
@@ -339,9 +317,6 @@ describe(checkActivityAnswer, () => {
     expect(
       grade(categorize, { kind: "assignment", pairs: { burn: "chemical", melt: "physical" } }),
     ).toBe(false);
-
-    expect(grade(dialogue, { ids: ["polite"], kind: "selection" })).toBe(true);
-    expect(grade(dialogue, { ids: ["blunt"], kind: "selection" })).toBe(false);
   });
 
   it("accepts any complete molecule with the formula's atoms and rejects missing bonds", () => {

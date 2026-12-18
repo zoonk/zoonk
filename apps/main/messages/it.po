@@ -3344,11 +3344,29 @@ msgctxt "marketing.7RHa5R"
 msgid "Write a short message to a friend"
 msgstr "Scrivere un breve messaggio a un amico"
 
-#. Why one reply is best in an example language lesson on a public page, where the learner talks to a taxi driver.
+#. Who the learner talks to in an example language lesson's conversation, named like a chat's contact beside a person icon, on a public page.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.6S0Ddg"
-msgid "Greet the driver first and say please: it’s polite with someone you don’t know."
-msgstr "Saluta prima il conducente e dì «per favore»: è una forma di cortesia con chi non conosci."
+msgctxt "marketing.CmWOJT"
+msgid "Taxi driver"
+msgstr "Tassista"
+
+#. Instruction for a passenger replying to a taxi driver asking for their destination. The passenger must name the museum and say please.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.yb-RGn"
+msgid "Politely ask the driver to take you to the Museum of Anthropology."
+msgstr "Chiedi gentilmente all’autista di portarti al Museo di Antropologia."
+
+#. Instruction for a passenger replying to a taxi driver asking for their destination. The passenger must name the museum and say please.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.AnsQuc"
+msgid "Politely ask the driver to take you to the Natural History Museum."
+msgstr "Chiedi gentilmente all’autista di portarti al Museo di Storia Naturale."
+
+#. Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.uojlJf"
+msgid "Say where you’re going and please: polite with someone you don’t know."
+msgstr "Di’ dove stai andando e aggiungi “per favore”: è una formula di cortesia con chi non conosci."
 
 #. The translation of what a taxi driver says in an example language lesson on a public page.
 #: src/components/demo/demo-dialogue-story.ts
@@ -3356,53 +3374,41 @@ msgctxt "marketing.vm7LBh"
 msgid "Good afternoon! Where can I take you?"
 msgstr "Buon pomeriggio! Dove la porto?"
 
+#. What the passenger says to the taxi driver to name their destination.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.jyQoD6"
+msgid "To the Museum of Anthropology, please."
+msgstr "Al Museo di Antropologia, per favore."
+
+#. What the passenger says to the taxi driver to name their destination.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.2kkXOE"
+msgid "To the Natural History Museum, please."
+msgstr "Al Museo di Storia Naturale, per favore."
+
+#. What the learner should say next in an example language lesson's conversation with a taxi driver, on a public page.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.OJqEnA"
+msgid "Say that’s fine and thank the driver."
+msgstr "Di’ che va bene e ringrazia il tassista."
+
+#. Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.qSOtJw"
+msgid "A short yes and a thank-you is all the driver needs."
+msgstr "Al tassista bastano un sì e un grazie."
+
+#. The translation of what a taxi driver says in an example language lesson on a public page.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.4OrSZP"
+msgid "Sure. There’s a lot of traffic, so about twenty minutes. Is that OK?"
+msgstr "Certo. C’è molto traffico, quindi ci vorranno circa venti minuti. Va bene?"
+
 #. The translation of a reply to a taxi driver in an example language lesson on a public page.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.pOR3Bt"
-msgid "Good afternoon. To the museum, please."
-msgstr "Buon pomeriggio. Al museo, per favore."
-
-#. Why a reply works in an example language lesson on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.IHqcor"
-msgid "A greeting, where you’re going, and please."
-msgstr "Un saluto, la destinazione e un «per favore»."
-
-#. The translation of a reply to a taxi driver in an example language lesson on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.YDBpEl"
-msgid "The museum."
-msgstr "Il museo."
-
-#. Why a reply works less well in an example language lesson on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.gUiLPB"
-msgid "Understood, but it sounds abrupt without a greeting."
-msgstr "Si capisce, ma senza un saluto sembra brusco."
-
-#. The translation of a reply to a taxi driver in an example language lesson on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.PnfG1y"
-msgid "Hey, take me to the museum, buddy."
-msgstr "Ehi, portami al museo, amico."
-
-#. Why a reply works less well in an example language lesson on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.De5lma"
-msgid "Too casual for a driver you just met."
-msgstr "Troppo informale con un conducente che hai appena conosciuto."
-
-#. Where an example language lesson's scene happens, on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.y_eHwc"
-msgid "A taxi in the city center"
-msgstr "Un taxi in centro"
-
-#. The instruction of an example language lesson's scene on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.jN4KLg"
-msgid "You’re getting into a taxi. How do you answer?"
-msgstr "Stai salendo su un taxi. Come rispondi?"
+msgctxt "marketing.c_8uMJ"
+msgid "That’s fine, thank you."
+msgstr "Va bene, grazie."
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-dialogue-story.ts
@@ -6855,9 +6861,9 @@ msgstr "Stai imparando una lingua? Le parole e la grammatica che hai imparato to
 
 #: src/components/marketing/pages/spaced-review.tsx
 #: src/components/marketing/solutions/language-learning.tsx
-msgctxt "marketing.WtTAWx"
-msgid "A taxi driver asks where to go, with three replies to choose from."
-msgstr "Un tassista ti chiede dove vuoi andare e puoi scegliere tra tre risposte."
+msgctxt "marketing.Yq-aHS"
+msgid "A taxi driver asks where to go, and you build the reply from word tiles."
+msgstr "Un tassista ti chiede dove vuoi andare e componi la risposta con le tessere delle parole."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.FaDC9F"

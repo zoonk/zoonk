@@ -21,6 +21,7 @@ import {
   type StoredLanguageLesson,
   findLanguageLessonSkip,
   findPublishedLanguageLesson,
+  taughtSentences,
   toPublishedLanguageReviewScreens,
 } from "./_utils/published-language-lesson";
 
@@ -52,19 +53,17 @@ function readTip(steps: readonly StoredStep[]) {
 /** A word or sentence fix changes the lesson's rows, not its screens, and the draft reads both. */
 function draftKey({ base, lesson }: { base: string; lesson: StoredLanguageLesson }): string {
   return createHash("sha256")
-    .update(JSON.stringify([base, lesson.words, lesson.sentences]))
+    .update(JSON.stringify(["conversation", base, lesson.words, taughtSentences(lesson)]))
     .digest("hex");
 }
 
 export type LanguageDraftState = { costUsd: number; key: string; lessonId: string } & (
   | { stage: "languageWrite" }
-  | ({ stage: "languageCheck" } & (
-      | {
-          written: Awaited<ReturnType<typeof generateLanguageLessonActivities>>["data"];
-          writerModel: string;
-        }
-      | { written: null; skipReason: string }
-    ))
+  | {
+      stage: "languageCheck";
+      written: Awaited<ReturnType<typeof generateLanguageLessonActivities>>["data"];
+      writerModel: string;
+    }
 );
 
 /** The key a draft of the lesson is saved under: its screens' fingerprint and its rows. */
@@ -127,8 +126,8 @@ async function readDraftable(lessonId: string) {
 }
 
 /**
- * Writes the pattern table and dialogue for a published language lesson: the ones it lacks, and a
- * new dialogue for one it has. One model call.
+ * Writes the pattern table and conversation for a published language lesson: the ones it lacks, and a
+ * new conversation for one it has. One model call.
  */
 export async function writeLanguageDraft({
   analytics,
@@ -144,7 +143,7 @@ export async function writeLanguageDraft({
     analytics,
     hasPatternTable: lesson.steps.some((step) => readActivityTemplate(step) === "patternTable"),
     lesson: {
-      sentences: lesson.sentences.map(({ sentence, translation }) => ({
+      sentences: taughtSentences(lesson).map(({ sentence, translation }) => ({
         sentence: sentence.sentence,
         translation,
       })),
@@ -162,10 +161,59 @@ export async function writeLanguageDraft({
   };
 }
 
+function prepareScreens(
+  lesson: StoredLanguageLesson,
+  targetLanguage: string,
+  written: Extract<LanguageDraftState, { stage: "languageCheck" }>["written"],
+) {
+  const taught = taughtSentences(lesson);
+
+  const built = buildLanguageActivities({
+    content: {
+      ...cleanLanguageActivities(written, targetLanguage),
+      sentences: taught.map(({ sentence, ...row }) => ({
+        ...row,
+        ...sentence,
+        speakingPrompt: null,
+      })),
+    },
+    targetLanguage,
+  });
+
+  const dropped = Object.entries(built).flatMap(([template, { issues }]) =>
+    issues.length > 0 ? [`The ${template} was left out: ${issues.join("; ")}`] : [],
+  );
+
+  const activities = {
+    ...(built.conversation.content ? { conversation: built.conversation.content } : {}),
+    ...(built.patternTable.content ? { patternTable: built.patternTable.content } : {}),
+  };
+
+  const byText = new Map(taught.map((row) => [row.sentence.sentence, row.sentenceId]));
+  const sentenceRef = (text: string) => byText.get(text) ?? text;
+
+  const newSentences = (activities.conversation ?? []).flatMap(({ sentence }) =>
+    byText.has(sentence.sentence)
+      ? []
+      : [
+          {
+            distractors: sentence.distractors,
+            explanation: sentence.explanation,
+            sentence: { romanization: sentence.romanization, sentence: sentence.sentence },
+            sentenceId: sentence.sentence,
+            translation: sentence.translation,
+            translationDistractors: sentence.translationDistractors,
+          },
+        ],
+  );
+
+  return { activities, dropped, newSentences, sentenceRef, taught };
+}
+
 /**
- * Places the written screens where new lessons have them, a new dialogue in place of the one the
+ * Places the written screens where new lessons have them, a new conversation in place of the one the
  * lesson has, checks them with the language lesson check, and returns the `setScreens` fix that
- * makes the ones it doesn't flag. A flagged dialogue keeps the lesson's own. The check also reads
+ * makes the ones it doesn't flag. A flagged turn drops the whole conversation. The check also reads
  * the published lesson when neither activity fits.
  */
 export async function checkLanguageDraft({
@@ -186,42 +234,38 @@ export async function checkLanguageDraft({
     stage: "done",
   });
 
-  const built = state.written
-    ? buildLanguageActivities({
-        content: cleanLanguageActivities(state.written),
-        targetLanguage: inputs.targetLanguage,
-      })
-    : null;
-
-  const dropped = Object.entries(built ?? {}).flatMap(([template, { issues }]) =>
-    issues.length > 0 ? [`The ${template} was left out: ${issues.join("; ")}`] : [],
+  const { activities, dropped, newSentences, sentenceRef, taught } = prepareScreens(
+    lesson,
+    inputs.targetLanguage,
+    state.written,
   );
 
-  const activities = {
-    ...(built?.dialogue.content ? { dialogue: built.dialogue.content } : {}),
-    ...(built?.patternTable.content ? { patternTable: built.patternTable.content } : {}),
-  };
-
-  const { keep, placed, replacesDialogue } = placeLanguageDraft({
-    activities,
-    steps: lesson.steps,
-  });
+  const { placed } = placeLanguageDraft({ activities, steps: lesson.steps });
 
   const { data, provenance } = await checkLanguageLesson({
     ...inputs.writerInput,
     analytics,
     screens: toPublishedLanguageReviewScreens({
-      lesson,
-      screens: placed.map((entry) =>
-        "step" in entry
-          ? entry.step
-          : { content: entry.content, kind: "activity", sentenceId: null, wordId: null },
-      ),
+      lesson: { ...lesson, sentences: [...lesson.sentences, ...newSentences] },
+      screens: placed.map((entry) => {
+        if ("step" in entry) {
+          return entry.step;
+        }
+
+        const sentenceId =
+          entry.template === "conversation" ? sentenceRef(entry.sentence.sentence) : null;
+
+        return {
+          content: entry.content,
+          kind: sentenceId ? "reply" : "activity",
+          sentenceId,
+          wordId: null,
+        };
+      }),
     }),
-    writerModel:
-      state.written && (activities.dialogue || activities.patternTable)
-        ? state.writerModel
-        : (lesson.steps[0]?.model ?? ""),
+    writerModel: placed.some((entry) => "template" in entry)
+      ? state.writerModel
+      : (lesson.steps[0]?.model ?? ""),
   });
 
   const checkedCost = costUsd + (provenance.costUsd ?? 0);
@@ -241,7 +285,15 @@ export async function checkLanguageDraft({
 
   const flaggedTemplates = new Set(flagged.map(({ template }) => template));
 
-  const kept = keep(flaggedTemplates);
+  const conversation = flaggedTemplates.has("conversation") ? undefined : activities.conversation;
+
+  const { placed: kept, replacesConversation } = placeLanguageDraft({
+    activities: {
+      conversation,
+      patternTable: flaggedTemplates.has("patternTable") ? undefined : activities.patternTable,
+    },
+    steps: lesson.steps,
+  });
 
   const added = kept.flatMap((entry, index) =>
     "template" in entry ? [{ screen: index + 1, template: entry.template }] : [],
@@ -251,15 +303,14 @@ export async function checkLanguageDraft({
     ({ problem, template }) => `The check flagged the ${template}: ${problem}`,
   );
 
-  if (added.length === 0) {
-    const reason =
-      "skipReason" in state ? state.skipReason : [...dropped, ...checkDropped].join(" ");
+  if (added.length === 0 && !replacesConversation) {
+    const reason = [...dropped, ...checkDropped].join(" ");
 
     return finish(
       {
         findings,
         lessonId,
-        reason: reason || "Neither a dialogue nor a table fits.",
+        reason: reason || "Neither a conversation nor a table fits.",
         status: "skipped",
       },
       checkedCost,
@@ -274,14 +325,32 @@ export async function checkLanguageDraft({
       lessonId,
       reason: describeLanguageDraft({
         added: added.map(({ template }) => template),
-        replaced: replacesDialogue && added.some(({ template }) => template === "dialogue"),
+        replaced: replacesConversation,
       }),
       setScreens: {
-        screens: kept.map((entry) =>
-          "step" in entry
-            ? { id: entry.step.id }
-            : { content: entry.content, idea: null, kind: "activity", skillId },
-        ),
+        screens: kept.map((entry) => {
+          if ("step" in entry) {
+            return { id: entry.step.id };
+          }
+
+          const screen = { content: entry.content, idea: null, skillId };
+
+          return entry.template === "conversation"
+            ? { ...screen, kind: "reply", sentence: sentenceRef(entry.sentence.sentence) }
+            : { ...screen, kind: "activity" };
+        }),
+        sentences: [
+          ...(conversation ? taught : lesson.sentences).map(({ sentenceId }) => ({
+            id: sentenceId,
+          })),
+          ...(conversation ? newSentences : []).map(({ sentence, sentenceId, ...row }) => ({
+            ...row,
+            ...sentence,
+            key: sentenceId,
+            otherSentenceOrders: [],
+            otherTranslationOrders: [],
+          })),
+        ],
         version: lesson.steps[0]?.version ?? 1,
       },
       status: "drafted",

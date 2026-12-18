@@ -56,6 +56,7 @@ export function showPosition(state: LessonPlayerState, position: number): Lesson
     challengeBack: 0,
     checkFailed: false,
     checkIssue: null,
+    enteredByContinue: false,
     failedTake: undefined,
     missedTry: null,
     notice: reviewing ? null : getEntryNotice(state, id),
@@ -143,7 +144,7 @@ export function advance(state: LessonPlayerState): LessonPlayerState {
     return finishScreens(available);
   }
 
-  return enterPosition(available, next);
+  return { ...enterPosition(available, next), enteredByContinue: true };
 }
 
 export function leaveOutAhead(

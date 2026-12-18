@@ -18,6 +18,7 @@ import {
   type StoredLanguageLesson,
   findLanguageLessonSkip,
   findPublishedLanguageLesson,
+  taughtSentences,
   toPublishedLanguageReviewScreens,
 } from "./_utils/published-language-lesson";
 
@@ -119,7 +120,7 @@ export async function writeLanguageTipDraft({
     analytics,
     lesson: {
       practice: readPractice(lesson.steps),
-      sentences: lesson.sentences.map(({ sentence, translation }) => ({
+      sentences: taughtSentences(lesson).map(({ sentence, translation }) => ({
         sentence: sentence.sentence,
         translation,
       })),

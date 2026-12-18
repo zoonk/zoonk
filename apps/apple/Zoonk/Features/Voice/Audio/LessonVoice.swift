@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// A clip that has to be voiced plays only on the learner's tap.
 extension LessonAudio {
   static func voice(_ voice: VoiceServices) -> LessonAudio {
     LessonAudio(
@@ -9,10 +8,10 @@ extension LessonAudio {
         if case .failed = voice.player.state(for: owner) { return .failed }
         return .ended
       },
-      speak: { text, language, recording, rate, owner in
+      speak: { text, language, recording, rate, autoplay, owner in
         await voice.player.play(
           .word(text, recording: recording, language: language), rate: rate, owner: owner,
-          fallback: recording == nil ? nil : (text, language))
+          fallback: recording == nil ? nil : (text, language), autoplay: autoplay)
       },
       playTake: { data, milliseconds, owner in
         try await voice.player.playTake(data, milliseconds: milliseconds, owner: owner)

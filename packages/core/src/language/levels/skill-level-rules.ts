@@ -53,6 +53,7 @@ const STEP_SKILLS: Partial<Record<StepKind, LanguageSkill>> = {
   matchColumns: "reading",
   multipleChoice: "reading",
   reading: "reading",
+  reply: "reading",
   spokenAnswer: "speaking",
   translation: "reading",
   typedAnswer: "writing",

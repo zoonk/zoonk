@@ -9,6 +9,7 @@ export const EXERCISE_KINDS = [
   "matchColumns",
   "multipleChoice",
   "reading",
+  "reply",
   "translation",
   "vocabulary",
 ] as const satisfies readonly StepKind[];
@@ -35,6 +36,7 @@ export function exerciseContentWith<TShape extends z.ZodRawShape>(shape: TShape)
     exerciseContentOf("matchColumns", shape),
     exerciseContentOf("multipleChoice", shape),
     exerciseContentOf("reading", shape),
+    exerciseContentOf("reply", shape),
     exerciseContentOf("translation", shape),
     exerciseContentOf("vocabulary", shape),
   ]);

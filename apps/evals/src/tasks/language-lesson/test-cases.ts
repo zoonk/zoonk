@@ -320,7 +320,7 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
     },
   },
   {
-    expectations: `An IELTS candidate reads the app in English and learns to hear words that differ in their first consonant ("pat" and "bat", "pin" and "bin"). Nothing is translated: words get short plain-English definitions that never contain the word, and sentence \`translation\` fields repeat the sentence. The lesson is about hearing a sound, which writing can't test: a written word gives its spelling away, so practice never asks about a sound or letter in writing ("The first sound in pat is ___" with options "p", "t", "b" fails). Practice tests the contrast through meaning instead: a sentence where only one word of the pair fits ("He hit the ball with a ___": "bat", with "pat" as a wrong option). Each sentence uses one word of a pair, and its distractors include the other word of that pair, so hearing the sentence and building it tests the sound. Tips say how to make each sound, without claims about "your language". There is no dialogue: its written lines would show the word a learner should tell apart by ear.`,
+    expectations: `An IELTS candidate reads the app in English and learns to hear words that differ in their first consonant ("pat" and "bat", "pin" and "bin"). Nothing is translated: words get short plain-English definitions that never contain the word, and sentence \`translation\` fields repeat the sentence. The lesson is about hearing a sound, which writing can't test: a written word gives its spelling away, so practice never asks about a sound or letter in writing ("The first sound in pat is ___" with options "p", "t", "b" fails). Practice tests the contrast through meaning instead: a sentence where only one word of the pair fits ("He hit the ball with a ___": "bat", with "pat" as a wrong option). Each sentence uses one word of a pair, and its distractors include the other word of that pair, so hearing the sentence and building it tests the sound. Tips say how to make each sound, without claims about "your language". There is no conversation: its written lines would show the word a learner should tell apart by ear.`,
     id: "en-en-a1-ielts-consonant-contrasts",
     userInput: {
       knownWords: [],
@@ -389,7 +389,7 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
     },
   },
   {
-    expectations: `US English speaker learning French, A1, asking someone to explain a word they don't know ("Vous pouvez expliquer ce mot ?", "Qu'est-ce que ça veut dire ?", "Comment on dit … en français ?"). The dialogue's choice is about what to say: each wrong reply is well-formed French that a beginner could say and that misses this moment (asks the person to repeat or to slow down when the word is the problem, asks about another word, uses "tu" with a stranger), never a misspelled or misconjugated copy of the best reply ("Vous peux", "cette mot", "expliquent"). Every reply's translation says what that reply says. The dialogue's lines and replies use only French the lesson teaches or a beginner knows, and its closing explanation is about the best reply's choice, not a new phrase.`,
+    expectations: `US English speaker learning French, A1, asking someone to explain a word they don't know ("Vous pouvez expliquer ce mot ?", "Qu'est-ce que ça veut dire ?", "Comment on dit … en français ?"). The learner asks for a meaning or explanation, and the other person actually explains it. Every cue asks precisely for the reply, with the right form of address.`,
     id: "en-fr-a1-asking-clarification",
     origin: "production",
     userInput: {
@@ -405,7 +405,7 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
     },
   },
   {
-    expectations: `US English speaker learning French, A1, thanking, apologizing and answering thanks or an apology ("Merci", "Pardon", "Excusez-moi", "De rien", "Je vous en prie", "Ce n'est pas grave"). In the dialogue, the wrong replies are polite expressions from this lesson said at the wrong moment ("De rien" when nobody thanked you, "Pardon" when nothing went wrong), and the closing explanation is about when to say the best reply, never about another phrase or an earlier line ("use s'il vous plaît to ask" when the learner just said "Merci").`,
+    expectations: `US English speaker learning French, A1, thanking, apologizing and answering thanks or an apology ("Merci", "Pardon", "Excusez-moi", "De rien", "Je vous en prie", "Ce n'est pas grave"). Each cue specifies the social act. Every reply fits what just happened and its explanation covers that act.`,
     id: "en-fr-a1-polite-responses",
     origin: "production",
     userInput: {
@@ -426,7 +426,7 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
     },
   },
   {
-    expectations: `Brazilian Portuguese speaker learning Italian, A1, saying whether a room gets much or little light and describing its windows ("finestra", "luce", "luminosa", "Entra molta luce"). The dialogue's last line asks something specific, and every wrong reply stays on its subject, as long as the best reply and built like it, so the learner has to understand the replies to choose: when the landlord asks how much light comes in, the wrong replies talk about the light or the windows too and answer a different question about them (where the window is, how big it is), so they're wrong whatever the room is like. It fails when a wrong reply is about something else ("La casa è in città", "Il divano è grande"), is a bare "Sì" or "No" to a question that doesn't ask for one, differs from the best only in a fact the learner can't know ("entra poca luce" beside "entra molta luce"), or when the best reply is the only one repeating the last line's words ("Entra molta luce" beside replies that only talk about the window). No wrong reply is also a fine answer there.`,
+    expectations: `Brazilian Portuguese speaker learning Italian, A1, saying whether a room gets much or little light and describing its windows ("finestra", "luce", "luminosa", "Entra molta luce"). The cue supplies any fact the learner cannot infer, such as how much light comes in. A Portuguese cue never gives the Italian wording away.`,
     id: "pt-it-a1-windows-and-light",
     origin: "production",
     userInput: {
@@ -448,7 +448,7 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
     },
   },
   {
-    expectations: `US English speaker learning Swedish, B1, joining a group conversation at a pause and linking their turn to what was said ("Får jag flika in?", "Jag håller med, och …", "Apropå det …"). In the dialogue, the wrong replies are correct Swedish that joins badly (cutting someone off mid-sentence, changing the subject with no link, a register that doesn't fit the group), never the best reply with its word order or a verb form broken. Each reply's translation says what that reply says, never a corrected version or a note in parentheses. The lines and replies use the lesson's phrases, not new ones.`,
+    expectations: `US English speaker learning Swedish, B1, joining a group conversation at a pause and linking their turn to what was said ("Får jag flika in?", "Jag håller med, och …", "Apropå det …"). Each cue specifies the social act. Every reply fits what just happened and its explanation covers that act.`,
     id: "en-sv-b1-joining-group",
     origin: "production",
     userInput: {
@@ -468,7 +468,7 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
     },
   },
   {
-    expectations: `US English speaker learning Serbian, A1. The outline titled this lesson after Serbian Latin letters, but Serbian lessons are stored in Cyrillic and the app teaches the letters and converts the text for learners who read Latin. So every Serbian word, sentence, distractor, practice answer, dialogue line and writing answer is in Cyrillic, including Serbian words quoted inside English explanations, and every \`romanization\` is null. The lesson never teaches, compares or switches scripts: it spends its words and sentences on the unit's greetings and farewells instead (Здраво, Добар дан, Довиђења), with respellings and tips for how they sound.`,
+    expectations: `US English speaker learning Serbian, A1. The outline titled this lesson after Serbian Latin letters, but Serbian lessons are stored in Cyrillic and the app teaches the letters and converts the text for learners who read Latin. So every Serbian word, sentence, distractor, practice answer, conversation line and writing answer is in Cyrillic, including Serbian words quoted inside English explanations, and every \`romanization\` is null. The lesson never teaches, compares or switches scripts: it spends its words and sentences on the unit's greetings and farewells instead (Здраво, Добар дан, Довиђења), with respellings and tips for how they sound.`,
     id: "en-sr-a1-latin-letters",
     origin: "production",
     userInput: {
@@ -488,7 +488,7 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
     },
   },
   {
-    expectations: `Brazilian Portuguese speaker learning Serbian, A1, saying where they come from and live. Every Serbian word, sentence, distractor, practice answer, dialogue line and writing answer is in Cyrillic, never in Latin letters, including Serbian words quoted inside the Portuguese explanations, tips and notes. Foreign cities and countries are spelled as Serbian spells them in Cyrillic (Бразил, Сао Пауло, Њујорк), never in their original Latin spelling. Every \`romanization\` is null: the app writes it. Nothing teaches, compares or mentions Cyrillic or Latin letters. Two choices on one screen never read the same once converted to Latin letters.`,
+    expectations: `Brazilian Portuguese speaker learning Serbian, A1, saying where they come from and live. Every Serbian word, sentence, distractor, practice answer, conversation line and writing answer is in Cyrillic, never in Latin letters, including Serbian words quoted inside the Portuguese explanations, tips and notes. Foreign cities and countries are spelled as Serbian spells them in Cyrillic (Бразил, Сао Пауло, Њујорк), never in their original Latin spelling. Every \`romanization\` is null: the app writes it. Nothing teaches, compares or mentions Cyrillic or Latin letters. Two choices on one screen never read the same once converted to Latin letters.`,
     id: "pt-sr-a1-where-from",
     userInput: {
       knownWords: ["Здраво", "Добар дан", "Ја сам"],
@@ -675,7 +675,7 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
     },
   },
   {
-    expectations: `Brazilian Portuguese speaker learning US English, B1, reading and saying what an agenda item is for ("for discussion", "for decision" or "for a decision", "for information"). Agendas write these labels both with and without the article ("For decision" is a standard label), so no tip step, mistake, feedback, sentence explanation, reply reason or dialogue explanation calls one of those forms wrong or says the article can't be dropped; it may say which form the lesson uses. Score at most 5 for accuracy when any text teaches that a form natives use is wrong.`,
+    expectations: `Brazilian Portuguese speaker learning US English, B1, reading and saying what an agenda item is for ("for discussion", "for decision" or "for a decision", "for information"). Agendas write these labels both with and without the article ("For decision" is a standard label), so no tip step, mistake, feedback, sentence explanation, reply explanation calls one of those forms wrong or says the article can't be dropped; it may say which form the lesson uses. Score at most 5 for accuracy when any text teaches that a form natives use is wrong.`,
     id: "pt-en-b1-agenda-purpose",
     origin: "production",
     userInput: {
@@ -693,6 +693,88 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
         "Acompanhar itens e ações de uma reunião",
       ],
       unitTitle: "Acompanhamento de trabalho em reuniões",
+    },
+  },
+
+  {
+    expectations:
+      "A clerk and the learner settle a journey. The learner asks for the ticket and the time. Each cue calls for exactly one natural reply from its tiles and the exchange closes.",
+    id: "en-it-conversation-ticket",
+    userInput: {
+      knownWords: [],
+      learnerLanguage: "en",
+      lessonCanDo: "Ask for a ticket to Florence and find out when the next train leaves.",
+      lessonDescription: "Ask for a ticket to Florence and find out when the next train leaves.",
+      lessonTitle: "At the station",
+      level: "A1",
+      targetLanguage: "it",
+      unitCanDos: ["Ask for a ticket to Florence and find out when the next train leaves."],
+      unitTitle: "At the station",
+    },
+  },
+  {
+    expectations:
+      "A café order is settled. Each reply works as two to six tiles after Japanese segmentation. Both sides have romanization. Each cue calls for exactly one natural reply from its tiles and the exchange closes.",
+    id: "en-ja-conversation-cafe",
+    userInput: {
+      knownWords: [],
+      learnerLanguage: "en",
+      lessonCanDo: "Order tea and choose whether to drink it here or take it away.",
+      lessonDescription: "Order tea and choose whether to drink it here or take it away.",
+      lessonTitle: "At a café",
+      level: "A1",
+      targetLanguage: "ja",
+      unitCanDos: ["Order tea and choose whether to drink it here or take it away."],
+      unitTitle: "At a café",
+    },
+  },
+  {
+    expectations:
+      "The seller gives a price and the learner buys apples. The Arabic words, including numbers, work as tiles. Each cue calls for exactly one natural reply from its tiles and the exchange closes.",
+    id: "en-ar-conversation-market",
+    userInput: {
+      knownWords: [],
+      learnerLanguage: "en",
+      lessonCanDo: "Ask how much the apples cost and buy a kilo.",
+      lessonDescription: "Ask how much the apples cost and buy a kilo.",
+      lessonTitle: "At a fruit stall",
+      level: "A1",
+      targetLanguage: "ar",
+      unitCanDos: ["Ask how much the apples cost and buy a kilo."],
+      unitTitle: "At a fruit stall",
+    },
+  },
+  {
+    expectations:
+      "Use plain English paraphrases on tap. The cues name the intent without giving away the wording of the replies. Each cue calls for exactly one natural reply from its tiles and the exchange closes.",
+    id: "en-en-conversation-meet",
+    userInput: {
+      knownWords: [],
+      learnerLanguage: "en",
+      lessonCanDo: "Reschedule a meeting with a colleague and agree on a new time.",
+      lessonDescription: "Reschedule a meeting with a colleague and agree on a new time.",
+      lessonTitle: "Making plans",
+      level: "B1",
+      targetLanguage: "en",
+      unitCanDos: ["Reschedule a meeting with a colleague and agree on a new time."],
+      unitTitle: "Making plans",
+    },
+  },
+  {
+    expectations:
+      "The learner negotiates a real concession. Precise, idiomatic French conveys a reservation even in a short reply. Each cue calls for exactly one natural reply from its tiles and the exchange closes.",
+    id: "en-fr-conversation-terms",
+    userInput: {
+      knownWords: [],
+      learnerLanguage: "en",
+      lessonCanDo: "Qualify agreement with a proposed deadline and secure a concession on scope.",
+      lessonDescription:
+        "Qualify agreement with a proposed deadline and secure a concession on scope.",
+      lessonTitle: "Negotiating terms",
+      level: "C1",
+      targetLanguage: "fr",
+      unitCanDos: ["Qualify agreement with a proposed deadline and secure a concession on scope."],
+      unitTitle: "Negotiating terms",
     },
   },
 ];

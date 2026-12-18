@@ -132,6 +132,52 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(LessonGrading.grade(wrong, step: ready)?.isCorrect, false)
   }
 
+  func testEveryReplyMissWaitsForTheServer() throws {
+    let reply = try step(spanishReply("reply", sentence: "Está bien, gracias."))
+
+    XCTAssertNil(
+      LessonGrading.grade(.reply(arrangedWords: ["gracias", "bien"]), step: reply),
+      "a reply nobody listed may still be right where it was sent")
+    XCTAssertEqual(
+      LessonGrading.grade(.reply(arrangedWords: ["Está", "bien,", "gracias."]), step: reply)?
+        .isCorrect, true)
+    XCTAssertEqual(
+      LessonGrading.grade(.reply(arrangedWords: ["bien", "gracias"]), step: reply)?.isCorrect, true)
+  }
+
+  func testAReplyTheServerDidNotCheckLeavesTheRowUnmarked() throws {
+    let reply = try step(spanishReply("reply", sentence: "Está bien, gracias."))
+    guard case .language(let exercise, _) = reply.content else { return XCTFail() }
+    var unchecked = LessonStepResult(
+      isCorrect: false, answerText: "gracias bien", correctAnswer: "Está bien, gracias.",
+      feedback: nil)
+    unchecked.checked = false
+
+    XCTAssertNil(
+      LessonGrading.arrangedWordMarks(["gracias", "bien"], exercise: exercise, result: unchecked))
+  }
+
+  func testAListeningMissMarksOnlyTheWrongWord() throws {
+    let listening = try step(
+      language(
+        "listen", kind: "listening", content: "{}",
+        sentence: #"""
+          {"id": "s", "sentence": "Je suis Marie.", "translation": "I am Marie.", "explanation": null,
+           "audioUrl": null, "romanization": null, "distractors": [], "translationDistractors": [],
+           "ordersPending": false, "otherSentenceOrders": [], "otherTranslationOrders": [],
+           "readsItself": false}
+          """#,
+        wordBank: #"[{"word": "I"}, {"word": "am"}, {"word": "Marie."}, {"word": "Paul."}]"#))
+    guard case .language(let exercise, _) = listening.content else { return XCTFail() }
+    let placed = ["I", "am", "Paul."]
+    let miss = LessonStepResult(
+      try XCTUnwrap(LessonGrading.grade(.listening(arrangedWords: placed), step: listening)))
+
+    XCTAssertEqual(
+      LessonGrading.arrangedWordMarks(placed, exercise: exercise, result: miss),
+      [true, true, false])
+  }
+
   func testSkippingAReplayShowsTheSampleInTheLanguageBeingAskedFor() throws {
     let spoken = try step(spokenStep("say", listening: true, dictation: false))
     let mode = spoken.spokenAnswerMode(
@@ -1217,7 +1263,7 @@ final class LessonGradingTests: XCTestCase {
   }
 
   func testArrangedTextWithoutSpacesIsTheSameAnswerHoweverItsTilesSplitIt() throws {
-    let step = try step(japaneseReading)
+    let step = try step(japaneseExercise(kind: "reading"))
 
     let olderSplit = LessonGrading.grade(
       .reading(arrangedWords: ["私", "は", "学", "生", "です。"]), step: step)
@@ -1228,6 +1274,71 @@ final class LessonGradingTests: XCTestCase {
       olderSplit?.isCorrect, true, "a bank split before a fix still spells the sentence")
     XCTAssertEqual(right?.isCorrect, true)
     XCTAssertEqual(wrong?.isCorrect, false)
+  }
+
+  func testJapaneseReplyKeepsTheAnswerTogether() throws {
+    let reply = try step(japaneseExercise(kind: "reply"))
+    let grade = LessonGrading.grade(.reply(arrangedWords: ["私", "は", "学生", "です。"]), step: reply)
+
+    XCTAssertEqual(grade?.isCorrect, true)
+    XCTAssertEqual(grade?.answerText, "私は学生です。")
+  }
+
+  func testTheChatShowsTheAcceptedReplyTheLearnerSent() throws {
+    let first = try step(spanishReply("first", sentence: "Está bien, gracias."))
+    let second = try step(spanishReply("second", sentence: "Al museo, por favor."))
+    func answered(_ step: LessonStep, _ words: [String]) throws -> LessonRunAnswer {
+      let answer = LessonAnswer.reply(arrangedWords: words)
+      let grade = try XCTUnwrap(LessonGrading.grade(answer, step: step))
+      return LessonRunAnswer(
+        stepId: step.id, answeredAt: .now, answer: answer, result: LessonStepResult(grade))
+    }
+
+    var state = LessonPlayerState(lessonId: "lesson", steps: [first, second])
+    state.resume(from: [try answered(first, ["bien", "gracias"])])
+    XCTAssertEqual(state.sentReplies(in: second), ["Está bien, gracias.": "Bien, gracias."])
+
+    var missed = LessonPlayerState(lessonId: "lesson", steps: [first, second])
+    missed.resume(from: [
+      LessonRunAnswer(
+        stepId: first.id, answeredAt: .now, answer: .reply(arrangedWords: ["gracias"]),
+        result: LessonStepResult(
+          isCorrect: false, answerText: "gracias", correctAnswer: "Está bien, gracias.",
+          feedback: nil))
+    ])
+    XCTAssertEqual(missed.sentReplies(in: second), [:], "a miss keeps the lesson's sentence")
+  }
+
+  func testTheChatShowsTheTilesOfAReplyTheServerAcceptedFromOrdersThisCopyLoadedWithout() throws {
+    let bank = [("grazie.", "grazie"), ("Solo", "solo"), ("andata,", "andata")].map {
+      #"{"word": "\#($0.0)", "tileWord": "\#($0.1)", "audioUrl": null, "romanization": null, "translation": null}"#
+    }
+    let first = try step(
+      language(
+        "first", kind: "reply",
+        content: #"{"partner": "Ticket clerk", "thread": [], "cue": "Ask."}"#,
+        sentence: """
+          {"id": "first", "sentence": "Solo andata, grazie.", "translation": "-", "explanation": null,
+           "audioUrl": null, "romanization": null, "distractors": [], "translationDistractors": [],
+           "ordersPending": true, "otherSentenceOrders": [], "otherTranslationOrders": [],
+           "readsItself": false}
+          """, sentenceWords: ["Solo", "andata,", "grazie."],
+        wordBank: "[\(bank.joined(separator: ", "))]"))
+    let second = try step(
+      language(
+        "second", kind: "reply",
+        content: #"{"partner": "Ticket clerk", "thread": [], "cue": "Ask."}"#
+      ))
+    let answer = LessonAnswer.reply(arrangedWords: ["grazie.", "Solo", "andata,"])
+    let accepted = LessonStepResult(
+      isCorrect: true, answerText: nil, correctAnswer: nil, feedback: nil)
+
+    var state = LessonPlayerState(lessonId: "lesson", steps: [first, second])
+    state.resume(from: [
+      LessonRunAnswer(stepId: first.id, answeredAt: .now, answer: answer, result: accepted)
+    ])
+
+    XCTAssertEqual(state.sentReplies(in: second), ["Solo andata, grazie.": "grazie solo andata"])
   }
 
   func testRepeatedMatchLabelsEachTakeOneTile() {
@@ -1583,7 +1694,7 @@ private let summary = teaching(
 /// `sentenceWords` are the sentence as core splits it into words.
 private func language(
   _ id: String, kind: String, content: String, sentence: String = "null",
-  sentenceWords: [String] = []
+  sentenceWords: [String] = [], wordBank: String = "[]"
 ) -> String {
   let options = sentenceWords.map {
     #"{"word": "\#($0)", "audioUrl": null, "romanization": null, "translation": null}"#
@@ -1592,7 +1703,7 @@ private func language(
   return """
     {"id": "\(id)", "position": 0, "skillId": null, "kind": "\(kind)", "wordHints": null,
      "exercise": {"id": "\(id)", "position": 0, "kind": "\(kind)", "content": \(content),
-       "sentence": \(sentence), "word": null, "wordBankOptions": [],
+       "sentence": \(sentence), "word": null, "wordBankOptions": \(wordBank),
        "sentenceWordOptions": [\(options.joined(separator: ", "))], "readingPromptWords": [],
        "fillBlankOptions": [], "translationOptions": [], "vocabularyOptions": [],
        "matchColumnsRightItems": []}}
@@ -1622,14 +1733,28 @@ private let reading = language(
      "readsItself": false}
     """#, sentenceWords: ["Je", "suis", "Marie."])
 
-private let japaneseReading = language(
-  "reading-ja", kind: "reading", content: "{}",
-  sentence: #"""
-    {"id": "s", "sentence": "私は学生です。", "translation": "I am a student.", "explanation": null,
-     "audioUrl": null, "romanization": null, "distractors": ["学", "生"],
-     "translationDistractors": [], "ordersPending": false, "otherSentenceOrders": [], "otherTranslationOrders": [],
-     "readsItself": false}
-    """#, sentenceWords: ["私", "は", "学生", "です。"])
+private func spanishReply(_ id: String, sentence: String) -> String {
+  let words = sentence.split(separator: " ").map(String.init)
+  return language(
+    id, kind: "reply", content: #"{"partner": "Taxi driver", "thread": [], "cue": "Answer."}"#,
+    sentence: """
+      {"id": "\(id)", "sentence": "\(sentence)", "translation": "-", "explanation": null,
+       "audioUrl": null, "romanization": null, "distractors": [], "translationDistractors": [],
+       "ordersPending": false, "otherSentenceOrders": [["Bien,", "gracias."]],
+       "otherTranslationOrders": [], "readsItself": false}
+      """, sentenceWords: words)
+}
+
+private func japaneseExercise(kind: String) -> String {
+  language(
+    "japanese", kind: kind, content: "{}",
+    sentence: #"""
+      {"id": "s", "sentence": "私は学生です。", "translation": "I am a student.", "explanation": null,
+       "audioUrl": null, "romanization": null, "distractors": ["学", "生"],
+       "translationDistractors": [], "ordersPending": false, "otherSentenceOrders": [], "otherTranslationOrders": [],
+       "readsItself": false}
+      """#, sentenceWords: ["私", "は", "学生", "です。"])
+}
 
 private let numericActivity = teaching(
   "numeric", kind: "activity",

@@ -364,19 +364,59 @@ struct LessonWordTile: View {
 
   var body: some View {
     Button(action: action) {
-      VStack(spacing: 0) {
-        Text(word)
-        if let romanization {
-          Text(romanization)
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-        }
-      }
+      LessonWordLabel(word: word, romanization: romanization)
     }
-    .buttonStyle(.outline)
+    .wordChip()
     .disabled(isUsed || isLocked)
     .opacity(isUsed ? 0 : 1)
     .background(isUsed ? Color.muted : .clear, in: .rect(cornerRadius: Radius.lg))
     .accessibilityHidden(isUsed)
+  }
+}
+
+/// A word to place or placed, as main's `WORD_CHIP_CLASS` draws it: at least 44 points each way.
+struct LessonWordLabel: View {
+  static let padding: CGFloat = 12
+
+  let word: String
+  let romanization: String?
+
+  var body: some View {
+    VStack(spacing: 0) {
+      Text(word)
+      if let romanization {
+        Text(romanization)
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
+      }
+    }
+    .frame(minWidth: 44 - 2 * Self.padding)
+  }
+}
+
+extension View {
+  /// A word tile's button: main's chip is a large button's height with a tighter side padding.
+  func wordChip() -> some View {
+    buttonStyle(.outline.tight).controlSize(.large)
+  }
+
+  /// A word tile drawn outside a button, such as a checked one: the chip's words, padding and
+  /// height, so a placed word keeps its size, and the words after it their places, at the check.
+  func wordChipFace() -> some View {
+    modifier(WordChipFace())
+  }
+}
+
+private struct WordChipFace: ViewModifier {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  func body(content: Content) -> some View {
+    content
+      .typeStyle(ZoonkButtonStyle.typeStyle(.large))
+      .wholeButtonLabel()
+      .multilineTextAlignment(.center)
+      .padding(.horizontal, LessonWordLabel.padding)
+      .padding(.vertical, ZoonkButtonStyle.verticalPadding)
+      .frame(minHeight: ZoonkButtonStyle.minHeight(.large, at: dynamicTypeSize))
   }
 }

@@ -58,7 +58,9 @@ import com.zoonk.android.feature.player.engine.revealGuess
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.unplayableStepIds
 import com.zoonk.android.feature.player.engine.walkChallenge
+import com.zoonk.android.feature.player.language.earlierReplies
 import com.zoonk.android.feature.player.language.isDictation
+import com.zoonk.android.feature.player.language.sentText
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
@@ -69,7 +71,6 @@ import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.model.toLessonAnswer
 import com.zoonk.android.feature.player.model.toStepResult
-import com.zoonk.android.feature.player.model.writtenText
 import com.zoonk.android.feature.session.StopStart
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
@@ -904,7 +905,7 @@ class LessonPlayerViewModel(
                         usedHelp = step.id in state.helped,
                     )
                 val pending = PendingCheck(step.id, input, answeredAt = answeredAt)
-                if (mutableState.value?.currentStep?.id == step.id) gradeOnServer(step, pending, answer.writtenText.orEmpty())
+                if (mutableState.value?.currentStep?.id == step.id) gradeOnServer(step, pending, step.sentText(answer).orEmpty())
             }
     }
 
@@ -1211,7 +1212,7 @@ class LessonPlayerViewModel(
         work.launch {
             disputes.await()
             val timeout = if (step.kind == StepKind.SpokenAnswer) SPOKEN_TIMEOUT else TYPED_TIMEOUT
-            when (val outcome = withTimeoutOrNull(timeout) { if (saveScreen(step.id)) send(pending) else CheckOutcome.Failed }) {
+            when (val outcome = withTimeoutOrNull(timeout) { if (saveBeforeGrading(step)) send(pending) else CheckOutcome.Failed }) {
                 is CheckOutcome.Checked -> {
                     val result = outcome.result.toStepResult(answerText)
                     unverdicted.remove(step.id)
@@ -1231,6 +1232,16 @@ class LessonPlayerViewModel(
     private fun countActivity(step: LessonStep) {
         val activity = step.content as? StepContent.Activity ?: return
         analytics.track(AnalyticsEvent.ActivityUsed(lessonId, activity.frame.template))
+    }
+
+    private suspend fun saveBeforeGrading(step: LessonStep): Boolean {
+        if (step.kind == StepKind.Reply && unsaved.isNotEmpty()) {
+            val state = mutableState.value ?: return false
+            for (earlier in step.earlierReplies(state.steps.values).values) {
+                if (earlier.id in unsaved && !saveScreen(earlier.id)) return false
+            }
+        }
+        return saveScreen(step.id)
     }
 
     /** Sends a screen's unsaved answers oldest first; false while one of them can't get through. */

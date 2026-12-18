@@ -12,8 +12,6 @@ enum SpokenSound: Hashable, Sendable {
   }
 }
 
-/// Text without a recording is voiced only on the learner's tap, once per session however often it
-/// plays.
 @MainActor
 @Observable
 final class SpeechPlayer {

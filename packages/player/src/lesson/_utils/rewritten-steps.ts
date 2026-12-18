@@ -126,6 +126,7 @@ function rewriteAnswer(answer: LessonPlayerAnswer, rewrites: Rewrites): LessonPl
     case "fillBlank":
       return { ...answer, userAnswers: words(answer.userAnswers) };
     case "reading":
+    case "reply":
       return { ...answer, arrangedWords: words(answer.arrangedWords) };
     case "matchColumns":
       return {

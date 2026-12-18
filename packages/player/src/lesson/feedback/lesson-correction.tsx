@@ -55,6 +55,11 @@ export function getBarFeedback(shown: ShownVerdict) {
     return result.answerText === null ? result.feedback : null;
   }
 
+  // The lesson's reason explains its own reply; beside another right one it reads in Explain.
+  if (step.kind === "reply" && result.isCorrect && result.correctAnswer) {
+    return null;
+  }
+
   if (
     !result.isCorrect &&
     step.kind === "activity" &&
@@ -155,6 +160,7 @@ const SENTENCE_KINDS = new Set<PlayableLibraryStep["kind"]>([
   "fillBlank",
   "listening",
   "reading",
+  "reply",
   "spokenAnswer",
   "typedAnswer",
 ]);

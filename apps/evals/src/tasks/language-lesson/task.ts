@@ -14,7 +14,7 @@ export const languageLessonTask: Task<LanguageLessonParams, LanguageLessonConten
   codeChecks: checkLanguageLessonOutput,
   criteria: [...LANGUAGE_LESSON_CRITERIA, PLAIN_LANGUAGE_CRITERION],
   description:
-    "Write a language lesson for one language pair: words with respellings and tips for the learner's language, sentences, a pattern tip with practice, writing and summary",
+    "Write a language lesson for one language pair: words with respellings and tips for the learner's language, sentences, a pattern tip with practice, a conversation, writing and summary",
   generate: generateLanguageLesson,
   id: "language-lesson",
   name: "Language lesson",

@@ -2,6 +2,8 @@ import { languageName } from "@/lib/comparisons/labels";
 import { parseSavedLanguageLesson } from "@/lib/saved-language-lesson";
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { toStoredGrammarTip } from "@zoonk/core/library/language/_utils/grammar-tip";
+import { buildLanguageActivities } from "@zoonk/core/library/language/_utils/language-lesson-activities";
+import { replyBank } from "@zoonk/core/library/language/_utils/language-review-screens";
 import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
 import { type Html, html } from "./html";
 import { type CaseHeader, type OutputRenderer, type Section } from "./output-renderer";
@@ -130,23 +132,34 @@ function patternTable(table: NonNullable<Lesson["patternTable"]>): Html {
     <p class="why">${richLine(table.explanation)}</p>`;
 }
 
-function dialogue(scene: NonNullable<Lesson["dialogue"]>): Html {
-  return html`<p class="meta">${scene.scene}</p>
-    ${scene.lines.map((line) => html`<p><b>${line.speaker === "you" ? "You" : "Them"}:</b> ${line.text} <span class="meta">${line.translation}</span></p>`)}
-    <p class="question">${scene.prompt}</p>
-    <ul class="options">
-      ${scene.replies.map(
-        (reply) =>
-          html`<li class="${reply.isBest ? "right" : "wrong"}">
-            <span class="mark">${reply.isBest ? "✓" : "✗"}</span>
-            <div>
-              ${reply.text} <span class="meta">${reply.translation}</span>
-              <p class="why">${richLine(reply.why)}</p>
-            </div>
-          </li>`,
-      )}
-    </ul>
-    <p class="why">${richLine(scene.explanation)}</p>`;
+function conversation(lesson: Lesson, targetLanguage: string): Html {
+  const { content, issues } = buildLanguageActivities({
+    content: lesson,
+    targetLanguage,
+  }).conversation;
+
+  if (!content) {
+    return html`<p class="rejected">${issues.join(" ")}</p>`;
+  }
+
+  return html`<p class="meta">${lesson.conversation?.partner}</p>
+    ${content.map(({ content: turn, sentence }) => {
+      const them = turn.thread.at(-1);
+      const { answerTiles, extraTiles } = replyBank({ language: targetLanguage, sentence });
+
+      return html`<div class="item">
+        <p><b>Them</b> <bdi>${them?.text}</bdi></p>
+        ${them?.romanization && html`<p class="meta">${them.romanization}</p>`}
+        ${them?.translation && html`<p class="meta">${them.translation}</p>`}
+        <p class="question">${turn.cue}</p>
+        <p><b>You</b> <bdi>${sentence.sentence}</bdi></p>
+        ${sentence.romanization && html`<p class="meta">${sentence.romanization}</p>`}
+        ${sentence.translation !== sentence.sentence && html`<p class="meta">${sentence.translation}</p>`}
+        <p class="meta">Tiles · <bdi>${answerTiles.join(" · ")}</bdi></p>
+        <p class="meta">Extra tiles · <bdi>${extraTiles.join(" · ")}</bdi></p>
+        <p class="why">${richLine(sentence.explanation)}</p>
+      </div>`;
+    })}`;
 }
 
 function writing(lesson: Lesson): Html {
@@ -165,14 +178,15 @@ function section(key: string, label: string, body: Html): Section {
   return { body, key, label };
 }
 
-function lessonSections(lesson: Lesson): Section[] {
+function lessonSections(lesson: Lesson, targetLanguage: string): Section[] {
   return [
     section("words", `Words · ${lesson.words.length}`, words(lesson)),
     section("sentences", `Sentences · ${lesson.sentences.length}`, sentences(lesson)),
     section("tip", "Tip", tip(lesson)),
     section("practice", "Practice", practice(lesson)),
     lesson.patternTable && section("pattern", "Pattern table", patternTable(lesson.patternTable)),
-    lesson.dialogue && section("dialogue", "Dialogue", dialogue(lesson.dialogue)),
+    lesson.conversation &&
+      section("conversation", "Conversation", conversation(lesson, targetLanguage)),
     section("writing", "Writing", writing(lesson)),
     section(
       "summary",
@@ -216,11 +230,11 @@ function sections({
           tip step, are left after cleanup.
         </p>`,
       ),
-      ...lessonSections(content),
+      ...lessonSections(content, targetLanguage),
     ];
   }
 
-  return lessonSections(cleaned);
+  return lessonSections(cleaned, targetLanguage);
 }
 
 function header(input: Record<string, unknown>): CaseHeader {
