@@ -46519,6 +46519,20 @@
             "description": "Set when this was the goal's first lesson, started before the learner saw their plan, whose onboarding (`GET /goals/{goalId}/onboarding`) goes on with the plan's wait while it's built, then the reveal. When several goals start with this lesson, it's the goal the run counted for. Null otherwise",
             "type": "object",
             "properties": {
+              "planQuestions": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Optional questions left that shape the plan, the level test not included; required ones aren't counted"
+              },
+              "testMinutes": {
+                "nullable": true,
+                "description": "How long a language goal's level test takes, when it's offered with the questions",
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
               "goalId": {
                 "type": "string",
                 "format": "uuid",
@@ -46534,10 +46548,12 @@
               },
               "questionsLater": {
                 "type": "boolean",
-                "description": "Lesson 1 came before the plan's questions; none answered since"
+                "description": "Lesson 1 came before the plan's questions; none answered since. The counts say what's left, and are 0 and null when false"
               }
             },
             "required": [
+              "planQuestions",
+              "testMinutes",
               "goalId",
               "goalTitle",
               "planReady",
@@ -62410,7 +62426,7 @@
             "items": {
               "type": "string"
             },
-            "description": "What the learner picked for the goal's required questions, such as an exam's version: the options' short names, else their names. Empty while unanswered and for a goal with none"
+            "description": "What the learner picked for the goal's required questions, such as an exam's country and version: an option's short name, else its name. Empty while unanswered and for a goal with none"
           },
           "lesson": {
             "type": "object",

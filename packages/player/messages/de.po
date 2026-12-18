@@ -3142,11 +3142,6 @@ msgid "Personalize"
 msgstr ""
 
 #: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "InWqys"
-msgid "Optional"
-msgstr ""
-
-#: src/lesson/completion/lesson-completion-plan.tsx
 msgctxt "yp1cB1"
 msgid "What to study next"
 msgstr ""

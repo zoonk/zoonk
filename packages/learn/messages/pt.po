@@ -32,7 +32,6 @@ msgstr "Sua resposta e a resposta certa"
 
 #: src/_components/answer-pair.tsx
 #: src/mock/mock-question.tsx
-#: src/onboarding/entry/unclear-goal.tsx
 #: src/onboarding/steps/question-steps.tsx
 #: src/questions/numeric-answer-field.tsx
 #: src/questions/typed-answer-field.tsx
@@ -9321,6 +9320,7 @@ msgid "{exam, select, abitur {pass the Abitur, speak {language}…} bac {pass th
 msgstr "{exam, select, abitur {passar no Abitur, falar {language}…} bac {passar no bac, falar {language}…} enem {passar no Enem, falar {language}…} exani {passar no EXANI-II, falar {language}…} kyotsu {ir bem no Common Test, falar {language}…} matura {passar na matura, falar {language}…} maturita {passar na maturità, falar {language}…} suneung {ir bem no CSAT, falar {language}…} yks {ir bem no YKS, falar {language}…} other {passar no SAT, falar {language}…}}"
 
 #: src/onboarding/entry/goal-box.tsx
+#: src/onboarding/entry/unclear-goal.tsx
 msgctxt "lnZvgd"
 msgid "I want to"
 msgstr "Quero"
@@ -9646,26 +9646,6 @@ msgid "We couldn’t read your goal. Try again in a moment."
 msgstr "A gente não conseguiu ler seu objetivo. Tente de novo em instantes."
 
 #: src/onboarding/goal-overview.tsx
-msgctxt "iPwPtj"
-msgid "{count, plural, one {# question and a short test} other {# questions and a short test}} · Optional"
-msgstr ""
-
-#: src/onboarding/goal-overview.tsx
-msgctxt "Z4AvBV"
-msgid "A short test · Optional"
-msgstr ""
-
-#: src/onboarding/goal-overview.tsx
-msgctxt "knwWpS"
-msgid "{count, plural, one {# question} other {# questions}} · Optional"
-msgstr ""
-
-#: src/onboarding/goal-overview.tsx
-msgctxt "wd9g5G"
-msgid "About you · Optional"
-msgstr ""
-
-#: src/onboarding/goal-overview.tsx
 msgctxt "IZEf0J"
 msgid "About {time} to prepare"
 msgstr ""
@@ -9742,6 +9722,26 @@ msgstr "Primeiros passos"
 msgctxt "8s-b4U"
 msgid "How much do you already know?"
 msgstr "Quanto você já sabe?"
+
+#: src/onboarding/personalize-detail.ts
+msgctxt "iPwPtj"
+msgid "{count, plural, one {# question and a short test} other {# questions and a short test}} · Optional"
+msgstr ""
+
+#: src/onboarding/personalize-detail.ts
+msgctxt "Z4AvBV"
+msgid "A short test · Optional"
+msgstr ""
+
+#: src/onboarding/personalize-detail.ts
+msgctxt "knwWpS"
+msgid "{count, plural, one {# question} other {# questions}} · Optional"
+msgstr ""
+
+#: src/onboarding/personalize-detail.ts
+msgctxt "wd9g5G"
+msgid "About you · Optional"
+msgstr ""
 
 #. Row with what the learner said they already know about their goal's subject, such as "I know a few things".
 #: src/onboarding/plan-receipt.tsx

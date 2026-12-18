@@ -123,7 +123,7 @@ describe("the onboarding guide", () => {
     });
   });
 
-  it("keeps an exam's required country ahead, with no skip, even when the questions are put off", async () => {
+  it("keeps an exam's required country ahead, with no skip, then names it on the goal", async () => {
     const user = await userFixture();
     mockSession(user.id);
 
@@ -146,6 +146,16 @@ describe("the onboarding guide", () => {
       },
       required: ["contentCountry"],
       steps: ["contentCountry", "plan"],
+    });
+
+    await answerPathOnboardingQuestion({
+      goalId: exam.id,
+      input: { country: "CA", question: "contentCountry" },
+    });
+
+    await expect(readOnboarding(exam.id)).resolves.toMatchObject({
+      guide: { goalAnswers: ["Canada"] },
+      required: [],
     });
   });
 });

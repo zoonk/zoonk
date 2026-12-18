@@ -22,7 +22,7 @@ export const onboardingGuideSchema = z
       .array(z.string())
       .meta({
         description:
-          "What the learner picked for the goal's required questions, such as an exam's version: the options' short names, else their names. Empty while unanswered and for a goal with none",
+          "What the learner picked for the goal's required questions, such as an exam's country and version: an option's short name, else its name. Empty while unanswered and for a goal with none",
       }),
     lesson: z
       .object({

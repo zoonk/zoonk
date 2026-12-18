@@ -21,6 +21,7 @@ import {
   getStateProfileSteps,
   toProfileQuestionsView,
 } from "../../profile/questions/_utils/profile-question-state";
+import { readLevelTestMinutes } from "./_utils/level-test-minutes";
 import { findExamNotice } from "./_utils/onboarding-exam-notice";
 import { toOnboardingGoalView } from "./_utils/onboarding-goal-view";
 import { findOnboardingGoalIds } from "./_utils/onboarding-goals";
@@ -142,6 +143,17 @@ function readSetup({
   };
 }
 
+/** The country the learner chose when asked, never one the goal's words or their home gave. */
+function readPickedCountry({
+  contentCountry,
+  details,
+  language,
+}: Pick<Goal, "contentCountry" | "details" | "language">) {
+  return isJsonObject(details) && details.contentCountrySource === "picked"
+    ? toCountryChoice({ code: contentCountry, language })
+    : null;
+}
+
 /** Requires ownership; uncached so every answer immediately changes the remaining screens. */
 export async function getPathOnboarding({
   goalId,
@@ -246,10 +258,7 @@ export async function getPathOnboarding({
       bookedExam,
       contentCountry: {
         defaultCountry: goal.kind === "exam" ? null : view.languageCountry,
-        picked:
-          details.contentCountrySource === "picked"
-            ? toCountryChoice({ code: goal.contentCountry, language: goal.language })
-            : null,
+        picked: readPickedCountry(goal),
         suggested: view.suggested,
       },
       dateProblem: dateProblem?.kind === "noSitting" ? dateProblem : null,
@@ -267,9 +276,10 @@ export async function getPathOnboarding({
         earlierGoals,
         firstLesson,
         goal,
+        pickedCountry: readPickedCountry(goal),
         plannedSteps,
-        quickTestMinutes,
         required,
+        testMinutes: await readLevelTestMinutes({ goal, steps: plannedSteps }),
       }),
       languageAim:
         goal.kind === "language"

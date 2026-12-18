@@ -6,6 +6,7 @@ import { TaskActionBar, TaskActionLabel, TaskActions } from "@zoonk/learn/_compo
 import { BuddySays, OnboardingBuddyProvider } from "@zoonk/learn/onboarding/buddy-says";
 import { type GuideStepRow, GuideSteps } from "@zoonk/learn/onboarding/guide-steps";
 import { ONBOARDING_ACTION_LINK_CLASS } from "@zoonk/learn/onboarding/onboarding-frame";
+import { usePersonalizeDetail } from "@zoonk/learn/onboarding/personalize-detail";
 import { BookOpenIcon, MapIcon, SlidersHorizontalIcon, TargetIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useLessonPlayerConfig } from "../lesson-player-context";
@@ -72,12 +73,13 @@ function useLessonOneSteps({
   reveal: PlanReveal;
 }): GuideStepRow[] {
   const t = useExtracted();
+  const personalizeDetail = usePersonalizeDetail();
   const later = reveal.questionsLater;
 
   return [
     { icon: TargetIcon, key: "goal", state: "done", title: reveal.goalTitle },
     {
-      detail: t("Optional"),
+      detail: personalizeDetail(reveal),
       icon: SlidersHorizontalIcon,
       key: "personalize",
       state: later ? "current" : "done",

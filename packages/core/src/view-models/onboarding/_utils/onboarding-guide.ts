@@ -56,9 +56,15 @@ export function countGuideQuestions({
   };
 }
 
-/** The required choices' picks, by the names the learner saw. */
-function readGoalAnswers(choices: readonly ExamChoiceView[]): string[] {
-  return choices
+/** The required questions' answers, by the names the learner saw: the exam's country, its version. */
+function readGoalAnswers({
+  choices,
+  pickedCountry,
+}: {
+  choices: readonly ExamChoiceView[];
+  pickedCountry: string | null;
+}): string[] {
+  const versions = choices
     .filter((choice) => choice.required)
     .flatMap(({ options, subjects }) =>
       subjects.map((subject) => {
@@ -66,24 +72,29 @@ function readGoalAnswers(choices: readonly ExamChoiceView[]): string[] {
         return option?.shortName ?? subject;
       }),
     );
+
+  return pickedCountry ? [pickedCountry, ...versions] : versions;
 }
 
 export function readGuide({
   earlierGoals,
   firstLesson,
   goal,
+  pickedCountry,
   plannedSteps,
-  quickTestMinutes,
   required,
+  testMinutes,
   choices,
 }: {
   choices: readonly ExamChoiceView[];
   earlierGoals: number;
   firstLesson: OnboardingView["firstLesson"];
   goal: Pick<Goal, "examBlueprintId" | "kind" | "planRevealedAt" | "questionsLaterAt">;
+  /** The country the learner chose when asked, an exam's required question. */
+  pickedCountry: { name: string } | null;
   plannedSteps: readonly OnboardingStep[];
-  quickTestMinutes: number;
   required: readonly OnboardingStep[];
+  testMinutes: number | null;
 }): OnboardingGuide {
   const counts = countGuideQuestions({ required, steps: plannedSteps });
   const writing = !firstLesson || firstLesson.status === "writing";
@@ -91,7 +102,10 @@ export function readGuide({
   return toOnboardingGuide({
     ...counts,
     firstGoal: earlierGoals === 0,
-    goalAnswers: readGoalAnswers(choices),
+    goalAnswers: readGoalAnswers({
+      choices,
+      pickedCountry: goal.kind === "exam" ? (pickedCountry?.name ?? null) : null,
+    }),
     lesson: {
       preparationMinutes: writing ? getPreparationMinutes(goal) : null,
       state: firstLesson?.status ?? "writing",
@@ -101,6 +115,6 @@ export function readGuide({
     planRevealed: !isPlanRevealOwed(goal),
     questionsLater: goal.questionsLaterAt !== null,
     requiredLeft: required.length > 0,
-    testMinutes: plannedSteps.includes("placement") ? quickTestMinutes : null,
+    testMinutes,
   });
 }

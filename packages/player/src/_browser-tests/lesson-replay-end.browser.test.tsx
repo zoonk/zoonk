@@ -37,8 +37,10 @@ function renderFirstLesson({
   const planReveal = {
     goalId: "goal-1",
     goalTitle: "Identify birds by their songs",
+    planQuestions: questionsLater ? 2 : 0,
     planReady,
     questionsLater,
+    testMinutes: null,
   };
 
   renderLessonPlayer({
