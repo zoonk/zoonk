@@ -689,6 +689,89 @@ test.describe("Live call server states", () => {
     }
   });
 
+  test("hiding a live call hangs up once and saves the learner's reply", async ({
+    stateCallResources: owned,
+  }) => {
+    const learner = await createLanguageLearner({ withSubscription: true });
+    const call = await createCall({ learner });
+    const page = await owned.open(learner);
+    const actions = observeActions({ conversationId: call.id, page });
+
+    await answerLiveCalls(page, "answers");
+    await page.goto(`/conversation/${call.id}`);
+    await page.getByRole("button", { name: "Call Linda" }).click();
+    await expectLive(page);
+    const connection = await connectionFor(call.id);
+    await page.getByRole("textbox", { name: "Type your reply" }).fill("Is it still free?");
+    await page.getByRole("button", { exact: true, name: "Send" }).click();
+
+    await expect(page.getByText(CHARACTER_REPLY)).toBeVisible();
+
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { configurable: true, value: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+
+    await expect
+      .poll(() => prisma.liveCallConnection.findUnique({ where: { id: connection.id } }))
+      .toMatchObject({ endReason: "learner", state: "ended" });
+
+    await page.evaluate(() => {
+      globalThis.dispatchEvent(new PageTransitionEvent("pagehide"));
+      Reflect.deleteProperty(document, "hidden");
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+
+    await expect
+      .poll(() => actions.complete)
+      .toEqual([
+        expect.objectContaining({
+          connectionId: connection.id,
+          turns: expect.arrayContaining([expect.objectContaining({ text: "Is it still free?" })]),
+        }),
+      ]);
+  });
+
+  test("leaving while End is waiting still stops the call immediately", async ({
+    stateCallResources: owned,
+  }) => {
+    const learner = await createLanguageLearner({ withSubscription: true });
+    const call = await createCall({ learner });
+    const page = await owned.open(learner);
+    const actions = observeActions({ conversationId: call.id, page });
+
+    await answerLiveCalls(page, "answers");
+    await page.goto(`/conversation/${call.id}`);
+    await page.getByRole("button", { name: "Call Linda" }).click();
+    await expectLive(page);
+    const connection = await connectionFor(call.id);
+    const held = Promise.withResolvers<null>();
+
+    await page.route(`**/conversation/${call.id}`, async (route) => {
+      const args: unknown = JSON.parse(route.request().postData() ?? "null");
+
+      if (Array.isArray(args) && args[1] === connection.id) {
+        await held.promise;
+      }
+
+      await route.fallback();
+    });
+
+    try {
+      await page.getByRole("button", { exact: true, name: "End" }).click();
+
+      await expect.poll(() => actions.end).toContain(connection.id);
+
+      await page.evaluate(() => globalThis.dispatchEvent(new PageTransitionEvent("pagehide")));
+
+      await expect
+        .poll(() => prisma.liveCallConnection.findUnique({ where: { id: connection.id } }))
+        .toMatchObject({ endReason: "learner", state: "ended" });
+    } finally {
+      held.resolve(null);
+    }
+  });
+
   test("closing the tab mid-call ends its connection at once", async ({
     stateCallResources: owned,
   }) => {

@@ -364,7 +364,7 @@ private struct CallHeader: View {
   let call: LiveCall
 
   var body: some View {
-    if call.liveSince != nil {
+    if call.phase == .live {
       TimelineView(.periodic(from: .now, by: 1)) { context in
         let elapsed = call.elapsed(at: context.date)
         let talk = TimeInterval(max(call.callSeconds, 1))

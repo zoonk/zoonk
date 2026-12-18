@@ -162,7 +162,7 @@ export function ConversationLive({
   const [phrasesOpen, setPhrasesOpen] = useState(false);
   const { remaining, ...progress } = useCallProgress({ call, conversation });
   const { character, examTask } = conversation;
-  const started = call.turn !== null;
+  const showClock = call.turn !== null && !ending;
   const goalsTitle = examTask ? t("Your task") : t("Call goals");
 
   const goalsMet = (
@@ -225,7 +225,7 @@ export function ConversationLive({
             announce={false}
             // The clock's line is kept while the call rings, so nothing moves when it connects.
             detail={
-              started ? (
+              showClock ? (
                 <>
                   <LiveDot live={call.phase === "live"} />
                   <span className="font-sans">
@@ -239,7 +239,7 @@ export function ConversationLive({
             title={conversation.title}
           />
         }
-        progress={started ? progress : undefined}
+        progress={showClock ? progress : undefined}
       >
         {!asideShown && (
           <CallGoalsSheet

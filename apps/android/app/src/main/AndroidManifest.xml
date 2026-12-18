@@ -3,11 +3,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Recorded answers; asked on the first Record tap. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- Live calls: WebRTC follows the network and sets call audio; a microphone service keeps the call in the background. -->
+    <!-- Live calls: WebRTC follows the network and sets call audio. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <!-- Study reminders; asked after the learner taps Remind me. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
@@ -86,10 +84,5 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
-
-        <service
-            android:name="com.zoonk.android.feature.livecall.LiveCallService"
-            android:exported="false"
-            android:foregroundServiceType="microphone" />
     </application>
 </manifest>

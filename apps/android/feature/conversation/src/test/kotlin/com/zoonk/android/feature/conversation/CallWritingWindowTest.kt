@@ -17,6 +17,8 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.HeldRuns
 import com.zoonk.android.data.writingWaits
+import com.zoonk.android.feature.livecall.CONNECTION
+import com.zoonk.android.feature.livecall.learnerSays
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
@@ -62,6 +64,28 @@ class CallWritingWindowTest {
 
     @Test
     fun rotatingBeforeTheStartAnswersConnectsJustOnce() = startWhileChangingWindows(stopped = false)
+
+    @Test
+    fun aLiveCallSurvivesFoldingButStoppingEndsItAndSavesOnce() {
+        val harness = ConversationHarness()
+        open { harness.Conversation() }
+        harness.goLive(compose)
+        harness.transport.onEvent(learnerSays("Un café", 0.0, 1000.0))
+
+        recreate()
+        assertEquals(0, harness.client.ended.size)
+        assertEquals(0, harness.api.completions.size)
+
+        val activity = requireNotNull(scenario)
+        activity.moveToState(Lifecycle.State.CREATED)
+        compose.waitForIdle()
+        assertEquals(listOf(CONNECTION), harness.client.ended)
+        activity.moveToState(Lifecycle.State.RESUMED)
+        compose.waitForIdle()
+        assertEquals(1, harness.client.connects.size)
+        val saved = harness.api.completions.single()
+        assertEquals(listOf("Un café"), saved.turns.map { it.text })
+    }
 
     private fun startWhileChangingWindows(stopped: Boolean) {
         val harness = ConversationHarness()
