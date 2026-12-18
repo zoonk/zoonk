@@ -1,5 +1,10 @@
 import { expect, test } from "vitest";
-import { type ThreadPr, holdReason, isPendingChild } from "./hold-unfinished-pr.mts";
+import {
+  type ThreadPr,
+  holdReason,
+  isPendingChild,
+  unstartedFindReason,
+} from "./hold-unfinished-handoff.mts";
 
 function pr(overrides: Partial<ThreadPr> & { number: number }): ThreadPr {
   return { running: [], unresolvedThreads: 0, watching: false, ...overrides };
@@ -101,4 +106,31 @@ test.each([
   [{ settled: true, status: "failed" }, false],
 ])("counts a child %o as pending: %s", (child, pending) => {
   expect(isPendingChild(child)).toBe(pending);
+});
+
+test("holds a handoff that leaves a find for a thread nobody started", () => {
+  for (const message of [
+    "**Unfiled bug:** the comparison tool stops early. It needs its own thread.",
+    "One find outside this task, not filed: the picker crashes on rotation.",
+    "The comparison tool stops early. It needs its own thread.",
+    "- The timer drifts: [Timer](t3-thread://v2/env/thread-1).\n- Unfiled bug: the picker crashes on rotation.",
+  ]) {
+    expect(unstartedFindReason(message)).toContain("t3_thread_launch");
+  }
+});
+
+test("lets a handoff end once it links the find's thread, or names no find", () => {
+  expect(
+    unstartedFindReason(
+      "The picker crash is in its own thread: [Picker crash](t3-thread://v2/env/thread-1).",
+    ),
+  ).toBeNull();
+
+  for (const message of [
+    "The emulator was busy with another thread, so I used renders.",
+    "Each lesson has its own thread in the buddy tab.",
+    "No unfiled bugs remain.",
+  ]) {
+    expect(unstartedFindReason(message)).toBeNull();
+  }
 });
