@@ -35,6 +35,7 @@ final class IPadLessonLayoutShots: XCTestCase {
       await dependencies.learnerSummaryStore.summary.load()
       let window = try show(
         LessonPlayerScreen(lessonId: ShareLessonServer.lessonId)
+          .environment(\.isTaskScreen, true)
           .environment(AppRouter())
           .appDependencies(dependencies)
           .zoonkStyles()
