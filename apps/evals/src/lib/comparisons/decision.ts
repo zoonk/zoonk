@@ -116,6 +116,11 @@ export function needsModelReads(comparison: Comparison) {
   return assessComparison(comparison).modelReads;
 }
 
+/** Reads that only fill coverage: worth paying for once verification can't settle the trade. */
+export function needsCoverageReads(comparison: Comparison) {
+  return assessComparison(comparison).coverageReads;
+}
+
 export function decisiveClaims(comparison: Comparison) {
   return assessComparison(comparison).decisive;
 }
@@ -255,10 +260,7 @@ function assessReading({
 }) {
   const unresolved = cases.filter((item) => item.result === "unresolved");
 
-  if (
-    hasUnreadCases(manifest, cases) ||
-    unresolved.some((item) => !canAdjudicate(manifest, item))
-  ) {
+  if (unresolved.some((item) => !canAdjudicate(manifest, item))) {
     return assessment(
       result(
         "insufficient evidence",
@@ -450,8 +452,13 @@ function assessEligibleChallenger({
   return assessment(current.outcome === best.outcome ? current : best);
 }
 
-function assessment(choice: Choice, decisive: Claims = [], modelReads = false) {
-  return { choice, decisive, modelReads };
+function assessment(
+  choice: Choice,
+  decisive: Claims = [],
+  modelReads = false,
+  coverageReads = false,
+) {
+  return { choice, coverageReads, decisive, modelReads };
 }
 
 function hardRequirementChoice(hard: Claims) {
@@ -459,12 +466,8 @@ function hardRequirementChoice(hard: Claims) {
   return hard.length > 0 ? hardChoice : null;
 }
 
-function hasUnreadCases(manifest: Comparison["manifest"], cases: Cases) {
-  return cases.some((item) => missingReaderFamilies(manifest, item.votes).length > 0);
-}
-
 function switchCoverage({ cases, manifest }: { cases: Cases; manifest: Comparison["manifest"] }) {
-  if (hasUnreadCases(manifest, cases)) {
+  if (cases.some((item) => missingReaderFamilies(manifest, item.votes).length > 0)) {
     return assessReading({ cases, manifest });
   }
 
@@ -502,26 +505,37 @@ function assessOpenTradeOrReads({
   preferences: ReturnType<typeof preferenceBounds>;
   trade: ReturnType<typeof tradeBounds>;
 }) {
-  const votesMatter = decideWithinBounds(preferences.worst, trade.best).outcome !== best.outcome;
+  const readsMatter = decideWithinBounds(preferences.worst, trade.best).outcome !== best.outcome;
 
   const tradeMatters =
-    !votesMatter || decideWithinBounds(preferences.best, trade.worst).outcome !== best.outcome;
+    !readsMatter || decideWithinBounds(preferences.best, trade.worst).outcome !== best.outcome;
 
   const decisive = tradeMatters ? trade.decisive : [];
 
-  // Even when votes can't decide, an unread pair can add the major claims the trade counts.
-  if (votesMatter || hasUnreadCases(manifest, cases)) {
+  if (readsMatter) {
     return assessReading({ cases, decisive, manifest });
   }
+
+  if (trade.unchecked) {
+    return assessment(
+      result("insufficient evidence", "Unfinished code checks could change the quality trade."),
+      decisive,
+    );
+  }
+
+  // When votes can't decide, an unread pair can still add the major claims the trade counts.
+  const unread = cases.some((item) => missingReaderFamilies(manifest, item.votes).length > 0);
 
   return assessment(
     result(
       "insufficient evidence",
-      trade.unchecked
-        ? "Unfinished code checks could change the quality trade."
-        : "Outstanding major claims could change the quality trade. Resume eval:compare to verify them. After a failed verification, pass a new --attempt.",
+      unread
+        ? "Outstanding major claims could change the quality trade, and some cases still lack a reader. Resume eval:compare with a new --attempt to read them and verify the claims again."
+        : "Outstanding major claims could change the quality trade. Resume eval:compare with a new --attempt to verify them again.",
     ),
     decisive,
+    false,
+    unread,
   );
 }
 
