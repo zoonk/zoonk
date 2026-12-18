@@ -1,14 +1,6 @@
 import SwiftUI
 
 extension RichInline {
-  /// For quoting it inside another `Text`, which drops a quoted Text's own label: draw it, then
-  /// give the whole line a label that quotes it spoken.
-  func quoted(spoken: Bool, legibility: LegibilityWeight?) -> Text {
-    spoken ? Text(verbatim: said) : Text(text, legibility: legibility)
-  }
-}
-
-extension RichInline {
   /// Localizing the values themselves would parse their Markdown again, even a learner's literal answer.
   init(
     localized resource: LocalizedStringResource, inserting values: [RichInline],

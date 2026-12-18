@@ -39,7 +39,7 @@ extension LessonStep {
     case .spokenAnswer(let spoken, _): text = spoken.prompt
     case .explanation(let explanation): text = explanation.title
     case .workedExample(let example): text = example.title
-    case .challenge, .summary, .language, .unsupported: return nil
+    case .summary, .language, .unsupported: return nil
     }
 
     guard let line = text?.split(whereSeparator: \.isWhitespace).joined(separator: " "),

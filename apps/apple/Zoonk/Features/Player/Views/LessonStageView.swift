@@ -114,8 +114,8 @@ struct LessonStageView: View {
       let prompt = ShownPrompt(
         stepId: step.id,
         url: step.shownPromptAudio(spokenMode: spokenMode, cantListen: store.cantListenToday))
-      let shown = ShownVerdict(state, team: store.challengeTeam)
-      let sound = step.kind == .challenge ? shown?.result?.isCorrect : state.countedVerdict(step.id)
+      let shown = ShownVerdict(state)
+      let sound = state.countedVerdict(step.id)
       let work = store.work(for: step.id, round: state.rounds[step.id] ?? 0)
       let explains =
         shown.map { store.explains($0, renderers: activityRenderers, work: work) } ?? false
@@ -166,7 +166,6 @@ struct LessonStageView: View {
                 recapView(recap, on: step)
               }
             }
-            .id(state.challengeScreen)
             .frame(width: pages.primary)
           }
 
@@ -218,13 +217,12 @@ struct LessonStageView: View {
                 recapView(recap, on: step)
               }
             }
-            .id(state.challengeScreen)
             .onPreferenceChange(HintNoteShown.self) { note in
               guard note != nil else { return }
               scroll.scrollTo(CodeHintNote.id)
             }
             .onChange(of: shown) { old, shown in
-              guard let shown, step.kind != .challenge || !state.reviewing else { return }
+              guard let shown else { return }
 
               // A verdict "I said it right" changed takes focus instead (`SpokenDisputedVerdict`).
               let isDisputed = old?.step.id == shown.step.id && shown.result?.isDisputed == true
@@ -243,7 +241,7 @@ struct LessonStageView: View {
             // under it, a screen come back to already checked included, once the bar has its
             // new height.
             .onChange(of: isChecked, initial: true) { _, isChecked in
-              guard isChecked, step.kind != .challenge else { return }
+              guard isChecked else { return }
               Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(Self.verdictRise))
                 withAnimation(reduceMotion ? nil : .default) {
@@ -330,7 +328,7 @@ struct LessonStageView: View {
         }
       )
       .id(visit(step))
-      .announcesBuddyOffer(.misses, isShown: store.showsStruggleOffer && step.kind != .challenge)
+      .announcesBuddyOffer(.misses, isShown: store.showsStruggleOffer)
       // A first miss's verdict leaves when the learner presses Try again or changes the answer,
       // which VoiceOver can't see: it hears this once, and Check is back.
       .announcesStatus(
@@ -587,37 +585,12 @@ struct LessonActionBar: View {
     let title: LocalizedStringResource
     var isBusy = false
     var isDisabled = false
-
-    @MainActor static func challenge(_ state: LessonPlayerState) -> PrimaryAction? {
-      guard let progress = state.challengeProgress else { return nil }
-      switch progress {
-      case .intro:
-        return PrimaryAction(
-          action: .continueLesson,
-          title: LocalizedStringResource(
-            "Start", table: "Player", comment: "[start-button] Starts a challenge after its intro"))
-      case .deciding(_, _, let pick) where !state.reviewing:
-        return PrimaryAction(
-          action: .continueLesson, title: LocalizedStringResource("Check", table: "Player"),
-          isDisabled: pick == nil)
-      case .result(_, true) where state.currentResult == nil:
-        return PrimaryAction(
-          action: .check,
-          title: state.checkFailed
-            ? LocalizedStringResource("Try again", table: "Player") : LessonActionBar.continueTitle,
-          isBusy: state.phase == .checking)
-      case .deciding, .result, .ended:
-        return PrimaryAction(action: .continueLesson, title: LessonActionBar.continueTitle)
-      }
-    }
   }
 
   private var primaryAction: PrimaryAction {
     guard let step else {
       return PrimaryAction(action: .continueLesson, title: Self.continueTitle)
     }
-
-    if let challenge = PrimaryAction.challenge(state) { return challenge }
 
     if state.phase == .playing, recordInBar?.isChecking == true {
       return PrimaryAction(action: .check, title: checkTitle(step), isBusy: true)

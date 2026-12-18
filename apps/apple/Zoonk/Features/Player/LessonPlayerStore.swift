@@ -75,7 +75,6 @@ final class LessonPlayerStore {
   private var firstAnswer: String?
   private(set) var screen = Screen.loading
   private(set) var writingProgress = GenerationWait(kind: .lesson).started
-  private(set) var writingKind = GenerationWait.Kind.lesson
   private var progressRun: String?
   /// Reads of a lesson readiness says is written, while the lesson read still trails it.
   private var openTries = 0
@@ -98,16 +97,6 @@ final class LessonPlayerStore {
   private(set) var savingSounds = false
   var settingSaveFailed = false
   private var scriptSwitch: Task<Void, Never>?
-  /// Read as the lesson shows, so a case's intro names its people before the learner acts.
-  let challengeTeamResource: Resource<[String]>?
-  var challengeTeam: [String] { challengeTeamResource?.value ?? [] }
-  /// Only a lesson with a case reads its team.
-  var readsChallengeTeam: [any CachedResource] {
-    guard let challengeTeamResource,
-      lesson?.steps.contains(where: { $0.kind == .challenge }) == true
-    else { return [] }
-    return [challengeTeamResource]
-  }
   private(set) var explanations: [String: Explanation] = [:]
   /// Each spoken screen's wrong take that "I said it right" can take back, kept while the run is.
   private(set) var spokenDisputes: [String: SpokenTakeDispute] = [:]
@@ -231,7 +220,6 @@ final class LessonPlayerStore {
       false
     },
     lessonResource: Resource<LessonLoad>,
-    challengeTeam: Resource<[String]>? = nil,
     choices: LessonTodayChoices = .standard,
     canRecord: Bool = true,
     defaults: UserDefaults = .standard,
@@ -259,7 +247,6 @@ final class LessonPlayerStore {
     self.saveSounds = saveSounds
     self.saveReadingScript = saveReadingScript
     self.lessonResource = lessonResource
-    self.challengeTeamResource = challengeTeam
     self.choices = choices
     self.canRecord = canRecord
     self.defaults = defaults
@@ -789,7 +776,6 @@ final class LessonPlayerStore {
     guard isCurrent(identity) else { return }
 
     alternative = lesson?.alternative?.value1
-    writingKind = lesson.map(GenerationWait.Kind.init) ?? .lesson
 
     switch lesson?.status {
     case .generating: waitForWriting(outline)
@@ -875,7 +861,7 @@ final class LessonPlayerStore {
   private func waitForWriting(_ outline: LessonOutline) {
     screen = .waiting(outline, .writing)
     progressRun = nil
-    writingProgress = GenerationWait(kind: writingKind).started
+    writingProgress = GenerationWait(kind: .lesson).started
   }
 
   /// A run that takes over from one that stopped starts the steps over.
@@ -888,7 +874,7 @@ final class LessonPlayerStore {
 
     if run != progressRun {
       progressRun = run
-      writingProgress = GenerationWait(kind: writingKind).started
+      writingProgress = GenerationWait(kind: .lesson).started
     }
 
     writingProgress.apply(event)
@@ -1060,7 +1046,7 @@ final class LessonPlayerStore {
     sendUnsaved()
     leaveSpokenTake()
     let quick = state?.quickCheck != nil
-    if let step = state?.currentStep, step.kind == .challenge || step.kind == .workedExample {
+    if let step = state?.currentStep, step.kind == .workedExample {
       workedHere.insert(step.id)
     }
     state?.continueLesson()

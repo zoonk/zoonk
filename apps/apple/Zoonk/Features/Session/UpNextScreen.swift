@@ -25,7 +25,6 @@ struct UpNextScreen: View {
   /// Taps that left a stop waiting here, so a retry the same run answers follows it again.
   @State private var waits = 0
   @State private var lessonRead: LessonRead?
-  @State private var lessonKind = GenerationWait.Kind.lesson
   @State private var writingSteps: StopSteps?
   @State private var ended: String?
   @State private var waitedFor: String?
@@ -112,7 +111,7 @@ struct UpNextScreen: View {
       }
     return NextStopWait(
       dots: story?.dots,
-      kind: lessonKind, goalID: goalID, lessonID: stop.kind == .lesson ? stop.lessonId : nil,
+      goalID: goalID, lessonID: stop.kind == .lesson ? stop.lessonId : nil,
       held: held,
       isWritten: lessonRead?.status == .ready,
       isWaiting: readiness == .writing || held != nil, note: note
@@ -273,13 +272,13 @@ struct UpNextScreen: View {
 
   private func writingKind(_ stop: GoalStop) -> GenerationWait.Kind {
     guard stop.kind != .lesson, case .writing(let content, _) = writing(stop) else {
-      return lessonKind
+      return .lesson
     }
 
     return switch content {
     case .questions: .challengeQuestions
     case .essay: .writingPrompt
-    case .lesson, .mock: lessonKind
+    case .lesson, .mock: .lesson
     }
   }
 
@@ -565,8 +564,6 @@ struct UpNextScreen: View {
   }
 
   private func show(_ readiness: Components.Schemas.LessonReadiness, of lessonID: String) {
-    lessonKind = GenerationWait.Kind(readiness)
-
     if let status = LessonStatus(rawValue: readiness.status.rawValue) {
       lessonRead = LessonRead(lessonID: lessonID, status: status, setAside: readiness.setAside)
     }
@@ -615,7 +612,6 @@ private struct StopSteps {
 /// written, "Play a lesson now" in the bar.
 private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
   let dots: StepDots?
-  let kind: GenerationWait.Kind
   let goalID: String?
   let lessonID: String?
   let held: WaitHolding?
@@ -667,7 +663,7 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
   @ViewBuilder private var bar: some View {
     if let held {
       Button(action: held.moveOn) {
-        Text(LessonWaitWords(kind).start)
+        Text(LessonWaitWords.start)
       }
       .buttonStyle(.mainAction)
       .buttonSizing(.flexible)

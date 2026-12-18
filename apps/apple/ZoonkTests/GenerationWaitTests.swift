@@ -78,40 +78,6 @@ final class GenerationWaitTests: XCTestCase {
     XCTAssertTrue(wait.isDone)
   }
 
-  func testAHeldBackChallengeKeepsFixingUntilItIsReady() {
-    var wait = GenerationWait(kind: .challenge)
-
-    XCTAssertEqual(wait.visiblePhases.map(\.id), ["plan", "write"])
-
-    for (status, step) in [
-      ("completed", "planChallenge"), ("completed", "writeChallenge"),
-      ("completed", "reviewChallenge"), ("started", "fixChallenge"),
-    ] {
-      wait.apply(GenerationEvent(status: status, step: step))
-    }
-
-    XCTAssertEqual(wait.visiblePhases.map(\.id), ["plan", "write", "fix"])
-    XCTAssertEqual(wait.visiblePhases.map(\.state), [.done, .done, .working])
-    XCTAssertEqual(wait.workingLabel, "Fixing what the check found")
-    XCTAssertEqual(wait.progress.share, 125.0 / 150.0, accuracy: 0.0001)
-
-    for (status, step) in [
-      ("completed", "fixChallenge"), ("started", "recheckChallenge"),
-      ("completed", "recheckChallenge"),
-    ] {
-      wait.apply(GenerationEvent(status: status, step: step))
-    }
-
-    XCTAssertEqual(
-      wait.visiblePhases.map(\.state), [.done, .done, .working],
-      "the fix keeps working until the challenge is ready")
-    XCTAssertFalse(wait.isDone)
-
-    wait.apply(GenerationEvent(status: "completed", step: "lessonReady"))
-
-    XCTAssertTrue(wait.isDone)
-  }
-
   func testALessonsMarksAndPicturesEachFinishOnTheirOwnStepInEitherOrder() {
     for (first, second) in [("markLesson", "drawPictures"), ("drawPictures", "markLesson")] {
       var wait = GenerationWait(kind: .lesson)
