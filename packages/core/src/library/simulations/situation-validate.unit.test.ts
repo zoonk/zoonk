@@ -226,4 +226,33 @@ describe(validateSituation, () => {
     expect(situationSchema.safeParse(unknownName).success).toBe(false);
     expect(situationSchema.safeParse(reserved).success).toBe(false);
   });
+
+  it("draws every state a screen can show inside the frame, a twist's included", () => {
+    const outside = edited(atomicLight, (draft) => {
+      if (draft.view.kind === "drawing") {
+        draft.view.items.push({ kind: "ellipse", rx: "10", ry: "10", x: "gap * 150", y: "40" });
+      }
+    });
+
+    const twistOnly = edited(atomicLight, (draft) => {
+      if (draft.view.kind === "drawing") {
+        draft.view.items.push({ kind: "ellipse", rx: "10", ry: "10", x: "gap * 120", y: "40" });
+      }
+    });
+
+    expect(codes(outside)).toStrictEqual(["drawing"]);
+    expect(codes(twistOnly)).toStrictEqual(["drawing"]);
+  });
+
+  it("refuses a drawing that looks the same whether the run bites or not", () => {
+    const situation = edited(atomicLight, (draft) => {
+      if (draft.view.kind === "drawing") {
+        draft.view.items = draft.view.items.filter(
+          (item) => item.kind === "rectangle" && !item.when,
+        );
+      }
+    });
+
+    expect(codes(situation)).toStrictEqual(["drawingHidesOutcome"]);
+  });
 });

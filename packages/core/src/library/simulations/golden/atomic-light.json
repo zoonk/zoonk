@@ -180,7 +180,295 @@
     { "id": "brightR", "label": "Brightness", "quantity": "brightness" },
     { "id": "absorbedR", "label": "Photons taken in", "quantity": "absorbed" }
   ],
-  "view": { "kind": "conversation", "readings": ["photonR", "absorbedR"] },
+  "view": {
+    "kind": "drawing",
+    "alt": "A lamp shines through a glass tube of gas. Beside it, an energy ladder shows the gap between two levels and how far one photon's energy reaches.",
+    "items": [
+      {
+        "kind": "ellipse",
+        "x": "34",
+        "y": "80",
+        "rx": "18",
+        "ry": "18",
+        "tone": "secondary",
+        "when": { "name": "photon", "values": [0] },
+        "description": "The lamp is off."
+      },
+      {
+        "kind": "ellipse",
+        "x": "34",
+        "y": "80",
+        "rx": "18",
+        "ry": "18",
+        "wavelength": 653,
+        "when": { "name": "photon", "values": [1.9] },
+        "description": "A red lamp sends 1.9 eV photons."
+      },
+      {
+        "kind": "ellipse",
+        "x": "34",
+        "y": "80",
+        "rx": "18",
+        "ry": "18",
+        "wavelength": 590,
+        "when": { "name": "photon", "values": [2.1] },
+        "description": "A yellow lamp sends 2.1 eV photons."
+      },
+      {
+        "kind": "ellipse",
+        "x": "34",
+        "y": "80",
+        "rx": "18",
+        "ry": "18",
+        "wavelength": 477,
+        "when": { "name": "photon", "values": [2.6] },
+        "description": "A blue lamp sends 2.6 eV photons."
+      },
+      { "kind": "text", "x": "16", "y": "122", "size": "12", "text": "Lamp", "tone": "ink" },
+      {
+        "kind": "line",
+        "x": "58",
+        "y": "80",
+        "x2": "102",
+        "y2": "80",
+        "arrow": true,
+        "tone": "ink",
+        "opacity": "min(1, max(0, brightness - 0))"
+      },
+      {
+        "kind": "line",
+        "x": "58",
+        "y": "70",
+        "x2": "102",
+        "y2": "70",
+        "arrow": true,
+        "tone": "ink",
+        "opacity": "min(1, max(0, brightness - 1))"
+      },
+      {
+        "kind": "line",
+        "x": "58",
+        "y": "90",
+        "x2": "102",
+        "y2": "90",
+        "arrow": true,
+        "tone": "ink",
+        "opacity": "min(1, max(0, brightness - 2))"
+      },
+      {
+        "kind": "rectangle",
+        "x": "108",
+        "y": "55",
+        "width": "110",
+        "height": "50",
+        "tone": "secondary",
+        "opacity": "0.6",
+        "description": "A glass tube of gas."
+      },
+      {
+        "kind": "rectangle",
+        "x": "112",
+        "y": "59",
+        "width": "102",
+        "height": "42",
+        "wavelength": 653,
+        "when": { "name": "photon", "values": [1.9] },
+        "opacity": "min(1, absorbed / 3 + 0.4) * min(1, absorbed)",
+        "description": "The gas glows red."
+      },
+      {
+        "kind": "line",
+        "x": "163",
+        "y": "108",
+        "x2": "163",
+        "y2": "128",
+        "arrow": true,
+        "wavelength": 653,
+        "when": { "name": "photon", "values": [1.9] },
+        "opacity": "min(1, absorbed)"
+      },
+      {
+        "kind": "rectangle",
+        "x": "112",
+        "y": "59",
+        "width": "102",
+        "height": "42",
+        "wavelength": 590,
+        "when": { "name": "photon", "values": [2.1] },
+        "opacity": "min(1, absorbed / 3 + 0.4) * min(1, absorbed)",
+        "description": "The gas glows yellow."
+      },
+      {
+        "kind": "line",
+        "x": "163",
+        "y": "108",
+        "x2": "163",
+        "y2": "128",
+        "arrow": true,
+        "wavelength": 590,
+        "when": { "name": "photon", "values": [2.1] },
+        "opacity": "min(1, absorbed)"
+      },
+      {
+        "kind": "rectangle",
+        "x": "112",
+        "y": "59",
+        "width": "102",
+        "height": "42",
+        "wavelength": 477,
+        "when": { "name": "photon", "values": [2.6] },
+        "opacity": "min(1, absorbed / 3 + 0.4) * min(1, absorbed)",
+        "description": "The gas glows blue."
+      },
+      {
+        "kind": "line",
+        "x": "163",
+        "y": "108",
+        "x2": "163",
+        "y2": "128",
+        "arrow": true,
+        "wavelength": 477,
+        "when": { "name": "photon", "values": [2.6] },
+        "opacity": "min(1, absorbed)"
+      },
+      {
+        "kind": "text",
+        "x": "120",
+        "y": "46",
+        "size": "12",
+        "text": "Sodium gas",
+        "tone": "ink",
+        "when": { "name": "gap", "values": [2.1] }
+      },
+      {
+        "kind": "text",
+        "x": "120",
+        "y": "46",
+        "size": "12",
+        "text": "New gas",
+        "tone": "ink",
+        "when": { "name": "gap", "values": [2.6] }
+      },
+      {
+        "kind": "line",
+        "x": "222",
+        "y": "80",
+        "x2": "250",
+        "y2": "80",
+        "arrow": true,
+        "tone": "ink",
+        "opacity": "min(1, max(0, brightness - 0)) * (1 - 0.6 * min(1, absorbed))"
+      },
+      {
+        "kind": "line",
+        "x": "222",
+        "y": "70",
+        "x2": "250",
+        "y2": "70",
+        "arrow": true,
+        "tone": "ink",
+        "opacity": "min(1, max(0, brightness - 1)) * (1 - 0.6 * min(1, absorbed))"
+      },
+      {
+        "kind": "line",
+        "x": "222",
+        "y": "90",
+        "x2": "250",
+        "y2": "90",
+        "arrow": true,
+        "tone": "ink",
+        "opacity": "min(1, max(0, brightness - 2)) * (1 - 0.6 * min(1, absorbed))"
+      },
+      {
+        "kind": "ellipse",
+        "x": "163",
+        "y": "150",
+        "rx": "12",
+        "ry": "7",
+        "tone": "ink",
+        "when": { "name": "side", "values": [1] },
+        "description": "You look from the side of the tube."
+      },
+      {
+        "kind": "text",
+        "x": "180",
+        "y": "155",
+        "size": "12",
+        "text": "You",
+        "tone": "ink",
+        "when": { "name": "side", "values": [1] }
+      },
+      {
+        "kind": "line",
+        "x": "262",
+        "y": "180",
+        "x2": "312",
+        "y2": "180",
+        "tone": "ink",
+        "description": "An energy ladder: the lower level at the bottom."
+      },
+      {
+        "kind": "line",
+        "x": "262",
+        "y": "180 - gap * 60",
+        "x2": "312",
+        "y2": "180 - gap * 60",
+        "tone": "ink",
+        "description": "The upper level sits one gap above it."
+      },
+      {
+        "kind": "text",
+        "x": "262",
+        "y": "48",
+        "size": "12",
+        "text": "2.1 eV",
+        "tone": "ink",
+        "when": { "name": "gap", "values": [2.1] }
+      },
+      {
+        "kind": "text",
+        "x": "262",
+        "y": "18",
+        "size": "12",
+        "text": "2.6 eV",
+        "tone": "ink",
+        "when": { "name": "gap", "values": [2.6] }
+      },
+      {
+        "kind": "line",
+        "x": "287",
+        "y": "180",
+        "x2": "287",
+        "y2": "180 - photon * 60",
+        "arrow": true,
+        "wavelength": 653,
+        "when": { "name": "photon", "values": [1.9] },
+        "description": "A photon's 1.9 eV, drawn from the lower level."
+      },
+      {
+        "kind": "line",
+        "x": "287",
+        "y": "180",
+        "x2": "287",
+        "y2": "180 - photon * 60",
+        "arrow": true,
+        "wavelength": 590,
+        "when": { "name": "photon", "values": [2.1] },
+        "description": "A photon's 2.1 eV, drawn from the lower level."
+      },
+      {
+        "kind": "line",
+        "x": "287",
+        "y": "180",
+        "x2": "287",
+        "y2": "180 - photon * 60",
+        "arrow": true,
+        "wavelength": 477,
+        "when": { "name": "photon", "values": [2.6] },
+        "description": "A photon's 2.6 eV, drawn from the lower level."
+      }
+    ]
+  },
   "paths": {
     "tempting": [
       { "beat": "lamp", "move": "red", "inputs": { "level": 3 }, "tagged": true },

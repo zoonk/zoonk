@@ -71,7 +71,7 @@ export function toUnit(raw: number, unit: SituationUnit, state: RunState, what: 
   return roundHalfEven(raw) + 0;
 }
 
-function factValue(value: number | readonly number[], turn: number): number {
+export function factValue(value: number | readonly number[], turn: number): number {
   return typeof value === "number" ? value : (value[Math.min(turn, value.length - 1)] ?? 0);
 }
 

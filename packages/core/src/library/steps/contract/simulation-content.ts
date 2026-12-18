@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { shapesSchema } from "../../activities/templates/shapes";
 import { getSituationShapeIssues } from "../../simulations/situation-shape";
 import { type CaseContent, caseContentSchema } from "./chapter-case-content";
 import {
@@ -183,6 +184,12 @@ const viewSchema = z.discriminatedUnion("kind", [
       readings: z.array(idSchema).min(1).max(MAX_READINGS).describe("Rows shown with the outcome"),
     })
     .strict(),
+  z
+    .object({ ...shapesSchema.shape, kind: z.literal("drawing") })
+    .strict()
+    .describe(
+      "The situation drawn, for a subject to see (light, motion, space, shapes, a body, a circuit): expressions over quantity and fact ids and `turn`, so each screen draws the state it shows",
+    ),
 ]);
 
 const worldSchema = z
