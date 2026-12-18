@@ -28,6 +28,7 @@
   "activities_code_hint_failed": "7d902b52325dcc1253ccd7647468a1e63fbfea52b190980d8bb69ed0788f43fd",
   "activities_code_hint_mistake": "1b4e22ebefbe3af9713c0303e3edb268d5818292e1d60bc86bc07128be7035e4",
   "activities_code_input": "4ac9611554dd3c8007cdb1faec8c0959a47cf813a1c1734c7cf218a06e3ceb24",
+  "activities_code_input_line_not_read": "2492c63d32dbf4a684d1997dbfdd9c76ab8e27439476bf68099aeeadc50ce935",
   "activities_code_input_line_read": "bd4e1d3e4040a4e82c8e48d12659c1af49cd6fc4bf4d48011dc6902ff92b0e09",
   "activities_code_input_read": "8c94c033eb2bf1a95022d419efbcc8b7570e2054a9f74d0fbcb9dad55982b77a",
   "activities_code_input_read_now": "23c28a2b172b518557c4f909e5cb8d2c9383f625d4ebd0502186b4a633c7c145",
@@ -163,6 +164,8 @@
     <string name="activities_code_reset_input">Restaurar entrada</string>
     <!-- Beside a line of a code exercise's input once a run read it; the number is the line's, not a count. -->
     <string name="activities_code_input_line_read" tools:ignore="PluralsCandidate">Linha %1$d lida</string>
+    <!-- Beside a line of a code exercise's input that the last run didn't read; the number is the line's, not a count. -->
+    <string name="activities_code_input_line_not_read" tools:ignore="PluralsCandidate">Linha %1$d não lida</string>
     <string name="activities_code_changed_input">Você mudou a entrada. Execute de novo para ver a nova saída.</string>
     <string name="activities_code_own_input">Esta saída corresponde à sua entrada. Restaure a entrada para conferir sua resposta.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->

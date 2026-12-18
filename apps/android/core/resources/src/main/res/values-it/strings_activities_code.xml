@@ -28,6 +28,7 @@
   "activities_code_hint_failed": "112f623bfff636069ddcaa862bfb4dc437f52e27f0baadbe45e426206ae4172b",
   "activities_code_hint_mistake": "46583f122a7bd1bf656aad10c4a61126fc208b3d0a56b5ec3ff78eb55018dac4",
   "activities_code_input": "d2c4e205ad1497dd328f50c30ade1b49cb7e52cde4ae31c5bbeb7b1708479905",
+  "activities_code_input_line_not_read": "7c23caa4d7b1ab8651b4151145641b897342060ddec20c93a3beb837c81a3e14",
   "activities_code_input_line_read": "a52e87617a1b1cf0d5f718070a0304ad03224427efc40ac163907365da00645c",
   "activities_code_input_read": "312127a26dc75cfe46e033c417765d22f1c5376fa8bd12663cefb1d1685342ce",
   "activities_code_input_read_now": "1c5086553db5a7ed6b927afd8d6d4c54a15128491d6bd50f7fa767074f838ae3",
@@ -163,6 +164,8 @@
     <string name="activities_code_reset_input">Reimposta l’input</string>
     <!-- Beside a line of a code exercise's input once a run read it; the number is the line's, not a count. -->
     <string name="activities_code_input_line_read" tools:ignore="PluralsCandidate">Riga %1$d letta</string>
+    <!-- Beside a line of a code exercise's input that the last run didn't read; the number is the line's, not a count. -->
+    <string name="activities_code_input_line_not_read" tools:ignore="PluralsCandidate">Riga %1$d non letta</string>
     <string name="activities_code_changed_input">Hai modificato l’input. Eseguilo di nuovo per vedere il nuovo output.</string>
     <string name="activities_code_own_input">Questo output corrisponde al tuo input. Reimposta l’input per controllare la tua risposta.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->

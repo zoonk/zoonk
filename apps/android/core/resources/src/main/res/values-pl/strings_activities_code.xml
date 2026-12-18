@@ -28,6 +28,7 @@
   "activities_code_hint_failed": "9739c5a2d32c8e27b618c05eabc4ecb7a3219b1c57c24a45afc68b1900cdd80b",
   "activities_code_hint_mistake": "f60d59ecde8dd7b7e05f5e4f1dd747792dd6c39afbfaaae612ce7d56335b586d",
   "activities_code_input": "4b8562cc089384746aecafd0589c26e38abbcde15e94b38a4bc30e3cbe2c665b",
+  "activities_code_input_line_not_read": "e73b4994642466091489dc22109d12c16c4d37020eb219c42f9ed46b6f5f73ad",
   "activities_code_input_line_read": "33142b97e5df0ec8023c00fb605812c99b19fba7e1c082a20f3d3ed3a1ba4b13",
   "activities_code_input_read": "a0047e5f71455619d239076a6feac856b5916af1e3b64f5b7d9c436825b2599a",
   "activities_code_input_read_now": "dc6d5ca57ccce633ae361519da94b022e6cffe9ecc18e4a04a9832efc5d9a87a",
@@ -164,6 +165,8 @@
     <string name="activities_code_reset_input">Zresetuj dane wejściowe</string>
     <!-- Beside a line of a code exercise's input once a run read it; the number is the line's, not a count. -->
     <string name="activities_code_input_line_read" tools:ignore="PluralsCandidate">Odczytano linię %1$d</string>
+    <!-- Beside a line of a code exercise's input that the last run didn't read; the number is the line's, not a count. -->
+    <string name="activities_code_input_line_not_read" tools:ignore="PluralsCandidate">Nie odczytano linii %1$d</string>
     <string name="activities_code_changed_input">Zmieniono dane wejściowe. Uruchom ponownie, aby zobaczyć nowy wynik.</string>
     <string name="activities_code_own_input">Ten wynik dotyczy twoich danych wejściowych. Zresetuj je, aby sprawdzić swoją odpowiedź.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->

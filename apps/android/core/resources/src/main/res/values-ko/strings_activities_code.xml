@@ -28,6 +28,7 @@
   "activities_code_hint_failed": "22f9c59d53834189de64339afaff225add9ca2205d04f349b28de06ea54ff200",
   "activities_code_hint_mistake": "e2a229e416b4f6ab10adb5e001b8454192269fb65b9bf689c4d686bbafd7e203",
   "activities_code_input": "6a08cd8ccd7e7bd265659f90b4229dbc457f6ec4f91a347b2d2e9d0abe925121",
+  "activities_code_input_line_not_read": "047ef18e673dba3e176a841e462d1c34b7a88085851234c3b2a9a1c4a711f01d",
   "activities_code_input_line_read": "84a65bb0c2b27df259412b55fa9988cc37cccb36c93a2bcbf25015b828b6eaeb",
   "activities_code_input_read": "ba40956fbf9f062a71de1a6c84dbd94570ee588e03f8ed920a49f8fc8443fa37",
   "activities_code_input_read_now": "40adf3c0b9c5430734f613650dce7396a23baff32cefdafe1d69e401f97e0bf3",
@@ -161,6 +162,8 @@
     <string name="activities_code_reset_input">입력 초기화</string>
     <!-- Beside a line of a code exercise's input once a run read it; the number is the line's, not a count. -->
     <string name="activities_code_input_line_read" tools:ignore="PluralsCandidate">%1$d번째 줄 읽음</string>
+    <!-- Beside a line of a code exercise's input that the last run didn't read; the number is the line's, not a count. -->
+    <string name="activities_code_input_line_not_read" tools:ignore="PluralsCandidate">읽지 않은 %1$d번째 줄</string>
     <string name="activities_code_changed_input">입력을 변경했어요. 새 결과를 보려면 다시 실행해 보세요.</string>
     <string name="activities_code_own_input">이 결과는 입력한 내용에 대한 결과예요. 답을 확인하려면 입력을 초기화해 보세요.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->

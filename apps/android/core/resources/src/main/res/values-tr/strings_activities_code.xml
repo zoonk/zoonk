@@ -28,6 +28,7 @@
   "activities_code_hint_failed": "0a730d0cfaddfc3d6cd401379a4043b75fafa5172679b345d71a4e01d6c916d6",
   "activities_code_hint_mistake": "840ba775cc9a8323c053c54dbb1d2f017e3095cc5a819d1d5453cb78af82715f",
   "activities_code_input": "80c8426f3356a74668945145f83283b7accad520f1b3286410a3b8f227b51324",
+  "activities_code_input_line_not_read": "cc468c624d6edc2bc8f923ed8554ad0037c3b9be5be7f686df61fc1f05f8fbd8",
   "activities_code_input_line_read": "911aca3867a7af02de60991286082e834617fc6223cfe675dee0841c214f8686",
   "activities_code_input_read": "3e1fd318c854ae9ae3347cf435f39386908cff0acdd8ba37db245c58461f6d76",
   "activities_code_input_read_now": "897a8ec6cbbf3f114aa05211b0ee6ba8fd36f899c1cc35caf29dbbcf4d956a92",
@@ -162,6 +163,8 @@
     <string name="activities_code_reset_input">Girdiyi sıfırla</string>
     <!-- Beside a line of a code exercise's input once a run read it; the number is the line's, not a count. -->
     <string name="activities_code_input_line_read" tools:ignore="PluralsCandidate">%1$d. satır okundu</string>
+    <!-- Beside a line of a code exercise's input that the last run didn't read; the number is the line's, not a count. -->
+    <string name="activities_code_input_line_not_read" tools:ignore="PluralsCandidate">%1$d. satır okunmadı</string>
     <string name="activities_code_changed_input">Girdiyi değiştirdin. Yeni çıktıyı görmek için yeniden çalıştır.</string>
     <string name="activities_code_own_input">Bu çıktı girdin için. Cevabını kontrol etmek için girdiyi sıfırla.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->

@@ -28,6 +28,7 @@
   "activities_code_hint_failed": "bb22aeaf99b8bb194d222c4871c40904db82743091edb7a9a497f41617c8cfb7",
   "activities_code_hint_mistake": "56c2648d13cc9126f0ebc17c314790a375abd609a00e0ec7ae5ad01d5ca97fa5",
   "activities_code_input": "1682164e5b64b81f283aa4d2c828c2376741e67c8656e85816bb5825954cfb85",
+  "activities_code_input_line_not_read": "be8c06da0bc53629cb157e72537fb477845dfe3aedb9bd4aea5ba49ced6c6ba3",
   "activities_code_input_line_read": "e6855740564cdca8ed6a4c3ed24cf3c51c172ccebf76009024639fba9a34a1c7",
   "activities_code_input_read": "b36eb8e4e2db68e4bce5ac14325a70cd0de060a50d4a9902eddcf5225332335e",
   "activities_code_input_read_now": "4ef1d874a90ba098ec91b4bf8a8c2c5c150b6a2301b732f9f9d4bd632b7f5d4e",
@@ -161,6 +162,8 @@
     <string name="activities_code_reset_input">入力をリセット</string>
     <!-- Beside a line of a code exercise's input once a run read it; the number is the line's, not a count. -->
     <string name="activities_code_input_line_read" tools:ignore="PluralsCandidate">%1$d行目を読み取りました</string>
+    <!-- Beside a line of a code exercise's input that the last run didn't read; the number is the line's, not a count. -->
+    <string name="activities_code_input_line_not_read" tools:ignore="PluralsCandidate">%1$d行目は読み込まれませんでした</string>
     <string name="activities_code_changed_input">入力を変更しました。新しい出力を見るには、もう一度実行してください。</string>
     <string name="activities_code_own_input">この出力は入力内容に対するものです。答え合わせをするには、入力をリセットしてください。</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->
