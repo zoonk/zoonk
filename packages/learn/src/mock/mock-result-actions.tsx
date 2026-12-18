@@ -3,7 +3,7 @@
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { type RefObject, useEffect, useEffectEvent } from "react";
-import { useStepsShown } from "../_components/steps";
+import { useStepsShown } from "../_components/steps-context";
 import { type KeptStepsPlace } from "../_components/use-steps-place";
 import { LearnLink } from "../learn-link";
 import { type ResultPage } from "../session/story/result-story";

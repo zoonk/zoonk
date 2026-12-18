@@ -6,7 +6,7 @@ import { playSound } from "@zoonk/ui/lib/sounds";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useEffect, useState } from "react";
 import { StepDots } from "../../_components/step-dots";
-import { useStepsShown } from "../../_components/steps";
+import { useStepsShown } from "../../_components/steps-context";
 import { TaskHeaderTitle } from "../../_components/task-header";
 import { type KeptStepsPlace, type StepsPlace } from "../../_components/use-steps-place";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";

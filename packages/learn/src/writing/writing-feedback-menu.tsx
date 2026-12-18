@@ -3,7 +3,7 @@
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { ListIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useStepsGoTo } from "../_components/steps";
+import { useStepsGoTo } from "../_components/steps-context";
 import { ContentFeedbackMenu } from "../feedback/content-feedback-menu";
 
 export function WritingFeedbackMenu({

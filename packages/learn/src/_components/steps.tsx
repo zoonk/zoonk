@@ -3,12 +3,13 @@
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
-import { createContext, use, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useScreenAtTop } from "../_utils/use-screen-at-top";
 import { TaskFrame, type TaskFrameAside } from "../shell/task-frame";
 import { STEP_TITLE_SLOT } from "./step-card";
 import { StepDots } from "./step-dots";
 import { StepsBar } from "./steps-bar";
+import { StepsGoToContext, StepsShownContext } from "./steps-context";
 import { useTaskAsideShown } from "./task-header";
 import { TASK_TITLE_CLASS } from "./task-layout";
 import { type KeptStepsPlace, useStepsPlace } from "./use-steps-place";
@@ -32,24 +33,6 @@ export type StepsItem = {
   skippable?: boolean;
   option?: React.ReactNode;
 };
-
-const StepsShownContext = createContext(1);
-
-// oxlint-disable-next-line no-empty-function -- Outside any steps there's nowhere to go.
-const StepsGoToContext = createContext<(id: string) => void>(() => {});
-
-/**
- * Moves to a step by its id, from anywhere in the steps: one of the current step's own first, so
- * a menu can jump to the end of the steps it sits over.
- */
-export function useStepsGoTo(): (id: string) => void {
-  return use(StepsGoToContext);
-}
-
-/** How many screens the steps around this are, at this width. */
-export function useStepsShown(): number {
-  return use(StepsShownContext);
-}
 
 function findStepTitle(container: HTMLElement | null) {
   return container?.querySelector<HTMLElement>(`[data-slot="${STEP_TITLE_SLOT}"]`) ?? null;
