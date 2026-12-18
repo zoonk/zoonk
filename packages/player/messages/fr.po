@@ -966,41 +966,6 @@ msgctxt "mLazZP"
 msgid "What goes in the highlighted square?"
 msgstr "Que faut-il mettre dans la case en surbrillance ?"
 
-#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
-msgctxt "9-BMAt"
-msgid "They say:"
-msgstr "L’autre personne dit :"
-
-#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
-msgctxt "1F_ulL"
-msgid "You said:"
-msgstr "Tu as dit :"
-
-#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
-msgctxt "ZWpFH7"
-msgid "Hear this line"
-msgstr "Écouter cette réplique"
-
-#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
-msgctxt "TSUuRN"
-msgid "The conversation so far"
-msgstr "La conversation jusqu’ici"
-
-#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
-msgctxt "KYK4_u"
-msgid "Your reply"
-msgstr "Ta réponse"
-
-#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
-msgctxt "_S1quG"
-msgid "A conversation: {scene}. Choose the reply that fits."
-msgstr "Une conversation : {scene}. Choisis la réponse qui convient."
-
-#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
-msgctxt "acVN1T"
-msgid "Hear the best reply"
-msgstr "Écouter la meilleure réponse"
-
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "TJEE64"
 msgid "{label} from {from} to {to}"
@@ -2970,6 +2935,26 @@ msgstr "Écouter"
 msgctxt "RvCWZf"
 msgid "Play slowly"
 msgstr "Lire au ralenti"
+
+#. [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation.
+#: src/components/reply-step.tsx
+#: src/lesson/feedback/reply-conversation.tsx
+msgctxt "9-BMAt"
+msgid "They say:"
+msgstr "L’autre personne dit :"
+
+#. [spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation.
+#: src/components/reply-step.tsx
+#: src/lesson/feedback/reply-conversation.tsx
+msgctxt "1F_ulL"
+msgid "You said:"
+msgstr "Tu as dit :"
+
+#: src/components/reply-step.tsx
+#: src/lesson/feedback/reply-conversation.tsx
+msgctxt "TSUuRN"
+msgid "The conversation so far"
+msgstr "La conversation jusqu’ici"
 
 #: src/components/translation-step.tsx
 msgctxt "anLbqe"

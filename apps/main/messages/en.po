@@ -3352,11 +3352,23 @@ msgctxt "marketing.7RHa5R"
 msgid "Write a short message to a friend"
 msgstr "Write a short message to a friend"
 
-#. Why one reply is best in an example language lesson on a public page, where the learner talks to a taxi driver.
+#. Where an example language lesson's conversation happens, on a public page.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.6S0Ddg"
-msgid "Greet the driver first and say please: it’s polite with someone you don’t know."
-msgstr "Greet the driver first and say please: it’s polite with someone you don’t know."
+msgctxt "marketing.y_eHwc"
+msgid "A taxi in the city center"
+msgstr "A taxi in the city center"
+
+#. What the learner should say next in an example language lesson's conversation with a taxi driver, on a public page.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.lz5x8C"
+msgid "Ask for the museum, politely."
+msgstr "Ask for the museum, politely."
+
+#. Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.PBriXT"
+msgid "Say where you’re going, then please: polite with someone you don’t know."
+msgstr "Say where you’re going, then please: polite with someone you don’t know."
 
 #. The translation of what a taxi driver says in an example language lesson on a public page.
 #: src/components/demo/demo-dialogue-story.ts
@@ -3366,51 +3378,33 @@ msgstr "Good afternoon! Where can I take you?"
 
 #. The translation of a reply to a taxi driver in an example language lesson on a public page.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.pOR3Bt"
-msgid "Good afternoon. To the museum, please."
-msgstr "Good afternoon. To the museum, please."
+msgctxt "marketing.fLE9s4"
+msgid "To the museum, please."
+msgstr "To the museum, please."
 
-#. Why a reply works in an example language lesson on a public page.
+#. What the learner should say next in an example language lesson's conversation with a taxi driver, on a public page.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.IHqcor"
-msgid "A greeting, where you’re going, and please."
-msgstr "A greeting, where you’re going, and please."
+msgctxt "marketing.OJqEnA"
+msgid "Say that’s fine and thank the driver."
+msgstr "Say that’s fine and thank the driver."
+
+#. Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.qSOtJw"
+msgid "A short yes and a thank-you is all the driver needs."
+msgstr "A short yes and a thank-you is all the driver needs."
+
+#. The translation of what a taxi driver says in an example language lesson on a public page.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.4OrSZP"
+msgid "Sure. There’s a lot of traffic, so about twenty minutes. Is that OK?"
+msgstr "Sure. There’s a lot of traffic, so about twenty minutes. Is that OK?"
 
 #. The translation of a reply to a taxi driver in an example language lesson on a public page.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.YDBpEl"
-msgid "The museum."
-msgstr "The museum."
-
-#. Why a reply works less well in an example language lesson on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.gUiLPB"
-msgid "Understood, but it sounds abrupt without a greeting."
-msgstr "Understood, but it sounds abrupt without a greeting."
-
-#. The translation of a reply to a taxi driver in an example language lesson on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.PnfG1y"
-msgid "Hey, take me to the museum, buddy."
-msgstr "Hey, take me to the museum, buddy."
-
-#. Why a reply works less well in an example language lesson on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.De5lma"
-msgid "Too casual for a driver you just met."
-msgstr "Too casual for a driver you just met."
-
-#. Where an example language lesson's scene happens, on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.y_eHwc"
-msgid "A taxi in the city center"
-msgstr "A taxi in the city center"
-
-#. The instruction of an example language lesson's scene on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.jN4KLg"
-msgid "You’re getting into a taxi. How do you answer?"
-msgstr "You’re getting into a taxi. How do you answer?"
+msgctxt "marketing.c_8uMJ"
+msgid "That’s fine, thank you."
+msgstr "That’s fine, thank you."
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-dialogue-story.ts
@@ -6857,9 +6851,9 @@ msgstr "Learning a language? The words and grammar you learned come back the sam
 
 #: src/components/marketing/pages/spaced-review.tsx
 #: src/components/marketing/solutions/language-learning.tsx
-msgctxt "marketing.WtTAWx"
-msgid "A taxi driver asks where to go, with three replies to choose from."
-msgstr "A taxi driver asks where to go, with three replies to choose from."
+msgctxt "marketing.Yq-aHS"
+msgid "A taxi driver asks where to go, and you build the reply from word tiles."
+msgstr "A taxi driver asks where to go, and you build the reply from word tiles."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.FaDC9F"

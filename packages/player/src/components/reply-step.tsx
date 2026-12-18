@@ -187,7 +187,19 @@ function EarlierLine({ language, line }: { language: string; line: ThreadLine })
 
   const text = (
     <>
-      <span className="sr-only">{line.speaker === "them" ? t("They say:") : t("You said:")} </span>
+      <span className="sr-only">
+        {line.speaker === "them"
+          ? t({
+              description:
+                "[spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation.",
+              message: "They say:",
+            })
+          : t({
+              description:
+                "[spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation.",
+              message: "You said:",
+            })}{" "}
+      </span>
       <span dir={getTextDirection(language)} lang={language}>
         {line.text}
       </span>
@@ -234,7 +246,13 @@ function TheirLine({
     >
       <Bubble variant="outline">
         <BubbleContent className="text-reading flex flex-col gap-0.5 rounded-bl-sm leading-normal">
-          <span className="sr-only">{t("They say:")} </span>
+          <span className="sr-only">
+            {t({
+              description:
+                "[spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation.",
+              message: "They say:",
+            })}{" "}
+          </span>
           <span dir={getTextDirection(language)} lang={language}>
             <PromptWord
               promptWord={{ translation: line.translation ?? null, word: line.text }}

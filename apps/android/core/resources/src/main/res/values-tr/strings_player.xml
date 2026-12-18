@@ -7,6 +7,7 @@
   "player_action_next_step": "a26c5bc13ffd33fbf03e1cd71999eeb6fd32df4c42f761c2e750d09284c41926",
   "player_action_see_answer": "485ccd0cff40786259da59a1faf1eeaa86870214c4d669e61610e3da18e2b629",
   "player_action_see_how_it_went": "004d76c606569168c93cf2fe678917fbe6670839cb782d39eea9e826b8f0b16e",
+  "player_action_send": "0dca3faed2f4b99e5bfcd2ac087eac6788d5dfbefc327ab503508a0a0482e106",
   "player_action_start": "8495c3d527f196ac1a748b6845650bd9af39a334edbd360c7f56fef2fd54fa3d",
   "player_action_try_again": "578a550633bc51ce61da4a20c97a6544e77b609e6e4b467bdfdfd26140a0d9cd",
   "player_again": "9747056bf3c8592e408a4544302a143234e02b1ede503b7d7fec01a838a036b4",
@@ -195,6 +196,8 @@
     <string name="player_action_next_step">Sonraki adım</string>
     <string name="player_action_see_answer">Cevabı gör</string>
     <string name="player_action_see_how_it_went">Sonucu gör</string>
+    <!-- Main action on a conversation's turn: sends the reply the learner built from word tiles. -->
+    <string name="player_action_send">Gönder</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_action_start">Başla</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->

@@ -6,6 +6,7 @@
   "player_language_blank_checked": "7cf041c4a0931b43578d47da93be580d04e05da6c45035dc08f287d3364db5a6",
   "player_language_blank_filled": "dcecced7617cd4596ea1497c279fcf7c09851325b402b115317c3ca9e4a90e62",
   "player_language_checked_word": "77b17748770707745d092013cdbd6ec0a25d01141682ba441e58f2f50de8773a",
+  "player_language_conversation_so_far": "edd5e6cba110f23f59c6b6a1905a3b2a11823dd46680d55c5d7a6b2c40e6af07",
   "player_language_correct": "3b55cf98428eb2276bc171b833050c769937a5ae6223a2450e2796b3825f4db2",
   "player_language_incorrect": "9a4db2084abeec35b4423f700a286e1ad5aae197aef856b1c547a04d138835a0",
   "player_language_match_the_pairs": "a9c467dda367ec2233d2a2a6aa31e36936ecedf2bf0a9a08217ef27cd3899306",
@@ -19,6 +20,7 @@
   "player_language_pronunciation_tip": "4580e077ee459ba62d355f696c87d2c38b8d13bcd776b8d9cab9b396b31aecbf",
   "player_language_remove": "14ff913326249a3c362be8bb0d8e33406004a23f670d76887dad57722f3941e3",
   "player_language_show_translation": "1a33eb95999a1850171271e0314404fa18a987d82973929f9fb50aaf041c307f",
+  "player_language_they_say": "4a9867c4ed93495a9ee4fab46b377fedacd7cb91e295f737c2d54a0147d250af",
   "player_language_tip_correct": "c3f61656771950dad55f695b99b688943a4f0bd28410058b46cd9744ab3f8c31",
   "player_language_tip_wrong": "ffd587918c8a364e82be494adf9dd6d847ce6e04941a769e531e8fe4c82fb48e",
   "player_language_translate": "fe842c72b11015a10d6bdbc069a5e65ad14bb6ee198bf33c657bfc2f1ea15b72",
@@ -27,6 +29,7 @@
   "player_language_what_do_you_hear": "cb92a3e900e33b9b453e5abbfe9219add1b42601a9960e32824d46edb8bb2b57",
   "player_language_which_means_this": "761bb26dad647aab3e7af16afe7ac0f33fd765bd6ac2ec32d44c9ef95fbe49f6",
   "player_language_word_bank": "f33a9e490e807dc7f609e429a4a5e2d3364412079b84cdc0798109167febab3a",
+  "player_language_you_said": "fbc626421d015cbae3fc3ded485cfe93cab009a4268c0a6ad7c614d34495ae2a",
   "player_language_your_answer": "597e06262386563e5c5c0c108c9b413357061aa874c8952e9c43bdeb5b279bcf"
 }
 -->
@@ -71,4 +74,10 @@
     <string name="player_language_tip_wrong">Niepoprawnie</string>
     <!-- [spoken-lead-in] Read by a screen reader before the fixed sentence in a grammar tip's step, which is drawn with a ✓ -->
     <string name="player_language_tip_correct">Poprawna wersja</string>
+    <!-- [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation. -->
+    <string name="player_language_they_say">Druga osoba mówi:</string>
+    <!-- [spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation. -->
+    <string name="player_language_you_said">Twoja wypowiedź:</string>
+    <!-- Screen reader name of a lesson conversation's earlier lines, and Explain's heading over the whole conversation with each line's meaning. -->
+    <string name="player_language_conversation_so_far">Dotychczasowa rozmowa</string>
 </resources>

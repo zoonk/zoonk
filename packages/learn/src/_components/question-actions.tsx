@@ -46,8 +46,7 @@ function useActionLabel(action: QuestionAction): string {
     seeAnswer: t("See answer"),
     seeResult: t("See result"),
     send: t({
-      description:
-        "[send-button] Sends the learner's reply in a lesson's conversation to be checked.",
+      description: "Sends the learner's reply in a lesson's conversation to be checked.",
       message: "Send",
     }),
     start: t({

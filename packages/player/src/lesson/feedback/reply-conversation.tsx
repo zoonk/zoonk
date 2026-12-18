@@ -21,7 +21,19 @@ function ConversationLine({ language, line }: { language: string; line: Line }) 
 
   const words = (
     <>
-      <span className="sr-only">{line.speaker === "them" ? t("They say:") : t("You said:")} </span>
+      <span className="sr-only">
+        {line.speaker === "them"
+          ? t({
+              description:
+                "[spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation.",
+              message: "They say:",
+            })
+          : t({
+              description:
+                "[spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation.",
+              message: "You said:",
+            })}{" "}
+      </span>
       <span dir={getTextDirection(language)} lang={language}>
         {line.text}
       </span>

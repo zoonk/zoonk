@@ -6,6 +6,7 @@
   "player_language_blank_checked": "4c86364a8e45d47a5984847f4a0d4b59c5196d1d522435f3ca987a1195a1121e",
   "player_language_blank_filled": "9f767ea93d4ca037349e2557174767664654682bd9adec954121071de89c3118",
   "player_language_checked_word": "3aee8982a16c15e437422391b855c0c6a22dae963582ad847c3d905d1f6ae16d",
+  "player_language_conversation_so_far": "70b3923c91976aa3c4eef7ef16b2a4e3e0d550d9d71c771a3c01aeb955b7e5de",
   "player_language_correct": "0052b1c669986fb23a2b4b9f2402e68fd83a0e5f3b8cde42432ee45fa4c42901",
   "player_language_incorrect": "766cd9721c5ea0f7c0fb6e0dac924d7f8ded9c9a39e4ff8b4d27da0dee427e5a",
   "player_language_match_the_pairs": "e78dbcb5ba457b074437491ec33a491c438480d8e424f162e20d03b8f79b09e4",
@@ -19,6 +20,7 @@
   "player_language_pronunciation_tip": "239414c64b1ab7b094c3276bad71a0180bb3e74eef670db951198a47d960da48",
   "player_language_remove": "321a1b70479f4ad6c0ebd7f36566b6d6373c306e9fe920b62f357ec202163d5b",
   "player_language_show_translation": "2a85538e30ce395f6b3d34b99b82d995ead2d201d42a496621063e7c301d80d8",
+  "player_language_they_say": "0619af0672fba0b59e07998595ea34fb0a2b2831c13fa64fcaf8305daee83395",
   "player_language_tip_correct": "a185aa334cbd1f6cf09de01b564716baa2b0b0f42b93178bd77c8d0766ffabd9",
   "player_language_tip_wrong": "d28924ce7be4559f62cdb52688ca7b205bd6c30f09f7886db3454368d575d678",
   "player_language_translate": "c7b0960695d9915a38f3ace3bccce2bcb93c9da22bb9b32adfa628a224fd8ba2",
@@ -27,6 +29,7 @@
   "player_language_what_do_you_hear": "53e60b7e71c6c34501b3369bd21630ef54514084080af1dc40937e1511551c69",
   "player_language_which_means_this": "12f3beb5fb601d02ce97e63ca9bbdfcf4f2c76994d80cbc59295b2d73869f17a",
   "player_language_word_bank": "3ab96cc2e962a9e11a61f6db56635e3dad0f77aac6ded848c1829485db7c6955",
+  "player_language_you_said": "06e057969e34203980031b9c3fa830aff6f2cc3c900932efbcf145fd497de6de",
   "player_language_your_answer": "f78e16c18a021a11cea19bee04f19c7a5bcc529b6acbd6249cad9577bbcd0b65"
 }
 -->
@@ -71,4 +74,10 @@
     <string name="player_language_tip_wrong">Incorrect</string>
     <!-- [spoken-lead-in] Read by a screen reader before the fixed sentence in a grammar tip's step, which is drawn with a ✓ -->
     <string name="player_language_tip_correct">Version correcte</string>
+    <!-- [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation. -->
+    <string name="player_language_they_say">L’autre personne dit :</string>
+    <!-- [spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation. -->
+    <string name="player_language_you_said">Tu as dit :</string>
+    <!-- Screen reader name of a lesson conversation's earlier lines, and Explain's heading over the whole conversation with each line's meaning. -->
+    <string name="player_language_conversation_so_far">La conversation jusqu’ici</string>
 </resources>

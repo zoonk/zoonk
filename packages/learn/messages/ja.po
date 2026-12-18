@@ -967,6 +967,14 @@ msgctxt "4tdaRm"
 msgid "See result"
 msgstr "結果を見る"
 
+#. Sends the learner's reply in a lesson's conversation to be checked.
+#: src/_components/question-actions.tsx
+#: src/language/conversation/call-reply.tsx
+#: src/research/request-material-box.tsx
+msgctxt "9WRlF4"
+msgid "Send"
+msgstr "送信"
+
 #: src/_components/question-actions.tsx
 msgctxt "QriCsD"
 msgid "Previous screen"
@@ -5729,12 +5737,6 @@ msgstr "返答を入力"
 msgctxt "Gh0GOH"
 msgid "Or type your reply"
 msgstr "または返答を入力"
-
-#: src/language/conversation/call-reply.tsx
-#: src/research/request-material-box.tsx
-msgctxt "9WRlF4"
-msgid "Send"
-msgstr "送信"
 
 #: src/language/conversation/call-result-steps.tsx
 msgctxt "gc2Yof"
