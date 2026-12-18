@@ -27,6 +27,24 @@ export async function sourceFixture(attrs?: FixtureAttrs<Source, "reusePolicy" |
   });
 }
 
+export const DISCIPLINE = "Discipline";
+export const MECHANICAL = "Mechanical";
+const FE_QUESTIONS = 110;
+
+export const FE_STRUCTURE = {
+  formats: [],
+  mock: null,
+  rules: [],
+  subjects: ["Civil", "Electrical and Computer", MECHANICAL].map((name) => ({
+    choiceGroup: DISCIPLINE,
+    citation: { passage: "Examinees take the exam in one discipline.", sourceId: "notice" },
+    name,
+    questions: FE_QUESTIONS,
+    topics: [],
+    weight: null,
+  })),
+};
+
 export async function examBlueprintFixture(
   attrs?: FixtureAttrs<ExamBlueprint, "edition" | "structure" | "topicFrequency">,
 ) {

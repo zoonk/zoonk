@@ -16,7 +16,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { goalResponseSchema } from "../src/lib/openapi/schemas/goals";
+import { goalStartResponseSchema } from "../src/lib/openapi/schemas/goals";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
 
@@ -91,11 +91,11 @@ test.describe("Course goals API", () => {
       createOutlinedCourse({ everyBand: true }),
     ]);
 
-    const created = await readBody({
+    const { goal: created } = await readBody({
       response: await apiContext.post(`/v1/courses/${course.id}/goals`, {
         data: { timeZone: "America/Sao_Paulo" },
       }),
-      schema: goalResponseSchema,
+      schema: goalStartResponseSchema,
       status: 201,
     });
 
@@ -107,9 +107,9 @@ test.describe("Course goals API", () => {
       primaryCourseId: course.id,
     });
 
-    const again = await readBody({
+    const { goal: again } = await readBody({
       response: await apiContext.post(`/v1/courses/${course.id}/goals`, { data: {} }),
-      schema: goalResponseSchema,
+      schema: goalStartResponseSchema,
     });
 
     expect(again.id).toBe(created.id);
@@ -133,11 +133,11 @@ test.describe("Course goals API", () => {
 
     expect(foreign.status()).toBe(404);
 
-    const started = await readBody({
+    const { goal: started } = await readBody({
       response: await apiContext.post(`/v1/courses/${course.id}/goals`, {
         data: { chapterId: second?.id },
       }),
-      schema: goalResponseSchema,
+      schema: goalStartResponseSchema,
       status: 201,
     });
 

@@ -4,6 +4,7 @@ import {
   sourceReadStatusSchema,
 } from "@zoonk/core/library/sources/source-contract";
 import { MAX_LINK_LENGTH, MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limits";
+import { onboardingMissionsSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { LibraryVisibility, SourceKind } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -147,6 +148,12 @@ export const uploadResourceSchema = z
     checkingVisibility: z
       .boolean()
       .meta({ description: "True while the app checks whether its publisher made it public" }),
+    onboardingMissions: onboardingMissionsSchema
+      .nullable()
+      .meta({
+        description:
+          "The learner's onboarding missions; an upload sent for a goal can finish one, named in `finished`",
+      }),
     source: sourceResourceSchema,
   })
   .meta({ id: "Upload" });
@@ -177,6 +184,17 @@ export const researchResourceSchema = z
     status: generationResourceSchema.shape.status,
   })
   .meta({ id: "Research" });
+
+export const researchStartSchema = researchResourceSchema
+  .extend({
+    onboardingMissions: onboardingMissionsSchema
+      .nullable()
+      .meta({
+        description:
+          "The learner's onboarding missions; uploads that answer a goal's upload request can finish one, named in `finished`",
+      }),
+  })
+  .meta({ id: "ResearchStart" });
 
 export const freshnessCommandRequestSchema = z
   .object({

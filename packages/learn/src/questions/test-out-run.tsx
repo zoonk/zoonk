@@ -1,6 +1,7 @@
 "use client";
 
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
+import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type FinishedChapter } from "@zoonk/core/sessions/completion-contract";
 import { type ProgressCelebration } from "@zoonk/core/sessions/progress-celebration";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
@@ -32,6 +33,8 @@ export type TestOutOutcome =
       changeId: string | null;
       correct: number;
       finishedChapter: FinishedChapter | null;
+      /** The onboarding missions after it, naming those a chapter test finished. */
+      onboardingMissions?: OnboardingMissionsView | null;
       passed: boolean;
       skippedLessons: number;
       /** The test's questions. */

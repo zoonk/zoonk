@@ -296,6 +296,7 @@ describe("picture loss during a lesson", () => {
           finishedChapter: null,
           incorrectCount: 0,
           isFirstCompletion: true,
+          onboardingMissions: null,
           planReveal: null,
           reached: NOTHING_REACHED,
           seconds: 60,

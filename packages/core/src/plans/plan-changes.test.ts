@@ -72,7 +72,11 @@ describe("plan changes", () => {
         goalId: goal.id,
         input: { operations: [{ areas: ["Math"], kind: "focusAreas" }] },
       }),
-    ).resolves.toStrictEqual({ reason: "alreadyIn", status: "unchanged" });
+    ).resolves.toStrictEqual({
+      onboardingMissions: null,
+      reason: "alreadyIn",
+      status: "unchanged",
+    });
 
     await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
       settings: before.settings,

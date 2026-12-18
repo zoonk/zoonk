@@ -115,6 +115,7 @@ internal class FakePatternApi(
             brainPower = 6,
             correct = correct.toLong(),
             missionMoment = null,
+            onboardingMissions = null,
             total = input.answers.size.toLong(),
         )
     }

@@ -25,6 +25,7 @@ import { useMockRunner } from "./use-mock-runner";
 export type {
   MockActions,
   MockEssayGrading,
+  MockHandIn,
   MockPlanOfferOutcome,
   MockPlayOutcome,
 } from "./mock-context";

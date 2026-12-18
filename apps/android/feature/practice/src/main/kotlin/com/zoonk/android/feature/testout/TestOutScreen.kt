@@ -59,7 +59,9 @@ import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.story.Earned
 import com.zoonk.android.feature.story.Story
+import com.zoonk.android.feature.story.doneBeats
 import com.zoonk.android.feature.story.earnedBeats
+import com.zoonk.android.feature.story.withMissionsDone
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -455,15 +457,18 @@ internal fun TestOutResult(
             if (!ui.celebrate) {
                 emptyList()
             } else {
-                earnedBeats(
-                    Earned(
-                        id = "test-out",
-                        ceremony = outcome.ceremony,
-                        certificates = outcome.certificates,
-                        finishedChapter = outcome.finishedChapter?.takeUnless { undone },
-                        level = outcome.reached?.level,
-                        energy = outcome.reached?.energy,
+                withMissionsDone(
+                    earnedBeats(
+                        Earned(
+                            id = "test-out",
+                            ceremony = outcome.ceremony,
+                            certificates = outcome.certificates,
+                            finishedChapter = outcome.finishedChapter?.takeUnless { undone },
+                            level = outcome.reached?.level,
+                            energy = outcome.reached?.energy,
+                        ),
                     ),
+                    outcome.missions.doneBeats("test-out"),
                 )
             }
         }

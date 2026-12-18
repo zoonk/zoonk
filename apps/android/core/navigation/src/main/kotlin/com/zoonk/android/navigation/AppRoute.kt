@@ -117,9 +117,11 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data object AboutYou : AppRoute
 
+    /** [fromToday]: asked by Today's row, so it offers Skip and its answer leads back there. */
     @Serializable
     data class ProfileQuestionEdit(
         val question: String,
+        val fromToday: Boolean = false,
     ) : AppRoute
 
     @Serializable
@@ -190,9 +192,29 @@ sealed interface AppRoute : NavKey {
         val attach: Boolean = false,
     ) : AppRoute
 
+    /**
+     * [tailor] asks every setup question still ahead, also once lesson 1 was started. [personalize] opens on the questions:
+     * the learner chose Personalize on the overview before the goal was made, so it isn't shown again. [reveal] shows the
+     * plan's reveal though the plan already counts as seen, as lesson 1's "See plan" leads.
+     */
     @Serializable
     data class GoalSetup(
         val goalId: String,
+        val tailor: Boolean = false,
+        val personalize: Boolean = false,
+        val reveal: Boolean = false,
+    ) : AppRoute
+
+    /**
+     * A whole onboarding mission finished by the press that opened this: one screen of its story over where the press was
+     * going, which its Continue uncovers. [next] is the mission that follows, with its [nextSteps].
+     */
+    @Serializable
+    data class MissionDone(
+        val mission: String,
+        val total: Int,
+        val next: String? = null,
+        val nextSteps: Int = 0,
     ) : AppRoute
 
     @Serializable
@@ -230,7 +252,8 @@ sealed interface AppRoute : NavKey {
     /**
      * `firstAnswer` is the option a visitor picked on the lesson's public page, checked as the first step.
      * `fromCatalog`: opened from a public catalog page, so a guest's lesson ends with "Build my plan"; opened
-     * anywhere else in the app, it ends as a learner's.
+     * anywhere else in the app, it ends as a learner's. [goalId]: a goal's lesson 1, opened from that goal's setup or
+     * Today's wait for it, so its start counts for that goal even when another is active.
      */
     @Serializable
     data class Lesson(
@@ -240,7 +263,18 @@ sealed interface AppRoute : NavKey {
         val fromCatalog: Boolean = false,
         val blockId: String? = null,
         val stop: Stop? = null,
+        val tried: Tried? = null,
+        val goalId: String? = null,
     ) : AppRoute {
+        /**
+         * A lesson to try, opened from a goal box ([goalId] null) or from the wait of the learner's goal [goalId]: it counts
+         * for that goal, and its end leads back there.
+         */
+        @Serializable
+        data class Tried(
+            val goalId: String? = null,
+        )
+
         @Serializable
         data class Stop(
             val goalId: String,
@@ -519,7 +553,7 @@ val AppRoute.presentation: Presentation
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.MindMap,
             is AppRoute.MindMapStudy, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap, is AppRoute.SharedMindMap,
             is AppRoute.Pronunciation, is AppRoute.Call, is AppRoute.Conversation, is AppRoute.Explain,
-            is AppRoute.PlanLink, AppRoute.Login,
+            is AppRoute.PlanLink, AppRoute.Login, is AppRoute.MissionDone,
             -> Presentation.Task
 
             is AppRoute.WebPage -> Presentation.Web
@@ -549,7 +583,7 @@ val AppRoute.requirement: Requirement
             AppRoute.Mistakes, is AppRoute.Lessons, is AppRoute.MistakePractice, is AppRoute.Pattern, is AppRoute.Challenge,
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.Pronunciation,
             is AppRoute.Call, is AppRoute.Conversation, is AppRoute.Explain,
-            AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
+            AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates, is AppRoute.MissionDone,
             -> Requirement.Account
 
             else -> Requirement.None

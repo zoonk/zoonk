@@ -1,3 +1,4 @@
+import { type SavedLessonState } from "@zoonk/core/saved-lessons/contract";
 import { Toaster } from "@zoonk/ui/components/toast";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -20,7 +21,7 @@ function toasts() {
 /** A one-question lesson whose save waits until the test fails it. */
 function renderSavingLesson(slots?: LessonPlayerProviderProps["slots"]) {
   const lesson = buildLesson([teachingStep("check")]);
-  const saving = Promise.withResolvers<boolean | null>();
+  const saving = Promise.withResolvers<SavedLessonState | null>();
   const saveLesson = vi.fn(() => saving.promise);
 
   const adapters = buildAdapters(lesson, { saveLesson });

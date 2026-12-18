@@ -3,8 +3,6 @@ import { isJsonObject, readStringArray } from "@zoonk/utils/json";
 import { type CourseStart, readCourseStart } from "../../goals/course-start-details";
 import { readLanguageAim } from "../../language/aims/language-aims";
 import { isPlacementSkipped } from "../../learner/placement/placement-contract";
-import { toIsoDate } from "../../plans/path/plan-date";
-import { isProfileQuestion } from "../../profile/questions/profile-question-rules";
 import {
   ONBOARDING_QUESTIONS,
   type OnboardingDateProblem,
@@ -33,11 +31,12 @@ type StepGoal = {
   targetDate: string | null;
 };
 
+/** A learner can leave for their first lesson at any question, so what matters most comes first. */
 const ONBOARDING_QUESTION_ORDER = {
-  exam: ONBOARDING_QUESTIONS,
+  exam: ["contentCountry", "examChoice", "target", "targetDate", "level", "followUps"],
   explain: ONBOARDING_QUESTIONS,
-  language: ["reason", "level", "followUps"],
-  learn: ["contentCountry", "purpose", "level", "role", "followUps"],
+  language: ["level", "reason", "followUps"],
+  learn: ["contentCountry", "level", "purpose", "role", "followUps"],
 } as const satisfies Record<StepGoal["kind"], readonly OnboardingQuestion[]>;
 
 type StepProfile = {
@@ -206,6 +205,26 @@ function isDateGone(goal: StepGoal): boolean {
   return goal.dateProblem === "passed" || goal.dateProblem === "today";
 }
 
+/** Where and which: a goal's country and its exam's options. Every other question shapes the plan. */
+const SCOPE_QUESTIONS: ReadonlySet<OnboardingStep> = new Set(["contentCountry", "examChoice"]);
+
+/** The questions that shape the plan, which the learner can put off for lesson 1. */
+export function isPlanQuestion(step: OnboardingStep): boolean {
+  return (ONBOARDING_QUESTIONS as readonly string[]).includes(step) && !SCOPE_QUESTIONS.has(step);
+}
+
+/**
+ * A step the goal can't be planned without: it has no Skip and lesson 1 waits for it. An exam's
+ * country, an exam choice that makes up the whole exam, and a date that has passed.
+ */
+export function isRequiredStep({ goal, step }: { goal: StepGoal; step: OnboardingStep }): boolean {
+  return (
+    (step === "contentCountry" && goal.kind === "exam") ||
+    (step === "examChoice" && goal.hasUnpickedRequiredChoice === true) ||
+    (step === "targetDate" && isDateGone(goal))
+  );
+}
+
 /** Preserves question order and treats skipped questions as answered. */
 export function getMissingQuestions(goal: StepGoal): OnboardingQuestion[] {
   const answered = new Set(getAnsweredQuestions(goal.details));
@@ -246,10 +265,14 @@ export function getPathOnboardingSteps({
   const offersPlacement =
     !goal.planRevealed && goal.details.placementPassed !== true && isPlacementAhead(goal.details);
 
+  const required = questions.filter((step) => isRequiredStep({ goal, step }));
+
+  // The buddy speaks from the first required question on, and the required ones lead the rest.
   return [
-    ...questions,
-    ...profileSteps,
     ...(picksBuddy({ answered, profile }) ? (["buddy"] as const) : []),
+    ...required,
+    ...questions.filter((step) => !required.includes(step)),
+    ...profileSteps,
     ...(offersPlacement ? (["placement"] as const) : []),
     "plan",
   ];
@@ -271,30 +294,9 @@ export function getStepsThatDecideWhatFollows(kind: GoalKind): OnboardingStep[] 
   return [...STEPS_THAT_DECIDE_WHAT_FOLLOWS[kind]];
 }
 
-export function hasOnboardingQuestions(steps: readonly OnboardingStep[]): boolean {
-  return steps.some((step) => step !== "plan" && !isProfileQuestion(step));
-}
-
 /** Every plan is shown once: until the learner presses the reveal's action, setup isn't over. */
 export function isPlanRevealOwed(goal: Pick<Goal, "kind" | "planRevealedAt">): boolean {
   return goal.kind !== "explain" && goal.planRevealedAt === null;
 }
 
 export type PathOnboardingStep = OnboardingStep;
-
-export function isGoalPathSetupLeft(
-  goal: Pick<Goal, "details" | "kind" | "planRevealedAt" | "replacesGoalId" | "targetDate">,
-): boolean {
-  return hasOnboardingQuestions(
-    getPathOnboardingSteps({
-      goal: {
-        details: isJsonObject(goal.details) ? goal.details : {},
-        kind: goal.kind,
-        planRevealed: goal.planRevealedAt !== null,
-        replacesGoalId: goal.replacesGoalId,
-        targetDate: goal.kind === "exam" && goal.targetDate ? toIsoDate(goal.targetDate) : null,
-      },
-      profile: { hasBuddy: true, hasEarlierGoals: true },
-    }),
-  );
-}

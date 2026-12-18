@@ -4,10 +4,9 @@ import { type GoalAudience } from "@zoonk/core/goals/audience-contract";
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
-import { useAppLocale } from "../_utils/locale";
+import { useScreenAtTop } from "../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { type GenerationRun } from "../generation/generation-run";
-import { ClaimedDeckProvider, usePreloadedDeck } from "../wait/wait-deck";
+import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
 import { findGivenAnswer } from "./_utils/answered-step";
 import { getExamTarget } from "./_utils/onboarding-view-reads";
 import {
@@ -20,7 +19,6 @@ import {
   startRole,
   startTarget,
 } from "./_utils/question-starts";
-import { getGoalSubject } from "./goal-subject";
 import {
   type InitialTest,
   type OnboardingActions,
@@ -29,7 +27,6 @@ import {
   type OpenStop,
   type RevealedPlan,
 } from "./onboarding-actions";
-import { OnboardingScreenTop } from "./onboarding-frame";
 import { BuddyStep } from "./steps/buddy-step";
 import { CountryStep } from "./steps/country-step";
 import { DateStep } from "./steps/date-step";
@@ -47,7 +44,7 @@ import {
 import { ReasonStep } from "./steps/reason-step";
 import { RoleStep } from "./steps/role-step";
 import { SubjectsLevelStep } from "./steps/subjects-level-step";
-import { getFirstLesson } from "./steps/wait-run";
+import { type WaitStop } from "./steps/wait-run";
 
 const QUESTION_STEPS = [
   "contentCountry",
@@ -95,18 +92,16 @@ function QuestionStepScreen({
           {...view.contentCountry}
           exam={view.goal.kind === "exam"}
           language={view.goal.language}
-          subject={subject}
         />
       );
     case "purpose":
-      return <PurposeStep {...props} initialPurpose={startPurpose(start)} subject={subject} />;
+      return <PurposeStep {...props} initialPurpose={startPurpose(start)} />;
     case "role":
       return (
         <RoleStep
           {...props}
           initialRole={startRole(start)}
           purpose={view.goal.details.purpose === "careerChange" ? "careerChange" : "work"}
-          subject={subject}
         />
       );
     case "reason":
@@ -115,7 +110,6 @@ function QuestionStepScreen({
           {...props}
           initialReason={startReason(start)}
           reasons={view.languageAim?.reasons ?? []}
-          subject={subject}
           targetLanguage={view.goal.targetLanguage}
           targetRegion={view.goal.targetRegion}
         />
@@ -127,7 +121,6 @@ function QuestionStepScreen({
           initialValue={startTarget(start)}
           key={step}
           question={getExamTarget(view.goal.details)}
-          subject={subject}
         />
       );
     case "targetDate":
@@ -139,7 +132,6 @@ function QuestionStepScreen({
           exam={view.examDays}
           initialDate={startDate(start)}
           timeZone={view.goal.timezone}
-          subject={subject}
         />
       );
     case "followUps":
@@ -153,20 +145,18 @@ function QuestionStepScreen({
         />
       );
     case "examChoice":
-      return <ExamChoiceStep {...props} choices={view.examChoices} subject={subject} />;
+      return <ExamChoiceStep {...props} choices={view.examChoices} />;
     case "level":
       return view.examSubjects.length > 1 ? (
         <SubjectsLevelStep
           {...props}
           initialKnown={startKnownSubjects(start)}
-          subject={subject}
           subjects={view.examSubjects}
         />
       ) : (
         <LevelStep
           {...props}
           initialLevel={startLevel(start)}
-          subject={subject}
           testMinutes={view.quickTestMinutes}
         />
       );
@@ -175,23 +165,21 @@ function QuestionStepScreen({
   }
 }
 
-/** The goal's deck as this read reports it reaches every wait the screen opens. */
 export function OnboardingStepScreen(props: Parameters<typeof StepScreen>[0]) {
-  return (
-    <ClaimedDeckProvider warmUp={props.view.warmUp}>
-      <OnboardingScreenTop key={props.step} />
-      <StepScreen {...props} />
-    </ClaimedDeckProvider>
-  );
+  useScreenAtTop(props.step);
+  return <StepScreen {...props} />;
 }
 
 function StepScreen({
   actions,
+  firstLesson,
   followUp,
   given,
   initialTest,
+  lessonStop,
   onAnswer,
   onPlacementDone,
+  onTailor,
   openStop,
   pending,
   plan,
@@ -199,15 +187,19 @@ function StepScreen({
   routes,
   run,
   step,
+  subject,
   toToday,
   view,
 }: {
   actions: OnboardingActions;
+  firstLesson: GenerationFirstLesson | null;
   followUp: FollowUpPage;
   given: readonly OnboardingAnswer[];
   initialTest: InitialTest | null;
+  lessonStop: WaitStop | null;
   onAnswer: (input: OnboardingAnswer) => Promise<boolean>;
   onPlacementDone: (attemptId?: string) => Promise<boolean>;
+  onTailor?: () => void;
   openStop: OpenStop;
   pending: boolean;
   plan: {
@@ -219,25 +211,11 @@ function StepScreen({
   routes: OnboardingRoutes;
   run: GenerationRun | null;
   step: PathOnboardingStep;
+  subject: string;
   toToday: () => void;
   view: PathOnboardingView;
 }) {
-  const subject = getGoalSubject(view.goal, useAppLocale());
   const props = { onAnswer, pending };
-
-  usePreloadedDeck({ readDeck: actions.readWarmUp, warmUpId: run?.warmUpId });
-
-  const wait = {
-    firstLesson: getFirstLesson({
-      read: view.firstLesson,
-      readGenerationId: view.generationId,
-      run,
-    }),
-    lessonHref: routes.lesson,
-    library: view.libraryCourse
-      ? { course: view.libraryCourse, href: routes.course(view.libraryCourse) }
-      : null,
-  };
 
   if (isQuestionStep(step)) {
     return (
@@ -269,8 +247,9 @@ function StepScreen({
     case "buddy":
       return (
         <BuddyStep
-          {...props}
           initialBuddy={findGivenAnswer(given, "buddy")?.buddy ?? plan.buddy ?? null}
+          onContinue={(buddy) => void onAnswer({ buddy, question: "buddy" })}
+          pending={pending}
         />
       );
     case "placement":
@@ -289,15 +268,19 @@ function StepScreen({
 
       return (
         <PlanReveal
-          {...wait}
           actions={actions}
-          buddy={plan.buddy}
           builtAudience={audience?.built}
-          goalId={view.goal.id}
-          goalName={view.goal.displayName}
+          firstLesson={firstLesson}
+          goal={view.goal}
+          guide={view.guide}
           initialPlan={plan.initialPlan}
+          lessonHref={(lessonId) => routes.lesson({ goalId: view.goal.id, lessonId })}
+          lessonStop={lessonStop}
+          onTailor={onTailor}
           openStop={openStop}
+          planRevealed={view.planRevealed}
           run={run}
+          subject={subject}
           toToday={toToday}
         />
       );

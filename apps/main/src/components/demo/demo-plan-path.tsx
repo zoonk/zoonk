@@ -10,7 +10,7 @@ const nothing = () => Promise.resolve(null);
 
 /** The Plan's own actions, none of which does anything on a demo: nothing is saved. */
 const DEMO_PLAN_ACTIONS: PlanActions = {
-  addBack: () => Promise.resolve(false),
+  addBack: () => Promise.resolve(null),
   adviseOnBases: nothing,
   change: nothing,
   chooseExamOption: nothing,

@@ -127,7 +127,9 @@ struct ShellToolbar: ViewModifier {
       visitorPlaces
       logIn
     case .restoring, .signedIn, .unavailable:
-      goal
+      if showsGoalSwitcher {
+        goal
+      }
 
       if learner.summary.value?.level != nil {
         level
@@ -136,6 +138,20 @@ struct ShellToolbar: ViewModifier {
 
       account
     }
+  }
+
+  /// As on main, a phone's bar has no plain "New goal" on Today, whose goal box starts a goal; the
+  /// iPad's bar and sidebar keep it.
+  private var showsGoalSwitcher: Bool {
+    guard router.selectedTab == .today, tabBarPlacement != .topBar, tabBarPlacement != .sidebar,
+      let summary = learner.summary.value
+    else {
+      return true
+    }
+
+    return !GoalSwitcher.startsPlainly(
+      followed: summary.followedGoals.count, waiting: summary.waitingGoals.count,
+      explanations: summary.openExplanations.count)
   }
 
   private var visitorPlaces: some ToolbarContent {
@@ -366,7 +382,7 @@ struct GoalSwitcher: View {
 
   /// A failure is said in an alert, since the menu the learner chose from has closed.
   enum Outcome: Equatable {
-    case started(goalId: String)
+    case started(OnboardingStore.CreatedGoals)
     case startFailed
     case switched
     case switchFailed
@@ -615,15 +631,16 @@ struct GoalSwitcher: View {
 
     request.run {
       do {
-        return .started(goalId: try await onboarding.startWaitingGoal(goal))
+        return .started(try await onboarding.startWaitingGoal(goal))
       } catch is CancellationError {
         return nil
       } catch {
         return .startFailed
       }
     } then: { outcome in
-      if case .started(let goalId) = outcome {
-        router.open(.goalSetup(goalId: goalId))
+      if case .started(let goals) = outcome {
+        router.open(.goalSetup(goalId: goals.first))
+        router.celebrate(goals.missions)
       }
     }
   }

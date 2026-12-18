@@ -1,14 +1,19 @@
 import "server-only";
 import { postAsLearner } from "@/lib/api/learner-api";
+import { sentOnboardingMissionsSchema } from "@/lib/onboarding-missions/sent-onboarding-missions";
+import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type PathLinkStartInput } from "@zoonk/core/plans/plan-link-contract";
 import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
 import { z } from "zod";
 import { toGoalStartFailure } from "./goal-limit-reason";
 
-const goalSchema = z.object({ id: z.string() });
+const startSchema = z.object({
+  goal: z.object({ id: z.string() }),
+  onboardingMissions: sentOnboardingMissionsSchema,
+});
 
 type PlanLinkStart =
-  | { goalId: string; status: "started" }
+  | { goalId: string; onboardingMissions: OnboardingMissionsView | null; status: "started" }
   | ({ status: "limitReached" } & GoalLimit)
   | { status: "failed" };
 
@@ -29,11 +34,13 @@ export async function startPlanLinkGoal({
     return toGoalStartFailure(response.json);
   }
 
-  const goal = goalSchema.safeParse(response.json).data;
+  const started = startSchema.safeParse(response.json).data;
 
-  if (!goal) {
+  if (!started) {
     return { status: "failed" };
   }
 
-  return { goalId: goal.id, status: "started" };
+  const { goal, onboardingMissions } = started;
+
+  return { goalId: goal.id, onboardingMissions, status: "started" };
 }

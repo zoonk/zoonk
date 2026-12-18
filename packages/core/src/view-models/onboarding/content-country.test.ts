@@ -13,7 +13,23 @@ import { saveAnswerInputs } from "./_utils/save-onboarding-answer";
 import { getPathOnboarding } from "./get-onboarding";
 
 describe("content country question", () => {
-  it.each(["learn", "exam"] as const)(
+  it("refuses skipping an exam's country, which says which exam it is", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    const goal = await goalFixture({
+      details: { answered: [], countryDependent: true },
+      kind: "exam",
+      planRevealedAt: null,
+      userId: user.id,
+    });
+
+    await expect(
+      saveAnswerInputs({ goal, input: { country: null, question: "contentCountry" } }),
+    ).resolves.toMatchObject({ status: "invalid" });
+  });
+
+  it.each(["learn"] as const)(
     "restores only the learner's latest explicit %s country",
     async (kind) => {
       const user = await userFixture();

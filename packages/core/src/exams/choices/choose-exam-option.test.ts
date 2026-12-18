@@ -231,7 +231,7 @@ describe("exam option choices", () => {
     await choosePathExamOption({ goalId: goal.id, input: spanish });
     const again = await choosePathExamOption({ goalId: goal.id, input: spanish });
 
-    expect(again).toStrictEqual({ change: null, status: "applied" });
+    expect(again).toStrictEqual({ change: null, onboardingMissions: null, status: "applied" });
 
     await expect(prisma.planChange.count({ where: { plan: { goalId: goal.id } } })).resolves.toBe(
       1,
@@ -243,6 +243,7 @@ describe("exam option choices", () => {
 
     await expect(choosePathExamOption({ goalId: goal.id, input: spanish })).resolves.toStrictEqual({
       change: null,
+      onboardingMissions: null,
       status: "applied",
     });
 

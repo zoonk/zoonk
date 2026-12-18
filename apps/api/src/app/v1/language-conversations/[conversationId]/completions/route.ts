@@ -36,6 +36,7 @@ async function completeConversation(
     certificates: result.certificates,
     finishedBlock: result.finishedBlock,
     missionMoment: result.missionMoment,
+    onboardingMissions: result.onboardingMissions,
     reached: result.reached,
     stageWon: result.stageWon,
     week: result.week,

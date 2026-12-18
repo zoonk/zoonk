@@ -92,6 +92,7 @@ export function Story({
   openingSound = true,
   renderEnd,
   renderOpening,
+  soundsEnabled,
   track,
 }: {
   beats: readonly StoryBeat[];
@@ -120,6 +121,7 @@ export function Story({
   renderEnd?: (end: StoryEnd) => React.ReactNode;
   /** The story's first screen where a result has a page of its own, which draws its own frame. */
   renderOpening?: (opening: StoryOpening) => React.ReactNode;
+  soundsEnabled?: boolean;
   track: TrackEvent;
 }) {
   const hasOpening = Boolean(renderOpening);
@@ -137,6 +139,7 @@ export function Story({
     live,
     onOpen,
     openingSound,
+    soundsEnabled,
     track,
   });
 

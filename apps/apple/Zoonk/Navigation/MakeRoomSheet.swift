@@ -202,10 +202,11 @@ struct WaitingGoalRoomSheet: View {
         return try await plans.pauseToMakeRoom(pausing)
       }
 
-      let goalID = try await onboarding.startWaitingGoal(waitingGoal, pausing: pausing)
+      let goals = try await onboarding.startWaitingGoal(waitingGoal, pausing: pausing)
       try Task.checkCancellation()
       router.sheet = nil
-      router.open(.goalSetup(goalId: goalID))
+      router.open(.goalSetup(goalId: goals.first))
+      router.celebrate(goals.missions)
     }
   }
 }

@@ -43,8 +43,8 @@ describe(addBackToPlan, () => {
     const add = () => addBackToPlan({ goalId: goal.id, key });
 
     await expect(Promise.all([add(), add()])).resolves.toStrictEqual([
-      { status: "applied" },
-      { status: "applied" },
+      { onboardingMissions: null, status: "applied" },
+      { onboardingMissions: null, status: "applied" },
     ]);
 
     await refreshGoalPath({ goalId: goal.id });
@@ -146,6 +146,7 @@ describe(addBackToPlan, () => {
     const key = `lesson:${pick(lessons, 0).id}`;
 
     await expect(addBackToPlan({ goalId: goal.id, key })).resolves.toStrictEqual({
+      onboardingMissions: null,
       status: "applied",
     });
 

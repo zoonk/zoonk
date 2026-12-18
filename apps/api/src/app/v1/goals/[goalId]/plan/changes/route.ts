@@ -32,6 +32,7 @@ async function createChange(
   if (result.status === "unchanged") {
     return NextResponse.json({
       change: null,
+      onboardingMissions: result.onboardingMissions,
       reason: result.reason ?? null,
       status: result.status,
     });
@@ -41,7 +42,12 @@ async function createChange(
     return accessError(result.status);
   }
 
-  return NextResponse.json({ change: result.change, reason: null, status: result.status });
+  return NextResponse.json({
+    change: result.change,
+    onboardingMissions: result.onboardingMissions,
+    reason: null,
+    status: result.status,
+  });
 }
 
 export const POST = withApiErrorBoundary("/v1/goals/[goalId]/plan/changes", createChange);

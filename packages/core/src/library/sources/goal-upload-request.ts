@@ -7,6 +7,9 @@ import { type ExamDocument, getExamDocument } from "../../exams/exam-document";
 import { recordFollowUps } from "../../follow-ups/owe-follow-ups";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { type OnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-contract";
+import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
+import { trackFinishedMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { getSession } from "../../users/get-session";
 import { type ResearchAccess, getResearchAccess } from "../exams/research-access";
 import { linkGoalSources } from "./link-goal-sources";
@@ -82,24 +85,15 @@ export async function dismissGoalUploadRequest({
   return { status: "dismissed" };
 }
 
-export async function answerGoalUploadRequest({
+async function linkRequestedUploads({
+  access,
   goalId,
-  sourceIds = [],
+  userId,
 }: {
+  access: Extract<ResearchUploadAccess, { status: "ready" }>;
   goalId: string;
-  sourceIds?: string[];
-}): Promise<ResearchUploadAccess | ResearchUploadRefusal> {
-  const [access, session] = await Promise.all([
-    getResearchAccess({ goalId, sourceIds }),
-    getSession(),
-  ]);
-
-  if (access.status !== "ready" || access.sourceIds.length === 0 || !session) {
-    return access;
-  }
-
-  const userId = session.user.id;
-
+  userId: string;
+}): Promise<Extract<ResearchUploadAccess, { status: "ready" }> | ResearchUploadRefusal> {
   const answered = await writeLearnerChange<
     Extract<ResearchUploadAccess, { status: "ready" }>,
     ResearchUploadRefusal
@@ -181,6 +175,53 @@ export async function answerGoalUploadRequest({
   }
 
   return answered;
+}
+
+type ResearchStart =
+  | Exclude<ResearchUploadAccess, { status: "ready" }>
+  | ResearchUploadRefusal
+  | (Extract<ResearchUploadAccess, { status: "ready" }> & {
+      onboardingMissions: OnboardingMissionsView | null;
+    });
+
+export async function answerGoalUploadRequest({
+  goalId,
+  sourceIds = [],
+}: {
+  goalId: string;
+  sourceIds?: string[];
+}): Promise<ResearchStart> {
+  const [access, session] = await Promise.all([
+    getResearchAccess({ goalId, sourceIds }),
+    getSession(),
+  ]);
+
+  if (access.status !== "ready") {
+    return access;
+  }
+
+  if (!session) {
+    return { status: "unauthorized" };
+  }
+
+  const userId = session.user.id;
+
+  if (access.sourceIds.length === 0) {
+    return { ...access, onboardingMissions: await loadOnboardingMissionsView({ goalId, userId }) };
+  }
+
+  const { finished, result } = await trackFinishedMissions(() =>
+    linkRequestedUploads({ access, goalId, userId }),
+  );
+
+  if (result.status !== "ready") {
+    return result;
+  }
+
+  return {
+    ...result,
+    onboardingMissions: await loadOnboardingMissionsView({ finished, goalId, userId }),
+  };
 }
 
 /** Internal workflow bridge: the public boundary must already have authorized the goal. */

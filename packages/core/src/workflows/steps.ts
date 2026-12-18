@@ -15,10 +15,10 @@ export type StepStreamMessage<TStep extends string = string> = {
   lessonId?: string;
   /** The first lesson's title, on `writeFirstLesson`. */
   lessonTitle?: string;
+  lessonMinutes?: number;
   reason?: WorkflowErrorReason;
   /** A skill `buildSkillGraph` just wrote, in the order written; a graph written again repeats them. */
   skillName?: string;
-  warmUpId?: string;
   status: StepStatus;
   step: TStep;
 };

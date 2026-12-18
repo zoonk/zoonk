@@ -534,7 +534,7 @@ class PlanViewModelTest {
     fun aSheetsAnswerStaysWithItsOwnOpeningUntilTheEditorOpensAgain() =
         runTest {
             val first = UUID.randomUUID()
-            val saved = PathChangeResult(change = pathPlanChange(), status = PathChangeResult.Status.APPLIED)
+            val saved = PathChangeResult(change = pathPlanChange(), onboardingMissions = null, status = PathChangeResult.Status.APPLIED)
 
             viewModel.chooseExamOption("Foreign language", listOf("Spanish"), PlanAsker.Sheet(first))
 

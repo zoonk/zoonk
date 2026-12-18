@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -551,10 +552,67 @@ describe(completeLibraryLesson, () => {
       status: "completed",
     });
 
-    await markPlanRevealed(goal.id);
+    await prisma.learningEvent.update({ data: { goalId: goal.id }, where: { id: runId } });
+    const newer = await goalFixture({ openingLessonId: lesson.id, userId: user.id });
+
+    await expect(complete({ lessonId: lesson.id, runId })).resolves.toMatchObject({
+      completion: { planReveal: { goalId: goal.id } },
+      status: "completed",
+    });
+
+    await Promise.all([
+      builtPlanFixture({ goalId: goal.id }),
+      builtPlanFixture({ goalId: newer.id }),
+    ]);
+
+    await Promise.all([markPlanRevealed(goal.id), markPlanRevealed(newer.id)]);
 
     await expect(complete({ lessonId: lesson.id, runId })).resolves.toMatchObject({
       completion: { planReveal: null },
+      status: "completed",
+    });
+  });
+
+  it("says how many questions lesson 1 came before when they were put off", async () => {
+    const { lesson, user } = await setupPlayableLesson({
+      steps: ["hook", "explanation", "summary"],
+    });
+
+    const goal = await goalFixture({
+      details: { answered: [] },
+      openingLessonId: lesson.id,
+      planRevealedAt: null,
+      questionsLaterAt: new Date(),
+      userId: user.id,
+    });
+
+    await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
+    const runId = await startRun(lesson.id);
+
+    await expect(complete({ lessonId: lesson.id, runId })).resolves.toMatchObject({
+      completion: { planReveal: { planQuestions: 2, questionsLater: true, testMinutes: null } },
+      status: "completed",
+    });
+  });
+
+  it("sends See plan to the goal whose setup resumed the shared lesson 1, not the one that began it", async () => {
+    const { lesson, user } = await setupPlayableLesson({
+      steps: ["hook", "explanation", "summary"],
+    });
+
+    const opens = { openingLessonId: lesson.id, planRevealedAt: null, userId: user.id };
+    const first = await goalFixture({ ...opens, displayName: "First" });
+
+    await learningProfileFixture({ activeGoalId: first.id, userId: user.id });
+    const begun = await startRun(lesson.id);
+
+    const second = await goalFixture({ ...opens, displayName: "Second" });
+    await learningProfileFixture({ activeGoalId: second.id, userId: user.id });
+
+    await expect(startRun(lesson.id)).resolves.toBe(begun);
+
+    await expect(complete({ lessonId: lesson.id, runId: begun })).resolves.toMatchObject({
+      completion: { planReveal: { goalId: second.id, goalTitle: "Second" } },
       status: "completed",
     });
   });
@@ -925,6 +983,46 @@ describe(completeLibraryLesson, () => {
       prisma.planItem.findUniqueOrThrow({ where: { id: setAside.id } }),
     ).resolves.toMatchObject({ completedAt: expect.any(Date), status: "done" });
   });
+
+  it.each([
+    { asks: true, status: "active" },
+    { asks: false, status: "paused" },
+  ] as const)(
+    "asks for a $status goal's next lessons when its lesson 1 ends on its own: $asks",
+    async ({ asks, status }) => {
+      const setup = await setupPlayableLesson({ steps: ["explanation"] });
+
+      const goal = await goalFixture({
+        openingLessonId: setup.lesson.id,
+        status,
+        timezone: TIME_ZONE,
+        userId: setup.user.id,
+      });
+
+      const plan = await planFixture({
+        goalId: goal.id,
+        items: [{ lessonId: setup.lesson.id, skillId: setup.skill.id }],
+      });
+
+      await finishStaticLesson(setup.lesson.id);
+
+      const [asked, owed] = await Promise.all([
+        prisma.plan.findUniqueOrThrow({ select: { lessonsAskedAt: true }, where: { id: plan.id } }),
+        prisma.followUp.findMany({
+          select: { input: true },
+          where: { kind: "prepareGoalLessons", userId: setup.user.id },
+        }),
+      ]);
+
+      expect(asked.lessonsAskedAt !== null).toBe(asks);
+
+      expect(owed).toStrictEqual(
+        asks
+          ? [{ input: { goalId: goal.id, lessonsAskedAt: asked.lessonsAskedAt?.getTime() } }]
+          : [],
+      );
+    },
+  );
 
   it.each(["active", "paused"] as const)(
     "finishes a quick explanation with its lesson and moves the tabs to the %s plan",

@@ -12,12 +12,14 @@ import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../../_test-utils/merged-upload";
 import { mockSession } from "../../_test-utils/mock-session";
 import { moveLanguageGoalToExam } from "../../exams/move-language-goal";
+import { openingCourseFixture } from "../../goals/_test-utils/opening-course";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { loadExplainGoal } from "../../library/explanations/explain-goal";
 import { loadGoalMaterial } from "../../library/sources/goal-material";
 import { isInputRangeError } from "../../plans/target-date-range";
 import { getSession } from "../../users/get-session";
 import { getLearnerToday } from "./_utils/understanding-view";
+import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
 import { createPathOnboardingGoals } from "./create-onboarding-goals";
 import { getPathOnboarding } from "./get-onboarding";
 import { revisePathOnboardingDraft } from "./revise-onboarding-draft";
@@ -561,6 +563,52 @@ describe(createPathOnboardingGoals, () => {
       { contentCountry: "CA", examBlueprintId: null, id: ids[0] },
       { contentCountry: "CA", examBlueprintId: international.id, id: ids[1] },
     ]);
+  });
+
+  it("saves the first lesson the goal can start now, which a level answer moves until it's opened", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    const { chapters, course } = await openingCourseFixture({
+      chapters: [{}, { level: "advanced" }],
+      title: `Glaciers ${randomUUID()}`,
+    });
+
+    const [beginner, advanced] = chapters.map(({ lessons }) => lessons[0]?.id);
+
+    const card = await onboardingDraftFixture({
+      understanding: {
+        goals: [{ breadth: "field", draft: cardGoal(randomUUID(), course.title), examDates: [] }],
+        status: "goals",
+      },
+      userId: user.id,
+    });
+
+    const goal = {
+      ...cardGoal(card.id, course.title),
+      details: { onboardingId: card.id, purpose: "deep" },
+    };
+
+    const create = () => createPathOnboardingGoals({ goals: [goal], timeZone: "UTC" });
+
+    const created = await create();
+    const goalId = created.status === "created" ? (created.goals[0]?.id ?? "") : "";
+
+    expect(created).toMatchObject({ firstLesson: { id: beginner, status: "ready" } });
+
+    const answerLevel = async (level: "advanced" | "intermediate" | "none") => {
+      await answerPathOnboardingQuestion({ goalId, input: { level, question: "level" } });
+      const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+      return saved.openingLessonId;
+    };
+
+    await expect(answerLevel("intermediate")).resolves.toBeNull();
+    await expect(answerLevel("advanced")).resolves.toBe(advanced);
+
+    await prisma.goal.update({ data: { openingStartedAt: new Date() }, where: { id: goalId } });
+
+    await expect(answerLevel("none")).resolves.toBe(advanced);
+    await expect(create()).resolves.toMatchObject({ firstLesson: { id: advanced } });
   });
 
   it("refuses a date no card gave", async () => {

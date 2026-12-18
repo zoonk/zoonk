@@ -654,11 +654,12 @@ private val RUN_STATUS_DELAY = 400.milliseconds
 internal fun RunFailure(
     text: AnnotatedString,
     mine: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     val style = MaterialTheme.typography.bodyMedium
     val ink = if (mine) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
     Row(
-        Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         LineMarker(style) { Icon(painterResource(R.drawable.ic_cancel), null, Modifier.size(16.dp), tint = ink) }

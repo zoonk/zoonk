@@ -1,5 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { onboardingMissionsSchema } from "../onboarding-missions/onboarding-missions-contract";
 
 export const saveLessonSchema = z
   .object({
@@ -12,8 +13,13 @@ export const saveLessonSchema = z
 export type SaveLessonInput = z.infer<typeof saveLessonSchema>;
 
 export const savedLessonStateSchema = saveLessonSchema
-  .extend({ saved: z.boolean().meta({ description: "Whether the lesson is saved now" }) })
+  .extend({
+    onboardingMissions: onboardingMissionsSchema.nullable(),
+    saved: z.boolean().meta({ description: "Whether the lesson is saved now" }),
+  })
   .meta({ id: "SavedLessonState" });
+
+export type SavedLessonState = z.infer<typeof savedLessonStateSchema>;
 
 const savedLessonSchema = z
   .object({

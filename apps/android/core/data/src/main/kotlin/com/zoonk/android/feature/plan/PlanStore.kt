@@ -14,6 +14,7 @@ import com.zoonk.android.data.Resource
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ExamChoiceInput
 import com.zoonk.api.models.ExamDocument
@@ -199,8 +200,10 @@ interface PlanApi {
     )
 }
 
+/** Every write here stays on its screen, so a mission it finished plays over it through [moments]. */
 class LivePlanApi(
     private val api: ApiClients,
+    private val moments: MissionMoments,
 ) : PlanApi {
     override suspend fun plan(
         session: AuthenticatedSession,
@@ -268,19 +271,27 @@ class LivePlanApi(
         goalId: UUID,
         audience: String,
     ) {
-        perform {
-            api.clients(session).plans.updateOwnLevel(
-                goalId,
-                OwnLevelChangeInput(audience = ApiJson.decodeFromJsonElement(JsonPrimitive(audience)), timeZone = deviceTimeZone()),
-            )
-        }
+        val changed =
+            perform {
+                api.clients(session).plans.updateOwnLevel(
+                    goalId,
+                    OwnLevelChangeInput(audience = ApiJson.decodeFromJsonElement(JsonPrimitive(audience)), timeZone = deviceTimeZone()),
+                )
+            }
+        moments.hear(changed.onboardingMissions)
     }
 
     override suspend fun change(
         session: AuthenticatedSession,
         goalId: UUID,
         operations: List<PlanOp>,
-    ) = perform { api.clients(session).plans.createPlanChange(goalId, changeInput(operations)) }
+    ) = perform {
+        api
+            .clients(
+                session,
+            ).plans
+            .createPlanChange(goalId, changeInput(operations))
+    }.also { moments.hear(it.onboardingMissions) }
 
     override suspend fun preview(
         session: AuthenticatedSession,
@@ -300,7 +311,7 @@ class LivePlanApi(
             changeId,
             PathPlanChangeDecisionInput(quote = quote, status = status, timeZone = deviceTimeZone()),
         )
-    }.asPlanChange()
+    }.also { moments.hear(it.onboardingMissions) }.asPlanChange()
 
     override suspend fun chooseExamOption(
         session: AuthenticatedSession,
@@ -308,6 +319,7 @@ class LivePlanApi(
         group: String,
         subjects: List<String>,
     ) = perform { api.clients(session).plans.createPlanExamChoice(goalId, ExamChoiceInput(group, subjects, deviceTimeZone())) }
+        .also { moments.hear(it.onboardingMissions) }
 
     override suspend fun basesAdvice(
         session: AuthenticatedSession,
@@ -330,7 +342,9 @@ class LivePlanApi(
         session: AuthenticatedSession,
         goalId: UUID,
         key: String,
-    ) = perform { api.clients(session).plans.addBackToPlan(goalId, PlanAddition(key)) }
+    ) {
+        moments.hear(perform { api.clients(session).plans.addBackToPlan(goalId, PlanAddition(key)) }.onboardingMissions)
+    }
 
     override suspend fun end(
         session: AuthenticatedSession,

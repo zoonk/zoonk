@@ -4,6 +4,7 @@ import { postAsLearner } from "@/lib/api/learner-api";
 import { isBotGuest } from "@/lib/bot/is-bot-guest";
 import { toGoalStartFailure } from "@/lib/goals/goal-limit-reason";
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
+import { sentOnboardingMissionsSchema } from "@/lib/onboarding-missions/sent-onboarding-missions";
 import { logRefusedInput } from "@/lib/refused-input";
 import { pathGoalCreateInputSchema } from "@zoonk/core/goals/goal-path-contract";
 import { updatePathGoal } from "@zoonk/core/goals/update-goal";
@@ -21,6 +22,8 @@ import {
   placementCompletionInputSchema,
 } from "@zoonk/core/learner/placement/placement-contract";
 import { startPlacementSitting } from "@zoonk/core/learner/placement/start-placement-sitting";
+import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
+import { onboardingFirstLessonSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schema";
 import { releaseConfirmedSetupInputSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
 import { releaseConfirmedSetup } from "@zoonk/core/view-models/onboarding/revise-onboarding-draft";
 import {
@@ -38,8 +41,9 @@ import { toPlacementOutcome } from "./placement-outcome";
 /** Failures become outcomes the screens can say, never thrown errors. */
 
 const createdGoalsSchema = z.object({
-  generations: z.array(z.object({ generationId: z.string(), goalId: z.string() })),
+  firstLesson: onboardingFirstLessonSchema.nullable(),
   goals: z.array(z.object({ id: z.string() })),
+  onboardingMissions: sentOnboardingMissionsSchema,
 });
 
 const generationSchema = z.object({ generationId: z.string() });
@@ -69,12 +73,11 @@ export async function createOnboardingGoalsAction(input: unknown): Promise<Creat
     return { status: "failed" };
   }
 
-  const generation = created.generations.find((start) => start.goalId === main.id);
-
   return {
-    generationId: generation?.generationId ?? null,
+    firstLesson: created.firstLesson,
     goalId: main.id,
     goalIds: created.goals.map(({ id }) => id),
+    onboardingMissions: created.onboardingMissions,
     status: "created",
   };
 }
@@ -149,7 +152,10 @@ export async function finishPlacementAction({
   fromScratch: boolean;
   goalId: string;
   timeZone: string;
-}): Promise<{ focusTest: FocusTestView | null } | null> {
+}): Promise<{
+  focusTest: FocusTestView | null;
+  onboardingMissions: OnboardingMissionsView | null;
+} | null> {
   const parsed = placementCompletionInputSchema.safeParse(input);
 
   if (!parsed.success || !isUuid(goalId)) {
@@ -159,7 +165,9 @@ export async function finishPlacementAction({
 
   const result = await finishGoalPlacement({ goalId, input: parsed.data });
 
-  return result.status === "ready" ? { focusTest: result.completion.focusTest } : null;
+  return result.status === "ready"
+    ? { focusTest: result.completion.focusTest, onboardingMissions: result.onboardingMissions }
+    : null;
 }
 
 export async function finishPlacementTestAction({
@@ -194,6 +202,7 @@ export async function finishPlacementTestAction({
     changeId: completion.changeId,
     ...(completion.heldUntilTomorrow && { heldUntilTomorrow: completion.heldUntilTomorrow }),
     lessonsSkipped: completion.lessonsSkipped,
+    onboardingMissions: finished.onboardingMissions,
     result: completion.result ?? null,
     status: "finished",
   };

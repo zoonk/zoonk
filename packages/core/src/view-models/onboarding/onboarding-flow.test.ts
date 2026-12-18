@@ -3,9 +3,8 @@ import { extractMemoryFacts } from "@zoonk/ai/tasks/memory/memory-extraction";
 import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
 import { reconcileMemoryFact } from "@zoonk/ai/tasks/memory/memory-reconcile";
 import { prisma } from "@zoonk/db";
-import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
-import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   examBlueprintFixture,
@@ -14,7 +13,6 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
-import { normalizeString } from "@zoonk/utils/string";
 import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -187,6 +185,7 @@ describe("onboarding a new goal", () => {
     expect(goal?.title).toBe("Get better at SQL");
     await expect(getCurrentUserMemory()).resolves.toMatchObject({ enabled: true });
 
+    await builtPlanFixture({ goalId });
     await markPlanRevealed(goalId);
 
     await expect(listOwed(user.id)).resolves.toStrictEqual(
@@ -252,7 +251,7 @@ describe("onboarding a new goal", () => {
         generationId: null,
         goal: { id: goal?.id },
         goalIds: [goal?.id],
-        steps: ["purpose", "level", ...ENGLISH_PROFILE_STEPS, "buddy", "plan"],
+        steps: ["buddy", "level", "purpose", ...ENGLISH_PROFILE_STEPS, "plan"],
       },
       status: "ready",
     });
@@ -467,49 +466,6 @@ describe("onboarding a new goal", () => {
     });
   });
 
-  it("offers a Library course that teaches the goal once every question about it is answered", async () => {
-    await useLearner();
-    const subject = `Tide pools ${randomUUID().slice(0, 8)}`;
-    const organization = await aiOrganizationFixture();
-
-    const course = await courseFixture({
-      isPublished: true,
-      language: "en",
-      normalizedTitle: normalizeString(subject),
-      organizationId: organization.id,
-      title: subject,
-    });
-
-    const [goal] = await createGoal([
-      draft({ details: { onboardingId: randomUUID(), subject }, title: `Learn ${subject}` }),
-    ]);
-
-    const goalId = goal?.id ?? "";
-
-    await expect(getPathOnboarding({ goalId })).resolves.toMatchObject({
-      onboarding: { libraryCourse: null },
-    });
-
-    await answerPathOnboardingQuestion({
-      goalId,
-      input: { purpose: "overview", question: "purpose" },
-    });
-
-    await answerPathOnboardingQuestion({ goalId, input: { level: "none", question: "level" } });
-
-    await expect(getPathOnboarding({ goalId })).resolves.toMatchObject({
-      onboarding: {
-        libraryCourse: {
-          brandSlug: organization.slug,
-          chapterCount: 0,
-          courseId: course.id,
-          courseSlug: course.slug,
-          title: subject,
-        },
-      },
-    });
-  });
-
   it("never asks a question twice, even when it was skipped", async () => {
     await useLearner();
     const [goal] = await createGoal();
@@ -518,15 +474,15 @@ describe("onboarding a new goal", () => {
     await answerPathOnboardingQuestion({ goalId, input: { purpose: "work", question: "purpose" } });
     const afterPurpose = await getSteps(goalId);
 
-    expect(afterPurpose.slice(0, 2)).toStrictEqual(["level", "role"]);
+    expect(afterPurpose.slice(0, 3)).toStrictEqual(["buddy", "level", "role"]);
 
     await answerPathOnboardingQuestion({ goalId, input: { question: "role", role: null } });
 
     await answerPathOnboardingQuestion({ goalId, input: { level: "basic", question: "level" } });
 
     await expect(getSteps(goalId)).resolves.toStrictEqual([
-      ...ENGLISH_PROFILE_STEPS,
       "buddy",
+      ...ENGLISH_PROFILE_STEPS,
       "plan",
     ]);
 

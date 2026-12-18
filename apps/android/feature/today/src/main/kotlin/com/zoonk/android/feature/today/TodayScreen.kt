@@ -3,12 +3,14 @@ package com.zoonk.android.feature.today
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -18,7 +20,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -30,6 +34,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -38,8 +43,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.shell.rememberGoalSelection
+import com.zoonk.android.app.shell.rememberGoalSelectionModel
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.GenerationFailure
+import com.zoonk.android.data.GenerationFirstLesson
+import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
@@ -51,8 +59,6 @@ import com.zoonk.android.feature.onboarding.OnboardingLeft
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.left
-import com.zoonk.android.feature.onboarding.questionsLeft
-import com.zoonk.android.feature.onboarding.questionsLeftCount
 import com.zoonk.android.feature.onboarding.setup.RevealFrame
 import com.zoonk.android.feature.onboarding.setup.RevealViewModel
 import com.zoonk.android.feature.onboarding.setup.TodayPlanReveal
@@ -68,6 +74,19 @@ import com.zoonk.android.feature.plan.ResumeFailure
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopSkipViewModel
+import com.zoonk.android.feature.wait.LessonOneReadyStatus
+import com.zoonk.android.feature.wait.LocalTryLessons
+import com.zoonk.android.feature.wait.PlayLessonNow
+import com.zoonk.android.feature.wait.SetupStrip
+import com.zoonk.android.feature.wait.SetupWait
+import com.zoonk.android.feature.wait.TryLessonEntry
+import com.zoonk.android.feature.wait.lessonOneFacts
+import com.zoonk.android.feature.wait.pressGuard
+import com.zoonk.android.feature.wait.rememberEntryTries
+import com.zoonk.android.feature.wait.rememberFollowedLessonOne
+import com.zoonk.android.feature.wait.rememberGoalTries
+import com.zoonk.android.feature.wait.rememberPressGuard
+import com.zoonk.android.feature.wait.setupWait
 import com.zoonk.android.navigation.AccountUnavailable
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -82,12 +101,14 @@ import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.GenerationFailureNotice
 import com.zoonk.android.ui.components.GoalBox
-import com.zoonk.android.ui.components.GoalExamples
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LearnKind
+import com.zoonk.android.ui.components.LineStop
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.StopsLine
 import com.zoonk.android.ui.components.SuggestionActions
 import com.zoonk.android.ui.components.SuggestionCard
 import com.zoonk.android.ui.components.SuggestionDescription
@@ -97,7 +118,6 @@ import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.listRowDescription
-import com.zoonk.android.ui.components.rememberGoalExamples
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.scaffold.BarNoteInPage
@@ -109,6 +129,7 @@ import com.zoonk.android.ui.scaffold.barNoteViewport
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
+import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ExamMoment
@@ -116,6 +137,7 @@ import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.LearnerSummaryPlaces
 import com.zoonk.api.models.OnboardingResumeResume.OnboardingResumeResumeDraftValue
+import com.zoonk.api.models.PathOnboarding
 import com.zoonk.api.models.TodayGoal
 import kotlinx.coroutines.launch
 
@@ -126,7 +148,7 @@ fun TodayScreen(
     navigator: AppNavigator,
 ) {
     val access by app.learnerAccess.collectAsStateWithLifecycle()
-    val viewModel = viewModel { TodayViewModel(app.goalStops, app.today, app.plans, app.focusTests) }
+    val viewModel = viewModel { TodayViewModel(app.goalStops, app.today, app.plans, app.focusTests, app.onboardingMissions) }
     // A visitor's send signs a guest in, which would swap the welcome out while the words are read: its send belongs to
     // Today, and the welcome stays until goal setup opens from it or its failure shows under its box.
     val welcome = viewModel(key = "visitor-welcome") { GoalSenderViewModel(app.onboarding, app.analytics) }
@@ -146,35 +168,37 @@ fun TodayScreen(
         if (same && app.goalSwitch.pending.value == null) navigator.open(tapped.route)
     }
 
-    TabRootScaffold { padding ->
-        when (shownAccess) {
-            LearnerAccess.Visitor -> {
-                TrackShown(AnalyticsEvent.HomeViewed)
-                VisitorWelcome(
-                    goal = welcomeWords,
-                    navigator = navigator,
-                    contentPadding = padding,
-                    isSending = welcome.isSending,
-                    error = welcome.error,
-                    onSend = { words -> welcome.send(words, language) },
-                    onPasteMaterial = { welcome.pasteToStart(it, welcomeWords.text.toString()) },
-                )
-            }
+    CompositionLocalProvider(LocalTryLessons provides rememberEntryTries(app, navigator::open)) {
+        TabRootScaffold { padding ->
+            when (shownAccess) {
+                LearnerAccess.Visitor -> {
+                    TrackShown(AnalyticsEvent.HomeViewed)
+                    VisitorWelcome(
+                        goal = welcomeWords,
+                        navigator = navigator,
+                        contentPadding = padding,
+                        isSending = welcome.isSending,
+                        error = welcome.error,
+                        onSend = { words -> welcome.send(words, language) },
+                        onPasteMaterial = { welcome.pasteToStart(it, welcomeWords.text.toString()) },
+                    )
+                }
 
-            LearnerAccess.SessionEnded -> {
-                SignInGate(ended = true, navigator, padding)
-            }
+                LearnerAccess.SessionEnded -> {
+                    SignInGate(ended = true, navigator, padding)
+                }
 
-            LearnerAccess.Unavailable -> {
-                AccountUnavailable(app, Modifier.padding(padding))
-            }
+                LearnerAccess.Unavailable -> {
+                    AccountUnavailable(app, Modifier.padding(padding))
+                }
 
-            LearnerAccess.Restoring -> {
-                TodayPlaceholder(padding)
-            }
+                LearnerAccess.Restoring -> {
+                    TodayPlaceholder(padding)
+                }
 
-            LearnerAccess.SignedIn, is LearnerAccess.Learner -> {
-                TodayRead(app, navigator, viewModel, reveal, padding)
+                LearnerAccess.SignedIn, is LearnerAccess.Learner -> {
+                    TodayRead(app, navigator, viewModel, reveal, padding)
+                }
             }
         }
     }
@@ -188,6 +212,15 @@ private fun TodayRead(
     reveal: RevealViewModel,
     padding: PaddingValues,
 ) {
+    val selection = rememberGoalSelectionModel(app, "mission-step")
+    ActOn(selection.selected) { destination ->
+        val current = app.learnerSummary.summary.state.value.value
+        if (current?.activeGoalId == destination.goalId) {
+            navigator.open(destination.route)
+        } else {
+            app.snackbars.show(R.string.goal_switcher_failed)
+        }
+    }
     val skips = viewModel(key = "today-stop-skip") { StopSkipViewModel(app) }
     val state by app.today.today.collectShown()
     val summary by app.learnerSummary.summary.collectShown()
@@ -236,6 +269,14 @@ private fun TodayRead(
                         read = read,
                         today = app.today.today,
                         switching = behind,
+                        openStep = { target ->
+                            val required = target.requiresActiveGoal
+                            if (required != null && required != summary.value?.activeGoalId) {
+                                selection.select(required, then = target.route)
+                            } else {
+                                navigator.open(target.route)
+                            }
+                        },
                         viewModel = viewModel,
                         skips = skips,
                         navigator = navigator,
@@ -365,17 +406,7 @@ internal fun FirstGoalPage(
     val history = places?.takeIf { it.lessons || it.readyMistakes > 0 }
     // A guest's material needs an account: their paperclip says so under the box, as main's does.
     var signUpAsked by rememberSaveable { mutableStateOf(false) }
-    PageWithSupportingPane(
-        atFoldOnly = true,
-        supportingPane = {
-            GoalExamples(
-                examples = rememberGoalExamples(),
-                onPick = onSend,
-                modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
-            )
-        },
-        modifier = Modifier.padding(padding),
-    ) { examplesBeside ->
+    Box(Modifier.padding(padding)) {
         TodayPage(PaddingValues()) {
             TodayPageHeader(stringResource(R.string.today_title))
             if (explanation != null) ExplanationContinue(explanation, navigate)
@@ -421,7 +452,7 @@ internal fun FirstGoalPage(
                 onOpenPlan = { navigate(AppRoute.Plan()) },
                 onSubscribe = { navigate(AppRoute.Subscription) },
             )
-            if (!examplesBeside) GoalExamples(examples = rememberGoalExamples(), onPick = onSend)
+            LocalTryLessons.current?.let { TryLessonEntry(it, enabled = !isSending) }
         }
     }
 }
@@ -603,14 +634,41 @@ private fun Preparing(
     val onboarding = setup.value
     val left = onboarding?.left()
 
-    if (onboarding != null && left != null) {
-        val setupLeft = @Composable {
-            SetupLeft(left, onboarding.questionsLeftCount, buddy, padding) { navigator.open(AppRoute.GoalSetup(read.goalId.toString())) }
+    val goalId = read.goalId.toString()
+    var waited by rememberSaveable(goalId) { mutableStateOf(false) }
+    if (onboarding != null && onboarding.required.isNotEmpty()) {
+        LaunchedEffect(goalId) {
+            if (waited && !navigator.isTaskOpen) navigator.open(AppRoute.GoalSetup(goalId))
+            waited = false
         }
+        TodayPage(
+            padding,
+            bottomBar = {
+                TaskActions { main ->
+                    Button(onClick = { navigator.open(AppRoute.GoalSetup(goalId)) }, modifier = main) {
+                        Text(stringResource(R.string.today_continue_draft))
+                    }
+                }
+            },
+        ) { TodayPageHeader(read.displayName, buddy = buddy) }
+        return
+    }
+    if (onboarding != null) SideEffect { waited = true }
+    val preparing: @Composable () -> Unit = { onboarding?.let { TodayPreparing(app, navigator, it, padding) } }
+    if (onboarding != null && left != null) {
         if (left == OnboardingLeft.Reveal) {
-            TodayPlanReveal(app, navigator, reveal, onboarding.goal, buddy, frame = todayRevealFrame(padding), fallback = setupLeft)
+            TodayPlanReveal(
+                app,
+                navigator,
+                reveal,
+                onboarding.goal,
+                buddy,
+                frame = todayRevealFrame(padding),
+                fallback = preparing,
+                onTailor = { navigator.open(AppRoute.GoalSetup(goalId, tailor = true)) }.takeIf { onboarding.canTailor },
+            )
         } else {
-            setupLeft()
+            SetupLeft(left, buddy, padding) { navigator.open(AppRoute.GoalSetup(goalId)) }
         }
         return
     }
@@ -625,13 +683,85 @@ private fun Preparing(
         return
     }
 
-    val poll = pollWhile(active = setup.value?.questionsLeft == false, read = app.today.today, context = read.goalId)
+    val poll = pollWhile(active = onboarding != null, read = app.today.today, context = read.goalId)
 
-    TodayPage(padding) {
-        TodayPageHeader(stringResource(R.string.today_title))
-        if (poll.stalled) PlanWaitStalled(poll.restart) else TodayPlanWait(read.displayName)
+    if (poll.stalled || onboarding == null) {
+        TodayPage(padding) {
+            TodayPageHeader(stringResource(R.string.today_title))
+            if (poll.stalled) PlanWaitStalled(poll.restart) else TodayPlanWait(read.displayName)
+        }
+    } else {
+        preparing()
     }
 }
+
+@Composable
+private fun TodayPreparing(
+    app: AppContainer,
+    navigator: AppNavigator,
+    onboarding: PathOnboarding,
+    padding: PaddingValues,
+) {
+    val goalId = onboarding.goal.id.toString()
+    val followed = rememberFollowedLessonOne(app.onboarding, goalId, onboarding, GenerationKind.FirstLesson)
+    val lessonOne = followed.lessonOne
+    val wait = setupWait(lessonOne.lesson, planReady = false, readingNotice = false, stop = lessonOne.stop)
+    val opened = rememberSaveable(goalId) { wait.key }
+    val ready = wait as? SetupWait.LessonReady
+    val guard = rememberPressGuard(wait.key, arrives = true)
+    val start = { lessonId: String -> navigator.open(AppRoute.Lesson(lessonId, goalId = goalId)) }
+    val lessons = rememberGoalTries(app, goalId, navigator::open)
+    TodayPage(
+        padding,
+        bottomBar = {
+            TaskActions { main ->
+                if (ready != null) {
+                    Button(onClick = guard.guarded { start(ready.lesson.id) }, modifier = main.pressGuard(guard)) {
+                        Text(stringResource(R.string.onboarding_start_lesson_one))
+                    }
+                } else {
+                    PlayLessonNow(lessons, main)
+                }
+            }
+        },
+    ) {
+        TodayPageHeader(stringResource(R.string.today_title))
+        LessonOneReadyStatus(ready != null) {
+            if (ready != null) {
+                LessonOne(ready.lesson)
+            } else {
+                SetupStrip(wait, onboarding.goal.kind, followed.run, arrives = opened != wait.key, onStartLesson = start)
+            }
+        }
+    }
+}
+
+/** Main's `LessonOne` on Today: lesson 1 as the start of the line it leads into, the way Today draws the lessons up next. */
+@Composable
+private fun LessonOne(lesson: GenerationFirstLesson) {
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        Box(Modifier.widthIn(max = LESSON_ONE_LINE_WIDTH).fillMaxWidth().heightIn(min = 128.dp), contentAlignment = Alignment.CenterStart) {
+            StopsLine(
+                stops = List(LESSON_ONE_LINE_STOPS) { LineStop(LearnKind.Lesson) },
+                next = 0,
+                label = lesson.title,
+                goesOn = true,
+            )
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(lesson.title.orEmpty(), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+            Text(
+                lessonOneFacts(lesson.minutes),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.zoonkType.data.withTabularFigures(),
+            )
+        }
+    }
+}
+
+/** A phone's width, so lesson 1's ring sits by the title's edge on a wide window too. */
+private val LESSON_ONE_LINE_WIDTH = 384.dp
+private const val LESSON_ONE_LINE_STOPS = 3
 
 /**
  * The plan's reveal itself, in Today's frame: one press ends it and opens lesson 1. What was chosen goes in a pane
@@ -672,7 +802,6 @@ internal fun TodayPlanWait(goalTitle: String) {
 @Composable
 internal fun SetupLeft(
     left: OnboardingLeft,
-    questions: Int,
     buddy: BuddyLook,
     padding: PaddingValues,
     onContinue: () -> Unit,
@@ -702,20 +831,12 @@ internal fun SetupLeft(
                 when (left) {
                     OnboardingLeft.Test -> R.string.placementtest_resume
                     OnboardingLeft.Result -> R.string.placementtest_result_ready
-                    OnboardingLeft.Questions -> R.string.today_almost_there
                     OnboardingLeft.Reveal -> R.string.today_plan_ready_title
                 },
             ),
             buddy = buddy,
             expression = if (reveal) BuddyExpression.Cheer else null,
         )
-        if (left == OnboardingLeft.Questions) {
-            Text(
-                pluralStringResource(R.plurals.today_questions_left, questions, questions),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.zoonkType.data.withTabularFigures(),
-            )
-        }
     }
 }
 
@@ -754,30 +875,37 @@ internal fun TodayPage(
 ) {
     val noteRoom = rememberBarNoteRoom()
     BeforeFold { beforeFold ->
-        Column(beforeFold.fillMaxSize().padding(padding)) {
-            Box(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .barNoteViewport(noteRoom)
-                        .verticalScroll(rememberScrollState()),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                Column(
+        // Where the day's page has its aside beside it, its column starts on the pane's edge: so does this one, so the
+        // title and content keep the search field's edge from state to state.
+        BoxWithConstraints(beforeFold.fillMaxSize().padding(padding)) {
+            val atStart = supportingPaneBeside(maxWidth)
+            Column(Modifier.fillMaxSize()) {
+                Box(
                     modifier =
                         Modifier
-                            .widthIn(max = PAGE_WIDTH)
+                            .weight(1f)
                             .fillMaxWidth()
-                            .padding(pagePadding())
-                            .padding(bottom = noteRoom.height),
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                            .barNoteViewport(noteRoom)
+                            .verticalScroll(rememberScrollState()),
+                    contentAlignment = if (atStart) Alignment.TopStart else Alignment.TopCenter,
                 ) {
-                    content()
-                    BarNoteInPage(noteRoom)
+                    Column(
+                        modifier =
+                            Modifier
+                                .widthIn(max = PAGE_WIDTH)
+                                .fillMaxWidth()
+                                .padding(pagePadding())
+                                .padding(bottom = noteRoom.height),
+                        verticalArrangement = Arrangement.spacedBy(20.dp),
+                    ) {
+                        content()
+                        BarNoteInPage(noteRoom)
+                    }
+                }
+                if (bottomBar != null) {
+                    BottomBar(note = note, columnWidth = PAGE_WIDTH, columnAtStart = atStart, noteRoom = noteRoom, content = bottomBar)
                 }
             }
-            if (bottomBar != null) BottomBar(note = note, columnWidth = PAGE_WIDTH, noteRoom = noteRoom, content = bottomBar)
         }
     }
 }

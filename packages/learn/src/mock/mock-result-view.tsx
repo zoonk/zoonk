@@ -270,6 +270,7 @@ function MockResultSteps({ result }: { result: MockResult }) {
         certificates: view.certificates,
         id: view.blockId,
         missions: view.missionMoment,
+        onboardingMissions: runner.onboardingMissions,
         reached: view.reached,
         week: view.week,
       });

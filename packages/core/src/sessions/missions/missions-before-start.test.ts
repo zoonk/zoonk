@@ -8,6 +8,7 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
 import { ONE_SECOND_RECORDING } from "@zoonk/testing/fixtures/recordings";
+import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -138,6 +139,22 @@ describe("an activity done from Today before the learner starts the day", () => 
 
     mockSession(user.id);
 
+    // Offered lately, so the buddy's turn comes next.
+    await studySessionFixture({
+      goalId: goal.id,
+      localDate: new Date(SESSION_TODAY.getTime() - MS_PER_DAY),
+      missions: {
+        picks: (["practice", "pronunciation", "call"] as const).map((kind) => ({
+          anchor: {},
+          kind,
+          total: 1,
+        })),
+        source: "path",
+        version: 1,
+      },
+      userId: user.id,
+    });
+
     const shown = await readShownMissions(goal.id);
 
     expect(shown).toContain("askBuddy");
@@ -152,7 +169,7 @@ describe("an activity done from Today before the learner starts the day", () => 
       status: "created",
     });
 
-    await expect(readSavedMissions(goal.id)).resolves.toStrictEqual([shown]);
+    await expect(readSavedMissions(goal.id)).resolves.toContainEqual(shown);
   });
 
   it("saves a language goal's day when a practice call starts", async () => {

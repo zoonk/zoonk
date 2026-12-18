@@ -14,6 +14,8 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
   case block(Block)
   case stageWon(StageWon)
   case nextLevel(NextLevel)
+  /// A whole onboarding mission the task finished: one screen where the day's missions would be.
+  case onboardingMission(MissionMoment)
 
   enum TaskKind: String, Decodable, Sendable {
     case learn, review, practice, produce, checkpoint
@@ -269,6 +271,7 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     case .block(let beat): beat.id
     case .stageWon(let beat): beat.id
     case .nextLevel(let beat): beat.id
+    case .onboardingMission(let moment): "onboardingMission:\(moment.mission.rawValue)"
     }
   }
 
@@ -287,6 +290,7 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     case .block: "block"
     case .stageWon: "stageWon"
     case .nextLevel: "nextLevel"
+    case .onboardingMission: "onboardingMission"
     }
   }
 
@@ -296,7 +300,7 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     case .done: .done
     case .duelOutcome, .nextLevel: nil
     case .level, .chapter, .block, .stageWon: .level
-    case .energy, .missions, .week: .mission
+    case .energy, .missions, .week, .onboardingMission: .mission
     case .milestone, .certificate: .fanfare
     }
   }
@@ -390,7 +394,8 @@ extension StoryBeat {
 
   /// What a result with a page of its own (a mock's report, a call's stars, a test's score) earned,
   /// read from the fields it carries, in the story's order: the week's rings, level, Energy,
-  /// missions, milestone, certificates, chapter, then the block or stage a call finished.
+  /// missions, an onboarding mission it finished, milestone, certificates, chapter, then the block or
+  /// stage a call finished.
   static func earned(
     from day: DayResult?, week: Week? = nil, chapter: (id: String, title: String)? = nil,
     id: String
@@ -444,6 +449,26 @@ extension StoryBeat {
       beats.append(.block(block))
     }
 
-    return shown(beats)
+    return shown(beats).telling(day?.onboardingMissions)
+  }
+}
+
+extension [StoryBeat] {
+  /// The onboarding missions a task finished, one screen each where the day's missions would be:
+  /// after Done or the duel, the week, a level and Energy.
+  func telling(_ missions: OnboardingMissions?) -> [StoryBeat] {
+    let moments = missions?.moments ?? []
+    guard !moments.isEmpty else { return self }
+
+    let after =
+      lastIndex { beat in
+        switch beat {
+        case .done, .duelOutcome, .week, .level, .energy, .missions: true
+        default: false
+        }
+      } ?? -1
+    var beats = self
+    beats.insert(contentsOf: moments.map(StoryBeat.onboardingMission), at: after + 1)
+    return beats
   }
 }

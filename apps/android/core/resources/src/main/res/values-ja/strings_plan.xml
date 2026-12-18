@@ -144,6 +144,7 @@
   "plan_choose": "14ded916e745a67d61f1a77e3058d65e4d854092429d048a4cfe14012488c94d",
   "plan_choose_by_subject": "084aeb6ac1b4adf1210cf630c78134a45a3977d562b738abbd347f5e2dbd420b",
   "plan_continue": "bd2e404806522127514d128b420df8296629368b35aed9b24fd7c694ccc70b15",
+  "plan_continue_setup": "3966b12d8fba02cc5799a77b6cbf41a6a054cc4793188870e7c38f20c93f0835",
   "plan_couldnt_check_changes": "fbb3bfc9f85c355e998245e44684170f35560cc663adff13b2f512fa9ad77506",
   "plan_course_complete": "f87bae4e8e3801088b6420c5b67b3a63f8c003a8e6a69bd09d454f7e9f8cf591",
   "plan_date_estimate": "d5e918a01e2d9aa07b71490c490465a4e16ffe7dd1e3f58caf91dfdb45988295",
@@ -234,7 +235,6 @@
   "plan_no_goal_description": "d1e554749738e3ec47d74e0faedc918d697ea3921b407869509dcc9548a1850f",
   "plan_not_in_your_plan": "929f5270df12ab90f2d9a1c85709227d55e93ecf698847e26ebb8eda3f7e53d4",
   "plan_not_now": "30e0274de07444d80da93f7fff9e3645cc878887e83803903481ac23a5468673",
-  "plan_nothing_planned_until_resume": "bacb95752bb9f0edd29215f8c1cca716d72f90ad13601641d4b3128ec8766f1e",
   "plan_off": "55d092bf3741dd01953b480d72ad3f76ee87b1de3b67395214e50a7420337836",
   "plan_on": "da1d17884f7aea1eb2060bdd64eac508463c420334a2bb93ea82b56544619021",
   "plan_options": "adb6f1c7e8160b647a1c0163c2b3d05224011ee6fbb752eab272eff5ee2c8e36",
@@ -251,6 +251,7 @@
   "plan_prerequisites_description": "d178c183d7074c2a41e8f37b6cd6c205d6f6893c6d0b4e57103239f6b4580f7f",
   "plan_readout_done": "b816568d01f22d3393357c0bea2cef9083d61ee2c852c30e9671d5d833fa255d",
   "plan_readout_study": "a8c3a2e6b7297aa20c060a55bc6e1591e5202e678abf4ed88b10c67111423a61",
+  "plan_ready_to_start": "f4b28a710828989e11d5b4f8bc9d4d14429089e5df4c9bac876f531d1162da06",
   "plan_recommended": "22950871e020e78c8570ba714e26857e35ec984a23c47a95a6d38f503a155b4a",
   "plan_remembered": "6699768479523d91b714af1045bdff4f9f496718602ba9ec19de8cca94b476d9",
   "plan_remove_focus": "2748a1fcdbc2bbbee670ec240a41c4a1bf28da97eb1287dfda0ffdecb191e019",
@@ -270,8 +271,7 @@
   "plan_score_percent": "df6dd61ac0b4754731c69fe6991dfb3e6dcf62e6ae3aeae9871efa82066cf306",
   "plan_score_percent_range": "90b46bec5a13c780a6c32cd695259cb3735c9a589b097c9534e4c946fe99925b",
   "plan_score_range": "4076a903d77e0b83371be424ef86a03adf77106075102b42fb06461f1e6d7841",
-  "plan_setup_left_description": "b12220c1eb1a8fc1887c9695da609f433322fa2c3cffc3e357e31c74bbd34eb1",
-  "plan_setup_left_title": "8d8d870a62c1bb1af7bf5930c476f7171ade242765d5ee7beecf1d764907f137",
+  "plan_setup_lessons_later": "accf84a0c4bac0f863b78ec0a30bb6d11b749c88d9f0c066328c5e1947b531c4",
   "plan_share": "d6ec2c76226ee3986404ffb54e7a6c5f87481c25762edf82a0fd11e5ac1cbb9f",
   "plan_sheet_done": "f6e0d74be0f794ee88f9b3d01518dd3fa41df87452e2caae3785d0e00f67cc4d",
   "plan_short_mocks": "a10fb5012dbf59e0707304dfeee52a3e10e30dd6539c6c83cd1b940df9bddb01",
@@ -293,7 +293,6 @@
   "plan_suggestion_more": "c60baf19dae4275af4e20556a0551fbf54b22fb6d6a62b42469a0b7652dcb784",
   "plan_test_result": "300a91d388e871f60e4706b743b7e62deef037fb023d822b238674c216cee070",
   "plan_tests_taken": "097d1139eeecfa87849accc709b81dd47630d304248e3ee0ff935b8f10a41c30",
-  "plan_this_goal_paused": "d0ea2a5371d3ffaeee5346fc86ea4b1413ac4229784d107f4f18a2245247fa9c",
   "plan_title": "52a4e993f029b6b6a61e4a9e603e64ba509313815dd64f821a2edcdad5b64ce4",
   "plan_today": "a1a361005be628ee31e1794d5833fce1f6e4bef7544a5d2ad6bb7d74233e5b57",
   "plan_topic_quoted": "799791b301385b411cbf3652cbba4c38a4266f2cfc2f20a96ba153cd2a84f9d0",
@@ -343,9 +342,11 @@
     <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
     <string name="plan_month_estimate_spoken">%1$sごろ</string>
     <string name="plan_no_goal_description">学びたいことを教えてください。目標にたどり着くまでのレッスンを計画します。</string>
-    <string name="plan_setup_left_title">いくつかの質問に答えると学習計画ができます</string>
-    <string name="plan_setup_left_description">回答すると、目標に届くまでのレッスンを計画します。</string>
     <string name="plan_continue">続ける</string>
+    <!-- The Plan tab's main button for a goal still in setup: it opens the setup's questions again. -->
+    <string name="plan_continue_setup">設定を続ける</string>
+    <!-- On the Plan tab for a goal still in setup, under the goal's name and the plan's line still to come. -->
+    <string name="plan_setup_lessons_later">学習計画の準備ができると、ここにレッスンが表示されます。</string>
     <string name="plan_building_eyebrow">%1$s・学習計画を作成しています</string>
     <string name="plan_options">学習計画のメニュー</string>
     <string name="plan_adjust_plan">学習計画を調整する</string>
@@ -445,10 +446,6 @@
     <string name="plan_activity_listening">リスニング</string>
     <string name="plan_activity_writing">ライティング</string>
     <string name="plan_activity_speaking">スピーキング</string>
-    <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
-    <string name="plan_this_goal_paused">この目標は一時停止中です</string>
-    <!-- "It" is the learner's paused goal. -->
-    <string name="plan_nothing_planned_until_resume">再開するまで、学習の予定は入りません。</string>
     <string name="plan_your_preparation">準備状況</string>
     <string name="plan_your_progress">進み具合</string>
     <string name="plan_estimate_waits">推定スコアを出すには、複数の科目で模試の問題にもっと答える必要があります。</string>
@@ -799,6 +796,8 @@
     <string name="plan_end_of_unit">このユニットの最後</string>
     <string name="plan_end_of_plan">学習計画の最後</string>
     <string name="plan_lessons_added">学習計画に追加しました</string>
+    <!-- Over a far topic's chapters once they're written and can be opened. -->
+    <string name="plan_ready_to_start">すぐに始められます</string>
     <!-- Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons. -->
     <plurals name="plan_stage_spoken">
         <item quantity="other">フェーズ%1$s、%3$sレッスン中%2$sレッスン完了</item>

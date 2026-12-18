@@ -133,7 +133,7 @@ async function readCourse({
 
 const SUBJECT_QUESTIONS = new Set<OnboardingStep>(ONBOARDING_QUESTIONS);
 
-export function hasSubjectQuestions(steps: OnboardingStep[]): boolean {
+function hasSubjectQuestions(steps: OnboardingStep[]): boolean {
   return steps.some((step) => SUBJECT_QUESTIONS.has(step));
 }
 

@@ -3,19 +3,16 @@ import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { searchCourses } from "../../courses/search-courses";
 import { toCountryChoice } from "../../goals/_utils/content-country-view";
 import { findActiveGoalId, loadGoalViews } from "../../goals/_utils/goal-view";
-import { readCourseStart } from "../../goals/course-start-details";
 import { type GoalView } from "../../goals/goal-contract";
-import { readGoalOpening } from "../../goals/goal-opening";
+import { readGoalOpening } from "../../goals/read-goal-opening";
 import { LANGUAGE_REASON_VIEWS, toLanguageAimView } from "../../language/aims/language-aims";
-import { findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { type OwnedGoal, findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readLearningProfile } from "../../learner/facts/learning-profile";
 import { readProfileQuestionState } from "../../learner/facts/profile-questions";
 import { readReadingScripts } from "../../learner/facts/reading-scripts";
 import { readRecentCountries } from "../../learner/facts/recent-countries";
-import { readWarmUpState } from "../../library/warm-ups/claim-warm-up";
 import { readPlanReadiness } from "../../plans/_utils/plan-readiness";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { type NoSitting } from "../../plans/plan-view-contract";
@@ -24,17 +21,14 @@ import {
   getStateProfileSteps,
   toProfileQuestionsView,
 } from "../../profile/questions/_utils/profile-question-state";
+import { readLevelTestMinutes } from "./_utils/level-test-minutes";
 import { findExamNotice } from "./_utils/onboarding-exam-notice";
 import { toOnboardingGoalView } from "./_utils/onboarding-goal-view";
-import { findOnboardingGoalIds, readDetail } from "./_utils/onboarding-goals";
-import {
-  hasSubjectQuestions,
-  readOnboardingPlacement,
-  readQuickTestMinutes,
-} from "./_utils/onboarding-placement";
+import { findOnboardingGoalIds } from "./_utils/onboarding-goals";
+import { readGuide } from "./_utils/onboarding-guide";
+import { readOnboardingPlacement, readQuickTestMinutes } from "./_utils/onboarding-placement";
 import {
   type OnboardingDateProblem,
-  type OnboardingLibraryCourse,
   type OnboardingStep,
   type OnboardingView,
 } from "./onboarding-contract";
@@ -44,6 +38,7 @@ import {
   getStepsThatDecideWhatFollows,
   isBookedExam,
   isPlanRevealOwed,
+  isRequiredStep,
 } from "./onboarding-steps";
 
 export type PathOnboardingView = OnboardingView;
@@ -76,42 +71,6 @@ function getDateProblem({
   return noSitting ? { kind: "noSitting", ...noSitting } : null;
 }
 
-const COURSE_KINDS = new Set(["exam", "learn"]);
-
-/** Match published courses in the learner's language again after answers may have narrowed the subject. */
-async function findLibraryCourse({
-  goal,
-  steps,
-}: {
-  goal: Pick<Goal, "details" | "kind" | "language" | "title">;
-  steps: OnboardingStep[];
-}): Promise<OnboardingLibraryCourse | null> {
-  if (!COURSE_KINDS.has(goal.kind) || hasSubjectQuestions(steps)) {
-    return null;
-  }
-
-  const [course] = await searchCourses({
-    filterByLanguage: true,
-    language: goal.language,
-    limit: 1,
-    query: readDetail(goal.details, "subject") || goal.title,
-  });
-
-  if (!course) {
-    return null;
-  }
-
-  const chapterCount = await prisma.courseChapter.count({ where: { courseId: course.id } });
-
-  return {
-    brandSlug: course.organization.slug,
-    chapterCount,
-    courseId: course.id,
-    courseSlug: course.slug,
-    title: course.title,
-  };
-}
-
 function chooseOnboardingSteps({
   bookedExam,
   dateProblem,
@@ -132,7 +91,7 @@ function chooseOnboardingSteps({
   profile: Awaited<ReturnType<typeof findLearningProfileView>>;
   profileState: Awaited<ReturnType<typeof readProfileQuestionState>>;
   view: GoalView;
-}) {
+}): OnboardingStep[] {
   const stepOptions = {
     goal: {
       dateProblem: dateProblem?.kind ?? null,
@@ -155,23 +114,70 @@ function chooseOnboardingSteps({
   return getPathOnboardingSteps({ ...stepOptions, publicDate });
 }
 
+function readSetup({
+  goal,
+  plannedSteps,
+  required,
+  started,
+  tailor,
+  test,
+}: {
+  goal: Pick<Goal, "kind" | "planRevealedAt" | "questionsLaterAt">;
+  plannedSteps: OnboardingStep[];
+  required: readonly OnboardingStep[];
+  started: boolean;
+  tailor?: boolean;
+  test: Awaited<ReturnType<typeof readOnboardingPlacement>>;
+}): Pick<OnboardingView, "canTailor" | "placement" | "planRevealed" | "steps"> {
+  const whole = plannedSteps.filter((step) => step !== "placement" || test !== null);
+  const leftForLater = (started || goal.questionsLaterAt !== null) && !tailor;
+  const kept = whole.filter((step) => required.includes(step) || step === "plan");
+  const steps = leftForLater ? kept : whole;
+  const planRevealed = !isPlanRevealOwed(goal);
+
+  return {
+    canTailor: whole.length > 1,
+    placement: steps.includes("placement") && test ? test.placement : null,
+    planRevealed,
+    steps,
+  };
+}
+
+/** The country the learner chose when asked, never one the goal's words or their home gave. */
+function readPickedCountry({
+  contentCountry,
+  details,
+  language,
+}: Pick<Goal, "contentCountry" | "details" | "language">) {
+  return isJsonObject(details) && details.contentCountrySource === "picked"
+    ? toCountryChoice({ code: contentCountry, language })
+    : null;
+}
+
+type OnboardingOptions = {
+  includeCurrentTest?: boolean;
+  locale?: SupportedLocale;
+  tailor?: boolean;
+};
+
 /** Requires ownership; uncached so every answer immediately changes the remaining screens. */
 export async function getPathOnboarding({
   goalId,
+  ...options
+}: OnboardingOptions & { goalId: string }): Promise<OnboardingResult> {
+  const owned = await findOwnedGoal(goalId);
+  return owned.status === "ready" ? readPathOnboarding({ ...options, owned }) : owned;
+}
+
+/** Internal: `owned` comes from the learner's session. */
+export async function readPathOnboarding({
   includeCurrentTest = false,
   locale = "en",
-}: {
-  goalId: string;
-  includeCurrentTest?: boolean;
-  locale?: SupportedLocale;
+  owned: { goal, userId },
+  tailor,
+}: OnboardingOptions & {
+  owned: Extract<OwnedGoal, { status: "ready" }>;
 }): Promise<OnboardingResult> {
-  const owned = await findOwnedGoal(goalId);
-
-  if (owned.status !== "ready") {
-    return owned;
-  }
-
-  const { goal, userId } = owned;
   const details = isJsonObject(goal.details) ? goal.details : {};
   const goalDate = goal.targetDate ? toIsoDate(goal.targetDate) : null;
 
@@ -179,24 +185,30 @@ export async function getPathOnboarding({
     getDateInTimeZone({ date: new Date(), timeZone: getAnswerTimeZone({ goal }) }),
   );
 
-  const [profile, activeGoalId, goalIds, notice, planReadiness, firstLesson, warmUp, profileState] =
-    await Promise.all([
-      findLearningProfileView({
-        knownProfile: readLearningProfile(userId),
-        readRecentCountries,
-        userId,
-      }),
-      findActiveGoalId(userId),
-      findOnboardingGoalIds(goal),
-      findExamNotice({ details, goal, goalDate, today }),
-      readPlanReadiness({ goalId: goal.id, userId }),
-      readGoalOpening({ lessonId: goal.openingLessonId, userId }),
-      readWarmUpState(goal.warmUpId),
-      readProfileQuestionState(userId),
-    ]);
+  const [
+    profile,
+    activeGoalId,
+    goalIds,
+    notice,
+    planReadiness,
+    { firstLesson, started },
+    profileState,
+  ] = await Promise.all([
+    findLearningProfileView({
+      knownProfile: readLearningProfile(userId),
+      readRecentCountries,
+      userId,
+    }),
+    findActiveGoalId(userId),
+    findOnboardingGoalIds(goal),
+    findExamNotice({ details, goal, goalDate, today }),
+    readPlanReadiness({ goalId: goal.id, userId }),
+    readGoalOpening(goal),
+    readProfileQuestionState(userId),
+  ]);
 
   const [earlierGoals, [view]] = await Promise.all([
-    prisma.goal.count({ where: { id: { notIn: goalIds }, userId } }),
+    prisma.goal.count({ where: { id: { notIn: goalIds }, kind: { not: "explain" }, userId } }),
     loadGoalViews({
       activeGoalId,
       goals: [goal],
@@ -224,31 +236,34 @@ export async function getPathOnboarding({
     view,
   });
 
-  const courseStart = readCourseStart(details);
+  const test = await readOnboardingPlacement({
+    goal,
+    includeCurrentTest,
+    requested: details.placementRequested === true,
+    steps: plannedSteps,
+  });
 
-  const [test, libraryCourse] = await Promise.all([
-    readOnboardingPlacement({
-      goal,
-      includeCurrentTest,
-      requested: details.placementRequested === true,
-      steps: plannedSteps,
-    }),
-    courseStart ? null : findLibraryCourse({ goal, steps: plannedSteps }),
-  ]);
+  const stepGoal = {
+    dateProblem: dateProblem?.kind ?? null,
+    details,
+    hasUnpickedRequiredChoice: notice.hasUnpickedRequiredChoice,
+    kind: goal.kind,
+    targetDate: view.examDate,
+  };
 
-  const placement = test?.placement ?? null;
-  const steps = plannedSteps.filter((step) => step !== "placement" || placement !== null);
+  const required = plannedSteps.filter((step) => isRequiredStep({ goal: stepGoal, step }));
+  const setup = readSetup({ goal, plannedSteps, required, started, tailor, test });
+  const { placement, steps } = setup;
+  const quickTestMinutes = readQuickTestMinutes({ kind: goal.kind, placement });
 
   return {
     initialTest: includeCurrentTest && steps[0] === "placement" ? test : null,
     onboarding: {
+      ...setup,
       bookedExam,
       contentCountry: {
         defaultCountry: goal.kind === "exam" ? null : view.languageCountry,
-        picked:
-          details.contentCountrySource === "picked"
-            ? toCountryChoice({ code: goal.contentCountry, language: goal.language })
-            : null,
+        picked: readPickedCountry(goal),
         suggested: view.suggested,
       },
       dateProblem: dateProblem?.kind === "noSitting" ? dateProblem : null,
@@ -261,6 +276,16 @@ export async function getPathOnboarding({
       generationId: goal.generationRunId,
       goal: toOnboardingGoalView({ kind: goal.kind, view }),
       goalIds,
+      guide: readGuide({
+        choices: notice.choices,
+        earlierGoals,
+        firstLesson,
+        goal,
+        pickedCountry: readPickedCountry(goal),
+        plannedSteps,
+        required,
+        testMinutes: await readLevelTestMinutes({ goal, steps: plannedSteps }),
+      }),
       languageAim:
         goal.kind === "language"
           ? {
@@ -268,14 +293,10 @@ export async function getPathOnboarding({
               reasons: LANGUAGE_REASON_VIEWS,
             }
           : null,
-      libraryCourse,
-      placement,
       planReadiness: planReadiness ?? { readingNotice: false, ready: false },
-      planRevealed: !isPlanRevealOwed(goal),
       profile: toProfileQuestionsView({ locale, state: profileState }),
-      quickTestMinutes: readQuickTestMinutes({ kind: goal.kind, placement }),
-      steps,
-      warmUp,
+      quickTestMinutes,
+      required: required.filter((step) => steps.includes(step)),
     },
     status: "ready",
   };

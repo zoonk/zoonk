@@ -41,3 +41,37 @@ export const withdrawalNote: Note = (body) => {
     .filter(Boolean)
     .join(" ");
 };
+
+function strings(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((entry) => typeof entry === "string") : [];
+}
+
+function openings(count: number): string {
+  return count === 1 ? "1 opening" : `${String(count)} openings`;
+}
+
+export const sampleOpeningsNote: Note = (body) => {
+  if (Array.isArray(body.writing)) {
+    const skipped = strings(body.skipped).length;
+
+    return [
+      body.writing.length > 0
+        ? `Writing ${openings(body.writing.length)}; each shows in the lessons to try once written, in a few minutes.`
+        : "Nothing new to write.",
+      skipped > 0 && `Skipped ${openings(skipped)} already written or being written.`,
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+
+  const toWrite = strings(body.toWrite);
+
+  if (toWrite.length === 0) {
+    return "Every opening the lessons to try would show is written or being written.";
+  }
+
+  return (
+    `${openings(toWrite.length)} to write, about $${Number(body.estimatedCostUsd).toFixed(2)}. To write them all: ` +
+    `pnpm zoonk staff write-sample-openings --apply ${toWrite.join(" ")}`
+  );
+};

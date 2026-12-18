@@ -7,6 +7,7 @@ import {
 } from "@zoonk/core/language/level-test/level-test-contract";
 import { startLanguageLevelTest } from "@zoonk/core/language/level-test/start-language-level-test";
 import { getNextLevelTestOut } from "@zoonk/core/learner/test-out/next-level-test-out";
+import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readLevelTestView } from "./level-test-view";
 
@@ -26,7 +27,11 @@ export async function startLevelTestAttemptAction(
 export async function finishLevelTestAttemptAction(
   goalId: string,
   attemptId: string,
-): Promise<{ nextTestOutLevel: string | null; result: LevelTestResult | null } | null> {
+): Promise<{
+  nextTestOutLevel: string | null;
+  onboardingMissions: OnboardingMissionsView | null;
+  result: LevelTestResult | null;
+} | null> {
   if (!isUuid(goalId) || !isUuid(attemptId)) {
     return null;
   }
@@ -39,7 +44,11 @@ export async function finishLevelTestAttemptAction(
 
   const nextTestOutLevel = await getNextLevelTestOut(goalId);
 
-  return { nextTestOutLevel, result: finished.result ?? null };
+  return {
+    nextTestOutLevel,
+    onboardingMissions: finished.onboardingMissions,
+    result: finished.result ?? null,
+  };
 }
 
 /** The open attempt, when one is; read-only. */

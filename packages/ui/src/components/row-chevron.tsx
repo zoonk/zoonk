@@ -1,4 +1,4 @@
-import { ChevronRightIcon, PlusIcon } from "lucide-react";
+import { ChevronRightIcon, PlayIcon, PlusIcon } from "lucide-react";
 import { BusyIcon } from "./button";
 
 /**
@@ -22,6 +22,21 @@ export function RowPlus() {
   return (
     <BusyIcon className="text-muted-foreground edge ms-(--edge-pull) -me-(--edge-pull) size-4 shrink-0 self-center [--glyph-blank-end:4] [--glyph-blank:4]">
       <PlusIcon aria-hidden="true" className="size-full" />
+    </BusyIcon>
+  );
+}
+
+/**
+ * The play mark that ends a row that plays a lesson at once, in the chevron's slot with its ink on
+ * the same edge. A chevron would promise a page to read first.
+ */
+export function RowPlay() {
+  return (
+    <BusyIcon
+      className="edge ms-(--edge-pull) -me-(--edge-pull) size-4 shrink-0 self-center [--glyph-blank-end:2] [--glyph-blank:4]"
+      data-slot="row-play"
+    >
+      <PlayIcon aria-hidden="true" className="size-full" />
     </BusyIcon>
   );
 }

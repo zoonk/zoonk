@@ -3,11 +3,7 @@
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type GenerationRun } from "../generation/generation-run";
-import {
-  type OnboardingActions,
-  type PlacementAnswer,
-  type PlacementOutcome,
-} from "../onboarding/onboarding-actions";
+import { type PlacementAnswer, type PlacementOutcome } from "../onboarding/onboarding-actions";
 import { OnboardingTask } from "../onboarding/onboarding-frame";
 import { PlacementQuestionScreen } from "../onboarding/steps/placement-question";
 import { PlacementUnavailable } from "../onboarding/steps/placement-screens";
@@ -94,7 +90,6 @@ export function FocusTestFlow({
   initial,
   onDone,
   plan = null,
-  readWarmUp,
   run,
   subject,
 }: {
@@ -109,7 +104,6 @@ export function FocusTestFlow({
   /** Leaves the test: onboarding saves its step, a plan goes back to it. False when it didn't. */
   onDone: () => Promise<boolean>;
   plan?: FocusTestPlanActions | null;
-  readWarmUp: OnboardingActions["readWarmUp"];
   run: GenerationRun | null;
   /** The goal's name, over a question whose subject isn't known. */
   subject: string;
@@ -152,7 +146,6 @@ export function FocusTestFlow({
             }
             poll={test.poll}
             questionsReady={test.questionsReady}
-            readWarmUp={readWarmUp}
             retry={shown.startFailed ? test.onRetryWait : undefined}
             run={run}
             skip={shown.answered ? { label: seeResult, note: null } : waitLeave}

@@ -1,3 +1,4 @@
+import { onboardingMissionsResponseSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { changeChapterLessonsSchema } from "@zoonk/core/plans/chapter-lessons-contract";
 import { ownLevelChangeInputSchema } from "@zoonk/core/plans/own-level-contract";
 import { pathChangeInputSchema } from "@zoonk/core/plans/path-plan-contract";
@@ -5,7 +6,7 @@ import { planAdditionSchema } from "@zoonk/core/plans/plan-addition-contract";
 import { pathChangeDecisionInputSchema } from "@zoonk/core/plans/plan-decision-contract";
 import { pathLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
 import { pathChangeViewSchema } from "@zoonk/core/plans/plan-path-view-contract";
-import { goalResponseSchema } from "../schemas/goals";
+import { goalStartResponseSchema } from "../schemas/goals";
 import {
   goalPathParamsSchema,
   planChangePathParamsSchema,
@@ -66,7 +67,11 @@ export const planPaths = {
       requestParams: { path: goalPathParamsSchema },
       responses: {
         ...planErrors,
-        "204": { description: "It's back in the plan" },
+        "200": {
+          content: { "application/json": { schema: onboardingMissionsResponseSchema } },
+          description:
+            "It's back in the plan; the onboarding missions after it, `finished` naming those it finished",
+        },
         "409": planChangedWhileSavingResponse,
       },
       security: AUTHENTICATED_SECURITY,
@@ -202,11 +207,11 @@ export const planPaths = {
       responses: {
         ...planErrors,
         "200": {
-          content: { "application/json": { schema: goalResponseSchema } },
+          content: { "application/json": { schema: goalStartResponseSchema } },
           description: "The learner's existing goal from this plan",
         },
         "201": {
-          content: { "application/json": { schema: goalResponseSchema } },
+          content: { "application/json": { schema: goalStartResponseSchema } },
           description: "The new goal",
         },
         "403": guestRefusalResponse,

@@ -3,12 +3,13 @@
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { type ReactNode, useLayoutEffect } from "react";
+import { type ReactNode } from "react";
 import { EnterButton } from "../_components/enter-button";
 import { Eyebrow } from "../_components/eyebrow";
 import { CLEAR_OF_PINNED_ACTIONS_CLASS } from "../_components/pinned-actions";
 import { ChangeSaveError } from "../_components/save-error";
 import { TASK_WRAPPING_ACTION_CLASS, TaskActionBar, TaskActions } from "../_components/task-layout";
+import { ignoreRepeatClick } from "../_utils/use-press-guard";
 import { OnboardingBarRow } from "./onboarding-bar";
 import {
   NO_BAR,
@@ -20,8 +21,6 @@ import {
 import { OnboardingScreenPage, OnboardingSectionPage } from "./onboarding-page";
 import { useOnboardingRail } from "./onboarding-rail";
 import { OnboardingTaskScreen } from "./onboarding-task";
-import { PlanStartNotice, usePlanStartFailure } from "./steps/plan-start-notice";
-import { ignoreRepeatTap } from "./use-step-tap-guard";
 
 export { OnboardingEmbedded, OnboardingPage, OnboardingTask } from "./onboarding-host";
 
@@ -241,13 +240,16 @@ type ActionsProps = { children: ReactNode; failed?: boolean; note?: ReactNode };
 
 /**
  * A screen's actions, for `OnboardingColumn`'s `bar`: the other action, then the main one, pinned at
- * the screen's bottom. What the last action couldn't do and a `note` about the actions are said over
- * them, where they move nothing.
+ * the screen's bottom. On a phone each takes the full width, the main one last; on a computer they
+ * sit side by side, the main one at the end. What the last action couldn't do and a `note` about the
+ * actions are said over them, where they move nothing.
  */
 export function OnboardingActions({ children, ...props }: ActionsProps) {
   return (
     <OnboardingBottomBar {...props}>
-      <TaskActions>{children}</TaskActions>
+      <TaskActions className="max-lg:flex-col max-lg:flex-nowrap max-lg:items-stretch">
+        {children}
+      </TaskActions>
     </OnboardingBottomBar>
   );
 }
@@ -255,21 +257,19 @@ export function OnboardingActions({ children, ...props }: ActionsProps) {
 /** `OnboardingActions` around a row of the screen's own, such as a question's. */
 export function OnboardingBottomBar({ children, failed = false, note }: ActionsProps) {
   const { bar, failure } = useOnboardingScreen();
-  const planFailure = usePlanStartFailure();
-  const said = failure || failed || note || planFailure;
+  const said = failure || failed || note;
   const Bar = useOnboardingHost()?.kind === "task" ? TaskActionBar : BottomBar;
 
   return (
     <Bar
-      onPointerDownCapture={bar.tapGuard?.onPointerDownCapture}
-      onClickCapture={bar.tapGuard?.onClickCapture ?? ignoreRepeatTap}
+      onClickCapture={ignoreRepeatClick}
+      {...bar.pressGuard}
       note={
         said && (
           <div className="flex flex-col gap-2">
             {failure}
             {failed && <ChangeSaveError />}
             {note}
-            {planFailure && <PlanStartNotice run={planFailure} />}
           </div>
         )
       }
@@ -292,18 +292,19 @@ export function OnboardingPrimaryButton({
   return <EnterButton {...props}>{children}</EnterButton>;
 }
 
-/** The other action, before the main one: Skip, Not now. */
+const OTHER_ACTION_CLASS = cn(TASK_WRAPPING_ACTION_CLASS, "text-muted-foreground");
+
+/** The other action, before the main one and quiet beside it: Skip, Later, Play lesson 1. */
 export function OnboardingSecondaryButton({
   className,
-  quiet,
   ...props
-}: Omit<React.ComponentProps<typeof Button>, "size" | "variant"> & { quiet?: boolean }) {
+}: Omit<React.ComponentProps<typeof Button>, "size" | "variant">) {
   return (
     <Button
-      className={cn(TASK_WRAPPING_ACTION_CLASS, quiet && "text-muted-foreground", className)}
+      className={cn(OTHER_ACTION_CLASS, className)}
       focusableWhenDisabled
       size="xl"
-      variant={quiet ? "ghost" : "outline"}
+      variant="ghost"
       {...props}
     />
   );
@@ -311,14 +312,5 @@ export function OnboardingSecondaryButton({
 
 /** A link drawn as the action beside the main one. */
 export const ONBOARDING_ACTION_LINK_CLASS = {
-  other: cn(buttonVariants({ size: "xl", variant: "outline" }), TASK_WRAPPING_ACTION_CLASS),
+  other: cn(buttonVariants({ size: "xl", variant: "ghost" }), OTHER_ACTION_CLASS),
 } as const;
-
-/** The window keeps the scroll of a long screen, so the next one would open past its title. */
-export function OnboardingScreenTop() {
-  useLayoutEffect(() => {
-    window.scrollTo({ top: 0 });
-  }, []);
-
-  return null;
-}

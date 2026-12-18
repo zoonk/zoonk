@@ -8,13 +8,16 @@ import {
   languageAimViewSchema,
   languageReasonViewSchema,
 } from "../../language/aims/language-aim-schemas";
+import { onboardingMissionsSchema } from "../../onboarding-missions/onboarding-missions-contract";
 import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-rules";
 import { profileQuestionsResponseSchema } from "../../profile/questions/profile-question-view-schemas";
 import {
   ONBOARDING_QUESTIONS,
+  type OnboardingFirstLesson,
   type OnboardingView,
   onboardingPlacementSchema,
 } from "./onboarding-contract";
+import { onboardingGuideSchema } from "./onboarding-guide-contract";
 
 const planReadinessSchema = z.object({ readingNotice: z.boolean(), ready: z.boolean() });
 
@@ -44,6 +47,20 @@ const dateProblemSchema = z
       "Why the goal's date can't be planned as it stands, so the `targetDate` screen asks again: always for `passed` and `today`, which no plan can be made for, and for `noSitting` until the learner answers (`closest` holds the nearest dates to pick). Null when the date can be planned",
   });
 
+export const onboardingFirstLessonSchema = z
+  .object({
+    id: uuidSchema().meta({ description: "Open it at GET /v1/library/lessons/{lessonId}" }),
+    minutes: z.int().positive().meta({ description: "How long the lesson takes" }),
+    status: z
+      .enum(["done", "ready", "stopped", "writing"])
+      .meta({
+        description:
+          "`stopped` when the lesson failed or was set aside; `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done",
+      }),
+    title: z.string(),
+  })
+  .meta({ id: "OnboardingFirstLesson" }) satisfies z.ZodType<OnboardingFirstLesson>;
+
 export const onboardingViewSchema = z
   .object({
     bookedExam: z
@@ -51,6 +68,12 @@ export const onboardingViewSchema = z
       .meta({
         description:
           "True for an exam each candidate books their own day for (a test center's computer-based test, a driving test): its date is the day the learner booked, and null while they haven't booked it yet",
+      }),
+    canTailor: z
+      .boolean()
+      .meta({
+        description:
+          "Whether `tailor=true` lists anything besides the plan: setup questions or a test this goal still has, before or after the plan was seen",
       }),
     contentCountry: z.object({
       defaultCountry: countryChoiceSchema
@@ -116,21 +139,11 @@ export const onboardingViewSchema = z
         description:
           "An exam's subjects from its stored notice, with only the options of its choices the learner picked; empty for other goals",
       }),
-    firstLesson: z
-      .object({
-        id: uuidSchema().meta({ description: "Open it at GET /v1/library/lessons/{lessonId}" }),
-        status: z
-          .enum(["done", "ready", "stopped", "writing"])
-          .meta({
-            description:
-              "`stopped` when the lesson failed or was set aside; `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done",
-          }),
-        title: z.string(),
-      })
+    firstLesson: onboardingFirstLessonSchema
       .nullable()
       .meta({
         description:
-          "A learn goal's first lesson, picked and written while the plan is still being built, so the learner can start it before the plan is ready. The goal's run reports it live (`writeFirstLesson`, then `firstLessonReady`); this read is the truth after a reconnect. Null until it's picked, and for goals whose first lesson comes from the plan",
+          "The first lesson of a learn, exam or language goal, which its plan starts with. It's picked when the goal is created if the Library has it written, else by the goal's run, so the learner can start it before the plan is shown. The run reports it live (`writeFirstLesson`, then `firstLessonReady`); this read is the truth after a reconnect. Once the learner starts it, no later plan replaces it. Null until it's picked",
       }),
     followUps: z
       .array(z.string())
@@ -146,6 +159,7 @@ export const onboardingViewSchema = z
       }),
     goal: pathGoalSchema,
     goalIds: z.array(uuidSchema()).meta({ description: "Goals created in the same onboarding" }),
+    guide: onboardingGuideSchema,
     languageAim: languageAimViewSchema
       .extend({
         reasons: z
@@ -157,18 +171,12 @@ export const onboardingViewSchema = z
       })
       .nullable()
       .meta({ description: "The language goal’s aim and the choices for the reason question" }),
-    libraryCourse: z
-      .object({
-        brandSlug: z.string(),
-        chapterCount: z.int(),
-        courseId: uuidSchema().meta({ description: "Open it at GET /v1/courses/{courseId}" }),
-        courseSlug: z.string(),
-        title: z.string(),
-      })
+    onboardingMissions: onboardingMissionsSchema
       .nullable()
+      .optional()
       .meta({
         description:
-          "A published Library course that teaches the goal, searched again once every question is answered",
+          "Only on an answer's response: the learner's onboarding missions after it, `finished` naming those the answer finished. Absent on GET",
       }),
     placement: onboardingPlacementSchema.nullable(),
     planReadiness: planReadinessSchema.meta({
@@ -188,28 +196,17 @@ export const onboardingViewSchema = z
         description:
           "About how long the level question's quick test (\"Not sure\") takes: a language goal's level test, or another goal's placement",
       }),
+    required: z
+      .array(onboardingStepSchema)
+      .meta({
+        description:
+          "The steps ahead the goal can't be planned without, such as an exam's country or a choice that makes up the whole exam: they have no skip, and lesson 1 and the plan wait for them",
+      }),
     steps: z
       .array(onboardingStepSchema)
       .meta({
         description:
-          "The screens still ahead, in order, always ending with the plan. `dateProblem` says why `targetDate` is back after an answer",
-      }),
-    warmUp: z
-      .object({
-        id: uuidSchema().meta({
-          description: "Read its cards at GET /v1/warm-ups/{warmUpId} once `ready`",
-        }),
-        status: z
-          .enum(["ready", "writing"])
-          .meta({
-            description:
-              "`writing` once a run claimed the deck: open a wait on the quiz with a card skeleton and fill it when the run's `warmUpReady` names this deck. `ready` once its cards can be read",
-          }),
-      })
-      .nullable()
-      .meta({
-        description:
-          "The goal's quiz deck for its waits. Null when none is coming (a private goal, or a deck that failed): open a wait on its progress. A deck that fails while a wait shows its skeleton turns the wait to its progress, the one switch it makes by itself",
+          "The screens still ahead, in order, always ending with the plan: the buddy on a first goal, then the required steps, then the optional ones. Once the learner started `firstLesson` or put the questions off, only the required steps and the plan, unless `tailor=true` asked for every one. `dateProblem` says why `targetDate` is back after an answer",
       }),
   })
   .meta({ id: "PathOnboarding" }) satisfies z.ZodType<OnboardingView>;

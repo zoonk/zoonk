@@ -9,7 +9,6 @@
   "study_block_skip_review": "466c70421d02d869371c22df20e63887c1dfe0b8506c55706453fb77272a03d0",
   "study_block_skip_test": "828b061732595b010c19d27d7823a82cda16790a1a515f465acbd4e78ca71210",
   "study_block_skip_writing": "0147e9bf803a08b8e67d4c7fe51dd4cadf56c9593140eda070701a682b13ba1d",
-  "today_almost_there": "dd49e63ed977c61c37cfd4b1f018230a730b49f2659278051f268335017471eb",
   "today_building_plan_detail": "a61c7802c2202b5d5005210476868b7e4462f0e20d590763b3fbfbdbe595e97e",
   "today_building_plan_goal": "72880af68cd0bdf34230a3ea08b20605266bdf637e808435c3cd4a89dce874f8",
   "today_continue_draft": "db06a63ad8f456d980f4fb9f243db57d4f5c10b4697ef1ea6cd57379fe6745ca",
@@ -39,7 +38,6 @@
   "today_plan_use_my_date": "f1b211bccb8ecd1c20352b5b86fdce038112eec3e7444f60eee71ab0e8b99d74",
   "today_practice_anytime": "e49fa62dc493955b7aec31d62a9608d1100c9e8a45688759434509ccaf40a72e",
   "today_practice_instead": "6bd4199662b1bfe021b43f8579836a59d43b3d2329fa3e2f44fd4a4a65daf7ee",
-  "today_questions_left": "c26d44660f6487cea50dfca972bff0adc73b86e7479dbee8249bfafe4a7307fb",
   "today_quick_explanation": "c093923514009a57957e9231ed807e2b55e435fd7dee239ab119ded40dcfd13a",
   "today_resume": "423847716e07abede711e8fb747af34357c7afa777329a731aa802130a34941a",
   "today_save_failed": "2481c7f8b1ea4d3b125ced9739a4f3060350a6d11d51f01093941c9c19de0b8c",
@@ -168,16 +166,10 @@
     <string name="today_weekly_summary">Resumen semanal</string>
     <!-- [status] Today's title while the learner's goal is paused, under their sleeping buddy. -->
     <string name="today_paused_title">En pausa</string>
-    <!-- [setup-heading] Today's title while the learner still has questions to answer before their plan is made. -->
-    <string name="today_almost_there">Ya casi</string>
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->
     <string name="today_plan_ready_title">Tu plan está listo</string>
-    <!-- Under "Almost there" on Today: how many setup questions the learner has left before their plan is made. -->
-    <plurals name="today_questions_left">
-        <item quantity="one">%1$d pregunta por responder</item>
-        <item quantity="many">%1$d preguntas por responder</item>
-        <item quantity="other">%1$d preguntas por responder</item>
-    </plurals>
+    <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
+    <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->
     <!-- A short notice after the learner skipped a lesson, beside an Undo button. -->
     <string name="today_lesson_skipped">Lección saltada</string>
 </resources>

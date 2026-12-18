@@ -139,7 +139,7 @@ actor StudyAPIStub: StudyAPIClient {
     return prepared
   }
 
-  func followStopRun(token: String, run: String) async throws {}
+  func followStopRun(token: String, run: String, progress: @escaping RunProgress) async throws {}
 
   func failTodayReads() {
     failsTodayReads = true
@@ -199,9 +199,9 @@ actor StudyAPIStub: StudyAPIClient {
     -> Components.Schemas.LessonReadiness
   { readiness }
 
-  func followWriting(token: String, lessonID: String, run: String?) async throws
-    -> Components.Schemas.LessonReadiness
-  { readiness }
+  func followWriting(
+    token: String, lessonID: String, run: String?, progress: @escaping RunProgress
+  ) async throws -> Components.Schemas.LessonReadiness { readiness }
 
   func startWriting(token: String, blockID: String) async throws -> WritingStart {
     .ready(admissionId: "admission-\(blockID)")

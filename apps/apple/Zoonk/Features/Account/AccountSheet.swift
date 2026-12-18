@@ -21,6 +21,7 @@ private enum AccountDestination: Hashable {
 }
 
 enum AccountPage: Hashable {
+  case aboutYou
   case certificates
   case memory
   case preferences
@@ -46,6 +47,7 @@ extension AccountDestination {
 
   fileprivate init(_ page: AccountPage) {
     switch page {
+    case .aboutYou: self = .aboutYou
     case .certificates: self = .certificates
     case .memory: self = .memory
     case .preferences: self = .preferences

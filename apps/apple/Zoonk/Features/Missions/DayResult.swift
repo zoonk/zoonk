@@ -24,16 +24,19 @@ struct DayResult: Decodable, Hashable, Sendable {
   /// The block a call finished, when it didn't complete a stage.
   var finishedBlock: StoryBeat.Block?
   let missionMoment: MissionMoment?
+  /// The onboarding missions after the result, naming those it finished.
+  var onboardingMissions: OnboardingMissions?
   let reached: Reached?
   var stageWon: StoryBeat.StageWon?
 
   init(
     ceremony: Milestone?, certificates: [CertificateFacts], missionMoment: MissionMoment?,
-    reached: Reached?
+    onboardingMissions: OnboardingMissions? = nil, reached: Reached?
   ) {
     self.ceremony = ceremony
     self.certificates = certificates
     self.missionMoment = missionMoment
+    self.onboardingMissions = onboardingMissions
     self.reached = reached
   }
 

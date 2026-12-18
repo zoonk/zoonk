@@ -39,7 +39,6 @@ sealed class AnalyticsEvent(
         val onboardingId: String? = null,
         val attemptId: String? = null,
         val question: String? = null,
-        val deckId: String? = null,
         val lessonId: String? = null,
         val at: Long = System.currentTimeMillis(),
     ) : AnalyticsEvent(
@@ -51,7 +50,6 @@ sealed class AnalyticsEvent(
                 onboardingId?.let { "onboarding_id" to it },
                 attemptId?.let { "attempt_id" to it },
                 question?.let { "question" to it },
-                deckId?.let { "deck_id" to it },
                 lessonId?.let { "lesson_id" to it },
             ).toMap(),
         )
@@ -225,34 +223,6 @@ sealed class AnalyticsEvent(
             ),
         )
 
-    data class WarmUpShown(
-        val surface: WarmUpSurface,
-        val cardCount: Int,
-        val deckId: String? = null,
-        val goalId: String? = null,
-        val at: Long = System.currentTimeMillis(),
-    ) : AnalyticsEvent(
-            "Warm-Up Shown",
-            listOfNotNull(
-                "surface" to surface.value,
-                "card_count" to cardCount,
-                "at" to at,
-                deckId?.let { "deck_id" to it },
-                goalId?.let { "goal_id" to it },
-            ).toMap(),
-        )
-
-    /** [position] counts from 1 in the deck. */
-    data class WarmUpAnswered(
-        val surface: WarmUpSurface,
-        val cardId: String,
-        val position: Int,
-        val correct: Boolean,
-    ) : AnalyticsEvent(
-            "Warm-Up Answered",
-            mapOf("surface" to surface.value, "card_id" to cardId, "position" to position, "correct" to correct),
-        )
-
     /** The offer shown, once per presentation: its rows in order and the one it opens with. */
     data class TestOffered(
         val test: TestContext,
@@ -289,14 +259,6 @@ sealed class AnalyticsEvent(
     data class TestSkipped(
         val test: TestContext,
     ) : AnalyticsEvent("Test Skipped", test.properties + mapOf("row" to TestRow.NotNow.value))
-
-    enum class WarmUpSurface(
-        val value: String,
-    ) {
-        PlanWait("planWait"),
-        PlacementWait("placementWait"),
-        LessonWait("lessonWait"),
-    }
 
     enum class WritingSurface(
         val value: String,

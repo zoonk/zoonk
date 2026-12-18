@@ -1,7 +1,8 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
+import { onboardingQuerySchema } from "@/lib/openapi/schemas/onboarding";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
-import { readPathParams } from "@/lib/request-input";
+import { readPathParams, readQueryParams } from "@/lib/request-input";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { getLocaleFromRequest } from "@zoonk/utils/locale-request";
 import { NextResponse } from "next/server";
@@ -11,10 +12,12 @@ async function getGoalOnboarding(
   context: RouteContext<"/v1/goals/[goalId]/onboarding">,
 ) {
   const path = await readPathParams(context, goalPathParamsSchema);
+  const { tailor } = readQueryParams(request, onboardingQuerySchema);
 
   const input = {
     goalId: path.goalId,
     locale: getLocaleFromRequest({ acceptLanguage: request.headers.get("accept-language") }),
+    tailor: tailor === "true",
   };
 
   const result = await getPathOnboarding(input);

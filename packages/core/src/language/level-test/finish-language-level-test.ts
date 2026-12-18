@@ -12,6 +12,8 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { owePlanStartLessons } from "../../follow-ups/owe-goal-lessons";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { settleLearnerOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
+import { withOnboardingMissions } from "../../onboarding-missions/with-onboarding-missions";
 import { levelTestReceipt } from "../../plans/_utils/test-out-receipt";
 import { withPlanRetry } from "../../plans/plan-conflict";
 import { recordTestOutChange } from "../../plans/record-test-out-change";
@@ -179,7 +181,15 @@ async function recordLevelTestResult({
   return saved;
 }
 
-export async function finishLanguageLevelTest(
+export function finishLanguageLevelTest(goalId: string, attemptId?: string) {
+  return withOnboardingMissions({
+    done: ["ready"],
+    goalId,
+    write: () => finishOwnLevelTest(goalId, attemptId),
+  });
+}
+
+async function finishOwnLevelTest(
   goalId: string,
   attemptId?: string,
 ): Promise<FinishLanguageLevelTestResult> {
@@ -221,6 +231,8 @@ export async function finishLanguageLevelTest(
       }),
     };
   });
+
+  await settleLearnerOnboardingMissions({ userId });
 
   if (!finished) {
     return { status: "notFound" };

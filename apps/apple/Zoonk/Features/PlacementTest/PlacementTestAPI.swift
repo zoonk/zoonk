@@ -7,6 +7,15 @@ struct PlacementFinish: Equatable, Sendable {
   var changeId: String?
   var heldUntilTomorrow = false
   let result: PlacementTestResult?
+  /// The missions this finish ended, whose moment plays as the result closes.
+  var onboardingMissions: OnboardingMissions?
+}
+
+/// A language's level test that finished.
+struct LevelTestFinish: Sendable {
+  /// The ranges it found; nil for a test with too few answers to place.
+  let result: PlacementTestResult?
+  let onboardingMissions: OnboardingMissions?
 }
 
 enum PlacementFinishOutcome: Equatable, Sendable {
@@ -31,6 +40,7 @@ private struct PlacementFinishCompletion: Decodable {
   let changeId: String?
   let heldUntilTomorrow: Bool?
   let lessonsSkipped: Int
+  let onboardingMissions: OnboardingMissions?
   let result: PlacementTestResult?
 }
 
@@ -72,7 +82,8 @@ extension OnboardingAPI {
       return .finished(
         PlacementFinish(
           lessonsSkipped: completion.lessonsSkipped, changeId: completion.changeId,
-          heldUntilTomorrow: completion.heldUntilTomorrow == true, result: completion.result))
+          heldUntilTomorrow: completion.heldUntilTomorrow == true, result: completion.result,
+          onboardingMissions: completion.onboardingMissions))
     case .conflict:
       return .stale
     case .unauthorized:
@@ -117,9 +128,8 @@ extension OnboardingAPI {
     }
   }
 
-  /// The ranges it found; nil for a test with too few answers to place.
   func finishLanguageTest(goalID: String, attemptID: String?, token: String) async throws
-    -> PlacementTestResult?
+    -> LevelTestFinish
   {
     let output = try await clients.perform(token: token) { client in
       try await client.finishLanguageLevelTest(
@@ -128,7 +138,10 @@ extension OnboardingAPI {
 
     switch output {
     case .ok(let response):
-      return try response.body.json.result.map { try PracticeJSON.recode($0) }
+      let finish = try response.body.json
+      return LevelTestFinish(
+        result: try finish.result.map { try PracticeJSON.recode($0) },
+        onboardingMissions: finish.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
     case .unauthorized:
       throw APIError.unauthorized
     default:

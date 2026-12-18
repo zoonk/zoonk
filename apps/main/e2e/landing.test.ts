@@ -1,6 +1,7 @@
 import { instant } from "@next/playwright";
 import { prisma } from "@zoonk/db";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { type Page, expect, test } from "./fixtures";
 import { waitForStaticPagePrefetch } from "./full-prefetch";
 import { stopRuns } from "./generation-run";
@@ -9,27 +10,16 @@ import { LONG_NOTES, LONG_NOTES_TITLE, pasteInto } from "./paste";
 const DRAFT_URL = /\/start\?draft=(?<id>[0-9a-f-]{36})$/u;
 
 test.describe("Home page", () => {
-  test("a visitor picks an example, sends it and reaches their plan's first step", async ({
-    page,
-  }) => {
+  test("a visitor sends a goal from the home page and it opens on Start", async ({ page }) => {
     await stopRuns({ page });
     await page.goto("/");
 
     await expect(page.getByRole("heading", { level: 1, name: "What’s your goal?" })).toBeVisible();
 
-    const field = page.getByRole("main").getByRole("textbox", { name: "I want to" });
-
-    await expect(field).toHaveValue("");
-
-    await page
-      .getByRole("group", { name: "Examples" })
-      .getByRole("link", { name: /become a data analyst/u })
-      .click();
-
-    await expect(field).toHaveValue("become a data analyst");
-    await expect(page).toHaveURL(/\/$/u);
-
-    await page.getByRole("main").getByRole("button", { name: "Build my plan" }).click();
+    const main = page.getByRole("main");
+    const goal = `become a data analyst ${uniqueTag()}`;
+    await main.getByRole("textbox", { name: "I want to" }).fill(goal);
+    await main.getByRole("button", { name: "Build my plan" }).click();
 
     await expect(page).toHaveURL(DRAFT_URL);
 
@@ -37,7 +27,7 @@ test.describe("Home page", () => {
 
     await expect(
       prisma.onboardingDraft.findUniqueOrThrow({ select: { prompt: true }, where: { id } }),
-    ).resolves.toStrictEqual({ prompt: "become a data analyst" });
+    ).resolves.toStrictEqual({ prompt: goal });
   });
 
   test("a visitor's long paste opens Start with it whole as material, beside their words", async ({

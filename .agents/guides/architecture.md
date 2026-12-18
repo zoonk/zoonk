@@ -4,7 +4,7 @@ Where each part of Zoonk lives and which way imports flow. A workspace's own `AG
 
 ## Packages
 
-Each package's code imports only the ones listed before it; the one exception is `db`'s seed, which builds warm-up cards with `ai`. So a package's callers sit after it: changing its contract reaches the packages below it and the apps. `import/no-cycle` fails a loop, and a package can import only what its `package.json` lists.
+Each package's code imports only the ones listed before it; the one exception is `db`'s seed, which types a goal's details with `ai`. So a package's callers sit after it: changing its contract reaches the packages below it and the apps. `import/no-cycle` fails a loop, and a package can import only what its `package.json` lists.
 
 - `utils`: shared data and general helpers, including browser utilities (request lifetimes, cookies, downloads). Imports no other workspace.
 - `db`: the Prisma schema, migrations, generated client and seed ([db](../../packages/db/AGENTS.md)). Its client belongs to `core`, `auth`, `admin`, `evals` and tests; other apps import only its types and enums.

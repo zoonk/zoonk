@@ -1,15 +1,8 @@
+import { DISCIPLINE, FE_STRUCTURE, MECHANICAL } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
 import reading from "./_test-utils/cgu-2026-structure.json";
-import {
-  BIOLOGY,
-  CHEMISTRY,
-  DISCIPLINE,
-  EXANI_STRUCTURE,
-  FE_STRUCTURE,
-  MECHANICAL,
-  MODULES,
-} from "./_test-utils/choice-blueprint";
+import { BIOLOGY, CHEMISTRY, EXANI_STRUCTURE, MODULES } from "./_test-utils/choice-blueprint";
 import { findNamedChoices } from "./named-exam-choices";
 
 const CGU = examStructureSchema.parse(reading);

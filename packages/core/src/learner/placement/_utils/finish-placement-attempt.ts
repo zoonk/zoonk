@@ -4,6 +4,7 @@ import { testEventContext, trackTestEvents } from "../../../analytics/test-event
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../../cache/tags";
 import { owePlanStartLessons } from "../../../follow-ups/owe-goal-lessons";
+import { settleLearnerOnboardingMissions } from "../../../onboarding-missions/settle-onboarding-missions";
 import { parsePlanChangePayload } from "../../../plans/_utils/plan-change-payload";
 import { placementPartReceipt } from "../../../plans/_utils/test-out-receipt";
 import { recordTestOutChange } from "../../../plans/record-test-out-change";
@@ -184,6 +185,8 @@ export async function finishPlacementAttempt({
   const finished = await writeLearnerChange({ planInputs: true, userId }, (tx) =>
     savePart({ answered, attemptId, goal, now, part, timeZone, tx }),
   );
+
+  await settleLearnerOnboardingMissions({ userId });
 
   if (!finished?.receipt) {
     return null;

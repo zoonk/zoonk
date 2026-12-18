@@ -52,14 +52,18 @@ async function createGoal(request: NextRequest) {
     return first ? goalRefusedError(first.decision) : errors.internal();
   }
 
-  const { generations, research } = await prepareGoals(result.goals);
+  // A plan's run is already owed by creating its goal.
+  const { generations } = await prepareGoals(
+    result.goals.filter((goal) => goal.kind === "explain"),
+  );
 
   return NextResponse.json(
     {
+      firstLesson: result.firstLesson,
       generations,
       goals: result.goals,
+      onboardingMissions: result.onboardingMissions,
       refused: result.refused.map((refusal) => toRefusalView(refusal)),
-      research,
     },
     { status: CREATED },
   );

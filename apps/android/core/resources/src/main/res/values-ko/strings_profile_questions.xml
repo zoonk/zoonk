@@ -68,8 +68,8 @@
   "profile_questions_watch_placeholder": "1cea9e0e40e905d38ffd1b775b0f37ffe8b57a4faeb01b9ed06c5cdfeb86fd87",
   "profile_questions_watch_title": "8811f3e2be668e1a80d59c41821a05a70c98fa6410fea5a9b938fb2bfc1edd9e",
   "profile_questions_which_field": "79ce3ce24a77031993579746709cfdd3e131eca8c452b4025a09b94b894f34ca",
-  "profile_questions_work_description": "6920be501b5b3b483fda818fa816806338eb070a65a4505696ab28834627b4eb",
-  "profile_questions_work_title": "482eebb488fda8295e732d9625cd01914c79247646554293e8a56d775c5a9905",
+  "profile_questions_work_description": "0d7a24d0fd4a09c84757d6f683b2c981a0324db05da6d24a6e3bcb61b4c86e0f",
+  "profile_questions_work_title": "1539e0d84c4e21396d14122712788da74479aef79edb1bd4c14c03573e7ae646",
   "profile_questions_you_told_us": "801a29d2c6ec065d3944b1f1642abdae2e1fb01825b863b92607f50449de94aa",
   "profile_questions_your_day": "7e98c626b1983bf0a577b8afe56ba2b0c13e7d2d225bd27b800eff9e09ee792d"
 }
@@ -81,8 +81,8 @@
     <string name="profile_questions_skip_all_label">나에 대한 남은 질문 건너뛰기</string>
     <string name="profile_questions_never_ask">이 질문들 다시 묻지 않기</string>
     <string name="profile_questions_never_ask_help">설정 › 내 정보에서 언제든 답할 수 있어요.</string>
-    <string name="profile_questions_work_title">지금은 어떤 일을 하고 있나요?</string>
-    <string name="profile_questions_work_description">일상 속 상황을 예시에 담을게요.</string>
+    <string name="profile_questions_work_title">일하거나 공부하고 있나요?</string>
+    <string name="profile_questions_work_description">이 정보를 바탕으로 관심이 갈 만한 예시를 골라요.</string>
     <string name="profile_questions_job">직업(선택)</string>
     <string name="profile_questions_job_placeholder">예: 소프트웨어 엔지니어, 간호사</string>
     <string name="profile_questions_earlier_answer">이전 답변에서 가져왔어요</string>

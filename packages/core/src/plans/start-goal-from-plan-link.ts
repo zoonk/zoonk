@@ -3,6 +3,7 @@ import "server-only";
 import { findActiveGoalId, loadGoalViews } from "../goals/_utils/goal-view";
 import { type GoalRefusal, createPathGoals } from "../goals/create-goals";
 import { type GoalDraft, type GoalPathView, type GoalView } from "../goals/goal-contract";
+import { withOnboardingMissions } from "../onboarding-missions/with-onboarding-missions";
 import { getSession } from "../users/get-session";
 import { getLinkSubject, type loadLinkedPlan } from "./_utils/linked-plan";
 import { copyLinkedPlan, loadWordedLinkedPlan } from "./copy-linked-plan";
@@ -125,10 +126,14 @@ export function startGoalFromPathLink({
 }: {
   input: PathLinkStartInput;
   planId: string;
-}): Promise<PathLinkStartResult> {
+}) {
   const parsed = pathLinkStartInputSchema.safeParse(input);
 
-  return parsed.success
-    ? startLinkedGoal({ input: parsed.data, planId })
-    : Promise.resolve({ status: "invalidReference" });
+  return withOnboardingMissions({
+    done: ["created", "existing", "owner"],
+    write: (): Promise<PathLinkStartResult> =>
+      parsed.success
+        ? startLinkedGoal({ input: parsed.data, planId })
+        : Promise.resolve({ status: "invalidReference" }),
+  });
 }

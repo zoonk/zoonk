@@ -4,6 +4,7 @@ import { SkipForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { usePendingSender } from "../../_utils/use-pending-sender";
+import { BuddySays } from "../buddy-says";
 import {
   OnboardingActions,
   OnboardingColumn,
@@ -11,7 +12,6 @@ import {
   OnboardingHeading,
   OnboardingPrimaryButton,
   OnboardingSecondaryButton,
-  OnboardingSubject,
   OnboardingTitle,
 } from "../onboarding-frame";
 
@@ -26,9 +26,9 @@ export function StepForm({
   onSkip,
   pending,
   rail,
+  reason,
   skipIcon,
   skipLabel,
-  subject,
   title,
 }: {
   canContinue?: boolean;
@@ -43,10 +43,11 @@ export function StepForm({
   onSkip?: () => void;
   pending: boolean;
   rail?: React.ReactNode;
+  /** The buddy's one sentence: why a required question can't wait, or what an optional answer changes. */
+  reason?: React.ReactNode;
   /** The second action's glyph, for one that isn't a skip. */
   skipIcon?: React.ReactNode;
   skipLabel?: string;
-  subject?: string;
   title: string;
 }) {
   const t = useExtracted();
@@ -68,7 +69,6 @@ export function StepForm({
               disabled={pending}
               icon={skipIcon ?? (skipLabel && <SkipForwardIcon aria-hidden="true" />)}
               onClick={() => send("skip", onSkip)}
-              quiet={!skipLabel}
             >
               {skipLabel ?? t("Skip")}
             </OnboardingSecondaryButton>
@@ -100,9 +100,9 @@ export function StepForm({
       >
         {lead}
         <OnboardingHeading>
-          {subject && <OnboardingSubject>{subject}</OnboardingSubject>}
           <OnboardingTitle>{title}</OnboardingTitle>
           {description && <OnboardingDescription>{description}</OnboardingDescription>}
+          {reason && <BuddySays>{reason}</BuddySays>}
         </OnboardingHeading>
 
         {children}

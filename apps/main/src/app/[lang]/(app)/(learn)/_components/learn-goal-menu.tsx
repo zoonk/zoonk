@@ -1,9 +1,11 @@
 "use client";
 
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
+import { usePathname } from "@/i18n/navigation";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { getActiveGoalLimit } from "@zoonk/core/entitlements/limits";
+import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
 import { getGoalRoom } from "@zoonk/learn/shell/goal-room";
 import { GoalSwitcher } from "@zoonk/learn/shell/goal-switcher";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -15,7 +17,10 @@ import { pauseGoal } from "./pause-goal";
 import { type GoalMenuProps, PendingGoalMenu, getVisitorStart } from "./pending-goal-menu";
 import { PrivateShellPlaceholder } from "./private-shell-placeholder";
 import { switchGoal } from "./switch-goal";
-import { toSwitcherGoals, toSwitcherWaitingGoals } from "./switcher-goals";
+import { toSwitcherGoals, toSwitcherWaitingGoals, useMenuStartsGoal } from "./switcher-goals";
+
+/** The pages whose own goal box starts a goal, so a phone's bar doesn't offer "New goal" again. */
+const GOAL_BOX_PATHS: ReadonlySet<string> = new Set(["/start", "/today"]);
 
 function PendingAppGoalMenu(props: GoalMenuProps) {
   return (
@@ -38,6 +43,13 @@ type MenuProps = GoalMenuProps & { activeOnly?: boolean };
 function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
   const learner = useFrameLearner();
   const navigation = useOnboardingNavigation();
+  const playMissionDone = usePlayMissionDone();
+  const pathname = usePathname();
+  const startsGoal = useMenuStartsGoal();
+
+  if (placement !== "sidebar" && startsGoal && GOAL_BOX_PATHS.has(pathname)) {
+    return null;
+  }
 
   if (learner.status === "visitor") {
     return getVisitorStart({ placement, visitor });
@@ -90,7 +102,10 @@ function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
       return false;
     }
 
-    navigation.toSteps(outcome.goalId);
+    playMissionDone(outcome.onboardingMissions, () =>
+      navigation.toGoal(outcome.goalId, { kind: "setup" }),
+    );
+
     return true;
   };
 

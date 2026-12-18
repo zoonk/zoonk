@@ -1,40 +1,62 @@
 "use client";
 
+import { readFirstLessonAction } from "@/app/[lang]/(app)/(onboarding)/start/first-lesson-action";
 import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
+import { ReadyLessons } from "@/components/learn/ready-lessons";
 import { useRouter } from "@/i18n/navigation";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
+import { getGoalLessonHref, getGoalSetupHref } from "@/lib/public/public-hrefs";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
+import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
+import { type FirstLessonRead, useFirstLesson } from "@zoonk/learn/onboarding/use-first-lesson";
 import { TodayPreparing } from "@zoonk/learn/today/today-preparing";
+import { type ComponentProps, useState } from "react";
 
 /**
  * "Try again" starts the run only on the learner's tap. Its own module, so the wait's code loads only
  * for a goal being prepared.
  */
 export function TodayPreparingClient({
-  banner,
+  firstLesson,
   goalId,
-  goalTitle,
-}: {
-  banner: React.ReactNode;
+  readyLessons,
+  ...preparing
+}: Pick<ComponentProps<typeof TodayPreparing>, "banner" | "goalKind"> & {
+  firstLesson: FirstLessonRead["firstLesson"];
   goalId: string;
-  goalTitle: string;
+  readyLessons: ReadyLessonsPage;
 }) {
   const router = useRouter();
+  const refresh = () => router.refresh();
+  const [read, setRead] = useState<FirstLessonRead>({ firstLesson, generationId: null, goalId });
 
-  const run = useWorkflowRun({
+  const generation = useWorkflowRun({
     generationId: null,
     kind: "firstLesson",
-    onReady: () => router.refresh(),
+    onReady: refresh,
     readGenerationId: () => readGoalGenerationId(goalId),
     restart: () => retryGenerationAction(goalId),
   });
 
+  const lesson = useFirstLesson({
+    generation,
+    onRead: setRead,
+    onRequired: () => router.push(getGoalSetupHref(goalId)),
+    read,
+    readFirstLesson: readFirstLessonAction,
+  });
+
+  const place = { goalId, today: true };
+
   return (
-    <TodayPreparing
-      banner={banner}
-      goalTitle={goalTitle}
-      onRefresh={() => router.refresh()}
-      run={run}
-    />
+    <ReadyLessons firstPage={readyLessons} origin={place}>
+      <TodayPreparing
+        {...preparing}
+        firstLesson={lesson.firstLesson}
+        lessonHref={(lessonId) => getGoalLessonHref({ lessonId, place })}
+        onRefresh={refresh}
+        run={lesson.run ?? generation}
+      />
+    </ReadyLessons>
   );
 }

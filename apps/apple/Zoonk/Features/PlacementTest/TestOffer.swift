@@ -23,19 +23,22 @@ struct TestOfferCard: Equatable {
 /// Main's test offer, one piece for the three tests: each way to start is a card with its mark,
 /// and a test's card says how many questions it asks and how long it takes. With two cards one
 /// comes picked and the main action starts the picked one; a test offered alone is its card and
-/// the way in. The plan's has "Not now" beside the main action; onboarding's none, since "First
-/// lesson" is its way to decline.
+/// the way in. The plan's has "Not now" with the main action; onboarding's, where the test is an
+/// optional offer, "Skip".
 struct TestOffer: View {
   let cards: [TestOfferCard]
   let title: Text
   var description: Text?
+  /// Onboarding's: the buddy says what the test changes.
+  var says: Text?
   let preselected: AnalyticsEvent.TestRow
   /// For the offer's analytics, sent once per presentation.
   let context: AnalyticsEvent.TestContext
   let isSaving: Bool
   let failed: Bool
-  /// "Not now", on the plan.
+  /// "Not now" on the plan, "Skip" in onboarding.
   var onNotNow: (() -> Void)?
+  var isOnboarding = false
   let onStart: (AnalyticsEvent.TestRow) -> Void
 
   @Environment(\.previousSetupAnswer) private var previousAnswer
@@ -59,7 +62,7 @@ struct TestOffer: View {
         .disabled(isSaving)
         .listRowBackground(Color.clear)
       }
-      StepHeader(title: title, description: description)
+      StepHeader(title: title, description: description, says: says)
 
       Section {
         ForEach(cards, id: \.id) { card in
@@ -85,8 +88,8 @@ struct TestOffer: View {
     }
     .bottomBar(note: failed && !isSaving ? BarNote(TestCopy.saveFailure) : nil) {
       StepButtons(
-        continueLabel: Text(mainLabel(picked)),
-        skipLabel: Text(PlacementTestCopy.notNow),
+        continueLabel: Text(TestCopy.start),
+        skipLabel: isOnboarding ? nil : Text(PlacementTestCopy.notNow),
         onContinue: { onStart(picked) }, onSkip: onNotNow)
     }
     .onboardingColumn()
@@ -100,11 +103,6 @@ struct TestOffer: View {
     }
   }
 
-  /// "Start" for a test; "Continue" for onboarding's first lesson, since the daily time and the
-  /// plan still follow.
-  private func mainLabel(_ row: AnalyticsEvent.TestRow) -> LocalizedStringResource {
-    row == .firstLesson ? TestCopy.continueSetup : TestCopy.start
-  }
 }
 
 /// An offer's card: its mark, its name over one quiet line, its minutes as a readout and, where
@@ -181,18 +179,12 @@ enum TestCopy {
   static let continueSetup = LocalizedStringResource(
     "Continue", table: "Onboarding", comment: "Saves an onboarding answer")
 
-  static let whereToStart = LocalizedStringResource(
-    "Where would you like to start?", table: "Onboarding")
-
   static let findsSkips = LocalizedStringResource(
     "A test finds the lessons you can skip.", table: "Onboarding",
     comment: "Under the test offer's title")
 
   static let skipWhatYouKnow = LocalizedStringResource(
     "Skip what you already know", table: "Onboarding")
-
-  static let firstLesson = LocalizedStringResource(
-    "First lesson", table: "Onboarding")
 
   static let finishLater = LocalizedStringResource(
     "Finish later", table: "Onboarding")
@@ -262,12 +254,6 @@ enum TestCopy {
   ) -> TestOfferCard {
     TestOfferCard(
       id: id, label: label, line: questions.map(upToQuestions), kind: .mock, minutes: minutes)
-  }
-
-  /// The other way to start, by the lesson's name where onboarding knows it.
-  static func firstLessonCard(title: String?) -> TestOfferCard {
-    TestOfferCard(
-      id: .firstLesson, label: String(localized: firstLesson), line: title, kind: .lesson)
   }
 
   /// A course's test card.

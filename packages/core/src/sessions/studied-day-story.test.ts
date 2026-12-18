@@ -48,13 +48,19 @@ function later(minutes: number): void {
   vi.setSystemTime(new Date(Date.now() + minutes * 60_000));
 }
 
-async function finishLessonWeek() {
-  const { story } = await finishLesson();
+async function finishLessonWeek(openingOf?: string) {
+  const { story } = await finishLesson(openingOf);
   return getWeek(story);
 }
 
-async function finishLesson() {
+/** `openingOf` is the goal it's the first lesson of; without one, it's in no plan. */
+async function finishLesson(openingOf?: string) {
   const { lesson } = await playableLessonFixture({ steps: ["explanation", "summary"] });
+
+  if (openingOf) {
+    await prisma.goal.update({ data: { openingLessonId: lesson.id }, where: { id: openingOf } });
+  }
+
   const started = await startLibraryLesson({ input: { timeZone: TIME_ZONE }, lessonId: lesson.id });
 
   if (started.status !== "started") {
@@ -190,7 +196,7 @@ describe("the week's rings in a story", () => {
   });
 
   it("belongs to the notebook when its practice is the day's first activity", async () => {
-    const { user } = await learner();
+    const { goal, user } = await learner();
 
     const { story } = await finishNotebook(user.id);
 
@@ -198,7 +204,7 @@ describe("the week's rings in a story", () => {
 
     later(3);
 
-    const week = await finishLessonWeek();
+    const week = await finishLessonWeek(goal.id);
 
     expect(week?.today).toBe("2026-12-09");
   });
@@ -301,14 +307,20 @@ describe("the reminder ask in a lesson's story", () => {
     vi.mocked(headers).mockResolvedValue(new Headers());
   });
 
-  it("asks at the finish time, after a first lesson on a day already studied too", async () => {
+  it("asks at the finish time of the first lesson of a plan of theirs, on a day already studied too", async () => {
     const { goal, user } = await learner();
     const practice = await startPractice({ goalId: goal.id, userId: user.id });
 
     expect(getWeek(await practice.finish())?.reminder).toBeNull();
 
-    later(2);
-    const { story } = await finishLesson();
+    later(1);
+    const tried = await finishLesson();
+
+    expect(tried.story?.beats[0]?.kind).toBe("done");
+    expect(getWeek(tried.story)).toBeUndefined();
+
+    later(1);
+    const { story } = await finishLesson(goal.id);
 
     expect(story?.beats.map((beat) => beat.kind).slice(0, 2)).toStrictEqual(["done", "week"]);
 
@@ -320,32 +332,32 @@ describe("the reminder ask in a lesson's story", () => {
   });
 
   it("offers push to a phone app", async () => {
-    await learner();
+    const { goal } = await learner();
 
     vi.mocked(headers).mockResolvedValue(
       new Headers({ "user-agent": "Zoonk/1 CFNetwork/3826 Darwin/27.0.0" }),
     );
 
-    const week = await finishLessonWeek();
+    const week = await finishLessonWeek(goal.id);
 
     expect(week?.reminder?.channel).toBe("push");
   });
 
   it("asks once per learner, and keeps the rings the lesson earned", async () => {
-    await learner();
-    const first = await finishLesson();
+    const { goal } = await learner();
+    const first = await finishLesson(goal.id);
 
     expect(getWeek(first.story)?.reminder).not.toBeNull();
 
     await claimStudyReminderOffer({ locale: "en" });
 
     expect(getWeek(await first.complete())).toMatchObject({ reminder: null });
-    await expect(finishLessonWeek()).resolves.toBeUndefined();
+    await expect(finishLessonWeek(goal.id)).resolves.toBeUndefined();
   });
 
   it("never asks once a channel is on, or when the story is opened on a later day", async () => {
-    await learner();
-    const { complete } = await finishLesson();
+    const { goal } = await learner();
+    const { complete } = await finishLesson(goal.id);
 
     vi.setSystemTime(new Date(EVENING.getTime() + 24 * 3_600_000));
 
@@ -356,6 +368,6 @@ describe("the reminder ask in a lesson's story", () => {
 
     await updateStudyReminder({ emailOn: true, locale: "en" });
 
-    await expect(finishLessonWeek()).resolves.toMatchObject({ reminder: null });
+    await expect(finishLessonWeek(goal.id)).resolves.toMatchObject({ reminder: null });
   });
 });

@@ -247,9 +247,6 @@
     "./tasks/tutor/plan-change-requests": "./src/tasks/tutor/plan-change-requests.ts",
     "./tasks/variants/example-lines": "./src/tasks/variants/example-lines.ts",
     "./tasks/visuals/visual-schema": "./src/tasks/visuals/visual-schema.ts",
-    "./tasks/warm-up/check-warm-up-cards": "./src/tasks/warm-up/check-warm-up-cards.ts",
-    "./tasks/warm-up/warm-up-cards": "./src/tasks/warm-up/warm-up-cards.ts",
-    "./tasks/warm-up/write-warm-up-cards": "./src/tasks/warm-up/write-warm-up-cards.ts",
     "./unusable-output": "./src/unusable-output.ts"
   },
   "scripts": {

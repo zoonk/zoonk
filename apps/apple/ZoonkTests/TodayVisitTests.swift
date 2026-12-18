@@ -42,7 +42,7 @@ final class TodayVisitTests: XCTestCase {
 
     let visit = try await PageVisit(in: self, goal: .learn) {
       if let day = store.view {
-        TodayGoalView(view: day)
+        TodayGoalView(view: day).pageGoalSwitch()
           .environment(store)
       }
     }
@@ -89,7 +89,7 @@ final class TodayVisitTests: XCTestCase {
       in: self, goal: .learn, holding: operation, accepting: operation
     ) {
       if let day = store.view {
-        TodayGoalView(view: day)
+        TodayGoalView(view: day).pageGoalSwitch()
           .environment(store)
       }
     }
@@ -144,7 +144,7 @@ final class TodayVisitTests: XCTestCase {
     -> PageVisit
   {
     let visit = try await PageVisit(in: self, goal: goal, holding: holding) {
-      TodayGoalView(view: view)
+      TodayGoalView(view: view).pageGoalSwitch()
     }
     visit.window.frame = CGRect(x: 0, y: 0, width: 420, height: 1600)
     return visit

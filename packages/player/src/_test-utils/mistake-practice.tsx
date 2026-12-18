@@ -31,6 +31,7 @@ export const SUMMARY = {
   correct: 0,
   hasMorePractice: false,
   missionMoment: null,
+  onboardingMissions: null,
   queue: null,
   reached: { energy: null, level: null },
   seconds: 30,

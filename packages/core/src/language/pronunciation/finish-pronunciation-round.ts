@@ -12,6 +12,7 @@ import { publishLearnerAnswer } from "../../learner/record-learner-answer";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
 import { grantGlasses } from "../../milestones/grant-glasses";
 import { prefersGlasses } from "../../milestones/load-ceremony";
+import { trackActivityMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { findWeekBeat } from "../../sessions/_utils/week-beat";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../sessions/brain-power";
 import { withActivityMissionMoment } from "../../sessions/missions/activity-mission-result";
@@ -97,7 +98,7 @@ function toRoundResult(
   event: Pick<LearningEvent, "brainPower" | "correctAnswers" | "incorrectAnswers">,
 ): Omit<
   PronunciationRoundResult,
-  "ceremony" | "certificates" | "missionMoment" | "reached" | "week"
+  "ceremony" | "certificates" | "missionMoment" | "onboardingMissions" | "reached" | "week"
 > {
   return {
     brainPower: event.brainPower,
@@ -107,7 +108,7 @@ function toRoundResult(
 }
 
 /** Retrying the same round returns its already-counted result. */
-export async function finishPronunciationRound({
+async function runFinishPronunciationRound({
   input,
   roundId,
 }: {
@@ -233,4 +234,9 @@ export async function finishPronunciationRound({
   ]);
 
   return { result: { ...result, week }, status: "ready" };
+}
+
+/** Names every mission the activity finished, whichever of its writes settled it. */
+export function finishPronunciationRound(input: Parameters<typeof runFinishPronunciationRound>[0]) {
+  return trackActivityMissions(() => runFinishPronunciationRound(input));
 }

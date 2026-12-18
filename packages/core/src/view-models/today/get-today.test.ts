@@ -59,6 +59,41 @@ describe(getToday, () => {
     });
   });
 
+  it("shows onboarding missions instead of the day's, and says the day's start tomorrow once they end", async () => {
+    freezeClock();
+    vi.setSystemTime(PATH_NOW);
+    const { goal } = await pathGoalFixture();
+    await prisma.onboardingMissions.create({ data: { done: ["goal"], userId: goal.userId } });
+
+    const read = async () => {
+      const result = await getToday({ goalId: goal.id });
+      return result.status === "ready" ? result.today : null;
+    };
+
+    await expect(read()).resolves.toMatchObject({
+      dailyMissionsTomorrow: false,
+      missions: [],
+      onboardingMissions: { next: { mission: "firstSteps" } },
+    });
+
+    await prisma.onboardingMissions.update({
+      data: { resolvedAt: PATH_NOW },
+      where: { userId: goal.userId },
+    });
+
+    await expect(read()).resolves.toMatchObject({
+      dailyMissionsTomorrow: true,
+      missions: [],
+      onboardingMissions: null,
+    });
+
+    vi.setSystemTime(new Date(PATH_NOW.getTime() + 86_400_000));
+    const tomorrow = await read();
+
+    expect(tomorrow?.dailyMissionsTomorrow).toBe(false);
+    expect(tomorrow?.missions.length).toBeGreaterThan(0);
+  });
+
   it("answers preparing while the plan isn't built, and nothing for a goal that isn't the learner's", async () => {
     freezeClock();
     vi.setSystemTime(PATH_NOW);

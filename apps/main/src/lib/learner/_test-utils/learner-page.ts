@@ -42,6 +42,7 @@ export function summaryOf(userId: string, activeGoalId: string | null = null): L
       speaking: false,
     },
     readAt: now,
+    soundsEnabled: true,
     tier: "free",
     timeZone: null,
     waitingGoals: [],

@@ -3,8 +3,11 @@ package com.zoonk.android.feature.plan
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -16,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -26,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -45,10 +50,12 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.OnboardingLeft
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.left
-import com.zoonk.android.feature.onboarding.questionsLeft
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
+import com.zoonk.android.feature.wait.LocalTryLessons
+import com.zoonk.android.feature.wait.TryLessonEntry
+import com.zoonk.android.feature.wait.rememberEntryTries
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -56,13 +63,16 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.GoalBox
-import com.zoonk.android.ui.components.GoalExamples
+import com.zoonk.android.ui.components.LearnKind
+import com.zoonk.android.ui.components.LineStop
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
-import com.zoonk.android.ui.components.rememberGoalExamples
+import com.zoonk.android.ui.components.StopsLine
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BeforeFold
+import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.android.ui.scaffold.pageMargin
@@ -191,7 +201,7 @@ private fun GoalPlan(
     when {
         // A plan is built while the questions are still answered, on a time the learner hasn't chosen yet.
         goal.isSettingUp -> {
-            PlanStateColumn(padding) { PlanSetupLeft(goal, app, navigator) }
+            PlanSetupLeft(goal, app, navigator, padding)
         }
 
         read != null && read.plan.ready -> {
@@ -267,7 +277,10 @@ fun setupLeft(
 ): SetupLeft {
     val setup by onboarding.onboardings[goalId.toString()].collectShown()
     val loaded = setup.value ?: return if (setup is LoadState.Empty) SetupLeft.No else SetupLeft.Unknown
-    return if (loaded.questionsLeft) SetupLeft.Yes else SetupLeft.No
+    // A goal still in setup leads back to setup, where its wait lives, never to its build's own wait (main's
+    // `loadPlanlessStage`): only a revealed plan being rebuilt shows that.
+    val left = loaded.left()
+    return if (left == OnboardingLeft.Test || left == OnboardingLeft.Result || !loaded.planRevealed) SetupLeft.Yes else SetupLeft.No
 }
 
 @Composable
@@ -294,7 +307,7 @@ private fun PlanWithoutPlan(
     onRefresh: suspend () -> Unit,
 ) {
     when (setupLeft(app.onboarding, goal.id)) {
-        SetupLeft.Yes -> PlanStateColumn(padding) { PlanSetupLeft(goal, app, navigator) }
+        SetupLeft.Yes -> PlanSetupLeft(goal, app, navigator, padding)
         SetupLeft.No -> PlanStateColumn(padding) { PlanBuilding(goal, app, navigator, onRefresh) }
         SetupLeft.Unknown -> SetupLoading(app, goal, padding)
     }
@@ -339,6 +352,7 @@ private fun PlanSetupLeft(
     goal: LearnerSummaryGoal,
     app: AppContainer,
     navigator: AppNavigator,
+    padding: PaddingValues,
 ) {
     val viewModel = planViewModel(app, goal.id)
     val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
@@ -346,52 +360,105 @@ private fun PlanSetupLeft(
     val selectGoal = rememberGoalSelection(app)
     val setup by app.onboarding.onboardings[goal.id.toString()].collectShown()
     val left = setup.value?.left().takeUnless { paused }
+    val limited = paused && viewModel.resumeFailure == ResumeFailure.GoalLimit
+    val resume = { viewModel.setStatus(LearnerSummaryGoal.Status.ACTIVE) }
+    val testLeft = left == OnboardingLeft.Test || left == OnboardingLeft.Result
 
-    Text(text = goal.displayName, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    PlanTitleWithGoalMenu(goal, app, navigator)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text =
-                if (paused) {
-                    stringResource(R.string.plan_this_goal_paused)
-                } else {
-                    stringResource(
-                        when (left) {
-                            OnboardingLeft.Test -> R.string.placementtest_resume
-                            OnboardingLeft.Result -> R.string.placementtest_result_ready
-                            else -> R.string.plan_setup_left_title
-                        },
-                    )
-                },
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleMedium,
-        )
-        if (left != OnboardingLeft.Result && (paused || left != OnboardingLeft.Test)) {
+    if (!testLeft) {
+        PlanInSetup(goal, app, navigator, padding, paused, limited, isSaving, resume, selectGoal)
+        return
+    }
+    PlanStateColumn(padding) {
+        PlanTitleWithGoalMenu(goal, app, navigator)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = stringResource(if (paused) R.string.plan_nothing_planned_until_resume else R.string.plan_setup_left_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text =
+                    stringResource(
+                        if (left ==
+                            OnboardingLeft.Test
+                        ) {
+                            R.string.placementtest_resume
+                        } else {
+                            R.string.placementtest_result_ready
+                        },
+                    ),
+                modifier = Modifier.semantics { heading() },
+                style = MaterialTheme.typography.titleMedium,
             )
-        }
-        if (paused && viewModel.resumeFailure == ResumeFailure.GoalLimit) {
-            val summary by app.learnerSummary.summary.collectShown()
-            Text(stringResource(R.string.plan_goal_limit_reached))
-            ActiveGoalsMenu(summary.value?.goals.orEmpty(), selectGoal)
-        } else if (paused) {
-            Button(
-                onClick = { viewModel.setStatus(LearnerSummaryGoal.Status.ACTIVE) },
-                modifier = Modifier.padding(top = 8.dp),
-                busy = isSaving,
-            ) {
-                Text(stringResource(R.string.plan_resume))
-            }
-        } else {
             Button(onClick = { navigator.open(AppRoute.GoalSetup(goal.id.toString())) }, modifier = Modifier.padding(top = 8.dp)) {
                 Text(stringResource(if (left == OnboardingLeft.Result) R.string.focustest_see_your_result else R.string.plan_continue))
             }
         }
     }
 }
+
+/** Main's `JourneyInSetup`: the goal's name over the line its plan will fill, and the way back to setup. Never an error or a wait. */
+@Composable
+private fun PlanInSetup(
+    goal: LearnerSummaryGoal,
+    app: AppContainer,
+    navigator: AppNavigator,
+    padding: PaddingValues,
+    paused: Boolean,
+    limited: Boolean,
+    isSaving: Boolean,
+    resume: () -> Unit,
+    selectGoal: (LearnerSummaryGoal) -> Unit,
+) {
+    PlanStateColumn(
+        padding,
+        bar =
+            if (limited) {
+                null
+            } else {
+                {
+                    TaskActions { main ->
+                        if (paused) {
+                            Button(onClick = resume, modifier = main, busy = isSaving) { Text(stringResource(R.string.plan_resume)) }
+                        } else {
+                            Button(onClick = { navigator.open(AppRoute.GoalSetup(goal.id.toString())) }, modifier = main) {
+                                Text(stringResource(R.string.plan_continue_setup))
+                            }
+                        }
+                    }
+                }
+            },
+    ) {
+        PlanTitleWithGoalMenu(goal, app, navigator)
+        Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            Box(
+                Modifier
+                    .widthIn(max = COMING_LINE_WIDTH)
+                    .fillMaxWidth()
+                    .heightIn(min = 80.dp)
+                    .clearAndSetSemantics {},
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                StopsLine(stops = COMING_STOPS, next = -1, label = null, goesOn = true, fromEdge = true)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(goal.displayName, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+                Text(
+                    stringResource(R.string.plan_setup_lessons_later),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            if (limited) {
+                val summary by app.learnerSummary.summary.collectShown()
+                Text(stringResource(R.string.plan_goal_limit_reached))
+                ActiveGoalsMenu(summary.value?.goals.orEmpty(), selectGoal)
+            }
+        }
+    }
+}
+
+/** A plan's lessons in order, still to come: what the Plan holds once setup is done. */
+private val COMING_STOPS =
+    listOf(LineStop(LearnKind.Lesson), LineStop(LearnKind.Lesson), LineStop(LearnKind.Practice), LineStop(LearnKind.Lesson))
+
+/** A phone's width, so the line sits by the title's edge on a wide window too. */
+private val COMING_LINE_WIDTH = 384.dp
 
 /**
  * The planner is building the plan: main's `JourneyBuilding`, which follows the run and reads the
@@ -455,9 +522,8 @@ private fun PlanLoadFailed(
 
 /**
  * Main's Plan without a goal to plan (none yet, or only a quick explanation): Build my plan reads the words at once, and
- * goal setup opens on the draft it saved, already reading them. On an open book it faces the goal's examples, as Today's
- * does, and an example sends the same way. Where no drawer lists Mind maps, More holds the way there, which every
- * learner has.
+ * goal setup opens on the draft it saved, already reading them; lessons to try sit under the box. Where no drawer
+ * lists Mind maps, More holds the way there, which every learner has.
  */
 @Composable
 private fun PlanNoGoal(
@@ -470,18 +536,9 @@ private fun PlanNoGoal(
     SentGoalOpens(sender, words, navigator)
     val language = currentLocale().language
     val send = { goal: String -> sender.send(goal, language) }
+    val lessons = rememberEntryTries(app, navigator::open)
 
-    PageWithSupportingPane(
-        atFoldOnly = true,
-        supportingPane = {
-            GoalExamples(
-                examples = rememberGoalExamples(),
-                onPick = send,
-                modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
-            )
-        },
-        modifier = Modifier.padding(padding),
-    ) {
+    Box(Modifier.padding(padding)) {
         PlanStateColumn(PaddingValues()) {
             PlanTitle()
             Text(
@@ -502,6 +559,7 @@ private fun PlanNoGoal(
                 onOpenPlan = { navigator.open(AppRoute.Plan()) },
                 onSubscribe = { navigator.open(AppRoute.Subscription) },
             )
+            TryLessonEntry(lessons, Modifier.padding(top = 24.dp), enabled = !sender.isSending)
             if (LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer) {
                 MoreSection(
                     navigator::open,
@@ -518,20 +576,23 @@ private fun PlanNoGoal(
 @Composable
 private fun PlanStateColumn(
     padding: PaddingValues,
+    bar: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     BeforeFold { beforeFold ->
-        Column(
-            modifier =
-                beforeFold
-                    .fillMaxSize()
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = pageMargin(), vertical = 8.dp)
-                    .widthIn(max = 672.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            content()
+        Column(beforeFold.fillMaxSize().padding(padding)) {
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = pageMargin(), vertical = 8.dp)
+                        .widthIn(max = 672.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                content()
+            }
+            if (bar != null) BottomBar(columnWidth = 672.dp, columnAtStart = true, content = bar)
         }
     }
 }

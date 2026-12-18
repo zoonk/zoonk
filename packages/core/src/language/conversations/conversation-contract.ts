@@ -3,7 +3,10 @@ import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { answerTimeZoneSchema } from "../../learner/contract";
-import { activityBrainPowerSchema, missionMomentSchema } from "../../sessions/completion-contract";
+import {
+  activityBrainPowerSchema,
+  activityMissionsShape,
+} from "../../sessions/completion-contract";
 import { progressCelebrationShape } from "../../sessions/progress-celebration";
 import {
   examSpeakingFeedbackSchema,
@@ -220,11 +223,7 @@ export const languageConversationViewSchema = z
 export type LanguageConversationView = z.infer<typeof languageConversationViewSchema>;
 
 export const completedLanguageConversationSchema = languageConversationViewSchema
-  .extend({
-    ...progressCelebrationShape,
-    ...callEndingSchema.shape,
-    missionMoment: missionMomentSchema.nullable(),
-  })
+  .extend({ ...progressCelebrationShape, ...callEndingSchema.shape, ...activityMissionsShape })
   .meta({ id: "CompletedLanguageConversation" });
 
 export type CompletedLanguageConversation = z.infer<typeof completedLanguageConversationSchema>;

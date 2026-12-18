@@ -34,9 +34,11 @@ function isRefusal(status: number): boolean {
 export async function answerOnboarding({
   goalId,
   input,
+  tailor,
 }: {
   goalId: string;
   input: OnboardingAnswer;
+  tailor: boolean;
 }): Promise<AnswerOutcome> {
   const signal = AbortSignal.timeout(ANSWER_DEADLINE_MS);
   const viewCheck = safeAsync(() => import("./path-onboarding-view-schema"));
@@ -46,7 +48,7 @@ export async function answerOnboarding({
     keepalive: true,
     language: getPageLanguage(),
     method: "POST",
-    path: `/v1/goals/${encodeURIComponent(goalId)}/onboarding/answers`,
+    path: `/v1/goals/${encodeURIComponent(goalId)}/onboarding/answers${tailor ? "?tailor=true" : ""}`,
     signal,
   });
 
@@ -62,8 +64,14 @@ export async function answerOnboarding({
 
   if (response.ok) {
     const { data: check } = await viewCheck;
-    const view = check?.pathOnboardingViewSchema.safeParse(body);
-    return view?.success ? { onboarding: view.data, status: "saved" } : { status: "failed" };
+    const view = check?.answeredOnboardingSchema.safeParse(body);
+
+    if (!view?.success) {
+      return { status: "failed" };
+    }
+
+    const { onboardingMissions, ...onboarding } = view.data;
+    return { onboarding, onboardingMissions, status: "saved" };
   }
 
   return isRefusal(response.status) ? { status: "refused" } : { status: "failed" };

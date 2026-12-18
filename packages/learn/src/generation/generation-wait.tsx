@@ -61,7 +61,7 @@ export function PhaseStatusText({ status }: { status: PhaseStatus }) {
 
 const ESTIMATE_STEP_SECONDS = 15;
 
-export function WaitMeter({
+function WaitMeter({
   label,
   step,
   value,

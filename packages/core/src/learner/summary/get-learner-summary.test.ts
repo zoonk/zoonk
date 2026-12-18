@@ -124,13 +124,19 @@ describe(getLearnerSummary, () => {
     await expect(getLearnerSummary()).resolves.toMatchObject({ next: before?.next });
   });
 
-  it("reads a guest's tier and identity without writing", async () => {
+  it("reads a guest's identity, tier and sound choice without writing", async () => {
     const user = await userFixture();
+    await learningProfileFixture({ soundsEnabled: false, userId: user.id });
     signIn(user, { isAnonymous: true });
 
     const counts = await countDatabaseStatements(() => getLearnerSummary());
 
-    expect(counts.result).toMatchObject({ identity: { isAnonymous: true }, tier: "guest" });
+    expect(counts.result).toMatchObject({
+      identity: { isAnonymous: true },
+      soundsEnabled: false,
+      tier: "guest",
+    });
+
     expect(counts.writes).toBe(0);
   });
 

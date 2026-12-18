@@ -7,7 +7,6 @@ import {
   type TutorTarget,
 } from "@zoonk/core/lesson-questions/contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
-import { type MissionMomentView } from "@zoonk/core/sessions/completion-contract";
 import { preloadTutorCards } from "@zoonk/learn/conversation/tutor-cards";
 import { useCallback, useEffect, useRef } from "react";
 import { type LessonTutorConfig } from "../lesson/tutor/lesson-tutor-context";
@@ -17,6 +16,7 @@ import { getLessonQuestionScope } from "./lesson-question-scope";
 import { type LessonQuestionState, type OfferedSuggestion } from "./lesson-question-state";
 import { hasTutorOffer } from "./lesson-question-status";
 import { preloadTutorMarkdown } from "./tutor-markdown-preload";
+import { type ChatMissions } from "./tutor-mission-moment";
 import { useLessonQuestionAnswers } from "./use-lesson-question-answers";
 import { useLessonQuestionRecovery } from "./use-lesson-question-recovery";
 import {
@@ -34,7 +34,7 @@ export type LessonQuestionHost = {
   /** The active context's thread as the page read it, there from the first render. */
   initialThread?: LessonQuestionThreadPage | null;
   lessonStepIds: readonly string[];
-  onMissionMoment?: (moment: MissionMomentView | null) => void;
+  onMissionMoment?: (missions: ChatMissions) => void;
   onQuestionRejected?: (rejected: { context: LessonQuestionContext }) => void;
   onQuestionSaved?: (saved: {
     context: LessonQuestionContext;

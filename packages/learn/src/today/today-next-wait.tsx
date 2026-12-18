@@ -5,7 +5,7 @@ import { useExtracted } from "next-intl";
 import { type LineStop, StopsLine } from "../_components/stops-line";
 import { useTodayScreen } from "./today-context";
 
-const NEXT_LESSONS: readonly LineStop[] = [
+export const NEXT_LESSONS: readonly LineStop[] = [
   { kind: "lesson", state: "next" },
   { kind: "lesson", state: "later" },
   { kind: "lesson", state: "later" },

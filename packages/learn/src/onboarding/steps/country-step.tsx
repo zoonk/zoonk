@@ -40,9 +40,9 @@ function getRows({
 }
 
 /**
- * Continue confirms the pick: a mis-tap would start a course about
- * the wrong country. Skip uses the language's own country and is never asked again; an exam's
- * plans from the exam's name alone.
+ * Continue confirms the pick: a mis-tap would start a course about the wrong country. Skip uses the
+ * language's own country and is never asked again. An exam has no Skip: another country's exam of
+ * the same name is another exam, so its plan can't start without it.
  */
 export function CountryStep({
   defaultCountry,
@@ -51,7 +51,6 @@ export function CountryStep({
   onAnswer,
   pending,
   picked: initialCountry,
-  subject,
   suggested,
 }: {
   defaultCountry: CountryName | null;
@@ -61,7 +60,6 @@ export function CountryStep({
   onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
   picked: CountryChoice | null;
-  subject: string;
   suggested: readonly SuggestedCountry[];
 }) {
   const t = useExtracted();
@@ -83,9 +81,13 @@ export function CountryStep({
       canContinue={picked !== null}
       description={exam ? undefined : t("We use it for examples, money and units in your lessons.")}
       onContinue={() => picked && onAnswer({ country: picked.code, question: "contentCountry" })}
-      onSkip={() => onAnswer({ country: null, question: "contentCountry" })}
+      onSkip={exam ? undefined : () => onAnswer({ country: null, question: "contentCountry" })}
+      reason={
+        exam
+          ? t("The same exam differs from country to country, so I need yours to build your plan.")
+          : undefined
+      }
       pending={pending}
-      subject={subject}
       title={
         exam ? t("Which country’s exam is it?") : t("Which country should your lessons be about?")
       }

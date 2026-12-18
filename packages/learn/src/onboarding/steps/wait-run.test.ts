@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type PollStatus } from "../../_utils/use-poll";
-import { WAITING_RUN, getFirstLesson, getNoticeStop } from "./wait-run";
+import { WAITING_RUN, getFirstLesson, getNoticeStop, getUnreadLesson } from "./wait-run";
 
 function restart() {
   return null;
@@ -36,13 +36,25 @@ describe(getNoticeStop, () => {
 });
 
 describe(getFirstLesson, () => {
-  const writing = { id: "lesson", status: "writing" as const, title: "Why birds sing at dawn" };
+  const writing = {
+    id: "lesson",
+    minutes: 4,
+    status: "writing" as const,
+    title: "Why birds sing at dawn",
+  };
+
   const ready = { ...writing, status: "ready" as const };
 
-  it("takes the run's word once it names the lesson, and the read's until then", () => {
+  it("offers only the lesson the goal opens with, whatever the run wrote before", () => {
+    const other = { ...ready, id: "beginner" };
+
     expect(getFirstLesson({ read: null, run: WAITING_RUN })).toBeNull();
     expect(getFirstLesson({ read: writing, run: WAITING_RUN })).toStrictEqual(writing);
-    expect(getFirstLesson({ read: null, run: { ...WAITING_RUN, firstLesson: ready } })).toBe(ready);
+    expect(getFirstLesson({ read: null, run: { ...WAITING_RUN, firstLesson: ready } })).toBeNull();
+
+    expect(getFirstLesson({ read: writing, run: { ...WAITING_RUN, firstLesson: other } })).toBe(
+      writing,
+    );
   });
 
   it("keeps a lesson ready that either side calls ready", () => {
@@ -62,7 +74,7 @@ describe(getFirstLesson, () => {
   });
 
   it("keeps a stopped lesson stopped when the goal replays writing", () => {
-    const read = { id: "lesson", status: "stopped" as const, title: "Dawn" };
+    const read = { id: "lesson", minutes: 4, status: "stopped" as const, title: "Dawn" };
 
     expect(
       getFirstLesson({
@@ -94,5 +106,25 @@ describe(getFirstLesson, () => {
     expect(
       getFirstLesson({ read, readGenerationId: "new", run: { ...old, id: "new" } })?.status,
     ).toBe("stopped");
+  });
+});
+
+describe(getUnreadLesson, () => {
+  const lesson = { id: "lesson", minutes: 4, status: "ready" as const, title: "Dawn" };
+
+  it("asks for a read when the run names a lesson the read doesn't, once per news about it", () => {
+    const run = { ...WAITING_RUN, firstLesson: lesson };
+
+    expect(getUnreadLesson({ read: null, run: WAITING_RUN })).toBeNull();
+    expect(getUnreadLesson({ read: lesson, run })).toBeNull();
+    expect(getUnreadLesson({ read: null, run })).toBe("lesson:ready");
+
+    expect(getUnreadLesson({ read: { ...lesson, id: "beginner" }, run })).toBe("lesson:ready");
+  });
+
+  it("asks for a read when the run calls lesson 1 ready before the read does", () => {
+    const run = { ...WAITING_RUN, firstLesson: lesson };
+
+    expect(getUnreadLesson({ read: { ...lesson, status: "writing" }, run })).toBe("lesson:ready");
   });
 });

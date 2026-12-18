@@ -19,7 +19,7 @@ import {
 import { GoalActions, GoalErrorMessage } from "./goal-error";
 import { TypedGoal } from "./typed-goal";
 
-export const OUTCOME_ICON_CLASS = "text-muted-foreground flex [&_svg]:size-6";
+const OUTCOME_ICON_CLASS = "text-muted-foreground flex [&_svg]:size-6";
 
 /**
  * Right after sending it opens by itself (`isStarting`); coming back later it waits for a tap,

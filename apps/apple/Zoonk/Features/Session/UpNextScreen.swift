@@ -26,9 +26,9 @@ struct UpNextScreen: View {
   @State private var waits = 0
   @State private var lessonRead: LessonRead?
   @State private var lessonKind = GenerationWait.Kind.lesson
+  @State private var writingSteps: StopSteps?
   @State private var ended: String?
   @State private var waitedFor: String?
-  @State private var warmUp: FirstLessonWarmUp?
   @State private var isReviewIntroOpen = false
   @AccessibilityFocusState private var isStartFocused: Bool
 
@@ -71,7 +71,7 @@ struct UpNextScreen: View {
 
     // The session never opens the lesson on its own: moving on only takes the card away. It says
     // the lesson is ready itself.
-    return WaitHold(surface: .lessonWait, isReady: !isWriting, announcement: nil) { stage in
+    return WaitHold(isReady: !isWriting, announcement: nil) { stage in
       screen(stop, readiness: readiness, stage: stage, limit: limit)
     } onMoveOn: {
       if isWrittenWhileWaiting(stop) {
@@ -110,15 +110,10 @@ struct UpNextScreen: View {
         }
       default: nil
       }
-    let deckID: String? =
-      switch stage {
-      case .waiting: warmUpDeckID(stop, readiness: readiness)
-      case .ready: nil
-      }
-
     return NextStopWait(
-      dots: story?.dots, next: next,
-      kind: lessonKind, deckID: deckID, goalID: goalID, held: held,
+      dots: story?.dots,
+      kind: lessonKind, goalID: goalID, lessonID: stop.kind == .lesson ? stop.lessonId : nil,
+      held: held,
       isWritten: lessonRead?.status == .ready,
       isWaiting: readiness == .writing || held != nil, note: note
     ) { isPane in
@@ -140,7 +135,13 @@ struct UpNextScreen: View {
 
   @ViewBuilder
   private func words(_ stop: GoalStop, readiness: StopReadiness, limit: HelpLimit?) -> some View {
-    if let limit {
+    if let limit, limit.needsAccount {
+      // Main's: what waits is the lesson itself, a free account away, so its minutes and title stay.
+      Section {
+        UpNextWords(stop: stop, title: shownTitle(stop), line: Self.keepGoing, isReady: false)
+          .stageStartRoom()
+      }
+    } else if let limit {
       // Main's `LockedWords`: the cap's words take the title's place, and what stays free is a row
       // that opens it. Kind and minutes come back only once the lesson opens again.
       Section {
@@ -183,8 +184,9 @@ struct UpNextScreen: View {
               return true
             },
             stopped: { ended = stop.key })
-        } else if let line = waitLine(stop, readiness: readiness) {
-          line
+        } else if readiness == .writing {
+          WritingSteps(wait: steps(stop), name: writingName(stop))
+            .listRowSeparator(.hidden, edges: .top)
         }
 
         if let paper = stop.paper, paper.canDefer {
@@ -259,27 +261,43 @@ struct UpNextScreen: View {
     }
   }
 
-  private func waitLine(_ stop: GoalStop, readiness: StopReadiness) -> AnyView? {
-    if isWrittenWhileWaiting(stop) {
-      return stop.kind == .lesson ? AnyView(Text(Self.lessonReady)) : nil
+  private func steps(_ stop: GoalStop) -> GenerationWait {
+    let kind = writingKind(stop)
+
+    if let shown = writingSteps, shown.key == stop.key, shown.wait.kind == kind {
+      return shown.wait
     }
 
-    guard readiness == .writing, stop.kind != .mock else {
-      return nil
+    return GenerationWait(kind: kind).started
+  }
+
+  private func writingKind(_ stop: GoalStop) -> GenerationWait.Kind {
+    guard stop.kind != .lesson, case .writing(let content, _) = writing(stop) else {
+      return lessonKind
     }
 
-    return AnyView(
-      Label {
-        if stop.kind == .lesson {
-          Text(lessonKind.writingNote)
-        } else {
-          Text(stop.kind.writingName)
-        }
-      } icon: {
-        ProgressView()
+    return switch content {
+    case .questions: .challengeQuestions
+    case .essay: .writingPrompt
+    case .lesson, .mock: lessonKind
+    }
+  }
+
+  /// A practice and a test wait for questions as a fight does, each under its own name.
+  private func writingName(_ stop: GoalStop) -> LocalizedStringResource? {
+    writingKind(stop) == .challengeQuestions ? stop.kind.writingName : nil
+  }
+
+  /// A run that takes over from one that stopped starts the steps over.
+  private func record(_ event: GenerationEvent, of run: String, for stop: GoalStop) {
+    let kind = writingKind(stop)
+    var shown =
+      writingSteps.flatMap {
+        $0.key == stop.key && $0.run == run && $0.wait.kind == kind ? $0 : nil
       }
-      .foregroundStyle(.mutedForeground)
-      .frame(maxWidth: .infinity))
+      ?? StopSteps(key: stop.key, run: run, wait: GenerationWait(kind: kind).started)
+    shown.wait.apply(event)
+    writingSteps = shown
   }
 
   private func refusedLine(_ readiness: StopReadiness) -> String? {
@@ -294,6 +312,13 @@ struct UpNextScreen: View {
   private static let lessonReady = String(
     localized: "Your lesson is ready.", table: "Session",
     comment: "A lesson written while the learner waited, offered with Start")
+
+  private static let keepGoing = String(
+    localized: "Keep going with a free account. Everything you learned comes with you.",
+    table: "Session",
+    comment:
+      "On a guest's next lesson once their lessons without an account are used, over Create a free account"
+  )
 
   private static let unfinished = String(
     localized: "We couldn’t get this lesson ready", table: "Session",
@@ -412,16 +437,6 @@ struct UpNextScreen: View {
     waitedFor == stop.key && readiness(stop) == .ready
   }
 
-  /// Only for the lesson being written, never one that failed or can't be written.
-  private func warmUpDeckID(_ stop: GoalStop, readiness: StopReadiness) -> String? {
-    guard let warmUp, warmUp.lessonID == stop.lessonId, readiness == .writing || readiness == .ready
-    else {
-      return nil
-    }
-
-    return warmUp.deckID
-  }
-
   private func isStarting(_ stop: GoalStop) -> Bool {
     starting.isRunning && startingKey == stop.key
   }
@@ -510,7 +525,7 @@ struct UpNextScreen: View {
       await followLesson(stop, lessonID: lessonID)
     } else if case .writing(let content, let run) = writing(stop), content != .mock {
       if let run {
-        await store.followStopRun(run)
+        await store.followStopRun(run) { run, event in record(event, of: run, for: stop) }
       }
 
       if !Task.isCancelled {
@@ -528,7 +543,8 @@ struct UpNextScreen: View {
 
         if readiness.status == .generating,
           let followed = await store.followWriting(
-            lessonID: lessonID, run: readiness.generationId),
+            lessonID: lessonID, run: readiness.generationId,
+            progress: { run, event in record(event, of: run, for: stop) }),
           !Task.isCancelled
         {
           show(followed, of: lessonID)
@@ -550,11 +566,6 @@ struct UpNextScreen: View {
 
   private func show(_ readiness: Components.Schemas.LessonReadiness, of lessonID: String) {
     lessonKind = GenerationWait.Kind(readiness)
-
-    // Read only while the lesson isn't written, so it's kept for a learner still guessing.
-    if let deckID = readiness.warmUpId {
-      warmUp = FirstLessonWarmUp(lessonID: lessonID, deckID: deckID)
-    }
 
     if let status = LessonStatus(rawValue: readiness.status.rawValue) {
       lessonRead = LessonRead(lessonID: lessonID, status: status, setAside: readiness.setAside)
@@ -594,17 +605,19 @@ private struct FollowedStop: Equatable {
   let waits: Int
 }
 
-private struct FirstLessonWarmUp {
-  let lessonID: String
-  let deckID: String
+private struct StopSteps {
+  let key: String
+  let run: String
+  var wait: GenerationWait
 }
 
+/// Main's next stop while its lesson is written: what's next, and, only while the goal's lesson 1 is
+/// written, "Play a lesson now" in the bar.
 private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
   let dots: StepDots?
-  let next: StudyNext
   let kind: GenerationWait.Kind
-  let deckID: String?
   let goalID: String?
+  let lessonID: String?
   let held: WaitHolding?
   let isWritten: Bool
   let isWaiting: Bool
@@ -613,16 +626,9 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
   @ViewBuilder let upNext: () -> UpNext
   @ViewBuilder let actions: () -> Actions
 
-  @Environment(WaitVisit.self) private var visit
-  @Environment(WarmUpStore.self) private var warmUps
-  @State private var since = Date.now
+  @Environment(OnboardingStore.self) private var onboarding
 
   var body: some View {
-    let deal = WaitDeal(deck: WaitDeck(id: deckID), visit: visit, warmUps: warmUps)
-    let ready = held.map { held in
-      WaitReady(label: Text(words.start), action: held.moveOn)
-    }
-
     // One column as main's and as in portrait; a foldable's hinge still gives each part a page.
     PaneSplit(atHingeOnly: true) {
       ZoonkList {
@@ -631,62 +637,48 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
     } secondary: {
       ZoonkList {
         upNext()
-        wait(deal)
       }
-      .waitBar(bar(.page, deal, ready: ready))
-      .bottomBar(note: note) { actions() }
+      .bottomBar(note: note) { bar }
     } single: {
       ZoonkList {
         soFar(false)
         upNext()
-        wait(deal)
       }
-      .waitBar(bar(.page, deal, ready: ready))
-      .bottomBar(note: note) { actions() }
+      .bottomBar(note: note) { bar }
     }
     .taskProgressBar(dots)
-    .waitProgress(deal, title: title, progress: { progress }, bar: bar(.pushed, deal, ready: ready))
+    .loads(firstLessonSetup.map { [$0] } ?? [], refreshable: false)
     .measuresWait(surface: "nextStop", contentKind: "lesson", isActive: isWaiting, goalID: goalID)
   }
 
-  @ViewBuilder
-  private func wait(_ deal: WaitDeal) -> some View {
-    if deckID != nil {
-      WaitSections(deal: deal, goalID: goalID) {
-        WaitStatusStrip(label: title, isDone: isWritten, share: share(at:))
-      } progress: {
-        EmptyView()
+  /// Only the goal's lesson 1 offers the ready lessons while it's written, never a later one.
+  private var firstLessonSetup: Resource<GoalOnboarding>? {
+    guard isWaiting, !isWritten, let goalID, lessonID != nil else {
+      return nil
+    }
+
+    return onboarding.onboarding(goalID: goalID)
+  }
+
+  private var offersLessons: Bool {
+    firstLessonSetup?.value?.firstLesson?.value1.id == lessonID
+  }
+
+  @ViewBuilder private var bar: some View {
+    if let held {
+      Button(action: held.moveOn) {
+        Text(LessonWaitWords(kind).start)
+      }
+      .buttonStyle(.mainAction)
+      .buttonSizing(.flexible)
+      .keyboardShortcut(.defaultAction)
+    } else {
+      actions()
+
+      if let goalID, offersLessons {
+        PlayLessonNowButton(goalID: goalID)
       }
     }
-  }
-
-  @ViewBuilder
-  private var progress: some View {
-    WaitHeading(
-      title: title,
-      description: isWritten ? nil : Text(kind.writingNote))
-
-    upNext()
-  }
-
-  private var words: LessonWaitWords { LessonWaitWords(kind) }
-
-  private var title: Text {
-    isWritten ? Text(words.ready) : Text(kind.name)
-  }
-
-  /// The session doesn't hear the writing's steps, so the ring drifts over the run's usual time.
-  private func share(at date: Date) -> Double {
-    let elapsed = max(0, date.timeIntervalSince(since))
-    return 0.95 * (1 - exp(-elapsed / (GenerationWait.usualSeconds(kind) / 2)))
-  }
-
-  private func bar(_ place: WaitBarPlace, _ deal: WaitDeal, ready: WaitReady?) -> WaitBar<
-    EmptyView
-  > {
-    WaitBar(
-      place: place, page: deal.page(visit), dealt: deal.dealt, ready: ready, library: nil,
-      extra: { EmptyView() })
   }
 }
 
@@ -706,22 +698,6 @@ extension GoalStop.Kind {
       LocalizedStringResource(
         "Writing your challenge", table: "Session",
         comment: "Up next, while a challenge's questions are being written")
-    }
-  }
-}
-
-extension GenerationWait.Kind {
-  /// The next stop's line while its lesson is written: nothing else on it names a challenge.
-  fileprivate var writingNote: LocalizedStringResource {
-    switch self {
-    case .challenge:
-      LocalizedStringResource(
-        "It starts here when it’s ready.", table: "Session",
-        comment: "A challenge whose questions are being made")
-    default:
-      LocalizedStringResource(
-        "Your lesson is usually ready in a few minutes.", table: "Session",
-        comment: "A lesson being written")
     }
   }
 }

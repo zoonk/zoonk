@@ -14,7 +14,13 @@ async function finishTestOutRoute(
   const result = await finishTestOut(path);
 
   return result.status === "ready"
-    ? NextResponse.json(withApiImageUrls({ ...result.testOut, generationId: null }))
+    ? NextResponse.json(
+        withApiImageUrls({
+          ...result.testOut,
+          generationId: null,
+          onboardingMissions: result.onboardingMissions,
+        }),
+      )
     : learnerAccessError(result.status);
 }
 

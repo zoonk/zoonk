@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useAllowanceActions } from "../../_components/allowance-context";
+import { usePlayMissionDone } from "../../missions/mission-done-context";
 import {
   type AttachBound,
   type AttachOutcome,
@@ -91,6 +92,7 @@ export function useMaterialAdding({
   // The box as last drawn, so material added while a send waits goes with it too.
   const shown = useRef(items);
   const { finishUpload, startUpload } = useAllowanceActions();
+  const playMissionDone = usePlayMissionDone();
 
   useEffect(() => {
     shown.current = items;
@@ -136,6 +138,7 @@ export function useMaterialAdding({
       return null;
     }
 
+    playMissionDone(outcome.onboardingMissions);
     removed.current.delete(outcome.source.id);
     const title = getAddedTitle({ item, source: outcome.source });
 

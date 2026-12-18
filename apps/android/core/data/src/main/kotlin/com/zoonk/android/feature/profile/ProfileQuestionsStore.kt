@@ -7,7 +7,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.perform
 import com.zoonk.api.models.ProfileAnswerInput
-import com.zoonk.api.models.ProfileQuestionView
+import com.zoonk.api.models.ProfileAnswerResponse
 import com.zoonk.api.models.ProfileQuestions
 
 interface ProfileQuestionsApi {
@@ -16,7 +16,7 @@ interface ProfileQuestionsApi {
     suspend fun answer(
         session: AuthenticatedSession,
         input: ProfileAnswerInput,
-    ): ProfileQuestionView
+    ): ProfileAnswerResponse
 }
 
 class LiveProfileQuestionsApi(
@@ -28,7 +28,7 @@ class LiveProfileQuestionsApi(
     override suspend fun answer(
         session: AuthenticatedSession,
         input: ProfileAnswerInput,
-    ) = perform { api.clients(session).profile.answerCurrentUserProfileQuestion(input) }.question
+    ) = perform { api.clients(session).profile.answerCurrentUserProfileQuestion(input) }
 }
 
 class ProfileQuestionsStore(

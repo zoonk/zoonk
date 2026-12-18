@@ -130,8 +130,6 @@ export const TASK_WAITS = {
   "translate-exam-words": "learner",
   "understand-goal": "learner",
   "upload-visibility": "later",
-  "warm-up-cards": "learner",
-  "warm-up-check": "learner",
   "word-ipa": "soon",
   "work-field": "later",
   "write-item-set": "soon",

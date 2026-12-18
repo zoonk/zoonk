@@ -108,9 +108,11 @@ export async function hasFinishedLesson({
 
 /** Internal: `userId` comes from the session. Which of the lessons the learner ever finished, by any route; one indexed lookup per lesson, however often it was replayed. */
 export async function listFinishedLessonIds({
+  client = prisma,
   lessonIds,
   userId,
 }: {
+  client?: TransactionClient;
   lessonIds: readonly string[];
   userId: string;
 }): Promise<Set<string>> {
@@ -118,7 +120,7 @@ export async function listFinishedLessonIds({
     return new Set();
   }
 
-  const rows = await prisma.$queryRaw<{ lessonId: string }[]>`
+  const rows = await client.$queryRaw<{ lessonId: string }[]>`
     SELECT lesson.id AS "lessonId" FROM unnest(${[...lessonIds]}::text[]) AS lesson(id)
     WHERE EXISTS (
       SELECT 1 FROM learning_events run
@@ -180,7 +182,7 @@ const PROGRESS_WINDOW_MS = MS_PER_WEEK;
 
 type ProgressRun = Pick<LearningEvent, "contentIds" | "id" | "place" | "startedAt">;
 
-function lessonRunsWhere({ lessonId, userId }: { lessonId: string; userId: string }) {
+export function lessonRunsWhere({ lessonId, userId }: { lessonId: string; userId: string }) {
   return {
     contentIds: { equals: lessonId, path: ["lessonId"] },
     kind: { in: [...LESSON_RUN_KINDS] },

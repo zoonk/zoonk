@@ -1,10 +1,8 @@
 "use client";
 
-import { reportShownFailure } from "@zoonk/core/analytics/sentry-browser";
 import { Button } from "@zoonk/ui/components/button";
 import { CircleAlertIcon, WifiOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect } from "react";
 import {
   NoticeCard,
   NoticeCardActions,
@@ -14,13 +12,7 @@ import {
   NoticeCardTitle,
 } from "../_components/notice-card";
 import { type GenerationFailure } from "./generation-run";
-
-/** A lost connection says nothing about the work, which may still be running, so it isn't reported. */
-const SHOWN_FAILURE = {
-  connection: null,
-  generation: "something being prepared that failed",
-  notStarted: "something being prepared that never started",
-} satisfies Record<GenerationFailure, string | null>;
+import { useReportFailure } from "./use-report-failure";
 
 export function GenerationFailureNotice({
   barHasMainAction = false,
@@ -38,13 +30,7 @@ export function GenerationFailureNotice({
 }) {
   const t = useExtracted();
 
-  useEffect(() => {
-    const shown = SHOWN_FAILURE[failure];
-
-    if (shown) {
-      reportShownFailure(shown);
-    }
-  }, [failure]);
+  useReportFailure(failure);
 
   const failed = {
     action: t("Try again"),

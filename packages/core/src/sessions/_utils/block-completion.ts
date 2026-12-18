@@ -4,6 +4,8 @@ import { loadUnshownCertificates } from "../../certificates/_utils/unshown-certi
 import { awardMilestones } from "../../milestones/award-milestones";
 import { loadCeremony } from "../../milestones/load-ceremony";
 import { getTrapHunterBadge } from "../../milestones/milestone-rules";
+import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
+import { settleLearnerOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { type ProgressChange } from "../../stats/credit-activity";
 import { loadBlockGoalNext } from "../../stops/_utils/block-goal-next";
 import { openFinishDay } from "../../stops/_utils/day-record";
@@ -86,6 +88,8 @@ export async function completeBlockMoment({
     userId,
   });
 
+  const { finished } = await settleLearnerOnboardingMissions({ userId });
+
   const bossWon =
     result.checkpoint && isTricksterDuel(result.checkpoint) && result.checkpoint.passed;
 
@@ -121,6 +125,13 @@ export async function completeBlockMoment({
   const goalNext = goal.next;
   const held = goalNext ? getNextHold(goalNext) : null;
 
+  const onboardingMissions = await loadOnboardingMissionsView({
+    finished,
+    goalId: goal.goalId,
+    stops: goalNext,
+    userId,
+  });
+
   return {
     ...result,
     blockId,
@@ -130,6 +141,7 @@ export async function completeBlockMoment({
     goalId: goal.goalId,
     milestones,
     missions,
+    onboardingMissions,
     ...(story && { story }),
     ...(goalNext && { goalNext }),
     held,

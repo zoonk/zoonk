@@ -107,7 +107,7 @@ describe(prepareGoal, () => {
     );
 
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toMatchObject({ id: goal.id });
+    await expect(response.json()).resolves.toMatchObject({ goal: { id: goal.id } });
     expect(startedWorkflows()).toStrictEqual([goalContentWorkflow]);
   });
 

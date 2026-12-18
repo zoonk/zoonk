@@ -11,6 +11,7 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.focustest.FocusTestStore
+import com.zoonk.android.feature.missions.OnboardingMissionStore
 import com.zoonk.android.feature.plan.PlanOp
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.ResumeFailure
@@ -61,6 +62,7 @@ class TodayViewModel(
     private val store: TodayStore,
     private val plans: PlanStore,
     private val focusTests: FocusTestStore,
+    private val missions: OnboardingMissionStore? = null,
 ) : ViewModel() {
     private val visits = Visit()
 
@@ -418,6 +420,32 @@ class TodayViewModel(
         viewModelScope.launch {
             if (!write(started)) tapFailure.send(started, tap)
             pending = null
+        }
+    }
+
+    /** A skip or a restore of the onboarding missions is saving: the sheet's controls wait for it. */
+    var changingMissions by mutableStateOf(false)
+        private set
+
+    /** Skips onboarding missions or steps by [keys]; every mission key ends them all. */
+    fun skipMissions(keys: List<String>) {
+        val store = missions ?: return
+        if (changingMissions) return
+        changingMissions = true
+        viewModelScope.launch {
+            store.skip(keys)
+            changingMissions = false
+        }
+    }
+
+    /** Brings back a skipped mission or step. */
+    fun restoreMission(key: String) {
+        val store = missions ?: return
+        if (changingMissions) return
+        changingMissions = true
+        viewModelScope.launch {
+            store.restore(key)
+            changingMissions = false
         }
     }
 }

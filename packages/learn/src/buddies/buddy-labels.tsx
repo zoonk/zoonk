@@ -26,23 +26,6 @@ export function BuddyTabName({ buddy }: { buddy: Pick<LearnBuddy, "kind" | "name
   return useBuddyName(buddy);
 }
 
-export function BuddyTagline({ kind }: { kind: BuddyKind }) {
-  const t = useExtracted();
-
-  switch (kind) {
-    case "noodle":
-      return t("Brain with legs");
-    case "beep":
-      return t("Tidy robot");
-    case "otto":
-      return t("Know-it-all octopus");
-    case "zu":
-      return t("Curious alien");
-    default:
-      return t("Curious alien");
-  }
-}
-
 export function useBuddyGlassesName(): (glasses: BuddyGlasses) => string {
   const t = useExtracted();
 

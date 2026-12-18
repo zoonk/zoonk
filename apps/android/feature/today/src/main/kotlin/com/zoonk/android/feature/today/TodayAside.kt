@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.app.LocalNavigationSuiteType
+import com.zoonk.android.feature.missions.OnboardingMissionActions
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyLook
@@ -35,6 +36,8 @@ internal class TodayAsideState(
     val pending: () -> TodayTap?,
     val failed: () -> TodayTap?,
     val navigate: (AppRoute) -> Unit,
+    /** The onboarding missions' sheet: its steps open their places, and its skips save. */
+    val missions: OnboardingMissionActions? = null,
 )
 
 @Composable

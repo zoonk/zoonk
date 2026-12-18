@@ -1,18 +1,14 @@
 "use client";
 
 import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
-import { MAX_ONBOARDING_ANSWER_LENGTH } from "@zoonk/core/view-models/onboarding/onboarding-limits";
-import { Textarea } from "@zoonk/ui/components/textarea";
 import { type UnclearReason } from "@zoonk/utils/goal-clarification";
-import { MessageCircleQuestionIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { StepForm } from "../steps/step-form";
-import { TextField } from "../steps/text-field";
-import { OUTCOME_ICON_CLASS } from "./goal-outcomes";
-import { TypedGoal } from "./typed-goal";
+import { GOAL_PANEL_CLASS, GoalFieldLabel, GoalFieldText } from "./goal-field";
 import { useClarification } from "./use-clarification";
 
+/** A goal that can't be read: the learner's own words stay in the box, to finish, not retype. */
 export function UnclearGoal({
   goal,
   onAnswer,
@@ -24,44 +20,33 @@ export function UnclearGoal({
 }) {
   const { title, description } = useClarification(reason);
   const t = useExtracted();
-  const editing = goal.length + 1 + MAX_ONBOARDING_ANSWER_LENGTH > MAX_GOAL_PROMPT_LENGTH;
-  const [answer, setAnswer] = useState(editing ? goal : "");
-  const trimmed = answer.trim();
+  const fieldId = useId();
+  const [words, setWords] = useState(goal);
+  const trimmed = words.trim();
 
   return (
     <StepForm
-      canContinue={trimmed.length > 0 && (!editing || trimmed !== goal)}
+      canContinue={trimmed.length > 0 && trimmed !== goal.trim()}
       description={description}
-      lead={
-        <>
-          {!editing && <TypedGoal goal={goal} />}
-          <span aria-hidden="true" className={OUTCOME_ICON_CLASS}>
-            <MessageCircleQuestionIcon />
-          </span>
-        </>
-      }
-      onContinue={() => onAnswer(editing ? trimmed : `${goal}\n${trimmed}`)}
+      onContinue={() => onAnswer(trimmed)}
       pending={false}
       title={title}
     >
-      {editing ? (
-        <Textarea
-          aria-label={title}
-          autoFocus
-          className="max-h-48"
-          maxLength={MAX_GOAL_PROMPT_LENGTH}
-          onChange={(event) => setAnswer(event.target.value)}
-          value={answer}
-        />
-      ) : (
-        <TextField
-          hideLabel
-          label={title}
-          onChange={setAnswer}
-          placeholder={t("Your answer")}
-          value={answer}
-        />
-      )}
+      <div className={`${GOAL_PANEL_CLASS} flex min-h-28 flex-wrap items-start gap-x-1 p-3`}>
+        <GoalFieldLabel htmlFor={fieldId}>{t("I want to")}</GoalFieldLabel>
+        <div className="min-w-0 grow basis-3/5">
+          <GoalFieldText
+            autoFocus
+            id={fieldId}
+            maxLength={MAX_GOAL_PROMPT_LENGTH}
+            onChange={(event) => setWords(event.target.value)}
+            onFocus={({ target }) =>
+              target.setSelectionRange(target.value.length, target.value.length)
+            }
+            value={words}
+          />
+        </div>
+      </div>
     </StepForm>
   );
 }

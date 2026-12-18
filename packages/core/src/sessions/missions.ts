@@ -9,7 +9,6 @@ export type Mission = {
   total: number;
   opens?: MissionOpens;
   detail?: MissionDetail;
-  firstStep?: boolean;
 };
 
 export function countDoneMissions(missions: readonly Pick<Mission, "status">[]): number {

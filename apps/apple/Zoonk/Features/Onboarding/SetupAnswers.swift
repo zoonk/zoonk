@@ -92,6 +92,12 @@ struct SetupAnswers: Equatable, Sendable {
     queue.given[current]
   }
 
+  mutating func askRequired(_ required: [Step]) {
+    guard Self.isGate(current), let next = stepsAhead(required).first else { return }
+    history = Self.arrive(history, at: next)
+    current = next
+  }
+
   /// Opens an earlier step from the screen shown, which Back returns to.
   mutating func open(_ step: Step) {
     history.append(current)

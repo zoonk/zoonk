@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -14,8 +15,8 @@ import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.GenerationEvent
+import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationSource
-import com.zoonk.android.feature.warmup.WARM_UP_ID
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
@@ -42,13 +43,12 @@ class UpNextTest {
     private val answers = mutableListOf<() -> LessonReadiness.Status>()
     private var settled = LessonReadiness.Status.READY
     private var setAside = false
-    private var warmUpId: UUID? = null
     private var reads = 0
 
     private val harness =
         UpNextHarness(readiness = {
             reads++
-            UpNextHarness.readiness(answers.removeFirstOrNull()?.invoke() ?: settled, setAside, warmUpId)
+            UpNextHarness.readiness(answers.removeFirstOrNull()?.invoke() ?: settled, setAside)
         })
     private val writing = UpNextHarness.shown("lesson-being-written")
 
@@ -73,7 +73,7 @@ class UpNextTest {
     fun aLessonWrittenWhileTheLearnerWaitedIsOfferedNotOpened() {
         answer(LessonReadiness.Status.GENERATING)
         show()
-        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
+        rule.onNodeWithContentDescription(appString(GenerationKind.Lesson.label)).assertExists()
         rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotEnabled()
 
         after(6_000)
@@ -92,7 +92,7 @@ class UpNextTest {
         rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotEnabled()
 
         after(6_000)
-        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
+        rule.onNodeWithContentDescription(appString(GenerationKind.Lesson.label)).assertExists()
 
         after(5_000)
         rule.onNodeWithText(appString(R.string.session_next_start)).assertExists()
@@ -106,7 +106,7 @@ class UpNextTest {
         rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
 
         after(5_000)
-        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
+        rule.onNodeWithContentDescription(appString(GenerationKind.Lesson.label)).assertExists()
 
         after(5_000)
         rule.onNodeWithText(appString(R.string.session_next_lesson_ready)).assertExists()
@@ -144,7 +144,7 @@ class UpNextTest {
         show()
         after(601_000)
 
-        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
+        rule.onNodeWithContentDescription(appString(GenerationKind.Lesson.label)).assertExists()
         rule.onNodeWithText(appString(R.string.session_next_lesson_failed)).assertDoesNotExist()
     }
 
@@ -157,22 +157,6 @@ class UpNextTest {
 
         assertEquals(listOf(harness.ana), harness.signIn.expired)
         assertEquals(2, reads)
-    }
-
-    @Test
-    fun aGuessOnTheFirstLessonsWaitKeepsItsCardOnceTheLessonIsWritten() {
-        warmUpId = UUID.fromString(WARM_UP_ID)
-        answer(LessonReadiness.Status.GENERATING)
-        show()
-        rule.onNodeWithText(appString(R.string.warm_up_play_quiz)).performClick()
-        rule.onNodeWithText("To put the bees to sleep").performScrollTo().performClick()
-
-        after(6_000)
-
-        rule.onNodeWithText(appString(R.string.player_lesson_ready)).assertExists()
-        rule.onNodeWithText(appString(R.string.session_next_start)).assertExists()
-        rule.onNodeWithText(appString(R.string.player_verdict_guess)).assertExists()
-        rule.onNodeWithText(appString(R.string.warm_up_next)).assertDoesNotExist()
     }
 
     @Test

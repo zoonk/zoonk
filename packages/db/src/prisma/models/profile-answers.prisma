@@ -46,7 +46,7 @@ enum LearnerConditionKind {
 }
 
 /// Records the version answered or declined; the answer lives in memory, conditions, needs or the
-/// address form.
+/// address form. `noticed`: read from the learner's goals, not given by them.
 model ProfileAnswer {
   id         String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
   userId     String               @map("user_id") @db.Uuid
@@ -54,6 +54,7 @@ model ProfileAnswer {
   question   ProfileQuestion
   version    Int
   outcome    ProfileAnswerOutcome
+  origin     MemoryOrigin         @default(said)
   answeredAt DateTime             @map("answered_at")
 
   @@unique([userId, question])

@@ -58,4 +58,17 @@ export const explanationResponseSchema = z
   })
   .meta({ id: "Explanation" });
 
+export const onboardingQuerySchema = z
+  .object({
+    tailor: z
+      .enum(["true", "false"])
+      .optional()
+      .meta({
+        description:
+          "`true` returns every setup step still ahead, also once the learner started the goal's first lesson. Otherwise `steps` is only the plan from then on",
+      }),
+  })
+  .strict()
+  .meta({ id: "OnboardingQuery" });
+
 export { pathOnboardingViewSchema as onboardingResponseSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";

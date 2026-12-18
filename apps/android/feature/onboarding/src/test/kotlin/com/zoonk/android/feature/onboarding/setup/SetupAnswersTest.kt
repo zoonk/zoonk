@@ -29,6 +29,15 @@ import org.junit.Test
 /** Main's `answered-step.test.ts`, case for case: the answer queue's rules are the same on every platform. */
 class SetupAnswersTest {
     @Test
+    fun aRequiredChoiceFoundDuringTheWaitComesBeforeTheLesson() {
+        val steps = listOf(EXAM_CHOICE, PLAN)
+        val asked = start(PLAN).read(steps, listOf(EXAM_CHOICE))
+        assertEquals(EXAM_CHOICE, asked.current)
+        assertTrue(asked.history.isEmpty())
+        assertEquals(LEVEL, start(LEVEL, PLAN).read(steps, listOf(EXAM_CHOICE)).current)
+    }
+
+    @Test
     fun showsTheNextQuestionAtOnceAndKeepsTheAnswerOnItsWay() {
         val answered = start(LEVEL, STUDIES, WATCH, TOOLS).answer(LEVEL_BASIC)
 
@@ -355,37 +364,5 @@ class SetupAnswersTest {
             val next = queue.toSend ?: error("Nothing to send")
             return sending(next.id).saved(next.id, goalId, steps.toList())
         }
-    }
-}
-
-/** Main's `StaleTapGuard`: a tap that moved the screen can't press the next screen's bar a moment later. */
-class StaleTapGuardTest {
-    @Test
-    fun aSlowSaveStillGuardsTheNextScreenForAMomentAfterItArrives() {
-        val guard = StaleTapGuard().apply { shown(PathOnboardingStep.LEVEL, arrivedAt = 0) }
-        guard.pressed()
-        guard.shown(PathOnboardingStep.STUDIES, arrivedAt = 2_000)
-
-        assertTrue(guard.ignores(downAt = 2_399))
-        assertFalse(guard.ignores(downAt = 2_400))
-    }
-
-    @Test
-    fun aScreenShownWithoutATapOnTheOneBeforeTakesTapsAtOnce() {
-        val guard = StaleTapGuard().apply { shown(PathOnboardingStep.LEVEL, arrivedAt = 0) }
-        guard.pressed()
-        guard.shown(PathOnboardingStep.STUDIES, arrivedAt = 2_000)
-        // A keyboard or TalkBack press moves on: no touch on the bar.
-        guard.shown(PathOnboardingStep.WATCH, arrivedAt = 2_050)
-
-        assertFalse(guard.ignores(downAt = 2_100))
-    }
-
-    @Test
-    fun aTapThatKeepsTheScreenGuardsNothing() {
-        val guard = StaleTapGuard().apply { shown(PathOnboardingStep.REASON, arrivedAt = 0) }
-        guard.pressed()
-
-        assertFalse(guard.ignores(downAt = 1_050))
     }
 }

@@ -126,8 +126,6 @@ import { transcribeSpeechTask } from "./transcribe-speech/task";
 import { translateExamWordsTask } from "./translate-exam-words/task";
 import { understandGoalTask } from "./understand-goal/task";
 import { uploadVisibilityTask } from "./upload-visibility/task";
-import { warmUpCardsTask } from "./warm-up-cards/task";
-import { warmUpCheckTask } from "./warm-up-check/task";
 import { wordIpaTask } from "./word-ipa/task";
 import { workFieldTask } from "./work-field/task";
 import { writeItemSetTask } from "./write-item-set/task";
@@ -151,8 +149,6 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       topicSkillNamesTask,
       planEditIntentTask,
       workFieldTask,
-      warmUpCardsTask,
-      warmUpCheckTask,
     ],
   },
   {

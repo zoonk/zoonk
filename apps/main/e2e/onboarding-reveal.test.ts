@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { holdScripts } from "@zoonk/e2e/hydration";
+import { pressArrived } from "./arrived-action";
 import { expect, test } from "./fixtures";
 import { followRun } from "./generation-run";
 import {
@@ -48,6 +49,43 @@ test.describe("Placement and the plan", () => {
 
     await expect(professionals).toBeChecked();
     await expect(editor.getByText("Getting your new plan ready")).toBeHidden();
+  });
+
+  test("a plan change that finishes a mission plays it once the editor closes, then goes back to the plan", async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const goal = await createMappedGoal(noProgressUser.id);
+    const done = ["askBuddy", "explain", "mindMap", "saveLesson", "upload"];
+
+    await Promise.all([
+      prisma.goal.update({
+        data: { audience: "practitioner", planRevealedAt: new Date(), subjectIsDiscipline: true },
+        where: { id: goal.id },
+      }),
+      prisma.onboardingMissions.upsert({
+        create: { done, userId: noProgressUser.id },
+        update: { done },
+        where: { userId: noProgressUser.id },
+      }),
+    ]);
+
+    await page.goto("/plan");
+    await page.getByRole("button", { name: "Adjust plan" }).click();
+    const editor = page.getByRole("dialog", { name: "Adjust plan" });
+    await editor.getByRole("radio", { name: /^For everyone/u }).click();
+    await page.getByRole("button", { name: "Change my plan" }).click();
+
+    await expect(editor.getByText("Getting your new plan ready")).toBeVisible();
+
+    await page.keyboard.press("Escape");
+
+    await expect(page.getByRole("heading", { name: "Study tools" })).toBeVisible();
+
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+    await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Study tools" })).toBeHidden();
   });
 
   test("placement survives a refresh, welcomes 'I don't know yet' and ends on where the learner starts, then the plan", async ({
@@ -180,17 +218,25 @@ test.describe("Placement and the plan", () => {
     const release = Promise.withResolvers<null>();
     let marks = 0;
 
-    await page.route(`**/start/${goal.id}`, async (route) => {
-      const request = route.request();
-      const action = request.headers()["next-action"];
+    // The press writes the open reveal into the address, so the save goes to it with its query.
+    await page.route(
+      (url) => url.pathname === `/start/${goal.id}`,
+      async (route) => {
+        const request = route.request();
+        const action = request.headers()["next-action"];
 
-      if (action && action !== refreshAction && request.postData() === JSON.stringify([goal.id])) {
-        marks += 1;
-        await release.promise;
-      }
+        if (
+          action &&
+          action !== refreshAction &&
+          request.postData() === JSON.stringify([goal.id])
+        ) {
+          marks += 1;
+          await release.promise;
+        }
 
-      await route.continue();
-    });
+        await route.continue();
+      },
+    );
 
     try {
       await page.getByRole("button", { name: lesson.title }).dblclick();
@@ -209,7 +255,7 @@ test.describe("Placement and the plan", () => {
   });
 });
 
-test("an exam plan waits on the reveal while its notice is read, then shows on its own", async ({
+test("an exam plan waits on the reveal while its notice is read, then for the learner to open it", async ({
   noProgressUser,
   userWithoutProgress: page,
 }) => {
@@ -238,9 +284,9 @@ test("an exam plan waits on the reveal while its notice is read, then shows on i
   await runResponse.finished();
   await page.clock.runFor(1);
 
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Reading the exam’s official documents" }),
-  ).toBeVisible();
+  const reading = page.getByText("Reading the exam’s official documents");
+
+  await expect(reading).toBeVisible();
 
   await expect(page.getByRole("button", { exact: true, name: "Start" })).toHaveCount(0);
 
@@ -253,11 +299,11 @@ test("an exam plan waits on the reveal while its notice is read, then shows on i
   await afterLongWait;
   await page.clock.runFor(1);
 
-  await expect(
-    page.getByRole("heading", { name: "Reading the exam’s official documents" }),
-  ).toBeVisible();
+  await expect(reading).toBeVisible();
 
   await prisma.plan.update({ data: { noticeWaitUntil: null }, where: { goalId: goal.id } });
+
+  await pressArrived(page.getByRole("button", { exact: true, name: "See plan" }));
 
   await expect(planReveal(page)).toBeVisible();
 });

@@ -132,7 +132,6 @@ type Facts = Pick<
   | "lessonKind"
   | "notWritten"
   | "story"
-  | "warmUp"
 >;
 
 /**

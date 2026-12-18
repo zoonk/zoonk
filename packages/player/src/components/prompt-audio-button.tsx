@@ -31,7 +31,9 @@ export function PromptAudioButton({
   if (variant === "labeled") {
     return (
       <Button {...shared} className="w-fit" size="lg" variant="outline">
-        {isPlaying ? t("Pause") : t("Play")}
+        {isPlaying
+          ? t("Pause")
+          : t({ description: "[play-audio] Button that plays a recording.", message: "Play" })}
         <ShortcutKbd shortcut="audio" />
       </Button>
     );

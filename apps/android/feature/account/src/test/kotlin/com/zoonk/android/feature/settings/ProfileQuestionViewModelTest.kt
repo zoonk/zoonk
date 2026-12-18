@@ -12,6 +12,7 @@ import com.zoonk.android.feature.profile.ProfileDraft
 import com.zoonk.android.feature.profile.ProfileQuestionsApi
 import com.zoonk.android.feature.profile.ProfileQuestionsStore
 import com.zoonk.api.models.ProfileAnswerInput
+import com.zoonk.api.models.ProfileAnswerResponse
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
 import com.zoonk.api.models.ProfileQuestionViewSaved
@@ -165,10 +166,20 @@ class ProfileQuestionViewModelTest {
         override suspend fun answer(
             session: AuthenticatedSession,
             input: ProfileAnswerInput,
-        ): ProfileQuestionView {
+        ): ProfileAnswerResponse {
             failure?.let { throw it }
             saved = input
-            return ProfileQuestionView(ProfileQuestion.TOOLS, emptyList(), ProfileQuestionViewSaved(emptyList(), emptyList(), ""), null, 1)
+            return ProfileAnswerResponse(
+                onboardingMissions = null,
+                question =
+                    ProfileQuestionView(
+                        ProfileQuestion.TOOLS,
+                        emptyList(),
+                        ProfileQuestionViewSaved(emptyList(), emptyList(), ""),
+                        null,
+                        1,
+                    ),
+            )
         }
     }
 }

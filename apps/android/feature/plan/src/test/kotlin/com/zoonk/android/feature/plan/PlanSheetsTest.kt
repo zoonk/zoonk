@@ -64,7 +64,7 @@ class PlanSheetsTest {
         open = true
         compose.waitForIdle()
 
-        answer(PathChangeResult(change = null, status = PathChangeResult.Status.APPLIED))
+        answer(PathChangeResult(change = null, onboardingMissions = null, status = PathChangeResult.Status.APPLIED))
 
         compose.onNodeWithText(appString(R.string.plan_save)).assertIsDisplayed()
         assertEquals(0, done)

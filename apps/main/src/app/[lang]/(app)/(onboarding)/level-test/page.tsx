@@ -1,6 +1,7 @@
 import { LearnNoGoal } from "@/app/[lang]/(app)/(learn)/_components/learn-no-goal";
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { redirect } from "@/i18n/navigation";
+import { TEST_GOAL_PARAM } from "@/lib/focus-test/focus-test-href";
 import { LEVEL_TEST_OUT_PARAM } from "@/lib/placement-test/level-check-href";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "@zoonk/core/cache/tags";
 import { getTestGoal } from "@zoonk/core/goals/get-active-goal-id";
@@ -36,7 +37,9 @@ async function readInitialLevelTest(goalId: string) {
 }
 
 async function LevelTestContent({ searchParams }: Props) {
-  const [locale, goal, query] = await Promise.all([lang(), getTestGoal(), searchParams]);
+  const [locale, query] = await Promise.all([lang(), searchParams]);
+  const named = query[TEST_GOAL_PARAM];
+  const goal = Array.isArray(named) ? null : await getTestGoal(named);
 
   if (!goal) {
     const t = await getExtracted();

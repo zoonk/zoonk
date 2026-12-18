@@ -11,8 +11,7 @@ import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.feature.mock.MockPaperWait
 import com.zoonk.android.feature.today.FakeTodayApi
 import com.zoonk.android.feature.today.TodayStore
-import com.zoonk.android.feature.warmup.WarmUpStore
-import com.zoonk.android.feature.warmup.beekeepingDeck
+import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.api.models.Generation
@@ -33,9 +32,11 @@ internal class UpNextHarness(
     val ana = AuthenticatedSession("ana", "token-a", "local-a")
     val signIn = FakeSession(ana)
     val api = FakeGoalStopApi()
-    private val cache = AppCache(signIn, scope)
+    val cache = AppCache(signIn, scope)
     private val stops = GoalStopStore(api, cache, TodayStore(FakeTodayApi(emptyList()), cache, scope, { "UTC" })) { "UTC" }
-    val warmUps = WarmUpStore({ _, _ -> beekeepingDeck() }, cache, signIn)
+
+    /** Lessons to try while the goal's lesson 1 is written. */
+    var lessons: TryLessons? = null
     val viewModel =
         UpNextViewModel(
             stops,
@@ -50,7 +51,7 @@ internal class UpNextHarness(
     @Composable
     fun Screen(shown: ShownStop) {
         navigator = rememberAppNavigator()
-        UpNextScreen(shown, viewModel, skips, navigator, AppSnackbars(), warmUps)
+        UpNextScreen(shown, viewModel, skips, navigator, AppSnackbars(), lessonsFor = { _, _ -> lessons })
     }
 
     companion object {
@@ -69,14 +70,12 @@ internal class UpNextHarness(
         fun readiness(
             status: LessonReadiness.Status,
             setAside: Boolean = false,
-            warmUpId: UUID? = null,
         ) = LessonReadiness(
             alternative = null,
             generationId = "run-1".takeIf { status == LessonReadiness.Status.GENERATING },
             kind = LessonReadiness.Kind.LESSON,
             setAside = setAside,
             status = status,
-            warmUpId = warmUpId,
         )
 
         fun shown(

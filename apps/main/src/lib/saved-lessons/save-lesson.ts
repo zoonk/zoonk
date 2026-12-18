@@ -2,7 +2,7 @@
 
 import { postFromBrowser } from "@/lib/api/browser-api";
 import { readLearnerSummaryAgain } from "@/lib/learner/learner-store";
-import { type SaveLessonInput } from "@zoonk/core/saved-lessons/contract";
+import { type SaveLessonInput, type SavedLessonState } from "@zoonk/core/saved-lessons/contract";
 import { type SaveLesson } from "@zoonk/learn/saved-lessons/use-lesson-saves";
 import { safeAsync } from "@zoonk/utils/error";
 
@@ -16,7 +16,7 @@ async function saveLesson({
 }: {
   goalId: string;
   input: SaveLessonInput;
-}): Promise<boolean | null> {
+}): Promise<SavedLessonState | null> {
   const contract = safeAsync(() => import("@zoonk/core/saved-lessons/contract"));
 
   const response = await postFromBrowser({
@@ -30,7 +30,7 @@ async function saveLesson({
 
   const json: unknown = await response.json().catch(() => null);
   const { data: schemas } = await contract;
-  return schemas?.saveLessonSchema.safeParse(json).data?.saved ?? null;
+  return schemas?.savedLessonStateSchema.safeParse(json).data ?? null;
 }
 
 /**

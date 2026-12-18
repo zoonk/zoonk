@@ -107,7 +107,7 @@
           GallerySection(id: "questionBar", title: "Question bar") { QuestionBar() }
           GallerySection(id: "code", title: "Code") { Code() }
           GallerySection(id: "fields", title: "Fields") { Fields() }
-          GoalEntrySections(words: $goal, showsExamples: false) { _ in }
+          GoalEntrySections(words: $goal, showsLessons: false) { _ in }
           GallerySection(id: "mindMaps", title: "Mind map rows") { MindMapRows() }
           GallerySection(id: "charts", title: "Lesson charts") { LessonCharts() }
           GallerySection(id: "maps", title: "Lesson maps") { LessonMaps() }

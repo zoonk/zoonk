@@ -183,6 +183,7 @@ filter:
     - getMockQuestionThread
     - getMockWriting
     - getOnboarding
+    - getOnboardingMissions
     - getOnboardingResume
     - getOwnMindMap
     - getPlanChangedSince
@@ -200,7 +201,6 @@ filter:
     - getTestOut
     - getToday
     - getUsernameAvailability
-    - getWarmUp
     - getWritingAttempt
     - gradeMockEssays
     - joinInstrumentWaitlist
@@ -225,11 +225,13 @@ filter:
     - listMocks
     - listOwnMindMaps
     - listPronunciationReviews
+    - listReadyLessons
     - listSavedLessons
     - listUnitCalls
     - markCertificateShown
     - markPlanRevealed
     - openMistakeLesson
+    - restoreOnboardingMissionSkip
     - saveLibraryMindMap
     - shareMindMap
     - shareSpokenTakeRecording
@@ -256,6 +258,7 @@ filter:
     - selectCurrentUserStudyReminderPhone
     - skipAlphabetIntro
     - skipGoalStop
+    - skipOnboardingMissions
     - startAnytimeMock
     - startChallenge
     - startCourseGoal
