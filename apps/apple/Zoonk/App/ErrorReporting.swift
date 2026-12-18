@@ -41,7 +41,8 @@ enum ErrorReporting {
     }
 
     return ShownFailures(
-      isOnline: { DeviceConnection.shared.online }, failedRequest: { FailedRequests.shared.take() },
+      isOnline: { DeviceConnection.shared.online },
+      failedRequests: { FailedRequests.shared.take() },
       send: sendShownFailure)
   }
 
@@ -51,7 +52,12 @@ enum ErrorReporting {
       scope.setLevel(.warning)
       scope.setTag(value: report.route, key: "failure.route")
 
-      // Android's tags and extra, so a failed request reads the same from either app.
+      // Android's tags and extra, so a failed request reads the same from either app. Several
+      // that failed together are listed, since any of them could be behind the failure.
+      if report.requests.count > 1 {
+        scope.setExtra(value: report.requests.map(\.summary), key: "failure.requests")
+      }
+
       if let request = report.request {
         scope.setTag(value: request.operation, key: "failure.operation")
         request.status.map { scope.setTag(value: String($0), key: "failure.status") }

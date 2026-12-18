@@ -81,10 +81,14 @@ struct APIClientFactory {
   func attachment(token: String, path: String, operationID: String) async throws -> (String, Data) {
     let request = HTTPRequest(method: .get, scheme: nil, authority: nil, path: path)
     do {
-      let (response, body) = try await APIRequestMiddleware(token: token).intercept(
+      let (response, body) = try await RefusalMiddleware(failures: .shared).intercept(
         request, body: nil, baseURL: serverURL, operationID: operationID
       ) { [transport] request, body, baseURL in
-        try await transport.send(request, body: body, baseURL: baseURL, operationID: operationID)
+        try await APIRequestMiddleware(token: token).intercept(
+          request, body: body, baseURL: baseURL, operationID: operationID
+        ) { request, body, baseURL in
+          try await transport.send(request, body: body, baseURL: baseURL, operationID: operationID)
+        }
       }
       if response.status == .unauthorized { throw APIError.unauthorized }
       guard response.status == .ok, let body,

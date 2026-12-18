@@ -13,11 +13,17 @@ struct FailedRequest: Equatable, Sendable {
   var code: String?
   /// Why an answer couldn't be read, such as `DecodingError`.
   var cause: String?
-  /// What the decoder said, without the answer's values, which can carry what a learner wrote.
+  /// What in the answer couldn't be read, and where.
   var reason: String?
+
+  /// One line, such as `getCurrentUserSummary 500 INTERNAL_ERROR`.
+  var summary: String {
+    let parts = [operation, status.map(String.init), code, cause, reason]
+    return parts.compactMap(\.self).joined(separator: " ")
+  }
 }
 
-/// The last failed request, kept for the report of the failure a learner is shown next
+/// The requests that failed just before a learner is shown a failure, kept for its report
 /// (`ShownFailures`): a screen knows that something failed, not which answer it was. Expected
 /// failures are left out, as Android leaves them out of its reports: no connection, a session that
 /// ended, something that's gone, and the API's admission refusals, which every screen that meets
@@ -25,47 +31,63 @@ struct FailedRequest: Equatable, Sendable {
 final class FailedRequests: Sendable {
   static let shared = FailedRequests()
 
-  /// A screen shows a failure as its request ends, or once the reads it waits on with it end, and
-  /// a read gives up after 30 seconds (`APIClientFactory.live`).
-  static let window = Duration.seconds(30)
+  /// A screen shows a failure as its request ends, or once the reads it waits on with it end. A
+  /// request older than that belongs to something else.
+  static let window = Duration.seconds(5)
 
   private static let admission: Set = [
     "PLUS_REQUIRED", "SIGN_UP_REQUIRED", "SLOW_DOWN", "USAGE_LIMIT_REACHED",
   ]
 
-  private let last = Mutex<(request: FailedRequest, at: ContinuousClock.Instant)?>(nil)
+  private let heard = Mutex<[(request: FailedRequest, at: ContinuousClock.Instant)]>([])
 
+  /// One operation is one request: a refusal the client then couldn't read, or a retry, adds to
+  /// what was heard of it.
   func heard(_ request: FailedRequest, at instant: ContinuousClock.Instant = .now) {
     guard !Self.admission.contains(request.code ?? "") else {
       return
     }
 
-    last.withLock { $0 = (request, instant) }
+    heard.withLock { heard in
+      heard.removeAll { instant - $0.at > Self.window }
+      let earlier = heard.firstIndex { $0.request.operation == request.operation }
+      let known = earlier.map { heard.remove(at: $0).request }
+      heard.append(
+        (
+          FailedRequest(
+            operation: request.operation, status: request.status ?? known?.status,
+            code: request.code ?? known?.code, cause: request.cause ?? known?.cause,
+            reason: request.reason ?? known?.reason),
+          instant
+        ))
+    }
   }
 
   /// An answer the generated client couldn't read. A lost connection or a cancelled request isn't
   /// one.
   func heard(_ error: ClientError) {
     let underlying = error.underlyingError
-    guard !(underlying is URLError), !(underlying is CancellationError) else {
+    let status = error.response?.status
+    guard !(underlying is URLError), !(underlying is CancellationError),
+      status != .unauthorized, status != .notFound
+    else {
       return
     }
 
     heard(
       FailedRequest(
-        operation: error.operationID, cause: String(describing: type(of: underlying)),
+        operation: error.operationID,
+        status: status.map(\.code).flatMap { $0 >= 400 ? $0 : nil },
+        cause: String(describing: type(of: underlying)),
         reason: (underlying as? DecodingError)?.reason))
   }
 
-  /// The request heard within `window`, once, so a later failure doesn't name it again.
-  func take(at instant: ContinuousClock.Instant = .now) -> FailedRequest? {
-    last.withLock { last in
-      defer { last = nil }
-      guard let heard = last, instant - heard.at <= Self.window else {
-        return nil
-      }
-
-      return heard.request
+  /// The requests heard within `window`, oldest first, once, so a later failure doesn't name them
+  /// again.
+  func take(at instant: ContinuousClock.Instant = .now) -> [FailedRequest] {
+    heard.withLock { heard in
+      defer { heard = [] }
+      return heard.filter { instant - $0.at <= Self.window }.map(\.request)
     }
   }
 }
@@ -107,14 +129,18 @@ struct RefusalMiddleware: ClientMiddleware {
 }
 
 extension DecodingError {
-  /// As Android's decoder words it: what's wrong and where, such as `rebuild is missing at
-  /// $.summary.goals[0]`.
+  /// What's wrong and where, such as `rebuild is missing at $.summary.goals[0]`, never the value
+  /// the decoder met, which can carry what a learner wrote.
   fileprivate var reason: String {
     switch self {
     case .keyNotFound(let key, let context):
       "\(key.stringValue) is missing at \(context.answerPath)"
-    case .valueNotFound(_, let context), .typeMismatch(_, let context), .dataCorrupted(let context):
-      "\(context.debugDescription) at \(context.answerPath)"
+    case .valueNotFound(let type, let context):
+      "\(type) is null at \(context.answerPath)"
+    case .typeMismatch(let type, let context):
+      "not a \(type) at \(context.answerPath)"
+    case .dataCorrupted(let context):
+      "an unreadable value at \(context.answerPath)"
     @unknown default:
       String(describing: type(of: self))
     }
@@ -122,6 +148,7 @@ extension DecodingError {
 }
 
 extension DecodingError.Context {
+  /// As Android's decoder writes it: `$.summary.goals[0]`.
   fileprivate var answerPath: String {
     "$" + codingPath.map { key in key.intValue.map { "[\($0)]" } ?? ".\(key.stringValue)" }.joined()
   }

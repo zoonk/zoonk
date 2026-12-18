@@ -62,8 +62,13 @@ struct ShownFailureReport: Equatable, Sendable {
   let fingerprint: [String]
   /// Main's `failure.route` tag.
   let route: String
-  /// The request behind it, if one failed just before (`FailedRequests`).
-  var request: FailedRequest?
+  /// The requests that failed just before it (`FailedRequests`).
+  var requests: [FailedRequest] = []
+
+  /// The request behind it, when only one failed: of several, any could be.
+  var request: FailedRequest? {
+    requests.count == 1 ? requests.first : nil
+  }
 }
 
 /// Reports a failure a learner was shown, such as a change that didn't save, which the API may have
@@ -72,7 +77,7 @@ struct ShownFailureReport: Equatable, Sendable {
 struct ShownFailures: Equatable {
   var screen = FailureScreen.today
   var isOnline: @MainActor @Sendable () -> Bool = { true }
-  var failedRequest: @Sendable () -> FailedRequest? = { nil }
+  var failedRequests: @Sendable () -> [FailedRequest] = { [] }
   var send: @MainActor (ShownFailureReport) -> Void = { _ in }
 
   /// The app sets where reports go once, at launch, so only the screen tells two apart, and the
@@ -91,7 +96,7 @@ struct ShownFailures: Equatable {
       ShownFailureReport(
         message: "A learner was shown: \(failure.rawValue)",
         fingerprint: ["shown-failure", failure.rawValue, screen.rawValue],
-        route: "/\(screen.rawValue)", request: failedRequest()))
+        route: "/\(screen.rawValue)", requests: failedRequests()))
   }
 }
 
