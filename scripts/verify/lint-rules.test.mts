@@ -409,6 +409,8 @@ const FIXTURES: Fixture[] = [
       "export const C = <TaskMainLink icon={<ArrowLeftIcon />}>{t('Back')}</TaskMainLink>;",
       "export const D = { icon: <ArrowRightIcon /> };",
       "export const E = <Button aria-pressed={on}><BookmarkIcon /><PlayIcon />{t('Play')}</Button>;",
+      "export const F = <Button aria-pressed={on}><Spinner />{t('Not sure')}<ShortcutKbd shortcut='unsure' /></Button>;",
+      "export const G = <Button aria-pressed={on}><BookmarkIcon /><PlayIcon />{t('Play')}<ShortcutKbd shortcut='audio' /></Button>;",
     ],
     good: [
       "export const A = <Button>{t('Start')}{busy ? <Spinner /> : <ShortcutKbd>⏎</ShortcutKbd>}</Button>;",

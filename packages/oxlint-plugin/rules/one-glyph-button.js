@@ -68,12 +68,18 @@ export default defineRule({
           elementName(child.openingElement).endsWith("Kbd"),
         );
 
-        // A toggle's mark is its state (a bookmark that fills), so it keeps it beside its keycap.
+        const icons = countChildren(node.children, (child) =>
+          elementName(child.openingElement).endsWith("Icon"),
+        );
+
         const toggle = openingElement.attributes.some(
           (attr) => attr.type === "JSXAttribute" && attr.name.name === "aria-pressed",
         );
 
-        if (glyphs > (toggle && keycaps === 1 ? 2 : 1)) {
+        // A toggle's icon is its state (a bookmark that fills), so it keeps it beside its keycap.
+        const stateMarkAndKey = toggle && glyphs === 2 && keycaps === 1 && icons === 1;
+
+        if (glyphs > 1 && !stateMarkAndKey) {
           context.report({ messageId: "oneGlyph", node: openingElement });
         }
       },
