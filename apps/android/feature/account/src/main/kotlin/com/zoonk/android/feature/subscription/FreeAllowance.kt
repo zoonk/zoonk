@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,6 +26,7 @@ import com.zoonk.android.R
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.ui.components.AllowanceCells
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.AllowanceItem

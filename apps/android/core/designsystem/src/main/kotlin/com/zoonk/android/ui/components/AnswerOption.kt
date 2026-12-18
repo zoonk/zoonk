@@ -130,7 +130,7 @@ fun AnswerOption(
         picks()
         onClick()
     }
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     val arrives = LocalAnswerArrives.current && result != null
     val dip = missDip(result == AnswerResult.Wrong && picked)
     val drawn = remember { Animatable(1f) }

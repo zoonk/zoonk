@@ -177,7 +177,7 @@ fun Modifier.activityDraggable(
     state: ActivityDragDropState,
     id: String,
     enabled: Boolean = true,
-    shape: Shape = RoundedCornerShape(ZoonkRadius.option),
+    shape: Shape = RoundedCornerShape(ZoonkRadius.xl),
     actions: List<Pair<String, String>> = emptyList(),
 ): Modifier {
     if (!enabled) return this

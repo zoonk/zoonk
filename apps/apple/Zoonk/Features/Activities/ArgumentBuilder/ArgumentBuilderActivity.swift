@@ -88,7 +88,7 @@ private struct ArgumentBuilderCanvas: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(Color.vizAccentSoft, in: .rect(cornerRadius: Radius.option))
+        .background(Color.vizAccentSoft, in: .rect(cornerRadius: Radius.xl))
         .accessibilityElement(children: .combine)
 
         slot(
@@ -228,10 +228,10 @@ private struct ArgumentBuilderCanvas: View {
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(12)
     .background(
-      slotFill(verdict: verdict, isFilled: filled != nil), in: .rect(cornerRadius: Radius.option)
+      slotFill(verdict: verdict, isFilled: filled != nil), in: .rect(cornerRadius: Radius.xl)
     )
     .overlay {
-      RoundedRectangle(cornerRadius: Radius.option)
+      RoundedRectangle(cornerRadius: Radius.xl)
         .strokeBorder(
           slotStroke(verdict: verdict, isOpen: isOpen, isTargeted: targetedPart == part),
           style: StrokeStyle(lineWidth: 2, dash: filled == nil ? [5, 4] : []))

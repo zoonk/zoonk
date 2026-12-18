@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +20,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.controlInk
 
@@ -50,7 +49,7 @@ fun BuddyGlassesPicker(
                         .fillMaxWidth()
                         .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(glasses) },
                 border = tone.border,
-                colors = CardDefaults.outlinedCardColors(containerColor = tone.container),
+                containerColor = tone.container,
             ) {
                 Row(
                     modifier = Modifier.padding(8.dp),

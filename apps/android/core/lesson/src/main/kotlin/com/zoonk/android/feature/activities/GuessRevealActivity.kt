@@ -68,7 +68,7 @@ private fun GuessWorkings(workings: List<PlayableLibraryStepActivityContentGuess
     val locale = currentLocale()
 
     Surface(
-        shape = RoundedCornerShape(ZoonkRadius.option),
+        shape = RoundedCornerShape(ZoonkRadius.xl),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,6 +50,7 @@ import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.components.TimeOfDayDialog
 import com.zoonk.android.ui.components.stageFigure
 import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.theme.ZoonkRadius
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 import java.util.TimeZone
@@ -214,7 +216,7 @@ private fun EditableTime(ask: ReminderAsk) {
     val text = reminderTime(ask.time)
     Row(
         Modifier
-            .clip(MaterialTheme.shapes.medium)
+            .clip(RoundedCornerShape(ZoonkRadius.lg))
             .clickable(onClickLabel = stringResource(R.string.reminders_change), role = Role.Button, onClick = ask.onEditTime)
             .heightIn(min = 48.dp)
             .padding(horizontal = 8.dp),

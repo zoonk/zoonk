@@ -339,7 +339,7 @@ private fun MoleculeBoard(
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(ZoonkRadius.option))
+            .clip(RoundedCornerShape(ZoonkRadius.xl))
             .background(board)
             .drawBehind { dotGrid(dots) },
         contentAlignment = Alignment.TopCenter,
@@ -560,7 +560,7 @@ private fun MoleculeElements(
     modifier: Modifier = Modifier,
 ) {
     val border = MaterialTheme.colorScheme.outlineVariant
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val minWidth = ELEMENT_MIN_WIDTH * LocalDensity.current.fontScale.coerceAtLeast(1f)

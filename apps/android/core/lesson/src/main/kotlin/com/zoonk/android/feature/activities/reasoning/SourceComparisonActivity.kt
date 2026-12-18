@@ -143,7 +143,7 @@ private fun SourceCard(
     val details = listOfNotNull(citation.title, citation.publisher, citation.year?.toString()).joinToString(", ")
 
     Surface(
-        shape = RoundedCornerShape(ZoonkRadius.option),
+        shape = RoundedCornerShape(ZoonkRadius.xl),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),

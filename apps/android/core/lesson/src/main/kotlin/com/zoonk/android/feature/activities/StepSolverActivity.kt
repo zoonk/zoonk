@@ -242,7 +242,7 @@ private fun StepWork(
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(ZoonkRadius.option))
+            .clip(RoundedCornerShape(ZoonkRadius.xl))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),

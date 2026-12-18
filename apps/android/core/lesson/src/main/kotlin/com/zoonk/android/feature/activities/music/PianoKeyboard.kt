@@ -196,7 +196,7 @@ private fun Key(
         if (key.isBlack) {
             RoundedCornerShape(bottomStart = ZoonkRadius.md, bottomEnd = ZoonkRadius.md)
         } else {
-            RoundedCornerShape(bottomStart = ZoonkRadius.option, bottomEnd = ZoonkRadius.option)
+            RoundedCornerShape(bottomStart = ZoonkRadius.xl, bottomEnd = ZoonkRadius.xl)
         }
     val surface =
         Modifier

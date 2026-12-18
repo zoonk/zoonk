@@ -293,7 +293,7 @@ private fun SortableRow(
     modifier: Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     val colors = MaterialTheme.colorScheme
     // The handle reserves both numbers so the list stays the same height when the steps move.
     val type = MaterialTheme.typography

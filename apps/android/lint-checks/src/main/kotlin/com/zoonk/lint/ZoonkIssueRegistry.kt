@@ -18,6 +18,7 @@ class ZoonkIssueRegistry : IssueRegistry() {
             MaterialComponentDetector.BUTTON,
             MaterialComponentDetector.TEXT_FIELD,
             MaterialComponentDetector.LIST_ITEM,
+            MaterialComponentDetector.CARD,
             MaterialWindowAdaptiveInfoDetector.ISSUE,
         )
     override val vendor: Vendor = Vendor(vendorName = "Zoonk", identifier = "com.zoonk.lint")
