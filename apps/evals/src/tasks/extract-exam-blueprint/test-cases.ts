@@ -340,11 +340,10 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
   {
     expected: {
       facts: [
-        { kind: "subject", name: "Механика" },
-        { kind: "subject", name: "Молекулярная физика и термодинамика" },
-        { kind: "noSubject", name: "Молекулярная физика" },
-        { kind: "subject", name: "Электродинамика" },
-        { kind: "subject", name: "Квантовая физика" },
+        { exact: true, kind: "subject", name: "Механика" },
+        { exact: true, kind: "subject", name: "Молекулярная физика и термодинамика" },
+        { exact: true, kind: "subject", name: "Электродинамика" },
+        { exact: true, kind: "subject", name: "Квантовая физика" },
       ],
     },
     id: "ege-physics-paper-2027-named-before",
