@@ -217,6 +217,20 @@ export function markSending({ id, state }: { id: number; state: FlowState }): Fl
 }
 
 /**
+ * The server stops listing a required question once it's answered, but one asked as required keeps
+ * its frame when Back returns to it: Back only, no menu, no dashes.
+ */
+function keepAskedRequired({
+  state,
+  view,
+}: {
+  state: FlowState;
+  view: PathOnboardingView;
+}): PathOnboardingView {
+  return { ...view, required: [...new Set([...state.view.required, ...view.required])] };
+}
+
+/**
  * A saved answer brings the server's view. The screen shown stays, except a waiting answer's, which
  * moves on now, and a gate's, which goes where the latest steps say once nothing is on its way.
  */
@@ -242,6 +256,8 @@ export function saveAnswer({
     };
   }
 
+  const kept = keepAskedRequired({ state, view });
+
   if (saved && queue.waitingOn === id) {
     const next = findNextStep({ answers, steps: view.steps });
 
@@ -249,7 +265,7 @@ export function saveAnswer({
       current: next,
       history: arrive({ history: [...state.history, saved.step], next }),
       queue: { ...queue, waitingOn: null },
-      view,
+      view: kept,
     };
   }
 
@@ -261,11 +277,11 @@ export function saveAnswer({
       current: next,
       history: arrive({ history: state.history, next }),
       queue,
-      view,
+      view: kept,
     };
   }
 
-  return { ...state, queue, view };
+  return { ...state, queue, view: kept };
 }
 
 /** A save that didn't reach the server: everything stays, and nothing is sent until "Try again". */

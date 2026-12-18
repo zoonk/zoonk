@@ -124,11 +124,17 @@ internal class GoalSetupViewModel(
         savedProfiles = profileDrafts - ProfileQuestion.CONDITIONS
     }
 
-    /** A required question was answered on this visit: the overview follows it, and no other visit brings it back. */
-    private var requiredAnswered by mutableStateOf(handle.get<Boolean>(REQUIRED_ANSWERED) ?: false)
+    /** Required questions answered on this visit: the overview follows them, and no other visit brings it back. */
+    private var requiredAnswered by mutableStateOf(handle.get<ArrayList<String>>(REQUIRED_ANSWERED).orEmpty().toSet())
 
     /** The overview shows next: a required answer on this visit led here, and Personalize isn't pressed yet. */
-    val overviewOwed get() = requiredAnswered && !overviewPassed
+    val overviewOwed get() = requiredAnswered.isNotEmpty() && !overviewPassed
+
+    /** The server stops listing a required question once it's answered, but Back still shows it as required. */
+    fun isRequired(
+        step: PathOnboardingStep,
+        view: PathOnboarding,
+    ) = step in view.required || step.value in requiredAnswered
 
     /** The overview's Personalize was pressed on this visit: the questions follow. */
     var overviewPassed by mutableStateOf(handle.get<Boolean>(OVERVIEW_PASSED) ?: false)
@@ -276,8 +282,8 @@ internal class GoalSetupViewModel(
         if (words != null) drafts?.sending(goalId, step.value)?.let { unsentWords[flow.queue.nextId] = SentWords(it, words) }
         update(next)
         if (step == PathOnboardingStep.BUDDY || view?.required?.contains(step) == true) {
-            requiredAnswered = true
-            handle[REQUIRED_ANSWERED] = true
+            requiredAnswered = requiredAnswered + step.value
+            handle[REQUIRED_ANSWERED] = ArrayList(requiredAnswered)
         }
         step.profileQuestion?.let { keepProfile(it, profileAnswer, view) }
         send()
@@ -491,5 +497,5 @@ internal data class LessonFirst(
 )
 
 private const val OVERVIEW_PASSED = "overviewPassed"
-private const val REQUIRED_ANSWERED = "requiredAnswered"
+private const val REQUIRED_ANSWERED = "requiredAnswers"
 private const val ABOUT_YOU_PASSED = "aboutYouPassed"

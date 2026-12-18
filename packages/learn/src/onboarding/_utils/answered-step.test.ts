@@ -20,7 +20,11 @@ import {
 } from "./answered-step";
 
 function viewWith(steps: PathOnboardingStep[], goalId = "goal"): PathOnboardingView {
-  return { goal: { id: goalId, language: "en" }, steps } as unknown as PathOnboardingView;
+  return {
+    goal: { id: goalId, language: "en" },
+    required: [],
+    steps,
+  } as unknown as PathOnboardingView;
 }
 
 function start(steps: PathOnboardingStep[]): FlowState {

@@ -146,6 +146,38 @@ test.describe("Content country", () => {
     });
   }
 
+  test("an exam's country keeps its required frame when Back returns to it", async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const goal = await goalFixture({
+      details: { answered: ["buddy"], countryDependent: true },
+      kind: "exam",
+      planRevealedAt: null,
+      userId: noProgressUser.id,
+    });
+
+    await page.goto(`/start/${goal.id}`);
+    const more = page.getByRole("button", { name: "More" });
+
+    await expect(page.getByRole("button", { name: "Another country" })).toBeVisible();
+    await expect(more).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Another country" }).click();
+    const picker = page.getByRole("dialog", { name: "Country" });
+    await picker.getByRole("combobox", { name: "Search countries" }).fill("Portugal");
+    await picker.getByRole("option", { name: "Portugal" }).first().click();
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+    await expect(more).toBeVisible();
+
+    await page.getByRole("button", { name: "Back to Country" }).click();
+
+    await expect(page.getByRole("radio", { name: "Portugal" })).toBeChecked();
+    await expect(more).toHaveCount(0);
+    await expect(page.getByRole("button", { exact: true, name: "Skip" })).toHaveCount(0);
+  });
+
   test("changes a started goal's country from the Plan after asking, and keeps the plan while the new one is prepared", async ({
     browser,
   }) => {

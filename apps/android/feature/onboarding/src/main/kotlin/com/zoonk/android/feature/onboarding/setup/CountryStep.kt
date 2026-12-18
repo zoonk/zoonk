@@ -89,7 +89,8 @@ internal fun ColumnScope.CountryStep(
         canContinue = picked != null,
         pending = pending,
         onContinue = { picked?.let { answer(it.code) } },
-        onSkip = { answer(null) },
+        // An exam can't be planned without its country, so it's never skipped, as web's step.
+        onSkip = if (exam) null else ({ answer(null) }),
     ) {
         Column {
             ChoiceList(

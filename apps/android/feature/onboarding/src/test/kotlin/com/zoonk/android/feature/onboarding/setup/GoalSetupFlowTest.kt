@@ -217,12 +217,13 @@ class GoalSetupFlowTest {
         rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.onNodeWithText("United States").assertIsNotEnabled()
         rule.onNodeWithText(appString(R.string.onboarding_country_other)).assertIsNotEnabled()
-        rule.onNodeWithText(appString(R.string.onboarding_skip)).assertIsNotEnabled()
+        rule.onNodeWithText(appString(R.string.onboarding_skip)).assertDoesNotExist()
         rule.onNodeWithContentDescription(appString(R.string.navigation_back)).assertIsNotEnabled()
 
         save.complete(Unit)
         rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
         rule.onNodeWithText("United States").assertIsSelected()
+        rule.onNodeWithText(appString(R.string.onboarding_skip)).assertDoesNotExist()
         rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
         rule.runOnIdle { assertEquals(AppRoute.StartGoal(), navigator.currentRoute) }
         val sent = api.answers.single().second as PathOnboardingAnswerInput.PathOnboardingAnswerInputContentCountryValue

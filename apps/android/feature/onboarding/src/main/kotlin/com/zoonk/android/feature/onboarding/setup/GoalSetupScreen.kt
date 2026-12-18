@@ -406,7 +406,7 @@ private fun ColumnScope.SetupStep(
         LocalPlanStart provides planStart,
         LocalSetupWait provides SetupWaitContext(goalId, view.goal.kind, firstLesson, startLesson, tries, lessonOne.stop, view.guide),
         LocalOnboardingAnnounce provides announce,
-        LocalRequired provides (frame == SetupFrame.Required && step in view.required),
+        LocalRequired provides (frame == SetupFrame.Required && vm.isRequired(step, view)),
     ) {
         val questions = rememberSaveableStateHolder()
         when {
@@ -479,7 +479,7 @@ private fun setupFrame(
     val personalizing =
         view.guide.steps.any { it.key == OnboardingGuideStepsInner.Key.PERSONALIZE && it.state == OnboardingGuideStepsInner.State.CURRENT }
     return when {
-        step == null || step == PathOnboardingStep.BUDDY || step in view.required -> SetupFrame.Required
+        step == null || step == PathOnboardingStep.BUDDY || vm.isRequired(step, view) -> SetupFrame.Required
         step == PathOnboardingStep.PLAN -> SetupFrame.Optional
         personalizing && vm.overviewOwed && !view.guide.questionsLater && !vm.tailor && !personalize -> SetupFrame.Overview
         step.profileQuestion != null && !vm.aboutYouPassed && view.guide.aboutYouQuestions > 0 -> SetupFrame.AboutYou
