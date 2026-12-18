@@ -510,6 +510,7 @@ private struct CodeRunnerCanvas: View {
     let digits = String(lines.count).count
     let isWorkingCode = showsWorkingCode
     let original = ownLines
+    let others = isWorkingCode ? original : fields.solution.components(separatedBy: "\n")
     let errorLine = isStale || isWorkingCode ? nil : run?.errorLine
     let colored = CodeHighlight.lines(of: lines.joined(separator: "\n"), language: fields.language)
     let deepest = lines.map { CodeLineText($0).indent }.max() ?? 0
@@ -533,8 +534,11 @@ private struct CodeRunnerCanvas: View {
           field: isYours
         ) {
           if isYours {
+            let room = others.indices.contains(index) && others[index] != line ? others[index] : nil
+
             // Checked, it stays a field that can't change, holding the learner's room: as text, a
             // line is a fraction shorter and wraps elsewhere, and everything under it would move.
+            // It keeps the rows of the line it may turn into too, the working code or the learner's.
             CodeLineField(
               text: Binding(get: { line }, set: { edit(number, $0) }),
               isEditing: Binding(
@@ -554,6 +558,7 @@ private struct CodeRunnerCanvas: View {
               onSubmit: startRun
             )
             .disabled(isChecked)
+            .codeLineRoom(room, deepest: deepest)
           } else {
             CodeText(
               tokens: colored.indices.contains(index) ? colored[index] : [], deepest: deepest)

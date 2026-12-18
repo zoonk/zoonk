@@ -4,7 +4,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { withWordBreakPoints } from "./code-breaks";
 import { codeIndent, deepestIndent, indentStep, indentWidth, wrapIndent } from "./code-indent";
-import { CodeTokens } from "./code-tokens";
+import { CodeTokens, gluedTokens } from "./code-tokens";
 import { codeLineText, highlightCode } from "./highlight-code";
 import { useSpokenCode } from "./spoken-code";
 
@@ -89,11 +89,25 @@ export type CodeLineTone = "current" | "editable" | "error" | "plain";
 /** Below this, a block wraps its lines; from it, they keep their shape and the block scrolls. */
 const KEEPS_SHAPE = "@lg:whitespace-pre";
 
+const LINE_TEXT = "col-start-2 min-w-0 px-1.5 wrap-anywhere whitespace-pre-wrap";
+
+/** A field's line as plain words, unseen, which only takes up the rows it would wrap to. */
+function UnseenFieldLine({ className, text }: { className?: string; text: string }) {
+  return (
+    <div aria-hidden="true" className={cn(LINE_TEXT, "invisible py-2.5", KEEPS_SHAPE, className)}>
+      <div style={wrapIndent(codeIndent(text))}>
+        <CodeTokens field tokens={gluedTokens([{ kind: "plain", text }])} />
+      </div>
+    </div>
+  );
+}
+
 /**
  * A numbered line. In a narrow block it wraps, its extra rows marked under its number and starting
  * two columns past the line's `indent`; in a wide one it keeps its shape. Its `tone` starts after its number.
  * `spoken` is what a screen reader says for it (`useSpokenCode`), in place of its code; a line of
- * fields leaves it out and labels its fields.
+ * fields leaves it out and labels its fields. A field line with `room` is as tall as the taller of
+ * the line it shows and `other`, so it can turn into that line without moving the lines under it.
  */
 export function CodeLine({
   children,
@@ -102,6 +116,7 @@ export function CodeLine({
   highlighted = false,
   indent,
   number,
+  room,
   spoken,
   tone = "plain",
   ...props
@@ -110,25 +125,35 @@ export function CodeLine({
   highlighted?: boolean;
   indent?: number;
   number: number;
+  room?: { other: string; shown: string };
   spoken?: string;
   tone?: CodeLineTone;
 }) {
   return (
     <div
-      className={cn("col-span-full grid grid-cols-subgrid items-start", className)}
+      className={cn(
+        "col-span-full grid grid-cols-subgrid items-start",
+        room && "grid-rows-[auto_1fr]",
+        className,
+      )}
       data-slot="code-line"
       data-tone={tone}
       {...props}
     >
-      <CodeLineNumber className={cn(field && "py-2.5")} number={number} />
+      <CodeLineNumber className={cn(field && "py-2.5", room && "row-start-1")} number={number} />
+
+      {room && <UnseenFieldLine className="row-start-1" text={room.shown} />}
+      {room && <UnseenFieldLine className="row-span-2 row-start-1" text={room.other} />}
 
       <div
         aria-hidden={spoken === undefined ? undefined : true}
         className={cn(
-          "min-w-0 rounded-lg px-1.5 wrap-anywhere whitespace-pre-wrap",
+          LINE_TEXT,
+          "rounded-lg",
           field &&
             "focus-within:ring-ring focus-within:ring-2 focus-within:ring-inset [&:not(:has(textarea))]:py-2.5",
           KEEPS_SHAPE,
+          room && "row-span-2 row-start-1 self-stretch",
           tone === "current" && "rounded-l-none",
           tone === "editable" && EDITABLE_CODE_CLASS,
           tone === "error" && "bg-destructive/10",

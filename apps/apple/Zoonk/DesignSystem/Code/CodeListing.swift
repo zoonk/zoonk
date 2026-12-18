@@ -94,6 +94,8 @@ struct CodeLine<Content: View>: View {
   var field = false
   @ViewBuilder let content: Content
 
+  @State private var wordsHeight: CGFloat?
+
   @Environment(\.codeWraps) private var wraps
   @Environment(\.codeSurface) private var surface
   @Environment(\.colorSchemeContrast) private var contrast
@@ -142,13 +144,16 @@ struct CodeLine<Content: View>: View {
           }
         }
     }
+    .onPreferenceChange(CodeLineWordsHeight.self) { wordsHeight = $0 }
     .overlay(alignment: .topLeading) {
       if wraps {
         ContinuationMarks(rowHeight: TypeStyle.code.rowHeight(dynamicTypeSize))
           .frame(width: gutter)
           .padding(
             .vertical,
-            field ? CodeLineField.verticalInset(dynamicTypeSize, legibility: legibilityWeight) : 0)
+            field ? CodeLineField.verticalInset(dynamicTypeSize, legibility: legibilityWeight) : 0
+          )
+          .frame(height: wordsHeight.map { $0 + rowPadding * 2 }, alignment: .top)
       }
     }
 

@@ -54,6 +54,7 @@ export function CodeRunnerEditor({
   const { language } = fields;
   const original = ownProgram.split("\n");
   const lines = program.split("\n");
+  const others = (showsSolution ? ownProgram : fields.solution).split("\n");
   const highlighted = highlightCode(program, language);
   const editable = new Set(fields.editableLines);
 
@@ -102,6 +103,7 @@ export function CodeRunnerEditor({
 
           const canEdit = editable.has(number) && !isChecked;
           const hasError = !showsSolution && errorLine === number;
+          const other = editable.has(number) ? others[index] : undefined;
 
           return (
             <CodeLine
@@ -114,6 +116,7 @@ export function CodeRunnerEditor({
               indent={canEdit ? undefined : codeIndent(line)}
               key={number}
               number={number}
+              room={other === undefined || other === line ? undefined : { other, shown: line }}
               spoken={canEdit ? undefined : spoken.line(line, number)}
               tone={runnerLineTone({ canEdit, hasError })}
             >

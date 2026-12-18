@@ -559,6 +559,7 @@ private fun CodePanel(
     val shape = RoundedCornerShape(ZoonkRadius.xl)
     val lines = program.split("\n")
     val own = ownProgram.split("\n")
+    val others = if (showsSolution) own else fields.solution.split("\n")
     val editable = fields.editableLines.map(Long::toInt).toSet()
     val scanner = rememberCodeScanner(language.id)
     val highlightedLines = remember(program, scanner) { highlightCode(program, scanner) }
@@ -652,6 +653,7 @@ private fun CodePanel(
                                     }
                                 },
                             deepest = deepest,
+                            room = others.getOrNull(index)?.takeIf { it != line },
                         )
                     }
                 } else {

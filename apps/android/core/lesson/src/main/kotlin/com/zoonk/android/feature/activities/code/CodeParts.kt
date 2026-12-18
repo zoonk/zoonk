@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
@@ -61,6 +62,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -176,7 +178,8 @@ private val OneLine =
  * Main's `ActivityCodeLineInput`: one line of code to edit in place; Enter runs the program. Where the listing [wraps], the
  * line wraps with it: its extra rows hang at its indentation, never past a third of its width, each marked with an arrow
  * under its number, as the lines around it are. [tokens] are the line's colors as the whole program reads them, so a
- * comment or string that opened on an earlier line colors it too.
+ * comment or string that opened on an earlier line colors it too. [room] is a line the field may later show in its place,
+ * whose rows it keeps from the start, as main's does.
  */
 @Composable
 internal fun CodeLineField(
@@ -188,12 +191,14 @@ internal fun CodeLineField(
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
     deepest: Int = 0,
+    room: String? = null,
 ) {
     val style = MaterialTheme.zoonkType.code
     val hang = rememberWrapHang()
     val column = codeColumnWidth(style)
     val fontSize = with(LocalDensity.current) { style.fontSize.toPx() }
     val drawn = if (wraps) hang.indent(codeIndent(state.text.toString()), deepest, column, fontSize) else DrawnIndent.None
+    val roomDrawn = room?.takeIf { wraps }?.let { hang.indent(codeIndent(it), deepest, column, fontSize) }
     var rows by remember { mutableStateOf<(() -> TextLayoutResult?)?>(null) }
     val arrow = painterResource(R.drawable.ic_corner_down_right)
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
@@ -221,7 +226,16 @@ internal fun CodeLineField(
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         decorator = { field ->
             Box(contentAlignment = Alignment.CenterStart) {
-                Box(if (wraps) Modifier.wrapMarks(arrow, ink, { rows?.invoke() }) else Modifier) { field() }
+                Box {
+                    Box(if (wraps) Modifier.wrapMarks(arrow, ink, { rows?.invoke() }) else Modifier) { field() }
+                    if (room != null && roomDrawn != null) {
+                        Text(
+                            roomDrawn.on(AnnotatedString(gluedIndent(room))),
+                            Modifier.alpha(0f).clearAndSetSemantics {},
+                            style = style.hanging(roomDrawn),
+                        )
+                    }
+                }
             }
         },
     )

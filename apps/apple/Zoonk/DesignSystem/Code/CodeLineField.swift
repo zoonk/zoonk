@@ -331,3 +331,39 @@ extension UIFont {
       ?? self
   }
 }
+
+extension View {
+  /// Main's `CodeLine` `room`: a field line as tall as the taller of its own words and `room`, so it
+  /// can turn into that line without moving the lines under it. Its number marks only its own rows.
+  @ViewBuilder
+  func codeLineRoom(_ room: String?, deepest: Int) -> some View {
+    if let room {
+      ZStack(alignment: .topLeading) {
+        self.background {
+          GeometryReader { words in
+            Color.clear.preference(key: CodeLineWordsHeight.self, value: words.size.height)
+          }
+        }
+
+        CodeLineField(
+          text: .constant(room), isEditing: .constant(false), tokens: [], label: "",
+          deepest: deepest, onSubmit: {}
+        )
+        .disabled(true)
+        .hidden()
+      }
+    } else {
+      self
+    }
+  }
+}
+
+/// How tall a field line's own words are when it keeps room for another line, so `CodeLine` marks
+/// only their rows.
+struct CodeLineWordsHeight: PreferenceKey {
+  static let defaultValue: CGFloat? = nil
+
+  static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) {
+    value = nextValue() ?? value
+  }
+}
