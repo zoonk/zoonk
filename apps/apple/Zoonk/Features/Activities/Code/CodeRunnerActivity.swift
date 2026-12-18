@@ -298,8 +298,10 @@ private struct CodeRunnerCanvas: View {
     !EditorSource.sameInput(input, fields.inputLines)
   }
 
+  /// Only a run that finished can match: one an error stopped may have printed the expected text
+  /// before it failed.
   private var matches: Bool {
-    run.map { ProgramOutput.same($0.output, fields.expectedOutput) } ?? false
+    run.map { $0.stop == .done && ProgramOutput.same($0.output, fields.expectedOutput) } ?? false
   }
 
   private var runHint: CodeRunHint? {
@@ -729,6 +731,12 @@ private struct CodeRunnerOutput: View {
 
   @ScaledMetric(relativeTo: .body) private var sideBySide: CGFloat = 448
 
+  /// Main's `outputShown`: beside the working code, which didn't print it, the output keeps its
+  /// room but shows nothing, and a solution revealed before any run shows only what's expected.
+  private var showsOutputCell: Bool { !(revealed && run == nil) }
+
+  private var comparesCells: Bool { expectedOutput != nil && showsOutputCell }
+
   private var difference: CodeOutputDifference? {
     guard showsOutputDifference, let run, let expectedOutput else { return nil }
     return CodeOutputDifference.comparing(
@@ -744,8 +752,8 @@ private struct CodeRunnerOutput: View {
           cells(difference)
         }
         .frame(
-          minWidth: expectedOutput == nil ? 0 : sideBySide,
-          idealWidth: expectedOutput == nil ? 0 : sideBySide, maxWidth: .infinity)
+          minWidth: comparesCells ? sideBySide : 0,
+          idealWidth: comparesCells ? sideBySide : 0, maxWidth: .infinity)
 
         VStack(alignment: .leading, spacing: 0) {
           cells(difference)
@@ -798,15 +806,21 @@ private struct CodeRunnerOutput: View {
   /// A divider between them runs down beside a row and across under a stacked cell.
   @ViewBuilder
   private func cells(_ difference: CodeOutputDifference?) -> some View {
-    cell(status: status) {
-      Text("Output", tableName: "ActivitiesCode")
-    } content: {
-      printed(underline: difference?.output)
+    if showsOutputCell {
+      cell(status: status) {
+        Text("Output", tableName: "ActivitiesCode")
+      } content: {
+        printed(underline: difference?.output)
+          .opacity(showsSolution ? 0 : 1)
+          .accessibilityHidden(showsSolution)
+      }
+      .opacity(!showsSolution && isStale && run != nil ? 0.6 : 1)
     }
-    .opacity(!showsSolution && isStale && run != nil ? 0.6 : 1)
 
     if let expectedOutput {
-      Divider()
+      if showsOutputCell {
+        Divider()
+      }
 
       cell {
         Text("Expected", tableName: "ActivitiesCode")
@@ -857,7 +871,8 @@ private struct CodeRunnerOutput: View {
     .accessibilityElement(children: .combine)
   }
 
-  /// Revealed, or beside the working code, the learner's last run is neither right nor wrong.
+  /// Revealed, or beside the working code, the learner's last run is neither right nor wrong, and
+  /// so is a run that didn't finish.
   @ViewBuilder
   private func printed(underline: Range<Int>?) -> some View {
     if let run {
@@ -865,7 +880,9 @@ private struct CodeRunnerOutput: View {
         Text(Self.nothingPrinted)
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
-      } else if expectedOutput != nil && !isStale && !isOwnInput && !revealed && !showsSolution {
+      } else if run.stop == .done, expectedOutput != nil, !isStale, !isOwnInput, !revealed,
+        !showsSolution
+      {
         ProgramOutputText(text: displayOutput(run.output), underlineScalars: underline)
           .foregroundStyle(matches ? Color.successText : .destructiveText)
           .accessibilityValue(
@@ -883,8 +900,6 @@ private struct CodeRunnerOutput: View {
       Text("Run the code to see it", tableName: "ActivitiesCode")
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
-        .opacity(revealed ? 0 : 1)
-        .accessibilityHidden(revealed)
     }
   }
 
