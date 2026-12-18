@@ -3,7 +3,7 @@ import { extractMemoryFacts } from "@zoonk/ai/tasks/memory/memory-extraction";
 import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
 import { reconcileMemoryFact } from "@zoonk/ai/tasks/memory/memory-reconcile";
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
+import { builtPlanFixture, goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   examBlueprintFixture,
@@ -184,6 +184,7 @@ describe("onboarding a new goal", () => {
     expect(goal?.title).toBe("Get better at SQL");
     await expect(getCurrentUserMemory()).resolves.toMatchObject({ enabled: true });
 
+    await builtPlanFixture({ goalId });
     await markPlanRevealed(goalId);
 
     await expect(listOwed(user.id)).resolves.toStrictEqual(

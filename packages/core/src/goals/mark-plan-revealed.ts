@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
-import { findOwnedGoal } from "../learner/_utils/owned-goal";
+import { type OwnedGoal, findOwnedGoal } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { type OnboardingMissionsView } from "../onboarding-missions/onboarding-missions-contract";
 import { loadOnboardingMissionsView } from "../onboarding-missions/onboarding-missions-view";
@@ -13,6 +13,7 @@ import {
 } from "../onboarding-missions/settle-onboarding-missions";
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { updateLearningProfile } from "../profile/update-learning-profile";
+import { readPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { findActiveGoalId } from "./_utils/goal-view";
 import { readGoalRebuildRequest, setGoalRebuildAudience } from "./goal-rebuild-follow-up";
 
@@ -21,8 +22,23 @@ export type PlanRevealedResult =
   | { status: "notFound" | "unauthorized" };
 
 /**
- * Keeps the first time. Today reads the goal again, so it stops answering `preparing`. The goal
- * whose plan the learner starts becomes the one they study, so the step it opens and Today are its.
+ * A plan is revealed once it's ready and no decision it needs is still open. The write checks
+ * again that it's built, since a rebuild can start in between.
+ */
+async function canReveal(owned: Extract<OwnedGoal, { status: "ready" }>): Promise<boolean> {
+  const read = await readPathOnboarding({ owned });
+
+  return (
+    read.status === "ready" &&
+    read.onboarding.planReadiness.ready &&
+    read.onboarding.required.length === 0
+  );
+}
+
+/**
+ * Keeps the first time, and only for a plan the learner can see. Today reads the goal again, so it
+ * stops answering `preparing`. The goal whose plan the learner starts becomes the one they study,
+ * so the step it opens and Today are its.
  */
 export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResult> {
   const owned = await findOwnedGoal(goalId);
@@ -33,18 +49,23 @@ export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResu
 
   let finished: OnboardingSettlement["finished"] = [];
 
-  if (!owned.goal.planRevealedAt) {
+  if (!owned.goal.planRevealedAt && (await canReveal(owned))) {
     const plan = await prisma.plan.findUnique({ select: { id: true }, where: { goalId } });
 
     finished = await writeLearnerChange(
       { lockPlanIds: plan ? [plan.id] : [], userId: owned.userId },
       async (tx) => {
         const goal = await tx.goal.findFirst({
-          include: { plan: { select: { graph: true, id: true } } },
+          include: { plan: { select: { buildFailedAt: true, graph: true, id: true } } },
           where: { id: goalId, planRevealedAt: null, userId: owned.userId },
         });
 
-        if (!goal) {
+        const built =
+          goal?.plan &&
+          !goal.plan.buildFailedAt &&
+          parsePlanGraph(goal.plan.graph).skills.length > 0;
+
+        if (!goal || !built) {
           return unchanged([]);
         }
 
@@ -61,8 +82,7 @@ export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResu
           !goal.audienceChoice &&
           goal.audienceEvidenceHash &&
           goal.audienceJudgedPractitioner !== null &&
-          goal.plan &&
-          parsePlanGraph(goal.plan.graph).skills.length > 0
+          goal.plan
         ) {
           const owed = await readGoalRebuildRequest({ db: tx, goal });
           const audience = owed?.audience;

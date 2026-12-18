@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { goalFixture, planChangeFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { builtPlanFixture, goalFixture, planChangeFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -251,6 +251,7 @@ describe("onboarding missions", () => {
   it("reports First steps finished once, on the See plan press that finished it", async () => {
     const user = await enrolledLearner({ done: ["goal", "personalize", "lesson"] });
     const goal = await goalFixture({ planRevealedAt: null, userId: user.id });
+    await builtPlanFixture({ goalId: goal.id });
 
     const first = await markPlanRevealed(goal.id);
     const again = await markPlanRevealed(goal.id);
@@ -436,6 +437,21 @@ describe("onboarding missions", () => {
       done: 4,
       state: "done",
       total: 4,
+    });
+  });
+
+  it("leaves See your plan undone for a goal whose plan isn't built", async () => {
+    const user = await enrolledLearner();
+    const goal = await goalFixture({ planRevealedAt: null, userId: user.id });
+
+    await markPlanRevealed(goal.id);
+
+    await expect(readRecord(user.id)).resolves.toMatchObject({
+      done: expect.not.arrayContaining(["plan"]),
+    });
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      planRevealedAt: null,
     });
   });
 

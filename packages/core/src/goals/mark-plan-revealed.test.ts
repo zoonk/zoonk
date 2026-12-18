@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { builtPlanFixture, goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -16,6 +16,7 @@ describe(markPlanRevealed, () => {
       goalFixture({ planRevealedAt: null, userId: user.id }),
     ]);
 
+    await builtPlanFixture({ goalId: revealed.id });
     await learningProfileFixture({ activeGoalId: studying.id, userId: user.id });
 
     await expect(markPlanRevealed(revealed.id)).resolves.toStrictEqual({
