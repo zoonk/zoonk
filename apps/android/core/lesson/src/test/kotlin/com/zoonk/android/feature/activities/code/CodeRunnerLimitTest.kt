@@ -109,15 +109,15 @@ class CodeRunnerLimitTest {
         rule.waitForIdle()
         rule.onNodeWithText(appString(R.string.limit_label_runs), useUnmergedTree = true).assertExists()
         val output = rule.onNodeWithText(appString(R.string.activities_code_output))
-        val before = output.fetchSemanticsNode().positionInRoot.y
+        val expected = rule.onNodeWithText(appString(R.string.activities_code_expected))
+        val before = output.fetchSemanticsNode().positionInRoot.y to expected.fetchSemanticsNode().positionInRoot.y
 
         answer = revealedAnswer()
         phase = ActivityPhase.Checked
         rule.waitForIdle()
 
         rule.onNodeWithText(appString(R.string.activities_code_show_yours)).assertIsEnabled()
-        val expected = rule.onNodeWithText(appString(R.string.activities_code_expected))
-        assertEquals(before, expected.fetchSemanticsNode().positionInRoot.y)
+        assertEquals(before, output.fetchSemanticsNode().positionInRoot.y to expected.fetchSemanticsNode().positionInRoot.y)
     }
 
     private companion object {

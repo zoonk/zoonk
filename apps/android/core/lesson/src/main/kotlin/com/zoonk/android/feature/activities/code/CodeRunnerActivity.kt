@@ -417,7 +417,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             language,
             run,
             matches = outputMatches,
-            expectedOnly = showsSolution || (revealed && run == null),
+            showsSolution = showsSolution,
             revealed = revealed,
             isStale = editorRun.isStale,
             staleNote = if (ran?.code == program) R.string.activities_code_changed_input else R.string.activities_code_changed_code,
@@ -681,7 +681,8 @@ private fun CodePanel(
 
 /**
  * Main's `CodeRunnerOutput`: what the program printed, beside what it should print when it has a target, then why it stopped.
- * What a run is doing ([status]) takes the printed output's place, in its room, until the new one comes.
+ * What a run is doing ([status]) takes the printed output's place, in its room, until the new one comes. The output keeps
+ * its room with nothing in it beside the working code, which didn't print it, and after a solution revealed before any run.
  */
 @Composable
 private fun CodeRunnerOutput(
@@ -689,7 +690,7 @@ private fun CodeRunnerOutput(
     language: ProgramLanguage,
     run: ProgramRun?,
     matches: Boolean?,
-    expectedOnly: Boolean,
+    showsSolution: Boolean,
     revealed: Boolean,
     isStale: Boolean,
     @StringRes staleNote: Int,
@@ -700,6 +701,7 @@ private fun CodeRunnerOutput(
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(ZoonkRadius.xl)
+    val hidesOutput = showsSolution || (revealed && run == null)
     val displayedOutput = run?.output?.withoutLastLineEnding()
     val difference =
         remember(matches, displayedOutput, expectedOutput) {
@@ -733,7 +735,7 @@ private fun CodeRunnerOutput(
                     ),
                 ) {
                     Box {
-                        Box(if (status == null) Modifier else Modifier.reservesRoom()) {
+                        Box(if (status == null && !hidesOutput) Modifier else Modifier.reservesRoom()) {
                             PrintedOutput(
                                 displayedOutput,
                                 matches,
@@ -758,9 +760,7 @@ private fun CodeRunnerOutput(
                     }
                 }
             }
-            if (expectedOnly) {
-                expected(Modifier.fillMaxWidth())
-            } else if (sideBySide) {
+            if (sideBySide) {
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                     output(Modifier.weight(1f))
                     VerticalDivider(Modifier.fillMaxHeight(), color = colors.outlineVariant)
@@ -775,25 +775,30 @@ private fun CodeRunnerOutput(
             }
         }
 
-        if (expectedOnly) return@Column
+        val hidden = if (showsSolution) Modifier.reservesRoom() else Modifier
         // A run answers the note, which comes back only if the code or input changes again after it. Once the Solution
-        // is revealed there's no Run or input reset to point at.
+        // is revealed there's no Run or input reset to point at, so it keeps its room with nothing in it.
         val runNote =
             when {
-                run == null || isRunning || revealed -> null
+                run == null || isRunning -> null
                 isStale -> staleNote
                 isForOwnInput -> R.string.activities_code_own_input
                 else -> null
             }
         if (runNote != null) {
-            Text(stringResource(runNote), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Text(
+                stringResource(runNote),
+                if (revealed) Modifier.reservesRoom() else hidden,
+                color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
-        if (problem != null) RunFailure(AnnotatedString(problem.text), mine = problem.mine)
-        if (run != null && !isStale && problem == null) StopNotice(language, run)
+        if (problem != null) RunFailure(AnnotatedString(problem.text), mine = problem.mine, modifier = hidden)
+        if (run != null && !isStale && problem == null) StopNotice(language, run, hidden)
         if (run != null && run.errorOutput.isNotEmpty() && run.error?.line == null && !isStale) {
             Text(
                 run.errorOutput,
-                Modifier
+                hidden
                     .fadingHorizontalScroll(rememberScrollState())
                     .semantics { liveRegion = LiveRegionMode.Polite },
                 color = colors.onSurfaceVariant,
@@ -864,6 +869,7 @@ private fun outputNoteStyle() = MaterialTheme.typography.bodyMedium.copy(lineHei
 private fun StopNotice(
     language: ProgramLanguage,
     run: ProgramRun,
+    modifier: Modifier = Modifier,
 ) {
     val error = run.error
     val message =
@@ -888,7 +894,7 @@ private fun StopNotice(
                 return
             }
         }
-    RunFailure(message, mine = true)
+    RunFailure(message, mine = true, modifier = modifier)
 }
 
 @Composable
