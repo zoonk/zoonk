@@ -90,6 +90,21 @@ extension ShownVerdict {
     return result?.answerText
   }
 
+  private var placedCorrections: [AnswerDiff.Part]? {
+    guard let result, let written, !result.corrections.isEmpty else { return nil }
+    return AnswerDiff.place(corrections: result.corrections, in: written)
+  }
+
+  /// The corrections the answer doesn't already show in the learner's own sentence.
+  @MainActor
+  func unplacedCorrections(answersOnCanvas: Bool) -> [LessonStepResult.Correction] {
+    guard let result else { return [] }
+    if case .diff = barAnswer(answersOnCanvas: answersOnCanvas), placedCorrections != nil {
+      return []
+    }
+    return result.corrections
+  }
+
   @MainActor
   func barAnswer(answersOnCanvas: Bool) -> BarAnswer? {
     guard let result, !fixing, !step.checksEachPair, !answersOnCanvas else { return nil }
@@ -102,9 +117,7 @@ extension ShownVerdict {
       return result.spelling.map { .text($0) }
     }
 
-    if let written, !result.corrections.isEmpty,
-      let placed = AnswerDiff.place(corrections: result.corrections, in: written)
-    {
+    if let placed = placedCorrections {
       return .diff(placed)
     }
 
@@ -382,7 +395,7 @@ extension ShownVerdict {
       reason(language: language).more,
       isLong,
       alsoCorrect != nil,
-      !result.corrections.isEmpty,
+      !unplacedCorrections(answersOnCanvas: answersOnCanvas).isEmpty,
       keyPoints != nil,
       rightReason != nil,
       wordHints != nil,
@@ -436,7 +449,8 @@ struct LessonExplainView: View {
         .typeStyle(.reading)
       }
 
-      if let corrections = shown.result?.corrections, !corrections.isEmpty {
+      let corrections = shown.unplacedCorrections(answersOnCanvas: answersOnCanvas)
+      if !corrections.isEmpty {
         DiffLines(
           lines: corrections.flatMap {
             [DiffLines.Line(.removed, $0.wrong), DiffLines.Line(.added, $0.right)]

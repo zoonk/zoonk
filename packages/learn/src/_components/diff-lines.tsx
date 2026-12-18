@@ -28,7 +28,7 @@ export function DiffLines({
   return (
     <ul
       className={cn(
-        "ring-border overflow-hidden rounded-lg font-mono text-xs leading-[1.7] tabular-nums ring-1 ring-inset",
+        "ring-border shrink-0 overflow-hidden rounded-lg font-mono text-xs leading-[1.7] tabular-nums ring-1 ring-inset",
         className,
       )}
       data-slot="diff-lines"

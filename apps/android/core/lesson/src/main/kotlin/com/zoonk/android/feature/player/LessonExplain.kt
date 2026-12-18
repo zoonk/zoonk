@@ -107,9 +107,10 @@ fun LessonExplain(
 
         result.spelling?.let { FeedbackLine(R.string.player_spelled, richLine(it)) }
 
-        if (result.corrections.isNotEmpty()) {
+        val corrections = shown.unplacedCorrections()
+        if (corrections.isNotEmpty()) {
             DiffLines(
-                lines = result.corrections.flatMap { listOf(DiffLine(DiffKind.Removed, it.wrong), DiffLine(DiffKind.Added, it.right)) },
+                lines = corrections.flatMap { listOf(DiffLine(DiffKind.Removed, it.wrong), DiffLine(DiffKind.Added, it.right)) },
                 added = stringResource(R.string.player_correction_right),
                 removed = stringResource(R.string.player_correction_yours),
             )
