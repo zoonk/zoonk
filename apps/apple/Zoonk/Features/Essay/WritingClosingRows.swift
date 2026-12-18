@@ -1,6 +1,9 @@
 import SwiftUI
 
-struct WritingClosingSection: View {
+/// The rows that close the full feedback: the corrections, the question, the text with where the
+/// board stopped reading, and where the answer is kept, which promises a rewrite only where one can
+/// start (main's `ClosingRows`).
+struct WritingClosingRows: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(PlanStore.self) private var plans
@@ -10,14 +13,30 @@ struct WritingClosingSection: View {
   let text: String
   let question: WritingQuestion?
   let goalId: String?
-  let isFresh: Bool
+  /// Where the answer is kept, it can be written again from there: the plan's answer.
+  let rewritable: Bool
   @Binding var opened: Set<String>
 
+  private let correctionsRow = "corrections"
   private let questionRow = "question"
   private let textRow = "text"
 
   var body: some View {
-    Section {
+    Group {
+      if !grade.errors.isEmpty {
+        FoldRow(isUnfolded: $opened.contains(correctionsRow)) {
+          ListRow(Text(WritingCorrections.title)) {
+            EmptyView()
+          } trailing: {
+            Text(verbatim: WritingCorrections.count(grade))
+          }
+        }
+
+        if opened.contains(correctionsRow) {
+          WritingCorrectionList(errors: grade.errors, showsAll: .constant(true))
+        }
+      }
+
       if let question {
         FoldRow(isUnfolded: $opened.contains(questionRow)) {
           ListRow(
@@ -54,7 +73,7 @@ struct WritingClosingSection: View {
         } label: {
           ListRow(
             Text("Your answers", tableName: "Plan"),
-            description: isFresh
+            description: rewritable
               ? Text(
                 "This feedback is saved here. Write again any time.", tableName: "Essay",
                 comment:
@@ -65,7 +84,6 @@ struct WritingClosingSection: View {
         }
       }
     }
-    .sectionSeparator(.top)
   }
 
   /// By the subject's own key when the plan is here, so a page already open beneath is the one shown.

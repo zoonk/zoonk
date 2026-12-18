@@ -9,7 +9,8 @@ struct WritingAnswerScreen: View {
   let attemptId: String
 
   @State private var rewriting = VisitRequest<WritingStart>()
-  @State private var openedRows: Set<String> = []
+  /// Nil until the learner opens or closes a row: the focus criterion's row is open.
+  @State private var openedRows: Set<String>?
 
   var body: some View {
     let attempt = store.writingAttempt(id: attemptId)
@@ -70,25 +71,29 @@ struct WritingAnswerScreen: View {
     answer.writing.title.isEmpty ? WritingLabels.header : answer.writing.title
   }
 
+  /// The walk opened at its end, with the focus criterion's row open; Back retraces it.
   private func page(_ answer: WritingAttempt) -> some View {
-    let note = answer.blockId.flatMap { _ in note(answer) }
-    let result = ZoonkList {
-      WritingResultSections(
-        grade: answer.grade, prompt: answer.writing, text: answer.text,
-        question: answer.question.map { WritingQuestion(context: answer.context, text: $0) },
-        goalId: answer.goalId, isFresh: false, opened: $openedRows)
-    }
-    .questionOptions(.written(itemId: answer.itemId, screen: .result))
+    let walk = WritingWalk(
+      grade: answer.grade, prompt: answer.writing, text: answer.text,
+      question: answer.question.map { WritingQuestion(context: answer.context, text: $0) },
+      goalId: answer.goalId, itemId: answer.itemId, reported: .result,
+      opened: Binding {
+        openedRows ?? WritingWalk.reopenedRows(answer.grade)
+      } set: {
+        openedRows = $0
+      })
+    // An answer with nothing left to work on has nothing to rewrite, unless edits wait for it.
+    let rewrite =
+      answer.blockId.flatMap { blockId in
+        answer.grade.canRewrite(unsent: KeptWriting.edits(after: answer) != nil) ? blockId : nil
+      }
 
-    return Group {
-      // An answer with nothing left to work on has nothing to rewrite, unless edits wait for it.
-      if let blockId = answer.blockId,
-        WritingNextStep(grade: answer.grade, text: answer.text) != .done
-          || KeptWriting.edits(after: answer) != nil
-      {
-        result.bottomBar(note: note) { action(answer, blockId: blockId) }
-      } else {
-        result
+    return ResultSteps(
+      page: ResultPage(after: 0, into: nil, returned: true), steps: walk.steps(),
+      note: answer.blockId.flatMap { _ in note(answer) }
+    ) {
+      if let rewrite {
+        action(answer, blockId: rewrite)
       }
     }
     .lonePage()

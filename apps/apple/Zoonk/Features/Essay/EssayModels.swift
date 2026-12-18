@@ -135,7 +135,8 @@ struct WritingResult: Hashable, Decodable, Sendable {
     var start: Int
   }
 
-  /// Older saved answers have no `kind` or `title`.
+  /// Core's one thing to work on: `quote` is in the graded text or nil, and `title` is nil on
+  /// answers graded before the grader named one.
   struct NextStep: Hashable, Decodable, Sendable {
     enum Kind: String, Decodable, Sendable {
       case criterion
@@ -144,9 +145,10 @@ struct WritingResult: Hashable, Decodable, Sendable {
       case zero
     }
 
+    /// Empty for a rule's step.
     var criterionId: String
     var example: String?
-    var kind: Kind?
+    var kind: Kind
     var quote: String?
     var text: String
     /// The change itself, in the grader's few words.
@@ -188,6 +190,7 @@ struct WritingResult: Hashable, Decodable, Sendable {
 
   var criteria: [Criterion]
   var errors: [LanguageError]
+  var guide: WritingGuide
   /// The answer's handwritten lines as the server counted them.
   var estimatedLines: Int?
   var ignoredFrom: Int?
@@ -202,7 +205,8 @@ struct WritingResult: Hashable, Decodable, Sendable {
   var zeroQuote: String?
 
   private enum CodingKeys: String, CodingKey {
-    case content, criteria, decimals, deduction, errors, estimatedLines, ignoredFrom, kind, max,
+    case content, criteria, decimals, deduction, errors, estimatedLines, guide, ignoredFrom, kind,
+      max,
       nextStep, progress, rows, total, zeroKind, zeroQuote, zeroReason
   }
 
@@ -210,6 +214,7 @@ struct WritingResult: Hashable, Decodable, Sendable {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     criteria = try container.decode([Criterion].self, forKey: .criteria)
     errors = try container.decode([LanguageError].self, forKey: .errors)
+    guide = try container.decode(WritingGuide.self, forKey: .guide)
     estimatedLines = try container.decodeIfPresent(Int.self, forKey: .estimatedLines)
     ignoredFrom = try container.decodeIfPresent(Int.self, forKey: .ignoredFrom)
     nextStep = try container.decodeIfPresent(NextStep.self, forKey: .nextStep)
@@ -237,57 +242,49 @@ struct WritingResult: Hashable, Decodable, Sendable {
   }
 }
 
-/// The one thing to work on next. "Nothing left" only when every criterion is complete, every line
-/// is read and there's nothing to correct; a zeroed answer's step is the rule it broke; text past the
-/// limit is the step when nothing else is. A quote is kept only when it's in the text, where it's underlined. Older saved
-/// answers have no `kind` or `title`, so the same rules read them (main's `getNextStep`).
-enum WritingNextStep: Equatable {
-  case done
-  /// Every criterion complete: only the language errors cost points.
-  case corrections
-  case limit
-  case short
-  case zero(text: String, zeroKind: WritingResult.ZeroKind?, example: String?)
-  case criterion(id: String?, title: String?, text: String, quote: String?, example: String?)
-
-  init(grade: WritingResult, text: String) {
-    let step = grade.nextStep
-
-    if step?.kind == .zero || grade.zeroReason != nil {
-      self = .zero(text: step?.text ?? "", zeroKind: grade.zeroKind, example: step?.example)
-    } else if step?.kind == .short {
-      self = .short
-    } else if step?.kind == .limit || (grade.ignoredFrom != nil && grade.isComplete) {
-      self = .limit
-    } else if let step {
-      self = .criterion(
-        id: step.criterionId,
-        title: step.title ?? grade.criteria.first { $0.id == step.criterionId }?.name,
-        text: step.text,
-        quote: step.quote.flatMap { text.contains($0) ? $0 : nil },
-        example: step.example)
-    } else if grade.isComplete {
-      self = grade.errors.isEmpty ? .done : .corrections
-    } else {
-      // Graded before the grader always named one: the first criterion still short of complete.
-      let criterion = grade.criteria.first { $0.level != .complete }
-      self = .criterion(
-        id: criterion?.id, title: criterion?.name, text: criterion?.comment ?? "", quote: nil,
-        example: nil)
-    }
+/// The screens core says a grade's result walks through, in order, before everything at once
+/// (main's `WritingGuide`). A screen with nothing to say isn't listed.
+struct WritingGuide: Hashable, Decodable, Sendable {
+  enum Step: Hashable, Sendable {
+    /// The score, then one whole comment: a criterion with full marks when one has a comment
+    /// (`earned`), else the one the fix works on; nil when it would repeat the fix.
+    case score(comment: Comment?)
+    case corrections
+    case fix
+    case limit
+    case short
+    case zero
   }
 
-  /// Too short or zeroed: no grade to learn from.
-  var isUngraded: Bool {
-    switch self {
-    case .short, .zero: true
-    case .done, .corrections, .limit, .criterion: false
-    }
+  struct Comment: Hashable, Decodable, Sendable {
+    var criterionId: String
+    var earned: Bool
   }
 
-  /// The passage to underline in the text.
-  var quote: String? {
-    if case .criterion(_, _, _, let quote, _) = self { quote } else { nil }
+  var steps: [Step]
+}
+
+extension WritingGuide.Step: Decodable {
+  private enum CodingKeys: String, CodingKey {
+    case comment, kind
+  }
+
+  init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+
+    switch try container.decode(String.self, forKey: .kind) {
+    case "score":
+      self = .score(
+        comment: try container.decodeIfPresent(WritingGuide.Comment.self, forKey: .comment))
+    case "corrections": self = .corrections
+    case "fix": self = .fix
+    case "limit": self = .limit
+    case "short": self = .short
+    case "zero": self = .zero
+    case let kind:
+      throw DecodingError.dataCorruptedError(
+        forKey: .kind, in: container, debugDescription: "Unknown guide step \(kind)")
+    }
   }
 }
 
@@ -297,14 +294,27 @@ extension WritingResult {
     criteria.count == 1 && criteria[0].items?.isEmpty == false
   }
 
-  /// With points, full marks on every row; with levels, every criterion complete.
-  var isComplete: Bool {
-    guard let points else {
-      return criteria.allSatisfy { $0.level == .complete }
-    }
+  /// A rewrite has something to change: feedback to act on, or edits this device kept after the
+  /// answer was sent. With every criterion at its top award, every line read and nothing to
+  /// correct, it has none (main's `canRewrite`).
+  func canRewrite(unsent: Bool) -> Bool {
+    unsent || guide.steps.contains { if case .score = $0 { false } else { true } }
+  }
 
-    return zeroReason == nil
-      && points.rows.allSatisfy { ($0.range?.low ?? $0.earned) >= $0.max }
+  /// Zeroed or too short: there's no grade to learn from, so a rewrite is the way on.
+  var isUngraded: Bool {
+    guide.steps.contains { $0 == .zero || $0 == .short }
+  }
+
+  /// The criterion the next step works on, when it's one of the grade's.
+  var focusCriterion: Criterion? {
+    guard let nextStep, nextStep.kind == .criterion else { return nil }
+    return criteria.first { $0.id == nextStep.criterionId }
+  }
+
+  /// The passage the next step is about, underlined in the text.
+  var stepQuote: String? {
+    nextStep?.kind == .criterion ? nextStep?.quote : nil
   }
 }
 

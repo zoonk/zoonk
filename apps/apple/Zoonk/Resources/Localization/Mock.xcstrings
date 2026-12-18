@@ -10427,7 +10427,7 @@
       }
     },
     "See feedback" : {
-      "comment" : "Opens a speaking task's result",
+      "comment" : "Opens a speaking task's result\nOpens the feedback on one written answer of a mock exam, one part at a time.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

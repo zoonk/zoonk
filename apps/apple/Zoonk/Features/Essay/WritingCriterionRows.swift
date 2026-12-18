@@ -1,80 +1,227 @@
 import SwiftUI
 
-struct WritingCriteriaSection: View {
+/// Every criterion as a row that opens in place, each with where it stands; or, where one criterion
+/// only sums up the question's items, that criterion's own row (its comment and the fix) and then
+/// a row per item (main's `WritingCriterionRows`). The focus criterion's row holds the fix, drawn
+/// as the walk's fix screen draws it.
+struct WritingCriterionRows: View {
   let grade: WritingResult
-  let step: WritingNextStep
-
-  /// A zeroed answer's criteria don't count, and one too short to grade has none marked.
-  private var isMarked: Bool {
-    !step.isUngraded && !grade.criteria.isEmpty
-  }
+  @Binding var opened: Set<String>
 
   var body: some View {
-    if isMarked {
-      let scores = grade.criteria.map { WritingScore(grade: grade, criterion: $0) }
+    if grade.isUmbrella, let criterion = grade.criteria.first {
+      // Its row is named by the fix it holds, which then leads it.
+      let title = grade.focusCriterion?.id == criterion.id ? grade.nextStep?.title : nil
 
-      Section {
-        ForEach(grade.criteria) { criterion in
-          VStack(alignment: .leading, spacing: 12) {
-            if !grade.isUmbrella {
-              ScoredName(
-                name: criterion.name, level: criterion.level,
-                score: WritingScore(grade: grade, criterion: criterion), scores: scores,
-                isStacked: ScoredName.stacks(grade.criteria.map(\.name)))
-            }
-
-            CriterionFeedback(criterion: criterion, step: step)
-
-            if let items = criterion.items, !items.isEmpty {
-              CriterionItems(items: items)
-                .padding(.top, grade.isUmbrella ? 12 : 0)
-            }
-          }
-          .layoutBlock(.readout)
-          // A list offers a row less than its wrapped lines need, which cuts them short.
-          .fixedSize(horizontal: false, vertical: true)
-          .rowInsets(.all, 16)
-          .rowInsets(.top, criterion.id == grade.criteria.first?.id ? 8 : 16)
-        }
-      } header: {
-        SectionTitle(Text("Grading criteria", tableName: "Essay"))
+      fold(criterion, titled: title != nil) {
+        CriterionLabel(
+          name: title ?? criterion.name, level: criterion.level, score: nil,
+          improved: Set(grade.progress?.fixed ?? []).contains(criterion.id), standing: false)
       }
+
+      ForEach(Array((criterion.items ?? []).enumerated()), id: \.offset) { index, item in
+        ItemRow(item: item, opened: $opened.contains("item-\(index)"))
+      }
+    } else {
+      let improved = Set(grade.progress?.fixed ?? [])
+
+      ForEach(grade.criteria) { criterion in
+        fold(criterion) {
+          CriterionLabel(
+            name: criterion.name, level: criterion.level,
+            score: WritingScore(grade: grade, criterion: criterion),
+            improved: improved.contains(criterion.id))
+        }
+      }
+    }
+  }
+
+  @ViewBuilder
+  private func fold(
+    _ criterion: WritingResult.Criterion, titled: Bool = false,
+    @ViewBuilder label: () -> some View
+  ) -> some View {
+    let key = criterion.rowKey
+
+    FoldRow(isUnfolded: $opened.contains(key), label: label)
+
+    if opened.contains(key) {
+      VStack(alignment: .leading, spacing: 16) {
+        CriterionFeedback(criterion: criterion, grade: grade, titled: titled)
+
+        if !grade.isUmbrella, let items = criterion.items, !items.isEmpty {
+          CriterionItems(items: items)
+        }
+      }
+      .layoutSectionText()
+      .listRowSeparator(.hidden, edges: .top)
     }
   }
 }
 
-/// The criterion the next step is about shows its passage and example there, not twice.
-private struct CriterionFeedback: View {
-  let criterion: WritingResult.Criterion
-  let step: WritingNextStep
+extension WritingResult.Criterion {
+  /// Its row on the full feedback, open or not.
+  var rowKey: String { "criterion-\(id)" }
+}
 
-  private var focus: String? {
-    if case .criterion(criterion.id, _, let text, _, _) = step { text } else { nil }
-  }
+/// A criterion's name over where it stands, and a mark where a rewrite improved it.
+private struct CriterionLabel: View {
+  let name: String
+  let level: WritingResult.Level
+  let score: WritingScore?
+  var improved = false
+  /// A one-criterion rubric's row leaves where it stands to the score above it.
+  var standing = true
 
   var body: some View {
-    let isWorked = focus == nil && criterion.level != .complete
+    HStack(alignment: .firstTextBaseline, spacing: 12) {
+      VStack(alignment: .leading, spacing: 6) {
+        Text(name)
+          .typeStyle(.rowTitle)
+          .multilineTextAlignment(.leading)
+        if standing {
+          CriterionStanding(level: level, score: score)
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
 
-    if !criterion.comment.isEmpty, criterion.comment != focus {
-      Text(criterion.comment)
+      if improved {
+        Image(systemName: "arrow.up")
+          .typeStyle(.note)
+          .foregroundStyle(.success)
+          .accessibilityLabel(
+            Text(
+              "Better than your last version", tableName: "Essay",
+              comment:
+                "Read by screen readers beside a criterion a rewrite of a written answer improved."
+            ))
+      }
+    }
+    .accessibilityElement(children: .combine)
+  }
+}
+
+/// Where a criterion stands, on one line: its meter and points, or its level (main's
+/// `CriterionStanding`).
+struct CriterionStanding: View {
+  let level: WritingResult.Level
+  let score: WritingScore?
+
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+  var body: some View {
+    HStack(spacing: 12) {
+      if let score {
+        ScoreMeter(score: score)
+          .frame(width: horizontalSizeClass == .compact ? 64 : 80)
+        Text(score.label)
+          .typeStyle(.data)
+      } else {
+        LevelCells(level: level)
+        Text(WritingLabels.level(level))
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
+      }
+    }
+    .fixedSize()
+  }
+}
+
+/// What the grader said of a criterion and, short of full marks, the passage it's about and how it
+/// could read. The criterion the next step works on also holds that step, under its title; what the
+/// two say alike is drawn once.
+private struct CriterionFeedback: View {
+  let criterion: WritingResult.Criterion
+  let grade: WritingResult
+  /// The row is named by the step's title, so the step leads it.
+  var titled = false
+
+  var body: some View {
+    if titled {
+      fix
+      said
+    } else {
+      said
+      fix
+    }
+  }
+
+  private var step: WritingResult.NextStep? {
+    grade.focusCriterion?.id == criterion.id ? grade.nextStep : nil
+  }
+
+  @ViewBuilder
+  private var said: some View {
+    let worked = criterion.level != .complete
+
+    WritingFixBody(
+      quote: worked ? distinct(criterion.quote, step?.quote) : nil,
+      text: distinct(criterion.comment, step?.text),
+      example: worked ? distinct(criterion.example, step?.example) : nil, size: .row)
+
+    if let limit = criterion.limit {
+      Text(limit)
         .typeStyle(.body)
+        .foregroundStyle(.mutedForeground)
     }
+  }
 
-    Group {
-      if let limit = criterion.limit {
-        Text(limit)
-      }
+  @ViewBuilder
+  private var fix: some View {
+    if let step {
+      VStack(alignment: .leading, spacing: 12) {
+        if let title = step.title, !titled {
+          Text(title)
+            .typeStyle(.rowTitle)
+            .accessibilityAddTraits(.isHeader)
+        }
 
-      if isWorked, let quote = criterion.quote {
-        QuotedPassage(quote)
-      }
-
-      if isWorked, let example = criterion.example {
-        Text(WritingLabels.example(example))
+        WritingFixBody(quote: step.quote, text: step.text, example: step.example, size: .row)
       }
     }
-    .typeStyle(.body)
-    .foregroundStyle(.mutedForeground)
+  }
+
+  private func distinct(_ own: String?, _ shown: String?) -> String? {
+    guard let own, !own.isEmpty,
+      own.trimmingCharacters(in: .whitespacesAndNewlines)
+        != shown?.trimmingCharacters(in: .whitespacesAndNewlines)
+    else { return nil }
+    return own
+  }
+}
+
+/// One item of a criterion that only sums up the question's items: earned whole or not at all, a
+/// line with its mark; with steps of credit, a row that opens to them.
+private struct ItemRow: View {
+  let item: WritingResult.Item
+  @Binding var opened: Bool
+
+  var body: some View {
+    if item.met == nil {
+      MarkedLine(
+        item.description, label: WritingLabels.level(item.level),
+        mark: ItemMark(place: item.level == .complete ? .made : .open),
+        score: WritingScore(item: item)
+      )
+      .layoutBlock(.readout)
+    } else {
+      FoldRow(isUnfolded: $opened) {
+        VStack(alignment: .leading, spacing: 6) {
+          Text(item.description)
+            .typeStyle(.rowTitle)
+            .multilineTextAlignment(.leading)
+          CriterionStanding(level: item.level, score: WritingScore(item: item))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+      }
+
+      if opened {
+        ItemSteps(item: item)
+          .layoutSectionText()
+          .listRowSeparator(.hidden, edges: .top)
+      }
+    }
   }
 }
 
@@ -82,9 +229,6 @@ private struct CriterionItems: View {
   let items: [WritingResult.Item]
 
   var body: some View {
-    let steps = items.filter { $0.met != nil }
-    let scores = items.map { WritingScore(item: $0) }
-
     VStack(alignment: .leading, spacing: 0) {
       ForEach(Array(items.enumerated()), id: \.offset) { index, item in
         let isFirst = index == 0
@@ -98,9 +242,13 @@ private struct CriterionItems: View {
           .padding(.top, isFirst ? 0 : 10)
         } else {
           VStack(alignment: .leading, spacing: 12) {
-            ScoredName(
-              name: item.description, level: item.level, score: WritingScore(item: item),
-              scores: scores, isStacked: ScoredName.stacks(steps.map(\.description)))
+            VStack(alignment: .leading, spacing: 6) {
+              Text(item.description)
+                .typeStyle(.rowTitle)
+              CriterionStanding(level: item.level, score: WritingScore(item: item))
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
             ItemSteps(item: item)
           }
           .padding(.top, isFirst ? 0 : 16)
@@ -247,69 +395,6 @@ struct WritingScore: Hashable {
   }
 
   var label: String { WritingLabels.range(range, of: max, decimals: decimals) }
-}
-
-/// The values of a list share one width, so the meters before them line up.
-private struct ScoredName: View {
-  let name: String
-  let level: WritingResult.Level
-  let score: WritingScore?
-  let scores: [WritingScore?]
-  let isStacked: Bool
-
-  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-  @Environment(\.stacksContent) private var stacksContent
-
-  /// A name this long leaves no room for its score beside it on a phone.
-  static func stacks(_ names: [String]) -> Bool {
-    names.contains { $0.count > 32 }
-  }
-
-  var body: some View {
-    let isUnder = stacksContent || (isStacked && horizontalSizeClass == .compact)
-    let layout =
-      isUnder
-      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-      : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 16))
-
-    layout {
-      Text(name)
-        .typeStyle(.rowTitle)
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-      HStack(spacing: 12) {
-        if let score {
-          ScoreMeter(score: score)
-            .frame(width: horizontalSizeClass == .compact ? 64 : 80)
-          value(score.label, widest: scores.compactMap { $0?.label }, isUnder: isUnder)
-            .typeStyle(.data)
-        } else {
-          LevelCells(level: level)
-          value(
-            WritingLabels.level(level),
-            widest: [.complete, .strong, .partial, .missing].map(WritingLabels.level),
-            isUnder: isUnder
-          )
-          .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
-        }
-      }
-      .fixedSize()
-      .capitalsLevel(score == nil ? .meta : .data, with: .rowTitle)
-    }
-    .accessibilityElement(children: .combine)
-    .accessibilityAddTraits(.isHeader)
-  }
-
-  private func value(_ value: String, widest: [String], isUnder: Bool) -> some View {
-    ZStack(alignment: isUnder ? .leading : .trailing) {
-      if !isUnder {
-        ForEach(Array(Set(widest)), id: \.self) { Text($0).hidden().accessibilityHidden(true) }
-      }
-
-      Text(value)
-    }
-  }
 }
 
 private struct ScoreMeter: View {

@@ -35,7 +35,7 @@ enum WritingMarks {
   static func pieces(grade: WritingResult, text: String) -> [Piece] {
     let edges = characterEdges(text)
     let length = text.utf16.count
-    let stepQuote = WritingNextStep(grade: grade, text: text).quote
+    let stepQuote = grade.stepQuote
     let step = stepQuote.flatMap { quote in
       text.range(of: quote).map {
         (

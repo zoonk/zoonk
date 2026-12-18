@@ -120,7 +120,8 @@ struct MockResultView: View {
     ResultStory(earned: view.earned, goalID: view.goalId) { page in
       ResultSteps(
         page: page, steps: steps, ask: .mock(blockId: view.blockId), aside: aside,
-        countsEarned: false, waits: view.settling, leave: { dismiss() }
+        countsEarned: false, waits: view.settling, leave: { dismiss() },
+        quietFinal: { AnyView(quietActions($0)) }
       ) {
         actions
       }
@@ -162,23 +163,7 @@ struct MockResultView: View {
     }
 
     for essay in view.essays {
-      let pending = essay.status == .pending && run.essayGrading != .grading
-      steps.append(
-        ResultStep(
-          id: "essay-\(essay.itemId)", layout: .page,
-          skipLabel: pending
-            ? LocalizedStringResource("Skip", table: "Essay", comment: "Goes on without rewriting")
-            : nil,
-          finalAction: pending ? AnyView(skipActions) : nil
-        ) {
-          ZoonkList {
-            MockEssaySections(
-              run: run, essay: essay, goalId: view.goalId,
-              opened: openedRows(of: essay))
-          }
-          .questionOptions(
-            essay.grade == nil ? nil : .written(itemId: essay.itemId, screen: .mockResult))
-        })
+      steps.append(essayStep(essay))
     }
 
     if let speaking = view.speaking {
@@ -230,6 +215,50 @@ struct MockResultView: View {
   private var hasPlanChange: Bool {
     view.result?.preparation?.hasMoved == true
       || view.adapt != nil || !(view.result?.movedTopics?.isEmpty ?? true)
+  }
+
+  /// One step per written answer, which never moves when a late grade fills it. A graded answer's
+  /// step is the first screen of its walk under the question's name; "See feedback" opens the rest
+  /// of the walk inside it, and the mock's own way on stays beside that (main's `useEssayItems`).
+  private func essayStep(_ essay: MockEssay) -> ResultStep {
+    let id = "essay-\(essay.itemId)"
+
+    guard let grade = essay.grade else {
+      let pending = essay.status == .pending && run.essayGrading != .grading
+      return ResultStep(
+        id: id, layout: .page,
+        skipLabel: pending
+          ? LocalizedStringResource("Skip", table: "Essay", comment: "Goes on without rewriting")
+          : nil
+      ) {
+        ZoonkList {
+          MockEssaySections(run: run, essay: essay)
+        }
+      }
+    }
+
+    let walk = WritingWalk(
+      grade: grade, prompt: essay.writing, text: essay.text ?? "",
+      question: WritingQuestion(context: essay.context, text: essay.question),
+      goalId: view.goalId, itemId: essay.itemId, reported: .mockResult,
+      opened: openedRows(of: essay))
+    let screens = walk.screens
+    let first = screens.first ?? .everything
+    let rest = Array(screens.dropFirst())
+    let last = rest.last.map { "\(id)/\($0.rawValue)" }
+
+    return ResultStep(
+      id: id, layout: .page,
+      inner: rest.isEmpty
+        ? nil
+        : .init(
+          label: LocalizedStringResource(
+            "See feedback", table: "Mock",
+            comment: "Opens the feedback on one written answer of a mock exam, one part at a time."),
+          steps: walk.steps(rest, prefix: "\(id)/"))
+    ) {
+      walk.page(first, lead: AnyView(MockEssayLead(essay: essay)), allFeedback: last)
+    }
   }
 
   private var gradesEssays: Bool {
@@ -384,12 +413,14 @@ struct MockResultView: View {
 
   }
 
+  /// The mock's way on drawn quiet and named `label`: "Skip" past an answer still waiting, or
+  /// "Continue" beside an answer's "See feedback".
   @ViewBuilder
-  private var skipActions: some View {
+  private func quietActions(_ label: LocalizedStringResource) -> some View {
     Button {
       dismiss()
     } label: {
-      Text("Skip", tableName: "Essay", comment: "Goes on without rewriting")
+      Text(label)
     }.buttonStyle(.outline)
     if let mockId = view.mistakesToPractice {
       Button {
@@ -1175,6 +1206,27 @@ private struct MockInsightsSection: View {
   }
 }
 
+/// Which written answer a step's walk is about, over its first screen.
+private struct MockEssayLead: View {
+  let essay: MockEssay
+
+  var body: some View {
+    let place = MockLabels.writtenPlace(essay.writing, area: essay.area)
+
+    Section {
+      if essay.unsure {
+        FactSegments(facts: [.unsure])
+          .typeStyle(.note)
+      }
+    } header: {
+      SectionTitle(Text(verbatim: [place, essay.writing.title].joinedFacts()))
+    }
+    // The score reads with its question's name, as main's does.
+    .sectionSpacing(0)
+  }
+}
+
+/// A written answer with no grade yet: left blank, still grading, or waiting to be graded.
 private struct MockEssaySections: View {
   static var grading: String {
     String(
@@ -1184,42 +1236,22 @@ private struct MockEssaySections: View {
 
   let run: MockRun
   let essay: MockEssay
-  let goalId: String?
-  @Binding var opened: Set<String>
 
   var body: some View {
     let place = MockLabels.writtenPlace(essay.writing, area: essay.area)
 
-    if let grade = essay.grade {
-      Section {
+    Section {
+      VStack(alignment: .leading, spacing: 6) {
+        Text(essay.writing.title)
+          .typeStyle(.rowTitle)
         if essay.unsure {
           FactSegments(facts: [.unsure])
             .typeStyle(.note)
         }
-      } header: {
-        SectionTitle(Text(verbatim: [place, essay.writing.title].joinedFacts()))
+        status
       }
-      // The score reads with its question's name, as main's does.
-      .sectionSpacing(0)
-
-      WritingResultSections(
-        grade: grade, prompt: essay.writing, text: essay.text ?? "",
-        question: WritingQuestion(context: essay.context, text: essay.question),
-        goalId: goalId, opened: $opened)
-    } else {
-      Section {
-        VStack(alignment: .leading, spacing: 6) {
-          Text(essay.writing.title)
-            .typeStyle(.rowTitle)
-          if essay.unsure {
-            FactSegments(facts: [.unsure])
-              .typeStyle(.note)
-          }
-          status
-        }
-      } header: {
-        SectionTitle(Text(verbatim: place))
-      }
+    } header: {
+      SectionTitle(Text(verbatim: place))
     }
   }
 

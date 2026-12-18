@@ -148,7 +148,8 @@ final class WrittenStandingRenderTests: XCTestCase {
         "name":"Argument","quote":null}],"errors":[],"ignoredFrom":null,"nextStep":null,\
         "progress":null,"content":{"high":\(total),"low":\(total)},"deduction":{"high":0,"low":0},\
         "max":70,"decimals":0,"rows":[{"earned":\(total == 0 ? 0 : 14.67),"id":"c1","max":22,"decimals":0}],\
-        "total":{"high":\(total),"low":\(total)},"zeroReason":\(zeroReason)}
+        "total":{"high":\(total),"low":\(total)},"zeroReason":\(zeroReason),\
+        "guide":{"steps":[{"kind":"score","comment":null}]}}
         """)
       if name == "points" {
         var question = cguPrompt
@@ -164,18 +165,13 @@ final class WrittenStandingRenderTests: XCTestCase {
         latest.points?.rows[0].max = 30
         latest.progress = .init(fixed: [], persists: ["c1"])
         try await write(
-          ZoonkList {
-            WritingResultSections(
-              grade: latest, prompt: question, text: "Transparency matters.", firstDraft: first,
-              opened: .constant([]))
-          },
+          walkScreen(
+            .score, grade: latest, prompt: question, text: "Transparency matters.",
+            firstDraft: first),
           height: 850, to: folder.appending(path: "ios-rewrite.png"))
       }
       try await write(
-        ZoonkList {
-          WritingResultSections(
-            grade: grade, prompt: cguPrompt, text: "Transparency matters.", opened: .constant([]))
-        },
+        walkScreen(.everything, grade: grade, prompt: cguPrompt, text: "Transparency matters."),
         height: 900, to: folder.appending(path: "ios-result-\(name).png"))
     }
 
@@ -185,14 +181,11 @@ final class WrittenStandingRenderTests: XCTestCase {
       {"kind":"levels","criteria":[{"comment":"Loose.","id":"c1","level":"partial","name":"Argument","quote":null},\
       {"comment":"Linked.","id":"c2","level":"strong","name":"Cohesion","quote":null},\
       {"comment":"Few slips.","id":"c3","level":"strong","name":"Language","quote":null}],\
-      "errors":[],"ignoredFrom":null,"nextStep":null,"progress":null}
+      "errors":[],"ignoredFrom":null,"nextStep":null,"progress":null,"guide":{"steps":[]}}
       """)
     let prompt = try decode(WritingPrompt.self, Self.prompt)
     try await write(
-      ZoonkList {
-        WritingResultSections(
-          grade: levels, prompt: prompt, text: "Cities grow.", opened: .constant([]))
-      },
+      walkScreen(.everything, grade: levels, prompt: prompt, text: "Cities grow."),
       height: 1100, to: folder.appending(path: "ios-result-levels.png"))
 
     let zeroed = try decode(
@@ -203,15 +196,12 @@ final class WrittenStandingRenderTests: XCTestCase {
       {"comment":"Few slips.","id":"c3","level":"strong","name":"Language","quote":null}],\
       "errors":[],"ignoredFrom":null,"progress":null,\
       "nextStep":{"criterionId":"","example":null,"kind":"zero","quote":null,"text":"","title":null},\
-      "zeroKind":"identification",\
+      "zeroKind":"identification","guide":{"steps":[{"kind":"score","comment":null},{"kind":"zero"}]},\
       "zeroReason":"An answer with a name, a signature or any other mark that identifies the candidate scores zero."}
       """)
     try await write(
-      ZoonkList {
-        WritingResultSections(
-          grade: zeroed, prompt: prompt, text: "Cities grow.\nSigned by Maria Silva",
-          opened: .constant([]))
-      },
+      walkScreen(
+        .score, grade: zeroed, prompt: prompt, text: "Cities grow.\nSigned by Maria Silva"),
       height: 844, to: folder.appending(path: "ios-result-levels-zero.png"),
       measuredAs: "written-result-levels-zero")
 
@@ -241,6 +231,17 @@ final class WrittenStandingRenderTests: XCTestCase {
     try await write(
       ZoonkList { WritingMarkedText(grade: cut, lines: prompt.lines, text: text) },
       height: 1600, to: folder.appending(path: "ios-result-not-read.png"))
+  }
+
+  private func walkScreen(
+    _ screen: WritingWalkScreen, grade: WritingResult, prompt: WritingPrompt, text: String,
+    firstDraft: WritingResult? = nil
+  ) -> some View {
+    WritingWalk(
+      grade: grade, prompt: prompt, text: text, firstDraft: firstDraft, itemId: "item",
+      reported: .result, opened: .constant([])
+    )
+    .page(screen, allFeedback: nil)
   }
 
   private func write(

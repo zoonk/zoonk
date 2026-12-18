@@ -7,7 +7,16 @@ extension View {
     _ target: FeedbackContext?, skip: StudySkipSource? = nil,
     beforeSkip: (() async -> Bool)? = nil
   ) -> some View {
-    modifier(QuestionOptions(target: target, skip: skip, beforeSkip: beforeSkip))
+    modifier(
+      QuestionOptions(target: target, skip: skip, beforeSkip: beforeSkip, more: EmptyView()))
+  }
+
+  /// The same menu with the screen's own items before Report a problem, such as a written answer's
+  /// "All feedback".
+  func questionOptions<More: View>(
+    _ target: FeedbackContext?, @ViewBuilder more: () -> More
+  ) -> some View {
+    modifier(QuestionOptions(target: target, skip: nil, beforeSkip: nil, more: more()))
   }
 }
 
@@ -25,10 +34,11 @@ extension FeedbackContext {
   }
 }
 
-private struct QuestionOptions: ViewModifier {
+private struct QuestionOptions<More: View>: ViewModifier {
   let target: FeedbackContext?
   let skip: StudySkipSource?
   let beforeSkip: (() async -> Bool)?
+  let more: More
 
   /// What the open form reports, kept while it's open, so the next question doesn't change it.
   @State private var reporting: FeedbackContext?
@@ -39,6 +49,8 @@ private struct QuestionOptions: ViewModifier {
         skip, beforeSkip: beforeSkip, showsOptions: target != nil,
         label: Text("Question options", tableName: "Practice")
       ) {
+        more
+
         if let target {
           ReportProblemItem { reporting = target }
         }

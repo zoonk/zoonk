@@ -96,7 +96,7 @@ final class WritingLinesTests: XCTestCase {
     """
     {"kind":"levels","criteria":[{"comment":"Clear.","id":"c1","level":"strong","name":"Content",\
     "quote":null}],"errors":\(errors),"ignoredFrom":\(ignoredFrom.map(String.init) ?? "null"),\
-    "nextStep":null,"progress":null}
+    "nextStep":null,"progress":null,"guide":{"steps":[]}}
     """
   }
 }
@@ -157,71 +157,58 @@ final class WritingResultDecodingTests: XCTestCase {
     XCTAssertEqual(grade.points?.deduction, WritingRange(high: 0.35, low: 0.35))
     XCTAssertEqual(grade.points?.rows.first?.max, 9.5)
     XCTAssertNil(grade.zeroReason)
-    XCTAssertEqual(
-      WritingNextStep(grade: grade, text: "The Court matters."),
-      .criterion(
-        id: "a2", title: "Powers of the Court", text: "Name at least two powers.",
-        quote: "The Court matters.", example: nil))
   }
 
-  func testALevelsResultThatBreaksAZeroRuleSaysTheRuleAndIsNeverDone() throws {
-    let grade = try decode(
-      WritingResult.self,
-      WritingLinesTests.levels(ignoredFrom: nil, errors: "[]")
-        .replacingOccurrences(of: #""strong""#, with: #""complete""#)
-        .replacingOccurrences(
-          of: #""kind":"levels""#,
-          with:
-            #""kind":"levels","zeroKind":"identification","zeroReason":"An essay with any identification gets zero.""#
-        ))
+  /// Core decides which screens a result walks through; each case is a real grader's output, so a
+  /// learner's walk shows what main's shows for the same grade.
+  func testEveryWalkInCoresSharedFixtureDecodesToMainsScreens() throws {
+    struct Case: Decodable {
+      let grade: WritingResult
+    }
 
-    XCTAssertNil(grade.points)
-    XCTAssertEqual(grade.zeroReason, "An essay with any identification gets zero.")
-    XCTAssertEqual(
-      WritingNextStep(grade: grade, text: ""),
-      .zero(text: "", zeroKind: .identification, example: nil))
-  }
+    let file = testSourceURL().deletingLastPathComponent()
+      .appending(path: "../../../packages/core/fixtures/writing-guides.json")
+    let cases = try JSONDecoder().decode([String: Case].self, from: Data(contentsOf: file))
+    let expected: [String: [WritingWalkScreen]] = [
+      "ordinary": [.score, .fix, .corrections, .everything],
+      "fullMarks": [.score, .everything],
+      "errorsOnly": [.score, .corrections, .everything],
+      "zero": [.score, .zero],
+      "tooShort": [.short],
+      "lineLimit": [.score, .limit, .everything],
+      "levelsOnly": [.fix, .everything],
+      "levelsComplete": [.score, .fix, .everything],
+      "oneCriterion": [.score, .fix, .corrections, .everything],
+      "fallbackStep": [.score, .fix, .corrections, .everything],
+      "rewriteProgress": [.score, .fix, .everything],
+      "olderStep": [.score, .fix, .everything],
+      "topBand": [.score, .everything],
+      "repeatedEarned": [.score, .fix, .everything],
+    ]
 
-  func testAZeroedAnswerIsNeverToldItsDone() throws {
-    let grade = try decode(
-      WritingResult.self,
-      Self.points(zeroReason: #""Off topic.""#)
-        .replacingOccurrences(of: #""zeroReason""#, with: #""zeroKind":"offTopic","zeroReason""#))
+    for (name, screens) in expected {
+      XCTAssertEqual(WritingWalkScreen.screens(try XCTUnwrap(cases[name]).grade), screens, name)
+    }
 
-    XCTAssertEqual(
-      WritingNextStep(grade: grade, text: ""),
-      .zero(text: "Name at least two powers.", zeroKind: .offTopic, example: nil))
-  }
+    let grade = { (name: String) in try XCTUnwrap(cases[name]).grade }
 
-  func testNothingLeftOnlyWhenEveryCriterionIsCompleteEveryLineIsReadAndNothingIsToCorrect() throws
-  {
-    let complete = WritingLinesTests.levels(ignoredFrom: nil, errors: "[]")
-      .replacingOccurrences(of: #""strong""#, with: #""complete""#)
-    let error = #"[{"correction":"branches","kind":"agreement","quote":"branch","start":0}]"#
-
-    XCTAssertEqual(
-      WritingNextStep(grade: try decode(WritingResult.self, complete), text: ""), .done)
-    XCTAssertEqual(
-      WritingNextStep(
-        grade: try decode(
-          WritingResult.self,
-          WritingLinesTests.levels(ignoredFrom: nil, errors: error)
-            .replacingOccurrences(of: #""strong""#, with: #""complete""#)),
-        text: "branch"),
-      .corrections)
-    XCTAssertEqual(
-      WritingNextStep(
-        grade: try decode(
-          WritingResult.self,
-          complete.replacingOccurrences(of: #""ignoredFrom":null"#, with: #""ignoredFrom":4"#)),
-        text: "abc def"),
-      .limit)
-    XCTAssertEqual(
-      WritingNextStep(
-        grade: try decode(
-          WritingResult.self, WritingLinesTests.levels(ignoredFrom: nil, errors: "[]")),
-        text: ""),
-      .criterion(id: "c1", title: "Content", text: "Clear.", quote: nil, example: nil))
+    // Nothing to change at the top award, unless this device kept edits for a rewrite.
+    XCTAssertFalse(try grade("fullMarks").canRewrite(unsent: false))
+    XCTAssertTrue(try grade("fullMarks").canRewrite(unsent: true))
+    XCTAssertTrue(try grade("errorsOnly").canRewrite(unsent: false))
+    XCTAssertTrue(try grade("zero").isUngraded)
+    XCTAssertTrue(try grade("tooShort").isUngraded)
+    XCTAssertFalse(try grade("lineLimit").isUngraded)
+    // An answer opened again opens on the row its fix is in: the criterion, or for one that sums
+    // up the items, that criterion's own row.
+    XCTAssertEqual(WritingWalk.reopenedRows(try grade("ordinary")), ["criterion-c5"])
+    XCTAssertEqual(WritingWalk.reopenedRows(try grade("oneCriterion")), ["criterion-content"])
+    XCTAssertEqual(WritingWalk.reopenedRows(try grade("tooShort")), [])
+    // Older answers have no title: the criterion names the fix, and a quote not in the text is gone.
+    XCTAssertNil(try grade("olderStep").nextStep?.title)
+    XCTAssertNil(try grade("olderStep").stepQuote)
+    XCTAssertEqual(try grade("olderStep").focusCriterion?.id, "c2")
+    XCTAssertNotNil(try grade("fallbackStep").stepQuote)
   }
 
   func testAHeadlineRangeRoundsOutwardSoItNeverClaimsMoreThanItsParts() {
@@ -305,8 +292,9 @@ final class WritingResultDecodingTests: XCTestCase {
     """
     {"kind":"points","criteria":[{"comment":"Names two powers.","id":"a2","level":"partial",\
     "name":"Powers of the Court","quote":"The Court matters."}],"errors":[],"ignoredFrom":null,\
-    "nextStep":{"criterionId":"a2","example":null,"quote":"The Court matters.",\
-    "text":"Name at least two powers."},"progress":{"fixed":[],"persists":["a2"]},\
+    "nextStep":{"criterionId":"a2","example":null,"kind":"criterion","quote":"The Court matters.",\
+    "text":"Name at least two powers.","title":null},"progress":{"fixed":[],"persists":["a2"]},\
+    "guide":{"steps":[{"kind":"score","comment":null},{"kind":"fix"}]},\
     "content":{"high":19.75,"low":16.55},"deduction":{"high":0.35,"low":0.35},"max":30,\
     "rows":[{"earned":4.75,"id":"a2","max":9.5}],"total":{"high":19.4,"low":16.2},\
     "zeroReason":\(zeroReason)}

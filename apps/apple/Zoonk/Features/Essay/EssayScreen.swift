@@ -199,6 +199,8 @@ private struct EssayContent: View {
   @State private var sheet: Sheet?
   @State private var showsSaveReport = false
   @State private var openedRows: Set<String> = []
+  /// Graded in this editor just now, so its walk starts at the score even on a finished block.
+  @State private var gradedHere = false
   /// A close whose save didn't get through asks first: the text is kept on this device.
   @State private var asksToLeave = false
 
@@ -306,6 +308,7 @@ private struct EssayContent: View {
         Text("It’s kept on this device and saves when you’re back online.", tableName: "Essay")
       }
       .task { writer.resumeSaving() }
+      .onChange(of: writer.latest?.attemptId) { gradedHere = true }
       .onDisappear {
         finishing.leave()
         closing.leave()
@@ -316,7 +319,8 @@ private struct EssayContent: View {
     switch writer.mode {
     case .question: .question
     case .write: .answer
-    case .result: writer.latest == nil ? .question : .result
+    // The result's own screens carry its menu, with the jump to all of its feedback.
+    case .result: writer.latest == nil ? .question : nil
     case .refused: nil
     }
   }
@@ -385,52 +389,66 @@ private struct EssayContent: View {
     .lonePage()
   }
 
+  /// The grade's walk, one screen at a time; only the last one's Continue finishes the block, and
+  /// a closed block opens on it.
   private func resultPage(_ answer: WritingAnswer) -> some View {
-    ZoonkList {
-      WritingResultSections(
-        grade: answer.grade, prompt: essay.writing, text: answer.text,
-        question: WritingQuestion(context: essay.context, text: essay.question),
-        firstDraft: writer.answers.count > 1 ? writer.answers.last?.grade : nil,
-        goalId: essay.goalId, opened: $openedRows)
-    }
-    .bottomBar(note: resultNote) {
-      if essay.isClosed {
-        if hasUnsentEdits {
-          todayButton
-            .buttonStyle(.outline)
-            .disabled(writer.isRewriting)
+    let walk = WritingWalk(
+      grade: answer.grade, prompt: essay.writing, text: answer.text,
+      question: WritingQuestion(context: essay.context, text: essay.question),
+      firstDraft: writer.answers.count > 1 ? writer.answers.last?.grade : nil,
+      goalId: essay.goalId,
+      rewritable: essay.status != .skipped
+        && answer.grade.canRewrite(unsent: hasUnsentEdits),
+      itemId: essay.itemId, reported: .result, opened: $openedRows)
 
-          rewriteButton
-        } else {
-          todayButton
-            .buttonStyle(.mainAction)
-            .keyboardShortcut(.defaultAction)
-        }
-      } else if onlyContinues(from: answer) {
-        BusyButton(isBusy: finishing.isRunning) {
-          finish()
-        } label: {
-          Text(
-            "Continue", tableName: "Essay")
-        }
-        .buttonStyle(.mainAction)
-        .keyboardShortcut(.defaultAction)
-      } else {
-        BusyButton(isBusy: finishing.isRunning, icon: hasUnsentEdits ? .skip : nil) {
-          finish()
-        } label: {
-          hasUnsentEdits
-            ? Text("Skip", tableName: "Essay", comment: "Goes on without rewriting")
-            : Text("Continue", tableName: "Essay")
-        }
-        .buttonStyle(.outline)
-        .disabled(writer.isRewriting)
+    return ResultSteps(
+      page: ResultPage(after: 0, into: nil, returned: essay.isClosed && !gradedHere),
+      steps: walk.steps(),
+      note: resultNote
+    ) {
+      resultActions(answer)
+    }
+    .id(answer.attemptId)
+    .lonePage()
+  }
+
+  @ViewBuilder
+  private func resultActions(_ answer: WritingAnswer) -> some View {
+    // A finished block is done again, never finished twice.
+    if essay.isClosed {
+      if hasUnsentEdits || (essay.status != .skipped && answer.grade.isUngraded) {
+        todayButton
+          .buttonStyle(.outline)
+          .disabled(writer.isRewriting)
 
         rewriteButton
-          .disabled(finishing.isRunning)
+      } else {
+        todayButton
+          .buttonStyle(.mainAction)
+          .keyboardShortcut(.defaultAction)
       }
+    } else if onlyContinues(from: answer) {
+      BusyButton(isBusy: finishing.isRunning) {
+        finish()
+      } label: {
+        Text("Continue", tableName: "Essay")
+      }
+      .buttonStyle(.mainAction)
+      .keyboardShortcut(.defaultAction)
+    } else {
+      BusyButton(isBusy: finishing.isRunning, icon: hasUnsentEdits ? .skip : nil) {
+        finish()
+      } label: {
+        hasUnsentEdits
+          ? Text("Skip", tableName: "Essay", comment: "Goes on without rewriting")
+          : Text("Continue", tableName: "Essay")
+      }
+      .buttonStyle(.outline)
+      .disabled(writer.isRewriting)
+
+      rewriteButton
+        .disabled(finishing.isRunning)
     }
-    .lonePage()
   }
 
   private var rewriteButton: some View {
@@ -450,7 +468,7 @@ private struct EssayContent: View {
   private func onlyContinues(from answer: WritingAnswer) -> Bool {
     guard !hasUnsentEdits else { return false }
 
-    return !WritingNextStep(grade: answer.grade, text: answer.text).isUngraded
+    return !answer.grade.isUngraded
   }
 
   private var todayButton: some View {

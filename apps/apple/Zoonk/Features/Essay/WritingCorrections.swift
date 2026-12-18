@@ -1,25 +1,54 @@
 import SwiftUI
 
-struct WritingCorrectionsSection: View {
+enum WritingCorrections {
+  /// The walk shows this many, enough to see the kind of slip without a list to wade through.
+  static let first = 5
+
+  static var title: LocalizedStringResource {
+    LocalizedStringResource(
+      "Corrections", table: "Essay",
+      comment:
+        "The heading over the language errors of a written answer, each shown with its correction."
+    )
+  }
+
+  /// What the corrections cost where the exam takes points for language, else how many there are.
+  static func count(_ grade: WritingResult) -> String {
+    if let points = grade.points, points.deduction.high > 0 {
+      return WritingLabels.deduction(points.deduction)
+    }
+
+    return grade.errors.count.formatted(.number.locale(.appLanguage))
+  }
+}
+
+/// Each language error struck through beside its correction, under its own name, in the order the
+/// text has them. `first` shows that many and the rest a tap away, in place (main's
+/// `WritingCorrectionList`).
+struct WritingCorrectionList: View {
   let errors: [WritingResult.LanguageError]
+  var first: Int?
+  @Binding var showsAll: Bool
 
   var body: some View {
-    if !errors.isEmpty {
-      Section {
-        ForEach(Array(errors.enumerated()), id: \.offset) { _, error in
-          row(error)
-        }
-      } header: {
-        SectionTitle(
-          Text(
-            "Corrections", tableName: "Essay",
-            comment:
-              "The heading over the language errors of a written answer, each shown with its correction."
-          )
-        ) {
-          Text(verbatim: errors.count.formatted(.number.locale(.appLanguage)))
-        }
+    let ordered = errors.sorted { $0.start < $1.start }
+    let shown = showsAll || first == nil ? ordered : Array(ordered.prefix(first ?? 0))
+
+    ForEach(Array(shown.enumerated()), id: \.offset) { _, error in
+      row(error)
+    }
+
+    if shown.count < ordered.count {
+      Button {
+        showsAll = true
+      } label: {
+        Text(
+          "Show all \(ordered.count)", tableName: "Essay",
+          comment: "Shows every correction of a written answer, past the first few.")
       }
+      .buttonStyle(.outline)
+      .controlSize(.small)
+      .listRowSeparator(.hidden)
     }
   }
 
