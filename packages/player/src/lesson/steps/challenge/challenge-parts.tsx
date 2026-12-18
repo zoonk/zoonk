@@ -226,7 +226,16 @@ export function ChallengeTimeJump({
         <CalendarClockIcon aria-hidden="true" className="size-4" />
         {fill(jump.label)}
       </p>
-      {jump.panel && <ChallengePanelView fill={fill} panel={jump.panel} />}
+      {jump.panel && (
+        <ChallengePanelView
+          fill={fill}
+          panel={
+            jump.panel.title?.trim() === jump.label.trim()
+              ? { ...jump.panel, title: undefined }
+              : jump.panel
+          }
+        />
+      )}
     </div>
   );
 }
