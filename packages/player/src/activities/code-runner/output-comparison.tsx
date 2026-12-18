@@ -10,9 +10,7 @@ import { displayedOutput, outputRows } from "./code-runner-program";
 function ComparisonRow({
   row,
   focused,
-  showsSolution,
 }: {
-  showsSolution: boolean;
   focused: boolean;
   row: ReturnType<typeof outputRows>[number];
 }) {
@@ -22,27 +20,24 @@ function ComparisonRow({
   return (
     <li
       className={cn(
-        "grid grid-cols-[1fr_auto] items-start gap-x-2 py-1.5",
+        "grid grid-cols-[1fr_auto] items-start gap-x-2 py-0.5",
         focused && [CODE_FOCUS_CLASS, "-mx-1.5 px-1.5"],
       )}
     >
       <ProgramOutput
-        className={cn(
-          "min-h-6",
-          expected === undefined && (showsSolution ? "invisible" : "text-muted-foreground"),
-        )}
-        difference={showsSolution ? null : difference?.expected}
+        className={cn("min-h-5 leading-5", expected === undefined && "text-muted-foreground")}
+        difference={difference?.expected}
         text={expected ?? "—"}
       />
-      {matches && !showsSolution && (
-        <Check aria-label={t("Matches")} role="img" className="text-success-text mt-1 size-4" />
+      {matches && (
+        <Check aria-label={t("Matches")} role="img" className="text-success-text mt-0.5 size-4" />
       )}
       {difference && (
-        <div className={cn("contents", showsSolution && "invisible")}>
+        <>
           <span className="sr-only">{t("Output")}</span>
           <ProgramOutput
             className={cn(
-              "col-start-1 min-h-6",
+              "col-start-1 min-h-5 leading-5",
               output === undefined ? "text-muted-foreground" : "text-destructive-text",
             )}
             difference={difference.output}
@@ -51,17 +46,51 @@ function ComparisonRow({
           <X
             aria-label={t("Doesn’t match")}
             role="img"
-            className="text-destructive-text mt-1 size-4"
+            className="text-destructive-text mt-0.5 size-4"
           />
-        </div>
+        </>
       )}
     </li>
+  );
+}
+
+function ComparisonRows({
+  expected,
+  output,
+  focusedRow,
+}: {
+  expected: string;
+  output: string | null;
+  focusedRow?: number;
+}) {
+  return (
+    <ol className="min-w-0 divide-y [grid-area:1/1]">
+      {outputRows({ expected, output }).map((row) => (
+        <ComparisonRow focused={focusedRow === row.number} key={row.number} row={row} />
+      ))}
+    </ol>
+  );
+}
+
+function EmptyOutput({ run, revealed }: { run: ProgramRun | null; revealed: boolean }) {
+  const t = useExtracted();
+
+  return (
+    <p
+      className={cn(
+        "text-muted-foreground py-1.5 text-sm leading-6",
+        !run && revealed && "invisible",
+      )}
+    >
+      {run ? t("Nothing printed") : t("Run the code to see it")}
+    </p>
   );
 }
 
 export function OutputComparison({
   expected,
   focusedRow,
+  revealed,
   showsSolution,
   isForOwnInput,
   isStale,
@@ -70,6 +99,7 @@ export function OutputComparison({
 }: {
   expected: string | null;
   focusedRow?: number;
+  revealed: boolean;
   showsSolution: boolean;
   isForOwnInput: boolean;
   isStale: boolean;
@@ -77,39 +107,32 @@ export function OutputComparison({
   status: string | null;
 }) {
   const t = useExtracted();
-  const compare = expected !== null && !isForOwnInput && run?.stop === "done";
-  const rows = outputRows({ expected: expected ?? "", output: compare ? run.output : null });
+  const compare = expected !== null && !isForOwnInput && !isStale && run?.stop === "done";
   const empty = !run?.output.trim();
-  const hidden = showsSolution ? "invisible" : undefined;
 
   return (
     <div className={cn(ACTIVITY_BOX_CLASS, "overflow-hidden")}>
-      <p className="text-muted-foreground border-b px-3 py-2 text-xs font-medium">
+      <p className="text-muted-foreground border-b px-3 py-1.5 text-xs font-medium">
         {expected === null ? t("Output") : t("Expected")}
       </p>
       <div aria-live="polite" className="grid grid-cols-1 px-3">
         <div
-          className={cn("min-w-0 [grid-area:1/1]", status && "invisible", isStale && "opacity-60")}
+          className={cn(
+            "min-w-0 [grid-area:1/1]",
+            (status || showsSolution) && "invisible",
+            isStale && "opacity-60",
+          )}
         >
           {expected !== null && (
-            <ol className="divide-y">
-              {rows.map((row) => (
-                <ComparisonRow
-                  showsSolution={showsSolution}
-                  focused={focusedRow === row.number}
-                  key={row.number}
-                  row={row}
-                />
-              ))}
-            </ol>
+            <ComparisonRows
+              expected={expected}
+              focusedRow={focusedRow}
+              output={compare ? run.output : null}
+            />
           )}
-          {empty && (
-            <p className={cn("text-muted-foreground py-1.5 text-sm leading-6", hidden)}>
-              {run ? t("Nothing printed") : t("Run the code to see it")}
-            </p>
-          )}
+          {empty && <EmptyOutput run={run} revealed={revealed} />}
           {run && !empty && !compare && (
-            <div className={cn("py-1.5 not-first:border-t", hidden)}>
+            <div className="py-1.5 not-first:border-t">
               {expected !== null && (
                 <p className="text-muted-foreground text-xs font-medium">{t("Output")}</p>
               )}
@@ -117,6 +140,7 @@ export function OutputComparison({
             </div>
           )}
         </div>
+        {showsSolution && expected !== null && <ComparisonRows expected={expected} output={null} />}
         {status && (
           <p className="text-muted-foreground py-1.5 text-sm leading-6 [grid-area:1/1]">{status}</p>
         )}

@@ -210,6 +210,7 @@ const LEARNER_WORK = new Set<LessonPlayerAction["type"]>([
   "checkResolved",
   "checkStarted",
   "explainFirst",
+  "hintShown",
   "knowThis",
   "selectAnswer",
   "skipRestored",
@@ -241,15 +242,13 @@ function markActedOn({
 
 function reduceLearnerAction(
   state: LessonPlayerState,
-  action: Exclude<LessonPlayerAction, ServerAction>,
+  action: Exclude<LessonPlayerAction, ServerAction | { type: "engaged" }>,
 ): LessonPlayerState {
   switch (action.type) {
     case "selectAnswer":
       return selectAnswer(state, action);
     case "continue":
       return dropLeftTake(state, continueFrom(state));
-    case "engaged":
-      return state.engaged ? state : { ...state, engaged: true };
     case "skipWriting":
       return skipWriting(state, action);
     case "skipSpeaking":
@@ -262,6 +261,10 @@ function reduceLearnerAction(
       return dropLeftTake(state, navigate(state, action));
     case "explainFirst":
       return explainFirst(state);
+    case "hintShown":
+      return state.helped.includes(action.stepId)
+        ? state
+        : { ...state, helped: [...state.helped, action.stepId] };
     case "knowThis":
       return startQuickCheck(state);
     case "checkStarted":
@@ -289,6 +292,10 @@ export function lessonPlayerReducer(
 ): LessonPlayerState {
   if (isServerAction(action)) {
     return reduceServerAction(state, action);
+  }
+
+  if (action.type === "engaged") {
+    return state.engaged ? state : { ...state, engaged: true };
   }
 
   const next = reduceLearnerAction(state, action);

@@ -2,6 +2,7 @@
 
 import { playSound, preloadSounds } from "@zoonk/ui/lib/sounds";
 import { useEffect, useRef } from "react";
+import { isSolution } from "./_utils/lesson-steps";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 
 export function LessonSounds() {
@@ -10,8 +11,8 @@ export function LessonSounds() {
   const previousPhase = useRef(state.phase);
   const missedTry = state.missedTry !== null;
   const stepId = screen.step?.id;
-  const answer = stepId ? state.answers[stepId] : null;
-  const revealed = answer?.kind === "activity" && answer.answer.kind === "revealed";
+  const answer = stepId ? state.answers[stepId] : undefined;
+  const revealed = isSolution(answer);
   const isCorrect = stepId && !revealed ? state.results[stepId]?.isCorrect : undefined;
 
   useEffect(() => {

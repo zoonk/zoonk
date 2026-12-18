@@ -92,7 +92,7 @@ export function CodeRunnerEditor({
       </div>
 
       <CodeFrame
-        className="**:data-[slot=code-lines]:gap-y-1 **:data-[slot=code-lines]:pb-0"
+        className="**:data-[slot=code-lines]:gap-y-0.5 **:data-[slot=code-lines]:pb-0"
         field
         label={t("Code")}
         lines={lines}
@@ -110,7 +110,12 @@ export function CodeRunnerEditor({
                   ? editable.has(number) && original[index] !== line
                   : focus?.kind === "line" && focus.index === number
               }
-              field={editable.has(number)}
+              field={canEdit}
+              style={
+                isChecked
+                  ? { paddingBlock: `calc(0.625rem * ${editable.size} / ${lines.length})` }
+                  : undefined
+              }
               indent={canEdit ? undefined : codeIndent(line)}
               key={number}
               number={number}

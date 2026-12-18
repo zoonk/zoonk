@@ -1,5 +1,6 @@
 import { type OutputRange } from "@zoonk/learn/code/program-output";
 import { normalizeProgramOutput } from "@zoonk/utils/program-output";
+import { type ProgramRun } from "../_sandbox/run-program";
 
 type Mistake = { feedback: string; output: string };
 
@@ -93,4 +94,29 @@ export function programWithEdits(
     .split("\n")
     .map((line, index) => edits[index + 1] ?? line)
     .join("\n");
+}
+
+export function codeWork({
+  edits,
+  input,
+  run,
+}: {
+  edits: Record<number, string>;
+  input: readonly string[];
+  run: ProgramRun | null;
+}) {
+  return {
+    edits: Object.entries(edits).map(([line, text]) => ({ line: Number(line), text })),
+    input: [...input],
+    kind: "code" as const,
+    run:
+      run && run.stop !== "unavailable"
+        ? {
+            error: run.error?.message ?? null,
+            output: run.output,
+            readLines: run.readLines,
+            stop: run.stop,
+          }
+        : null,
+  };
 }

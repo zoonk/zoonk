@@ -760,6 +760,11 @@ msgctxt "Ent9w7"
 msgid "Line {number} read"
 msgstr "Line {number} read"
 
+#: src/activities/code-runner/code-runner-input.tsx
+msgctxt "0wGCHc"
+msgid "Line {number} not read"
+msgstr "Line {number} not read"
+
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "_4sBFi"
 msgid "Stopped because it took too long. Is there a loop that never ends?"
@@ -821,11 +826,6 @@ msgid "Doesn’t match"
 msgstr "Doesn’t match"
 
 #: src/activities/code-runner/output-comparison.tsx
-msgctxt "6srLb2"
-msgid "Expected"
-msgstr "Expected"
-
-#: src/activities/code-runner/output-comparison.tsx
 msgctxt "5ZJLyt"
 msgid "Nothing printed"
 msgstr "Nothing printed"
@@ -834,6 +834,11 @@ msgstr "Nothing printed"
 msgctxt "SqYSJ3"
 msgid "Run the code to see it"
 msgstr "Run the code to see it"
+
+#: src/activities/code-runner/output-comparison.tsx
+msgctxt "6srLb2"
+msgid "Expected"
+msgstr "Expected"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "JBfTsD"

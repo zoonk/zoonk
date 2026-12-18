@@ -126,6 +126,7 @@ export function CodeRunnerOutput({
   isStale,
   language,
   focus,
+  revealed,
   showsSolution,
   problem,
   run,
@@ -138,6 +139,7 @@ export function CodeRunnerOutput({
   isStale: boolean;
   language: ProgramLanguage;
   focus: ActivityHint["focus"];
+  revealed: boolean;
   showsSolution: boolean;
   problem: RunProblem | null;
   run: ProgramRun | null;
@@ -147,6 +149,7 @@ export function CodeRunnerOutput({
     <div className="@container flex flex-col gap-3">
       <OutputComparison
         focusedRow={focus?.kind === "outputRow" ? focus.index : undefined}
+        revealed={revealed}
         showsSolution={showsSolution}
         expected={expectedOutput}
         isForOwnInput={isForOwnInput}
@@ -156,7 +159,7 @@ export function CodeRunnerOutput({
       />
 
       <div className={showsSolution ? "invisible contents" : "contents"}>
-        {run && !isRunning && (
+        {run && !isRunning && !revealed && (
           <RunNote changed={changed} isForOwnInput={isForOwnInput} isStale={isStale} />
         )}
 

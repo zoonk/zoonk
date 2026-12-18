@@ -99,7 +99,9 @@ function lineRows(number: number): string[] {
 }
 
 async function reveal() {
-  await page.getByRole("button", { exact: true, name: "Hint" }).click();
+  const hint = page.getByRole("button", { exact: true, name: "Hint" });
+  await hint.click();
+  await hint.click();
   await page.getByRole("button", { exact: true, name: "Solution" }).click();
 
   await expect.element(page.getByRole("button", { name: "Show your code" })).toBeVisible();

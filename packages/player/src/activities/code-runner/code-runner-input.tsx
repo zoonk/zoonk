@@ -92,7 +92,7 @@ export function CodeRunnerInput({
                 <span aria-hidden="true" className="invisible wrap-anywhere whitespace-pre-wrap">
                   {line || "\u200B"}
                 </span>
-                {marks && number <= marks.count && (
+                {marks && marks.readLines !== null && number <= marks.count && (
                   <span className="absolute -inset-e-7.5 top-1 flex size-4 items-center justify-center">
                     {read ? (
                       <Check
@@ -101,7 +101,11 @@ export function CodeRunnerInput({
                         className="text-success-text size-3.5"
                       />
                     ) : (
-                      <Circle aria-hidden="true" className="text-muted-foreground size-3.5" />
+                      <Circle
+                        role="img"
+                        aria-label={t("Line {number} not read", { number: String(number) })}
+                        className="text-muted-foreground size-3.5"
+                      />
                     )}
                   </span>
                 )}

@@ -17,7 +17,7 @@ import { type ActivityRendererProps } from "../activity-renderer";
 import { CodeRunnerEditor } from "./code-runner-editor";
 import { CodeRunnerInput } from "./code-runner-input";
 import { CodeRunnerOutput } from "./code-runner-output";
-import { mistakeFor, programWithEdits, sameOutput } from "./code-runner-program";
+import { codeWork, mistakeFor, programWithEdits, sameOutput } from "./code-runner-program";
 import { type RunSource, useCodeRun } from "./use-code-run";
 import { useProgramInput } from "./use-program-input";
 
@@ -50,10 +50,6 @@ function RunLimit({ limit, shortBreak }: { limit: HelpLimit | null; shortBreak: 
       {shortBreak && <WaitOverStatus over={limit === null} />}
     </>
   );
-}
-
-function finishedReads(run: ProgramRun | null) {
-  return run?.stop === "done" ? run.readLines : null;
 }
 
 function hasUndo({ edited, run }: { edited: boolean; run: ProgramRun | null }) {
@@ -150,25 +146,6 @@ function ProgramControls({
   );
 }
 
-function codeWork({
-  edits,
-  input,
-  run,
-}: {
-  edits: Record<number, string>;
-  input: readonly string[];
-  run: ProgramRun | null;
-}) {
-  return {
-    edits: Object.entries(edits).map(([line, text]) => ({ line: Number(line), text })),
-    input: [...input],
-    kind: "code" as const,
-    run: run
-      ? { error: run.error?.message ?? null, output: run.output, readLines: run.readLines }
-      : null,
-  };
-}
-
 export function CodeRunnerActivity({
   answer,
   content,
@@ -181,7 +158,9 @@ export function CodeRunnerActivity({
   const isChecked = phase === "checked";
   const isExploring = phase === "explore";
   const [toggled, setToggled] = useState(false);
-  const showsSolution = isChecked && (answer?.kind === "revealed") !== toggled;
+  const revealed = answer?.kind === "revealed";
+  const showsSolution = isChecked && revealed !== toggled;
+  const expected = isExploring ? null : fields.expectedOutput;
   const [edits, setEdits] = useState<Record<number, string>>({});
   const programInput = useProgramInput({ input: fields.input, showsSolution });
   const { activityInput, lines: input } = programInput;
@@ -190,7 +169,7 @@ export function CodeRunnerActivity({
   const codeRun = useCodeRun({
     activityInput,
     answer,
-    expected: isExploring ? null : fields.expectedOutput,
+    expected,
     isChecked,
     language,
     onAnswerChange,
@@ -235,19 +214,19 @@ export function CodeRunnerActivity({
   });
 
   function handleRun() {
-    hints.change("outputRow");
+    hints.change("run");
     void codeRun.start({ code: program, input }, hints.finish);
   }
 
   function edit(lineNumber: number, value: string) {
     const next = { ...edits, [lineNumber]: value };
-    hints.change("line", lineNumber);
+    hints.change("edit");
     setEdits(next);
     codeRun.edit({ code: programWithEdits(base, next), input });
   }
 
   function reset() {
-    hints.change("reset");
+    hints.change("edit");
     setEdits({});
     programInput.reset();
     codeRun.reset();
@@ -274,16 +253,19 @@ export function CodeRunnerActivity({
           marks={
             codeRun.runsOnServer
               ? null
-              : { count: input.length, readLines: finishedReads(shownRun) }
+              : {
+                  count: input.length,
+                  readLines: shownRun && !revealed ? shownRun.readLines : null,
+                }
           }
           focus={hints.focus}
           onChange={(text) => {
-            hints.editInput(input, text);
+            hints.change("edit");
             codeRun.edit({ code: program, input: programInput.edit(text) });
           }}
           isEdited={programInput.isEdited}
           onReset={() => {
-            hints.change("input");
+            hints.change("edit");
             codeRun.edit({ code: program, input: programInput.reset() });
           }}
           value={programInput.text}
@@ -304,7 +286,8 @@ export function CodeRunnerActivity({
         }}
       />
       <CodeRunnerOutput
-        expectedOutput={isExploring ? null : fields.expectedOutput}
+        revealed={revealed}
+        expectedOutput={expected}
         changed={whatChanged({ program, ran: codeRun.ran })}
         focus={hints.focus}
         isForOwnInput={onOwnInput}
@@ -320,7 +303,7 @@ export function CodeRunnerActivity({
       {hints.note}
       <ProgramAlternative
         count={program.split("\n").length}
-        expected={isExploring ? null : fields.expectedOutput}
+        expected={expected}
         language={runtimeName}
       />
     </ActivityCanvas>

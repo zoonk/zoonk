@@ -24,6 +24,8 @@ import { CloudOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTutorBuddy } from "../questions/tutor-buddy";
 import { getChallengeProgress } from "./_utils/challenge-progress";
+import { showAttemptAt } from "./_utils/lesson-attempts";
+import { isSolution } from "./_utils/lesson-steps";
 import { useCompletionProps } from "./completion/use-completion-props";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
@@ -119,7 +121,7 @@ function LessonBookmark({ saves }: { saves: LessonSaves }) {
 
 function LessonProgress() {
   const t = useExtracted();
-  const { screen, state } = useLessonPlayer();
+  const { played, screen, state } = useLessonPlayer();
   const { current, total } = screen.progress;
   const { step } = screen;
   const label = t("Lesson progress");
@@ -144,7 +146,13 @@ function LessonProgress() {
   return (
     <TaskHeaderSegments
       label={label}
-      segments={screen.segments}
+      segments={screen.segments.map((segment, index) => {
+        const id = played.queue[index];
+
+        return segment === "wrong" && id && isSolution(showAttemptAt(played, index).answers[id])
+          ? "done"
+          : segment;
+      })}
       value={total === 0 ? 0 : Math.round((current / total) * 100)}
     />
   );

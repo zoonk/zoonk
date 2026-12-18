@@ -147,13 +147,16 @@ describe("computing activities", () => {
 
     await ask.click();
 
-    await expect.element(page.getByText(/couldn’t get a hint/u)).toBeVisible();
+    expect(hint.mock.calls[0]?.[0].work).toMatchObject({ run: { stop: "done" } });
 
     await ask.click();
 
     await expect.element(page.getByText("Look at the array.")).toBeVisible();
 
     await editableLine(2).fill("const doubled = numbers;");
+
+    expect(page.getByText("Look at the array.").query()).toBeNull();
+
     await ask.click();
 
     await expect.element(page.getByText("Double each item.")).toBeVisible();
@@ -208,7 +211,8 @@ describe("computing activities", () => {
       .mockResolvedValueOnce({ focus: null, status: "hinted", text: "Look at each item." });
 
     const track = vi.fn();
-    renderLessonPlayer({ adapters: buildAdapters(lesson, { hint }), lesson, track });
+    const adapters = buildAdapters(lesson, { hint });
+    renderLessonPlayer({ adapters, lesson, track });
     const ask = page.getByRole("button", { exact: true, name: "Hint" });
     await ask.click();
     await editableLine(2).fill("const doubled = numbers;");
@@ -233,6 +237,8 @@ describe("computing activities", () => {
     await page.getByRole("button", { name: "Run" }).click();
     await expectVerdict("Correct!");
 
+    expect(adapters.checkStep).toHaveBeenCalledWith(expect.objectContaining({ usedHelp: true }));
+
     const properties = { lesson_id: lesson.id, template: "codeRunner" };
 
     expect(track).toHaveBeenCalledWith({ name: "Activity Self Checked", properties });
@@ -256,6 +262,12 @@ describe("computing activities", () => {
     expect(page.getByText("Expected result, in this order").query()).toBeNull();
 
     await page.getByRole("button", { exact: true, name: "Hint" }).click();
+
+    await expect.element(page.getByText(/couldn’t get a hint/u)).toBeVisible();
+
+    await page.getByRole("button", { exact: true, name: "Hint" }).click();
+
+    expect(page.getByText(/couldn’t get a hint/u).query()).toBeNull();
 
     expect(hint.mock.calls[0]?.[0].work).toStrictEqual({
       kind: "sql",
@@ -343,6 +355,7 @@ describe("computing activities", () => {
     await page.getByRole("button", { name: "Reset input" }).click();
 
     await expect.element(input).toHaveValue("tea\n3");
+    expect(page.getByRole("img", { name: "Doesn’t match" }).query()).toBeNull();
 
     await expect
       .element(page.getByText("You changed the input. Run it again to see the new output."))
@@ -367,7 +380,16 @@ describe("computing activities", () => {
   });
 
   it("SQL playground: the right query returns the expected rows", async () => {
-    openActivity({ template: "sqlPlayground" });
+    const lesson = buildLesson([activityStep({ content: activityContentFixtures.sqlPlayground })]);
+
+    const adapters = buildAdapters(lesson, {
+      hint: async () => ({ focus: null, status: "hinted", text: "Check the continent." }),
+    });
+
+    renderLessonPlayer({ adapters, lesson });
+    await page.getByRole("button", { exact: true, name: "Hint" }).click();
+
+    await expect.element(page.getByText("Check the continent.")).toBeVisible();
 
     await page
       .getByRole("textbox", { name: "Query" })
@@ -379,6 +401,9 @@ describe("computing activities", () => {
 
     await checkActivity();
     await expectVerdict("Correct!");
+
+    expect(adapters.checkStep).toHaveBeenCalledWith(expect.objectContaining({ usedHelp: true }));
+
     const explain = await openExplain();
 
     await expect.element(explain.getByText("A query that works")).toBeVisible();

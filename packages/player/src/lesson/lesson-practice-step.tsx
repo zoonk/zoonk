@@ -245,6 +245,7 @@ export function LessonPracticeStep(props: Props) {
     engage: idle,
     explainFirst: idle,
     goBack: idle,
+    hintShown: idle,
     knowThis: idle,
     restoreSkipped: idle,
     retryCompletion: idle,

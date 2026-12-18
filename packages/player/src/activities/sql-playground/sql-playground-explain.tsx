@@ -59,15 +59,11 @@ export function SqlPlaygroundExplain({
     return null;
   }
 
-  const { expectedFound } = compareRows({
-    actual: answer?.kind === "rows" ? answer.rows : [],
-    expected: expected.rows,
-    orderMatters: expected.orderMatters,
-  });
+  const comparison = answer?.kind === "rows" ? compareRows({ actual: answer, expected }) : null;
 
   return (
     <div className="flex flex-col gap-4" data-slot="activity-explain">
-      {!isCorrect && <ExpectedSqlResult expected={expected} found={expectedFound} />}
+      {!isCorrect && <ExpectedSqlResult expected={expected} found={comparison?.expectedFound} />}
 
       {!isCorrect && content.fields.mistakes.length > 0 && (
         <ExplainLines>

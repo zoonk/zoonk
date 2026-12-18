@@ -1,5 +1,6 @@
 "use client";
 
+import { checkActivityAnswer } from "@zoonk/core/library/activities/activity-answers";
 import {
   MAX_PROGRAM_OUTPUT_LENGTH,
   PROGRAM_TIME_LIMIT_MS,
@@ -163,7 +164,8 @@ export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
   const snippets = sqlSnippets(fields.tables);
   const [toggled, setToggled] = useState(false);
   const revealed = answer?.kind === "revealed";
-  const showsSolution = isChecked && revealed && !toggled;
+  const canCompare = isChecked && answer && !checkActivityAnswer(content, answer);
+  const showsSolution = isChecked && revealed !== toggled;
 
   const hints = useSandboxHints({
     answer,
@@ -175,7 +177,7 @@ export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
   });
 
   function change(next: string) {
-    hints.change("outputRow");
+    hints.change("edit");
     setQuery(next);
     editorRun.edit(next);
   }
@@ -193,7 +195,7 @@ export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
       return;
     }
 
-    hints.change("outputRow");
+    hints.change("run");
     const run = await runQuery({ query, tables: fields.tables });
 
     if (!editorRun.finish(started)) {
@@ -219,7 +221,7 @@ export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
   }
 
   return (
-    <ActivityCanvas className="gap-3" labelId={labelId}>
+    <ActivityCanvas className="gap-2" labelId={labelId}>
       <div className="flex flex-col gap-2">
         {fields.tables.map((table) => (
           <SqlTableViewer key={table.name} table={table} />
@@ -256,7 +258,7 @@ export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
             solution={
               hints.button || revealed
                 ? {
-                    available: revealed && isChecked,
+                    available: Boolean(canCompare),
                     onToggle: () => setToggled(!toggled),
                     showsSolution,
                   }
@@ -265,7 +267,7 @@ export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
             onReset={
               query || state
                 ? () => {
-                    hints.change("reset");
+                    hints.change("edit");
                     setQuery("");
                     setState(null);
                     editorRun.reset();
@@ -284,6 +286,7 @@ export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
         </div>
       )}
 
+      {hints.note}
       <QueryOutput
         showsSolution={showsSolution}
         expected={expected}
@@ -294,7 +297,6 @@ export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
         runtime={runtime}
         state={state}
       />
-      {hints.note}
       <ActivityTextAlternative>
         {t("Tables to query: {tables}. Write a SQL query, run it, and read the result.", {
           tables: fields.tables

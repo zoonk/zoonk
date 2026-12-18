@@ -26,6 +26,7 @@ import {
 } from "@zoonk/learn/speech/spoken-dispute";
 import { useExtracted } from "next-intl";
 import { usePromptAudio } from "../../player-audio-context";
+import { isSolution } from "../_utils/lesson-steps";
 import { getVerdictCount } from "../_utils/verdict-count";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonPlayerState } from "../lesson-player-state";
@@ -72,10 +73,6 @@ export function useShownVerdict(): ShownVerdict | null {
   const result = state.results[step.id];
 
   return state.phase === "feedback" && result ? { answer, fixing: false, result, step } : null;
-}
-
-function isSolution(answer: LessonPlayerAnswer | undefined) {
-  return answer?.kind === "activity" && answer.answer.kind === "revealed";
 }
 
 export function getVerdict({ result, step }: Pick<ShownVerdict, "result" | "step">): Verdict {

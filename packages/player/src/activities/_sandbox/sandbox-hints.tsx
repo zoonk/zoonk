@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  type ActivityHint,
-  type ActivityHintWorkInput,
-} from "@zoonk/core/library/activities/hints/activity-hint-contract";
+import { type ActivityHintWorkInput } from "@zoonk/core/library/activities/hints/activity-hint-contract";
 import { timedSlowDown, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { Button } from "@zoonk/ui/components/button";
@@ -12,50 +9,76 @@ import { Code, Lightbulb } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LessonHelpLimitNotice } from "../../lesson/_components/help-limit-notice";
+import { LESSON_CONTENT_ID } from "../../lesson/_utils/lesson-focus";
 import { useLessonPlayer, useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { type ActivityHintOutcome } from "../../lesson/lesson-player-types";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { ActivityHintRow } from "../_components/activity-hint";
 import { type ActivityRendererProps } from "../activity-renderer";
+import { initialHints, nextHints } from "./hint-ladder";
 import { useHintOffer } from "./use-hint-offer";
 
-type Problem = Exclude<ActivityHintOutcome, { status: "hinted" }>;
+type Problem = Exclude<ActivityHintOutcome, { status: "hinted" | "alreadyAsked" }>;
+
+function showHint(row: HTMLElement) {
+  const scroller = row.closest(`#${LESSON_CONTENT_ID}`);
+  const step = row.closest('[data-slot="activity-step"]')?.firstElementChild;
+
+  if (!scroller || !step) {
+    return;
+  }
+
+  const view = scroller.getBoundingClientRect();
+  const bar = scroller.querySelector('[data-slot="bottom-bar"]');
+  const bottom = bar?.getBoundingClientRect().top ?? view.bottom;
+  const needed = row.getBoundingClientRect().bottom - bottom;
+  const room = step.getBoundingClientRect().top - view.top;
+
+  if (needed > 0 && room > 0) {
+    scroller.scrollBy({ top: Math.min(needed, room) });
+  }
+}
 
 function HintNote({
   checked,
+  held,
   hint,
   problem,
-  loading,
 }: {
   checked: boolean;
+  held: boolean;
   hint: string | null;
   problem: Problem | null;
-  loading: boolean;
 }) {
   const t = useExtracted();
   const row = useRef<HTMLDivElement>(null);
-  const failed = problem?.status === "failed" || problem?.status === "alreadyAsked";
+  const failed = problem?.status === "failed";
   const limit = useLiveLimit(failed ? null : problem);
 
   useEffect(() => {
-    if (!checked && (hint || problem)) {
-      row.current?.scrollIntoView({ block: "nearest" });
+    if (!checked && (hint || problem) && row.current) {
+      row.current.style.minHeight = `${row.current.getBoundingClientRect().height}px`;
+      showHint(row.current);
     }
   }, [checked, hint, problem]);
 
-  if (!hint && !loading && !failed && !limit) {
+  if (!held && !hint && !failed && !limit) {
     return null;
   }
 
   return (
-    <div ref={row} className={cn("min-h-10 scroll-mb-24", checked && "invisible")} role="status">
+    <div ref={row} className={cn("min-h-10", checked && "invisible")} role="status">
       {limit && <LessonHelpLimitNotice limit={limit} />}
       {failed && (
         <p className="text-muted-foreground text-sm">
           {t("We couldn’t get a hint. Try again in a moment.")}
         </p>
       )}
-      {!problem && <ActivityHintRow>{hint && <LessonRichText text={hint} />}</ActivityHintRow>}
+      {!problem && hint && (
+        <ActivityHintRow>
+          <LessonRichText text={hint} />
+        </ActivityHintRow>
+      )}
     </div>
   );
 }
@@ -101,7 +124,6 @@ function HintButton({
 }
 
 type Sandbox = ActivityRendererProps<"codeRunner" | "sqlPlayground">;
-type Focus = ActivityHint["focus"];
 
 export function useSandboxHints({
   answer,
@@ -118,19 +140,17 @@ export function useSandboxHints({
   authored?: string | null;
 }) {
   const { adapters, lesson, track } = useLessonPlayerConfig();
-  const { screen, state } = useLessonPlayer();
+  const { actions, screen, state } = useLessonPlayer();
   const stepId = screen.step?.id;
   const enabled = Boolean(adapters.hint && stepId && !screen.quickCheck && phase !== "explore");
   const checked = phase === "checked";
   const reveal = answer?.kind === "revealed";
   const check = useCheckWhenAnswered(reveal);
-  const [previous, setPrevious] = useState<string>();
-  const [focus, setFocus] = useState<Focus>(null);
-  const [solution, setSolution] = useState(false);
+  const [ladder, setLadder] = useState(initialHints);
+  const { previous, hint, solution, written } = ladder;
   const [problem, setProblem] = useState<Problem | null>(null);
   const [loading, setLoading] = useState(false);
   const pending = useRef<{ stale: boolean } | null>(null);
-  const written = useRef(0);
   const [asked, setAsked] = useState(false);
   const { offered, finish } = useHintOffer({ enabled: enabled && !checked && !asked, isRunning });
   const properties = { lesson_id: lesson.id, template };
@@ -159,21 +179,18 @@ export function useSandboxHints({
     }
   }, [checked, matched, previous, lesson.id, template, track]);
 
-  function change(target: NonNullable<Focus>["kind"] | "reset" | null, index?: number) {
+  function change(target: "edit" | "run") {
     if (pending.current) {
       pending.current.stale = true;
     }
 
     setProblem(null);
 
-    if (target === "reset" || (focus?.kind === target && (!index || focus.index === index))) {
-      setFocus(null);
+    if (target === "edit" && hint) {
+      setLadder({ ...ladder, hint: null });
+    } else if (hint?.focus?.kind === "outputRow") {
+      setLadder({ ...ladder, hint: { ...hint, focus: null } });
     }
-  }
-
-  function editInput(input: readonly string[], text: string) {
-    const index = focus?.kind === "input" ? focus.index - 1 : 0;
-    change(text.split("\n")[index] === input[index] ? null : "input");
   }
 
   async function ask() {
@@ -192,10 +209,8 @@ export function useSandboxHints({
     const request = { stale: false };
     pending.current = request;
     setLoading(true);
-    setProblem(null);
-    setAsked(true);
 
-    const numbered = { ...properties, hint_number: written.current + 1 };
+    const numbered = { ...properties, hint_number: written + 1 };
     track({ name: "Activity Hint Asked", properties: numbered });
 
     const result = await adapters
@@ -209,25 +224,25 @@ export function useSandboxHints({
     pending.current = null;
     setLoading(false);
 
+    const next = nextHints({ result, stale: request.stale, state: ladder });
+
+    if (result.status === "alreadyAsked") {
+      return;
+    }
+
+    setAsked(true);
+    setLadder(next);
+    setProblem(null);
+
     if (result.status === "hinted") {
-      written.current += 1;
-      setSolution(written.current === 2);
-
-      if (request.stale) {
-        return;
+      if (!request.stale) {
+        actions.hintShown(stepId);
+        track({ name: "Activity Hint Shown", properties: numbered });
       }
-
-      track({ name: "Activity Hint Shown", properties: numbered });
-      setPrevious(result.text);
-      setFocus(result.focus);
-    } else {
-      setProblem(
-        result.status === "failed" || result.status === "alreadyAsked"
-          ? result
-          : timedSlowDown(result),
-      );
-
-      setSolution(result.status !== "alreadyAsked");
+    } else if (result.status !== "failed") {
+      setProblem(timedSlowDown(result));
+    } else if (!next.solution) {
+      setProblem(result);
     }
   }
 
@@ -236,17 +251,21 @@ export function useSandboxHints({
       <HintButton
         disabled={checked || isRunning || loading}
         loading={loading}
-        offer={offered && !asked && !checked}
+        offer={offered}
         solution={solution}
         onClick={() => void ask()}
       />
     ) : null,
     change,
-    editInput,
     finish,
-    focus: checked ? null : focus,
+    focus: checked ? null : (hint?.focus ?? null),
     note: (
-      <HintNote checked={checked} hint={previous ?? authored} loading={loading} problem={problem} />
+      <HintNote
+        checked={checked}
+        held={asked || loading}
+        hint={hint?.text ?? authored}
+        problem={problem}
+      />
     ),
   };
 }

@@ -49,13 +49,11 @@ export function SqlResult({
 }) {
   const t = useExtracted();
 
-  const rowStates = expected
-    ? compareRows({
-        actual: result.rows,
-        expected: expected.rows,
-        orderMatters: expected.orderMatters,
-      }).actualMatched.map((matched) => (matched ? ("right" as const) : ("extra" as const)))
-    : undefined;
+  const comparison = expected ? compareRows({ actual: result, expected }) : null;
+
+  const rowStates = comparison?.actualMatched.map((matched) =>
+    matched ? ("plain" as const) : ("extra" as const),
+  );
 
   return (
     <div className="flex flex-col gap-1.5">

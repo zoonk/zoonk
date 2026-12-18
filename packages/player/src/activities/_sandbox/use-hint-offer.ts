@@ -53,5 +53,5 @@ export function useHintOffer({ enabled, isRunning }: { enabled: boolean; isRunni
     }
   }
 
-  return { finish, offered };
+  return { finish, offered: enabled && offered };
 }
