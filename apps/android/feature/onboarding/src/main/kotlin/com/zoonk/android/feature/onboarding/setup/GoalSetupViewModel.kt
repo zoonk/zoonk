@@ -124,6 +124,10 @@ internal class GoalSetupViewModel(
         savedProfiles = profileDrafts - ProfileQuestion.CONDITIONS
     }
 
+    /** A required question was answered on this visit: the overview follows it, and no other visit brings it back. */
+    var requiredAnswered by mutableStateOf(handle.get<Boolean>(REQUIRED_ANSWERED) ?: false)
+        private set
+
     /** The overview's Personalize was pressed on this visit: the questions follow. */
     var overviewPassed by mutableStateOf(handle.get<Boolean>(OVERVIEW_PASSED) ?: false)
         private set
@@ -269,6 +273,10 @@ internal class GoalSetupViewModel(
         clearFailure()
         if (words != null) drafts?.sending(goalId, step.value)?.let { unsentWords[flow.queue.nextId] = SentWords(it, words) }
         update(next)
+        if (step == PathOnboardingStep.BUDDY || view?.required?.contains(step) == true) {
+            requiredAnswered = true
+            handle[REQUIRED_ANSWERED] = true
+        }
         step.profileQuestion?.let { keepProfile(it, profileAnswer, view) }
         send()
         return true
@@ -481,4 +489,5 @@ internal data class LessonFirst(
 )
 
 private const val OVERVIEW_PASSED = "overviewPassed"
+private const val REQUIRED_ANSWERED = "requiredAnswered"
 private const val ABOUT_YOU_PASSED = "aboutYouPassed"

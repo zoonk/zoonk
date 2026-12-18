@@ -118,6 +118,21 @@ class RevealViewModel internal constructor(
     internal var starting by mutableStateOf(false)
         private set
 
+    /** A mission the wait's "See plan" finished, played over the reveal it shows. */
+    internal val seen = visit.outcome<OnboardingMissions>()
+
+    /**
+     * The wait's "See plan": counts "See your plan" done as the reveal shows. Start counts it again when this didn't
+     * save, so a failure here says nothing.
+     */
+    fun see(goalId: String) {
+        val started = visit.number
+        viewModelScope.launch {
+            val marked = store.markPlanRevealed(goalId)
+            (marked as? WriteOutcome.Done)?.value?.takeIf { it.finished.isNotEmpty() }?.let { seen.send(started, it) }
+        }
+    }
+
     /** [stop] is the first set's stop Start opens; without it (or the goal's sets), the reveal leads to Today. */
     internal fun start(
         goalId: String,
@@ -186,6 +201,7 @@ fun rememberReveal(
     val reveal = viewModel(key = "reveal") { RevealViewModel(store, doors) }
     VisitOf(reveal.visit)
     ActOn(reveal.revealed) { leadToRevealed(navigator, it) }
+    ActOn(reveal.seen, navigator::celebrate)
     return reveal
 }
 

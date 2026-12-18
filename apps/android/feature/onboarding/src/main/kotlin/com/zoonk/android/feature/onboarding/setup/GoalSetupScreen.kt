@@ -197,14 +197,15 @@ fun GoalSetupScreen(
     val begins = vm.flow.current != null || fresh is LoadState.Loaded || fresh is LoadState.Failed
     view?.takeIf { begins }?.let { LaunchedEffect(it.goal.id) { vm.begin(it) } }
     view?.let { LaunchedEffect(it.steps) { vm.read(it) } }
-    // A plan is revealed once: opened with nothing left to ask, its goal lives on Today. Decided on the read the screen
-    // opened with, so Start on this reveal still opens its lesson.
+    // A plan is revealed once: opened with nothing left to ask, its goal lives on Today, unless lesson 1's "See plan" led
+    // here to its reveal. Decided on the read the screen opened with, so Start on this reveal still opens its lesson.
     var openedRevealed by rememberSaveable(vm.goalId) { mutableStateOf<Boolean?>(null) }
     view?.takeIf { fresh is LoadState.Loaded }?.let { opened ->
         SideEffect {
             if (openedRevealed == null) {
                 openedRevealed =
-                    opened.planRevealed && (opened.steps.firstOrNull() ?: PathOnboardingStep.PLAN) == PathOnboardingStep.PLAN && !vm.tailor
+                    opened.planRevealed && (opened.steps.firstOrNull() ?: PathOnboardingStep.PLAN) == PathOnboardingStep.PLAN && !vm.tailor &&
+                    !route.reveal
             }
         }
     }
@@ -466,9 +467,9 @@ private fun ColumnScope.SetupStep(
 internal enum class SetupFrame { Required, Overview, AboutYou, Optional }
 
 /**
- * Required questions come first, with Back only. Once they're answered, a first visit shows the overview, unless the
- * learner pressed Personalize on it before the goal was made ([personalize]) or asked for every question (`tailor`). The
- * About-you questions open behind their intro.
+ * Required questions come first, with Back only. The visit that answers them shows the overview next, unless the learner
+ * pressed Personalize on it before the goal was made ([personalize]) or asked for every question (`tailor`); coming back
+ * later opens on the questions. The About-you questions open behind their intro.
  */
 private fun setupFrame(
     view: PathOnboarding,
@@ -481,7 +482,9 @@ private fun setupFrame(
     return when {
         step == null || step == PathOnboardingStep.BUDDY || step in view.required -> SetupFrame.Required
         step == PathOnboardingStep.PLAN -> SetupFrame.Optional
-        personalizing && !view.guide.questionsLater && !vm.tailor && !personalize && !vm.overviewPassed -> SetupFrame.Overview
+        personalizing && vm.requiredAnswered && !view.guide.questionsLater && !vm.tailor && !personalize && !vm.overviewPassed -> {
+            SetupFrame.Overview
+        }
         step.profileQuestion != null && !vm.aboutYouPassed && view.guide.aboutYouQuestions > 0 -> SetupFrame.AboutYou
         else -> SetupFrame.Optional
     }

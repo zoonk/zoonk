@@ -119,21 +119,6 @@ class GuidedOnboardingScreenshots {
         }
 
     @Test
-    fun overviewExam() =
-        shot("07-overview-exam") {
-            Setup(
-                setupOf(
-                    setupView(
-                        listOf("level", "purpose", "target", "plan"),
-                        kind = "exam",
-                        guide = draftGuide(planQuestions = 3, goalAnswers = listOf("Physics")),
-                    ),
-                ),
-                personalize = false,
-            )
-        }
-
-    @Test
     fun question() = shot("08-question") { Setup(setupOf(setupView(listOf("level", "purpose", "plan"), guide = draftGuide()))) }
 
     @Test
@@ -203,12 +188,11 @@ class GuidedOnboardingScreenshots {
     private fun Setup(
         api: FakeOnboardingApi,
         plans: FakePlanApi = FakePlanApi().apply { shownPlan = planOf(ready = false) },
-        personalize: Boolean = true,
     ) {
         val session = remember { FakeSession(AuthenticatedSession("ana", "token-a", "local-a")) }
         val cache = remember { AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)) }
         GoalSetupScreen(
-            AppRoute.GoalSetup(GOAL_ID, personalize = personalize),
+            AppRoute.GoalSetup(GOAL_ID, personalize = true),
             remember { OnboardingStore(api, cache, session) { SignInResult.SignedIn } },
             remember { PlanStore(plans, cache) },
             rememberAppNavigator(),

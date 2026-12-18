@@ -1391,7 +1391,7 @@ class LessonPlayerViewModel(
     var seeingPlan by mutableStateOf(false)
         private set
 
-    /** Where "See plan" leads once counted: the plan, with a mission it finished over it. */
+    /** Where "See plan" leads once counted: the plan's reveal, with a mission it finished over it. */
     val planSeen = visit.outcome<PlanSeen>()
 
     private val planSeenFailure = visit.outcome<Unit>()
@@ -1417,7 +1417,7 @@ class LessonPlayerViewModel(
         planSeenFailure.clear()
         viewModelScope.launch {
             when (val marked = mark(goalId)) {
-                is WriteOutcome.Done -> planSeen.send(asked, PlanSeen(AppRoute.Plan(focusGoalId = goalId), marked.value))
+                is WriteOutcome.Done -> planSeen.send(asked, PlanSeen(AppRoute.GoalSetup(goalId, reveal = true), marked.value))
                 WriteOutcome.Obsolete -> Unit
                 else -> planSeenFailure.send(asked, Unit)
             }

@@ -78,7 +78,10 @@ internal fun ColumnScope.PlanRevealStep(
                 followed,
                 plan?.let { WaitNotice(it.examDocument, it.examDate?.earlierNotice == true) },
                 subject,
-                onSeePlan = { showsPlan = true },
+                onSeePlan = {
+                    showsPlan = true
+                    reveal.see(goal.id.toString())
+                },
                 onRetry = if (poll.stopped) poll::restart else onRetryRun,
             )
         }
