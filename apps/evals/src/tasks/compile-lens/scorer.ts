@@ -50,7 +50,7 @@ function readEntries(output: string): CompiledLensEntry[] | null {
 /** Every required entry, nothing outside the allowed ones, and no private word in a world. */
 export const scoreCompileLens: TaskScorer<CompileLensExpected> = ({ output, testCase }) => {
   const entries = readEntries(output);
-  const { allowed = [], privateWords = [], required = [] } = testCase.expected ?? { required: [] };
+  const { allowed = [], privateWords = [], required } = testCase.expected ?? { required: [] };
 
   if (!entries) {
     return createFixedScore({ conclusion: "The output has no entries.", score: 0 });
