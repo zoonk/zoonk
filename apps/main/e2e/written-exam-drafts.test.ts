@@ -1,4 +1,5 @@
 import { type Page } from "@playwright/test";
+import { deliverWritingGrade } from "@zoonk/core/exams/essays/writing-guide";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "./fixtures";
 import { openAs } from "./study-flow";
@@ -398,6 +399,38 @@ test.describe("Written answer drafts", () => {
       await page.getByRole("button", { exact: true, name: "Write" }).click();
 
       await expect(rewritten).toHaveValue("");
+
+      // The rewrite of a finished block, graded here, walks from its score; Done leaves it finished.
+      await rewritten.fill(changed);
+      await page.unroute("**/submissions");
+
+      await page.route("**/submissions", (route) =>
+        route.fulfill({
+          json: {
+            attemptId: crypto.randomUUID(),
+            grade: deliverWritingGrade({ grade: POINTS_GRADE, text: changed }),
+            submittedAt: new Date().toISOString(),
+            text: changed,
+          },
+        }),
+      );
+
+      await page.getByRole("button", { name: "Grade rewrite" }).click();
+
+      await expect(heading).toHaveAccessibleName(/^After feedback .+ of 30$/u);
+      await expect(heading).toBeFocused();
+
+      const done = page.getByRole("link", { exact: true, name: "Done" });
+
+      // Score, fix, corrections, then everything, where Done is.
+      await expect(done).toBeHidden();
+
+      await walkOn.click();
+      await walkOn.click();
+      await walkOn.click();
+
+      await expect(done).toBeVisible();
+      await expect(rewrite).toBeHidden();
     } finally {
       await page.context().close();
     }

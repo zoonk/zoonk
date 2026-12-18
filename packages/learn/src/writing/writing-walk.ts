@@ -14,9 +14,12 @@ export function getWalkScreens(grade: Pick<WritingResult, "guide">): WalkScreen[
   return last === "zero" || last === "short" ? steps : [...steps, "everything"];
 }
 
-/** Nothing left to work on: every criterion has full marks, every line is read, nothing to correct. */
-export function isComplete(grade: Pick<WritingResult, "guide">): boolean {
-  return grade.guide.steps.every(({ kind }) => kind === "score");
+/**
+ * A rewrite has something to change: feedback to act on, or edits this device kept after the answer
+ * was sent. With every criterion at its top award, every line read and nothing to correct, it has none.
+ */
+export function canRewrite(grade: Pick<WritingResult, "guide">, unsent: boolean): boolean {
+  return unsent || grade.guide.steps.some(({ kind }) => kind !== "score");
 }
 
 /** Zeroed or too short: there's no grade to learn from, so a rewrite is the way on. */

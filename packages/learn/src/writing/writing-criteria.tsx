@@ -1,159 +1,15 @@
 "use client";
 
 import { type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
-import { LineMarker } from "@zoonk/ui/components/line-marker";
-import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Fragment } from "react";
 import { Disclosure } from "../_components/disclosure";
-import {
-  ListRow,
-  ListRowBody,
-  ListRowContent,
-  ListRowLeading,
-  ListRowTitle,
-  ListRowTrailing,
-} from "../_components/list-group";
-import { DoneMark } from "../_components/status-mark";
+import { CriterionItems, ItemRow } from "./writing-criterion-items";
 import { WritingFixBody, getFocusCriterion } from "./writing-fix";
-import { useLevelName } from "./writing-labels";
-import {
-  CriterionStanding,
-  LONG_NAME,
-  type Score,
-  ScoreValue,
-  ScoredName,
-  useScoresWidth,
-} from "./writing-scored-name";
+import { CriterionStanding, type Score } from "./writing-scored-name";
 
 type Criterion = WritingResult["criteria"][number];
-type Item = NonNullable<Criterion["items"]>[number];
-
-function MarkedLine({
-  children,
-  className,
-  label,
-  mark,
-  score,
-}: {
-  children: string;
-  className?: string;
-  label: string;
-  mark: React.ReactNode;
-  score?: Score | null;
-}) {
-  return (
-    <li className={cn("flex items-start gap-2.5 text-sm", className)}>
-      <LineMarker>
-        <span aria-hidden="true" className="flex size-4 items-center justify-center">
-          {mark}
-        </span>
-      </LineMarker>
-      <span className="min-w-0 text-pretty">
-        <span className="sr-only">{`${label}: `}</span>
-        {children}
-      </span>
-      {score && <ScoreValue className="ms-auto shrink-0 ps-1.5 leading-5" score={score} />}
-    </li>
-  );
-}
-
-const RING_CLASS = "size-3 rounded-full ring-2 ring-inset";
-
-function ItemSteps({ item }: { item: Item }) {
-  const t = useExtracted();
-
-  return (
-    <ul className="flex flex-col gap-2">
-      {item.met && (
-        <MarkedLine
-          label={t("Your answer")}
-          mark={item.next ? <span className={cn(RING_CLASS, "ring-success")} /> : <DoneMark />}
-        >
-          {item.met}
-        </MarkedLine>
-      )}
-      {item.next && (
-        <MarkedLine
-          className="text-muted-foreground"
-          label={t("For full marks")}
-          mark={<ArrowUpIcon className="size-4" />}
-        >
-          {item.next}
-        </MarkedLine>
-      )}
-    </ul>
-  );
-}
-
-function CheckItem({ item }: { item: Item }) {
-  const levelName = useLevelName();
-
-  return (
-    <MarkedLine
-      className={cn(
-        "py-1.25 first:pt-0 last:pb-0",
-        item.level !== "complete" && "text-muted-foreground",
-      )}
-      label={levelName(item.level)}
-      mark={
-        item.level === "complete" ? (
-          <DoneMark />
-        ) : (
-          <span className={cn(RING_CLASS, "ring-foreground/30 size-2.5 ring-[1.5px]")} />
-        )
-      }
-      score={toScore(item.points)}
-    >
-      {item.description}
-    </MarkedLine>
-  );
-}
-
-function toScore(points: Item["points"]): Score | null {
-  return points && points.max > 0
-    ? {
-        decimals: points.decimals,
-        max: points.max,
-        range: { high: points.earned, low: points.earned },
-      }
-    : null;
-}
-
-function CriterionItems({ items }: { items: readonly Item[] }) {
-  const scoresWidth = useScoresWidth()(items.map(({ points }) => toScore(points)));
-
-  const stacked = items.some(({ description, met }) => met && description.length > LONG_NAME);
-
-  if (items.length === 0) {
-    return null;
-  }
-
-  return (
-    <ul className="flex flex-col">
-      {items.map((item) =>
-        item.met === null ? (
-          <CheckItem item={item} key={item.description} />
-        ) : (
-          <li
-            className="border-border flex flex-col gap-3 border-b py-4 first:pt-0 last:border-b-0 last:pb-0"
-            key={item.description}
-          >
-            <ScoredName
-              level={item.level}
-              name={item.description}
-              score={toScore(item.points)}
-              scoresWidth={scoresWidth}
-              stacked={stacked}
-            />
-            <ItemSteps item={item} />
-          </li>
-        ),
-      )}
-    </ul>
-  );
-}
 
 function getCriterionScore(grade: WritingResult, id: string): Score | null {
   if (grade.kind !== "points") {
@@ -199,7 +55,16 @@ function distinct(own: string | null | undefined, shown: string | null | undefin
  * could read. The criterion the next step works on also holds that step, under its title; what
  * the two say alike is drawn once.
  */
-function CriterionFeedback({ criterion, grade }: { criterion: Criterion; grade: WritingResult }) {
+function CriterionFeedback({
+  criterion,
+  grade,
+  titled = false,
+}: {
+  criterion: Criterion;
+  grade: WritingResult;
+  /** The row is already named by the step's title. */
+  titled?: boolean;
+}) {
   const step = getFocusCriterion(grade)?.id === criterion.id ? grade.nextStep : null;
   const worked = criterion.level !== "complete";
 
@@ -216,7 +81,9 @@ function CriterionFeedback({ criterion, grade }: { criterion: Criterion; grade: 
       )}
       {step && (
         <div className="flex flex-col gap-3">
-          {step.title && <h3 className="text-sm font-medium text-pretty">{step.title}</h3>}
+          {step.title && !titled && (
+            <h3 className="text-sm font-medium text-pretty">{step.title}</h3>
+          )}
           <WritingFixBody example={step.example} quote={step.quote} size="row" text={step.text} />
         </div>
       )}
@@ -240,51 +107,6 @@ function ImprovedMark() {
   );
 }
 
-function ItemRow({ item }: { item: Item }) {
-  const levelName = useLevelName();
-  const score = toScore(item.points);
-
-  if (item.met === null) {
-    return (
-      <ListRow>
-        <ListRowLeading>
-          {item.level === "complete" ? (
-            <DoneMark />
-          ) : (
-            <span
-              aria-hidden="true"
-              className={cn(RING_CLASS, "ring-foreground/30 size-2.5 ring-[1.5px]")}
-            />
-          )}
-        </ListRowLeading>
-        <ListRowBody>
-          <ListRowContent>
-            <ListRowTitle className="font-normal">
-              <span className="sr-only">{`${levelName(item.level)}: `}</span>
-              {item.description}
-            </ListRowTitle>
-          </ListRowContent>
-          {score && (
-            <ListRowTrailing>
-              <ScoreValue score={score} />
-            </ListRowTrailing>
-          )}
-        </ListRowBody>
-      </ListRow>
-    );
-  }
-
-  return (
-    <Disclosure
-      description={<CriterionStanding level={item.level} score={score} />}
-      icon={null}
-      title={item.description}
-    >
-      <ItemSteps item={item} />
-    </Disclosure>
-  );
-}
-
 /**
  * Every criterion as a row that opens in place, each with where it stands; or, where one criterion
  * only sums up the question's items, that criterion's feedback first and then its items.
@@ -302,16 +124,25 @@ export function WritingCriterionRows({
   const improved = new Set(grade.progress?.fixed);
 
   if (isUmbrellaCriterion(grade)) {
-    return grade.criteria.map((criterion) => (
-      <Fragment key={criterion.id}>
-        <Disclosure defaultOpen={openFocus} icon={null} title={criterion.name}>
-          <CriterionFeedback criterion={criterion} grade={grade} />
-        </Disclosure>
-        {criterion.items?.map((item) => (
-          <ItemRow item={item} key={item.description} />
-        ))}
-      </Fragment>
-    ));
+    return grade.criteria.map((criterion) => {
+      const title = focus?.id === criterion.id ? grade.nextStep?.title : null;
+
+      return (
+        <Fragment key={criterion.id}>
+          <Disclosure
+            aside={improved.has(criterion.id) ? <ImprovedMark /> : undefined}
+            defaultOpen={openFocus}
+            icon={null}
+            title={title ?? criterion.name}
+          >
+            <CriterionFeedback criterion={criterion} grade={grade} titled={Boolean(title)} />
+          </Disclosure>
+          {criterion.items?.map((item) => (
+            <ItemRow item={item} key={item.description} />
+          ))}
+        </Fragment>
+      );
+    });
   }
 
   return grade.criteria.map((criterion) => (

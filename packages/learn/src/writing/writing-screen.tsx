@@ -18,7 +18,7 @@ import { WritingRefused } from "./writing-refused";
 import { ResultActions } from "./writing-result-actions";
 import { type RefusedRewrite, RewriteNote, UnsentNote } from "./writing-rewrite";
 import { type WritingActions, type WrittenEssay } from "./writing-types";
-import { getWalkScreens, isUngraded, toWalkItems } from "./writing-walk";
+import { canRewrite, getWalkScreens, isUngraded, toWalkItems } from "./writing-walk";
 import { WritingWalkScreen } from "./writing-walk-screens";
 import { WriteScreen } from "./writing-write-screen";
 
@@ -39,6 +39,7 @@ function ResultScreen({
   finish,
   firstDraft,
   graded,
+  gradedHere,
   hrefs,
   onRewrite,
   refused,
@@ -50,6 +51,8 @@ function ResultScreen({
   finish: () => Promise<boolean>;
   firstDraft?: EssayDraft;
   graded: EssayDraft;
+  /** Graded in this editor just now, so its walk starts at the score even on a finished block. */
+  gradedHere: boolean;
   hrefs: Hrefs;
   onRewrite: () => void;
   refused: RefusedRewrite | null;
@@ -60,6 +63,7 @@ function ResultScreen({
   const { itemId, writing } = essay;
   const finishing = useFinishTask(finish);
   const label = useHeaderLabel();
+  const skipped = essay.status === "skipped";
 
   useEffect(() => focusStepTitle(document.body), []);
 
@@ -90,7 +94,7 @@ function ResultScreen({
         grade={graded.grade}
         prompt={writing}
         question={essay}
-        rewritable
+        rewritable={!skipped && canRewrite(graded.grade, unsent)}
         screen={screen}
         text={graded.text}
       />
@@ -109,14 +113,14 @@ function ResultScreen({
           onRewrite={onRewrite}
           refused={refused}
           rewriting={rewriting}
-          ungraded={isUngraded(graded.grade)}
+          ungraded={!skipped && isUngraded(graded.grade)}
           unsent={unsent}
         />
       }
       items={items}
       key={graded.attemptId}
       note={note()}
-      startAtEnd={closed}
+      startAtEnd={closed && !gradedHere}
       title={label}
     />
   );
@@ -176,6 +180,7 @@ export function WritingScreen({
   const [mode, setMode] = useState<Mode>(() => initialMode(essay, results));
   const [rewriting, setRewriting] = useState(false);
   const [refused, setRefused] = useState<RefusedRewrite | null>(null);
+  const [gradedHere, setGradedHere] = useState(false);
   const draft = useWritingDraft({ actions, essay, showingGrade: mode === "result" });
   const latest = results[0];
   const closed = essay.status === "completed" || essay.status === "skipped";
@@ -238,6 +243,7 @@ export function WritingScreen({
           finish={actions.finish}
           firstDraft={results.length > 1 ? results.at(-1) : undefined}
           graded={latest}
+          gradedHere={gradedHere}
           hrefs={hrefs}
           onRewrite={() => void rewrite()}
           refused={refused}
@@ -256,6 +262,7 @@ export function WritingScreen({
           hrefs={hrefs}
           onGraded={(graded) => {
             setResults((current) => [graded, ...current]);
+            setGradedHere(true);
             setMode("result");
           }}
           rewrite={results.length > 0}

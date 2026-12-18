@@ -12,7 +12,8 @@ import { type RefusedRewrite, RewriteButton } from "./writing-rewrite";
 /**
  * The way on from a result. A whole answer is an hour's work, so its rewrite waits for another day
  * (the answer's own page offers it) unless it got no grade to learn from: too short, or zeroed.
- * Edits the device still holds keep the bar that brings them back.
+ * Edits the device still holds keep the bar that brings them back. A finished block is done again,
+ * never finished twice.
  */
 export function ResultActions({
   closed,
@@ -37,7 +38,7 @@ export function ResultActions({
   const t = useExtracted();
 
   if (closed) {
-    return unsent ? (
+    return unsent || ungraded ? (
       <>
         <LearnLink
           className={cn(buttonVariants({ size: "xl", variant: "outline" }), "shrink-0")}

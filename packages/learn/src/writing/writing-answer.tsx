@@ -10,7 +10,7 @@ import { getUnsentEdit } from "./writing-draft-choice";
 import { AllFeedbackItem, WritingFeedbackMenu } from "./writing-feedback-menu";
 import { useHeaderLabel } from "./writing-header";
 import { type RefusedRewrite, RewriteButton, RewriteNote, UnsentNote } from "./writing-rewrite";
-import { getWalkScreens, isComplete, toWalkItems } from "./writing-walk";
+import { canRewrite, getWalkScreens, toWalkItems } from "./writing-walk";
 import { WritingWalkScreen } from "./writing-walk-screens";
 
 const refusedScreen = createOnDemand(() => import("./writing-refused"));
@@ -42,7 +42,7 @@ export function WritingAnswerScreen({
   const { kept } = useDeviceDraft(answer.blockId);
 
   const unsent = getUnsentEdit({ admissionId: answer.admissionId, gradedText: answer.text, kept });
-  const offered = isComplete(answer.grade) && unsent === null ? undefined : rewrite;
+  const offered = canRewrite(answer.grade, unsent !== null) ? rewrite : undefined;
 
   if (limited && WritingRefused) {
     return (
