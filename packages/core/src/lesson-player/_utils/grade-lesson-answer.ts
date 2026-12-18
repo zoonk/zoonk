@@ -191,8 +191,12 @@ function isReplyStep(step: PlayableLibraryStep): step is ReplyStep {
   return step.kind === "reply" && "exercise" in step;
 }
 
-/** Each word is one of the turn's tiles, each tile used once: any other reply didn't come from the screen. */
+/** At least one tile, each word one of the turn's tiles, each tile used once: any other reply didn't come from the screen. */
 function isBuiltFromTiles({ answer, step }: { answer: ReplyAnswer; step: ReplyStep }): boolean {
+  if (answer.arrangedWords.length === 0) {
+    return false;
+  }
+
   const left = step.exercise.wordBankOptions.map((option) => option.word);
 
   for (const word of answer.arrangedWords) {

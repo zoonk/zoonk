@@ -47,3 +47,15 @@ export function readUncheckedStepIds(sittings: readonly Pick<LearningEvent, "con
     ),
   ];
 }
+
+/** Turns moved past unchecked that hold no answer of the learner's: resuming skips them, as completion does. */
+export function readExcusedStepIds({
+  answers,
+  uncheckedStepIds,
+}: {
+  answers: readonly { stepId: string }[];
+  uncheckedStepIds: readonly string[];
+}) {
+  const answered = new Set(answers.map((answer) => answer.stepId));
+  return uncheckedStepIds.filter((stepId) => !answered.has(stepId));
+}

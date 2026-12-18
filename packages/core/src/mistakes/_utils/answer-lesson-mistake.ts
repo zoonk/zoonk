@@ -1,12 +1,10 @@
 import "server-only";
 import { type Attempt, type Mistake } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
-import { claimModelGrade } from "../../learner/_utils/model-grading";
-import { runAnswerGrade } from "../../learner/_utils/run-answer-grade";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { NOT_CHECKED, toCheckResult } from "../../lesson-player/_utils/check-results";
+import { gradeAnswerOnce } from "../../lesson-player/_utils/grade-answer-once";
 import {
   type LessonAnswerVerdict,
   asksModel,
@@ -16,7 +14,7 @@ import { resolveMeasuredOutput } from "../../lesson-player/_utils/resolve-measur
 import { getStepQuestion } from "../../lesson-player/_utils/step-question";
 import { getStepSampleAnswer } from "../../lesson-player/_utils/step-sample-answer";
 import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
-import { lessonStepAnswerSchema, lessonStepCheckResultSchema } from "../../lesson-player/contract";
+import { lessonStepAnswerSchema } from "../../lesson-player/contract";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { getActivityExpected } from "../../library/activities/activity-expected";
 import { NOTHING_REACHED } from "../../sessions/reached";
@@ -27,16 +25,11 @@ import { type MistakeDrillKind } from "../mistake-drills";
 import { getPracticeAnswerKeys } from "../mistake-item";
 import { type MistakeReplay } from "../mistake-replay";
 import { readMistakeSnapshot } from "../mistake-snapshot";
-import { cachedGradeDuration } from "./cached-grade-duration";
 import { mistakeLearnerText } from "./mistake-script";
 import { addUncheckedBlockMistakes } from "./practice-block";
 import { recordPracticeAnswerFeedback } from "./practice-feedback";
 import { recordRoundStep } from "./practice-round";
 import { readSavedPracticeAnswer } from "./saved-practice-answer";
-
-const lessonAnswerVerdictSchema = lessonStepCheckResultSchema
-  .omit({ savedMistake: true })
-  .extend({ answerText: z.string().nullable() });
 
 function skippedAnswer(step: PlayableLibraryStep, snapshot: unknown): LessonAnswerVerdict {
   const saved = readMistakeSnapshot(snapshot);
@@ -203,50 +196,50 @@ async function answerStoredLessonMistake({
     return { status: "invalidItem" };
   }
 
-  const grade = async (useModel: boolean) =>
-    "dontKnow" in answer
-      ? skippedAnswer(lesson.step, mistake.snapshot)
-      : gradeLessonAnswer({
-          answer,
-          lesson,
-          savedIsCorrect: saved?.isCorrect,
-          step: lesson.step,
-          useModel,
-          userId,
-        });
-
   const unknown = "dontKnow" in answer;
-  const model = "kind" in answer && asksModel({ answer, lesson, step: lesson.step });
 
-  const graded = model
-    ? await runAnswerGrade({
-        acceptsSaved: (result) => isJsonObject(result.verdict) && result.verdict.checked === true,
-        attemptId,
-        grade: async () => ({
-          result: {
+  const graded =
+    !unknown && asksModel({ answer, lesson, step: lesson.step })
+      ? await gradeAnswerOnce({
+          answer,
+          attemptId,
+          durationMs: input.durationMs,
+          grade: (useModel) =>
+            gradeLessonAnswer({
+              answer,
+              lesson,
+              savedIsCorrect: saved?.isCorrect,
+              step: lesson.step,
+              useModel,
+              userId,
+            }),
+          mayUseModel: !saved,
+          stepId: lesson.step.id,
+          userId,
+        })
+      : {
+          grade: {
+            answer,
             durationMs: input.durationMs,
-            verdict: await grade(
-              !saved &&
-                (await claimModelGrade({
-                  id: attemptId,
-                  question: { stepId: lesson.step.id },
+            verdict: unknown
+              ? skippedAnswer(lesson.step, mistake.snapshot)
+              : await gradeLessonAnswer({
+                  answer,
+                  lesson,
+                  savedIsCorrect: saved?.isCorrect,
+                  step: lesson.step,
+                  useModel: false,
                   userId,
-                })),
-            ),
+                }),
           },
-        }),
-        questionId: lesson.step.id,
-        userId,
-      })
-    : { result: { verdict: await grade(false) }, status: "ready" as const };
+          status: "ready" as const,
+        };
 
   if (graded.status !== "ready") {
-    return graded;
+    return { status: graded.status === "retryable" ? "retryable" : "invalidItem" };
   }
 
-  const verdict = graded.result.verdict
-    ? lessonAnswerVerdictSchema.parse(graded.result.verdict)
-    : null;
+  const { durationMs, verdict } = graded.grade;
 
   if (!verdict) {
     return { status: "invalidItem" };
@@ -256,8 +249,7 @@ async function answerStoredLessonMistake({
     return answerUnchecked({ input, mistake, userId, verdict });
   }
 
-  const canonicalAnswer = recordedLessonAnswer({ answer, verdict });
-  const durationMs = cachedGradeDuration({ fallback: input.durationMs, result: graded.result });
+  const canonicalAnswer = recordedLessonAnswer({ answer: graded.grade.answer, verdict });
 
   const drilled = applyDrillRules({
     dontKnow: unknown,
@@ -273,7 +265,7 @@ async function answerStoredLessonMistake({
     verdict: {
       ...verdict,
       checked: !unknown,
-      correctAnswer: isCorrect ? null : verdict.correctAnswer,
+      correctAnswer: isCorrect && !verdict.isCorrect ? null : verdict.correctAnswer,
       isCorrect,
     },
   });

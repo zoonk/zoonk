@@ -30,6 +30,7 @@ import { openLessonRun, reopenRunClock } from "./_utils/open-lesson-run";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
 import { readPlaces, savedPlace } from "./_utils/saved-place";
 import { getLatePictureStepIds } from "./_utils/screen-pictures";
+import { readExcusedStepIds, readUncheckedStepIds } from "./_utils/unchecked-answers";
 import { type LibraryLessonRun, type LibraryLessonStartInput } from "./contract";
 
 export type LibraryLessonStartOutcome =
@@ -97,6 +98,10 @@ async function loadRunProgress({
     hyperdrive,
     optionalStepIds: [
       ...getLatePictureStepIds({ rows: lesson.steps, runStartedAt: run.startedAt }),
+      ...readExcusedStepIds({
+        answers: attempts,
+        uncheckedStepIds: readUncheckedStepIds([...runs, run]),
+      }),
     ],
   };
 }

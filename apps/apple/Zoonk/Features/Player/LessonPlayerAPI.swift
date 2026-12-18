@@ -266,7 +266,7 @@ struct LessonPlayerAPI: Sendable {
       return .refused
     case .unauthorized:
       throw APIError.unauthorized
-    case .internalServerError, .undocumented:
+    case .internalServerError, .serviceUnavailable, .undocumented:
       return .failed
     }
   }

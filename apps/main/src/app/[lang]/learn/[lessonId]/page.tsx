@@ -230,7 +230,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     goalId,
     fit,
     finishedBlockId,
-    { guestRuns, place, resume, saved },
+    { guestRuns, optionalStepIds, place, resume, saved },
     tutor,
     [challengeTeam, tutorWords, waiting, goalConnection],
     routing,
@@ -268,6 +268,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
             fit={fit}
             learnerId={session?.user.id ?? null}
             lesson={result.lesson}
+            optionalStepIds={optionalStepIds}
             place={place}
             resume={resume}
             routing={routing}
@@ -285,6 +286,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
             firstAnswer={firstAnswer}
             learnerId={session?.user.id ?? null}
             lesson={played.lesson}
+            optionalStepIds={optionalStepIds}
             place={place}
             resume={resume}
             saved={saved}

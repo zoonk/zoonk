@@ -5,6 +5,8 @@ import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { recordAnswerOnce } from "../learner/_utils/answer-once";
+import { recordPracticeAnswerFeedback } from "../mistakes/_utils/practice-feedback";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { stepOfKind } from "./_test-utils/playable-lesson-setup";
@@ -12,9 +14,14 @@ import { replyGrade } from "./_test-utils/reply-grade";
 import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
 import { getLessonVisit } from "./get-lesson-progress";
+import { startLibraryLesson } from "./start-library-lesson";
+
+vi.mock("../learner/_utils/answer-once", { spy: true });
+vi.mock("../mistakes/_utils/practice-feedback", { spy: true });
 
 const MODEL_REPLY = "How much is the rent?";
 const UNLISTED = ["How", "much", "is", "rent?"];
+const OTHER_TILES = ["many", "much", "is", "rent?"];
 
 /** A lesson of one conversation turn whose bank holds "How much is the rent?" and "are", "many". */
 async function setupReplyRun() {
@@ -103,6 +110,53 @@ describe("checking a conversation reply no listed answer matches", () => {
     expect(gradeReply).toHaveBeenCalledOnce();
   });
 
+  it("judges an answer sent twice at once one time, and replays that verdict", async () => {
+    const { run, stepId, user } = await setupReplyRun();
+    const judged = Promise.withResolvers<ReturnType<typeof replyGrade>>();
+    vi.mocked(gradeReply).mockReturnValueOnce(judged.promise);
+    const attemptId = randomUUID();
+    const send = () => sendReply({ arrangedWords: UNLISTED, attemptId, runId: run.id, stepId });
+
+    const first = send();
+    await vi.waitFor(() => expect(gradeReply).toHaveBeenCalledOnce());
+
+    await expect(send()).resolves.toStrictEqual({ status: "retryable" });
+
+    judged.resolve(replyGrade(true));
+
+    await expect(first).resolves.toMatchObject({ result: { isCorrect: true }, status: "checked" });
+    await expect(send()).resolves.toMatchObject({ result: { isCorrect: true }, status: "checked" });
+
+    const [grades, attempts] = await Promise.all([
+      prisma.modelGrade.count({ where: { questionId: stepId, userId: user.id } }),
+      prisma.attempt.count({ where: { stepId, userId: user.id } }),
+    ]);
+
+    expect([grades, attempts]).toStrictEqual([1, 1]);
+    expect(gradeReply).toHaveBeenCalledOnce();
+  });
+
+  it("replays a verdict whose save failed for the reply it judged, without asking again", async () => {
+    const { run, stepId, user } = await setupReplyRun();
+    vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(true));
+    vi.mocked(recordAnswerOnce).mockRejectedValueOnce(new Error("The save failed"));
+    const attemptId = randomUUID();
+
+    await expect(
+      sendReply({ arrangedWords: UNLISTED, attemptId, runId: run.id, stepId }),
+    ).rejects.toThrow("The save failed");
+
+    await expect(
+      sendReply({ arrangedWords: OTHER_TILES, attemptId, runId: run.id, stepId }),
+    ).resolves.toMatchObject({ result: { isCorrect: true }, status: "checked" });
+
+    await expect(
+      prisma.attempt.findFirstOrThrow({ where: { stepId, userId: user.id } }),
+    ).resolves.toMatchObject({ answer: { arrangedWords: UNLISTED }, isCorrect: true });
+
+    expect(gradeReply).toHaveBeenCalledOnce();
+  });
+
   it("lets both tries of a turn reach the judge, and saves the miss it rejects", async () => {
     const { run, stepId, user } = await setupReplyRun();
     vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(false));
@@ -147,10 +201,14 @@ describe("checking a conversation reply no listed answer matches", () => {
       sendReply({ arrangedWords: ["How", "much", "much", "rent?"], runId: run.id, stepId }),
     ).resolves.toMatchObject({ result: { checked: true, isCorrect: false } });
 
+    await expect(sendReply({ arrangedWords: [], runId: run.id, stepId })).resolves.toMatchObject({
+      result: { checked: true, isCorrect: false },
+    });
+
     expect(gradeReply).not.toHaveBeenCalled();
   });
 
-  it("leaves a reply unchecked when the judge fails, saves no mistake, and still finishes the lesson", async () => {
+  it("leaves a reply unchecked when the judge fails, saves no mistake, resumes past it and still finishes the lesson", async () => {
     const { lesson, run, stepId, user } = await setupReplyRun();
     vi.mocked(gradeReply).mockRejectedValueOnce(new Error("The model didn't answer"));
 
@@ -169,11 +227,19 @@ describe("checking a conversation reply no listed answer matches", () => {
     expect([attempts, mistakes]).toStrictEqual([0, 0]);
 
     await expect(
+      startLibraryLesson({ input: { runId: run.id, timeZone: "UTC" }, lessonId: lesson.id }),
+    ).resolves.toMatchObject({ run: { optionalStepIds: [stepId] }, status: "started" });
+
+    await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
+      optionalStepIds: [stepId],
+    });
+
+    await expect(
       completeLibraryLesson({ input: { runId: run.id, timeZone: "UTC" }, lessonId: lesson.id }),
     ).resolves.toMatchObject({ status: "completed" });
   });
 
-  it("judges an unlisted reply in mistake practice too", async () => {
+  it("judges an unlisted reply in mistake practice once, keeps the model reply beside it, and saves the reply it judged", async () => {
     const { run, stepId, user } = await setupReplyRun();
     vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(false));
 
@@ -181,22 +247,37 @@ describe("checking a conversation reply no listed answer matches", () => {
 
     const mistake = await prisma.mistake.findFirstOrThrow({ where: { stepId, userId: user.id } });
     vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(true));
+    vi.mocked(recordPracticeAnswerFeedback).mockRejectedValueOnce(new Error("The save failed"));
+    const attemptId = randomUUID();
 
-    const practiced = await answerMistakePractice({
-      input: {
-        answer: { arrangedWords: UNLISTED, kind: "reply" },
-        attemptId: randomUUID(),
-        durationMs: 4000,
-        stepId,
-        timeZone: "UTC",
+    const practice = (arrangedWords: string[]) =>
+      answerMistakePractice({
+        input: {
+          answer: { arrangedWords, kind: "reply" },
+          attemptId,
+          durationMs: 4000,
+          stepId,
+          timeZone: "UTC",
+        },
+        mistakeId: mistake.id,
+      });
+
+    await expect(practice(UNLISTED)).rejects.toThrow("The save failed");
+
+    const accepted = {
+      feedback: {
+        isCorrect: true,
+        lessonResult: { checked: true, correctAnswer: MODEL_REPLY, isCorrect: true },
       },
-      mistakeId: mistake.id,
-    });
-
-    expect(practiced).toMatchObject({
-      feedback: { isCorrect: true, lessonResult: { checked: true, isCorrect: true } },
       status: "ready",
-    });
+    };
+
+    await expect(practice(OTHER_TILES)).resolves.toMatchObject(accepted);
+    await expect(practice(OTHER_TILES)).resolves.toMatchObject(accepted);
+
+    await expect(
+      prisma.attempt.findFirstOrThrow({ where: { isCorrect: true, userId: user.id } }),
+    ).resolves.toMatchObject({ answer: expect.objectContaining({ arrangedWords: UNLISTED }) });
 
     expect(gradeReply).toHaveBeenCalledTimes(2);
   });
