@@ -59,7 +59,7 @@ describe(getToday, () => {
     });
   });
 
-  it("shows onboarding missions instead of the day's, until the local day after they end", async () => {
+  it("shows onboarding missions instead of the day's, and says the day's start tomorrow once they end", async () => {
     freezeClock();
     vi.setSystemTime(PATH_NOW);
     const { goal } = await pathGoalFixture();
@@ -71,6 +71,7 @@ describe(getToday, () => {
     };
 
     await expect(read()).resolves.toMatchObject({
+      dailyMissionsTomorrow: false,
       missions: [],
       onboardingMissions: { next: { mission: "firstSteps" } },
     });
@@ -80,11 +81,16 @@ describe(getToday, () => {
       where: { userId: goal.userId },
     });
 
-    await expect(read()).resolves.toMatchObject({ missions: [], onboardingMissions: null });
+    await expect(read()).resolves.toMatchObject({
+      dailyMissionsTomorrow: true,
+      missions: [],
+      onboardingMissions: null,
+    });
 
     vi.setSystemTime(new Date(PATH_NOW.getTime() + 86_400_000));
     const tomorrow = await read();
 
+    expect(tomorrow?.dailyMissionsTomorrow).toBe(false);
     expect(tomorrow?.missions.length).toBeGreaterThan(0);
   });
 

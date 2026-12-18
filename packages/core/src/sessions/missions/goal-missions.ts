@@ -78,8 +78,8 @@ export async function endedOnboardingToday({
 
   return Boolean(
     onboarding?.resolvedAt &&
-    getActivityDay({ finishedAt: onboarding.resolvedAt, goal }) ===
-      getActivityDay({ finishedAt: now, goal }),
+    getActivityDay({ finishedAt: onboarding.resolvedAt, goal }).getTime() ===
+      getActivityDay({ finishedAt: now, goal }).getTime(),
   );
 }
 
