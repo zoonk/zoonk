@@ -68,9 +68,11 @@ function ConversationLine({ language, line }: { language: string; line: Line }) 
   );
 }
 
-/** The learner's line as they sent it; another reply's romanization would read wrong under it. */
+/** The learner's line as they sent it; another reply's romanization and meaning would read wrong under it. */
 function sentLine(line: Line, sent: string | null | undefined): Line {
-  return sent && sent !== line.text ? { ...line, romanization: null, text: sent } : line;
+  return sent && sent !== line.text
+    ? { ...line, romanization: null, text: sent, translation: undefined }
+    : line;
 }
 
 /**

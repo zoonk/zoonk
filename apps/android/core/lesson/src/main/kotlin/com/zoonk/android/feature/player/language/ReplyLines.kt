@@ -47,5 +47,5 @@ private fun LessonPlayerState.sentLine(
     val sent = key(words)
     if (sent == key(segmentWords(model.text))) return model
     val accepted = sentence.otherSentenceOrders.firstOrNull { key(it) == sent } ?: return model
-    return model.copy(text = accepted.joinToString(separator), romanization = null)
+    return model.copy(text = accepted.joinToString(separator), romanization = null, translation = null)
 }
