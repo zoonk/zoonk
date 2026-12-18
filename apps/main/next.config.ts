@@ -60,6 +60,13 @@ const movedPageRedirects = localePrefixes.flatMap((prefix) => [
   },
 ]);
 
+/** The proxy rewrites a course page in another app language to its copy route, which has no address of its own. */
+const copyRouteRedirects = localePrefixes.map((prefix) => ({
+  destination: `${prefix}/b/:page*`,
+  permanent: true,
+  source: `${prefix}/copy/b/:page*`,
+}));
+
 /** Link previews made before share cards moved still hold their old addresses. */
 const oldShareCardRedirects = localePrefixes.flatMap((prefix) => [
   { destination: `${prefix}/share-card`, permanent: true, source: `${prefix}/opengraph-image` },
@@ -160,7 +167,12 @@ const nextConfig: NextConfig = {
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
   partialPrefetching: true,
   reactCompiler: true,
-  redirects: async () => [...oldStartRedirects, ...movedPageRedirects, ...oldShareCardRedirects],
+  redirects: async () => [
+    ...oldStartRedirects,
+    ...movedPageRedirects,
+    ...oldShareCardRedirects,
+    ...copyRouteRedirects,
+  ],
   // Plan prefetches its subject links together. Direct visits and other pages need just one subject.
   rewrites: async () => ({
     afterFiles: [],
