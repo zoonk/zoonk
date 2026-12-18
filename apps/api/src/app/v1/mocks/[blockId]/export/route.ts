@@ -1,8 +1,8 @@
 import { getBrowserLocale } from "@/i18n/locale";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { examError } from "@/lib/exam-errors";
-import { mockPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { writeMockMarkdown } from "@/lib/mock-export/write-mock-markdown";
+import { mockPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
 import { type MockExport, getMockExport } from "@zoonk/core/exams/mocks/get-mock-export";
 import { toSlug } from "@zoonk/utils/string";
