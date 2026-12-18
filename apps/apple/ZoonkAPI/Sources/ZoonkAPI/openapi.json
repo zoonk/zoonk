@@ -89025,7 +89025,7 @@
                           "label": {
                             "type": "string",
                             "minLength": 1,
-                            "description": "Aim for 160 characters or fewer."
+                            "description": "Aim for 160 characters or fewer. What the move is, with an amount only when it's the move's own (Blue lamp, 2.6 eV photons), never one a fact sets or one measured against a fact (half the gap): a plan twist shows this label on its own facts."
                           },
                           "ops": {
                             "maxItems": 12,

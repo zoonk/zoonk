@@ -165,6 +165,14 @@ describe(validateSituation, () => {
     expect(codes(situation)).toContain("twistAnswer");
   });
 
+  it("a plan twist's moves never show the case's amount for a fact the twist changes", () => {
+    const situation = edited(atomicLight, (draft) => {
+      draft.beats[0]!.moves[0]!.ops[0] = { op: "set", quantity: "photon", value: "gap - 0.2" };
+    });
+
+    expect(codes(situation)).toStrictEqual(["moveLabelNumber"]);
+  });
+
   it("a plan twist must fail some plans", () => {
     const situation = edited(atomicLight, (draft) => {
       const twist = draft.twists[0]!;
