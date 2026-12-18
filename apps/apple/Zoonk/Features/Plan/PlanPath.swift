@@ -310,7 +310,12 @@ private struct PlanStageItem: View {
 
   var body: some View {
     if stage.chapters.isEmpty {
-      PathStageLabel(stage: stage)
+      HStack(spacing: 12) {
+        PathStageLabel(stage: stage)
+          .frame(maxWidth: .infinity, alignment: .leading)
+
+        DisclosureChevron(holdsRoom: true)
+      }
     } else {
       DisclosureGroup(isExpanded: isOpen) {
         PlanStageChapters(context: context, stage: stage)

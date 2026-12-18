@@ -468,7 +468,7 @@ class PlanScreenshots {
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h900dp-xxhdpi")
+    @Config(qualifiers = "w411dp-h1900dp-xxhdpi")
     fun phonePausedAtTheGoalLimit() = capture("plan-paused-limit-phone", paused = true, failure = ResumeFailure.GoalLimit)
 
     @Test
