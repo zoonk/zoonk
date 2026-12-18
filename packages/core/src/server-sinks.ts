@@ -2,6 +2,7 @@ import "server-only";
 import { registerEvaluationRunSink } from "@zoonk/ai/evaluate/evaluation-run-sink";
 import { registerAiGenerationSink } from "@zoonk/ai/provenance/ai-generation-sink";
 import { registerAuthEventSink } from "@zoonk/auth/auth-events";
+import { registerGuestLinkSink } from "@zoonk/auth/guests/guest-link-sink";
 import { registerOwedWorkStarter } from "@zoonk/auth/owed-work";
 import {
   registerPlusGrantSink,
@@ -30,6 +31,12 @@ export function registerServerSinks(): void {
     ]);
 
     after(() => startFollowUps(userId));
+  });
+
+  registerGuestLinkSink(async (tx, userId) => {
+    const { settleOnboardingMissions } =
+      await import("./onboarding-missions/settle-onboarding-missions");
+    await settleOnboardingMissions(tx, { userId });
   });
 
   registerPlusGrantSink(async (tx, userId) => {
