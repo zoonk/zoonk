@@ -6,10 +6,23 @@ import SwiftUI
 /// narrower, so it keeps its own width. The page is the system background, which a plain list's
 /// rows paint.
 ///
-/// Rows are main's `ListRowContent`, at least 44pt high, rather than a plain list's 52pt. A row sets
-/// the space above and below it with `rowInsets(_:_:)`.
-/// The space between a page list's sections.
-let listSectionGap: CGFloat = 24
+/// Rows are main's `ListRowContent` on a touch screen: 44pt high at least, their words 12pt in from
+/// their edges, rather than a plain list's 52pt. A block (`listBlock()`: the page's header, a
+/// readout, a panel) has no padding of its own, as on main, so the page's gap alone separates it
+/// from what's around it, in its section or the next. A row sets the space above and below it with
+/// `rowInsets(_:_:)`.
+/// The space between a page's blocks: main's `Page` gap (`gap-7`). Sections are blocks, so it's the
+/// space between a list's sections too.
+let listSectionGap: CGFloat = 28
+
+/// A row's padding above and below its words, as main's rows have on a touch screen.
+let rowPadding: CGFloat = 12
+
+/// A section's title sits this far above its first row: main's `PageSection` gap (`gap-3`).
+private let sectionTitleGap: CGFloat = 12
+
+/// The height of a row that isn't a block: main's 44pt touch row.
+let minimumRowHeight: CGFloat = 44
 
 struct ZoonkList<Content: View>: View {
   @ViewBuilder let content: Content
@@ -31,15 +44,12 @@ struct ZoonkList<Content: View>: View {
         Color(.background).ignoresSafeArea()
       }
     }
-    // A sheet's title is small, so rows scrolled under its soft edge stay readable through it at
-    // large text sizes; the hard edge keeps them out.
-    .scrollEdgeEffectStyle(isInSheet ? .hard : .automatic, for: .top)
     .listStyle(.plain)
     .contentMargins(.top, isInSheet ? 0 : nil, for: .scrollContent)
-    .transformEnvironment(\.defaultMinListHeaderHeight) { height in
-      if isInSheet { height = 0 }
-    }
-    .environment(\.defaultMinListRowHeight, 44)
+    // Section titles are rows, so a header holds only a title for VoiceOver, which takes no room.
+    .environment(\.defaultMinListHeaderHeight, 0)
+    // Rows keep main's height themselves, so a block under it isn't padded out to it.
+    .environment(\.defaultMinListRowHeight, 0)
     .ignoresStaleKeyboard()
     .pageColumn()
     .headsPage()
@@ -50,13 +60,15 @@ struct ZoonkList<Content: View>: View {
     // After a resize UIKit lays the separators of retained cells out from its 8pt margin,
     // even with wider row insets. Keep the rest inside the row so its guides move with its text.
     let cellInset: CGFloat = 8
+    // A section whose rows all drew nothing takes no room, as main's empty block takes none.
+    let drawn = sections.filter { !$0.content.isEmpty || !$0.footer.isEmpty }
     return List {
-      // Main's 11pt sits outside a 20pt line, which centers Geist's own 18pt line at 14pt.
       // A row as wide as the list's column, so its hairline ends where the column does even when
       // its words are short.
-      ForEach(sections) { section in
+      ForEach(drawn) { section in
         let spokenOnly = section.header.first?.containerValues.spokenHeadingOnly == true
-        let opensSheet = isInSheet && section.id == sections.first?.id
+        let opensList = section.id == drawn.first?.id
+        let opensSheet = isInSheet && opensList
         let separatorEdges = section.containerValues.sectionSeparatorEdges
 
         Section {
@@ -71,8 +83,8 @@ struct ZoonkList<Content: View>: View {
             .layoutSectionText()
             .listRowInsets(
               EdgeInsets(
-                top: opensSheet ? listSectionGap + 8 : 10, leading: margin, bottom: 10,
-                trailing: margin)
+                top: opensSheet ? 32 : opensList ? 10 : 0, leading: margin,
+                bottom: sectionTitleGap, trailing: margin)
             )
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
@@ -80,12 +92,26 @@ struct ZoonkList<Content: View>: View {
 
           ForEach(subviews: section.content) { row in
             let values = row.containerValues
-            let followsTitle =
-              isInSheet && !section.header.isEmpty && row.id == section.content.first?.id
-            let topInset = values.rowTopInset ?? (followsTitle ? 4 : 12)
-            let bottomInset = values.rowBottomInset ?? 12
+            let isFirst = row.id == section.content.first?.id
+            let isLast = row.id == section.content.last?.id
+            let followsTitle = isInSheet && !section.header.isEmpty && isFirst
+            let padding = values.isListBlock ? 0 : rowPadding
+            let topInset =
+              values.rowTopInset
+              ?? (followsTitle
+                ? 4
+                : values.isListBlock && !isFirst
+                  ? listSectionGap
+                  : values.isListBlock && opensList && section.header.isEmpty
+                    ? rowPadding : padding)
+            let bottomInset =
+              values.rowBottomInset ?? (values.isListBlock && !isLast ? listSectionGap : padding)
 
             row
+              .frame(
+                minHeight: values.isListBlock
+                  ? nil : max(0, minimumRowHeight - topInset - bottomInset)
+              )
               .background {
                 #if DEBUG
                   if LayoutCapture.isOn {
@@ -131,7 +157,11 @@ struct ZoonkList<Content: View>: View {
             .listRowBackground(Color.clear)
           }
         } header: {
-          if spokenOnly { section.header }
+          if spokenOnly {
+            // Heard, not seen: no padding of its own either.
+            section.header
+              .listRowInsets(EdgeInsets())
+          }
         }
         .sectionTraits(section.containerValues)
       }
@@ -161,6 +191,7 @@ private struct SectionMargins {
 
 extension ContainerValues {
   @Entry var spokenHeadingOnly = false
+  @Entry fileprivate var isListBlock = false
   @Entry fileprivate var sectionSpacing: ListSectionSpacing?
   @Entry fileprivate var sectionMargins: SectionMargins?
   @Entry fileprivate var sectionSeparatorEdges: VerticalEdge.Set = []
@@ -188,6 +219,12 @@ extension View {
   /// list draws it: the system's section separator ends at its own margin, not the column's.
   func sectionSeparator(_ edges: VerticalEdge.Set) -> some View {
     containerValue(\.sectionSeparatorEdges, edges)
+  }
+
+  /// A block in a `ZoonkList` rather than a row: the page's header, a readout, a panel. It has no
+  /// padding of its own, so the page's gap alone separates it from what's around it, as on main.
+  func listBlock() -> some View {
+    containerValue(\.isListBlock, true)
   }
 
   /// `listRowInsets(_:_:)` for a row of a `ZoonkList`, above or below it. The list keeps the

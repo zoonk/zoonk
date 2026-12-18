@@ -215,7 +215,6 @@ struct PathRowLayout<Mark: View, Title: View, Value: View>: View {
           .fixedSize()
       }
     }
-    .frame(minHeight: 28)
     .alignmentGuide(.rowSeparatorStart) { _ in 0 }
   }
 }

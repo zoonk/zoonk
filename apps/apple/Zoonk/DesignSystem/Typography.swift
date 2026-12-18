@@ -35,7 +35,7 @@ extension TypeStyle {
     size: 34, relativeTo: .largeTitle, weight: .semibold, tracking: -0.035)
   /// Main's `text-title`.
   static let pageTitle = TypeStyle(
-    size: 30, relativeTo: .title, weight: .semibold, tracking: -0.035)
+    size: 30, relativeTo: .title, weight: .semibold, tracking: -0.035, lineHeight: 34.0 / 30)
   /// Main's `text-section`.
   static let section = TypeStyle(size: 20, relativeTo: .title3, weight: .semibold, tracking: -0.02)
   /// Main's `DrawerTitle`: the title a sheet's content starts with.
@@ -117,7 +117,8 @@ extension TypeStyle {
   static let readoutTarget = TypeStyle(size: 16, relativeTo: .callout, weight: .semibold)
   /// A block’s leading figure, the default for BigQuantity and FigureLine.
   static let momentReadout = TypeStyle(
-    size: 40, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true)
+    size: 40, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true,
+    lineHeight: 1)
   /// A step's one big letter, main's `text-readout text-5xl`.
   static let letterReadout = TypeStyle(
     size: 48, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, lineHeight: 1)
@@ -332,11 +333,8 @@ private struct TypeStyleModifier: ViewModifier {
       .environment(\.typeStyle, style)
       .layoutType(style)
 
-    if let lineHeight = style.lineHeight {
-      styled.lineSpacing(max(0, (lineHeight - style.face.ownLineHeight) * pointSize))
-    } else {
-      styled
-    }
+    // Main's line box, half its leading above a line and half below, as CSS lays a line out.
+    styled.lineHeight(style.lineHeight.map { .exact(points: $0 * pointSize) })
   }
 }
 
