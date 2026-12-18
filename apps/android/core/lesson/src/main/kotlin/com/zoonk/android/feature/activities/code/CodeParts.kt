@@ -4,9 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -54,6 +54,9 @@ import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -72,8 +75,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.ui.code.CodeColors
@@ -90,9 +93,11 @@ import com.zoonk.android.ui.code.highlightCode
 import com.zoonk.android.ui.code.rememberWrapHang
 import com.zoonk.android.ui.code.styledCodeLine
 import com.zoonk.android.ui.code.wrapMarks
+import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.SecondaryButton
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.focusRing
@@ -183,7 +188,6 @@ internal fun CodeLineField(
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
     deepest: Int = 0,
-    onCheck: (() -> Unit)? = null,
 ) {
     val style = MaterialTheme.zoonkType.code
     val hang = rememberWrapHang()
@@ -203,9 +207,7 @@ internal fun CodeLineField(
                 .semantics { contentDescription = label }
                 .onPreviewKeyEvent { event ->
                     if (!event.isEnter()) return@onPreviewKeyEvent false
-                    if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) {
-                        if (event.isCtrlPressed || event.isMetaPressed) onCheck?.invoke() else onSubmit()
-                    }
+                    if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) onSubmit()
                     true
                 },
         readOnly = readOnly,
@@ -375,12 +377,20 @@ internal fun SnippetBar(
     }
 }
 
+/** Main's `solution` for the run bar: the working code's toggle, which covers the bar once [available], after a miss. */
+internal class SolutionSwap(
+    val available: Boolean,
+    val showsSolution: Boolean,
+    val onToggle: () -> Unit,
+)
+
 /**
- * Main's `SandboxRunBar`: Run stays secondary, so the screen's Check or Continue stands out, and comes first, so Start over
- * appearing after it moves nothing. Runs wait for the runtime, so Run works while it loads. A checked board keeps the bar it
- * had, Try again included, [isLocked], so the bar keeps its rows; [canRun] is whether Run may start apart from that. What a run does and why one didn't happen read under the bar, where its
- * result appears; a run that didn't happen through no fault of the program's puts Try again ([onRetry]) in Run's place.
- * [swap] takes Start over's place once [isSwapped], as the working code's toggle does after a miss.
+ * Main's `SandboxRunBar`: Run, filled while the screen waits for its answer ([primary]) and outlined otherwise, then the hint's
+ * seat ([hint]) and Start over as an icon, which holds its room from the start, disabled until there's something to undo
+ * ([onReset]). Runs wait for the runtime, so Run works while it loads. A checked board keeps the bar it had, Try again
+ * included, [isLocked], so the bar keeps its rows; [canRun] is whether Run may start apart from that. A run that didn't happen
+ * through no fault of the program's puts Try again ([onRetry]) in Run's place, and a refused run's [notice] takes Run's place
+ * and Start over's. Once [solution] is available, its toggle covers the bar in the same room.
  */
 @Composable
 internal fun SandboxRunBar(
@@ -392,54 +402,206 @@ internal fun SandboxRunBar(
     onReset: (() -> Unit)? = null,
     canRun: Boolean = true,
     onRetry: (() -> Unit)? = null,
-    swap: (@Composable () -> Unit)? = null,
-    isSwapped: Boolean = false,
+    primary: Boolean = false,
+    hint: (@Composable () -> Unit)? = null,
+    notice: (@Composable () -> Unit)? = null,
+    solution: SolutionSwap? = null,
 ) {
-    // Start over wraps under Run when the row can't hold both, as at the largest text sizes.
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (onRetry != null) {
-            OutlinedButton(
-                onClick = onRetry,
-                enabled = !isLocked,
-                leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
-                size = ButtonSize.Large,
-            ) {
-                Text(stringResource(R.string.load_failed_try_again))
-            }
-        } else {
-            OutlinedButton(
-                onClick = onRun,
-                enabled = canRun && !isLocked,
-                busy = isRunning,
-                leadingIcon = { ButtonIcon(R.drawable.ic_play_arrow) },
-                size = ButtonSize.Large,
-            ) {
-                Text(stringResource(if (isExploring && hasRun) R.string.activities_code_run_again else R.string.activities_code_run))
-            }
-        }
-        if (onReset != null || isSwapped) {
-            // Start over and what takes its place both hold their room, so the place keeps the taller one's size and nothing
-            // moves when they trade. The one shown lies on top, so a tap reaches it and never the held one under it.
-            Box {
-                if (onReset != null) {
-                    Box(if (isSwapped) Modifier.reservesRoom() else Modifier.zIndex(1f)) {
+    val swapped = solution?.available == true
+    val startOver = stringResource(R.string.activities_code_start_over)
+    Box {
+        RunRow(
+            modifier = if (swapped) Modifier.holdsRoomOnly() else Modifier,
+            mainFills = notice != null,
+            main = {
+                when {
+                    notice != null -> {
+                        Box { notice() }
+                    }
+
+                    onRetry != null -> {
                         OutlinedButton(
-                            onClick = onReset,
-                            enabled = !isLocked && !isRunning && !isSwapped,
-                            leadingIcon = { ButtonIcon(R.drawable.ic_replay) },
+                            onClick = onRetry,
+                            enabled = !isLocked,
+                            leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
                             size = ButtonSize.Large,
                         ) {
-                            Text(stringResource(R.string.activities_code_start_over))
+                            Text(stringResource(R.string.load_failed_try_again))
+                        }
+                    }
+
+                    else -> {
+                        val label: @Composable RowScope.() -> Unit = {
+                            Text(
+                                stringResource(
+                                    if (isExploring &&
+                                        hasRun
+                                    ) {
+                                        R.string.activities_code_run_again
+                                    } else {
+                                        R.string.activities_code_run
+                                    },
+                                ),
+                            )
+                        }
+                        val icon: @Composable () -> Unit = { ButtonIcon(R.drawable.ic_play_arrow) }
+                        if (primary && !isLocked) {
+                            Button(
+                                onClick = onRun,
+                                enabled = canRun,
+                                busy = isRunning,
+                                leadingIcon = icon,
+                                size = ButtonSize.Large,
+                                content = label,
+                            )
+                        } else {
+                            OutlinedButton(
+                                onClick = onRun,
+                                enabled = canRun && !isLocked,
+                                busy = isRunning,
+                                leadingIcon = icon,
+                                size = ButtonSize.Large,
+                                content = label,
+                            )
                         }
                     }
                 }
-                if (swap != null) {
-                    Box(if (isSwapped) Modifier.zIndex(1f) else Modifier.reservesRoom()) { swap() }
+            },
+            seat = hint,
+            startOver =
+                if (solution != null && notice == null) {
+                    {
+                        OutlinedIconButton(
+                            onClick = { onReset?.invoke() },
+                            modifier = Modifier.semantics { contentDescription = startOver },
+                            enabled = !isLocked && !isRunning && onReset != null,
+                            size = ButtonSize.Large,
+                        ) {
+                            ButtonIcon(R.drawable.ic_refresh)
+                        }
+                    }
+                } else {
+                    null
+                },
+        )
+        if (solution != null) {
+            Box(if (swapped) Modifier else Modifier.holdsRoomOnly()) {
+                SolutionToggle(solution.showsSolution, solution.onToggle)
+            }
+        }
+    }
+}
+
+/**
+ * The run bar's row: Run ([main]), the hint's [seat] and [startOver] side by side, Run and the seat sharing what's left as
+ * equals unless a label needs more, and all of one height. When the row can't hold them whole, as at the largest text sizes,
+ * the seat and Start over wrap under Run together, so no label breaks mid-word; [mainFills] gives [main] a row of its own.
+ */
+@Composable
+private fun RunRow(
+    main: @Composable () -> Unit,
+    seat: (@Composable () -> Unit)?,
+    startOver: (@Composable () -> Unit)?,
+    mainFills: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Layout(
+        contents = listOf(main, seat ?: {}, startOver ?: {}),
+        modifier = modifier.fillMaxWidth(),
+    ) { (mains, seats, icons), constraints ->
+        val gap = RUN_ROW_GAP.roundToPx()
+        val width = constraints.maxWidth
+        val shared = (mains + seats).map { RunRowItem(it, it.maxIntrinsicWidth(Constraints.Infinity), shares = true) }
+        val fixed = icons.map { RunRowItem(it, it.maxIntrinsicWidth(Constraints.Infinity), shares = false) }
+        val items = shared + fixed
+        val oneRow = !mainFills && items.sumOf { it.natural } + gap * (items.size - 1) <= width
+        val rows = if (oneRow) listOf(items) else listOf(shared.take(1), shared.drop(1) + fixed).filter { it.isNotEmpty() }
+        var top = 0
+        val placed =
+            rows.map { row ->
+                val widths = runRowWidths(row, width - gap * (row.size - 1))
+                val height = row.indices.filter { row[it].shares }.maxOfOrNull { row[it].measurable.maxIntrinsicHeight(widths[it]) } ?: 0
+                val placeables =
+                    row.mapIndexed { index, item ->
+                        item.measurable.measure(
+                            if (item.shares) {
+                                Constraints.fixed(widths[index], height)
+                            } else {
+                                Constraints(maxWidth = widths[index], minHeight = height)
+                            },
+                        )
+                    }
+                val rowHeight = maxOf(height, placeables.maxOf { it.height })
+                (top to rowHeight to placeables).also { top += rowHeight + gap }
+            }
+        layout(width, (top - gap).coerceAtLeast(0)) {
+            placed.forEach { (place, placeables) ->
+                val (rowTop, rowHeight) = place
+                var x = 0
+                placeables.forEach { placeable ->
+                    placeable.placeRelative(x, rowTop + (rowHeight - placeable.height) / 2)
+                    x += placeable.width + gap
                 }
             }
         }
     }
 }
+
+private class RunRowItem(
+    val measurable: Measurable,
+    val natural: Int,
+    val shares: Boolean,
+)
+
+/**
+ * A row's widths in [room]: fixed items take their own, and the sharing ones split the rest equally, except that one whose
+ * label needs more than its share takes what it needs first.
+ */
+private fun runRowWidths(
+    row: List<RunRowItem>,
+    room: Int,
+): List<Int> {
+    val left = room - row.filterNot { it.shares }.sumOf { it.natural }
+    val sharing = row.filter { it.shares }
+    val wide = sharing.filter { it.natural * sharing.size > left }.toSet()
+    val rest = (left - wide.sumOf { it.natural }).coerceAtLeast(0)
+    val share = if (sharing.size > wide.size) rest / (sharing.size - wide.size) else 0
+    return row.map { item ->
+        when {
+            !item.shares -> minOf(item.natural, room)
+            item in wide -> minOf(item.natural, left)
+            else -> share
+        }
+    }
+}
+
+private val RUN_ROW_GAP = 8.dp
+
+/** The working code's toggle, holding the room of both its labels so switching never changes its height. */
+@Composable
+private fun SolutionToggle(
+    showsSolution: Boolean,
+    onToggle: () -> Unit,
+) {
+    OutlinedButton(
+        onClick = onToggle,
+        modifier = Modifier.fillMaxWidth(),
+        leadingIcon = { ButtonIcon(R.drawable.ic_code) },
+        size = ButtonSize.Large,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(stringResource(R.string.activities_code_show_working), if (showsSolution) Modifier.reservesRoom() else Modifier)
+            Text(stringResource(R.string.activities_code_show_yours), if (showsSolution) Modifier else Modifier.reservesRoom())
+        }
+    }
+}
+
+/** Holds a control's room without placing it, so nothing in it is drawn, pressed, focused or heard. */
+internal fun Modifier.holdsRoomOnly(): Modifier =
+    reservesRoom().layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height) {}
+    }
 
 /** Main's `useRunProblem`: why the last run didn't happen, for the one ⊗ row under Run; [mine] when the program is the learner's to fix. */
 internal data class RunProblem(

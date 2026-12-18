@@ -100,6 +100,11 @@ enum AnalyticsEvent: Equatable {
   }
 
   case activityAbandoned(lessonID: String, screen: Int, stepKind: String, wrongInARow: Int)
+  case activityHintAsked(lessonID: String, template: String, number: Int)
+  case activityHintShown(lessonID: String, template: String, number: Int)
+  case activitySolutionShown(lessonID: String, template: String)
+  case activityMatchedAfterHint(lessonID: String, template: String)
+  case activitySelfChecked(lessonID: String)
   case activityUsed(lessonID: String, template: String)
   case answerExplained(lessonID: String, stepKind: String, verdict: String)
   case callEnded(CallEnded)
@@ -138,6 +143,11 @@ enum AnalyticsEvent: Equatable {
   var name: String {
     switch self {
     case .activityAbandoned: "Activity Abandoned"
+    case .activityHintAsked: "Activity Hint Asked"
+    case .activityHintShown: "Activity Hint Shown"
+    case .activitySolutionShown: "Activity Solution Shown"
+    case .activityMatchedAfterHint: "Activity Matched After Hint"
+    case .activitySelfChecked: "Activity Self Checked"
     case .activityUsed: "Activity Used"
     case .answerExplained: "Answer Explained"
     case .callEnded: "Call Ended"
@@ -173,7 +183,14 @@ enum AnalyticsEvent: Equatable {
         "lesson_id": lessonID, "screen": screen, "step_kind": stepKind,
         "wrong_in_a_row": wrongInARow,
       ]
-    case .activityUsed(let lessonID, let template):
+    case .activityHintAsked(let lessonID, let template, let number),
+      .activityHintShown(let lessonID, let template, let number):
+      ["lesson_id": lessonID, "template": template, "hint_number": number]
+    case .activitySelfChecked(let lessonID):
+      ["lesson_id": lessonID, "template": "codeRunner"]
+    case .activitySolutionShown(let lessonID, let template),
+      .activityMatchedAfterHint(let lessonID, let template),
+      .activityUsed(let lessonID, let template):
       ["lesson_id": lessonID, "template": template]
     case .answerExplained(let lessonID, let stepKind, let verdict):
       ["lesson_id": lessonID, "step_kind": stepKind, "verdict": verdict]

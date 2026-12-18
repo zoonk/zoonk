@@ -57,6 +57,13 @@ export const activityAnswerSchema = z.discriminatedUnion("kind", [
     .strict(),
   z.object({ kind: z.literal("pattern"), pattern: answerTextSchema }).strict(),
   z
+    .object({ kind: z.literal("revealed") })
+    .strict()
+    .meta({
+      description:
+        "The learner asked for the working solution of a code runner or SQL playground instead of answering; graded as a miss",
+    }),
+  z
     .object({
       deviceDelayMs: z
         .number()

@@ -86,6 +86,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
+import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.audio.SpeechState
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.disputeNote
@@ -817,11 +818,13 @@ private fun Content(
                     LaunchedEffect(checkedBoard) {
                         if (checkedBoard && !state.reviewing) turnPageScroll.scrollTo(0)
                     }
+                    // A Solution the learner asked for isn't an answer at the board's foot, so its band covers what it covers.
+                    val revealed = (state.answers[step.id] as? LessonAnswer.Activity)?.answer.isRevealed
                     AnswerAboveBar(
                         turnPageScroll,
                         barHeight,
                         arriving =
-                            !state.reviewing && !checkedBoard &&
+                            !state.reviewing && !checkedBoard && !revealed &&
                                 (state.phase == LessonPhase.Feedback || state.missedTry != null) &&
                                 !state.shownStep(step, actions.cantTalk, actions.cantListen).hasWordBank,
                     )

@@ -4,6 +4,7 @@ import { getChallengeChoiceVerdict } from "@zoonk/core/library/challenges/challe
 import { playSound, preloadSounds } from "@zoonk/ui/lib/sounds";
 import { useEffect, useRef } from "react";
 import { getChallengeScreenIn } from "./_utils/challenge-progress";
+import { isSolution } from "./_utils/lesson-steps";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 
 /**
@@ -37,7 +38,9 @@ export function LessonSounds() {
   const previousPhase = useRef(state.phase);
   const missedTry = state.missedTry !== null;
   const stepId = screen.step?.id;
-  const isCorrect = stepId ? state.results[stepId]?.isCorrect : undefined;
+  const answer = stepId ? state.answers[stepId] : undefined;
+  const revealed = isSolution(answer);
+  const isCorrect = stepId && !revealed ? state.results[stepId]?.isCorrect : undefined;
   const isCase = screen.step?.kind === "challenge";
 
   useCheckedPickSound(!soundsEnabled);

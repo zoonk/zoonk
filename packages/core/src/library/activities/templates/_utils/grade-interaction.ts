@@ -1,10 +1,10 @@
+import { normalizeProgramOutput } from "@zoonk/utils/program-output";
 import { type ActivityAnswer } from "../../activity-answer-schema";
 import { type ActivityCell, type ActivityExpectedAnswer } from "../../activity-expected-answer";
 import { isCompleteMolecule } from "./chemistry";
 import { notesPitchClasses, rhythmTapOffsets } from "./music";
 import { formulaPassesExamples, regexPassesExamples } from "./pattern-checks";
 import { characters } from "./template-helpers";
-import { normalizeProgramOutput } from "./text-normalizers";
 import { timelineHits } from "./timeline";
 
 type ExpectedOf<TKind extends ActivityExpectedAnswer["kind"]> = Extract<

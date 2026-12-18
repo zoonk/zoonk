@@ -34,7 +34,7 @@ struct CodeActivityRunnerTests {
     #expect(flood.output.utf16.count <= 10_000)
 
     let next = await runner.run("console.log(42)")
-    #expect(next == CodeProgramRun(stop: .done, output: "42\n"))
+    #expect(next == CodeProgramRun(stop: .done, output: "42\n", readLines: 0))
   }
 
   private func regexFields(shouldMatch: [String], shouldNotMatch: [String]) throws

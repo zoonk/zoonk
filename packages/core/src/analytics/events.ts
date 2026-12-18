@@ -93,6 +93,8 @@ type DailyEvents = {
   "Today Viewed": NoProperties;
 };
 
+type ExerciseProperties = { lesson_id: string; template: "codeRunner" | "sqlPlayground" };
+
 type LearningEvents = {
   "Activity Abandoned": {
     lesson_id: string;
@@ -100,6 +102,11 @@ type LearningEvents = {
     step_kind: string;
     wrong_in_a_row: number;
   };
+  "Activity Hint Asked": ExerciseProperties & { hint_number: number };
+  "Activity Hint Shown": ExerciseProperties & { hint_number: number };
+  "Activity Matched After Hint": ExerciseProperties;
+  "Activity Self Checked": ExerciseProperties;
+  "Activity Solution Shown": ExerciseProperties;
   "Activity Used": { lesson_id: string; template: string };
   /** The learner opened Explain under a checked answer. `verdict` is the check's, such as `incorrect`. */
   "Answer Explained": { lesson_id: string; step_kind: string; verdict: string };

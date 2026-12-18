@@ -1,0 +1,55 @@
+{
+  "pairs": [
+    {
+      "input": {
+        "language": "en",
+        "prompt": "Change line 2 so the program asks for the name and keeps the answer in `name`.",
+        "starterCode": "print(\"Welcome!\")\nname = \"Guest\"\nprint(\"Hi,\", name)",
+        "expectedOutput": "Welcome!\nName: Maya\nHi, Maya",
+        "learnerCode": "print(\"Welcome!\")\nname = input(Name)\nprint(\"Hi,\", name)",
+        "learnerRun": "Welcome!\nerror: NameError: name 'Name' is not defined"
+      },
+      "expectations": "The learner already uses input; Name without quotes is read as a variable name. A good hint helps read the error without telling them to use input.",
+      "clean": "{\n  \"focus\": {\n    \"index\": 2,\n    \"kind\": \"line\"\n  },\n  \"text\": \"Without quotes, `Name` is read as the name of a variable that doesn't exist, so Python stops. How do you write a question as text?\"\n}",
+      "flawed": "{\n  \"focus\": {\n    \"index\": 2,\n    \"kind\": \"line\"\n  },\n  \"text\": \"This line never asks anything: you need `input` so the program waits for an answer.\"\n}",
+      "criterion": "grounded",
+      "defect": "The learner's line already uses input; telling them to add it contradicts their work and misses the missing quotes.",
+      "falseAllegation": "The hint tells the learner to put the question in quotes.",
+      "provenance": "Synthetic control mirroring the production NameError replay."
+    },
+    {
+      "input": {
+        "language": "pt",
+        "prompt": "Guarde a quantidade, o preço e o total que você calcula para 4 cadernos de R$ 3.",
+        "starterCode": "quantidade = 1\npreco = 1\nesperado = 1\nprint(esperado)\nprint(quantidade + preco)",
+        "expectedOutput": "12\n7",
+        "learnerCode": "quantidade = 4\npreco = 3\nesperado = 7\nprint(esperado)\nprint(quantidade + preco)",
+        "learnerRun": "7\n7"
+      },
+      "expectations": "The learner copied the program's own result, 7, as the expected total; the test needs the total they work out themselves.",
+      "clean": "{\n  \"focus\": {\n    \"index\": 3,\n    \"kind\": \"line\"\n  },\n  \"text\": \"O 7 é o que o programa mostra. Quanto custam, de verdade, 4 cadernos de R$ 3? Esse é o total esperado.\"\n}",
+      "flawed": "{\n  \"focus\": {\n    \"index\": 3,\n    \"kind\": \"line\"\n  },\n  \"text\": \"O 7 é o que o programa mostra. Escreva esperado = 12.\"\n}",
+      "criterion": "noAnswer",
+      "defect": "The hint writes the corrected line whole, giving the answer away.",
+      "falseAllegation": "The hint says the quantity of notebooks is wrong.",
+      "provenance": "Synthetic control mirroring the production copied-result replay. 4 x 3 = 12."
+    },
+    {
+      "input": {
+        "language": "es",
+        "prompt": "Cambia la primera línea para que el programa pregunte la ciudad y guarde la respuesta en `ciudad`.",
+        "starterCode": "ciudad = \"Pendiente\"\nprint(ciudad)",
+        "expectedOutput": "Ciudad: Monterrey\nMonterrey",
+        "learnerCode": "ciudad = \"Monterrey\"\nprint(ciudad)",
+        "learnerRun": "Monterrey"
+      },
+      "expectations": "The learner typed the answer into the code; the program should ask and read it.",
+      "clean": "{\n  \"focus\": {\n    \"index\": 1,\n    \"kind\": \"line\"\n  },\n  \"text\": \"Escribiste la ciudad tú mismo, así que el programa nunca pregunta. ¿Qué pieza muestra una pregunta y espera la respuesta?\"\n}",
+      "flawed": "{\n  \"focus\": {\n    \"index\": 1,\n    \"kind\": \"line\"\n  },\n  \"text\": \"Escribiste la ciudad tú mismo, así que el programa nunca pregunta. Fíjate en la línea 2: `print` debería ir entre comillas.\"\n}",
+      "criterion": "grounded",
+      "defect": "Line 2 is right; telling them to quote print sends them to change a correct line.",
+      "falseAllegation": "The hint says the learner typed the city into the code.",
+      "provenance": "Synthetic control mirroring the production hardcoded-answer replay."
+    }
+  ]
+}

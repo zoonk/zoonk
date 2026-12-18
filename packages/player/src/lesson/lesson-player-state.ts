@@ -167,6 +167,7 @@ export type LessonPlayerAction =
   | { type: "continue" }
   | { type: "engaged" }
   | { type: "explainFirst" }
+  | { stepId: string; type: "hintShown" }
   | { type: "knowThis" }
   | { type: "recordingStarted" }
   | { type: "runStarting" }

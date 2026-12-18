@@ -19,6 +19,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -84,6 +85,9 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.ActivityExpectedAnswer
 import com.zoonk.api.models.ActivityExpectedRows
+import com.zoonk.api.models.ActivityHintRequestWork
+import com.zoonk.api.models.ActivityHintRequestWorkSql
+import com.zoonk.api.models.ActivityHintRequestWorkSqlRun
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonNull
@@ -118,13 +122,28 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
     val editorRun = rememberEditorRun()
     val scope = rememberCoroutineScope()
     val onAnswerChange by rememberUpdatedState(props.onAnswerChange)
+    val onComplete by rememberUpdatedState(props.onComplete)
     val isLocked by rememberUpdatedState(props.isLocked)
     val focus = remember { FocusRequester() }
     val opensToAnswer = rememberSaveable { !props.isChecked }
     val query = rememberTextFieldState(if (props.isExploring) fields.solution else props.answer.query.orEmpty())
+    val solutionQuery = rememberTextFieldState(fields.solution)
     var run by rememberSaveable(stateSaver = RunSaver) { mutableStateOf<QueryRun?>(props.answer.rows?.let(QueryRun::Done)) }
     val expected = (props.expected.interaction as? ActivityExpectedAnswer.ActivityExpectedRowsValue)?.value
     val result = (run as? QueryRun.Done)?.result
+    val revealed = props.answer.isRevealed
+    var toggled by rememberSaveable { mutableStateOf(false) }
+    val showsSolution = props.isChecked && revealed != toggled
+    val hints =
+        rememberSandboxHints(
+            props.stepId,
+            ExerciseTemplate.SqlPlayground,
+            props.isExploring,
+            props.isChecked,
+            props.isCorrect,
+            editorRun.isRunning,
+        )
+    val currentHints by rememberUpdatedState(hints)
 
     fun settle(current: Boolean) {
         val rows = (run as? QueryRun.Done)?.result
@@ -142,26 +161,60 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
             return
         }
         if (!editorRun.start()) return
+        currentHints?.change(null, edited = false)
         val text = query.text.toString()
         scope.launch {
             val next = sandbox.runQuery(text, fields.tables)
             editorRun.finish()
             if (isLocked) return@launch
+            currentHints?.finish(error = next !is QueryRun.Done, matches = emptySet())
             run = next
             settle(editorRun.showResult(text, query.text.toString()))
         }
     }
 
+    fun reset() {
+        if (isLocked || editorRun.isRunning) return
+        currentHints?.change(null, reset = true)
+        query.clearText()
+        run = null
+        editorRun.clearResult()
+        onAnswerChange(null)
+    }
+
+    fun work(): ActivityHintRequestWork {
+        val shown =
+            run?.takeUnless { editorRun.isStale }?.let { last ->
+                val done = (last as? QueryRun.Done)?.result
+                ActivityHintRequestWorkSqlRun(
+                    columns = done?.columns.orEmpty().take(MAX_HINT_COLUMNS),
+                    error = if (done == null) last.problem().take(MAX_HINT_ERROR) else null,
+                    rows =
+                        done
+                            ?.rows
+                            .orEmpty()
+                            .take(MAX_HINT_ROWS)
+                            .map { row -> row.take(MAX_HINT_COLUMNS).map { it.answerCell() } },
+                )
+            }
+        return ActivityHintRequestWork.ActivityHintRequestWorkSqlValue(
+            ActivityHintRequestWorkSql(ActivityHintRequestWorkSql.Kind.SQL, query.text.toString(), shown),
+        )
+    }
+
     LaunchedEffect(query) {
         snapshotFlow { query.text.toString() }.drop(1).collect { text ->
-            if (!isLocked) settle(editorRun.edit(text))
+            if (!isLocked) {
+                currentHints?.change(null)
+                settle(editorRun.edit(text))
+            }
         }
     }
 
     ActivityCanvas {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { fields.tables.forEach { SqlTableViewer(it) } }
 
-        if (opensToAnswer || query.text.isNotEmpty()) {
+        if (opensToAnswer || query.text.isNotEmpty() || revealed) {
             val controls = remember { BringIntoViewRequester() }
             var editing by remember { mutableStateOf(false) }
             val ime = WindowInsets.ime
@@ -178,7 +231,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
                 Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
                 CodeEditor(
                     modifier = Modifier.onFocusChanged { editing = it.hasFocus },
-                    state = query,
+                    state = if (showsSolution) solutionQuery else query,
                     scanner = rememberCodeScanner(SandboxLanguage.Sql.id),
                     label = label,
                     placeholder = "SELECT",
@@ -205,30 +258,95 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
                     hasRun = run != null,
                     isRunning = editorRun.isRunning,
                     onRun = ::runQuery,
+                    onReset = if (query.text.isNotEmpty() || run != null) ::reset else null,
                     onRetry = if (runtime.status == SandboxRuntimeStatus.Failed) runtime::retry else null,
+                    hint =
+                        hints?.let { model ->
+                            {
+                                HintButton(
+                                    model,
+                                    isChecked = props.isChecked,
+                                    isRunning = editorRun.isRunning,
+                                    onHint = { model.ask(work()) },
+                                    onSolution = { onComplete(revealedAnswer()) },
+                                )
+                            }
+                        },
+                    solution =
+                        if (hints != null || revealed) {
+                            SolutionSwap(available = props.isChecked && props.isCorrect == false, showsSolution) { toggled = !toggled }
+                        } else {
+                            null
+                        },
                 )
             }
         }
 
-        // What a run did, under Run, where its result appears.
-        val status = runStatus(editorRun.isRunning, runtime.status.runPhase())
-        val failure = run.takeUnless { it is QueryRun.Done || editorRun.isStale }
-        when {
-            runtime.status == SandboxRuntimeStatus.Failed -> {
-                val problem = runtimeFailed(SandboxLanguage.Sql.displayName)
-                RunFailure(AnnotatedString(problem.text), mine = problem.mine)
+        HintNote(hints, runHint = null, isChecked = props.isChecked, navigator = props.navigator)
+
+        if (showsSolution) {
+            if (result != null && expected != null) ExpectedSqlResult(expected)
+        } else {
+            // What a run did, under Run, where its result appears.
+            val status = runStatus(editorRun.isRunning, runtime.status.runPhase())
+            val failure = run.takeUnless { it is QueryRun.Done || editorRun.isStale }
+            when {
+                runtime.status == SandboxRuntimeStatus.Failed -> {
+                    val problem = runtimeFailed(SandboxLanguage.Sql.displayName)
+                    RunFailure(AnnotatedString(problem.text), mine = problem.mine)
+                }
+
+                status != null && result == null -> {
+                    ActivityCanvasLabel(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                }
+
+                failure != null && status == null -> {
+                    QueryFailure(failure)
+                }
             }
 
-            status != null && result == null -> {
-                ActivityCanvasLabel(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            }
-
-            failure != null && status == null -> {
-                QueryFailure(failure)
+            if (result != null) {
+                SqlResult(
+                    result,
+                    expected.takeIf { props.isChecked && !revealed },
+                    editorRun.isStale,
+                    status,
+                )
             }
         }
+    }
+}
 
-        if (result != null) SqlResult(result, expected.takeIf { props.isChecked }, editorRun.isStale, status)
+/** The hint request's caps on a query's run (core's `activity-hint-contract`). */
+private const val MAX_HINT_ROWS = 200
+private const val MAX_HINT_COLUMNS = 50
+private const val MAX_HINT_ERROR = 2000
+
+/** Main's `queryWork` error: the engine's own message, or why the query didn't run, by its name. */
+private fun QueryRun.problem(): String =
+    when (this) {
+        is QueryRun.Error -> message
+        QueryRun.Timeout -> "timeout"
+        QueryRun.TooManyRows -> "tooManyRows"
+        QueryRun.TooWide -> "tooWide"
+        else -> "unavailable"
+    }
+
+/** Main's `ExpectedSqlResult`: the rows the query had to return, the ones the learner's missed marked when [found] says. */
+@Composable
+private fun ExpectedSqlResult(
+    expected: ActivityExpectedRows,
+    found: List<Boolean>? = null,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        val inOrder = stringResource(R.string.activities_code_expected_result_in_order)
+        ActivityCanvasLabel(if (expected.orderMatters) inOrder else stringResource(R.string.activities_code_expected_result))
+        SqlRowsTable(
+            stringResource(R.string.activities_code_expected_result),
+            expected.columns,
+            expected.rows.map { row -> row.map { it.primitive() } },
+            rowStates = found?.map { if (it) RowState.Plain else RowState.Missing },
+        )
     }
 }
 
@@ -461,7 +579,11 @@ private fun SqlRows.columnDigits(column: Int): Int? {
     }
 }
 
-/** Main's `SqlResult`: the learner's rows, marked against the expected ones once checked. */
+/**
+ * Main's `SqlResult`: the learner's rows, once checked with each row the expected result lacks marked, wherever it sits; rows
+ * with other columns than the expected ones can't be told apart row by row, so they go unmarked, and Explain shows the
+ * expected rows beside them.
+ */
 @Composable
 private fun SqlResult(
     result: QueryResult,
@@ -470,8 +592,8 @@ private fun SqlResult(
     status: String?,
 ) {
     val states =
-        expected?.let {
-            compareRows(result.rows, it.rows.map { row -> row.map { cell -> cell.primitive() } }, it.orderMatters)
+        expected?.takeIf { sameColumns(result.columns, it.columns) }?.let {
+            compareRows(result.rows, it.rows.map { row -> row.map { cell -> cell.primitive() } }, orderMatters = false)
                 .actualMatched
                 .map { matched -> if (matched) RowState.Plain else RowState.Extra }
         }
@@ -488,7 +610,12 @@ private fun SqlResult(
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
             if (result.columns.isNotEmpty()) {
-                SqlRowsTable(stringResource(R.string.activities_code_your_result), result.columns, result.rows, rowStates = states)
+                SqlRowsTable(
+                    stringResource(R.string.activities_code_your_result),
+                    result.columns,
+                    result.rows,
+                    rowStates = states,
+                )
             }
         }
         if (isStale) {
@@ -526,17 +653,7 @@ private fun SqlReview(
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (!isCorrect) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                val inOrder = stringResource(R.string.activities_code_expected_result_in_order)
-                ActivityCanvasLabel(if (expected.orderMatters) inOrder else stringResource(R.string.activities_code_expected_result))
-                val found = compareRows(result?.rows.orEmpty(), expectedRows, expected.orderMatters).expectedFound
-                SqlRowsTable(
-                    stringResource(R.string.activities_code_expected_result),
-                    expected.columns,
-                    expectedRows,
-                    rowStates = found.map { if (it) RowState.Plain else RowState.Missing },
-                )
-            }
+            ExpectedSqlResult(expected, compareRows(result?.rows.orEmpty(), expectedRows, expected.orderMatters).expectedFound)
             if (fields.mistakes.isNotEmpty()) {
                 ExplainLines {
                     fields.mistakes.forEach { item ->

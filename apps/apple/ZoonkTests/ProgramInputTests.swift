@@ -155,9 +155,9 @@ struct ProgramInputRunTests {
 
     let read = await runner.run(
       "console.log(prompt(), prompt('Size?'), prompt())", input: ["tea", ""])
-    #expect(read == CodeProgramRun(stop: .done, output: "tea  null\n"))
+    #expect(read == CodeProgramRun(stop: .done, output: "tea  null\n", readLines: 2))
 
     let next = await runner.run("console.log(prompt())")
-    #expect(next == CodeProgramRun(stop: .done, output: "null\n"))
+    #expect(next == CodeProgramRun(stop: .done, output: "null\n", readLines: 0))
   }
 }

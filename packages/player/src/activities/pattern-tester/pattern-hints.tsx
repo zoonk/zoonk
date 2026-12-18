@@ -5,19 +5,19 @@ import { Button } from "@zoonk/ui/components/button";
 import { Lightbulb } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { ActivityHintRow } from "../_components/activity-hint";
 
 type Hint = { hint: string; mistake: string };
 
 export function PatternHint({ hint, literalNumbers }: { hint: Hint; literalNumbers: boolean }) {
   return (
-    <li className="flex gap-2.5 text-sm leading-snug">
-      <Lightbulb aria-hidden="true" className="text-viz-highlight mt-0.5 size-4 shrink-0" />
-      <p>
+    <li>
+      <ActivityHintRow>
         <span className="font-semibold after:content-[':_']">
           <LessonRichText literalNumbers={literalNumbers} text={hint.mistake} />
         </span>
         <LessonRichText literalNumbers={literalNumbers} text={hint.hint} />
-      </p>
+      </ActivityHintRow>
     </li>
   );
 }

@@ -24,7 +24,22 @@
   "activities_code_formula_unfinished": "9e2d55daf1622f3f6e90e9a251c9cea97ec80723a108b1c03f31b451b48bca68",
   "activities_code_formula_unknown_name": "657a59acad3b0ae1ed943ad75cf39e364bc331e48d797423ada37ca5118d0f57",
   "activities_code_formula_unreadable": "d6bb15d26d07692f794ccfff58a7f11837b61b3b6eb9e3d8bcf4e437ff65dd31",
+  "activities_code_hint": "e4476f3d45474fb66cfa852ce38c8f95c667d111d72631c584b730a4de493eaa",
+  "activities_code_hint_blank": "6daee5bba4817db2439cf98962873c4f8313481a6b30cc71a5e414fbc92e0172",
+  "activities_code_hint_decimal": "1650b5621889b3897962721adad8dd4fd106cdf30fe18cf7a9c93e69f5b4ca0c",
+  "activities_code_hint_differs": "86bd5c168d0bedb7ea5d308deb17d6f7b72b901406e05b08a1621c8cd8c500bc",
+  "activities_code_hint_extra": "eab82406e48eb894fd101fb5b7c46aa30da64c2930188a24a03d204a1af892ba",
+  "activities_code_hint_extra_blank": "e8d7faff4542f635fa196bc08fcdca20584754f582c481c6c45800de024ca010",
+  "activities_code_hint_failed": "bb22aeaf99b8bb194d222c4871c40904db82743091edb7a9a497f41617c8cfb7",
+  "activities_code_hint_input_not_read": "f327c468ada884137b8e8f9560c4c3ff839f239358765e87ddcf680e179b1fa0",
+  "activities_code_hint_input_partly_read": "28b648f328fdeccbd65c287bd231f4de52fa948d3a6f65ae2718ec5b614044ee",
+  "activities_code_hint_letter_case": "de82f17c543a374468dc8e9e8dc1b37beb3482faa6e29089e1d5daebce4e3ef6",
+  "activities_code_hint_missing": "7805bbc6598d35cdf3a1fcf920a4d6dceed4e6c9c0645e280c712e132d2bfb65",
+  "activities_code_hint_missing_blank": "3cf391b15e457272c579f2530c67ca2036d63517341dfb17eb664b4a23e5c95c",
   "activities_code_hint_mistake": "56c2648d13cc9126f0ebc17c314790a375abd609a00e0ec7ae5ad01d5ca97fa5",
+  "activities_code_hint_number_format": "3569844536f296faa79bab94e15939d75deb021f72ccaef3ae494d57d16719a4",
+  "activities_code_hint_should_be_blank": "562c0d9cb9f6595d7d31ea83c772f9071961b70bc1a5717ca818b04d44517c0d",
+  "activities_code_hint_spacing": "a9d1fc887b672ecd4a0e425e5b6d623fdeec30885bb5faebc70dc52b2ca5a66d",
   "activities_code_input": "1682164e5b64b81f283aa4d2c828c2376741e67c8656e85816bb5825954cfb85",
   "activities_code_input_read": "b36eb8e4e2db68e4bce5ac14325a70cd0de060a50d4a9902eddcf5225332335e",
   "activities_code_input_read_now": "4ef1d874a90ba098ec91b4bf8a8c2c5c150b6a2301b732f9f9d4bd632b7f5d4e",
@@ -91,6 +106,7 @@
   "activities_code_snippet_times": "00e4abb1626ff9b190c5015452d69f7e293988f6aa7a350dc7386f1ee02b91e4",
   "activities_code_snippet_word": "e576e64c688305c02839f8dcb514bea03dfea0404ce0e2c4c9e4c7cf9d16ad92",
   "activities_code_snippet_zero_or_more": "c06dba2abdeac2d3de3ca28c05cb0da8091e50a24e2a27d621d6ffe287bd59d3",
+  "activities_code_solution": "10a0827889d134b8fa809ce2e51b216c7fabaf89f7d3e2d01d153edc4ebb011a",
   "activities_code_spreadsheet_alternative": "80ccaaa01fe86a1027b81232f281f853c87eaf2b284e754105d8ef7011d55e6c",
   "activities_code_sql_words": "8f5ac831b4b25f0b011978a0448610e2ffbc52386f7b8932bd7b332b25536a10",
   "activities_code_start_over": "508d763279a7085844dded471b03a902ad564d0da13adc2c276e7ca433c63335",
@@ -120,11 +136,27 @@
   "activities_code_your_result_rows": "e5c0543d85d689e8984d899d1cc32479bbb4986d882f2fd8b72e87151d0ef2e0"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_code_runtime_failed">%1$sを読み込めませんでした。接続を確認して、もう一度試してください。</string>
     <string name="activities_code_run">実行する</string>
     <string name="activities_code_run_again">もう一度実行する</string>
     <string name="activities_code_start_over">最初からやり直す</string>
+    <string name="activities_code_hint">ヒント</string>
+    <string name="activities_code_solution">解答</string>
+    <string name="activities_code_hint_failed">ヒントを取得できませんでした。少し待ってからもう一度お試しください。</string>
+    <string name="activities_code_hint_input_not_read">プログラムで入力を一度も読み取っていません。値を自分で入力するのではなく、コードで読み取ってください。</string>
+    <string name="activities_code_hint_input_partly_read" tools:ignore="PluralsCandidate">入力%2$d行のうち、%1$d行を読み取りました。</string>
+    <string name="activities_code_hint_missing">出力の%1$d行目がありません。そこには`%2$s`が必要です。</string>
+    <string name="activities_code_hint_extra">出力の%1$d行目の`%2$s`は、想定より1行多くなっています。</string>
+    <string name="activities_code_hint_missing_blank">出力の%1$d行目がありません。ここには空行が必要です。</string>
+    <string name="activities_code_hint_extra_blank">出力の%1$d行目は、余分な空行です。</string>
+    <string name="activities_code_hint_blank">出力の%1$d行目が空ですが、`%2$s`が必要です。</string>
+    <string name="activities_code_hint_should_be_blank" tools:ignore="PluralsCandidate">出力の%1$d行目は空にする必要がありますが、`%2$s`になっています。</string>
+    <string name="activities_code_hint_decimal">出力の%1$d行目は`%2$s`ですが、`%3$s`が必要です。同じ数に小数点が付いている場合は、整数として出力してください。</string>
+    <string name="activities_code_hint_number_format">出力の%1$d行目は`%2$s`ですが、`%3$s`が必要です。同じ数を別の書き方で表しています。</string>
+    <string name="activities_code_hint_spacing">出力の%1$d行目は`%2$s`ですが、`%3$s`が必要です。違うのは空白だけです。</string>
+    <string name="activities_code_hint_letter_case">出力の%1$d行目は`%2$s`ですが、`%3$s`が必要です。違うのは大文字だけです。</string>
+    <string name="activities_code_hint_differs">出力の%1$d行目は`%2$s`ですが、`%3$s`が必要です。</string>
     <!-- In a code exercise's output box while the program is being started. -->
     <string name="activities_code_phase_starting">起動しています…</string>
     <!-- In a code exercise's output box while the program is being compiled. -->
