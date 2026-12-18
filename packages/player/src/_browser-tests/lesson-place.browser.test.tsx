@@ -119,7 +119,7 @@ describe("remembering a lesson's place", () => {
 
     await page.getByRole("button", { name: /^Start/u }).click();
     await page.getByRole("radio", { name: "Go ahead and launch" }).click();
-    await page.getByRole("button", { name: /^Confirm/u }).click();
+    await page.getByRole("button", { name: /^See result/u }).click();
     await page.getByRole("radio", { name: "Keep it live" }).click();
     first.unmount();
 
@@ -127,7 +127,7 @@ describe("remembering a lesson's place", () => {
     const again = renderLessonPlayer({ adapters, lesson, place });
 
     await expect.element(page.getByRole("radio", { name: "Keep it live" })).not.toBeChecked();
-    await expect.element(page.getByRole("button", { name: /^Confirm/u })).toBeDisabled();
+    await expect.element(page.getByRole("button", { name: /^See result/u })).toBeDisabled();
 
     again.unmount();
 

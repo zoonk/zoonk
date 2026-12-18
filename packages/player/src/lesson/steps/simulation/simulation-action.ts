@@ -36,7 +36,7 @@ export function getSimulationAction(
       const pending = answerChoices(state.answers[step.id]).length > confirmed;
 
       return deciding
-        ? { action: "continue", busy: false, disabled: !pending, label: "confirm" }
+        ? { action: "continue", busy: false, disabled: !pending, label: "seeResult" }
         : { action: "continue", busy: false, disabled: false, label: "continue" };
     }
     case "wayBack": {

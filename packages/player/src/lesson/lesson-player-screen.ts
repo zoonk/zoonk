@@ -101,7 +101,7 @@ function getCaseAction(state: LessonPlayerState, step: CaseScreenStep): LessonPr
     return { action: "check", busy: false, disabled: false, label: "seeResult" };
   }
 
-  return { action: "continue", busy: false, disabled: !progress.pendingMoveId, label: "confirm" };
+  return { action: "continue", busy: false, disabled: !progress.pendingMoveId, label: "seeResult" };
 }
 
 function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): LessonPrimaryAction {

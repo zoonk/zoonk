@@ -163,7 +163,7 @@ describe("situation screens", () => {
   it("keep what a replayed lesson shows: the kept January and the saved rule, not the run's defaults", async () => {
     const { adapters, rule, wayBack } = replaySituation();
 
-    await page.getByRole("button", { name: "Confirm" }).click();
+    await page.getByRole("button", { name: "See result" }).click();
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByRole("button", { name: "Continue" }).click();
 

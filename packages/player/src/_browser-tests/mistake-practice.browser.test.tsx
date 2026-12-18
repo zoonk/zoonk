@@ -20,7 +20,7 @@ import {
 
 async function confirmChoice() {
   await page.getByRole("radio").first().click();
-  await page.getByRole("button", { exact: true, name: "Confirm" }).click();
+  await page.getByRole("button", { exact: true, name: "See result" }).click();
 }
 
 function matchCard(name: string) {
