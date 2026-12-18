@@ -73,6 +73,7 @@ export const instant = {
         slug: "sample",
         subject: "sample",
         testOutId: "sample",
+        worldId: "sample",
       },
       searchParams: {
         again: null,
