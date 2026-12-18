@@ -4,10 +4,49 @@ import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.api.models.LessonExercise.LessonExerciseReplyValue
 import com.zoonk.api.models.LessonExerciseReplyContentThreadInner.Speaker
 
 private fun LessonStep.reply() = ((content as? StepContent.Language)?.exercise as? LessonExerciseReplyValue)?.value
+
+private val ExerciseSentence.separator: String get() = if (' ' in normalizePunctuation(sentence)) " " else ""
+
+private fun ExerciseSentence.acceptedReply(words: List<String>): String? {
+    val joiner = if (separator.isEmpty()) "" else "\u0000"
+
+    fun key(order: List<String>) = order.joinToString(joiner, transform = ::arrangeWordKey)
+    val sent = key(words)
+    if (sent == key(segmentWords(sentence))) return sentence
+    return otherSentenceOrders.firstOrNull { key(it) == sent }?.joinToString(separator)
+}
+
+fun LessonStep.gradeListedReply(answer: LessonAnswer.Reply): StepResult? {
+    val sentence = reply()?.sentence ?: return null
+    val accepted = sentence.acceptedReply(answer.arrangedWords) ?: return null
+    return StepResult(
+        isCorrect = true,
+        answerText = answer.arrangedWords.joinToString(sentence.separator),
+        correctAnswer = sentence.sentence.takeUnless { it == accepted },
+        feedback = sentence.explanation,
+    )
+}
+
+fun LessonStep.earlierReplies(steps: Collection<LessonStep>): Map<Int, LessonStep> {
+    val turn = reply() ?: return emptyMap()
+    val thread = turn.content.thread
+    val replies = mutableMapOf<Int, LessonStep>()
+    for (previous in steps) {
+        if (previous.position >= position) continue
+        val earlier = previous.reply() ?: continue
+        val index = earlier.content.thread.size
+        val line = thread.getOrNull(index) ?: continue
+        if (line.speaker != Speaker.YOU || line.text != earlier.sentence?.sentence) continue
+        if (earlier.content.partner != turn.content.partner || earlier.content.thread != thread.take(index)) continue
+        replies[index] = previous
+    }
+    return replies
+}
 
 internal fun LessonPlayerState.replyLines(
     step: LessonStep,
@@ -16,14 +55,8 @@ internal fun LessonPlayerState.replyLines(
     val turn = step.reply() ?: return emptyList()
     val thread = turn.content.thread
     val lines = thread.toMutableList()
-    for (previous in steps.values) {
-        if (previous.position >= step.position) continue
-        val earlier = previous.reply() ?: continue
-        val index = earlier.content.thread.size
-        val line = thread.getOrNull(index) ?: continue
-        if (line.speaker != Speaker.YOU || line.text != earlier.sentence?.sentence) continue
-        if (earlier.content.partner != turn.content.partner || earlier.content.thread != thread.take(index)) continue
-        lines[index] = sentLine(previous, line)
+    for ((index, previous) in step.earlierReplies(steps.values)) {
+        lines[index] = sentLine(previous, thread[index])
     }
     if (includeAnswer) {
         turn.sentence?.let {
@@ -41,15 +74,11 @@ private fun LessonPlayerState.sentLine(
     val words = (answers[step.id] as? LessonAnswer.Reply)?.arrangedWords ?: return model
     val reply = step.reply() ?: return model
     val sentence = reply.sentence ?: return model
-    val separator = if (' ' in normalizePunctuation(model.text)) " " else ""
-    val joiner = if (separator.isEmpty()) "" else "\u0000"
-
-    fun key(order: List<String>) = order.joinToString(joiner, transform = ::arrangeWordKey)
-    val sent = key(words)
-    if (sent == key(segmentWords(model.text))) return model
-    // A reply the server accepted from orders this copy of the lesson loaded without reads as its tiles do.
-    val accepted =
-        sentence.otherSentenceOrders.firstOrNull { key(it) == sent }
-            ?: words.map { word -> reply.wordBankOptions.firstOrNull { it.word == word }?.tileWord ?: word }
-    return model.copy(text = accepted.joinToString(separator), romanization = null, translation = null)
+    val accepted = sentence.acceptedReply(words)
+    if (accepted == model.text) return model
+    val text =
+        accepted ?: words.joinToString(sentence.separator) { word ->
+            reply.wordBankOptions.firstOrNull { it.word == word }?.tileWord ?: word
+        }
+    return model.copy(text = text, romanization = null, translation = null)
 }
