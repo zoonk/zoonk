@@ -62,6 +62,7 @@ describe("a drawn figure", () => {
       fields: { ...sliders, plot },
       template: "formulaModel",
     });
+
     expect(validateExploreActivity(content)).toMatchObject({ ok: true });
   });
 });

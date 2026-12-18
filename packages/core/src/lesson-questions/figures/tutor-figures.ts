@@ -35,7 +35,13 @@ export async function startTutorFigure(
     brief === null && stepId
       ? await tx.tutorFigure.findFirst({
           orderBy: { createdAt: "desc" },
-          where: { brief: null, form, status: "ready", stepId },
+          where: {
+            brief: null,
+            form,
+            status: "ready",
+            step: { lesson: { visibility: "public" } },
+            stepId,
+          },
         })
       : null;
 

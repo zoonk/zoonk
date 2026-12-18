@@ -55,7 +55,12 @@ export async function drawTutorFigure({
       form: true,
       question: { select: { goal: { select: { id: true, language: true } } } },
       status: true,
-      step: { select: { content: true, lesson: { select: { language: true, title: true } } } },
+      step: {
+        select: {
+          content: true,
+          lesson: { select: { language: true, title: true, visibility: true } },
+        },
+      },
       userId: true,
     },
     where: { id: figureId },
@@ -86,6 +91,7 @@ export async function drawTutorFigure({
     earlier: earlier?.fields,
     language: question.goal?.language ?? step?.lesson.language ?? "en",
     lessonTitle: step?.lesson.title ?? null,
+    libraryInput: step?.lesson.visibility === "public",
     problems: earlier?.problems,
     screen: step ? readScreen(step.content) : null,
     template: describeFigureTemplate(form),

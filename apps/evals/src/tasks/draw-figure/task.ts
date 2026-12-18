@@ -29,7 +29,7 @@ async function generate({
   ...input
 }: DrawFigureCaseInput & { model: string; useFallback?: boolean }) {
   const template = describeFigureTemplate(input.form);
-  const first = await drawFigure({ ...input, model, template, useFallback });
+  const first = await drawFigure({ ...input, libraryInput: true, model, template, useFallback });
   const issues = check({ fields: first.data.fields, form: input.form });
 
   if (issues.length === 0) {
@@ -39,6 +39,7 @@ async function generate({
   const second = await drawFigure({
     ...input,
     earlier: first.data.fields,
+    libraryInput: true,
     model,
     problems: issues,
     template,

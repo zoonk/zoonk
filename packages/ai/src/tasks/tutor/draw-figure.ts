@@ -30,6 +30,8 @@ export type DrawFigureInput = {
   screen: { text: string; title: string | null } | null;
   /** What to draw, in the buddy's words; null draws the screen itself. */
   brief: string | null;
+  /** Only public Library text reaches the model: no brief and a public screen. */
+  libraryInput: boolean;
   template: DrawFigureTemplate;
   /** What the validator found in an earlier try, which `earlier` holds. */
   problems?: readonly { message: string; path: string }[];
@@ -68,7 +70,7 @@ Answer with one JSON object, {"fields": {...}}, the template's fields and nothin
 
 /**
  * Fills one activity template's fields for a figure; core picks the template and checks the fields
- * with the lessons' validator. Only Library text reaches the model when `brief` is null.
+ * with the lessons' validator.
  */
 export async function drawFigure({
   analytics,
@@ -95,7 +97,7 @@ export async function drawFigure({
         prompt: userPrompt,
         providerOptions,
       }),
-    libraryInput: input.brief === null,
+    libraryInput: input.libraryInput && input.brief === null,
     systemPrompt,
     task: "draw-figure",
   });
