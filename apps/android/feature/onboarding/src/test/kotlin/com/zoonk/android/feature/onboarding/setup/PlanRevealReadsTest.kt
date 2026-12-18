@@ -16,6 +16,7 @@ import com.zoonk.android.data.SignInResult
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.settle
 import com.zoonk.android.data.waitFor
+import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.examGoal
@@ -60,7 +61,7 @@ class PlanRevealReadsTest {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val session = FakeSession(AuthenticatedSession(ANA, "token-a", "local-a"))
         val cache = AppCache(session, scope)
-        val plans = PlanStore(LivePlanApi(api.clients), cache)
+        val plans = PlanStore(LivePlanApi(api.clients, MissionMoments()), cache)
         var planTab by mutableStateOf(false)
 
         rule.setContent {

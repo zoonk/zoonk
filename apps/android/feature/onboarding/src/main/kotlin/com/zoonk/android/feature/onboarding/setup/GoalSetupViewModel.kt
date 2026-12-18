@@ -13,7 +13,6 @@ import com.zoonk.android.data.GenerationFollower
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Visit
-import com.zoonk.android.feature.missions.missionsDoneRoutes
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.placementtest.Sitting
@@ -22,6 +21,7 @@ import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.feature.profile.profileSkipAll
 import com.zoonk.android.feature.profile.suggestedSupports
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.PathOnboarding
 import com.zoonk.api.models.PathOnboardingAnswerInput
 import com.zoonk.api.models.PathOnboardingAnswerInputQuestionsLater
@@ -338,13 +338,13 @@ internal class GoalSetupViewModel(
     }
 
     /** A mission an answer finished: its one-screen story over the setup, which its Continue uncovers. */
-    val missionsDone = visit.outcome<List<AppRoute>>()
+    val missionsDone = visit.outcome<OnboardingMissions>()
 
     private fun saved(
         answer: QueuedAnswer,
         view: PathOnboarding,
     ) {
-        missionsDoneRoutes(view.onboardingMissions, null).takeIf { it.isNotEmpty() }?.let { missionsDone.send(visit.number, it) }
+        view.onboardingMissions?.takeIf { it.finished.isNotEmpty() }?.let { missionsDone.send(visit.number, it) }
         val goalId = view.goal.id.toString()
         val movedGoal = goalId != flow.goalId
         update(flow.saved(answer.id, goalId, view.steps))

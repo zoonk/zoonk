@@ -37,6 +37,7 @@ import com.zoonk.api.models.BuddyInput
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.OnboardingFirstLesson
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.PathGoalCreateInput
 import com.zoonk.api.models.PathGoalUnderstanding
 import com.zoonk.api.models.PathOnboardingDraft
@@ -118,6 +119,7 @@ data class CreatedGoal(
     val id: String,
     val opens: GoalOpens,
     val firstLesson: OnboardingFirstLesson? = null,
+    val missions: OnboardingMissions? = null,
 )
 
 /**
@@ -946,7 +948,7 @@ class StartGoalViewModel(
                     if (card != null && asked == visit.number && card.id.toString() == draftId) {
                         rememberCard(ConfirmedCard(card.id.toString(), outcome.value.ids, card.activeGoalsLeft))
                     }
-                    created.send(asked, CreatedGoal(outcome.value.ids.first(), opens, outcome.value.firstLesson))
+                    created.send(asked, CreatedGoal(outcome.value.ids.first(), opens, outcome.value.firstLesson, outcome.value.missions))
                 }
 
                 is WriteOutcome.Refused -> {

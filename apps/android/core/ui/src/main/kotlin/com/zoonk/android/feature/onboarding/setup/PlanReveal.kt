@@ -35,7 +35,7 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.missions.missionsDoneRoutes
+import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
@@ -196,8 +196,9 @@ internal fun leadToRevealed(
 ) {
     navigator.closeSection()
     navigator.open(AppRoute.Today)
+    revealed.step?.let(navigator::open)
     // A mission the reveal finished plays first; its Continue uncovers the stop Start opened.
-    missionsDoneRoutes(revealed.missions, revealed.step).forEach(navigator::open)
+    navigator.celebrate(revealed.missions)
 }
 
 /** The first set with the stop Start opens. */

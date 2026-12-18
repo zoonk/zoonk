@@ -107,6 +107,7 @@ import com.zoonk.android.feature.mindmaps.LiveOwnMindMapApi
 import com.zoonk.android.feature.mindmaps.MindMapStore
 import com.zoonk.android.feature.mindmaps.OwnMindMapStore
 import com.zoonk.android.feature.missions.LiveOnboardingMissionApi
+import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.android.feature.missions.OnboardingMissionStore
 import com.zoonk.android.feature.mistakes.LiveMistakesApi
 import com.zoonk.android.feature.mistakes.LiveNotebookApi
@@ -270,7 +271,8 @@ class AppContainer private constructor(
             scope = scope,
         )
 
-    val plans = PlanStore(LivePlanApi(api), cache, learnerSummary.summary)
+    val missionMoments = MissionMoments()
+    val plans = PlanStore(LivePlanApi(api, missionMoments), cache, learnerSummary.summary)
     val goalContent = GoalContentStore(LiveGoalContentApi(api), cache)
     val mindMaps = MindMapStore(LiveMindMapApi(api, images), cache)
     val ownMindMaps = OwnMindMapStore(LiveOwnMindMapApi(api), cache)
@@ -368,7 +370,7 @@ class AppContainer private constructor(
 
     val onboarding =
         OnboardingStore(
-            api = LiveOnboardingApi(api, baseMaps),
+            api = LiveOnboardingApi(api, baseMaps, missionMoments),
             cache = cache,
             sessions = sessions,
             allowance = subscriptions.allowance,
@@ -382,7 +384,7 @@ class AppContainer private constructor(
     val mistakes = MistakesStore(LiveMistakesApi(api, baseMaps), cache, timeZone)
     val mistakesNotebook = MistakesNotebookStore(LiveNotebookApi(api, baseMaps), cache, sessions, timeZone)
     val completedLessons = CompletedLessonsStore(LiveCompletedLessonsApi(api), cache, sessions)
-    val savedLessons = SavedLessonsStore(LiveSavedLessonsApi(api), cache, completedLessons)
+    val savedLessons = SavedLessonsStore(LiveSavedLessonsApi(api, missionMoments), cache, completedLessons)
     val patterns = PatternStore(LivePatternApi(api), cache, timeZone)
     val checkpoints = CheckpointStore(LiveCheckpointApi(api, baseMaps), cache, timeZone)
     val challenges = ChallengeStore(LiveChallengeApi(api), cache, timeZone)

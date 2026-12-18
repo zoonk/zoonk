@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.buddy.MissionsRing
 import com.zoonk.android.feature.story.doneBeats
+import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
@@ -569,12 +570,12 @@ private const val SKIPPED_ALPHA = 0.5f
 private const val TINT_ALPHA = 0.1f
 
 /**
- * After an act with no end story: [then], where the press was going, with one screen for each mission the write finished
- * over it. Only a write's answer names finished missions, so this never plays on a read.
+ * Main's `usePlayMissionDone`: one screen for each onboarding mission a write finished, over the screen on top. Call it
+ * after the press's own navigation, so Continue uncovers where the press went. Only a write's answer names finished
+ * missions, so this never plays on a read.
  */
-fun missionsDoneRoutes(
-    missions: OnboardingMissions?,
-    then: AppRoute?,
-): List<AppRoute> =
-    listOfNotNull(then) +
-        missions.doneBeats("route").map { AppRoute.MissionDone(it.mission, it.total, it.next, it.nextSteps) }
+fun AppNavigator.celebrate(missions: OnboardingMissions?) = missions.doneRoutes().forEach(::open)
+
+/** [celebrate]'s screens, for a piece that navigates through a callback. */
+fun OnboardingMissions?.doneRoutes(): List<AppRoute> =
+    doneBeats("route").map { AppRoute.MissionDone(it.mission, it.total, it.next, it.nextSteps) }

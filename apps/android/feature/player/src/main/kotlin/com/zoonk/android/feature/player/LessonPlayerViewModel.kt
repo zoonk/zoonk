@@ -32,7 +32,6 @@ import com.zoonk.android.feature.audio.toGradeOutcome
 import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.goalcontent.GoalContentStore
 import com.zoonk.android.feature.language.ReadingScriptStore
-import com.zoonk.android.feature.missions.missionsDoneRoutes
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.player.engine.CheckIssue
 import com.zoonk.android.feature.player.engine.CompletionStatus
@@ -1393,7 +1392,7 @@ class LessonPlayerViewModel(
         private set
 
     /** Where "See plan" leads once counted: the plan, with a mission it finished over it. */
-    val planSeen = visit.outcome<List<AppRoute>>()
+    val planSeen = visit.outcome<PlanSeen>()
 
     private val planSeenFailure = visit.outcome<Unit>()
 
@@ -1411,14 +1410,14 @@ class LessonPlayerViewModel(
         val asked = visit.number
         val mark = markPlanRevealed
         if (!planReady || mark == null) {
-            planSeen.send(asked, listOf(AppRoute.GoalSetup(goalId)))
+            planSeen.send(asked, PlanSeen(AppRoute.GoalSetup(goalId)))
             return
         }
         seeingPlan = true
         planSeenFailure.clear()
         viewModelScope.launch {
             when (val marked = mark(goalId)) {
-                is WriteOutcome.Done -> planSeen.send(asked, missionsDoneRoutes(marked.value, AppRoute.Plan(focusGoalId = goalId)))
+                is WriteOutcome.Done -> planSeen.send(asked, PlanSeen(AppRoute.Plan(focusGoalId = goalId), marked.value))
                 WriteOutcome.Obsolete -> Unit
                 else -> planSeenFailure.send(asked, Unit)
             }
@@ -1574,3 +1573,9 @@ private fun LibraryLessonRunAnswer.toRunAnswer() =
     RunAnswer(stepId.toString(), isCorrect, answeredAt, answer?.toLessonAnswer(), result.toStepResult(isRecording = answer == null))
 
 private fun List<LessonStep>.pictures(): Map<String, StepImage> = mapNotNull { step -> step.image?.let { step.id to it } }.toMap()
+
+/** Where lesson 1's "See plan" leads, and the missions counting it finished, played over it. */
+class PlanSeen(
+    val route: AppRoute,
+    val missions: OnboardingMissions? = null,
+)

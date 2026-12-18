@@ -53,6 +53,7 @@ import com.zoonk.android.data.Resource
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
 import com.zoonk.android.feature.onboarding.GoalError
@@ -200,6 +201,7 @@ fun StartGoalScreen(
                     ?.let { navigator.open(AppRoute.Lesson(it.id.toString(), goalId = created.id)) }
             }
         }
+        navigator.celebrate(created.missions)
     }
     val backInFlow: (() -> Unit)? =
         when (screen) {

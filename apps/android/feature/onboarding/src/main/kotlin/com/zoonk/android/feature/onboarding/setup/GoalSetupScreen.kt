@@ -52,6 +52,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.focustest.FocusTestFlow
+import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.onboarding.LocalOnboardingAnnounce
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
@@ -172,7 +173,7 @@ fun GoalSetupScreen(
             GoalSetupViewModel(store, drafts, createSavedStateHandle(), route.goalId, route.tailor)
         }
     VisitOf(vm.visit)
-    ActOn(vm.missionsDone) { routes -> routes.forEach(navigator::open) }
+    ActOn(vm.missionsDone, navigator::celebrate)
     ActOn(vm.lessonFirst) { first -> first.lessonId?.let { navigator.open(AppRoute.Lesson(it, goalId = vm.goalId)) } }
     ActOn(vm.startedOver) {
         navigator.closeSection()

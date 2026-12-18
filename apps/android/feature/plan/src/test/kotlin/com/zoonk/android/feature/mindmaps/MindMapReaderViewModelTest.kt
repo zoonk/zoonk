@@ -8,6 +8,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.SignInResult
 import com.zoonk.api.models.LibraryMindMapSave
+import com.zoonk.api.models.MindMapRequestAnswer
 import com.zoonk.api.models.MindMapRequestInput
 import com.zoonk.api.models.MindMapShare
 import com.zoonk.api.models.OwnMindMap
@@ -90,13 +91,13 @@ class MindMapReaderViewModelTest {
         override suspend fun request(
             session: AuthenticatedSession,
             input: MindMapRequestInput,
-        ): OwnMindMap = error("Not asked here")
+        ): MindMapRequestAnswer = error("Not asked here")
 
         override suspend fun retry(
             session: AuthenticatedSession,
             id: UUID,
             clientKey: UUID,
-        ): OwnMindMap = error("Not asked here")
+        ): MindMapRequestAnswer = error("Not asked here")
 
         override suspend fun savedLibrary(
             session: AuthenticatedSession,

@@ -27,6 +27,7 @@ import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.ProfileAnswerInput
+import com.zoonk.api.models.ProfileAnswerResponse
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
 import com.zoonk.api.models.ProfileQuestionViewSaved
@@ -93,9 +94,9 @@ class ProfileQuestionWindowTest {
                 override suspend fun answer(
                     session: AuthenticatedSession,
                     input: ProfileAnswerInput,
-                ): ProfileQuestionView {
+                ): ProfileAnswerResponse {
                     save.await()
-                    return question
+                    return ProfileAnswerResponse(onboardingMissions = null, question = question)
                 }
             }
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))

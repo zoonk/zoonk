@@ -43,6 +43,7 @@ import com.zoonk.android.feature.catalog.CatalogNotFound
 import com.zoonk.android.feature.catalog.CatalogStore
 import com.zoonk.android.feature.catalog.CourseDetail
 import com.zoonk.android.feature.catalog.goalOnCourse
+import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.OnboardingStore
@@ -148,7 +149,10 @@ internal fun CourseStartScreen(
     val started = vm.started
     // A start that just made the goal leads there itself, though the summary may name it first.
     if (started != null) {
-        LaunchedEffect(started) { openGoal(started.goalId, started.inSetup, started.readyLessonId) }
+        LaunchedEffect(started) {
+            openGoal(started.goalId, started.inSetup, started.readyLessonId)
+            navigator.celebrate(started.missions)
+        }
     } else if (existingGoalId != null && !vm.isStarting) {
         LaunchedEffect(existingGoalId) { openGoal(existingGoalId, !existingGoalActive || store.inSetup(existingGoalId), null) }
     }

@@ -26,6 +26,7 @@ import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.ProfileAnswerInput
+import com.zoonk.api.models.ProfileAnswerResponse
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
 import com.zoonk.api.models.ProfileQuestionViewOptionsInner
@@ -186,7 +187,7 @@ class ProfileQuestionScreenshots {
                     override suspend fun answer(
                         session: AuthenticatedSession,
                         input: ProfileAnswerInput,
-                    ) = view.questions.first()
+                    ) = ProfileAnswerResponse(onboardingMissions = null, question = view.questions.first())
                 },
                 AppCache(
                     FakeSession(AuthenticatedSession("ana", "token", "local")),

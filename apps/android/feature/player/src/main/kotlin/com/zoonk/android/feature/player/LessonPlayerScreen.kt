@@ -398,7 +398,7 @@ fun LessonPlayer(
         if (ownEnd ==
             null
         ) {
-            LessonStory(lesson, told, result, ending, viewModel, exits, unsaved, (waitingGoal as? WaitingGoalRead.Shown)?.goal)
+            LessonStory(lesson, told, result, ending, viewModel, exits, navigator, unsaved, (waitingGoal as? WaitingGoalRead.Shown)?.goal)
         } else {
             OwnEndStory(lesson, told, result, ownEnd, exits)
         }

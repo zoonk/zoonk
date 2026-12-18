@@ -12,7 +12,7 @@ import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.course.CourseStartFailure
-import com.zoonk.api.models.PathGoal
+import com.zoonk.api.models.GoalStart
 import com.zoonk.api.models.PlanLinkStartInput
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -54,7 +54,7 @@ class PlanLinkViewModelTest {
                         session: AuthenticatedSession,
                         planId: String,
                         input: PlanLinkStartInput,
-                    ): PathGoal {
+                    ): GoalStart {
                         gate.await()
                         return fake.createFromPlanLink(session, planId, input)
                     }

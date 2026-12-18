@@ -18,7 +18,7 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.course.CourseStartViewModel
 import com.zoonk.api.models.CreateUploadRequest
-import com.zoonk.api.models.PathGoal
+import com.zoonk.api.models.GoalStart
 import com.zoonk.api.models.PathOnboardingDraft
 import com.zoonk.api.models.PathOnboardingDraftEdit
 import com.zoonk.api.models.PathOnboardingDraftEditName
@@ -71,7 +71,7 @@ class StartVisitFailureTest {
                 session: AuthenticatedSession,
                 courseId: String,
                 body: JsonObject,
-            ): PathGoal {
+            ): GoalStart {
                 held.await()
                 throw failure
             }
