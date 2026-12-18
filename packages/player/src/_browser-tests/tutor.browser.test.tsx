@@ -251,7 +251,7 @@ describe("asking the tutor", () => {
       question: walkThrough,
     });
 
-    expect(api.inputs[0]?.suggestion).toBeUndefined();
+    expect(api.inputs[0]?.suggestion).toBe("personal");
   });
 
   it("recovers a lost question before sending a follow-up typed while it waited", async () => {

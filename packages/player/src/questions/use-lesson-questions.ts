@@ -2,7 +2,6 @@
 
 import {
   type LessonQuestionResource,
-  type LessonScreenSuggestion,
   type LessonTutorSuggestion,
   type TutorTarget,
 } from "@zoonk/core/lesson-questions/contract";
@@ -63,13 +62,13 @@ type UseLessonQuestionsInput = LessonQuestionHost & {
 type LessonQuestionAsk = {
   context: LessonQuestionContext;
   question: string;
-  suggestion?: LessonScreenSuggestion;
+  suggestion?: OfferedSuggestion["suggestion"];
 };
 
 export type LessonQuestionController = {
   answerPlanChange: (change: PlanChangeView) => void;
   decideTeachingChange: DecideTeachingChange;
-  /** Asked as the learner's own question in place of the comparison; null keeps it. */
+  /** A personal suggestion in place of the comparison; null keeps it. */
   learnedSuggestion: string | null;
   ask: (question: LessonQuestionAsk) => Promise<void>;
   prompts: LessonTutorConfig["prompts"];

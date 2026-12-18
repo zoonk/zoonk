@@ -20,23 +20,19 @@ async function findLearnerKind(userId: string): Promise<LearnedSuggestionKind | 
   );
 }
 
-async function findScreenKind(screenKind: string): Promise<LearnedSuggestionKind | null> {
-  const [counts, people] = await Promise.all([
-    prisma.$queryRaw<{ kind: string; questions: number }[]>`
-      SELECT q.kind::text AS kind, COUNT(*)::int AS questions
-      FROM lesson_questions q
-      JOIN library_steps s ON s.id = q.library_step_id
-      WHERE q.kind IS NOT NULL AND q.suggestion IS NULL AND s.kind::text = ${screenKind}
-      GROUP BY q.kind`,
-    prisma.$queryRaw<{ people: number }[]>`
-      SELECT COUNT(DISTINCT t.user_id)::int AS people
-      FROM lesson_questions q
-      JOIN library_steps s ON s.id = q.library_step_id
-      JOIN lesson_question_threads t ON t.id = q.thread_id
-      WHERE q.kind IS NOT NULL AND q.suggestion IS NULL AND s.kind::text = ${screenKind}`,
-  ]);
+async function findScreenKind(stepId: string): Promise<LearnedSuggestionKind | null> {
+  const rows = await prisma.$queryRaw<{ kind: string | null; questions: number; people: number }[]>`
+    SELECT q.kind::text AS kind, COUNT(*)::int AS questions, COUNT(DISTINCT t.user_id)::int AS people
+    FROM lesson_questions q
+    JOIN library_steps s ON s.id = q.library_step_id
+    JOIN lesson_question_threads t ON t.id = q.thread_id
+    WHERE q.kind IS NOT NULL AND q.suggestion IS NULL
+      AND s.kind = (SELECT kind FROM library_steps WHERE id = ${stepId}::uuid)
+    GROUP BY ROLLUP(q.kind)`;
 
-  return pickScreenKind({ counts, people: people[0]?.people ?? 0 });
+  const people = rows.find((row) => row.kind === null)?.people ?? 0;
+  const counts = rows.flatMap(({ kind, questions }) => (kind ? [{ kind, questions }] : []));
+  return pickScreenKind({ counts, people });
 }
 
 const BOLD = /\*\*(?<term>[^*\n]{1,60})\*\*/gu;
@@ -78,7 +74,7 @@ export async function getLearnedSuggestion({
 
   const [step, profile] = await Promise.all([
     prisma.step.findFirst({
-      select: { content: true, kind: true, lesson: { select: { language: true } } },
+      select: { content: true, lesson: { select: { language: true } } },
       where: { id: stepId, lesson: libraryRowsVisibleTo(userId) },
     }),
     prisma.userLearningProfile.findUnique({ select: { memoryEnabled: true }, where: { userId } }),
@@ -89,7 +85,7 @@ export async function getLearnedSuggestion({
   }
 
   const mine = (profile?.memoryEnabled ?? true) ? await findLearnerKind(userId) : null;
-  const kind = mine ?? (await findScreenKind(step.kind));
+  const kind = mine ?? (await findScreenKind(stepId));
 
   return kind ? { kind, language: step.lesson.language, term: findTerm(step.content) } : null;
 }

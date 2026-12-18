@@ -115,7 +115,10 @@ export function getExampleTutorConnection(answers: ExampleTutorAnswers): LessonQ
     };
 
     asked.push({
-      answer: input.suggestion ? answers.suggestions[input.suggestion] : answers.typed,
+      answer:
+        input.suggestion && input.suggestion !== "personal"
+          ? answers.suggestions[input.suggestion]
+          : answers.typed,
       question,
     });
 

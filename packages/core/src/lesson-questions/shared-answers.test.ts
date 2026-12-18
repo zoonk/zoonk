@@ -15,7 +15,7 @@ import {
   completeLessonQuestionAnswer,
   rememberLessonQuestionAnswer,
 } from "./answer-lifecycle";
-import { type LessonScreenSuggestion } from "./contract";
+import { type CreateLessonQuestionInput, type LessonScreenSuggestion } from "./contract";
 import { createLessonQuestion } from "./create-lesson-question";
 
 vi.mock("../memory/get-memory-for-task", () => ({ findMemoryForTask: vi.fn() }));
@@ -68,7 +68,7 @@ async function askOnScreen({
 }: {
   question: string;
   shared: SharedLesson;
-  suggestion?: LessonScreenSuggestion;
+  suggestion?: CreateLessonQuestionInput["suggestion"];
   userId: string;
 }) {
   mockSession(userId);
@@ -127,6 +127,18 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
     vi.mocked(findMemoryForTask).mockResolvedValue([]);
     vi.mocked(updateMemoryFromActivity).mockResolvedValue([]);
     mockSession(null);
+  });
+
+  it("keeps a personal suggestion private without counting it as typed", async () => {
+    const [shared, user] = await Promise.all([sharedLesson(), userFixture()]);
+    const question = "Show the steps for this term.";
+    const asked = await askOnScreen({ question, shared, suggestion: "personal", userId: user.id });
+
+    await expect(claimReady(asked.id)).resolves.toMatchObject({
+      question,
+      shareAnswer: false,
+      typed: false,
+    });
   });
 
   it.each([

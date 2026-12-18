@@ -190,6 +190,7 @@ async function persistLessonQuestion({
     const questionSnapshot = {
       ...toDatabaseLessonQuestionContextSnapshot(contextSnapshot),
       ...(mistakeId && { mistakeId }),
+      ...(input.suggestion === "personal" && { personalSuggestion: true }),
     };
 
     const [created] = await Promise.all([
@@ -244,7 +245,7 @@ async function toAskedQuestion({
   language: string;
   wordSuggestion?: WordSuggestion;
 }): Promise<AskedQuestion> {
-  if (!input.suggestion || !wordSuggestion) {
+  if (!input.suggestion || input.suggestion === "personal" || !wordSuggestion) {
     return { question: input.question, suggestion: null };
   }
 

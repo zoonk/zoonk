@@ -1,5 +1,6 @@
 import "server-only";
 import { type LessonQuestion, type TransactionClient, type TutorSharedAnswer } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { refundUsageInTransaction } from "../../entitlements/_utils/refund-usage-in-transaction";
 import { abandonedAnswerWhere, isAnswerAbandoned } from "../answer-status";
 import { getPriorTurns, hasBlockingQuestion } from "./answer-turns";
@@ -237,7 +238,12 @@ export async function claimAnswerInTransaction({
       revision: question.generationRevision + 1,
       shareAnswer,
       /** The learner wrote it, rather than tapping a suggestion. */
-      typed: question.suggestion === null,
+      typed:
+        question.suggestion === null &&
+        !(
+          isJsonObject(question.contextSnapshot) &&
+          question.contextSnapshot.personalSuggestion === true
+        ),
     },
     status: "ready" as const,
   };

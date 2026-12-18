@@ -3,7 +3,6 @@
 import {
   type CreateLessonQuestionInput,
   type LessonQuestionResource,
-  type LessonScreenSuggestion,
   type TutorTarget,
 } from "@zoonk/core/lesson-questions/contract";
 import { type MissionMomentView } from "@zoonk/core/sessions/completion-contract";
@@ -41,7 +40,7 @@ function getQuestionCreateRequest({
   lessonStepIds: readonly string[];
   pendingRequest: PendingQuestionCreateRequest | null;
   question: string;
-  suggestion?: LessonScreenSuggestion;
+  suggestion?: OfferedSuggestion["suggestion"];
 }): PendingQuestionCreateRequest {
   if (pendingRequest) {
     return pendingRequest;
@@ -131,7 +130,7 @@ export function useSendLessonQuestion({
     }: {
       context: LessonQuestionContext;
       question: string;
-      suggestion?: LessonScreenSuggestion;
+      suggestion?: OfferedSuggestion["suggestion"];
     }) => {
       const scope = getLessonQuestionScope(context);
       const currentState = getState(context);

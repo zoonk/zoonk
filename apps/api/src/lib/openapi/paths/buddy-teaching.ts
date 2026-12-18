@@ -17,7 +17,7 @@ export const buddyTeachingPaths = {
   "/library/steps/{stepId}/learned-suggestion": {
     get: {
       description:
-        "The fourth question to suggest on a lesson screen, in place of the comparison: the kind of question the learner typed in 3 of their last 10 typed questions, asked in at least 2 lessons, while their memory is on; otherwise the kind at least 10 people asked on this kind of screen, when it's a fifth of the questions asked there. Null when neither applies. Send `question` as the learner's own question, without `suggestion`.",
+        "The fourth question to suggest on a lesson screen, in place of the comparison: the kind of question the learner typed in 3 of their last 10 typed questions, asked in at least 2 lessons, while their memory is on; otherwise the kind at least 10 people asked on this kind of screen, when it's a fifth of the questions asked there. Null when neither applies. An unchanged tap uses `suggestion` set to `personal` with the returned `question`. Edited questions omit `suggestion`.",
       operationId: "getLearnedTutorSuggestion",
       requestParams: { path: libraryStepPathParamsSchema },
       responses: {

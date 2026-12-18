@@ -48,6 +48,28 @@ async function typed({
 }
 
 describe("the learned fourth suggestion", () => {
+  it("counts questions across worked examples using the stored screen kind", async () => {
+    const [reader, lesson] = await Promise.all([userFixture(), libraryLessonFixture()]);
+
+    const [asked, other] = await Promise.all(
+      [0, 1].map((position) =>
+        libraryStepFixture({ kind: "workedExample", lessonId: lesson.id, position }),
+      ),
+    );
+
+    const people = await Promise.all(Array.from({ length: 10 }, () => userFixture()));
+
+    await Promise.all(
+      people.map(({ id }) => typed({ kind: "steps", stepId: other!.id, userId: id })),
+    );
+
+    mockSession(reader.id);
+
+    await expect(getLearnedSuggestion({ stepId: asked!.id })).resolves.toMatchObject({
+      kind: "steps",
+    });
+  });
+
   it("offers the learner's own kind once they typed it 3 times in 2 lessons", async () => {
     const { id: userId } = await userFixture();
     const [first, second, asked] = await Promise.all([screen(), screen(), screen()]);
