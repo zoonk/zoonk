@@ -517,12 +517,15 @@ struct LessonExplainView: View {
 
     let answer = shown.barAnswer(answersOnCanvas: answersOnCanvas)
 
-    if case .diff = answer, let line = answer?.line {
+    if case .diff(let parts) = answer, let line = answer?.line {
       let style = Self.answerStyle(length: line.spoken.count, titled: false)
       AnswerDiffText(text: line.text)
         .typeStyle(style)
         .wholeWords(of: line.text, in: style)
-        .accessibilityLabel(Text(verbatim: VerdictBarAnswer.spoken(line.spoken)))
+        .accessibilityLabel(
+          Text(
+            verbatim: ([VerdictBarAnswer.spoken(line.spoken)] + Self.spokenChanges(parts))
+              .joined(separator: ". ")))
     } else if let result = shown.result, result.checked, !result.isCorrect,
       !result.isSampleAnswer, let right = shown.correctAnswer
     {
@@ -544,6 +547,17 @@ struct LessonExplainView: View {
     if let correct = shown.explainSampleAnswer {
       LessonTextBlocks(correct)
         .typeStyle(.reading)
+    }
+  }
+
+  /// What the sentence strikes and puts in its place, which its spoken right answer leaves out.
+  private static func spokenChanges(_ parts: [VerdictDiff.Part]) -> [String] {
+    parts.compactMap { part in
+      switch part.kind {
+      case .same: nil
+      case .wrong: "\(String(localized: "Your answer", table: "Player")): \(part.text)"
+      case .right: "\(String(localized: "Correct answer", table: "Player")): \(part.text)"
+      }
     }
   }
 

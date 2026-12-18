@@ -29,19 +29,25 @@ struct DiffLines: View {
   var removed: Text?
   var face = TypeStyle.Face.mono
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
   var body: some View {
+    let style = TypeStyle.diff.withFace(face)
+    // A line's own leading, which `typeStyle` gives only between wrapped lines.
+    let leading = style.rowGap(dynamicTypeSize) / 2
+
     VStack(alignment: .leading, spacing: 0) {
       ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
         row(line)
           .padding(.horizontal, 12)
           // The box's room is the first and last lines', so a tinted line reaches the box's edge.
-          .padding(.top, index == 0 ? 5 : 1)
-          .padding(.bottom, index == lines.count - 1 ? 5 : 1)
+          .padding(.top, (index == 0 ? 5 : 1) + leading)
+          .padding(.bottom, (index == lines.count - 1 ? 5 : 1) + leading)
           .frame(maxWidth: .infinity, alignment: .leading)
           .background(Self.tint(line.kind))
       }
     }
-    .typeStyle(TypeStyle.diff.withFace(face))
+    .typeStyle(style)
     .clipShape(.rect(cornerRadius: Radius.lg))
     .overlay {
       RoundedRectangle(cornerRadius: Radius.lg).strokeBorder(Color.border)

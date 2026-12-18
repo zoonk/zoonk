@@ -88,7 +88,18 @@ fun LessonExplain(
         val answerStyle = MaterialTheme.typography.titleLarge
         if (answer is BarAnswer.Diff) {
             val said = answer.parts.filter { it.kind != AnswerDiffKind.Wrong }.joinToString("") { it.text }
-            val description = stringResource(R.string.questions_right_answer, said)
+            val yours = stringResource(R.string.player_correction_yours)
+            val correct = stringResource(R.string.player_correction_right)
+            val changes =
+                answer.parts.mapNotNull { part ->
+                    when (part.kind) {
+                        AnswerDiffKind.Same -> null
+                        AnswerDiffKind.Wrong -> stringResource(R.string.diff_line_spoken, yours, part.text)
+                        AnswerDiffKind.Right -> stringResource(R.string.diff_line_spoken, correct, part.text)
+                    }
+                }
+            // What the sentence strikes and puts in its place, which its spoken right answer leaves out.
+            val description = (listOf(stringResource(R.string.questions_right_answer, said)) + changes).joinToString(". ")
             AnswerDiffText(answer.parts, Modifier.clearAndSetSemantics { contentDescription = description }, style = answerStyle)
         } else if (right != null) {
             val line = richLine(right)
