@@ -4,6 +4,7 @@ import com.zoonk.android.feature.player.Verdict
 import com.zoonk.android.feature.player.model.ChallengeChoice
 import com.zoonk.android.feature.player.model.ChallengeEnding
 import com.zoonk.android.feature.player.model.ChallengeNode
+import com.zoonk.android.feature.player.model.ChallengePanel
 import com.zoonk.android.feature.player.model.ChallengeSlot
 import com.zoonk.android.feature.player.model.ChallengeStepContent
 import com.zoonk.android.feature.player.model.LessonAnswer
@@ -70,6 +71,27 @@ data class ChallengeProgress(
 ) {
     val confirmed get() = moves.map { it.choice.id }
     val result get() = pick?.takeIf { screen > 0 && screen % 2 == 0 && ending == null }
+
+    /** Decision 1 shows the starting figures, a later one what the pick before it revealed; the ending the last ones revealed. */
+    val panels: List<ChallengePanel>
+        get() =
+            when {
+                ending != null -> {
+                    moves.mapNotNull { it.choice.timeJump?.panel }.takeLast(1).ifEmpty { content.panels }
+                }
+
+                node == null -> {
+                    emptyList()
+                }
+
+                screen == 1 -> {
+                    content.panels
+                }
+
+                else -> {
+                    listOfNotNull(moves[screen / 2 - 1].choice.timeJump?.panel)
+                }
+            }
 
     fun segments(): List<TaskSegment> {
         fun remaining(id: String): Int {

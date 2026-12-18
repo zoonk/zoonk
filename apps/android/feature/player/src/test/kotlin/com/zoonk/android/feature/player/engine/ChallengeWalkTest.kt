@@ -2,6 +2,7 @@ package com.zoonk.android.feature.player.engine
 
 import com.zoonk.android.feature.player.chartChallengeStep
 import com.zoonk.android.feature.player.model.LessonAnswer
+import com.zoonk.android.feature.player.stepResult
 import com.zoonk.android.ui.components.TaskSegment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,6 +19,14 @@ class ChallengeWalkTest {
         val result = reduce(picked, LessonAction.Continue, 0)
         assertEquals(listOf(TaskSegment.Wrong), result.screen().segments)
         assertTrue(result.screen().primary!!.isCheck)
+        val ending = reduce(result, LessonAction.CheckResolved("case", stepResult(false), counts = true), 0)
+        assertEquals(
+            listOf("8 hours"),
+            ending.challengeProgress
+                ?.panels
+                ?.flatMap { it.metrics }
+                ?.map { it.value },
+        )
     }
 
     @Test
@@ -50,5 +59,14 @@ class ChallengeWalkTest {
         assertFalse(state.reviewing)
         assertEquals(listOf(TaskSegment.Right, TaskSegment.Almost), state.screen().segments)
         assertTrue(state.screen().primary!!.isCheck)
+        act(LessonAction.CheckResolved("case", stepResult(false), counts = true))
+        assertEquals("missed-peak", state.challengeProgress?.ending?.id)
+        assertEquals(
+            listOf("992 counts/s"),
+            state.challengeProgress
+                ?.panels
+                ?.flatMap { it.metrics }
+                ?.map { it.value },
+        )
     }
 }

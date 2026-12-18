@@ -81,54 +81,50 @@ internal fun ChallengeView(
     val node = progress.node
     val choice = progress.result
 
-    val height = LocalStepViewHeight.current
-    val spacing = if (node != null && height != null && height < 480.dp) 8.dp else 16.dp
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         when {
             progress.ending != null -> {
-                if (part.showsScreen) RichText(text = names.fill(progress.ending.outcome), style = MaterialTheme.zoonkType.lessonText)
+                if (part.showsScreen) {
+                    progress.panels.forEach { ChallengePanelView(it, names) }
+                    RichText(text = names.fill(progress.ending.outcome), style = MaterialTheme.zoonkType.lessonText)
+                }
             }
 
             node != null -> {
                 if (part.showsScreen) {
-                    if (progress.screen == 1) {
-                        content.panels.forEach { DecisionPanel(it, names) }
-                    } else {
-                        progress.moves[progress.screen / 2 - 1]
-                            .choice.timeJump
-                            ?.panel
-                            ?.let { DecisionPanel(it, names) }
-                    }
+                    progress.panels.forEach { DecisionPanel(it, names) }
                     node.messages.forEach { ChallengeMessageView(it, content.team, names) }
                     node.visual?.let { visual ->
                         val shown = remember(visual) { visual.recode<StepVisual, LessonVisual>() }
                         LessonVisual(shown, compact = true)
                     }
-                    QuestionTitle(names.fill(node.prompt))
                 }
-                if (part.showsTurn) {
-                    val picked = node.choices.indexOf(progress.pick)
-                    val locked = state.challengeBack > 0
-                    ChoiceRows(
-                        options = node.choices.map { names.fill(it.text) },
-                        picked = listOfNotNull(picked.takeIf { it >= 0 }),
-                        enabled = !locked,
-                        result = { index ->
-                            if (!locked || index != picked) {
-                                null
-                            } else {
-                                when (node.choices[index].verdict) {
-                                    Verdict.Correct -> AnswerResult.Right
-                                    Verdict.Almost -> AnswerResult.Guess
-                                    else -> AnswerResult.Wrong
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    if (part.showsScreen) QuestionTitle(names.fill(node.prompt))
+                    if (part.showsTurn) {
+                        val picked = node.choices.indexOf(progress.pick)
+                        val locked = state.challengeBack > 0
+                        ChoiceRows(
+                            options = node.choices.map { names.fill(it.text) },
+                            picked = listOfNotNull(picked.takeIf { it >= 0 }),
+                            enabled = !locked,
+                            result = { index ->
+                                if (!locked || index != picked) {
+                                    null
+                                } else {
+                                    when (node.choices[index].verdict) {
+                                        Verdict.Correct -> AnswerResult.Right
+                                        Verdict.Almost -> AnswerResult.Guess
+                                        else -> AnswerResult.Wrong
+                                    }
                                 }
-                            }
-                        },
-                        onPick = { index ->
-                            val id = node.choices[index].id.takeUnless { index == picked }
-                            actions.select(pickChallengeChoice(id, progress.confirmed))
-                        },
-                    )
+                            },
+                            onPick = { index ->
+                                val id = node.choices[index].id.takeUnless { index == picked }
+                                actions.select(pickChallengeChoice(id, progress.confirmed))
+                            },
+                        )
+                    }
                 }
             }
 
@@ -283,7 +279,8 @@ private fun ChallengePanelView(
                 Text(
                     names.fill(it),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
                 )
             }
             FlowRow(
