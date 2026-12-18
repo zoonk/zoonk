@@ -91,10 +91,10 @@ final class LearnerSummaryStoreTests: XCTestCase {
     let saved = await store.setContentCountry("PT", goalID: "finance")
     await store.summary.refresh()
 
-    let row = store.summary.value?.goals.first?.contentCountry
+    let goal = store.summary.value?.goals.first
     XCTAssertTrue(saved)
-    XCTAssertEqual(row?.code, "PT")
-    XCTAssertEqual(row?.rebuild, .preparing)
+    XCTAssertEqual(goal?.contentCountry?.code, "PT")
+    XCTAssertEqual(goal?.rebuild, .preparing)
   }
 
   func testHistoryUsesTheSelectedGoalEvenWithoutAFollowedPlan() async throws {
@@ -157,16 +157,14 @@ private actor LearnerSummaryAPIStub: LearnerSummaryAPIClient {
     -> ContentCountryChange
   {
     contentCountry = country
-    return .saved(Self.row(country ?? "BR", rebuild: .preparing))
+    return .saved(Self.row(country ?? "BR"), rebuild: .preparing)
   }
 
   func retryRebuild(token: String, goalID: String) async throws {}
   func setAudience(token: String, goalID: String, audience: String) async throws {}
 
-  private static func row(_ code: String, rebuild: ContentCountry.Rebuild) -> ContentCountry {
-    ContentCountry(
-      code: code, name: code, kind: .content, editable: true, source: .picked,
-      rebuild: rebuild)
+  private static func row(_ code: String) -> ContentCountry {
+    ContentCountry(code: code, name: code, kind: .content, editable: true, source: .picked)
   }
 
   func failReads() {
@@ -222,7 +220,7 @@ private actor LearnerSummaryAPIStub: LearnerSummaryAPIClient {
               id: "finance", kind: .learn, language: "en", status: .active,
               targetDate: nil,
               displayName: "Personal finance", title: "Personal finance",
-              contentCountry: Self.row(country, rebuild: .none))
+              contentCountry: Self.row(country))
           ]
         } ?? [],
       identity: LearnerIdentity(isAnonymous: false, signedInAt: .now, userID: "learner"),

@@ -259,19 +259,6 @@ struct MistakeLessonQuestionView: View {
           action: goOn
         )
         .practiceFocus(.next)
-      } else if let primary = LessonActionBar.PrimaryAction.challenge(replay.step, state: state) {
-        PracticeMainButton(
-          title: primary.title,
-          isBusy: state.phase == .checking && !sentDontKnow,
-          isDisabled: primary.isDisabled || state.phase != .playing
-        ) {
-          if primary.action == .check {
-            check()
-          } else {
-            state.continueLesson()
-          }
-        }
-        .practiceFocus(.check)
       } else if let record = recordInBar.button, !speechChecking {
         record
           .practiceMainAction()
@@ -307,7 +294,7 @@ struct MistakeLessonQuestionView: View {
 
   private func content(_ part: LessonStepPart) -> some View {
     LessonQuestionStepView(
-      step: replay.step, state: state, context: context, part: part,
+      step: replay.step, context: context, part: part,
       cantTalk: $cantTalk, cantListen: $cantListen,
       waitForRun: waitForAnswer,
       mistake: SpokenMistakeTarget(

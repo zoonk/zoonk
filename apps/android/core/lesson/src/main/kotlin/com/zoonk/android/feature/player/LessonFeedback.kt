@@ -21,16 +21,22 @@ import com.zoonk.android.feature.audio.disputeVerdictFocus
 import com.zoonk.android.feature.audio.rememberDisputeFocus
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
+import com.zoonk.android.feature.player.engine.challengeNames
+import com.zoonk.android.feature.player.engine.fillChallengeNames
 import com.zoonk.android.feature.player.engine.isLanguageStep
 import com.zoonk.android.feature.player.engine.shownStep
+import com.zoonk.android.feature.player.engine.verdict
 import com.zoonk.android.feature.player.language.ExerciseContent
 import com.zoonk.android.feature.player.language.toExercise
 import com.zoonk.android.feature.player.model.AnswerKeyPoint
+import com.zoonk.android.feature.player.model.ChallengeChoice
+import com.zoonk.android.feature.player.model.ChallengeStepContent
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.android.feature.player.steps.LocalChallengeTeam
 import com.zoonk.android.feature.player.steps.boardExplains
 import com.zoonk.android.ui.components.AnswerDiffPart
 import com.zoonk.android.ui.components.AnswerFix
@@ -104,7 +110,20 @@ data class ShownVerdict(
     val tone: FeedbackTone get() = if (isSolution) FeedbackTone.Neutral else verdict.tone
 }
 
-/** The verdict the bar shows, if any: a challenge ends on its own debrief, so it has none. */
+@Composable
+fun ChallengeVerdict(
+    choice: ChallengeChoice,
+    content: ChallengeStepContent,
+) {
+    val names = challengeNames(content.team, LocalChallengeTeam.current)
+    val verdict = choice.verdict
+    VerdictBar(verdict.tone) {
+        VerdictHeader(stringResource(verdict.label))
+        if (verdict != Verdict.Correct) choice.note.example?.let { VerdictAnswer(fillChallengeNames(it, names)) }
+        VerdictReason(fillChallengeNames(choice.note.text, names))
+    }
+}
+
 fun LessonPlayerState.shownVerdict(
     cantTalk: Boolean,
     cantListen: Boolean,

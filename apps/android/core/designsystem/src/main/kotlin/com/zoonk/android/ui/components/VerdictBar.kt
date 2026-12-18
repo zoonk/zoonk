@@ -543,8 +543,9 @@ fun FeedbackTone.markColor(): Color =
         FeedbackTone.Wrong -> MaterialTheme.zoonk.destructive
     }
 
+/** The verdict word's color, and a verdict mark's that sits in running text, as main's `text-*-text`. */
 @Composable
-private fun FeedbackTone.wordColor(): Color =
+fun FeedbackTone.wordColor(): Color =
     when (this) {
         FeedbackTone.Almost -> MaterialTheme.zoonk.warningText
         FeedbackTone.Neutral -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -553,7 +554,7 @@ private fun FeedbackTone.wordColor(): Color =
     }
 
 @DrawableRes
-private fun FeedbackTone.glyph(): Int =
+fun FeedbackTone.glyph(): Int =
     when (this) {
         FeedbackTone.Right -> R.drawable.ic_check
         FeedbackTone.Almost -> R.drawable.ic_remove

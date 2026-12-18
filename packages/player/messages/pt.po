@@ -3281,6 +3281,12 @@ msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Entendi"
 
+#: src/lesson/feedback/challenge-verdict.tsx
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "Feedback da resposta"
+
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "OON40X"
 msgid "Why that answer misses"
@@ -3350,11 +3356,6 @@ msgstr "Na primeira tentativa"
 msgctxt "Tdwaid"
 msgid "This question comes back at the end of the lesson"
 msgstr "Esta pergunta volta no fim da aula"
-
-#: src/lesson/feedback/lesson-verdict.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "Feedback da resposta"
 
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "s0oKCO"
@@ -3506,107 +3507,6 @@ msgstr "Pular perguntas com resposta escrita hoje"
 msgctxt "JfMPi0"
 msgid "I already know this"
 msgstr "Eu já sei isso"
-
-#. Opens the figures shown at the start of a challenge.
-#: src/lesson/steps/challenge/challenge-conversation.tsx
-msgctxt "sMBshP"
-msgid "Starting figures"
-msgstr "Dados iniciais"
-
-#: src/lesson/steps/challenge/challenge-conversation.tsx
-msgctxt "bbucHz"
-msgid "Your options"
-msgstr "Suas alternativas"
-
-#: src/lesson/steps/challenge/challenge-conversation.tsx
-msgctxt "gegfoA"
-msgid "Conversation"
-msgstr "Conversa"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "l_-Tz5"
-msgid "Nicely done"
-msgstr "Muito bem"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "A4Mc64"
-msgid "To improve"
-msgstr "O que melhorar"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "uaHswU"
-msgid "Scenario complete"
-msgstr "Cenário concluído"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "kFK6Dd"
-msgid "Challenge complete"
-msgstr "Desafio concluído"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "3SY66E"
-msgid "What you practiced"
-msgstr "O que você praticou"
-
-#: src/lesson/steps/challenge/challenge-debrief.tsx
-msgctxt "4B-api"
-msgid "Next time, try…"
-msgstr "Da próxima vez, tente…"
-
-#: src/lesson/steps/challenge/challenge-intro.tsx
-msgctxt "M55cZV"
-msgid "Your team"
-msgstr "Sua equipe"
-
-#: src/lesson/steps/challenge/challenge-intro.tsx
-msgctxt "YTtnhN"
-msgid "What if · {setting}"
-msgstr "E se · {setting}"
-
-#: src/lesson/steps/challenge/challenge-intro.tsx
-msgctxt "KV-6ml"
-msgid "Your mission"
-msgstr "Sua missão"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "eppyrx"
-msgid "no change"
-msgstr "sem mudança"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "PCaH9F"
-msgid "much lower"
-msgstr "bem mais baixo"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "PSDUKP"
-msgid "much higher"
-msgstr "bem mais alto"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "xklNWu"
-msgid "a bit lower"
-msgstr "um pouco mais baixo"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "V_h7Wv"
-msgid "a bit higher"
-msgstr "um pouco mais alto"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "jzSjBX"
-msgid "How the case is going"
-msgstr "Como está indo o caso"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "yeDos5"
-msgid "higher is better"
-msgstr "quanto maior, melhor"
-
-#: src/lesson/steps/challenge/challenge-meters.tsx
-msgctxt "B_mzOz"
-msgid "lower is better"
-msgstr "quanto menor, melhor"
 
 #: src/lesson/steps/challenge/challenge-parts.tsx
 msgctxt "hYkLAU"

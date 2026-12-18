@@ -102,6 +102,7 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.PrimaryLabel
+import com.zoonk.android.feature.player.engine.challengeProgress
 import com.zoonk.android.feature.player.engine.hasWordBank
 import com.zoonk.android.feature.player.engine.isMatchBoard
 import com.zoonk.android.feature.player.engine.isNumberAnswer
@@ -110,6 +111,7 @@ import com.zoonk.android.feature.player.engine.lessonMap
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.engine.shownStep
+import com.zoonk.android.feature.player.engine.verdict
 import com.zoonk.android.feature.player.language.LessonLanguage
 import com.zoonk.android.feature.player.language.PromptAudio
 import com.zoonk.android.feature.player.language.PromptAudioBarButton
@@ -362,6 +364,7 @@ fun LessonPlayer(
             ?.takeIf {
                 it.run !is LessonRun.Refused && screen?.primary != null
             }?.shownVerdict(viewModel.cantTalk, viewModel.cantListen)
+    val challenge = state?.takeIf { screen?.primary != null }?.challengeProgress
     val screenKey = screen?.step?.let { "${it.id}:${state?.position}" }
     val visibleAnswer = remember(screenKey, shown != null) { mutableStateOf<String?>(null) }
     val boardMisses = rememberBoardMisses(screenKey.orEmpty())
@@ -512,7 +515,9 @@ fun LessonPlayer(
                 state?.takeIf { screen?.primary != null }?.let { lessonBarNote(screen?.step, it, actions) }
                     ?: disputeNote(shown?.let { viewModel.disputeFor(it.step.id) }),
             barBand =
-                shown?.let { verdict ->
+                challenge?.result?.let { choice ->
+                    { ChallengeVerdict(choice, challenge.content) }
+                } ?: shown?.let { verdict ->
                     {
                         val prompt = language.prompt
                         val exercise = verdict.step.content as? StepContent.Language
@@ -533,7 +538,7 @@ fun LessonPlayer(
                         )
                     }
                 },
-            barTone = shown?.tone,
+            barTone = challenge?.result?.verdict?.tone ?: shown?.tone,
             barArrives = state?.reviewing == false,
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).onLessonInput(viewModel::act)) {
@@ -747,7 +752,8 @@ private fun Content(
 
             // A new screen starts at its top; the same one recreated (the book folding, a rotation) stays where it was.
             var scrolledTo by rememberSaveable { mutableStateOf<String?>(null) }
-            val screenKey = "${step.id}:${state.position}"
+            val challenge = state.challengeProgress
+            val screenKey = "${step.id}:${state.position}:${challenge?.screen}"
             // "From the lesson" sits in the one column or on the page before the fold, so the screens it's open on are kept
             // here, each for its round.
             var openRecaps by rememberSaveable { mutableStateOf(emptyList<String>()) }

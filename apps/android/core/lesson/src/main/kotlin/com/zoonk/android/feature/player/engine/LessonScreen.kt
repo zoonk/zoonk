@@ -9,7 +9,7 @@ import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.writtenText
 import com.zoonk.android.ui.components.TaskSegment
 
-enum class PrimaryLabel { Check, Confirm, Continue, NextStep, SeeAnswer, SeeHowItWent, Start, TryAgain }
+enum class PrimaryLabel { Check, Continue, NextStep, SeeAnswer, Start, TryAgain }
 
 /** [reveals]: a guess with nothing picked, whose See answer shows the answer without one (main's `reveal`). */
 @Immutable
@@ -74,24 +74,23 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
     if (phase == LessonPhase.Checking) return copy(phase = LessonPhase.Playing).primaryAction(step)?.copy(busy = true, enabled = false)
     if (step.isReadStep) return PrimaryAction(isCheck = false, label = readLabel(step))
 
-    val challenge = step.content as? StepContent.Challenge
-    if (challenge != null) {
-        return when (val progress = challengeProgress(challenge.content, answers[step.id], revealed[step.id] ?: 0)) {
-            ChallengeProgress.Intro -> {
+    challengeProgress?.let { progress ->
+        return when {
+            progress.screen == 0 -> {
                 PrimaryAction(isCheck = false, label = PrimaryLabel.Start)
             }
 
-            is ChallengeProgress.Ended -> {
-                PrimaryAction(isCheck = true, label = PrimaryLabel.SeeHowItWent)
-            }
-
-            is ChallengeProgress.Deciding -> {
+            progress.node != null && challengeBack == 0 -> {
                 PrimaryAction(
                     isCheck = false,
-                    label = PrimaryLabel.Confirm,
+                    label = PrimaryLabel.Check,
                     enabled =
-                        progress.pendingChoiceId != null,
+                        progress.pick != null,
                 )
+            }
+
+            else -> {
+                PrimaryAction(isCheck = progress.lastResult, label = PrimaryLabel.Continue)
             }
         }
     }
@@ -161,12 +160,12 @@ fun LessonPlayerState.screen(): LessonScreen {
     return LessonScreen(
         step = step,
         primary = step?.let(::primaryAction),
-        segments = segments(),
+        segments = challengeProgress?.segments() ?: segments(),
         canExplainFirst = isPlaying && step != null && step.isQuestionStep && step.id !in answers && explanationsAfter().isNotEmpty(),
         canGoBack = step != null && canGoBack,
         canGoForward =
             step != null && run !is LessonRun.Refused &&
-                (phase == LessonPhase.Feedback || (phase == LessonPhase.Playing && step.isReadStep)),
+                (phase == LessonPhase.Feedback || challengeBack > 0 || (phase == LessonPhase.Playing && step.isReadStep)),
         canKnowThis = isPlaying && quickCheck == null && step?.content is StepContent.Explanation && quickCheckQueue().isNotEmpty(),
         hyperdriveStreak = if (phase == LessonPhase.Feedback && step != null) hyperdriveStreak(step.id) else null,
         quickCheck = quickCheck?.let { position to queue.size },

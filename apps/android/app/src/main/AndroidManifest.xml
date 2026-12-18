@@ -68,7 +68,7 @@
             </intent-filter>
         </activity>
 
-        <!-- What the app hands other apps from its cache: certificate and mind map pictures to share or print, and the camera's photo of a page. -->
+        <!-- What the app hands other apps from its cache: certificate and mind map pictures to share or print, a finished mock exam's file, and the camera's photo of a page. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

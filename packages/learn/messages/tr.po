@@ -380,6 +380,7 @@ msgid "Download"
 msgstr "İndir"
 
 #: src/_components/download-row.tsx
+#: src/mock/mock-result-export.tsx
 msgctxt "595BXg"
 msgid "We couldn’t prepare the download. Try again."
 msgstr "İndirilecek dosyayı hazırlayamadık. Tekrar dene."
@@ -1041,7 +1042,6 @@ msgid "Close"
 msgstr "Kapat"
 
 #: src/_components/skill-list.tsx
-#: src/mock/mock-review.tsx
 msgctxt "IIe6nO"
 msgid "To review"
 msgstr "Tekrar edilecek"
@@ -2851,7 +2851,7 @@ msgstr "Meydan okuma tamamlandı"
 
 #: src/checkpoints/checkpoint-review.tsx
 #: src/mistakes/mistake-practice-run.tsx
-#: src/mock/mock-review.tsx
+#: src/mock/mock-review-row.tsx
 #: src/questions/choice-questions-run.tsx
 #: src/session/question-block/question-block.tsx
 #: src/writing/writing-feedback-menu.tsx
@@ -3968,7 +3968,7 @@ msgid "To pass: {score} or more."
 msgstr "Geçmek için en az {score} gerekiyor."
 
 #: src/exam/exam-scoring-section.tsx
-#: src/mock/mock-result-score.tsx
+#: src/mock/mock-result-details.tsx
 msgctxt "XffT_n"
 msgid "How the score works"
 msgstr "Puan nasıl hesaplanır"
@@ -8404,35 +8404,6 @@ msgctxt "practiceMistakesAction"
 msgid "Practice mistakes"
 msgstr "Yanlışlarına çalış"
 
-#. After a count of a mock exam's answers, like "2 partly right".
-#: src/mock/mock-result-answers.tsx
-msgctxt "7XNMAQ"
-msgid "partly right"
-msgstr "kısmen doğru"
-
-#. After a count of a mock exam's answers, like "3 blank".
-#: src/mock/mock-result-answers.tsx
-msgctxt "x1A6tI"
-msgid "blank"
-msgstr "boş"
-
-#. After a count of a mock exam's answers, like "22 right".
-#: src/mock/mock-result-answers.tsx
-msgctxt "VclyEG"
-msgid "right"
-msgstr "doğru"
-
-#. After a count of a mock exam's answers, like "9 wrong".
-#: src/mock/mock-result-answers.tsx
-msgctxt "SoDN1K"
-msgid "wrong"
-msgstr "yanlış"
-
-#: src/mock/mock-result-answers.tsx
-msgctxt "z4KSsF"
-msgid "Blank answers count as wrong."
-msgstr "Boş bırakılan sorular yanlış sayılır."
-
 #: src/mock/mock-result-breakdown.tsx
 #: src/mock/mock-result-details.tsx
 #: src/mock/mock-result-points.tsx
@@ -8456,6 +8427,16 @@ msgstr "{count, plural, other {# konu daha}}"
 msgctxt "AIeIsk"
 msgid "By topic"
 msgstr "Konulara göre"
+
+#: src/mock/mock-result-details.tsx
+msgctxt "P1OH13"
+msgid "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test."
+msgstr "Tahmin, cevapladığın soruların zorluk düzeyini dikkate alır. Hepsini doğru cevaplasan bile, daha zor bir testte daha yüksek puan alabilirsin."
+
+#: src/mock/mock-result-details.tsx
+msgctxt "z4KSsF"
+msgid "Blank answers count as wrong."
+msgstr "Boş bırakılan sorular yanlış sayılır."
 
 #: src/mock/mock-result-details.tsx
 msgctxt "zRzcwu"
@@ -8488,6 +8469,11 @@ msgstr "Boş bıraktın."
 msgctxt "nKGYED"
 msgid "See feedback"
 msgstr "Geri bildirimi gör"
+
+#: src/mock/mock-result-export.tsx
+msgctxt "SVwJTM"
+msgid "Export"
+msgstr "Dışa aktar"
 
 #: src/mock/mock-result-insights.tsx
 msgctxt "_rKJc5"
@@ -8675,11 +8661,6 @@ msgctxt "ReJFaN"
 msgid "{range} estimated"
 msgstr "{range} tahmini"
 
-#: src/mock/mock-result-score.tsx
-msgctxt "P1OH13"
-msgid "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test."
-msgstr "Tahmin, cevapladığın soruların zorluk düzeyini dikkate alır. Hepsini doğru cevaplasan bile, daha zor bir testte daha yüksek puan alabilirsin."
-
 #: src/mock/mock-result-speaking.tsx
 msgctxt "VFOaix"
 msgid "The exam asks for at least {min, number} of {of, number} on this paper and listening together."
@@ -8745,29 +8726,40 @@ msgctxt "InkuxH"
 msgid "After this mock exam"
 msgstr "Bu deneme sınavından sonra"
 
-#. How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
-#: src/mock/mock-review.tsx
+#. [answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
+#: src/mock/mock-review-row.tsx
 msgctxt "mockReviewBlank"
 msgid "Blank"
 msgstr "Boş"
 
-#. How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
-#: src/mock/mock-review.tsx
+#. [answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
+#: src/mock/mock-review-row.tsx
 msgctxt "mockReviewPartlyRight"
 msgid "Partly right"
 msgstr "Kısmen doğru"
 
 #. [answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
-#: src/mock/mock-review.tsx
+#: src/mock/mock-review-row.tsx
 msgctxt "mockReviewRight"
 msgid "Right"
 msgstr "Doğru"
 
 #. [answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
-#: src/mock/mock-review.tsx
+#: src/mock/mock-review-row.tsx
 msgctxt "mockReviewWrong"
 msgid "Wrong"
 msgstr "Yanlış"
+
+#. Under a true-or-false question in a mock exam's review: the answer the exam expected, like "Answer key: False".
+#: src/mock/mock-review-row.tsx
+msgctxt "hBoS8B"
+msgid "Answer key: {answer}"
+msgstr "Cevap anahtarı: {answer}"
+
+#: src/mock/mock-review-row.tsx
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr "Doğru cevap"
 
 #. Progress through one section of a mock exam. These are exam questions.
 #: src/mock/mock-runner-view.tsx
@@ -10530,6 +10522,11 @@ msgid "Your new plan couldn’t be made"
 msgstr "Yeni planın hazırlanamadı"
 
 #: src/plan/plan-rebuild-notice.tsx
+msgctxt "iJOts1"
+msgid "You’ve reached your limit."
+msgstr "Sınırına ulaştın."
+
+#: src/plan/plan-rebuild-notice.tsx
 msgctxt "UyJ0-k"
 msgid "Keep studying this one until then."
 msgstr "O zamana kadar bu planla çalışmaya devam et."
@@ -10538,6 +10535,11 @@ msgstr "O zamana kadar bu planla çalışmaya devam et."
 msgctxt "pTY-Gt"
 msgid "Getting your new plan ready"
 msgstr "Yeni planını hazırlıyoruz"
+
+#: src/plan/plan-rebuild-notice.tsx
+msgctxt "Lkjujc"
+msgid "Your new plan needs a free account"
+msgstr "Yeni planın için ücretsiz hesap gerekiyor"
 
 #: src/plan/plan-rebuild-notice.tsx
 msgctxt "jvdY5E"

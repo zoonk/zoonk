@@ -4,12 +4,15 @@ import { isCorsAllowedOrigin } from "@zoonk/utils/origin";
 import { API_URL } from "@zoonk/utils/url";
 import { type NextRequest, NextResponse } from "next/server";
 
-/** `Date` is exposed so a client times a run's events by the server's clock. */
+/**
+ * `Date` is exposed so a client times a run's events by the server's clock, and
+ * `Content-Disposition` so a page saving a download keeps the file name the API gave it.
+ */
 const corsHeaders = {
   "Access-Control-Allow-Credentials": "true",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
   "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
-  "Access-Control-Expose-Headers": "Date",
+  "Access-Control-Expose-Headers": "Date, Content-Disposition",
   "Access-Control-Max-Age": "86400",
 };
 

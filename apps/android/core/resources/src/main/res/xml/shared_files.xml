@@ -5,4 +5,6 @@
     <cache-path name="camera" path="camera/" />
     <!-- Mind map pictures to share. -->
     <cache-path name="mind-maps" path="mind-maps/" />
+    <!-- A finished mock exam's file, for the learner's own tools. -->
+    <cache-path name="mock-exports" path="mock-exports/" />
 </paths>

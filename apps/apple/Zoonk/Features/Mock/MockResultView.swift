@@ -4,6 +4,8 @@ import SwiftUI
 /// iPhone Duo keeps it.
 private struct MockResultChoices {
   var showsDetails = false
+  var reporting: FeedbackContext?
+  var filter: MockAnswerFilter?
   var opened: Set<String> = []
   var openedByEssay: [MockEssay.ID: Set<String>] = [:]
   var plan = MockPlanAnswers()
@@ -12,90 +14,24 @@ private struct MockResultChoices {
   var reviewPlace: String?
 }
 
-/// The questions to review, and the header over them, on one list's screen.
-@Observable
-private final class ReviewRows {
-  var shown: Set<String> = []
-
-  func update(_ id: String, isShown: Bool) {
-    if isShown {
-      shown.insert(id)
-    } else {
-      shown.remove(id)
-    }
-  }
-}
-
-extension EnvironmentValues {
-  @Entry fileprivate var reviewRows: ReviewRows?
-}
-
-private let reviewHeader = "questions-to-review"
-
-/// The list holding the questions to review, which folding makes again: it opens where the
-/// learner left them. The place settles once its rows stop moving, since a `List` reports no
-/// scroll phases; a list taken away by a fold settles nothing, as its task ends with it.
-private struct ReviewList<Content: View>: View {
-  let review: [MockReviewItem]
-  @Binding var place: String?
-  @ViewBuilder let content: Content
-
-  @State private var rows = ReviewRows()
-
-  var body: some View {
-    let shown = rows.shown
-    let top = shown.contains(reviewHeader) ? nil : review.first { shown.contains($0.id) }?.id
-
-    ScrollViewReader { proxy in
-      ZoonkList {
-        content
-      }
-      .environment(\.reviewRows, rows)
-      // At its first size, and again as unfolding resizes it, which scrolls it away.
-      .onGeometryChange(for: CGSize.self) {
-        $0.size
-      } action: { _ in
-        if let place {
-          proxy.scrollTo(place, anchor: .top)
-        }
-      }
-      .task(id: top) {
-        try? await Task.sleep(for: .milliseconds(300))
-
-        if !Task.isCancelled {
-          place = top
-        }
-      }
-    }
-  }
-}
-
-/// Main's `ScoreStep`: the score and what it's made of; on a phone the questions to review follow
-/// them, and where the steps have a pane beside them, that pane holds the questions instead.
-private struct MockScoreStep<Score: View, Review: View>: View {
+private struct MockScoreStep<Score: View, Subjects: View, Answers: View>: View {
+  @Environment(\.isPaneSplit) private var isSplit
   let items: [MockReviewItem]
   @Binding var place: String?
   @ViewBuilder let score: Score
-  @ViewBuilder let review: Review
-
-  @Environment(\.isPaneSplit) private var isSplit
-
-  init(
-    review items: [MockReviewItem], place: Binding<String?>, @ViewBuilder score: () -> Score,
-    @ViewBuilder review: () -> Review
-  ) {
-    self.items = items
-    _place = place
-    self.score = score()
-    self.review = review()
-  }
+  @ViewBuilder let subjects: Subjects
+  @ViewBuilder let answers: Answers
 
   var body: some View {
-    ReviewList(review: items, place: $place) {
-      score
-
-      if !isSplit {
-        review
+    if isSplit {
+      ReviewList(review: items, place: $place) {
+        score
+        answers
+      }
+    } else {
+      ZoonkList {
+        score
+        subjects
       }
     }
   }
@@ -104,6 +40,8 @@ private struct MockScoreStep<Score: View, Review: View>: View {
 struct MockResultView: View {
   @Environment(AppRouter.self) private var router
   @Environment(\.dismiss) private var dismiss
+  @Environment(ExamStore.self) private var exam
+  @State private var export = VisitRequest<MockExport>()
   @State private var choices = MockResultChoices()
   let run: MockRun
   let view: MockView
@@ -119,7 +57,8 @@ struct MockResultView: View {
   var body: some View {
     ResultStory(earned: view.earned) { page in
       ResultSteps(
-        page: page, steps: steps, ask: .mock(blockId: view.blockId), aside: aside,
+        page: page, steps: steps, ask: .mock(blockId: view.blockId),
+        aside: aside,
         countsEarned: false, waits: view.settling, leave: { dismiss() },
         quietFinal: { AnyView(quietActions($0)) }
       ) {
@@ -128,36 +67,43 @@ struct MockResultView: View {
       .announcesStatus(gradesEssays ? MockEssaySections.grading : nil)
       .navigationTitle(MockLabels.title(number: view.number))
       .toolbar {
-        if hasDetails {
-          ToolbarItem(placement: .topBarTrailing) {
-            Button {
-              choices.showsDetails = true
-            } label: {
-              Text("Details", tableName: "Mock")
-            }
+        ToolbarItem(placement: .topBarTrailing) {
+          Button {
+            choices.showsDetails = true
+          } label: {
+            Text("Details", tableName: "Mock")
           }
         }
       }
       .sheet(isPresented: $choices.showsDetails) { details }
+      .reportProblemSheet($choices.reporting)
     } wayOn: {
       storyActions
     }
   }
 
-  /// Main's `getResultSteps`: the score with what supports it, each essay, the speaking paper, then
-  /// the plan, which sits beside the steps where there are two panes. On a phone the score's step
-  /// also holds the questions to review.
   private var steps: [ResultStep] {
     var steps: [ResultStep] = []
+    let answers = MockAnswers(items: view.review, filter: choices.filter)
 
     if showsScore {
       steps.append(
         ResultStep(id: "score", layout: .page) {
-          MockScoreStep(review: view.review, place: $choices.reviewPlace) {
+          MockScoreStep(items: answers.rows, place: $choices.reviewPlace) {
             scoreSections
-            diagnosisSections
-          } review: {
-            reviewSections
+          } subjects: {
+            subjectSections
+          } answers: {
+            reviewSections(answers)
+          }
+        })
+    }
+
+    if !view.review.isEmpty {
+      steps.append(
+        ResultStep(id: "answers", beside: true, layout: .page) {
+          ReviewList(review: answers.rows, place: $choices.reviewPlace) {
+            reviewSections(answers)
           }
         })
     }
@@ -190,19 +136,14 @@ struct MockResultView: View {
     return steps
   }
 
-  /// Main's aside beside the steps: the questions to review, then the preparation and the plan.
-  /// It's there from the start for a mock of a goal, so the report never moves aside as it settles,
-  /// and the preparation's place holds still until its readout comes in.
   private var aside: AnyView? {
-    let review = showsScore && !view.review.isEmpty
-    guard review || hasPlanStep else { return nil }
+    let subjects =
+      showsScore && ((view.result?.areas.count ?? 0) > 1 || (view.result?.topics.count ?? 0) > 1)
+    guard subjects || hasPlanStep else { return nil }
 
     return AnyView(
-      ReviewList(review: view.review, place: $choices.reviewPlace) {
-        if review {
-          reviewSections
-        }
-
+      ZoonkList {
+        if subjects { subjectSections }
         planSections(answersInBar: false)
       })
   }
@@ -286,12 +227,9 @@ struct MockResultView: View {
     }
   }
 
-  /// How the answers went, then the areas.
   @ViewBuilder
-  private var diagnosisSections: some View {
+  private var subjectSections: some View {
     if let result = view.result {
-      MockAnswersSection(result: result)
-
       if result.areas.count > 1 {
         MockAreaSection(
           result: result, inPoints: view.scoreNotes.counts != .rightAnswers, opened: $choices.opened
@@ -308,22 +246,10 @@ struct MockResultView: View {
     }
   }
 
-  /// Main's `Details` holds something only then; a mock with nothing behind its number has no way in.
-  private var hasDetails: Bool {
-    guard let result = view.result else { return false }
-
-    return result.points?.hasTests == true || view.passMarks != nil
-      || view.scoreNotes.scale?.passScore != nil
-      || MockInsightsSection(result: result).hasInsights
-      || MockScoreSections(view: view, result: result, part: .details).hasScoreNote
-      || MockNotesSection(view: view).hasNotes
-  }
-
-  /// Main's `Details` drawer: each test, what it takes to pass, what stood out and every caveat,
-  /// said once.
   private var details: some View {
     DetailsSheet(
-      title: Text("Details", tableName: "Mock", comment: "Title of a mock exam's details")
+      title: Text("Details", tableName: "Mock", comment: "Title of a mock exam's details"),
+      note: export.outcome?.note
     ) {
       if let result = view.result {
         MockScoreSections(view: view, result: result, part: .details)
@@ -331,7 +257,27 @@ struct MockResultView: View {
       }
 
       MockNotesSection(view: view)
+    } footer: {
+      BusyButton(isBusy: export.isRunning, icon: .share) {
+        export.run {
+          switch await exam.cache.mutate({ session in
+            try await exam.api.exportMock(token: session.bearerToken, blockId: view.blockId)
+          }) {
+          case .done(let file): .ready(file)
+          case .failed: .failed
+          case .obsolete: nil
+          }
+        }
+      } label: {
+        Text("Export", tableName: "Mock", comment: "Shares a mock exam report as a file")
+      }
+      .buttonStyle(.outline)
+      .popover(item: Binding(get: { export.outcome?.file }, set: { _ in export.outcome = nil })) {
+        file in
+        MockShareSheet(file: file)
+      }
     }
+    .onVisitEnd { export.leave() }
   }
 
   @ViewBuilder
@@ -404,13 +350,16 @@ struct MockResultView: View {
   }
 
   @ViewBuilder
-  private var reviewSections: some View {
+  private func reviewSections(_ answers: MockAnswers) -> some View {
     if !view.review.isEmpty {
       MockReviewSection(
-        items: view.review, labels: view.trueFalseLabels, sections: view.sections,
-        opened: $choices.opened)
+        answers: answers, labels: view.trueFalseLabels, sections: view.sections,
+        opened: $choices.opened, reporting: $choices.reporting
+      ) { filter in
+        choices.filter = filter
+        choices.reviewPlace = nil
+      }
     }
-
   }
 
   /// The mock's way on drawn quiet and named `label`: "Skip" past an answer still waiting, or
@@ -507,109 +456,6 @@ struct MockResultView: View {
   }
 }
 
-/// Main's `MockResultAnswers`: how the answers went as one meter, each part named with its count
-/// under it.
-private struct MockAnswersSection: View {
-  let result: MockResult
-
-  private struct Part: Identifiable {
-    let id: Int
-    let label: Text
-    let count: Double
-    /// Nil for a blank answer: its part is the meter's track and its dot a ring.
-    let color: Color?
-  }
-
-  private var parts: [Part] {
-    // A written test has no objective answers to count.
-    guard let counts = result.answerCounts,
-      counts.right + counts.wrong + Double(counts.partial + counts.blank) > 0
-    else { return [] }
-
-    return [
-      Part(
-        id: 0,
-        label: Text(
-          "right", tableName: "Mock",
-          comment: "After a count of a mock exam's answers, like “22 right”."),
-        count: counts.right, color: Color.success),
-      Part(
-        id: 1,
-        label: Text(
-          "wrong", tableName: "Mock",
-          comment: "After a count of a mock exam's answers, like “9 wrong”."),
-        count: counts.wrong, color: Color.destructive),
-      Part(
-        id: 2,
-        label: Text(
-          "partly right", tableName: "Mock",
-          comment: "After a count of a mock exam's answers, like “2 partly right”."),
-        count: Double(counts.partial), color: Color.mutedForeground),
-      Part(
-        id: 3,
-        label: Text(
-          "blank", tableName: "Mock",
-          comment: "After a count of a mock exam's answers, like “3 blank”."),
-        count: Double(counts.blank), color: nil),
-    ]
-    .filter { $0.id < 2 || $0.count > 0 }
-  }
-
-  private var blankCountsAsWrong: Bool { result.net == nil && result.blank > 0 }
-
-  var body: some View {
-    let parts = parts
-
-    if !parts.isEmpty || blankCountsAsWrong {
-      Section {
-        if !parts.isEmpty {
-          VStack(alignment: .leading, spacing: 8) {
-            MeterParts(
-              parts: parts.filter { $0.count > 0 }.map {
-                MeterParts.Part(
-                  weight: $0.count, fill: $0.color.map { MeterParts.Part.Fill.color($0) } ?? .track)
-              }
-            )
-            .accessibilityHidden(true)
-
-            FlowLayout(spacing: 20, rowSpacing: 4) {
-              ForEach(parts) { part in
-                HStack(spacing: 6) {
-                  Circle()
-                    .fill(part.color ?? Color.clear)
-                    .strokeBorder(
-                      part.color == nil ? Color.mutedForeground : Color.clear, lineWidth: 1
-                    )
-                    .frame(width: 8, height: 8)
-                    .accessibilityHidden(true)
-                  Text(part.count, format: .number.locale(.appLanguage))
-                    .typeStyle(.note.monospaced())
-                    .foregroundStyle(Color(.foreground))
-                  part.label.foregroundStyle(.mutedForeground)
-                }
-                .typeStyle(.note)
-                .accessibilityElement(children: .combine)
-              }
-            }
-          }
-          .padding(.vertical, 4)
-          .layoutBlock(.graphic)
-        }
-      } header: {
-        SectionTitle(Text("Answers", tableName: "Mock"))
-      } footer: {
-        if blankCountsAsWrong {
-          SectionFooter {
-            Text(
-              "Blank answers count as wrong.", tableName: "Mock",
-              comment: "Blank answers in a score")
-          }
-        }
-      }
-    }
-  }
-}
-
 struct MockScoreSections: View {
   enum Part {
     /// The number and what it means, first on the page.
@@ -667,17 +513,6 @@ struct MockScoreSections: View {
             }
             .typeStyle(.note)
             .accessibilityElement(children: .combine)
-          }
-          DisclosureGroup {
-            Text(
-              "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test.",
-              tableName: "Mock",
-              comment: "Why all correct answers may still score below the top of the scale"
-            )
-            .typeStyle(.note)
-          } label: {
-            let how = String(localized: "How the score works", table: "Exam")
-            Text(verbatim: [view.examName, how].compactMap { $0 }.joined(separator: " · "))
           }
           if let objective {
             Text(objective).typeStyle(.note).foregroundStyle(.mutedForeground)
@@ -782,6 +617,29 @@ struct MockScoreSections: View {
       }
     }
 
+    if hasScoreRules {
+      Section {
+        VStack(alignment: .leading, spacing: 4) {
+          if result.irt != nil {
+            Text(
+              "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test.",
+              tableName: "Mock",
+              comment: "Why all correct answers may still score below the top of the scale")
+          }
+          if blankCountsAsWrong {
+            Text(
+              "Blank answers count as wrong.", tableName: "Mock",
+              comment: "Blank answers in a score")
+          }
+        }
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+        .layoutSectionText()
+      } header: {
+        SectionTitle(Text("How the score works", tableName: "Exam"))
+      }
+    }
+
     if let note = scoreNote {
       Section {
         Text(note)
@@ -795,7 +653,8 @@ struct MockScoreSections: View {
     }
   }
 
-  var hasScoreNote: Bool { scoreNote != nil }
+  private var blankCountsAsWrong: Bool { result.net == nil && result.blank > 0 }
+  private var hasScoreRules: Bool { result.irt != nil || blankCountsAsWrong }
 
   /// Main's one sentence under the number: every minimum reached, or the subjects core names.
   /// A missed minimum's headline stands alone.
@@ -1183,7 +1042,7 @@ private struct MockInsightsSection: View {
     }
   }
 
-  var hasInsights: Bool {
+  private var hasInsights: Bool {
     slowestArea != nil || result.unansweredAtTimeout > 0 || incoherent != nil || unsure != nil
   }
 
@@ -1681,12 +1540,14 @@ private struct MockSkipRows: View {
         title
           .typeStyle(.rowTitle.weight(.semibold))
           .accessibilityAddTraits(.isHeader)
-          .layoutBlock(.heading, text: title)
+          .layoutSectionText(title)
           .listRowSeparator(.hidden)
 
         ForEach(adapt.skip.topics, id: \.self) { topic in
           ListRow(Text(topic)) {
-            RowSymbol("minus")
+            Image(systemName: "minus")
+              .typeStyle(.rowTitle)
+              .accessibilityHidden(true)
               .foregroundStyle(Color.warning)
           }
         }
@@ -1735,141 +1596,6 @@ private struct MockSkipRows: View {
   }
 }
 
-private struct MockReviewSection: View {
-  @Environment(\.reviewRows) private var rows
-  @Environment(\.stacksContent) private var isStacked
-
-  let items: [MockReviewItem]
-  let labels: PracticeTrueFalseLabels
-  let sections: [MockSection]
-  @Binding var opened: Set<String>
-
-  var body: some View {
-    Section {
-      ForEach(items) { item in
-        let expanded = $opened.contains("review:\(item.id)")
-
-        DisclosureGroup(isExpanded: expanded) {
-          VStack(alignment: .leading, spacing: 8) {
-            FactSegments(facts: facts(item))
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-              .accessibilityHidden(true)
-            if let set = item.set {
-              ItemSetStimulusView(set: set)
-            }
-            if let context = item.context {
-              LessonTextBlocks(context).typeStyle(.reading).foregroundStyle(.mutedForeground)
-            }
-            if item.outcome != .blank, item.outcome != .right,
-              let answer = TrueFalseWords.savedAnswer(
-                item.learnerAnswer, format: item.format, labels: labels)
-            {
-              MistakeAnswerRow(text: answer, isRight: false, isLiteral: item.format == "typed")
-            }
-            // A typed question can accept more than one answer, so a right one shows the
-            // learner's own.
-            if let correct = TrueFalseWords.savedAnswer(
-              item.outcome == .right
-                ? item.learnerAnswer ?? item.correctAnswer : item.correctAnswer,
-              format: item.format, labels: labels)
-            {
-              MistakeAnswerRow(text: correct, isRight: true, isLiteral: item.format == "typed")
-            }
-            if let explanation = item.explanation {
-              LessonTextBlocks(explanation).typeStyle(.reading)
-            }
-            if let citation = item.citation {
-              CitationNote(citation: citation)
-            }
-          }
-        } label: {
-          // The mark says how it went at a glance; which question it was shows once it opens, and
-          // VoiceOver hears it with the question.
-          HStack(spacing: 12) {
-            OutcomeMark(outcome: item.outcome)
-              .layoutPart(.mark)
-            LessonRichText(item.question)
-              .lineLimit(expanded.wrappedValue ? nil : (isStacked ? 3 : 2))
-              .multilineTextAlignment(.leading)
-              .fixedSize(horizontal: false, vertical: true)
-              .layoutPart(.label, text: Text(verbatim: LessonRichText.spoken(item.question)))
-          }
-          .layoutRow(.listGroup)
-          .accessibilityElement(children: .combine)
-          .accessibilityValue(
-            Text(verbatim: facts(item).map { $0.spoken ?? $0.text }.joined(separator: ", ")))
-        }
-        .id(item.id)
-        .onScrollVisibilityChange(threshold: 0.5) { rows?.update(item.id, isShown: $0) }
-      }
-    } header: {
-      SectionTitle(
-        Text("To review", tableName: "Mock", comment: "The mock's questions to review")
-      ) {
-        Text(items.count, format: .number)
-      }
-      .onScrollVisibilityChange(threshold: 0.5) { rows?.update(reviewHeader, isShown: $0) }
-    }
-  }
-
-  private func facts(_ item: MockReviewItem) -> [FactSegments.Fact] {
-    let outcome =
-      switch item.outcome {
-      case .blank:
-        String(
-          localized: "mockReviewBlank", defaultValue: "Blank", table: "Mock",
-          comment:
-            "How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\"."
-        )
-      case .partial:
-        String(
-          localized: "mockReviewPartlyRight", defaultValue: "Partly right", table: "Mock",
-          comment:
-            "How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\"."
-        )
-      case .right:
-        String(
-          localized: "mockReviewRight", defaultValue: "Right", table: "Mock",
-          comment:
-            "[answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\"."
-        )
-      case .wrong:
-        String(
-          localized: "mockReviewWrong", defaultValue: "Wrong", table: "Mock",
-          comment:
-            "[answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\"."
-        )
-      }
-
-    let place =
-      item.total.map { String(localized: MockLabels.questionPlace(number: item.number, total: $0)) }
-      ?? String(
-        localized: "Question \(item.number)", table: "Mock", locale: .appLanguage,
-        comment: "A question by number")
-    let section = item.section.flatMap { index in
-      sections.count { $0.questions > 0 } > 1 ? sections.first { $0.index == index } : nil
-    }
-    return [place, section.map(MockLabels.sectionTitle) ?? item.area, outcome]
-      .compactMap { $0.map { FactSegments.Fact(text: $0) } }
-      + (item.unsure ? [.unsure] : [])
-  }
-}
-
-/// How one question went, as main's review row marks it.
-private struct OutcomeMark: View {
-  let outcome: MockReviewItem.Outcome
-
-  var body: some View {
-    switch outcome {
-    case .blank: RowSymbol("circle").foregroundStyle(.mutedForeground)
-    case .partial: RowSymbol("circle.lefthalf.filled").foregroundStyle(.mutedForeground)
-    case .right: RowSymbol("checkmark").foregroundStyle(Color.successText)
-    case .wrong: RowSymbol("xmark").foregroundStyle(Color.destructiveText)
-    }
-  }
-}
-
 private struct MockNotesSection: View {
   let view: MockView
 
@@ -1892,7 +1618,7 @@ private struct MockNotesSection: View {
     }
   }
 
-  var hasNotes: Bool {
+  private var hasNotes: Bool {
     !view.leftOut.compactMap(MockLabels.leftOut).isEmpty || short != nil
       || view.sizeSource.pastEdition != nil
       || view.sizeSource.questions != .notice || view.sizeSource.time != .notice

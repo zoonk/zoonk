@@ -505,16 +505,17 @@ struct LessonPlayerAPI: Sendable {
   }
 
   /// The colleagues' names for a challenge, in the case's slot order.
-  func getChallengeTeam(lessonId: String, token: String) async -> [String] {
-    let output = try? await clients.perform(token: token) {
+  func getChallengeTeam(lessonId: String, token: String) async throws -> [String] {
+    let output = try await clients.perform(token: token) {
       try await $0.getChallengeTeam(path: .init(lessonId: lessonId))
     }
 
-    guard case .ok(let response) = output, let team = try? response.body.json else {
-      return []
+    switch output {
+    case .ok(let response): return try response.body.json.members.map(\.name)
+    case .unauthorized: throw APIError.unauthorized
+    case .notFound: throw APIError.notFound
+    case .badRequest, .internalServerError, .undocumented: throw APIError.network
     }
-
-    return team.members.map(\.name)
   }
 
   /// Nil outside a public chapter.

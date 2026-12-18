@@ -14,14 +14,12 @@ export function toContentCountryView({
   editable,
   kind,
   language,
-  rebuild = "none",
   source,
 }: {
   code: string | null;
   editable: boolean;
   kind: GoalContentCountry["kind"];
   language: string;
-  rebuild?: GoalContentCountry["rebuild"];
   source: GoalContentCountry["source"];
 }): GoalContentCountry | null {
   const country = toCountryChoice({ code, language });
@@ -30,5 +28,5 @@ export function toContentCountryView({
     return null;
   }
 
-  return { ...country, editable, kind, rebuild, source };
+  return { ...country, editable, kind, source };
 }

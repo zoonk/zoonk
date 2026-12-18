@@ -4,6 +4,7 @@
   "mock_result_about_points": "dc02f24c94442232a846464e34eaa7c53f128b201144701e7819b226ba83324d",
   "mock_result_about_title": "def1a244a5a328df3f031dfb8b84432ffd76170ecc72bacf43c3ac5d331d60f9",
   "mock_result_after": "61cf7400b307ce243fcd535aba42e466c8e4e1256d927f1095a3059f1b3c09bd",
+  "mock_result_answer_key": "c4a286ff36ef3e94e0b9e5b9de5e806142d8a364609b58288e910e8a437f331d",
   "mock_result_answers": "ce3e9a41bb4a501346a1de73aae809711ed7b518e709bb0c4ab74b75a19ec95d",
   "mock_result_awaiting_grade": "ed3dd64b454d9a49cee120f576936ba6499275e305439ba3bb837684390ae728",
   "mock_result_below_minimum": "c82117eb5da5fedd0c8b60d1dcb888c09f68b5e3bb0d57adfb32649c18f1f885",
@@ -16,16 +17,13 @@
   "mock_result_by_topic": "240b4ee396151acdbea15aba86298a02f8aaa7710b5377da414d8e67b7c53a93",
   "mock_result_calibration_detail": "b8e2b1e28258b256b55541d063fffe5689e6be5604db9ffd6d9ac3f476b4a59f",
   "mock_result_continue": "924ebf5cb09f20ac97e2a45a7d06c330257da26e28882f1212b2f6d32daf3f50",
-  "mock_result_count_blank": "fc1fd6b3e34874932edd2a221498c2dca608ea0fcbe9136f56dc31937515a7f8",
-  "mock_result_count_partly_right": "8f72c6fb114f8f7e3667c279724237a9704fb657f3d063972b0ac9cbea7d5307",
-  "mock_result_count_right": "ad58bc80e6b88983156cdc14dd4714d20b6b0eebee0b641d404f12d9a5331952",
-  "mock_result_count_wrong": "189d934f998db6015ebf55be566f098ff016e095c4f08422dbdecd32450d9878",
   "mock_result_details": "4b33bc5196e66001024b50be977403bdbac52d31dcf135e4cf7f475db909a314",
   "mock_result_down_from": "4f68072330a9eba47ba5b09d01126d29caa2676d7e6796a2c3383072cec7e506",
   "mock_result_easy_missed": "486e8cff0ccf9a6128074e84db87b55cd47e1fc49346c300c597b15945c83b88",
   "mock_result_easy_questions": "299313bafcf1905d1025b23f89515dce0807730b817247f8d09e44343cff6752",
   "mock_result_estimate_detail": "15f5f4bb92a96f343c8355e82a398f1ec135577d3ed6eab92fa9ff466eae2c05",
   "mock_result_every_minimum": "e1adb321d7f4676de351fb10d41bcabcd4150bbdba10347a259365d8abf45faf",
+  "mock_result_export": "dc8f9643cf9f22d9db142b025958070a58ddbc31c26012fccd1aceab2980a900",
   "mock_result_grade_it": "adf9ea0b8b41a222bb16459f4c84d07184ca8035cb3cec1e3f43b33550bead0e",
   "mock_result_grading": "b655d0ce6e62f0f109853fb43b0e1a198c1149d5d1891050a47ba8fb38b48daf",
   "mock_result_grading_failed": "ae20c37a62a9953e7535582b15f380c500e2ff23a503fe67342ff2d1c1e8e80d",
@@ -70,6 +68,7 @@
   "mock_result_relative": "91e60ff80814a94adac27581fb04862da1af86e6936e2c62efee50384782e1e7",
   "mock_result_repeats": "fc148dda46ddce5e48de31d918db9a4b1c0a1733e19f838939881fc586df9c10",
   "mock_result_right": "aab7bf01049d725653590411a5fc107a85a6d812568b2ebb71a6111abd022f50",
+  "mock_result_right_answer": "7529c5e202fedecef0a22d8bf5fb1db2225cc28d6b331ff090506265e10c30ba",
   "mock_result_right_answers": "db9d964dddc66dbd4627774a11aa70cb9dc8ae90c1ec00a184234feaf5d5a987",
   "mock_result_right_of": "37d1a921de2d55a77d46da73835d502d1b1c46f91634b5ed07bfc226062baaf5",
   "mock_result_scale": "7acb52b050db9014373f871da63ba41a6ed362d92a14bd1d872c904c28488538",
@@ -133,23 +132,23 @@
     <string name="mock_result_work_on">더 공부할 부분: %1$s.</string>
     <!-- The title of the sheet with a mock result's details. -->
     <string name="mock_result_details">상세 정보</string>
-    <!-- A section in the result's details: how many answers were right, wrong and blank. -->
+    <!-- The title over every question of a finished mock exam, sorted by how each went. -->
     <string name="mock_result_answers">답안</string>
+    <!-- The accessible name of the button in a mock exam result's top bar that shares the whole mock as a file for the learner's own tools. -->
+    <string name="mock_result_export">내보내기</string>
+    <!-- Read before the right answer under a question in a mock exam's answers, where a check mark shows it. -->
+    <string name="mock_result_right_answer">정답</string>
+    <!-- Under a true-or-false question in a mock exam's answers: the answer the exam expected, like "Answer key: False". -->
+    <string name="mock_result_answer_key">정답: %1$s</string>
     <string name="mock_result_about_title">이 모의고사에 대해</string>
     <!-- [answer-status] Feedback that the learner answered one mock exam question correctly. -->
     <string name="mock_result_right">정답</string>
     <!-- [answer-status] Feedback that the learner answered one question incorrectly, on a review row or through an accessible feedback icon. -->
     <string name="mock_result_wrong">오답</string>
+    <!-- [answer-status] How the learner's answer to one question went, on its review row: it earned part of its points. -->
     <string name="mock_result_partly_right">부분 정답</string>
+    <!-- [answer-status] How the learner's answer to one question went, on its review row: left unanswered. -->
     <string name="mock_result_blank">미응답</string>
-    <!-- After a count of a mock exam's answers in its legend, like "22 right". -->
-    <string name="mock_result_count_right">정답</string>
-    <!-- After a count of a mock exam's answers in its legend, like "9 wrong". -->
-    <string name="mock_result_count_wrong">오답</string>
-    <!-- After a count of a mock exam's answers in its legend, like "2 partly right". -->
-    <string name="mock_result_count_partly_right">부분 정답</string>
-    <!-- After a count of a mock exam's answers in its legend, like "3 blank". -->
-    <string name="mock_result_count_blank">미응답</string>
     <string name="mock_result_blank_wrong">답을 비워 두면 오답으로 처리돼요.</string>
     <string name="mock_result_to_pass">합격 기준</string>
     <!-- %1$s is a language's name, such as "Portuguese". -->

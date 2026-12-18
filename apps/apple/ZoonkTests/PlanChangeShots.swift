@@ -73,7 +73,7 @@ final class PlanChangeShots: XCTestCase {
         id: PageServer.goalID, kind: kind, language: "en", status: .active, targetDate: nil,
         displayName: "ENEM", title: "ENEM")
       try await shoot("adjust-plan-\(kind)", in: folder) { dependencies in
-        AdjustPlanSheet(goal: goal, plan: plan, section: .top, store: dependencies.planStore)
+        AdjustPlanSheet(goal: goal, plan: plan, section: .top, store: dependencies.planStore) {}
       }
     }
   }

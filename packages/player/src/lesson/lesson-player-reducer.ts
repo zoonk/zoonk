@@ -1,9 +1,9 @@
+import { continueChallenge, goBackInChallenge } from "./_utils/challenge-flow";
 import { goBack } from "./_utils/lesson-back";
 import { changeDispute, dropLeftTake } from "./_utils/lesson-disputes";
 import { isAtEnd, leaveMap, setCompletionStatus } from "./_utils/lesson-end";
 import {
   advance,
-  continueChallenge,
   continueReading,
   explainFirst,
   resolveCheck,
@@ -56,18 +56,18 @@ function selectAnswer(
 }
 
 function continueFrom(state: LessonPlayerState): LessonPlayerState {
+  const step = getCurrentStep(state);
+
+  if (step?.kind === "challenge" && (state.phase === "playing" || state.challengeBack > 0)) {
+    return continueChallenge(state);
+  }
+
   if (state.phase === "feedback") {
     return advance(state);
   }
 
   if (state.phase === "map") {
     return leaveMap(state);
-  }
-
-  const step = getCurrentStep(state);
-
-  if (state.phase === "playing" && step?.kind === "challenge") {
-    return continueChallenge(state);
   }
 
   if (state.phase === "playing" && step && isReadStep(step)) {
@@ -78,7 +78,11 @@ function continueFrom(state: LessonPlayerState): LessonPlayerState {
 }
 
 function navigate(state: LessonPlayerState, action: ActionOf<"navigate">): LessonPlayerState {
-  return action.direction === "prev" ? goBack(state) : continueFrom(state);
+  if (action.direction === "prev") {
+    return goBackInChallenge(state) ?? goBack(state);
+  }
+
+  return continueFrom(state);
 }
 
 /** The server's word on a saved miss goes to the attempt it answers, set aside by a retry or not. */

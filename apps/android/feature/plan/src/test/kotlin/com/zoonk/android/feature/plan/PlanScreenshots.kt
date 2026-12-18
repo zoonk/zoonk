@@ -428,7 +428,7 @@ class PlanScreenshots {
     }
 
     private fun professionalsPage(plan: Plan): PlanPageState {
-        val professionals = GoalAudience(GoalAudience.Built.PRACTITIONER, choice = null, GoalAudience.Rebuild.NONE, switching = null)
+        val professionals = GoalAudience(GoalAudience.Built.PRACTITIONER, choice = null, switching = null)
         return PlanPageState(learnerSummary().goals.first().copy(audience = professionals), plan, learnerSummary())
     }
 

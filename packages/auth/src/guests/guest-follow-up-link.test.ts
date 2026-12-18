@@ -210,4 +210,46 @@ describe("guest follow-up linking", () => {
       expect(starter).not.toHaveBeenCalled();
     },
   );
+
+  it("starts the new plan the guest's allowance refused, and keeps a broken one failed", async () => {
+    const starter = vi.fn(async () => {});
+    registerOwedWorkStarter(starter);
+
+    const { guestUserId, userId } = await learners();
+    const [refusedGoal, brokenGoal] = [randomUUID(), randomUUID()];
+
+    await Promise.all([
+      owe({
+        failedAt: new Date(),
+        input: { goalId: refusedGoal, refused: "signUpRequired" },
+        key: refusedGoal,
+        kind: "rebuildGoalCurriculum",
+        userId: guestUserId,
+      }),
+      owe({
+        failedAt: new Date(),
+        input: { goalId: brokenGoal },
+        key: brokenGoal,
+        kind: "rebuildGoalCurriculum",
+        userId: guestUserId,
+      }),
+    ]);
+
+    await linkGuestAccount({ account: { id: userId }, guestUserId });
+
+    await expect(
+      prisma.followUp.findMany({
+        orderBy: { key: "asc" },
+        select: { failedAt: true, input: true, key: true },
+        where: { userId },
+      }),
+    ).resolves.toStrictEqual(
+      [
+        { failedAt: null, input: { goalId: refusedGoal }, key: refusedGoal },
+        { failedAt: expect.any(Date), input: { goalId: brokenGoal }, key: brokenGoal },
+      ].toSorted((a, b) => a.key.localeCompare(b.key)),
+    );
+
+    expect(starter).toHaveBeenCalledExactlyOnceWith(userId);
+  });
 });

@@ -1,7 +1,5 @@
 "use client";
 
-import { MainActionInBar } from "@zoonk/learn/_components/main-action-slot";
-import { QuestionMainAction } from "@zoonk/learn/_components/question-actions";
 import { VerdictExplain, VerdictExplainPanel } from "@zoonk/learn/_components/verdict-explain";
 import { type LessonPracticeRenderer } from "@zoonk/learn/mistakes/mistake-practice-run";
 import { isDisputed } from "@zoonk/learn/speech/spoken-dispute";
@@ -15,12 +13,10 @@ import { LessonExplain, useExplains } from "./feedback/lesson-explain";
 import { LessonSpokenWords, localTake } from "./feedback/lesson-spoken-words";
 import { LessonVerdict, type ShownVerdict, getVerdictTone } from "./feedback/lesson-verdict";
 import { usePracticeVerdict } from "./feedback/practice-verdict";
-import { useRunPrimary } from "./lesson-action-bar";
 import {
   type LessonPlayerActions,
   LessonPlayerConfigContext,
   LessonPlayerRuntimeContext,
-  useLessonPlayer,
 } from "./lesson-player-context";
 import { LessonInteractionProvider } from "./lesson-player-interaction";
 import { getLessonScreen } from "./lesson-player-screen";
@@ -83,27 +79,6 @@ function getPhase({
   }
 
   return disabled ? "checking" : "playing";
-}
-
-function ChallengePracticeAction() {
-  const { primary } = useLessonPlayer().screen;
-  const runPrimary = useRunPrimary();
-
-  if (!primary) {
-    return null;
-  }
-
-  return (
-    <MainActionInBar>
-      <QuestionMainAction
-        action={primary.label}
-        busy={primary.busy}
-        disabled={primary.disabled}
-        id="challenge-practice-action"
-        onPress={runPrimary}
-      />
-    </MainActionInBar>
-  );
 }
 
 type Notebook = Pick<Props, "explainBar" | "notes" | "verdictEnd">;
@@ -172,7 +147,6 @@ function PracticeStepScreen({
           step={step}
         />
       </BoardMissesContext>
-      {step.kind === "challenge" && !graded && <ChallengePracticeAction />}
       {graded?.heard && step.kind === "spokenAnswer" && !graded.disputed && (
         <LessonSpokenWords
           heard={graded.heard}

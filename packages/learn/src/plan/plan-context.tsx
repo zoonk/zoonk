@@ -1,5 +1,6 @@
 "use client";
 
+import { type GoalRebuild } from "@zoonk/core/goals/country-contract";
 import { type PathLearnerOperation } from "@zoonk/core/plans/path-plan-contract";
 import { type PathBasesAdvice } from "@zoonk/core/plans/plan-bases-advice-contract";
 import { type PlanChangeAnswer } from "@zoonk/core/plans/plan-decision-contract";
@@ -88,19 +89,21 @@ export type PlanContentCountry = {
   name: string;
   /** Resolves to whether it saved; a saved country rebuilds the plan in the background. */
   onChange: (code: string) => Promise<boolean>;
-  /** Starts the failed rebuild again; resolves to whether it started. */
-  onRetry: () => Promise<boolean>;
-  rebuild: "failed" | "none" | "preparing";
   suggested: readonly SuggestedCountry[];
 };
 
-export type PlanAudience = {
+type PlanAudience = {
   built: "general" | "practitioner";
   choice: "general" | "practitioner" | null;
   onChange: (audience: "general" | "practitioner") => Promise<boolean>;
-  onRetry: () => Promise<boolean>;
-  rebuild: "failed" | "none" | "preparing";
   switching: "general" | "practitioner" | null;
+};
+
+/** The goal's new lessons, from a country, an audience or an onboarding answer, while they're on their way. */
+type PlanRebuild = {
+  /** Starts the stopped rebuild again; resolves to whether it started. */
+  onRetry: () => Promise<boolean>;
+  state: GoalRebuild;
 };
 
 export type PlanGoal = {
@@ -112,6 +115,7 @@ export type PlanGoal = {
   displayName: string;
   kind: "exam" | "explain" | "language" | "learn";
   readingScript?: PlanReadingScript | null;
+  rebuild?: PlanRebuild | null;
   /** Where the learner's days start and end for this goal; null counts them in UTC, as core does. */
   timeZone: string | null;
 };

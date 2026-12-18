@@ -104,8 +104,9 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   /// Language answers that already had their one chance to self-correct.
   public private(set) var selfCorrected: Set<String> = []
   private var missedTries: [String: LessonStepResult] = [:]
-  /// How many parts of a worked example, or decisions of a challenge, are shown.
+  /// Furthest screen reached. A case starts at 0, then alternates decision and result.
   public private(set) var revealed: [String: Int] = [:]
+  private var challengeReview: Int?
   /// Screens that can't be played after all (a question about a picture that never came, a spoken
   /// screen nobody can say or listen to now). Never sent: the server doesn't need them.
   public private(set) var unavailableStepIds: [String] = []
@@ -202,13 +203,14 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   /// "I know this". An earlier copy of a question with no attempt to show would ask it again, which
   /// its retry does, so Previous never returns to one.
   public var canGoBack: Bool {
-    guard phase == .playing || phase == .feedback || phase == .map, position > 0,
+    guard phase == .playing || phase == .feedback || phase == .map,
       quickCheck == nil, !isRefused
     else {
       return false
     }
 
-    return hasAttempt(at: position - 1) || !isEarlierCopy(position - 1)
+    if let screen = challengeScreen, screen > 0 { return true }
+    return position > 0 && (hasAttempt(at: position - 1) || !isEarlierCopy(position - 1))
   }
 
   /// A screen's verdict when it counts: a hook's guess is never wrong, and "I don't know yet" and an
@@ -252,6 +254,14 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   /// Main's `getSegments`: each screen shows what the run has, wherever the learner is: a first
   /// copy its first verdict, a later copy its own. The position only marks the screen in view.
   public var segments: [TaskSegment] {
+    if let step = currentStep, case .challenge(let content) = step.content {
+      let reached = revealed[step.id] ?? 0
+      let confirmed = challengePicks(step.id).prefix(reached / 2)
+      if let walk = ChallengeWalk(content, choiceIds: Array(confirmed)) {
+        return walk.segments(in: content, deciding: !reached.isMultiple(of: 2))
+      }
+    }
+
     let screens: [TaskSegment] = queue.indices.map { index in
       if index == position, phase == .playing || phase == .checking {
         return .current
@@ -423,7 +433,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   }
 
   public mutating func select(_ answer: LessonAnswer?, for stepId: String) {
-    guard phase == .playing else {
+    guard phase == .playing, challengeReview == nil else {
       return
     }
 
@@ -489,8 +499,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       return
     }
 
-    if case .challenge(let content) = step.content {
-      continueChallenge(step.id, content: content)
+    if let challenge = challengeProgress {
+      continueChallenge(step.id, challenge)
     } else if step.isRead {
       continueReading(step, now: now)
     }
@@ -506,6 +516,13 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     checkFailed = false
     notice = nil
     isSelfCorrecting = false
+    if let screen = challengeScreen, screen > 0 {
+      challengeReview = screen - 1
+      reviewing = true
+      phase = .playing
+      return
+    }
+    challengeReview = nil
     reviewing = hasAttempt(at: position - 1)
     phase = reviewing ? .feedback : .playing
     position -= 1
@@ -669,6 +686,10 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       return nil
     }
 
+    if step.kind == .challenge {
+      guard case .result(_, true) = challengeProgress, challengeReview == nil else { return nil }
+    }
+
     if pendingCheck?.stepId != step.id || pendingCheck?.answer != answer {
       pendingCheck = PendingCheck(stepId: step.id, answer: answer, attemptId: newAttemptId)
     }
@@ -738,6 +759,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     checkFailed = false
     phase = .feedback
     results[stepId] = result
+    if step.kind == .challenge { revealed[stepId, default: 0] += 1 }
 
     isSelfCorrecting = false
 
@@ -1058,6 +1080,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       passed.formUnion(queue.prefix(newPosition))
     }
     position = newPosition
+    if case .result = challengeProgress { reviewing = true }
     stepStartedAt = now
   }
 
@@ -1233,19 +1256,33 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
   }
 
-  /// Continue in a challenge starts the case from its intro, then confirms the pick for the
-  /// decision on screen. The finished case is checked instead.
-  private mutating func continueChallenge(_ stepId: String, content: ChallengeContent) {
-    let shown = revealed[stepId] ?? 0
-    let progress = ChallengeProgress(content: content, picks: challengePicks(stepId), shown: shown)
+  public var challengeScreen: Int? {
+    guard let step = currentStep, step.kind == .challenge else { return nil }
+    return challengeReview ?? revealed[step.id] ?? 0
+  }
+
+  public var challengeProgress: ChallengeProgress? {
+    guard let step = currentStep, case .challenge(let content) = step.content,
+      let screen = challengeScreen
+    else { return nil }
+    return ChallengeProgress(content: content, picks: challengePicks(step.id), screen: screen)
+  }
+
+  private mutating func continueChallenge(_ id: String, _ progress: ChallengeProgress) {
+    if let screen = challengeReview {
+      challengeReview = screen + 1 == revealed[id] ? nil : screen + 1
+      if challengeReview == nil {
+        phase = results[id] == nil ? .playing : .feedback
+        if case .deciding = challengeProgress { reviewing = false }
+      }
+      return
+    }
 
     switch progress {
-    case .intro:
-      revealed[stepId] = shown + 1
-    case .deciding(_, _, _, let pending) where pending != nil:
-      revealed[stepId] = shown + 1
-    default:
-      break
+    case .intro, .deciding(_, _, .some), .result(_, false):
+      reviewing = false
+      revealed[id, default: 0] += 1
+    default: break
     }
   }
 
@@ -1311,6 +1348,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     selfCorrected = []
     missedTries = [:]
     revealed = [:]
+    challengeReview = nil
     misses = []
     quickCheck = nil
     skipRestore = nil
@@ -1371,13 +1409,25 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
     for answer in saved {
       recovery?[answer.stepId] = nil
-      results[answer.stepId] = answer.result
-      answers[answer.stepId] = answer.answer
-
-      if case .challenge(let choiceIds) = answer.answer {
-        revealed[answer.stepId] = choiceIds.count + 1
-      }
+      restoreAnswer(answer)
     }
+  }
+
+  private mutating func restoreAnswer(_ answer: LessonRunAnswer) {
+    let id = answer.stepId
+    if case .challenge(let content) = steps[id]?.content {
+      guard case .challenge(let ids) = answer.answer,
+        ChallengeWalk(content, choiceIds: ids)?.ending != nil
+      else {
+        revealed[id] = nil
+        answers[id] = nil
+        results[id] = nil
+        return
+      }
+      revealed[id] = ids.count * 2 + 1
+    }
+    results[id] = answer.result
+    answers[id] = answer.answer
   }
 
   /// A lesson the learner comes back to continues where they left off: each screen they answered
@@ -1418,12 +1468,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     retried = answeredMoreThanOnce.union(missedOnce)
 
     for answer in known {
-      results[answer.stepId] = answer.result
-      answers[answer.stepId] = answer.answer
-
-      if case .challenge(let choiceIds) = answer.answer {
-        revealed[answer.stepId] = choiceIds.count + 1
-      }
+      restoreAnswer(answer)
     }
 
     restoreMarks(place)
@@ -1500,7 +1545,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
         }
       case .challenge:
         if let shown = revealed[id], shown > 0 {
-          let confirmed = Array(challengePicks(id).prefix(shown - 1))
+          let confirmed = Array(challengePicks(id).prefix(shown / 2))
           place.challenges.append(.init(choiceIds: confirmed, stepId: id))
         }
       case .typedAnswer where results[id]?.isSampleAnswer == true:
@@ -1538,11 +1583,11 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
     for branch in place.challenges where !protected.contains(branch.stepId) {
       let id = branch.stepId
-      guard results[id] == nil, case .challenge(let content) = steps[id]?.content,
-        ChallengeWalk(content, choiceIds: branch.choiceIds) != .invalid
+      guard firstVerdicts[id] == nil, case .challenge(let content) = steps[id]?.content,
+        ChallengeWalk(content, choiceIds: branch.choiceIds) != nil
       else { continue }
       answers[id] = branch.choiceIds.isEmpty ? nil : .challenge(choiceIds: branch.choiceIds)
-      revealed[id] = branch.choiceIds.count + 1
+      revealed[id] = max(1, branch.choiceIds.count * 2)
     }
     for id in place.samples where !protected.contains(id) && results[id] == nil {
       guard steps[id]?.isWriting == true, case .typedAnswer(let content) = steps[id]?.content else {
@@ -1627,7 +1672,7 @@ extension LessonStep {
 
   public func isServerGraded(_ answer: LessonAnswer) -> Bool {
     switch answer {
-    case .typedAnswer, .spokenAnswer: true
+    case .typedAnswer, .spokenAnswer, .challenge: true
     default: false
     }
   }

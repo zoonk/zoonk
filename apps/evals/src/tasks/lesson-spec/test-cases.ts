@@ -625,7 +625,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
           title: "Buying and selling price spreads",
         },
         {
-          canDo: "Imagine how this chapter's ideas play out",
+          canDo: "Predict what this chapter's ideas do in everyday life",
           order: "after",
           title: "What if? Prices and trading costs",
         },
