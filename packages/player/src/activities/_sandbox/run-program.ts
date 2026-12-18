@@ -14,6 +14,7 @@ export type ProgramRun = {
   error: { line: number | null; message: string } | null;
   errorOutput: string;
   output: string;
+  readLines: number | null;
   stop: ProgramStop;
 };
 
@@ -55,6 +56,7 @@ export async function runProgram({
   const base = {
     errorOutput: capProgramText(streams.stderr),
     output: capProgramText(streams.stdout),
+    readLines: "readLines" in outcome ? (outcome.readLines ?? null) : null,
   };
 
   if (outcome.status === "error") {

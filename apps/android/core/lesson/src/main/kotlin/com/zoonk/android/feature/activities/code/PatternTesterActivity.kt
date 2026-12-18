@@ -69,6 +69,7 @@ import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityChecked
 import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityExpression
+import com.zoonk.android.feature.activities.ActivityHintRow
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.LineMarker
@@ -761,26 +762,14 @@ private fun PatternHints(
     }
 }
 
+/** Main's one line: the mistake in bold, then what to try. */
 @Composable
 private fun HintLine(
     hint: PatternHint,
     literalNumbers: Boolean,
 ) {
-    val style = MaterialTheme.typography.bodyMedium
-    Row(Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        LineMarker(style) {
-            Icon(
-                painterResource(R.drawable.ic_lightbulb),
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.zoonk.vizHighlight,
-            )
-        }
-        // Main's one line: the mistake in bold, then what to try.
-        RichText(
-            "**${stringResource(R.string.activities_code_hint_mistake, hint.mistake)}** ${hint.hint}",
-            style = style,
-            literalNumbers = literalNumbers,
-        )
-    }
+    ActivityHintRow(
+        "**${stringResource(R.string.activities_code_hint_mistake, hint.mistake)}** ${hint.hint}",
+        literalNumbers = literalNumbers,
+    )
 }

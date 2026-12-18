@@ -453,6 +453,30 @@ struct LessonPlayerAPI: Sendable {
     }
   }
 
+  func hint(stepId: String, request: CodeHintRequest, token: String) async throws -> CodeHintOutcome
+  {
+    let output = try await clients.perform(token: token) {
+      try await $0.createStepHint(path: .init(stepId: stepId), body: .json(request.body))
+    }
+    switch output {
+    case .ok(let response):
+      return (try? response.body.json).map(CodeHintOutcome.hinted) ?? .failed
+    case .code402(let response):
+      return .refused(Self.refusal(try? response.body.json, status: 402))
+    case .forbidden(let response):
+      return .refused(Self.refusal(try? response.body.json, status: 403))
+    case .tooManyRequests(let response):
+      return .refused(Self.refusal(try? response.body.json, status: 429))
+    case .conflict:
+      return .alreadyAsked
+    case .unauthorized:
+      throw APIError.unauthorized
+    case .badRequest, .notFound, .unprocessableContent, .serviceUnavailable, .internalServerError,
+      .undocumented:
+      return .failed
+    }
+  }
+
   /// "Explain my answer" on a wrong typed answer. Only on the learner's tap: it may run AI.
   func explainAnswer(stepId: String, answer: String, token: String) async throws
     -> AnswerExplanationOutcome

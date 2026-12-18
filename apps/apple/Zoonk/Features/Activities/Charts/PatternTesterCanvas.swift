@@ -661,12 +661,8 @@ private struct PatternHintList: View {
     if !hints.isEmpty {
       VStack(alignment: .leading, spacing: 8) {
         ForEach(hints, id: \.self) { hint in
-          Label {
+          ActivityHintRow {
             RichInlineText(fields.hintLine(hint))
-              .typeStyle(.body)
-          } icon: {
-            Image(systemName: "lightbulb")
-              .foregroundStyle(.vizHighlight)
           }
         }
       }

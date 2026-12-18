@@ -43,14 +43,50 @@ final class AnswerDiffTests: XCTestCase {
 
     XCTAssertEqual(
       AnswerDiff.place(
-        corrections: [correction("pão,", "pães,"), correction("favor.", "favor!")],
-        in: "Quero dois pão, por favor."),
+        corrections: [correction("pão,", "pães,"), correction("fabor.", "favor!")],
+        in: "Quero dois pão, por fabor."),
       [
-        same("Quero dois "), wrong("pão"), right("pães"), same(", por "), wrong("favor."),
-        right("favor!"),
+        same("Quero dois "), wrong("pão"), right("pães"), same(", por "), wrong("fabor"),
+        right("favor"), same("!"),
       ])
 
     XCTAssertNil(AnswerDiff.place(corrections: [correction("pao", "pães")], in: "Dois pão"))
+  }
+
+  func testAWideCorrectionStrikesOnlyTheWordsItChanges() {
+    XCTAssertEqual(
+      AnswerDiff.place(
+        corrections: [
+          correction("There is two bedroom", "There are two bedrooms"),
+          correction("there are a big kitchen", "there is a big kitchen"),
+        ],
+        in: "There is two bedroom and there are a big kitchen."),
+      [
+        same("There "), wrong("is"), right("are"), same(" two "), wrong("bedroom"),
+        right("bedrooms"), same(" and there "), wrong("are"), right("is"),
+        same(" a big kitchen."),
+      ])
+  }
+
+  func testAWordThatDiffersOnlyInCaseOrPunctuationIsNotStruck() {
+    XCTAssertEqual(
+      AnswerDiff.place(
+        corrections: [correction("there is two bedrooms", "There are two bedrooms.")],
+        in: "there is two bedrooms"),
+      [same("There "), wrong("is"), right("are"), same(" two bedrooms.")])
+  }
+
+  func testTheSpacesAtACorrectionsEndsStayInTheSentence() {
+    XCTAssertEqual(
+      AnswerDiff.place(corrections: [correction("is ", "are ")], in: "There is two rooms."),
+      [same("There "), wrong("is"), right("are"), same(" two rooms.")])
+  }
+
+  func testAChangeInAScriptWithoutSpacesNarrowsToTheCharactersThatDiffer() {
+    XCTAssertEqual(
+      AnswerDiff.place(
+        corrections: [correction("私は犬が好きです。", "私は猫が好きです。")], in: "私は犬が好きです。"),
+      [same("私は"), wrong("犬"), right("猫"), same("が好きです。")])
   }
 
   func testAShortStruckWordAndItsFixNeverSplitAcrossLines() {

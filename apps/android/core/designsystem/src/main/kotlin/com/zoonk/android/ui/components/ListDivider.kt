@@ -21,3 +21,6 @@ fun ListDivider(
         color = if (besideHighlight) Color.Transparent else DividerDefaults.color,
     )
 }
+
+/** A column of list rows [ListDivider] divides, as main's `ListGroup` is: one list for the layout capture, a hairline apart. */
+fun Modifier.dividedRows(): Modifier = layoutPart(LayoutPart.LIST, LayoutPart.Part.Group, gap = DividerDefaults.Thickness)

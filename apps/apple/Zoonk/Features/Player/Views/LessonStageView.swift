@@ -84,7 +84,7 @@ struct LessonStageView: View {
 
     let dispute = store.spokenDisputes[step.id]
 
-    return BarBand(tone: shown.verdict.tone, arrives: !state.reviewing, dispute: dispute) {
+    return BarBand(tone: shown.tone, arrives: !state.reviewing, dispute: dispute) {
       LessonBarVerdict(
         shown: shown, language: store.lesson?.language, visibleAnswer: visibleRightAnswer,
         save: save,
@@ -197,6 +197,7 @@ struct LessonStageView: View {
                 .id(Self.turnId)
               }
               .id(Self.screenId)
+              .coordinateSpace(.named(CodeHintNote.id))
 
               if isChecked, case .spokenAnswer(let content, _) = step.content,
                 let heard = state.currentResult?.heard, state.currentResult?.isDisputed != true
@@ -218,6 +219,10 @@ struct LessonStageView: View {
               }
             }
             .id(state.challengeScreen)
+            .onPreferenceChange(HintNoteShown.self) { note in
+              guard note != nil else { return }
+              scroll.scrollTo(CodeHintNote.id)
+            }
             .onChange(of: shown) { old, shown in
               guard let shown, step.kind != .challenge || !state.reviewing else { return }
 
@@ -242,7 +247,7 @@ struct LessonStageView: View {
               Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(Self.verdictRise))
                 withAnimation(reduceMotion ? nil : .default) {
-                  if step.showsSortedBoard {
+                  if step.showsSortedBoard || shown?.isSolution == true {
                     scroll.scrollTo(Self.screenId, anchor: .top)
                   } else {
                     scroll.scrollTo(ActivityStepView.answerId)
@@ -318,6 +323,12 @@ struct LessonStageView: View {
       .ignoresStaleKeyboard()
       // A screen whose answer starts over (a missed question coming straight back) is made anew,
       // as another screen would be, so its canvas starts over too.
+      .modifier(
+        LessonCodeHints(state: state, step: step, onShown: { store.usedHint(on: step.id) }) {
+          request in
+          await store.hint(stepId: step.id, request: request)
+        }
+      )
       .id(visit(step))
       .announcesBuddyOffer(.misses, isShown: store.showsStruggleOffer && step.kind != .challenge)
       // A first miss's verdict leaves when the learner presses Try again or changes the answer,
@@ -335,7 +346,8 @@ struct LessonStageView: View {
       .simultaneousGesture(TapGesture().onEnded { store.touches += 1 })
       .scrollDismissesKeyboard(.interactively)
       .answerSounds(
-        verdict: sound.map(SoundCue.verdict), live: !state.reviewing,
+        verdict: shown?.isSolution == true ? nil : sound.map(SoundCue.verdict),
+        live: !state.reviewing,
         soundsEnabled: store.soundsEnabled
       )
       .onChange(of: shown?.fixing == true) { _, isFixing in
@@ -668,8 +680,11 @@ struct LessonActionBar: View {
         "See answer", table: "Player")
     }
 
-    // A board checked pair by pair checks itself with its last pair, so its action waits as
-    // Continue.
+    if case .activity(let activity) = step.content,
+      activity.template == ActivityRenderer.codeRunner.template
+    {
+      return Self.continueTitle
+    }
     return step.checksEachPair
       ? Self.continueTitle
       : LocalizedStringResource("Check", table: "Player")

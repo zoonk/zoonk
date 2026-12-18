@@ -74,13 +74,12 @@ export const STATE_SCENARIOS: Scenario[] = [
     screen: "/today",
     sizes: PHONE_AND_LAPTOP,
   },
-  // The state after an activity's own action, once the lesson's Check can be pressed: one filled
-  // action on the page (the code runner after a run, the rhythm tapper after a try), and a
+  // One filled action after a code run or a rhythm try, and a
   // learner's question typed into Buddy's composer.
   {
     anchors: [],
     app: "playground",
-    evidence: ['button:has-text("Check"):enabled'],
+    evidence: ['button:has-text("Continue"):disabled', 'button:has-text("Run"):enabled'],
     id: "player.code-runner.after-run",
     prerequisites: { persona: "visitor" },
     proof: "4950",

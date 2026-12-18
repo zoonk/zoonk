@@ -110,6 +110,8 @@ struct UpNextLessonRow: View {
   let lesson: PlacementTestResult.NextLesson
   var stage: Int?
 
+  @State private var nest = UUID()
+
   var body: some View {
     // A group of its own, as Main's `UpNextLesson` is, never sharing one with what's around it.
     Section {
@@ -124,6 +126,7 @@ struct UpNextLessonRow: View {
         row(keepsSeparators: true)
           .padding(.leading, PathRowMetrics.nestedIndent)
           .environment(\.rowIndent, PathRowMetrics.nestedIndent)
+          .layoutNest(nest)
       } else {
         row()
       }

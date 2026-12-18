@@ -93,92 +93,90 @@ extension CodeRunPhase {
   static let shownAfter = Duration.milliseconds(400)
 }
 
-/// Run stays secondary, so the screen's Check stands out, and comes first, so Start over appearing
-/// after it moves nothing. While the runtime loads, Run still works: the run starts as soon as
-/// it's ready. What a run does and why one didn't happen read under the bar, where its result
-/// appears; a run that didn't happen through no fault of the program's puts Try again in Run's place.
 struct CodeRunBar: View {
+  @Environment(CodeHints.self) private var hints: CodeHints?
   let status: CodeRuntimeStatus
   let hasRun: Bool
-  /// Exploring, a run can be repeated as it is ("Run again"); a task's run follows an edit.
   let isExploring: Bool
   let isRunning: Bool
   var canRun = true
   let run: () -> Void
   let retry: () -> Void
-  /// Checked, Try again stays, disabled, as Run does.
   var canRetry = true
-  /// Shown only once there's something to undo.
   var reset: (() -> Void)?
-  var canReset = true
-  /// A task's way to the working code, which takes Start over's place after a missed check.
-  var showsWorkingCode: Binding<Bool>?
-  var offersWorkingCode = false
+  let checked: Bool
+  let showsWorkingCode: Binding<Bool>?
+  let offersWorkingCode: Bool
+  let work: () -> JSONValue
+  let complete: (ActivityAnswer) -> Void
+  var primary = false
+  var limit: HelpLimit?
   var shortcut: KeyboardShortcut? = .init(.return, modifiers: .command)
 
-  /// Start over wraps under Run when the row can't hold both, as at the largest text sizes.
   var body: some View {
-    ButtonRow(spacing: 8, wraps: true) {
-      if status == .failed {
-        Button(action: retry) {
-          Label {
-            Text("Try again", tableName: "ActivitiesCode")
-          } icon: {
-            Image(systemName: "arrow.counterclockwise")
+    ZStack {
+      HStack(alignment: .top, spacing: 8) {
+        EqualButtonRow {
+          if let limit, limit.hasWayOn {
+            LimitNotice(limit: limit, kind: .runs, actionSize: .large)
+          } else {
+            runButton
+          }
+          if let hints, !isExploring {
+            CodeHintButton(
+              hints: hints, checked: checked, running: isRunning, work: work, complete: complete)
           }
         }
-        .buttonStyle(.outline)
-        .disabled(!canRetry)
-      } else {
-        runButton
-      }
-
-      startOverSlot
-    }
-    .controlSize(.large)
-  }
-
-  /// Start over and the working code's toggle share one room, as tall as the taller of the two, so
-  /// the toggle arriving at a missed check moves nothing. Try again keeps it beside it too.
-  @ViewBuilder
-  private var startOverSlot: some View {
-    if reset != nil || offersWorkingCode {
-      ZStack(alignment: .topLeading) {
-        if let reset {
-          Button(action: reset) {
+        if showsWorkingCode != nil && limit?.hasWayOn != true {
+          Button {
+            reset?()
+          } label: {
             Label {
               Text("Start over", tableName: "ActivitiesCode")
             } icon: {
               Image(systemName: "arrow.counterclockwise")
             }
+            .labelStyle(.iconOnly)
           }
-          .buttonStyle(.outline)
-          .disabled(isRunning || !canReset || offersWorkingCode)
-          .opacity(offersWorkingCode ? 0 : 1)
-          .accessibilityHidden(offersWorkingCode)
-        }
-
-        if let showsWorkingCode {
-          WorkingCodeToggle(showsWorkingCode: showsWorkingCode)
-            .disabled(!offersWorkingCode)
-            .opacity(offersWorkingCode ? 1 : 0)
-            .accessibilityHidden(!offersWorkingCode)
+          .buttonStyle(.outline.icon)
+          .disabled(isRunning || checked || reset == nil)
         }
       }
+      .opacity(offersWorkingCode ? 0 : 1)
+      .disabled(offersWorkingCode)
+      .accessibilityHidden(offersWorkingCode)
+
+      if let showsWorkingCode {
+        WorkingCodeToggle(showsWorkingCode: showsWorkingCode)
+          .buttonSizing(.flexible)
+          .disabled(!offersWorkingCode)
+          .opacity(offersWorkingCode ? 1 : 0)
+          .accessibilityHidden(!offersWorkingCode)
+      }
     }
+    .controlSize(.large)
   }
 
+  @ViewBuilder
   private var runButton: some View {
-    BusyButton(isBusy: isRunning, icon: .play, action: run) {
-      if isExploring && hasRun {
-        Text("Run again", tableName: "ActivitiesCode")
-      } else {
-        Text("Run", tableName: "ActivitiesCode")
+    if status == .failed {
+      BusyButton(isBusy: false, icon: .retry, action: retry) {
+        Text("Try again", tableName: "ActivitiesCode")
       }
+      .buttonStyle(.outline)
+      .disabled(!canRetry)
+    } else {
+      BusyButton(isBusy: isRunning, icon: .play, action: run) {
+        if isExploring && hasRun {
+          Text("Run again", tableName: "ActivitiesCode")
+        } else {
+          Text("Run", tableName: "ActivitiesCode")
+        }
+      }
+      .buttonStyle(primary && !checked ? .mainAction : .outline)
+      .disabled(!canRun)
+      .keyboardShortcut(shortcut)
     }
-    .buttonStyle(.outline)
-    .disabled(!canRun)
-    .keyboardShortcut(shortcut)
   }
 }
 

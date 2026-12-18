@@ -79,6 +79,7 @@
     "./posthog": "./src/posthog.ts",
     "./private-blob-store": "./src/private-blob-store.ts",
     "./process": "./src/process.ts",
+    "./program-output": "./src/program-output.ts",
     "./prompt-version": "./src/prompt-version.ts",
     "./reading-script": "./src/reading-script.ts",
     "./rounded-answer": "./src/rounded-answer.ts",

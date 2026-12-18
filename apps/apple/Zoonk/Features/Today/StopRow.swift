@@ -124,11 +124,23 @@ private struct StopValue: View {
   let mission: Bool
   let isBusy: Bool
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
+  /// The mission mark's ink height at the note's size. Drawn to it, the symbol leaves out its side
+  /// bearings, so its ink ends on the row's end edge, as the minutes do.
+  @ScaledMetric(relativeTo: .footnote) private var missionHeight = 13.0
+
   var body: some View {
+    let capHeight = TypeStyle.data.uiFont(dynamicTypeSize, legibility: legibility).capHeight
+
     HStack(spacing: 6) {
       if mission {
         Image(systemName: "checklist")
-          .typeStyle(.note)
+          .resizable()
+          .scaledToFit()
+          .frame(height: missionHeight)
+          // Centered on the minutes' capitals, as a glyph in their line would be.
+          .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + capHeight / 2 }
           .foregroundStyle(.brain)
           .accessibilityRepresentation { EmptyView() }
       }
@@ -141,6 +153,15 @@ private struct StopValue: View {
     }
     .foregroundStyle(.mutedForeground)
     .coveredBySpinner(isBusy, alignment: .trailing)
+  }
+}
+
+extension GoalStop {
+  /// `StopValue` as a row's value: a long task's minutes, or a mission's mark alone, which has no
+  /// words.
+  fileprivate func valuePart(mission: Bool) -> RowValuePart {
+    if let minutes { return .text(Text(studyDuration(minutes: minutes))) }
+    return mission ? .glyphs : .inferred
   }
 }
 
@@ -251,7 +272,7 @@ struct StopRow: View {
 
   private var valuePart: RowValuePart {
     if let detail { return .text(Text(verbatim: detail)) }
-    return stop.minutes.map { .text(Text(studyDuration(minutes: $0))) } ?? .inferred
+    return stop.valuePart(mission: mission)
   }
 }
 
@@ -326,7 +347,7 @@ struct StopTile: View {
   }
 
   private var valuePart: RowValuePart {
-    stop.minutes.map { .text(Text(studyDuration(minutes: $0))) } ?? .inferred
+    stop.valuePart(mission: mission)
   }
 
   /// Under the line, from where the title starts: the minutes once content stacks, then the one

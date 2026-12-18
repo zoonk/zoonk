@@ -139,7 +139,8 @@ extension TypeStyle {
   static let readoutTarget = TypeStyle(size: 16, relativeTo: .callout, weight: .semibold)
   /// A block’s leading figure, the default for BigQuantity and FigureLine.
   static let momentReadout = TypeStyle(
-    size: 40, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true)
+    size: 40, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true,
+    lineHeight: 1)
   /// A step's one big letter, main's `text-readout text-5xl`.
   static let letterReadout = TypeStyle(
     size: 48, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, lineHeight: 1)
@@ -354,10 +355,14 @@ private struct TypeStyleModifier: ViewModifier {
       .environment(\.typeStyle, style)
       .layoutType(style)
 
-    if let lineHeight = style.lineHeight {
-      styled.lineSpacing((lineHeight - style.face.ownLineHeight) * pointSize)
+    let extra = style.lineHeight.map { ($0 - style.face.ownLineHeight) * pointSize } ?? 0
+
+    // A role tighter than Geist's own line (a title, a readout) trims its box to main's line height,
+    // as CSS does, so the room around it is main's; one looser adds the rest between its lines.
+    if extra < 0 {
+      styled.padding(.vertical, extra / 2)
     } else {
-      styled
+      styled.lineSpacing(extra)
     }
   }
 }

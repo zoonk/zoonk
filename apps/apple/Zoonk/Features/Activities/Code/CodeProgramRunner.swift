@@ -11,6 +11,7 @@ struct CodeProgramRun: Equatable, Sendable {
   var errorOutput = ""
   var error: String?
   var errorLine: Int?
+  var readLines: Int?
   /// A run on our servers, whose output the server grades: the answer names it.
   var runID: String?
 
@@ -19,7 +20,7 @@ struct CodeProgramRun: Equatable, Sendable {
     lhs.stop == rhs.stop && lhs.output.isSameProgram(as: rhs.output)
       && lhs.errorOutput.isSameProgram(as: rhs.errorOutput)
       && (lhs.error.map(\.utf8).map(Array.init) == rhs.error.map(\.utf8).map(Array.init))
-      && lhs.errorLine == rhs.errorLine && lhs.runID == rhs.runID
+      && lhs.errorLine == rhs.errorLine && lhs.runID == rhs.runID && lhs.readLines == rhs.readLines
   }
 }
 
@@ -55,7 +56,7 @@ final class CodeProgramRunner {
       output: result["output"] as? String ?? "",
       errorOutput: result["errorOutput"] as? String ?? "",
       error: result["message"] as? String,
-      errorLine: result["line"] as? Int)
+      errorLine: result["line"] as? Int, readLines: result["readLines"] as? Int)
   }
 
   func close() {

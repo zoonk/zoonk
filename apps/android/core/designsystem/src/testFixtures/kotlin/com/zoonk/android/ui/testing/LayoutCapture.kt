@@ -30,6 +30,7 @@ import com.zoonk.android.ui.components.DrawnDescriptionsKey
 import com.zoonk.android.ui.components.EditorScrollKey
 import com.zoonk.android.ui.components.FoldedPassageKey
 import com.zoonk.android.ui.components.LayoutAppFrameKey
+import com.zoonk.android.ui.components.LayoutHoldsKey
 import com.zoonk.android.ui.components.LayoutNoWordsKey
 import com.zoonk.android.ui.components.LayoutPageMarginKey
 import com.zoonk.android.ui.components.LayoutPart
@@ -164,7 +165,7 @@ internal object LayoutCapture {
             anchors: Map<String, SemanticsMatcher>,
         ) {
             if (generateSequence(top) { it.parent }.any { it.config.contains(ReservedRoomKey) }) return
-            walk(top, group = null, row = null)
+            walk(top, group = null, row = null, holder = null)
             stackGroups()
             captureAnchors(top, anchors)
         }
@@ -343,10 +344,14 @@ internal object LayoutCapture {
             )
         }
 
+        /** Holders (`layoutHolds()`) whose row is already written: one row holds what its holder opens. */
+        private val heldBy = mutableSetOf<Int>()
+
         private fun walk(
             node: SemanticsNode,
             group: Element?,
             row: Element?,
+            holder: SemanticsNode?,
         ) {
             pageNode(node)
             val unread =
@@ -371,6 +376,7 @@ internal object LayoutCapture {
             }
             var nextGroup = group
             var nextRow = row
+            var nextHolder = if (node.config.contains(LayoutHoldsKey)) node else holder
             if (part != null) {
                 val element = Element("e${written.size}", part, node, group, row)
                 written += element
@@ -378,16 +384,18 @@ internal object LayoutCapture {
                     LayoutPart.Part.Group -> {
                         nextGroup = element
                         nextRow = null
+                        nextHolder = null
                     }
 
                     LayoutPart.Part.Row -> {
                         nextRow = element
+                        if (nextHolder != null && heldBy.add(nextHolder.id)) element.held = nextHolder
                     }
 
                     else -> {}
                 }
             }
-            node.visibleChildren().forEach { walk(it, nextGroup, nextRow) }
+            node.visibleChildren().forEach { walk(it, nextGroup, nextRow, nextHolder) }
         }
 
         /**
@@ -498,6 +506,9 @@ internal object LayoutCapture {
 
             /** A stack group's frame: its rows' bounds together. */
             var stack: List<Float>? = null
+
+            /** A row's holder (`layoutHolds()`): its frame reaches the end of the rows the row opens. */
+            var held: SemanticsNode? = null
             var anchor: String? = null
 
             fun json(): Map<String, Any?> {
@@ -510,7 +521,7 @@ internal object LayoutCapture {
                         "row" to row?.id,
                     )
                 val box = node?.let { bounds(it) } ?: stack
-                fields["bounds"] = box
+                fields["bounds"] = held?.let { bounds(it) } ?: box
                 when (part.part) {
                     LayoutPart.Part.Group -> {
                         groupFields(fields)
@@ -576,6 +587,8 @@ internal object LayoutCapture {
                 val rtl = node?.layoutInfo?.layoutDirection == LayoutDirection.Rtl
                 fields["endEdge"] =
                     if (inset != null && box != null) (if (rtl) box[0] + inset else box[0] + box[2] - inset) else NOT_MEASURED
+                // Holding the rows it opens, its frame reaches past its own line: its middle is its own.
+                if (held != null && box != null) fields["middle"] = box[1] + box[3] / 2
             }
 
             private fun textFields(fields: MutableMap<String, Any?>) {

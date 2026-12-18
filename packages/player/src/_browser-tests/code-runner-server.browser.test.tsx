@@ -6,7 +6,7 @@ import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { checkActivity, expectVerdict } from "../_test-utils/activity-player";
+import { expectVerdict } from "../_test-utils/activity-player";
 import { render } from "../_test-utils/render";
 import { buildAdapters, lessonPlayerElement } from "../_test-utils/render-lesson-player";
 import { type CodeRunOutcome, type RunCode } from "../lesson/lesson-player-types";
@@ -51,7 +51,11 @@ const LEARN_ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
 
 function openJava(runCode: RunCode, content: ActivityContentFor<"codeRunner"> = javaRunner) {
   const lesson = buildLesson([activityStep({ content })]);
-  const adapters = buildAdapters(lesson, { runCode: vi.fn(runCode) });
+
+  const adapters = buildAdapters(lesson, {
+    hint: async () => ({ status: "failed" }),
+    runCode: vi.fn(runCode),
+  });
 
   render(
     <LearnProvider adapters={LEARN_ADAPTERS}>
@@ -94,10 +98,19 @@ function lineRows(number: number): string[] {
   return [...rows.values()];
 }
 
+async function reveal() {
+  const hint = page.getByRole("button", { exact: true, name: "Hint" });
+  await hint.click();
+  await hint.click();
+  await page.getByRole("button", { exact: true, name: "Solution" }).click();
+
+  await expect.element(page.getByRole("button", { name: "Show your code" })).toBeVisible();
+}
+
 const STALE = "You changed the code. Run it again to see the new output.";
 
 describe("a code runner in a language our servers run", () => {
-  it("uses Enter to run and modified Enter to check from the editor, then shows either program", async () => {
+  it("uses Enter to run and shows either program after a reveal", async () => {
     const adapters = openJava(async () => printed("Hello?\n"), {
       ...javaRunner,
       fields: {
@@ -112,13 +125,10 @@ describe("a code runner in a language our servers run", () => {
     await expect.element(page.getByText("Add Java to the greeting.")).toBeVisible();
     expect(page.getByText("Not quite", { exact: true }).query()).toBeNull();
 
-    await userEvent.keyboard("{Control>}{Enter}{/Control}");
-    await expectVerdict("Not quite");
+    await reveal();
 
     expect(adapters.runCode).toHaveBeenCalledOnce();
     expect(adapters.checkStep).toHaveBeenCalledOnce();
-
-    await page.getByRole("button", { name: "Show working code" }).click();
 
     await expect.element(page.getByText('"Hello, Java"', { exact: true })).toBeVisible();
 
@@ -161,7 +171,6 @@ describe("a code runner in a language our servers run", () => {
     await expect.element(page.getByText("Hello, Java", { exact: true }).first()).toBeVisible();
     await expect.element(page.getByText("Running…", { exact: true })).not.toBeInTheDocument();
 
-    await checkActivity();
     await expectVerdict("Correct!");
 
     expect(adapters.checkStep).toHaveBeenCalledWith(
@@ -265,7 +274,6 @@ describe("a code runner in a language our servers run", () => {
     await expect.element(page.getByText("Hello, Java", { exact: true }).first()).toBeVisible();
     await expect.element(page.getByText(STALE)).not.toBeInTheDocument();
 
-    await checkActivity();
     await expectVerdict("Correct!");
 
     expect(adapters.checkStep).toHaveBeenCalledWith(
@@ -310,27 +318,6 @@ describe("a code runner in a language our servers run", () => {
     expect(requests).toStrictEqual([requests[0], requests[0]]);
   });
 
-  it("keeps Try again in its place, turned off, once the answer is checked", async () => {
-    const outcomes: CodeRunOutcome[] = [printed("Hello, Java\n"), { status: "unavailable" }];
-    const runCode = vi.fn<RunCode>(async () => outcomes.shift() ?? printed(""));
-    openJava(runCode);
-
-    await lineThree().fill('        System.out.println("Hello, Java");');
-    await runButton().click();
-
-    await expect.element(page.getByText("Hello, Java", { exact: true }).first()).toBeVisible();
-
-    await runButton().click();
-
-    await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-
-    await expect.element(page.getByRole("button", { name: "Try again" })).toBeDisabled();
-    expect(runCode).toHaveBeenCalledTimes(2);
-  });
-
   it("puts Subscribe in Run's place when the day's runs are used up", async () => {
     openJava(async () => ({ period: "day", status: "limitReached", tier: "free" }));
     await runButton().click();
@@ -340,35 +327,7 @@ describe("a code runner in a language our servers run", () => {
     expect(runButton().query()).toBeNull();
   });
 
-  it("keeps the day's limit and Output in place once a run it refused is checked right", async () => {
-    const outcomes: CodeRunOutcome[] = [
-      printed("Hello, Java\n"),
-      { period: "day", status: "limitReached", tier: "free" },
-    ];
-
-    openJava(async () => outcomes.shift() ?? printed(""));
-
-    await lineThree().fill('        System.out.println("Hello, Java");');
-    await runButton().click();
-
-    await expect.element(page.getByText("Hello, Java", { exact: true }).first()).toBeVisible();
-
-    await runButton().click();
-
-    await expect.element(page.getByText("No more code runs today")).toBeVisible();
-
-    const output = page.getByText("Output", { exact: true });
-    const before = output.element().getBoundingClientRect().top;
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-
-    await expect.element(page.getByText("No more code runs today")).toBeVisible();
-    await expect.element(page.getByRole("link", { name: "Subscribe" })).toBeVisible();
-    expect(output.element().getBoundingClientRect().top).toBe(before);
-  });
-
-  it("brings back the bar for the working code in the limit's room once a refused run is checked wrong", async () => {
+  it("keeps hints and the solution reachable when a limit replaces Run", async () => {
     const outcomes: CodeRunOutcome[] = [
       printed("Hello\n"),
       { period: "day", status: "limitReached", tier: "free" },
@@ -384,13 +343,12 @@ describe("a code runner in a language our servers run", () => {
 
     await expect.element(page.getByText("No more code runs today")).toBeVisible();
 
-    const output = page.getByText("Output", { exact: true });
+    const output = page.getByText("Expected", { exact: true });
     const before = output.element().getBoundingClientRect().top;
 
-    await checkActivity();
-    await expectVerdict("Not quite");
+    await reveal();
 
-    await expect.element(page.getByRole("button", { name: "Show working code" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Show your code" })).toBeVisible();
     expect(page.getByRole("link", { name: "Subscribe" }).query()).toBeNull();
     expect(output.element().getBoundingClientRect().top).toBe(before);
   });
@@ -453,15 +411,12 @@ describe("a code runner in a language our servers run", () => {
       openJava(async () => printed("Hello, Java\n"));
 
       await lineThree().fill('        System.out.println("Hello, Java");');
-      await runButton().click();
-
-      await expect.element(page.getByText("Hello, Java", { exact: true }).first()).toBeVisible();
 
       const rows = lineRows(3);
 
       expect(rows.length).toBeGreaterThan(1);
 
-      await checkActivity();
+      await runButton().click();
       await expectVerdict("Correct!");
 
       expect(lineRows(3)).toStrictEqual(rows);
@@ -500,7 +455,10 @@ describe("a code runner in a language our servers run", () => {
       await expect.element(page.getByText("Run the code to see it")).toBeVisible();
       expect(page.getByText("Hellp, Java", { exact: true }).query()).toBeNull();
       expect(page.getByText(STALE).query()).toBeNull();
-      await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
+
+      await expect
+        .element(page.getByRole("button", { exact: true, name: "Continue" }))
+        .toBeDisabled();
     });
   });
 });

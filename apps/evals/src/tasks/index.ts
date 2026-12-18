@@ -1,4 +1,5 @@
 import { type RegisteredTask } from "@/lib/types";
+import { activityHintTask } from "./activity-hint/task";
 import { alphabetLessonFixTask } from "./alphabet-lesson-fix/task";
 import { alphabetLessonTask } from "./alphabet-lesson/task";
 import { answerFromMaterialTask } from "./answer-from-material/task";
@@ -247,6 +248,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       gradeTypedAnswerTask,
       gradeEssayTask,
       explainWrongAnswerTask,
+      activityHintTask,
       mistakeCauseTask,
     ],
   },

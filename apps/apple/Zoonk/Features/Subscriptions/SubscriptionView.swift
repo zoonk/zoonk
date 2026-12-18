@@ -37,6 +37,7 @@ private struct SubscriptionHeader: View {
 }
 
 struct SubscriptionView: View {
+  @Environment(\.openURL) private var openURL
   @Environment(\.purchase) private var purchase
   @Environment(AppStoreSubscriptionStore.self) private var subscriptions
   @Environment(LearnerSummaryStore.self) private var learner
@@ -74,17 +75,33 @@ struct SubscriptionView: View {
       openedPlan = session.account?.account.subscription
     }
     .alert(isPresented: alertIsPresented) {
-      Alert(
-        title: alertTitle,
-        message: alertMessage,
-        dismissButton: .default(
-          Text(
-            "OK",
-            tableName: "Subscriptions",
-            comment: "Dismisses a subscription status message")
-        ) {
-          subscriptions.clearAlert()
-        })
+      let dismissButton = Alert.Button.default(
+        Text(
+          "OK",
+          tableName: "Subscriptions",
+          comment: "Dismisses a subscription status message")
+      ) {
+        subscriptions.clearAlert()
+      }
+
+      // Android offers the same help beside the same message.
+      return if subscriptions.alert == .synchronizationFailed {
+        Alert(
+          title: alertTitle,
+          message: alertMessage,
+          primaryButton: .default(
+            Text(
+              "Get help",
+              tableName: "Subscriptions",
+              comment: "Opens Zoonk's Help page when a purchase couldn't be confirmed yet")
+          ) {
+            subscriptions.clearAlert()
+            openURL(AccountLinks.support)
+          },
+          secondaryButton: dismissButton)
+      } else {
+        Alert(title: alertTitle, message: alertMessage, dismissButton: dismissButton)
+      }
     }
     .reportsShownFailure(.change, when: subscriptions.alert?.isFailure == true)
   }
@@ -310,9 +327,9 @@ struct SubscriptionView: View {
         comment: "Title shown when restoring App Store purchases fails")
     case .synchronizationFailed:
       Text(
-        "Couldn’t update your account",
+        "Your purchase went through",
         tableName: "Subscriptions",
-        comment: "Title shown when a verified App Store transaction could not reach Zoonk")
+        comment: "Title shown when Zoonk couldn't record a verified App Store purchase yet")
     case .verificationFailed:
       Text(
         "Purchase couldn’t be verified",
@@ -352,7 +369,7 @@ struct SubscriptionView: View {
         comment: "Recovery guidance when restore finds no eligible App Store purchases")
     case .purchaseFailed:
       Text(
-        "The App Store couldn’t complete this purchase. Check your connection and try again.",
+        "The App Store couldn’t complete the purchase. Try again.",
         tableName: "Subscriptions",
         comment: "Recovery guidance after an App Store purchase fails")
     case .purchasesRestored:
@@ -362,14 +379,18 @@ struct SubscriptionView: View {
         comment: "Confirms restored purchases were synchronized with Zoonk")
     case .restoreFailed:
       Text(
-        "Check your connection and try restoring again.",
+        "Try restoring again in a moment.",
         tableName: "Subscriptions",
-        comment: "Recovery guidance after restoring App Store purchases fails")
+        comment:
+          "Under “Couldn’t restore purchases”: the App Store or Zoonk couldn't finish restoring, whatever the cause"
+      )
     case .synchronizationFailed:
       Text(
-        "Your purchase is safe. Restore purchases when you’re back online.",
+        "Plus isn’t on yet. We’ll try again when you come back.",
         tableName: "Subscriptions",
-        comment: "Explains that a transaction remains available after server synchronization fails")
+        comment:
+          "Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again"
+      )
     case .verificationFailed:
       Text(
         "Write to us at hello@zoonk.com and we’ll look into it.",
@@ -1596,7 +1617,7 @@ extension AttributedString {
 }
 
 extension SessionStore {
-  fileprivate var subscriptionOwner: AppStoreSubscriptionOwner? {
+  var subscriptionOwner: AppStoreSubscriptionOwner? {
     guard let account, let authenticatedSession else {
       return nil
     }

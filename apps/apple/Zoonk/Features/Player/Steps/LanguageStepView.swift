@@ -241,8 +241,7 @@ private struct VocabularyView: View {
     if let word = exercise.word {
       switch part {
       case .screen:
-        Chip(Text("Vocabulary", tableName: "Player"))
-
+        // Main names the step only for a screen reader, as its region's name.
         VStack(alignment: .leading, spacing: 4) {
           AccessibilityStack(spacing: 8) {
             Text(word.word)
@@ -256,6 +255,8 @@ private struct VocabularyView: View {
             Text(pronunciation).typeStyle(.body).foregroundStyle(.mutedForeground)
           }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Vocabulary", tableName: "Player"))
 
         if !isPaneSplit {
           meaning(word)
@@ -284,20 +285,24 @@ private struct VocabularyView: View {
 struct LessonWordHints: View {
   let hints: WordHints
 
+  /// One block, as main's: the hints sit close together, in its small text.
   var body: some View {
-    if let note = hints.note {
-      hint(
-        note, symbol: "lightbulb",
-        name: String(
-          localized: "Usage:", table: "Player"))
-    }
+    VStack(alignment: .leading, spacing: 8) {
+      if let note = hints.note {
+        hint(
+          note, symbol: "lightbulb",
+          name: String(
+            localized: "Usage:", table: "Player"))
+      }
 
-    if let tip = hints.pronunciationTip {
-      hint(
-        tip, symbol: "ellipsis.message",
-        name: String(
-          localized: "Pronunciation tip:", table: "Player"))
+      if let tip = hints.pronunciationTip {
+        hint(
+          tip, symbol: "ellipsis.message",
+          name: String(
+            localized: "Pronunciation tip:", table: "Player"))
+      }
     }
+    .typeStyle(.body)
   }
 
   /// Main's `WordHint`: its mark says which hint it is, and VoiceOver reads its name first.

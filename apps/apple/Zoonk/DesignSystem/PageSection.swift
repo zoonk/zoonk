@@ -46,6 +46,7 @@ private struct DividedRowPadding: ViewModifier {
   func body(content: Content) -> some View {
     content
       .environment(\.dividedRowPadding, 0)
+      .frame(minHeight: padding > 0 ? minimumRowHeight - 2 * padding : nil)
       .padding(.vertical, padding)
       .contentShape(.rect)
   }
@@ -75,6 +76,7 @@ struct PageSection<Content: View, Header: View, Footer: View>: View {
           .environment(\.isGridBlock, true)
           .buttonStyle(.plain)
           .listRowSeparator(.hidden)
+          .listBlock()
       }
     } else if Footer.self == EmptyView.self {
       Section {
@@ -231,8 +233,8 @@ struct RowDivider: View {
   }
 }
 
-/// `DividedRows`' space above and below each row.
-private let dividedRowPadding = 11.0
+/// `DividedRows`' space above and below each row: a list row's.
+private let dividedRowPadding = rowPadding
 
 /// Main's `divided-rows` outside a list, as in a block or a sheet: rows one under the other as a
 /// list section draws them, with a hairline between two.
@@ -249,6 +251,7 @@ struct DividedRows<Content: View>: View {
           // Only a row that pads itself hears the padding, so one nested in another row leaves it.
           row
             .environment(\.dividedRowPadding, padsItself ? dividedRowPadding : 0)
+            .frame(minHeight: padsItself ? nil : minimumRowHeight - 2 * dividedRowPadding)
             .padding(.vertical, padsItself ? 0 : dividedRowPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .layoutFlowRow()

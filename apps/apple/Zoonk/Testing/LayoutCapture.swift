@@ -65,7 +65,7 @@
       /// A row whose layout put its value under its title (`layoutStacks(_:)`).
       var stacked = false
       var current = false
-      /// The fold whose open rows hold this one (`layoutNest()`), a group of their own.
+      /// The fold whose open rows hold this one (`layoutNest(_:)`), a group of their own.
       var nest: UUID?
       /// An action drawn disabled: it still counts toward one filled action, and says it's disabled.
       var disabled = false
@@ -362,14 +362,6 @@
       } else {
         content
       }
-    }
-  }
-
-  struct LayoutNestReporter: ViewModifier {
-    @State private var id = UUID()
-
-    func body(content: Content) -> some View {
-      content.environment(\.layoutNestID, id)
     }
   }
 
@@ -1344,18 +1336,47 @@
         if let cell { blockCells.insert(cellKey(cell)) }
 
         let key = id.uuidString
-        let groupID = group(
-          key, piece: piece.rawValue, frames: [record.frame],
-          endEdge: record.frame.maxX, source: "piece")
+        let blockFrame = record.frame
+        // A fold's open rows are a group of their own in the block, as they are in a list.
+        func memberKey(_ index: Int) -> String {
+          declared[index].1.nest.map { "\(key).\($0.uuidString)" } ?? key
+        }
+        let ordered = members.sorted { declared[$0].1.frame.minY < declared[$1].1.frame.minY }
+        let rowFrames = Dictionary(
+          uniqueKeysWithValues: ordered.map { index in
+            (index, flowRows.enclosing(declared[index].1)?.frame ?? declared[index].1.frame)
+          })
 
-        for index in members {
+        // A row that opens a fold holds the rows it opens, as `held` does for a list's cells.
+        func heldFrame(_ position: Int) -> CGRect {
+          let around = Set(ordered[...position].map(memberKey))
+          var frame = rowFrames[ordered[position]]!
+
+          for next in ordered[(position + 1)...] {
+            let nextFrame = rowFrames[next]!
+            guard declared[next].1.nest != nil, !around.contains(memberKey(next)),
+              nextFrame.minY - frame.maxY <= 1
+            else { break }
+            frame = frame.union(nextFrame)
+          }
+
+          return frame
+        }
+
+        for (position, index) in ordered.enumerated() {
           let (id, record, _) = declared[index]
+          let groupKey = memberKey(index)
+          let groupID = group(
+            groupKey, piece: piece.rawValue,
+            frames: groupKey == key
+              ? [blockFrame] : ordered.filter { memberKey($0) == groupKey }.map { rowFrames[$0]! },
+            endEdge: blockFrame.maxX, source: "piece")
           let row = Row(
             id: "\(groupID).r\(out.count)", group: groupID, frame: record.frame,
             surface: record.surface)
           declaredRows[id] = row
           let enclosing = flowRows.enclosing(record)
-          let bounds = enclosing?.frame ?? record.frame
+          let bounds = heldFrame(position)
           if let enclosing {
             rowsByFlow[enclosing.id] = row
           }
@@ -1938,7 +1959,7 @@
   extension TypeStyle {
     /// The room a role's own line height adds between lines, as `typeStyle(_:)` sets it.
     func layoutLineSpacing(_ font: UIFont) -> CGFloat {
-      lineHeight.map { $0 * font.pointSize - font.lineHeight } ?? 0
+      lineHeight.map { max(0, $0 * font.pointSize - font.lineHeight) } ?? 0
     }
 
     private static let names: [TypeStyle: String] = Dictionary(

@@ -3,10 +3,12 @@ package com.zoonk.android.feature.activities.code
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerOutput
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerPattern
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerRevealed
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerRows
 import java.util.UUID
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerOutputValue as OutputAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerPatternValue as PatternAnswerValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerRevealedValue as RevealedAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerRowsValue as RowsAnswerValue
 
 /** [runId] names the run on our servers that printed [output], whose output the check reads there. */
@@ -19,6 +21,12 @@ fun outputAnswer(
     )
 
 val ActivityAnswer?.output: String? get() = (this as? OutputAnswerValue)?.value?.output
+
+/** "Solution" on a code exercise: the learner asked for the working code instead of answering, which counts as a miss. */
+fun revealedAnswer(): ActivityAnswer =
+    RevealedAnswerValue(LessonStepAnswerActivityAnswerRevealed(LessonStepAnswerActivityAnswerRevealed.Kind.REVEALED))
+
+val ActivityAnswer?.isRevealed: Boolean get() = this is RevealedAnswerValue
 
 fun patternAnswer(pattern: String): ActivityAnswer =
     PatternAnswerValue(LessonStepAnswerActivityAnswerPattern(LessonStepAnswerActivityAnswerPattern.Kind.PATTERN, pattern))

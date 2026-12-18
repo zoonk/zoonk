@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.assignmentPairs
+import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.activities.links
 import com.zoonk.android.feature.activities.timelineHits
@@ -102,7 +103,11 @@ data class ShownVerdict(
     val fixing: Boolean,
 ) {
     val verdict: Verdict get() = verdictOf(step.kind, result)
-    val tone: FeedbackTone get() = verdict.tone
+
+    /** Main's `isSolution`: the learner asked for a code exercise's working code, which counts as a miss but isn't one to show. */
+    val isSolution: Boolean get() = (answer as? LessonAnswer.Activity)?.answer.isRevealed
+
+    val tone: FeedbackTone get() = if (isSolution) FeedbackTone.Neutral else verdict.tone
 }
 
 @Composable
@@ -387,6 +392,11 @@ fun LessonVerdict(
         DisputedVerdict(dispute, disputeFocus, onSendRecording)
         return
     }
+    val comesBack = if (next?.willReturn == true && !shown.fixing) stringResource(R.string.player_comes_back_at_end) else null
+    if (shown.isSolution) {
+        SolutionVerdict(shown, comesBack, language, onExplain, explainFocus, whole)
+        return
+    }
     val answer = if (whole) null else shown.barAnswer()
     val unchecked =
         when {
@@ -396,7 +406,6 @@ fun LessonVerdict(
         }
     val reason = verdictReason(shown.barFeedback().takeUnless { whole }, language).reason
     val revealed = shown.step.kind == StepKind.Hook && answer is BarAnswer.Text && reason?.reveals(answer.text) == true
-    val comesBack = if (next?.willReturn == true && !shown.fixing) stringResource(R.string.player_comes_back_at_end) else null
     val count = shown.verdictCount()
     val activity = (shown.step.content as? StepContent.Activity)?.content
     val firstTry = activity is MatchPairsContent || activity is StepSolverContent
@@ -443,6 +452,30 @@ fun LessonVerdict(
         if (listenAgain) VerdictReason(stringResource(R.string.player_listen_again))
         unchecked?.let { VerdictReason(it) }
         reason?.takeIf { unchecked == null }?.let { VerdictReason(it, inExplain = onExplain != null && !revealed) }
+        onExplain?.let { VerdictExplainRow(it, if (explainFocus == null) Modifier else Modifier.focusRequester(explainFocus)) }
+    }
+}
+
+/** Main's verdict on the Solution: no word and no answer, only the check's reason in the neutral band, and Explain. */
+@Composable
+private fun SolutionVerdict(
+    shown: ShownVerdict,
+    comesBack: String?,
+    language: String,
+    onExplain: (() -> Unit)?,
+    explainFocus: FocusRequester?,
+    whole: Boolean,
+) {
+    val reason = verdictReason(shown.result.feedback.takeUnless { whole }, language).reason
+    VerdictBar(FeedbackTone.Neutral) {
+        // TalkBack hears that the screen comes back where the bar has no word to carry it.
+        reason?.let {
+            VerdictReason(
+                it,
+                if (comesBack == null) Modifier else Modifier.semantics { stateDescription = comesBack },
+                inExplain = onExplain != null,
+            )
+        }
         onExplain?.let { VerdictExplainRow(it, if (explainFocus == null) Modifier else Modifier.focusRequester(explainFocus)) }
     }
 }

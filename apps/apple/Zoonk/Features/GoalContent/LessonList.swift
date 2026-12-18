@@ -54,6 +54,8 @@ struct LessonListSection: View {
   let changing: VisitRequest<Bool>
   var unit = false
 
+  @State private var leftOutNest = UUID()
+
   var body: some View {
     let parts = LessonListParts(lessons)
 
@@ -74,7 +76,7 @@ struct LessonListSection: View {
           }
         }
         .disclosureGroupStyle(.foldUnderLabelStartingList)
-        .layoutNest()
+        .layoutNest(leftOutNest)
       }
       if let change, let goalId {
         LessonPlanAction(

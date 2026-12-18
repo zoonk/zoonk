@@ -1,5 +1,6 @@
 import { alignAnswerWords } from "@zoonk/core/player/contracts/align-answer-words";
 import { type AnswerDiffPart } from "../_components/answer-diff-parts";
+import { narrowUnspaced } from "../_utils/narrow-unspaced";
 
 const PUNCTUATION = /^[\p{P}\p{S}]$/u;
 
@@ -73,7 +74,7 @@ export function diffCorrection({
     [],
   );
 
-  return runs
+  const parts = runs
     .flatMap(({ changed, right, wrong }, index): AnswerDiffPart[] => [
       ...(index > 0 ? [{ kind: "same" as const, text: " " }] : []),
       ...(changed
@@ -81,4 +82,6 @@ export function diffCorrection({
         : [{ kind: "same" as const, text: right.join(" ") }]),
     ])
     .filter(({ text }) => text);
+
+  return narrowUnspaced(parts);
 }

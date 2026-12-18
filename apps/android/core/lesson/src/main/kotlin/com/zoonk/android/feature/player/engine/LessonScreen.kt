@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.player.engine
 
 import androidx.compose.runtime.Immutable
+import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
@@ -46,6 +47,12 @@ val LessonStep.isMatchBoard: Boolean
 
 private const val MATCH_PAIRS = "matchPairs"
 
+/** Main's self-checking screens: a match board checks each pair as it's made, and a code runner the run that prints its output. */
+private val LessonStep.checksItself: Boolean
+    get() = isMatchBoard || (content as? StepContent.Activity)?.frame?.template == CODE_RUNNER
+
+private const val CODE_RUNNER = "codeRunner"
+
 private fun LessonAnswer?.isReady(): Boolean =
     when (this) {
         null -> false
@@ -88,8 +95,8 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
         }
     }
 
-    // A match board checks each pair as it's made and sends its last one by itself: there's nothing to check by hand.
-    if (step.isMatchBoard) {
+    // A match board sends its last pair by itself, and a code runner its matching run: there's nothing to check by hand.
+    if (step.checksItself) {
         return PrimaryAction(isCheck = true, label = PrimaryLabel.Continue, enabled = answers[step.id].isReady())
     }
 
@@ -111,6 +118,9 @@ private fun LessonPlayerState.passedSegment(index: Int): TaskSegment {
     val isFirstCopy = queue.indexOf(stepId) == index
     val verdict = if (isFirstCopy) firstVerdicts[stepId] else results[stepId]?.isCorrect
     val shown = if (isFirstCopy) firstAttempts[stepId]?.result ?: results[stepId] else results[stepId]
+    val answer = if (isFirstCopy) firstAttempts[stepId]?.answer ?: answers[stepId] else answers[stepId]
+    // A Solution the learner asked for counts as a miss, but reads as a reveal, like a guess they didn't make.
+    if (verdict == false && (answer as? LessonAnswer.Activity)?.answer.isRevealed) return TaskSegment.Done
 
     return when (verdict) {
         null -> TaskSegment.Done

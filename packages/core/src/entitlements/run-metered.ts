@@ -4,7 +4,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { claimUsageForViewer } from "./_utils/claim-usage-for-viewer";
+import { claimUsageRecordForViewer } from "./_utils/claim-usage-for-viewer";
 import { getEntitlementViewer } from "./_utils/entitlement-viewer";
 import { type UsageDecision } from "./contract";
 
@@ -31,16 +31,34 @@ async function releaseAttempt({
   revalidateCacheTags([getAllowanceCacheTag(userId)]);
 }
 
-/** Wrap only the uncached provider work. Saving or delivering its result can still fail later. */
-export async function runMetered<T>({
-  kind,
-  run,
-  hasResult,
-}: {
+type MeteredRefusal = Exclude<UsageDecision, { status: "allowed" }>;
+
+/**
+ * Wrap only the uncached provider work. Saving or delivering its result can still fail later. With
+ * `requestId`, the claim is that request's, so a repeat of it is `alreadyAsked` and runs nothing.
+ */
+type MeteredInput<T> = {
   kind: InteractiveKind;
   run: () => Promise<T>;
   hasResult?: (value: T) => boolean;
-}): Promise<{ status: "ready"; value: T } | Exclude<UsageDecision, { status: "allowed" }>> {
+};
+
+export function runMetered<T>(
+  input: MeteredInput<T> & { requestId: string },
+): Promise<{ status: "ready"; value: T } | MeteredRefusal | { status: "alreadyAsked" }>;
+
+export function runMetered<T>(
+  input: MeteredInput<T>,
+): Promise<{ status: "ready"; value: T } | MeteredRefusal>;
+
+export async function runMetered<T>({
+  kind,
+  requestId,
+  run,
+  hasResult,
+}: MeteredInput<T> & { requestId?: string }): Promise<
+  { status: "ready"; value: T } | MeteredRefusal | { status: "alreadyAsked" }
+> {
   const viewer = await getEntitlementViewer();
 
   if (!viewer) {
@@ -48,9 +66,9 @@ export async function runMetered<T>({
   }
 
   const { userId } = viewer;
-  const targetId = randomUUID();
+  const targetId = requestId ?? randomUUID();
 
-  const decision = await claimUsageForViewer({
+  const { decision, recorded } = await claimUsageRecordForViewer({
     generated: false,
     kind,
     now: new Date(),
@@ -60,6 +78,10 @@ export async function runMetered<T>({
 
   if (decision.status !== "allowed") {
     return decision;
+  }
+
+  if (!recorded) {
+    return { status: "alreadyAsked" };
   }
 
   revalidateCacheTags([getAllowanceCacheTag(userId)]);
