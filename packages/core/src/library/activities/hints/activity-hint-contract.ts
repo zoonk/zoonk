@@ -37,6 +37,12 @@ const codeWorkSchema = z
           .min(0)
           .nullable()
           .meta({ description: "Whole input lines the run read, when its runtime counts them" }),
+        stop: z
+          .enum(["done", "error", "timeout", "tooMuchOutput"])
+          .optional()
+          .meta({
+            description: "How the run ended; absent means it finished, or `error` says why not",
+          }),
       })
       .strict()
       .nullable()

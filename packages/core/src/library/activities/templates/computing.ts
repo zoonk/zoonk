@@ -1,4 +1,5 @@
 import { aimForCharacters } from "@zoonk/utils/character-target";
+import { normalizeProgramOutput } from "@zoonk/utils/program-output";
 import { z } from "zod";
 import {
   explanationSchema,
@@ -14,7 +15,6 @@ import { PROGRAM_LANGUAGES, PROGRAM_LANGUAGE_IDS } from "../programs/program-lan
 import { enabledRunnerIds } from "../runner-languages";
 import { INPUT_RULES, inputIssues, inputSchema, lineCount } from "./_utils/program-fields";
 import { answerCapacityIssues, duplicateIssues, issue } from "./_utils/template-helpers";
-import { normalizeProgramOutput } from "./_utils/text-normalizers";
 
 const EDITABLE_LINES_TARGET = 10;
 const OUTPUT_TARGET = 500;

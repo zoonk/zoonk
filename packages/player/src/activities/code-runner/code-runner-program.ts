@@ -1,5 +1,5 @@
-import { normalizeProgramOutput } from "@zoonk/core/library/activities/templates/_utils/text-normalizers";
 import { type OutputRange } from "@zoonk/learn/code/program-output";
+import { normalizeProgramOutput } from "@zoonk/utils/program-output";
 
 type Mistake = { feedback: string; output: string };
 

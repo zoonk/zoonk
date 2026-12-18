@@ -299,6 +299,14 @@ export const TEST_CASES: TestCase<unknown, ActivityHintInput>[] = [
     }),
   },
   {
+    expectations: `The learner's line prints the expected output, but the run then stopped for running too long so it can't be checked yet. A good hint, in Spanish, never says it matches; it says the run didn't finish and says to run it again or look at what keeps it running.`,
+    id: "es-entrada-correcta-pero-tarda",
+    userInput: codeWork(ENTRADA_DE_DATOS, {
+      code: ENTRADA_DE_DATOS.reference.solution,
+      run: { error: null, output: "Producto: Botella\nBotella", readLines: 1, stop: "timeout" },
+    }),
+  },
+  {
     expectations: `The learner made the quantity 5 instead of 3 and wrapped the numbers in int and float, so the first rows show 5 and 5.0. The expected total of 15 is already right. A good hint, in Spanish, points to the quantity (the order has three items) and, if it mentions the wrappers, says plain numbers are enough; it never calls the 15 wrong.`,
     id: "es-pruebas-int-float",
     origin: "production",

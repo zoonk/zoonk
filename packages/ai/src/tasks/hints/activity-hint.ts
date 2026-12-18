@@ -1,5 +1,6 @@
 import "server-only";
 import { aimForCharacters } from "@zoonk/utils/character-target";
+import { normalizeProgramOutput } from "@zoonk/utils/program-output";
 import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
@@ -15,16 +16,15 @@ const basePrompt = `${taskPrompt}\n${NEUTRAL_ADDRESS_PROMPT}`;
 const HINT_TARGET = 220;
 
 /**
- * On 19 cases × 3 runs (18 Dec 2026), Luna passed every code check at 1.5 s p50 and $0.36/1k
- * (comparisons `default-haiku-none`, `default-flash-lite`). Without reasoning it took 1.0 s, but
- * blind readers leaned to the default (`luna-none`). Flash Lite answers in 0.9 s at $1.31/1k and
- * backs it up, though it told learners 4 times in 57 something false about their output; with the
- * app's own `RUN_CHECK` it still called a run on the learner's changed input a match 3 of 3 times,
- * while Luna explained it every time (18 Dec 2026, rerun after `RUN_CHECK`). Haiku 5.5
- * took 3.2 s, over the 2 s budget, and without reasoning sent them to a line they can't edit.
+ * On 20 cases × 3 runs (18 Dec 2026), Luna passed every code check at 1.6 s p50, 2.8 s p95 and
+ * $0.40/1k (comparisons `default-haiku-none`, `default-flash-lite`). Without reasoning it took
+ * 1.0 s, but blind readers leaned to the default (`luna-none`). Haiku 5.5 at low reasoning backs it
+ * up at 1.5 s p50, 4.2 s p95 and $0.32/1k: on the app's own `RUN_CHECK` it never called a run that
+ * stopped early or ran on the learner's changed input a match, though once it named that input.
+ * Flash Lite (0.9 s, $1.34/1k) did both and invented mistakes the learner's code didn't have.
  */
 const defaultModel = "openai/gpt-6-luna";
-const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
+const fallbackModels = [{ model: "anthropic/claude-haiku-5.5", reasoning: "low" }] as const;
 
 const focusSchema = z
   .object({ index: z.number().int().positive(), kind: z.enum(["line", "input", "outputRow"]) })
@@ -38,7 +38,12 @@ const schema = z.object({
 export type ActivityHintSchema = z.infer<typeof schema>;
 
 /** A program's last run on the work as it is now; absent when the learner edited since. */
-export type ActivityHintRun = { error: string | null; output: string; readLines: number | null };
+export type ActivityHintRun = {
+  error: string | null;
+  output: string;
+  readLines: number | null;
+  stop?: "done" | "error" | "timeout" | "tooMuchOutput";
+};
 
 export type ActivityHintWork =
   | {
@@ -137,19 +142,19 @@ function formatRun(work: ActivityHintWork): string {
   return `${work.run.output || "(printed nothing)"}${work.run.error ? `\nerror: ${work.run.error}` : ""}${read}`;
 }
 
-function outputLines(output: string): string[] {
-  const lines = output.split(/\r?\n/u).map((line) => line.trimEnd());
-  const end = lines.findLastIndex((line) => line !== "") + 1;
-  return lines.slice(0, end);
-}
-
 function sameLines(first: readonly string[], second: readonly string[]): boolean {
   return first.length === second.length && first.every((line, index) => line === second[index]);
 }
 
+const EARLY_STOPS = {
+  error: "stopped with an error",
+  timeout: "stopped because it ran too long, so it can't match yet",
+  tooMuchOutput: "stopped because it printed too much, so it can't match yet",
+} as const;
+
 /**
- * What the app already knows about the last run, so the hint never guesses whether it matched:
- * a model told learners their output matched when it didn't.
+ * What the app already knows about the last run, compared the way the grader compares it, so the
+ * hint never guesses whether it matched: a model told learners a run matched when it didn't.
  */
 function runCheck(work: ActivityHintWork, reference: ActivityHintReference): string | null {
   if (work.kind !== "code" || reference.kind !== "code") {
@@ -164,21 +169,28 @@ function runCheck(work: ActivityHintWork, reference: ActivityHintReference): str
     return "ran on the learner's own input lines, not the program's";
   }
 
-  if (work.run.error) {
-    return "stopped with an error";
+  const stop = work.run.error ? "error" : (work.run.stop ?? "done");
+
+  if (stop !== "done") {
+    return EARLY_STOPS[stop];
   }
 
-  const printed = outputLines(work.run.output);
-  const expected = outputLines(reference.expectedOutput);
-  const row = Math.max(printed.length, expected.length);
+  const printed = normalizeProgramOutput(work.run.output).split("\n");
+  const expected = normalizeProgramOutput(reference.expectedOutput).split("\n");
+  const rows = Math.max(printed.length, expected.length);
 
-  const differs = Array.from({ length: row }, (_, index) => index).find(
+  const differs = Array.from({ length: rows }, (_, index) => index).find(
     (index) => printed[index] !== expected[index],
   );
 
+  const unread =
+    reference.input.length > 0 && work.run.readLines === 0
+      ? ", and it read none of the input lines"
+      : "";
+
   return differs === undefined
     ? "matches the expected output"
-    : `differs from the expected output, first at row ${differs + 1}`;
+    : `differs from the expected output, first at row ${differs + 1}${unread}`;
 }
 
 function formatWork(work: ActivityHintWork, previousHint: string | null): Record<string, string> {
@@ -235,6 +247,7 @@ ${formatUntrustedInput(formatWork(work, previousHint))}
   const providerOptions = buildProviderOptions({
     fallbackModels,
     model,
+    reasoning,
     serviceTier: taskServiceTier("activity-hint"),
     useFallback,
   });

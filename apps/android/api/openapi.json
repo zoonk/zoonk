@@ -66456,6 +66456,17 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
+              },
+              "stop": {
+                "description": "How the run ended; absent means it finished, or `error` says why not",
+                "type": "string",
+                "enum": [
+                  "done",
+                  "error",
+                  "timeout",
+                  "tooMuchOutput"
+                ],
+                "x-zoonk-closed-enum": true
               }
             },
             "required": [

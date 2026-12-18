@@ -17,6 +17,9 @@ import { type ActivityHint, type ActivityHintInput } from "./activity-hint-contr
 
 const MAX_TAUGHT_CHARACTERS = 6000;
 
+/** A real run is a few lines or rows; anything past this is no learner's work and never reaches a model. */
+const MAX_WORK_CHARACTERS = 24_000;
+
 type HintActivityStepResult =
   | { status: "unauthorized" }
   | { status: "notFound" }
@@ -172,6 +175,7 @@ async function findTaught({
       lessonId,
       position: { lt: position },
       retiredAt: null,
+      staged: false,
       ...(skillId ? { OR: [{ skillId }, { skillId: null }] } : {}),
     },
   });
@@ -203,10 +207,9 @@ function validFocus({
     return null;
   }
 
+  // A SQL screen shows no expected rows before Check, so a row has nowhere to point.
   if (reference.kind === "sql") {
-    return focus.kind === "outputRow" && focus.index <= reference.expected.rows.length
-      ? focus
-      : null;
+    return null;
   }
 
   const limit = {
@@ -236,6 +239,10 @@ export async function hintActivityStep({
   }
 
   const userId = session.user.id;
+
+  if (JSON.stringify(input.work).length + (input.previousHint?.length ?? 0) > MAX_WORK_CHARACTERS) {
+    return { status: "invalid" };
+  }
 
   const step = await prisma.step.findFirst({
     select: {
@@ -271,7 +278,6 @@ export async function hintActivityStep({
   });
 
   const result = await runMetered({
-    hasResult: ({ data }) => !hintLeaksSolution({ hint: data.text, lines: inputs.solution }),
     kind: "assist",
     // Scoped to hints, so a client-chosen id can never land on another feature's claim.
     requestId: getHashedUuid(`activity-hint:${stepId}:${input.requestId}`),

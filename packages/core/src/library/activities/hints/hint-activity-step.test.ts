@@ -99,7 +99,7 @@ describe(hintActivityStep, () => {
     expect(activityHint).toHaveBeenCalledOnce();
   });
 
-  it("gives the assist back and shows nothing when the hint writes the fixed line", async () => {
+  it("shows nothing when the hint writes the fixed line, and still charges the call", async () => {
     const learner = await userFixture();
     mockSession(learner.id);
     const step = await createCodeRunnerStep();
@@ -113,7 +113,7 @@ describe(hintActivityStep, () => {
       hintActivityStep({ input: codeWork("print(product)"), stepId: step.id }),
     ).resolves.toStrictEqual({ status: "unavailable" });
 
-    await expect(countAssists(learner.id)).resolves.toBe(0);
+    await expect(countAssists(learner.id)).resolves.toBe(1);
   });
 
   it("drops a focus that points past the exercise", async () => {
@@ -144,6 +144,27 @@ describe(hintActivityStep, () => {
     ).resolves.toStrictEqual({ status: "invalid" });
 
     expect(activityHint).not.toHaveBeenCalled();
+  });
+
+  it("refuses work too large to be a real run before charging anything", async () => {
+    const learner = await userFixture();
+    mockSession(learner.id);
+    const step = await createCodeRunnerStep();
+    const input = codeWork("print(product)");
+
+    await expect(
+      hintActivityStep({
+        input: {
+          ...input,
+          previousHint: "x".repeat(2000),
+          work: { ...input.work, input: Array.from({ length: 100 }, () => "y".repeat(1000)) },
+        } as ActivityHintInput,
+        stepId: step.id,
+      }),
+    ).resolves.toStrictEqual({ status: "invalid" });
+
+    expect(activityHint).not.toHaveBeenCalled();
+    await expect(countAssists(learner.id)).resolves.toBe(0);
   });
 
   it("asks a guest who used today's help to sign up", async () => {
