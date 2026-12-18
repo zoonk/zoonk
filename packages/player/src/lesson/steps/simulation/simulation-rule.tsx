@@ -106,7 +106,7 @@ export function SimulationRuleView({ isLocked, step }: LessonStepViewProps<Simul
         />
       </PlayerChoiceScenePrompt>
 
-      <div className="grid w-full grid-cols-[auto_1fr] items-center gap-x-6 gap-y-4 text-lg">
+      <div className="grid w-full grid-cols-1 gap-y-2 text-lg sm:grid-cols-[auto_1fr] sm:items-center sm:gap-x-6 sm:gap-y-4">
         <span className="text-muted-foreground">{slot.words.beforeTrigger}</span>
         <Chip
           label={slot.words.beforeTrigger}
@@ -115,7 +115,7 @@ export function SimulationRuleView({ isLocked, step }: LessonStepViewProps<Simul
           value={draft.trigger}
         />
 
-        <span className="text-muted-foreground">{slot.words.beforeAction}</span>
+        <span className="text-muted-foreground mt-3 sm:mt-0">{slot.words.beforeAction}</span>
         <Chip
           label={slot.words.beforeAction}
           onChange={(id) => {
@@ -128,7 +128,7 @@ export function SimulationRuleView({ isLocked, step }: LessonStepViewProps<Simul
 
         {action && (
           <>
-            <span />
+            <span className="hidden sm:block" />
             <div className="flex flex-wrap items-center gap-3">
               <SituationStepper
                 disabled={isLocked}
