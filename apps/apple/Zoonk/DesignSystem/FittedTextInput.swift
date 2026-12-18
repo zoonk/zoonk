@@ -11,9 +11,9 @@ private enum CountLayout: Equatable {
   }
 }
 
-/// An edit past the limit that the field already shows. Its `id` tells it from the next key's.
 private struct RefusedEdit {
   let id = UUID()
+  let accepted: String
   let text: String
 }
 
@@ -147,15 +147,15 @@ struct FittedTextInput<Content: View>: View {
         refused = nil
         text = next
       } else {
-        refused = RefusedEdit(text: next)
+        refused = RefusedEdit(accepted: text, text: next)
       }
     }
   }
 
   /// SwiftUI takes a refused edit out of the field only once it has drawn that edit: corrected
   /// sooner, its characters stay for good. So the draw asks for the correction, which leaves a key
-  /// that lands before it runs to that key's own draw. An `onChange` can't ask: after a text field's
-  /// own edit SwiftUI sometimes never calls it.
+  /// that lands before it runs to that key's own draw. `onChange` can't ask: SwiftUI skips it for
+  /// some keys of fast typing, and those stay.
   private func correctOnceDrawn() {
     guard let refused else { return }
     Task { correct(refused) }
@@ -163,6 +163,12 @@ struct FittedTextInput<Content: View>: View {
 
   private func correct(_ drawn: RefusedEdit) {
     guard drawn.id == refused?.id else { return }
+
+    // Changed since, as a question sent with Return clears its field: there's nothing to correct.
+    guard drawn.accepted == text else {
+      refused = nil
+      return
+    }
 
     let proposed = drawn.text
     let insertionEnd: String.Index?

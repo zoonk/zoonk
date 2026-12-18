@@ -63,6 +63,26 @@ final class FittedTextInputTypingTests: XCTestCase {
     }
   }
 
+  func testAQuestionSentWithARefusedKeyStaysSent() async throws {
+    try XCTSkipIf(
+      ProcessInfo.processInfo.isMacCatalystApp,
+      "Exercises native iOS text input in the iPhone suite.")
+
+    let draft = TypingDraft(text: String(repeating: "a", count: 40))
+    let window = try show(
+      TypingHost(draft: draft, limit: 40, axis: .vertical, onSubmit: { draft.text = "" }))
+    try await waitForLayout(in: window)
+    let field = try XCTUnwrap(requestViews(UITextView.self, in: window).first)
+    XCTAssertTrue(field.becomeFirstResponder())
+    try await waitForTestCondition { field.isFirstResponder }
+
+    field.insertText("b")
+    field.insertText("\n")
+
+    try await waitForTestCondition("Field holds \(field.text.utf16.count)") { field.text.isEmpty }
+    XCTAssertEqual(draft.text, "")
+  }
+
   /// Keys typed past a full field, at a typist's pace and faster, as the keyboard sends them. About
   /// one run in ten used to leave refused characters in the field, the text behind it at the limit.
   func testTypingPastTheLimitLeavesNoRefusedCharacterInTheField() async throws {
@@ -129,6 +149,7 @@ private struct TypingHost: View {
   @Bindable var draft: TypingDraft
   let limit: Int
   let axis: Axis
+  var onSubmit: @MainActor () -> Void = {}
 
   var body: some View {
     if axis == .horizontal {
@@ -137,7 +158,7 @@ private struct TypingHost: View {
       }
     } else {
       MultilineTextField(
-        text: $draft.text, limit: limit, label: Text(verbatim: "Goal"), onSubmit: {})
+        text: $draft.text, limit: limit, label: Text(verbatim: "Goal"), onSubmit: onSubmit)
     }
   }
 }
