@@ -4,6 +4,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { after } from "next/server";
 import { getLearnerTimeZone } from "../../learner/_utils/goal-time-zone";
 import { type OnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-contract";
+import { trackActivityMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { type WeekBeat } from "../../sessions/_utils/week-beat";
 import { type MissionMomentView } from "../../sessions/completion-contract";
 import { type ProgressCelebration } from "../../sessions/progress-celebration";
@@ -101,7 +102,7 @@ async function waitForReview({
     : { outcome, runId };
 }
 
-export async function completeLanguageConversation({
+async function runCompleteLanguageConversation({
   conversationId,
   input,
   runs,
@@ -177,4 +178,11 @@ export async function completeLanguageConversation({
     await finishConversationDay({ conversationId, input, progress: outcome.progress, userId }),
     reader,
   );
+}
+
+/** Names every mission the activity finished, whichever of its writes settled it. */
+export function completeLanguageConversation(
+  input: Parameters<typeof runCompleteLanguageConversation>[0],
+) {
+  return trackActivityMissions(() => runCompleteLanguageConversation(input));
 }

@@ -16,12 +16,14 @@ import { proposePathChange } from "../plans/propose-plan-change";
 import { answerProfileQuestion } from "../profile/questions/answer-profile-question";
 import { saveLesson } from "../saved-lessons/save-lesson";
 import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
+import { settleActivityOnboardingMissions } from "./activity-onboarding-missions";
 import { ONBOARDING_MISSIONS, type OnboardingMissionKey } from "./catalog";
 import { getOnboardingMissions } from "./get-onboarding-missions";
 import { loadOnboardingMissionsView } from "./onboarding-missions-view";
 import {
   settleLearnerOnboardingMissions,
   settleOnboardingMissions,
+  trackActivityMissions,
   trackFinishedMissions,
 } from "./settle-onboarding-missions";
 
@@ -110,6 +112,18 @@ describe("the missions a write finished", () => {
       onboardingMissions: { finished: [] },
       status: "created",
     });
+  });
+
+  it("names a mission an activity finished in an earlier write of its own, such as a plan change", async () => {
+    const user = await oneStepShort("studyTools", "saveLesson");
+
+    const view = await trackActivityMissions(async () => {
+      await saveLessonRecord(user.id);
+      await settleLearnerOnboardingMissions({ userId: user.id });
+      return settleActivityOnboardingMissions({ userId: user.id });
+    });
+
+    expect(view?.finished).toStrictEqual(["studyTools"]);
   });
 
   it("names Study tools on the save that finished it, and nothing when the save is sent again", async () => {

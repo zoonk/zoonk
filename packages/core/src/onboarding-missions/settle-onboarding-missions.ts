@@ -36,6 +36,21 @@ export async function trackFinishedMissions<Result>(
   return { finished: [...finished], result };
 }
 
+/**
+ * Internal: runs an activity so the missions it answers with include every one any settlement in
+ * it finished, a plan change it made in its own transaction included.
+ */
+export async function trackActivityMissions<Result>(write: () => Promise<Result>): Promise<Result> {
+  const { result } = await trackFinishedMissions(write);
+  return result;
+}
+
+/** The missions the tracked write around this call finished so far, or null outside one. */
+export function readTrackedMissions(): OnboardingMissionKey[] | null {
+  const tracked = finishedInWrite.getStore();
+  return tracked ? [...tracked] : null;
+}
+
 /** Internal. Locks the learner's row; callers hold the learner lock first. */
 export async function lockOnboardingMissions(
   tx: Pick<TransactionClient, "$queryRaw">,

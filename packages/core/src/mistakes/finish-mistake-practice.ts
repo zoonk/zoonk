@@ -7,6 +7,7 @@ import { findGoalFor } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { celebrateProgress } from "../milestones/celebrate-progress";
 import { settleActivityOnboardingMissions } from "../onboarding-missions/activity-onboarding-missions";
+import { trackActivityMissions } from "../onboarding-missions/settle-onboarding-missions";
 import { assembleStory, withLiveAwards } from "../sessions/_utils/completion-story";
 import { type MissionMomentView } from "../sessions/completion-contract";
 import { type CompletionStory } from "../sessions/completion-story-contract";
@@ -308,7 +309,7 @@ export async function settleMistakePractice(
 }
 
 /** Send every answer so far after each answer and once more with ended=true on stop; retries count only fresh answers. */
-export async function finishMistakePractice(
+async function runFinishMistakePractice(
   input: MistakePracticeFinishInput,
 ): Promise<FinishMistakePracticeResult> {
   const session = await getSession();
@@ -330,4 +331,9 @@ function validScope(
   return (
     !input.blockId || Boolean(block && (!input.goalId || block.session.goalId === input.goalId))
   );
+}
+
+/** Names every mission the activity finished, whichever of its writes settled it. */
+export function finishMistakePractice(input: Parameters<typeof runFinishMistakePractice>[0]) {
+  return trackActivityMissions(() => runFinishMistakePractice(input));
 }
