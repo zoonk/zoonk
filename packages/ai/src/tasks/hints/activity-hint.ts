@@ -27,10 +27,9 @@ const schema = z.object({
 });
 
 export type ActivityHintSchema = z.infer<typeof schema>;
-export type ActivityHintFocus = z.infer<typeof focusSchema>;
 
 /** A program's last run on the work as it is now; absent when the learner edited since. */
-export type ActivityHintRun = { error: string | null; output: string; readLines: number | null };
+type ActivityHintRun = { error: string | null; output: string; readLines: number | null };
 
 export type ActivityHintWork =
   | {

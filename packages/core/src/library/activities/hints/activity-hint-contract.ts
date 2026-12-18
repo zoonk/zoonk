@@ -75,7 +75,7 @@ export const activityHintInputSchema = z
   .strict()
   .meta({ id: "ActivityHintRequest" });
 
-export const activityHintFocusSchema = z
+const activityHintFocusSchema = z
   .object({
     index: z
       .number()
