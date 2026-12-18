@@ -4,7 +4,8 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { streamOnceAfterOverload } from "../_test-utils/stream-after-overload";
 import { TEST_TUTOR_LINKS } from "../_test-utils/tutor-links";
 import { type PlanScopeContext } from "../lessons/lesson-question-context";
-import { generateGoalTutorAnswer, joinStepTexts, streamGoalTutorAnswer } from "./goal-tutor";
+import { joinStepTexts } from "./answer-kind";
+import { generateGoalTutorAnswer, streamGoalTutorAnswer } from "./goal-tutor";
 import { LOOKUP_DEADLINE_MS } from "./goal-tutor-lookup";
 import { formatGoalTutorPageGuide } from "./goal-tutor-pages";
 import { decideFirstStep } from "./goal-tutor-search";
@@ -187,7 +188,7 @@ describe(generateGoalTutorAnswer, () => {
 
     await generation.consumeStream();
 
-    expect(joinStepTexts(await generation.steps)).toBe("Because.");
+    expect(joinStepTexts(await generation.steps).text).toBe("Because.");
   });
 
   it("adds the exam's instructions only for an exam goal", async () => {
@@ -273,7 +274,7 @@ describe(generateGoalTutorAnswer, () => {
       } as unknown as Parameters<NonNullable<typeof prepareStep>>[0]);
 
     const withoutSearch = {
-      activeTools: ["offerAppTool", "cantDo", "draw", "proposeChange", "lookUp"],
+      activeTools: ["cantDo", "draw", "offerAppTool", "proposeChange", "lookUp"],
     };
 
     await expect(after("lookUp")).resolves.toStrictEqual(withoutSearch);
@@ -284,7 +285,7 @@ describe(generateGoalTutorAnswer, () => {
   const CARD_FIRST = { activeTools: ["offerAppTool", "proposeChange"], toolChoice: "required" };
 
   const WITHOUT_SEARCH = {
-    activeTools: ["offerAppTool", "cantDo", "draw", "proposeChange", "lookUp"],
+    activeTools: ["cantDo", "draw", "offerAppTool", "proposeChange", "lookUp"],
   };
 
   it("shows a new goal's card first and never searches for it", async () => {

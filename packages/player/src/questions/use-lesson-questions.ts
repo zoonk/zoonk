@@ -29,6 +29,7 @@ import { useSendLessonQuestion } from "./use-send-lesson-question";
 import {
   type DecideTeachingChange,
   useDecideTeachingChange,
+  useLearnedSuggestion,
   useRefreshTutorFigures,
 } from "./use-tutor-figures";
 
@@ -68,6 +69,8 @@ type LessonQuestionAsk = {
 export type LessonQuestionController = {
   answerPlanChange: (change: PlanChangeView) => void;
   decideTeachingChange: DecideTeachingChange;
+  /** Asked as the learner's own question in place of the comparison; null keeps it. */
+  learnedSuggestion: string | null;
   ask: (question: LessonQuestionAsk) => Promise<void>;
   prompts: LessonTutorConfig["prompts"];
   canAskQuestions: boolean;
@@ -120,6 +123,13 @@ export function useLessonQuestions({
   });
 
   useRefreshTutorFigures({ connection, dispatch, state });
+
+  // Read while the learner is on the screen, so the chip is there before they open the sheet.
+  const learnedSuggestion = useLearnedSuggestion({
+    connection,
+    context: activeContext,
+    enabled: canAskQuestions && !suggestionsOnly,
+  });
 
   const getOpenState = useCallback(() => getState(state.context), [getState, state.context]);
 
@@ -242,6 +252,7 @@ export function useLessonQuestions({
     close,
     decideTeachingChange,
     latestOffer: state.questions.findLast(hasTutorOffer),
+    learnedSuggestion,
     load,
     loadEarlier,
     open,

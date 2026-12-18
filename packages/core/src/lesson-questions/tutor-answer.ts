@@ -4,7 +4,8 @@ import {
   streamLessonQuestionAnswer,
 } from "@zoonk/ai/tasks/lessons/lesson-question";
 import { type PlanScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import { joinStepTexts, streamGoalTutorAnswer } from "@zoonk/ai/tasks/tutor/goal-tutor";
+import { type QuestionKind, joinStepTexts } from "@zoonk/ai/tasks/tutor/answer-kind";
+import { streamGoalTutorAnswer } from "@zoonk/ai/tasks/tutor/goal-tutor";
 import {
   type GoalTutorAppToolRequest,
   type GoalTutorAppToolResult,
@@ -64,6 +65,8 @@ export type TutorAnswerRun = {
   reader: TutorReader | null;
   target: TutorAnswerTarget;
   teachingChanges: TeachingChangeView[];
+  /** The learner wrote the question, so its answer's kind is kept for their suggestions. */
+  typed: boolean;
 };
 
 function toTarget(claim: ClaimedAnswer): TutorAnswerTarget {
@@ -158,6 +161,7 @@ function startGoalTutorAnswer(
     reader: claim.reader,
     target: toTarget(claim),
     teachingChanges,
+    typed: claim.typed,
   };
 }
 
@@ -192,6 +196,7 @@ export function startTutorAnswer(claim: ClaimedAnswer): TutorAnswerRun {
     reader: claim.reader,
     target: toTarget(claim),
     teachingChanges: [],
+    typed: false,
   };
 }
 
@@ -201,14 +206,17 @@ async function readCompletion({
 }: {
   confirmation: string | null;
   run: TutorAnswerRun;
-}): Promise<{ completion: LessonQuestionAnswerCompletion; confirmation: string | null }> {
+}): Promise<{
+  completion: LessonQuestionAnswerCompletion & { kind: QuestionKind | null };
+  confirmation: string | null;
+}> {
   const { generation, provenance } = run.answer;
   const [finalStep, steps] = await Promise.all([generation.finalStep, generation.steps]);
 
   // An answer's last step always writes (its tools are off), so one that ends on a tool call was
   // cut off: a provider error after a tool step leaves no error on the step before it.
   const failed = finalStep.finishReason === "error" || finalStep.finishReason === "tool-calls";
-  const words = joinStepTexts(steps);
+  const { kind, text: words } = joinStepTexts(steps);
   const confirmed = failed || words ? null : confirmation;
   const text = words || confirmed;
 
@@ -223,6 +231,7 @@ async function readCompletion({
       answer: run.keepLinks(text),
       finishReason: finalStep.finishReason,
       generatedAt,
+      kind: run.typed ? kind : null,
       model,
       promptVersion,
       provider,

@@ -5,6 +5,7 @@ export {
   LESSON_QUESTION_SAVED_ANSWER_PART,
   LESSON_QUESTION_TOOL_OFFER_PART,
   createdLessonQuestionSchema,
+  learnedSuggestionSchema,
   lessonQuestionMemoryChangesSchema,
   lessonQuestionResourceSchema,
   lessonQuestionThreadResponseSchema,

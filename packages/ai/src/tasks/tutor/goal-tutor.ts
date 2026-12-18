@@ -20,6 +20,7 @@ import {
   getLessonScreenVariants,
   getScreenPromptLanguages,
 } from "../lessons/lesson-screen-variants";
+import { joinStepTexts } from "./answer-kind";
 import callScreenPrompt from "./goal-tutor-call.prompt.md";
 import {
   type CountUnmetRequest,
@@ -288,14 +289,6 @@ function createGenerationOptions({
   };
 }
 
-/** Every step's words, so the text before and after a proposal both reach the learner. */
-export function joinStepTexts(steps: readonly { text: string }[]): string {
-  return steps
-    .map((step) => step.text.trim())
-    .filter(Boolean)
-    .join("\n\n");
-}
-
 /** For evals: the same prompt, tools and steps, without streaming. */
 export async function generateGoalTutorAnswer({
   analytics,
@@ -321,7 +314,7 @@ export async function generateGoalTutorAnswer({
     task: GOAL_TUTOR_TASK,
   });
 
-  const answer = joinStepTexts(result.steps);
+  const { text: answer } = joinStepTexts(result.steps);
 
   if (!answer) {
     throw new Error(EMPTY_ANSWER_MESSAGE);

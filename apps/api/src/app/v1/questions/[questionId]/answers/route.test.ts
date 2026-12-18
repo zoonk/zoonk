@@ -372,6 +372,7 @@ describe("lesson question answer route", () => {
       answer: ANSWER,
       finishReason: "stop",
       generatedAt: PROVENANCE.generatedAt,
+      kind: null,
       model: PROVENANCE.model,
       promptVersion: PROVENANCE.promptVersion,
       provider: PROVENANCE.provider,
@@ -806,6 +807,41 @@ describe("lesson question answer route", () => {
     expect(body).toContain(savedPart);
     expect(body.indexOf(savedPart)).toBeGreaterThan(body.indexOf("this site"));
     expect(body.indexOf(savedPart)).toBeLessThan(body.indexOf('"type":"finish"'));
+  });
+
+  it("keeps what a typed question asked for and never shows the line that names it", async () => {
+    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
+      claim: {
+        analytics: { distinctId: USER_ID, goalId: GOAL_ID },
+        contextSnapshot: { language: "en", scope: { kind: "plan" } },
+        learnerMemory: [],
+        priorTurns: [],
+        question: "Why is the across part first?",
+        questionId: QUESTION_ID,
+        revision: 3,
+        shareAnswer: false,
+        typed: true,
+      },
+      status: "ready",
+    } as never);
+
+    vi.mocked(streamGoalTutorAnswer).mockImplementation((input) =>
+      createGoalTutorGeneration({
+        ...input,
+        calls: [],
+        intro: "KIND: why\nBecause x comes first.",
+      }),
+    );
+
+    const response = await createAnswerResponse();
+    const body = await response.text();
+    await Promise.all(afterTasks);
+
+    expect(body).not.toContain("KIND");
+
+    expect(completeLessonQuestionAnswer).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ answer: expect.stringMatching(/^Because x/u), kind: "why" }),
+    );
   });
 
   it("saves a lesson tutor's answer with its web links only: it's given no app link to keep", async () => {

@@ -2,10 +2,11 @@
 
 import { type TeachingChangeView } from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   type LessonQuestionConnection,
   decideTeachingChangeRequest,
+  getLearnedSuggestionRequest,
   getLessonQuestionRequest,
 } from "./lesson-question-api";
 import { type LessonQuestionAction, type LessonQuestionState } from "./lesson-question-state";
@@ -118,4 +119,38 @@ export function useDecideTeachingChange({
     },
     [connection, dispatch, getState],
   );
+}
+
+/** The fourth suggestion this learner gets on the screen they ask about; null keeps the comparison. */
+export function useLearnedSuggestion({
+  connection,
+  context,
+  enabled,
+}: {
+  connection: LessonQuestionConnection;
+  context: LessonQuestionState["context"];
+  enabled: boolean;
+}): string | null {
+  const stepId = context.kind === "step" ? context.step.id : null;
+  const [learned, setLearned] = useState<{ question: string; stepId: string } | null>(null);
+
+  useEffect(() => {
+    if (!enabled || !stepId) {
+      return;
+    }
+
+    const aborted = new AbortController();
+
+    void getLearnedSuggestionRequest({ connection, signal: aborted.signal, stepId }).then(
+      (suggestion) => {
+        if (!aborted.signal.aborted) {
+          setLearned(suggestion ? { question: suggestion.question, stepId } : null);
+        }
+      },
+    );
+
+    return () => aborted.abort();
+  }, [connection, enabled, stepId]);
+
+  return learned && learned.stepId === stepId ? learned.question : null;
 }

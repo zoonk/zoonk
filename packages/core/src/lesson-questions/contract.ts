@@ -30,6 +30,33 @@ export const lessonTutorSuggestionSchema = z
   .strict()
   .meta({ id: "LessonTutorSuggestion" });
 
+/** What a typed question asks for, when it's one the fourth suggestion can offer. */
+export const LEARNED_SUGGESTION_KINDS = [
+  "why",
+  "define",
+  "difference",
+  "confirm",
+  "steps",
+  "table",
+  "codeExample",
+  "remember",
+  "onExam",
+] as const;
+
+export type LearnedSuggestionKind = (typeof LEARNED_SUGGESTION_KINDS)[number];
+
+export const learnedSuggestionSchema = z
+  .object({
+    kind: z.enum(LEARNED_SUGGESTION_KINDS),
+    question: z
+      .string()
+      .meta({ description: "The question, in the lesson's language, sent as the learner's own" }),
+  })
+  .strict()
+  .meta({ id: "LearnedTutorSuggestion" });
+
+export type LearnedSuggestion = z.infer<typeof learnedSuggestionSchema>;
+
 export const getLessonQuestionThreadInputSchema = z
   .object({
     contextKind: z.enum(["lesson", "step", "answer", "item", ...SCREEN_CONTEXT_KINDS]).optional(),

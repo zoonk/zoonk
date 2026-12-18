@@ -23,6 +23,10 @@ export const lessonQuestionPathParamsSchema = z
   .object({ questionId: uuidSchema().meta({ description: "Lesson question ID" }) })
   .meta({ id: "LessonQuestionPathParams" });
 
+export const libraryStepPathParamsSchema = z
+  .object({ stepId: uuidSchema().meta({ description: "Library step ID" }) })
+  .meta({ id: "LibraryStepPathParams" });
+
 export const teachingChangePathParamsSchema = z
   .object({ changeId: uuidSchema().meta({ description: "Teaching change ID" }) })
   .meta({ id: "TeachingChangePathParams" });

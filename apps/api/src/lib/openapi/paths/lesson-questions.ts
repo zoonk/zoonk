@@ -3,10 +3,6 @@ import {
   buddyConversationsQuerySchema,
   buddyConversationsSchema,
 } from "@zoonk/core/lesson-questions/contract";
-import {
-  teachingChangeAnswerSchema,
-  teachingChangeDecisionInputSchema,
-} from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { type z } from "zod";
 import { languageConversationPathParamsSchema } from "../schemas/language";
 import {
@@ -28,7 +24,6 @@ import {
   lessonPathParamsSchema,
   lessonQuestionPathParamsSchema,
   mockPathParamsSchema,
-  teachingChangePathParamsSchema,
 } from "../schemas/paths";
 import {
   badRequestResponse,
@@ -270,31 +265,6 @@ export const lessonQuestionPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Generate a lesson question answer",
-      tags: ["Lessons"],
-    },
-  },
-  "/teaching-changes/{changeId}/decisions": {
-    post: {
-      description:
-        "Applies or undoes a change to how the goal's lessons teach that the buddy proposed. Apply keeps the learner's sentence (`text`) for the goal, which the goal's lesson settings then follow, and applies the question's plan change with it when `reach` has `plan` (only when `quote` is still current: otherwise nothing is applied and `planChange` comes back proposed with its new quote). Undo takes the sentence back; the plan change undoes on its own card. Answering a change already answered changes nothing. 409 while the screen's drawing is still being made (`canApply` false).",
-      operationId: "decideTeachingChange",
-      requestBody: {
-        content: { "application/json": { schema: teachingChangeDecisionInputSchema } },
-        required: true,
-      },
-      requestParams: { path: teachingChangePathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: teachingChangeAnswerSchema } },
-          description: "The change as it stands after the answer",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-        "409": conflictResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Apply or undo a teaching change",
       tags: ["Lessons"],
     },
   },

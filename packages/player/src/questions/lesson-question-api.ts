@@ -2,6 +2,7 @@ import {
   type CreateLessonQuestionInput,
   type CreatedLessonQuestion,
   type GetLessonQuestionThreadInput,
+  type LearnedSuggestion,
   type LessonQuestionResource,
   type LessonQuestionThreadResource,
   type TutorTarget,
@@ -285,4 +286,35 @@ export async function decideTeachingChangeRequest({
   return parsed?.success
     ? { data: parsed.data, status: "success" }
     : { error: { kind: "unknown" }, status: "error" };
+}
+
+/** The fourth suggestion a lesson screen offers this learner; null keeps the comparison. */
+export async function getLearnedSuggestionRequest({
+  connection,
+  signal,
+  stepId,
+}: {
+  connection: LessonQuestionConnection;
+  signal?: AbortSignal;
+  stepId: string;
+}): Promise<LearnedSuggestion | null> {
+  const url = new URL(
+    `/v1/library/steps/${encodeURIComponent(stepId)}/learned-suggestion`,
+    connection.apiUrl,
+  );
+
+  const { data: response } = await safeAsync(async () =>
+    getConnectionFetch(connection)(url, { headers: await connection.getHeaders(), signal }),
+  );
+
+  if (!response?.ok) {
+    return null;
+  }
+
+  const [{ data: body }, { data: checks }] = await Promise.all([
+    safeAsync<unknown>(() => response.json()),
+    loadChecks(),
+  ]);
+
+  return checks?.learnedSuggestionSchema.nullable().safeParse(body).data ?? null;
 }

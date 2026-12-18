@@ -1,4 +1,5 @@
 import {
+  type LearnedSuggestionKind,
   type LessonScreenSuggestion,
   type LessonTutorSuggestion,
 } from "@zoonk/core/lesson-questions/contract";
@@ -59,4 +60,50 @@ export async function wordTutorSuggestion({
 }): Promise<string> {
   const words = await wordTutorSuggestionLabels(language);
   return words[suggestion];
+}
+
+/** The fourth suggestion when the learner, or people on this kind of screen, often ask one thing. */
+export async function wordLearnedSuggestion({
+  kind,
+  language,
+  term,
+}: {
+  kind: LearnedSuggestionKind;
+  language: string;
+  term: string | null;
+}): Promise<string> {
+  const t = await getExtracted({
+    locale: isValidLocale(language) ? language : DEFAULT_LOCALE,
+    namespace: "tutorSuggestions",
+  });
+
+  if (term) {
+    const words = {
+      codeExample: t("Show me {term} in code", { term }),
+      confirm: t("Check that I understood {term}", { term }),
+      define: t("What does {term} mean?", { term }),
+      difference: t("How is {term} different from similar ideas?", { term }),
+      onExam: t("How does {term} show up on the exam?", { term }),
+      remember: t("How do I remember {term}?", { term }),
+      steps: t("Show me {term} step by step", { term }),
+      table: t("Show {term} as a table", { term }),
+      why: t("Why is {term} like this?", { term }),
+    } satisfies Record<LearnedSuggestionKind, string>;
+
+    return words[kind];
+  }
+
+  const words = {
+    codeExample: t("Show me this in code"),
+    confirm: t("Check that I understood this"),
+    define: t("What does this mean?"),
+    difference: t("How is this different from similar ideas?"),
+    onExam: t("How does this show up on the exam?"),
+    remember: t("How do I remember this?"),
+    steps: t("Show me this step by step"),
+    table: t("Show it as a table"),
+    why: t("Why is it like this?"),
+  } satisfies Record<LearnedSuggestionKind, string>;
+
+  return words[kind];
 }
