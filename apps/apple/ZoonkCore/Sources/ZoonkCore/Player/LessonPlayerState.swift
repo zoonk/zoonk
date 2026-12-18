@@ -195,7 +195,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       guard results[id]?.isCorrect == true, let answer = answers[id],
         case .language(let exercise, _) = turn.content, exercise.content.partner == partner,
         let sentence = exercise.sentence,
-        let reply = LessonGrading.acceptedReply(exercise, answer: answer)
+        let reply = LessonGrading.sentReply(exercise, answer: answer)
       else { continue }
       sent[sentence.sentence] = reply
     }

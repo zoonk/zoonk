@@ -1257,6 +1257,38 @@ final class LessonGradingTests: XCTestCase {
     XCTAssertEqual(missed.sentReplies(in: second), [:], "a miss keeps the lesson's sentence")
   }
 
+  func testTheChatShowsTheTilesOfAReplyTheServerAcceptedFromOrdersThisCopyLoadedWithout() throws {
+    let bank = [("grazie.", "grazie"), ("Solo", "solo"), ("andata,", "andata")].map {
+      #"{"word": "\#($0.0)", "tileWord": "\#($0.1)", "audioUrl": null, "romanization": null, "translation": null}"#
+    }
+    let first = try step(
+      language(
+        "first", kind: "reply",
+        content: #"{"partner": "Ticket clerk", "thread": [], "cue": "Ask."}"#,
+        sentence: """
+          {"id": "first", "sentence": "Solo andata, grazie.", "translation": "-", "explanation": null,
+           "audioUrl": null, "romanization": null, "distractors": [], "translationDistractors": [],
+           "ordersPending": true, "otherSentenceOrders": [], "otherTranslationOrders": [],
+           "readsItself": false}
+          """, sentenceWords: ["Solo", "andata,", "grazie."],
+        wordBank: "[\(bank.joined(separator: ", "))]"))
+    let second = try step(
+      language(
+        "second", kind: "reply",
+        content: #"{"partner": "Ticket clerk", "thread": [], "cue": "Ask."}"#
+      ))
+    let answer = LessonAnswer.reply(arrangedWords: ["grazie.", "Solo", "andata,"])
+    let accepted = LessonStepResult(
+      isCorrect: true, answerText: nil, correctAnswer: nil, feedback: nil)
+
+    var state = LessonPlayerState(lessonId: "lesson", steps: [first, second])
+    state.resume(from: [
+      LessonRunAnswer(stepId: first.id, answeredAt: .now, answer: answer, result: accepted)
+    ])
+
+    XCTAssertEqual(state.sentReplies(in: second), ["Solo andata, grazie.": "grazie solo andata"])
+  }
+
   func testRepeatedMatchLabelsEachTakeOneTile() {
     let board = MatchColumnsBoard(
       pairs: [
@@ -1610,7 +1642,7 @@ private let summary = teaching(
 /// `sentenceWords` are the sentence as core splits it into words.
 private func language(
   _ id: String, kind: String, content: String, sentence: String = "null",
-  sentenceWords: [String] = []
+  sentenceWords: [String] = [], wordBank: String = "[]"
 ) -> String {
   let options = sentenceWords.map {
     #"{"word": "\#($0)", "audioUrl": null, "romanization": null, "translation": null}"#
@@ -1619,7 +1651,7 @@ private func language(
   return """
     {"id": "\(id)", "position": 0, "skillId": null, "kind": "\(kind)", "wordHints": null,
      "exercise": {"id": "\(id)", "position": 0, "kind": "\(kind)", "content": \(content),
-       "sentence": \(sentence), "word": null, "wordBankOptions": [],
+       "sentence": \(sentence), "word": null, "wordBankOptions": \(wordBank),
        "sentenceWordOptions": [\(options.joined(separator: ", "))], "readingPromptWords": [],
        "fillBlankOptions": [], "translationOptions": [], "vocabularyOptions": [],
        "matchColumnsRightItems": []}}

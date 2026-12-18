@@ -169,8 +169,10 @@ extension LanguageExercise.Content.Line.Speaker {
         comment: "VoiceOver: the other person's line in a conversation")
     case .you:
       Text(
-        "You said: \(text)", tableName: "Player",
-        comment: "VoiceOver: a previous reply in a conversation")
+        "You say: \(text)", tableName: "Player",
+        comment:
+          "[spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation."
+      )
     }
   }
 }

@@ -313,22 +313,31 @@ public enum LessonGrading {
     }
   }
 
-  /// The accepted reply an answer built, as the lesson writes it: its sentence, or the other
-  /// accepted order the tiles matched. Nil when the answer matches none of them.
-  public static func acceptedReply(_ exercise: LanguageExercise, answer: LessonAnswer) -> String? {
+  /// The reply a right answer built, as the lesson writes it: its sentence, or the other accepted
+  /// order the tiles matched. An answer the server accepted from orders this copy of the lesson
+  /// loaded without reads as its tiles do.
+  public static func sentReply(_ exercise: LanguageExercise, answer: LessonAnswer) -> String? {
     guard exercise.kind == .reply, case .reply(let words) = answer,
       let sentence = exercise.sentence, let expected = arrangedWords(exercise)
     else { return nil }
 
-    let joiner = normalizePunctuation(sentence.sentence).contains(" ") ? "\u{0}" : ""
+    let separator = normalizePunctuation(sentence.sentence).contains(" ") ? " " : ""
+    let joiner = separator.isEmpty ? "" : "\u{0}"
     let key = arrangementKey(words, joiner: joiner)
 
     if key == arrangementKey(expected, joiner: joiner) {
       return sentence.sentence
     }
 
-    return sentence.otherSentenceOrders.first { arrangementKey($0, joiner: joiner) == key }?
-      .joined(separator: joiner.isEmpty ? "" : " ")
+    if let other = sentence.otherSentenceOrders.first(where: {
+      arrangementKey($0, joiner: joiner) == key
+    }) {
+      return other.joined(separator: separator)
+    }
+
+    let options = exercise.wordBankOptions
+    return words.map { word in options.first { $0.word == word }?.tileWord ?? word }
+      .joined(separator: separator)
   }
 
   public static func fillBlankSentence(_ template: String, answers: [String]) -> String {
