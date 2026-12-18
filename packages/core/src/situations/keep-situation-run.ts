@@ -22,15 +22,10 @@ export async function keepSituationRun({
   goalId: string;
   input: KeepSituationRunInput;
 }): Promise<KeepSituationRunResult> {
-  const parsed = keepSituationRunSchema.safeParse(input);
-  const found = await findStepWorld({ goalId, stepId: parsed.data?.stepId ?? null });
+  const found = await findStepWorld({ goalId, input, schema: keepSituationRunSchema });
 
   if (found.status !== "ready") {
     return found;
-  }
-
-  if (!parsed.success) {
-    return { status: "notFound" };
   }
 
   const { step, stored, world } = found;
@@ -39,7 +34,7 @@ export async function keepSituationRun({
     return { status: "ignored" };
   }
 
-  const { choices } = parsed.data;
+  const { choices } = found.input;
 
   const start = lessonStart(stored, step.lessonId);
   const run = runSituation(step.situation, choices, carriedContext(step.situation, start));

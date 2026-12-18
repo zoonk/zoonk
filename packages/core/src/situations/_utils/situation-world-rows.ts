@@ -1,5 +1,6 @@
 import "server-only";
 import { type SituationWorld as SituationWorldRow, prisma } from "@zoonk/db";
+import { type z } from "zod";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
@@ -91,9 +92,10 @@ export async function storeWorld({
   });
 }
 
-type StepWorld =
+type StepWorld<Input> =
   | {
       goalId: string;
+      input: Input;
       status: "ready";
       step: SituationStep;
       stored: SituationWorld | null;
@@ -103,22 +105,27 @@ type StepWorld =
   | { status: "notFound" | "unauthorized" };
 
 /** Only a screen of a lesson the learner may start. */
-export async function findStepWorld({
+export async function findStepWorld<Input extends { stepId: string }>({
   goalId,
-  stepId,
+  input,
+  schema,
 }: {
   goalId: string;
-  stepId: string | null;
-}): Promise<StepWorld> {
+  input: unknown;
+  schema: z.ZodType<Input>;
+}): Promise<StepWorld<Input>> {
   const owned = await findOwnedGoal(goalId);
+  const parsed = schema.safeParse(input);
 
   if (owned.status !== "ready") {
     return owned;
   }
 
-  const step = stepId ? await findSituationStep({ stepId, userId: owned.userId }) : null;
+  const step = parsed.success
+    ? await findSituationStep({ stepId: parsed.data.stepId, userId: owned.userId })
+    : null;
 
-  if (!step) {
+  if (!parsed.success || !step) {
     return { status: "notFound" };
   }
 
@@ -131,6 +138,7 @@ export async function findStepWorld({
 
   return {
     goalId: owned.goal.id,
+    input: parsed.data,
     status: "ready",
     step,
     stored,

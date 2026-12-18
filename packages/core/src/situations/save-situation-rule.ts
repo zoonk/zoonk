@@ -52,18 +52,13 @@ export async function saveSituationRule({
   goalId: string;
   input: SaveSituationRuleInput;
 }): Promise<SaveSituationRuleResult> {
-  const parsed = saveSituationRuleSchema.safeParse(input);
-  const found = await findStepWorld({ goalId, stepId: parsed.data?.stepId ?? null });
+  const found = await findStepWorld({ goalId, input, schema: saveSituationRuleSchema });
 
   if (found.status !== "ready") {
     return found;
   }
 
-  if (!parsed.success) {
-    return { status: "notFound" };
-  }
-
-  const rule = toRule(found.step.situation, parsed.data);
+  const rule = toRule(found.step.situation, found.input);
   const { world } = found;
 
   if (!rule) {
