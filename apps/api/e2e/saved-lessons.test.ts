@@ -51,8 +51,8 @@ test.describe("Saved lessons API", () => {
     await expect(list()).resolves.toStrictEqual({ lessons: [] });
 
     await expect(Promise.all([save(true), save(true)])).resolves.toStrictEqual([
-      { lessonId: lesson.id, saved: true },
-      { lessonId: lesson.id, saved: true },
+      { lessonId: lesson.id, onboardingMissions: null, saved: true },
+      { lessonId: lesson.id, onboardingMissions: null, saved: true },
     ]);
 
     await expect(list()).resolves.toStrictEqual({
@@ -72,7 +72,11 @@ test.describe("Saved lessons API", () => {
       readBody({ response: run, schema: libraryLessonRunSchema, status: 201 }),
     ).resolves.toMatchObject({ replay: true, saved: true });
 
-    await expect(save(false)).resolves.toStrictEqual({ lessonId: lesson.id, saved: false });
+    await expect(save(false)).resolves.toStrictEqual({
+      lessonId: lesson.id,
+      onboardingMissions: null,
+      saved: false,
+    });
     await expect(list()).resolves.toStrictEqual({ lessons: [] });
 
     await api.dispose();

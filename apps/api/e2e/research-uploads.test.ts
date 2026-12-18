@@ -4,7 +4,10 @@ import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
-import { researchResourceSchema } from "../src/lib/openapi/schemas/research-sources";
+import {
+  researchResourceSchema,
+  researchStartSchema,
+} from "../src/lib/openapi/schemas/research-sources";
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 import { privateUploadFixture } from "./helpers/sources";
@@ -99,7 +102,7 @@ test.describe("Research upload requests API", () => {
 
     const accepted = await readBody({
       response: await learner.api.post("/v1/research", { data }),
-      schema: researchResourceSchema,
+      schema: researchStartSchema,
       status: 202,
     });
 
@@ -159,7 +162,7 @@ test.describe("Research upload requests API", () => {
 
     expect(started.status()).toBe(202);
 
-    const research = researchResourceSchema.parse(await started.json());
+    const research = researchStartSchema.parse(await started.json());
 
     expect(research).toMatchObject({ result: null });
 
