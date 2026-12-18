@@ -54,6 +54,31 @@ function eventsOff(fields: Fields): Record<string, number> {
  * sits on the drawn curve. Before Check it opens at its own starting values even with an answer,
  * since the check's inputs would read out the expected value.
  */
+/**
+ * A situation's decision made through the model: each option is a value the learner sets, so the
+ * options are the one control and drive this slider. Null when the options don't name one slider's
+ * values.
+ */
+export function decidedSlider({ check, fields, situation }: Content): string | null {
+  if (!situation || check.kind !== "choice") {
+    return null;
+  }
+
+  const output = fields.outputs.find((item) => item.id === check.output);
+
+  const variable =
+    fields.variables.length === 1
+      ? fields.variables[0]
+      : fields.variables.find((item) => item.name === output?.formula.trim());
+
+  const fits = check.options.every(
+    ({ value }) =>
+      value !== undefined && variable && value >= variable.min && value <= variable.max,
+  );
+
+  return variable && fits ? variable.name : null;
+}
+
 export function startingModel({ content, phase }: Pick<FormulaModelProps, "content" | "phase">): {
   events: ModelValues;
   sliders: ModelValues;

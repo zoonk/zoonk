@@ -238,7 +238,12 @@ function SituationOutcome({ shown }: { shown: ShownVerdict }) {
   const { answerText, feedback } = shown.result;
   const consequence = getPickedConsequence(shown);
   const text = consequence?.text ?? feedback;
-  const echo = shown.step.kind === "hook" ? null : answerText;
+
+  const picked =
+    shown.answer?.kind === "hook" ||
+    (shown.answer?.kind === "activity" && shown.answer.answer.kind === "choice");
+
+  const echo = picked ? null : answerText;
 
   return (
     <VerdictBar aria-label={t("Answer feedback")} tone="neutral">

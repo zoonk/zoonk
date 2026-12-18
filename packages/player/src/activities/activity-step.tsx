@@ -65,6 +65,7 @@ function ActivityCheckArea({
         className={className}
         onAnswerChange={onAnswerChange}
         phase={phase}
+        situated={content.situation !== undefined}
       />
     );
   }

@@ -1,4 +1,8 @@
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import {
+  activityContentFixtures,
+  engineModeFixtures,
+} from "@zoonk/testing/fixtures/activity-contents";
+import { choiceCheck } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
@@ -124,6 +128,34 @@ describe("a lesson's situation", () => {
     await next();
     await page.getByRole("button", { name: "Not now" }).click();
 
+    expect(adapters.checkStep).not.toHaveBeenCalled();
+  });
+
+  it("lets a decision's options set the drawing, with no slider beside them and no verdict", async () => {
+    const content = {
+      ...engineModeFixtures.formulaModel.shapes,
+      check: choiceCheck("Which cut do you make?", [
+        ["Cut straight across", false, 0],
+        ["Cut along the tube", true, 90],
+      ]),
+      situation: {},
+    };
+
+    const lesson = buildLesson([activityStep({ content })]);
+    const adapters = buildAdapters(lesson);
+    renderLessonPlayer({ adapters, lesson });
+
+    await expect.element(page.getByText("The two outlines form one ring.")).toBeInTheDocument();
+    await expect.element(page.getByRole("slider")).not.toBeInTheDocument();
+
+    await page.getByRole("radio", { name: /Cut along the tube/u }).click();
+
+    await expect.element(page.getByText("The cut shows two separate bands.")).toBeInTheDocument();
+
+    await page.getByRole("button", { exact: true, name: "Check" }).click();
+
+    await expect.element(page.getByText(/Correct!|Not quite/u)).not.toBeInTheDocument();
+    await expect.element(page.getByText("The cut shows two separate bands.")).toBeInTheDocument();
     expect(adapters.checkStep).not.toHaveBeenCalled();
   });
 

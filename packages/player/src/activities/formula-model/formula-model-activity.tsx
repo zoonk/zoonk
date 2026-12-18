@@ -18,6 +18,7 @@ import { FormulaModelEvents, FormulaModelLegend } from "./formula-model-events";
 import {
   type Output,
   changeFormat,
+  decidedSlider,
   modelOutputFormat,
   modelView,
   startingModel,
@@ -88,7 +89,44 @@ export function FormulaModelActivity(props: FormulaModelProps) {
   return charted && axis ? <FormulaModelBoard {...props} axis={axis} charted={charted} /> : null;
 }
 
+/** A decision made through the model shows only its drawing or chart: the options are its control. */
+function shownParts({
+  axis,
+  charted,
+  decided,
+  fields,
+}: {
+  axis: Fields["variables"][number];
+  charted: Output;
+  decided: string | null;
+  fields: Fields;
+}) {
+  const readsOut = !fields.shapes || fields.outputs.length > 1 || charted.formula !== axis.name;
+
+  return {
+    controls: decided === null,
+    events: decided === null && (fields.events?.length ?? 0) > 0,
+    readouts: decided === null && readsOut,
+  };
+}
+
+/** On a decision made through the model, the drawing shows the picked option's value. */
+function decidedValues({
+  answer,
+  content,
+  decided,
+  sliders,
+}: Pick<FormulaModelProps, "answer" | "content"> & { decided: string; sliders: ModelValues }) {
+  const picked =
+    answer?.kind === "choice" && content.check.kind === "choice"
+      ? content.check.options.find((option) => option.id === answer.optionId)?.value
+      : undefined;
+
+  return picked === undefined ? sliders : { ...sliders, [decided]: picked };
+}
+
 function FormulaModelBoard({
+  answer,
   axis,
   charted,
   content,
@@ -102,8 +140,15 @@ function FormulaModelBoard({
   const format = useFormatNumber();
   const { check, fields } = content;
   const [model, setModel] = useState(() => startingModel({ content, phase }));
-  const { events, sliders } = model;
+  const decided = decidedSlider(content);
+  const { events } = model;
+
+  const sliders = decided
+    ? decidedValues({ answer, content, decided, sliders: model.sliders })
+    : model.sliders;
+
   const isChecked = phase === "checked";
+  const parts = shownParts({ axis, charted, decided, fields });
 
   const outputAt = (output: Output, at: ModelValues) =>
     computeActivityValue(content, { inputs: at, output: output.id });
@@ -145,7 +190,7 @@ function FormulaModelBoard({
     <ActivityCanvas labelId={labelId}>
       {fields.title && <ActivityCanvasLabel>{fields.title}</ActivityCanvasLabel>}
 
-      {fields.events && fields.events.length > 0 && (
+      {parts.events && fields.events && (
         <FormulaModelEvents
           disabled={isChecked}
           events={fields.events}
@@ -154,7 +199,7 @@ function FormulaModelBoard({
         />
       )}
 
-      {(!fields.shapes || fields.outputs.length > 1 || charted.formula !== axis.name) && (
+      {parts.readouts && (
         <ActivityOutputReadouts
           items={readouts.map((item) => ({ ...item, note: item.note ?? "\u00A0" }))}
         />
@@ -205,15 +250,17 @@ function FormulaModelBoard({
         </div>
       )}
 
-      <ActivityModelSliders
-        baseline={view.readoutBaseline?.values}
-        plot={chartedSlider({ axis, axisLabels, fields })}
-        disabled={isChecked}
-        onChange={(name, value) => update({ ...sliders, [name]: value }, events)}
-        output={{ label: charted.label, value: formatOutput(charted, view.chartedNow) }}
-        values={sliders}
-        variables={fields.variables}
-      />
+      {parts.controls && (
+        <ActivityModelSliders
+          baseline={view.readoutBaseline?.values}
+          plot={chartedSlider({ axis, axisLabels, fields })}
+          disabled={isChecked}
+          onChange={(name, value) => update({ ...sliders, [name]: value }, events)}
+          output={{ label: charted.label, value: formatOutput(charted, view.chartedNow) }}
+          values={sliders}
+          variables={fields.variables}
+        />
+      )}
 
       {view.baseline && (
         <FormulaModelLegend activeLabels={activeLabels} kind={view.baseline.kind} />
