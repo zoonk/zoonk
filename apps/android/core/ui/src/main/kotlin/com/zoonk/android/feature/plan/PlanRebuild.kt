@@ -26,17 +26,17 @@ import com.zoonk.api.models.Today
 /**
  * Main's `GoalRebuild` past "none": the goal's one rebuild, for a new country, a new audience or an onboarding answer
  * alike, as Today, Plan and the audience pick show it. A stopped one broke ([Failed]) or the learner's allowance refused it: a guest's
- * ([SignUpRequired]) starts again once they make an account, an account's ([LimitReached]) once the day's allowance is
- * back.
+ * ([SignUpRequired]) starts again once they make an account, an account's ([LimitReached]) once its allowance is back.
+ * Main's `useRebuildWords`: a guest's title says it all, so it has no [body].
  */
 enum class PlanRebuild(
     @param:StringRes val title: Int,
-    @param:StringRes val body: Int,
+    @param:StringRes val body: Int?,
 ) {
     Preparing(R.string.country_rebuild_title, R.string.country_rebuild_body),
     Failed(R.string.country_rebuild_failed_title, R.string.country_rebuild_failed_body),
-    LimitReached(R.string.country_rebuild_limit_title, R.string.country_rebuild_failed_body),
-    SignUpRequired(R.string.country_rebuild_sign_up_title, R.string.country_rebuild_failed_body),
+    LimitReached(R.string.country_rebuild_failed_title, R.string.country_rebuild_limit_body),
+    SignUpRequired(R.string.country_rebuild_sign_up_title, null),
     ;
 
     val stopped: Boolean get() = this != Preparing

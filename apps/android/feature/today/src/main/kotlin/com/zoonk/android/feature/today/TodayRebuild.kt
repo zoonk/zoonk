@@ -43,20 +43,11 @@ internal fun TodayRebuildRow(
         ListRow(
             headline = { Text(stringResource(rebuild.title)) },
             modifier = rowModifier.bleed(LIST_ITEM_INSET),
-            // The way on is a line of its own under the words, as Plan's notice has it: with it the row is three lines,
-            // so its mark sits on the title's.
+            // The way on is a line of its own under the words, as Plan's notice has it, and counts as one of the row's
+            // lines: beside a title and a line its mark sits on the title's, beside a guest's lone title it's centered.
             supporting = {
-                Text(
-                    stringResource(
-                        if (rebuild.stopped &&
-                            retry == RebuildRetryPhase.Failed
-                        ) {
-                            R.string.suggestion_save_failed
-                        } else {
-                            rebuild.body
-                        },
-                    ),
-                )
+                val line = if (rebuild.stopped && retry == RebuildRetryPhase.Failed) R.string.suggestion_save_failed else rebuild.body
+                line?.let { Text(stringResource(it)) }
                 if (rebuild.stopped) {
                     StoppedRebuildAction(
                         rebuild,

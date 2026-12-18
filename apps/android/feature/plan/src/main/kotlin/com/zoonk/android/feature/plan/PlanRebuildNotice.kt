@@ -113,11 +113,13 @@ internal fun PlanRebuildNotice(
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(shown.title), style = MaterialTheme.typography.titleSmall)
-                Text(
-                    stringResource(shown.body),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                shown.body?.let { body ->
+                    Text(
+                        stringResource(body),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
                 if (shown.stopped) StoppedRebuildAction(shown, retrying, onRetry, onCreateAccount)
             }
         }

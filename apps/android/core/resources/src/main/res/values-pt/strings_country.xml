@@ -14,7 +14,6 @@
   "country_rebuild_body": "81c76725d80dce6806fbee157cf6a8b7aa7892db19fbb3ade69cea8521fcfdc4",
   "country_rebuild_failed_body": "545743b84022c0a5bea3cada2f175c4083f9eaab79703ace3dee0cad6f44eb78",
   "country_rebuild_failed_title": "c5df7a13a1e622455fb017ba261277c6f2a6f50c8ccca4b24370499f64797dfc",
-  "country_rebuild_limit_title": "74b11692bdf37969fb5c126d75f20fe3ccac8a5afefbfe6ff053fd3b9e8eb143",
   "country_rebuild_ready": "f3c477dd5a903d7ec4d3e0843312aa4f82db0ecd62a39b878254ea0a9054e727",
   "country_rebuild_sign_up_title": "51dabc24d40ace63f7bf1ee5f43c6ac634e05077763943ff4dafe739c26d04da",
   "country_rebuild_title": "a29fb6a5ede58adbb89d3c267c39ffde28f40e8fa4395d4f5b00a0a774ef94c2",
@@ -59,8 +58,7 @@
     <string name="country_rebuild_ready">Seu novo plano está pronto.</string>
     <string name="country_rebuild_failed_title">Não deu para criar seu novo plano</string>
     <string name="country_rebuild_failed_body">Seu plano continua igual.</string>
-    <!-- Over "Your plan is as it was.": the new plan the learner asked for (after a new country or audience) wasn't made because they used today's allowance for new content. -->
-    <string name="country_rebuild_limit_title">Não deu para criar seu novo plano hoje</string>
-    <!-- Over "Your plan is as it was.", beside "Create a free account": the new plan the learner asked for (after a new country or audience) is made once they create a free account. -->
+    <!-- Alone over "Create a free account": the new plan the learner asked for (after a new country or audience) is made once they create a free account. -->
     <string name="country_rebuild_sign_up_title">Seu novo plano precisa de uma conta grátis</string>
+    <!-- Under "Your new plan couldn’t be made", beside "Try again": the new plan the learner asked for (after a new country or audience) wasn't made because they used their allowance for new content. -->
 </resources>
