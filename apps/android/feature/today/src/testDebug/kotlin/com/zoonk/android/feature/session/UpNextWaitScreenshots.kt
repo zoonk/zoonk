@@ -14,7 +14,8 @@ import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.R
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
-import com.zoonk.android.feature.catalog.sampleLessons
+import com.zoonk.android.feature.catalog.FakeReadyLessonApi
+import com.zoonk.android.feature.catalog.ReadyLessonStore
 import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitTier
@@ -240,7 +241,7 @@ class UpNextWaitScreenshots {
                         override suspend fun status(id: String) = if (failed) Generation.Status.FAILED else Generation.Status.RUNNING
                     },
             )
-        harness.lessons = TryLessons(sampleLessons(), play = {}).takeIf { tries }
+        harness.lessons = TryLessons(ReadyLessonStore(FakeReadyLessonApi(), harness.cache, harness.signIn), play = {}).takeIf { tries }
         val next = studyNext("lesson-being-written").let { if (review) UpNextHarness.withReview(it) else it }
 
         compose.setContent {

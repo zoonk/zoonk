@@ -15,7 +15,8 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
-import com.zoonk.android.feature.catalog.sampleLessons
+import com.zoonk.android.feature.catalog.FakeReadyLessonApi
+import com.zoonk.android.feature.catalog.ReadyLessonStore
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonOutline
 import com.zoonk.android.feature.wait.TryLessons
@@ -90,7 +91,8 @@ class LessonOneWaitTest {
         viewModel.open()
         compose.setContent {
             ZoonkTheme {
-                LessonWaitingScreen(OUTLINE, viewModel, exits, readLesson = {}, lessons = TryLessons(sampleLessons(), play = {}))
+                LessonWaitingScreen(OUTLINE, viewModel, exits, readLesson = {
+                }, lessons = TryLessons(ReadyLessonStore(FakeReadyLessonApi(), cache, session), play = {}))
                 LaunchedEffect(viewModel) { viewModel.followReadiness() }
             }
         }

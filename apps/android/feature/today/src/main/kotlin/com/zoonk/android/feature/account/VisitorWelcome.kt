@@ -34,7 +34,7 @@ import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.PaperclipButton
 import com.zoonk.android.feature.onboarding.start.SignUpPrompt
 import com.zoonk.android.feature.wait.LocalTryLessons
-import com.zoonk.android.feature.wait.SampleLessons
+import com.zoonk.android.feature.wait.TryLessonEntry
 import com.zoonk.android.feature.wait.rememberEntryTries
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -103,7 +103,7 @@ fun VisitorWelcome(
                     onSubscribe = { navigator.open(AppRoute.Subscription) },
                 )
 
-                LocalTryLessons.current?.let { SampleLessons(it.lessons, it.play, enabled = !isSending) }
+                LocalTryLessons.current?.let { TryLessonEntry(it, enabled = !isSending) }
             }
         }
     }

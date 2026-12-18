@@ -13,4 +13,14 @@
     <!-- Button beside Start lesson 1: go on with the question on screen before opening the lesson. -->
     <!-- [start-button] Button that starts a learning activity. -->
     <string name="wait_start">Start</string>
+    <!-- One line under "Try a lesson" in the sheet that lists them: these lessons are written already, so they start at once. -->
+    <string name="wait_ready_lessons_line">These lessons are ready to play now, no waiting.</string>
+    <!-- Placeholder of the field that searches the ready lessons by course title. -->
+    <string name="wait_ready_lessons_search">Search lessons</string>
+    <!-- When the search finds no ready lesson. -->
+    <string name="wait_ready_lessons_none">No lessons found</string>
+    <string name="wait_ready_lessons_loading_more">Loading more lessons…</string>
+    <string name="wait_ready_lessons_more_failed">That didn’t load. Try again.</string>
+    <!-- The one action while lesson 1 is written: opens the lessons that are ready, to play one instead of waiting. -->
+    <string name="wait_play_lesson_now">Play a lesson now</string>
 </resources>

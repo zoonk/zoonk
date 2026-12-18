@@ -54,7 +54,7 @@ import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
 import com.zoonk.android.feature.wait.LocalTryLessons
-import com.zoonk.android.feature.wait.SampleLessons
+import com.zoonk.android.feature.wait.TryLessonEntry
 import com.zoonk.android.feature.wait.rememberEntryTries
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -555,7 +555,7 @@ private fun PlanNoGoal(
                 onOpenPlan = { navigator.open(AppRoute.Plan()) },
                 onSubscribe = { navigator.open(AppRoute.Subscription) },
             )
-            SampleLessons(lessons.lessons, lessons.play, Modifier.padding(top = 24.dp), enabled = !sender.isSending)
+            TryLessonEntry(lessons, Modifier.padding(top = 24.dp), enabled = !sender.isSending)
             if (LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer) {
                 MoreSection(
                     navigator::open,

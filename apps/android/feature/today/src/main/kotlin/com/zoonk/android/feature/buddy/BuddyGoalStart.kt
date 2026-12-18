@@ -33,7 +33,7 @@ import com.zoonk.android.feature.tutor.TutorSuggestion
 import com.zoonk.android.feature.tutor.TutorSuggestions
 import com.zoonk.android.feature.tutor.composerLines
 import com.zoonk.android.feature.wait.LocalTryLessons
-import com.zoonk.android.feature.wait.SampleLessons
+import com.zoonk.android.feature.wait.TryLessonEntry
 import com.zoonk.android.feature.wait.rememberEntryTries
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -81,7 +81,7 @@ internal fun BuddyGoalStart(
                 Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     BuddyHeader(look, talked = false) { BuddyName(name) }
                     TutorGreeting(stringResource(R.string.buddy_page_goal_greeting, name))
-                    SampleLessons(lessons.lessons, lessons.play, Modifier.padding(top = 4.dp), enabled = !sender.isSending)
+                    TryLessonEntry(lessons, Modifier.padding(top = 4.dp), enabled = !sender.isSending)
                 }
                 GoalBox(
                     state = goal,

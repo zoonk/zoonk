@@ -1,0 +1,328 @@
+package com.zoonk.android.feature.wait
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.R
+import com.zoonk.android.app.AppContainer
+import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
+import com.zoonk.android.feature.catalog.ReadyLessonStore
+import com.zoonk.android.feature.catalog.ReadyLessonsKey
+import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.ListRowChevron
+import com.zoonk.android.ui.components.ListRowPlay
+import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.LoadMoreFooter
+import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.ModalBottomSheet
+import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.WholeWordsText
+import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.components.listRowDescription
+import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.scaffold.CloseButton
+import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.ReadyLesson
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.launch
+
+/**
+ * The ready lessons a screen offers and what a row does: [play] opens one, [playing] is the one on its way for a screen
+ * that saves something first. A goal's wait passes its [goalId], so its own course is left out.
+ */
+@Stable
+class TryLessons(
+    val store: ReadyLessonStore,
+    val play: (ReadyLesson) -> Unit,
+    val goalId: String? = null,
+    val playing: String? = null,
+)
+
+val LocalTryLessons = compositionLocalOf<TryLessons?> { null }
+
+/** The ready lessons under a goal box: a row plays its lesson with no goal and no account, and its end says where it fits. */
+@Composable
+fun rememberEntryTries(
+    app: AppContainer,
+    open: (AppRoute) -> Unit,
+): TryLessons =
+    remember(app, open) {
+        TryLessons(app.readyLessons, play = { open(AppRoute.Lesson(it.lesson.id.toString(), tried = AppRoute.Lesson.Tried())) })
+    }
+
+/** The ready lessons while [goalId] waits: one counts for that goal, and its end leads back. */
+@Composable
+fun rememberGoalTries(
+    app: AppContainer,
+    goalId: String,
+    open: (AppRoute) -> Unit,
+): TryLessons =
+    remember(app, goalId, open) {
+        TryLessons(
+            app.readyLessons,
+            play = { open(AppRoute.Lesson(it.lesson.id.toString(), tried = AppRoute.Lesson.Tried(goalId))) },
+            goalId = goalId,
+        )
+    }
+
+/**
+ * Main's "Try a lesson" row between the goal box and the examples: it opens the ready lessons. Hidden while the app's
+ * language has none.
+ */
+@Composable
+fun TryLessonEntry(
+    lessons: TryLessons,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val first by lessons.store[ReadyLessonsKey(currentLocale().language, goalId = lessons.goalId)].collectShown()
+    if (first.value?.lessons.isNullOrEmpty()) return
+    var open by rememberSaveable { mutableStateOf(false) }
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .clickable(enabled = enabled, role = Role.Button) { open = true }
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(32.dp * glyphScale()).border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(R.drawable.ic_play_arrow), contentDescription = null, Modifier.size(16.dp * glyphScale()))
+        }
+        Text(stringResource(R.string.wait_try_lesson), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+        ListRowChevron()
+    }
+    if (open) ReadyLessonsSheet(lessons, onDismiss = { open = false })
+}
+
+/** A wait's one way out: "Play a lesson now", opening the ready lessons. Back from one returns to the wait. */
+@Composable
+fun PlayLessonNow(
+    lessons: TryLessons,
+    modifier: Modifier = Modifier,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    OutlinedButton(
+        onClick = { open = true },
+        modifier = modifier,
+        leadingIcon = { ButtonIcon(R.drawable.ic_play_arrow) },
+    ) { Text(stringResource(R.string.wait_play_lesson_now)) }
+    if (open) ReadyLessonsSheet(lessons, onDismiss = { open = false })
+}
+
+private val ReadyLesson.Kind.icon: Int
+    get() =
+        when (this) {
+            ReadyLesson.Kind.LANGUAGE -> R.drawable.ic_translate
+            ReadyLesson.Kind.EXAM -> R.drawable.ic_school
+            ReadyLesson.Kind.LEARN, ReadyLesson.Kind.UNKNOWN_DEFAULT_OPEN_API -> R.drawable.ic_menu_book
+        }
+
+/**
+ * Main's ready-lessons sheet: "Try a lesson", one line saying they start at once, a search, then the rows (the kind's
+ * mark, the course with its lesson under it, a play mark) page by page. No times: a time reads as something to prepare.
+ */
+@OptIn(FlowPreview::class, ExperimentalMaterial3Api::class)
+@Composable
+fun ReadyLessonsSheet(
+    lessons: TryLessons,
+    onDismiss: () -> Unit,
+) {
+    val language = currentLocale().language
+    val search = rememberTextFieldState()
+    var query by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(search) {
+        snapshotFlow { search.text.toString().trim() }.distinctUntilChanged().debounce(SEARCH_DELAY_MILLIS).collect { query = it }
+    }
+    val key = ReadyLessonsKey(language, query, lessons.goalId)
+    val resource = lessons.store[key]
+    val state by resource.collectShown()
+    val page = state.value
+    val scope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
+    var loadingMore by remember(key) { mutableStateOf(false) }
+    var moreFailed by remember(key) { mutableStateOf(false) }
+    val more = {
+        if (!loadingMore) {
+            loadingMore = true
+            moreFailed = false
+            scope.launch {
+                moreFailed = !lessons.store.more(key)
+                loadingMore = false
+            }
+        }
+    }
+    val nextCursor = page?.nextCursor
+    LaunchedEffect(listState, key, nextCursor) {
+        snapshotFlow {
+            listState.layoutInfo.visibleItemsInfo
+                .lastOrNull()
+                ?.index ?: 0
+        }.distinctUntilChanged()
+            .filter { last -> nextCursor != null && last >= listState.layoutInfo.totalItemsCount - 1 }
+            .collect { if (!moreFailed) more() }
+    }
+
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
+        Column(Modifier.navigationBarsPadding().imePadding()) {
+            Row(Modifier.fillMaxWidth().padding(start = SHEET_MARGIN, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                WholeWordsText(
+                    stringResource(R.string.wait_try_lesson),
+                    MaterialTheme.zoonkType.sheetTitle,
+                    Modifier.weight(1f).semantics { heading() },
+                )
+                CloseButton(onClick = onDismiss, label = stringResource(R.string.close_sheet))
+            }
+            Text(
+                stringResource(R.string.wait_ready_lessons_line),
+                Modifier.padding(horizontal = SHEET_MARGIN),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            OutlinedTextField(
+                search,
+                Modifier.fillMaxWidth().padding(horizontal = SHEET_MARGIN).padding(top = 16.dp, bottom = 8.dp),
+                placeholder = { Text(stringResource(R.string.wait_ready_lessons_search)) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
+                lineLimits = TextFieldLineLimits.SingleLine,
+            )
+            LazyColumn(Modifier.fillMaxWidth(), listState) {
+                when {
+                    page == null && state is LoadState.Failed -> {
+                        item("failed") { LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } }) }
+                    }
+
+                    page == null -> {
+                        item("loading") { PageLoading(Modifier.heightIn(min = 160.dp)) }
+                    }
+
+                    page.lessons.isEmpty() -> {
+                        item("none") {
+                            Text(
+                                stringResource(R.string.wait_ready_lessons_none),
+                                Modifier.padding(horizontal = SHEET_MARGIN, vertical = 24.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+
+                    else -> {
+                        itemsIndexed(page.lessons, key = {
+                            _,
+                            it,
+                            ->
+                            it.lesson.id.toString()
+                        }, contentType = { _, _ -> "lesson" }) { index, item ->
+                            Column(Modifier.padding(horizontal = SHEET_MARGIN - 8.dp)) {
+                                if (index > 0) ListDivider()
+                                ListRow(
+                                    headline = { Text(item.course.title) },
+                                    onClick = { lessons.play(item) },
+                                    busy = lessons.playing == item.lesson.id.toString(),
+                                    leading = { MarkIcon(item.kind.icon) },
+                                    supporting = listRowDescription(item.lesson.title),
+                                    trailing = { ListRowPlay() },
+                                )
+                            }
+                        }
+                    }
+                }
+                if (nextCursor != null) {
+                    item("more") {
+                        LoadMoreFooter(
+                            isLoading = loadingMore,
+                            failed = moreFailed,
+                            loadingLabel = stringResource(R.string.wait_ready_lessons_loading_more),
+                            failedText = stringResource(R.string.wait_ready_lessons_more_failed),
+                            onRetry = more,
+                        )
+                    }
+                }
+                item("end") { Box(Modifier.padding(bottom = 16.dp)) }
+            }
+        }
+    }
+}
+
+private val SHEET_MARGIN = 24.dp
+private const val SEARCH_DELAY_MILLIS = 300L
+
+/**
+ * Main's `listFirstLessonReadyLessons`: the ready lessons only while the goal's own lesson 1 ([lessonId]) is written. A
+ * tried one counts for that goal, and its end leads back.
+ */
+@Composable
+fun rememberFirstLessonTries(
+    app: AppContainer,
+    goalId: String?,
+    lessonId: String?,
+    open: (AppRoute) -> Unit,
+): TryLessons? {
+    val setup =
+        goalId?.let {
+            app.onboarding.onboardings[it]
+                .collectShown()
+                .value.value
+        }
+    if (goalId == null || lessonId == null || setup?.firstLesson?.id?.toString() != lessonId) return null
+    return rememberGoalTries(app, goalId, open)
+}

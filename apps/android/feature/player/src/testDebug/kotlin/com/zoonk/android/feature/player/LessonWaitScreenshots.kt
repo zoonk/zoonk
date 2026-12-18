@@ -19,7 +19,8 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.feature.account.AccountFailure
-import com.zoonk.android.feature.catalog.sampleLessons
+import com.zoonk.android.feature.catalog.FakeReadyLessonApi
+import com.zoonk.android.feature.catalog.ReadyLessonStore
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonOutline
 import com.zoonk.android.feature.wait.TryLessons
@@ -222,7 +223,7 @@ class LessonWaitScreenshots {
                         viewModel,
                         exits,
                         readLesson = {},
-                        lessons = TryLessons(sampleLessons(), play = {}).takeIf { deck },
+                        lessons = TryLessons(ReadyLessonStore(FakeReadyLessonApi(), cache, session), play = {}).takeIf { deck },
                     )
                     LaunchedEffect(viewModel) { viewModel.followReadiness() }
                 }

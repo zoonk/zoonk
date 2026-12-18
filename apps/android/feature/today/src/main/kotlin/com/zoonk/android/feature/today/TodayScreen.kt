@@ -74,15 +74,15 @@ import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopSkipViewModel
 import com.zoonk.android.feature.wait.LessonOneReadyStatus
 import com.zoonk.android.feature.wait.LocalTryLessons
-import com.zoonk.android.feature.wait.SampleLessons
+import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.feature.wait.SetupStrip
 import com.zoonk.android.feature.wait.SetupWait
-import com.zoonk.android.feature.wait.TryLessons
+import com.zoonk.android.feature.wait.TryLessonEntry
 import com.zoonk.android.feature.wait.lessonOneFacts
 import com.zoonk.android.feature.wait.pressGuard
 import com.zoonk.android.feature.wait.rememberEntryTries
 import com.zoonk.android.feature.wait.rememberFollowedLessonOne
-import com.zoonk.android.feature.wait.rememberGoalSampleLessons
+import com.zoonk.android.feature.wait.rememberGoalTries
 import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.feature.wait.setupWait
 import com.zoonk.android.navigation.AccountUnavailable
@@ -146,7 +146,7 @@ fun TodayScreen(
     navigator: AppNavigator,
 ) {
     val access by app.learnerAccess.collectAsStateWithLifecycle()
-    val viewModel = viewModel { TodayViewModel(app.goalStops, app.today, app.plans, app.focusTests) }
+    val viewModel = viewModel { TodayViewModel(app.goalStops, app.today, app.plans, app.focusTests, app.onboardingMissions) }
     // A visitor's send signs a guest in, which would swap the welcome out while the words are read: its send belongs to
     // Today, and the welcome stays until goal setup opens from it or its failure shows under its box.
     val welcome = viewModel(key = "visitor-welcome") { GoalSenderViewModel(app.onboarding, app.analytics) }
@@ -433,7 +433,7 @@ internal fun FirstGoalPage(
                 onOpenPlan = { navigate(AppRoute.Plan()) },
                 onSubscribe = { navigate(AppRoute.Subscription) },
             )
-            LocalTryLessons.current?.let { SampleLessons(it.lessons, it.play, enabled = !isSending) }
+            LocalTryLessons.current?.let { TryLessonEntry(it, enabled = !isSending) }
         }
     }
 }
@@ -676,23 +676,20 @@ private fun TodayPreparing(
     val ready = wait as? SetupWait.LessonReady
     val guard = rememberPressGuard(wait.key, arrives = true)
     val start = { lessonId: String -> navigator.open(AppRoute.Lesson(lessonId, goalId = goalId)) }
-    val lessons =
-        TryLessons(
-            rememberGoalSampleLessons(app.sampleLessons, goalId),
-            play = { navigator.open(AppRoute.Lesson(it.lesson.id.toString(), tried = AppRoute.Lesson.Tried(goalId))) },
-        )
+    val lessons = rememberGoalTries(app, goalId, navigator::open)
     TodayPage(
         padding,
-        bottomBar =
-            ready?.let { shown ->
-                {
-                    TaskActions { main ->
-                        Button(onClick = guard.guarded { start(shown.lesson.id) }, modifier = main.pressGuard(guard)) {
-                            Text(stringResource(R.string.onboarding_start_lesson_one))
-                        }
+        bottomBar = {
+            TaskActions { main ->
+                if (ready != null) {
+                    Button(onClick = guard.guarded { start(ready.lesson.id) }, modifier = main.pressGuard(guard)) {
+                        Text(stringResource(R.string.onboarding_start_lesson_one))
                     }
+                } else {
+                    PlayLessonNow(lessons, main)
                 }
-            },
+            }
+        },
     ) {
         TodayPageHeader(stringResource(R.string.today_title))
         LessonOneReadyStatus(ready != null) {
@@ -702,7 +699,6 @@ private fun TodayPreparing(
                 SetupStrip(wait, onboarding.goal.kind, followed.run, arrives = opened != wait.key, onStartLesson = start)
             }
         }
-        if (ready == null) SampleLessons(lessons.lessons, lessons.play)
     }
 }
 
