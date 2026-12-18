@@ -40,6 +40,8 @@ export type ExtractionEvalInput = {
   leftOut?: ReadingProblem[];
   /** The learner's own material, read privately, rather than an exam's notice. */
   material?: boolean;
+  /** The subject names a stored reading of these documents gave, as a re-read passes them. */
+  namedSubjects?: string[];
 };
 
 export type ExtractionEvalOutput = BlueprintExtraction & {
@@ -160,6 +162,7 @@ async function readChecked({
     documents,
     exam: input.exam,
     model: input.model,
+    namedSubjects: input.namedSubjects,
     reasoning: input.reasoning,
     serviceTier: taskServiceTier("extract-exam-blueprint"),
     useFallback: false,
