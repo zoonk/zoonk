@@ -46,8 +46,7 @@ describe("a goal's lesson 1 and its required questions", () => {
       linkGoalToExamBlueprint({ examBlueprintId: blueprint.id, goalId: goal.id }),
     ).resolves.toBe(true);
 
-    const read = await getPathOnboarding({ goalId: goal.id });
-    expect(read).toMatchObject({
+    await expect(getPathOnboarding({ goalId: goal.id })).resolves.toMatchObject({
       onboarding: { firstLesson: { id: lesson.id }, required: ["examChoice"] },
     });
 

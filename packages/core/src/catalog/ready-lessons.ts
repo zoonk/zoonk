@@ -145,7 +145,7 @@ async function loadPlayablePage({
   ...page
 }: Parameters<typeof loadReadyPage>[0] & { keep: Keep }): Promise<ReadyLessonsPage> {
   const read = await loadReadyPage(page);
-  const lessons = read.lessons.filter(keep);
+  const lessons = read.lessons.filter((lesson) => keep(lesson));
 
   return lessons.length > 0 || !read.nextCursor
     ? { lessons, nextCursor: read.nextCursor }
@@ -170,7 +170,10 @@ async function loadReadyLessons({
     query: words,
   });
 
-  return { ...page, lessons: cursor ? page.lessons : [...popular.filter(keep), ...page.lessons] };
+  return {
+    ...page,
+    lessons: cursor ? page.lessons : [...popular.filter((lesson) => keep(lesson)), ...page.lessons],
+  };
 }
 
 export type ReadyLessonsResult =

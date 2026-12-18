@@ -28,9 +28,11 @@ import { findResumableRun, getRunStudySessionId } from "./lesson-runs";
 const LIBRARY_LESSON_KIND = "library";
 
 type StartClaim = { lessonId: string; viewer: EntitlementViewer } | null;
+
 type RefusedStart = {
   refused: Exclude<UsageDecision, { status: "allowed" }> | { status: "setupRequired" };
 };
+
 type OpenedRun = { clockId: string | null; isNew: boolean; run: LearningEvent };
 type ReopenedRun = Omit<OpenedRun, "isNew"> | { stale: true };
 

@@ -190,6 +190,7 @@ describe("onboarding missions", () => {
     ["skipped known subjects", "exam", { level: null, question: "level" }],
   ])("doesn't count %s as personalizing", async (_name, kind, input) => {
     const user = await enrolledLearner();
+
     const goal = await goalFixture({
       details: { answered: ["buddy"] },
       kind,
@@ -209,6 +210,7 @@ describe("onboarding missions", () => {
 
   it("counts the subjects an exam learner already knows as personalizing", async () => {
     const user = await enrolledLearner();
+
     const goal = await goalFixture({
       details: { answered: ["buddy"] },
       kind: "exam",
@@ -448,6 +450,7 @@ describe("onboarding missions", () => {
     const view = await loadOnboardingMissionsView({ userId: user.id });
 
     expect([...first.finished, ...second.finished]).toStrictEqual(["exams"]);
+
     expect(view?.missions.find((mission) => mission.key === "exams")).toMatchObject({
       done: 4,
       state: "done",

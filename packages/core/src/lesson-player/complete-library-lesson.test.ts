@@ -568,6 +568,7 @@ describe(completeLibraryLesson, () => {
       builtPlanFixture({ goalId: goal.id }),
       builtPlanFixture({ goalId: newer.id }),
     ]);
+
     await Promise.all([markPlanRevealed(goal.id), markPlanRevealed(newer.id)]);
 
     await expect(complete({ lessonId: lesson.id, runId })).resolves.toMatchObject({
