@@ -19,7 +19,8 @@ final class MockPaceShots: XCTestCase {
     let folder = URL(fileURLWithPath: path)
     let shots: [(String, Int, Bool, Bool, Bool)] = [
       ("mock-on-pace", 6, true, false, false), ("mock-speed-up", 2, true, false, false),
-      ("mock-speed-up-dark", 2, true, true, false), ("mock-on-pace-no-pace", 6, false, false, false),
+      ("mock-speed-up-dark", 2, true, true, false),
+      ("mock-on-pace-no-pace", 6, false, false, false),
       ("mock-speed-up-no-pace", 2, false, false, false),
       ("mock-speed-up-dark-no-pace", 2, false, true, false),
       ("mock-on-pace-keyboard", 6, true, false, true),

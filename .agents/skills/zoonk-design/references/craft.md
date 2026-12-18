@@ -272,7 +272,7 @@ An icon and its label are one gap apart per component (`Button`'s own gap; 12px 
 
 ### I6. One glyph on a button
 
-A button shows its label and at most one glyph: an icon, a forward chevron or a keycap, never two. A toggle whose mark is its state (Not sure's bookmark, which fills when on) keeps that mark beside its keycap, the way the search field keeps its icon. The main action that Enter presses (`EnterButton`, and the pieces built on it) has the ⏎ keycap as its glyph where there is a keyboard and is its label alone on a touch screen, so it takes no icon. While a button works, the spinner takes its glyph's place, or covers its label when it shows none, and nothing changes size.
+A button shows its label and at most one glyph: an icon, a forward chevron or a keycap; a toggle adds its state icon. The main action Enter presses (`EnterButton` and pieces built on it) has the ⏎ keycap as its glyph with a keyboard and its label alone on a touch screen, so it takes no icon. While a button works, the spinner takes its glyph's place, or covers its label when it shows none, and nothing changes size.
 
 - **Check.** Count the glyphs in each button: one at most (`zoonk/one-glyph-button`). The button's width at rest and busy: equal.
 - **Usual break.** A forward arrow and ⏎ on "Start". A play or check icon beside the ⏎ keycap, added so the spinner has a place to go.
