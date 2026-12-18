@@ -91,8 +91,9 @@ export const replacementGoalResponseSchema = z.object({
     }),
 });
 
-export const goalStartResponseSchema = goalResponseSchema
-  .extend({
+export const goalStartResponseSchema = z
+  .object({
+    goal: goalResponseSchema,
     onboardingMissions: onboardingMissionsSchema
       .nullable()
       .meta({

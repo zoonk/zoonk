@@ -7,7 +7,10 @@ import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
 import { z } from "zod";
 import { toGoalStartFailure } from "./goal-limit-reason";
 
-const goalSchema = z.object({ id: z.string(), onboardingMissions: sentOnboardingMissionsSchema });
+const startSchema = z.object({
+  goal: z.object({ id: z.string() }),
+  onboardingMissions: sentOnboardingMissionsSchema,
+});
 
 type PlanLinkStart =
   | { goalId: string; onboardingMissions: OnboardingMissionsView | null; status: "started" }
@@ -31,11 +34,13 @@ export async function startPlanLinkGoal({
     return toGoalStartFailure(response.json);
   }
 
-  const goal = goalSchema.safeParse(response.json).data;
+  const started = startSchema.safeParse(response.json).data;
 
-  if (!goal) {
+  if (!started) {
     return { status: "failed" };
   }
 
-  return { goalId: goal.id, onboardingMissions: goal.onboardingMissions, status: "started" };
+  const { goal, onboardingMissions } = started;
+
+  return { goalId: goal.id, onboardingMissions, status: "started" };
 }

@@ -36987,6 +36987,28 @@
       "GoalStart": {
         "type": "object",
         "properties": {
+          "goal": {
+            "$ref": "#/components/schemas/PathGoal"
+          },
+          "onboardingMissions": {
+            "nullable": true,
+            "description": "The learner's onboarding missions after the start; a new goal can finish one, named in `finished`",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
+          }
+        },
+        "required": [
+          "goal",
+          "onboardingMissions"
+        ],
+        "additionalProperties": false
+      },
+      "PathGoal": {
+        "type": "object",
+        "properties": {
           "contentCountry": {
             "nullable": true,
             "description": "The content or exam country row; null for general goals, older unclassified goals, an unanswered country question, and own-country or international exams.",
@@ -37230,15 +37252,6 @@
           },
           "title": {
             "type": "string"
-          },
-          "onboardingMissions": {
-            "nullable": true,
-            "description": "The learner's onboarding missions after the start; a new goal can finish one, named in `finished`",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/OnboardingMissions"
-              }
-            ]
           }
         },
         "required": [
@@ -37269,8 +37282,7 @@
           "targetLanguage",
           "targetRegion",
           "timezone",
-          "title",
-          "onboardingMissions"
+          "title"
         ],
         "additionalProperties": false
       },
@@ -52306,286 +52318,6 @@
         "required": [
           "activeGoalId",
           "goals"
-        ],
-        "additionalProperties": false
-      },
-      "PathGoal": {
-        "type": "object",
-        "properties": {
-          "contentCountry": {
-            "nullable": true,
-            "description": "The content or exam country row; null for general goals, older unclassified goals, an unanswered country question, and own-country or international exams.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/GoalContentCountry"
-              }
-            ]
-          },
-          "countryDependent": {
-            "type": "boolean",
-            "description": "True for a learn goal read as country-dependent, including an older goal after an explicit country change. False for general, unclassified, exam, and language goals."
-          },
-          "examCountry": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "code": {
-                "type": "string"
-              },
-              "name": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "code",
-              "name"
-            ],
-            "additionalProperties": false
-          },
-          "examplesCountry": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "code": {
-                "type": "string"
-              },
-              "name": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "code",
-              "name"
-            ],
-            "additionalProperties": false
-          },
-          "languageCountry": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "code": {
-                "type": "string"
-              },
-              "name": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "code",
-              "name"
-            ],
-            "additionalProperties": false
-          },
-          "suggested": {
-            "maxItems": 8,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "code": {
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "tag": {
-                  "nullable": true,
-                  "type": "string",
-                  "enum": [
-                    "home"
-                  ]
-                }
-              },
-              "required": [
-                "code",
-                "name",
-                "tag"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "audience": {
-            "nullable": true,
-            "description": "Whom a learn goal's lessons are written for, and whether that's changing; null for other goals and for a subject that isn't a field someone works in, unless its lessons were written for one",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/GoalAudience"
-              }
-            ]
-          },
-          "readingScript": {
-            "nullable": true,
-            "description": "The script the learner reads the language in, which every text of the language they receive is written in; null for a language written one way",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ReadingScript"
-              }
-            ]
-          },
-          "scriptChoices": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ScriptChoice"
-            },
-            "description": "The scripts the learner can read the language in (`PUT /me/reading-scripts/{language}`), the one lessons are written in first; empty for a language written one way"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "details": {
-            "type": "object",
-            "additionalProperties": {},
-            "description": "What onboarding understood"
-          },
-          "displayName": {
-            "type": "string"
-          },
-          "examBlueprintId": {
-            "nullable": true,
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "examDate": {
-            "nullable": true,
-            "type": "string",
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "isActive": {
-            "type": "boolean",
-            "description": "The goal the tabs show: the main goal, whose session comes first"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "learn",
-              "explain",
-              "language",
-              "exam"
-            ]
-          },
-          "language": {
-            "type": "string"
-          },
-          "languageFlag": {
-            "nullable": true,
-            "description": "A language goal's flag, as flag-icons names it: its `targetRegion`'s when set, else its language's, as a language course's (a country's two-letter code, or a region's: `es-ct`, `gb-wls`, `arab`); null for other goals",
-            "type": "string"
-          },
-          "plan": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "lessonsDone": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991,
-                "description": "Lessons studied or already known"
-              },
-              "lessonsKnown": {
-                "description": "Of the lessons done, those the learner tested out of",
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "lessonsTotal": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991,
-                "description": "Every lesson on the current path"
-              },
-              "ready": {
-                "type": "boolean",
-                "description": "False while the planner is building the plan"
-              }
-            },
-            "required": [
-              "lessonsDone",
-              "lessonsTotal",
-              "ready"
-            ],
-            "additionalProperties": false
-          },
-          "primaryCourseId": {
-            "nullable": true,
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "prompt": {
-            "type": "string",
-            "description": "What the learner typed"
-          },
-          "regionChoices": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RegionChoice"
-            },
-            "description": "The countries a language goal can set as `targetRegion` (`PATCH /goals/{goalId}`), named in the goal's language and sorted by name; empty for other goals and languages without countries"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "archived",
-              "completed",
-              "paused"
-            ]
-          },
-          "targetLanguage": {
-            "nullable": true,
-            "type": "string"
-          },
-          "targetRegion": {
-            "nullable": true,
-            "description": "A language goal's country, a two-letter code, only when the learner asked for one. The buddy and practice calls use its variety; lessons and their audio keep the taught one's (`regionChoices[].taught`)",
-            "type": "string"
-          },
-          "timezone": {
-            "nullable": true,
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "contentCountry",
-          "countryDependent",
-          "examCountry",
-          "examplesCountry",
-          "languageCountry",
-          "suggested",
-          "audience",
-          "readingScript",
-          "scriptChoices",
-          "createdAt",
-          "details",
-          "displayName",
-          "examBlueprintId",
-          "examDate",
-          "id",
-          "isActive",
-          "kind",
-          "language",
-          "languageFlag",
-          "plan",
-          "primaryCourseId",
-          "prompt",
-          "regionChoices",
-          "status",
-          "targetLanguage",
-          "targetRegion",
-          "timezone",
-          "title"
         ],
         "additionalProperties": false
       },

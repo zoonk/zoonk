@@ -22,7 +22,10 @@ import { readFirstLessonAction } from "./first-lesson-action";
 const CREATED = 201;
 const UNAUTHORIZED = 401;
 
-const goalSchema = z.object({ id: z.string(), onboardingMissions: sentOnboardingMissionsSchema });
+const startSchema = z.object({
+  goal: z.object({ id: z.string() }),
+  onboardingMissions: sentOnboardingMissionsSchema,
+});
 
 /**
  * `opens` is null for a goal already under way, which Today goes on with. `onboardingMissions`
@@ -86,18 +89,20 @@ export async function startCourseAction({
     return toRefusedOutcome(response);
   }
 
-  const goal = goalSchema.safeParse(response.json).data;
+  const started = startSchema.safeParse(response.json).data;
 
-  if (!goal) {
+  if (!started) {
     return { status: "failed" };
   }
+
+  const { goal, onboardingMissions } = started;
 
   if (response.status === CREATED) {
     const firstLesson = await readFirstLessonAction(goal.id);
 
     return {
       goalId: goal.id,
-      onboardingMissions: goal.onboardingMissions,
+      onboardingMissions,
       opens:
         firstLesson?.status === "ready"
           ? { kind: "lesson", lessonId: firstLesson.id }
@@ -110,7 +115,7 @@ export async function startCourseAction({
 
   return {
     goalId: goal.id,
-    onboardingMissions: goal.onboardingMissions,
+    onboardingMissions,
     opens: existing && (existing.inOnboarding || !existing.isActive) ? { kind: "wait" } : null,
     status: "started",
   };
