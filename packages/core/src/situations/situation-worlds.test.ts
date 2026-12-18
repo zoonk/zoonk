@@ -15,10 +15,11 @@ import { saveSituationRule } from "./save-situation-rule";
 
 const buy = (save: number): SituationChoice[] => [{ beat: "jan", inputs: { save }, move: "buy" }];
 
-async function situationLesson() {
+async function situationLesson(lessonAttrs: { ownerId?: string; visibility?: "private" } = {}) {
   const lesson = await libraryLessonFixture({
     contentStatus: "completed",
     specStatus: "completed",
+    ...lessonAttrs,
   });
 
   const step = await libraryStepFixture({
@@ -59,7 +60,7 @@ describe("situation worlds", () => {
     ]);
   });
 
-  it("refuses moves the situation doesn't have, and another learner's goal", async () => {
+  it("refuses moves the situation doesn't have, another learner's private lesson and goal", async () => {
     const [{ goal }, { step }] = await Promise.all([learner(), situationLesson()]);
 
     await expect(
@@ -70,6 +71,13 @@ describe("situation worlds", () => {
       status: "ready",
       worlds: [],
     });
+
+    const owner = await userFixture();
+    const hidden = await situationLesson({ ownerId: owner.id, visibility: "private" });
+
+    await expect(
+      keepSituationRun({ goalId: goal.id, input: { choices: buy(0), stepId: hidden.step.id } }),
+    ).resolves.toStrictEqual({ status: "notFound" });
 
     await learner();
 

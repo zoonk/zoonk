@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
+import { startableLessonWhere } from "../lesson-player/_utils/lesson-rows";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { type SaveExplorationInput, saveExplorationInputSchema } from "./contract";
 
@@ -32,7 +33,7 @@ export async function saveExploration({
 
   const step = await prisma.step.findFirst({
     select: { id: true },
-    where: { id: stepId, ...CURRENT_STEPS },
+    where: { id: stepId, lesson: startableLessonWhere(owned.userId), ...CURRENT_STEPS },
   });
 
   if (!step) {

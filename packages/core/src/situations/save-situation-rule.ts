@@ -66,7 +66,9 @@ export async function saveSituationRule({
     return owned;
   }
 
-  const step = parsed.success ? await findSituationStep(parsed.data.stepId) : null;
+  const step = parsed.success
+    ? await findSituationStep({ stepId: parsed.data.stepId, userId: owned.userId })
+    : null;
 
   if (!parsed.success || !step) {
     return { status: "notFound" };

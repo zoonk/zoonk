@@ -1,5 +1,6 @@
 import "server-only";
 import { type SituationWorld as SituationWorldRow, prisma } from "@zoonk/db";
+import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { isOnSteps } from "../../library/simulations/situation-shape-parts";
 import {
@@ -29,11 +30,22 @@ export type SituationStep = {
   stepId: string;
 };
 
-/** A published `simulation` screen and its situation; null for any other step. */
-export async function findSituationStep(stepId: string): Promise<SituationStep | null> {
+/** A published `simulation` screen of a lesson this learner may start; null for any other step. */
+export async function findSituationStep({
+  stepId,
+  userId,
+}: {
+  stepId: string;
+  userId: string;
+}): Promise<SituationStep | null> {
   const step = await prisma.step.findFirst({
     select: { content: true, id: true, lesson: { select: { id: true, title: true } } },
-    where: { id: stepId, kind: "simulation", ...CURRENT_STEPS },
+    where: {
+      id: stepId,
+      kind: "simulation",
+      lesson: startableLessonWhere(userId),
+      ...CURRENT_STEPS,
+    },
   });
 
   const content = step ? simulationContentSchema.safeParse(step.content) : null;
