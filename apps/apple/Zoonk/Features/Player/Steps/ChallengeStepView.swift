@@ -18,7 +18,7 @@ struct ChallengeStepView: View {
       VStack(alignment: .leading, spacing: 12) {
         LessonQuestionText(text: named(content.title))
         LessonRichText(named(content.mission))
-          .typeStyle(.reading)
+          .typeStyle(.lessonText)
           .foregroundStyle(.mutedForeground)
       }
       ForEach(Array(content.panels.enumerated()), id: \.offset) { _, item in
@@ -146,7 +146,7 @@ struct ChallengeStepView: View {
     return VStack(alignment: .leading, spacing: 12) {
       if showsTitle, let title = panel.title {
         Text(named(title))
-          .typeStyle(.note.weight(.medium))
+          .typeStyle(.meta.weight(.medium))
           .foregroundStyle(.mutedForeground)
       }
 
@@ -193,7 +193,7 @@ struct ChallengeStepView: View {
         speaker(name, role: slot.flatMap { $0.role == name ? nil : named($0.role) })
           .typeStyle(.body)
         LessonRichText(named(message.text))
-          .typeStyle(.reading)
+          .typeStyle(.lessonContext)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }
