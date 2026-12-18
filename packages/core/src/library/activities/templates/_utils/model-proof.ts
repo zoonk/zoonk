@@ -152,7 +152,7 @@ function compareResults({
         issue(
           "inconsistentFields",
           "fields.shapes",
-          `Labels "${clash[0]}" and "${clash[1]}" cover each other at ${JSON.stringify(values)}: move one apart`,
+          `${clash[1]} covers ${clash[0]} at ${JSON.stringify(values)}: move one apart`,
         ),
       ];
     }
