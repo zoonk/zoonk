@@ -477,7 +477,7 @@ internal fun SandboxRunBar(
                             enabled = !isLocked && !isRunning && onReset != null,
                             size = ButtonSize.Large,
                         ) {
-                            Icon(painterResource(R.drawable.ic_replay), contentDescription = null)
+                            ButtonIcon(R.drawable.ic_refresh)
                         }
                     }
                 } else {

@@ -100,7 +100,7 @@ function HintButton({
 
   return (
     <Button
-      className="relative flex-1"
+      className="relative flex-1 text-start"
       busy={loading}
       disabled={disabled}
       icon={solution ? <Code aria-hidden="true" /> : <Lightbulb aria-hidden="true" />}
