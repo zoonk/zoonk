@@ -582,16 +582,6 @@ export const CHAPTERS = {
         ],
         title: "Privilégio mínimo em configurações Spring",
       },
-      {
-        canDo: "Tomar decisões com as habilidades deste capítulo",
-        screens: [],
-        summary: [
-          "O filtro que cria a autenticação deve executar depois da preparação do SecurityContext e antes da decisão de autorização.",
-          "Uma identidade autenticada só pode executar uma operação quando suas authorities atendem à permissão exigida.",
-          "A primeira regra de autorização correspondente à requisição decide o acesso.",
-        ],
-        title: "Desafio: Controle de acesso com Spring Security",
-      },
     ],
     objectives: [
       "Interpretar autenticação e filtros do Spring Security",

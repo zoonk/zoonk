@@ -109,9 +109,4 @@ export const PRICE_IMPACT_CHAPTER_LESSONS: ChapterLessons = [
     order: "before",
     title: "Buying and selling price spreads",
   },
-  {
-    canDo: "Predict what this chapter's ideas do in everyday life",
-    order: "after",
-    title: "What if? Prices and trading costs",
-  },
 ];

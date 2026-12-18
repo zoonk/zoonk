@@ -41,11 +41,6 @@ export const DISTRIBUTIVE_LESSON: Pick<
       order: "before",
       title: "Oportunidades e resultados desiguais",
     },
-    {
-      canDo: "Tomar decisões com as habilidades deste capítulo",
-      order: "after",
-      title: "Desafio: Desigualdades e distribuição de oportunidades",
-    },
   ],
   chapterTitle: "Desigualdades e distribuição de oportunidades",
   courseTitle: "Administração Pública",

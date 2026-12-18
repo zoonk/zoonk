@@ -52,13 +52,6 @@
           "title": "Distribuição do espaço",
           "examples": [],
           "ideas": []
-        },
-        {
-          "canDo": "Tomar decisões com as habilidades deste capítulo",
-          "order": "after",
-          "title": "Desafio: Planejamento da resposta fundamentada",
-          "examples": [],
-          "ideas": []
         }
       ],
       "chapterTitle": "Planejamento da resposta fundamentada",
@@ -427,13 +420,6 @@
           "canDo": "Julgar situações de transparência e equilíbrio orçamentário",
           "order": "after",
           "title": "Publicidade, clareza e equilíbrio",
-          "examples": [],
-          "ideas": []
-        },
-        {
-          "canDo": "Tomar decisões com as habilidades deste capítulo",
-          "order": "after",
-          "title": "Desafio: Funções e princípios do orçamento público",
           "examples": [],
           "ideas": []
         }
@@ -858,13 +844,6 @@
           "canDo": "Construir tabelas-verdade para proposições compostas",
           "order": "after",
           "title": "Tabelas-verdade e classificações",
-          "examples": [],
-          "ideas": []
-        },
-        {
-          "canDo": "Tomar decisões com as habilidades deste capítulo",
-          "order": "after",
-          "title": "Desafio: Conectivos e linguagem proposicional",
           "examples": [],
           "ideas": []
         }
@@ -1351,13 +1330,6 @@
           "canDo": "Reconhecer princípios das relações internacionais do Brasil",
           "order": "after",
           "title": "Princípios das relações internacionais",
-          "examples": [],
-          "ideas": []
-        },
-        {
-          "canDo": "Tomar decisões com as habilidades deste capítulo",
-          "order": "after",
-          "title": "Desafio: Princípios fundamentais da República",
           "examples": [],
           "ideas": []
         }
@@ -1940,13 +1912,6 @@
           "title": "Cidadania e acesso a direitos",
           "examples": [],
           "ideas": []
-        },
-        {
-          "canDo": "Tomar decisões com as habilidades deste capítulo",
-          "order": "after",
-          "title": "Desafio: Estratificação, mobilidade e cidadania",
-          "examples": [],
-          "ideas": []
         }
       ],
       "chapterTitle": "Estratificação, mobilidade e cidadania",
@@ -2419,13 +2384,6 @@
           "title": "Responsabilidade ética e outras responsabilidades",
           "examples": [],
           "ideas": []
-        },
-        {
-          "canDo": "Tomar decisões com as habilidades deste capítulo",
-          "order": "after",
-          "title": "Desafio: Ética pública e conduta profissional na CGU",
-          "examples": [],
-          "ideas": []
         }
       ],
       "chapterTitle": "Ética pública e conduta profissional na CGU",
@@ -2851,11 +2809,6 @@
           "order": "before",
           "title": "Oportunidades e resultados desiguais",
           "canDo": "Distinguir desigualdade de resultados e de oportunidades"
-        },
-        {
-          "order": "after",
-          "title": "Desafio: Desigualdades e distribuição de oportunidades",
-          "canDo": "Tomar decisões com as habilidades deste capítulo"
         }
       ],
       "chapterTitle": "Desigualdades e distribuição de oportunidades",

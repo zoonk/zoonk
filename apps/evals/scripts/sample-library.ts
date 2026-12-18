@@ -2,7 +2,6 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { parseArgs } from "node:util";
-import { getChallengeVariant } from "@zoonk/core/library/challenges/challenge-lesson-spec";
 import { type CourseLevel } from "@zoonk/db";
 import { type TestCase } from "../src/lib/types";
 import { isoDate, staffList, wholeNumber } from "./_utils/staff";
@@ -33,12 +32,7 @@ type Step = FirstStep & {
   wordId: string | null;
 };
 
-type Chapter = {
-  description: string;
-  homeCourseId: string | null;
-  objectives: string[];
-  title: string;
-};
+type Chapter = { homeCourseId: string | null; objectives: string[]; title: string };
 
 type Course = { country: string | null; title: string };
 type LinkedText = { position: number; wordId?: string; sentenceId?: string };
@@ -78,12 +72,7 @@ function sampleOrder(candidates: Candidate[], firstSteps: FirstStep[]) {
   for (const step of firstSteps.toSorted((a, b) => rank(a.id).localeCompare(rank(b.id)))) {
     const lesson = lessons.get(step.lessonId);
 
-    const key = JSON.stringify([
-      lesson?.language,
-      lesson?.targetLanguage,
-      step.model,
-      step.kind === "challenge",
-    ]);
+    const key = JSON.stringify([lesson?.language, lesson?.targetLanguage, step.model]);
 
     const group = groups.get(key) ?? [];
     group.push(step);
@@ -104,7 +93,7 @@ function one<Row>(model: string, fields: string, where: string[]): Row | undefin
 function getAuthoringContext(lesson: Lesson) {
   const chapter =
     lesson.homeChapterId &&
-    one<Chapter>("Chapter", "description,homeCourseId,objectives,title", [
+    one<Chapter>("Chapter", "homeCourseId,objectives,title", [
       `id eq ${lesson.homeChapterId}`,
       ...shared,
     ]);
@@ -122,7 +111,6 @@ function getAuthoringContext(lesson: Lesson) {
   const chapterTitle = chapter ? chapter.title : lesson.title;
 
   return {
-    chapterDescription: chapter ? chapter.description : null,
     chapterTitle,
     country: course ? course.country : null,
     courseTitle: course ? course.title : chapterTitle,
@@ -139,8 +127,7 @@ function getInput(lesson: Lesson, steps: Step[]) {
     };
   }
 
-  const { chapterDescription, chapterTitle, country, courseTitle, unitCanDos } =
-    getAuthoringContext(lesson);
+  const { chapterTitle, country, courseTitle, unitCanDos } = getAuthoringContext(lesson);
 
   const context = {
     chapterTitle,
@@ -149,19 +136,6 @@ function getInput(lesson: Lesson, steps: Step[]) {
     language: lesson.language,
     level: lesson.level,
   };
-
-  if (steps.some((step) => step.kind === "challenge")) {
-    return {
-      completeness: lesson.spec ? "partial" : "missingSpec",
-      kind: "challenge",
-      userInput: {
-        ...context,
-        chapterDescription,
-        skills: lesson.spec?.skills,
-        variant: getChallengeVariant(lesson.level),
-      },
-    };
-  }
 
   if (lesson.targetLanguage) {
     return {

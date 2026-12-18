@@ -5,7 +5,6 @@ type Rules = NonNullable<Comparison["manifest"]["priorities"]["comparison"]>;
 
 const keyCriteria: Readonly<Record<string, string>> = {
   "alphabet-lesson": "accuracy",
-  "challenge-case": "accuracy",
   "generate-items": "correctness",
   "language-lesson": "accuracy",
   "language-sentence-orders": "precision",

@@ -56,13 +56,6 @@ export const MOBILITY_LESSON: Pick<
       order: "after",
       title: "Cidadania e acesso a direitos",
     },
-    {
-      canDo: "Tomar decisões com as habilidades deste capítulo",
-      examples: [],
-      ideas: [],
-      order: "after",
-      title: "Desafio: Estratificação, mobilidade e cidadania",
-    },
   ],
   chapterTitle: "Estratificação, mobilidade e cidadania",
   courseTitle: "Administração Pública",
