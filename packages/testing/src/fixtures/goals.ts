@@ -10,7 +10,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type FixtureAttrs } from "./_utils/fixture-attrs";
-import { lessonSkillFixture } from "./library-lessons";
+import { lessonSkillFixture, libraryLessonsFixture } from "./library-lessons";
 import { skillFixture } from "./skills";
 
 const SETUP_ANSWERED = [
@@ -112,6 +112,56 @@ export async function planItemFixture(
 
   return prisma.planItem.create({
     data: { kind: "lesson", stage: 1, titleSnapshot: "Test plan item", ...attrs, position },
+  });
+}
+
+/** Lessons the learner studied before the plan's own, as the path's first items. */
+export async function studiedLessonsFixture({
+  completedAt = new Date(),
+  count,
+  goalId,
+}: {
+  completedAt?: Date;
+  count: number;
+  goalId: string;
+}) {
+  const [plan, lessons] = await Promise.all([
+    prisma.plan.findUniqueOrThrow({ where: { goalId } }),
+    libraryLessonsFixture(count),
+  ]);
+
+  // Positions are unique in a plan and start at 0, so the plan's items step aside, then move past
+  // the studied lessons.
+  await prisma.$transaction(async (tx) => {
+    const { _max } = await tx.planItem.aggregate({
+      _max: { position: true },
+      where: { planId: plan.id },
+    });
+
+    const aside = (_max.position ?? 0) + 1;
+
+    await tx.planItem.updateMany({
+      data: { position: { decrement: aside } },
+      where: { planId: plan.id },
+    });
+
+    await tx.planItem.updateMany({
+      data: { position: { increment: aside + count } },
+      where: { planId: plan.id },
+    });
+
+    await tx.planItem.createMany({
+      data: lessons.map((lesson, position) => ({
+        completedAt,
+        kind: "lesson" as const,
+        lessonId: lesson.id,
+        planId: plan.id,
+        position,
+        stage: 0,
+        status: "done" as const,
+        titleSnapshot: lesson.title,
+      })),
+    });
   });
 }
 

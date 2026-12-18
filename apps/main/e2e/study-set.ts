@@ -10,6 +10,7 @@ import {
   planFixture,
   planItemFixture,
   plannedSkills,
+  studiedLessonsFixture,
 } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -271,25 +272,5 @@ export async function seedDatedMock(goalId: string) {
 
 /** Enough lessons studied before the path's own for the first mock to be due. */
 export async function seedMockStop(goalId: string) {
-  const [plan, lessons] = await Promise.all([
-    prisma.plan.findUniqueOrThrow({ where: { goalId } }),
-    Promise.all(
-      Array.from({ length: LESSONS_BEFORE_A_MOCK }, (_, index) =>
-        libraryLessonFixture({ title: `Studied lesson ${index + 1}` }),
-      ),
-    ),
-  ]);
-
-  await prisma.planItem.createMany({
-    data: lessons.map((lesson, index) => ({
-      completedAt: new Date(),
-      kind: "lesson" as const,
-      lessonId: lesson.id,
-      planId: plan.id,
-      position: index - LESSONS_BEFORE_A_MOCK,
-      stage: 0,
-      status: "done" as const,
-      titleSnapshot: lesson.title,
-    })),
-  });
+  await studiedLessonsFixture({ count: LESSONS_BEFORE_A_MOCK, goalId });
 }
