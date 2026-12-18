@@ -8726,13 +8726,13 @@ msgctxt "InkuxH"
 msgid "After this mock exam"
 msgstr "Après cet examen blanc"
 
-#. How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
+#. [answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
 #: src/mock/mock-review-row.tsx
 msgctxt "mockReviewBlank"
 msgid "Blank"
 msgstr "Sans réponse"
 
-#. How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
+#. [answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
 #: src/mock/mock-review-row.tsx
 msgctxt "mockReviewPartlyRight"
 msgid "Partly right"

@@ -210,6 +210,12 @@ msgctxt "l22EVR"
 msgid "Open Zoonk"
 msgstr "Zoonkを開く"
 
+#. What a wrong answer to one question takes away, in a learner's exported mock exam file, like "−1 if wrong".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "oqb51-"
+msgid "−{points} if wrong"
+msgstr "不正解の場合は−{points}"
+
 #. A question's heading in a learner's exported mock exam file, like "Question 7".
 #: src/lib/mock-export/export-score-words.ts
 msgctxt "kQXPCE"
@@ -251,11 +257,11 @@ msgctxt "bll9Ms"
 msgid "{count, plural, one {# question was} other {# questions were}} left when time ran out."
 msgstr "{count, plural, other {#問}}が未回答のまま時間切れになりました。"
 
-#. A scored part of a mock exam in a learner's exported file, like "26 of 40 points (minimum 8: reached)".
+#. A scored part of a mock exam in a learner's exported file, like "26 of 40 points (minimum 8: reached)". A shortened mock doesn't judge the minimum, so it shows none of the two words.
 #: src/lib/mock-export/export-score-words.ts
-msgctxt "vz-bTE"
-msgid "{earned} of {max} points (minimum {minimum}: {met, select, true {reached} other {not reached}})"
-msgstr "{max}点中{earned}点（最低点{minimum}点：{met, select, true {到達} other {未到達}}）"
+msgctxt "Tdlxnl"
+msgid "{earned} of {max} points (minimum {minimum}{met, select, true {: reached} false {: not reached} other {}})"
+msgstr "{max}点中{earned}点（最低{minimum}点{met, select, true {：達成} false {：未達成} other {}}）"
 
 #: src/lib/mock-export/export-score-words.ts
 msgctxt "y7pLO8"
@@ -321,27 +327,27 @@ msgctxt "K62_3z"
 msgid "Leaving them blank would have changed your score by {gain}."
 msgstr "自信がない問題を未回答にしていた場合、スコアは{gain}変わっていました。"
 
-#. How an answer went, in a learner's exported mock exam file, like "Question 3 · Blank".
+#. [answer-status] How an answer went, in a learner's exported mock exam file, like "Question 3 · Blank".
 #: src/lib/mock-export/export-words.ts
-msgctxt "hrJRMj"
+msgctxt "mockExportOutcomeBlank"
 msgid "Blank"
 msgstr "未回答"
 
-#. How an answer went, in a learner's exported mock exam file: it earned part of its points.
+#. [answer-status] How an answer went, in a learner's exported mock exam file: it earned part of its points.
 #: src/lib/mock-export/export-words.ts
-msgctxt "EVKFmp"
+msgctxt "mockExportOutcomePartial"
 msgid "Partly right"
 msgstr "一部正解"
 
 #. [answer-status] How an answer went, in a learner's exported mock exam file.
 #: src/lib/mock-export/export-words.ts
-msgctxt "gAnLDP"
+msgctxt "mockExportOutcomeRight"
 msgid "Right"
 msgstr "正解"
 
 #. [answer-status] How an answer went, in a learner's exported mock exam file.
 #: src/lib/mock-export/export-words.ts
-msgctxt "y2fpaL"
+msgctxt "mockExportOutcomeWrong"
 msgid "Wrong"
 msgstr "不正解"
 
@@ -404,9 +410,9 @@ msgctxt "v5Hndp"
 msgid "Not sorted yet"
 msgstr "未分類"
 
-#. A column in a table of a learner's exported mock exam file: how many questions it had.
+#. [count-label] A column in a table of a learner's exported mock exam file: how many questions each topic had.
 #: src/lib/mock-export/export-words.ts
-msgctxt "KV_9Hv"
+msgctxt "mockExportQuestionsColumn"
 msgid "Questions"
 msgstr "問題数"
 

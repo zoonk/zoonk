@@ -8365,7 +8365,7 @@
       }
     },
     "mockReviewBlank" : {
-      "comment" : "How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
+      "comment" : "[answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -8431,7 +8431,7 @@
       }
     },
     "mockReviewPartlyRight" : {
-      "comment" : "How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
+      "comment" : "[answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {

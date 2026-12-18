@@ -57,13 +57,13 @@ export function useOutcomeWords(): Record<MockOutcome, string> {
   return {
     blank: t({
       description:
-        "How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
+        "[answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
       id: "mockReviewBlank",
       message: "Blank",
     }),
     partial: t({
       description:
-        "How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
+        "[answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\".",
       id: "mockReviewPartlyRight",
       message: "Partly right",
     }),

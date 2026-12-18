@@ -145,7 +145,9 @@
     <string name="mock_result_right">Doğru</string>
     <!-- [answer-status] Feedback that the learner answered one question incorrectly, on a review row or through an accessible feedback icon. -->
     <string name="mock_result_wrong">Yanlış</string>
+    <!-- [answer-status] How the learner's answer to one question went, on its review row: it earned part of its points. -->
     <string name="mock_result_partly_right">Kısmen doğru</string>
+    <!-- [answer-status] How the learner's answer to one question went, on its review row: left unanswered. -->
     <string name="mock_result_blank">Boş</string>
     <string name="mock_result_blank_wrong">Boş bırakılan sorular yanlış sayılır.</string>
     <string name="mock_result_to_pass">Geçmek için</string>

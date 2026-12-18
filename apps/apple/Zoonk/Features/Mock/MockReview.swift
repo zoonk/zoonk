@@ -7,13 +7,13 @@ extension MockReviewItem.Outcome {
       String(
         localized: "mockReviewBlank", defaultValue: "Blank", table: "Mock",
         comment:
-          "How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\"."
+          "[answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\"."
       )
     case .partial:
       String(
         localized: "mockReviewPartlyRight", defaultValue: "Partly right", table: "Mock",
         comment:
-          "How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\"."
+          "[answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like \"Question 3 · Biology · Right\"."
       )
     case .right:
       String(

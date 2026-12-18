@@ -10,20 +10,24 @@ async function outcomeWords(locale: string): Promise<Record<Outcome, string>> {
   return {
     blank: t({
       description:
-        'How an answer went, in a learner\'s exported mock exam file, like "Question 3 · Blank".',
+        '[answer-status] How an answer went, in a learner\'s exported mock exam file, like "Question 3 · Blank".',
+      id: "mockExportOutcomeBlank",
       message: "Blank",
     }),
     partial: t({
       description:
-        "How an answer went, in a learner's exported mock exam file: it earned part of its points.",
+        "[answer-status] How an answer went, in a learner's exported mock exam file: it earned part of its points.",
+      id: "mockExportOutcomePartial",
       message: "Partly right",
     }),
     right: t({
       description: "[answer-status] How an answer went, in a learner's exported mock exam file.",
+      id: "mockExportOutcomeRight",
       message: "Right",
     }),
     wrong: t({
       description: "[answer-status] How an answer went, in a learner's exported mock exam file.",
+      id: "mockExportOutcomeWrong",
       message: "Wrong",
     }),
   };
@@ -100,7 +104,8 @@ async function columnWords(locale: string, tally: Record<Outcome, string>) {
     blank: tally.blank,
     questions: t({
       description:
-        "A column in a table of a learner's exported mock exam file: how many questions it had.",
+        "[count-label] A column in a table of a learner's exported mock exam file: how many questions each topic had.",
+      id: "mockExportQuestionsColumn",
       message: "Questions",
     }),
     right: tally.right,
