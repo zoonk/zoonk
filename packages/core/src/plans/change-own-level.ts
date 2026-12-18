@@ -9,6 +9,7 @@ import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getOwnLevel } from "../learner/placement/placement-contract";
 import { type OwnLevel } from "../learner/placement/placement-steps";
+import { settleOnboardingMissions } from "../onboarding-missions/settle-onboarding-missions";
 import { withOnboardingMissions } from "../onboarding-missions/with-onboarding-missions";
 import {
   type LessonAudience,
@@ -197,6 +198,8 @@ async function chooseAudience({
           status: "applied",
         },
       });
+
+      await settleOnboardingMissions(tx, { userId: goal.userId });
 
       return change.id;
     },
