@@ -1,6 +1,6 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
+import { parseSavedLanguageActivities } from "@/lib/saved-language-lesson";
 import { type Criterion, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
-import { type LanguageLessonActivities } from "@zoonk/ai/tasks/language/language-lesson";
 import { cleanLanguageActivities } from "@zoonk/core/library/language/_utils/clean-language-lesson";
 import { listDroppedLanguageActivities } from "@zoonk/core/library/language/_utils/language-lesson-activities";
 import { CONVERSATION_CRITERION } from "../language-lesson/criteria";
@@ -29,20 +29,12 @@ export const LANGUAGE_LESSON_ACTIVITIES_CRITERIA: Criterion[] = [
   },
 ];
 
-function parseActivities(output: string): LanguageLessonActivities | null {
-  try {
-    return JSON.parse(output) as LanguageLessonActivities;
-  } catch {
-    return null;
-  }
-}
-
 export const checkLanguageLessonActivities: TaskCodeChecks<LanguageLessonActivitiesExpected> = ({
   output,
   testCase,
 }) => {
   const input = testCase.userInput as LanguageLessonActivitiesInput;
-  const activities = parseActivities(output);
+  const activities = parseSavedLanguageActivities(output);
 
   if (!activities) {
     const problems = ["The output isn't a table and a conversation."];
