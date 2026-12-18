@@ -2,7 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "player_action_check": "ba0e5c2575b288b97d4eb4a18d2734d8271f146a4490de8144091bb75ba2db0b",
-  "player_action_confirm": "899ff4c6be69c2a377bb8c72d0fc6e0e81186741a8af97eaa650f883d2827c75",
   "player_action_continue": "fb73f37fdda5ea8eac556a79e554161910b6b2566ee5cf21d7a3a97396208528",
   "player_action_next_step": "5e8c8e29407d2517cc35b75a8752fe5d4b97992ef6c571b11b00c2332780f872",
   "player_action_see_answer": "4268d5b5ad73fa744dc91d6bbf90b75ad33ca6f38d7eca67055e8b66ccb35d9b",
@@ -203,7 +202,6 @@
     <string name="player_leave_description">まだ答え合わせが済んでいないため、答えは保存されません。</string>
     <string name="player_keep_writing">続きを書く</string>
     <string name="player_action_check">答え合わせ</string>
-    <string name="player_action_confirm">確定する</string>
     <string name="player_action_continue">続ける</string>
     <string name="player_action_next_step">次のステップ</string>
     <string name="player_action_see_answer">答えを見る</string>

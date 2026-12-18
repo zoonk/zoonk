@@ -5,7 +5,7 @@
   "settings_about_you_value": "f1c2aee77a9bad5a62f479d674a204c5662f7e17ee4364059ec332264a5a76c1",
   "settings_account_deleted": "2769f0548213563f46722a5d8e758b1086040ff78e4e5a69374408de37e9c2fd",
   "settings_account_deleted_title": "b3ddb8b53eb99c998c2e025f185c9adb11eb6e44509b9d86ed9579fdb1adedac",
-  "settings_add": "959eda4b2fdbac6cedd62041780317bfc51f256bca730eb3b18fb9638076adc4",
+  "settings_add": "c528e72baa991b99006db650aa5d61555ab3c8c2ed2960cde4c715fb772412b8",
   "settings_apple_not_revoked": "7660c59a4545c731c67980b83dc3d1c50438652d31fba554923ea5384aa18023",
   "settings_cancel": "eda9d71bc6fcfb20c3b8ede04df42237f246f5084d52168e96323d3ba4521315",
   "settings_delete_account": "25a110126956738bfae5bf8a4f50a1eb5ea48dbb62a2bb14d058f6af5b4f09a0",
@@ -112,7 +112,7 @@
     <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
     <string name="settings_about_you_value">%1$s sur %2$s</string>
     <string name="settings_how_you_learn">Ta façon d’apprendre</string>
-    <string name="settings_add">Ajouter</string>
+    <string name="settings_add">Ajouter ta façon d’apprendre</string>
     <string name="settings_edit_saying">Modifier</string>
     <string name="settings_saying_example">Explique avec des exemples de football</string>
     <string name="settings_situations_first">Essayer d’abord</string>

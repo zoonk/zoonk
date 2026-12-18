@@ -4793,12 +4793,11 @@ msgctxt "MtgfzO"
 msgid "How you learn"
 msgstr "学び方"
 
-#. Adds the tool typed in the field to the learner's list.
+#. Opens a field where the learner writes, in their own words, how they learn best.
 #: src/how-you-learn/how-you-learn-screen.tsx
-#: src/profile-questions/profile-chip-bodies.tsx
-msgctxt "2_2yg-"
-msgid "Add"
-msgstr "追加"
+msgctxt "GhE8zV"
+msgid "Add how you learn"
+msgstr "自分に合った学び方を追加"
 
 #. An example the learner could write about how they learn best.
 #: src/how-you-learn/how-you-learn-screen.tsx
@@ -11509,6 +11508,12 @@ msgstr "ほかに好きなことはありますか？（任意）"
 msgctxt "DXGCS2"
 msgid "E.g., baking bread, cars, astronomy"
 msgstr "例：パン作り、車、天文学"
+
+#. Adds the tool typed in the field to the learner's list.
+#: src/profile-questions/profile-chip-bodies.tsx
+msgctxt "2_2yg-"
+msgid "Add"
+msgstr "追加"
 
 #: src/profile-questions/profile-chip-bodies.tsx
 msgctxt "3o2Lj7"

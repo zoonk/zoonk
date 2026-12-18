@@ -5,7 +5,7 @@
   "settings_about_you_value": "1d096597f90838cd22693d28768a1f282f0eb773f838ff2311f6a28483b36655",
   "settings_account_deleted": "ca40da6f207e6de0b896df0c99ca448676378cc257441246abfb80607e10293b",
   "settings_account_deleted_title": "01765b04f6fa3447200f0beca34c704598e3bfdc9cfb9a4e8d08d332cc9de43f",
-  "settings_add": "c1cf93eaff2708cb7875c103d5c9d7b32cb6e0dcc87594d41fbe3ad84ee9066a",
+  "settings_add": "b35036e507517962615920b4a59d6ebaaf1df2d229b469a4ef0ef8aa15511d22",
   "settings_apple_not_revoked": "d72aa23af1278db405e4b52c859a824abc909e568ff8a6742fc643b58ff0c23a",
   "settings_cancel": "339760bb6e766ac8d06a5c2b7945fa75135f27c2570424e1a41df9eec65987e4",
   "settings_delete_account": "b6b1eef67aa0084ec9280b4208ca61a50fffa9bfe6ec4808f793fcaa948f8974",
@@ -112,7 +112,7 @@
     <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
     <string name="settings_about_you_value">%1$s/%2$s</string>
     <string name="settings_how_you_learn">학습 방식</string>
-    <string name="settings_add">추가</string>
+    <string name="settings_add">학습 방식 추가</string>
     <string name="settings_edit_saying">수정</string>
     <string name="settings_saying_example">축구 예시로 설명해 보기</string>
     <string name="settings_situations_first">먼저 해 보기</string>

@@ -5,7 +5,7 @@
   "settings_about_you_value": "19abbca19af4a722cdf1bef6a506bfcd2111439491d86a4acc27cbd2d1f9099a",
   "settings_account_deleted": "0b70d74b60a0dc12e8574e9f035618c57dd8cbf748b1a1bf696f7f5c61284bce",
   "settings_account_deleted_title": "f3d949ade624f7f9fbcb8a1d3c5b02636ae2c6a7d8dcbfe2f547f24246ce3954",
-  "settings_add": "46bcdcfdba7fd73339aeac4ef9780cdc5ff55dccc4b8387984a8c86e42953e56",
+  "settings_add": "b7e9f216bfc1f03e7940f6c9777aacd1fc0e7680143730b2c9065624680e558c",
   "settings_apple_not_revoked": "489695fe1fa634fe93c41c06789f0bdfe96fabf2b665eff1c881d71878901943",
   "settings_cancel": "9ee7205aa64c624c50be604d13b72e6dd74063b77fdda1ddf8b30e28f6d63c8e",
   "settings_delete_account": "42e9574bc8cd2c7ddc67f635e72e4abd1864b92a21934c1e06b94b177233c23c",
@@ -112,7 +112,7 @@
     <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
     <string name="settings_about_you_value">%1$s/%2$s</string>
     <string name="settings_how_you_learn">学び方</string>
-    <string name="settings_add">追加</string>
+    <string name="settings_add">自分に合った学び方を追加</string>
     <string name="settings_edit_saying">編集</string>
     <string name="settings_saying_example">サッカーの例を使って説明する</string>
     <string name="settings_situations_first">まずやってみる</string>

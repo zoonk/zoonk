@@ -8,6 +8,8 @@
   "situation_decisions": "b7ab45d058c759f2a03366b1d6b9ddf59a17abcf32e319f40852f53ebfebdb0f",
   "situation_done": "a3c79df5c7b81cec3090e2c43003bb2d9129aa555edadfd8c8acc025331b5bce",
   "situation_last_time": "41ecd1e6bfb697eb0f3d291e734a46354010c16f9bf3ba2c7301ce6b82560bc1",
+  "situation_less": "89319e0fc2569f2f7f32dc3d8051532b49c3b64645b3601bbeb98f94ec46edb6",
+  "situation_more": "a246e12a27a2f83bb12f3f54ba6098384f38c28550c5eb39957114a4432b8158",
   "situation_now": "3f9d78caf1832d4759229d8a191631490c1c2266eef7ce42aa13f522a9dfc7ec",
   "situation_replay": "6aa91aeba4d12c6a2f520c392402a502a7a607e67f12f12d5240f3ccf7ced347",
   "situation_restart": "92b224937092a3dccd297e593cd87ef98516447970121b24b2865906f52ebf79",
@@ -21,6 +23,10 @@
     <string name="situation_last_time">La dernière fois</string>
     <string name="situation_before">Avant</string>
     <string name="situation_now">Maintenant</string>
+    <!-- Names the button that lowers an amount on a situation screen, for TalkBack: %1$s is the amount's label -->
+    <string name="situation_less">Moins de %1$s</string>
+    <!-- Names the button that raises an amount on a situation screen, for TalkBack: %1$s is the amount's label -->
+    <string name="situation_more">Plus de %1$s</string>
     <string name="situation_skip">Pas maintenant</string>
     <string name="situation_world">Ton monde</string>
     <string name="situation_carried">Repris</string>

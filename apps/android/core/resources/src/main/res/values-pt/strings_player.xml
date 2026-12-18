@@ -2,7 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "player_action_check": "b8175d1cb6fda592077a4eb437bc8c2bad76a186a1e73da583f3be51eb4cd1ab",
-  "player_action_confirm": "dfcb44196e3791d2371ed2ea87ce4ef2acb431655281abb161fd620953aa56a2",
   "player_action_continue": "d536e1b4d0859fca9954cb1cb2a8b7c656b96377ad40f9e189e2143d9864607b",
   "player_action_next_step": "c5a61638892f9916de114c85f77d0393729f6e99d4359e87a922efd7207cdca7",
   "player_action_see_answer": "78c7a248baa23de09dc7a8f412ec1868e707a0b53150131bd9429cb13ed64ab3",
@@ -203,7 +202,6 @@
     <string name="player_leave_description">Sua resposta ainda não foi conferida, então não será salva.</string>
     <string name="player_keep_writing">Continuar escrevendo</string>
     <string name="player_action_check">Conferir</string>
-    <string name="player_action_confirm">Confirmar</string>
     <string name="player_action_continue">Continuar</string>
     <string name="player_action_next_step">Próximo passo</string>
     <string name="player_action_see_answer">Ver resposta</string>

@@ -4372,19 +4372,24 @@ msgid "Pictures"
 msgstr "画像"
 
 #: src/questions/tutor-teaching-card.tsx
-msgctxt "cD9Yz0"
-msgid "Next lessons"
-msgstr "次のレッスン"
+msgctxt "cukOOg"
+msgid "Apply here, to next lessons and your plan"
+msgstr "ここに適用し、次のレッスンと学習計画にも反映"
 
 #: src/questions/tutor-teaching-card.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "学習計画"
+msgctxt "M5LSLS"
+msgid "Apply here and to next lessons"
+msgstr "ここに適用し、次のレッスンにも反映"
 
 #: src/questions/tutor-teaching-card.tsx
-msgctxt "yjlAjE"
-msgid "This screen"
-msgstr "この画面"
+msgctxt "Kd_rBA"
+msgid "Apply to next lessons and your plan"
+msgstr "次のレッスンと学習計画に適用"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "HygvNX"
+msgid "Apply to next lessons"
+msgstr "次のレッスンに適用"
 
 #: src/questions/tutor-teaching-card.tsx
 msgctxt "BMtZzB"
@@ -4395,11 +4400,6 @@ msgstr "描画しています…"
 msgctxt "lDAxhf"
 msgid "Undone. Your lessons stay as they were."
 msgstr "取り消しました。レッスンは変更前のままです。"
-
-#: src/questions/tutor-teaching-card.tsx
-msgctxt "EWw_tK"
-msgid "Apply"
-msgstr "適用する"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"

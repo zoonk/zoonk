@@ -14,6 +14,10 @@
   "tutor_about_subject": "19314fd258a430bda7cee32cd36a46c9f852bcdbddee06af521f00226e404c45",
   "tutor_about_task": "87fb63da58fc7bcc70fd422467a9553f360ca521e833c8e8038164da17d31073",
   "tutor_answer_failed": "6446ec3d9408314cde04027b378f4d2fa59a29843fe1928a3af51daed06780b5",
+  "tutor_apply_here_lessons": "a3ec1caa97a8b4b4409efe857558739a837569b476d3c1981475d86b0976e312",
+  "tutor_apply_here_lessons_plan": "d8c476abee3fc9b54ebe2558157da461727a413acb18fe639e6282665e17289c",
+  "tutor_apply_lessons": "b3570ed1131298c42067e7aa13c8f47328f58844e70f73aea39e7058117c074f",
+  "tutor_apply_lessons_plan": "b4710883f288eed5a4bdaacb065dcefd579853676b544df9f82c38d04d934241",
   "tutor_ask": "edc82a240b72e8258056355d5efbd1224bb709d7507fed75b2153e5be81e4851",
   "tutor_ask_answer": "d5da4c1615cd67f0b316446eaf055fb44ffb0cdd53099724df175af894653695",
   "tutor_ask_call": "bf0a006893418e339f08824151157e721ba2a076c8cda553f635401b285a61bc",
@@ -70,7 +74,6 @@
   "tutor_load_earlier": "6af17b5faddc381f2fa3e48a1f7519e375e5549eba4972f8e1a8a2ea2a7d46ba",
   "tutor_load_earlier_failed": "8776967702ca95e1d73f3da5b5dd9cc59d00a60b008f235a0cbc1b577ea507f9",
   "tutor_loading": "9e7f4d1f5350daa88b6c968da1178b58992b7ad9171b864df8d54edca3bc502d",
-  "tutor_next_lessons": "98f23f88c603429c30c37e3a4bd3cdd2d67e3e0f73fee3ed8dbd80198bf3769e",
   "tutor_no_answer": "b4a1008cf435666209dff13731de57f479c923f1f3d2bfa5e82316a202ca2215",
   "tutor_not_answered": "889fbab506d29d95db6c947e2c9b5713746c92801c248fbaadff0085ff69ca33",
   "tutor_offer_call": "5078df695561eaed67a31511898075d7aa5383845a9b83d02c60b14340627b29",
@@ -156,7 +159,6 @@
   "tutor_tables": "9202cbf1e6278fe6e15dc9785acc1dcfa542ac69711a39b595ff4fc6985540d3",
   "tutor_teaching_undone": "19893b95bcc62c66f1138666abe21b71a1af3d0f5b8395841f5e52dc40f4a12c",
   "tutor_thinking": "1b8b6e7640387b4d4ef5030e2cc200bbdce00d8dc1cf72473b673367e602314d",
-  "tutor_this_screen": "01ebcfcf341799c4537da919d6bf7486ba7fa262ec9b33d528bdaf82e1eb5832",
   "tutor_timelines": "4f34e35b7f57aba5da284d4c76e2ad544f5ad9e4a40e3a61c2818b0569a864df",
   "tutor_today": "87a1601ee66715300d3e762951f42d2f899b41077ad37106e3fed71c6ebafb5b",
   "tutor_try_again": "be71def06be76635836bd8b2436b5ff5c60b2f798360b9d310235c9d0027c81a",
@@ -361,7 +363,9 @@
     <string name="tutor_timelines">Zeitleisten</string>
     <string name="tutor_worked_steps">Vorgerechnete Schritte</string>
     <string name="tutor_pictures">Bilder</string>
-    <string name="tutor_this_screen">Diese Seite</string>
-    <string name="tutor_next_lessons">Nächste Lektionen</string>
+    <string name="tutor_apply_here_lessons_plan">Hier, auf kommende Lektionen und deinen Plan anwenden</string>
+    <string name="tutor_apply_here_lessons">Hier und auf kommende Lektionen anwenden</string>
+    <string name="tutor_apply_lessons_plan">Auf kommende Lektionen und deinen Plan anwenden</string>
+    <string name="tutor_apply_lessons">Auf kommende Lektionen anwenden</string>
     <string name="tutor_teaching_undone">Rückgängig gemacht. Deine Lektionen bleiben, wie sie waren.</string>
 </resources>

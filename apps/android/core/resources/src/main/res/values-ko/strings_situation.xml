@@ -8,6 +8,8 @@
   "situation_decisions": "902913fcbee4a58bc3201afab5008d8b6f39987c2ea6ed795aea9d5b334a387e",
   "situation_done": "1a2e7f92ec1688fd8e47c134f75e26932c6a0a45c17711af7ff23d942d164042",
   "situation_last_time": "716b4525d9d8e4b1a3dc4367859867bffd618eba912c814a750e78f31c39dd44",
+  "situation_less": "e9e4febafe1e170c527b3ed13d50c7bde8ff6ad94f0fe83b5568b78bb6080d94",
+  "situation_more": "f4829426dbde3e71e1f2d1cc58b9e1617cb4a4d4dd3106c88ba9fdd405f241cd",
   "situation_now": "c31dc439ab9f9d39251411975121089a215de5136a0affee0f6c813199e54fac",
   "situation_replay": "015e292ea195992e1f5afd67824f61aa51f7556d62bf368c390d87610724c1b3",
   "situation_restart": "896524b1dc9e822742c81cd9716c74e4dffaf747bc6752f9f8dbc8835d324211",
@@ -21,6 +23,10 @@
     <string name="situation_last_time">지난번</string>
     <string name="situation_before">변경 전</string>
     <string name="situation_now">현재</string>
+    <!-- Names the button that lowers an amount on a situation screen, for TalkBack: %1$s is the amount's label -->
+    <string name="situation_less">%1$s 줄이기</string>
+    <!-- Names the button that raises an amount on a situation screen, for TalkBack: %1$s is the amount's label -->
+    <string name="situation_more">%1$s 늘리기</string>
     <string name="situation_skip">나중에</string>
     <string name="situation_world">내 세계</string>
     <string name="situation_carried">이어받은 내용</string>

@@ -5,7 +5,7 @@
   "settings_about_you_value": "c3cbb2373644b91273212d4f10c72985a4875b8878a41c907bb78e5a6a6b053c",
   "settings_account_deleted": "33347416de15d07d33a93dfe86370352777b445611ad05c1fb168ce20113cb4c",
   "settings_account_deleted_title": "c555066c777269bafc0e4acfb0ce939542974d52efcb8b79779525ecbaeadc88",
-  "settings_add": "268830a5ed8d2396d9dbd0823772de4efaa3444e0b8fa1f1495db7182fff4c4f",
+  "settings_add": "446d788eba2a37fca18fa6e340c6b554967db3798b3bd550b536d601bd6c8046",
   "settings_apple_not_revoked": "06a97b42e6d386fb23df5b4717f863da3dfefecc7cf0d0d0bdd442b3c76034aa",
   "settings_cancel": "bd3f9e320ab73446c9bceb4ff700a0496a03ecff52e08e9e24a88d2608eb4aa8",
   "settings_delete_account": "31bc45042cf5e8e2e9150fa261b2fcc37517af0cfdac5f8e11d2510100f794b4",
@@ -112,7 +112,7 @@
     <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
     <string name="settings_about_you_value">%1$s / %2$s</string>
     <string name="settings_how_you_learn">Öğrenme şeklin</string>
-    <string name="settings_add">Ekle</string>
+    <string name="settings_add">Nasıl öğrendiğini ekle</string>
     <string name="settings_edit_saying">Düzenle</string>
     <string name="settings_saying_example">Futbol örnekleriyle açıkla</string>
     <string name="settings_situations_first">Önce denemek</string>

@@ -2,7 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "player_action_check": "3c2e0ff44da48997df3ada01e5d66d154bf6af6ecde4f32c7c32330762ccfe02",
-  "player_action_confirm": "dff1a5e3f849334851d2fc4fa274cb04f63ea582ef2f4c620e6bbc31f0324cf2",
   "player_action_continue": "6d677ec22f79dfcb19caf4809bc57be30c30838db3bc00028f472ebae10bd3ea",
   "player_action_next_step": "9a80840887de21e6b0ecc4e80c59958fad4584a9ffa11306d4b02ffbd4073c2f",
   "player_action_see_answer": "a11cd1d38e136da20e90d236140e52355654373d787bac8723c3e5d7c82eb991",
@@ -203,7 +202,6 @@
     <string name="player_leave_description">La tua risposta non è stata controllata, quindi non verrà salvata.</string>
     <string name="player_keep_writing">Continua a scrivere</string>
     <string name="player_action_check">Controlla</string>
-    <string name="player_action_confirm">Conferma</string>
     <string name="player_action_continue">Continua</string>
     <string name="player_action_next_step">Prossimo passo</string>
     <string name="player_action_see_answer">Vedi la risposta</string>

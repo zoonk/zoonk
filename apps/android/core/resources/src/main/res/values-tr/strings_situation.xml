@@ -8,6 +8,8 @@
   "situation_decisions": "3267e15c9561c511b3b002e17b20cc9a21b40fbed160d3a7e0b1590e552fb1ae",
   "situation_done": "87bacdc390e1c95d0f1718118c303ff274ce8062939bc89e850283b76d68f3f9",
   "situation_last_time": "0b6176d5d636021adc34a90edee093d24e18a85ab7a896470d69ab384261eae2",
+  "situation_less": "ab973a6f27397c57f47e86bf31757cdb5cd9182dddd63a55988f268fa4c864f0",
+  "situation_more": "457e9793948f4597bd66774d299b9be8de777506aeb11bf0cce379b4ee8acf9c",
   "situation_now": "2a240e7e6603ffd299533fb71d33d64c679daac3eb6adc874a10b43b67a96a05",
   "situation_replay": "e2cd96fac1783d3c0b0e2ff93a55b06f25463800c403e82a9121f53c9d7e3246",
   "situation_restart": "6972692ad478a90620ead6b0ad843951d1d24546694c88feda59b4df79d3eef8",
@@ -21,6 +23,10 @@
     <string name="situation_last_time">Son sefer</string>
     <string name="situation_before">Öncesi</string>
     <string name="situation_now">Şu an</string>
+    <!-- Names the button that lowers an amount on a situation screen, for TalkBack: %1$s is the amount's label -->
+    <string name="situation_less">%1$s değerini azalt</string>
+    <!-- Names the button that raises an amount on a situation screen, for TalkBack: %1$s is the amount's label -->
+    <string name="situation_more">%1$s değerini artır</string>
     <string name="situation_skip">Şimdi değil</string>
     <string name="situation_world">Dünyan</string>
     <string name="situation_carried">Öncekilerden kalanlar</string>

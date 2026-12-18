@@ -2,7 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "player_action_check": "2e9881e6187f77a013a7ca4d8ffad7bb5e0100aaa495e0ce98599ce1a6e90f95",
-  "player_action_confirm": "939da932ccaa319e93a22656e16d1c81b94122307846ffef0307ed2934b9d1f5",
   "player_action_continue": "bebfd4fddb4ccc820e89ab53cbe7513cb4e0e0a57f27127eee986a69ce3eb084",
   "player_action_next_step": "77a7281d9cc564ed989274abb80f9afdc5785accfd751237c754c7b8e39514fd",
   "player_action_see_answer": "474c75bc076eeb4b0c0d792801e56929f4ed9e93e56f0f1da8fabd0e1bc5d3cd",
@@ -203,7 +202,6 @@
     <string name="player_leave_description">Ta réponse n’a pas été vérifiée, elle ne sera donc pas conservée.</string>
     <string name="player_keep_writing">Continuer à écrire</string>
     <string name="player_action_check">Vérifier</string>
-    <string name="player_action_confirm">Confirmer</string>
     <string name="player_action_continue">Continuer</string>
     <string name="player_action_next_step">Étape suivante</string>
     <string name="player_action_see_answer">Voir la réponse</string>

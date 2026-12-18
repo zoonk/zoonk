@@ -5,7 +5,7 @@
   "settings_about_you_value": "18fe982384d4b6b9ca1716069561f7e8f4381391ee84294ada0d9c97c5c4bd89",
   "settings_account_deleted": "2a21c54fc7094162435dc4844ef1799d5ec73510c2d6f4b196c38cb98ad2a2f7",
   "settings_account_deleted_title": "e2097535c23f027d97c265ed19c89b10571751f9f4d1f02aa9b0333dcc355aac",
-  "settings_add": "d97bdfed90abf7e289c208ba1ab064631fca94f28d194474f858013d07378373",
+  "settings_add": "dd28d8333219ce316c632e9c213050eec5a4a259df88f287664dce8b00dab7c9",
   "settings_apple_not_revoked": "b7039a426b02c93447ab770f57ea3e6c58f0f353b4ecffbb17bf5a57c48ed9fb",
   "settings_cancel": "4f9a480792b656cf62c192df3549b4df7ece7be6f13942dfc57482b1fc1abb04",
   "settings_delete_account": "6ead666d0a0798ca010c8ad3692218e6db32ecca21879790ff25559ca90f3a12",
@@ -112,7 +112,7 @@
     <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
     <string name="settings_about_you_value">%1$s su %2$s</string>
     <string name="settings_how_you_learn">Come impari</string>
-    <string name="settings_add">Aggiungi</string>
+    <string name="settings_add">Aggiungi come impari</string>
     <string name="settings_edit_saying">Modifica</string>
     <string name="settings_saying_example">Spiegami con esempi di calcio</string>
     <string name="settings_situations_first">Prima ci provo</string>
