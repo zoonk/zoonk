@@ -220,7 +220,7 @@ test.describe("Coming back", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Quantum physics" })).toBeVisible();
   });
 
-  test("a goal that needs one more detail asks for it, and the answer is read with the goal", async ({
+  test("a goal that can't be read keeps the learner's words to finish, and reads them again", async ({
     page,
   }) => {
     const goal = uniqueWords("help me prepare for my exam on December 10");
@@ -237,49 +237,21 @@ test.describe("Coming back", () => {
 
     await page.reload();
 
-    const answer = page.getByRole("textbox", { name: "Which exam are you taking?" });
+    await expect(page.getByRole("heading", { name: "Which exam are you taking?" })).toBeVisible();
+
+    const words = page.getByRole("textbox", { name: "I want to" });
     const send = page.getByRole("button", { name: "Continue" });
 
-    await expect(answer).toBeVisible();
+    await expect(words).toHaveValue(goal);
     await expect(send).toBeDisabled();
 
-    await answer.fill("IELTS");
+    await words.pressSequentially(", the IELTS");
     await send.click();
 
-    const answered = `${goal}\nIELTS`;
+    const finished = `${goal}, the IELTS`;
 
-    await expect(page.getByText(answered)).toBeVisible();
-    await expect.poll(() => prisma.onboardingDraft.count({ where: { prompt: answered } })).toBe(1);
-  });
-
-  test("a full goal can be clarified by editing the original words", async ({ page }) => {
-    const goal = uniqueWords("prepare for my exam").padEnd(2000, "a");
-    await sendGoal(page, goal);
-
-    await expect(page).toHaveURL(DRAFT_URL);
-
-    const draft = await findDraft(goal);
-
-    await prisma.onboardingDraft.update({
-      data: { status: "understood", understanding: { status: "unclear", unclearReason: "exam" } },
-      where: { id: draft.id },
-    });
-
-    await page.reload();
-    const field = page.getByRole("textbox", { name: "Which exam are you taking?" });
-    const send = page.getByRole("button", { name: "Continue" });
-
-    await expect(field).toHaveValue(goal);
-    await expect(send).toBeDisabled();
-
-    const revised = uniqueWords("Prepare for IELTS");
-    await field.fill(revised);
-
-    await expect(send).toBeEnabled();
-
-    await send.click();
-
-    await expect.poll(() => prisma.onboardingDraft.count({ where: { prompt: revised } })).toBe(1);
+    await expect(page.getByText(finished)).toBeVisible();
+    await expect.poll(() => prisma.onboardingDraft.count({ where: { prompt: finished } })).toBe(1);
   });
 
   test("a start that failed offers to try again, which moves on once the words can be read, and a refresh follows a read to the card", async ({
