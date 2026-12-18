@@ -7,20 +7,31 @@ final class TutorStore {
   @ObservationIgnored private let api: any TutorAPIClient
   @ObservationIgnored private let cache: AppCache
   @ObservationIgnored private let saves: LearnerSaves
+  @ObservationIgnored private let moments: MissionMomentInbox?
   @ObservationIgnored private var conversations: [String: TutorConversation] = [:]
   @ObservationIgnored private var owner: AuthenticatedSession?
 
-  init(api: any TutorAPIClient, cache: AppCache) {
+  init(api: any TutorAPIClient, cache: AppCache, moments: MissionMomentInbox? = nil) {
     self.api = api
     self.cache = cache
+    self.moments = moments
     saves = LearnerSaves(cache: cache)
   }
 
+  /// The buddy's proposal answered outside its chat, such as on the Plan.
   func decide(_ change: Components.Schemas.PlanChange, goalId: String, decision: PlanChangeDecision)
     async -> MutationResult<Components.Schemas.PlanChange>
   {
-    await saves.save { [api, cache] in
-      await saveBuddyProposal(change, goalId: goalId, decision: decision, api: api, cache: cache)
+    await saves.save { [api, cache, moments] in
+      switch await saveBuddyProposal(
+        change, goalId: goalId, decision: decision, api: api, cache: cache)
+      {
+      case .done(let answered):
+        moments?.hear(answered.missions)
+        return .done(answered.change)
+      case .failed(let error): return .failed(error)
+      case .obsolete: return .obsolete
+      }
     }
   }
 
@@ -61,6 +72,8 @@ final class TutorConversation {
   private(set) var memoryChanges: [String: [TutorMemoryChange]] = [:]
   private(set) var memoryUndos: [String: MemoryUndo] = [:]
   private(set) var missionMoment: Components.Schemas.StudyMissionMoment?
+  /// The onboarding missions the learner's last question or accepted change finished.
+  private(set) var finishedMissions: [OnboardingMissions.MissionKey] = []
   private(set) var isLoadingEarlier = false
   private(set) var earlierFailed = false
 
@@ -273,8 +286,9 @@ final class TutorConversation {
       let result = await saveBuddyProposal(
         change, goalId: goalId, decision: decision, api: api, cache: cache)
       switch result {
-      case .done(let updated):
-        update(turnID) { $0.planChange = updated }
+      case .done(let answered):
+        update(turnID) { $0.planChange = answered.change }
+        finishedMissions = answered.missions?.finished ?? []
         return .done(())
       case .failed(let error): return .failed(error)
       case .obsolete: return .obsolete
@@ -344,6 +358,7 @@ final class TutorConversation {
       }
 
       missionMoment = asked.missionMoment
+      finishedMissions = asked.onboardingMissions?.finished ?? []
       // A learner's first question earns the Diamond glasses, which the collection and the buddy
       // count read as progress.
       var changed: Set<DataDomain> = [.userProgress]
@@ -593,7 +608,7 @@ struct TutorSuggestion: Identifiable, Hashable, Sendable {
 private func saveBuddyProposal(
   _ change: Components.Schemas.PlanChange, goalId: String, decision: PlanChangeDecision,
   api: any TutorAPIClient, cache: AppCache
-) async -> MutationResult<Components.Schemas.PlanChange> {
+) async -> MutationResult<(change: Components.Schemas.PlanChange, missions: OnboardingMissions?)> {
   let result = await cache.mutate(
     invalidating: decision == .declined ? [.goals] : [.goals, .userSession]
   ) { identity in
@@ -610,7 +625,11 @@ private func saveBuddyProposal(
     updated.status = .init(rawValue: decided.status.rawValue) ?? .unrecognized
     updated.quote = decided.quote.map { .init(value1: $0.value1) } ?? change.quote
     updated.effect = decided.effect.map { .init(value1: $0.value1) }
-    return .done(updated)
+    // "Not now" and Undo are no step.
+    let missions =
+      decision == .applied
+      ? decided.onboardingMissions.flatMap { OnboardingMissions($0.value1) } : nil
+    return .done((updated, missions))
   case .failed(let error):
     return .failed(error)
   case .obsolete:

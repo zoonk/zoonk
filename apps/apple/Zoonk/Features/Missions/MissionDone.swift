@@ -10,11 +10,13 @@ struct MissionMoment: Hashable, Sendable {
 }
 
 extension OnboardingMissions {
-  /// The moment for each mission this write finished, in order. Reads and retries name none.
+  /// The moment for each mission this write finished, in order. Reads and retries name none. What
+  /// follows is the mission Today's row goes on with, so the two never name different ones.
   var moments: [MissionMoment] {
-    finished.compactMap { key in
+    let next = current
+
+    return finished.compactMap { key in
       guard let mission = missions.first(where: { $0.key == key }) else { return nil }
-      let next = self.mission(after: key)
       return MissionMoment(
         mission: key, next: next?.key, nextSteps: next?.total ?? 0, steps: max(mission.total, 1))
     }
@@ -25,8 +27,12 @@ extension AppRouter {
   /// Main's: a write that finished a mission plays its moment once, right after the press, over
   /// where the press went. Continue closes it. Never on a read.
   func celebrate(_ missions: OnboardingMissions?) {
-    guard let moment = missions?.moments.first else { return }
-    open(.missionDone(moment))
+    celebrate(missions?.moments ?? [])
+  }
+
+  fileprivate func celebrate(_ moments: [MissionMoment]) {
+    guard !moments.isEmpty else { return }
+    open(.missionDone(moments))
   }
 }
 
@@ -54,12 +60,12 @@ struct MissionMomentStage: View {
     ) {
       MissionsRing(
         done: closed || !plays ? moment.steps : moment.steps - 1, total: moment.steps,
-        lineWidth: 6
+        lineWidth: 7, gap: .degrees(9)
       ) {
         BuddyCharacter(
           look: learner.summary.value?.buddy ?? BuddyLook(), expression: .happy, cue: cue
         )
-        .padding(ring * 0.14)
+        .padding(ring * 0.08)
       }
       .frame(width: min(ring, 240), height: min(ring, 240))
       .accessibilityHidden(true)
@@ -80,30 +86,47 @@ struct MissionMomentStage: View {
 }
 
 /// After an act with no end story, the moment as a one-screen story over where the press went:
-/// it plays the `mission` sound and its two taps once, and Continue closes it.
+/// it plays the `mission` sound and its two taps once, and Continue closes it, after the next one
+/// when the write finished more than one.
 struct MissionDoneScreen: View {
-  let moment: MissionMoment
+  let moments: [MissionMoment]
 
   @Environment(AppRouter.self) private var router
+  @State private var index = 0
+
+  var body: some View {
+    NavigationStack {
+      MissionDonePage(moment: moments[index]) {
+        if index + 1 < moments.count {
+          index += 1
+        } else {
+          router.dismissTask()
+        }
+      }
+      .id(index)
+      .closesTask()
+    }
+  }
+}
+
+private struct MissionDonePage: View {
+  let moment: MissionMoment
+  let onContinue: () -> Void
+
   @Environment(SettingsStore.self) private var settings
   @State private var played = false
 
   var body: some View {
-    NavigationStack {
-      PracticeTaskLayout(isResult: true, centersContent: true) {
-        MissionMomentStage(moment: moment, arrives: !played)
-      } actions: {
-        PracticeActionRow {
-          PracticeMainButton(
-            title: LocalizedStringResource(
-              "Continue", table: "Session",
-              comment: "Leaves a finished mission's screen for where the learner was going")
-          ) {
-            router.dismissTask()
-          }
-        }
+    PracticeTaskLayout(isResult: true, centersContent: true) {
+      MissionMomentStage(moment: moment, arrives: !played)
+    } actions: {
+      PracticeActionRow {
+        PracticeMainButton(
+          title: LocalizedStringResource(
+            "Continue", table: "Session",
+            comment: "Leaves a finished mission's screen for where the learner was going"),
+          action: onContinue)
       }
-      .closesTask()
     }
     .onAppear {
       guard !played else { return }
@@ -154,22 +177,22 @@ private struct NextMissionRow: View {
 }
 
 /// Writes that answer with the learner's onboarding missions and lead nowhere of their own, such
-/// as saving a lesson or an About you answer, hand the missions here; the window plays the moment
-/// of a mission they finished. Writes that navigate call `celebrate` themselves, after it.
+/// as saving a lesson or changing the plan, hand the missions here; the window plays the moment of
+/// each mission they finished. A test hands them over as its result closes. Writes that navigate
+/// call `celebrate` themselves, after it.
 @MainActor
 @Observable
 final class MissionMomentInbox {
-  private(set) var heard: OnboardingMissions?
+  private(set) var heard: [MissionMoment] = []
 
   nonisolated init() {}
 
   func hear(_ missions: OnboardingMissions?) {
-    guard missions?.finished.isEmpty == false else { return }
-    heard = missions
+    heard += missions?.moments ?? []
   }
 
-  func take() -> OnboardingMissions? {
-    defer { heard = nil }
+  func take() -> [MissionMoment] {
+    defer { heard = [] }
     return heard
   }
 }
@@ -185,9 +208,10 @@ private struct MissionMomentPlayer: ViewModifier {
   @Environment(AppRouter.self) private var router
   @Environment(MissionMomentInbox.self) private var inbox
 
-  /// A sheet open over the window, such as Settings, closes first: a task can't cover it.
+  /// A sheet open in the window, such as Settings or Adjust plan, closes first: the learner may still
+  /// be using it.
   func body(content: Content) -> some View {
-    content.onChange(of: inbox.heard != nil && router.sheet == nil) { _, plays in
+    content.onChange(of: !inbox.heard.isEmpty && !router.hasSheet) { _, plays in
       if plays {
         router.celebrate(inbox.take())
       }

@@ -75,13 +75,6 @@ struct OnboardingMissions: Decodable, Hashable, Sendable {
   var areOver: Bool {
     missions.allSatisfy { $0.state != .open }
   }
-
-  /// The open mission after `key`, which a finished mission's moment names.
-  func mission(after key: MissionKey) -> Mission? {
-    let index = missions.firstIndex { $0.key == key } ?? -1
-    return missions.dropFirst(index + 1).first { $0.state == .open }
-      ?? missions.first { $0.state == .open && $0.key != key }
-  }
 }
 
 extension OnboardingMissions {

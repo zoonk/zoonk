@@ -23,12 +23,8 @@ struct BlockMoment: Decodable, Hashable, Sendable {
   var onboardingMissions: OnboardingMissions? = nil
 
   func storyBeats(taskKind: StoryBeat.TaskKind = .practice) -> [StoryBeat] {
-    toldBeats(taskKind: taskKind).telling(onboardingMissions)
-  }
-
-  private func toldBeats(taskKind: StoryBeat.TaskKind) -> [StoryBeat] {
     if let story {
-      return story.shownBeats
+      return story.shownBeats.telling(onboardingMissions)
     }
 
     let done = StoryBeat.Done(
@@ -48,7 +44,7 @@ struct BlockMoment: Decodable, Hashable, Sendable {
         ? nil
         : DayResult.MissionMoment(
           completed: completedMissions, missions: missions),
-      reached: reached)
+      onboardingMissions: onboardingMissions, reached: reached)
   }
 }
 

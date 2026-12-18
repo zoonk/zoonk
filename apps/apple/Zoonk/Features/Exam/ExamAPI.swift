@@ -47,6 +47,8 @@ struct MockStep: Sendable {
 
   let outcome: Outcome?
   let view: MockView
+  /// The onboarding missions after the step, naming those handing the mock in finished.
+  var onboardingMissions: OnboardingMissions?
 }
 
 enum MockPlanOfferOutcome: Equatable, Sendable {
@@ -266,7 +268,8 @@ struct ExamAPI {
   private static func step(_ step: Components.Schemas.MockStep) throws -> MockStep {
     MockStep(
       outcome: MockStep.Outcome(rawValue: step.status.rawValue),
-      view: try PracticeJSON.recode(step.mock))
+      view: try PracticeJSON.recode(step.mock),
+      onboardingMissions: step.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
   }
 
   func endBreak(token: String, blockId: String) async throws {

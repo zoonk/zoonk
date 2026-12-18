@@ -19,5 +19,6 @@ extension View {
       .presentationBackground(Color(.background))
       .sheetColumn()
       .environment(\.isInSheet, true)
+      .countsAsOpenSheet()
   }
 }

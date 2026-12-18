@@ -192,8 +192,9 @@ struct ReadDraftView: View {
       ) {
         create {
           try await onboarding.createMusicianship(draft: draft, instrument: instrument.instrument)
-        } then: {
-          onCreated($0, .setup(tailor: false))
+        } then: { goals in
+          onCreated(goals.first, .setup(tailor: false))
+          router.celebrate(goals.missions)
         }
       }
     case .PathGoalUnderstandingStatus(let declined) where declined.status == .unsafe:
@@ -243,15 +244,16 @@ struct ReadDraftView: View {
   private func startExplanation(question: String) {
     creation.create(from: card) {
       try await onboarding.createExplanation(draft: draft, question: question)
-    } then: { goalID in
+    } then: { goals in
       router.dismissTask()
-      router.open(.explain(goalId: goalID))
+      router.open(.explain(goalId: goals.first))
+      router.celebrate(goals.missions)
     }
   }
 
   private func create(
-    _ write: @escaping @MainActor () async throws -> String,
-    then: @escaping @MainActor (String) -> Void
+    _ write: @escaping @MainActor () async throws -> OnboardingStore.CreatedGoals,
+    then: @escaping @MainActor (OnboardingStore.CreatedGoals) -> Void
   ) {
     creation.create(from: card, write, then: then)
   }

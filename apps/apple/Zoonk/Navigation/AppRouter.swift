@@ -46,6 +46,8 @@ final class AppRouter {
     }
   }
   var sheet: AppSheet?
+  /// Every sheet open in this window, a page's own included, which `sheet` doesn't name.
+  private var openSheets: Set<UUID> = []
   /// The speaking paper's open task in this window, as main's `/speaking?task=`.
   var speakingTask: String?
   /// Speaking opens at the learner's calls, as main's `/speaking#calls`.
@@ -321,6 +323,17 @@ final class AppRouter {
     selectedTab = tab
   }
 
+  /// Opening a task now would close a sheet the learner is still using.
+  var hasSheet: Bool { sheet != nil || !openSheets.isEmpty }
+
+  fileprivate func count(sheet id: UUID, isOpen: Bool) {
+    if isOpen {
+      openSheets.insert(id)
+    } else {
+      openSheets.remove(id)
+    }
+  }
+
   func present(_ sheet: AppSheet) {
     if case .chooseFocus = sheet {
       showRoot(of: .plan)
@@ -481,6 +494,24 @@ extension View {
   /// from it, even one the window already shows.
   func closesOnNavigation() -> some View {
     modifier(ClosesOnNavigation())
+  }
+}
+
+extension View {
+  /// For a sheet's content: the window knows it's open (`AppRouter.hasSheet`).
+  func countsAsOpenSheet() -> some View {
+    modifier(CountsAsOpenSheet())
+  }
+}
+
+private struct CountsAsOpenSheet: ViewModifier {
+  @Environment(AppRouter.self) private var router: AppRouter?
+  @State private var id = UUID()
+
+  func body(content: Content) -> some View {
+    content
+      .onAppear { router?.count(sheet: id, isOpen: true) }
+      .onDisappear { router?.count(sheet: id, isOpen: false) }
   }
 }
 

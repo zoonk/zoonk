@@ -35,6 +35,8 @@ protocol StudyAPIClient: Sendable {
 
 struct StudyAPI: StudyAPIClient {
   let clients: APIClientFactory
+  /// Material that answers a goal's ask is a Study tools step, which can finish the mission.
+  var moments: MissionMomentInbox?
 
   func getToday(token: String, timeZone: String) async throws -> TodayContent {
     try await clients.perform(token: token) { client in
@@ -253,7 +255,9 @@ struct StudyAPI: StudyAPIClient {
       switch try await client.createResearch(
         body: .json(.init(goalId: goalID, sourceIds: sourceIDs)))
       {
-      case .accepted:
+      case .accepted(let response):
+        let missions = try response.body.json.onboardingMissions
+        await moments?.hear(missions.flatMap { OnboardingMissions($0.value1) })
         return .answered
       case .conflict(let response):
         let problem: APIProblem = try StudyJSON.recode(try response.body.json)

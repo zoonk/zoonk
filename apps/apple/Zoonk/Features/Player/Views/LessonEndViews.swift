@@ -142,12 +142,8 @@ struct LessonCompletionView: View {
   }
 
   private func beats(_ summary: LessonCompletionSummary) -> [StoryBeat] {
-    storyBeats(summary).telling(summary.onboardingMissions)
-  }
-
-  private func storyBeats(_ summary: LessonCompletionSummary) -> [StoryBeat] {
     if let story = summary.story {
-      return story.shownBeats
+      return story.shownBeats.telling(summary.day?.onboardingMissions)
     }
 
     let id = summary.block?.blockId ?? lesson?.id ?? "lesson"

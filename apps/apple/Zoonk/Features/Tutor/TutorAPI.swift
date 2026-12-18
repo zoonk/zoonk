@@ -73,7 +73,8 @@ struct TutorAPI: TutorAPIClient {
     }
 
     return TutorAskedQuestion(
-      turn: TutorTurn(created), missionMoment: created.missionMoment?.value1)
+      turn: TutorTurn(created), missionMoment: created.missionMoment?.value1,
+      onboardingMissions: created.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
   }
 
   func answer(questionId: String, token: String) -> AsyncThrowingStream<TutorAnswerEvent, Error> {

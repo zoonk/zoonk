@@ -74,8 +74,11 @@ struct LevelTestFlow: View {
   var onOnboardingDone: ((String?) async throws -> Void)?
   let onDone: () async throws -> Void
 
+  @Environment(MissionMomentInbox.self) private var moments
   @Environment(OnboardingStore.self) private var store
   @Environment(PlanStore.self) private var plans
+  /// What this visit's finish ended: its moment plays once the result closes, whichever way.
+  @State private var finishedMissions: OnboardingMissions?
   @State private var undoRequest = VisitRequest<Bool>()
   @State private var savedTest: LevelTest?
   @State private var phase = LanguageTestPhase.loading
@@ -100,6 +103,8 @@ struct LevelTestFlow: View {
       .onDisappear {
         tasks.cancel()
         undoRequest.leave()
+        moments.hear(finishedMissions)
+        finishedMissions = nil
       }
       .feedbackSheet(
         isPresented: $showsSaveReport,
@@ -458,9 +463,10 @@ struct LevelTestFlow: View {
 
   private func finish(_ attemptID: String) async throws {
     do {
-      let result = try await store.finishLanguageTest(goalID: goalID, attemptID: attemptID)
+      let finish = try await store.finishLanguageTest(goalID: goalID, attemptID: attemptID)
+      finishedMissions = finish.onboardingMissions
       undoRequest.leave()
-      phase = .result(result)
+      phase = .result(finish.result)
     } catch is CancellationError {
       throw CancellationError()
     } catch {
