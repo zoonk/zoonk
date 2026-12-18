@@ -49,6 +49,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -57,12 +58,14 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.mock.mockQuestionPlace
 import com.zoonk.android.feature.mock.mockSectionTitle
+import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.mock.rememberNow
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
@@ -119,6 +122,7 @@ internal fun MockRunnerView(
     var confirming by rememberSaveable { mutableStateOf(false) }
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
     val handIn = { confirming = true }
+    val title = mockTitle(run.view.number)
     val picks = remember { PickKeys() }
     val tip = rememberTooltipState(isPersistent = true)
     val tipSeen = rememberUnsureTipSeen()
@@ -133,7 +137,10 @@ internal fun MockRunnerView(
 
     TaskScaffold(
         onClose = onClose,
-        modifier = Modifier.screenKeys { runnerKey(it, viewModel, run, picks, toggleUnsure) },
+        modifier =
+            Modifier
+                .semantics { paneTitle = title }
+                .screenKeys { runnerKey(it, viewModel, run, picks, toggleUnsure) },
         // In the bar at every width, so the clock stays in sight however far the question or the sheet scrolls.
         title = { SectionClock(current.deadline, pace) },
         actions = {
@@ -220,8 +227,15 @@ internal fun MockRunnerView(
     }
 
     if (sheetOpen) {
+        // Short of the top bar, as on the web, so the clock stays in sight while the learner looks for a question.
+        val window =
+            with(LocalDensity.current) {
+                LocalWindowInfo.current.containerSize.height
+                    .toDp()
+            }
         ModalBottomSheet(
             onDismissRequest = { sheetOpen = false },
+            modifier = Modifier.heightIn(max = window * SHEET_SHARE),
             sheetState = rememberExpandedBottomSheetState(),
         ) {
             Column(Modifier.navigationBarsPadding()) {
@@ -719,3 +733,4 @@ private val MAP_GAP = 8.dp
 private val MAP_TARGET = 48.dp
 private val SHEET_GAP = 8.dp
 private const val LARGE_FONT_SCALE = 1.5f
+private const val SHEET_SHARE = 0.8f
