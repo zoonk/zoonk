@@ -1,16 +1,14 @@
 "use client";
 
 import { runSituation } from "@zoonk/core/library/simulations/situation-run";
-import { Button } from "@zoonk/ui/components/button";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { RotateCcwIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
 import { useState } from "react";
 import {
   PlayerChoiceScene,
   PlayerChoiceScenePrompt,
 } from "../../../components/player-choice-scene";
 import { LessonQuestion } from "../../_components/lesson-step-text";
+import { RuleNotNow, RuleReadout } from "../../_components/rule-parts";
 import { useLessonPlayer } from "../../lesson-player-context";
 import { type LessonStepViewProps } from "../lesson-step-view-props";
 import { type SimulationStep } from "./simulation-progress";
@@ -54,7 +52,6 @@ function Chip({
 
 /** Never graded; "Not now" leaves the rule unsaved. */
 export function SimulationRuleView({ isLocked, step }: LessonStepViewProps<SimulationStep>) {
-  const t = useExtracted();
   const { actions } = useLessonPlayer();
   const host = useSituationHost();
   const { screen, situation } = step.content;
@@ -146,16 +143,9 @@ export function SimulationRuleView({ isLocked, step }: LessonStepViewProps<Simul
         )}
       </div>
 
-      {readout && (
-        <p aria-live="polite" className="text-muted-foreground flex items-center gap-3 text-lg">
-          <RotateCcwIcon aria-hidden="true" className="size-5 shrink-0" />
-          {slot.readout.text.replace("{value}", readout.text)}
-        </p>
-      )}
+      {readout && <RuleReadout>{slot.readout.text.replace("{value}", readout.text)}</RuleReadout>}
 
-      <Button className="self-center" onClick={skip} variant="ghost">
-        {t("Not now")}
-      </Button>
+      <RuleNotNow onClick={skip} />
     </PlayerChoiceScene>
   );
 }

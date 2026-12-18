@@ -131,6 +131,28 @@ describe("a lesson's situation", () => {
     expect(adapters.checkStep).not.toHaveBeenCalled();
   });
 
+  it("lets the learner keep a rule that comes prefilled, showing what it gives", async () => {
+    const { fields } = activityContentFixtures.slots;
+
+    const content = {
+      ...activityContentFixtures.slots,
+      fields: {
+        ...fields,
+        slots: fields.slots.map((slot, index) => ({ ...slot, initial: slot.cards[index]?.id })),
+      },
+      situation: {},
+    };
+
+    const lesson = buildLesson([activityStep({ content }), context]);
+    renderLessonPlayer({ adapters: buildAdapters(lesson), lesson });
+
+    await expect.element(page.getByText("Giving him the keys shows permission.")).toBeVisible();
+
+    await next();
+
+    await expect.element(page.getByText("A cut notice names the reason")).toBeVisible();
+  });
+
   it("lets a decision's options set the drawing, with no slider beside them and no verdict", async () => {
     const content = {
       ...engineModeFixtures.formulaModel.shapes,

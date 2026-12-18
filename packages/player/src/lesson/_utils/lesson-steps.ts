@@ -39,6 +39,19 @@ export function isSituationRule(step: PlayableLibraryStep): boolean {
   return step.kind === "activity" && step.content.template === "slots" && isSituationStep(step);
 }
 
+/** A rule whose every part comes prefilled is a sentence already, which the learner can keep as it is. */
+export function getPrefilledRule(step: PlayableLibraryStep): LessonPlayerAnswer | null {
+  if (step.kind !== "activity" || step.content.template !== "slots" || !isSituationRule(step)) {
+    return null;
+  }
+
+  const ids = step.content.fields.slots.map((slot) => slot.initial);
+
+  return ids.every((id) => id !== undefined)
+    ? { answer: { ids, kind: "selection" }, kind: "activity" }
+    : null;
+}
+
 export function isLanguageStep(step: PlayableLibraryStep): step is PlayableLanguageStep {
   return "exercise" in step;
 }

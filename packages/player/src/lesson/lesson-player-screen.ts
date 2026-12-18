@@ -8,7 +8,12 @@ import { isAtEnd } from "./_utils/lesson-end";
 import { continueStopsAt } from "./_utils/lesson-flow";
 import { getHyperdriveStreak } from "./_utils/lesson-hyperdrive";
 import { getOrderNoticeStepId, getOtherOrder } from "./_utils/lesson-order";
-import { getQuickCheckQueue, isReadStep, isSituationRule } from "./_utils/lesson-steps";
+import {
+  getPrefilledRule,
+  getQuickCheckQueue,
+  isReadStep,
+  isSituationRule,
+} from "./_utils/lesson-steps";
 import { type ExplainingStep, getStruggleOffer } from "./_utils/lesson-struggle";
 import { type LessonPlayerState, getCurrentStep } from "./lesson-player-state";
 import { type LessonPlayerAnswer, type PlayableLibraryStep } from "./lesson-player-types";
@@ -114,7 +119,7 @@ function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): L
     return {
       action: "continue",
       busy: false,
-      disabled: !isAnswerReady(state.answers[step.id]),
+      disabled: !isAnswerReady(state.answers[step.id] ?? getPrefilledRule(step) ?? undefined),
       label: "continue",
     };
   }
