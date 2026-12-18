@@ -7,7 +7,6 @@ import {
   type WritingDraft,
   type WritingPacing,
   type WritingPrompt,
-  type WritingResult,
   writingPromptSchema,
   writingResultSchema,
   writingTaskSchema,
@@ -49,13 +48,18 @@ export const essaySubmissionInputSchema = z
 
 export type EssaySubmissionInput = z.infer<typeof essaySubmissionInputSchema>;
 
-export type EssayDraft = {
-  attemptId: string;
-  grade: WritingResult;
-  submittedAt: string;
-  text: string;
-  writingTask?: z.infer<typeof writingTaskSchema>;
-};
+/** A graded answer of the block: its grade with the text it graded, by the attempt it saved. */
+export const essayDraftSchema = z
+  .object({
+    attemptId: uuidSchema(),
+    grade: writingResultSchema,
+    submittedAt: z.iso.datetime(),
+    text: z.string(),
+    writingTask: writingTaskSchema.optional(),
+  })
+  .meta({ id: "EssayDraft" });
+
+export type EssayDraft = z.infer<typeof essayDraftSchema>;
 
 export type EssayView = {
   admissionId?: string;

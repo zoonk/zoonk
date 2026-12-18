@@ -1,9 +1,12 @@
-import { type EssayView, writingGoalIdSchema } from "@zoonk/core/exams/essays/essay-contract";
+import {
+  type EssayView,
+  essayDraftSchema,
+  writingGoalIdSchema,
+} from "@zoonk/core/exams/essays/essay-contract";
 import {
   writingDraftSchema,
   writingPacingSchema,
   writingPromptSchema,
-  writingResultSchema,
   writingTaskSchema,
 } from "@zoonk/core/exams/essays/writing-contract";
 import { StudyBlockStatus } from "@zoonk/db";
@@ -16,15 +19,7 @@ export const essayViewResponseSchema = z
     blockId: uuidSchema(),
     context: z.string().nullable(),
     draft: writingDraftSchema.nullable(),
-    drafts: z.array(
-      z.object({
-        attemptId: uuidSchema(),
-        grade: writingResultSchema,
-        submittedAt: z.iso.datetime(),
-        text: z.string(),
-        writingTask: writingTaskSchema.optional(),
-      }),
-    ),
+    drafts: z.array(essayDraftSchema),
     goalId: writingGoalIdSchema,
     gradesLeft: z
       .number()

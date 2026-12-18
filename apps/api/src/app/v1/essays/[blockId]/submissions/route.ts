@@ -20,7 +20,7 @@ async function postEssaySubmission(
     return examError({ status: result.status });
   }
 
-  return NextResponse.json(result.draft.grade);
+  return NextResponse.json(result.draft);
 }
 
 export const POST = withApiErrorBoundary("/v1/essays/[blockId]/submissions", postEssaySubmission);
