@@ -108,6 +108,7 @@ export const combinationGridTemplate = defineActivityTemplate({
   description:
     'A grid where every cell combines its row and its column, filled by code: two parents\' alleles (`rule` "alleles", a Punnett square like Mendel\'s peas, one gene and one letter, the uppercase allele dominant, with what each genotype shows in `traits`) or two numbers added or multiplied (`rule` "sum" or "product", like the 36 outcomes of two dice or a times table). On a grid of 9 cells or fewer the learner fills every cell before answering, whatever the check (an interaction check grades the fill itself); a larger grid is shown filled, to read. The computed number is the share of cells (0 to 1) matching `output`: "recessive" (default), "dominant" or a genotype like "Pp" for alleles, a cell value like "7" for numbers. Fills: the title, the rows and columns with their labels and values, the traits for alleles and the check question.',
   expected: (fields) => ({ cells: gridCells(fields), kind: "grid" }),
+  family: "make",
   fields: combinationGridFields,
   id: "combinationGrid",
   needsData: false,

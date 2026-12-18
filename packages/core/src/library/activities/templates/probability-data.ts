@@ -33,6 +33,7 @@ export const distributionExplorerTemplate = defineActivityTemplate({
   checks: ["choice", "numeric"],
   description:
     "Drag two handles along a distribution and read the percent of values between them, with the tails outside. Code computes the percent (0 to 100) inside `target`; a numeric check's answer is that percent, and the handles start away from the target so the learner moves them there. Fills: the distribution and its parameters, units and source, the starting handles, the target range and the check question.",
+  family: "model",
   fields: z
     .object({
       distribution: distributionSchema,
@@ -161,6 +162,7 @@ export const chartReaderTemplate = defineActivityTemplate({
     }),
     problems: (fields, drawn) => chartPlacementProblems(fields, drawn),
   },
+  family: "model",
   fields: chartReaderFields,
   id: "chartReader",
   needsData: true,

@@ -62,7 +62,7 @@ export function useCodeRun({
 }) {
   const { adapters } = useLessonPlayerConfig();
   const runsOnServer = isSandboxLanguage(language);
-  const runtime = useSandboxRuntime(runsOnServer ? null : language);
+  const runtime = useSandboxRuntime(runsOnServer || language === "html" ? null : language);
   const [run, setRun] = useState<ProgramRun | null>(() => runFromAnswer(answer));
   const [phase, setPhase] = useState<CodeRunPhase>("starting");
   const [problem, setProblem] = useState<ServerRunProblem | null>(null);

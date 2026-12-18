@@ -6,7 +6,7 @@ import {
 import { parsePythonError } from "@zoonk/core/library/activities/programs/python-error";
 import { type SandboxMessage, runInSandbox } from "./sandbox-host";
 
-type ProgramLanguage = "javascript" | "python";
+type ProgramLanguage = "html" | "javascript" | "python";
 
 type ProgramStop = "done" | "error" | "timeout" | "tooMuchOutput" | "unavailable";
 
@@ -35,6 +35,12 @@ export async function runProgram({
   input?: readonly string[];
   language: ProgramLanguage;
 }): Promise<ProgramRun> {
+  if (language === "html") {
+    const { htmlTree } = await import("@zoonk/core/library/activities/programs/html-tree");
+    const { status, output } = htmlTree(code);
+    return { error: null, errorOutput: "", output, stop: status };
+  }
+
   const streams = { stderr: "", stdout: "" };
   const flags = { flooded: false };
 

@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { activityTemplates, getActivityTemplate, isExploreTemplate } from "./activity-templates";
-import { type ActivityTemplate } from "./define-activity-template";
+import { type ActivityFamily, type ActivityTemplate } from "./define-activity-template";
 
 function describeRules(template: ActivityTemplate): string {
   return [
     template.description,
+    "For every result label or authored key, give one exact teaching sentence in basis, in field order. Teaching can come anywhere in this lesson. Rule boards use each rule’s basis instead. Programs are proved by their runs.",
     `Check kinds this template supports: ${template.checks.join(", ")}.`,
     template.choicesNeedValues(null) && "Every choice option needs the `value` it stands for.",
     template.mayShowData &&
@@ -31,10 +32,16 @@ export function describeActivityTemplates(ids: readonly string[]): WriterActivit
   });
 }
 
-export function listPlannerTemplates(): { description: string; explore: boolean; id: string }[] {
+export function listPlannerTemplates(): {
+  description: string;
+  explore: boolean;
+  family: ActivityFamily;
+  id: string;
+}[] {
   return activityTemplates.map((template) => ({
     description: template.description,
     explore: isExploreTemplate(template.id),
+    family: template.family,
     id: template.id,
   }));
 }

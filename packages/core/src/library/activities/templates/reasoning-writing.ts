@@ -14,7 +14,6 @@ import { duplicateIssues, evaluateOrNull, isClose, issue } from "./_utils/templa
 const GROUPS_TARGET = 4;
 const ITEMS_TARGET = 10;
 const PAIRS_TARGET = 6;
-const CANDIDATES_TARGET = 4;
 const STEPS_TARGET = 6;
 
 const categorizeFields = z
@@ -40,6 +39,7 @@ export const categorizeTemplate = defineActivityTemplate({
     kind: "assignment",
     pairs: Object.fromEntries(fields.items.map((item) => [item.id, item.groupId])),
   }),
+  family: "investigate",
   fields: categorizeFields,
   id: "categorize",
   needsData: false,
@@ -94,6 +94,7 @@ export const matchPairsTemplate = defineActivityTemplate({
     kind: "assignment",
     pairs: Object.fromEntries(fields.pairs.map((pair) => [pair.id, pair.id])),
   }),
+  family: "investigate",
   fields: matchPairsFields,
   id: "matchPairs",
   needsData: false,
@@ -109,43 +110,6 @@ export const matchPairsTemplate = defineActivityTemplate({
       "Right item",
     ),
   ],
-});
-
-const candidateShape = { id: idSchema, isStrong: z.boolean(), why: explanationSchema };
-
-const argumentFields = z
-  .object({
-    claim: optionTextSchema,
-    evidence: uniqueIdsSchema(
-      z.object({ ...candidateShape, citation: labelSchema, quote: optionTextSchema }).strict(),
-      { min: 2 },
-    ).describe(aimForItems(CANDIDATES_TARGET)),
-    reasoning: uniqueIdsSchema(z.object({ ...candidateShape, text: optionTextSchema }).strict(), {
-      min: 2,
-    }).describe(aimForItems(CANDIDATES_TARGET)),
-  })
-  .strict();
-
-export const argumentBuilderTemplate = defineActivityTemplate({
-  checks: ["interaction"],
-  description:
-    "Build an argument from a claim, evidence and reasoning, and see why a quote must support the claim. Exactly one evidence and one reasoning option are strong. Fills: the claim, candidate quotes with citations, reasoning options and why each is strong or weak.",
-  expected: (fields) => ({
-    ids: [...fields.evidence, ...fields.reasoning]
-      .filter((item) => item.isStrong)
-      .map((item) => item.id),
-    kind: "selection",
-  }),
-  fields: argumentFields,
-  id: "argumentBuilder",
-  needsData: false,
-  verify: (fields) =>
-    [
-      fields.evidence.filter((item) => item.isStrong).length !== 1 &&
-        issue("inconsistentFields", "fields.evidence", "Exactly one quote must be strong"),
-      fields.reasoning.filter((item) => item.isStrong).length !== 1 &&
-        issue("inconsistentFields", "fields.reasoning", "Exactly one reasoning must be strong"),
-    ].filter((item) => item !== false),
 });
 
 const findErrorFields = z
@@ -216,6 +180,7 @@ export const findErrorTemplate = defineActivityTemplate({
   description:
     'Spot the wrong step in a worked answer, like a price change that looks symmetric but isn\'t. Steps with math give an expression and the result they claim; code finds the one whose result is wrong. Set author to "ai" for "Spot the AI\'s mistake": the steps are an AI assistant\'s answer to the problem, with one plausible mistake to catch. The wrong step is never the last one: later steps build on it, so the conclusion comes out wrong because of it. Fills: the worked steps, which one is wrong, why and the corrected step.',
   expected: (fields) => ({ ids: [fields.errorStepId], kind: "selection" }),
+  family: "investigate",
   fields: findErrorFields,
   id: "findError",
   needsData: false,

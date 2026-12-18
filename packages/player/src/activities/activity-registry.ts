@@ -16,20 +16,6 @@ export const activityRenderers: {
       import("./area-model/area-model-activity").then((module) => module.AreaModelActivity),
     template: "areaModel",
   }),
-  argumentBuilder: defineActivityRenderer({
-    explain: {
-      load: () =>
-        import("./argument-builder/argument-builder-explain").then(
-          (module) => module.ArgumentBuilderExplain,
-        ),
-      when: () => true,
-    },
-    load: () =>
-      import("./argument-builder/argument-builder-activity").then(
-        (module) => module.ArgumentBuilderActivity,
-      ),
-    template: "argumentBuilder",
-  }),
   balance: defineActivityRenderer({
     explain: {
       load: () => import("./balance/balance-explain").then((module) => module.BalanceExplain),
@@ -169,6 +155,19 @@ export const activityRenderers: {
         (module) => module.RandomSimulationActivity,
       ),
     template: "randomSimulation",
+  }),
+  ruleBoard: defineActivityRenderer({
+    load: () =>
+      import("./rule-board/rule-board-activity").then((module) => module.RuleBoardActivity),
+    template: "ruleBoard",
+  }),
+  slots: defineActivityRenderer({
+    explain: {
+      load: () => import("./slots/slots-activity").then((module) => module.SlotsExplain),
+      when: () => true,
+    },
+    load: () => import("./slots/slots-activity").then((module) => module.SlotsActivity),
+    template: "slots",
   }),
   sqlPlayground: defineActivityRenderer({
     explain: {

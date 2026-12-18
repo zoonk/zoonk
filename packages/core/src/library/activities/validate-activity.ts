@@ -18,6 +18,7 @@ import {
   type ActivityTemplate,
 } from "./define-activity-template";
 import { sampleExpression } from "./expression/sample-expression";
+import { familyIssues } from "./publication-proof";
 import { runnerLanguageProblem } from "./runner-languages";
 import { withinTolerance } from "./templates/_utils/pattern-checks";
 import { answerCapacityIssues, issue } from "./templates/_utils/template-helpers";
@@ -236,16 +237,6 @@ function fieldIssues(
   ];
 }
 
-function ruleIssues(content: ActivityStepContent, before?: unknown): ActivityIssue[] {
-  const template = getActivityTemplate(content.template);
-
-  if (!template) {
-    return [issue("unknownTemplate", "template", `Unknown template "${content.template}"`)];
-  }
-
-  return [...fieldIssues(template, content, before), ...checkIssues(template, content)];
-}
-
 export function validateActivity(
   input: unknown,
   { before }: { before?: unknown } = {},
@@ -254,7 +245,9 @@ export function validateActivity(
     return { issues: [issue("invalidSchema", "", "An activity must be an object")], ok: false };
   }
 
-  if (typeof input.template !== "string" || !getActivityTemplate(input.template)) {
+  const template = typeof input.template === "string" ? getActivityTemplate(input.template) : null;
+
+  if (!template) {
     return {
       issues: [
         issue(
@@ -282,7 +275,11 @@ export function validateActivity(
     return { issues: parsed.error.issues.map((zodIssue) => toIssue(zodIssue)), ok: false };
   }
 
-  const issues = ruleIssues(parsed.data, before);
+  const issues = [
+    ...fieldIssues(template, parsed.data, before),
+    ...familyIssues(parsed.data),
+    ...checkIssues(template, parsed.data),
+  ];
 
   if (issues.length > 0) {
     return { issues, ok: false };
@@ -336,6 +333,7 @@ export function validateExploreActivity(input: unknown): ExploreValidationResult
 
   const issues = [
     ...fieldIssues(template, parsed.data),
+    ...familyIssues(parsed.data),
     ...solvedStateIssues(template, parsed.data.fields),
   ];
 

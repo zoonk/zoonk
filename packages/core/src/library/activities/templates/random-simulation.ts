@@ -132,7 +132,9 @@ function randomSimulationIssues(fields: RandomSimulationFields) {
   }
 
   return fields.sampleSizes.every(
-    (size, index) => index === 0 || size > (fields.sampleSizes[index - 1] ?? size),
+    (size, index) =>
+      Number.isFinite(standardError(fields.population, size)) &&
+      (index === 0 || size > (fields.sampleSizes[index - 1] ?? size)),
   )
     ? []
     : [
@@ -150,6 +152,7 @@ export const randomSimulationTemplate = defineActivityTemplate({
   choicesNeedValues: (fields) => fields.mode === "chance",
   description:
     'Run something random hundreds of times and watch the results settle. Mode "chance": guess how often a hit happens (binomial trials, a sum of dice or a shared birthday), then run it and compare; code computes the exact chance, each guess option carries the chance it stands for in `value` and the closest one is correct (choice checks only). Mode "sampling": many polls or samples of each size from a population (a proportion or a mean with its unit), so the spread of results shrinks as samples grow; by default the computed answer is how much the error shrinks from the smallest to the largest sample (standard error ratio), and with `output` "standardError" and a `sampleSize` input it is that size\'s standard error. Fills: the model or population, what a trial and a hit are or what a sample size counts, the number of runs and the check question.',
+  family: "model",
   fields: randomSimulationFields,
   id: "randomSimulation",
   needsData: (fields) => fields.mode === "sampling",

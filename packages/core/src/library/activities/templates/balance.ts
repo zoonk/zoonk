@@ -104,6 +104,7 @@ export const balanceTemplate = defineActivityTemplate({
   checks: ["numeric"],
   description:
     "An equation as a balance: the learner takes the same thing off both sides and watches it stay level. The equation must be linear in one variable; code solves it and checks every step keeps the same solution. Fills: the equation, what each object stands for, the solution steps and a hint for each wrong move.",
+  family: "model",
   fields: balanceFields,
   id: "balance",
   needsData: false,

@@ -17,7 +17,6 @@ import { linkSituationSteps, resolveWayBacks } from "../steps/situation-steps";
 import { type ConvertedScreen, toStepContent } from "../steps/written-screens";
 import { findArithmeticErrors } from "./_utils/arithmetic";
 import { checkDecisions } from "./_utils/decision-checks";
-import { listDrawnSources } from "./_utils/drawn-visuals";
 import { getLessonMapProblems } from "./_utils/lesson-map-checks";
 import {
   getRepeatProblems,
@@ -31,11 +30,13 @@ import { getScreenSourceCredit } from "./_utils/screen-source-credit";
 import { getScreenTexts } from "./_utils/screen-texts";
 import { canHaveImage, getScreenVisualProblems } from "./_utils/screen-visuals";
 import { type DataTables } from "./_utils/table-cells";
-import { type DrawnScreen, drawLessonScreens } from "./drawn-screens";
+import { type DrawnScreen, drawLessonScreens, withDrawnSources } from "./drawn-screens";
+import { checkInstrumentBases } from "./instrument-bases";
 import { type LessonFlowCheckCode, checkLessonFlow } from "./lesson-flow-checks";
 
 type LessonCheckCode =
   | LessonFlowCheckCode
+  | "instrumentBasis"
   | "activityProgram"
   | "activityTemplate"
   | "answerKey"
@@ -272,15 +273,17 @@ export function checkWrittenLesson({
           },
         ];
 
-  const screens = linkSituationSteps({
-    screens: checked.map((result, index) =>
+  const based = checkInstrumentBases(
+    checked.map((result, index) =>
       withDrawnSources({ converted: result.converted, tables: drawings[index]?.tables ?? [] }),
     ),
-    spec,
-  });
+  );
+
+  const screens = linkSituationSteps({ screens: based.screens, spec });
 
   return {
     problems: [
+      ...based.problems,
       ...countProblem,
       ...decided.problems,
       ...dataProblems,
@@ -299,16 +302,4 @@ export function checkWrittenLesson({
     ],
     screens,
   };
-}
-
-function withDrawnSources({
-  converted,
-  tables,
-}: {
-  converted: ConvertedScreen;
-  tables: Parameters<typeof listDrawnSources>[0];
-}): ConvertedScreen {
-  return converted.ok && tables.length > 0
-    ? { ...converted, sources: listDrawnSources(tables) }
-    : converted;
 }

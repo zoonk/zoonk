@@ -45,6 +45,7 @@ export const numberLineTemplate = defineActivityTemplate({
   checks: ["numeric"],
   description:
     "Drag a dot along a number line; each move is drawn as a jump, so operations across zero make sense before the rule does. Fills: the range and step, the start value, the moves to make, where it should land, the check and the why.",
+  family: "model",
   fields: numberLineFields,
   id: "numberLine",
   needsData: false,
@@ -58,6 +59,10 @@ export const numberLineTemplate = defineActivityTemplate({
       numberLinePositions(fields).some(
         (position) => position < fields.min || position > fields.max,
       ) && issue("inconsistentFields", "fields.moves", "A jump lands outside the number line"),
+      numberLinePositions(fields).some((value) => {
+        const tick = (value - fields.min) / fields.step;
+        return !isClose(tick, Math.round(tick));
+      }) && issue("inconsistentFields", "fields.moves", "Land on a reachable tick"),
       fields.moves.some((move) => move.by === 0) &&
         issue("missingInteraction", "fields.moves", "A move of zero has nothing to show"),
     ].filter((item) => item !== false),
@@ -91,6 +96,7 @@ export const areaModelTemplate = defineActivityTemplate({
   checks: ["choice", "numeric"],
   description:
     "Split a rectangle (area model) or a bar (bar model) into easy parts to see why a product or a share works. The answer is the area (width total × height total) or the bar total. Fills: the model, sizes, where to split, units, the check question and the why.",
+  family: "model",
   fields: areaModelFields,
   id: "areaModel",
   needsData: false,
@@ -144,6 +150,7 @@ export const stepSolverTemplate = defineActivityTemplate({
       ]),
     ),
   }),
+  family: "make",
   fields: z
     .object({
       problem: promptSchema,

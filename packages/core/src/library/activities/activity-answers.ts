@@ -11,6 +11,7 @@ import { type ActivityStepContent, getActivityTemplate } from "./activity-templa
 import { matchActivityCredit } from "./match-attempts";
 import { matchesExpectedAnswer } from "./templates/_utils/grade-interaction";
 import { withinTolerance } from "./templates/_utils/pattern-checks";
+import { acceptsSlots } from "./templates/slots";
 
 /** Uses the same computed answer as publishing; numeric answers also accept rounding to the typed precision. */
 export function checkActivityAnswer(content: ActivityStepContent, answer: ActivityAnswer): boolean {
@@ -37,6 +38,10 @@ export function checkActivityAnswer(content: ActivityStepContent, answer: Activi
       ) ||
         isRoundedAnswer({ expected: check.answer, value: answer.value }))
     );
+  }
+
+  if (content.template === "slots") {
+    return answer.kind === "selection" && acceptsSlots(content.fields, answer.ids);
   }
 
   if (content.template === "matchPairs" && answer.kind === "links") {

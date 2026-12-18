@@ -163,6 +163,7 @@ export const geometryBoardTemplate = defineActivityTemplate({
   checks: ["choice", "numeric"],
   description:
     "Drag the corners of a shape and watch what always stays true: the angles add up to the same total, a² + b² = c² with a square on each side of a right triangle (its right-angle corner stays fixed and the other corners slide along their sides with `track`), or the area when a corner slides parallel to the line through its fixed neighbours. Code draws the angles, lengths, squares and area as the corners move. A numeric check, or options with values, needs a number that never changes: the angle sum, or that fixed area. Fills: the points, which ones move and along which track, what to measure, what always stays true and the check question.",
+  family: "model",
   fields: geometryBoardFields,
   id: "geometryBoard",
   needsData: false,
@@ -218,6 +219,7 @@ export const unitCircleTemplate = defineActivityTemplate({
   checks: ["choice", "numeric"],
   description:
     "Turn a point around a circle of radius 1 and watch sine (height), cosine (sideways distance) and tangent draw themselves, with the wave each one traces. The learner turns once around, so angles go from 0 to 360° (or 0 to 2π). A numeric check reads `output` (sin, cos or tan, one of the values shown) at the `angle` input. Fills: the start angle, degrees or radians, which values to show, the real-world frame and the check question.",
+  family: "model",
   fields: unitCircleFields,
   id: "unitCircle",
   needsData: false,

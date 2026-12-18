@@ -2,6 +2,7 @@
 import { exampleData, explained, numericCheck, reasonedChoice } from "./activity-checks";
 import { combinationGridModes } from "./combination-grid-modes";
 import { patternTesterModes } from "./pattern-tester-modes";
+import { tubeSection } from "./tube-section";
 
 function moneyGuess(actual: number, max: number) {
   return {
@@ -24,6 +25,21 @@ function moneyGuess(actual: number, max: number) {
 }
 
 export const engineModeFixtures = {
+  codeRunner: {
+    html: {
+      check: explained("The h1 element marks the main heading."),
+      fields: {
+        editableLines: [2],
+        expectedOutput: '<article>\n  <h1>\n    "Night Market"',
+        language: "html",
+        mistakes: [],
+        solution: "<article>\n  <h1>Night Market</h1>\n</article>",
+        starterCode: "<article>\n  <p>Night Market</p>\n</article>",
+      },
+      prompt: "Make Night Market the main heading.",
+      template: "codeRunner",
+    },
+  },
   combinationGrid: combinationGridModes,
   formulaModel: {
     calculator: {
@@ -57,6 +73,7 @@ export const engineModeFixtures = {
       prompt: "Add an extra payment to the example mortgage.",
       template: "formulaModel",
     },
+
     scenario: {
       check: {
         ...numericCheck(1000, {
@@ -97,6 +114,8 @@ export const engineModeFixtures = {
       prompt: "Turn on the rent increase.",
       template: "formulaModel",
     },
+
+    shapes: tubeSection,
     simulation: {
       check: numericCheck(40.77, {
         explanation:

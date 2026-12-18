@@ -268,8 +268,8 @@ describe("checkWrittenLesson's flow checks", () => {
       throw new Error("Screen 6 is an activity.");
     }
 
-    const { fields } = JSON.parse(activity.content) as { fields: unknown };
-    const explore = { content: JSON.stringify({ fields }), template: "numberLine" };
+    const { fields, basis } = JSON.parse(activity.content) as { fields: unknown; basis: string[] };
+    const explore = { content: JSON.stringify({ basis, fields }), template: "numberLine" };
     const exploreSpec = planned({ 4: { activityTemplate: "numberLine", visualKind: "template" } });
 
     expect(

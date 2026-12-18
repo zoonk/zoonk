@@ -127,11 +127,17 @@ function missedPick(content: ActivityStepContent): ActivityAnswer | null {
     return other ? { ids: [other.id], kind: "selection" } : null;
   }
 
-  if (content.template === "argumentBuilder") {
-    const weak = content.fields.evidence.find((item) => !item.isStrong);
-    const strong = content.fields.reasoning.find((item) => item.isStrong);
+  if (content.template === "slots") {
+    const right = activityAnswer(content);
 
-    return weak && strong ? { ids: [weak.id, strong.id], kind: "selection" } : null;
+    const ids = content.fields.slots.map(
+      (slot) =>
+        slot.cards.find((card) => !card.accepted)?.id ??
+        slot.cards.find((card) => right?.kind === "selection" && right.ids.includes(card.id))?.id ??
+        "",
+    );
+
+    return { ids, kind: "selection" };
   }
 
   if (content.template === "codeTracer") {

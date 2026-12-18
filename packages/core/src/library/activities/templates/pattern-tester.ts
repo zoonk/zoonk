@@ -82,6 +82,7 @@ export const patternTesterTemplate = defineActivityTemplate({
     fields.mode === "regex"
       ? { kind: "regex", shouldMatch: fields.shouldMatch, shouldNotMatch: fields.shouldNotMatch }
       : { examples: formulaExamples(fields), kind: "formula", tolerance: fields.tolerance },
+  family: "make",
   fields: patternTesterFields,
   id: "patternTester",
   needsData: false,

@@ -1,46 +1,6 @@
 import { explained, reasonedChoice } from "./activity-checks";
 
 export const societyReasoningActivities = {
-  argumentBuilder: {
-    check: explained(
-      "“Too rash, too unadvised, too sudden” names the speed, and Juliet saying it herself ties the quote to the claim.",
-    ),
-    fields: {
-      claim: "Romeo's love is impulsive.",
-      evidence: [
-        {
-          citation: "Act 2, Scene 2",
-          id: "e1",
-          isStrong: true,
-          quote: "It is too rash, too unadvised, too sudden.",
-          why: "It names the speed.",
-        },
-        {
-          citation: "Act 1, Scene 1",
-          id: "e2",
-          isStrong: false,
-          quote: "O brawling love!",
-          why: "It is about Rosaline.",
-        },
-      ],
-      reasoning: [
-        {
-          id: "r1",
-          isStrong: true,
-          text: "Juliet herself sees the rush.",
-          why: "It ties the quote to the claim.",
-        },
-        {
-          id: "r2",
-          isStrong: false,
-          text: "Love is common in plays.",
-          why: "It says nothing about Romeo.",
-        },
-      ],
-    },
-    prompt: "Build the argument.",
-    template: "argumentBuilder",
-  },
   categorize: {
     check: explained(
       "Burning and rusting make something new: ash and gas, iron oxide. Melted ice is still water.",
@@ -153,6 +113,84 @@ export const societyReasoningActivities = {
     },
     prompt: "Match each word to its meaning.",
     template: "matchPairs",
+  },
+  ruleBoard: {
+    check: {
+      ...reasonedChoice("Does the rule apply on Sunday?", [
+        { isCorrect: true, reason: "Sunday is part of the weekend.", text: "Yes", value: 1 },
+        { isCorrect: false, reason: "The rule lists Sunday.", text: "No", value: 0 },
+      ]),
+      inputs: [{ name: "day", value: 2 }],
+    },
+    fields: {
+      facts: [
+        { id: "day", initial: 0, label: "Return day", options: ["Friday", "Saturday", "Sunday"] },
+      ],
+      rules: [
+        {
+          basis: "On Saturday and Sunday, return books in the box.",
+          limit: "This rule only covers the return box.",
+          name: "Weekend rule",
+          source: "Library handbook",
+          when: [{ fact: "day", oneOf: [1, 2] }],
+        },
+      ],
+    },
+    prompt: "Change the day to see when the return rule applies.",
+    template: "ruleBoard",
+  },
+  slots: {
+    basis: ["A gesture and a line of dialogue can show the same decision."],
+    check: explained("Her gesture and her words need to agree."),
+    fields: {
+      lead: "Malik asked to borrow the van. Nadia looked at him.",
+      slots: [
+        {
+          cards: [
+            {
+              accepted: true,
+              excludes: ["no"],
+              id: "keys",
+              text: "She handed him the keys.",
+              why: "Giving him the keys shows permission.",
+            },
+            {
+              accepted: true,
+              excludes: ["yes"],
+              id: "pocket",
+              text: "She pocketed the keys.",
+              why: "Keeping the keys shows refusal.",
+            },
+            {
+              accepted: false,
+              id: "summary",
+              text: "She was a helpful sister.",
+              why: "This describes Nadia without showing an action.",
+            },
+          ],
+          label: "Action",
+        },
+        {
+          cards: [
+            {
+              accepted: true,
+              id: "yes",
+              text: "“Bring it back by six.”",
+              why: "She expects him to take the van.",
+            },
+            {
+              accepted: true,
+              id: "no",
+              text: "“I need it today.”",
+              why: "She needs to keep the van.",
+            },
+          ],
+          label: "Dialogue",
+        },
+      ],
+    },
+    prompt: "Build a scene that shows Nadia’s answer.",
+    template: "slots",
   },
   sourceComparison: {
     check: explained(

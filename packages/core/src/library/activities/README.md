@@ -8,6 +8,7 @@ Activities are templates the writer picks and fills, never code per lesson. An `
   prompt: "Move the rate...",        // the instruction at the top
   fields: { ... },                   // what the writer fills, per template
   check: { kind: "choice" | "numeric" | "interaction", ... },
+  basis?: string[],
   data?: { source: { title, publisher?, url?, year? } } | { isExample: true },
 }
 ```
@@ -24,13 +25,23 @@ Every activity has a check tied to what the learner does ("useful, never decorat
 
 ## Formulas
 
-Formulas use the safe expression language in `expression/`: numbers, variables, `+ - * / ^`, parentheses, unary minus, `pi`, `e`, and the functions `abs acos asin atan cbrt ceil cos deg exp floor ln log log10 log2 max min rad round sign sin sqrt tan`. `log` is the natural logarithm and trig uses radians (`rad(45)` converts degrees). It parses to an AST and never runs code. Evaluation returns `{ ok: false, error }` instead of throwing, and `sampleExpression` evaluates a formula across every slider range before publishing.
+Formulas use the safe expression language in `expression/`: numbers, variables, `+ - * / ^`, parentheses, unary minus, `pi`, `e`, and the functions `abs acos asin atan cbrt ceil cos deg exp floor ln log log10 log2 max min rad round sign sin sqrt tan`. `log` is the natural logarithm and trig uses radians (`rad(45)` converts degrees). It parses to an AST and never runs code. Evaluation returns `{ ok: false, error }` instead of throwing, and publication checks each reachable slider combination.
+
+## Publication proofs
+
+Each template declares its family. Model checks the control domain and recomputes predictions. Formula models enumerate the product of reachable slider steps and event switches, and rule boards enumerate all fact choices. More than 4,096 combinations declines the instrument. Compare the initial state with the check inputs, holding sliders fixed for an event change. A drawing uses 320 × 200 coordinates. Its optional `when` selects a primitive before evaluating any coordinate, so a singular slice can have its own geometry.
+
+Make verifies the reference construction. For slots, each card has a global ID, an acceptance flag and optional exclusions of cards in other slots. Any compatible selection of one accepted card per slot passes. The computed example is one such selection. Investigate checks distinguishable keys and exact, disjoint spans. Decide belongs to the simulation step.
+
+New instruments quote teaching text verbatim in `basis`, one quote per result or key in field order. A rule board stores each quote in its rule instead. A quote can come from any teaching screen in the lesson. Question bases still point backward. A bad instrument quote blocks an activity or removes the optional exploration from its reading. Programs use their run as proof. The stored schema keeps the field optional for existing lessons.
 
 ## Validation
 
 `validateActivity(content)` runs before publishing and returns `{ ok: true, content }` or `{ ok: false, issues }`. Issue codes: `invalidSchema`, `unknownTemplate`, `missingCheck`, `checkNotAllowed`, `missingInteraction` (nothing to move, order or find), `formulaFails`, `answerMismatch`, `missingDataSource`, `inconsistentFields` and `unknownAsset` (a base map that isn't in core's checked library, `base-maps.ts`). Messages say what to fix, for the writer's repair step.
 
 ## Code activities
+
+HTML runs through the same parse5 fragment parser for publication and play. Its output is one opening tag or JSON-quoted trimmed text node per line, with two spaces of indentation per depth. Blank nodes and comments disappear. Markup is never mounted and scripts never execute.
 
 Code runner, code tracer and SQL playground answers are computed by running the code, not taken from the writer. `verifyActivityPrograms` (in `programs/`, called by the lesson quality gate) runs a code runner's `solution` and requires `expectedOutput` to be exactly what it prints (and the starter code not to print it already), replays a code tracer's program and requires its trace to match the run, and runs a SQL playground's `solution` and requires the expected rows. Its issues use the validator's format, with `programFails` for code that errors, loops or floods. It grades those runs with `checkActivityAnswer`, so they pass exactly when a learner doing the same would.
 

@@ -33,7 +33,7 @@ function preview(text: string): string {
   return JSON.stringify(text.length > PREVIEW_LENGTH ? `${text.slice(0, PREVIEW_LENGTH)}…` : text);
 }
 
-function failure(run: ProgramRun, kind: ProgramKind | SandboxLanguage): string | null {
+function failure(run: ProgramRun, kind: ProgramKind | SandboxLanguage | "html"): string | null {
   switch (run.status) {
     case "crashed":
       return "stopped the checker, likely by using too much memory";
@@ -44,6 +44,10 @@ function failure(run: ProgramRun, kind: ProgramKind | SandboxLanguage): string |
     case "timeout": {
       if (kind === "javascript" || kind === "python" || kind === "sql") {
         return `doesn't finish within ${PROGRAM_TIME_LIMIT_MS[kind] / MS_PER_SECOND} seconds`;
+      }
+
+      if (kind === "html") {
+        return "could not parse the fragment";
       }
 
       const compileLimit = compileSeconds(kind);
@@ -70,7 +74,7 @@ function runIssues({
   run,
   what,
 }: {
-  kind: ProgramKind | SandboxLanguage;
+  kind: ProgramKind | SandboxLanguage | "html";
   path: string;
   run: ProgramRun | undefined;
   what: string;

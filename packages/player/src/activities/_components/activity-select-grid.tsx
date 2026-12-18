@@ -36,6 +36,7 @@ export function ActivitySelectGridItem({
   disabled,
   isSelected,
   onToggle,
+  reserveMarker = false,
   resultState = null,
 }: {
   children: React.ReactNode;
@@ -43,6 +44,7 @@ export function ActivitySelectGridItem({
   disabled?: boolean;
   isSelected: boolean;
   onToggle: () => void;
+  reserveMarker?: boolean;
   resultState?: SelectState;
 }) {
   return (
@@ -66,6 +68,7 @@ export function ActivitySelectGridItem({
       type="button"
     >
       <span className="flex items-center gap-1.5">
+        {reserveMarker && !resultState && <span aria-hidden="true" className="size-4 flex-none" />}
         {resultState && (
           <LineMarker>
             {resultState === "correct" ? (

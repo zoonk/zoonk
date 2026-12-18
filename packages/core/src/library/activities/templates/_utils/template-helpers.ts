@@ -11,7 +11,7 @@ import { evaluateFormula } from "../../expression/evaluate-expression";
 const FLOAT_SLACK = 1e-9;
 
 /** Sliders with more positions than this can't be moved precisely on a phone. */
-const MAX_SLIDER_POSITIONS = 1000;
+export const MAX_SLIDER_POSITIONS = 1000;
 
 export function issue(code: ActivityIssueCode, path: string, message: string): ActivityIssue {
   return { code, message, path };
@@ -122,8 +122,4 @@ export function resolveSliderValues(
     ...Object.fromEntries(variables.map((variable) => [variable.name, variable.initial])),
     ...target.inputs,
   };
-}
-
-export function toRange(variable: ActivityVariable) {
-  return { max: variable.max, min: variable.min, name: variable.name, step: variable.step };
 }

@@ -60,6 +60,14 @@ async function stepForward(times: number) {
 }
 
 describe("computing activities", () => {
+  it("grades the parsed HTML tree after editing a line", async () => {
+    openActivity({ content: engineModeFixtures.codeRunner.html, template: "codeRunner" });
+    await editableLine(2).fill("  <h1>Night Market</h1>");
+    await page.getByRole("button", { name: "Run" }).click();
+    await checkActivity();
+    await expectVerdict("Correct!");
+  });
+
   it("completes the lesson after checking the final Python activity", async () => {
     const lesson = buildLesson([activityStep({ content: activityContentFixtures.codeRunner })], {
       summary: { ideas: [{ text: "Python ranges stop before the end value." }], shape: "hub" },

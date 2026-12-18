@@ -3,6 +3,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
+import { htmlTree } from "./html-tree";
 import { type ProgramLanguage } from "./program-languages";
 import { PROGRAM_TIME_LIMIT_MS, type ProgramKind } from "./program-limits";
 import { programRunnerSource } from "./program-runner-source";
@@ -185,11 +186,17 @@ async function runBatch(jobs: readonly IndexedJob[]): Promise<ProgramRun[]> {
 
 /** Returns one result per job in input order; throws if the runner cannot start. */
 export async function runPrograms(jobs: readonly ProgramJob[]): Promise<ProgramRun[]> {
+  const trees: { id: number; result: ProgramRun }[] = [];
   const local: IndexedJob[] = [];
   const cloud: { id: number; job: SandboxJob }[] = [];
 
   jobs.forEach((job, id) => {
-    if (job.kind === "sql") {
+    if (job.kind === "html") {
+      trees.push({
+        id,
+        result: { ...htmlTree(job.code), error: null, read: null, steps: [], table: null },
+      });
+    } else if (job.kind === "sql") {
       local.push({ id, job });
     } else if (job.kind === "javascript" || job.kind === "python") {
       local.push({ id, job: { ...job, kind: job.kind } });
@@ -202,6 +209,7 @@ export async function runPrograms(jobs: readonly ProgramJob[]): Promise<ProgramR
 
   return [
     ...localRuns.map((result, index) => ({ id: local[index]?.id ?? -1, result })),
+    ...trees,
     ...sandboxRuns,
   ]
     .toSorted((first, second) => first.id - second.id)
