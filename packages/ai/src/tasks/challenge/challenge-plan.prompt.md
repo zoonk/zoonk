@@ -102,7 +102,7 @@ A "What if" has few facts: what each prediction needs, and each prediction's ans
 `panels`: one panel with every `start` fact the first prediction turns on: 1 to 4 `metrics`, each a short `label`, a `value` ("R$ 50,00", "10 minutes", "12%") and an optional `note`; an optional `title` and a `note` line under them.
 {{/whatIf}}
 
-Each fact on a panel is a metric of its own, a label and a value: the panel's `note` says where the numbers come from in a few words, never a sentence of facts. A panel shows numbers and short facts, never a chart, table or picture drawn in text, and never instructions about how to show something: the app shows each metric as one short line. A panel never repeats a chart's data.
+Each fact on a panel is a metric of its own, a label and a value: the panel's `note`, when it has one, says in a few words what the numbers cover (a period, a group), never a source credit or a sentence of facts. A panel shows numbers and short facts, never a chart, table or picture drawn in text, and never instructions about how to show something: the app shows each metric as one short line. A panel never repeats a chart's data.
 
 The learner sees one screen at a time. A decision shows only the panel the step before it revealed: the opening panel at the first decision, and after that the panel of the wait the learner just went through, when there was one. So every figure a decision turns on is on that panel or in the decision's own short messages, never only in a note after the pick. Write money one way across the case, the way `LOCAL_CONTEXT` writes it ("R$ 700,00" everywhere, never "R$ 700" in one place and "700 reais" in another).
 
