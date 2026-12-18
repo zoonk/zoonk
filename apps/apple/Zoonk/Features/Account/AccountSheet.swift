@@ -34,8 +34,8 @@ extension AccountDestination {
   /// A page with nothing to show until someone logs in.
   fileprivate var needsAccount: Bool {
     switch self {
-    case .aboutYou, .aboutYouQuestion, .certificate, .certificates, .memory, .plus, .privacy,
-      .profile, .reminders:
+    case .aboutYou, .aboutYouQuestion, .certificate, .certificates, .howYouLearn, .memory, .plus,
+      .privacy, .profile, .reminders:
       true
     case .createAccount, .deleteAccount, .preferences, .subscription:
       false

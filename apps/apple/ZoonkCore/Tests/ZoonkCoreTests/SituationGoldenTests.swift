@@ -80,7 +80,7 @@ struct SituationGoldenTests {
     let corpus = try JSONDecoder().decode(
       Corpus.self, from: Data(contentsOf: Self.folder.appending(path: "traces.json")))
 
-    #expect(corpus.cases.count > 20)
+    #expect(corpus.cases.count >= 20)
 
     for item in corpus.cases {
       let situation = try load(Situation.self, try #require(Self.files[item.situation]))

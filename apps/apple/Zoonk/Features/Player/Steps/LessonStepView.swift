@@ -30,7 +30,8 @@ struct LessonStepView: View {
     content
       .environment(store.work(for: step.id, round: state.rounds[step.id] ?? 0))
       .environment(
-        \.highlightsLessonTerms, step.isExplaining && store.lesson?.targetLanguage == nil)
+        \.highlightsLessonTerms, step.isExplaining && store.lesson?.targetLanguage == nil
+      )
       .environment(\.isLanguageLesson, store.lesson?.targetLanguage != nil)
 
     // A buddy drawing applied to an acting screen sits under it; the screen keeps its grading.
