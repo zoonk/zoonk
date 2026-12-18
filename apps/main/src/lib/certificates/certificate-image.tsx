@@ -1,5 +1,5 @@
 import "server-only";
-import { OPEN_GRAPH_LOGO } from "@/lib/metadata/open-graph-brand";
+import { OPEN_GRAPH_LOGO } from "@/lib/metadata/open-graph-logo";
 import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
 import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { type CertificateImageVariant } from "@zoonk/utils/certificate-links";

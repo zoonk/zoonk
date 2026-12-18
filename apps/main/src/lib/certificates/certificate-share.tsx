@@ -1,4 +1,4 @@
-import { Brand } from "@/lib/metadata/open-graph-brand";
+import { OpenGraphLogo } from "@/lib/metadata/open-graph-logo";
 import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
 import { type FittedShare } from "./certificate-fit";
 import { CertificateGraph, RouteLabel } from "./certificate-graph";
@@ -104,7 +104,7 @@ export function CertificateLink({
   return (
     <ShareCard variant="link">
       <div style={{ alignItems: "center", display: "flex", justifyContent: "space-between" }}>
-        <Brand logoSrc={logo} scale={1} spec={link.brand} />
+        <OpenGraphLogo size={link.logo} src={logo} />
         <span
           style={{
             color: PAPER_COLORS.muted,
@@ -223,7 +223,7 @@ export function CertificatePost({
 
   return (
     <ShareCard variant="post">
-      <Brand logoSrc={logo} scale={1} spec={post.brand} />
+      <OpenGraphLogo size={post.logo} src={logo} />
 
       <FreeSpace />
 

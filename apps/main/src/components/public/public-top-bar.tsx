@@ -22,7 +22,6 @@ export function SiteHomeLink() {
   return (
     <Link aria-label={BRAND_NAME} className="st-logo" href="/">
       <SiteLogo />
-      {BRAND_NAME}
     </Link>
   );
 }

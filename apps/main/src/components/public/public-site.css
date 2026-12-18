@@ -164,10 +164,6 @@
 
 .st-logo {
   display: flex;
-  gap: 8px;
-  font-size: 22px;
-  font-weight: 650;
-  letter-spacing: -0.04em;
   align-items: center;
   width: fit-content;
   margin: -8px;

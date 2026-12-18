@@ -1,4 +1,4 @@
-import { Brand } from "@/lib/metadata/open-graph-brand";
+import { OpenGraphLogo } from "@/lib/metadata/open-graph-logo";
 import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
 import { type FittedSheet } from "./certificate-fit";
 import { CertificateGraph } from "./certificate-graph";
@@ -227,7 +227,7 @@ export function CertificateSheet({
         width: "100%",
       }}
     >
-      <Brand logoSrc={logo} scale={scale} spec={SHEET.brand} />
+      <OpenGraphLogo size={px(SHEET.logo)} src={logo} />
 
       <span
         style={{

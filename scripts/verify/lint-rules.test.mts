@@ -535,6 +535,21 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      'export const A = <Link aria-label={BRAND_NAME} href="/"><SiteLogo />{BRAND_NAME}</Link>;',
+      "export const B = <div><ZoonkLogo /><span>Zoonk</span></div>;",
+      'export const C = <div>{open && <ZoonkLogo />}<span style={{ fontSize: 22 }}>{BRAND_NAME}</span></div>;',
+      'export const D = <div><img alt="" src={logoSrc} /><span>Zoonk 2.0</span></div>;',
+    ],
+    good: [
+      'export const A = <Link aria-label={BRAND_NAME} href="/"><SiteLogo /></Link>;',
+      "export const B = <BackLink>{BRAND_NAME}</BackLink>;",
+      "export const C = <div><ZoonkLogo /><p>Welcome to Zoonk</p></div>;",
+      'export const D = <div><img alt="" src={photo} /><span>Zoonk</span></div>;',
+    ],
+    rule: "no-wordmark",
+  },
+  {
+    bad: [
       'export const A = <button aria-keyshortcuts="Enter" />;',
       "export const B = <button aria-keyshortcuts={'Enter'} />;",
       "export const C = <ShortcutKbd>⏎</ShortcutKbd>;",
