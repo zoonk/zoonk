@@ -155,6 +155,33 @@ describe(validateSituation, () => {
     expect(codes(situation)).toContain("ruleProtectsNothing");
   });
 
+  it("refuses a trigger the practice case never plays, since that rule would do nothing", () => {
+    const situation = edited(parcelamento, (draft) => {
+      draft.ruleSlots[0]!.triggers.unshift({ id: "onWait", label: "esperar", move: "wait" });
+    });
+
+    expect(codes(situation)).toStrictEqual(["ruleTriggerIdle"]);
+  });
+
+  it("runs a decimal step's last value as a control sets it, never a sum past its max", () => {
+    const situation = edited(atomicLight, (draft) => {
+      for (const move of draft.beats[0]!.moves) {
+        move.inputs[0] = { ...move.inputs[0]!, max: 0.3, min: 0.1, start: 0.1, step: 0.1 };
+      }
+    });
+
+    expect(codes(situation)).not.toContain("noOutcome");
+  });
+
+  it("refuses a rule amount with one value, a control the learner can't move", () => {
+    const situation = edited(parcelamento, (draft) => {
+      const { input } = draft.ruleSlots[0]!.actions[0]!;
+      draft.ruleSlots[0]!.actions[0]!.input = { ...input, max: 3000, min: 3000 };
+    });
+
+    expect(codes(situation)).toStrictEqual(["shape"]);
+  });
+
   it("a predict twist needs exactly one option holding the run's value", () => {
     const situation = edited(parcelamento, (draft) => {
       const twist = draft.twists[0]!;
