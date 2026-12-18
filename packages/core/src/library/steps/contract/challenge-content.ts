@@ -81,59 +81,6 @@ export type ChallengeChoice = ChallengeNode["choices"][number];
 export type ChallengeEnding = ChallengeContent["endings"][number];
 export type ChallengeTeamSlot = ChallengeContent["team"][number];
 
-type StoredRecord = Record<string, unknown>;
-
-function isStoredRecord(value: unknown): value is StoredRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function readLegacyNote(notes: unknown): StoredRecord | undefined {
-  const list = Array.isArray(notes) ? notes.filter((note) => isStoredRecord(note)) : [];
-  const picked = list.find((note) => note.kind === "improve") ?? list[0];
-
-  if (!picked) {
-    return undefined;
-  }
-
-  const { kind: _kind, skill: _skill, ...note } = picked;
-  return note;
-}
-
-function readLegacyChoice(choice: unknown): unknown {
-  if (!isStoredRecord(choice) || !("notes" in choice)) {
-    return choice;
-  }
-
-  const { effects: _effects, notes, ...rest } = choice;
-  return { ...rest, note: readLegacyNote(notes) };
-}
-
-function readLegacyNode(node: unknown): unknown {
-  return isStoredRecord(node) && Array.isArray(node.choices)
-    ? { ...node, choices: node.choices.map((choice) => readLegacyChoice(choice)) }
-    : node;
-}
-
-/**
- * Stored cases keep the old shape (a variant, a deadline, meters and skills; choices with meter
- * effects and a list of notes) until the after-release migration rewrites them. Delete this then.
- */
-export function readLegacyChallenge(value: unknown): unknown {
-  if (!isStoredRecord(value) || !Array.isArray(value.nodes)) {
-    return value;
-  }
-
-  const {
-    deadline: _deadline,
-    meters: _meters,
-    skills: _skills,
-    variant: _variant,
-    ...rest
-  } = value;
-
-  return { ...rest, nodes: value.nodes.map((node) => readLegacyNode(node)) };
-}
-
 export const challengeContentSchema = challengeShapeSchema.superRefine((content, context) => {
   for (const problem of getChallengeGraphIssues(content)) {
     context.addIssue({ code: "custom", message: problem.message, path: problem.path });

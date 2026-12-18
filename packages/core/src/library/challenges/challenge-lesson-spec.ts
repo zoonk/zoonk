@@ -1,7 +1,6 @@
 import { type CourseLevel } from "@zoonk/db";
 import { z } from "zod";
 
-/** Stored specs written before the variant was derived still carry it; the schema ignores it. */
 const challengeLessonSpecSchema = z.object({
   kind: z.literal("challenge"),
   skills: z.array(z.object({ description: z.string().nullable(), name: z.string().min(1) })).min(1),

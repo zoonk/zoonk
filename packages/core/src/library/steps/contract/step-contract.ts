@@ -1,7 +1,7 @@
 import { type StepKind } from "@zoonk/db";
 import { z } from "zod";
 import { activityContentSchema } from "../../activities/activity-templates";
-import { challengeContentSchema, readLegacyChallenge } from "./challenge-content";
+import { challengeContentSchema } from "./challenge-content";
 import {
   alphabetContentSchema,
   fillBlankContentSchema,
@@ -68,11 +68,7 @@ const contentSchemaByKind: { [TKind in StepKind]: z.ZodType<StepContentByKind[TK
 
 /** Returns a validation result; use `parseStepContent` when invalid stored content must throw. */
 export function safeParseStepContent<TKind extends StepKind>(kind: TKind, content: unknown) {
-  const normalized = normalizeStepContentValue(content);
-
-  return contentSchemaByKind[kind].safeParse(
-    kind === "challenge" ? readLegacyChallenge(normalized) : normalized,
-  );
+  return contentSchemaByKind[kind].safeParse(normalizeStepContentValue(content));
 }
 
 /** Throws on invalid stored content, which indicates corrupted data. */
