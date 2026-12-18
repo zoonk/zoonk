@@ -452,8 +452,11 @@ final class LessonPlayerStore {
     leaveOutDictation(&state)
     localPlace = nil
     let known = lesson.resume.filter { state.steps[$0.stepId] != nil }
-    replayPlace = LessonPlace.replay(replay, in: lesson.steps)
-    replay = nil
+    // A cached read shows first and the fresh one after it; the replay holds until the run starts.
+    if let replay {
+      replayPlace = LessonPlace.replay(replay, in: lesson.steps)
+      self.replay = nil
+    }
     state.resume(from: known, place: replayPlace ?? lesson.place)
     workedHere = []
     if let firstAnswer, state.results.isEmpty {

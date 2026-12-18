@@ -15853,7 +15853,10 @@
     },
     "Table" : {},
     "This view is unavailable." : {},
-    "Timeline" : {}
+    "Timeline" : {},
+    "That didn’t save. Try again." : {
+      "comment" : "Starting a world over failed"
+    }
   },
   "version" : "1.0"
 }
