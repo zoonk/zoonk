@@ -53,6 +53,7 @@ struct ChallengeStepView: View {
       ShareRow(share: 0.85, edge: .trailing) {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
           Image(systemName: choice.tone.symbol)
+            .fontWeight(.bold)
             .foregroundStyle(choice.tone.words)
             .accessibilityHidden(true)
           RichInlineText(pick)
@@ -72,7 +73,8 @@ struct ChallengeStepView: View {
         message(reply)
       }
     case (.ended(let ending), .screen):
-      QuestionTitle(text: named(ending.outcome))
+      LessonTextBlocks(named(ending.outcome))
+        .typeStyle(.lessonText)
     default: EmptyView()
     }
   }
