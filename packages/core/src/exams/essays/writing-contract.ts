@@ -252,7 +252,7 @@ const writingGuideStepSchema = z.discriminatedUnion("kind", [
           earned: z
             .boolean()
             .describe(
-              "Whether the criterion has full marks: its comment is what the answer earned",
+              "Whether the criterion has its top award, which a banded criterion can have below its maximum: its comment is what the answer earned",
             ),
         })
         .nullable()

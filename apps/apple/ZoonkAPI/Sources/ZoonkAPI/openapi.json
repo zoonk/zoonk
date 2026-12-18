@@ -30636,7 +30636,7 @@
               },
               "earned": {
                 "type": "boolean",
-                "description": "Whether the criterion has full marks: its comment is what the answer earned"
+                "description": "Whether the criterion has its top award, which a banded criterion can have below its maximum: its comment is what the answer earned"
               }
             },
             "required": [
@@ -63604,7 +63604,7 @@
               },
               "earned": {
                 "type": "boolean",
-                "description": "Whether the criterion has full marks: its comment is what the answer earned"
+                "description": "Whether the criterion has its top award, which a banded criterion can have below its maximum: its comment is what the answer earned"
               }
             },
             "required": [
