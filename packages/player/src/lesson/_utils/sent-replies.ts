@@ -1,4 +1,5 @@
 import { getAcceptedArrangeWordsText } from "@zoonk/core/player/contracts/arrange-words-answers";
+import { wordSeparator } from "@zoonk/utils/string";
 import { type LessonPlayerState } from "../lesson-player-state";
 import {
   type LessonPlayerAnswer,
@@ -7,7 +8,10 @@ import {
 } from "../lesson-player-types";
 import { isLanguageStep } from "./lesson-steps";
 
-/** The reply the learner got right on a turn, as the accepted answer they built writes it. */
+/**
+ * The reply the learner got right on a turn, as the accepted answer they built writes it. An answer
+ * the server accepted from orders this copy of the lesson loaded without reads as its tiles do.
+ */
 export function getSentReply({
   answer,
   result,
@@ -23,12 +27,22 @@ export function getSentReply({
     return null;
   }
 
-  return getAcceptedArrangeWordsText({
+  const accepted = getAcceptedArrangeWordsText({
     kind: "reply",
     otherOrders: sentence.otherSentenceOrders,
     text: sentence.sentence,
     userWords: answer.arrangedWords,
   });
+
+  if (accepted) {
+    return accepted;
+  }
+
+  const options = step.exercise.wordBankOptions;
+
+  return answer.arrangedWords
+    .map((word) => options.find((option) => option.word === word)?.tileWord ?? word)
+    .join(wordSeparator(sentence.sentence));
 }
 
 /**

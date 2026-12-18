@@ -134,7 +134,7 @@ describe("a conversation's accepted reply", () => {
     await atViewport({ height: 844, width: 390 }, async () => {
       renderLessonPlayer({ lesson: previewLesson(conversation, "answering") });
       const send = page.getByRole("button", { name: /^Send/u });
-      const sent = page.getByRole("listitem").filter({ hasText: "You said:" }).last();
+      const sent = page.getByRole("listitem").filter({ hasText: "You say:" }).last();
 
       await placeWords(["yes", "I", "saw", "it", "online"]);
       await send.click();
@@ -145,12 +145,12 @@ describe("a conversation's accepted reply", () => {
       await feedback.getByRole("button", { name: "Explain" }).click();
 
       await expect.element(page.getByText("Is it near the station?")).toBeVisible();
-      await expect.element(sent).toMatchTextContent("You said: Near the station?");
+      await expect.element(sent).toMatchTextContent("You say: Near the station?");
 
       await userEvent.keyboard("{Escape}");
       await page.getByRole("button", { name: /^Continue/u }).click();
 
-      await expect.element(sent).toMatchTextContent("You said: Near the station?");
+      await expect.element(sent).toMatchTextContent("You say: Near the station?");
       await expect.element(page.getByText("Is it near the station?")).not.toBeInTheDocument();
     });
   });

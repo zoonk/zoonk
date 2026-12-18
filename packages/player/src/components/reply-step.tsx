@@ -84,7 +84,7 @@ function EarlierLine({ language, line }: { language: string; line: ThreadLine })
           : t({
               description:
                 "[spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation.",
-              message: "You said:",
+              message: "You say:",
             })}{" "}
       </span>
       <span dir={getTextDirection(language)} lang={language}>
