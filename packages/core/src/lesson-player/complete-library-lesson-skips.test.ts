@@ -186,6 +186,38 @@ describe("non-language open-answer skips", () => {
     ).resolves.toMatchObject({ contentIds: { skippedWritingStepIds: [writing[0]!.id] } });
   });
 
+  it("finishes a lesson whose written answer wasn't checked because the screen's grades for today ran out", async () => {
+    const setup = await setupPlayableLesson({ steps: ["typedAnswer", "summary"] });
+    const stepId = stepOfKind(setup.steps, "typedAnswer").id;
+
+    await prisma.modelGrade.createMany({
+      data: Array.from({ length: 5 }, () => ({ questionId: stepId, userId: setup.user.id })),
+    });
+
+    const runId = await startRun(setup.lesson.id);
+
+    await expect(
+      checkLessonStep({
+        input: {
+          answer: { kind: "typedAnswer", text: "Because it's probably around there" },
+          durationMs: 5000,
+          runId,
+          timeZone: TIME_ZONE,
+        },
+        stepId,
+      }),
+    ).resolves.toMatchObject({ result: { checked: false }, status: "checked" });
+
+    await expect(
+      completeLibraryLesson({ input: { runId, timeZone: TIME_ZONE }, lessonId: setup.lesson.id }),
+    ).resolves.toMatchObject({
+      completion: { correctCount: 0, incorrectCount: 0 },
+      status: "completed",
+    });
+
+    expect(gradeTypedAnswer).not.toHaveBeenCalled();
+  });
+
   it("rejects non-writing, unknown and other-lesson screen IDs without closing the run", async () => {
     const setup = await setupPlayableLesson({ steps: ["check", "activity", "typedAnswer"] });
     const other = await playableLessonFixture({ steps: ["typedAnswer"] });

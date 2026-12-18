@@ -106,7 +106,7 @@ async function prepareCompletion({
 
   await countLessonTakesMovedPast({ lessonId, receivedAt, replayed: false, userId });
 
-  const { lesson, sittings, skippedWritingStepIds } = await loadPlayedLesson({
+  const { lesson, sittings, skippedWritingStepIds, uncheckedStepIds } = await loadPlayedLesson({
     lessonId,
     run,
     skippedWritingStepIds: input.skippedWritingStepIds,
@@ -122,6 +122,7 @@ async function prepareCompletion({
     lesson,
     runStartedAt: run.startedAt,
     skippedWritingStepIds,
+    uncheckedStepIds,
     unplayableStepIds: input.unplayableStepIds,
     userId,
   });
