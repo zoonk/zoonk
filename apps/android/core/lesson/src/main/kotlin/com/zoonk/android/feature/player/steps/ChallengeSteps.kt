@@ -53,7 +53,6 @@ import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.LearnerBubble
 import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.OutlinedCard
-import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.components.wordColor
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.richLine
@@ -359,6 +358,9 @@ private fun ChallengeMessageView(
 /** Main's `max-w-[80%]` on the learner's bubble. */
 private const val PICK_SHARE = 0.8f
 
+/** Main's `size-4` mark beside `text-reading` (15px), so it keeps its size beside the words at any text size. */
+private const val PICK_MARK_EMS = 16f / 15f
+
 /** The learner's pick with its verdict mark first, both in main's `text-reading`; the mark is stroke-3, as main's. */
 @Composable
 private fun PickRow(
@@ -366,8 +368,11 @@ private fun PickRow(
     pick: String,
 ) {
     val style = MaterialTheme.zoonkType.message
-    val mark = rowMarkSize()
-    val markTop = with(LocalDensity.current) { (style.lineHeight.toDp() - mark) / 2 }
+    val (mark, markTop) =
+        with(LocalDensity.current) {
+            val mark = style.fontSize.toDp() * PICK_MARK_EMS
+            mark to (style.lineHeight.toDp() - mark) / 2
+        }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(
             painterResource(tone.heavyGlyph()),
