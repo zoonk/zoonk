@@ -83,7 +83,7 @@ export function ReasonStep({
           words: asksWords(reason) ? words.trim() || null : undefined,
         })
       }
-      onSkip={() => onAnswer({ question: "reason", reason: "other" })}
+      onSkip={() => onAnswer({ question: "reason", reason: null })}
       pending={pending}
       title={t("Why are you learning it?")}
     >

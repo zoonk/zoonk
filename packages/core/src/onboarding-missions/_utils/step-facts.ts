@@ -41,8 +41,10 @@ export async function loadEarnedSteps(
         EXISTS (SELECT 1 FROM profile_answers
           WHERE user_id = ${userId}::uuid AND outcome = 'answered' AND origin = 'said')
         OR EXISTS (SELECT 1 FROM study_goals WHERE
-          (details->'answered' ? 'level' AND coalesce(details->>'level', '') <> '')
-          OR (details->'answered' ? 'purpose' AND coalesce(details->>'purpose', '') <> '')
+          (details->'answered' ? 'level' AND (coalesce(details->>'level', '') <> ''
+            OR coalesce(details->'knownSubjects', '[]'::jsonb) <> '[]'::jsonb))
+          OR (details->'answered' ? 'purpose'
+            AND coalesce(details->>'purpose', 'other') NOT IN ('', 'other'))
           OR (details->'answered' ? 'role' AND (coalesce(details->>'role', '') <> ''
             OR coalesce(details->>'targetPosition', '') <> ''))
           OR (details->'answered' ? 'reason' AND details ? 'reasonChoice')

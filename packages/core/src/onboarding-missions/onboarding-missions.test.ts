@@ -8,6 +8,8 @@ import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { createPathGoals } from "../goals/create-goals";
 import { markPlanRevealed } from "../goals/mark-plan-revealed";
+import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
+import { type OnboardingAnswerInput } from "../view-models/onboarding/onboarding-contract";
 import { ONBOARDING_STEP_KEYS, type OnboardingStepKey, isOnboardingMissionKey } from "./catalog";
 import { getOnboardingMissions } from "./get-onboarding-missions";
 import {
@@ -155,6 +157,48 @@ describe("onboarding missions", () => {
 
     await prisma.profileAnswer.update({ data: { origin: "said" }, where: { id: noticed.id } });
     await settleLearnerOnboardingMissions({ userId: user.id });
+
+    await expect(readRecord(user.id)).resolves.toMatchObject({
+      done: expect.arrayContaining(["personalize"]),
+    });
+  });
+
+  it.each<[string, "exam" | "language" | "learn", OnboardingAnswerInput]>([
+    ["a skipped reason", "language", { question: "reason", reason: null }],
+    ["a skipped purpose", "learn", { purpose: "other", question: "purpose" }],
+    ["skipped known subjects", "exam", { level: null, question: "level" }],
+  ])("doesn't count %s as personalizing", async (_name, kind, input) => {
+    const user = await enrolledLearner();
+    const goal = await goalFixture({
+      details: { answered: ["buddy"] },
+      kind,
+      planRevealedAt: null,
+      targetLanguage: kind === "language" ? "es" : null,
+      userId: user.id,
+    });
+
+    await expect(answerPathOnboardingQuestion({ goalId: goal.id, input })).resolves.toMatchObject({
+      status: "saved",
+    });
+
+    await expect(readRecord(user.id)).resolves.toMatchObject({
+      done: expect.not.arrayContaining(["personalize"]),
+    });
+  });
+
+  it("counts the subjects an exam learner already knows as personalizing", async () => {
+    const user = await enrolledLearner();
+    const goal = await goalFixture({
+      details: { answered: ["buddy"] },
+      kind: "exam",
+      planRevealedAt: null,
+      userId: user.id,
+    });
+
+    await answerPathOnboardingQuestion({
+      goalId: goal.id,
+      input: { knownSubjects: ["Math"], level: null, question: "level" },
+    });
 
     await expect(readRecord(user.id)).resolves.toMatchObject({
       done: expect.arrayContaining(["personalize"]),
