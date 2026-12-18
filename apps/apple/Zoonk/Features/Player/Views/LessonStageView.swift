@@ -642,7 +642,7 @@ struct LessonActionBar: View {
       case .run where state.isRunDeciding(step.id, content: content):
         return PrimaryAction(
           action: .continueLesson,
-          title: LocalizedStringResource("Confirm", table: "Player"),
+          title: LocalizedStringResource("See result", table: "Player"),
           isDisabled: state.simulationChoices(step.id).count <= (state.revealed[step.id] ?? 0))
       case .run:
         return PrimaryAction(action: .continueLesson, title: LessonActionBar.continueTitle)
@@ -685,8 +685,7 @@ struct LessonActionBar: View {
       case .deciding(_, _, _, let pending):
         return PrimaryAction(
           action: .continueLesson,
-          title: LocalizedStringResource(
-            "Confirm", table: "Player"),
+          title: LocalizedStringResource("See result", table: "Player"),
           isDisabled: pending == nil)
       }
     }
