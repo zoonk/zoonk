@@ -390,7 +390,27 @@ struct VerdictBarAnswer: View {
     .fixedSize(horizontal: false, vertical: true)
     .wholeWords(of: text, in: .verdictAnswer)
     .padding(.top, 12)
-    .accessibilityLabel(Text(verbatim: Self.spoken(spoken, missing: missing)))
+    .accessibilityLabel(
+      Text(
+        verbatim: ([Self.spoken(spoken, missing: missing)]
+          + (missing ? [] : Self.spokenChanges(text)))
+          .joined(separator: ". ")))
+  }
+
+  /// Each part the learner wrote that the sentence strikes, and what replaces it, which the spoken
+  /// right answer leaves out.
+  static func spokenChanges(_ text: AttributedString) -> [String] {
+    text.runs.compactMap { run in
+      let words = String(text[run.range].characters).trimmingCharacters(in: .whitespaces)
+      guard !words.isEmpty else { return nil }
+      if run.strikethroughStyle != nil {
+        return "\(String(localized: "Your answer", table: "Player")): \(words)"
+      }
+      if run.backgroundColor != nil {
+        return "\(String(localized: "Correct answer", table: "Player")): \(words)"
+      }
+      return nil
+    }
   }
 
   nonisolated static func spoken(_ answer: String, missing: Bool = false) -> String {

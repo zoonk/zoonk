@@ -47,6 +47,12 @@ struct LessonRecapSection: View {
       .foregroundStyle(.mutedForeground)
       .accessibilityAddTraits(.isHeader)
 
+      if let title = recap.title {
+        LessonRichText(title)
+          .typeStyle(.body.weight(.semibold))
+          .accessibilityAddTraits(.isHeader)
+      }
+
       LessonRecapContent(recap: recap)
     }
   }

@@ -282,7 +282,7 @@ fun WorkedSteps(
 
     // A formula reads left to right in every language.
     ProvideLayoutDirection(LayoutDirection.Ltr) {
-        DiffLines(lines, added = stringResource(R.string.questions_result), modifier = modifier)
+        DiffLines(lines, added = stringResource(R.string.questions_result), modifier = modifier, mono = false)
     }
 }
 

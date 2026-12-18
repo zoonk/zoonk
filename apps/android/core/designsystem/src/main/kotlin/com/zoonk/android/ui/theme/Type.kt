@@ -176,6 +176,8 @@ data class ZoonkTypography(
     val message: TextStyle,
     /** Code, at a table's size (`CodeListing`, `CodeSnippet`). */
     val code: TextStyle,
+    /** A change, line by line (`DiffLines`). */
+    val diff: TextStyle,
 )
 
 internal val ZoonkTypeRoles =
@@ -198,6 +200,7 @@ internal val ZoonkTypeRoles =
             message = bodyLarge.role(15f, 400, 23.25f),
             // Code wraps as an editor does: each row as full as it gets, never balanced.
             code = bodyMedium.role(14f, 400, 24f, 0f, family = GeistMono).copy(lineBreak = LineBreak.Simple),
+            diff = bodySmall.role(12f, 400, 20.4f, family = GeistMono).withTabularFigures(),
         )
     }
 
