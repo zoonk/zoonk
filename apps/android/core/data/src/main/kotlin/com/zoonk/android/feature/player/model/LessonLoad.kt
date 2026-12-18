@@ -454,6 +454,22 @@ private fun exploredActivity(
     codeLanguage: CodeLanguageDescriptor?,
 ): ExploredActivity? {
     val written = ApiJson.encodeToJsonElement(PlayableLibraryStepExplanationContentExplore.serializer(), explore).jsonObject
+    return exploredActivity(written, expected, baseMap, codeLanguage)
+}
+
+inline fun <reified T> lessonDrawing(drawing: T): ExploredActivity? =
+    try {
+        exploredActivity(ApiJson.encodeToJsonElement(kotlinx.serialization.serializer<T>(), drawing).jsonObject)
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+
+fun exploredActivity(
+    written: JsonObject,
+    expected: PlayableLibraryStepExplanationExploreExpected? = null,
+    baseMap: ActivityBaseMap? = null,
+    codeLanguage: CodeLanguageDescriptor? = null,
+): ExploredActivity? {
     val content = ApiJson.decodeFromJsonElement(ActivityStepContent.serializer(), JsonObject(written + NOTHING_TO_ASK))
     return ExploredActivity(
         content,

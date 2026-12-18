@@ -101,11 +101,13 @@ import com.zoonk.android.feature.buddy.buddyTabMissions
 import com.zoonk.android.feature.country.LocalCountryCatalog
 import com.zoonk.android.feature.feedback.rememberSendFeedback
 import com.zoonk.android.feature.maps.LocalBaseMaps
+import com.zoonk.android.feature.player.steps.ExploredActivityCanvas
 import com.zoonk.android.feature.search.DrawerSearchBar
 import com.zoonk.android.feature.search.LocalAppSearch
 import com.zoonk.android.feature.search.SearchHost
 import com.zoonk.android.feature.stats.LevelButton
 import com.zoonk.android.feature.story.LocalStoryHost
+import com.zoonk.android.feature.tutor.LocalTutorDrawing
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppSection
@@ -206,6 +208,7 @@ fun ZoonkApp(
         }
 
     CompositionLocalProvider(
+        LocalTutorDrawing provides { drawing, id -> ExploredActivityCanvas(drawing, false, id, navigator) },
         LocalSnackbarHostState provides snackbars,
         LocalSnackbarLayer provides remember { SnackbarLayer() },
         LocalPrivatePictures provides pictures,

@@ -382,7 +382,8 @@ internal fun ExplanationView(
 
     ReadScene {
         if (part.showsScreen && marking != null) IdeaStrip(marking.map, step.marks)
-        if (part.showsTurn) StepPicture(step, PictureFrame.Hero)
+        val forms = LocalLessonForms.current?.forStep(step.id)
+        if (part.showsTurn && forms == null) StepPicture(step, PictureFrame.Hero)
         val tip = explanation.tip
         if (part.showsScreen && tip != null) {
             Column {
@@ -399,14 +400,17 @@ internal fun ExplanationView(
             )
         }
         if (part.showsTurn) {
-            LessonStepVisual(explanation.visual)
-            content.explore?.takeUnless { step.isExploredPictureLost }?.let {
-                ExploredActivityCanvas(
-                    it,
-                    actions.cantListen,
-                    step.id,
-                    navigator,
-                )
+            LessonFormView(forms, step.id, actions.cantListen, navigator) {
+                if (forms != null) StepPicture(step, PictureFrame.Hero)
+                LessonStepVisual(explanation.visual)
+                content.explore?.takeUnless { step.isExploredPictureLost }?.let {
+                    ExploredActivityCanvas(
+                        it,
+                        actions.cantListen,
+                        step.id,
+                        navigator,
+                    )
+                }
             }
         }
         explanation.exampleLineSlot?.takeIf { part.showsScreen }?.let { slot ->

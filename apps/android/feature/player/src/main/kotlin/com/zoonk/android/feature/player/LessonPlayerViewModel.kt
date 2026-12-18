@@ -44,7 +44,6 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.PlayOrder
 import com.zoonk.android.feature.player.engine.RunAnswer
-import com.zoonk.android.feature.player.engine.SituationRun
 import com.zoonk.android.feature.player.engine.abandonEvent
 import com.zoonk.android.feature.player.engine.defaultRule
 import com.zoonk.android.feature.player.engine.enterPosition
@@ -52,13 +51,13 @@ import com.zoonk.android.feature.player.engine.gradeOnDevice
 import com.zoonk.android.feature.player.engine.hasExampleLineSlot
 import com.zoonk.android.feature.player.engine.isServerGradedAnswer
 import com.zoonk.android.feature.player.engine.isWaitingForPicture
+import com.zoonk.android.feature.player.engine.keptChoices
 import com.zoonk.android.feature.player.engine.playedSteps
 import com.zoonk.android.feature.player.engine.recordPlace
 import com.zoonk.android.feature.player.engine.reduce
 import com.zoonk.android.feature.player.engine.resume
 import com.zoonk.android.feature.player.engine.revealGuess
 import com.zoonk.android.feature.player.engine.round
-import com.zoonk.android.feature.player.engine.runSituation
 import com.zoonk.android.feature.player.engine.unplayableStepIds
 import com.zoonk.android.feature.player.language.isDictation
 import com.zoonk.android.feature.player.model.LessonAnswer
@@ -93,6 +92,7 @@ import com.zoonk.api.models.LibraryLessonRunAnswer
 import com.zoonk.api.models.ReadingScript
 import com.zoonk.api.models.SaveSituationRuleInput
 import com.zoonk.api.models.SituationChoice
+import com.zoonk.api.models.SituationWorld
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -369,6 +369,7 @@ class LessonPlayerViewModel(
         }
 
         work.cancel()
+        keptWorlds = emptyMap()
         work = openScope()
         if (owner != session) {
             activated = false
@@ -581,6 +582,10 @@ class LessonPlayerViewModel(
         }
     }
 
+    var keptWorlds by mutableStateOf(emptyMap<String, SituationWorld>())
+        private set
+    private val situationWrites = Mutex()
+
     private fun keepSituation(state: LessonPlayerState) {
         val step = state.currentStep ?: return
         val simulation = step.content as? StepContent.Simulation ?: return
@@ -588,30 +593,31 @@ class LessonPlayerViewModel(
         val (screen, scene) = simulation.content
         val answer = state.answers[step.id] as? LessonAnswer.Simulation
         val id = UUID.fromString(step.id)
-        if (screen.kind == Kind.Rule && answer?.skip != true) {
-            val rule = answer?.rule ?: scene.ruleSlots.first { it.id == screen.slot }.defaultRule()
-            val input = SaveSituationRuleInput(rule.action, rule.slot, id, rule.trigger, rule.value)
-            work.launch {
-                cache.mutate(
-                    setOf(DataDomain.Goals),
-                ) { session -> if (session == owner) store.api.saveRule(session, goal, input) }
+        val rule =
+            if (screen.kind == Kind.Rule && answer?.skip != true) {
+                answer?.rule ?: scene.ruleSlots.first { it.id == screen.slot }.defaultRule()
+            } else {
+                null
             }
-            return
-        }
-        val choices = answer?.choices ?: return
-        if (screen.kind == Kind.Run && choices.size <= (state.revealed[step.id] ?: 0)) return
-        if (screen.kind != Kind.Run && screen.kind != Kind.WayBack) return
-        val played = if (screen.kind == Kind.Run) choices.take((state.revealed[step.id] ?: 0) + 1) else choices
-        if (scene.runSituation(played) !is SituationRun.Ended) return
-        val input = KeepSituationRunInput(played.map { SituationChoice(it.beat, it.inputs, it.move) }, id)
+        val choices = state.keptChoices(step.id, simulation)
+        if (rule == null && choices == null) return
+        val started = owner ?: return
         work.launch {
-            cache.mutate(setOf(DataDomain.Goals)) { session ->
-                if (session ==
-                    owner
-                ) {
-                    store.api.saveRun(session, goal, input, scene.world != null)
+            val result =
+                cache.mutate(setOf(DataDomain.Goals)) { session ->
+                    if (session != started) return@mutate null
+                    situationWrites.withLock {
+                        if (rule != null) {
+                            store.api.saveRule(session, goal, SaveSituationRuleInput(rule.action, rule.slot, id, rule.trigger, rule.value))
+                        } else {
+                            val moves = requireNotNull(choices).map { SituationChoice(it.beat, it.inputs, it.move) }
+                            val input = KeepSituationRunInput(moves, id)
+                            store.api.saveRun(session, goal, input, scene.world != null)
+                        }
+                    }
                 }
-            }
+            val world = (result as? MutationResult.Done)?.value ?: return@launch
+            keptWorlds = keptWorlds + (world.worldId to world)
         }
     }
 

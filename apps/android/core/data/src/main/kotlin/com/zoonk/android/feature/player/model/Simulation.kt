@@ -95,6 +95,20 @@ data class Situation(
     @Serializable data class Record(
         val id: String,
         val target: String,
+        val maxCount: Int,
+        val start: Seed? = null,
+        val carry: RecordCarry? = null,
+    )
+
+    @Serializable data class Seed(
+        val amount: Double,
+        val count: Int,
+        val remaining: Int,
+    )
+
+    @Serializable data class RecordCarry(
+        val amount: Range,
+        val maxRemaining: Int,
     )
 
     @Serializable data class Predicate(

@@ -8,6 +8,7 @@ import com.zoonk.android.data.startOnLoopback
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
+import com.zoonk.api.models.TeachingChangeDecisionInput
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -24,6 +25,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
+import java.util.UUID
 
 class TutorApiTest {
     private val server = MockWebServer()
@@ -133,6 +135,10 @@ class TutorApiTest {
                     chunk("""{"type":"text-delta","id":"answer","delta":"is a path."}"""),
                     chunk("""{"type":"data-saved-answer","data":{"answer":"An orbit is a [path](/today)."}}"""),
                     chunk("""{"type":"data-tool-offer","data":{"kind":"stats"}}"""),
+                    chunk(
+                        """{"type":"data-teaching-change","data":{"id":"$FACT","canApply":false,"status":"proposed","forms":["diagram"],"reach":["screen"],"text":"Draw it."}}""",
+                    ),
+                    chunk("""{"type":"data-figure","data":{"id":"$FACT","form":"diagram","status":"drawing","content":null}}"""),
                     chunk("""{"type":"data-unknown","data":{"x":1}}"""),
                     chunk("""{"type":"finish"}"""),
                     chunk(
@@ -156,15 +162,41 @@ class TutorApiTest {
                 events.take(3),
             )
             assertTrue(events[3] is TutorAnswerEvent.Offered)
-            assertEquals(TutorAnswerEvent.Finish, events[4])
+            assertEquals("Draw it.", (events[4] as TutorAnswerEvent.Teaching).change.text)
+            assertEquals("drawing", (events[5] as TutorAnswerEvent.Drawing).figure.status.value)
+            assertEquals(TutorAnswerEvent.Finish, events[6])
             assertEquals(
                 "Likes space",
-                (events[5] as TutorAnswerEvent.Remembered)
+                (events[7] as TutorAnswerEvent.Remembered)
                     .changes
                     .single()
                     .fact
                     ?.statement,
             )
+        }
+
+    @Test
+    fun asksForTheLearnersQuestionAndDecidesBothPartsWithTheShownQuote() =
+        runTest {
+            server.enqueue(json("""{"kind":"steps","question":"Can you draw it?"}"""))
+            assertEquals("Can you draw it?", api.learnedSuggestion(ITEM, ana))
+            assertEquals("/v1/library/steps/$ITEM/learned-suggestion", server.takeRequest().url.encodedPath)
+            val change =
+                """{"id":"$FACT","canApply":false,"status":"applied","forms":["diagram"],"reach":["lessons","plan"],"text":"Draw it."}"""
+            server.enqueue(json("""{"change":$change,"figure":null,"planChange":null}"""))
+            val input = TeachingChangeDecisionInput(TeachingChangeDecisionInput.Status.APPLIED, "shown", "America/Sao_Paulo")
+            assertEquals(
+                "applied",
+                api
+                    .decideTeachingChange(UUID.fromString(FACT), input, ana)
+                    .change.status.value,
+            )
+            val sent = server.takeRequest()
+            assertEquals("POST", sent.method)
+            assertEquals("/v1/teaching-changes/$FACT/decisions", sent.url.encodedPath)
+            val body = Json.parseToJsonElement(sent.body!!.utf8()).jsonObject
+            assertEquals("shown", body.getValue("quote").jsonPrimitive.content)
+            assertEquals("applied", body.getValue("status").jsonPrimitive.content)
         }
 
     @Test
@@ -233,7 +265,7 @@ class TutorApiTest {
         context: String,
         created: Boolean = false,
     ) =
-        """{"answer":${if (status == "completed") "\"An orbit is a path.\"" else "null"},"context":$context,"createdAt":"2026-10-28T12:00:00.000Z","id":"$QUESTION","planChange":null,"question":"Why?","status":"$status","toolOffer":null,"updatedAt":"2026-10-28T12:00:00.000Z"${if (created) ""","missionMoment":null""" else ""}}"""
+        """{"answer":${if (status == "completed") "\"An orbit is a path.\"" else "null"},"context":$context,"createdAt":"2026-10-28T12:00:00.000Z","id":"$QUESTION","planChange":null,"figure":null,"teachingChange":null,"question":"Why?","status":"$status","toolOffer":null,"updatedAt":"2026-10-28T12:00:00.000Z"${if (created) ""","missionMoment":null""" else ""}}"""
 
     private companion object {
         const val GOAL = "6f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"

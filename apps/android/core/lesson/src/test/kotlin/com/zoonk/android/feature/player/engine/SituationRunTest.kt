@@ -1,7 +1,11 @@
 package com.zoonk.android.feature.player.engine
 
+import com.zoonk.android.feature.player.model.SimulationContent
 import com.zoonk.android.feature.player.model.Situation
+import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.SituationCarriedWorld
+import com.zoonk.api.models.SituationCarriedWorldPendingInner
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
@@ -22,6 +26,31 @@ class SituationRunTest {
         assertEquals(3.0, lamp.switchMove(red, yellow).inputs["level"])
         val dimmed = red.copy(inputs = mapOf("level" to 2.0))
         assertEquals(2.0, lamp.switchMove(dimmed, yellow).inputs["level"])
+    }
+
+    @Test
+    fun anEmptyOrRejectedCarryDoesNotBringTheSeededInstallmentsBack() {
+        val scene = ApiJson.decodeFromString<Situation>(folder.resolve("casa-abril.json").readText())
+        val step = StepContent.Simulation(SimulationContent(SimulationContent.Screen(SimulationContent.Kind.Run), scene))
+        val last = SituationCarriedWorldPendingInner(-8000.0, 6, "parcela", 1)
+
+        fun pending(vararg entries: SituationCarriedWorldPendingInner) =
+            step.copy(carried = SituationCarriedWorld(entries.toList(), emptyMap())).context().pending
+
+        assertEquals(null, step.context().pending)
+        assertEquals(listOf(Pending("parcela", -8000.0, 6, 1)), pending(last))
+        assertEquals(emptyList<Pending>(), pending())
+        assertEquals(emptyList<Pending>(), pending(last.copy(remaining = 4)))
+        assertEquals(emptyList<Pending>(), pending(last, last))
+    }
+
+    @Test
+    fun advancingWithoutTouchingTheWayBackKeepsTheDisplayedMove() {
+        val scene = ApiJson.decodeFromString<Situation>(folder.resolve("parcelamento.json").readText())
+        val saved = listOf(Situation.Choice("jan", "buy", mapOf("save" to 1000.0)))
+        val step = StepContent.Simulation(SimulationContent(SimulationContent.Screen(SimulationContent.Kind.WayBack), scene), saved = saved)
+        val state = LessonPlayerState("lesson", emptyMap(), listOf("way-back"))
+        assertEquals(saved, state.keptChoices("way-back", step))
     }
 
     @Test

@@ -27,6 +27,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -72,6 +73,7 @@ import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.api.models.LessonTutorSuggestion
+import com.zoonk.api.models.TutorFigure
 import kotlinx.coroutines.launch
 
 /**
@@ -202,7 +204,25 @@ fun TutorPanel(
             LaunchedEffect(remote) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.followRemote(remote) } }
         }
 
-        TutorThreadView(vm, thread, state, identity, suggestions, routes, Modifier.weight(1f), page, quote)
+        for (turn in turns.orEmpty()) {
+            if (turn.figure?.status == TutorFigure.Status.DRAWING) {
+                key(turn.id) {
+                    val lifecycle = LocalLifecycleOwner.current.lifecycle
+                    LaunchedEffect(vm, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.followFigure(turn.id) } }
+                }
+            }
+        }
+        val learned =
+            if (turns.isNullOrEmpty() && suggestions.any { it.id == LessonTutorSuggestion.Id.COMPARISON.value }) {
+                vm.learnedSuggestion
+                    ?.collectShown()
+                    ?.value
+                    ?.value
+            } else {
+                null
+            }
+        val offers = suggestions.withLearnedSuggestion(learned)
+        TutorThreadView(vm, thread, state, identity, offers, routes, Modifier.weight(1f), page, quote)
         if (page != null) TurnSignals(turns, page)
         TutorComposer(
             vm,
@@ -478,11 +498,21 @@ private fun suggestion(
 fun lessonTutorSuggestions(resources: Resources = LocalResources.current): List<TutorSuggestion> =
     listOf(
         TutorSuggestion(resources.getString(R.string.tutor_suggest_simpler), LessonTutorSuggestion.Id.SIMPLER.value),
-        TutorSuggestion(resources.getString(R.string.tutor_suggest_deeper), LessonTutorSuggestion.Id.DEEPER.value),
         TutorSuggestion(resources.getString(R.string.tutor_suggest_example), LessonTutorSuggestion.Id.EXAMPLE.value),
+        TutorSuggestion(resources.getString(R.string.tutor_suggest_deeper), LessonTutorSuggestion.Id.DEEPER.value),
+        TutorSuggestion(resources.getString(R.string.tutor_suggest_comparison), LessonTutorSuggestion.Id.COMPARISON.value),
     )
 
 private const val CALL_SUGGESTIONS = 2
 private const val SHEET_SHARE = 0.7f
 private val SHEET_MIN_HEIGHT = 432.dp
 private val HEADER_AVATAR_SIZE = 28.dp
+
+fun List<TutorSuggestion>.withLearnedSuggestion(learned: String?) =
+    if (learned == null) {
+        this
+    } else {
+        map {
+            if (it.id == LessonTutorSuggestion.Id.COMPARISON.value) TutorSuggestion(learned) else it
+        }
+    }

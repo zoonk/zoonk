@@ -142,6 +142,9 @@ fun StepView(
             is StepContent.Language -> LanguageStepView(content, answer, result ?: state.missedTry, locked, language, actions, part)
             is StepContent.Unsupported -> if (part.showsScreen) UnsupportedStepView()
         }
+        if (part.showsScreen && step.content !is StepContent.Explanation) {
+            LocalLessonForms.current?.applied(step.id)?.let { AppliedDrawing(it, step.id, actions.cantListen, navigator) }
+        }
     }
 
     // Once checked, the source moves into Explain with the rest of what the verdict leaves out; a challenge's debrief keeps it.

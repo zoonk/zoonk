@@ -71,7 +71,9 @@ import com.zoonk.android.feature.player.engine.showAttemptInView
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonOutline
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.steps.LessonForms
 import com.zoonk.android.feature.player.steps.LocalChallengeTeam
+import com.zoonk.android.feature.player.steps.LocalLessonForms
 import com.zoonk.android.feature.savedlessons.LessonBookmark
 import com.zoonk.android.feature.savedlessons.rememberLessonSaves
 import com.zoonk.android.feature.session.StopRef
@@ -248,6 +250,17 @@ internal fun PlayingLesson(
     val profile by app.learningProfile.profile.collectShown()
     val summary by app.learnerSummary.summary.collectShown()
 
+    val goal = summary.value?.activeGoalId
+    val viewKey =
+        remember(goal, route.lessonId, signedIn) {
+            if (goal != null && signedIn != null) runCatching { LessonViewKey(goal, UUID.fromString(route.lessonId)) }.getOrNull() else null
+        }
+    val forms =
+        viewKey?.let { key ->
+            app.lessonPresentations.views[key].collectShown().value.value?.let { view ->
+                LessonForms(view, key, app.lessonPresentations)
+            }
+        }
     val resources = lessonTutorResources(load.lesson.language)
     val suggestions =
         if (load.lesson.tutorSuggestions.isEmpty()) {
@@ -299,6 +312,7 @@ internal fun PlayingLesson(
         result?.attemptId ?: active?.let { shown -> shown.currentStep?.id?.let { Triple(it, shown.round(it), missedTry != null) } }
     val pickSound = rememberAnswerSounds(result?.isCorrect, checkKey)
     CompositionLocalProvider(
+        LocalLessonForms provides forms,
         LocalTutorResources provides resources,
         LocalLessonSpeech provides app.speech,
         LocalCodeSandbox provides app.codeSandbox,

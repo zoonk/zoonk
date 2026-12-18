@@ -122,6 +122,7 @@ import com.zoonk.android.feature.pattern.PatternStore
 import com.zoonk.android.feature.plan.LivePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.player.LessonPlayerStore
+import com.zoonk.android.feature.player.LessonPresentations
 import com.zoonk.android.feature.player.LiveLessonPlayerApi
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.android.feature.practice.block.LiveQuestionBlockApi
@@ -292,6 +293,7 @@ class AppContainer private constructor(
             isForeground = isForeground,
         )
 
+    val lessonPresentations = LessonPresentations(api, cache)
     val tutor =
         TutorStore(
             LiveTutorApi(api),
@@ -301,6 +303,7 @@ class AppContainer private constructor(
             plans::setRegion,
             plans::setContentCountry,
             learningProfile::setHomeCountry,
+            lessonPresentations,
             plans::decideChange,
         )
 

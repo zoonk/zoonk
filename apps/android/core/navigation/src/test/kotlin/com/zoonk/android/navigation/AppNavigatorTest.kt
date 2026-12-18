@@ -54,6 +54,18 @@ class AppNavigatorTest {
     }
 
     @Test
+    fun aWorldOpenedFromALessonReturnsToThePlan() {
+        navigator.select(AppTab.Plan)
+        navigator.open(AppRoute.Subject("biology"))
+        navigator.select(AppTab.Today)
+        navigator.open(AppRoute.Lesson("lesson-1"))
+        navigator.open(AppRoute.World("home"))
+
+        assertTrue(navigator.back())
+        assertEquals(AppRoute.Plan(), navigator.currentRoute)
+    }
+
+    @Test
     fun backPopsTasksThenPagesThenGoesHomeThenLeaves() {
         navigator.select(AppTab.Plan)
         navigator.open(AppRoute.Subject("biology"))

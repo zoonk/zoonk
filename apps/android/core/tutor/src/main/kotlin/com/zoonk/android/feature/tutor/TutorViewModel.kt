@@ -27,11 +27,16 @@ import com.zoonk.android.feature.memory.memoryUndo
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.startError
+import com.zoonk.android.feature.plan.asPlanChange
+import com.zoonk.android.feature.player.timeZone
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.models.PathOnboardingDraft
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.PlanChange
+import com.zoonk.api.models.TeachingChange
+import com.zoonk.api.models.TeachingChangeDecisionInput
+import com.zoonk.api.models.TutorFigure
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,6 +46,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Clock
 import java.util.UUID
 import kotlin.math.min
@@ -371,6 +377,87 @@ class TutorViewModel internal constructor(
         }
     }
 
+    internal val learnedSuggestion get() = (scope as? TutorScope.Step)?.let { store.learned[it.stepId] }
+
+    internal suspend fun followFigure(id: String) {
+        val session = sessions.current ?: return
+        withTimeoutOrNull(120_000L) {
+            while (session == sessions.current && turns?.find { it.id == id }?.figure?.status == TutorFigure.Status.DRAWING) {
+                delay(2_000)
+                val fresh =
+                    try {
+                        api.question(id, session)
+                    } catch (error: ApiException) {
+                        if (error.error == ApiError.Unauthorized) sessions.expire(session)
+                        continue
+                    }
+                if (sessions.current != session) return@withTimeoutOrNull
+                update(id) { old ->
+                    if (old.figure?.status != TutorFigure.Status.DRAWING || fresh.figure == null) {
+                        old
+                    } else {
+                        old.copy(figure = fresh.figure, teachingChange = fresh.teachingChange)
+                    }
+                }
+            }
+        }
+    }
+
+    internal fun decideTeachingChange(turn: TutorTurn) {
+        val change = turn.teachingChange ?: return
+        val id = change.id
+        if (id in state.value.decidingChanges) return
+        val status =
+            when (change.status) {
+                TeachingChange.Status.PROPOSED -> if (change.canApply) TeachingChangeDecisionInput.Status.APPLIED else return
+                TeachingChange.Status.APPLIED -> TeachingChangeDecisionInput.Status.UNDONE
+                else -> return
+            }
+        val input = TeachingChangeDecisionInput(status = status, quote = turn.planChange?.quote, timeZone = timeZone())
+        val goal = goalId
+        val lesson =
+            when (val here = scope) {
+                is TutorScope.Lesson -> here.lessonId
+                is TutorScope.Step -> here.lessonId
+                is TutorScope.Answer -> here.lessonId
+                else -> null
+            }
+        mutableState.update { it.copy(decidingChanges = it.decidingChanges + id, failedDecisions = it.failedDecisions - id) }
+        viewModelScope.launch {
+            val result = store.decideTeachingChange(goal, lesson, turn, input)
+            val saved = (result as? MutationResult.Done)?.value
+            if (saved != null) {
+                val plan =
+                    saved.planChange?.asPlanChange()?.let { updated ->
+                        turn.planChange?.let { updated.copy(deepen = it.deepen, examDocument = it.examDocument) } ?: updated
+                    }
+                plan?.let { answered(it) }
+                val page = thread.state.value.value
+                if (page != null) {
+                    thread.replace(
+                        page.updating(turn.id) {
+                            it.copy(figure = saved.figure, teachingChange = saved.change)
+                        },
+                    )
+                }
+            }
+            mutableState.update {
+                it.copy(
+                    decidingChanges = it.decidingChanges - id,
+                    failedDecisions = if (result is MutationResult.Failed) it.failedDecisions + id else it.failedDecisions,
+                    repricedChanges =
+                        if (saved?.change?.status ==
+                            TeachingChange.Status.PROPOSED
+                        ) {
+                            it.repricedChanges + id
+                        } else {
+                            it.repricedChanges - id
+                        },
+                )
+            }
+        }
+    }
+
     fun decidePlanChange(
         change: PlanChange,
         status: PathPlanChangeDecisionInput.Status,
@@ -611,6 +698,14 @@ class TutorViewModel internal constructor(
                         text = event.answer
                         update(id) { it.copy(answer = text) }
                         mutableState.update { it.copy(streamed = it.streamed - id) }
+                    }
+
+                    is TutorAnswerEvent.Teaching -> {
+                        update(id) { it.copy(teachingChange = event.change) }
+                    }
+
+                    is TutorAnswerEvent.Drawing -> {
+                        update(id) { it.copy(figure = event.figure) }
                     }
 
                     is TutorAnswerEvent.Proposed -> {

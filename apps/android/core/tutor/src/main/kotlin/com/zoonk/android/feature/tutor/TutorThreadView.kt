@@ -79,6 +79,7 @@ import com.zoonk.android.ui.richtext.MarkdownText
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.TeachingChange
 import com.zoonk.api.models.TutorToolOffer
 import com.zoonk.api.models.TutorToolOfferCountry
 import kotlinx.coroutines.launch
@@ -129,7 +130,7 @@ internal fun TutorThreadView(
     val proposal = liveProposal(thread.turns)
     val latestOffer =
         thread.turns.lastOrNull {
-            it.showsCards && (it.hasToolOffer || (vm.goalId != null && it.planChange != null))
+            it.showsCards && (it.teachingChange != null || it.hasToolOffer || (vm.goalId != null && it.planChange != null))
         }
     val days = thread.turns.map { it.day(clock.zone) }
     // A page opens with its hello, dated by the conversation's first day when that wasn't today.
@@ -375,28 +376,42 @@ private fun TurnView(
         if (turn.showsCards) {
             val change = turn.planChange?.takeIf { vm.goalId != null }
             val asksPlanChange = change != null && change.id == liveProposal
-            if (change != null) {
+            val lessonId =
+                when (val scope = vm.scope) {
+                    is TutorScope.Lesson -> scope.lessonId
+                    is TutorScope.Step -> scope.lessonId
+                    is TutorScope.Answer -> scope.lessonId
+                    else -> null
+                }
+            val teaching = turn.teachingChange
+            val combined = teaching != null && TeachingChange.Reach.PLAN in teaching.reach
+            if (teaching != null) {
                 CompositionLocalProvider(LocalTutorActionFilled provides latestOffer) {
+                    TeachingCard(teaching, turn.figure, state, onDecide = { vm.decideTeachingChange(turn) }) {
+                        if (combined && turn.planChange != null) {
+                            PlanDetails(requireNotNull(turn.planChange), asksPlanChange, teaching.id in state.repricedChanges, lessonId)
+                        }
+                    }
+                }
+            } else {
+                turn.figure?.let { FigureFrame(it) }
+            }
+            if (change != null && !combined) {
+                CompositionLocalProvider(LocalTutorActionFilled provides (latestOffer && teaching == null)) {
                     TutorPlanChange(
                         change = change,
                         deciding = change.id in state.decidingChanges,
                         failed = change.id in state.failedDecisions,
                         repriced = change.id in state.repricedChanges,
                         live = asksPlanChange,
-                        lessonId =
-                            when (val scope = vm.scope) {
-                                is TutorScope.Lesson -> scope.lessonId
-                                is TutorScope.Step -> scope.lessonId
-                                is TutorScope.Answer -> scope.lessonId
-                                else -> null
-                            },
+                        lessonId = lessonId,
                         onDecide = { vm.decidePlanChange(change, it) },
                     )
                 }
             }
             turn.toolOffer?.let { offer ->
                 val (save, apply) = offerWrite(vm, turn.id, offer, currentLocale().language)
-                CompositionLocalProvider(LocalTutorActionFilled provides (latestOffer && !asksPlanChange)) {
+                CompositionLocalProvider(LocalTutorActionFilled provides (latestOffer && !asksPlanChange && teaching == null)) {
                     TutorOffer(offer, routes, save, apply, goalError = vm.goalNotice?.takeIf { it.turnId == turn.id }?.error)
                 }
             }

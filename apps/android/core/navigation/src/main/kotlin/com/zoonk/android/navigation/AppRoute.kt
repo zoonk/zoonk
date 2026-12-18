@@ -576,7 +576,7 @@ val AppRoute.homeTab: AppTab
         when (this) {
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
             is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap,
-            is AppRoute.SharedMindMap,
+            is AppRoute.SharedMindMap, is AppRoute.World,
             -> AppTab.Plan
 
             is AppRoute.Buddy, AppRoute.Collection -> AppTab.Buddy

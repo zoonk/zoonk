@@ -238,4 +238,11 @@ Marks the learner's answer as wrong. -->
     <string name="player_not_found_description">The link may be old or mistyped.</string>
     <!-- In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic -->
     <string name="player_latin_letters">Latin letters</string>
+    <string name="player_form_chart">Chart</string>
+    <string name="player_form_diagram">Diagram</string>
+    <string name="player_form_explore">Explore</string>
+    <string name="player_form_table">Table</string>
+    <string name="player_form_scene">Scene</string>
+    <string name="player_form_timeline">Timeline</string>
+    <string name="player_form_unavailable">This view is unavailable.</string>
 </resources>

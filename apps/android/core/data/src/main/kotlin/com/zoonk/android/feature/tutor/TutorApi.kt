@@ -28,6 +28,10 @@ import com.zoonk.api.models.LessonQuestionContextInputStep
 import com.zoonk.api.models.LessonQuestionContextKind
 import com.zoonk.api.models.LessonQuestionThread
 import com.zoonk.api.models.PlanChange
+import com.zoonk.api.models.TeachingChange
+import com.zoonk.api.models.TeachingChangeDecision
+import com.zoonk.api.models.TeachingChangeDecisionInput
+import com.zoonk.api.models.TutorFigure
 import com.zoonk.api.models.TutorToolOffer
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.channels.trySendBlocking
@@ -50,6 +54,17 @@ import java.util.UUID
 import kotlin.time.Instant
 
 interface TutorApi {
+    suspend fun learnedSuggestion(
+        stepId: String,
+        session: AuthenticatedSession,
+    ): String?
+
+    suspend fun decideTeachingChange(
+        id: UUID,
+        input: TeachingChangeDecisionInput,
+        session: AuthenticatedSession,
+    ): TeachingChangeDecision
+
     suspend fun deleteConversation(
         goalId: String,
         id: String,
@@ -93,6 +108,17 @@ interface TutorApi {
 internal class LiveTutorApi(
     private val api: ApiClients,
 ) : TutorApi {
+    override suspend fun learnedSuggestion(
+        stepId: String,
+        session: AuthenticatedSession,
+    ) = performOrNull { api.clients(session).lessons.getLearnedTutorSuggestion(stepId.id) }?.question
+
+    override suspend fun decideTeachingChange(
+        id: UUID,
+        input: TeachingChangeDecisionInput,
+        session: AuthenticatedSession,
+    ) = perform { api.clients(session).lessons.decideTeachingChange(id, input) }
+
     override suspend fun deleteConversation(
         goalId: String,
         id: String,
@@ -323,6 +349,14 @@ private fun answerEvent(chunk: AnswerChunk): TutorAnswerEvent? {
                     ?.let(TutorAnswerEvent::SavedAnswer)
             }
 
+            "data-teaching-change" -> {
+                data?.let { TutorAnswerEvent.Teaching(ApiJson.decodeFromJsonElement<TeachingChange>(it)) }
+            }
+
+            "data-figure" -> {
+                data?.let { TutorAnswerEvent.Drawing(ApiJson.decodeFromJsonElement<TutorFigure>(it)) }
+            }
+
             "data-plan-change" -> {
                 data?.let { TutorAnswerEvent.Proposed(ApiJson.decodeFromJsonElement<PlanChange>(it)) }
             }
@@ -453,10 +487,10 @@ private fun screen(kind: LessonQuestionContextInputKind.Kind) =
 private fun thread(thread: LessonQuestionThread) = TutorThread(thread.questions.map(::turn), thread.hasMore, thread.nextCursor?.toString())
 
 private fun turn(question: LessonQuestion) =
-    with(question) { turn(id, this.question, answer, status.value, createdAt, context, planChange, toolOffer) }
+    with(question) { turn(id, this.question, answer, status.value, createdAt, context, planChange, toolOffer, teachingChange, figure) }
 
 private fun turn(question: CreatedLessonQuestion) =
-    with(question) { turn(id, this.question, answer, status.value, createdAt, context, planChange, toolOffer) }
+    with(question) { turn(id, this.question, answer, status.value, createdAt, context, planChange, toolOffer, teachingChange, figure) }
 
 private fun turn(
     id: UUID,
@@ -467,6 +501,8 @@ private fun turn(
     context: LessonQuestionContext,
     planChange: PlanChange?,
     toolOffer: TutorToolOffer?,
+    teachingChange: TeachingChange?,
+    figure: TutorFigure?,
 ) = TutorTurn(
     id = id.toString(),
     question = question,
@@ -475,6 +511,14 @@ private fun turn(
     createdAt = createdAt,
     about = about(context),
     topic = topic(context),
+    stepId =
+        when (context) {
+            is LessonQuestionContext.LessonQuestionContextStepValue -> context.value.stepId?.toString()
+            is LessonQuestionContext.LessonQuestionContextAnswerValue -> context.value.stepId?.toString()
+            else -> null
+        },
+    teachingChange = teachingChange,
+    figure = figure,
     planChange = planChange,
     toolOffer = toolOffer,
 )

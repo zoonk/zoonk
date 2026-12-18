@@ -21,6 +21,7 @@ data class SituationRule(
 
 @Serializable
 data class RunContext(
+    val pending: List<Pending>? = null,
     val starts: Map<String, Double> = emptyMap(),
     val facts: Map<String, JsonElement> = emptyMap(),
     val rule: SituationRule? = null,
@@ -86,6 +87,8 @@ private fun Situation.Input.checked(value: Double): Double {
     return value
 }
 
+internal fun Situation.Record.seed() = start?.let { Pending(id, it.amount, it.count, it.remaining) }
+
 private class Run(
     private val scene: Situation,
     private val context: RunContext,
@@ -94,7 +97,7 @@ private class Run(
     private var operations = 0
     private val values = scene.quantities.associate { it.id to (context.starts[it.id] ?: it.start) }.toMutableMap()
     private val changes = mutableListOf<SituationChange>()
-    private val pending = mutableListOf<Pending>()
+    private val pending = (context.pending ?: scene.records.mapNotNull { it.seed() }).toMutableList()
     private val trace = mutableListOf<TurnTrace>()
     private val revealed = mutableSetOf<String>()
 

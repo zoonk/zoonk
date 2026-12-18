@@ -43,6 +43,7 @@ import com.zoonk.api.models.PlayableLibraryStepSummaryContent
 import com.zoonk.api.models.PlayableLibraryStepTypedAnswerContent
 import com.zoonk.api.models.PlayableLibraryStepWorkedExampleContent
 import com.zoonk.api.models.ScreenPicture
+import com.zoonk.api.models.SituationCarriedWorld
 import com.zoonk.api.models.StepMarks
 import kotlinx.serialization.json.JsonElement
 
@@ -135,7 +136,7 @@ sealed interface StepContent {
 
     data class Simulation(
         val content: SimulationContent,
-        val carried: kotlin.collections.Map<String, Double> = emptyMap(),
+        val carried: SituationCarriedWorld? = null,
         val saved: List<Situation.Choice> = emptyList(),
     ) : StepContent {
         override val kind get() = StepKind.Simulation

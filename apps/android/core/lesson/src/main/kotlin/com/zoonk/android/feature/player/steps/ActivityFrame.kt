@@ -344,7 +344,7 @@ internal fun NumericCheck.answerDigits(
     )
 
 @Composable
-internal fun ExploredActivityCanvas(
+fun ExploredActivityCanvas(
     explore: ExploredActivity,
     cantListen: Boolean,
     stepId: String,

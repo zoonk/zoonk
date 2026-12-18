@@ -18,6 +18,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.plan.WorldRecordDots
 import com.zoonk.android.feature.player.model.Situation
 import com.zoonk.android.feature.player.model.format
 import com.zoonk.android.navigation.AppNavigator
@@ -72,15 +73,17 @@ internal fun WorldScreen(
             goal != null && world != null -> {
                 PageHeader(world.title, goal.displayName, Modifier.padding(horizontal = LIST_ITEM_INSET))
                 WorldDetails(world, navigator)
-                TextButton(onClick = {
-                    saving = true
-                    scope.launch {
-                        if (store.restart(goal.id, id) is MutationResult.Failed) {
-                            app.snackbars.show(R.string.settings_preferences_save_failed)
+                if (world.decisions.isNotEmpty()) {
+                    TextButton(onClick = {
+                        saving = true
+                        scope.launch {
+                            if (store.restart(goal.id, id) is MutationResult.Failed) {
+                                app.snackbars.show(R.string.settings_preferences_save_failed)
+                            }
+                            saving = false
                         }
-                        saving = false
-                    }
-                }, enabled = !saving) { Text(stringResource(R.string.situation_restart)) }
+                    }, enabled = !saving) { Text(stringResource(R.string.situation_restart)) }
+                }
             }
 
             summary is LoadState.Failed || state is LoadState.Failed -> {
@@ -141,13 +144,7 @@ private fun WorldDetails(
         Column {
             world.pending.forEach { record ->
                 ListRow(headline = { Text(record.label) }, supporting = {
-                    Text(
-                        stringResource(
-                            R.string.situation_done,
-                            record.count - record.remaining,
-                            record.count,
-                        ),
-                    )
+                    WorldRecordDots(record)
                 }, meta = { Text(amount(record.unit, abs(record.amount))) })
             }
             world.propertyValues.forEach { held ->

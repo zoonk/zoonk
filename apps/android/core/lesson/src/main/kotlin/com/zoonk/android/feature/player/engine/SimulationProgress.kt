@@ -6,16 +6,28 @@ import com.zoonk.android.feature.player.model.Situation
 import com.zoonk.android.feature.player.model.Situation.Choice
 import com.zoonk.android.feature.player.model.StepContent
 
-internal fun StepContent.Simulation.context() = RunContext(starts = situationStarts())
-
-private fun StepContent.Simulation.situationStarts() =
-    carried.filter { (id, value) ->
-        val range =
-            content.situation.quantities
-                .firstOrNull { it.id == id }
-                ?.carry
-        range != null && onSteps(value, range.min, range.max, range.step)
-    }
+fun StepContent.Simulation.context(): RunContext {
+    val world = carried ?: return RunContext()
+    val scene = content.situation
+    val starts =
+        world.propertyValues.filter { (id, value) ->
+            val range = scene.quantities.firstOrNull { it.id == id }?.carry
+            range != null && onSteps(value, range.min, range.max, range.step)
+        }
+    val pending =
+        scene.records.mapNotNull { record ->
+            val carry = record.carry ?: return@mapNotNull record.seed()
+            val item = world.pending.singleOrNull { it.record == record.id } ?: return@mapNotNull null
+            val range = carry.amount
+            if (!onSteps(item.amount, range.min, range.max, range.step) ||
+                item.remaining !in 1..carry.maxRemaining.toLong() || item.count !in item.remaining..record.maxCount.toLong()
+            ) {
+                return@mapNotNull null
+            }
+            Pending(record.id, item.amount, item.count.toInt(), item.remaining.toInt())
+        }
+    return RunContext(starts = starts, pending = pending)
+}
 
 fun Situation.Slot.defaultRule() = SituationRule(id, triggers.first().id, actions.first().id, actions.first().input.start)
 
@@ -71,6 +83,21 @@ internal fun LessonPlayerState.simulationPrimary(
             PrimaryAction(true, PrimaryLabel.Check, enabled = ready)
         }
     }
+}
+
+fun LessonPlayerState.keptChoices(
+    id: String,
+    step: StepContent.Simulation,
+): List<Choice>? {
+    val choices = (answers[id] as? Simulation)?.choices.orEmpty()
+    val confirmed = revealed[id] ?: 0
+    val played =
+        when (step.content.screen.kind) {
+            Kind.Run -> if (choices.size > confirmed) choices.take(confirmed + 1) else return null
+            Kind.WayBack -> wayBack(id, step)?.choices ?: return null
+            else -> return null
+        }
+    return played.takeIf { step.content.situation.runSituation(it, step.context()) is SituationRun.Ended }
 }
 
 internal data class WayBack(

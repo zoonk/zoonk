@@ -10,9 +10,12 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.country.CountryChoice
+import com.zoonk.android.feature.player.LessonPresentations
+import com.zoonk.android.feature.player.LessonViewKey
 import com.zoonk.api.models.MemoryChangeReference
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.PlanChange
+import com.zoonk.api.models.TeachingChangeDecisionInput
 import java.util.UUID
 
 class TutorStore(
@@ -23,8 +26,31 @@ class TutorStore(
     val setRegion: suspend (goalId: UUID, region: String?) -> MutationResult<Unit>,
     val setContentCountry: suspend (goalId: UUID, country: String) -> MutationResult<Unit>,
     val setHomeCountry: suspend (CountryChoice) -> Boolean,
+    private val presentations: LessonPresentations? = null,
     val decidePlanChange: suspend (goalId: UUID, PlanChange, PathPlanChangeDecisionInput.Status) -> MutationResult<PlanChange>,
 ) {
+    suspend fun decideTeachingChange(
+        goal: String?,
+        lesson: String?,
+        turn: TutorTurn,
+        input: TeachingChangeDecisionInput,
+    ) = cache.mutate(
+        invalidating = setOf(DataDomain.LearningProfile, DataDomain.Memory, DataDomain.Goals, DataDomain.LearnerModel),
+        replacing = { decision ->
+            if (goal != null && lesson != null && turn.stepId != null && presentations != null) {
+                val key = LessonViewKey(UUID.fromString(goal), UUID.fromString(lesson))
+                listOfNotNull(presentations.replacing(key, UUID.fromString(turn.stepId), decision))
+            } else {
+                emptyList()
+            }
+        },
+    ) { session -> api.decideTeachingChange(requireNotNull(turn.teachingChange).id, input, session) }
+
+    val learned =
+        cache.keyed<String, String>(Audience.SignedIn, setOf(DataDomain.Memory, DataDomain.LearningProfile)) { session, stepId ->
+            session?.let { api.learnedSuggestion(stepId, it) }
+        }
+
     /** Before its first question a conversation reads as an empty thread, so a sent one can be added to it. */
     val threads: KeyedResources<TutorThreadKey, TutorThread> =
         cache.keyed(Audience.SignedIn, setOf(DataDomain.UserSubscription)) { session, key ->

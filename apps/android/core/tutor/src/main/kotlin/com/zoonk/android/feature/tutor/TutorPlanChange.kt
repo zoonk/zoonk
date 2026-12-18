@@ -56,77 +56,9 @@ fun TutorPlanChange(
     modifier: Modifier = Modifier,
 ) {
     val waiting = change.status == PlanChange.Status.PROPOSED
-    val proposed = waiting && live
-    val replaced = change.status == PlanChange.Status.REPLACED || (waiting && !live)
-    val operations = change.operations.map { it.op }
-    val words = planChangeWords(change, operations)
-    val turns = operations.filterIsInstance<PlanOp.AddMockTurns>().flatMap { it.turns }
-    val deepen = change.deepen
-    val title = deepen?.topic ?: words.title
-
     OutlinedCard(modifier.widthIn(max = TUTOR_CARD_MAX_WIDTH).fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    title,
-                    Modifier.semantics {
-                        heading()
-                        liveRegion = LiveRegionMode.Polite
-                    },
-                    color = if (replaced) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                )
-                if (deepen == null) {
-                    words.why.forEach { line ->
-                        Text(line, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
-
-            if (proposed && turns.isNotEmpty()) {
-                Column(Modifier.bleed(LIST_ITEM_INSET)) {
-                    val label = stringResource(R.string.session_block_mock_exam)
-                    turns.forEachIndexed { index, turn ->
-                        if (index > 0) ListDivider()
-                        ListRow(
-                            modifier = Modifier.semantics(mergeDescendants = true) {},
-                            leading = { KindMark(LearnKind.Mock, Modifier.semantics { contentDescription = label }) },
-                            headline = { Text(formatDate(turn.from.toJavaLocalDate(), currentLocale(), DateStyle.WeekdayDayShort)) },
-                            meta = turn.day?.let { day -> { Text(stringResource(R.string.exam_format_day, day)) } },
-                        )
-                    }
-                }
-            }
-
-            if (proposed || change.status == PlanChange.Status.APPLIED) {
-                if (!proposed || deepen == null) {
-                    PlanEffectDiff(change.effect, repriced = proposed && repriced, title = title)
-                } else {
-                    Column {
-                        val anchor =
-                            change.operations
-                                .filterIsInstance<PathPlanOperationOutputDeepenTopicValue>()
-                                .firstOrNull()
-                                ?.value
-                                ?.anchorLessonId
-                        TutorDeepenRows(deepen, sameLesson = anchor != null && anchor.toString().equals(lessonId, ignoreCase = true))
-                        PlanEffectDiff(change.effect, repriced = repriced, summary = false, title = title)
-                    }
-                }
-            }
-            planChangeOfficialDateLine(
-                change,
-            )?.let { Text(it, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyMedium) }
-
-            statusLine(change, live)?.let {
-                Text(
-                    it,
-                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-
+            PlanDetails(change, live, repriced, lessonId)
             if (!waiting || live) Decisions(change, deciding, onDecide)
 
             if (failed) {
@@ -138,6 +70,84 @@ fun TutorPlanChange(
                 )
             }
         }
+    }
+}
+
+@Composable
+internal fun PlanDetails(
+    change: PlanChange,
+    live: Boolean,
+    repriced: Boolean,
+    lessonId: String?,
+) {
+    val waiting = change.status == PlanChange.Status.PROPOSED
+    val proposed = waiting && live
+    val replaced = change.status == PlanChange.Status.REPLACED || (waiting && !live)
+    val operations = change.operations.map { it.op }
+    val words = planChangeWords(change, operations)
+    val turns = operations.filterIsInstance<PlanOp.AddMockTurns>().flatMap { it.turns }
+    val deepen = change.deepen
+    val title = deepen?.topic ?: words.title
+
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            title,
+            Modifier.semantics {
+                heading()
+                liveRegion = LiveRegionMode.Polite
+            },
+            color = if (replaced) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+        )
+        if (deepen == null) {
+            words.why.forEach { line ->
+                Text(line, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+
+    if (proposed && turns.isNotEmpty()) {
+        Column(Modifier.bleed(LIST_ITEM_INSET)) {
+            val label = stringResource(R.string.session_block_mock_exam)
+            turns.forEachIndexed { index, turn ->
+                if (index > 0) ListDivider()
+                ListRow(
+                    modifier = Modifier.semantics(mergeDescendants = true) {},
+                    leading = { KindMark(LearnKind.Mock, Modifier.semantics { contentDescription = label }) },
+                    headline = { Text(formatDate(turn.from.toJavaLocalDate(), currentLocale(), DateStyle.WeekdayDayShort)) },
+                    meta = turn.day?.let { day -> { Text(stringResource(R.string.exam_format_day, day)) } },
+                )
+            }
+        }
+    }
+
+    if (proposed || change.status == PlanChange.Status.APPLIED) {
+        if (!proposed || deepen == null) {
+            PlanEffectDiff(change.effect, repriced = proposed && repriced, title = title)
+        } else {
+            Column {
+                val anchor =
+                    change.operations
+                        .filterIsInstance<PathPlanOperationOutputDeepenTopicValue>()
+                        .firstOrNull()
+                        ?.value
+                        ?.anchorLessonId
+                TutorDeepenRows(deepen, sameLesson = anchor != null && anchor.toString().equals(lessonId, ignoreCase = true))
+                PlanEffectDiff(change.effect, repriced = repriced, summary = false, title = title)
+            }
+        }
+    }
+    planChangeOfficialDateLine(
+        change,
+    )?.let { Text(it, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyMedium) }
+
+    statusLine(change, live)?.let {
+        Text(
+            it,
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 

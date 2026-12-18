@@ -211,7 +211,7 @@ private fun FormulaModelBoard(
                     onValueChange = { update(sliders + (variable.name to it), events) },
                     disabled = props.isLocked,
                 ) {
-                    if (variable.name != axis.name) {
+                    if (shapes != null || variable.name != axis.name) {
                         Row(Modifier.fillMaxWidth()) {
                             SliderEnd(formatInput(variable.min))
                             Spacer(Modifier.weight(1f))

@@ -118,14 +118,14 @@ class FakeLessonPlayerApi(
         session: AuthenticatedSession,
         goal: java.util.UUID,
         input: SaveSituationRuleInput,
-    ) = Unit
+    ): Nothing = error("Unexpected rule")
 
     override suspend fun saveRun(
         session: AuthenticatedSession,
         goal: java.util.UUID,
         input: KeepSituationRunInput,
         carry: Boolean,
-    ) = Unit
+    ) = null
 
     val checks = mutableListOf<Pair<String, LessonStepCheckInput>>()
     val completions = mutableListOf<String>()

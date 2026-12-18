@@ -34,6 +34,9 @@ import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.LibraryLessonStartInput
 import com.zoonk.api.models.SaveExplorationInput
 import com.zoonk.api.models.SaveSituationRuleInput
+import com.zoonk.api.models.SituationCarriedWorld
+import com.zoonk.api.models.SituationCarriedWorldPendingInner
+import com.zoonk.api.models.SituationWorld
 import com.zoonk.api.models.SpokenAnswerGrade
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -64,14 +67,14 @@ interface LessonPlayerApi {
         session: AuthenticatedSession,
         goal: UUID,
         input: SaveSituationRuleInput,
-    )
+    ): SituationWorld
 
     suspend fun saveRun(
         session: AuthenticatedSession,
         goal: UUID,
         input: KeepSituationRunInput,
         carry: Boolean,
-    )
+    ): SituationWorld?
 
     suspend fun lesson(
         session: AuthenticatedSession?,
@@ -214,7 +217,7 @@ class LiveLessonPlayerApi(
                             simulation.content.situation.world
                                 ?.id,
                         ]
-                    val carried = world?.propertyValues.orEmpty().associate { it.quantity to it.value }
+                    val carried = world?.lessonStart(lessonId)
                     val choices =
                         saved[step.id]
                             ?.propertyValues
@@ -240,20 +243,18 @@ class LiveLessonPlayerApi(
         session: AuthenticatedSession,
         goal: UUID,
         input: SaveSituationRuleInput,
-    ) {
-        perform { api.clients(session).learner.saveSituationRule(goal, input) }
-    }
+    ) = perform { api.clients(session).learner.saveSituationRule(goal, input) }
 
     override suspend fun saveRun(
         session: AuthenticatedSession,
         goal: UUID,
         input: KeepSituationRunInput,
         carry: Boolean,
-    ) {
+    ): SituationWorld? {
         val learner = api.clients(session).learner
         val values = mapOf("choices" to ApiJson.encodeToJsonElement(input.choices))
         perform { learner.saveExploration(goal, SaveExplorationInput(input.stepId, values)) }
-        if (carry) perform { learner.keepSituationRun(goal, input) }
+        return if (carry) perform { learner.keepSituationRun(goal, input) } else null
     }
 
     override suspend fun challengeTeam(
@@ -431,6 +432,15 @@ class LessonPlayerStore(
 
     /** The colleagues' names a challenge's `{{slot}}`s stand for, in slot order. */
     fun challengeTeam(lessonId: String) = teams[lessonId]
+}
+
+internal fun SituationWorld.lessonStart(lessonId: String): SituationCarriedWorld? {
+    decisions.firstOrNull { it.lessonId.toString() == lessonId }?.let { return it.start }
+    if (decisions.isEmpty()) return null
+    return SituationCarriedWorld(
+        pending = pending.map { SituationCarriedWorldPendingInner(it.amount, it.count, it.record, it.remaining) },
+        propertyValues = propertyValues.associate { it.quantity to it.value },
+    )
 }
 
 fun timeZone(): String = ZoneId.systemDefault().id

@@ -5,12 +5,28 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
+import com.zoonk.api.models.TeachingChangeDecision
+import com.zoonk.api.models.TeachingChangeDecisionInput
 import com.zoonk.api.models.TutorToolOffer
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import java.util.UUID
 import kotlin.time.Instant
 
 class FakeTutorApi : TutorApi {
+    var teachingDecision: suspend (UUID, TeachingChangeDecisionInput) -> TeachingChangeDecision = { _, _ -> error("Unexpected change") }
+
+    override suspend fun learnedSuggestion(
+        stepId: String,
+        session: AuthenticatedSession,
+    ): String? = null
+
+    override suspend fun decideTeachingChange(
+        id: UUID,
+        input: TeachingChangeDecisionInput,
+        session: AuthenticatedSession,
+    ) = teachingDecision(id, input)
+
     var onDelete: suspend (String, String) -> Unit = { _, _ -> }
 
     override suspend fun deleteConversation(

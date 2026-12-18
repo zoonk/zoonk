@@ -18,6 +18,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlanSteering
+import com.zoonk.api.models.SituationWorld
 
 /**
  * Main's "More": an exam's mock exams, the lessons done and saved and the mind maps, then the exam's page.
@@ -30,15 +31,17 @@ internal fun MoreSection(
     mindMaps: Boolean,
     exam: Boolean,
     modifier: Modifier = Modifier,
+    worlds: List<SituationWorld> = emptyList(),
     tests: (@Composable () -> Unit)? = null,
 ) {
-    if (tests == null && !lessons && !mindMaps && !exam) return
+    if (tests == null && !lessons && !mindMaps && !exam && worlds.isEmpty()) return
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (exam || lessons || mindMaps) SectionHeader(stringResource(R.string.plan_more))
+        if (exam || lessons || mindMaps || worlds.isNotEmpty()) SectionHeader(stringResource(R.string.plan_more))
         val rows =
             buildList<@Composable () -> Unit> {
                 tests?.let(::add)
+                worlds.forEach { world -> add { WorldRow(world, open) } }
                 if (exam) add { LinkRow(R.drawable.ic_timer, stringResource(R.string.navigation_mock_exam)) { open(AppRoute.MockChooser) } }
                 if (lessons) {
                     add {

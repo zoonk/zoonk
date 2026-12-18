@@ -73,7 +73,8 @@ internal fun ModelShapes(
     }.copy(alpha = number(opacity ?: "1").coerceIn(0f, 1f) * if (fill && tone != "background") 0.45f else 1f)
 
     Canvas(Modifier.widthIn(max = 384.dp).fillMaxWidth().aspectRatio(1.6f)) {
-        scale(size.width / 320f, pivot = Offset.Zero) {
+        val factor = size.width / 320f
+        scale(factor, pivot = Offset.Zero) {
             items.forEach { item ->
                 when (item) {
                     is LineMark -> {
@@ -104,7 +105,7 @@ internal fun ModelShapes(
                     is TextMark -> {
                         with(item.value) {
                             val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-                            paint.textSize = number(propertySize)
+                            paint.textSize = number(propertySize).coerceAtLeast(12.dp.toPx() / factor)
                             paint.color = color(tone?.value, opacity).toArgb()
                             drawContext.canvas.nativeCanvas.drawText(text, number(x), number(y), paint)
                         }

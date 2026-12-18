@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.audio.SoundCue
+import com.zoonk.android.feature.plan.WorldRow
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.model.PlayableLesson
@@ -59,13 +60,23 @@ internal fun LessonStory(
     val beats = remember(result) { result.storyBeats(lesson.id, correct, total) }
     val testedOut = state.completion?.testedOut == true
     val goalId = (result.studyBlock?.finishedChapter ?: result.finishedChapter)?.goalId
-    val offer =
+    val placementOffer =
         result.placementOffer?.takeUnless { viewModel.offerDismissed }?.let { placement ->
             @Composable {
                 LevelCheckOffer(placement, viewModel.dismissingOffer, viewModel.offerFailed, exits::open, viewModel::dismissOffer)
             }
         }
 
+    val worlds = viewModel.keptWorlds
+    val offer: (@Composable () -> Unit)? =
+        if (placementOffer == null && worlds.isEmpty()) {
+            null
+        } else {
+            {
+                placementOffer?.invoke()
+                worlds.values.forEach { world -> WorldRow(world, exits::open) }
+            }
+        }
     if (ending.inSession) {
         val next = remember(result) { result.studyBlock?.storyNext }
         val goOn = { exits.replace(next?.route ?: AppRoute.Today) }

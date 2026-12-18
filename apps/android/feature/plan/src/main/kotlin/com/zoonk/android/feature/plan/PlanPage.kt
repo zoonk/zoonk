@@ -69,6 +69,7 @@ import com.zoonk.api.models.PathChapter
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanChange
+import com.zoonk.api.models.SituationWorld
 import kotlin.time.toJavaInstant
 
 class PlanLinks(
@@ -167,6 +168,7 @@ internal fun PlanPage(
     farTopics: FarTopicViewModel,
     focus: String?,
 ) {
+    val worlds by app.studySettings.worlds[page.goal.id].collectShown()
     val syllabus by app.plans.syllabus[page.goal.id].collectShown()
     val isLanguage = page.goal.kind == LearnerSummaryGoal.Kind.LANGUAGE
     val standing =
@@ -293,6 +295,11 @@ internal fun PlanPage(
                     }
                 },
             ),
+        worlds =
+            worlds.value
+                ?.worlds
+                .orEmpty()
+                .filter { it.pending.isNotEmpty() },
         slotState = viewModel.slotState,
     )
 
@@ -365,6 +372,7 @@ internal fun PlanContent(
     slotState: SlotState = remember { SlotState() },
     alphabet: (@Composable () -> Unit)? = null,
     focusTest: (@Composable () -> Unit)? = null,
+    worlds: List<SituationWorld> = emptyList(),
     countryRebuild: CountryRebuild? = null,
 ) {
     // A finished plan has nothing left to adjust: its offer is what comes next.
@@ -503,6 +511,7 @@ internal fun PlanContent(
                             item(key = "more", contentType = "more") {
                                 MoreSection(
                                     links::open,
+                                    worlds = worlds,
                                     lessons = lessonsRow,
                                     mindMaps = mindMapsRow,
                                     exam = withoutDrawer && links.hasExam,
@@ -549,6 +558,7 @@ internal fun PlanContent(
                     )
                     MoreSection(
                         links::open,
+                        worlds = worlds,
                         lessons = lessonsRow,
                         mindMaps = mindMapsRow,
                         exam = withoutDrawer && links.hasExam,

@@ -125,6 +125,7 @@ import com.zoonk.android.feature.player.steps.FillingColumn
 import com.zoonk.android.feature.player.steps.LessonMapView
 import com.zoonk.android.feature.player.steps.LocalAskSimpler
 import com.zoonk.android.feature.player.steps.LocalBoardMisses
+import com.zoonk.android.feature.player.steps.LocalLessonForms
 import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
 import com.zoonk.android.feature.player.steps.LocalScreenWork
 import com.zoonk.android.feature.player.steps.LocalStepViewHeight
@@ -410,7 +411,8 @@ fun LessonPlayer(
 
     // A screen with nothing for the learner's page, and no buddy's help beside its text, stays one centered column.
     val standalone = shownStep?.standaloneCheck == true && !hasRecap && !beside
-    val turnShows = screen?.step?.let { it.drawsTurn || beside } != false
+    val forms = LocalLessonForms.current
+    val turnShows = screen?.step?.let { it.drawsTurn || beside || forms?.forStep(it.id) != null } != false
     SpreadScreen(
         result = state?.phase == LessonPhase.Completed && state.run !is LessonRun.Refused,
         spreads = state?.run !is LessonRun.Refused && turnShows,

@@ -12,6 +12,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.recode
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.country.CountryChoice
 import com.zoonk.android.feature.onboarding.DRAFT_ID
@@ -26,8 +27,12 @@ import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PathOnboardingDraft
+import com.zoonk.api.models.PathPlanChange
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.PlanChange
+import com.zoonk.api.models.TeachingChange
+import com.zoonk.api.models.TeachingChangeDecision
+import com.zoonk.api.models.TeachingChangeDecisionInput
 import com.zoonk.api.models.TutorToolOffer
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -1034,6 +1039,62 @@ internal class TutorViewModelTest : TutorFixture() {
             advanceUntilIdle()
 
             assertEquals(listOf(unchecked, unchecked), api.asked.map { it.scope })
+        }
+
+    @Test
+    fun aSingleDecisionAppliesAndUndoesTheTeachingChangeAndItsQuotedPlan() =
+        runTest(dispatcher) {
+            val teaching =
+                TeachingChange(
+                    true,
+                    listOf(TeachingChange.Forms.DIAGRAM),
+                    UUID.randomUUID(),
+                    listOf(TeachingChange.Reach.LESSONS, TeachingChange.Reach.PLAN),
+                    TeachingChange.Status.PROPOSED,
+                    "Draw it",
+                )
+            val turn = changeTurn("q1", proposed).copy(teachingChange = teaching)
+            api.thread = TutorThread(listOf(turn), hasMore = false, nextCursor = null)
+            val sent = mutableListOf<TeachingChangeDecisionInput>()
+            api.teachingDecision = { id, input ->
+                assertEquals(teaching.id, id)
+                sent += input
+                val apply = input.status == TeachingChangeDecisionInput.Status.APPLIED
+                val change = teaching.copy(status = if (apply) TeachingChange.Status.APPLIED else TeachingChange.Status.UNDONE)
+                val plan = proposed.copy(status = if (apply) PlanChange.Status.APPLIED else PlanChange.Status.DECLINED)
+                TeachingChangeDecision(change, null, plan.recode<PlanChange, PathPlanChange>())
+            }
+            val vm = conversation()
+            vm.decideTeachingChange(turn)
+            vm.decideTeachingChange(turn)
+            advanceUntilIdle()
+            assertEquals(proposed.quote, sent.single().quote)
+            assertEquals(
+                PlanChange.Status.APPLIED,
+                vm.turns
+                    .single()
+                    .planChange
+                    ?.status,
+            )
+            val applied = vm.turns.single()
+            assertEquals(TeachingChange.Status.APPLIED, applied.teachingChange?.status)
+            vm.decideTeachingChange(applied)
+            advanceUntilIdle()
+            assertEquals(2, sent.size)
+            assertEquals(
+                TeachingChange.Status.UNDONE,
+                vm.turns
+                    .single()
+                    .teachingChange
+                    ?.status,
+            )
+            assertEquals(
+                PlanChange.Status.DECLINED,
+                vm.turns
+                    .single()
+                    .planChange
+                    ?.status,
+            )
         }
 
     @Test
