@@ -111,6 +111,8 @@ Root `pnpm i18n` includes Android. For targeted retranslation, add `--id navigat
 
 `pnpm android:release` writes `app/build/outputs/bundle/release/app-release.aab`, ready to upload in Play Console. It signs with Play's upload key (`~/.android/zoonk-upload.jks`, or `UPLOAD_STORE=<path>`), whose password it reads from `UPLOAD_STORE_PASSWORD` or the macOS Keychain (service `com.zoonk.android.upload-keystore`, account `zoonk-upload`), and numbers the bundle by `HEAD`'s commit count, so build from an up-to-date `main`. Play re-signs the app with its own key, whose SHA-256 main's `assetlinks.json` and the API's restore keys read from `ANDROID_RELEASE_CERT_FINGERPRINTS`.
 
+The bundle carries the native libraries' debug symbols for Play's crash and ANR reports, which AGP extracts with the NDK. Before your first release, install the NDK version AGP expects (the build's `--info` log names it as `android.ndkVersion`), for example `sdkmanager --install "ndk;28.2.13676358"` for AGP 9.5; without it the bundle builds without symbols and Play warns about it.
+
 ## Crash reports
 
 Release builds send crashes and errors to the `zoonk-android` project in Sentry. Debug builds and tests don't report.
