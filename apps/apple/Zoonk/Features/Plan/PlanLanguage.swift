@@ -321,14 +321,15 @@ struct PlanAlphabetRow: View {
 
     if alphabet.pending {
       VStack(alignment: .leading, spacing: 8) {
-        BusyButton(isBusy: skip.isRunning, icon: .skip) {
+        // Quiet, so the lesson leads and skipping it stays the learner's other choice.
+        BusyButton(isBusy: skip.isRunning) {
           skipAlphabet()
         } label: {
           Text(
             "I can already read it", tableName: "Plan",
             comment: "Skips the alphabet lesson; \"it\" is the language's alphabet")
         }
-        .buttonStyle(.outline)
+        .buttonStyle(.ghost.onEdge(.leading))
         .controlSize(.small)
         .layoutFillsCell()
 
