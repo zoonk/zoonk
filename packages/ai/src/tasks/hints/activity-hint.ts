@@ -18,7 +18,9 @@ const HINT_TARGET = 220;
  * On 19 cases × 3 runs (18 Dec 2026), Luna passed every code check at 1.5 s p50 and $0.36/1k
  * (comparisons `default-haiku-none`, `default-flash-lite`). Without reasoning it took 1.0 s, but
  * blind readers leaned to the default (`luna-none`). Flash Lite answers in 0.9 s at $1.31/1k and
- * backs it up, though it told learners 4 times in 57 something false about their output. Haiku 5.5
+ * backs it up, though it told learners 4 times in 57 something false about their output; with the
+ * app's own `RUN_CHECK` it still called a run on the learner's changed input a match 3 of 3 times,
+ * while Luna explained it every time (18 Dec 2026, rerun after `RUN_CHECK`). Haiku 5.5
  * took 3.2 s, over the 2 s budget, and without reasoning sent them to a line they can't edit.
  */
 const defaultModel = "openai/gpt-6-luna";
@@ -36,7 +38,7 @@ const schema = z.object({
 export type ActivityHintSchema = z.infer<typeof schema>;
 
 /** A program's last run on the work as it is now; absent when the learner edited since. */
-type ActivityHintRun = { error: string | null; output: string; readLines: number | null };
+export type ActivityHintRun = { error: string | null; output: string; readLines: number | null };
 
 export type ActivityHintWork =
   | {
@@ -135,6 +137,50 @@ function formatRun(work: ActivityHintWork): string {
   return `${work.run.output || "(printed nothing)"}${work.run.error ? `\nerror: ${work.run.error}` : ""}${read}`;
 }
 
+function outputLines(output: string): string[] {
+  const lines = output.split(/\r?\n/u).map((line) => line.trimEnd());
+  const end = lines.findLastIndex((line) => line !== "") + 1;
+  return lines.slice(0, end);
+}
+
+function sameLines(first: readonly string[], second: readonly string[]): boolean {
+  return first.length === second.length && first.every((line, index) => line === second[index]);
+}
+
+/**
+ * What the app already knows about the last run, so the hint never guesses whether it matched:
+ * a model told learners their output matched when it didn't.
+ */
+function runCheck(work: ActivityHintWork, reference: ActivityHintReference): string | null {
+  if (work.kind !== "code" || reference.kind !== "code") {
+    return null;
+  }
+
+  if (!work.run) {
+    return "not run since the last edit";
+  }
+
+  if (!sameLines(work.input, reference.input)) {
+    return "ran on the learner's own input lines, not the program's";
+  }
+
+  if (work.run.error) {
+    return "stopped with an error";
+  }
+
+  const printed = outputLines(work.run.output);
+  const expected = outputLines(reference.expectedOutput);
+  const row = Math.max(printed.length, expected.length);
+
+  const differs = Array.from({ length: row }, (_, index) => index).find(
+    (index) => printed[index] !== expected[index],
+  );
+
+  return differs === undefined
+    ? "matches the expected output"
+    : `differs from the expected output, first at row ${differs + 1}`;
+}
+
 function formatWork(work: ActivityHintWork, previousHint: string | null): Record<string, string> {
   const fields: Record<string, string> =
     work.kind === "sql"
@@ -170,6 +216,8 @@ export async function activityHint({
           .join("\n")
       : "none";
 
+  const check = runCheck(work, reference);
+
   const userPrompt = `
 LANGUAGE: ${getPromptLanguageName({ language })}
 EXERCISE: ${prompt}
@@ -178,7 +226,7 @@ TAUGHT:
 ${taught.length > 0 ? taught.map((text) => `- ${text}`).join("\n") : "none"}
 COMMON_MISTAKES:
 ${mistakes}
-
+${check ? `RUN_CHECK: ${check}\n` : ""}
 ${formatUntrustedInput(formatWork(work, previousHint))}
 `;
 
