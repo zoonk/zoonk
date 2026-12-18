@@ -64,8 +64,8 @@ fun SubscribeButton(
 @Composable
 fun CreateAccountButton(
     onClick: () -> Unit,
-    size: ButtonSize = ButtonSize.Small,
     modifier: Modifier = Modifier,
+    size: ButtonSize = ButtonSize.Small,
 ) {
     OutlinedButton(
         onClick = onClick,
