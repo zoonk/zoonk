@@ -64,7 +64,7 @@ function OwnLesson({
     readFirstLesson: readFirstLessonAction,
   });
 
-  const wait = getSetupWait({ firstLesson, plan: NO_PLAN, stop: getRunStop(run), tailor: false });
+  const wait = getSetupWait({ firstLesson, plan: NO_PLAN, stop: getRunStop(run) });
 
   const opened = useFirstValue(wait.kind);
   const readyId = wait.kind === "lessonReady" && !setupFirst ? wait.lesson.id : null;

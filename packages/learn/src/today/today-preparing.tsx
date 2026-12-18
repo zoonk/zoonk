@@ -52,7 +52,7 @@ export function TodayPreparing({
 
   useRefreshUntilShown({ refresh: onRefresh, status: run.status });
 
-  const wait = getSetupWait({ firstLesson, plan: NO_PLAN, stop: getRunStop(run), tailor: false });
+  const wait = getSetupWait({ firstLesson, plan: NO_PLAN, stop: getRunStop(run) });
 
   const opened = useFirstValue(wait.kind);
   const pressGuard = usePressGuard(wait.kind, { arrives: true });

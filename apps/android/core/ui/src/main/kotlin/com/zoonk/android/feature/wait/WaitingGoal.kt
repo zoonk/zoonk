@@ -54,7 +54,7 @@ fun rememberWaitingGoal(
                     view.goal.displayName,
                     view.goal.kind,
                     view.required.isNotEmpty(),
-                    setupWait(lessonOne.lesson, planReady = false, readingNotice = false, stop = lessonOne.stop, tailor = false),
+                    setupWait(lessonOne.lesson, planReady = false, readingNotice = false, stop = lessonOne.stop),
                     followed.run,
                 ),
             )

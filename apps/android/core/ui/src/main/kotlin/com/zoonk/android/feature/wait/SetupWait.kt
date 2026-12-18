@@ -69,22 +69,17 @@ data class WaitStop(
 fun GenerationRun.stop(retry: (() -> Unit)?): WaitStop? =
     if (status == GenerationRun.Status.Failed) WaitStop(failure ?: GenerationFailure.Generation, retry) else null
 
-/**
- * Main's `getSetupWait`. Lesson 1 comes first: it's written before the rest of the plan. One who asked to [tailor] the
- * plan is here for the plan. A [stop] shows wherever lesson 1 is still awaited, a done plan or not, so its Reconnect is
- * never out of reach.
- */
 fun setupWait(
     firstLesson: GenerationFirstLesson?,
     planReady: Boolean,
     readingNotice: Boolean,
     stop: WaitStop?,
-    tailor: Boolean,
+    planRevealed: Boolean = false,
 ): SetupWait {
     val planDone = planReady && !readingNotice
     val over = firstLesson == null || firstLesson.done || firstLesson.stopped
     return when {
-        planDone && (tailor || over) -> SetupWait.PlanReady
+        planDone && (planRevealed || over) -> SetupWait.PlanReady
         firstLesson != null && firstLesson.ready && !firstLesson.done -> SetupWait.LessonReady(firstLesson)
         stop != null -> SetupWait.Stopped(stop.failure, stop.retry)
         firstLesson != null && (firstLesson.done || firstLesson.stopped) -> SetupWait.Plan(readingNotice)

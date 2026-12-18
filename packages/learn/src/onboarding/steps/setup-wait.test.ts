@@ -12,7 +12,7 @@ function lessonThat(status: GenerationFirstLesson["status"]): GenerationFirstLes
 }
 
 function waitFor(setup: Partial<Parameters<typeof getSetupWait>[0]>) {
-  return getSetupWait({ firstLesson: null, plan: BUILDING, stop: null, tailor: false, ...setup });
+  return getSetupWait({ firstLesson: null, plan: BUILDING, stop: null, ...setup });
 }
 
 describe(getSetupWait, () => {
@@ -38,13 +38,13 @@ describe(getSetupWait, () => {
       lesson: firstLesson,
     });
 
-    expect(waitFor({ firstLesson, plan: READY }).kind).toBe("lessonReady");
+    expect(waitFor({ firstLesson, plan: READY, planRevealed: false }).kind).toBe("lessonReady");
   });
 
   it("offers the plan to a learner who tailored it, and to one who finished lesson 1", () => {
-    expect(waitFor({ firstLesson: lessonThat("ready"), plan: READY, tailor: true }).kind).toBe(
-      "planReady",
-    );
+    expect(
+      waitFor({ firstLesson: lessonThat("ready"), plan: READY, planRevealed: true }).kind,
+    ).toBe("planReady");
 
     expect(waitFor({ firstLesson: lessonThat("done"), plan: READY }).kind).toBe("planReady");
   });

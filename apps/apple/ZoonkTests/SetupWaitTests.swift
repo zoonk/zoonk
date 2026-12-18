@@ -17,9 +17,10 @@ final class SetupWaitTests: XCTestCase {
 
   private func wait(
     _ firstLesson: GenerationWait.FirstLesson? = nil, plan: SetupWait.PlanReadiness? = nil,
-    stop: GenerationFailure? = nil, tailor: Bool = false
+    stop: GenerationFailure? = nil, planRevealed: Bool = false
   ) -> SetupWait {
-    SetupWait(firstLesson: firstLesson, plan: plan ?? building, stop: stop, tailor: tailor)
+    SetupWait(
+      firstLesson: firstLesson, plan: plan ?? building, stop: stop, planRevealed: planRevealed)
   }
 
   func testWaitsForLessonOneFirstSayingWhatItsBuildIsOn() {
@@ -33,11 +34,11 @@ final class SetupWaitTests: XCTestCase {
     let firstLesson = lesson(.ready)
 
     XCTAssertEqual(wait(firstLesson, stop: .generation), .lessonReady(firstLesson))
-    XCTAssertEqual(wait(firstLesson, plan: ready), .lessonReady(firstLesson))
+    XCTAssertEqual(wait(firstLesson, plan: ready, planRevealed: false), .lessonReady(firstLesson))
   }
 
   func testOffersThePlanToALearnerWhoTailoredItAndToOneWhoFinishedLessonOne() {
-    XCTAssertEqual(wait(lesson(.ready), plan: ready, tailor: true), .planReady)
+    XCTAssertEqual(wait(lesson(.ready), plan: ready, planRevealed: true), .planReady)
     XCTAssertEqual(wait(lesson(.done), plan: ready), .planReady)
   }
 

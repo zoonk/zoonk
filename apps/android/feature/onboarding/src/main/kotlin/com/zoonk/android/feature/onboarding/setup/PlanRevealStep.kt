@@ -14,6 +14,7 @@ import com.zoonk.android.data.isStopped
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.wait.SetupWait
 import com.zoonk.android.feature.wait.WaitNotice
 import com.zoonk.android.feature.wait.WaitStop
 import com.zoonk.android.feature.wait.setupWait
@@ -23,10 +24,6 @@ import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.Plan
 import kotlin.time.Duration
 
-/**
- * The plan once it's ready, and the wait until then. A plan that was ready as this opened shows at once; one that gets
- * ready here waits for the learner's press. Reading the plan starts no work; opening a step is a learner tap.
- */
 @Composable
 internal fun ColumnScope.PlanRevealStep(
     goal: PathGoal,
@@ -37,7 +34,7 @@ internal fun ColumnScope.PlanRevealStep(
     navigator: AppNavigator,
     doors: RevealDoors,
     subject: String = goal.displayName,
-    tailor: Boolean = false,
+    planRevealed: Boolean = false,
     onTailor: (() -> Unit)? = null,
 ) {
     val reveal = rememberReveal(store, doors, navigator)
@@ -48,14 +45,24 @@ internal fun ColumnScope.PlanRevealStep(
     val polls = (plan?.ready != true && !run.isStopped) || readingNotice
     val poll = rememberPoll(active = polls, timeout = Duration.INFINITE) { resource.refreshed() }
     LaunchedEffect(run.planMade) { if (run.planMade && polls) poll.restart() }
+    val followed = run.withPoll(poll.stopped)
+    val planStop =
+        if (plan?.ready == true) {
+            run.stoppedBy(pollFailed = poll.stopped)?.let { WaitStop(it, if (poll.stopped) poll::restart else onRetryRun) }
+        } else {
+            followed.stop(if (poll.stopped) poll::restart else onRetryRun)
+        }
+    val context = LocalSetupWait.current
+    val wait = setupWait(context.firstLesson, plan?.ready == true, readingNotice, planStop ?: context.lessonStop, planRevealed)
     var showsPlan by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    if (showsPlan == null && plan != null) SideEffect { showsPlan = plan.ready && !readingNotice }
+    val show = showsPlan ?: (wait == SetupWait.PlanReady)
+    if (showsPlan == null && plan != null) SideEffect { showsPlan = show }
     when {
         plan == null && polls && !poll.stopped -> {
             StepLoading()
         }
 
-        plan != null && (showsPlan ?: (plan.ready && !readingNotice)) -> {
+        plan != null && show -> {
             val shown = rememberRevealShown(plan, goal, plans, doors.stops, reveal, navigator, onTailor)
             SetupContent(aside = { RevealPathPane(shown) }) {
                 RevealContent(shown, pathInline = !LocalWaitBeside.current, goalName = goal.displayName)
@@ -64,15 +71,6 @@ internal fun ColumnScope.PlanRevealStep(
         }
 
         else -> {
-            val followed = run.withPoll(poll.stopped)
-            val planStop =
-                if (plan?.ready == true) {
-                    run.stoppedBy(pollFailed = poll.stopped)?.let { WaitStop(it, if (poll.stopped) poll::restart else onRetryRun) }
-                } else {
-                    followed.stop(if (poll.stopped) poll::restart else onRetryRun)
-                }
-            val context = LocalSetupWait.current
-            val wait = setupWait(context.firstLesson, plan?.ready == true, readingNotice, planStop ?: context.lessonStop, tailor)
             PlanWait(
                 wait,
                 followed,

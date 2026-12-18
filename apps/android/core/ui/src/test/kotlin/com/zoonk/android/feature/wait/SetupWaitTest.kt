@@ -19,8 +19,8 @@ class SetupWaitTest {
         planReady: Boolean = false,
         readingNotice: Boolean = false,
         stop: WaitStop? = null,
-        tailor: Boolean = false,
-    ) = setupWait(firstLesson, planReady, readingNotice, stop, tailor)
+        planRevealed: Boolean = false,
+    ) = setupWait(firstLesson, planReady, readingNotice, stop, planRevealed)
 
     @Test
     fun waitsForLessonOneFirstSayingWhatItsBuildIsOn() {
@@ -32,12 +32,12 @@ class SetupWaitTest {
     @Test
     fun offersAReadyLessonOneEvenWhenTheRestOfTheBuildStoppedOrWentOnToFinish() {
         assertEquals(SetupWait.LessonReady(ready), waitFor(ready, stop = stop))
-        assertEquals(SetupWait.LessonReady(ready), waitFor(ready, planReady = true))
+        assertEquals(SetupWait.LessonReady(ready), waitFor(ready, planReady = true, planRevealed = false))
     }
 
     @Test
     fun offersThePlanToALearnerWhoTailoredItAndToOneWhoFinishedLessonOne() {
-        assertEquals(SetupWait.PlanReady, waitFor(ready, planReady = true, tailor = true))
+        assertEquals(SetupWait.PlanReady, waitFor(ready, planReady = true, planRevealed = true))
         assertEquals(SetupWait.PlanReady, waitFor(done, planReady = true))
     }
 

@@ -687,7 +687,7 @@ private fun TodayPreparing(
     val goalId = onboarding.goal.id.toString()
     val followed = rememberFollowedLessonOne(app.onboarding, goalId, onboarding, GenerationKind.FirstLesson)
     val lessonOne = followed.lessonOne
-    val wait = setupWait(lessonOne.lesson, planReady = false, readingNotice = false, stop = lessonOne.stop, tailor = false)
+    val wait = setupWait(lessonOne.lesson, planReady = false, readingNotice = false, stop = lessonOne.stop)
     val opened = rememberSaveable(goalId) { wait.key }
     val ready = wait as? SetupWait.LessonReady
     val guard = rememberPressGuard(wait.key, arrives = true)

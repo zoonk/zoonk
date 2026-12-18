@@ -184,9 +184,9 @@ private fun OnboardingGuide.shownFor(wait: SetupWait): OnboardingGuide {
             copy(
                 steps =
                     steps.map {
-                        when (it.key) {
-                            OnboardingGuideStepsInner.Key.LESSON -> it.copy(state = OnboardingGuideStepsInner.State.DONE)
-                            OnboardingGuideStepsInner.Key.PLAN -> it.copy(state = OnboardingGuideStepsInner.State.CURRENT)
+                        when {
+                            it.key == OnboardingGuideStepsInner.Key.PLAN -> it.copy(state = OnboardingGuideStepsInner.State.CURRENT)
+                            it.state == OnboardingGuideStepsInner.State.CURRENT -> it.copy(state = OnboardingGuideStepsInner.State.TODO)
                             else -> it
                         }
                     },

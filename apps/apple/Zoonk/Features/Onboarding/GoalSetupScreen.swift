@@ -424,7 +424,7 @@ private struct GoalSteps: View {
           isDisabled: flow.answers.isWaiting, onPress: pressOverview)
       } else {
         StepScreen(
-          step: step, view: view, run: run, firstLesson: firstLesson, tailor: tailor,
+          step: step, view: view, run: run, firstLesson: firstLesson,
           isRequired: isRequired(step), note: note,
           given: flow.answers.givenHere, isWaiting: flow.answers.isWaiting, profile: profile,
           onAnswer: { answer($0, for: shown) },
@@ -755,7 +755,6 @@ private struct StepScreen: View {
   let view: GoalOnboarding
   let run: FollowedRun
   let firstLesson: GenerationWait.FirstLesson?
-  let tailor: Bool
   /// The goal can't be planned without it: no Skip, and the buddy says why.
   let isRequired: Bool
   let note: SetupNote?
@@ -807,7 +806,7 @@ private struct StepScreen: View {
       }
       .questionShown(step, of: view)
     case .plan:
-      PlanStep(view: view, run: run, firstLesson: firstLesson, tailor: tailor)
+      PlanStep(view: view, run: run, firstLesson: firstLesson)
     default:
       QuestionStep(
         given: given, step: step, view: view, subject: subject, isRequired: isRequired,

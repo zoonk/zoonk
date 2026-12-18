@@ -1,13 +1,10 @@
 import SwiftUI
 
-/// The reveal waits for the plan it reads, as main's does. A plan ready as this opens shows at once;
-/// one that gets ready here waits for the learner's "See plan". Until then, lesson 1 comes first.
 struct PlanStep: View {
   let view: GoalOnboarding
   /// The goal's run, which setup follows; nil where the plan is only revealed, as on Today.
   var run: FollowedRun?
   var firstLesson: GenerationWait.FirstLesson?
-  var tailor = false
 
   @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var plans
@@ -31,6 +28,7 @@ struct PlanStep: View {
   var body: some View {
     let plan = plans.plan(goalId: view.goal.id)
     let read = plan.value?.plan
+    let setup = read.map(wait)
 
     Group {
       if let read, shows == .plan {
@@ -39,15 +37,15 @@ struct PlanStep: View {
         GoalLoadFailure { await plan.refresh() }
       } else if read == nil || shows == nil {
         StepLoading()
-      } else if let read {
+      } else if let read, let setup {
         PlanWaitView(
-          view: view, run: shownRun, wait: wait(read), notice: read,
+          view: view, run: shownRun, wait: setup, notice: read,
           onSeePlan: seePlan, startLesson: startLesson)
       }
     }
-    .onChange(of: read.map(Self.isDone), initial: true) { _, done in
-      if shows == nil, let done {
-        shows = done ? .plan : .wait
+    .onChange(of: setup, initial: true) { _, next in
+      if shows == nil, let next {
+        shows = next == .planReady ? .plan : .wait
       }
     }
     .task(id: Poll(active: polls(read))) {
@@ -75,16 +73,12 @@ struct PlanStep: View {
     return (!read.ready && run?.isStopped != true) || read.notice == .reading
   }
 
-  private static func isDone(_ plan: GoalPlan) -> Bool {
-    plan.ready && plan.notice != .reading
-  }
-
   private func wait(_ read: GoalPlan) -> SetupWait {
     SetupWait(
       firstLesson: firstLesson,
       plan: SetupWait.PlanReadiness(readingNotice: read.notice == .reading, ready: read.ready),
       stop: shownRun.failure,
-      tailor: tailor)
+      planRevealed: view.planRevealed)
   }
 
   private func startLesson(_ lesson: GenerationWait.FirstLesson) {
@@ -240,7 +234,7 @@ private struct PlanWaitView: View {
       lesson = lessonRow(writtenTitle)
       plan = .plan(state: .current)
     case .stopped:
-      lesson = lessonRow(writtenTitle, done: guide.state(.lesson) == .done)
+      lesson = lessonRow(writtenTitle)
       plan = .plan()
     }
 
@@ -251,9 +245,9 @@ private struct PlanWaitView: View {
     return [.goal(guide), personalize, lesson, plan]
   }
 
-  private func lessonRow(_ title: String?, done: Bool = true) -> GuideStep {
+  private func lessonRow(_ title: String?) -> GuideStep {
     GuideStep(
-      id: "lesson", state: done ? .done : .todo, symbol: "book",
+      id: "lesson", state: view.guide.state(.lesson) == .done ? .done : .todo, symbol: "book",
       title: title.map { Text(verbatim: $0) } ?? Text(OnboardingCopy.lessonOne))
   }
 

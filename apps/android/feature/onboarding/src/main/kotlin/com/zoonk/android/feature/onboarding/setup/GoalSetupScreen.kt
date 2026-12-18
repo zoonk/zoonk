@@ -668,7 +668,7 @@ private fun ColumnScope.QuestionStep(
                 navigator,
                 doors,
                 subject = subject,
-                tailor = vm.tailor,
+                planRevealed = view.planRevealed,
                 onTailor =
                     { navigator.open(AppRoute.GoalSetup(view.goal.id.toString(), tailor = true)) }
                         .takeIf { view.canTailor && !vm.tailor },

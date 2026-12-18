@@ -22,27 +22,21 @@ function isPlanDone({ readingNotice, ready }: PlanReadiness): boolean {
   return ready && !readingNotice;
 }
 
-/**
- * Lesson 1 comes first: it's written before the rest of the plan, and starting it is what the
- * learner is here for. One who asked to tailor the plan is here for the plan. What the learner can
- * start wins over a stop; a screen still waiting, for the plan or for lesson 1 being written, shows
- * the stop and its retry.
- */
 export function getSetupWait({
   firstLesson,
   plan,
+  planRevealed = false,
   stop,
-  tailor,
 }: {
   firstLesson: GenerationFirstLesson | null;
   plan: PlanReadiness;
+  planRevealed?: boolean;
   stop: WaitStop | null;
-  tailor: boolean;
 }): SetupWait {
   const planDone = isPlanDone(plan);
   const status = firstLesson?.status ?? null;
 
-  if (planDone && (tailor || status === null || status === "done" || status === "stopped")) {
+  if (planDone && (planRevealed || status === null || status === "done" || status === "stopped")) {
     return { kind: "planReady" };
   }
 

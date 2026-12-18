@@ -352,7 +352,7 @@ private struct TodaySetupWait: View {
   @State private var arrivedAt: Date?
 
   var body: some View {
-    let wait = SetupWait(firstLesson: firstLesson, plan: .none, stop: run.failure, tailor: false)
+    let wait = SetupWait(firstLesson: firstLesson, plan: .none, stop: run.failure)
     let ready: GenerationWait.FirstLesson? =
       if case .lessonReady(let lesson) = wait { lesson } else { nil }
 

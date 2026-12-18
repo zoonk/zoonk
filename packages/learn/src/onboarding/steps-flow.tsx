@@ -272,7 +272,6 @@ export function StepsFlow({
               run={generation}
               step={state.current}
               subject={subject}
-              tailor={tailor}
               toToday={navigation.toToday}
               view={shown.view}
             />

@@ -188,7 +188,6 @@ function StepScreen({
   run,
   step,
   subject,
-  tailor,
   toToday,
   view,
 }: {
@@ -213,7 +212,6 @@ function StepScreen({
   run: GenerationRun | null;
   step: PathOnboardingStep;
   subject: string;
-  tailor: boolean;
   toToday: () => void;
   view: PathOnboardingView;
 }) {
@@ -280,9 +278,9 @@ function StepScreen({
           lessonStop={lessonStop}
           onTailor={onTailor}
           openStop={openStop}
+          planRevealed={view.planRevealed}
           run={run}
           subject={subject}
-          tailor={tailor}
           toToday={toToday}
         />
       );

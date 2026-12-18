@@ -1,8 +1,5 @@
 import Foundation
 
-/// Main's `getSetupWait`: what a goal's setup waits for, from lesson 1, the plan and the run. Lesson 1
-/// comes first: it's written before the rest of the plan, and starting it is what the learner is here
-/// for. One who asked to tailor the plan is here for the plan.
 enum SetupWait: Equatable {
   enum LessonPhase: Equatable {
     case notice
@@ -33,11 +30,11 @@ enum SetupWait: Equatable {
 
   init(
     firstLesson: GenerationWait.FirstLesson?, plan: PlanReadiness, stop: GenerationFailure?,
-    tailor: Bool
+    planRevealed: Bool = false
   ) {
     let status = firstLesson.map(FirstLessonStatus.init)
 
-    if plan.isDone, tailor || status == nil || status == .done || status == .stopped {
+    if plan.isDone, planRevealed || status == nil || status == .done || status == .stopped {
       self = .planReady
     } else if let firstLesson, status == .ready {
       self = .lessonReady(firstLesson)

@@ -158,7 +158,9 @@ test("lesson 1 that got ready while its reads failed is offered after Reconnect 
   let streamOver = false;
   let failedReads = 0;
 
-  await page.route(`**/start/${goal.id}`, async (route) => {
+  const setup = `/start/${goal.id}?tailor=true`;
+
+  await page.route(`**${setup}`, async (route) => {
     const action = route.request().headers()["next-action"];
 
     if (action && !streamOver) {
@@ -174,7 +176,7 @@ test("lesson 1 that got ready while its reads failed is offered after Reconnect 
     await route.continue();
   });
 
-  await page.goto(`/start/${goal.id}`);
+  await page.goto(setup);
 
   await expect.poll(() => planReads.size).toBeGreaterThan(0);
 
@@ -196,7 +198,12 @@ test("lesson 1 that got ready while its reads failed is offered after Reconnect 
   await finishLesson();
   await reconnect.click();
 
-  await pressArrived(page.getByRole("link", { exact: true, name: "Start lesson 1" }));
+  const start = page.getByRole("link", { exact: true, name: "Start lesson 1" });
+
+  await expect(start).toBeVisible();
+
+  await page.reload();
+  await pressArrived(start);
 
   await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
 });

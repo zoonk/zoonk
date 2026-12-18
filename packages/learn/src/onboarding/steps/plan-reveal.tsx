@@ -29,10 +29,6 @@ function isFirstSetComing(next: RevealedPlan["next"]): boolean {
   return next?.status === "preparing" || getFirstSet(next)?.stop.wait === "writing";
 }
 
-function isPlanDone(plan: RevealedPlan["plan"]): boolean {
-  return plan.ready && plan.notice !== "reading";
-}
-
 function useRevealedPlan({
   actions,
   builtAudience,
@@ -86,10 +82,6 @@ function useRevealedPlan({
 
 type PlanRevealGoal = Pick<GoalPathView, "displayName" | "id" | "kind">;
 
-/**
- * The plan once it's ready, and the wait until then. A plan that was ready as this opened shows at
- * once; one that gets ready here waits for the learner's press.
- */
 export function PlanReveal({
   actions,
   builtAudience,
@@ -101,9 +93,9 @@ export function PlanReveal({
   lessonStop = null,
   onTailor,
   openStop,
+  planRevealed,
   run,
   subject,
-  tailor = false,
   toToday,
 }: {
   actions: Pick<OnboardingActions, "getPlan" | "markPlanRevealed">;
@@ -118,9 +110,9 @@ export function PlanReveal({
   lessonStop?: WaitStop | null;
   onTailor?: () => void;
   openStop: OpenStop;
+  planRevealed?: boolean;
   run: GenerationRun | null;
   subject: string;
-  tailor?: boolean;
   toToday: () => void;
 }) {
   const { plan, poll, revealed } = useRevealedPlan({
@@ -134,8 +126,17 @@ export function PlanReveal({
   const [shows, setShows] = useState<"plan" | "wait" | null>(null);
   const playMissionDone = usePlayMissionDone();
 
+  const followed = getWaitRun({ poll, run: run ?? WAITING_RUN });
+
+  const wait = getSetupWait({
+    firstLesson,
+    plan: { readingNotice: plan?.notice === "reading", ready: plan?.ready ?? false },
+    planRevealed,
+    stop: (plan?.ready ? getNoticeStop({ poll, run }) : getRunStop(followed)) ?? lessonStop,
+  });
+
   if (shows === null && plan) {
-    setShows(isPlanDone(plan) ? "plan" : "wait");
+    setShows(wait.kind === "planReady" ? "plan" : "wait");
   }
 
   if (!revealed && poll.status === "polling") {
@@ -161,15 +162,6 @@ export function PlanReveal({
       />
     );
   }
-
-  const followed = getWaitRun({ poll, run: run ?? WAITING_RUN });
-
-  const wait = getSetupWait({
-    firstLesson,
-    plan: { readingNotice: plan?.notice === "reading", ready: plan?.ready ?? false },
-    stop: (plan?.ready ? getNoticeStop({ poll, run }) : getRunStop(followed)) ?? lessonStop,
-    tailor,
-  });
 
   return (
     <PlanWait

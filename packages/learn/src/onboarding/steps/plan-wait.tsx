@@ -87,7 +87,7 @@ function useWaitSteps({
       : {
           icon: BookOpenIcon,
           key: "lesson",
-          state: wait.kind === "stopped" && guide.lesson.state !== "done" ? "todo" : "done",
+          state: guide.lesson.state === "done" ? "done" : "todo",
           title: guide.lesson.title ?? t("Lesson 1"),
         };
 
