@@ -233,24 +233,39 @@ extension OnboardingMissions.StepKey {
 }
 
 extension OnboardingMissions.Step {
-  /// Why a step can't be done now, in a few words.
-  var blockedReason: Text? {
+  /// Why a step of `mission` can't be done now, in a few words.
+  func blockedReason(in mission: OnboardingMissions.MissionKey) -> Text? {
     switch blockedBy {
     case .account:
       Text(
         "With an account", tableName: "Today",
         comment: "Why an onboarding mission step can't be done by a guest")
     case .goal:
-      Text(
-        "Start one first", tableName: "Today",
-        comment:
-          "Why a step of a mission can't be done yet: it needs a course, a language or an exam of the mission's kind"
-      )
+      goalReason(in: mission)
     case .notYet:
       Text(
         "After a few lessons", tableName: "Today",
         comment: "Why an onboarding mission step can't be done yet: the plan hasn't reached it")
     case .unrecognized, nil:
+      nil
+    }
+  }
+
+  private func goalReason(in mission: OnboardingMissions.MissionKey) -> Text? {
+    switch mission {
+    case .courses:
+      Text(
+        "Start a course first", tableName: "Today",
+        comment: "Why a Courses mission step can't be done yet: the learner has no course goal")
+    case .languages:
+      Text(
+        "Start a language first", tableName: "Today",
+        comment: "Why a Languages mission step can't be done yet: the learner has no language goal")
+    case .exams:
+      Text(
+        "Start an exam first", tableName: "Today",
+        comment: "Why an Exams mission step can't be done yet: the learner has no exam goal")
+    case .firstSteps, .studyTools, .practice, .unrecognized:
       nil
     }
   }
