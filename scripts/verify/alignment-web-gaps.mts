@@ -185,12 +185,14 @@ function sameRoom(web: Capture, native: Capture) {
   );
 }
 
-function gapLeads(web: Capture, native: Capture): AlignmentFinding[] {
+/** The gaps both captures let it compare, and the ones that differ from main's. */
+function gapLeads(web: Capture, native: Capture) {
   const webLines = linesOf(web);
   const nativeLines = linesOf(native);
   const pairs = withWordless(commonRun(webLines, nativeLines), webLines, nativeLines);
+  let compared = 0;
 
-  return pairs.flatMap((above, index) => {
+  const findings = pairs.flatMap((above, index): AlignmentFinding[] => {
     const below = pairs[index + 1];
 
     // Neighbors on both: a text only one platform shows between them would make another gap.
@@ -212,6 +214,7 @@ function gapLeads(web: Capture, native: Capture): AlignmentFinding[] {
     const webGap = below.web.top - above.web.bottom;
     const nativeGap = below.native.top - above.native.bottom;
     const measured = nativeGap - webGap;
+    compared += 1;
 
     if (Math.abs(measured) <= WEB_GAP_TOLERANCE) {
       return [];
@@ -232,6 +235,8 @@ function gapLeads(web: Capture, native: Capture): AlignmentFinding[] {
       },
     ];
   });
+
+  return { compared, findings };
 }
 
 function reached(capture: Capture) {
@@ -249,14 +254,11 @@ function pairsOf(native: Capture, room: Capture[]) {
   return new Set(room.map((web) => pageOf(web.screen))).size === 1 ? room : [];
 }
 
-/** The lead for a native capture no web capture pairs with: its spacing went unmeasured. */
-function unpaired(native: Capture, pages: string[]): AlignmentFinding {
+/** The lead for a native capture whose spacing went unmeasured: no web capture paired with it, or the one that did shares no neighboring texts with it. */
+function unpaired(native: Capture, detail: string): AlignmentFinding {
   return {
     configuration: configurationName(native.configuration),
-    detail:
-      pages.length === 0
-        ? "no web capture at its size, language and text size"
-        : `the web's captures hold ${pages.join(", ")}, none of them this screen`,
+    detail,
     level: "discovery",
     message: "no web capture of this screen to measure its spacing against (web-gaps)",
     piece: "page",
@@ -270,7 +272,8 @@ function unpaired(native: Capture, pages: string[]): AlignmentFinding {
  * Each native capture in `natives` judged against the web's capture of its screen in `captures`:
  * the same page, or the one page the web's captures hold at its size, language and text size (an
  * Android render, named after its test, beside the web's capture of the page it draws). One that no
- * web capture pairs with is a lead, never silently skipped. A capture whose run never reached its
+ * web capture pairs with, or that shares no neighboring texts with it, is a lead, never silently
+ * skipped. A capture whose run never reached its
  * screen isn't judged.
  */
 export function webGapLeads(natives: Capture[], captures = natives): AlignmentFinding[] {
@@ -283,8 +286,27 @@ export function webGapLeads(natives: Capture[], captures = natives): AlignmentFi
       const pages = [...new Set(room.map((web) => pageOf(web.screen)))];
       const paired = pairsOf(native, room);
 
-      return paired.length > 0
-        ? paired.flatMap((web) => gapLeads(web, native))
-        : [unpaired(native, pages)];
+      if (paired.length === 0) {
+        return [
+          unpaired(
+            native,
+            pages.length === 0
+              ? "no web capture at its size, language and text size"
+              : `the web's captures hold ${pages.join(", ")}, none of them this screen`,
+          ),
+        ];
+      }
+
+      const judged = paired.map((web) => gapLeads(web, native));
+
+      // A web page that shares no neighboring texts with it isn't its screen, or tells nothing.
+      return judged.some(({ compared }) => compared > 0)
+        ? judged.flatMap(({ findings }) => findings)
+        : [
+            unpaired(
+              native,
+              `it shares no neighboring texts with ${paired.map((web) => pageOf(web.screen)).join(", ")}`,
+            ),
+          ];
     });
 }

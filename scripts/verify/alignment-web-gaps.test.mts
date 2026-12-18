@@ -67,6 +67,15 @@ describe("a native screen's room between its texts, against main's", () => {
     );
   });
 
+  it("leads with a native screen the run's one web page shares no neighboring texts with", () => {
+    assert.deepEqual(
+      webGapLeads([real("web /en/plan, phone"), real("android stats overview before, phone")]).map(
+        ({ level }) => level,
+      ),
+      ["discovery"],
+    );
+  });
+
   it("judges no capture whose run never reached its screen", () => {
     assert.deepEqual(
       webGapLeads([...web, { ...real("apple /stats before, phone"), reached: false }]),
