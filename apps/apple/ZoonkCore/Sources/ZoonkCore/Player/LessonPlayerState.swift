@@ -27,6 +27,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     /// "I can't talk now" left out the spoken screens nobody can listen to instead; "Turn back on"
     /// puts them back.
     case speakingSkipped
+    /// A change the learner left behind (their rule) never reached the server.
+    case changeNotSaved
   }
 
   public struct Completion: Equatable, Sendable {
@@ -631,6 +633,12 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   /// can't play.
   private static func leftOutList(_ notice: Notice) -> WritableKeyPath<Self, [String]> {
     notice == .writingSkipped ? \.skippedWritingStepIds : \.unavailableStepIds
+  }
+
+  /// A line about a save that failed after its screen was left, shown on the screen in view.
+  public mutating func say(_ notice: Notice) {
+    guard phase != .completed, phase != .map else { return }
+    self.notice = notice
   }
 
   /// The skip whose notice shows, with the screens it left out back in its list.

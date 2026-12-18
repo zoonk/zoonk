@@ -8,20 +8,61 @@ struct SituationRuleDraft: Hashable, Sendable {
   var skip = false
 }
 
-/// Main's `simulation-progress.ts` and `use-situation-leave.ts`.
+/// Main's `simulation-progress.ts`, `situation-host.tsx` and `use-situation-leave.ts`.
 enum SituationLeave {
-  static func rule(_ content: SimulationContent, draft: SituationRuleDraft?) -> SituationEngine
-    .Rule?
-  {
-    guard let slot = content.ruleSlot, draft?.skip != true,
-      let action = slot.actions.first(where: { $0.id == draft?.action }) ?? slot.actions.first,
-      let trigger = draft?.trigger ?? slot.triggers.first?.id
+  /// Only a situation set in a world, with a goal to save to, keeps a run or a rule.
+  static func canKeep(_ situation: Situation, situations: LessonSituations?) -> Bool {
+    situations != nil && situation.world != nil
+  }
+
+  /// The learner's edits, else the rule they saved for this slot while it still fits it, else the
+  /// slot's first chips at their start.
+  static func ruleDraft(
+    edited: SituationRuleDraft?, world: SituationWorld?, slot: Situation.RuleSlot
+  ) -> SituationRuleDraft {
+    if let edited { return edited }
+
+    if let saved = world?.rules.first(where: { $0.slot == slot.id }),
+      let action = slot.actions.first(where: { $0.id == saved.action }),
+      slot.triggers.contains(where: { $0.id == saved.trigger }),
+      saved.value >= action.input.min, saved.value <= action.input.max
+    {
+      return SituationRuleDraft(action: action.id, trigger: saved.trigger, value: saved.value)
+    }
+
+    return SituationRuleDraft(
+      action: slot.actions.first?.id ?? "", trigger: slot.triggers.first?.id ?? "",
+      value: slot.actions.first?.input.start ?? 0)
+  }
+
+  static func rule(_ slot: Situation.RuleSlot, draft: SituationRuleDraft) -> SituationEngine.Rule? {
+    guard !draft.skip,
+      let action = slot.actions.first(where: { $0.id == draft.action }) ?? slot.actions.first
     else {
       return nil
     }
 
     return SituationEngine.Rule(
-      action: action.id, slot: slot.id, trigger: trigger, value: draft?.value ?? action.input.start)
+      action: action.id, slot: slot.id, trigger: draft.trigger, value: draft.value)
+  }
+
+  /// A run keeps the inputs it hides at their start, so the same moves as the decision the world
+  /// kept (with a way back's amount, say) are no new decision.
+  static func isKeptDecision(
+    kept: [SituationChoice]?, played: [SituationChoice], situation: Situation
+  ) -> Bool {
+    guard let kept, kept.count == played.count else { return false }
+
+    return zip(kept, played).allSatisfy { other, choice in
+      let move = situation.beats.first { $0.id == choice.beat }?.moves.first {
+        $0.id == choice.move
+      }
+
+      return other.beat == choice.beat && other.move == choice.move
+        && (move?.inputs ?? []).filter(\.inRun).allSatisfy { input in
+          (other.inputs[input.id] ?? input.start) == (choice.inputs[input.id] ?? input.start)
+        }
+    }
   }
 
   /// The learner's own run of this situation in the lesson, else their last kept one, else the
@@ -58,6 +99,17 @@ enum SituationLeave {
     let now: SituationEngine.Ended?
     let nowChoices: [SituationChoice]
     let selected: SituationChoice
+  }
+
+  /// What the way back shows: the learner's change, else the one they kept before, else their move.
+  static func shownWayBack(
+    _ situation: Situation, before: [SituationChoice], edited: [SituationChoice],
+    saved: [SituationChoice]?, context: SituationEngine.Context
+  ) -> WayBack? {
+    let kept = edited.isEmpty ? (saved ?? []) : edited
+    let first = wayBack(situation, before: before, changed: nil, context: context)
+    let changed = kept.first { $0.beat == first?.beat.id }
+    return wayBack(situation, before: before, changed: changed, context: context)
   }
 
   /// The causal beat of the learner's run, the run as it was, and as it is now.
@@ -196,13 +248,9 @@ struct SimulationStepView: View {
   private var wayBack: some View {
     let before = SituationLeave.learnerRun(
       situation, state: state, saved: saved, context: context)
-    let edited = state.simulationChoices(step.id)
-    let kept = edited.isEmpty ? (saved[step.id] ?? []) : edited
-    let first = SituationLeave.wayBack(situation, before: before, changed: nil, context: context)
-    let changed = kept.first { $0.beat == first?.beat.id }
-
-    if let back = SituationLeave.wayBack(
-      situation, before: before, changed: changed, context: context)
+    if let back = SituationLeave.shownWayBack(
+      situation, before: before, edited: state.simulationChoices(step.id), saved: saved[step.id],
+      context: context)
     {
       switch part {
       case .screen:
@@ -417,11 +465,7 @@ private struct SimulationRuleView: View {
   }
 
   private func turn(_ slot: Situation.RuleSlot) -> some View {
-    let draft =
-      store.ruleDraft(step.id)
-      ?? SituationRuleDraft(
-        action: slot.actions.first?.id ?? "", trigger: slot.triggers.first?.id ?? "",
-        value: slot.actions.first?.input.start ?? 0)
+    let draft = store.ruleDraft(step.id, situation: content.situation, slot: slot)
     let action = slot.actions.first { $0.id == draft.action } ?? slot.actions.first
     let rule = SituationEngine.Rule(
       action: draft.action, slot: slot.id, trigger: draft.trigger, value: draft.value)
@@ -486,7 +530,9 @@ private struct SimulationRuleView: View {
         RuleReadout(text: slot.readout.text.replacingOccurrences(of: "{value}", with: readout.text))
       }
 
-      RuleNotNow { store.skipRule(draft) }
+      if store.canKeep(content.situation) {
+        RuleNotNow { store.skipRule(draft) }
+      }
     }
   }
 
