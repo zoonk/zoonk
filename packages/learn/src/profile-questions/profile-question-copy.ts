@@ -80,10 +80,6 @@ export function useProfileQuestionDescription(
             "Optional. We use what you pick to adapt the content to your needs. You can remove it anytime in Settings.",
           );
     case "learningSupport":
-      return t({
-        description: "Under the question about how the learner learns best: answering is optional.",
-        message: "Optional.",
-      });
     case "tools":
     case "watch":
     case "listen":

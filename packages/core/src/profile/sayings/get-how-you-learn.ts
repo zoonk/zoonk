@@ -8,7 +8,6 @@ import { resolveLessonOrder } from "../lens/lesson-order-rules";
 import { toSayingView } from "./_utils/saying-view";
 import { type HowYouLearnView } from "./saying-contract";
 
-/** The learner's sayings, oldest first, and how their active goal orders its lessons. */
 export async function getHowYouLearn(): Promise<HowYouLearnView | null> {
   "use cache: private";
 

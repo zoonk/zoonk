@@ -129,7 +129,6 @@ export type LessonPlayerProviderProps = {
   goalId?: string | null;
   lesson: LessonPlayerLessonInput;
   linkComponent: PlayerLinkComponent;
-  /** The order the learner's goal plays lessons in; without it, Try it myself. */
   order?: LessonPlayerOrder;
   outline?: boolean;
   place?: LessonPlace;

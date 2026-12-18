@@ -51,7 +51,6 @@ export function MemoryFactRow({
         )
       }
       menuNote={<MemoryFactSource fact={fact} />}
-      // Off, the notes stay but go unused, so they're drawn muted.
       muted={!memoryEnabled}
       onDelete={onDelete}
       onEdit={onEdit}

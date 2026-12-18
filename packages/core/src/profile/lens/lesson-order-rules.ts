@@ -29,7 +29,6 @@ export function resolveLessonOrder({
 }: {
   memoryEnabled: boolean;
   row: LessonOrderRow | null;
-  /** The text of the saying the order came from, when it came from one. */
   sayingText: string | null;
 }): LessonOrderView {
   if (!row?.order || !row.orderSetBy) {
@@ -56,12 +55,6 @@ export function readOrderEvidence(row: Pick<GoalLens, "orderEvidence"> | null): 
   return orderEvidenceSchema.safeParse(row?.orderEvidence ?? []).data ?? [];
 }
 
-/**
- * One finished lesson the order could move. The learner's own order is never changed by the app,
- * and with memory off nothing is learned. The app changes an order it set (or the default) once
- * the learner switched early the same way in 3 of the last 4 such lessons, and the count starts
- * over after any change.
- */
 export function decideOrderAfterLesson({
   current,
   evidence,
@@ -110,7 +103,6 @@ export function decideOrderFromSayings({
   row,
 }: {
   now: Date;
-  /** The compiled order entry with the saying it came from, if any saying asked for one. */
   orderEntry: { saying: { id: string; updatedAt: Date }; value: LessonOrder } | null;
   row: Pick<GoalLens, "order" | "orderSayingId" | "orderSetAt"> | null;
 }): OrderFields | null {

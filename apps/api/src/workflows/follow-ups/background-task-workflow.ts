@@ -93,7 +93,6 @@ async function suggestProfileTools(
   await finishProfileToolSuggestionsStep({ result, task });
 }
 
-/** The model call and the save are separate steps, so a retried save never asks the model again. */
 async function compileGoalLens(task: Extract<BackgroundTask, { kind: "compileGoalLens" }>) {
   const result = await writeGoalLensStep(task).then(
     (lens) => ({ lens, status: "compiled" as const }),

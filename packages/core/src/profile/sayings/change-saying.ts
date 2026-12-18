@@ -33,7 +33,6 @@ async function applyChange({ id, text }: { id: string; text: string | null }) {
   return { saying, status: "saved" as const };
 }
 
-/** Replaces the words of one of the learner's sayings with what they wrote now. */
 export async function editSaying({
   id,
   input,
@@ -49,7 +48,6 @@ export async function editSaying({
     : result;
 }
 
-/** Takes one of the learner's sayings out of everything that reads it. */
 export async function removeSaying({ id }: { id: string }): Promise<SayingWriteResult<object>> {
   const result = await applyChange({ id, text: null });
   return result.status === "saved" ? { status: "saved" } : result;

@@ -62,7 +62,6 @@ export function ConditionsBody(props: BodyProps & { label: string }) {
   );
 }
 
-/** Joins a suggestion to what's typed as its own sentence. */
 function addSentence(text: string, sentence: string): string {
   const typed = text.trimEnd();
 
@@ -73,16 +72,13 @@ function addSentence(text: string, sentence: string): string {
   return `${typed}${/[.!?。！？]$/u.test(typed) ? "" : "."} ${sentence}`;
 }
 
-/**
- * One optional line in the learner's own words, saved as they wrote it. Each suggestion is a
- * sentence something already reads (the lesson order, the buddy), and goes once it's in the field.
- */
+/** Each suggestion is a sentence something already reads (the lesson order, the buddy). */
 export function SupportBody(props: BodyProps & { label: string }) {
   const t = useExtracted();
   const fieldId = useId();
   const { draft } = props;
 
-  const suggestions = [
+  const orders = [
     t({
       description:
         "A suggestion the learner can add to their answer about how they learn best: they want to try or decide something before it's explained.",
@@ -93,6 +89,12 @@ export function SupportBody(props: BodyProps & { label: string }) {
         "A suggestion the learner can add to their answer about how they learn best: they want the explanation before they try.",
       message: "Explain it before I try",
     }),
+  ];
+
+  const orderPicked = orders.some((order) => draft.text.includes(order));
+
+  const suggestions = [
+    ...(orderPicked ? [] : orders),
     t({
       description:
         "A suggestion the learner can add to their answer about how they learn best: short explanations and answers.",

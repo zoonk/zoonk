@@ -192,7 +192,6 @@ test("picked conditions are saved with Something else's words, and the next scre
 
   await expect(page.getByRole("heading", { name: "How do you learn best?" })).toBeVisible();
 
-  // Conditions reach the buddy on their own: nothing on this screen is filled in from them.
   const howYouLearn = page.getByRole("textbox", { name: "How do you learn best?" });
 
   await expect(howYouLearn).toHaveValue("");
@@ -201,6 +200,7 @@ test("picked conditions are saved with Something else's words, and the next scre
 
   await expect(howYouLearn).toHaveValue("Let me try it first");
   await expect(page.getByRole("button", { name: "Let me try it first" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Explain it before I try" })).toHaveCount(0);
 
   // The next screen shows while the answer saves.
   await expect

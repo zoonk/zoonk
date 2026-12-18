@@ -136,7 +136,6 @@ type FinishLessonRunInput = {
   answers: Awaited<ReturnType<typeof loadLessonAttempts>>;
   identityKey: string;
   lessonId: string;
-  /** Sent only for a lesson the order could move; see the completion input's `orderOverride`. */
   orderOverride?: LessonOrder | null;
   planSkillIds: readonly string[];
   run: LearningEvent;

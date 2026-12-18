@@ -67,10 +67,6 @@ const exampleLineSlotSchema = z
   .strict()
   .refine((slot) => Boolean(slot.idea ?? slot.line), { error: "Needs a line or an idea" });
 
-/**
- * Links a teaching screen to the decision it explains: the players put it right after that screen
- * under Try it myself and right before it under Explain first.
- */
 const explainsSchema = z
   .number()
   .int()

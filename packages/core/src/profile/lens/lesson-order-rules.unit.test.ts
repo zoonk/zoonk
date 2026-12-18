@@ -12,8 +12,10 @@ function runId(index: number) {
   return `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`;
 }
 
-/** Plays finished lessons one after another, each switched early to `override` or kept. */
-function play(overrides: ("explainFirst" | "tryFirst" | null)[], start: LessonOrderView = DEFAULT) {
+function playLessons(
+  overrides: ("explainFirst" | "tryFirst" | null)[],
+  start: LessonOrderView = DEFAULT,
+) {
   let current = start;
   let evidence: OrderEvidence = [];
   const flips: string[] = [];
@@ -39,32 +41,30 @@ function play(overrides: ("explainFirst" | "tryFirst" | null)[], start: LessonOr
 }
 
 describe("the adaptive lesson order", () => {
-  it("flips the default after 3 of the last 4 lessons were switched the same way, from the next lesson", () => {
-    expect(play(["explainFirst", null, "explainFirst"]).flips).toStrictEqual([]);
-
-    expect(play(["explainFirst", null, "explainFirst", "explainFirst"]).flips).toStrictEqual([
-      "3:explainFirst",
-    ]);
-  });
-
-  it("counts only the last 4 lessons", () => {
-    expect(play(["explainFirst", "explainFirst", null, null, "explainFirst"]).flips).toStrictEqual(
-      [],
-    );
-  });
-
-  it("flips an order the app set back the other way, counting only lessons since the change", () => {
-    const { flips } = play([
-      "explainFirst",
-      "explainFirst",
-      "explainFirst",
-      "tryFirst",
-      "tryFirst",
-      "tryFirst",
-    ]);
-
-    expect(flips).toStrictEqual(["2:explainFirst", "5:tryFirst"]);
-  });
+  it.each([
+    { flips: [], overrides: ["explainFirst", null, "explainFirst"] },
+    {
+      flips: ["3:explainFirst"],
+      overrides: ["explainFirst", null, "explainFirst", "explainFirst"],
+    },
+    { flips: [], overrides: ["explainFirst", "explainFirst", null, null, "explainFirst"] },
+    {
+      flips: ["2:explainFirst", "5:tryFirst"],
+      overrides: [
+        "explainFirst",
+        "explainFirst",
+        "explainFirst",
+        "tryFirst",
+        "tryFirst",
+        "tryFirst",
+      ],
+    },
+  ] as const)(
+    "flips after 3 of the last 4 lessons switched the same way, counting since the last change: $overrides",
+    ({ flips, overrides }) => {
+      expect(playLessons([...overrides]).flips).toStrictEqual(flips);
+    },
+  );
 
   it("never changes an order the learner picked or a saying set", () => {
     const picked: LessonOrderView = {
@@ -74,7 +74,7 @@ describe("the adaptive lesson order", () => {
     };
 
     expect(
-      play(["explainFirst", "explainFirst", "explainFirst", "explainFirst"], picked),
+      playLessons(["explainFirst", "explainFirst", "explainFirst", "explainFirst"], picked),
     ).toStrictEqual({ current: picked, flips: [] });
   });
 

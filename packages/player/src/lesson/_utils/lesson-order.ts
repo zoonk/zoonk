@@ -9,7 +9,6 @@ function otherOrder(order: LessonOrderValue): LessonOrderValue {
   return order === "tryFirst" ? "explainFirst" : "tryFirst";
 }
 
-/** Where switching the order starts: the screen in play, or the one after a screen showing its result. */
 function getSwitchStart(state: LessonPlayerState): number {
   return state.position + (state.phase === "playing" ? 0 : 1);
 }
@@ -27,7 +26,6 @@ function getRemainingInOrder(state: LessonPlayerState) {
   };
 }
 
-/** The menu offers the other order only while switching would move a screen still ahead. */
 function canSwitchOrder(state: LessonPlayerState): boolean {
   if (
     !state.order.linked ||
@@ -42,10 +40,7 @@ function canSwitchOrder(state: LessonPlayerState): boolean {
   return switched.some((id, index) => id !== remaining[index]);
 }
 
-/**
- * Reorders the screens from the current one in the other order, without marking anything as
- * helped: reading an explanation first never changes how an answer counts.
- */
+/** Nothing is marked as helped: reading an explanation first never changes how an answer counts. */
 export function switchOrder(state: LessonPlayerState): LessonPlayerState {
   if (!canSwitchOrder(state)) {
     return state;
@@ -84,7 +79,6 @@ export function getOrderOverride(
   return kept ? order.current : null;
 }
 
-/** The first screen the order moves, where the line about the app's change shows. */
 export function getOrderNoticeStepId(state: LessonPlayerState): string | null {
   if (!state.order.noticeOwed) {
     return null;
@@ -94,7 +88,6 @@ export function getOrderNoticeStepId(state: LessonPlayerState): string | null {
   return state.queue.find((id) => linked.has(id)) ?? null;
 }
 
-/** The order the menu offers for the rest of the lesson, or null when switching moves nothing. */
 export function getOtherOrder(state: LessonPlayerState): LessonOrderValue | null {
   return canSwitchOrder(state) ? otherOrder(state.order.current) : null;
 }
