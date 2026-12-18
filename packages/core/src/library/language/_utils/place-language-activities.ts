@@ -1,4 +1,5 @@
 import { type StepKind } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
 import { type buildLanguageActivities } from "./language-lesson-activities";
 
@@ -20,14 +21,16 @@ type PublishedStep = Step & { id: string; content: unknown };
 
 /** Which language activity a screen is, or null for any other screen. */
 export function readActivityTemplate(step: { kind: StepKind; content: unknown }): Template | null {
-  const parsed = step.kind === "activity" ? safeParseStepContent("activity", step.content) : null;
-  const template = parsed?.success ? parsed.data.template : null;
+  if (step.kind !== "activity") {
+    return step.kind === "reply" ? "conversation" : null;
+  }
 
-  if (step.kind === "reply") {
+  if (isJsonObject(step.content) && step.content.template === "dialogueSimulator") {
     return "conversation";
   }
 
-  return template === "patternTable" ? "patternTable" : null;
+  const parsed = safeParseStepContent("activity", step.content);
+  return parsed.success && parsed.data.template === "patternTable" ? "patternTable" : null;
 }
 
 type ProposedReply = NonNullable<
@@ -45,7 +48,12 @@ export function placeLanguageDraft<T extends PublishedStep>({
   activities: { conversation?: ProposedReply[]; patternTable?: object };
   steps: readonly T[];
 }) {
-  const kept = steps.filter((step) => step.kind !== "reply");
+  const kept = steps.filter((step) =>
+    step.kind === "reply"
+      ? !activities.conversation
+      : readActivityTemplate(step) !== "conversation",
+  );
+
   const slots = findSlots(kept);
   const hasTable = kept.some((step) => readActivityTemplate(step) === "patternTable");
 
@@ -81,7 +89,7 @@ export function describeLanguageDraft({
   const changes = [
     added.includes("patternTable") && "Adds a pattern table.",
     conversation && (replaced ? "Replaces the conversation." : "Adds a conversation."),
-    !conversation && replaced && "Removes the previous conversation without a replacement.",
+    !conversation && replaced && "Retires the old multiple-choice dialogue.",
   ];
 
   return changes.filter(Boolean).join(" ");

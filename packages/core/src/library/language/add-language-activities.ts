@@ -189,8 +189,6 @@ function prepareScreens(
     ...(built.patternTable.content ? { patternTable: built.patternTable.content } : {}),
   };
 
-  const { placed, replacesConversation } = placeLanguageDraft({ activities, steps: lesson.steps });
-
   const byText = new Map(taught.map((row) => [row.sentence.sentence, row.sentenceId]));
   const sentenceRef = (text: string) => byText.get(text) ?? text;
 
@@ -209,7 +207,7 @@ function prepareScreens(
         ],
   );
 
-  return { dropped, newSentences, placed, replacesConversation, sentenceRef, taught };
+  return { activities, dropped, newSentences, sentenceRef, taught };
 }
 
 /**
@@ -236,8 +234,13 @@ export async function checkLanguageDraft({
     stage: "done",
   });
 
-  const { dropped, newSentences, placed, replacesConversation, sentenceRef, taught } =
-    prepareScreens(lesson, inputs.targetLanguage, state.written);
+  const { activities, dropped, newSentences, sentenceRef, taught } = prepareScreens(
+    lesson,
+    inputs.targetLanguage,
+    state.written,
+  );
+
+  const { placed } = placeLanguageDraft({ activities, steps: lesson.steps });
 
   const { data, provenance } = await checkLanguageLesson({
     ...inputs.writerInput,
@@ -282,9 +285,15 @@ export async function checkLanguageDraft({
 
   const flaggedTemplates = new Set(flagged.map(({ template }) => template));
 
-  const kept = placed.filter(
-    (entry) => !("template" in entry) || !flaggedTemplates.has(entry.template),
-  );
+  const conversation = flaggedTemplates.has("conversation") ? undefined : activities.conversation;
+
+  const { placed: kept, replacesConversation } = placeLanguageDraft({
+    activities: {
+      conversation,
+      patternTable: flaggedTemplates.has("patternTable") ? undefined : activities.patternTable,
+    },
+    steps: lesson.steps,
+  });
 
   const added = kept.flatMap((entry, index) =>
     "template" in entry ? [{ screen: index + 1, template: entry.template }] : [],
@@ -331,16 +340,16 @@ export async function checkLanguageDraft({
             : { ...screen, kind: "activity" };
         }),
         sentences: [
-          ...taught.map(({ sentenceId }) => ({ id: sentenceId })),
-          ...(flaggedTemplates.has("conversation") ? [] : newSentences).map(
-            ({ sentence, sentenceId, ...row }) => ({
-              ...row,
-              ...sentence,
-              key: sentenceId,
-              otherSentenceOrders: [],
-              otherTranslationOrders: [],
-            }),
-          ),
+          ...(conversation ? taught : lesson.sentences).map(({ sentenceId }) => ({
+            id: sentenceId,
+          })),
+          ...(conversation ? newSentences : []).map(({ sentence, sentenceId, ...row }) => ({
+            ...row,
+            ...sentence,
+            key: sentenceId,
+            otherSentenceOrders: [],
+            otherTranslationOrders: [],
+          })),
         ],
         version: lesson.steps[0]?.version ?? 1,
       },

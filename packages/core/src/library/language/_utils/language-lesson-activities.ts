@@ -53,7 +53,7 @@ function toPatternTableContent(table: PatternTable) {
   };
 }
 
-function line({
+export function conversationLine({
   speaker,
   text,
   translation,
@@ -120,7 +120,7 @@ function buildConversation({
       sentence,
     });
 
-    thread.push(line({ ...them, speaker: "them" }));
+    thread.push(conversationLine({ ...them, speaker: "them" }));
 
     if (
       ![
@@ -167,7 +167,7 @@ function buildConversation({
       sentence: reused ? sentence : { ...sentence, distractors },
     });
 
-    thread.push(line({ ...sentence, speaker: "you", text }));
+    thread.push(conversationLine({ ...sentence, speaker: "you", text }));
   }
 
   return { content: issues.length > 0 ? null : replies, issues };

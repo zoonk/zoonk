@@ -127,6 +127,23 @@ function stepsOf(lessonId: string) {
   return prisma.step.findMany({ orderBy: { position: "asc" }, where: { lessonId } });
 }
 
+async function expectProposable(result: Awaited<ReturnType<typeof draftLessonActivities>>) {
+  if (!("setScreens" in result)) {
+    throw new Error(`Expected a screen draft, got ${JSON.stringify(result)}`);
+  }
+
+  // oxlint-disable-next-line unicorn/prefer-structured-clone -- The staff command proposes the saved draft as JSON.
+  const setScreens: typeof result.setScreens = JSON.parse(JSON.stringify(result.setScreens));
+  await signInProposer();
+
+  await expect(
+    proposeContentFix(
+      { changes: [{ id: result.lessonId, model: "Lesson", setScreens }], reason: result.reason },
+      { check: true },
+    ),
+  ).resolves.toMatchObject({ status: "checked" });
+}
+
 describe(checkLanguageDraft, () => {
   it("adds both screens where a new lesson has them, keeps every published screen, and drafts once", async () => {
     const draft = uniqueDraft();
@@ -199,17 +216,7 @@ describe(checkLanguageDraft, () => {
       }),
     );
 
-    await signInProposer();
-
-    await expect(
-      proposeContentFix(
-        {
-          changes: [{ id: lesson.id, model: "Lesson", setScreens: asJson.setScreens }],
-          reason: result.reason,
-        },
-        { check: true },
-      ),
-    ).resolves.toMatchObject({ status: "checked" });
+    await expectProposable(result);
   });
 
   it("leaves out a screen the check flags and reports what it found on published ones", async () => {
@@ -415,24 +422,55 @@ describe(checkLanguageDraft, () => {
 
     expect(result.setScreens.screens).toContainEqual({ id: table?.id });
 
-    // oxlint-disable-next-line unicorn/prefer-structured-clone -- `staff fixes propose` reads the draft as JSON.
-    const asJson: typeof result = JSON.parse(JSON.stringify(result));
-
-    await signInProposer();
-
-    await expect(
-      proposeContentFix(
-        {
-          changes: [{ id: lesson.id, model: "Lesson", setScreens: asJson.setScreens }],
-          reason: result.reason,
-        },
-        { check: true },
-      ),
-    ).resolves.toMatchObject({ status: "checked" });
+    await expectProposable(result);
   });
 
-  it.each(["missing", "flagged"])(
-    "removes every old turn and reply-only sentence when the replacement is %s",
+  it("replaces a dialogue written by the previous release after the migration", async () => {
+    const lesson = await publishedLesson({
+      ...uniqueDraft(),
+      patternTable: languagePatternTable(),
+    });
+
+    const { id } = await prisma.step.findFirstOrThrow({
+      where: { kind: "activity", lessonId: lesson.id },
+    });
+
+    await prisma.step.update({
+      data: { content: { template: "dialogueSimulator" } },
+      where: { id },
+    });
+
+    mockActivities({ conversation: languageConversation(), patternTable: null });
+    mockCheck([]);
+
+    const result = await draftLessonActivities({ lessonId: lesson.id });
+
+    expect(result).toMatchObject({
+      added: [{ template: "conversation" }, { template: "conversation" }],
+      status: "drafted",
+    });
+
+    expect("setScreens" in result && result.setScreens.screens).not.toContainEqual({ id });
+
+    await expectProposable(result);
+  });
+
+  it("skips the draft when the writer has nothing to replace the published replies", async () => {
+    const lesson = await publishedLesson({
+      ...uniqueDraft(),
+      conversation: languageConversation(),
+    });
+
+    mockActivities({ conversation: null, patternTable: null });
+    mockCheck([]);
+
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toMatchObject({
+      status: "skipped",
+    });
+  });
+
+  it.each(["flagged", "invalid"])(
+    "keeps every published turn and sentence when the replacement is %s",
     async (replacement) => {
       const lesson = await publishedLesson({
         ...uniqueDraft(),
@@ -442,44 +480,41 @@ describe(checkLanguageDraft, () => {
 
       const published = await stepsOf(lesson.id);
       const old = published.findIndex((step) => step.kind === "reply");
-
       const flagged = replacement === "flagged";
-      mockActivities({ conversation: flagged ? languageConversation() : null, patternTable: null });
+      const conversation = languageConversation();
+
+      if (replacement === "invalid") {
+        conversation.turns.pop();
+      }
+
+      mockActivities({ conversation, patternTable: languagePatternTable() });
 
       mockCheck(
-        flagged
-          ? [
-              {
-                fix: "Ask the learner to accept the apartment.",
-                problem: "The cue asks for a price but the reply accepts the apartment.",
-                screen: old + 1,
-              },
-            ]
-          : [],
+        flagged ? [{ fix: "Change the cue.", problem: "Ambiguous.", screen: old + 2 }] : [],
       );
 
       const result = await draftLessonActivities({ lessonId: lesson.id });
 
+      const sentences = await prisma.lessonSentence.findMany({
+        orderBy: { position: "asc" },
+        where: { lessonId: lesson.id },
+      });
+
       expect(result).toMatchObject({
-        added: [],
-        dropped: flagged
-          ? [
-              "The check flagged the conversation: The cue asks for a price but the reply accepts the apartment. Fix: Ask the learner to accept the apartment.",
-            ]
-          : [],
+        added: [{ template: "patternTable" }],
+        dropped: [
+          expect.stringContaining(
+            flagged ? "flagged the conversation" : "conversation was left out",
+          ),
+        ],
         setScreens: {
-          screens: published.filter((step) => step.kind !== "reply").map(({ id }) => ({ id })),
-          sentences: expect.any(Array),
+          screens: expect.arrayContaining(published.map(({ id }) => ({ id }))),
+          sentences: sentences.map(({ sentenceId }) => ({ id: sentenceId })),
         },
         status: "drafted",
       });
 
-      const taught = published
-        .filter((step) => step.kind === "reading" || step.kind === "listening")
-        .map(({ sentenceId }) => ({ id: sentenceId }));
-
-      expect(taught).toContainEqual({ id: published[old]?.sentenceId });
-      expect("setScreens" in result && result.setScreens.sentences).toStrictEqual(taught);
+      await expectProposable(result);
     },
   );
 });

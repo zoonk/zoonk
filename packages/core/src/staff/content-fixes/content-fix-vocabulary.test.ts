@@ -1,12 +1,13 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { prisma } from "@zoonk/db";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import {
   languageLessonFixture,
   playableLessonFixture,
 } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
-import { wordFixture } from "@zoonk/testing/fixtures/words";
+import { sentenceFixture, wordFixture } from "@zoonk/testing/fixtures/words";
 import { toSerbianLatin } from "@zoonk/utils/reading-script";
 import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
@@ -846,6 +847,67 @@ describe("word and sentence fixes", () => {
     expect(fix.effects).toStrictEqual([
       { kind: "lessonsUpdated", lessonIds: [reading.lesson.id, vocabulary.lesson.id].toSorted() },
     ]);
+  });
+
+  it("refreshes the earlier reply in the thread after a shared sentence and a lesson translation fix", async () => {
+    const { lesson, sentence } = await languageLessonFixture();
+
+    const next = await sentenceFixture({
+      organizationId: sentence.organizationId,
+      sentence: "I'll take it.",
+    });
+
+    const scene = "Na imobiliária";
+    const first = { speaker: "them", text: "Any questions?" };
+    const last = { speaker: "them", text: "Nine hundred." };
+    const you = { speaker: "you", text: sentence.sentence, translation: "Quanto é o aluguel?" };
+    const lessonId = lesson.id;
+
+    await libraryStepFixture({
+      content: { cue: "Pergunte o preço.", scene, thread: [first] },
+      kind: "reply",
+      lessonId,
+      sentenceId: sentence.id,
+    });
+
+    const later = await libraryStepFixture({
+      content: { cue: "Aceite.", scene, thread: [first, you, last] },
+      kind: "reply",
+      lessonId,
+      sentenceId: next.id,
+    });
+
+    const text = "How much is the monthly rent?";
+    const translation = "Quanto custa o aluguel mensal?";
+
+    await proposeVoiceAndApprove({
+      changes: [{ id: sentence.id, model: "Sentence", set: { sentence: text } }],
+      reason: "Clarify the rental period.",
+    });
+
+    await expect(prisma.step.findUniqueOrThrow({ where: { id: later.id } })).resolves.toMatchObject(
+      { content: { thread: [first, { ...you, text }, last] } },
+    );
+
+    await signInProposer();
+
+    const fix = await proposeFix({
+      changes: [
+        {
+          id: { lessonId, sentenceId: sentence.id },
+          model: "LessonSentence",
+          set: { translation },
+        },
+      ],
+      reason: "Match the translation to the rental period.",
+    });
+
+    const { key } = await signInApprover();
+    await approve({ fixId: fix.id, key });
+
+    await expect(prisma.step.findUniqueOrThrow({ where: { id: later.id } })).resolves.toMatchObject(
+      { content: { thread: [first, { ...you, text, translation }, last] } },
+    );
   });
 
   it("copies a sentence fix to spoken screens and owes word orders again, and its revert puts both back", async () => {
