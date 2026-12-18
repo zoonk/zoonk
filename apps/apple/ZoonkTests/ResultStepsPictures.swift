@@ -133,7 +133,9 @@ final class ResultStepsPictures: XCTestCase {
           let start = size.frame.width >= PaneSpace.minimumPagesWidth ? [] : ["Continue"]
           try await capture(
             "mock-review", size: size,
-            walk: start + ["Not sure", "Wrong", "¿Cuándo es la cita?", "Details"],
+            walk: start + [
+              "Not sure", "Wrong", "Toledo recibió", "¿Cuándo es la cita?", "Details",
+            ],
             returns: false, dependencies: dependencies
           ) {
             report
@@ -353,6 +355,27 @@ private struct MockResultTransport: ClientTransport {
       : Self.settled
   }
 
+  /// A picture question's own picture, drawn here so it loads without the network.
+  private static let calendar: String = {
+    let size = CGSize(width: 640, height: 400)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let png = UIGraphicsImageRenderer(size: size, format: format).pngData { context in
+      UIColor(white: 0.97, alpha: 1).setFill()
+      context.fill(CGRect(origin: .zero, size: size))
+      for (index, day) in ["L 13", "M 14", "X 15", "J 16", "V 17"].enumerated() {
+        day.draw(
+          at: CGPoint(x: 40 + index * 118, y: 180),
+          withAttributes: [.font: UIFont.boldSystemFont(ofSize: 36)])
+      }
+      UIColor.systemRed.setStroke()
+      let ring = UIBezierPath(ovalIn: CGRect(x: 142, y: 140, width: 116, height: 120))
+      ring.lineWidth = 6
+      ring.stroke()
+    }
+    return "data:image/png;base64,\(png.base64EncodedString())"
+  }()
+
   private static let settled = """
     {
       "adapt": {"skip": {"lessons": 3, "topics": ["Pretérito indefinido"]}},
@@ -383,13 +406,20 @@ private struct MockResultTransport: ClientTransport {
       "review": [
         {"area": "Listening", "citation": null, "context": "Nos vemos el martes que viene a las diez.",
          "correctAnswer": "El martes", "explanation": "The speaker says “el martes que viene”.",
-         "format": "multipleChoice", "itemId": "item-1", "learnerAnswer": "El lunes", "number": 1,
+         "format": "multipleChoice",
+         "image": {"alt": "A calendar page with Tuesday the 14th circled", "height": 400,
+          "url": "\(calendar)", "width": 640},
+         "itemId": "item-1", "learnerAnswer": "El lunes", "number": 1,
          "options": ["El lunes", "El martes"], "outcome": "wrong", "question": "¿Cuándo es la cita?",
          "seconds": 32, "section": 0, "set": null, "topic": "Days of the week", "total": 8, "unsure": true},
-        {"area": "Listening", "correctAnswer": "false", "format": "trueFalse", "itemId": "item-2",
+        {"area": "Reading", "correctAnswer": "false", "format": "trueFalse", "itemId": "item-2",
          "learnerAnswer": "true", "number": 2, "options": null, "outcome": "wrong",
-         "question": "La reunión empieza por la tarde.", "seconds": 25, "section": 0,
-         "topic": "Telling time", "total": 8, "unsure": false},
+         "question": "Toledo recibió más visitas que Madrid.", "seconds": 25, "section": 0,
+         "topic": "Travel", "total": 8, "unsure": false,
+         "visual": {"kind": "chart", "chart": "bar", "axisStart": null, "title": "Visitas en mayo",
+          "categoryLabel": "Ciudad", "valueLabel": "Visitas", "unit": null,
+          "categories": ["Madrid", "Toledo", "León"],
+          "series": [{"name": "Visitas", "values": [420, 260, 180]}], "source": null}},
         {"area": "Listening", "correctAnswer": "A las diez", "format": "typed", "itemId": "item-3",
          "learnerAnswer": null, "number": 3, "options": null, "outcome": "blank",
          "question": "¿A qué hora se reúnen?", "seconds": 20, "section": 0,

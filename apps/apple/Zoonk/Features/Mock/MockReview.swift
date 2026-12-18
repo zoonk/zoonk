@@ -289,9 +289,8 @@ private struct MockAnswerRow: View {
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
         if let set = item.set { ItemSetStimulusView(set: set) }
-        if let context = item.context {
-          LessonTextBlocks(context).typeStyle(.reading).foregroundStyle(.mutedForeground)
-        }
+        ItemSupportView(
+          context: item.context, image: item.image, visual: item.visual, isMuted: true)
         if item.outcome != .right,
           let answer = TrueFalseWords.savedAnswer(
             item.learnerAnswer, format: item.format, labels: labels)

@@ -380,6 +380,7 @@ struct MockReviewItem: Hashable, OmittableAPIContent, Sendable, Identifiable {
   var correctAnswer: String?
   var explanation: String?
   var format: String
+  var image: PracticeImage?
   var itemId: String
   var learnerAnswer: String?
   var number: Int
@@ -390,6 +391,7 @@ struct MockReviewItem: Hashable, OmittableAPIContent, Sendable, Identifiable {
   var total: Int?
   var topic: String?
   var unsure: Bool
+  var visual: LessonVisual?
 
   var id: String { itemId }
 }
