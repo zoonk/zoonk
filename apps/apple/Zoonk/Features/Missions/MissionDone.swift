@@ -59,7 +59,7 @@ struct MissionMomentStage: View {
         BuddyCharacter(
           look: learner.summary.value?.buddy ?? BuddyLook(), expression: .happy, cue: cue
         )
-        .padding(ring * 0.2)
+        .padding(ring * 0.14)
       }
       .frame(width: min(ring, 240), height: min(ring, 240))
       .accessibilityHidden(true)
@@ -90,19 +90,20 @@ struct MissionDoneScreen: View {
 
   var body: some View {
     NavigationStack {
-      MissionMomentStage(moment: moment, arrives: !played)
-        .bottomBar {
-          Button {
-            router.dismissTask()
-          } label: {
-            Text(
-              "Continue", tableName: "Session",
+      PracticeTaskLayout(isResult: true, centersContent: true) {
+        MissionMomentStage(moment: moment, arrives: !played)
+      } actions: {
+        PracticeActionRow {
+          PracticeMainButton(
+            title: LocalizedStringResource(
+              "Continue", table: "Session",
               comment: "Leaves a finished mission's screen for where the learner was going")
+          ) {
+            router.dismissTask()
           }
-          .buttonStyle(.mainAction)
-          .keyboardShortcut(.defaultAction)
         }
-        .closesTask()
+      }
+      .closesTask()
     }
     .onAppear {
       guard !played else { return }

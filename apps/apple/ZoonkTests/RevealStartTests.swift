@@ -42,7 +42,10 @@ final class RevealStartTests: XCTestCase {
 
     let failure = await RevealStarter(
       router: router,
-      markRevealed: { done.append("revealed") },
+      markRevealed: {
+        done.append("revealed")
+        return nil
+      },
       readToday: { done.append("today") },
       open: {
         done.append("opened")
@@ -88,7 +91,7 @@ final class RevealStartTests: XCTestCase {
     var opened = false
 
     let failure = await RevealStarter(
-      router: router, markRevealed: {}, readToday: {},
+      router: router, markRevealed: { nil }, readToday: {},
       open: {
         opened = true
         return .done(.today)

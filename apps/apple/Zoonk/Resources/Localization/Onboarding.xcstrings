@@ -21558,6 +21558,9 @@
     },
     "Your plan is ready. Let’s see what comes next." : {
       "comment" : "The buddy once the learner's plan is ready"
+    },
+    "optional question" : {
+      "comment" : "Under the number of About you questions when there's one"
     }
   },
   "version" : "1.0"

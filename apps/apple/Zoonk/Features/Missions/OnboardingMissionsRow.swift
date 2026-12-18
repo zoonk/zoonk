@@ -85,15 +85,25 @@ private struct OnboardingMissionsSheet: View {
   }
 
   var body: some View {
+    let open = missions.missions.firstIndex { $0.key == shown }
+    let before = open.map { Array(missions.missions[..<$0]) } ?? []
+    let after = open.map { Array(missions.missions[($0 + 1)...]) } ?? missions.missions
+
     NavigationStack {
       ZoonkList {
-        ForEach(missions.missions) { mission in
-          if mission.key == shown {
-            openMission(mission)
-          } else {
-            Section {
-              collapsed(mission)
-            }
+        if !before.isEmpty {
+          Section {
+            ForEach(before) { collapsed($0) }
+          }
+        }
+
+        if let open {
+          openMission(missions.missions[open])
+        }
+
+        if !after.isEmpty {
+          Section {
+            ForEach(after) { collapsed($0) }
           }
         }
       }
@@ -102,12 +112,12 @@ private struct OnboardingMissionsSheet: View {
         Text("Missions", tableName: "Today", comment: "Today's row of the day's missions")
       )
       .toolbarTitleDisplayMode(.inline)
+      .sheetClose { dismiss() }
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) {
           menu
         }
       }
-      .sheetClose { dismiss() }
       .saveFailedAlert(
         isPresented: Binding(
           get: { request.outcome == false }, set: { if !$0 { request.outcome = nil } }))
@@ -174,8 +184,8 @@ private struct OnboardingMissionsSheet: View {
         }
 
         MeterParts(
-          parts: mission.steps.map { step in
-            .init(fill: step.state == .done ? .color(.brain) : .track)
+          parts: (0..<max(mission.total, 1)).map { index in
+            .init(fill: index < mission.done ? .color(.brain) : .track)
           },
           height: 6, gap: 6
         )
@@ -224,23 +234,25 @@ private struct OnboardingMissionsSheet: View {
 
     switch step.state {
     case .done:
-      ListRow(name) {
+      ListRow(name.foregroundStyle(.mutedForeground)) {
         MissionCheck()
       }
-      .foregroundStyle(.mutedForeground)
       .accessibilityValue(
         Text("Done", tableName: "Today", comment: "[completion-status] A mission that's done"))
     case .skipped:
+      // A skipped mission comes back whole, from its foot; a step skipped alone comes back here.
       ListRow(name) {
         RowSymbol(step.key.symbol)
       } trailing: {
-        Button {
-          run { await restore(step.key.rawValue) }
-        } label: {
-          Text("Bring back", tableName: "Today", comment: "Brings back a skipped mission step")
-            .typeStyle(.meta)
+        if missions.missions.first(where: { $0.key == mission })?.state != .skipped {
+          Button {
+            run { await restore(step.key.rawValue) }
+          } label: {
+            Text("Bring back", tableName: "Today", comment: "Brings back a skipped mission step")
+              .typeStyle(.meta)
+          }
+          .buttonStyle(.borderless)
         }
-        .buttonStyle(.borderless)
       }
       .opacity(0.6)
     case .open where step.canOpen:
@@ -255,9 +267,12 @@ private struct OnboardingMissionsSheet: View {
         .contentShape(.rect)
       }
       .tint(.primary)
-      .listRowBackground(isNext ? Color.brain.opacity(0.1) : nil)
+      .listRowBackground(
+        isNext
+          ? RoundedRectangle(cornerRadius: Radius.xl).fill(Color.brain.opacity(0.1))
+            .padding(.horizontal, 8) : nil)
     default:
-      ListRow(name) {
+      ListRow(name.foregroundStyle(.mutedForeground)) {
         RowSymbol(step.key.symbol)
       } trailing: {
         if let reason = step.blockedReason(in: mission) {
