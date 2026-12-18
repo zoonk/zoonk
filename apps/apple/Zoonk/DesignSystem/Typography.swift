@@ -41,7 +41,8 @@ extension TypeStyle {
   /// Main's `DrawerTitle`: the title a sheet's content starts with.
   static let sheetTitle = TypeStyle(
     size: 18, relativeTo: .body, weight: .semibold, lineHeight: 1.25)
-  /// Main's `text-reading leading-normal`: the words under a sheet's title.
+  /// Main's `text-reading leading-normal`: the words under a sheet's title, and the learner's words
+  /// in a bubble.
   static let sheetText = TypeStyle(
     size: 15, relativeTo: .subheadline, weight: .regular, lineHeight: 1.5)
   /// A lesson's question.

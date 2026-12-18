@@ -58,7 +58,6 @@ struct ChallengeStepView: View {
             .accessibilityHidden(true)
           RichInlineText(pick)
         }
-        .typeStyle(.reading)
         .learnerBubble()
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
