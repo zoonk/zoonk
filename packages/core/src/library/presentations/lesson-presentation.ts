@@ -2,7 +2,9 @@ import "server-only";
 import { type LessonForms } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type LensForm } from "@zoonk/ai/tasks/profile/lens-catalog";
 import { prisma } from "@zoonk/db";
+import { cacheTag } from "next/cache";
 import { z } from "zod";
+import { getAllowanceCacheTag, getLearningProfileCacheTag } from "../../cache/tags";
 import { isDrawnForm } from "../../lesson-questions/figures/figure-template";
 import { sharedFigureTarget } from "../../lesson-questions/figures/tutor-figures";
 import { recordFormPick } from "../../profile/lens/form-evidence";
@@ -219,13 +221,17 @@ function present({
 }
 
 export async function getLessonPresentation(scope: Scope) {
+  "use cache: private";
+
   const session = await getSession();
 
   if (!session || session.user.isAnonymous) {
     return null;
   }
 
-  const input = { ...scope, userId: session.user.id };
+  const userId = session.user.id;
+  cacheTag(getLearningProfileCacheTag(userId), getAllowanceCacheTag(userId));
+  const input = { ...scope, userId };
   const [loaded, applied] = await Promise.all([load(input), appliedFigures(input)]);
 
   return withApplied(loaded?.view, applied);
