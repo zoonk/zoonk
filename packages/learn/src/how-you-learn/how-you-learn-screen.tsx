@@ -85,7 +85,13 @@ function AddSayingRow({ onAdd }: { onAdd: (text: string) => Promise<boolean> }) 
           <PlusIcon />
         </ListRowLeading>
         <ListRowContent>
-          <ListRowTitle className="font-normal">{t("Add")}</ListRowTitle>
+          <ListRowTitle className="font-normal">
+            {t({
+              description:
+                "Opens a field where the learner writes, in their own words, how they learn best.",
+              message: "Add how you learn",
+            })}
+          </ListRowTitle>
         </ListRowContent>
       </ListRowButton>
 
