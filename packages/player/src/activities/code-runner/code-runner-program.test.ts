@@ -62,12 +62,19 @@ describe(runHint, () => {
     expect(hintFor("Hola", "hola")).toMatchObject({ kind: "letterCase", line: 1 });
     expect(hintFor("5", "5.00")).toMatchObject({ kind: "decimal", line: 1 });
     expect(hintFor("5.5", "5.50")).toMatchObject({ kind: "numberFormat", line: 1 });
+    expect(hintFor("0", "-0.0")).toMatchObject({ kind: "decimal", line: 1 });
+
+    expect(hintFor("9007199254740992", "9007199254740993")).toMatchObject({ kind: "differs" });
+    expect(hintFor("5", "5.0000000000000001")).toMatchObject({ kind: "differs" });
+    expect(hintFor("ος", "ΟΣ")).toMatchObject({ kind: "letterCase" });
   });
 
   it("tells a missing, extra or blank line apart", () => {
     expect(hintFor("a\nb", "a")).toStrictEqual({ expected: "b", kind: "missing", line: 2 });
     expect(hintFor("a", "a\nb")).toStrictEqual({ actual: "b", kind: "extra", line: 2 });
     expect(hintFor("a\nb\nc", "a\n\nc")).toMatchObject({ expected: "b", kind: "blank", line: 2 });
+    expect(hintFor("a\n\nb", "a")).toStrictEqual({ kind: "missingBlank", line: 2 });
+    expect(hintFor("a", "a\n\nb")).toStrictEqual({ kind: "extraBlank", line: 2 });
 
     expect(hintFor("a\n\nc", "a\nb\nc")).toMatchObject({
       actual: "b",

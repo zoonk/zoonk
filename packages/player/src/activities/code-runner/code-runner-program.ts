@@ -15,6 +15,7 @@ export type RunHint =
   | { feedback: string; kind: "authored" }
   | { kind: "inputNotRead" }
   | { count: number; kind: "inputPartlyRead"; read: number }
+  | { kind: "extraBlank" | "missingBlank"; line: number }
   | { expected: string; kind: "blank" | "missing"; line: number }
   | { actual: string; kind: "extra" | "shouldBeBlank"; line: number }
   | {
@@ -29,6 +30,15 @@ function shown(value: string): string {
   const characters = value.replaceAll("`", "'").match(/./gsu) ?? [];
   const kept = characters.slice(0, SHOWN_CHARACTERS).join("");
   return characters.length > SHOWN_CHARACTERS ? `${kept}…` : kept;
+}
+
+/** A plain number written without leading or trailing zeros, so `5.0`, `05` and `5` read alike. */
+function canonicalNumber(text: string): string {
+  const [whole = "", fraction = ""] = text.replace(/^-/u, "").split(".");
+  const digits = whole.replace(/^0+(?=\d)/u, "");
+  const decimals = fraction.replace(/0+$/u, "");
+  const value = decimals ? `${digits}.${decimals}` : digits;
+  return text.startsWith("-") && value !== "0" ? `-${value}` : value;
 }
 
 function outputLinesOf(output: string): string[] {
@@ -67,7 +77,7 @@ function differingLine({
   if (
     PLAIN_NUMBER.test(actual) &&
     PLAIN_NUMBER.test(expected) &&
-    Number(actual) === Number(expected)
+    canonicalNumber(actual) === canonicalNumber(expected)
   ) {
     return {
       ...values,
@@ -102,11 +112,19 @@ function firstDifference({
     const line = index + 1;
 
     if (actual === undefined) {
-      return target === undefined ? null : { expected: shown(target), kind: "missing", line };
+      if (target === undefined) {
+        return null;
+      }
+
+      return target === ""
+        ? { kind: "missingBlank", line }
+        : { expected: shown(target), kind: "missing", line };
     }
 
     if (target === undefined) {
-      return { actual: shown(actual), kind: "extra", line };
+      return actual === ""
+        ? { kind: "extraBlank", line }
+        : { actual: shown(actual), kind: "extra", line };
     }
 
     if (actual !== target) {

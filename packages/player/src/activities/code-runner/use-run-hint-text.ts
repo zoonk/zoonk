@@ -31,6 +31,14 @@ export function useRunHintText(hint: RunHint | null): string | null {
         actual: hint.actual,
         line: String(hint.line),
       });
+    case "missingBlank":
+      return t("Output line {line} is missing. A blank line is expected there.", {
+        line: String(hint.line),
+      });
+    case "extraBlank":
+      return t("Output line {line} is a blank line more than expected.", {
+        line: String(hint.line),
+      });
     case "blank":
       return t("Output line {line} is blank, but `{expected}` is expected.", {
         expected: hint.expected,

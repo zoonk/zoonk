@@ -82,7 +82,7 @@ describe("computing activities", () => {
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeDisabled();
 
     await page.getByRole("button", { name: "Run" }).click();
-    await expectCount(page.getByText("5050", { exact: true }), 1);
+    await expectCount(page.getByText("5050", { exact: true }), 2);
     await expectVerdict("Correct!");
     await page.getByRole("button", { name: /^Continue/u }).click();
 
