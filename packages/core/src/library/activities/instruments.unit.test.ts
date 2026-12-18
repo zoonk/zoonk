@@ -115,6 +115,20 @@ describe("instrument publication and grading", () => {
       "formulaFails",
     ],
     [
+      "two labels a phone draws over each other",
+      withFields(tube, {
+        shapes: {
+          ...tube.fields.shapes,
+          items: [
+            ...tube.fields.shapes.items,
+            { kind: "text", size: "10", text: "Loading dock", x: "20", y: "190" },
+            { kind: "text", size: "10", text: "Eastward", x: "60", y: "186" },
+          ],
+        },
+      }),
+      "inconsistentFields",
+    ],
+    [
       "a prediction whose result equals the start's",
       {
         ...withFields(calculator, {

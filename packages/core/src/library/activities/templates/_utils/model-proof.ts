@@ -2,7 +2,7 @@ import { type ActivityContentFor } from "../../activity-templates";
 import { type ActivityCheckTarget } from "../../define-activity-template";
 import { evaluateExpression } from "../../expression/evaluate-expression";
 import { parseExpression } from "../../expression/parse-expression";
-import { drawShapes } from "../shapes";
+import { drawShapes, findLabelClash } from "../shapes";
 import { combinations, inactiveControls } from "./combinations";
 import { MAX_SLIDER_POSITIONS, isClose, issue } from "./template-helpers";
 
@@ -141,6 +141,18 @@ function compareResults({
           "formulaFails",
           "fields",
           `Undefined output or drawing outside 320 × 200 at ${JSON.stringify(values)}`,
+        ),
+      ];
+    }
+
+    const clash = findLabelClash(drawing);
+
+    if (clash) {
+      return [
+        issue(
+          "inconsistentFields",
+          "fields.shapes",
+          `Labels "${clash[0]}" and "${clash[1]}" cover each other at ${JSON.stringify(values)}: move one apart`,
         ),
       ];
     }

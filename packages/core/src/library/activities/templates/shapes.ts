@@ -93,3 +93,48 @@ export function drawShapes(shapes: z.output<typeof shapesSchema>, values: Values
     ? null
     : drawn.filter((item) => item !== null).filter((item) => item.opacity > 0);
 }
+
+type Drawn = NonNullable<ReturnType<typeof drawShapes>>[number];
+
+/** A phone draws a label no smaller than this, in drawing units, so a small label grows. */
+const MIN_LABEL_SIZE = 11;
+const GLYPH_WIDTH = 0.55;
+const ASCENT = 0.8;
+const LABEL_TOLERANCE = 1;
+
+function labelBox(item: Extract<Drawn, { kind: "text" }>) {
+  const size = Math.max(item.size, MIN_LABEL_SIZE);
+  const width = item.text.length * size * GLYPH_WIDTH;
+
+  return {
+    bottom: item.y + size * (1 - ASCENT),
+    left: item.x,
+    right: item.x + width,
+    top: item.y - size * ASCENT,
+  };
+}
+
+/** Two labels of one drawing that cover each other, as a phone draws them; null when none do. */
+export function findLabelClash(drawn: readonly Drawn[]): [string, string] | null {
+  const labels = drawn.flatMap((item) =>
+    item.kind === "text" ? [{ box: labelBox(item), text: item.text }] : [],
+  );
+
+  for (const [index, first] of labels.entries()) {
+    const second = labels
+      .slice(index + 1)
+      .find(
+        ({ box }) =>
+          Math.min(first.box.right, box.right) - Math.max(first.box.left, box.left) >
+            LABEL_TOLERANCE &&
+          Math.min(first.box.bottom, box.bottom) - Math.max(first.box.top, box.top) >
+            LABEL_TOLERANCE,
+      );
+
+    if (second) {
+      return [first.text, second.text];
+    }
+  }
+
+  return null;
+}
