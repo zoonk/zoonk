@@ -1,44 +1,42 @@
 # Onboarding
 
-The flow from a goal typed to a first lesson and a plan: where a goal is typed, `/start`, a new goal's setup, a course's start and the tests they offer.
+The flow from a goal typed to a first lesson and a plan: where a goal is typed, `/start`, a new goal's setup, the overview, the waits and lesson 1's end. Its missions: [missions](missions.md).
 
-**Play comes first.** Someone who names a goal, or only wants to see Zoonk, is inside a real, whole lesson within seconds; setup is there for whoever wants it and never stands in front of a lesson or a plan. Only a real lesson shows what Zoonk's lessons are, so nothing that merely looks like one (a quiz, a sample question, a game) fills a wait: learners took it for the product. The [study loop](study-loop.md) has what a lesson's end looks like.
+**One focal point, one instruction per screen.** Each screen asks one thing, and a learner can always play a real lesson instead of waiting. Only a real lesson shows what Zoonk's lessons are, so nothing that merely looks like one (a quiz, a sample question, a game) fills a wait. The [study loop](study-loop.md) has what a lesson's end looks like.
 
-## Lessons to try
+## The start page
 
-- **"Try a lesson"** is up to three rows (`SampleLessons`): per kind (language, exam, course) the written first lesson of the app language's most followed course, a language only once. A row: the kind's icon, the course over its lesson, the minutes, a play mark. The same words title the section and the row under a wait's strip. They are a side offer under a small section title, never a page's title: a wait leads with its goal's name, then the strip. Never call them "Quick lesson" or "Quick explanation", which name other things.
-- They replace example goals wherever a goal is typed (home page, `/start`, Today without a goal, the buddy's goal entry): playing one shows more than an example. "Build my plan" stays the only filled button. With no lesson to show, nothing is drawn or said.
-- A row plays at once, no goal or account needed. Waits up to lesson 1 and the plan offer them, not a later lesson's, and the server leaves the goal's own course out of a wait (`GET /v1/goals/{goalId}/sample-lessons`): the course its plan follows, the one its lesson 1 opens, or any in a language goal's language.
+- Inputs only: the title, the goal box, "Try a lesson" as one row between the box and the examples, four examples, Continue as the one filled button. No buddy, no missions.
+- "Try a lesson" opens the ready lessons (`GET /v1/ready-lessons`): a sheet on phones, a dialog on laptops, with search and one line saying they're ready to play now, no waiting. Rows: the course, its lesson, a play mark. No minutes: a time reads as something still to prepare. Hidden when the app language has none.
 
-## From a goal to its first lesson
+## After the goal is read
 
-- **Once the goal is read, the screen is the choice of how to start** (`GoalChoice`): the goal's name as the title, nothing to confirm, and nothing made until a press. "Edit" in the bar opens what was read of the goal (`UnderstoodScreen`), whose facts stay labelled rows on phones, never bare chips. Several goals in one sentence, and a learner with no room for another goal, still get that card first.
-- **Lesson 1 is written:** its card with the play ring, and "Tailor my plan first" with what it costs (its questions, its test, its minutes) over a plan's line of stops. "Play" is in the bar, a card acts on its own tap, and neither is drawn as picked.
-- **Lesson 1 has to be written:** one line with a hollow stop and about how long it takes, the lessons to try, and "Get lesson 1". Any press makes the goal and starts the writing.
-- While the goal is being made, the screen's controls wait, Back included, and a late answer never moves a learner who left.
+- **Required before anything else.** An unclear goal is finished in its own words (no Skip). A first goal then picks its buddy: four buddies, Zu chosen, its name a field in the chosen card, one Continue. An exam's country and a choice that makes up the whole exam (`required` on the goal's onboarding) follow with the buddy saying why, one button, no Skip; an exam whose documents aren't read yet asks at the next screen change once the options are known.
+- **The overview** (`guide`, the same object on the draft and on `GET /goals/{goalId}/onboarding`): the goal's name as the title, the buddy's one sentence, "Your first mission" and its four steps (set the goal, personalize, lesson 1, see your plan) with each one's state. "Set a goal" carries the required answer (`goalAnswers`). Personalize counts only the questions that shape the plan (`planQuestions`), "Optional"; a language goal adds its level test as an offer.
+- **The bar.** Personalize is the main action. Above it, quiet: "Play lesson 1" when it's ready, "Wait for lesson 1" when not. Either saves the choice (`questionsLater` at `POST /goals` or as an onboarding answer), which stops the build waiting for the plan's questions; answering one later takes it back. Required questions stay.
+- **A later goal** gets one screen: its name, Personalize with its count, lesson 1's row and the same two actions. No buddy, no first mission, no About-you intro (`guide.firstGoal`).
 
-## The wait
+## Questions
 
-- **One strip says what's coming** (`SetupStrip`): a ring that fills, the real phase ("Writing lesson 1"), about how long is left, and the build's steps in a sheet behind a tap. Every wait for lesson 1, a plan, an exam's documents or a test draws it (`WaitStrip`), with the lessons to try beside it. Its time ends on the run's deadline, however often it reconnects. When lesson 1's reads keep failing, every wait still holding it being written, the plan's included and once the plan is done, says "Connection lost" with "Reconnect", which reads again without restarting the run; what the learner can start comes first.
-- **A question is the screen; the strip is over it.** Each question has Skip, no total shows, and "Try a lesson" is a row under the strip. Once the questions run out, or from that row, the lessons take the column (`WaitLessons`), and Back returns to the question. Where no lesson can be tried, the column holds the wait's own progress.
-- **Nothing moves on by itself.** When lesson 1 is ready its title and a play ring take the strip's place (never a check, which means done) and "Start lesson 1" is the bar's one action. The question, pick, focus and keyboard stay; once the learner touches the question (any pick or typing, however made) the bar is the question's again for it. Tailoring keeps the question's bar. Wherever a wait swaps what can be pressed, a press made before the change was visible never lands on what came up (`usePressGuard`); on a question the learner moved to, only a second quick touch on the bar that moved them is held back.
-- A stopped run turns the strip into "Try again"; the lessons stay.
-- **Before the reveal** the Plan tab is the goal's name over a plan's line and "Continue setup", never an error, even with the plan built. Today shows the strip and lessons to try, full width; a ready lesson 1 is a line of stops with it large, its title and minutes.
-- **Tailoring** (`?tailor=true`) is the one path that shows every question with the bar's dashes, then the buddy (first goal) and the optional test. A learner who passed a ready lesson 1 to tailor isn't offered it again over each question.
-- Once lesson 1 was started for this goal (the start writes it on the goal, so another goal opening the same lesson never takes it back), setup is only the plan, and the questions left sit behind "Tailor my plan" beside the reveal's Start. After Start they're gone. A language goal is never asked about the learner's life: those answers pick examples, which its lessons don't use. Other goals ask one such question at a time in Today's notice, before a block's first stop, with Skip.
+- The approved question screen, one reason per question in the buddy's voice, level and purpose first. Optional questions have Skip; required ones never do.
+- **About you** comes after them behind its intro: its true count for the learner's language (`aboutYouQuestions`), what it's about, why (personalized courses, better examples), "Later, in Settings" and "Answer now". Never for a language goal, never on Today; Settings keeps it.
+
+## Waits
+
+- **One strip says what's coming** (`SetupStrip`): a ring that fills, the real phase ("Writing lesson 1"), about how long is left. Its time ends on the run's deadline, however often it reconnects. When reads keep failing it says "Connection lost" with "Reconnect", which reads again without restarting the run.
+- **"Play a lesson now"** is the wait's one way out: it opens the ready lessons, the goal's own course left out (`goalId`). Back returns to the wait.
+- **Nothing moves on by itself.** When lesson 1 is ready its title and a play ring take the strip's place (never a check, which means done) and "Start lesson 1" is the bar's one action. A press made before the change was visible never lands on what came up (`usePressGuard`).
+- A stopped run turns the strip into "Try again".
 
 ## Its frame
 
-- Onboarding is a page of the frame for everyone, visitors included (`OnboardingPage`), not a task until a test starts, with no tab bar and no tab marked in the sidebar. It asks one thing at a time: each screen's question is the page's title, and what it asks, its answer and its next step read down one centered column, a long question included (its passage, table or chart, then the stem, its options and Confirm).
-- **Its bar** is the page top (`OnboardingPageBar`): "‹ Back" to the previous screen, the dashes in the middle while tailoring, the one place the step shows, and one "⋯" (`StartOverMenu`) with "Finish later", which keeps the answers, and "Start over", which asks first. The first screen has no way back, so its left holds ✕ ("Leave"), which closes to where it was opened, keeping the answers. Escape presses whichever is there, and a visitor's "Log in" ends the bar.
-- **A test** (placement, a level test, the Focus test) is a task from its first question to its result (`OnboardingTask`): full screen, with the lesson player's top (✕, what it tests as the title, one segment a question) and no chip row. ✕ offers "Finish later" and, once stopping gives a result, "Stop and use my answers". "I don't know yet" sits beside Confirm.
-- **A screen's chip** (`OnboardingSubject`) says what it's about ("ENEM", "About you", "You start here" over a result's chapter). What the bar doesn't draw about where the learner is (the time left) sits at the chip row's end in small mono gray, never inside the chip; a position the bar already shows isn't written again ([V2](show-first.md#v2-drawn-before-written)). A step without a chip keeps the chip's row, so every title starts at one height. A test is offered as cards (`TestOffer`): its mark, the most it asks, its minutes.
-- **Every screen's actions are the bottom bar** (`OnboardingActions`): the other action, then the main one, and what failed (a save, a test's answers) in the bar's note. Skip is the way around and the "none" answer.
-- The aside holds "How it works" as the learner's progress (done steps checked, the current one marked), then "Your plan so far", filling in with each answer. Today without a goal shows the same flow under its own title (`OnboardingEmbedded`). Choosing an answer marks it and Continue submits it, so a tap never answers the next question. Back on the first question returns to the choice.
-- **The plan's reveal** (`PlanReveal`) is the last screen, shown once (then its setup address opens Today): "Your plan is ready" over the goal's name (on Today, the switcher's), the first block as a line of stops, the next one large in its own mark, those done checked, the lessons left as rows, the first highlighted, and Start; the [Plan’s stages](app-pages.md#tab-root-and-section-hub) are "Your path", in the aside or behind one row. A lesson being written says so on its row; later reads change rows' states, never the rows; Start opens the latest next one. It shows no dates, minutes or what fits.
+- Onboarding is a page of the frame for everyone, visitors included (`OnboardingPage`), with no tab bar and no tab marked. Each screen's question is the page's title, and its answer and next step read down one column.
+- **Its bar** is the page top (`OnboardingPageBar`): "‹ Back", the dashes in the middle while personalizing, and one "⋯" with "Finish later" and "Start over" (asks first). The first screen holds ✕ ("Leave").
+- **A test** (placement, a level test, the Focus test) is a task from its first question to its result (`OnboardingTask`), with the lesson player's top.
+- **The bottom bar on a phone:** the main action full width and last, the one other action (Skip, "Later, in Settings", "Play lesson 1", "Wait for lesson 1", "See plan") quiet text above it, never side by side. On a laptop the two sit side by side, the main one last. Space between a title and the buddy's sentence is 20px on every screen that has both.
 
-## Endings
+## Lesson 1's end and the plan
 
-- **Lesson 1** ends as any lesson does, and "See plan" opens the plan with no question in front of it. "See plan" ends the story, ready plan or not: the plan's page shows which.
-- **A lesson tried where a goal is typed** ends with the course it's part of, "Build my plan" and "Learn something else".
-- **A lesson tried in a wait** ends with the learner's own lesson under their goal's chip: ready, with "Start", or its strip, with "Continue", which like ✕ goes back where it was opened. It changes in place if lesson 1 becomes ready meanwhile, and the other course isn't offered.
+- Lesson 1 ends as any lesson does, top-aligned: the title and the buddy's line at the top, the steps under them. With the questions put off (`planReveal.questionsLater`), Personalize is offered once as the main action with "See plan" above it; otherwise "See plan" is the one action.
+- "See plan" counts "See your plan" done (`POST /goals/{goalId}/plan-reveal/views`), so a finished first mission plays its moment before the plan ([missions](missions.md#finishing-one)). The reveal (`PlanReveal`) shows the plan's stages once, with Start.
+- **A lesson tried from the start page** ends with the course it's part of, "Build my plan" and "Learn something else". **One tried in a wait** ends with the learner's own lesson under their goal's chip: ready, with "Start", or its strip, with "Continue".
