@@ -16,14 +16,14 @@ export type SituationRunContext = {
   starts?: Readonly<Record<string, number>>;
 };
 
-export type PendingRecord = { amount: number; count: number; record: string; remaining: number };
+type PendingRecord = { amount: number; count: number; record: string; remaining: number };
 
-export type TurnTrace = { pending: PendingRecord[]; turn: number; values: Record<string, number> };
+type TurnTrace = { pending: PendingRecord[]; turn: number; values: Record<string, number> };
 
-export type SituationChange = { from: number; quantity: string; to: number; turn: number };
+type SituationChange = { from: number; quantity: string; to: number; turn: number };
 
 /** A note that the run went where certified content must never go: out of range, near a boundary. */
-export type SituationFlag = { kind: "bounds" | "margin" | "pending" | "rounding"; message: string };
+type SituationFlag = { kind: "bounds" | "margin" | "pending" | "rounding"; message: string };
 
 export type RunState = {
   changes: SituationChange[];

@@ -1,9 +1,9 @@
 import "server-only";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
+import { carriedStarts } from "../library/simulations/situation-carry";
 import { runSituation } from "../library/simulations/situation-run";
 import { worldAfterRun } from "./_utils/kept-run";
 import {
-  carriedStarts,
   emptyWorld,
   findSituationStep,
   findWorld,
@@ -13,6 +13,7 @@ import {
   type KeepSituationRunInput,
   type SituationWorld,
   keepSituationRunSchema,
+  worldValueMap,
 } from "./contract";
 
 export type KeepSituationRunResult =
@@ -59,7 +60,7 @@ export async function keepSituationRun({
   const { choices } = parsed.data;
 
   const run = runSituation(step.situation, choices, {
-    starts: carriedStarts(step.situation, stored.values),
+    starts: carriedStarts(step.situation, worldValueMap(stored)),
   });
 
   if (run.status !== "ended") {

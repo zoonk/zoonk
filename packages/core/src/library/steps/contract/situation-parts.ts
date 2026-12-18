@@ -17,7 +17,7 @@ export const situationNameSchema = z
   .regex(/^[A-Za-z_][A-Za-z0-9_]{0,39}$/u)
   .describe("An identifier (letters, digits, underscore) that expressions read by this name");
 
-export const expressionSchema = z
+const expressionSchema = z
   .string()
   .min(1)
   .max(MAX_EXPRESSION_LENGTH)

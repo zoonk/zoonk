@@ -10,11 +10,18 @@ type Ended = Extract<SituationRunResult, { status: "ended" }>;
 
 const MAX_WORLD_DECISIONS = 50;
 
-function carriedValues(situation: Situation, run: Ended): Record<string, number> {
-  return Object.fromEntries(
-    situation.quantities.flatMap((quantity) =>
-      quantity.carry ? [[quantity.id, run.state.values[quantity.id] ?? quantity.start]] : [],
-    ),
+function carriedValues(situation: Situation, run: Ended): SituationWorld["values"] {
+  return situation.quantities.flatMap((quantity) =>
+    quantity.carry
+      ? [
+          {
+            label: quantity.label,
+            quantity: quantity.id,
+            unit: quantity.unit,
+            value: run.state.values[quantity.id] ?? quantity.start,
+          },
+        ]
+      : [],
   );
 }
 

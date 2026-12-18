@@ -30,7 +30,7 @@ export function isReservedName(name: string): boolean {
   );
 }
 
-export function expressionIssues(source: string, scope: Scope): SituationShapeIssue[] {
+function expressionIssues(source: string, scope: Scope): SituationShapeIssue[] {
   const parsed = parseExpression(source);
 
   if (!parsed.ok) {

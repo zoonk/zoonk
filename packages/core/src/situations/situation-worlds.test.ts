@@ -48,12 +48,15 @@ describe("situation worlds", () => {
 
     await expect(keep(buy(6000))).resolves.toMatchObject({
       status: "kept",
-      world: { values: { reserve: 1000 }, worldId: "minhaCasa" },
+      world: {
+        values: [{ label: "Guardado", quantity: "reserve", value: 1000 }],
+        worldId: "minhaCasa",
+      },
     });
 
     const next = await keep(buy(3000));
 
-    expect(next).toMatchObject({ status: "kept", world: { values: { reserve: 1000 } } });
+    expect(next).toMatchObject({ status: "kept", world: { values: [{ value: 1000 }] } });
 
     expect(next.status === "kept" && next.world.decisions).toStrictEqual([
       expect.objectContaining({ label: "Máquina em 6x", lessonId: lesson.id, turn: "jan" }),
@@ -105,7 +108,7 @@ describe("situation worlds", () => {
       world: {
         decisions: [],
         rules: [{ beforeTrigger: "Quando eu", triggerLabel: "parcelar", value: 3000 }],
-        values: {},
+        values: [],
       },
     });
   });

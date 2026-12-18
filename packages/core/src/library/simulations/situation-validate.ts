@@ -12,9 +12,9 @@ import { type SituationRunContext, runSituation } from "./situation-run";
 import { getSituationShapeIssues } from "./situation-shape";
 
 /** Past this many complete runs a situation is refused, never sampled: the author coarsens its steps. */
-export const SITUATION_COMBINATION_BUDGET = 20_000;
+const SITUATION_COMBINATION_BUDGET = 20_000;
 
-export type SituationIssueCode =
+type SituationIssueCode =
   | "bounds"
   | "invalidPath"
   | "margin"
@@ -31,7 +31,7 @@ export type SituationIssueCode =
   | "twistTrivial"
   | "unreachableOutcome";
 
-export type SituationIssue = { code: SituationIssueCode; message: string };
+type SituationIssue = { code: SituationIssueCode; message: string };
 
 function flagIssues(run: Ended, label: string): SituationIssue[] {
   const seen = new Set<string>();
@@ -122,7 +122,7 @@ function isBite(run: Ended): boolean {
 }
 
 /** Swaps each tagged choice of the tempting path for the sound path's at that beat. */
-export function flipTagged(situation: Situation): SituationChoice[] {
+function flipTagged(situation: Situation): SituationChoice[] {
   return situation.paths.tempting.map((choice) =>
     choice.tagged
       ? (situation.paths.sound.find((sound) => sound.beat === choice.beat) ?? choice)
@@ -249,6 +249,8 @@ function twistIssues(situation: Situation): SituationIssue[] {
 }
 
 /**
+ * @public The lesson gate's check for a written situation, before it publishes.
+ *
  * Proves a situation before it publishes: every supported combination of moves, inputs, carried
  * values and rule values runs to an outcome inside its bounds and floors, away from rounding and
  * comparison boundaries; every outcome is reachable; the tempting path bites and the sound one

@@ -10,6 +10,7 @@
     "./lesson/lesson-player-types": "./src/lesson/lesson-player-types.ts",
     "./lesson/lesson-practice-step": "./src/lesson/lesson-practice-step.tsx",
     "./lesson/say-it-step": "./src/lesson/say-it-step.tsx",
+    "./lesson/steps/simulation/situation-host": "./src/lesson/steps/simulation/situation-host.tsx",
     "./messages": "./src/messages.ts",
     "./messages/*.po": "./messages/*.po",
     "./mind-maps/map-review": "./src/mind-maps/map-review.tsx",

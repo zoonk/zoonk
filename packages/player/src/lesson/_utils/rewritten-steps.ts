@@ -145,6 +145,7 @@ function rewriteAnswer(answer: LessonPlayerAnswer, rewrites: Rewrites): LessonPl
     case "check":
     case "hook":
     case "listening":
+    case "simulation":
     case "multipleChoice":
     case "spokenAnswer":
     case "translation":

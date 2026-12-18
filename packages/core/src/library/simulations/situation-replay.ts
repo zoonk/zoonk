@@ -16,7 +16,7 @@ import {
 const MAX_CHOICES = 12;
 const MAX_INPUTS = 2;
 
-export const situationChoiceSchema = z
+const situationChoiceSchema = z
   .object({
     beat: idSchema,
     inputs: z
@@ -47,11 +47,7 @@ export type SituationCause =
   | { beat: string; kind: "unproven" };
 
 /** Two choices match when they pick one move with the same value for each input, defaults included. */
-export function sameChoice(
-  situation: Situation,
-  left: SituationChoice,
-  right: SituationChoice,
-): boolean {
+function sameChoice(situation: Situation, left: SituationChoice, right: SituationChoice): boolean {
   const move = situation.beats
     .find((beat) => beat.id === left.beat)
     ?.moves.find((item) => item.id === left.move);

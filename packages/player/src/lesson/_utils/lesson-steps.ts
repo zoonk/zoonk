@@ -25,6 +25,10 @@ export function isReadStep(step: PlayableLibraryStep): boolean {
     return step.content.variant === "text";
   }
 
+  if (step.kind === "simulation") {
+    return step.content.screen.kind === "wayBack" || step.content.screen.kind === "rule";
+  }
+
   return READ_KINDS.has(step.kind);
 }
 

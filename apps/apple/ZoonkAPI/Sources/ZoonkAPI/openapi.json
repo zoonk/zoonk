@@ -58215,11 +58215,11 @@
             "type": "string"
           },
           "values": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "number"
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SituationWorldValue"
             },
-            "description": "Carried quantities, from the server's replay of each kept run"
+            "description": "Carried quantities, from the server's replay of the last kept run"
           },
           "worldId": {
             "type": "string",
@@ -58403,6 +58403,31 @@
           "value"
         ],
         "description": "A rule the learner saved, as the parts of its sentence in order: beforeTrigger, triggerLabel, beforeAction, actionLabel, value, afterAmount"
+      },
+      "SituationWorldValue": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "unit": {
+            "$ref": "#/components/schemas/SituationUnit"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "quantity",
+          "unit",
+          "value"
+        ]
       },
       "SkillOutline": {
         "type": "object",

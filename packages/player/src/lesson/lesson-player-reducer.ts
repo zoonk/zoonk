@@ -5,6 +5,7 @@ import {
   advance,
   continueChallenge,
   continueReading,
+  continueSimulationRun,
   explainFirst,
   resolveCheck,
   skipSteps,
@@ -68,6 +69,14 @@ function continueFrom(state: LessonPlayerState): LessonPlayerState {
 
   if (state.phase === "playing" && step?.kind === "challenge") {
     return continueChallenge(state);
+  }
+
+  if (
+    state.phase === "playing" &&
+    step?.kind === "simulation" &&
+    step.content.screen.kind === "run"
+  ) {
+    return continueSimulationRun(state);
   }
 
   if (state.phase === "playing" && step && isReadStep(step)) {

@@ -44,7 +44,7 @@ export function evaluate(source: string, scope: Record<string, number>): number 
 }
 
 /** Half-even to the unit: 0.5 → 0, 1.5 → 2, 2.5 → 2, −2.5 → −2. */
-export function roundHalfEven(value: number): number {
+function roundHalfEven(value: number): number {
   const floor = Math.floor(value);
   const fraction = value - floor;
 

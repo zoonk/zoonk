@@ -147,7 +147,7 @@
       "title": "The atoms stay quiet.",
       "text": "Each photon carries {photon}, and the gap is {gap}. No photon is taken in, however bright the lamp.",
       "basis": {
-        "position": 1,
+        "position": 3,
         "quote": "An atom takes in a photon only when its energy matches a gap between two levels."
       }
     },
@@ -159,7 +159,7 @@
       "title": "The gas glows.",
       "text": "Photons of {photon} match the gap. The atoms take them in and give the same light back in every direction.",
       "basis": {
-        "position": 1,
+        "position": 3,
         "quote": "An excited atom gives the energy back as a photon of the same energy."
       }
     },
@@ -170,7 +170,7 @@
       "title": "The beam comes out dimmer.",
       "text": "The atoms took in photons of {photon} and gave them back in every direction, so less light reaches you along the beam.",
       "basis": {
-        "position": 1,
+        "position": 3,
         "quote": "An excited atom gives the energy back as a photon of the same energy."
       }
     }

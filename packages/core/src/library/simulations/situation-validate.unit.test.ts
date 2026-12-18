@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { type Situation, situationSchema } from "../steps/contract/simulation-content";
 import { goldenSituations } from "./situation-fixtures";
-import { roundHalfEven } from "./situation-run";
-import { type SituationIssueCode, validateSituation } from "./situation-validate";
+import { validateSituation } from "./situation-validate";
+
+type SituationIssueCode = ReturnType<typeof validateSituation>[number]["code"];
 
 function edited(base: Situation, edit: (draft: Situation) => void): Situation {
   const draft = structuredClone(base);
@@ -144,13 +145,5 @@ describe(validateSituation, () => {
 
     expect(situationSchema.safeParse(unknownName).success).toBe(false);
     expect(situationSchema.safeParse(reserved).success).toBe(false);
-  });
-});
-
-describe(roundHalfEven, () => {
-  it("rounds halves to the even neighbor", () => {
-    expect(
-      [0.5, 1.5, 2.5, -0.5, -1.5, -2.5, 2.4999, 2.5001].map((value) => roundHalfEven(value)),
-    ).toStrictEqual([0, 2, 2, 0, -2, -2, 2, 3]);
   });
 });

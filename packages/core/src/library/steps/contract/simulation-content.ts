@@ -25,7 +25,6 @@ export {
   type SituationOperation,
   type SituationPredicate,
   situationNameSchema,
-  situationPredicateSchema,
 } from "./situation-parts";
 
 const MAX_TURNS = 24;
@@ -243,14 +242,11 @@ export const situationSchema = situationShapeSchema.superRefine((situation, cont
 
 export type Situation = z.output<typeof situationShapeSchema>;
 export type SituationUnit = z.output<typeof unitSchema>;
-export type SituationQuantity = Situation["quantities"][number];
-export type SituationFact = Situation["facts"][number];
 export type SituationBeat = Situation["beats"][number];
 export type SituationMove = SituationBeat["moves"][number];
 export type SituationInput = SituationMove["inputs"][number];
 export type SituationOutcome = Situation["outcomes"][number];
 export type SituationReading = Situation["readings"][number];
-export type SituationRuleSlot = Situation["ruleSlots"][number];
 export type SituationTwist = Situation["twists"][number];
 export type SituationFactValues = z.output<typeof factOverridesSchema>;
 
@@ -298,4 +294,3 @@ export const simulationContentSchema = z
   });
 
 export type SimulationContent = z.output<typeof simulationContentSchema>;
-export type SimulationScreen = SimulationContent["screen"];

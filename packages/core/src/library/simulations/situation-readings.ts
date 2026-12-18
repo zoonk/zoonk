@@ -56,7 +56,7 @@ export function formatSituationValue(unit: SituationUnit, value: number, locale:
         value,
       );
 
-      return unit.symbol ? `${number} ${unit.symbol}` : number;
+      return unit.symbol ? `${number}\u00A0${unit.symbol}` : number;
     }
     default:
       return unit satisfies never;

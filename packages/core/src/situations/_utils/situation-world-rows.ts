@@ -2,7 +2,6 @@ import "server-only";
 import { type SituationWorld as SituationWorldRow, prisma } from "@zoonk/db";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
-import { isOnSteps } from "../../library/simulations/situation-shape-parts";
 import {
   type Situation,
   simulationContentSchema,
@@ -18,7 +17,7 @@ export function toSituationWorld(row: SituationWorldRow): SituationWorld {
     pending: pending.safeParse(row.pending).data ?? [],
     rules: rules.safeParse(row.rules).data ?? [],
     title: row.title,
-    values: values.safeParse(row.values).data ?? {},
+    values: values.safeParse(row.values).data ?? [],
     worldId: row.worldId,
   };
 }
@@ -62,28 +61,6 @@ export async function findSituationStep({
   };
 }
 
-/** Carried values that fit the situation's declared ranges; any other value falls back to its seed. */
-export function carriedStarts(
-  situation: Situation,
-  carried: Readonly<Record<string, number>>,
-): Record<string, number> {
-  return Object.fromEntries(
-    situation.quantities.flatMap((quantity) => {
-      const value = carried[quantity.id];
-      const { carry } = quantity;
-
-      const fits =
-        carry !== undefined &&
-        value !== undefined &&
-        value >= carry.min &&
-        value <= carry.max &&
-        isOnSteps(value, carry);
-
-      return fits ? [[quantity.id, value]] : [];
-    }),
-  );
-}
-
 export async function findWorld({ goalId, worldId }: { goalId: string; worldId: string }) {
   const row = await prisma.situationWorld.findUnique({ where: { goalWorld: { goalId, worldId } } });
   return row ? toSituationWorld(row) : null;
@@ -120,7 +97,7 @@ export function emptyWorld(situation: Situation & { world: NonNullable<Situation
     pending: [],
     rules: [],
     title: situation.world.title,
-    values: {},
+    values: [],
     worldId: situation.world.id,
   } satisfies SituationWorld;
 }

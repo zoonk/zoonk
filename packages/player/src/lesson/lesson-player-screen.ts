@@ -15,6 +15,7 @@ import {
 import { type ExplainingStep, getStruggleOffer } from "./_utils/lesson-struggle";
 import { type LessonPlayerState, getCurrentStep } from "./lesson-player-state";
 import { type LessonPlayerAnswer, type PlayableLibraryStep } from "./lesson-player-types";
+import { getSimulationAction } from "./steps/simulation/simulation-action";
 
 /**
  * `reveal`: an opening guess with nothing picked shows its answer, counting for nothing.
@@ -102,6 +103,12 @@ function getChallengeAction(
 }
 
 function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): LessonPrimaryAction {
+  const simulation = getSimulationAction(state, step);
+
+  if (simulation) {
+    return simulation;
+  }
+
   if (isReadStep(step)) {
     return { action: "continue", busy: false, disabled: false, label: getReadLabel(state, step) };
   }

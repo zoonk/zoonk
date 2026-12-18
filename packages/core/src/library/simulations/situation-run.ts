@@ -15,16 +15,12 @@ import {
 import { holds, scopeOf } from "./situation-values";
 
 export {
-  type PendingRecord,
   SITUATION_MARGIN,
-  type SituationChange,
   type SituationRule,
   type SituationRunContext,
   type SituationRunResult,
   type SituationSnapshot,
-  type TurnTrace,
 } from "./situation-state";
-export { roundHalfEven } from "./situation-values";
 
 function snapshot(state: RunState): SituationSnapshot {
   return {
@@ -151,7 +147,7 @@ export function runSituation(
 }
 
 /** The default choice at a beat: its first move with every input at its start. */
-export function defaultChoice(beat: SituationBeat): SituationChoice {
+function defaultChoice(beat: SituationBeat): SituationChoice {
   const move = beat.moves[0];
   return { beat: beat.id, inputs: {}, move: move?.id ?? "" };
 }

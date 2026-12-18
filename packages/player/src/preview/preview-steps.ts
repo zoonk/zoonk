@@ -26,7 +26,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 
 export type ActivityContent = { [field: string]: unknown; template: string };
 
-type ScreenKind = Exclude<TeachingStepKind, "activity" | "spokenAnswer">;
+type ScreenKind = Exclude<TeachingStepKind, "activity" | "simulation" | "spokenAnswer">;
 
 type StepOptions = {
   id?: string;

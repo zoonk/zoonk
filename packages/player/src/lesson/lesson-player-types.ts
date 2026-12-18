@@ -22,6 +22,7 @@ import {
   type CodeRunResult,
 } from "@zoonk/core/library/activities/programs/sandbox-contract";
 import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
+import { type SituationChoice } from "@zoonk/core/library/steps/contract/simulation-content";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { type SaveLesson } from "@zoonk/learn/saved-lessons/use-lesson-saves";
 import { type SpokenDispute, type SpokenTakeRequests } from "@zoonk/learn/speech/spoken-dispute";
@@ -156,6 +157,21 @@ export type RunCode = (input: {
 export type ExampleLine = { line: string | null };
 
 /** Hosts own auth and transport; omitting an optional adapter disables its controls. */
+export type SituationAdapters = {
+  keepRun: (input: { choices: SituationChoice[]; stepId: string }) => Promise<boolean>;
+  saveExploration: (input: {
+    stepId: string;
+    values: { choices: SituationChoice[] };
+  }) => Promise<boolean>;
+  saveRule: (input: {
+    action: string;
+    slot: string;
+    stepId: string;
+    trigger: string;
+    value: number;
+  }) => Promise<boolean>;
+};
+
 export type LessonPlayerAdapters = {
   /** Retries must reuse the answer's `attemptId` so the server records it only once. */
   checkStep: (input: {

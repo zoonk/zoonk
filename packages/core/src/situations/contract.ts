@@ -124,6 +124,10 @@ const worldDecisionSchema = z
   })
   .meta({ id: "SituationWorldDecision" });
 
+const worldValueSchema = z
+  .object({ label: z.string(), quantity: idSchema, unit: unitSchema, value: z.number() })
+  .meta({ id: "SituationWorldValue" });
+
 export const situationWorldSchema = z
   .object({
     decisions: z.array(worldDecisionSchema),
@@ -131,16 +135,20 @@ export const situationWorldSchema = z
     rules: z.array(worldRuleSchema),
     title: z.string(),
     values: z
-      .record(z.string(), z.number())
-      .meta({ description: "Carried quantities, from the server's replay of each kept run" }),
+      .array(worldValueSchema)
+      .meta({ description: "Carried quantities, from the server's replay of the last kept run" }),
     worldId: idSchema,
   })
   .meta({ id: "SituationWorld" });
 
 export type SituationWorld = z.infer<typeof situationWorldSchema>;
 export type SituationWorldDecision = z.infer<typeof worldDecisionSchema>;
-export type SituationWorldRecord = z.infer<typeof worldRecordSchema>;
 export type SituationWorldRule = z.infer<typeof worldRuleSchema>;
+
+/** The carried values by quantity, as a situation's run reads them. */
+export function worldValueMap(world: Pick<SituationWorld, "values"> | undefined) {
+  return Object.fromEntries((world?.values ?? []).map((item) => [item.quantity, item.value]));
+}
 
 export const situationWorldListSchema = z
   .object({ worlds: z.array(situationWorldSchema) })

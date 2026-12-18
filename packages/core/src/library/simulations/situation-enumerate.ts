@@ -12,21 +12,19 @@ import {
 
 export type Ended = Extract<SituationRunResult, { status: "ended" }>;
 
-export function grid(input: Pick<SituationInput, "max" | "min" | "step">): number[] {
+function grid(input: Pick<SituationInput, "max" | "min" | "step">): number[] {
   const count = Math.round((input.max - input.min) / input.step);
   return Array.from({ length: count + 1 }, (_, index) => input.min + index * input.step);
 }
 
-export function product(
-  sets: readonly (readonly Record<string, number>[])[],
-): Record<string, number>[] {
+function product(sets: readonly (readonly Record<string, number>[])[]): Record<string, number>[] {
   return sets.reduce<Record<string, number>[]>(
     (combos, set) => combos.flatMap((combo) => set.map((item) => ({ ...combo, ...item }))),
     [{}],
   );
 }
 
-export function beatOptions(situation: Situation, beatId: string): SituationChoice[] {
+function beatOptions(situation: Situation, beatId: string): SituationChoice[] {
   const beat = situation.beats.find((item) => item.id === beatId);
 
   return (beat?.moves ?? []).flatMap((move) =>
