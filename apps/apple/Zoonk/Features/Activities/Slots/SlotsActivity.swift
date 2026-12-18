@@ -1,0 +1,131 @@
+import SwiftUI
+
+extension ActivityRenderer {
+  static let slots = ActivityRenderer(
+    template: "slots",
+    grade: { content, answer in
+      guard answer.kind == "selection", let ids = answer.ids,
+        let fields = try? content.fields(as: SlotsFields.self)
+      else {
+        return false
+      }
+
+      return fields.accepts(ids)
+    },
+    explain: { (checked: ActivityChecked, fields: SlotsFields) in
+      AnyView(SlotsExplain(fields: fields, ids: checked.answer?.ids ?? []))
+    },
+    canvas: { context, fields in
+      SlotsCanvas(fields: fields, context: context)
+    }
+  )
+}
+
+/// Main's `SlotsActivity`: a sentence built from a lead and one card per slot. Checked, each slot
+/// marks the card of the accepted completion closest to the learner's.
+private struct SlotsCanvas: View {
+  let fields: SlotsFields
+  let context: ActivityCanvasContext
+
+  @ActivityState private var picks: [String]
+
+  init(fields: SlotsFields, context: ActivityCanvasContext) {
+    self.fields = fields
+    self.context = context
+
+    let solution = fields.solutions.first ?? []
+    let start = fields.slots.map { slot in
+      slot.initial ?? (context.phase == .explore ? slot.picked(in: solution)?.id : nil) ?? ""
+    }
+    _picks = ActivityState(wrappedValue: context.answer?.ids ?? start, "picks")
+  }
+
+  private var isChecked: Bool {
+    if case .checked = context.phase { true } else { false }
+  }
+
+  var body: some View {
+    let correction = isChecked ? fields.closest(to: picks) : []
+
+    VStack(alignment: .leading, spacing: 16) {
+      sentence
+
+      ForEach(Array(fields.slots.enumerated()), id: \.offset) { index, slot in
+        VStack(alignment: .leading, spacing: 6) {
+          Text(verbatim: slot.label)
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+
+          ForEach(slot.cards) { card in
+            let isPicked = picks.contains(card.id)
+            let isRight = correction.contains(card.id)
+
+            Button {
+              choose(card.id, at: index)
+            } label: {
+              VStack(alignment: .leading, spacing: 2) {
+                LessonRichText(card.text)
+                if let citation = card.citation {
+                  Text(verbatim: citation)
+                    .typeStyle(.meta)
+                    .foregroundStyle(.mutedForeground)
+                }
+              }
+            }
+            .buttonStyle(ActivityTileStyle(mark: mark(isPicked: isPicked, isRight: isRight)))
+            .disabled(isChecked)
+            .accessibilityAddTraits(isPicked ? .isSelected : [])
+          }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: slot.label))
+      }
+    }
+  }
+
+  private var sentence: some View {
+    let parts = fields.slots.map { $0.picked(in: picks)?.text ?? "____" }
+
+    return LessonRichText(([fields.lead] + parts).joined(separator: " "))
+      .typeStyle(.body.weight(.medium))
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(12)
+      .background(Color.vizAccentSoft, in: .rect(cornerRadius: Radius.option))
+      .announcesStatus(parts.allSatisfy { $0 != "____" } ? parts.joined(separator: " ") : nil)
+  }
+
+  private func mark(isPicked: Bool, isRight: Bool) -> ActivityTileMark {
+    if isChecked {
+      return isRight ? .right : isPicked ? .wrong : .plain
+    }
+
+    return isPicked ? .selected : .plain
+  }
+
+  private func choose(_ id: String, at index: Int) {
+    var next = fields.slots.map { $0.picked(in: picks)?.id ?? "" }
+    next[index] = id
+    picks = next
+    context.setAnswer(next.allSatisfy { !$0.isEmpty } ? .selection(next) : nil)
+  }
+}
+
+/// Main's `SlotsExplain`: why each picked card holds or doesn't.
+private struct SlotsExplain: View {
+  let fields: SlotsFields
+  let ids: [String]
+
+  var body: some View {
+    ActivityExplainLines {
+      ForEach(Array(fields.slots.enumerated()), id: \.offset) { _, slot in
+        if let card = slot.picked(in: ids) {
+          ActivityExplainLine {
+            LessonRichText(card.text)
+          } note: {
+            LessonRichText(card.why)
+          }
+        }
+      }
+    }
+  }
+}

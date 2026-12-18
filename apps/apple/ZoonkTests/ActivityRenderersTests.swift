@@ -351,15 +351,16 @@ final class ActivityRenderersTests: XCTestCase {
       grade(.matchPairs, content, .links([.init(from: "a", to: "b")] + solution.dropLast())))
   }
 
-  func testArgumentBuilderTheStrongQuoteAndReasoningAreRight() throws {
+  func testSlotsAcceptEveryCompatibleCompletion() throws {
     let content = try content(
-      #"{"template":"argumentBuilder","prompt":"Build it.","check":{"kind":"interaction","explanation":"x"},"fields":{"claim":"Romeo's love is impulsive.","evidence":[{"citation":"Act 2","id":"e1","isStrong":true,"quote":"Too rash.","why":"Speed."},{"citation":"Act 1","id":"e2","isStrong":false,"quote":"O brawling love!","why":"Rosaline."}],"reasoning":[{"id":"r1","isStrong":true,"text":"Juliet sees the rush.","why":"Ties."},{"id":"r2","isStrong":false,"text":"Love is common.","why":"Nothing."}]}}"#
+      #"{"template":"slots","prompt":"Build it.","check":{"kind":"interaction","explanation":"x"},"fields":{"lead":"I will","slots":[{"label":"When","cards":[{"accepted":true,"id":"a1","text":"save first","why":"w"},{"accepted":true,"id":"a2","text":"pay at once","why":"w","excludes":["b2"]}]},{"label":"Then","cards":[{"accepted":true,"id":"b1","text":"buy","why":"w"},{"accepted":true,"id":"b2","text":"buy in 6x","why":"w"},{"accepted":false,"id":"b3","text":"borrow","why":"w"}]}]}}"#
     )
 
-    XCTAssertTrue(
-      grade(.argumentBuilder, content, .selection(["r1", "e1"])), "a selection is a set")
-    XCTAssertFalse(grade(.argumentBuilder, content, .selection(["e2", "r1"])))
-    XCTAssertFalse(grade(.argumentBuilder, content, .selection(["e1"])))
+    XCTAssertTrue(grade(.slots, content, .selection(["a1", "b2"])))
+    XCTAssertTrue(grade(.slots, content, .selection(["a2", "b1"])), "another sound completion")
+    XCTAssertFalse(grade(.slots, content, .selection(["a2", "b2"])), "a2 excludes b2")
+    XCTAssertFalse(grade(.slots, content, .selection(["a1", "b3"])), "b3 isn't accepted")
+    XCTAssertFalse(grade(.slots, content, .selection(["a1"])), "every slot needs a card")
   }
 
   func testFindErrorDialogueAndSourcesGradeTheirSelection() throws {
