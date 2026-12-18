@@ -873,7 +873,7 @@ msgstr "In Ausgabezeile {line} steht `{actual}`, erwartet wird aber `{expected}`
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "zBPdiB"
 msgid "Output line {line} is `{actual}`, but `{expected}` is expected."
-msgstr "In Ausgabezeile {line} steht `{actual}`, erwartet wird aber `{expected}."
+msgstr "In Ausgabezeile {line} steht `{actual}`, erwartet wird aber `{expected}`."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "JBfTsD"

@@ -27,7 +27,7 @@
   "activities_code_hint": "d1ddc9c26b4c84019023b4071da7508560f9734c98de248240581ed053152eda",
   "activities_code_hint_blank": "c9bc495d5a0965a5d62dbebf4bda6a2b12c5ceaaf866b0092d69c2509d9cd2f2",
   "activities_code_hint_decimal": "29c6735b8a292ed2a4fefe571f552c29d3b98c8d7d1e34dfa306780a727b4865",
-  "activities_code_hint_differs": "d45522f375cd6c6562a72f9c27b182a9931a7d77674f45712a3ac68e847ec230",
+  "activities_code_hint_differs": "48944bad7455295edc54ae870959a4c8075f2b711998db3a5be3a8462ce44b2f",
   "activities_code_hint_extra": "d29165c36fd7bb1c6afb1d3e6b4ea50d0fa3961e926937d5742bdd5cf0fec447",
   "activities_code_hint_failed": "a30279383f9a25f4b9fb3aea1b7e0585634bf9073127c758247766c9c755f9ac",
   "activities_code_hint_input_not_read": "35e735a3b89f3f7bfbe2b614d846600605c7b9b75b64d1e39b8a719cd3f7fc56",
@@ -152,7 +152,7 @@
     <string name="activities_code_hint_number_format">In Ausgabezeile %1$d steht `%2$s`, erwartet wird aber `%3$s`. Dieselbe Zahl, nur anders geschrieben.</string>
     <string name="activities_code_hint_spacing">In Ausgabezeile %1$d steht `%2$s`, erwartet wird aber `%3$s`. Nur die Leerzeichen sind anders.</string>
     <string name="activities_code_hint_letter_case">In Ausgabezeile %1$d steht `%2$s`, erwartet wird aber `%3$s`. Nur die Großbuchstaben sind anders.</string>
-    <string name="activities_code_hint_differs">In Ausgabezeile %1$d steht `%2$s`, erwartet wird aber `%3$s.</string>
+    <string name="activities_code_hint_differs">In Ausgabezeile %1$d steht `%2$s`, erwartet wird aber `%3$s`.</string>
     <!-- In a code exercise's output box while the program is being started. -->
     <string name="activities_code_phase_starting">Wird gestartet…</string>
     <!-- In a code exercise's output box while the program is being compiled. -->
