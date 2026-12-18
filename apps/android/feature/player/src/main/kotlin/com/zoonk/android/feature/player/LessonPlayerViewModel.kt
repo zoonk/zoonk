@@ -60,6 +60,7 @@ import com.zoonk.android.feature.player.engine.unplayableStepIds
 import com.zoonk.android.feature.player.engine.walkChallenge
 import com.zoonk.android.feature.player.language.earlierReplies
 import com.zoonk.android.feature.player.language.isDictation
+import com.zoonk.android.feature.player.language.sentText
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
@@ -70,7 +71,6 @@ import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.model.toLessonAnswer
 import com.zoonk.android.feature.player.model.toStepResult
-import com.zoonk.android.feature.player.model.writtenText
 import com.zoonk.android.feature.session.StopStart
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
@@ -905,7 +905,7 @@ class LessonPlayerViewModel(
                         usedHelp = step.id in state.helped,
                     )
                 val pending = PendingCheck(step.id, input, answeredAt = answeredAt)
-                if (mutableState.value?.currentStep?.id == step.id) gradeOnServer(step, pending, answer.writtenText.orEmpty())
+                if (mutableState.value?.currentStep?.id == step.id) gradeOnServer(step, pending, step.sentText(answer).orEmpty())
             }
     }
 

@@ -238,7 +238,10 @@ internal fun rememberLinesFit(): LinesFit {
     return remember(room) { LinesFit(room) }
 }
 
-/** Fit once while editing and hold through the check. A restored verdict already occupies its share of the view. */
+/**
+ * Fit once while editing and hold through the check and back: Try again keeps the editing fit while the verdict leaves,
+ * and only a view that grows past it fits again. A restored verdict already occupies its share of the view.
+ */
 internal class LinesFit(
     private val verdictRoom: Int,
 ) {
@@ -252,11 +255,15 @@ internal class LinesFit(
         occupied: Int,
         heights: List<Int>,
     ): Int {
-        if (first < 0 || (atRest && !this.atRest) || (height != this.height && (atRest || !this.atRest))) {
+        val grewAtRest = atRest && this.atRest && height > this.height
+        val resizedWhileChecked = !atRest && !this.atRest && height != this.height
+        if (first < 0 || grewAtRest || resizedWhileChecked) {
             this.height = height
             this.atRest = atRest
             val room = height - occupied - if (atRest) verdictRoom else 0
             first = firstThatFits(heights, room)
+        } else {
+            this.atRest = atRest
         }
         return first
     }

@@ -20,6 +20,7 @@ import com.zoonk.android.feature.player.DayChoices
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
+import com.zoonk.android.feature.player.language.sentText
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
@@ -27,7 +28,6 @@ import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.model.toLessonStep
 import com.zoonk.android.feature.player.model.toStepResult
-import com.zoonk.android.feature.player.model.writtenText
 import com.zoonk.android.feature.player.steps.forThisApp
 import com.zoonk.android.feature.player.steps.isUnsupported
 import com.zoonk.android.feature.practice.AnswerSender
@@ -577,7 +577,7 @@ class MistakePracticeViewModel(
                 ?.lesson
                 ?.answers
                 ?.get(task.step.id)
-                ?.shownText
+                ?.let(task.step::sentText)
         val result = spokenResult ?: feedback.lessonResult?.toStepResult(text)
         mutableState.update { state ->
             state?.copy(
@@ -789,13 +789,3 @@ private fun PracticeQuestions.lessonState(index: Int) =
     (tasks.getOrNull(index) as? MistakePracticeTask.Lesson)?.let {
         LessonPlayerState.initial(it.lessonId, listOf(it.step), 0)
     }
-
-/** What the learner sent, as main's practice step reads it: typed words, or the tiles they arranged. */
-private val LessonAnswer.shownText: String?
-    get() =
-        writtenText ?: when (this) {
-            is LessonAnswer.Reading -> arrangedWords.joinToString(" ")
-            is LessonAnswer.Listening -> arrangedWords.joinToString(" ")
-            is LessonAnswer.Reply -> arrangedWords.joinToString(" ")
-            else -> null
-        }

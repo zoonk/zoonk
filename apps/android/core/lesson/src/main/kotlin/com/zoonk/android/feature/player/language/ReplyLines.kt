@@ -5,6 +5,7 @@ import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.android.feature.player.model.writtenText
 import com.zoonk.api.models.LessonExercise.LessonExerciseReplyValue
 import com.zoonk.api.models.LessonExerciseReplyContentThreadInner.Speaker
 
@@ -21,12 +22,21 @@ private fun ExerciseSentence.acceptedReply(words: List<String>): String? {
     return otherSentenceOrders.firstOrNull { key(it) == sent }?.joinToString(separator)
 }
 
+/** What the learner sent, as a verdict reads it: typed words, or the tiles they placed, joined the way the sentence is written. */
+fun LessonStep.sentText(answer: LessonAnswer): String? =
+    answer.writtenText ?: when (answer) {
+        is LessonAnswer.Reply -> answer.arrangedWords.joinToString(reply()?.sentence?.separator ?: " ")
+        is LessonAnswer.Reading -> answer.arrangedWords.joinToString(" ")
+        is LessonAnswer.Listening -> answer.arrangedWords.joinToString(" ")
+        else -> null
+    }
+
 fun LessonStep.gradeListedReply(answer: LessonAnswer.Reply): StepResult? {
     val sentence = reply()?.sentence ?: return null
     val accepted = sentence.acceptedReply(answer.arrangedWords) ?: return null
     return StepResult(
         isCorrect = true,
-        answerText = answer.arrangedWords.joinToString(sentence.separator),
+        answerText = sentText(answer),
         correctAnswer = sentence.sentence.takeUnless { it == accepted },
         feedback = sentence.explanation,
     )
