@@ -31,6 +31,38 @@ final class FittedTextInputTypingTests: XCTestCase {
     XCTAssertEqual(editing.text, "I still sketch on weekends.\nI use ink and watercolor. Again.")
   }
 
+  func testAKeyTypedBeforeTheLastRefusedOneIsTakenOutLeavesTheFieldToo() async throws {
+    try XCTSkipIf(
+      ProcessInfo.processInfo.isMacCatalystApp,
+      "Exercises native iOS text input in the iPhone suite.")
+
+    let full = String(repeating: "a", count: 40)
+
+    for axis in [Axis.horizontal, .vertical] {
+      let draft = TypingDraft(text: full)
+      let window = try show(TypingHost(draft: draft, limit: full.count, axis: axis))
+      try await waitForLayout(in: window)
+      let field = try XCTUnwrap(
+        requestViews(UIView.self, in: window).first { $0 is UITextInput && $0 is UIKeyInput })
+      XCTAssertTrue(field.becomeFirstResponder())
+      try await waitForTestCondition { field.isFirstResponder }
+
+      // Queued first, so it lands between the draw of the key below and that key's correction.
+      let next = Task { (field as? UIKeyInput)?.insertText("c") }
+      (field as? UIKeyInput)?.insertText("b")
+      await next.value
+
+      let shown = { (field as? UITextField)?.text ?? (field as? UITextView)?.text ?? "" }
+      try await waitForTestCondition("\(axis): field holds \(shown().utf16.count)") {
+        shown() == full
+      }
+      XCTAssertEqual(draft.text, full)
+
+      field.resignFirstResponder()
+      window.isHidden = true
+    }
+  }
+
   /// Keys typed past a full field, at a typist's pace and faster, as the keyboard sends them. About
   /// one run in ten used to leave refused characters in the field, the text behind it at the limit.
   func testTypingPastTheLimitLeavesNoRefusedCharacterInTheField() async throws {

@@ -11,6 +11,12 @@ private enum CountLayout: Equatable {
   }
 }
 
+/// An edit past the limit that the field already shows. Its `id` tells it from the next key's.
+private struct RefusedEdit {
+  let id = UUID()
+  let text: String
+}
+
 /// A field that takes at most `limit` characters, drawn by `content` from the binding and
 /// selection it's handed. Near the limit, the field shows how many are left beside the text, so it
 /// never covers it. A single line keeps room for the count at its trailing end and centers it
@@ -32,10 +38,11 @@ struct FittedTextInput<Content: View>: View {
   @Environment(\.legibilityWeight) private var legibility
   @State private var selection: TextSelection?
   @State private var placedOpeningCaret = false
-  @State private var pending: String?
+  @State private var refused: RefusedEdit?
   @State private var countLayout: CountLayout = .opening
 
   var body: some View {
+    let _ = correctOnceDrawn()
     let field = content(typed, $selection)
       .onChange(of: selection) { _, next in
         guard opensWithCaretAtEnd, !placedOpeningCaret, next?.isInsertion == true else { return }
@@ -134,26 +141,30 @@ struct FittedTextInput<Content: View>: View {
 
   private var typed: Binding<String> {
     Binding {
-      pending ?? text
+      refused?.text ?? text
     } set: { next in
       if next.utf16.count <= limit, !digitsOnly || next.allSatisfy(TextEdit.isDigit) {
-        pending = nil
+        refused = nil
         text = next
       } else {
-        // SwiftUI must draw the refused edit before a correction can redraw it, so the correction
-        // runs on the next turn. An `onChange` of `pending` can't run it: after a text field's own
-        // edit SwiftUI sometimes never calls it, leaving the refused characters in the field.
-        pending = next
-        Task { correct() }
+        refused = RefusedEdit(text: next)
       }
     }
   }
 
-  private func correct() {
-    guard let proposed = pending else {
-      return
-    }
+  /// SwiftUI takes a refused edit out of the field only once it has drawn that edit: corrected
+  /// sooner, its characters stay for good. So the draw asks for the correction, which leaves a key
+  /// that lands before it runs to that key's own draw. An `onChange` can't ask: after a text field's
+  /// own edit SwiftUI sometimes never calls it.
+  private func correctOnceDrawn() {
+    guard let refused else { return }
+    Task { correct(refused) }
+  }
 
+  private func correct(_ drawn: RefusedEdit) {
+    guard drawn.id == refused?.id else { return }
+
+    let proposed = drawn.text
     let insertionEnd: String.Index?
     if case .selection(let range) = selection?.indices, range.isEmpty,
       range.upperBound <= proposed.endIndex
@@ -169,7 +180,7 @@ struct FittedTextInput<Content: View>: View {
       text = fitted.text
     }
 
-    pending = nil
+    refused = nil
     selection = TextSelection(
       insertionPoint: String.Index(utf16Offset: fitted.caret, in: fitted.text))
   }
