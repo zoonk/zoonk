@@ -308,7 +308,11 @@ private struct EssayContent: View {
         Text("It’s kept on this device and saves when you’re back online.", tableName: "Essay")
       }
       .task { writer.resumeSaving() }
-      .onChange(of: writer.latest?.attemptId) { gradedHere = true }
+      // Another answer's walk opens as its own: nothing the learner opened on the last one.
+      .onChange(of: writer.latest?.attemptId) {
+        gradedHere = true
+        openedRows = []
+      }
       .onDisappear {
         finishing.leave()
         closing.leave()
