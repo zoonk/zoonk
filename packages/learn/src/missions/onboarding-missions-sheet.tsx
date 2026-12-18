@@ -39,8 +39,8 @@ import {
   type OnboardingMissionStep as Step,
   getCurrentMission,
 } from "./onboarding-mission-links";
+import { useMissionName } from "./onboarding-mission-name";
 import { MissionBar, StepRow } from "./onboarding-mission-steps";
-import { useMissionName } from "./onboarding-mission-words";
 
 const MISSION_KEYS: readonly OnboardingMissionKey[] = [
   "firstSteps",

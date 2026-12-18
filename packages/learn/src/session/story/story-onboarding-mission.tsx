@@ -8,7 +8,7 @@ import { Surface } from "../../_components/surface";
 import { BuddyArt } from "../../buddies/buddy-art";
 import { MissionsRing } from "../../buddies/missions-ring";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
-import { useMissionName } from "../../missions/onboarding-mission-words";
+import { useMissionName } from "../../missions/onboarding-mission-name";
 
 export type OnboardingMissionFacts = {
   mission: OnboardingMissionKey;

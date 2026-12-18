@@ -700,7 +700,7 @@ msgstr "学習計画に含まれる"
 #: src/onboarding/steps/step-parts.tsx
 #: src/plan/plan-bases-sheet.tsx
 #: src/plan/plan-rebuild-notice.tsx
-#: src/ready-lessons/ready-lessons-sheet.tsx
+#: src/ready-lessons/ready-lesson-list.tsx
 #: src/session/failed-moment.tsx
 #: src/session/next-stop-bar.tsx
 #: src/speech/speech-parts.tsx
@@ -7765,41 +7765,41 @@ msgctxt "6Fd8_d"
 msgid "Missions"
 msgstr "ミッション"
 
-#: src/missions/onboarding-mission-steps.tsx
-msgctxt "fy6Z45"
-msgid "Bring back"
-msgstr "再開する"
-
-#: src/missions/onboarding-mission-words.tsx
+#: src/missions/onboarding-mission-name.ts
 msgctxt "3ell_z"
 msgid "Study tools"
 msgstr "学習ツール"
 
 #. [mission] Onboarding mission's name: practice, review and the Trickster.
-#: src/missions/onboarding-mission-words.tsx
+#: src/missions/onboarding-mission-name.ts
 msgctxt "practiceMission"
 msgid "Practice"
 msgstr "練習"
 
-#: src/missions/onboarding-mission-words.tsx
+#: src/missions/onboarding-mission-name.ts
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "コース"
 
-#: src/missions/onboarding-mission-words.tsx
+#: src/missions/onboarding-mission-name.ts
 msgctxt "GsBRWL"
 msgid "Languages"
 msgstr "語学"
 
-#: src/missions/onboarding-mission-words.tsx
+#: src/missions/onboarding-mission-name.ts
 msgctxt "aTYLZQ"
 msgid "Exams"
 msgstr "試験対策"
 
-#: src/missions/onboarding-mission-words.tsx
+#: src/missions/onboarding-mission-name.ts
 msgctxt "3_YJkO"
 msgid "First steps"
 msgstr "最初の一歩"
+
+#: src/missions/onboarding-mission-steps.tsx
+msgctxt "fy6Z45"
+msgid "Bring back"
+msgstr "再開する"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "COoWE7"
@@ -11977,21 +11977,21 @@ msgctxt "rxqs5U"
 msgid "False"
 msgstr "誤り"
 
+#: src/ready-lessons/ready-lesson-list.tsx
+msgctxt "n-IpeF"
+msgid "Search lessons"
+msgstr "レッスンを検索"
+
+#: src/ready-lessons/ready-lesson-list.tsx
+msgctxt "WuMIih"
+msgid "No ready lesson matches “{query}”."
+msgstr "「{query}」に一致する、すぐに始められるレッスンはありません。"
+
 #. Over a list of real lessons anyone can play now, to see how Zoonk works. One lesson each, never a whole course.
 #: src/ready-lessons/ready-lessons-sheet.tsx
 msgctxt "SFqn9B"
 msgid "Try a lesson"
 msgstr "レッスンを試す"
-
-#: src/ready-lessons/ready-lessons-sheet.tsx
-msgctxt "n-IpeF"
-msgid "Search lessons"
-msgstr "レッスンを検索"
-
-#: src/ready-lessons/ready-lessons-sheet.tsx
-msgctxt "WuMIih"
-msgid "No ready lesson matches “{query}”."
-msgstr "「{query}」に一致する、すぐに始められるレッスンはありません。"
 
 #. Under the title of a list of real lessons that are already written, so they open at once.
 #: src/ready-lessons/ready-lessons-sheet.tsx

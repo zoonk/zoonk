@@ -6,9 +6,13 @@ import { MissionDoneProvider } from "@zoonk/learn/missions/mission-done-layer";
 /** Where a write on an app page plays the mission it finished. */
 export function MainMissionDone({ children }: { children: React.ReactNode }) {
   const learner = useLearnerSummary();
+  const summary = learner.status === "ready" ? learner.summary : null;
 
   return (
-    <MissionDoneProvider buddy={learner.status === "ready" ? learner.summary.buddy : null}>
+    <MissionDoneProvider
+      buddy={summary?.buddy ?? null}
+      soundsEnabled={summary?.soundsEnabled ?? false}
+    >
       {children}
     </MissionDoneProvider>
   );

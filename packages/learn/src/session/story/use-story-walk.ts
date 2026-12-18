@@ -68,14 +68,15 @@ function useOpeningBeat({
   first,
   onOpen,
   play,
+  silent,
   sound,
 }: {
   first: StoryBeat | undefined;
   onOpen: () => void;
   play: boolean;
+  silent: boolean;
   sound: boolean;
 }) {
-  const host = useStoryHost();
   const opened = useRef(false);
 
   const open = useEffectEvent(() => {
@@ -87,7 +88,7 @@ function useOpeningBeat({
     onOpen();
 
     if (sound) {
-      playSound(getBeatSound(first), { silent: !host?.soundsEnabled });
+      playSound(getBeatSound(first), { silent });
     }
   });
 
@@ -108,6 +109,7 @@ export function useStoryWalk({
   live,
   onOpen,
   openingSound,
+  soundsEnabled,
   track,
 }: {
   beats: readonly StoryBeat[];
@@ -119,9 +121,11 @@ export function useStoryWalk({
   /** A beat's screen opening for the first time in a live story. */
   onOpen: (beat: StoryBeat) => void;
   openingSound: boolean;
+  soundsEnabled?: boolean;
   track: TrackEvent;
 }) {
   const host = useStoryHost();
+  const silent = !(soundsEnabled ?? host?.soundsEnabled);
   const total = lead + beats.length + (hasEnd ? 1 : 0);
 
   // Each screen's sound is ready before Continue opens it: one that loads late is dropped.
@@ -162,7 +166,7 @@ export function useStoryWalk({
       const beat = beats[index];
 
       if (beat) {
-        playSound(getBeatSound(beat), { silent: !host?.soundsEnabled });
+        playSound(getBeatSound(beat), { silent });
       }
 
       open(index);
@@ -173,6 +177,7 @@ export function useStoryWalk({
     first: beats[0],
     onOpen: () => open(0),
     play: live && !hasOpening,
+    silent,
     sound: openingSound,
   });
 

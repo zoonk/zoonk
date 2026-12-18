@@ -234,6 +234,7 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
     }),
     places: getPlaces({ activeGoal, facts, goal: current, readyMistakes: ready }),
     readAt: now.getTime(),
+    soundsEnabled: profile?.soundsEnabled ?? true,
     tier,
     timeZone: getSavedTimeZone(activeGoal),
     waitingGoals,

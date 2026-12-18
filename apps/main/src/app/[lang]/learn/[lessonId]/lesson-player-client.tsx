@@ -34,8 +34,8 @@ import { trackEvent } from "@zoonk/core/analytics/client";
 import { type LessonPlaceOutcome } from "@zoonk/core/lesson-player/update-lesson-place";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { useHearMissions } from "@zoonk/learn/missions/mission-done-context";
 import { MissionDoneProvider } from "@zoonk/learn/missions/mission-done-layer";
+import { useLessonPlayerConfig } from "@zoonk/player/lesson/lesson-player-context";
 import {
   LessonPlayerProvider,
   type LessonPlayerProviderProps,
@@ -77,7 +77,6 @@ function keepStudySession({
 
 function createAdapters({
   goalId,
-  hear,
   learnerId,
   lessonId,
   startsForGoalId,
@@ -88,7 +87,6 @@ function createAdapters({
 }: {
   /** The active goal: a lesson is saved from one, so without it the player has no bookmark. */
   goalId: string | null;
-  hear: ReturnType<typeof useHearMissions>;
   opening: LessonOpening;
   onOpened: (destination: LessonStartDestination) => void;
   learnerId: string | null;
@@ -114,7 +112,7 @@ function createAdapters({
     gradeSpokenAnswer: (input) => requestSpokenGrade({ ...input, studySessionId: visit.sessionId }),
     requestExampleLine,
     runCode: requestCodeRun,
-    ...(goalId && { saveLesson: (input) => hear(saveLessonIn(goalId)(input)) }),
+    ...(goalId && { saveLesson: saveLessonIn(goalId) }),
     ...(learnerId && { saveSounds: setSoundsEnabledAction }),
     ...(learnerId &&
       targetLanguage && {
@@ -176,6 +174,16 @@ type LessonPlayerClientProps = {
   tutorWords?: LessonTutorWords;
 };
 
+function LessonWithMissions() {
+  const { buddy, soundsEnabled } = useLessonPlayerConfig();
+
+  return (
+    <MissionDoneProvider buddy={buddy ?? null} soundsEnabled={soundsEnabled}>
+      <LessonPlayerShell />
+    </MissionDoneProvider>
+  );
+}
+
 function LessonPlayerVisit({
   goalId: lessonGoalId = null,
   challengeTeam = null,
@@ -200,7 +208,6 @@ function LessonPlayerVisit({
 }: LessonPlayerClientProps) {
   const router = useRouter();
   const locale = useAppLocale();
-  const hear = useHearMissions();
 
   const reopenedBlockId = useFirstValue(finishedBlockId);
 
@@ -208,7 +215,6 @@ function LessonPlayerVisit({
     () =>
       createAdapters({
         goalId: lessonGoalId,
-        hear,
         learnerId,
         lessonId: lesson.id,
         onOpened: (destination) => {
@@ -224,7 +230,6 @@ function LessonPlayerVisit({
         targetLanguage: lesson.targetLanguage,
       }),
     [
-      hear,
       learnerId,
       lesson.id,
       lesson.targetLanguage,
@@ -306,7 +311,7 @@ function LessonPlayerVisit({
       tutor={tutor}
       viewer={{ guestRuns, learnerId }}
     >
-      <LessonPlayerShell />
+      <LessonWithMissions />
     </LessonPlayerProvider>
   );
 }
@@ -320,9 +325,7 @@ export function LessonPlayerClient(props: LessonPlayerClientProps) {
 
   return (
     <MainLearnProvider>
-      <MissionDoneProvider buddy={props.tutor.buddy}>
-        <LessonPlayerVisit key={bfcacheId} {...props} />
-      </MissionDoneProvider>
+      <LessonPlayerVisit key={bfcacheId} {...props} />
     </MainLearnProvider>
   );
 }

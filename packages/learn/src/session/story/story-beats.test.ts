@@ -5,12 +5,8 @@ import {
 import { type Mission } from "@zoonk/core/sessions/missions";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { describe, expect, it } from "vitest";
-import {
-  getBlockStoryBeats,
-  getEarnedBeats,
-  getLessonStoryBeats,
-  getOnboardingMissionBeats,
-} from "./story-beats";
+import { getOnboardingMissionBeats } from "./onboarding-mission-beats";
+import { getBlockStoryBeats, getEarnedBeats, getLessonStoryBeats } from "./story-beats";
 
 type BlockResult = Parameters<typeof getBlockStoryBeats>[0]["result"];
 
