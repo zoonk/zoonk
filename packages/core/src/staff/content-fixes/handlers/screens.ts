@@ -15,6 +15,7 @@ import {
   toJson,
 } from "../_utils/resolved-change";
 import { remarkedStep, stepMarksNeed } from "../_utils/screen-marks";
+import { deleteWrittenFromScreens, writtenFromScreen } from "../_utils/written-from-screen";
 import { type ContentFixEffect } from "../contract";
 import { checkScreenContentChange } from "../screen-content-rules";
 import {
@@ -154,31 +155,6 @@ function resolveContent<Model extends ScreenModel>({
   };
 }
 
-/** What a screen fix deletes: answers explained and tutor answers shared, written from the old screen. */
-export async function writtenFromScreen(db: TransactionClient, stepId: string) {
-  const [explanations, tutorAnswers] = await Promise.all([
-    db.answerExplanation.count({ where: { stepId } }),
-    db.tutorSharedAnswer.count({ where: { stepId } }),
-  ]);
-
-  return [
-    ...(explanations > 0
-      ? [{ count: explanations, kind: "answerExplanationsDeleted" as const, stepId }]
-      : []),
-    ...(tutorAnswers > 0
-      ? [{ count: tutorAnswers, kind: "tutorAnswersDeleted" as const, stepId }]
-      : []),
-  ];
-}
-
-export async function deleteWrittenFromScreens(
-  tx: TransactionClient,
-  stepIds: readonly string[],
-): Promise<void> {
-  await tx.answerExplanation.deleteMany({ where: { stepId: { in: [...stepIds] } } });
-  await tx.tutorSharedAnswer.deleteMany({ where: { stepId: { in: [...stepIds] } } });
-}
-
 async function withWrittenFromScreen<Stored>(
   db: TransactionClient,
   { resolved, stepId }: { resolved: Resolution<Stored>; stepId: string },
@@ -293,7 +269,7 @@ const contentStored = <Model extends ScreenModel>(model: Model) =>
   });
 
 const SCREEN_RULES =
-  "A current screen of a published lesson, of any kind; send the whole content. It keeps its fields, ids, option count and order (setOptions changes options), references and picture requests, and changes what learners read before answering or which answer is right, never both, except a language exercise's words (fillBlank, multipleChoice, matchColumns…), which may change together. A screen with a numeric practice question changes in the same fix as that Item, as the question draws it. A spoken screen's sentence fields and a word or sentence screen change with their Word or Sentence. Its variants (StepVariant) can be set in the same fix; the ones left out keep their content. An explanation or worked example whose text changes gets the example box and underline it lacks marked at proposal. Its saved answer explanations and shared tutor answers are deleted. A learner who started the lesson before the fix is never marked wrong for it.";
+  "A current screen of a published lesson, of any kind; send the whole content. It keeps its fields, ids, option count and order (setOptions changes options), references and picture requests, and changes what learners read before answering or which answer is right, never both, except a language exercise's words (fillBlank, multipleChoice, matchColumns…), which may change together. A screen with a numeric practice question changes in the same fix as that Item, as the question draws it. A spoken screen's sentence fields and a word or sentence screen change with their Word or Sentence. Its variants (StepVariant) can be set in the same fix; the ones left out keep their content. An explanation or worked example whose text changes gets the example box and underline it lacks marked at proposal. Its saved answer explanations, shared tutor answers and drawings in other forms are deleted. A learner who started the lesson before the fix is never marked wrong for it.";
 
 export const stepSet = defineFixHandler({
   apply: async (tx, stored, context) => {

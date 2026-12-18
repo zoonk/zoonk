@@ -325,6 +325,11 @@ describe(approveContentFixes, () => {
     const plan = await planFixture({ goalId: goal.id });
     await planItemFixture({ lessonId: lesson.id, planId: plan.id });
     await answerExplanationFixture({ stepId: check.id });
+
+    await prisma.stepPresentation.create({
+      data: { completedAt: new Date(), content: {}, key: "table", runId: "run", stepId: check.id },
+    });
+
     await signInProposer();
     const fix = await proposeFix(fixedQuestion(check));
     const { key, user } = await signInApprover();
@@ -340,15 +345,17 @@ describe(approveContentFixes, () => {
       sourceVersion: plan.sourceVersion,
     });
 
-    const [step, explanations, stored, after] = await Promise.all([
+    const [step, explanations, presentations, stored, after] = await Promise.all([
       prisma.step.findUniqueOrThrow({ where: { id: check.id } }),
       prisma.answerExplanation.count({ where: { stepId: check.id } }),
+      prisma.stepPresentation.count({ where: { stepId: check.id } }),
       prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } }),
       prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
     ]);
 
     expect(step.content).toMatchObject({ question: "What is 2 plus 2?" });
     expect(explanations).toBe(0);
+    expect(presentations).toBe(0);
 
     expect(stored).toMatchObject({
       approvalChallenge: null,

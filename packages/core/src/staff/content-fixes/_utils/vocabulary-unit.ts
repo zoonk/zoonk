@@ -6,10 +6,10 @@ import { copySpokenSentence } from "../../../library/language/_utils/language-le
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { type ContentFixEffect, type StoredChange } from "../contract";
 import { type FixContext } from "../handlers/fix-handler";
-import { deleteWrittenFromScreens, writtenFromScreen } from "../handlers/screens";
 import { findFixApprover } from "./fix-approver";
 import { type FixUnit } from "./resolved-change";
 import { findLessonsWithWordTiles } from "./word-tile-lessons";
+import { deleteWrittenFromScreens, writtenFromScreen } from "./written-from-screen";
 
 export type VocabularyUnit = { id: string; kind: "sentence" | "word" };
 

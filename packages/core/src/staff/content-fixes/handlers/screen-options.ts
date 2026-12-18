@@ -4,6 +4,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { owedClipsData } from "../../../library/lessons/screen-clips";
 import { type Json, type Resolution, refuse, toJson } from "../_utils/resolved-change";
+import { deleteWrittenFromScreens } from "../_utils/written-from-screen";
 import { bankedCheckRef, screenSelect, syncStepCheckQuestion } from "./check-question";
 import { defineFixHandler, fieldChangeSchema, idSchema } from "./fix-handler";
 import { prepareOptions } from "./option-collections";
@@ -156,8 +157,7 @@ function optionsHandler<ModelName extends Model>(model: ModelName) {
 
       const stepId = updated.model === "Step" ? updated.row.id : updated.row.stepId;
 
-      await tx.answerExplanation.deleteMany({ where: { stepId } });
-      await tx.tutorSharedAnswer.deleteMany({ where: { stepId } });
+      await deleteWrittenFromScreens(tx, [stepId]);
 
       if (updated.model === "Step") {
         await syncStepCheckQuestion(tx, updated.row);
