@@ -29,6 +29,7 @@
   "player_language_what_do_you_hear": "9d8541e219056d999385d3ecbb701329c105ff3a75f693643152c12dfbd67fc4",
   "player_language_which_means_this": "3a9640569e67dcdc22a18c0fd158f00c0735b8185663b1e65976ffcb14fd0714",
   "player_language_word_bank": "68218a4dcd52cc953c579db12cd4c762dab253d0ddac93b37c049d6c95fa1e67",
+  "player_language_you_say": "791b47625d713f9f6ee70b3e8efe7564d28459aa8a0492fc6acbc76e2fc600c2",
   "player_language_your_answer": "f6d9f49bf23941bd783ecb7b5f3b6a73d9dbc92f9071eb65d93d0071dfdb0009"
 }
 -->
@@ -75,7 +76,8 @@
     <string name="player_language_tip_correct">Versione corretta</string>
     <!-- [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation. -->
     <string name="player_language_they_say">L’altra persona dice:</string>
-    <!-- [spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation. -->
+    <!-- [spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as "They say:". After a miss the line is the right reply, which the learner didn't say. -->
+    <string name="player_language_you_say">Dici:</string>
     <!-- Screen reader name of a lesson conversation's earlier lines, and Explain's heading over the whole conversation with each line's meaning. -->
     <string name="player_language_conversation_so_far">La conversazione fin qui</string>
 </resources>

@@ -29,6 +29,7 @@
   "player_language_what_do_you_hear": "2c0cb84ed4802afc1cefbcad777e1a278a259880d83064b09fe1407b37a0ce96",
   "player_language_which_means_this": "ceaaf229898e958d72a6cd53f0fd2ed183dbfa5a008e0490d9be5b277a8265c0",
   "player_language_word_bank": "19cf1b0d6c094e0e329d5ba991b40c96a7d476e309a189fb1103d69e8b119087",
+  "player_language_you_say": "4a28bd6d41e4c221985f6f6c11a94f6dec8378bce6ec07a5f09a63f4cd0cdbe0",
   "player_language_your_answer": "fed650c9b4644dc5a1c8638da7ede795d974ea130a8939ecf115e700408216d3"
 }
 -->
@@ -75,7 +76,8 @@
     <string name="player_language_tip_correct">올바른 문장</string>
     <!-- [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation. -->
     <string name="player_language_they_say">상대방의 말:</string>
-    <!-- [spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation. -->
+    <!-- [spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as "They say:". After a miss the line is the right reply, which the learner didn't say. -->
+    <string name="player_language_you_say">제가 말해요:</string>
     <!-- Screen reader name of a lesson conversation's earlier lines, and Explain's heading over the whole conversation with each line's meaning. -->
     <string name="player_language_conversation_so_far">지금까지의 대화</string>
 </resources>

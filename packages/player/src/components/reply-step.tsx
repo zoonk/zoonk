@@ -83,7 +83,7 @@ function EarlierLine({ language, line }: { language: string; line: ThreadLine })
             })
           : t({
               description:
-                "[spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation.",
+                "[spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as \"They say:\". After a miss the line is the right reply, which the learner didn't say.",
               message: "You say:",
             })}{" "}
       </span>

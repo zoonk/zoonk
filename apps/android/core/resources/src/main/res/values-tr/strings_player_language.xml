@@ -29,6 +29,7 @@
   "player_language_what_do_you_hear": "4c3fe31b64cc34604748f2b4e900dd0634c2f290d6f8ef9d5fedfbb01ae9acb2",
   "player_language_which_means_this": "f9e701bbb4c74d4d88f3bf48cbcd46614743b60c722f630ebe607a18490bb93a",
   "player_language_word_bank": "b300f1cecb6fd4ade0b9d82737bf228f4fee07adf793c07b887bd16a8c4237cb",
+  "player_language_you_say": "c323ba464b7cca017754b99c0e758a2a2202c8d1c71e950fae17f9a05b6571b3",
   "player_language_your_answer": "099d3b3b32372e72add3edde6d4b46a78f9d350618f1adf58e3152b24b3f74d6"
 }
 -->
@@ -75,7 +76,8 @@
     <string name="player_language_tip_correct">Doğru hâli</string>
     <!-- [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation. -->
     <string name="player_language_they_say">Karşındaki şöyle diyor:</string>
-    <!-- [spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation. -->
+    <!-- [spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as "They say:". After a miss the line is the right reply, which the learner didn't say. -->
+    <string name="player_language_you_say">Sen diyorsun:</string>
     <!-- Screen reader name of a lesson conversation's earlier lines, and Explain's heading over the whole conversation with each line's meaning. -->
     <string name="player_language_conversation_so_far">Şu ana kadarki konuşma</string>
 </resources>

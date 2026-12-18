@@ -29,6 +29,7 @@
   "player_language_what_do_you_hear": "cb92a3e900e33b9b453e5abbfe9219add1b42601a9960e32824d46edb8bb2b57",
   "player_language_which_means_this": "761bb26dad647aab3e7af16afe7ac0f33fd765bd6ac2ec32d44c9ef95fbe49f6",
   "player_language_word_bank": "f33a9e490e807dc7f609e429a4a5e2d3364412079b84cdc0798109167febab3a",
+  "player_language_you_say": "51c84636883cfdbaabf7791a99b1b8ed620841949f57c448ecedc067760c60c9",
   "player_language_your_answer": "597e06262386563e5c5c0c108c9b413357061aa874c8952e9c43bdeb5b279bcf"
 }
 -->
@@ -75,7 +76,8 @@
     <string name="player_language_tip_correct">Poprawna wersja</string>
     <!-- [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation. -->
     <string name="player_language_they_say">Druga osoba mówi:</string>
-    <!-- [spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation. -->
+    <!-- [spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as "They say:". After a miss the line is the right reply, which the learner didn't say. -->
+    <string name="player_language_you_say">Mówisz:</string>
     <!-- Screen reader name of a lesson conversation's earlier lines, and Explain's heading over the whole conversation with each line's meaning. -->
     <string name="player_language_conversation_so_far">Dotychczasowa rozmowa</string>
 </resources>

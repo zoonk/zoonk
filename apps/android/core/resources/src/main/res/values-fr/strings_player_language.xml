@@ -29,6 +29,7 @@
   "player_language_what_do_you_hear": "53e60b7e71c6c34501b3369bd21630ef54514084080af1dc40937e1511551c69",
   "player_language_which_means_this": "12f3beb5fb601d02ce97e63ca9bbdfcf4f2c76994d80cbc59295b2d73869f17a",
   "player_language_word_bank": "3ab96cc2e962a9e11a61f6db56635e3dad0f77aac6ded848c1829485db7c6955",
+  "player_language_you_say": "17946e85d879d6d25a82c0758c763cf9fa2e411f3dfadae17ae83f113d0cf554",
   "player_language_your_answer": "f78e16c18a021a11cea19bee04f19c7a5bcc529b6acbd6249cad9577bbcd0b65"
 }
 -->
@@ -75,7 +76,8 @@
     <string name="player_language_tip_correct">Version correcte</string>
     <!-- [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation. -->
     <string name="player_language_they_say">L’autre personne dit :</string>
-    <!-- [spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation. -->
+    <!-- [spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as "They say:". After a miss the line is the right reply, which the learner didn't say. -->
+    <string name="player_language_you_say">Tu dis :</string>
     <!-- Screen reader name of a lesson conversation's earlier lines, and Explain's heading over the whole conversation with each line's meaning. -->
     <string name="player_language_conversation_so_far">La conversation jusqu’ici</string>
 </resources>

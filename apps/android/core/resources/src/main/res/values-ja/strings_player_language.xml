@@ -29,6 +29,7 @@
   "player_language_what_do_you_hear": "e7ef8ef41afb9e1374a5e4ffc49d70e72b0b230e56297bdc3a55accde65a402c",
   "player_language_which_means_this": "edc273518aff589ae07eb807fd5259b8b435e6bd3954b864a564aef458f044b8",
   "player_language_word_bank": "695b34a7db3bae3d324462e898dc7c79aad9203b929b7b66048d5c5804272244",
+  "player_language_you_say": "3788c3fa178b67f64b9329698212524c12feeeaa06774609464ec765e49c5650",
   "player_language_your_answer": "cb37ddebfb6e99462822f0e8c30a68d223197daf4cb1c5cb4c7f32d83775f2a9"
 }
 -->
@@ -75,7 +76,8 @@
     <string name="player_language_tip_correct">正しい文</string>
     <!-- [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation. -->
     <string name="player_language_they_say">相手の発言：</string>
-    <!-- [spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation. -->
+    <!-- [spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as "They say:". After a miss the line is the right reply, which the learner didn't say. -->
+    <string name="player_language_you_say">自分はこう言います：</string>
     <!-- Screen reader name of a lesson conversation's earlier lines, and Explain's heading over the whole conversation with each line's meaning. -->
     <string name="player_language_conversation_so_far">これまでの会話</string>
 </resources>
