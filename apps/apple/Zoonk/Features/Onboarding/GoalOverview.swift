@@ -1,14 +1,19 @@
 import SwiftUI
 
 /// Where the goal's setup opens after the press that made it: its steps, every one when Personalize
-/// was pressed, or over them lesson 1, written already.
+/// was pressed, its overview once what's required is answered, or over them lesson 1, written
+/// already.
 enum GoalOpens: Equatable {
+  /// The goal was made before its overview, which is still to show.
+  case overview
   case setup(tailor: Bool)
   case lesson(String)
 
   init(_ press: OverviewPress?, firstLesson: Components.Schemas.OnboardingFirstLesson?) {
     if press == .lesson, firstLesson?.status == .ready, let id = firstLesson?.id {
       self = .lesson(id)
+    } else if press == nil {
+      self = .overview
     } else {
       self = .setup(tailor: press == .personalize)
     }

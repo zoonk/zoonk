@@ -16,6 +16,8 @@ struct GoalSetupContent: View {
   /// Inside the start flow, starting over goes back to its box; opened on its own, the start flow opens.
   var onStartOver: (() -> Void)?
   let backToCard: ((GoalOnboarding) -> (() -> Void)?)?
+  /// Opened right after the goal was made, its overview still to show.
+  let overview: Bool
   @State private var tailor: Bool
   @State private var goalID: String
 
@@ -28,10 +30,12 @@ struct GoalSetupContent: View {
   @State private var opened: (key: String, revision: Int)?
 
   init(
-    goalID: String, tailor: Bool = false, backToCard: ((GoalOnboarding) -> (() -> Void)?)? = nil,
+    goalID: String, tailor: Bool = false, overview: Bool = false,
+    backToCard: ((GoalOnboarding) -> (() -> Void)?)? = nil,
     onStartOver: (() -> Void)? = nil
   ) {
     self.backToCard = backToCard
+    self.overview = overview
     self.onStartOver = onStartOver
     _tailor = State(initialValue: tailor)
     _goalID = State(initialValue: goalID)
@@ -50,7 +54,7 @@ struct GoalSetupContent: View {
       switch resource.state {
       case .loaded(let view) where isRead:
         GoalSteps(
-          view: view, store: onboarding, tailor: tailor,
+          view: view, store: onboarding, tailor: tailor, overview: overview,
           onStartOver: onStartOver, onBackToCard: backToCard?(view)
         ) { goalID = $0 }
         .id("\(view.goal.id)|\(tailor)")
@@ -175,6 +179,7 @@ private struct GoalSteps: View {
   let view: GoalOnboarding
   /// The learner chose to tailor the plan: every question, with its dashes.
   let tailor: Bool
+  let overview: Bool
   let onStartOver: (() -> Void)?
   let onBackToCard: (() -> Void)?
   /// "Pass an exam" moved a language goal to an exam goal: the steps go on at the new goal.
@@ -199,6 +204,8 @@ private struct GoalSteps: View {
   @State private var reportsSaveProblem = false
   /// An open test's bar: its answers are final, so the bar keeps only ✕, as main's test task does.
   @State private var testTop: TestTop?
+  /// What this visit asked before the goal could be planned.
+  @State private var askedRequired: Set<Components.Schemas.PathOnboardingStep> = []
   /// The learner chose Personalize on the overview this visit, so its questions follow.
   @State private var personalizes = false
   /// The overview's press on its way: Personalize, or lesson 1 first.
@@ -210,12 +217,14 @@ private struct GoalSteps: View {
     view: GoalOnboarding,
     store: OnboardingStore,
     tailor: Bool,
+    overview: Bool,
     onStartOver: (() -> Void)?,
     onBackToCard: (() -> Void)?,
     onGoalMoved: @escaping (String) -> Void
   ) {
     self.view = view
     self.tailor = tailor
+    self.overview = overview
     self.onStartOver = onStartOver
     self.onBackToCard = onBackToCard
     self.onGoalMoved = onGoalMoved
@@ -246,7 +255,7 @@ private struct GoalSteps: View {
 
   /// The buddy and what the goal can't be planned without: Back only, no menu, no Skip.
   private var isRequiredScreen: Bool {
-    !showsOverview && (step == .buddy || view.required.contains(step))
+    !showsOverview && (step == .buddy || isRequired(step))
   }
 
   private var hasPreviousQuestion: Bool {
@@ -351,14 +360,12 @@ private struct GoalSteps: View {
       readGenerationID: view.generationId, generationID: run.id)
   }
 
-  /// Main's: the overview comes after what's required and before the questions it offers, until
-  /// the learner chooses Personalize or lesson 1.
+  /// Main's: a goal made before its overview shows it after what's required and before the questions
+  /// it offers, until the learner chooses Personalize or lesson 1. What the goal's own words already
+  /// answered, such as its date, changes nothing.
   private var showsOverview: Bool {
-    !tailor && !personalizes && step != .buddy && step != .plan && !view.required.contains(step)
+    overview && !tailor && !personalizes && step != .buddy && step != .plan && !isRequired(step)
       && view.guide.state(.personalize) == .current
-      && flow.answers.history.allSatisfy {
-        Self.beforeOverview.contains($0) || view.required.contains($0)
-      }
   }
 
   /// Main's: the About you questions open behind their intro, the first time they come up.
@@ -367,15 +374,16 @@ private struct GoalSteps: View {
       && !flow.answers.history.contains { $0.profileQuestion != nil }
   }
 
-  /// The steps that come before the overview: the buddy and core's scope questions (`isPlanQuestion`
-  /// is false for them), which are required for an exam. Answered, they leave `required`.
-  private static let beforeOverview: Set<Components.Schemas.PathOnboardingStep> = [
-    .buddy, .contentCountry, .examChoice,
-  ]
+  /// Answered, a step leaves `required`, and Back still opens it as it was asked: an exam's country
+  /// never has a Skip.
+  private func isRequired(_ step: Components.Schemas.PathOnboardingStep) -> Bool {
+    view.required.contains(step) || askedRequired.contains(step)
+      || (step == .contentCountry && view.goal.kind == .exam)
+  }
 
   /// The four dashes over a Personalize question: how far its questions are.
   private var personalizeShare: Double? {
-    guard step != .buddy, step != .plan, !view.required.contains(step), let progress else {
+    guard step != .buddy, step != .plan, !isRequired(step), let progress else {
       return nil
     }
 
@@ -424,7 +432,7 @@ private struct GoalSteps: View {
       } else {
         StepScreen(
           step: step, view: view, run: run, firstLesson: firstLesson, tailor: tailor,
-          isRequired: view.required.contains(step), note: note,
+          isRequired: isRequired(step), note: note,
           given: flow.answers.givenHere, isWaiting: flow.answers.isWaiting, profile: profile,
           onAnswer: { answer($0, for: shown) },
           onPlacementDone: { try await finishPlacement($0, for: shown) },
@@ -525,6 +533,9 @@ private struct GoalSteps: View {
     .onDisappear {
       startingOver.leave()
       flow.cancelLeaving()
+    }
+    .onChange(of: view.required, initial: true) { _, required in
+      askedRequired.formUnion(required)
     }
     .onChange(of: flow.answers.goalID) { _, goalID in
       onGoalMoved(goalID)
