@@ -565,6 +565,7 @@ final class LessonPlayerStateTests: XCTestCase {
     resumed.startRun(runId: "run", answers: [], place: place)
     XCTAssertEqual(resumed.challengePicks("challenge"), ["bad"])
     XCTAssertEqual(resumed.revealed["challenge"], 2)
+    XCTAssertTrue(resumed.reviewing)
     XCTAssertNil(resumed.currentResult)
     var stale = place
     stale.challenges[0].choiceIds = ["gone"]
@@ -576,11 +577,25 @@ final class LessonPlayerStateTests: XCTestCase {
       runId: "run",
       answers: [
         LessonRunAnswer(
-          stepId: "challenge", answeredAt: .now, answer: .challenge(choiceIds: ["good"]),
+          stepId: "challenge", answeredAt: .now, answer: .challenge(choiceIds: ["good", "send"]),
           result: ending)
       ], place: place)
     XCTAssertEqual(resumed.currentResult, ending)
-    XCTAssertEqual(resumed.challengePicks("challenge"), ["good"])
+    XCTAssertEqual(resumed.challengePicks("challenge"), ["good", "send"])
+
+    for ids in [["gone"], ["good"]] {
+      resumed.startRun(
+        runId: "run",
+        answers: [
+          LessonRunAnswer(
+            stepId: "challenge", answeredAt: .now, answer: .challenge(choiceIds: ids),
+            result: ending)
+        ], place: place)
+      XCTAssertEqual(resumed.challengeProgress, .intro)
+      XCTAssertNil(resumed.currentResult)
+      resumed.continueLesson()
+      XCTAssertEqual(resumed.challengeScreen, 1)
+    }
   }
 
   func testASampleReturnsAtTheSummaryAndARealAnswerReplacesIt() throws {
@@ -850,13 +865,13 @@ final class LessonPlayerStateTests: XCTestCase {
       runId: "run",
       answers: [
         LessonRunAnswer(
-          stepId: "challenge", answeredAt: .now, answer: .challenge(choiceIds: ["good"]),
+          stepId: "challenge", answeredAt: .now, answer: .challenge(choiceIds: ["good", "send"]),
           result: ending)
       ])
 
     XCTAssertEqual(state.currentStep?.id, "challenge")
     XCTAssertEqual(state.phase, .feedback)
-    XCTAssertEqual(state.revealed["challenge"], 2, "its one decision and the ending")
+    XCTAssertEqual(state.challengeScreen, 5)
     state.continueLesson()
     state.goBack()
     XCTAssertEqual(state.currentResult, ending)
@@ -1414,31 +1429,74 @@ final class LessonGradingTests: XCTestCase {
       LessonGrading.grade(answer, step: step, gradeActivity: { _, _ in true })?.isCorrect, true)
   }
 
-  func testChallengePathEndsAndScoresItsDecisions() throws {
+  func testBackKeepsConfirmedChoicesLockedAndTheNextPickEditable() throws {
+    var state = LessonPlayerState(lessonId: "lesson", steps: [try step(challenge)])
+    XCTAssertEqual(state.segments, [.ahead, .ahead, .ahead])
+    state.continueLesson()
+    state.continueLesson()
+    XCTAssertEqual(state.challengeScreen, 1)
+    state.select(.challenge(choiceIds: ["good"]), for: "challenge")
+    state.continueLesson()
+    XCTAssertEqual(state.segments, [.right, .ahead])
+    state.continueLesson()
+    let draft = LessonAnswer.challenge(choiceIds: ["good", "send"])
+    state.select(draft, for: "challenge")
+    XCTAssertNil(state.startChecking())
+    state.goBack()
+    state.goBack()
+    state.select(.challenge(choiceIds: ["bad"]), for: "challenge")
+    XCTAssertEqual(state.currentAnswer, draft)
+    XCTAssertEqual(state.segments, [.right, .current])
+    state.goBack()
+    XCTAssertFalse(state.canGoBack)
+    state.continueLesson()
+    state.continueLesson()
+    XCTAssertTrue(state.reviewing)
+    XCTAssertEqual(state.place()?.challenges.first?.choiceIds, ["good"])
+    state.continueLesson()
+    XCTAssertFalse(state.reviewing)
+    XCTAssertEqual(state.currentAnswer, draft)
+    state.select(.challenge(choiceIds: ["good", "wait"]), for: "challenge")
+    state.continueLesson()
+    XCTAssertEqual(state.segments, [.right, .almost])
+    XCTAssertEqual(state.place()?.challenges.first?.choiceIds, ["good", "wait"])
+  }
+
+  func testOnlyTheLastChallengeResultSubmitsAndARetryKeepsItsAttempt() throws {
     let step = try step(challenge)
-
-    guard case .challenge(let content) = step.content else {
-      return XCTFail("Expected a challenge")
+    var state = LessonPlayerState(lessonId: "lesson", steps: [step])
+    state.continueLesson()
+    for picks in [["bad"], ["bad", "fix"], ["bad", "fix", "send"]] {
+      state.select(.challenge(choiceIds: picks), for: step.id)
+      state.continueLesson()
+      if picks.count < 3 {
+        XCTAssertNil(state.startChecking())
+        state.continueLesson()
+      }
     }
-
-    XCTAssertEqual(
-      LessonGrading.grade(.challenge(choiceIds: ["good"]), step: step)?.isCorrect, true)
-    XCTAssertEqual(
-      LessonGrading.grade(.challenge(choiceIds: ["bad"]), step: step)?.isCorrect, false)
-    XCTAssertNil(
-      LessonGrading.grade(.challenge(choiceIds: []), step: step), "a path still deciding")
-
-    guard
-      case .deciding(_, _, _, let pending) = ChallengeProgress(
-        content: content, picks: ["good"], shown: 1)
-    else {
-      return XCTFail("Expected the first decision")
-    }
-
-    XCTAssertEqual(pending, "good")
-    XCTAssertEqual(
-      ChallengeWalk.meters(content, decisions: ChallengeWalk(content, choiceIds: ["bad"]).decisions)
-        .first?.value, 30)
+    let place = try XCTUnwrap(state.place())
+    state = LessonPlayerState(lessonId: "lesson", steps: [step])
+    state.resume(from: [], place: place)
+    XCTAssertTrue(state.reviewing)
+    XCTAssertEqual(state.segments, [.wrong, .right, .right])
+    XCTAssertNil(LessonGrading.grade(try XCTUnwrap(state.currentAnswer), step: step))
+    let attempt = try XCTUnwrap(state.startChecking())
+    XCTAssertFalse(state.canGoBack)
+    state.failChecking()
+    XCTAssertTrue(state.checkFailed)
+    XCTAssertEqual(state.challengeScreen, 6)
+    XCTAssertEqual(state.startChecking(), attempt)
+    state.resolve(
+      step.id,
+      result: LessonStepResult(isCorrect: true, answerText: nil, correctAnswer: nil, feedback: nil))
+    state.goBack()
+    XCTAssertEqual(state.challengeScreen, 6)
+    XCTAssertTrue(state.reviewing)
+    XCTAssertNil(state.startChecking())
+    state.continueLesson()
+    XCTAssertEqual(state.phase, .feedback)
+    state.continueLesson()
+    XCTAssertEqual(state.phase, .completed)
   }
 }
 
@@ -1587,13 +1645,18 @@ private let interactionActivity = teaching(
 private let challenge = teaching(
   "challenge", kind: "challenge",
   content: #"""
-    {"title": "Launch", "variant": "work", "setting": "Office", "mission": "Ship", "team": [],
-     "meters": [{"id": "trust", "label": "Trust", "start": 50, "goodWhen": "high"}],
-     "panels": [], "skills": [], "startNodeId": "n1",
+    {"title": "Launch", "setting": "Office", "mission": "Ship",
+     "team": [{"id": "qa", "role": "Tester", "ai": false, "expertise": "Tests"}],
+     "panels": [], "startNodeId": "n1",
      "nodes": [{"id": "n1", "prompt": "What now?", "messages": [], "choices": [
-       {"id": "good", "text": "Ask", "next": "end", "quality": "strong", "effects": [], "replies": [], "notes": []},
-       {"id": "bad", "text": "Guess", "next": "end", "quality": "weak",
-        "effects": [{"meter": "trust", "change": -20}], "replies": [], "notes": []}]}],
+       {"id": "good", "text": "Ask", "next": "n2", "quality": "strong", "replies": [], "note": {"text": "Ready."}},
+       {"id": "bad", "text": "Guess", "next": "extra", "quality": "weak", "replies": [], "note": {"text": "Not ready."}}]},
+       {"id": "extra", "prompt": "A bug.", "messages": [], "choices": [
+       {"id": "fix", "text": "Fix", "next": "n2", "quality": "strong", "replies": [], "note": {"text": "Ready."}},
+       {"id": "skip", "text": "Skip", "next": "n2", "quality": "weak", "replies": [], "note": {"text": "Risky."}}]},
+       {"id": "n2", "prompt": "Ship?", "messages": [], "choices": [
+       {"id": "send", "text": "Send", "next": "end", "quality": "strong", "replies": [], "note": {"text": "Done."}},
+       {"id": "wait", "text": "Wait", "next": "end", "quality": "fair", "replies": [], "note": {"text": "Late.", "example": "Send"}}]}],
      "endings": [{"id": "end", "outcome": "Shipped."}]}
     """#)
 
