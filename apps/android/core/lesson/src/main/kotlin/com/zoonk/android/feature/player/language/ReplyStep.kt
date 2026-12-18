@@ -93,6 +93,7 @@ import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkMotion
+import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.LessonExerciseReplyContentThreadInner.Speaker
 import kotlinx.coroutines.launch
@@ -347,7 +348,7 @@ private fun MeaningBubble(
 ) {
     val meaning = line.translation?.takeIf { it.isNotBlank() && it != line.text }
     val said = saidAs(line, language)
-    val style = targetStyle(language, MaterialTheme.typography.bodyLarge)
+    val style = targetStyle(language, MaterialTheme.typography.bodyLarge.balanced())
     val tooltip = rememberTooltipState(isPersistent = true)
     val scope = rememberCoroutineScope()
     val dots = MaterialTheme.colorScheme.onSurfaceVariant
