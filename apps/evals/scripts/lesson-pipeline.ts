@@ -9,7 +9,11 @@ import {
   registerAiGenerationSink,
 } from "@zoonk/ai/provenance/ai-generation-sink";
 import { type LessonSpecParams, generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
-import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import {
+  type LessonSpec,
+  getInstrumentScreens,
+  toReadingSpec,
+} from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import {
   getLessonWriterModel,
@@ -20,6 +24,11 @@ import {
   describeActivityTemplates,
   listPlannerTemplates,
 } from "@zoonk/core/library/activities/writer-templates";
+import { toWrittenSpec } from "@zoonk/core/library/lessons/_utils/instrument-screens";
+import {
+  type FailedInstrument,
+  writeLessonInstruments,
+} from "@zoonk/core/library/quality/lesson-instruments";
 import {
   type LessonGateProblem,
   type LessonWritingContext,
@@ -30,8 +39,10 @@ import { formatThematicMapIds } from "@zoonk/core/library/quality/map-visuals";
 
 /**
  * Runs the written-lesson pipeline production runs, end to end, on frozen inputs from real lessons:
- * plan, write, code checks, one fix, the background review and its fix. It records what each stage
- * found and what it cost, so a change to planning or writing is measured against the same lessons.
+ * plan, write the reading lesson, code checks, one fix, then in the background the instruments
+ * (written, proved, one rewrite), the review of the version with them and its fix. It records what
+ * each stage found and what it cost, so a change to planning or writing is measured against the
+ * same lessons. Runs saved before instruments became their own step have no `instruments`.
  */
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -57,6 +68,15 @@ type GateSummary = { codes: string[]; minor?: string[]; problems: LessonGateProb
 
 type ColdReadSummary = { reads: number; coldFailed: number; solves: number; mismatched: number };
 
+type InstrumentsSummary = {
+  planned: { index: number; template: string }[];
+  firstFailed: FailedInstrument[];
+  failed: FailedInstrument[];
+  rewritten: boolean;
+  /** The version with them couldn't pass its review, so the reading lesson was reviewed instead. */
+  fellBack: boolean;
+};
+
 export type PipelineRun = {
   caseId: string;
   run: number;
@@ -73,6 +93,9 @@ export type PipelineRun = {
   review: GateSummary | null;
   coldRead: ColdReadSummary | null;
   fixedReview: GateSummary | null;
+  instruments?: InstrumentsSummary | null;
+  /** When the version with its instruments was settled, from the run's start. */
+  instrumentsMs?: number | null;
   lesson: WrittenLesson | null;
 };
 
@@ -207,7 +230,13 @@ async function fixLesson({
 
 type CaseRun = { result: PipelineRun; stages: Record<string, StageCost>; started: number };
 
-type Written = { context: LessonWritingContext; lesson: WrittenLesson; writerModel: string };
+/** `context` is the reading lesson's; `planned` the whole plan's, instruments included. */
+type Written = {
+  context: LessonWritingContext;
+  lesson: WrittenLesson;
+  planned: LessonWritingContext;
+  writerModel: string;
+};
 
 function newRun(testCase: PipelineCase, run: number): CaseRun {
   const stages: Record<string, StageCost> = {};
@@ -223,6 +252,8 @@ function newRun(testCase: PipelineCase, run: number): CaseRun {
       firstLessonMs: null,
       fixedCode: null,
       fixedReview: null,
+      instruments: null,
+      instrumentsMs: null,
       lesson: null,
       outcome: "failed",
       review: null,
@@ -251,17 +282,23 @@ async function planAndWrite(testCase: PipelineCase, { result, stages }: CaseRun)
 
   result.spec = spec;
 
-  const context = toContext({ input: testCase.input, spec });
+  const whole = toContext({ input: testCase.input, spec });
+  const context = toContext({ input: testCase.input, spec: toReadingSpec(spec) });
   const writerModel = getLessonWriterModel({ reuse: "bounded" });
 
   const draft = await inStage(stages, "write", () =>
     writeLessonDraft({ ...context, model: writerModel }),
   );
 
-  const lesson = repairWrittenLesson({ language: context.language, lesson: draft.data, spec });
+  const lesson = repairWrittenLesson({
+    language: context.language,
+    lesson: draft.data,
+    spec: context.spec,
+  });
+
   result.lesson = lesson;
 
-  return { context, lesson, writerModel };
+  return { context, lesson, planned: whole, writerModel };
 }
 
 /** The checks a learner waits on: code checks and one fix. Null when the lesson is held back. */
@@ -300,16 +337,64 @@ async function passCodeChecks(
   return rechecked.blocking.length === 0 ? fixed : null;
 }
 
+/** The instruments, after the reading lesson publishes: written, proved, the failures once more. */
+async function addInstruments(
+  { lesson, planned, writerModel }: Written,
+  { result, stages }: CaseRun,
+): Promise<WrittenLesson | null> {
+  const indexes = getInstrumentScreens(planned.spec);
+
+  if (indexes.length === 0) {
+    return null;
+  }
+
+  const gate = { context: planned, sources: [], writerModel };
+
+  const first = await inStage(stages, "instruments", () =>
+    writeLessonInstruments({ base: lesson, gate, lesson }),
+  );
+
+  const final =
+    first.failed.length > 0
+      ? await inStage(stages, "instruments", () =>
+          writeLessonInstruments({
+            base: lesson,
+            failed: first.failed,
+            gate,
+            lesson: first.lesson,
+            model: first.writer.model,
+          }),
+        )
+      : first;
+
+  result.instruments = {
+    failed: final.failed,
+    fellBack: false,
+    firstFailed: first.failed,
+    planned: indexes.map((index) => ({
+      index,
+      template: planned.spec.screens[index]?.activityTemplate ?? "",
+    })),
+    rewritten: first.failed.length > 0,
+  };
+
+  return final.failed.length === indexes.length ? null : final.lesson;
+}
+
 /** The background review after publishing: the reviewer, the cold read, one fix and a recheck. */
 async function passReview(
   { context, lesson, writerModel }: Written,
   { result, stages }: CaseRun,
+  { codeChecked = false }: { codeChecked?: boolean } = {},
 ): Promise<boolean> {
   const reviewed = await inStage(stages, "review", () =>
     runLessonQualityGate({ context, lesson, review: true, writerModel }),
   );
 
-  const problems = reviewed.blocking.filter((problem) => problem.source === "review");
+  const problems = reviewed.blocking.filter(
+    (problem) => problem.source === "review" || !codeChecked,
+  );
+
   result.review = summarizeGate({ blocking: problems, minor: reviewed.minor });
   result.coldRead = reviewed.coldRead;
 
@@ -357,7 +442,27 @@ async function runCase(testCase: PipelineCase, run: number): Promise<PipelineRun
     }
 
     result.firstLessonMs = Date.now() - caseRun.started;
-    const passed = await passReview({ ...written, lesson: published }, caseRun);
+    const reading = { ...written, lesson: published };
+    const instrumented = await addInstruments(reading, caseRun);
+
+    if (instrumented) {
+      const spec = toWrittenSpec({ lesson: instrumented, spec: written.planned.spec });
+      const context = toContext({ input: testCase.input, spec });
+      const version = { ...reading, context, lesson: instrumented };
+      const passed = await passReview(version, caseRun, { codeChecked: true });
+      result.instrumentsMs = Date.now() - caseRun.started;
+
+      if (passed) {
+        result.outcome = "published";
+        return result;
+      }
+
+      if (result.instruments) {
+        result.instruments.fellBack = true;
+      }
+    }
+
+    const passed = await passReview(reading, caseRun);
     result.outcome = passed ? "published" : "reviewHeldBack";
 
     return result;
@@ -547,10 +652,50 @@ function describeSituations(runs: readonly PipelineRun[]): string[] {
   ];
 }
 
+function fateOf({ failed, firstFailed, index }: InstrumentsSummary & { index: number }) {
+  if (failed.some((entry) => entry.index === index)) {
+    return "left out";
+  }
+
+  return firstFailed.some((entry) => entry.index === index)
+    ? "kept after rewrite"
+    : "kept first time";
+}
+
+/** What happened to each planned instrument: kept first time, kept after its rewrite, or left out. */
+function describeInstruments(runs: readonly PipelineRun[]): string[] {
+  const staged = runs.flatMap((run) => (run.instruments ? [run.instruments] : []));
+
+  if (staged.length === 0) {
+    return [];
+  }
+
+  const fates = staged.flatMap((entry) =>
+    entry.planned.map(({ index, template }) => ({ fate: fateOf({ ...entry, index }), template })),
+  );
+
+  const byTemplate = [...new Set(fates.map(({ template }) => template))].map((template) => {
+    const own = fates.filter((fate) => fate.template === template);
+    return `${template} ${formatCounts(countBy(own, ({ fate }) => [fate]))}`;
+  });
+
+  const toInstruments = runs.flatMap((run) =>
+    typeof run.instrumentsMs === "number" ? [run.instrumentsMs / 1000] : [],
+  );
+
+  return [
+    `instruments planned: ${fates.length} in ${staged.length} runs; ${formatCounts(countBy(fates, ({ fate }) => [fate]))}`,
+    `instruments by template: ${byTemplate.join("; ")}`,
+    `instruments rewritten in: ${percent(staged.filter((entry) => entry.rewritten).length, staged.length)} of runs; their version fell back to the reading lesson in review: ${percent(staged.filter((entry) => entry.fellBack).length, staged.length)}`,
+    `time to the version with instruments: median ${median(toInstruments).toFixed(0)} s, max ${Math.max(0, ...toInstruments).toFixed(0)} s`,
+  ];
+}
+
 const REPORTED_TASKS = [
   "lesson-spec",
   "lesson-writer",
   "lesson-fix",
+  "lesson-activities",
   "lesson-quality-check",
   "lesson-cold-read",
 ] as const;
@@ -591,6 +736,7 @@ function reportLabel(label: string, runs: readonly PipelineRun[]) {
       `\n## ${label}: ${runs.length} runs`,
       ...describeGates(runs),
       ...describeSituations(runs),
+      ...describeInstruments(runs),
       ...describeCosts(runs),
       "\n| case | situation | outcome | first code | fix | review | cost | first lesson |",
       "| --- | --- | --- | --- | --- | --- | --- | --- |",
