@@ -6,6 +6,7 @@ import { getFromBrowser } from "@/lib/api/browser-api";
 import { noteAppWrite, noteSettledAppWrite } from "@/lib/http/app-write-ledger";
 import { useReadAgainAfterWrites } from "@/lib/http/use-read-again-after-writes";
 import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type MockActions, MockScreen } from "@zoonk/learn/mock/mock-screen";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -41,16 +42,24 @@ function isResult(body: unknown): body is MockView {
 
 const FILE_NAME = /filename="(?<name>[^"]+)"/u;
 
-/** The finished mock as the API's download, named as the API names it. */
-async function readExport(blockId: string): Promise<{ file: Blob; name: string } | null> {
-  const response = await getFromBrowser(`/v1/mocks/${encodeURIComponent(blockId)}/export`);
+/** The finished mock as the API's download, in the page's language, named as the API names it. */
+async function readExport({
+  blockId,
+  language,
+}: {
+  blockId: string;
+  language: string;
+}): Promise<{ file: Blob; name: string } | null> {
+  const response = await getFromBrowser(`/v1/mocks/${encodeURIComponent(blockId)}/export`, {
+    language,
+  });
 
   if (!response?.ok) {
     return null;
   }
 
   const name = FILE_NAME.exec(response.headers.get("content-disposition") ?? "")?.groups?.name;
-  return { file: await response.blob(), name: name ?? "zoonk-mock.json" };
+  return { file: await response.blob(), name: name ?? "zoonk-mock.md" };
 }
 
 async function readResult(blockId: string): Promise<MockView | null> {
@@ -62,6 +71,7 @@ async function readResult(blockId: string): Promise<MockView | null> {
 function MockVisit({ againHref, answersHrefs, continueHref, mock, tutor }: MockProps) {
   const { blockId } = mock;
   const { bfcacheId, refresh } = useRouter();
+  const locale = useAppLocale();
   const target = useMemo(() => ({ blockId, kind: "mock" as const }), [blockId]);
 
   const actions = useMemo<MockActions>(
@@ -69,7 +79,7 @@ function MockVisit({ againHref, answersHrefs, continueHref, mock, tutor }: MockP
       adapt: () => adaptPlanFromMockAction(blockId, "skip", getLocalTimeZone()),
       answer: (input) => noteAppWrite(saveMockAnswerAction(blockId, input)),
       endBreak: () => noteAppWrite(endMockBreakAction(blockId)),
-      exportFile: () => readExport(blockId),
+      exportFile: () => readExport({ blockId, language: locale }),
       finish: () => finishMockAction(blockId, getLocalTimeZone()),
       gradeEssays: () => gradeMockEssaysAction(blockId, getLocalTimeZone()),
       onEssayGraded: noteSettledAppWrite,
@@ -80,7 +90,7 @@ function MockVisit({ againHref, answersHrefs, continueHref, mock, tutor }: MockP
       submit: (section) =>
         noteAppWrite(submitMockSectionAction(blockId, section, getLocalTimeZone())),
     }),
-    [blockId, refresh],
+    [blockId, locale, refresh],
   );
 
   const waiting = useReadAgainAfterWrites(mock);

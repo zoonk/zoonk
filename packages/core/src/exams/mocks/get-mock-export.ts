@@ -3,10 +3,7 @@ import { getItemMarking } from "../scoring/mock-points";
 import { findOwnedMock } from "./_utils/owned-mock";
 import { buildMockView } from "./get-mock";
 import { type MockConditions, type MockView } from "./mock-contract";
-import { type MockReviewEntry } from "./mock-view-contract";
-
-/** Bumped when a field changes meaning, so a reader comparing files across mocks can tell. */
-const EXPORT_VERSION = 1;
+import { type MockReviewEntry, type MockSectionView } from "./mock-view-contract";
 
 type Text = {
   id: string;
@@ -17,7 +14,7 @@ type Text = {
   transcript: { speaker: string; text: string }[] | null;
 };
 
-/** A true-or-false answer is saved as `true` or `false`; the file keeps it as a boolean. */
+/** A true-or-false answer is saved as `true` or `false`; the file words it by the exam's labels. */
 function readAnswer(entry: MockReviewEntry, answer: string | null): boolean | string | null {
   if (entry.format === "trueFalse" && (answer === "true" || answer === "false")) {
     return answer === "true";
@@ -33,9 +30,10 @@ function toQuestion({
 }: {
   conditions: MockConditions;
   entry: MockReviewEntry;
-  sections: MockView["sections"];
+  /** The paper's sections when it has several, since each numbers its questions from 1. */
+  sections: readonly MockSectionView[] | null;
 }) {
-  const marking = getItemMarking({ conditions, itemId: entry.itemId });
+  const marking = conditions.marking ? getItemMarking({ conditions, itemId: entry.itemId }) : null;
   // A right answer that accepts several forms is saved as the learner gave it.
   const rightAnswer =
     entry.outcome === "right" ? (entry.learnerAnswer ?? entry.correctAnswer) : entry.correctAnswer;
@@ -43,28 +41,25 @@ function toQuestion({
   return {
     context: entry.context,
     explanation: entry.explanation,
-    format: entry.format,
     hasPicture: Boolean(entry.image ?? entry.visual ?? entry.set?.visual),
     notSure: entry.unsure,
     number: entry.number,
     options: entry.options,
     outcome: entry.outcome,
-    part: marking.part,
-    points: marking.points,
+    part: marking?.part ?? null,
+    points: marking?.points ?? null,
     question: entry.question,
     rightAnswer: readAnswer(entry, rightAnswer),
     seconds: entry.seconds,
-    section: sections[entry.section]?.name ?? null,
+    section: sections?.[entry.section]?.name ?? null,
     source: entry.citation && {
       publisher: entry.citation.publisher,
-      text: entry.citation.text,
       title: entry.citation.title,
       url: entry.citation.url,
     },
     subject: entry.area,
     textId: entry.set?.id ?? null,
     topic: entry.topic,
-    wrongPenalty: marking.wrongPenalty,
     yourAnswer: readAnswer(entry, entry.learnerAnswer),
   };
 }
@@ -87,96 +82,27 @@ function listTexts(review: readonly MockReviewEntry[]): Text[] {
   return [...texts.values()];
 }
 
-function toExam(view: MockView) {
-  return {
-    date: view.date,
-    day: view.day,
-    fullLength: view.fullLength,
-    minutes: view.minutes,
-    minutesUsed: view.result?.minutesUsed ?? null,
-    mockNumber: view.number,
-    name: view.examName,
-    partsLeftOut: view.leftOut,
-    questions: view.questions,
-    sections: view.sections.map((section) => ({
-      essays: section.essays,
-      minutes: section.minutes,
-      name: section.name,
-      questions: section.questions,
-    })),
-  };
-}
-
-function toScoring({ conditions, view }: { conditions: MockConditions; view: MockView }) {
-  return {
-    method: view.scoring,
-    note: view.scoringNote,
-    partialCredit: conditions.partialCredit,
-    parts: conditions.marking?.parts ?? [],
-    passMarks: view.passMarks,
-    scale: view.scoreNotes.scale ?? null,
-    totalMinimum: conditions.marking?.totalMinimum ?? null,
-    trueFalseLabels: view.trueFalseLabels,
-    wrongPenalty: conditions.wrongPenalty,
-  };
-}
-
-/** How many questions went each way: a partly right one counts once, whatever share it earned. */
-function countOutcomes(review: readonly MockReviewEntry[]) {
-  const count = (outcome: MockReviewEntry["outcome"]) =>
-    review.filter((entry) => entry.outcome === outcome).length;
-
-  return {
-    blank: count("blank"),
-    partlyRight: count("partial"),
-    right: count("right"),
-    wrong: count("wrong"),
-  };
-}
-
 function toResult(view: MockView) {
   const { result } = view;
 
   return (
     result && {
-      ...countOutcomes(view.review),
-      easyQuestionsMissed: result.coherence?.easyWrong ?? null,
+      blank: result.blank,
       estimate: result.irt && {
         high: result.irt.high,
         low: result.irt.low,
         scale: result.irt.scale,
-        score: result.irt.score,
       },
       net: result.net,
       notSure: result.calibration,
       points: result.points ?? null,
       previous: result.previous,
+      right: result.correct,
       total: result.total,
       unansweredAtTimeout: result.unansweredAtTimeout,
       verdict: view.verdict,
     }
   );
-}
-
-function toBreakdown(result: MockView["result"]) {
-  return {
-    subjects: (result?.areas ?? []).map((area) => ({
-      estimate: area.score && { high: area.score.high, low: area.score.low },
-      name: area.name,
-      points: area.points ?? null,
-      right: area.correct,
-      secondsPerQuestion: area.secondsPerQuestion,
-      targetSecondsPerQuestion: area.targetSecondsPerQuestion,
-      total: area.total,
-    })),
-    topics: (result?.topics ?? []).map((topic) => ({
-      name: topic.name,
-      points: topic.points ?? null,
-      right: topic.correct,
-      subject: topic.area,
-      total: topic.total,
-    })),
-  };
 }
 
 /** What settling records: null until the mock settles. */
@@ -196,27 +122,34 @@ function toAfter(view: MockView) {
 }
 
 function toExport({ conditions, view }: { conditions: MockConditions; view: MockView }) {
+  const questionSections = view.sections.filter((section) => section.questions > 0);
+  const sections = questionSections.length > 1 ? view.sections : null;
+
   return {
     ...toAfter(view),
-    ...toBreakdown(view.result),
     essays: view.essays.map((essay) => ({
       context: essay.context,
       grade: essay.grade,
-      notSure: essay.unsure,
       prompt: essay.question,
-      status: essay.status,
-      subject: essay.area,
       yourText: essay.text,
     })),
-    exam: toExam(view),
-    questions: view.review.map((entry) =>
-      toQuestion({ conditions, entry, sections: view.sections }),
-    ),
+    exam: { date: view.date, mockNumber: view.number, name: view.examName },
+    questions: view.review.map((entry) => toQuestion({ conditions, entry, sections })),
     result: toResult(view),
-    scoring: toScoring({ conditions, view }),
-    speaking: view.speaking,
+    scoring: {
+      method: view.scoring,
+      note: view.scoringNote,
+      trueFalseLabels: view.trueFalseLabels,
+      wrongPenalty: conditions.wrongPenalty,
+    },
+    speaking: view.speaking && { estimate: view.speaking.estimate },
+    subjects: (view.result?.areas ?? []).map((area) => ({
+      estimate: area.score && { high: area.score.high, low: area.score.low },
+      name: area.name,
+      points: area.points ?? null,
+      secondsPerQuestion: area.secondsPerQuestion,
+    })),
     texts: listTexts(view.review),
-    version: EXPORT_VERSION,
   };
 }
 
@@ -229,8 +162,8 @@ export type MockExportResult =
   | { status: "unauthorized" };
 
 /**
- * A finished mock as one file the learner can hand to their own tools: every question they sat,
- * graded, with the score and what it's made of. Reading it writes nothing.
+ * What a finished mock's exported file says: every question the learner sat, graded, with the
+ * score and what it's made of. Reading it writes nothing.
  */
 export async function getMockExport(blockId: string): Promise<MockExportResult> {
   const found = await findOwnedMock(blockId);

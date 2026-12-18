@@ -1,6 +1,8 @@
+import { getBrowserLocale } from "@/i18n/locale";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { examError } from "@/lib/exam-errors";
 import { mockPathParamsSchema } from "@/lib/openapi/schemas/paths";
+import { writeMockMarkdown } from "@/lib/mock-export/write-mock-markdown";
 import { readPathParams } from "@/lib/request-input";
 import { type MockExport, getMockExport } from "@zoonk/core/exams/mocks/get-mock-export";
 import { toSlug } from "@zoonk/utils/string";
@@ -12,7 +14,7 @@ function getFileName({ exam }: MockExport): string {
 
   const name = [slug, "mock", exam.mockNumber, exam.date].filter(Boolean).join("-");
 
-  return `zoonk-${name}.json`;
+  return `zoonk-${name}.md`;
 }
 
 async function exportMock(_request: Request, context: RouteContext<"/v1/mocks/[blockId]/export">) {
@@ -23,11 +25,12 @@ async function exportMock(_request: Request, context: RouteContext<"/v1/mocks/[b
     return examError(result);
   }
 
-  // Indented, so the learner can read the file too.
-  return new NextResponse(JSON.stringify(result.file, null, 2), {
+  const markdown = await writeMockMarkdown({ file: result.file, locale: await getBrowserLocale() });
+
+  return new NextResponse(markdown, {
     headers: {
       "Content-Disposition": `attachment; filename="${getFileName(result.file)}"`,
-      "Content-Type": "application/json; charset=utf-8",
+      "Content-Type": "text/markdown; charset=utf-8",
     },
   });
 }

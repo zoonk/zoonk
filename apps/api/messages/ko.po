@@ -210,17 +210,364 @@ msgctxt "l22EVR"
 msgid "Open Zoonk"
 msgstr "Zoonk 열기"
 
+#. A question's heading in a learner's exported mock exam file, like "Question 7".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "kQXPCE"
+msgid "Question {number}"
+msgstr "{number}번 문제"
+
+#. Time spent on one question, in a learner's exported mock exam file, like "42 s".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "8X5Tc7"
+msgid "{seconds} s"
+msgstr "{seconds}초"
+
+#. A shared passage's label in a learner's exported mock exam file, like "Text 2".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "NAWCUf"
+msgid "Text {number}"
+msgstr "지문 {number}"
+
+#. What a right answer to one question earns, in a learner's exported mock exam file, like "2 points".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "SKVbiC"
+msgid "{points, plural, one {# point} other {# points}}"
+msgstr "{points, plural, other {#점}}"
+
+#. A mock exam's estimated score in a learner's exported file, like "440–510 estimated, on a scale of 0 to 1,000".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "hyugyG"
+msgid "{low}–{high} estimated, on a scale of {min} to {max}"
+msgstr "{min}~{max}점 만점 중 예상 점수 {low}~{high}점"
+
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "_KiSij"
+msgid "Your last mock exam: {score}"
+msgstr "최근 모의고사 점수: {score}"
+
+#. A mock exam's result: its questions left unanswered when time ran out.
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "bll9Ms"
+msgid "{count, plural, one {# question was} other {# questions were}} left when time ran out."
+msgstr "{count, plural, other {시간이 다 됐을 때 #문제가 남아 있었어요.}}"
+
+#. A scored part of a mock exam in a learner's exported file, like "26 of 40 points (minimum 8: reached)".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "vz-bTE"
+msgid "{earned} of {max} points (minimum {minimum}: {met, select, true {reached} other {not reached}})"
+msgstr "{max}점 중 {earned}점 (최소 {minimum}점: {met, select, true {달성} other {미달성}})"
+
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "y7pLO8"
+msgid "Mock exam {number}"
+msgstr "{number}회 모의고사"
+
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "3YnSzO"
+msgid "{correct} of {total}"
+msgstr "{correct}/{total}"
+
+#. How an exam scores, in a learner's exported mock exam file. The share is a percent, like 100% when a wrong answer cancels a right one.
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "bwI1ZJ"
+msgid "Each wrong answer takes away {share} of a right answer’s points. A blank answer takes away nothing."
+msgstr "오답 하나마다 정답 점수의 {share}만큼 감점돼요. 답을 비워 두면 감점되지 않아요."
+
+#. A score in points in a learner's exported mock exam file, like "104 of 170 points".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "pUbARj"
+msgid "{earned} of {total} points"
+msgstr "{earned}점 / {total}점"
+
+#. How ready for the exam the learner's study plan says they are, before and after a mock, in their exported file.
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "QxmPIt"
+msgid "Your preparation: {before} → {after}"
+msgstr "준비도: {before} → {after}"
+
+#. A mock exam's best subject, in a learner's exported file.
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "zdG0sF"
+msgid "Strongest: {subject}"
+msgstr "가장 잘 본 과목: {subject}"
+
+#. A mock exam's weakest subject, in a learner's exported file.
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "Bal_u0"
+msgid "Work on: {subject}"
+msgstr "보완할 과목: {subject}"
+
+#. A heading in a learner's exported mock exam file: the answers the learner marked as unsure.
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "HHr49b"
+msgid "Not sure: {count}"
+msgstr "헷갈려요: {count}"
+
+#. In a learner's exported mock exam file: lessons the study plan offers to skip after it.
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "B9xXV2"
+msgid "{count, plural, one {# lesson you can skip} other {# lessons you can skip}}"
+msgstr "{count, plural, other {건너뛸 수 있는 레슨 #개}}"
+
+#. In a learner's exported mock exam file: how the answers they were sure of went, like "Sure: 102 of 117 right".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "sVl8yR"
+msgid "Sure: {right} of {answered} right"
+msgstr "확신한 답: {answered}개 중 {right}개 정답"
+
+#. In a learner's exported mock exam file, on an exam where a wrong answer costs points: what leaving the unsure answers blank would have changed, like "-17".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "K62_3z"
+msgid "Leaving them blank would have changed your score by {gain}."
+msgstr "헷갈린 문제를 비워 뒀다면 점수가 {gain}만큼 달라졌을 거예요."
+
+#. How an answer went, in a learner's exported mock exam file, like "Question 3 · Blank".
+#: src/lib/mock-export/export-words.ts
+msgctxt "hrJRMj"
+msgid "Blank"
+msgstr "미응답"
+
+#. How an answer went, in a learner's exported mock exam file: it earned part of its points.
+#: src/lib/mock-export/export-words.ts
+msgctxt "EVKFmp"
+msgid "Partly right"
+msgstr "부분 정답"
+
+#. [answer-status] How an answer went, in a learner's exported mock exam file.
+#: src/lib/mock-export/export-words.ts
+msgctxt "gAnLDP"
+msgid "Right"
+msgstr "정답"
+
+#. [answer-status] How an answer went, in a learner's exported mock exam file.
+#: src/lib/mock-export/export-words.ts
+msgctxt "y2fpaL"
+msgid "Wrong"
+msgstr "오답"
+
+#. [answer-count] A column heading or the label before a count in a learner's exported mock exam file: how many answers were left blank, like "Blank: 13". In languages with gender or number, agree with "answers".
+#: src/lib/mock-export/export-words.ts
+msgctxt "mockExportTallyBlank"
+msgid "Blank"
+msgstr "공란"
+
+#. [answer-count] A column heading or the label before a count in a learner's exported mock exam file: how many answers were partly right, like "Partly right: 2". In languages with gender or number, agree with "answers".
+#: src/lib/mock-export/export-words.ts
+msgctxt "mockExportTallyPartial"
+msgid "Partly right"
+msgstr "부분 정답"
+
+#. [answer-count] A column heading or the label before a count in a learner's exported mock exam file: how many answers were right, like "Right: 51". In languages with gender or number, agree with "answers".
+#: src/lib/mock-export/export-words.ts
+msgctxt "mockExportTallyRight"
+msgid "Right"
+msgstr "정답"
+
+#. [answer-count] A column heading or the label before a count in a learner's exported mock exam file: how many answers were wrong, like "Wrong: 26". In languages with gender or number, agree with "answers".
+#: src/lib/mock-export/export-words.ts
+msgctxt "mockExportTallyWrong"
+msgid "Wrong"
+msgstr "오답"
+
+#. Why the learner got a question wrong: they didn't know the content yet. Not missing course content.
+#: src/lib/mock-export/export-words.ts
+msgctxt "oKbB5F"
+msgid "Didn’t know it"
+msgstr "모르는 내용이었어요"
+
+#. Why the learner got a question wrong, as a short tag on a mistake card: they guessed.
+#: src/lib/mock-export/export-words.ts
+msgctxt "Wgnnu5"
+msgid "Guessed"
+msgstr "찍음"
+
+#. Why the learner got a question wrong: they misread the question.
+#: src/lib/mock-export/export-words.ts
+msgctxt "RyFXHc"
+msgid "Misread"
+msgstr "문제를 잘못 읽음"
+
+#. Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time.
+#: src/lib/mock-export/export-words.ts
+msgctxt "OVroZO"
+msgid "Ran out of time"
+msgstr "시간 부족"
+
+#. Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question.
+#: src/lib/mock-export/export-words.ts
+msgctxt "g0vfFx"
+msgid "Fell for a trap"
+msgstr "함정에 빠짐"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "v5Hndp"
+msgid "Not sorted yet"
+msgstr "아직 분류 안 됨"
+
+#. A column in a table of a learner's exported mock exam file: how many questions it had.
+#: src/lib/mock-export/export-words.ts
+msgctxt "KV_9Hv"
+msgid "Questions"
+msgstr "문제 수"
+
+#. A column in a table of a learner's exported mock exam file: the subject's score.
+#. The label before a mock exam's score in a learner's exported file.
+#: src/lib/mock-export/export-words.ts
+msgctxt "oLkLww"
+msgid "Score"
+msgstr "점수"
+
+#. A column in a table of a learner's exported mock exam file: the average time spent on each question, in seconds.
+#: src/lib/mock-export/export-words.ts
+msgctxt "VJ65IG"
+msgid "Seconds per question"
+msgstr "문제당 평균 시간(초)"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "LLtKhp"
+msgid "Subject"
+msgstr "과목"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "UdtpV7"
+msgid "Topic"
+msgstr "주제"
+
+#. A toggle button in a mock exam: marks the current answer as one the learner isn't sure of, to check before handing in. Its label stays the same when pressed.
+#: src/lib/mock-export/export-words.ts
+msgctxt "BsQPJC"
+msgid "Not sure"
+msgstr "헷갈려요"
+
+#. A heading in a learner's exported mock exam file: why the wrong answers went wrong.
+#: src/lib/mock-export/export-words.ts
+msgctxt "ChA6_R"
+msgid "Why the misses happened"
+msgstr "오답이 나온 이유"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "VhvAlj"
+msgid "By subject"
+msgstr "과목별"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "AIeIsk"
+msgid "By topic"
+msgstr "주제별"
+
+#. In a learner's exported mock exam file: the topics the study plan moved earlier after it.
+#: src/lib/mock-export/export-words.ts
+msgctxt "xYmNE5"
+msgid "Topics your plan moved earlier"
+msgstr "계획에서 앞당겨진 주제"
+
+#. A heading in a learner's exported mock exam file: the exam's scored parts.
+#: src/lib/mock-export/export-words.ts
+msgctxt "TX7Ut7"
+msgid "Parts"
+msgstr "파트"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "ChuNUI"
+msgid "Your plan"
+msgstr "내 계획"
+
+#. A heading in a learner's exported mock exam file: every question to go over, in full.
+#: src/lib/mock-export/export-words.ts
+msgctxt "yBMNyR"
+msgid "Questions to review"
+msgstr "복습할 문제"
+
+#. A heading in a learner's exported mock exam file: the questions answered right without marking them as unsure.
+#: src/lib/mock-export/export-words.ts
+msgctxt "aM50rO"
+msgid "Right and sure"
+msgstr "확신한 정답"
+
+#. A heading in a learner's exported mock exam file: the speaking paper.
+#: src/lib/mock-export/export-words.ts
+msgctxt "ONqlu6"
+msgid "Speaking"
+msgstr "말하기"
+
+#. A heading in a learner's exported mock exam file: the passages several questions share.
+#: src/lib/mock-export/export-words.ts
+msgctxt "hgINLF"
+msgid "Texts"
+msgstr "지문"
+
+#. A heading in a learner's exported mock exam file: the written answers and their grades.
+#. A writing task, named in a reminder.
+#: src/lib/mock-export/export-words.ts
+#: src/lib/reminders/reminder-copy.ts
+msgctxt "GoReDj"
+msgid "Writing"
+msgstr "쓰기"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "L-_WP4"
+msgid "{judgment, select, right {Right} other {Wrong}}"
+msgstr "{judgment, select, right {맞아요} other {틀려요}}"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "KKkUks"
+msgid "True"
+msgstr "참"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "rxqs5U"
+msgid "False"
+msgstr "거짓"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "z4KSsF"
+msgid "Blank answers count as wrong."
+msgstr "답을 비워 두면 오답으로 처리돼요."
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "P1OH13"
+msgid "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test."
+msgstr "예상 점수는 답한 문제의 난이도를 반영해요. 모든 문제를 맞혔더라도 더 어려운 시험에서는 점수가 더 높을 수 있어요."
+
+#. Before why an answer is right, in a learner's exported mock exam file.
+#: src/lib/mock-export/export-words.ts
+msgctxt "iEhh6m"
+msgid "Why"
+msgstr "이유"
+
+#. In a learner's exported mock exam file, beside a question whose picture or chart the file can't show.
+#: src/lib/mock-export/export-words.ts
+msgctxt "uxXGWE"
+msgid "It had a picture this file leaves out."
+msgstr "이 파일에는 나오지 않는 그림이 있는 문제예요."
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr "정답"
+
+#. Before where a question comes from, in a learner's exported mock exam file.
+#: src/lib/mock-export/export-words.ts
+msgctxt "aH4De2"
+msgid "Source"
+msgstr "출처"
+
+#: src/lib/mock-export/export-words.ts
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "내 답"
+
+#. Before the learner's own essay in their exported mock exam file.
+#: src/lib/mock-export/export-words.ts
+msgctxt "Uby0eW"
+msgid "Your text"
+msgstr "내 글"
+
 #. A language goal's conversation call, named in a reminder.
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "f-GKc4"
 msgid "Call"
 msgstr "대화"
-
-#. A writing task, named in a reminder.
-#: src/lib/reminders/reminder-copy.ts
-msgctxt "GoReDj"
-msgid "Writing"
-msgstr "쓰기"
 
 #. A lesson, named in a reminder.
 #: src/lib/reminders/reminder-copy.ts

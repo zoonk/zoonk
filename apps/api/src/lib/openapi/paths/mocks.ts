@@ -9,7 +9,6 @@ import {
   mockStepResponseSchema,
   mockViewResponseSchema,
 } from "../schemas/mock-exam";
-import { mockExportSchema } from "../schemas/mock-export";
 import {
   anytimeMockResponseSchema,
   mockOptionsResponseSchema,
@@ -177,12 +176,12 @@ export const mockPaths = {
   "/mocks/{blockId}/export": {
     get: {
       description:
-        "A finished mock as one JSON download for the learner's own tools: every question sat with both answers, its outcome, whether it was marked unsure, its subject, topic, points and explanation, plus the score, how the exam scores, each subject and topic, the writing tasks and, once it settles, the plan's change and why the misses happened. Reading it writes nothing.",
+        "A finished mock as one Markdown file, in the language the request asks for (`Accept-Language`), for the learner to read or hand to their own tools: the score and how the exam scores, each subject and topic, every question to go over in full (both answers, whether it was marked unsure, its subject, topic, points and why), the rest one line each, the writing tasks and, once it settles, the plan's change and why the misses happened. Reading it writes nothing.",
       operationId: "exportMock",
       requestParams: { path: mockPathParamsSchema },
       responses: {
         "200": {
-          content: { "application/json": { schema: mockExportSchema } },
+          content: { "text/markdown": { schema: z.string() } },
           description: "The mock, sent as an attachment",
         },
         ...commonErrors,

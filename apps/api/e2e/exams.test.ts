@@ -197,17 +197,17 @@ test.describe("Exams API", () => {
       status: "finished",
     });
 
-    const exported = await api.get(`${path}/export`);
+    const exported = await api.get(`${path}/export`, { headers: { "Accept-Language": "en" } });
+    const markdown = await exported.text();
 
-    expect(exported.headers()["content-disposition"]).toMatch(/^attachment; filename=".+\.json"$/u);
+    expect(exported.headers()["content-disposition"]).toMatch(/^attachment; filename=".+\.md"$/u);
+    expect(exported.headers()["content-type"]).toMatch(/^text\/markdown/u);
+    expect(markdown).toMatch(/^# Mock exam \d+/u);
 
-    expect(await exported.json()).toMatchObject({
-      questions: questions.map((_question, index) => ({
-        notSure: index < 2,
-        outcome: index === 0 ? "blank" : "right",
-      })),
-      scoring: { method: "net" },
-    });
+    // The blank one and the right one marked unsure are in full; the rest take a line each.
+    expect(markdown).toContain(`### Question 1 · Blank · Not sure`);
+    expect(markdown).toContain(`### Question 2 · Right · Not sure`);
+    expect(markdown).toContain("## Right and sure");
 
     const hiddenExport = await other.api.get(`${path}/export`);
 

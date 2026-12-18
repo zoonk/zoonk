@@ -46,7 +46,7 @@ async function readChange(blockId: string) {
   return { preparation: finished.mock.result?.preparation, reached: finished.mock.reached };
 }
 
-/** The settled mock as the file a learner exports: every question, both answers, the unsure mark. */
+/** What a settled mock's exported file says: every question, both answers, the unsure mark. */
 async function expectExport(blockId: string) {
   const exported = await getMockExport(blockId);
 
@@ -60,7 +60,7 @@ async function expectExport(blockId: string) {
   expect(first).toMatchObject({ notSure: true, outcome: "wrong", seconds: 90 });
   expect(first?.yourAnswer).not.toBe(first?.rightAnswer);
   expect(third).toMatchObject({ outcome: "blank", yourAnswer: null });
-  expect(exported.file.result).toMatchObject({ blank: 1, right: 6, total: 9, wrong: 2 });
+  expect(exported.file.result).toMatchObject({ blank: 1, right: 6, total: 9 });
   expect(exported.file.mistakeCauses).not.toBeNull();
 }
 
