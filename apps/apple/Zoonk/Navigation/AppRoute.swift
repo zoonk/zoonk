@@ -19,6 +19,8 @@ enum AppRoute: Hashable, Identifiable {
   case certificate(code: String)
   case catalog
   case course(courseId: String, title: String)
+  /// Search as a page, for a visitor, whose frame has no Search tab.
+  case search
 
   case session
   case logbook
@@ -102,7 +104,7 @@ enum AppRoute: Hashable, Identifiable {
     switch self {
     case .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser, .mistakes,
       .lessons, .speaking, .statistics, .certificates, .certificate,
-      .catalog, .course, .collection:
+      .catalog, .course, .search, .collection:
       .push
     default:
       .task

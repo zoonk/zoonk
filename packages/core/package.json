@@ -475,6 +475,7 @@
     "./library/exams/research-subject-questions": "./src/library/exams/research-subject-questions.ts",
     "./library/exams/research-topic-frequency": "./src/library/exams/research-topic-frequency.ts",
     "./library/exams/save-exam-blueprint": "./src/library/exams/save-exam-blueprint.ts",
+    "./library/exams/stored-tasks": "./src/library/exams/stored-tasks.ts",
     "./library/exams/true-false-labels": "./src/library/exams/true-false-labels.ts",
     "./library/exams/words/ensure-exam-words": "./src/library/exams/words/ensure-exam-words.ts",
     "./library/exams/words/exam-publication": "./src/library/exams/words/exam-publication.ts",

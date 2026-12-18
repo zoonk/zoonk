@@ -27,16 +27,71 @@ function isAmongMaxima({ read, stored }: { read: number[]; stored: number[] }): 
 
 type Convention = NonNullable<NonNullable<MockTask["grading"]>["conventions"]>[number];
 
-/** Each reading confirms some of the notice's conventions, so a sheet keeps both readings' own. */
-function joinConventions(sheets: Convention[][]): Convention[] {
-  const seen = new Set<string>();
+/**
+ * An example in brackets ("(например: Q = cm∆T)") restates its rule; any other aside, such as an
+ * exception, can narrow it, so only an example is left out when rules are compared.
+ */
+const EXAMPLE =
+  /\s*\((?:например|напр\.|e\.g\.|for example|for instance|por exemplo|por ejemplo|ex\.|par exemple|z\. ?b\.|ad esempio|zum beispiel)[^()]*\)/gu;
 
-  return sheets.flat().filter(({ text }) => {
-    const key = normalizeText(text);
-    const isNew = !seen.has(key);
-    seen.add(key);
-    return isNew;
-  });
+const SENTENCE_END = /(?<=[.!?])\s+/u;
+
+function toSentences(text: string): string[] {
+  return text.split(SENTENCE_END).filter((sentence) => sentence.trim());
+}
+
+/** A rule's sentences, as written and without its examples in brackets. */
+function toWordings(text: string): Set<string>[] {
+  const normalized = normalizeText(text);
+
+  return [normalized, normalized.replaceAll(EXAMPLE, "")].map(
+    (wording) => new Set(toSentences(wording)),
+  );
+}
+
+/**
+ * One reading may quote a rule without its example in brackets, or one sentence of a paragraph
+ * another reading kept whole. A rule covers another only when it states each of its sentences
+ * whole, so an exception never stands in for the general rule it narrows.
+ */
+export function coversConvention({ fuller, rule }: { fuller: string; rule: string }): boolean {
+  const sentences = toSentences(normalizeText(rule));
+  return toWordings(fuller).some((wording) => sentences.every((sentence) => wording.has(sentence)));
+}
+
+function addConvention(kept: Convention[], rule: Convention): Convention[] {
+  if (kept.some((other) => coversConvention({ fuller: other.text, rule: rule.text }))) {
+    return kept;
+  }
+
+  const covered = new Set(
+    kept.filter((other) => coversConvention({ fuller: rule.text, rule: other.text })),
+  );
+
+  const index = kept.findIndex((other) => covered.has(other));
+
+  return index === -1
+    ? [...kept, rule]
+    : kept.with(index, rule).filter((other) => !covered.has(other));
+}
+
+/**
+ * Each reading confirms some of the notice's conventions, so a sheet keeps both readings' own, each
+ * rule once in its fullest wording.
+ */
+function joinConventions(sheets: Convention[][]): Convention[] {
+  return sheets.flat().reduce<Convention[]>((kept, rule) => addConvention(kept, rule), []);
+}
+
+type Grading = NonNullable<MockTask["grading"]>;
+
+function criteriaFacts(sheet: Grading): number {
+  return countFacts({ ...sheet, conventions: [] });
+}
+
+function withConventions({ kept, sheets }: { kept: Grading; sheets: MockTask["grading"][] }) {
+  const conventions = joinConventions(sheets.map((sheet) => sheet?.conventions ?? []));
+  return conventions.length > 0 ? { ...kept, conventions } : kept;
 }
 
 /**
@@ -52,20 +107,17 @@ function keepStoredGrading({
   stored: MockTask["grading"];
 }) {
   if (!read?.criteria.length || !stored) {
-    return read?.criteria.length ? read : (stored ?? read);
+    const kept = read?.criteria.length ? read : (stored ?? read);
+    return kept && withConventions({ kept, sheets: [read, stored] });
   }
 
   if (!isAmongMaxima({ read: toMaxima(read), stored: toMaxima(stored) })) {
     return read;
   }
 
-  const criteriaFacts = (sheet: NonNullable<MockTask["grading"]>) =>
-    countFacts({ ...sheet, conventions: [] });
-
   const richer = criteriaFacts(stored) > criteriaFacts(read) ? stored : read;
-  const conventions = joinConventions([read.conventions ?? [], stored.conventions ?? []]);
 
-  return conventions.length > 0 ? { ...richer, conventions } : richer;
+  return withConventions({ kept: richer, sheets: [read, stored] });
 }
 
 function keepStoredTask({ read, stored }: { read: MockTask; stored: MockTask }): MockTask {
@@ -139,17 +191,7 @@ function keepStoredNumbers({ read, stored }: { read: MockTask[]; stored: MockTas
   });
 }
 
-/**
- * Tasks pair by their official identifiers, when one reading's are among the other's: a task the
- * check dropped from one reading keeps its place, its key and its grading from the other.
- */
-export function keepStoredTasks({
-  read = [],
-  stored = [],
-}: {
-  read?: MockTask[];
-  stored?: MockTask[];
-}) {
+function pairStoredTasks({ read = [], stored = [] }: { read?: MockTask[]; stored?: MockTask[] }) {
   const [readIds, storedIds] = [toIdentifiers(read), toIdentifiers(stored)];
   const numbered = storedIds && !readIds ? keepStoredNumbers({ read, stored }) : null;
 
@@ -177,4 +219,19 @@ export function keepStoredTasks({
 
     return readTask ?? storedTask ?? [];
   });
+}
+
+function withOwnConventions(task: MockTask): MockTask {
+  return task.grading
+    ? { ...task, grading: withConventions({ kept: task.grading, sheets: [task.grading] }) }
+    : task;
+}
+
+/**
+ * Tasks pair by their official identifiers, when one reading's are among the other's: a task the
+ * check dropped from one reading keeps its place, its key and its grading from the other. Each
+ * task's sheet keeps each convention once, a stored task the re-read missed included.
+ */
+export function keepStoredTasks(tasks: { read?: MockTask[]; stored?: MockTask[] }): MockTask[] {
+  return pairStoredTasks(tasks).map((task) => withOwnConventions(task));
 }

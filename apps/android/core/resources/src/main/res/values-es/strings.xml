@@ -55,6 +55,7 @@
   "load_failed_try_again": "9707cac76594ea63456071b08c4e19ed8b4cca81fd50303b9949c3fb772eb0ef",
   "navigation_back": "afa907f7f0a6a5cdca735e48e8ec9a6199bb04e2989a6c03dbcce0166e9b8ba4",
   "navigation_buddy": "035e2df5708432149f9d749da130efb0a897b579d0c33c8e0b774284680bb6e0",
+  "navigation_courses": "5639c488b7b49d72988be79557312173d716639f6d4079eca21e3f149e318a3a",
   "navigation_exam": "8dd9ee40896da2e847bfb87fb072ed4a2d73b80cb5dbca50e073bd72bf3319a6",
   "navigation_lessons": "d7657c268814e1b2012b9f3e0e7335a24171d1df68d741b21171bd29fd49fc72",
   "navigation_mind_maps": "324a68241b7d169e35fee3ff4af6f72dd461b60b3ce7b48ded59135e7fcfb3bc",
@@ -96,6 +97,8 @@
     <string name="navigation_buddy">Compa</string>
     <!-- The item at the end of the bottom bar, after the tabs, that opens search. -->
     <string name="navigation_search">Buscar</string>
+    <!-- For someone not logged in, beside "Pricing" and "Log in": opens the list of every course. -->
+    <string name="navigation_courses">Cursos</string>
     <string name="navigation_study">Estudio</string>
     <string name="navigation_mistakes">Cuaderno de errores</string>
     <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->

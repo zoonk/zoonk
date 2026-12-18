@@ -35,7 +35,13 @@
       "project": ["!scripts/run-simulator.mts"]
     },
     "apps/api": {
-      "entry": [".eloqnt/config.ts", "e2e/gateway-fetch.ts", "scripts/*.ts"],
+      "entry": [
+        ".eloqnt/config.ts",
+        "e2e/gateway-fetch.ts",
+        "scripts/*.ts",
+        "scripts/exam-reread/*.ts!",
+        "scripts/exam-reread/run.mts"
+      ],
       "ignoreDependencies": ["@tailwindcss/turbopack"],
       "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
     },

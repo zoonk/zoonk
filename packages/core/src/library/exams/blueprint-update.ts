@@ -5,7 +5,6 @@ import { type BlueprintContent } from "./blueprint-contract";
 import { type BlueprintChange, mergeBlueprintContent } from "./blueprint-diff";
 import { carryLookups } from "./blueprint-lookups";
 import { readOverStored } from "./stored-reading";
-import { withoutImplausibleWrittenCounts } from "./written-grading";
 
 /**
  * What past papers showed (counts, topics, options) belongs to the board that wrote them, so it's
@@ -121,24 +120,4 @@ export function toWrittenContent({
   });
 
   return { ...content, edition };
-}
-
-/**
- * What saving `input` over the stored reading would write, without writing it, so a change to how notices
- * are read can be replayed on a stored exam before it ships.
- */
-export async function previewBlueprintUpdate({
-  input,
-  stored,
-}: {
-  input: Reading;
-  stored: Stored;
-}): Promise<{ changes: BlueprintChange[]; content: BlueprintContent }> {
-  const { changes, content, next, read } = await prepareUpdatedBlueprint({ input, stored });
-  const written = toWrittenContent({ changes, content, latest: read.edition, next, read });
-
-  return {
-    changes,
-    content: { ...written, structure: withoutImplausibleWrittenCounts(written.structure) },
-  };
 }

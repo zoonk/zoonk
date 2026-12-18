@@ -55,6 +55,7 @@
   "load_failed_try_again": "fcf4e2a3446679a6aee46830a337f7c483876aab3a300142110336633923dca5",
   "navigation_back": "30284edc02fe4e1d5d4a19f9019a7b7d7f73f2837a834064626ecfd3c5f0ed7c",
   "navigation_buddy": "845354b26596c0b96604dd4c00bb010be10c1fd2648084cdf8f627f5421a3ef1",
+  "navigation_courses": "1e78d3ebc339c5baa06054ad12d0116f3970d80fa8a0e1d28ce45887efa8acb5",
   "navigation_exam": "828203a28f9e28ccbbcfc159d1f0af2d9eb05b3d41a8481be1db67cbd9c0b9b5",
   "navigation_lessons": "a783f39ae00eff3b235d908a878206c5199d9ea2f24df90acbe03caf7a52f6a5",
   "navigation_mind_maps": "b1055fb3d20c40e9279c9fa8b6ea86e4c107efe0898763f966e76ce32ec0fa8b",
@@ -96,6 +97,8 @@
     <string name="navigation_buddy">짝꿍</string>
     <!-- The item at the end of the bottom bar, after the tabs, that opens search. -->
     <string name="navigation_search">검색</string>
+    <!-- For someone not logged in, beside "Pricing" and "Log in": opens the list of every course. -->
+    <string name="navigation_courses">코스</string>
     <string name="navigation_study">학습</string>
     <string name="navigation_mistakes">오답 노트</string>
     <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->
