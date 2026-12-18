@@ -117,7 +117,7 @@ internal fun PairSheet(
         Text(
             stringResource(glasses.howToEarn, buddyName),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyMedium,
         )
         Column(
             Modifier.fillMaxWidth(),

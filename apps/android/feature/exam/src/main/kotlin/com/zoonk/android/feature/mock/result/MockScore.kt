@@ -72,7 +72,7 @@ internal fun ScoreStep(
 
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         ScoreHeader(view, result)
-        verdict?.let { Text(it, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium) }
+        verdict?.let { Text(it, style = MaterialTheme.zoonkType.shortReading, fontWeight = FontWeight.Medium) }
         val points = result.points
         if (!points?.written.isNullOrEmpty()) {
             Column {

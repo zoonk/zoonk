@@ -852,7 +852,7 @@ private fun WritingMarkedText(
             Text(
                 marked.subSequence(0, limit),
                 Modifier.clearAndSetSemantics { contentDescription = spoken },
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.zoonkType.passage,
             )
         }
         if (limit < text.length) {
@@ -861,7 +861,7 @@ private fun WritingMarkedText(
                 color = MaterialTheme.zoonk.warningText,
                 style = MaterialTheme.zoonkType.data,
             )
-            Text(marked.subSequence(limit, text.length), style = MaterialTheme.typography.bodyLarge)
+            Text(marked.subSequence(limit, text.length), style = MaterialTheme.zoonkType.passage)
         }
     }
 }

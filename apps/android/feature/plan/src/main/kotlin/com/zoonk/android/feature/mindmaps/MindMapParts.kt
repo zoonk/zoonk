@@ -67,6 +67,7 @@ import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.ReadingText
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.MindMapImage
@@ -184,7 +185,7 @@ internal fun MindMapOutlineText(
                 .toDp()
         }
 
-    ProvideTextStyle(MaterialTheme.typography.bodyLarge) {
+    ProvideTextStyle(MaterialTheme.zoonkType.shortReading) {
         Column(modifier, verticalArrangement = Arrangement.spacedBy(32.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (titled) Text(outline.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
