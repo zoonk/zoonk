@@ -1,6 +1,8 @@
 package com.zoonk.android.feature.player.engine
 
 import com.zoonk.android.feature.player.model.ChapterCase
+import com.zoonk.android.feature.player.model.LessonAnswer
+import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SimulationContent
 import com.zoonk.android.feature.player.model.Situation
 import com.zoonk.android.feature.player.model.StepContent
@@ -9,6 +11,7 @@ import com.zoonk.android.feature.player.model.engine
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.SituationCarriedWorld
 import com.zoonk.api.models.SituationCarriedWorldPendingInner
+import com.zoonk.api.models.SituationChoice
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
@@ -54,6 +57,35 @@ class SituationRunTest {
         val step = StepContent.Simulation(SimulationContent(SimulationContent.Screen(SimulationContent.Kind.WayBack), scene), saved = saved)
         val state = LessonPlayerState("lesson", emptyMap(), listOf("way-back"))
         assertEquals(saved, state.keptChoices("way-back", step))
+        assertEquals(null, state.keptChoices("way-back", step.copy(saved = emptyList())))
+    }
+
+    @Test
+    fun aReplayIgnoresWayBackSavingsButKeepsChangesToRunInputs() {
+        val scene = ApiJson.decodeFromString<Situation>(folder.resolve("parcelamento.json").readText())
+        val buy = listOf(Situation.Choice("jan", "buy"))
+        val saved = listOf(SituationChoice("jan", mapOf("save" to 3000.0), "buy"))
+        assertEquals(true, scene.isKeptDecision(buy, saved))
+
+        val light = ApiJson.decodeFromString<Situation>(folder.resolve("atomic-light.json").readText())
+        val beat = light.beats.first().id
+        val red = listOf(Situation.Choice(beat, "red"))
+        assertEquals(true, light.isKeptDecision(red, listOf(SituationChoice(beat, mapOf("level" to 3.0), "red"))))
+        assertEquals(false, light.isKeptDecision(red, listOf(SituationChoice(beat, mapOf("level" to 2.0), "red"))))
+    }
+
+    @Test
+    fun returningAfterNotNowCanSaveTheSameDraft() {
+        val scene = ApiJson.decodeFromString<Situation>(folder.resolve("parcelamento.json").readText())
+        val screen = SimulationContent.Screen(SimulationContent.Kind.Rule, slot = scene.ruleSlots.first().id)
+        val content = StepContent.Simulation(SimulationContent(screen, scene), canSaveRule = true)
+        val step = LessonStep("rule", null, content)
+        val state = LessonPlayerState("lesson", mapOf(step.id to step, "next" to step.copy(id = "next")), listOf(step.id, "next"))
+        val draft = state.ruleDraft(step.id, content).copy(value = 5000.0)
+        val skipped = state.copy(answers = mapOf(step.id to LessonAnswer.Simulation(rule = draft, skip = true)))
+
+        val returned = skipped.continueReading(1).goBack(2)
+        assertEquals(LessonAnswer.Simulation(rule = draft), returned.answers[step.id])
     }
 
     @Test

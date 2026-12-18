@@ -7,6 +7,7 @@ import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.LibraryLessonCompletion
+import com.zoonk.api.models.SituationWorld
 import kotlin.time.Instant
 
 enum class LessonPhase { Playing, Checking, Feedback, Completed }
@@ -128,6 +129,7 @@ data class LessonPlayerState(
     val answers: Map<String, LessonAnswer> = emptyMap(),
     /** Moves on wherever a screen's answer starts over, so what the learner did on its canvas lasts exactly as long as the answer. */
     val rounds: Map<String, Int> = emptyMap(),
+    val keptWorlds: Map<String, SituationWorld> = emptyMap(),
     val results: Map<String, StepResult> = emptyMap(),
     /** A question's attempt from before its retry started over, which its earlier copy still shows. */
     val firstAttempts: Map<String, LessonAttempt> = emptyMap(),

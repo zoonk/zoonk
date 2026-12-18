@@ -201,8 +201,12 @@ fun LessonPlayerState.skipSteps(
 }
 
 fun LessonPlayerState.continueReading(now: Long): LessonPlayerState {
-    val step = currentStep
-    val workedExample = step?.content as? StepContent.WorkedExample ?: return advance(now)
+    val step = currentStep ?: return advance(now)
+    val answer = answers[step.id]
+    if (answer is LessonAnswer.Simulation && answer.skip) {
+        return copy(answers = answers + (step.id to answer.copy(skip = false))).advance(now)
+    }
+    val workedExample = step.content as? StepContent.WorkedExample ?: return advance(now)
     val shown = revealed[step.id] ?: 1
 
     if (shown >= workedExample.content.steps.size) return advance(now)
