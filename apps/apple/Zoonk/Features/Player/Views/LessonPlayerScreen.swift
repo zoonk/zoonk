@@ -63,15 +63,17 @@ final class LessonPlayerDependencies {
   }
 
   /// The colleagues' names a challenge's `{{slot}}`s stand for, in slot order: the team follows the
-  /// plan the lesson is in, so it follows the learner's goals.
+  /// plan the lesson is in, or the active goal's plan for one in none, so it follows their goals and
+  /// active goal.
   func challengeTeam(lessonId: String) -> Resource<[String]> {
     if let team = teams[lessonId] {
       return team
     }
 
     let api = api
-    let team: Resource<[String]> = cache.resource(audience: .signedIn, domains: [.goals]) {
-      session in
+    let team: Resource<[String]> = cache.resource(
+      audience: .signedIn, domains: [.goals, .learningProfile]
+    ) { session in
       guard let token = session?.bearerToken else { return nil }
       return try await api.getChallengeTeam(lessonId: lessonId, token: token)
     }
@@ -415,7 +417,7 @@ private struct LessonPlayerContent: View {
           LessonMapStage(store: store, state: state, title: lesson.title, summary: summary)
         } else {
           LessonStageView(store: store, state: state)
-            .loads(store.readsChallengeTeam, refreshable: false)
+            .loads(store.readsChallengeTeam, refreshable: false, retriesAFailure: true)
             .onDisappear { sounds.stop() }
         }
       }
