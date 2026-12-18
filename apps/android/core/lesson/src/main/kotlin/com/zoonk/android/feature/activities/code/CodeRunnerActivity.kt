@@ -777,19 +777,24 @@ private fun CodeRunnerOutput(
 
         val hidden = if (showsSolution) Modifier.reservesRoom() else Modifier
         // A run answers the note, which comes back only if the code or input changes again after it. Once the Solution
-        // is revealed there's no Run or input reset to point at.
+        // is revealed there's no Run or input reset to point at, so it keeps its room with nothing in it.
         val runNote =
             when {
-                run == null || isRunning || revealed -> null
+                run == null || isRunning -> null
                 isStale -> staleNote
                 isForOwnInput -> R.string.activities_code_own_input
                 else -> null
             }
         if (runNote != null) {
-            Text(stringResource(runNote), hidden, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Text(
+                stringResource(runNote),
+                if (revealed) Modifier.reservesRoom() else hidden,
+                color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
-        if (problem != null) Box(hidden) { RunFailure(AnnotatedString(problem.text), mine = problem.mine) }
-        if (run != null && !isStale && problem == null) Box(hidden) { StopNotice(language, run) }
+        if (problem != null) RunFailure(AnnotatedString(problem.text), mine = problem.mine, modifier = hidden)
+        if (run != null && !isStale && problem == null) StopNotice(language, run, hidden)
         if (run != null && run.errorOutput.isNotEmpty() && run.error?.line == null && !isStale) {
             Text(
                 run.errorOutput,
@@ -864,6 +869,7 @@ private fun outputNoteStyle() = MaterialTheme.typography.bodyMedium.copy(lineHei
 private fun StopNotice(
     language: ProgramLanguage,
     run: ProgramRun,
+    modifier: Modifier = Modifier,
 ) {
     val error = run.error
     val message =
@@ -888,7 +894,7 @@ private fun StopNotice(
                 return
             }
         }
-    RunFailure(message, mine = true)
+    RunFailure(message, mine = true, modifier = modifier)
 }
 
 @Composable

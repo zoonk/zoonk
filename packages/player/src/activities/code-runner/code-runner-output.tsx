@@ -217,13 +217,19 @@ function OutputComparison({
   );
 }
 
-/** A run answers the note, which comes back only if the code or input changes again after it. */
+/**
+ * A run answers the note, which comes back only if the code or input changes again after it. Once
+ * the solution is revealed there's no Run or input reset to point at, so it keeps its room
+ * `hidden`.
+ */
 function RunNote({
   changed,
+  hidden,
   isForOwnInput,
   isStale,
 }: {
   changed: "code" | "input";
+  hidden: boolean;
   isForOwnInput: boolean;
   isStale: boolean;
 }) {
@@ -241,7 +247,9 @@ function RunNote({
       : null;
   })();
 
-  return note && <p className="text-muted-foreground text-xs">{note}</p>;
+  return (
+    note && <p className={cn("text-muted-foreground text-xs", hidden && "invisible")}>{note}</p>
+  );
 }
 
 /**
@@ -291,8 +299,13 @@ export function CodeRunnerOutput({
       />
 
       <div className={cn("contents", showsSolution && "invisible")}>
-        {run && !isRunning && !revealed && (
-          <RunNote changed={changed} isForOwnInput={isForOwnInput} isStale={isStale} />
+        {run && !isRunning && (
+          <RunNote
+            changed={changed}
+            hidden={revealed}
+            isForOwnInput={isForOwnInput}
+            isStale={isStale}
+          />
         )}
 
         {problem && (

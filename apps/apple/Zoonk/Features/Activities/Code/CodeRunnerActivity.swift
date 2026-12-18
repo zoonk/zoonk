@@ -761,21 +761,27 @@ private struct CodeRunnerOutput: View {
       .activityBox()
 
       Group {
-        if !revealed, run != nil, isStale, !isRunning {
-          ActivityCaption(
-            isInputStale
-              ? Text(
-                "You changed the input. Run it again to see the new output.",
-                tableName: "ActivitiesCode")
-              : Text(
-                "You changed the code. Run it again to see the new output.",
+        // Once the solution is revealed there's no Run or input reset to point at, so the note
+        // keeps its room with nothing in it.
+        Group {
+          if run != nil, isStale, !isRunning {
+            ActivityCaption(
+              isInputStale
+                ? Text(
+                  "You changed the input. Run it again to see the new output.",
+                  tableName: "ActivitiesCode")
+                : Text(
+                  "You changed the code. Run it again to see the new output.",
+                  tableName: "ActivitiesCode"))
+          } else if run != nil, !isStale, isOwnInput, expectedOutput != nil {
+            ActivityCaption(
+              Text(
+                "This output is for your input. Reset the input to check your answer.",
                 tableName: "ActivitiesCode"))
-        } else if !revealed, run != nil, !isStale, isOwnInput, expectedOutput != nil {
-          ActivityCaption(
-            Text(
-              "This output is for your input. Reset the input to check your answer.",
-              tableName: "ActivitiesCode"))
+          }
         }
+        .opacity(revealed ? 0 : 1)
+        .accessibilityHidden(revealed)
 
         problem
 
