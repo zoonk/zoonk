@@ -92,7 +92,7 @@ export function AboutYouQuestionScreen({
   const [isPending, startTransition] = useTransition();
   const formId = useId();
 
-  const input = toProfileInput({ draft, from: "settings", memoryEnabled, question });
+  const input = toProfileInput({ draft, from: "settings", question });
 
   return (
     <>

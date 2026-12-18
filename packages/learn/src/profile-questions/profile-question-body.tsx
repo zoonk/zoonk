@@ -9,7 +9,6 @@ export function ProfileQuestionBody({
   from,
   jobPrefill = null,
   label,
-  prechecked = false,
   ...props
 }: BodyProps & {
   /** Onboarding declines through its Skip button, so no body there draws a row that declines. */
@@ -18,7 +17,6 @@ export function ProfileQuestionBody({
   jobPrefill?: string | null;
   /** Names the answer area for screen readers: the screen's title. */
   label: string;
-  prechecked?: boolean;
 }) {
   const declineAsSkip = from === "onboarding";
 
@@ -32,7 +30,7 @@ export function ProfileQuestionBody({
     case "conditions":
       return <ConditionsBody {...props} label={label} />;
     case "learningSupport":
-      return <SupportBody {...props} from={from} label={label} prechecked={prechecked} />;
+      return <SupportBody {...props} label={label} />;
     case "addressForm":
       return <AddressFormBody {...props} declineAsSkip={declineAsSkip} label={label} />;
     case "tools":

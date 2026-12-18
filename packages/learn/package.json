@@ -196,6 +196,7 @@
     "./maps/base-map-store": "./src/maps/base-map-store.ts",
     "./maps/map-shapes": "./src/maps/map-shapes.tsx",
     "./maps/map-viewport": "./src/maps/map-viewport.ts",
+    "./how-you-learn/how-you-learn-screen": "./src/how-you-learn/how-you-learn-screen.tsx",
     "./memory/memory-screen": "./src/memory/memory-screen.tsx",
     "./memory/memory-updated": "./src/memory/memory-updated.tsx",
     "./messages": "./src/messages.ts",

@@ -10,7 +10,6 @@ import {
   toProfileInput,
   toggleProfileExclusive,
   toggleProfilePick,
-  withPrecheckedSupports,
 } from "./profile-draft";
 
 function draft(overrides: Partial<ProfileDraft> = {}): ProfileDraft {
@@ -30,22 +29,15 @@ function view(overrides: Partial<ProfileQuestionView> & Pick<ProfileQuestionView
 function input({
   draft: sent,
   from = "onboarding",
-  memoryEnabled = true,
   question,
   status = null,
 }: {
   draft: ProfileDraft;
   from?: ProfileQuestionPlace;
-  memoryEnabled?: boolean;
   question: ProfileQuestionView["id"];
   status?: ProfileQuestionView["status"];
 }) {
-  return toProfileInput({
-    draft: sent,
-    from,
-    memoryEnabled,
-    question: view({ id: question, status }),
-  });
+  return toProfileInput({ draft: sent, from, question: view({ id: question, status }) });
 }
 
 describe(getProfileJobPrefill, () => {
@@ -175,7 +167,7 @@ describe(toProfileInput, () => {
       question: "addressForm",
     });
 
-    expect(input({ draft: picked, memoryEnabled: false, question: "addressForm" })).toStrictEqual({
+    expect(input({ draft: picked, question: "addressForm" })).toStrictEqual({
       answer: { declined: false, form: "neutral" },
       question: "addressForm",
     });
@@ -194,27 +186,18 @@ describe(toProfileInput, () => {
     ).toStrictEqual({ declined: false, job: null, status: "student" });
   });
 
-  it("No sound effects alone is an answer", () => {
+  it("the supports line sends the learner's sentence, and an emptied one declines", () => {
     expect(
-      input({ draft: draft({ picks: ["noSoundEffects"] }), question: "learningSupport" })?.answer,
-    ).toStrictEqual({ declined: false, needs: [], note: null, soundEffects: false });
-  });
+      input({ draft: draft({ text: " Let me try it first " }), question: "learningSupport" })
+        ?.answer,
+    ).toStrictEqual({ declined: false, text: "Let me try it first" });
 
-  it("an emptied support screen declines and turns sounds back on", () => {
     expect(
       input({ draft: draft(), from: "settings", question: "learningSupport", status: "answered" })
         ?.answer,
-    ).toStrictEqual({ declined: true, needs: [], note: null, soundEffects: true });
-  });
+    ).toStrictEqual({ declined: true, text: null });
 
-  it("with memory off, the support note isn't sent", () => {
-    expect(
-      input({
-        draft: draft({ picks: ["stepByStep"], text: "Diagrams" }),
-        memoryEnabled: false,
-        question: "learningSupport",
-      })?.answer,
-    ).toStrictEqual({ declined: false, needs: ["stepByStep"], note: null, soundEffects: true });
+    expect(input({ draft: draft({ text: "  " }), question: "learningSupport" })).toBeNull();
   });
 
   it("studies send their subjects", () => {
@@ -249,18 +232,6 @@ describe(toProfileDraft, () => {
       ),
     ).toStrictEqual(draft({ picks: ["other"], text: "Migraines" }));
   });
-
-  it("a sound-only decline shows No sound effects, not the exclusive row", () => {
-    expect(
-      toProfileDraft(
-        view({
-          id: "learningSupport",
-          saved: { picks: ["noSoundEffects"], studies: [], text: "" },
-          status: "declined",
-        }),
-      ),
-    ).toStrictEqual(draft({ picks: ["noSoundEffects"] }));
-  });
 });
 
 const TOOLS = [
@@ -276,7 +247,6 @@ describe("the tools question", () => {
       toProfileInput({
         draft: draft({ picks: ["Tasy"], text: "Excel, UpToDate", typed: ["Whitebook"] }),
         from: "onboarding",
-        memoryEnabled: true,
         question: tools,
       }),
     ).toStrictEqual({
@@ -290,7 +260,6 @@ describe("the tools question", () => {
       toProfileInput({
         draft: draft({ picks: ["Tasy"], text: "Python", typed: ["a".repeat(118)] }),
         from: "onboarding",
-        memoryEnabled: true,
         question: tools,
       }),
     ).toBeNull();
@@ -298,12 +267,7 @@ describe("the tools question", () => {
 
   it("onboarding can't send a tools screen with nothing on it", () => {
     expect(
-      toProfileInput({
-        draft: draft({ text: " , " }),
-        from: "onboarding",
-        memoryEnabled: true,
-        question: tools,
-      }),
+      toProfileInput({ draft: draft({ text: " , " }), from: "onboarding", question: tools }),
     ).toBeNull();
   });
 
@@ -317,14 +281,5 @@ describe("the tools question", () => {
         }),
       ),
     ).toStrictEqual(draft({ typed: ["ClinicalKey", "Whitebook"] }));
-  });
-});
-
-describe(withPrecheckedSupports, () => {
-  it("adds the suggestions to what the learner already turned on", () => {
-    expect(
-      withPrecheckedSupports({ conditions: ["adhd"], draft: draft({ picks: ["noSoundEffects"] }) })
-        .picks,
-    ).toStrictEqual(["noSoundEffects", "stepByStep", "shortAnswers"]);
   });
 });
