@@ -141,6 +141,58 @@ export function AppliedStepFigure({ stepId, kind }: { stepId: string; kind: stri
   ) : null;
 }
 
+/** A drawing the learner changes with sliders is named Explore, whatever form asked for it. */
+function shownForm(item: FormContent | AppliedFigure): Form {
+  return "explore" in item && item.explore.template === "formulaModel" ? "explorable" : item.form;
+}
+
+const ORIGINAL = "original";
+
+type FormEntry = { content?: FormContent | AppliedFigure; form: Form; key: string; shown: Form };
+
+/**
+ * The lesson's own drawing stays among the flips even when a drawing of the same form replaced it.
+ * Two drawings that would carry the same name keep one: the one on screen, else the first.
+ */
+function listForms({
+  applied,
+  selected,
+  view,
+}: {
+  applied?: AppliedFigure;
+  selected: string | null;
+  view: Presentation;
+}) {
+  const ready: (FormContent | AppliedFigure)[] = applied
+    ? [applied, ...view.ready.filter((item) => item.form !== applied.form)]
+    : view.ready;
+
+  const entries: FormEntry[] = [
+    ...(view.original ? [{ form: view.original, key: ORIGINAL, shown: view.original }] : []),
+    ...ready.map((item) => ({
+      content: item,
+      form: item.form,
+      key: item.form,
+      shown: shownForm(item),
+    })),
+    ...view.available.map((form) => ({ form, key: form, shown: form })),
+  ];
+
+  const kept: FormEntry[] = [];
+
+  const onScreenFirst = entries.toSorted(
+    (a, b) => Number(b.key === selected) - Number(a.key === selected),
+  );
+
+  for (const entry of onScreenFirst) {
+    if (!kept.some((other) => other.key === entry.key || other.shown === entry.shown)) {
+      kept.push(entry);
+    }
+  }
+
+  return entries.filter((entry) => kept.includes(entry));
+}
+
 function Forms({
   applied,
   children,
@@ -158,51 +210,44 @@ function Forms({
   const labels = useFormLabels();
   const labelId = useId();
   const [view, setView] = useState(initial);
-  const [pick, setPick] = useState<{ changeId?: string; form: Form } | null>(null);
-
-  const selected =
-    pick && pick.changeId === applied?.changeId ? pick.form : (applied?.form ?? view.lead);
-
-  const ready = applied
-    ? [applied, ...view.ready.filter((item) => item.form !== applied.form)]
-    : view.ready;
-
-  const [pending, setPending] = useState<Form | null>(null);
+  const [pick, setPick] = useState<{ changeId?: string; key: string } | null>(null);
+  const [pending, setPending] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
-  const forms = [
-    ...new Set([
-      ...(view.original ? [view.original] : []),
-      ...ready.map((item) => item.form),
-      ...view.available,
-    ]),
-  ];
+  const lead = view.lead === view.original ? ORIGINAL : view.lead;
+  const selected = pick && pick.changeId === applied?.changeId ? pick.key : (applied?.form ?? lead);
+  const entries = listForms({ applied, selected, view });
 
   const { stepId } = view;
-  const options = forms.filter((form) => form !== selected);
+  const options = entries.filter((entry) => entry.key !== selected);
+  const shown = entries.find((entry) => entry.key === selected);
 
-  async function flip(form: Form) {
+  async function flip(entry: FormEntry) {
     setFailed(false);
 
-    if (change && form !== applied?.form && view.available.includes(form)) {
-      setPending(form);
-      const { data } = await safeAsync(() => change({ action: "prepare", form, stepId }));
+    if (change && !entry.content && entry.key !== ORIGINAL) {
+      setPending(entry.key);
+
+      const { data } = await safeAsync(() =>
+        change({ action: "prepare", form: entry.form, stepId }),
+      );
+
       setPending(null);
 
       if (data?.stepId === stepId) {
         setView(data);
       }
 
-      if (!data || data.stepId !== stepId || !data.ready.some((item) => item.form === form)) {
+      if (!data || data.stepId !== stepId || !data.ready.some((item) => item.form === entry.form)) {
         setFailed(true);
         return;
       }
     }
 
-    setPick({ changeId: applied?.changeId, form });
+    setPick({ changeId: applied?.changeId, key: entry.key });
 
     if (change) {
-      await safeAsync(() => change({ action: "picked", form, stepId }));
+      await safeAsync(() => change({ action: "picked", form: entry.form, stepId }));
     }
   }
 
@@ -213,33 +258,37 @@ function Forms({
           {idea}
         </span>
         <div className="flex flex-wrap justify-end gap-2 empty:hidden">
-          {options.map((form) => (
+          {options.map((entry) => (
             <Button
-              key={options.length === 1 ? "flip" : form}
-              busy={pending === form}
-              disabled={pending !== null && pending !== form}
+              key={options.length === 1 ? "flip" : entry.key}
+              busy={pending === entry.key}
+              disabled={pending !== null && pending !== entry.key}
               size="sm"
               variant="ghost"
               icon={<ArrowLeftRightIcon aria-hidden="true" />}
-              onClick={() => void flip(form)}
+              onClick={() => void flip(entry)}
             >
-              {labels[form]}
+              {labels[entry.shown]}
             </Button>
           ))}
         </div>
-        <div
-          className="flex flex-col gap-4"
-          hidden={applied?.form === selected || selected !== view.original}
-        >
+        <div className="flex flex-col gap-4" hidden={selected !== ORIGINAL && selected !== null}>
           {children}
         </div>
-        {ready.map((item) => (
-          <div key={item.form} hidden={item.form !== selected}>
-            <Drawing drawing={item} heading={idea.split("\n\n", 1)[0]} labelId={labelId} />
-          </div>
-        ))}
+        {entries.map(
+          (entry) =>
+            entry.content && (
+              <div key={entry.key} hidden={entry.key !== selected}>
+                <Drawing
+                  drawing={entry.content}
+                  heading={idea.split("\n\n", 1)[0]}
+                  labelId={labelId}
+                />
+              </div>
+            ),
+        )}
         <span className="sr-only" role="status">
-          {selected && labels[selected]}
+          {shown && labels[shown.shown]}
         </span>
         {failed && (
           <p className="text-muted-foreground text-center text-sm" role="status">

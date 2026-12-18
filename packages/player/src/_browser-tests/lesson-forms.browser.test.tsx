@@ -140,4 +140,46 @@ describe("lesson forms", () => {
 
     await expect.element(slider).toHaveAttribute("aria-valuenow", "100");
   });
+
+  it("names an applied drawing with sliders Explore and keeps the lesson's own drawing a flip away", async () => {
+    const { data, fields } = engineModeFixtures.formulaModel.calculator;
+    const step = explanationStep({ text: "Try a larger monthly payment." });
+    const lesson = buildLesson([step, teachingStep("check")]);
+
+    const view: Presentation = {
+      applied: [
+        {
+          changeId: crypto.randomUUID(),
+          explore: { data, fields, template: "formulaModel" },
+          form: "diagram",
+          stepId: step.id,
+        },
+      ],
+      available: [],
+      lead: "diagram",
+      original: "diagram",
+      ready: [],
+      stepId: step.id,
+      worldLine: null,
+    };
+
+    const adapters = buildAdapters(lesson, {
+      presentation: { change: () => Promise.resolve(view), view },
+    });
+
+    renderLessonPlayer({ adapters, lesson });
+
+    const slider = page.getByRole("slider", { name: "Extra per month" });
+
+    await expect.element(slider).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Explore" })).not.toBeInTheDocument();
+
+    await page.getByRole("button", { name: "Diagram" }).click();
+
+    await expect.element(slider).not.toBeInTheDocument();
+
+    await page.getByRole("button", { name: "Explore" }).click();
+
+    await expect.element(slider).toBeVisible();
+  });
 });
