@@ -3015,7 +3015,7 @@
   },
   {
     "language": "en",
-    "expected": { "enoughToAct": true, "key": null },
+    "expected": { "enoughToAct": true, "key": null, "decidedBy": false },
     "id": "en-programming-decision",
     "input": {
       "language": "en",
