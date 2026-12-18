@@ -541,14 +541,15 @@ describe(lessonPlayerReducer, () => {
         { type: "continue" },
         pickChallenge(["ask"]),
         { type: "continue" },
+        { type: "continue" },
         pickChallenge(["ask", "ship"]),
-        { direction: "prev", type: "navigate" },
+        ...Array.from({ length: 4 }, () => ({ direction: "prev", type: "navigate" }) as const),
         { type: "continue" },
       ],
     );
 
     expect(getCurrentStep(halfway)?.id).toBe("case");
-    expect(getLessonScreen(halfway).primary).toMatchObject({ disabled: false, label: "confirm" });
+    expect(getLessonScreen(halfway).primary).toMatchObject({ disabled: false, label: "check" });
   });
 
   it("skips the rest of a skipped activity's screens and goes on from where the learner is", () => {
@@ -1610,7 +1611,7 @@ describe(lessonPlayerReducer, () => {
 
     const atCase = lessonPlayerReducer(atTyped, { type: "continue" });
 
-    expect(atCase).toMatchObject({ phase: "feedback", revealed: { case: 3 }, reviewing: true });
+    expect(atCase).toMatchObject({ phase: "feedback", revealed: { case: 5 }, reviewing: true });
     expect(getLessonScreen(atCase).primary).toMatchObject({ label: "continue" });
     expect(lessonPlayerReducer(atCase, { type: "continue" }).phase).toBe("completed");
   });

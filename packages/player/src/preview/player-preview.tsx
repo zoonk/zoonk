@@ -101,10 +101,14 @@ function previewAdapters({
   };
 }
 
+/** A case's Check moves on in the client (its server check is the last result's Continue). */
 function CheckPreviewAnswer({ enabled }: { enabled: boolean }) {
-  const { actions } = useLessonPlayer();
+  const { actions, screen } = useLessonPlayer();
   const checked = useRef(false);
-  const check = useEffectEvent(actions.check);
+
+  const check = useEffectEvent(
+    screen.step?.kind === "challenge" ? actions.continue : actions.check,
+  );
 
   useEffect(() => {
     if (enabled && !checked.current) {

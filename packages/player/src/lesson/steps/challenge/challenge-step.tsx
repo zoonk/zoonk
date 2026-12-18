@@ -1,43 +1,71 @@
 "use client";
 
-import { getChallengeProgress, pickChallengeChoice } from "../../_utils/challenge-progress";
+import { useLayoutEffect } from "react";
+import { getChallengeScreenIn, pickChallengeChoice } from "../../_utils/challenge-progress";
+import { LESSON_CONTENT_ID } from "../../_utils/lesson-focus";
 import { useLessonPlayer } from "../../lesson-player-context";
 import { type LessonStepViewProps, type StepOf } from "../lesson-step-view-props";
-import { ChallengeConversation } from "./challenge-conversation";
-import { ChallengeDebriefView } from "./challenge-debrief";
+import { ChallengeDecide } from "./challenge-decide";
+import { ChallengeEnding } from "./challenge-ending";
 import { ChallengeIntro } from "./challenge-intro";
+import { ChallengeResult } from "./challenge-result";
 import { useChallengeNames } from "./use-challenge-names";
 
+/** A case's screens replace each other inside one lesson screen, which scrolls to its top only when it mounts. */
+function FromTop({ children }: { children: React.ReactNode }) {
+  useLayoutEffect(() => {
+    document.querySelector(`#${LESSON_CONTENT_ID}`)?.scrollTo({ top: 0 });
+  }, []);
+
+  return children;
+}
+
 export function ChallengeStepView({
-  answer,
   isLocked,
   onAnswer,
-  result,
   step,
 }: LessonStepViewProps<StepOf<"challenge">>) {
   const { state } = useLessonPlayer();
-  const names = useChallengeNames(step.content.team);
-  const progress = getChallengeProgress({ answer, shown: state.revealed[step.id] ?? 0, step });
+  const view = (state.revealed[step.id] ?? 0) - state.challengeBack;
 
-  if (progress.stage === "intro") {
-    return <ChallengeIntro content={step.content} names={names} />;
+  return (
+    <FromTop key={view}>
+      <ChallengeScreenView isLocked={isLocked} onAnswer={onAnswer} step={step} />
+    </FromTop>
+  );
+}
+
+function ChallengeScreenView({
+  isLocked,
+  onAnswer,
+  step,
+}: Pick<LessonStepViewProps<StepOf<"challenge">>, "isLocked" | "onAnswer" | "step">) {
+  const { state } = useLessonPlayer();
+  const names = useChallengeNames(step.content.team);
+  const screen = getChallengeScreenIn(state, step);
+  const { content } = step;
+
+  if (screen.stage === "intro") {
+    return <ChallengeIntro content={content} names={names} />;
   }
 
-  if (result && progress.stage === "ended") {
-    return (
-      <ChallengeDebriefView content={step.content} names={names} steps={progress.walk.steps} />
-    );
+  if (screen.stage === "result") {
+    return <ChallengeResult content={content} names={names} screen={screen} />;
+  }
+
+  if (screen.stage === "ending") {
+    return <ChallengeEnding names={names} screen={screen} />;
   }
 
   return (
-    <ChallengeConversation
-      content={step.content}
+    <ChallengeDecide
+      content={content}
       isLocked={isLocked}
       names={names}
       onPick={(choiceId) =>
-        onAnswer(pickChallengeChoice({ choiceId, confirmed: progress.confirmed }))
+        onAnswer(pickChallengeChoice({ choiceId, confirmed: screen.confirmed }))
       }
-      progress={progress}
+      screen={screen}
     />
   );
 }

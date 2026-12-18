@@ -43,7 +43,25 @@ function languageAnswer(step: PlayableLanguageStep, missed: boolean): LessonPlay
   return { arrangedWords: missed ? [second, first, ...rest] : words, kind: step.kind };
 }
 
+function challengeAnswer(
+  step: PlayableLibraryStep,
+  quality: "strong" | "weak",
+): LessonPlayerAnswer | null {
+  if (step.kind !== "challenge") {
+    return null;
+  }
+
+  const start = step.content.nodes.find((node) => node.id === step.content.startNodeId);
+  const choice = start?.choices.find((item) => item.quality === quality);
+
+  return choice ? { choiceIds: [choice.id], kind: "challenge" } : null;
+}
+
 export function rightAnswer(step: PlayableLibraryStep): LessonPlayerAnswer | null {
+  if (step.kind === "challenge") {
+    return challengeAnswer(step, "strong");
+  }
+
   if ("exercise" in step) {
     return languageAnswer(step, false);
   }
@@ -72,6 +90,10 @@ export function rightAnswer(step: PlayableLibraryStep): LessonPlayerAnswer | nul
 
 /** An answer the check marks wrong, close to the right one where the kind has parts. */
 export function missedAnswer(step: PlayableLibraryStep): LessonPlayerAnswer | null {
+  if (step.kind === "challenge") {
+    return challengeAnswer(step, "weak");
+  }
+
   if ("exercise" in step) {
     return languageAnswer(step, true);
   }
