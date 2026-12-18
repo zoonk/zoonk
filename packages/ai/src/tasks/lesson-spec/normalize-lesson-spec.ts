@@ -103,10 +103,13 @@ const DRAWN_FROM_BRIEF: ReadonlySet<LessonVisualKind> = new Set([
   "timeline",
 ]);
 
+/** The learner acts on these screens, so they never wait on a picture that may fail to draw. */
+const ACTING_KINDS: ReadonlySet<LessonScreenKind> = new Set(["decision", "wayBack"]);
+
 /**
  * A screen shows one visual. What the app draws from the brief's data needs nothing more; a
  * picture needs its description and a template its id, so a kind without one falls back to the
- * other one the plan filled in.
+ * other one the plan filled in. A decision is drawn by code or given in words, never a picture.
  */
 function toVisual({
   activityTemplate,
@@ -120,10 +123,15 @@ function toVisual({
   visualKind: LessonVisualKind;
 }): ScreenVisual {
   const nothing: ScreenVisual = { activityTemplate: null, visual: null, visualKind: "none" };
+  const acting = ACTING_KINDS.has(kind);
 
   // An activity draws itself; its picture is one its template asks for.
   if (isPlannedActivity({ activityTemplate, kind }) || (kind === "wayBack" && activityTemplate)) {
-    return { activityTemplate, visual: picture || null, visualKind: "template" };
+    return { activityTemplate, visual: (!acting && picture) || null, visualKind: "template" };
+  }
+
+  if (acting) {
+    return { ...nothing, visualKind: DRAWN_FROM_BRIEF.has(visualKind) ? visualKind : "none" };
   }
 
   if (DRAWN_FROM_BRIEF.has(visualKind)) {
