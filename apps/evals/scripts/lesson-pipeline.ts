@@ -52,7 +52,8 @@ type PipelineCase = {
 
 type StageCost = { calls: number; costUsd: number; latencyMs: number };
 
-type GateSummary = { codes: string[]; minor: string[]; problems: LessonGateProblem[] };
+/** Runs saved before minor problems were recorded have no `minor`. */
+type GateSummary = { codes: string[]; minor?: string[]; problems: LessonGateProblem[] };
 
 type ColdReadSummary = { reads: number; coldFailed: number; solves: number; mismatched: number };
 
@@ -524,7 +525,7 @@ function describeSituations(runs: readonly PipelineRun[]): string[] {
   );
 
   const fallbacks = runs.filter((run) =>
-    [run.firstCode, run.fixedCode].some((gate) => gate?.minor.includes("situationFallback")),
+    [run.firstCode, run.fixedCode].some((gate) => gate?.minor?.includes("situationFallback")),
   );
 
   const cold = runs.flatMap((run) => (run.coldRead ? [run.coldRead] : []));

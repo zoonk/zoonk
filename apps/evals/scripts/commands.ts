@@ -24,6 +24,10 @@ const COMMANDS = [
   ["eval:languages", "Check every task has English and Portuguese cases"],
   ["eval:spoken-grading", "Grade the real-voice recordings the way lessons do"],
   ["eval:gate-rates", "How often each lesson writer passed its quality review in production"],
+  [
+    "eval:lesson-pipeline",
+    "Plan, write, check and review frozen real lessons end to end; report rates and costs (spends)",
+  ],
   ["sample:production", "Sample real inputs from a local database into datasets/"],
   ["sample:library", "Sample published Library lessons as eval cases"],
 ] as const;

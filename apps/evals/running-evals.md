@@ -303,6 +303,16 @@ pnpm --filter evals eval:gate-rates --from 2026-11-01
 pnpm --filter evals sample:library --limit 12
 ```
 
+## The Written-Lesson Pipeline
+
+`eval:lesson-pipeline` runs the pipeline a shared written lesson goes through in production, end to end, on the frozen inputs in `datasets/lesson-pipeline/cases.json` (real lessons' titles, chapters, sibling lessons and sources, plus a language and an exam control): the plan, the writer, the code checks and their one fix, then the background review with its cold read and its fix. Each run saves the plan, the lesson and what every stage found and cost to `eval-results/lesson-pipeline/<label>.json`, and a run picks up where it stopped. `report` prints pass, fix and fallback rates, how often a situation was planned and with which templates, how often a decision fell back to a guess, the cold read and blind solve rates, cost per write by task and time to the first lesson. Run it before and after a change to planning, writing or the gate, with the same cases.
+
+```bash
+pnpm --filter evals eval:lesson-pipeline run --label before --limit-usd 6
+pnpm --filter evals eval:lesson-pipeline run --label after --case en-math --runs 2
+pnpm --filter evals eval:lesson-pipeline report --label before --label after
+```
+
 ## Grading Real Voices
 
 `eval:spoken-grading` grades the recordings of real people in `data/real-voice` the way a lesson grades a spoken sentence (transcribers, Azure's speech recognizer, the judge and their rules), not one model alone. With a staff login on the machine, it also grades learners' labeled disputed recordings and reports them as a separate private group. It needs `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION` in `.env` to grade the way lessons do; without them it grades as a server without Azure would. Run it before and after changing how spoken answers are graded. It prints how many right readings were marked wrong or heard as silence, how many wrong words were caught, how many words said right were flagged anyway, and the wait at p50 and p90, overall and per language and source, for each group. Then it lists every grade that missed its labels, and it exits with an error when a grade failed. `data/real-voice/README.md` says where the recordings come from and how they're labeled.
