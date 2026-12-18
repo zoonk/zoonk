@@ -89,13 +89,13 @@ struct AccountSheet: View {
   @State private var isPlainFeedbackPresented = false
   @State private var path = [AccountDestination]()
   @State private var isBeside = false
-  @State private var opensAt: AccountPage?
+  @State private var opensAt: AccountDestination?
 
   /// `page` opens over the hub as if picked there, so back leads to the hub.
   init(signsIn: Bool = false, page: AccountPage? = nil, onSignedIn: (() -> Void)? = nil) {
     self.signsIn = signsIn
     self.onSignedIn = onSignedIn
-    _opensAt = State(initialValue: page)
+    _opensAt = State(initialValue: page.map(AccountDestination.init))
   }
 
   var body: some View {
@@ -133,7 +133,7 @@ struct AccountSheet: View {
     // the sheet's trailing margin.
     .onChange(of: isShowingHub, initial: true) {
       if let opensAt, isShowingHub {
-        show(AccountDestination(opensAt))
+        show(opensAt)
         self.opensAt = nil
       }
     }
@@ -143,7 +143,7 @@ struct AccountSheet: View {
     .onChange(of: path) { previous, path in
       // Closing a deletion's result leaves nothing of the deleted account to show.
       if session.account == nil, previous.contains(where: \.isDeletion),
-        !path.contains(where: \.isDeletion)
+        !path.contains(where: \.isDeletion), previous.starts(with: path)
       {
         self.path.removeAll()
       }
@@ -162,10 +162,17 @@ struct AccountSheet: View {
       await session.reconcileSynchronizedCredential()
     }
     .onChange(of: isSignedInForGood) { wasSignedIn, isSignedIn in
-      // A guest who signed in to subscribe stays on the offer.
-      if wasSignedIn == false, isSignedIn == true, path.last != .subscription {
+      guard wasSignedIn == false, isSignedIn == true else {
+        return
+      }
+
+      // From the hub, as on main, a sign-in stays in Settings: a guest who signed in to subscribe
+      // stays on the offer.
+      if signsIn {
         dismiss()
         onSignedIn?()
+      } else {
+        path.removeAll { $0 == .createAccount }
       }
     }
   }
@@ -366,6 +373,16 @@ struct AccountSheet: View {
     where previous == .restoring || previous == .unavailable
       || previous.account?.user.id == account.user.id:
       break
+    // A sign-in from a page that needs an account stays on it, as main's login returns to it, once
+    // the profile is set up.
+    case .signedIn(let account)
+    where !signsIn && (previous.isSignedOut || path.last == .createAccount):
+      path.removeAll { $0 == .createAccount }
+
+      if account.needsProfileSetup {
+        opensAt = path.last
+        path.removeAll()
+      }
     case .signedIn:
       if path.last != .subscription {
         path.removeAll()
@@ -435,8 +452,9 @@ private struct SettingsHubView: View {
 
   var body: some View {
     ZoonkList {
-      if let account, !isGuest {
-        Section {
+      // Where an account holder's name is, as main's phone list does.
+      Section {
+        if let account, !isGuest {
           AccountSectionLink(destination: .profile, sectionOpen: sectionOpen) {
             ListRow(
               Text(account.user.preferredName).fontWeight(.semibold),
@@ -445,6 +463,18 @@ private struct SettingsHubView: View {
             ) {
               AccountAvatar(user: account.user, size: avatarSize)
                 .accessibilityHidden(true)
+            }
+          }
+        } else {
+          AccountSectionLink(destination: .createAccount, sectionOpen: sectionOpen) {
+            ListRow(
+              account == nil
+                ? LocalizedStringResource("Log in", table: "Account")
+                : LocalizedStringResource("Create a free account", table: "Account")
+            ) {
+              RowSymbol(account == nil ? "person.crop.circle" : "person.badge.plus")
+            } trailing: {
+              EmptyView()
             }
           }
         }
@@ -574,20 +604,8 @@ private struct SettingsHubView: View {
         }
       }
 
-      Section {
-        if account == nil {
-          AccountSectionLink(destination: .createAccount, sectionOpen: sectionOpen) {
-            ListRow(
-              LocalizedStringResource(
-                "Log in", table: "Account"))
-          }
-        } else if isGuest {
-          AccountSectionLink(destination: .createAccount, sectionOpen: sectionOpen) {
-            ListRow(
-              LocalizedStringResource(
-                "Create a free account", table: "Account"))
-          }
-        } else {
+      if account != nil, !isGuest {
+        Section {
           BusyButton(isBusy: session.isWorking, isRow: true) {
             Task {
               await session.signOut()

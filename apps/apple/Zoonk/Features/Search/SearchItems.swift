@@ -304,10 +304,19 @@ private func plan(_ syllabus: GoalSyllabus?) -> SearchGroup {
     isShownWithoutQuery: false)
 }
 
+/// Every settings page is also found by the word "Settings", as on main.
 private func setting(
-  _ id: String, _ title: String, _ systemImage: String, page: AccountPage? = nil
+  _ id: String, _ title: String, _ systemImage: String, page: AccountPage? = nil,
+  keywords: String? = nil
 ) -> SearchItem {
-  SearchItem(id: id, title: title, systemImage: systemImage, action: .present(.account(page)))
+  let settings = String(
+    localized: "Settings", table: "Search", comment: "Search row for the settings")
+
+  return SearchItem(
+    id: id, title: title, systemImage: systemImage,
+    keywords: page == nil
+      ? keywords : [settings, keywords].compactMap { $0 }.joined(separator: " "),
+    action: .present(.account(page)))
 }
 
 private var settingsRow: SearchItem {
@@ -323,7 +332,10 @@ private var preferencesRow: SearchItem {
     String(
       localized: "Preferences", table: "Search",
       comment: "[app-settings] Search row for Preferences"),
-    "slider.horizontal.3", page: .preferences)
+    "slider.horizontal.3", page: .preferences,
+    keywords: String(
+      localized: "Appearance", table: "Search",
+      comment: "A word people type to find Preferences in the search, never shown"))
 }
 
 private var remindersRow: SearchItem {
