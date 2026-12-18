@@ -7,7 +7,7 @@ A numbers card shows one measured result: a before and an after per item, the fe
 1. **A mono kicker naming what changed** (`Next.js <b>16.4.6 → 16.5.0</b>`), then **the claim as the headline**, at most two short sentences, one per line (`<br>` between them).
 2. **One chart:** a pair of thin bars per item on one axis from zero, the before in a quiet grey, the after in the text color, each value at its bar's end and the change at the row's right. The card computes the change from the raw numbers, so give it unrounded medians.
 3. **Up to three numbers beside it** (under it at 4:5): the strongest other results, each with what it measures in plain words. None is fine; the chart then takes the width.
-4. **The method in the footer:** what ran, how many times, on what, in a line or two, so nobody reads it as a general benchmark. The wordmark sits in the corner.
+4. **The method in the footer:** what ran, how many times, on what, in a line or two, so nobody reads it as a general benchmark. The logo sits in the corner.
 5. **Names a stranger knows:** "Web app", not the repository's name for it.
 
 **Black is the default:** a card is mostly type. Light (`--schemes light,dark`) suits a light page's feed. The chart's two greys are emphasis, not identities, so every bar carries its value and the legend names both series.
