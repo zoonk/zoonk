@@ -153,7 +153,7 @@ export function WritingEditor({
           aria-describedby={countId}
           className={cn(
             ESSAY_FIELD_CLASS,
-            "whole-lines field-sizing-fixed h-full min-h-0 [--field-borders:2px] [--field-padding:0.75rem]",
+            "whole-lines field-sizing-fixed h-full min-h-0 overscroll-contain [--field-borders:2px] [--field-padding:0.75rem]",
           )}
           id={id}
           maxLength={MAX_ESSAY_CHARACTERS}

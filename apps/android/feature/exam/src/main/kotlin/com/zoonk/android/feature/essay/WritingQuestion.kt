@@ -39,7 +39,6 @@ import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -111,32 +110,18 @@ internal fun WritingCriteriaSection(writing: WritingPromptOutput) {
     }
 }
 
-@Composable
-private fun criteriaDetail(writing: WritingPromptOutput): String {
-    val points = writing.points
-    return if (points != null && writing.criteria.any { it.points != null }) {
-        stringResource(R.string.essay_points_split, formatPoints(points, currentLocale()))
-    } else {
-        stringResource(R.string.essay_judged_on)
-    }
-}
-
 /** How the question's points are split, one row away from it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CriteriaRow(writing: WritingPromptOutput) {
     var open by rememberSaveable { mutableStateOf(false) }
-    val detail = criteriaDetail(writing)
 
     // The row reaches past the page's margin, so its words line up with the text above it.
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
-        HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
         ListRow(
             headline = { Text(stringResource(R.string.essay_grading_criteria)) },
             onClick = { open = true },
-            supporting = listRowDescription(detail),
         )
-        HorizontalDivider(Modifier.padding(horizontal = LIST_ITEM_INSET))
     }
 
     if (open) {
@@ -147,7 +132,6 @@ private fun CriteriaRow(writing: WritingPromptOutput) {
                     Modifier.semantics { heading() },
                     style = MaterialTheme.typography.titleLarge,
                 )
-                Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 WritingCriteriaList(writing)
             }
         }

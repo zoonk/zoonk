@@ -1,6 +1,7 @@
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
+import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { type NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -18,6 +19,7 @@ const nextConfig: NextConfig = {
     turbopackFileSystemCacheForBuild: true,
     turbopackRustReactCompiler: true,
     typedEnv: true,
+    ...localNextBuildExperimental(),
   },
   partialPrefetching: true,
   reactCompiler: true,

@@ -102,7 +102,10 @@ private class Stretch(
  * Words of one kind in a row become one stretch; inside a changed stretch the learner's words come first, then what belongs
  * there, as a correction reads. Punctuation stays out of both: the right sentence's own marks sit against the fix, unstruck.
  */
-private fun stretches(parts: List<Pair<AnswerDiffKind, Token>>): List<Stretch> {
+private fun stretches(
+    parts: List<Pair<AnswerDiffKind, Token>>,
+    exact: Boolean = false,
+): List<Stretch> {
     val runs = mutableListOf<MutableList<Pair<AnswerDiffKind, Token>>>()
     parts.forEach { part ->
         val last = runs.lastOrNull()
@@ -119,6 +122,7 @@ private fun stretches(parts: List<Pair<AnswerDiffKind, Token>>): List<Stretch> {
         } else {
             val wrong = run.filter { it.first == AnswerDiffKind.Wrong }.map { it.second }
             val right = run.filter { it.first == AnswerDiffKind.Right }.map { it.second }
+            if (exact) return@flatMap changedWords(wrong.joinToString(" ") { it.text }, right.joinToString(" ") { it.text })
             val lead = right.firstOrNull()?.lead.orEmpty()
             val trail = right.lastOrNull()?.trail.orEmpty()
             listOfNotNull(
@@ -207,4 +211,25 @@ fun placeCorrections(
 
     if (from < answer.length) parts += AnswerDiffPart(AnswerDiffKind.Same, answer.substring(from))
     return parts
+}
+
+fun diffCorrection(
+    quote: String,
+    correction: String,
+): List<AnswerDiffPart> = spaced(stretches(diffWords(tokens(quote), tokens(correction), Token::text), exact = true))
+
+private fun changedWords(
+    wrong: String,
+    right: String,
+): List<Stretch> {
+    val prefix = LEAD.find(wrong.commonPrefixWith(right))?.value.orEmpty()
+    val lead = prefix.takeIf { it.length < minOf(wrong.length, right.length) }.orEmpty()
+    val suffix = TRAIL.find(wrong.commonSuffixWith(right))?.value.orEmpty()
+    val trail = suffix.takeIf { lead.length + it.length < minOf(wrong.length, right.length) }.orEmpty()
+    return listOfNotNull(
+        lead.takeIf(String::isNotEmpty)?.let { Stretch(AnswerDiffKind.Same, it, glueAfter = true) },
+        wrong.removeSurrounding(lead, trail).takeIf(String::isNotEmpty)?.let { Stretch(AnswerDiffKind.Wrong, it) },
+        right.removeSurrounding(lead, trail).takeIf(String::isNotEmpty)?.let { Stretch(AnswerDiffKind.Right, it) },
+        trail.takeIf(String::isNotEmpty)?.let { Stretch(AnswerDiffKind.Same, it, glueBefore = true) },
+    )
 }

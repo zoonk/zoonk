@@ -75,15 +75,12 @@
   "goalcontent_topics_studied_spoken": "9e9a63555ffc37a80d8902415d1fa6df58aac40912ba314e53fbdf258cec5782",
   "goalcontent_written_answers": "e3788d7c80223ec1ce205a649f59a6c1667e4722adb59a6e06273a705755ad5e",
   "goalcontent_written_estimated": "6794996279fb85ea35a98d36eb19afdee8a052ea45057d744452bc106b04265d",
-  "goalcontent_written_last_answer": "a5d30559b897c5d7c161b05d2948b5ac2476a314f39a7e4f28a9844d3f964721",
   "goalcontent_written_levels": "f6421d61843ca16c152dd99cb290c81c9c6305758df73a1cdf6597b3d99734d9",
-  "goalcontent_written_lines": "35a151ce3ed0b738a2789f05440538ba36d1231878d30d65ecbec29ed0b60bc2",
   "goalcontent_written_minimum": "ea33af182b91e3f90221147a4c9970f6f3aeef29df3d40431f8bf584c622bdad",
   "goalcontent_written_minimum_of": "578f5868927578213648dfc8448eb4440946bfa94f599390ec25a4edd879fc7a",
   "goalcontent_written_minimum_share": "adf7f2501cbdcab7e28583043a6d6f51e3c52f9cdfe8224f98f0a2787fd4d994",
   "goalcontent_written_presentation": "a2ae7a1903c8831dba06448d079e3e4b10500b34a3cffd6ca2c889cae6671127",
-  "goalcontent_written_progress": "4e0747b6a4184d9a59a7880eeadc3495d7b1b9c049c80bbbcfa77ddf17047146",
-  "goalcontent_written_versions": "822bffce02ecd8038a8e286ba3478769cf45b93beb2345050cad81ada7dab064"
+  "goalcontent_written_progress": "4e0747b6a4184d9a59a7880eeadc3495d7b1b9c049c80bbbcfa77ddf17047146"
 }
 -->
 <resources>
@@ -233,14 +230,6 @@
     <string name="goalcontent_written_levels">このテストは段階別に採点されます。現時点では推定スコアを確認できません。</string>
     <string name="goalcontent_written_minimum_share">合格に必要な最低点：得点の%1$s以上</string>
     <string name="goalcontent_written_progress">進み具合</string>
-    <string name="goalcontent_written_last_answer">最新の回答</string>
     <string name="goalcontent_written_presentation">表現と構成</string>
     <string name="goalcontent_written_answers">解答一覧</string>
-    <plurals name="goalcontent_written_lines">
-        <item quantity="other">%d行</item>
-    </plurals>
-    <!-- How many times the learner wrote a written answer, its first draft and rewrites. -->
-    <plurals name="goalcontent_written_versions">
-        <item quantity="other">%d回分</item>
-    </plurals>
 </resources>

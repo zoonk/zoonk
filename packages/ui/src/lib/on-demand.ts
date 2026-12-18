@@ -4,7 +4,7 @@ import { useIsMounted } from "../hooks/use-is-mounted";
 /** Set where a fallback above already covers loading code, so on-demand modules wait there. */
 export const OnDemandWaitContext = createContext(false);
 
-type OnDemand<T> = {
+export type OnDemand<T> = {
   getLoaded: () => T | null;
   /** Settles as null when its chunk can't load (offline, a stale deploy). */
   load: () => Promise<T | null>;

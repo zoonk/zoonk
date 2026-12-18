@@ -6,7 +6,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -21,16 +20,20 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.SessionState
+import com.zoonk.android.data.account
 import com.zoonk.android.feature.mock.runner.FakeMockRunApi
 import com.zoonk.android.feature.mock.runner.ITEM_TWO
 import com.zoonk.android.feature.mock.runner.MockRunStore
 import com.zoonk.android.feature.mock.runner.MockScreen
 import com.zoonk.android.feature.mock.runner.RUN_BLOCK
 import com.zoonk.android.feature.mock.runner.runningMock
+import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.scaffold.unfoldBook
@@ -43,6 +46,7 @@ import com.zoonk.api.models.MockExam
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -669,7 +673,7 @@ class MockResultScreenshots {
 
     private fun essaysOnly(vararg essays: String) =
         finishedMock(
-            result = result(extra = """"total":0,"correct":0,"areas":[],"topics":[]"""),
+            result = result(extra = """"total":0,"correct":0,"areas":[],"topics":[],"preparation":{"before":0.41,"after":0.48}"""),
             extra = """"essays":[${essays.joinToString(",")}]""",
         )
 
@@ -681,9 +685,11 @@ class MockResultScreenshots {
         layoutDirection: LayoutDirection = LayoutDirection.Ltr,
     ): FakeMockRunApi {
         val api = FakeMockRunApi(mock).also { it.afterFinish = afterFinish }
+        val app = AppContainer.preview(compose.activity, account = account(ANA))
+        app.scope.launch { app.sessions.restore() }
+        compose.waitUntil(5000) { app.sessions.state.value is SessionState.SignedIn }
+        app.learnerSummary.summary.replace(learnerSummary(kind = "exam").copy(nextChangeAt = System.currentTimeMillis() + 3_600_000))
         compose.setContent {
-            val context = LocalContext.current
-            val app = remember { AppContainer.preview(context) }
             val scope = remember { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
             val store =
                 remember {

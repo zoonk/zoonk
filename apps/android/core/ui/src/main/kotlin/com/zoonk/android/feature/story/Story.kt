@@ -529,7 +529,7 @@ private class StoryChoiceViewModel<T>(
 }
 
 @Composable
-private fun StoryKeys(
+fun StoryKeys(
     onClose: () -> Unit,
     content: @Composable () -> Unit,
 ) {

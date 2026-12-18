@@ -27,10 +27,7 @@ export function findLearnerVersion({
   versions: readonly StepVariant[];
 }): StepVariant | undefined {
   return field && step.kind === "challenge"
-    ? versions.find(
-        (version) =>
-          version.stepId === step.id && version.kind === "field" && version.key === field,
-      )
+    ? versions.find((version) => version.stepId === step.id && version.key === field)
     : undefined;
 }
 
@@ -47,9 +44,7 @@ export async function loadLearnerVersions({
     return [];
   }
 
-  return client.stepVariant.findMany({
-    where: { key: field, kind: "field", stepId: { in: [...stepIds] } },
-  });
+  return client.stepVariant.findMany({ where: { key: field, stepId: { in: [...stepIds] } } });
 }
 
 export async function withLearnerVersionRows<

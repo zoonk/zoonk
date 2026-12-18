@@ -22,7 +22,6 @@ const LATIN_FONTS: FontFile[] = [
   { file: "Geist-500.ttf", name: "Geist", weight: 500 },
   { file: "Geist-560.ttf", name: "Geist", weight: FONT_WEIGHTS.kind },
   { file: "Geist-620.ttf", name: "Geist", weight: FONT_WEIGHTS.readout },
-  { file: "Geist-640.ttf", name: "Geist", weight: FONT_WEIGHTS.brand },
   { file: "GeistMono-400.ttf", name: "Geist Mono", weight: 400 },
   { file: "GeistMono-500.ttf", name: "Geist Mono", weight: 500 },
   { file: "GeistMono-600.ttf", name: "Geist Mono", weight: 600 },

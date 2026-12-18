@@ -1,0 +1,157 @@
+// Imported by scripts/worktree/sweep.mts before node_modules exist, so nothing here may come from node_modules.
+import { type Dirent, lstatSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { MS_PER_HOUR } from "../../packages/utils/src/date.ts";
+
+/** Build output nobody touched for this long belongs to a task that stopped; one that resumes rebuilds. */
+export const IDLE_MS = 12 * MS_PER_HOUR;
+export const AUTO_SWEEP_COOLDOWN_MS = MS_PER_HOUR;
+const LOW_DISK_FREE_GB = 50;
+const GIGABYTE = 1024 ** 3;
+export const LOW_DISK_FREE_BYTES = LOW_DISK_FREE_GB * GIGABYTE;
+
+// Deep enough for a scratch or review folder's copied checkout, such as task/build/lane/apple/DerivedData.
+const MAX_DEPTH = 6;
+/** Xcode logs a build two folders below its build folder, which is where `lastChange` looks. */
+const CHANGE_DEPTH = 3;
+const SKIPPED_DIRECTORIES = new Set([".git", "Logs", "src"]);
+
+const GRADLE_SCRIPTS = [
+  "build.gradle.kts",
+  "settings.gradle.kts",
+  "build.gradle",
+  "settings.gradle",
+];
+
+// What Xcode remakes in its build folder. Its `Logs` keep test results, which no build brings back.
+const XCODE_OUTPUTS = new Set([
+  "Build",
+  "CompilationCache.noindex",
+  "Index.noindex",
+  "ModuleCache.noindex",
+  "SDKExplicitPrecompiledModules",
+  "SDKStatCaches.noindex",
+  "SourcePackages",
+]);
+
+function isXcodeBuildFolder(names: Set<string>): boolean {
+  return names.has("info.plist") && [...XCODE_OUTPUTS].some((name) => names.has(name));
+}
+
+function isBuildOutput({
+  inWorktree,
+  name,
+  siblings,
+}: {
+  inWorktree: boolean;
+  name: string;
+  siblings: Set<string>;
+}): boolean {
+  if (name === ".next" || name === ".next-e2e") {
+    return true;
+  }
+
+  if (name === "build" || name === ".gradle" || name === ".kotlin") {
+    return GRADLE_SCRIPTS.some((script) => siblings.has(script));
+  }
+
+  return name === "node_modules" && !inWorktree;
+}
+
+export function readEntries(directory: string): Dirent[] {
+  try {
+    return readdirSync(directory, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+}
+
+export function findBuildOutputs({
+  inWorktree,
+  root,
+  skip = new Set(),
+}: {
+  inWorktree: boolean;
+  root: string;
+  skip?: Set<string>;
+}): string[] {
+  const found: string[] = [];
+
+  function visit(directory: string, depth: number): void {
+    if (skip.has(directory)) {
+      return;
+    }
+
+    const entries = readEntries(directory);
+    const names = new Set(entries.map(({ name }) => name));
+
+    if (isXcodeBuildFolder(names)) {
+      found.push(
+        ...entries
+          .filter((entry) => entry.isDirectory() && XCODE_OUTPUTS.has(entry.name))
+          .map(({ name }) => path.join(directory, name)),
+      );
+
+      return;
+    }
+
+    const folders = entries.filter(
+      (entry) => entry.isDirectory() && !SKIPPED_DIRECTORIES.has(entry.name),
+    );
+
+    const targets =
+      inWorktree && depth === 0 && names.has("apps")
+        ? folders.filter(({ name }) => name === "apps")
+        : folders;
+
+    for (const { name } of targets) {
+      const child = path.join(directory, name);
+
+      if (isBuildOutput({ inWorktree, name, siblings: names })) {
+        found.push(child);
+      } else if (depth < MAX_DEPTH && !(inWorktree && name === "node_modules")) {
+        visit(child, depth + 1);
+      }
+    }
+  }
+
+  visit(root, 0);
+  return found;
+}
+
+export function lastChange(target: string, depth = CHANGE_DEPTH): number {
+  const stats = lstatSync(target, { throwIfNoEntry: false });
+
+  if (!stats) {
+    return 0;
+  }
+
+  if (!stats.isDirectory() || depth === 0) {
+    return stats.mtimeMs;
+  }
+
+  return readEntries(target).reduce(
+    (newest, entry) => Math.max(newest, lastChange(path.join(target, entry.name), depth - 1)),
+    stats.mtimeMs,
+  );
+}
+
+export function shouldSkipAutomaticSweep({
+  automatic,
+  dryRun,
+  freeDiskBytes,
+  lastSweepAtMs,
+  now,
+}: {
+  automatic: boolean;
+  dryRun: boolean;
+  freeDiskBytes: number;
+  lastSweepAtMs: number | undefined;
+  now: number;
+}): boolean {
+  if (!automatic || dryRun || lastSweepAtMs === undefined || freeDiskBytes < LOW_DISK_FREE_BYTES) {
+    return false;
+  }
+
+  return now - lastSweepAtMs < AUTO_SWEEP_COOLDOWN_MS;
+}

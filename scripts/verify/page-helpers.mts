@@ -169,10 +169,27 @@ export function installPageHelpers() {
     };
   }
 
-  function textRects(node: Node): DOMRect[] {
+  function rectsOf(select: (range: Range) => void): DOMRect[] {
     const range = document.createRange();
-    range.selectNodeContents(node);
+    select(range);
     return [...range.getClientRects()].filter((rect) => rect.width > 0 && rect.height > 0);
+  }
+
+  /** Preserved spaces hang past the line's end (https://www.w3.org/TR/css-text-3/#hang), and draw nothing. */
+  function textRects(node: Node): DOMRect[] {
+    const preserves =
+      node.parentElement && getComputedStyle(node.parentElement).whiteSpace === "pre-wrap";
+
+    if (!preserves) {
+      return rectsOf((range) => range.selectNodeContents(node));
+    }
+
+    return [...(node.textContent ?? "").matchAll(/\S+/gu)].flatMap(({ 0: word, index }) =>
+      rectsOf((range) => {
+        range.setStart(node, index);
+        range.setEnd(node, index + word.length);
+      }),
+    );
   }
 
   /** A Lucide glyph by its drawn shape (stroke included); any other picture by its frame. */

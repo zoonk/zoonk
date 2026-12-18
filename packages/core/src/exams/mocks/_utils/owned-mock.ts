@@ -24,11 +24,8 @@ import {
 import { getSession } from "../../../users/get-session";
 import { type ExamPicks, readExamPicks } from "../../choices/exam-choices";
 import { isMockAnswerPresent } from "../mock-answer-presence";
-import {
-  MOCK_ABANDONMENT_DELAY_MS,
-  type MockConditions,
-  mockConditionsSchema,
-} from "../mock-contract";
+import { type MockConditions, mockConditionsSchema } from "../mock-contract";
+import { MOCK_ABANDONMENT_DELAY_MS } from "../mock-limits";
 import { type UnpickedChoice } from "../mock-unpicked";
 import { readMockAnswer } from "./mock-answers";
 import { getAskedItemIds } from "./mock-sections";

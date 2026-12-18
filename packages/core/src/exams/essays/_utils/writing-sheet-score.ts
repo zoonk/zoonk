@@ -109,7 +109,7 @@ export function verifiedLimits({
 }
 
 /** The points each verified limit on a criterion leaves it, beside its own maximum. */
-export function criterionCeilings({
+function criterionCeilings({
   id,
   limits,
   max,

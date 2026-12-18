@@ -1,7 +1,7 @@
 import "server-only";
 import { DEFAULT_IMAGE_QUALITY } from "@zoonk/utils/upload";
 import sharp from "sharp";
-import { BRAND_MARK_ASPECT, drawBrandMark } from "./_utils/brand-mark";
+import { drawLogoMark } from "./_utils/logo-mark";
 
 /** Sizes are for a picture 1024 wide and scale with it. */
 const DRAWN_WIDTH = 1024;
@@ -125,7 +125,7 @@ async function measurePaperLift({
 }
 
 /**
- * A drawn map as it's stored and shared: on true white paper, with the brand's mark in its bottom
+ * A drawn map as it's stored and shared: on true white paper, with the Zoonk logo in its bottom
  * right corner, as WebP.
  * The mark sits centered in the blank strip the drawing leaves under its summary and shrinks with
  * a short strip. A drawing that leaves less than the smallest mark needs is drawn a little smaller
@@ -135,7 +135,7 @@ export async function finishMindMapPicture(image: Uint8Array): Promise<Buffer> {
   const picture = await sharp(image).metadata();
   const toPixels = (size: number) => Math.max(1, Math.round((size * picture.width) / DRAWN_WIDTH));
 
-  const width = Math.min(picture.width, Math.ceil(toPixels(MARK_HEIGHT) * BRAND_MARK_ASPECT));
+  const width = Math.min(picture.width, toPixels(MARK_HEIGHT));
   const left = picture.width - Math.min(toPixels(SIDE_INSET), picture.width - width) - width;
   const clearance = toPixels(CLEARANCE);
   const smallestStrip = toPixels(SMALLEST_MARK_HEIGHT) + 2 * clearance;
@@ -161,7 +161,7 @@ export async function finishMindMapPicture(image: Uint8Array): Promise<Buffer> {
   return paper
     .composite([
       {
-        input: drawBrandMark({ height, width }),
+        input: drawLogoMark({ height, width }),
         left,
         top: picture.height - Math.round((strip + height) / 2),
       },

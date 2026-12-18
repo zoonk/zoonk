@@ -151,11 +151,7 @@ __build((Z) => {
     const logo = div("abs", L, K.LOGO);
     logo.style.cssText =
       "left:860px;top:300px;width:200px;height:200px;color:#fff;--bolt:var(--ink)";
-    const wm = div(
-      "abs hero",
-      L,
-      `Zoonk <span style="color:var(--on-ink-muted);font-weight:500">2.0</span>`,
-    );
+    const wm = div("abs hero", L, "2.0");
     wm.style.cssText += ";left:0;right:0;top:560px;font-size:128px;color:#fff";
     const tag = div("abs sub", L, C.tagline);
     tag.style.cssText += ";left:0;right:0;top:730px;font-size:46px;color:var(--on-ink-muted)";

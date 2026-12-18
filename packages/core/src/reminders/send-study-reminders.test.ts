@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  studiedLessonsFixture,
+} from "@zoonk/testing/fixtures/goals";
 import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
@@ -11,7 +16,7 @@ import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { withOneFreeConnection } from "../_test-utils/one-free-connection";
-import { pathGoalFixture, pick, studiedLessonsFixture } from "../stops/_test-utils/path-goal";
+import { PATH_NOW, pathGoalFixture, pick } from "../stops/_test-utils/path-goal";
 import { startStop } from "../stops/start-stop";
 import { turnOffStudyReminderEmail } from "./email-unsubscribe";
 import {
@@ -368,7 +373,7 @@ describe("reading a study reminder's delivery", () => {
         prisma.subscription.create({
           data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
         }),
-        studiedLessonsFixture({ count: 15, goalId: goal.id }),
+        studiedLessonsFixture({ completedAt: PATH_NOW, count: 15, goalId: goal.id }),
       ]);
     }
 

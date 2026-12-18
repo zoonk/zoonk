@@ -235,6 +235,14 @@ extension View {
   }
 }
 
+extension View {
+  /// `wholeWords` for running text, which can be in a script written without spaces.
+  func wholeWords(of text: AttributedString, in style: TypeStyle) -> some View {
+    wholeWords(
+      LineBreaks.pieces(of: String(text.characters)).joined(separator: " "), in: style)
+  }
+}
+
 private struct WholeWords: ViewModifier {
   let words: String?
   let style: TypeStyle

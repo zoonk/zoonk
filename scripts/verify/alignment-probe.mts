@@ -1846,7 +1846,19 @@ export function readAlignment({
         ["auto", "scroll"].includes(overflow),
       ) ||
       style.textOverflow === "ellipsis" ||
-      Number(style.webkitLineClamp) > 0
+      Number(style.webkitLineClamp) > 0 ||
+      isClosedFold(element)
+    );
+  }
+
+  /** A text folded on purpose, with the button that opens the rest. */
+  function isClosedFold(element: Element): boolean {
+    const buttons = element.id
+      ? document.querySelectorAll(`[aria-controls="${CSS.escape(element.id)}"]`)
+      : [];
+
+    return [...buttons].some(
+      (button) => button.getAttribute("aria-expanded") === "false" && present(button),
     );
   }
 

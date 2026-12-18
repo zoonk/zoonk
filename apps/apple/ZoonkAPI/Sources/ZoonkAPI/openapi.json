@@ -2648,7 +2648,6 @@
                                   "type": "string",
                                   "enum": [
                                     "field",
-                                    "tool",
                                     "__unknown_api_value__"
                                   ]
                                 }
@@ -3739,7 +3738,7 @@
     },
     "/essays/{blockId}/submissions": {
       "post": {
-        "description": "Grades an admitted draft against its assigned prompt and returns its saved feedback.",
+        "description": "Grades an admitted draft against its assigned prompt and returns the answer it saved. Sending the same admission again returns that same answer, by its attempt: the text sent first and its grade, even when the retry carries later edits.",
         "operationId": "submitEssay",
         "security": [
           {
@@ -3779,11 +3778,11 @@
         },
         "responses": {
           "200": {
-            "description": "The grade",
+            "description": "The saved answer and its grade",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WritingResultOutput"
+                  "$ref": "#/components/schemas/EssayDraft"
                 }
               }
             }
@@ -30334,6 +30333,69 @@
         ],
         "additionalProperties": false
       },
+      "WritingItem": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "missing",
+              "partial",
+              "strong",
+              "complete"
+            ]
+          },
+          "met": {
+            "nullable": true,
+            "description": "The step of credit the answer reached, in the answer key's words; null for an item earned whole or not at all",
+            "type": "string"
+          },
+          "next": {
+            "nullable": true,
+            "description": "What an answer with all of the item's credit does, in the answer key's words, however many steps away; null at the top step and for an item earned whole or not at all",
+            "type": "string"
+          },
+          "points": {
+            "description": "Absent when the item isn't part of a score in points",
+            "type": "object",
+            "properties": {
+              "decimals": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "earned": {
+                "type": "number",
+                "minimum": 0
+              },
+              "max": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "decimals",
+              "earned",
+              "max"
+            ]
+          },
+          "quote": {
+            "nullable": true,
+            "description": "The passage of the answer that earned the step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "level",
+          "met",
+          "next",
+          "quote"
+        ]
+      },
       "WritingZeroKind": {
         "type": "string",
         "enum": [
@@ -30344,6 +30406,91 @@
           "copiedSupport",
           "identification",
           "__unknown_api_value__"
+        ]
+      },
+      "WritingGuide": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/WritingGuideScore"
+                },
+                {
+                  "$ref": "#/components/schemas/WritingGuideStep"
+                }
+              ],
+              "type": "object",
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "score": "#/components/schemas/WritingGuideScore",
+                  "corrections": "#/components/schemas/WritingGuideStep",
+                  "fix": "#/components/schemas/WritingGuideStep",
+                  "limit": "#/components/schemas/WritingGuideStep",
+                  "short": "#/components/schemas/WritingGuideStep",
+                  "zero": "#/components/schemas/WritingGuideStep"
+                }
+              }
+            },
+            "description": "The result's walk in order, ahead of the full feedback that always ends it. `score`: the score. `fix`, `limit`, `short`, `zero`: the next step of that kind. `corrections`: the language errors."
+          }
+        },
+        "required": [
+          "steps"
+        ]
+      },
+      "WritingGuideScore": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "nullable": true,
+            "description": "The criterion whose whole comment goes with the score; null when there is none or when it would repeat the next step's text",
+            "type": "object",
+            "properties": {
+              "criterionId": {
+                "type": "string"
+              },
+              "earned": {
+                "type": "boolean",
+                "description": "Whether the criterion has its top award, which a banded criterion can have below its maximum: its comment is what the answer earned"
+              }
+            },
+            "required": [
+              "criterionId",
+              "earned"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "score"
+            ]
+          }
+        },
+        "required": [
+          "comment",
+          "kind"
+        ]
+      },
+      "WritingGuideStep": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "corrections",
+              "fix",
+              "limit",
+              "short",
+              "zero"
+            ]
+          }
+        },
+        "required": [
+          "kind"
         ]
       },
       "WritingRange": {
@@ -36414,45 +36561,27 @@
           "drafts": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "attemptId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "grade": {
-                  "$ref": "#/components/schemas/WritingResultOutput"
-                },
-                "submittedAt": {
-                  "type": "string",
-                  "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                },
-                "text": {
-                  "type": "string"
-                },
-                "writingTask": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/WritingTask"
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "attemptId",
-                "grade",
-                "submittedAt",
-                "text"
-              ]
+              "$ref": "#/components/schemas/EssayDraft"
             }
+          },
+          "goalId": {
+            "nullable": true,
+            "description": "The goal this was written for; null when the goal no longer exists",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "gradesLeft": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
             "description": "Extra writing starts left today. An essay the goal's plan holds, or an answer already admitted, can still be submitted."
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The question, as a problem report names it"
           },
           "pacing": {
             "$ref": "#/components/schemas/WritingPacing"
@@ -36490,7 +36619,9 @@
           "context",
           "draft",
           "drafts",
+          "goalId",
           "gradesLeft",
+          "itemId",
           "pacing",
           "question",
           "sessionId",
@@ -36519,6 +36650,40 @@
         "required": [
           "admissionId",
           "revision",
+          "text"
+        ]
+      },
+      "EssayDraft": {
+        "type": "object",
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "grade": {
+            "$ref": "#/components/schemas/WritingResultOutput"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "text": {
+            "type": "string"
+          },
+          "writingTask": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WritingTask"
+              }
+            ]
+          }
+        },
+        "required": [
+          "attemptId",
+          "grade",
+          "submittedAt",
           "text"
         ]
       },
@@ -52629,6 +52794,12 @@
                         "minimum": 0,
                         "maximum": 9007199254740991
                       },
+                      "max": {
+                        "description": "The question's most points; set with range",
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      },
                       "range": {
                         "nullable": true,
                         "allOf": [
@@ -52640,20 +52811,16 @@
                       "attemptId": {
                         "type": "string",
                         "format": "uuid",
-                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "description": "The answer's latest version"
                       },
                       "date": {
                         "type": "string",
                         "format": "date",
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                       },
-                      "estimatedLines": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
                       "latestRewrite": {
-                        "description": "The latest grade after feedback, excluded from the estimate",
+                        "description": "The latest version's result, excluded from the estimate; absent when there is one version, or when the first was graded in another unit and the answer's own result is the latest's",
                         "type": "object",
                         "properties": {
                           "criteria": {
@@ -52680,6 +52847,12 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "max": {
+                            "description": "The question's most points; set with range",
+                            "type": "number",
+                            "minimum": 0,
+                            "exclusiveMinimum": true
+                          },
                           "range": {
                             "nullable": true,
                             "allOf": [
@@ -52693,34 +52866,19 @@
                           "range"
                         ]
                       },
-                      "lines": {
-                        "nullable": true,
-                        "type": "integer",
-                        "minimum": 0,
-                        "exclusiveMinimum": true,
-                        "maximum": 9007199254740991
-                      },
                       "taskKey": {
                         "type": "string"
                       },
                       "title": {
                         "type": "string"
-                      },
-                      "versions": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "exclusiveMinimum": true,
-                        "maximum": 9007199254740991
                       }
                     },
                     "required": [
                       "range",
                       "attemptId",
                       "date",
-                      "lines",
                       "taskKey",
-                      "title",
-                      "versions"
+                      "title"
                     ]
                   }
                 },
@@ -63009,10 +63167,45 @@
           "text": {
             "type": "string"
           },
+          "admissionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The admission this answer was submitted under"
+          },
           "attemptId": {
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "blockId": {
+            "description": "The writing block a rewrite of this answer starts from; set while this is the block's latest graded answer",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "context": {
+            "nullable": true,
+            "description": "The question's support text, when it has one",
+            "type": "string"
+          },
+          "goalId": {
+            "nullable": true,
+            "description": "The goal this was written for; null when the goal no longer exists",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The question this answers, as a problem report names it"
+          },
+          "question": {
+            "nullable": true,
+            "description": "Null when the question no longer exists",
+            "type": "string"
           },
           "submittedAt": {
             "type": "string",
@@ -63033,7 +63226,12 @@
         "required": [
           "grade",
           "text",
+          "admissionId",
           "attemptId",
+          "context",
+          "goalId",
+          "itemId",
+          "question",
           "submittedAt",
           "writing"
         ]
@@ -63054,6 +63252,147 @@
           }
         ],
         "type": "object"
+      },
+      "WritingItemOutput": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "missing",
+              "partial",
+              "strong",
+              "complete",
+              "__unknown_api_value__"
+            ]
+          },
+          "met": {
+            "nullable": true,
+            "description": "The step of credit the answer reached, in the answer key's words; null for an item earned whole or not at all",
+            "type": "string"
+          },
+          "next": {
+            "nullable": true,
+            "description": "What an answer with all of the item's credit does, in the answer key's words, however many steps away; null at the top step and for an item earned whole or not at all",
+            "type": "string"
+          },
+          "points": {
+            "description": "Absent when the item isn't part of a score in points",
+            "type": "object",
+            "properties": {
+              "decimals": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "earned": {
+                "type": "number",
+                "minimum": 0
+              },
+              "max": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "decimals",
+              "earned",
+              "max"
+            ]
+          },
+          "quote": {
+            "nullable": true,
+            "description": "The passage of the answer that earned the step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "level",
+          "met",
+          "next",
+          "quote"
+        ]
+      },
+      "WritingGuideOutput": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/WritingGuideScoreOutput"
+                },
+                {
+                  "$ref": "#/components/schemas/WritingGuideStepOutput"
+                },
+                {
+                  "$ref": "#/components/schemas/WritingGuideOutputStepsItemUnknown"
+                }
+              ],
+              "type": "object"
+            },
+            "description": "The result's walk in order, ahead of the full feedback that always ends it. `score`: the score. `fix`, `limit`, `short`, `zero`: the next step of that kind. `corrections`: the language errors."
+          }
+        },
+        "required": [
+          "steps"
+        ]
+      },
+      "WritingGuideScoreOutput": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "nullable": true,
+            "description": "The criterion whose whole comment goes with the score; null when there is none or when it would repeat the next step's text",
+            "type": "object",
+            "properties": {
+              "criterionId": {
+                "type": "string"
+              },
+              "earned": {
+                "type": "boolean",
+                "description": "Whether the criterion has its top award, which a banded criterion can have below its maximum: its comment is what the answer earned"
+              }
+            },
+            "required": [
+              "criterionId",
+              "earned"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "score"
+            ]
+          }
+        },
+        "required": [
+          "comment",
+          "kind"
+        ]
+      },
+      "WritingGuideStepOutput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "corrections",
+              "fix",
+              "limit",
+              "short",
+              "zero"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
       },
       "WritingRangeOutput": {
         "type": "object",
@@ -67561,8 +67900,20 @@
                 "comment": {
                   "type": "string"
                 },
+                "example": {
+                  "description": "A rewrite of the quoted passage, or a sentence to add, that earns what's missing",
+                  "nullable": true,
+                  "type": "string"
+                },
                 "id": {
                   "type": "string"
+                },
+                "items": {
+                  "description": "What the answer key splits the criterion into, in its order",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WritingItem"
+                  }
                 },
                 "level": {
                   "type": "string",
@@ -67572,6 +67923,10 @@
                     "strong",
                     "complete"
                   ]
+                },
+                "limit": {
+                  "description": "The exam's rule that capped this criterion, set when it lowered it",
+                  "type": "string"
                 },
                 "name": {
                   "type": "string"
@@ -67599,7 +67954,8 @@
                   "type": "string"
                 },
                 "kind": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The error's name in the learner's language"
                 },
                 "quote": {
                   "type": "string",
@@ -67638,7 +67994,8 @@
             "type": "object",
             "properties": {
               "criterionId": {
-                "type": "string"
+                "type": "string",
+                "description": "The criterion the step is about; empty for a rule's step"
               },
               "example": {
                 "nullable": true,
@@ -67655,6 +68012,7 @@
               },
               "quote": {
                 "nullable": true,
+                "description": "A passage of the graded text, exactly as written there",
                 "type": "string"
               },
               "text": {
@@ -67662,18 +68020,47 @@
               },
               "title": {
                 "nullable": true,
+                "description": "The step as an action; null on answers graded before steps had one",
                 "type": "string"
               }
             },
             "required": [
               "criterionId",
               "example",
+              "kind",
               "quote",
-              "text"
+              "text",
+              "title"
             ]
+          },
+          "zeroKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WritingZeroKind"
+              }
+            ]
+          },
+          "zeroQuote": {
+            "description": "The passage of the answer that falls under the zero rule, such as its real topic",
+            "type": "string"
+          },
+          "zeroReason": {
+            "description": "The exam's rule that gives this answer a zero, in the notice's words",
+            "nullable": true,
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "levels"
+            ]
+          },
+          "guide": {
+            "$ref": "#/components/schemas/WritingGuide"
           },
           "progress": {
             "nullable": true,
+            "description": "What this answer changed since the version just before it on the same block: `fixed`, the criteria whose level rose or whose fewest points pass that version's most; `persists`, the criterion that version's step worked on, where it isn't better. Null when there's no earlier version or nothing to say.",
             "type": "object",
             "properties": {
               "fixed": {
@@ -67693,24 +68080,6 @@
               "fixed",
               "persists"
             ]
-          },
-          "zeroKind": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/WritingZeroKind"
-              }
-            ]
-          },
-          "zeroReason": {
-            "description": "The exam's rule that gives this answer a zero, in the notice's words",
-            "nullable": true,
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "levels"
-            ]
           }
         },
         "required": [
@@ -67718,8 +68087,9 @@
           "errors",
           "ignoredFrom",
           "nextStep",
-          "progress",
-          "kind"
+          "kind",
+          "guide",
+          "progress"
         ]
       },
       "WritingResultPoints": {
@@ -67733,8 +68103,20 @@
                 "comment": {
                   "type": "string"
                 },
+                "example": {
+                  "description": "A rewrite of the quoted passage, or a sentence to add, that earns what's missing",
+                  "nullable": true,
+                  "type": "string"
+                },
                 "id": {
                   "type": "string"
+                },
+                "items": {
+                  "description": "What the answer key splits the criterion into, in its order",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WritingItem"
+                  }
                 },
                 "level": {
                   "type": "string",
@@ -67744,6 +68126,10 @@
                     "strong",
                     "complete"
                   ]
+                },
+                "limit": {
+                  "description": "The exam's rule that capped this criterion, set when it lowered it",
+                  "type": "string"
                 },
                 "name": {
                   "type": "string"
@@ -67771,7 +68157,8 @@
                   "type": "string"
                 },
                 "kind": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The error's name in the learner's language"
                 },
                 "quote": {
                   "type": "string",
@@ -67810,7 +68197,8 @@
             "type": "object",
             "properties": {
               "criterionId": {
-                "type": "string"
+                "type": "string",
+                "description": "The criterion the step is about; empty for a rule's step"
               },
               "example": {
                 "nullable": true,
@@ -67827,6 +68215,7 @@
               },
               "quote": {
                 "nullable": true,
+                "description": "A passage of the graded text, exactly as written there",
                 "type": "string"
               },
               "text": {
@@ -67834,36 +68223,17 @@
               },
               "title": {
                 "nullable": true,
+                "description": "The step as an action; null on answers graded before steps had one",
                 "type": "string"
               }
             },
             "required": [
               "criterionId",
               "example",
+              "kind",
               "quote",
-              "text"
-            ]
-          },
-          "progress": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "fixed": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "persists": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              }
-            },
-            "required": [
-              "fixed",
-              "persists"
+              "text",
+              "title"
             ]
           },
           "zeroKind": {
@@ -67872,6 +68242,10 @@
                 "$ref": "#/components/schemas/WritingZeroKind"
               }
             ]
+          },
+          "zeroQuote": {
+            "description": "The passage of the answer that falls under the zero rule, such as its real topic",
+            "type": "string"
           },
           "zeroReason": {
             "nullable": true,
@@ -67944,6 +68318,32 @@
           },
           "total": {
             "$ref": "#/components/schemas/WritingRange"
+          },
+          "guide": {
+            "$ref": "#/components/schemas/WritingGuide"
+          },
+          "progress": {
+            "nullable": true,
+            "description": "What this answer changed since the version just before it on the same block: `fixed`, the criteria whose level rose or whose fewest points pass that version's most; `persists`, the criterion that version's step worked on, where it isn't better. Null when there's no earlier version or nothing to say.",
+            "type": "object",
+            "properties": {
+              "fixed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "persists": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "fixed",
+              "persists"
+            ]
           }
         },
         "required": [
@@ -67951,14 +68351,15 @@
           "errors",
           "ignoredFrom",
           "nextStep",
-          "progress",
           "zeroReason",
           "content",
           "deduction",
           "kind",
           "max",
           "rows",
-          "total"
+          "total",
+          "guide",
+          "progress"
         ]
       },
       "CatalogLessonFirstScreenUnknown": {
@@ -93381,6 +93782,26 @@
         ],
         "type": "object"
       },
+      "WritingGuideOutputStepsItemUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "score",
+              "corrections",
+              "fix",
+              "limit",
+              "short",
+              "zero",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "LessonStepAnswerOutputCheck": {
         "type": "object",
         "properties": {
@@ -94195,8 +94616,20 @@
                 "comment": {
                   "type": "string"
                 },
+                "example": {
+                  "description": "A rewrite of the quoted passage, or a sentence to add, that earns what's missing",
+                  "nullable": true,
+                  "type": "string"
+                },
                 "id": {
                   "type": "string"
+                },
+                "items": {
+                  "description": "What the answer key splits the criterion into, in its order",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WritingItemOutput"
+                  }
                 },
                 "level": {
                   "type": "string",
@@ -94207,6 +94640,10 @@
                     "complete",
                     "__unknown_api_value__"
                   ]
+                },
+                "limit": {
+                  "description": "The exam's rule that capped this criterion, set when it lowered it",
+                  "type": "string"
                 },
                 "name": {
                   "type": "string"
@@ -94234,7 +94671,8 @@
                   "type": "string"
                 },
                 "kind": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The error's name in the learner's language"
                 },
                 "quote": {
                   "type": "string",
@@ -94273,7 +94711,8 @@
             "type": "object",
             "properties": {
               "criterionId": {
-                "type": "string"
+                "type": "string",
+                "description": "The criterion the step is about; empty for a rule's step"
               },
               "example": {
                 "nullable": true,
@@ -94291,6 +94730,7 @@
               },
               "quote": {
                 "nullable": true,
+                "description": "A passage of the graded text, exactly as written there",
                 "type": "string"
               },
               "text": {
@@ -94298,18 +94738,47 @@
               },
               "title": {
                 "nullable": true,
+                "description": "The step as an action; null on answers graded before steps had one",
                 "type": "string"
               }
             },
             "required": [
               "criterionId",
               "example",
+              "kind",
               "quote",
-              "text"
+              "text",
+              "title"
             ]
+          },
+          "zeroKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WritingZeroKind"
+              }
+            ]
+          },
+          "zeroQuote": {
+            "description": "The passage of the answer that falls under the zero rule, such as its real topic",
+            "type": "string"
+          },
+          "zeroReason": {
+            "description": "The exam's rule that gives this answer a zero, in the notice's words",
+            "nullable": true,
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "levels"
+            ]
+          },
+          "guide": {
+            "$ref": "#/components/schemas/WritingGuideOutput"
           },
           "progress": {
             "nullable": true,
+            "description": "What this answer changed since the version just before it on the same block: `fixed`, the criteria whose level rose or whose fewest points pass that version's most; `persists`, the criterion that version's step worked on, where it isn't better. Null when there's no earlier version or nothing to say.",
             "type": "object",
             "properties": {
               "fixed": {
@@ -94329,24 +94798,6 @@
               "fixed",
               "persists"
             ]
-          },
-          "zeroKind": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/WritingZeroKind"
-              }
-            ]
-          },
-          "zeroReason": {
-            "description": "The exam's rule that gives this answer a zero, in the notice's words",
-            "nullable": true,
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "levels"
-            ]
           }
         },
         "required": [
@@ -94354,8 +94805,9 @@
           "errors",
           "ignoredFrom",
           "nextStep",
-          "progress",
-          "kind"
+          "kind",
+          "guide",
+          "progress"
         ]
       },
       "WritingResultOutputPoints": {
@@ -94369,8 +94821,20 @@
                 "comment": {
                   "type": "string"
                 },
+                "example": {
+                  "description": "A rewrite of the quoted passage, or a sentence to add, that earns what's missing",
+                  "nullable": true,
+                  "type": "string"
+                },
                 "id": {
                   "type": "string"
+                },
+                "items": {
+                  "description": "What the answer key splits the criterion into, in its order",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WritingItemOutput"
+                  }
                 },
                 "level": {
                   "type": "string",
@@ -94381,6 +94845,10 @@
                     "complete",
                     "__unknown_api_value__"
                   ]
+                },
+                "limit": {
+                  "description": "The exam's rule that capped this criterion, set when it lowered it",
+                  "type": "string"
                 },
                 "name": {
                   "type": "string"
@@ -94408,7 +94876,8 @@
                   "type": "string"
                 },
                 "kind": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The error's name in the learner's language"
                 },
                 "quote": {
                   "type": "string",
@@ -94447,7 +94916,8 @@
             "type": "object",
             "properties": {
               "criterionId": {
-                "type": "string"
+                "type": "string",
+                "description": "The criterion the step is about; empty for a rule's step"
               },
               "example": {
                 "nullable": true,
@@ -94465,6 +94935,7 @@
               },
               "quote": {
                 "nullable": true,
+                "description": "A passage of the graded text, exactly as written there",
                 "type": "string"
               },
               "text": {
@@ -94472,36 +94943,17 @@
               },
               "title": {
                 "nullable": true,
+                "description": "The step as an action; null on answers graded before steps had one",
                 "type": "string"
               }
             },
             "required": [
               "criterionId",
               "example",
+              "kind",
               "quote",
-              "text"
-            ]
-          },
-          "progress": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "fixed": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "persists": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              }
-            },
-            "required": [
-              "fixed",
-              "persists"
+              "text",
+              "title"
             ]
           },
           "zeroKind": {
@@ -94510,6 +94962,10 @@
                 "$ref": "#/components/schemas/WritingZeroKind"
               }
             ]
+          },
+          "zeroQuote": {
+            "description": "The passage of the answer that falls under the zero rule, such as its real topic",
+            "type": "string"
           },
           "zeroReason": {
             "nullable": true,
@@ -94582,6 +95038,32 @@
           },
           "total": {
             "$ref": "#/components/schemas/WritingRangeOutput"
+          },
+          "guide": {
+            "$ref": "#/components/schemas/WritingGuideOutput"
+          },
+          "progress": {
+            "nullable": true,
+            "description": "What this answer changed since the version just before it on the same block: `fixed`, the criteria whose level rose or whose fewest points pass that version's most; `persists`, the criterion that version's step worked on, where it isn't better. Null when there's no earlier version or nothing to say.",
+            "type": "object",
+            "properties": {
+              "fixed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "persists": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "fixed",
+              "persists"
+            ]
           }
         },
         "required": [
@@ -94589,14 +95071,15 @@
           "errors",
           "ignoredFrom",
           "nextStep",
-          "progress",
           "zeroReason",
           "content",
           "deduction",
           "kind",
           "max",
           "rows",
-          "total"
+          "total",
+          "guide",
+          "progress"
         ]
       },
       "WritingResultOutputUnknown": {

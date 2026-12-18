@@ -7,6 +7,8 @@ import { type WritingTaskPlace } from "./writing-header";
 
 export type WritingStartAnswer =
   | { admissionId: string; status: "ready" }
+  /** The answer a rewrite named was rewritten and graded elsewhere since: the block's latest. */
+  | { latest: EssayDraft; status: "moved" }
   | { generationId: string; status: "writing" }
   | { returnsOn: string; status: "limitReached"; task?: WritingTaskSummary }
   | { status: "failed" | "signUpRequired" | "taskRemoved" };
@@ -19,8 +21,8 @@ export type WritingDraftAnswer =
 type WritingSubmitAnswer = EssayDraft | null;
 
 export type WritingActions = {
-  /** Calls onFinished when completion is recorded, then says whether the learner moved on. */
-  finish: (onFinished: () => void) => Promise<boolean>;
+  /** Finishes the block and says whether the learner moved on. */
+  finish: () => Promise<boolean>;
   /** `keepalive`: the page is going away, so the request must outlive it. */
   saveDraft: (draft: WritingDraft, options: { keepalive: boolean }) => Promise<WritingDraftAnswer>;
   /** A rewrite names the graded answer it starts from; anything else replays the block's start. */

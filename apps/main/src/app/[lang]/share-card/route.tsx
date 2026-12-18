@@ -1,5 +1,5 @@
 import { routing } from "@/i18n/routing";
-import { OpenGraphBrand } from "@/lib/metadata/open-graph-brand";
+import { OpenGraphLogo } from "@/lib/metadata/open-graph-logo";
 import { getOpenGraphTitleWeight } from "@/lib/metadata/open-graph-title-weight";
 import { getOpenGraphWordBreak } from "@/lib/metadata/open-graph-word-break";
 import { PAPER_COLORS, SUBJECT_COLORS } from "@/lib/metadata/paper-palette";
@@ -153,7 +153,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/[lang]/s
         wordBreak: getOpenGraphWordBreak(locale),
       }}
     >
-      <OpenGraphBrand size={40} />
+      <OpenGraphLogo size={40} />
 
       <div
         style={{

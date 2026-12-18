@@ -6,6 +6,7 @@ import {
   CollapsibleTrigger,
   FoldChevron,
 } from "@zoonk/ui/components/collapsible";
+import { cn } from "@zoonk/ui/lib/utils";
 import { SpokenMath } from "../rich-text/spoken-math";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
@@ -19,26 +20,42 @@ import {
 
 export function Disclosure({
   aside,
+  busy = false,
   children,
   className,
   defaultOpen = false,
   description,
   icon,
+  onOpenChange,
+  open,
   ref,
   title,
 }: {
   aside?: React.ReactNode;
+  busy?: boolean;
   children: React.ReactNode;
   className?: string;
   defaultOpen?: boolean;
   description?: React.ReactNode;
   icon: React.ReactNode;
+  onOpenChange?: (open: boolean) => void;
+  open?: boolean;
   ref?: React.Ref<HTMLDivElement>;
   title: string;
 }) {
   return (
-    <Collapsible className={className} data-slot="disclosure" defaultOpen={defaultOpen} ref={ref}>
-      <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS}>
+    <Collapsible
+      className={className}
+      data-slot="disclosure"
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
+      open={open}
+      ref={ref}
+    >
+      <CollapsibleTrigger
+        aria-busy={busy || undefined}
+        className={cn(LIST_ROW_INTERACTIVE_CLASS, "group/busy aria-busy:cursor-progress")}
+      >
         <ListRowLeading>{icon}</ListRowLeading>
         <ListRowBody>
           <ListRowContent>
