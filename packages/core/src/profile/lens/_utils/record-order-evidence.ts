@@ -12,7 +12,7 @@ import {
  * changes an order the learner didn't pick once they keep switching it the same way. The change
  * applies from the next lesson, which shows a line saying so.
  */
-export async function recordLessonOrderEvidence(
+async function recordLessonOrderEvidence(
   tx: TransactionClient,
   {
     goalId,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { validateExploreActivity } from "../../library/activities/validate-activity";
+import { findQuotedSentence } from "../_utils/quoted-sentence";
 import { toFigureContent } from "./figure-template";
-import { findQuotedSentence } from "./propose-teaching-change";
 
 const MESSAGE = "Thanks! For visuals, do mathematical visuals. Also, what's a unit vector?";
 

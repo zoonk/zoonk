@@ -1,6 +1,5 @@
 import { type WrittenChallengeCase } from "@zoonk/ai/tasks/challenge/challenge-schema";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
-import { getCaseProgress } from "../simulations/chapter-case-run";
 import { CASE_METER_MAX } from "../simulations/chapter-case-situation";
 import {
   type ChapterCase,
@@ -9,10 +8,7 @@ import {
   type ChapterCaseMove,
   type ChapterCasePanel,
 } from "../steps/contract/chapter-case-content";
-import {
-  type SituationChoice,
-  type SituationOperation,
-} from "../steps/contract/simulation-content";
+import { type SituationOperation } from "../steps/contract/simulation-content";
 
 function optional<TValue>(value: TValue | null): TValue | undefined {
   return value ?? undefined;
@@ -213,24 +209,4 @@ export function toChapterCase(graph: ChallengeGraph): ChapterCase {
     title: graph.title,
     variant: graph.variant,
   };
-}
-
-/** A stored path's choice ids as the case's choices, each at the beat it was picked; null if off the case. */
-export function toChoicesOfCase(
-  value: ChapterCase,
-  choiceIds: readonly string[],
-): SituationChoice[] | null {
-  const choices: SituationChoice[] = [];
-
-  for (const move of choiceIds) {
-    const progress = getCaseProgress(value, choices);
-
-    if (progress.status !== "deciding" || !progress.beat.moves.some((item) => item.id === move)) {
-      return null;
-    }
-
-    choices.push({ beat: progress.beat.id, inputs: {}, move });
-  }
-
-  return choices;
 }

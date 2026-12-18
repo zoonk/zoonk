@@ -18,7 +18,7 @@ const MAX_MOVES = 4;
 
 export const CHAPTER_CASE_VARIANTS = ["work", "whatIf"] as const;
 
-export const CASE_MOVE_QUALITIES = ["strong", "fair", "weak"] as const;
+const CASE_MOVE_QUALITIES = ["strong", "fair", "weak"] as const;
 
 const messageSchema = z.object({ from: idSchema, text: explanationSchema }).strict();
 
@@ -118,7 +118,7 @@ export type ChapterCasePanel = ChapterCase["panels"][number];
  * A chapter's case: a team conversation decided over 2 to 4 beats, whose path is scored move by
  * move. `validateChapterCase` proves every path at publication.
  */
-export const chapterCaseSchema = chapterCaseShapeSchema.superRefine((value, context) => {
+const chapterCaseSchema = chapterCaseShapeSchema.superRefine((value, context) => {
   for (const issue of getChapterCaseShapeIssues(value)) {
     context.addIssue({ code: "custom", message: issue.message, path: issue.path });
   }

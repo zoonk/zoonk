@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
-import { type ChallengeGraph, toChapterCase, toChoicesOfCase } from "./challenge-case";
+import { toChoicesOfCase } from "../../_test-utils/case-choices";
+import { type ChallengeGraph, toChapterCase } from "./challenge-case";
 import oldWalk from "./golden/old-walk.json";
 
 const MIGRATION = new URL(

@@ -76,7 +76,3 @@ export function challengeCaseFixture() {
     variant: "work" as const,
   };
 }
-
-export const CHALLENGE_STRONG_PATH = ["ask-ai", "explain-plain", "ship"];
-
-export const CHALLENGE_WEAK_PATH = ["launch", "keep-live"];

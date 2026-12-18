@@ -11,36 +11,13 @@ import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { sayingsReaching } from "../../profile/lens/load-goal-lens";
-import { MAX_SAYING_LENGTH } from "../../profile/sayings/saying-contract";
 import { getSession } from "../../users/get-session";
 import { findAnsweringQuestion } from "../_utils/answering-question";
+import { findQuotedSentence } from "../_utils/quoted-sentence";
 import { type TeachingChangeView, type TutorFigureView } from "../teaching-change-contract";
 import { findDrawnForm } from "./figure-template";
 import { toTeachingChangeView, toTutorFigureView } from "./teaching-change-view";
 import { startTutorFigure } from "./tutor-figures";
-
-const TRAILING_STOPS = /[\s.!?…]+$/u;
-
-/**
- * The learner's own sentence, cut from their message as they wrote it: the buddy only points at
- * it, so a reworded sentence is never kept as theirs.
- */
-export function findQuotedSentence({
-  message,
-  sentence,
-}: {
-  message: string;
-  sentence: string;
-}): string | null {
-  const wanted = sentence.trim().replace(TRAILING_STOPS, "").toLowerCase();
-
-  if (!wanted || wanted.length > MAX_SAYING_LENGTH) {
-    return null;
-  }
-
-  const at = message.toLowerCase().indexOf(wanted);
-  return at === -1 ? null : message.slice(at, at + wanted.length);
-}
 
 async function findAnswering({ questionId, revision }: { questionId: string; revision: number }) {
   const session = await getSession();

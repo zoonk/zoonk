@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
+import { caseContentSchema } from "../steps/contract/chapter-case-content";
 import { type SituationChoice, type SituationEngine } from "../steps/contract/simulation-content";
-import { goldenCases, goldenSituations } from "./situation-fixtures";
+import { caseSituation } from "./chapter-case-situation";
+import chapterCase from "./golden/chapter-case.json";
+import { goldenSituations } from "./situation-fixtures";
 import { type SituationRunContext, type SituationRunResult, runSituation } from "./situation-run";
+
+/** A chapter case runs as the situation `caseSituation` derives from it. */
+const goldenCases = {
+  abTest: caseSituation(
+    caseContentSchema.parse({ case: chapterCase, screen: { kind: "case" } }).case,
+  ),
+};
 
 type GoldenInput = {
   choices: SituationChoice[];

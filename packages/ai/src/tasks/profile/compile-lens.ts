@@ -28,7 +28,7 @@ const schema = z.object({
   ),
 });
 
-export type CompileLensSchema = z.infer<typeof schema>;
+type CompileLensSchema = z.infer<typeof schema>;
 
 export type CompiledLensEntry =
   | { facet: "world"; sayingId: string; value: string }
@@ -82,7 +82,7 @@ function sameSetting(a: CompiledLensEntry, b: CompiledLensEntry): boolean {
 }
 
 /** The later sentence wins a setting both name, and the order, which has one setting. */
-export function cleanLensEntries({
+function cleanLensEntries({
   entries,
   sayings,
 }: {
