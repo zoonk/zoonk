@@ -319,14 +319,14 @@ fun OptionKey(
     picked: Boolean,
     modifier: Modifier = Modifier,
     glyph: Painter? = null,
-) = Keycap(number.toString(), picked, modifier, glyph)
+) = Keycap(number.toString(), modifier, picked, glyph)
 
 /** Main's `Kbd`: a key's cap, in ink once [picked], or a [glyph] in its room. */
 @Composable
 internal fun Keycap(
     cap: String,
-    picked: Boolean = false,
     modifier: Modifier = Modifier,
+    picked: Boolean = false,
     glyph: Painter? = null,
 ) {
     // A picked option's key turns ink: the option's mark, as a radio's dot is.
