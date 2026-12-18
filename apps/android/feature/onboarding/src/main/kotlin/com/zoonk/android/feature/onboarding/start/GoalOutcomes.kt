@@ -227,11 +227,11 @@ internal fun ColumnScope.UnclearGoal(
             UnclearReason.TASK -> R.string.onboarding_unclear_task_title to R.string.onboarding_unclear_task_description
             else -> R.string.onboarding_unclear_title to R.string.onboarding_unclear_description
         }
-    val editing = goal.length + 1 + MAX_ANSWER_LENGTH > MAX_GOAL_LENGTH
-    val answer = rememberTextFieldState(if (editing) goal else "")
+    // Their own words stay in the field, to finish rather than retype.
+    val answer = rememberTextFieldState(goal)
     val trimmed = answer.text.toString().trim()
-    val canAnswer = trimmed.isNotEmpty() && (!editing || trimmed != goal)
-    val send = { onAnswer(if (editing) trimmed else "$goal\n$trimmed") }
+    val canAnswer = trimmed.isNotEmpty() && trimmed != goal.trim()
+    val send = { onAnswer(trimmed) }
 
     StepForm(
         title = stringResource(title),
@@ -239,18 +239,14 @@ internal fun ColumnScope.UnclearGoal(
         pending = false,
         canContinue = canAnswer,
         onContinue = send,
-        lead = {
-            if (!editing) TypedGoal(goal)
-            OutcomeIcon(R.drawable.ic_contact_support)
-        },
     ) {
         AnswerField(
             label = stringResource(title),
             placeholder = stringResource(R.string.onboarding_your_answer),
             state = answer,
             hideLabel = true,
-            maxLength = if (editing) MAX_GOAL_LENGTH else MAX_ANSWER_LENGTH,
-            multiline = editing,
+            maxLength = MAX_GOAL_LENGTH,
+            multiline = true,
             onDone = { if (canAnswer) send() },
         )
     }

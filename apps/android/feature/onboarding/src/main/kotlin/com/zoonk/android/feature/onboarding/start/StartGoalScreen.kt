@@ -254,7 +254,7 @@ fun StartGoalScreen(
             backEnabled = !creating,
             actions = {
                 when {
-                    draft != null && draft.choiceGoals() != null && !vm.editsCard -> {
+                    draft != null && draft.choiceGoals() != null && !vm.editsCard && !draft.asksBuddy(buddy, vm.buddyChosen) -> {
                         TextButton(
                             onClick = { vm.editCard(true) },
                             enabled = !creating,

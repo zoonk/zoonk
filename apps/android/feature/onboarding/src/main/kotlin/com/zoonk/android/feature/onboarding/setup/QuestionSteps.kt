@@ -140,7 +140,7 @@ internal fun ColumnScope.StepForm(
         val continueStep = { send(StepSender.Continue, onContinue) }
 
         lead?.invoke(this)
-        StepHeading(title, description, subject, why)
+        StepHeading(title, description, why = why)
         content(continueStep)
         PlanStartNotice()
         PageActions {

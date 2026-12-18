@@ -22,8 +22,6 @@ import com.zoonk.android.feature.guide.GuideSteps
 import com.zoonk.android.feature.onboarding.setup.StepHeading
 import com.zoonk.android.feature.story.StoryDots
 import com.zoonk.android.feature.story.StoryEnd
-import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.TaskActionBar
@@ -42,24 +40,21 @@ internal fun LessonOneEnd(
     story: StoryEnd,
     lessonTitle: String,
     reveal: LibraryLessonCompletionPlanReveal,
-    viewModel: LessonPlayerViewModel,
-    exits: LessonPlayerExits,
+    seeing: Boolean,
+    seeFailed: Boolean,
+    onSeePlan: () -> Unit,
+    onPersonalize: () -> Unit,
     unsaved: @Composable RowScope.() -> Unit,
     offer: (@Composable () -> Unit)?,
 ) {
-    ActOn(viewModel.planSeen) { routes ->
-        routes.firstOrNull()?.let(exits::replace)
-        routes.drop(1).forEach(exits::open)
-    }
-    val goalId = reveal.goalId.toString()
     val later = reveal.questionsLater
-    val seePlan = { viewModel.seePlan(goalId, reveal.planReady) }
+    val seePlan = onSeePlan
     TaskScaffold(
         onClose = story.onClose,
         title = { StoryDots(story) },
         actions = unsaved,
         note =
-            if (viewModel.seePlanFailed) {
+            if (seeFailed) {
                 {
                     Text(
                         stringResource(R.string.onboarding_save_failed),
@@ -74,16 +69,16 @@ internal fun LessonOneEnd(
             TaskActionBar {
                 TaskActions { main ->
                     if (later) {
-                        QuietAction(onClick = seePlan, busy = viewModel.seeingPlan, enabled = !viewModel.seeingPlan) {
+                        QuietAction(onClick = seePlan, busy = seeing, enabled = !seeing) {
                             Text(stringResource(R.string.onboarding_see_plan))
                         }
                         Button(
-                            onClick = { exits.replace(AppRoute.GoalSetup(goalId, tailor = true)) },
+                            onClick = onPersonalize,
                             modifier = main,
-                            enabled = !viewModel.seeingPlan,
+                            enabled = !seeing,
                         ) { Text(stringResource(R.string.onboarding_guide_personalize)) }
                     } else {
-                        Button(onClick = seePlan, modifier = main, busy = viewModel.seeingPlan) {
+                        Button(onClick = seePlan, modifier = main, busy = seeing) {
                             Text(stringResource(R.string.onboarding_see_plan))
                         }
                     }

@@ -271,7 +271,7 @@ fun GoalSetupScreen(
                         ?.let { StepDots(it.total, it.answered) }
                 }
 
-                frame == SetupFrame.Optional && view?.guide?.firstGoal == true -> {
+                frame == SetupFrame.Optional && step != PathOnboardingStep.PLAN && view?.guide?.firstGoal == true -> {
                     val progress = setupProgress(vm.flow, view.followUps.size, vm.followUpIndex)
                     GuideDashes(progress?.let { it.answered.toFloat() / it.total.coerceAtLeast(1) } ?: 0f)
                 }

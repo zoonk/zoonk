@@ -30,6 +30,7 @@ import com.zoonk.android.feature.wait.WaitingGoalLesson
 import com.zoonk.android.feature.wait.pressGuard
 import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -96,6 +97,10 @@ internal fun LessonStory(
     }
 
     val reveal = result.planReveal
+    ActOn(viewModel.planSeen) { routes ->
+        routes.firstOrNull()?.let(exits::replace)
+        routes.drop(1).forEach(exits::open)
+    }
     val hasEnd = reveal != null || offer != null || ending.guest
     Story(
         beats = beats,
@@ -109,7 +114,18 @@ internal fun LessonStory(
             if (hasEnd) {
                 { story ->
                     if (reveal != null) {
-                        LessonOneEnd(story, lesson.title, reveal, viewModel, exits, unsaved, offer)
+                        val goal = reveal.goalId.toString()
+                        LessonOneEnd(
+                            story,
+                            lesson.title,
+                            reveal,
+                            seeing = viewModel.seeingPlan,
+                            seeFailed = viewModel.seePlanFailed,
+                            onSeePlan = { viewModel.seePlan(goal, reveal.planReady) },
+                            onPersonalize = { exits.replace(AppRoute.GoalSetup(goal, tailor = true)) },
+                            unsaved = unsaved,
+                            offer = offer,
+                        )
                     } else {
                         LessonEnd(story, lesson, ending, offer, exits, unsaved, waiting = waiting)
                     }

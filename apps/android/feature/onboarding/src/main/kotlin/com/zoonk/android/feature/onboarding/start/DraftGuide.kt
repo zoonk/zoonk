@@ -37,6 +37,12 @@ internal fun PathOnboardingDraft.offersChoice(goals: List<PathUnderstoodGoal>): 
 /** A goal whose material couldn't be read opens on its card, where that's said. */
 internal fun PathOnboardingDraft.materialUnread(): Boolean = materialMissing || sources.any { it.readStatus == SourceReadStatus.UNREADABLE }
 
+/** A first goal picks its buddy here; one saved before (or not read yet) is never asked again, and the setup asks one it doesn't know. */
+internal fun PathOnboardingDraft.asksBuddy(
+    buddy: Buddy?,
+    chosen: Boolean,
+): Boolean = guide?.firstGoal == true && buddy?.picked == false && !chosen
+
 /** The learner's buddy as the onboarding draws it. */
 internal fun lookOf(buddy: Buddy): BuddyLook =
     BuddyLook(kind = BuddyKind.of(buddy.kind.value), glasses = BuddyGlasses.of(buddy.glasses.value))
@@ -70,8 +76,7 @@ internal fun ColumnScope.DraftGuide(
         return
     }
     val waits = vm.isCreating || creating || plusLimit != null || error?.needsAccount == true
-    // A buddy saved before (or not read yet) is never asked again here; the setup asks one it doesn't know.
-    if (guide.firstGoal && buddy?.picked == false && !vm.buddyChosen) {
+    if (buddy != null && draft.asksBuddy(buddy, vm.buddyChosen)) {
         BuddyChoice(
             initial = BuddyInput(kind = BuddyInput.Kind.entries.first { it.value == buddy.kind.value }, name = buddy.name),
             pending = vm.isSavingBuddy || vm.isCreating,
