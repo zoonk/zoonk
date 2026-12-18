@@ -70,12 +70,6 @@ const writingEvidenceSchema = z.object({
       title: z.string(),
     })
     .nullable(),
-  onTopicQuote: z
-    .string()
-    .nullable()
-    .describe(
-      "Any exact passage that addresses the theme or its broad subject. Check the whole answer before proposing an off-topic zero. Null if the answer contains no such passage.",
-    ),
   zeroKind: z.enum(NOMINATED_ZERO_KINDS).nullable(),
   zeroQuote: z
     .string()
@@ -113,17 +107,21 @@ type WritingEvidenceParams = {
 
 const fullPrompt = `${promptTemplate}\n${regionalFormsPrompt}\n${NEUTRAL_ADDRESS_PROMPT}`;
 
+const schemaVersion = getPromptVersion({
+  systemPrompt: JSON.stringify(z.toJSONSchema(writingEvidenceSchema)),
+});
+
 export function getWritingGrader() {
-  return { model: defaultModel, promptVersion: getPromptVersion({ systemPrompt: fullPrompt }) };
+  return {
+    model: defaultModel,
+    promptVersion: getPromptVersion({ systemPrompt: fullPrompt, version: schemaVersion }),
+  };
 }
 
 type NominatedZeroKind = (typeof NOMINATED_ZERO_KINDS)[number];
 
-type AskedEvidence = Omit<
-  WritingEvidence,
-  "elements" | "limits" | "onTopicQuote" | "zeroKind" | "zeroQuote"
-> &
-  Partial<Pick<WritingEvidence, "limits" | "onTopicQuote" | "zeroKind" | "zeroQuote">> & {
+type AskedEvidence = Omit<WritingEvidence, "elements" | "limits" | "zeroKind" | "zeroQuote"> &
+  Partial<Pick<WritingEvidence, "limits" | "zeroKind" | "zeroQuote">> & {
     elements?: { part?: string | null; quote: string; row: number }[];
   };
 
@@ -145,7 +143,6 @@ function readSheet(params: WritingEvidenceParams) {
       countedParts: counted.some(({ parts }) => (parts?.length ?? 0) > 0),
       counts: counted.length > 0,
       limits: params.limits.length > 0,
-      offTopic: zeroKinds.includes("offTopic"),
       zero: zeroKinds.length > 0,
     },
     zeroKinds,
@@ -168,7 +165,6 @@ function buildEvidenceSchema({ variants, zeroKinds }: Sheet) {
     .omit({
       ...(!variants.counts && { elements: true }),
       ...(!variants.limits && { limits: true }),
-      ...(!variants.offTopic && { onTopicQuote: true }),
       ...(!variants.zero && { zeroKind: true, zeroQuote: true }),
     });
 }
@@ -176,7 +172,6 @@ function buildEvidenceSchema({ variants, zeroKinds }: Sheet) {
 function toEvidence({ elements = [], ...asked }: AskedEvidence): WritingEvidence {
   return {
     limits: [],
-    onTopicQuote: null,
     zeroKind: null,
     zeroQuote: null,
     ...asked,
@@ -238,6 +233,7 @@ export async function gradeWritingEvidence(params: WritingEvidenceParams) {
         reasoning,
       }),
     // Every sheet's variant shares one version, since the calibration behind numeric points pins it.
+    promptVersion: schemaVersion,
     systemPrompt: fullPrompt,
     task: "grade-essay",
   });
