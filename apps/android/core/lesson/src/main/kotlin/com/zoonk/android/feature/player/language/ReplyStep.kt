@@ -491,14 +491,14 @@ private fun twoRows(tall: Boolean): Dp {
     return tile * 2 + 8.dp + 16.dp
 }
 
-/** "They say:" or "You said:" before the words, read in the language they're in. */
+/** "They say:" or "You say:" before the words, read in the language they're in. */
 @Composable
 private fun saidAs(
     line: ReplyLine,
     language: String,
 ) = buildAnnotatedString {
     append(
-        stringResource(if (line.speaker == Speaker.YOU) R.string.player_language_you_said else R.string.player_language_they_say),
+        stringResource(if (line.speaker == Speaker.YOU) R.string.player_language_you_say else R.string.player_language_they_say),
     )
     append(" ")
     append(targetText(line.text, language))

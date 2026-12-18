@@ -29,7 +29,6 @@
   "player_language_what_do_you_hear": "2c0cb84ed4802afc1cefbcad777e1a278a259880d83064b09fe1407b37a0ce96",
   "player_language_which_means_this": "ceaaf229898e958d72a6cd53f0fd2ed183dbfa5a008e0490d9be5b277a8265c0",
   "player_language_word_bank": "19cf1b0d6c094e0e329d5ba991b40c96a7d476e309a189fb1103d69e8b119087",
-  "player_language_you_said": "f474faa241b7cd2ef701a2a5b8c6a45268f3b15f23b0f208b1a8add8afdc6365",
   "player_language_your_answer": "fed650c9b4644dc5a1c8638da7ede795d974ea130a8939ecf115e700408216d3"
 }
 -->
@@ -77,7 +76,6 @@
     <!-- [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation. -->
     <string name="player_language_they_say">상대방의 말:</string>
     <!-- [spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation. -->
-    <string name="player_language_you_said">내가 한 말:</string>
     <!-- Screen reader name of a lesson conversation's earlier lines, and Explain's heading over the whole conversation with each line's meaning. -->
     <string name="player_language_conversation_so_far">지금까지의 대화</string>
 </resources>

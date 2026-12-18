@@ -474,7 +474,7 @@ internal fun MeaningHint(
             val width = 360.dp * LocalDensity.current.fontScale
             Surface(
                 shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surface,
+                color = MaterialTheme.colorScheme.surfaceContainer,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 shadowElevation = 4.dp,
                 modifier =

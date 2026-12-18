@@ -29,7 +29,6 @@
   "player_language_what_do_you_hear": "9e8437948e8d4eb0b982a6126f8182c68fbc1357bf0f36417f758f9534f3fc22",
   "player_language_which_means_this": "bbe762fc27de5275ff15c00372f2c363a7a9209cdd3ac63859959b1b60ddf091",
   "player_language_word_bank": "70bef1b992fadf3067302df4539bb82571679c9a36060a415840232de868b940",
-  "player_language_you_said": "e21500aed1c443e8f13a887e2296fcc10220ec2b7617f31c4cb56118ae1824fc",
   "player_language_your_answer": "03277700b2dd611cda2b962013a3e014a4b5a7a2df9ba5562ee869376b181abd"
 }
 -->
@@ -77,7 +76,6 @@
     <!-- [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation. -->
     <string name="player_language_they_say">Dein Gegenüber sagt:</string>
     <!-- [spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation. -->
-    <string name="player_language_you_said">Du hast gesagt:</string>
     <!-- Screen reader name of a lesson conversation's earlier lines, and Explain's heading over the whole conversation with each line's meaning. -->
     <string name="player_language_conversation_so_far">Das bisherige Gespräch</string>
 </resources>

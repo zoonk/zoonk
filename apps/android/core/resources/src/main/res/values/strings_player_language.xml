@@ -43,7 +43,7 @@
     <!-- [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation. -->
     <string name="player_language_they_say">They say:</string>
     <!-- [spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation. -->
-    <string name="player_language_you_said">You said:</string>
+    <string name="player_language_you_say">You say:</string>
     <!-- Screen reader name of a lesson conversation's earlier lines, and Explain's heading over the whole conversation with each line's meaning. -->
     <string name="player_language_conversation_so_far">The conversation so far</string>
 </resources>

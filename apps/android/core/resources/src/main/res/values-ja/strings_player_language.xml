@@ -29,7 +29,6 @@
   "player_language_what_do_you_hear": "e7ef8ef41afb9e1374a5e4ffc49d70e72b0b230e56297bdc3a55accde65a402c",
   "player_language_which_means_this": "edc273518aff589ae07eb807fd5259b8b435e6bd3954b864a564aef458f044b8",
   "player_language_word_bank": "695b34a7db3bae3d324462e898dc7c79aad9203b929b7b66048d5c5804272244",
-  "player_language_you_said": "6ce87e458990518a6315fd434dddd6a5f8dc22674550e20813714be953e4a745",
   "player_language_your_answer": "cb37ddebfb6e99462822f0e8c30a68d223197daf4cb1c5cb4c7f32d83775f2a9"
 }
 -->
@@ -77,7 +76,6 @@
     <!-- [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation. -->
     <string name="player_language_they_say">相手の発言：</string>
     <!-- [spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation. -->
-    <string name="player_language_you_said">自分の発言：</string>
     <!-- Screen reader name of a lesson conversation's earlier lines, and Explain's heading over the whole conversation with each line's meaning. -->
     <string name="player_language_conversation_so_far">これまでの会話</string>
 </resources>

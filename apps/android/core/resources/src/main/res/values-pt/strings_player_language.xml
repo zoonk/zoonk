@@ -29,7 +29,6 @@
   "player_language_what_do_you_hear": "3d53c4fddd9d130e5fccdb05e3c0a89722cb5de81628080cf7fc1aa155b78539",
   "player_language_which_means_this": "04cb939e9d2311d7b83e6431fc3a83257a386c3981b7f3f231049f2af5fd39dd",
   "player_language_word_bank": "27b345c7344c5138dd6ef792625b2faf8ba1883931a2020e72a8ebd59cdd6576",
-  "player_language_you_said": "2ad675ef1396d61390ee4cdd33f2cefc28e3f3904a90ecc1189166d1783359c5",
   "player_language_your_answer": "e18b4b3923283f60e07a5e00f2ff3f354bfca186b45143ee4e6600a83b599b06"
 }
 -->
@@ -77,7 +76,6 @@
     <!-- [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation. -->
     <string name="player_language_they_say">A outra pessoa diz:</string>
     <!-- [spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation. -->
-    <string name="player_language_you_said">Você disse:</string>
     <!-- Screen reader name of a lesson conversation's earlier lines, and Explain's heading over the whole conversation with each line's meaning. -->
     <string name="player_language_conversation_so_far">A conversa até agora</string>
 </resources>

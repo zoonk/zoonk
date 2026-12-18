@@ -39,13 +39,17 @@ private fun LessonPlayerState.sentLine(
 ): ReplyLine {
     if (results[step.id]?.isCorrect != true) return model
     val words = (answers[step.id] as? LessonAnswer.Reply)?.arrangedWords ?: return model
-    val sentence = step.reply()?.sentence ?: return model
+    val reply = step.reply() ?: return model
+    val sentence = reply.sentence ?: return model
     val separator = if (' ' in normalizePunctuation(model.text)) " " else ""
     val joiner = if (separator.isEmpty()) "" else "\u0000"
 
     fun key(order: List<String>) = order.joinToString(joiner, transform = ::arrangeWordKey)
     val sent = key(words)
     if (sent == key(segmentWords(model.text))) return model
-    val accepted = sentence.otherSentenceOrders.firstOrNull { key(it) == sent } ?: return model
+    // A reply the server accepted from orders this copy of the lesson loaded without reads as its tiles do.
+    val accepted =
+        sentence.otherSentenceOrders.firstOrNull { key(it) == sent }
+            ?: words.map { word -> reply.wordBankOptions.firstOrNull { it.word == word }?.tileWord ?: word }
     return model.copy(text = accepted.joinToString(separator), romanization = null, translation = null)
 }

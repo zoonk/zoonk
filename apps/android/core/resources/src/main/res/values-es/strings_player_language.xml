@@ -29,7 +29,6 @@
   "player_language_what_do_you_hear": "8fa1d2711df69c405a4e45f62c53fe5e9a8b83b6bdefa58933b76a9b92c8be2f",
   "player_language_which_means_this": "89005d5c092cc74e5c3ad34d017a1017095595c6afba2b37760f5830ab189b54",
   "player_language_word_bank": "a70c5322fd6fc9aca1ccd1cf7482fb8af98dee286f67f80712b9c5da6f4f56ab",
-  "player_language_you_said": "0777a990b62ed85cd8835b3c9fea54850a555d881ae8be8b795e2c27374c08a1",
   "player_language_your_answer": "229d8a9437bed764c02ceb9246799e7d31c5a1a63376af8ea932af4c7441274a"
 }
 -->
@@ -77,7 +76,6 @@
     <!-- [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation. -->
     <string name="player_language_they_say">La otra persona dice:</string>
     <!-- [spoken-lead-in] Read by a screen reader before one of the learner's earlier lines in a lesson's conversation. -->
-    <string name="player_language_you_said">Dijiste:</string>
     <!-- Screen reader name of a lesson conversation's earlier lines, and Explain's heading over the whole conversation with each line's meaning. -->
     <string name="player_language_conversation_so_far">La conversación hasta ahora</string>
 </resources>
