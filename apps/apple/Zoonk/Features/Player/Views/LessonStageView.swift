@@ -156,8 +156,11 @@ struct LessonStageView: View {
         let isExplainingBeside = pages != nil && isExplaining
         let isAskingBeside = pages != nil && store.isAsking && !isExplainingBeside
         let isPanelBeside = isAskingBeside || isExplainingBeside
+        // A conversation is one column, as on main, so the reply sits under the line it answers;
+        // only a hinge's two pages split it.
+        let isConversationColumn = step.kind == .reply && space.hinge == nil
         let spread =
-          isPanelBeside
+          isPanelBeside || isConversationColumn
           ? nil
           : space.panes(
             primaryShare: 0.5, stacked: isStacked,
@@ -171,10 +174,11 @@ struct LessonStageView: View {
         let teachesKnowledge = store.lesson?.targetLanguage == nil
         let offersDidntGetIt = store.lesson?.offersDidntGetIt(on: step) == true
         let isUnsupported = step.kind == .unsupported
+        // A conversation's bank sits right under the reply past main's lg breakpoint.
         let bankAtBottom =
           step.kind == .reply
-          || (spread == nil
-            && step.hasWordBank(answer: state.currentAnswer, spokenMode: spokenMode))
+          ? spread != nil || isStacked || space.width < 1024
+          : spread == nil && step.hasWordBank(answer: state.currentAnswer, spokenMode: spokenMode)
 
         HStack(spacing: 0) {
           if let pages = spread {
@@ -371,7 +375,7 @@ struct LessonStageView: View {
       .ignoresStaleKeyboard()
       // A screen whose answer starts over (a missed question coming straight back) is made anew,
       // as another screen would be, so its canvas starts over too.
-      .id(reply?.scene ?? visit(step))
+      .id(reply?.partner ?? visit(step))
       .announcesBuddyOffer(.misses, isShown: store.showsStruggleOffer && !step.showsOwnResult)
       // A first miss's verdict leaves when the learner presses Try again or changes the answer,
       // which VoiceOver can't see: it hears this once, and Check is back.

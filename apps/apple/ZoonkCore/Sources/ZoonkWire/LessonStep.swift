@@ -699,7 +699,7 @@ public struct LanguageExercise: Codable, Hashable, Sendable {
     }
 
     // reply
-    public let scene: String?
+    public let partner: String?
     public let thread: [Line]?
     public let cue: String?
     // alphabet

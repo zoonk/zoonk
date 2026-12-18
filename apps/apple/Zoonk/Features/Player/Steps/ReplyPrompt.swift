@@ -2,16 +2,16 @@ import SwiftUI
 
 struct ReplyLine: Equatable, Sendable {
   let id: String
-  let scene: String
+  let partner: String
   let text: String
   let language: String
 
   init?(step: LessonStep, language: String?) {
     guard case .language(let exercise, _) = step.content, exercise.kind == .reply,
-      let scene = exercise.content.scene, let line = exercise.content.thread?.last, let language
+      let partner = exercise.content.partner, let line = exercise.content.thread?.last, let language
     else { return nil }
     id = step.id
-    self.scene = scene
+    self.partner = partner
     self.text = line.text
     self.language = language
   }
@@ -40,7 +40,7 @@ struct ReplyPrompt: View {
   let exercise: LanguageExercise
 
   var body: some View {
-    if let scene = exercise.content.scene, let lines = exercise.content.thread,
+    if let partner = exercise.content.partner, let lines = exercise.content.thread,
       let latest = lines.last
     {
       VStack(alignment: .leading, spacing: 16) {
@@ -51,7 +51,7 @@ struct ReplyPrompt: View {
             .frame(width: 32, height: 32)
             .background(Color.muted, in: .circle)
             .accessibilityHidden(true)
-          Text(scene)
+          Text(partner)
             .typeStyle(.body)
             .foregroundStyle(.mutedForeground)
             .accessibilityAddTraits(.isHeader)
@@ -78,7 +78,8 @@ struct ReplyPrompt: View {
             VStack(alignment: .leading, spacing: 4) {
               Group {
                 if let meaning = latest.translation, meaning != latest.text {
-                  HintedWord(word: latest.text, translation: meaning, isShown: $shown)
+                  HintedWord(
+                    word: latest.text, translation: meaning, isShown: $shown, presents: false)
                 } else {
                   Text(latest.text)
                 }
@@ -96,6 +97,8 @@ struct ReplyPrompt: View {
             .padding(.vertical, 10)
             .background(.boxBackground, in: Self.theirBubble)
             .overlay(Self.theirBubble.strokeBorder(.border))
+            // Above the bubble, so the meaning never covers the cue the learner reads next.
+            .meaningPopover(latest.translation ?? "", isPresented: $shown, arrowEdge: .bottom)
 
             if let reply, audio.speak() != nil {
               LessonAudioButton(url: nil, style: .inline, line: reply)
@@ -180,13 +183,16 @@ struct ReplyBubble<Tiles: View>: View {
     let shape = UnevenRoundedRectangle(
       topLeadingRadius: Radius.xxl, bottomLeadingRadius: Radius.xxl,
       bottomTrailingRadius: Radius.sm, topTrailingRadius: Radius.xxl, style: .continuous)
-    VStack(alignment: .trailing, spacing: 8) {
-      Text(cue)
-        .typeStyle(.body)
-        .foregroundStyle(.mutedForeground)
-        .multilineTextAlignment(.trailing)
-        .accessibilityHidden(true)
-      ShareRow(share: 0.8, edge: .trailing) {
+    ShareRow(share: 0.8, edge: .trailing) {
+      VStack(alignment: .trailing, spacing: 8) {
+        Text(cue)
+          .typeStyle(.body)
+          .multilineTextAlignment(.trailing)
+          .wholeWords(
+            LineBreaks.pieces(of: cue).joined(separator: " "), in: .body, alignment: .trailing,
+            balanced: true
+          )
+          .accessibilityHidden(true)
         tiles
           .frame(maxWidth: .infinity, minHeight: hasReadings ? 124 : 96, alignment: .topLeading)
           .padding(8)

@@ -905,13 +905,16 @@ private struct ReadingPromptText: View {
 }
 
 /// Main's dotted underline: the word has more to show, without reading as a link.
+/// A word or phrase whose meaning opens on a tap. With `presents` off, a view around it shows the
+/// meaning with `meaningPopover`, as a conversation's line does above its bubble.
 struct HintedWord: View {
   let word: String
   let translation: String
   @Binding var isShown: Bool
+  var presents = true
 
   var body: some View {
-    Button {
+    let button = Button {
       isShown = true
     } label: {
       Text(word)
@@ -919,7 +922,22 @@ struct HintedWord: View {
         .contentShape(.rect.inset(by: -8))
     }
     .buttonStyle(.plain)
-    .popover(isPresented: $isShown, arrowEdge: .top) {
+
+    if presents {
+      button.meaningPopover(translation, isPresented: $isShown)
+    } else {
+      button
+    }
+  }
+}
+
+extension View {
+  /// Main's tooltip for a hinted word's meaning, opening below this view, or above it with
+  /// `arrowEdge: .bottom`.
+  func meaningPopover(
+    _ translation: String, isPresented: Binding<Bool>, arrowEdge: Edge = .top
+  ) -> some View {
+    popover(isPresented: isPresented, arrowEdge: arrowEdge) {
       Text(translation)
         .typeStyle(.body.weight(.semibold))
         .foregroundStyle(.primary)
