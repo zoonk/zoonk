@@ -14,6 +14,7 @@ import {
   checkChallengePlan,
   drawChallengePlan,
 } from "@zoonk/core/library/challenges/challenge-plan-check";
+import { readLegacyChallenge } from "@zoonk/core/library/steps/contract/challenge-content";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { challengeAnswerKeys } from "./answer-keys";
 import { CHALLENGE_CASE_CRITERIA } from "./criteria";
@@ -57,7 +58,7 @@ async function generateFirstChallengeDraft(params: ChallengeCaseParams) {
 
 function checkOutput({ input, output }: { input: Record<string, unknown>; output: string }) {
   const { data = [], language, variant } = input as ChallengeCaseParams;
-  const written = JSON.parse(output) as WrittenChallengeCase;
+  const written = readLegacyChallenge(JSON.parse(output)) as WrittenChallengeCase;
   const { content, problems } = checkWrittenChallenge({ language, tables: data, variant, written });
   const delivered = content && { ...content, summary: written.summary };
 

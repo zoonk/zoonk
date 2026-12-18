@@ -660,6 +660,7 @@
     "./library/sources/stored-research-sources": "./src/library/sources/stored-research-sources.ts",
     "./library/sources/web-sources": "./src/library/sources/web-sources.ts",
     "./library/sources/write-source-notice": "./src/library/sources/write-source-notice.ts",
+    "./library/steps/contract/challenge-content": "./src/library/steps/contract/challenge-content.ts",
     "./library/steps/contract/chart-unit": "./src/library/steps/contract/chart-unit.ts",
     "./library/steps/contract/language-exercises": "./src/library/steps/contract/language-exercises.ts",
     "./library/steps/contract/step-contract": "./src/library/steps/contract/step-contract.ts",
