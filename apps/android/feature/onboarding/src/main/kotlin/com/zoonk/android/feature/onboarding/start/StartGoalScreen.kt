@@ -103,9 +103,9 @@ import com.zoonk.api.models.OnboardingFirstLesson
 import com.zoonk.api.models.OnboardingResumeResume.OnboardingResumeResumeGoalValue
 import com.zoonk.api.models.PathGoalUnderstanding
 import com.zoonk.api.models.PathOnboardingDraft
-import com.zoonk.api.models.SampleLesson
 import com.zoonk.api.models.SourceReadStatus
 import kotlinx.coroutines.launch
+import com.zoonk.api.models.ReadyLesson as SampleLesson
 
 @Composable
 fun StartGoalScreen(

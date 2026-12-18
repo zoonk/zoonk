@@ -38,8 +38,6 @@
   "today_plan_use_my_date": "6e801834943c1fd26b24c61ebf4e3a04eae965d7792a4160913c413693e8867b",
   "today_practice_anytime": "c718b383b972ea95a0c1a2b88223fc0f5ec9173ca5abdba28673a8134684be71",
   "today_practice_instead": "9a9bccaa151f0a5488d85614917b17f46c06fe061e61175a6458a8f306653c20",
-  "today_profile_for_examples": "4cfabcc9bd6334214098869902b396ed53137523cb76c1380476829caaff3adc",
-  "today_profile_for_lessons": "a0275fd3a45bd29b5d490b2a4db5cf0aea4ef2f3611e08f979a3b35763b631d0",
   "today_quick_explanation": "9bf6229f9c9addb513a056991abf4db24c72a9ea256976638d135423002552d4",
   "today_resume": "df7f5f0f92ed913b449eb85c6880f3d62421b6ec39392b250e9ab750e81ac252",
   "today_save_failed": "8d5ee385cd26c7dc579a3d05d954bcacfb1ec660a657814c8375d0ed90f90a37",
@@ -171,9 +169,7 @@
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->
     <string name="today_plan_ready_title">Il tuo piano è pronto</string>
     <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
-    <string name="today_profile_for_lessons">Per le tue lezioni</string>
     <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->
-    <string name="today_profile_for_examples">Per i tuoi esempi</string>
     <!-- A short notice after the learner skipped a lesson, beside an Undo button. -->
     <string name="today_lesson_skipped">Lezione saltata</string>
 </resources>

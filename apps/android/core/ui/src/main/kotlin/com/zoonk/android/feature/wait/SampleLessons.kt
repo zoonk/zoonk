@@ -28,8 +28,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatDuration
-import com.zoonk.api.models.SampleLesson
+import com.zoonk.api.models.ReadyLesson as SampleLesson
 
 /**
  * The lessons to try a screen offers and what a row does: [play] opens one at once, [playing] is the one on its way for a
@@ -68,7 +67,7 @@ private val SampleLesson.Kind.icon: Int
             SampleLesson.Kind.LEARN, SampleLesson.Kind.UNKNOWN_DEFAULT_OPEN_API -> R.drawable.ic_menu_book
         }
 
-/** Main's `SampleLessonRows`: per row the kind's mark, the course with the lesson under it, its minutes and a play mark. */
+/** Main's `SampleLessonRows`: per row the kind's mark, the course with the lesson under it and a play mark. */
 @Composable
 fun SampleLessonRows(
     lessons: List<SampleLesson>,
@@ -88,7 +87,6 @@ fun SampleLessonRows(
                 busy = playing == item.lesson.id.toString(),
                 leading = { MarkIcon(item.kind.icon) },
                 supporting = listRowDescription(item.lesson.title),
-                meta = { Text(formatDuration(item.lesson.minutes * 60, currentLocale())) },
                 trailing = { ListRowPlay() },
             )
         }

@@ -38,8 +38,6 @@
   "today_plan_use_my_date": "777491870bfaa69e8786329ec9e3a8c3e21af78560b936465d86c7e43916e41c",
   "today_practice_anytime": "79555aa81ae741b8126c31b114e290693a4491ec51f59ca341efdfa76e91b63c",
   "today_practice_instead": "51c908460dbc08134c27a8f69415ca1bd7f5f527ab9d4ab3a975ed25d08e81f0",
-  "today_profile_for_examples": "8878e01f954c75b00938b056b3190ec5beed62b07145f011511dee070798ccc5",
-  "today_profile_for_lessons": "0b27c5ee2db8304185959a1983ef05bae4f4aa8f44151f16ca1536f9f97ad13c",
   "today_quick_explanation": "5c18dbfe8f8e02910d8dcd4b65b9e89df64fd08f1dcda26aeeb68d4ea4a8d8bb",
   "today_resume": "e6ad0adc1fac0f358706f7d82cb9857a32c0f90d0ca2e53d17d14a8225eca706",
   "today_save_failed": "093d5cdce2a01087ff776ef306536c699a7a704cbab0e395b534c25e97ae0c62",
@@ -167,9 +165,7 @@
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->
     <string name="today_plan_ready_title">Planın hazır</string>
     <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
-    <string name="today_profile_for_lessons">Derslerin için</string>
     <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->
-    <string name="today_profile_for_examples">Örneklerin için</string>
     <!-- A short notice after the learner skipped a lesson, beside an Undo button. -->
     <string name="today_lesson_skipped">Ders atlandı</string>
 </resources>

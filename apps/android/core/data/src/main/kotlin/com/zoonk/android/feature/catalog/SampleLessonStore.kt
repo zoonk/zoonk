@@ -8,8 +8,8 @@ import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.perform
 import com.zoonk.android.feature.catalog.CatalogStore.Companion.CATALOG_MAX_AGE
-import com.zoonk.api.models.SampleLesson
 import java.util.UUID
+import com.zoonk.api.models.ReadyLesson as SampleLesson
 
 interface SampleLessonApi {
     suspend fun lessons(language: String): List<SampleLesson>
@@ -23,13 +23,19 @@ interface SampleLessonApi {
 class LiveSampleLessonApi(
     private val api: ApiClients,
 ) : SampleLessonApi {
-    override suspend fun lessons(language: String) = perform { api.clients(null).courses.listSampleLessons(language) }.lessons
+    override suspend fun lessons(language: String) =
+        perform { api.clients(null).courses.listReadyLessons(language = language) }.lessons.take(SHOWN)
 
     override suspend fun goalLessons(
         session: AuthenticatedSession,
         key: GoalSampleLessonsKey,
-    ) = perform { api.clients(session).learner.listGoalSampleLessons(UUID.fromString(key.goalId), key.language) }.lessons
+    ) = perform { api.clients(session).courses.listReadyLessons(goalId = UUID.fromString(key.goalId), language = key.language) }
+        .lessons
+        .take(SHOWN)
 }
+
+/** The screens still show a short list; the ready-lessons sheet with search replaces it. */
+private const val SHOWN = 3
 
 data class GoalSampleLessonsKey(
     val goalId: String,

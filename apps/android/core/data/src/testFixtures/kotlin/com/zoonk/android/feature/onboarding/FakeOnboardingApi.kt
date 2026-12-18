@@ -60,21 +60,36 @@ fun understoodDraft(
     understanding: String = goalsUnderstanding(),
     activeGoalsLeft: Int? = null,
     opening: String = "null",
-    preparationMinutes: Int? = 2,
-    tailor: String = "null",
+    guide: String = draftGuide(),
 ): PathOnboardingDraft =
     ApiJson.decodeFromString(
-        """{"activeGoalsLeft":$activeGoalsLeft,"opening":$opening,"preparationMinutes":$preparationMinutes,"tailor":$tailor,"generationId":null,"goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"$prompt","sources":[],"status":"understood","timeZone":"UTC","understanding":$understanding}""",
+        """{"activeGoalsLeft":$activeGoalsLeft,"opening":$opening,"guide":$guide,"generationId":null,"goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"$prompt","sources":[],"status":"understood","timeZone":"UTC","understanding":$understanding}""",
     )
+
+/** A first goal's guide before it's created: lesson 1 written when [preparationMinutes] is null. */
+fun draftGuide(
+    preparationMinutes: Int? = 2,
+    planQuestions: Int = 2,
+    aboutYouQuestions: Int = 0,
+    testMinutes: Int? = null,
+): String {
+    val lesson = if (preparationMinutes == null) "ready" else "writing"
+    val steps =
+        listOf("goal" to "done", "personalize" to "current", "lesson" to "todo", "plan" to "todo")
+            .joinToString(",") { (key, state) -> """{"key":"$key","state":"$state"}""" }
+    return """{"aboutYouQuestions":$aboutYouQuestions,"firstGoal":true,"goalAnswers":[],""" +
+        """"lesson":{"preparationMinutes":$preparationMinutes,"state":"$lesson","title":null},""" +
+        """"planQuestions":$planQuestions,"questionsLater":false,"steps":[$steps],"testMinutes":$testMinutes}"""
+}
 
 fun failedDraft(): PathOnboardingDraft =
     ApiJson.decodeFromString(
-        """{"activeGoalsLeft":null,"opening":null,"preparationMinutes":null,"tailor":null,"generationId":null,"goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"pass the bar exam","sources":[],"status":"failed","timeZone":"UTC","understanding":null}""",
+        """{"activeGoalsLeft":null,"opening":null,"guide":null,"generationId":null,"goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"pass the bar exam","sources":[],"status":"failed","timeZone":"UTC","understanding":null}""",
     )
 
 fun readingDraft(prompt: String = "pass the bar exam"): PathOnboardingDraft =
     ApiJson.decodeFromString(
-        """{"activeGoalsLeft":null,"opening":null,"preparationMinutes":null,"tailor":null,"generationId":"run-1","goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"$prompt","sources":[],"status":"understanding","timeZone":"UTC","understanding":null}""",
+        """{"activeGoalsLeft":null,"opening":null,"guide":null,"generationId":"run-1","goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"$prompt","sources":[],"status":"understanding","timeZone":"UTC","understanding":null}""",
     )
 
 fun goalsUnderstanding(
@@ -150,7 +165,9 @@ fun setupView(
             ",",
         ) {
             "\"$it\""
-        }}],"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],
+        }}],"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],"guide":${draftGuide(
+            preparationMinutes = null,
+        )},"required":[],
          "canTailor":$canTailor,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"steps":[${steps.joinToString(
             ",",
         ) { "\"$it\"" }}],

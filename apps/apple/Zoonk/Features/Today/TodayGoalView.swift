@@ -346,10 +346,6 @@ struct TodayGoalView: View {
           answeredUpload?.source.readStatus = status
         }
       }
-    case .profileQuestion:
-      if let question = view.profileQuestion {
-        TodayProfileQuestionSection(goalID: view.goal.id, question: question)
-      }
     case .rebuild, nil:
       EmptyView()
     }

@@ -73,7 +73,9 @@ struct GoalChoiceView: View {
           }
           .listRowSeparator(.hidden)
 
-          if let tailor = draft.tailor, tailor.questions > 0 || tailor.testMinutes != nil {
+          if let tailor = Tailor(guide: draft.guide?.value1),
+            tailor.questions > 0 || tailor.testMinutes != nil
+          {
             TailorCard(
               tailor: tailor, isBusy: isOnItsWay(.tailor), isDisabled: isCreating || blocked
             ) {
@@ -84,7 +86,8 @@ struct GoalChoiceView: View {
         }
       } else {
         Section {
-          UnwrittenLessonOne(isExam: goal.kind == .exam, minutes: draft.preparationMinutes)
+          UnwrittenLessonOne(
+            isExam: goal.kind == .exam, minutes: draft.guide?.value1.lesson.preparationMinutes)
         }
         .listRowSeparator(.hidden)
 
@@ -203,9 +206,31 @@ private struct LessonOneCard: View {
   }
 }
 
+/// The goal's questions and how long they take, from the draft's guide.
+private struct Tailor {
+  /// A median answer takes about 10 seconds.
+  private static let questionsAMinute = 6
+
+  let minutes: Int
+  let questions: Int
+  let testMinutes: Int?
+
+  init?(guide: Components.Schemas.OnboardingGuide?) {
+    guard let guide else {
+      return nil
+    }
+
+    questions = guide.planQuestions + guide.aboutYouQuestions
+    testMinutes = guide.testMinutes
+
+    let answering = (questions + Self.questionsAMinute - 1) / Self.questionsAMinute
+    minutes = answering + (guide.testMinutes ?? 0)
+  }
+}
+
 /// "Tailor my plan first" over a plan's line of stops, with its questions and time.
 private struct TailorCard: View {
-  let tailor: Components.Schemas.PathOnboardingDraft.TailorPayload
+  let tailor: Tailor
   let isBusy: Bool
   let isDisabled: Bool
   let action: () -> Void

@@ -21,7 +21,8 @@ final class SampleLessonsStoreTests: XCTestCase {
       store.shown(goalID: nil).map(\.course.title), ["Serbian", "Byzantine history", "Biology"])
     let asked = await transport.paths
     XCTAssertTrue(
-      asked.contains("/goals/\(Self.goalID)/sample-lessons?language=\(OnboardingAPI.language)"),
+      asked.contains(
+        "/ready-lessons?goalId=\(Self.goalID)&language=\(OnboardingAPI.language)"),
       "\(asked)")
   }
 
@@ -53,12 +54,12 @@ private actor SampleLessonsTransport: ClientTransport {
     paths.append(request.path ?? "")
 
     let lessons =
-      operationID == "listGoalSampleLessons"
+      request.path?.contains("goalId=") == true
       ? [Self.serbian, Self.biology] : [Self.serbian, Self.byzantine, Self.biology]
 
     return (
       HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-      HTTPBody(#"{"lessons":[\#(lessons.joined(separator: ","))]}"#)
+      HTTPBody(#"{"lessons":[\#(lessons.joined(separator: ","))],"nextCursor":null}"#)
     )
   }
 
@@ -67,7 +68,7 @@ private actor SampleLessonsTransport: ClientTransport {
   {
     let target = language.map { #""\#($0)""# } ?? "null"
     return #"""
-      {"course":{"id":"00000000-0000-4000-8000-00000000000\#(number)","languageFlag":null,"targetLanguage":\#(target),"title":"\#(title)"},"kind":"\#(kind)","lesson":{"id":"00000000-0000-4000-8000-00000000010\#(number)","minutes":3,"title":"Lesson"}}
+      {"course":{"id":"00000000-0000-4000-8000-00000000000\#(number)","languageFlag":null,"targetLanguage":\#(target),"title":"\#(title)"},"kind":"\#(kind)","lesson":{"id":"00000000-0000-4000-8000-00000000010\#(number)","title":"Lesson"}}
       """#
   }
 

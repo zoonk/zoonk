@@ -38,8 +38,6 @@
   "today_plan_use_my_date": "a8add5feddb38191f4d778f6abb113a77766d66023d0c2b87b8211e24b3454e5",
   "today_practice_anytime": "617424fdf6d44b93c70831b1c85ce079631e37398aa022f844e4c969e153c572",
   "today_practice_instead": "0e975b90e9af866bf3a0a11a7068c84a03936a888b5f54062db2fe727033becf",
-  "today_profile_for_examples": "9df5011483139e97d118d4cc3610cadda72cc370b441d838dae5be6bb44b971b",
-  "today_profile_for_lessons": "bbdafc5b518d07badeea34dbabf9a3cc5f1d7b974135c5b8cfdd07db0494d142",
   "today_quick_explanation": "9f47e9fb62c52d8798ef6f01d536522e5ed64e4bcc67b367456273c48c1e4838",
   "today_resume": "8953c78feeeebcdcf1cca975e9b9b909249a520dfbc6f4587d217541a76b664f",
   "today_save_failed": "6ebbb0733eb9cc5297024225776055b4ad971f92aa62289dcce85328160701d2",
@@ -163,9 +161,7 @@
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->
     <string name="today_plan_ready_title">계획이 준비됐어요</string>
     <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
-    <string name="today_profile_for_lessons">레슨을 만들 때</string>
     <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->
-    <string name="today_profile_for_examples">예시를 고를 때</string>
     <!-- A short notice after the learner skipped a lesson, beside an Undo button. -->
     <string name="today_lesson_skipped">레슨을 건너뛰었어요</string>
 </resources>

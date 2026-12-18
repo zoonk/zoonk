@@ -11,8 +11,8 @@ enum TriedLesson: Hashable {
   }
 }
 
-/// Main's `SampleLessonRows`: the kind's mark, the course with its lesson under it, the minutes and
-/// a play mark. The whole row plays. `play` starts it on a screen that saves something first (the
+/// Main's `SampleLessonRows`: the kind's mark, the course with its lesson under it and a play
+/// mark. The whole row plays. `play` starts it on a screen that saves something first (the
 /// goal's choice); `playing` is the one on its way.
 struct SampleLessonRows: View {
   let lessons: [SampleLesson]
@@ -36,18 +36,14 @@ struct SampleLessonRows: View {
         ) {
           RowSymbol(Self.symbol(item.kind))
         } trailing: {
-          HStack(spacing: 12) {
-            Text(verbatim: studyDuration(minutes: item.lesson.minutes))
-
-            if playing == item.lesson.id {
-              ProgressView()
-                .controlSize(.small)
-            } else {
-              Image(systemName: "play")
-                .typeStyle(.rowTitle)
-                .foregroundStyle(Color(.foreground))
-                .accessibilityHidden(true)
-            }
+          if playing == item.lesson.id {
+            ProgressView()
+              .controlSize(.small)
+          } else {
+            Image(systemName: "play")
+              .typeStyle(.rowTitle)
+              .foregroundStyle(Color(.foreground))
+              .accessibilityHidden(true)
           }
         }
         .contentShape(.rect)

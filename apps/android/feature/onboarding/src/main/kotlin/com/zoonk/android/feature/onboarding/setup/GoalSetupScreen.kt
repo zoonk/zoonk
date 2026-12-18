@@ -104,9 +104,9 @@ import com.zoonk.api.models.PathOnboarding
 import com.zoonk.api.models.PathOnboardingAnswerInput.PathOnboardingAnswerInputPlacementValue
 import com.zoonk.api.models.PathOnboardingAnswerInputPlacement
 import com.zoonk.api.models.PathOnboardingStep
-import com.zoonk.api.models.SampleLesson
 import kotlinx.datetime.toJavaLocalDate
 import java.util.UUID
+import com.zoonk.api.models.ReadyLesson as SampleLesson
 
 @Composable
 fun GoalSetupScreen(

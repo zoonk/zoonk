@@ -38,8 +38,6 @@
   "today_plan_use_my_date": "e386b122a72dda779c2dc7c24a51e9845940cd3629b648cc6758f2954bf9969a",
   "today_practice_anytime": "29d5a170294f939e7ae596eb625f018a9abdc0b57c4d5a8dca4c24c61af201ca",
   "today_practice_instead": "b76365ef6db45c5a7d490aff35fae0d42f837aa67d00adb3b8484ee5847ce28c",
-  "today_profile_for_examples": "fb9f4501623d4a4ab1e3accaef139a1a16e3b5b29c327c8ae505d62e8d805b97",
-  "today_profile_for_lessons": "170bdd6077503bd8bca6b5e5d276a20572d2ec4cbf366dae46465930e39c892a",
   "today_quick_explanation": "164be5838c0753246c16d1119f067f9944ce54ff65a35e16942ab7727e48d0d2",
   "today_resume": "2978c8efa3ea9a28c95ac8b052432bc937b54fa4458611decaf15a6b22d55f27",
   "today_save_failed": "c3c93a7b2a9dde923205fb75cf2631ba15445935b1727ad9a155a6558395af47",
@@ -163,9 +161,7 @@
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->
     <string name="today_plan_ready_title">学習計画ができました</string>
     <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
-    <string name="today_profile_for_lessons">レッスンのため</string>
     <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->
-    <string name="today_profile_for_examples">例文のため</string>
     <!-- A short notice after the learner skipped a lesson, beside an Undo button. -->
     <string name="today_lesson_skipped">レッスンをスキップしました</string>
 </resources>

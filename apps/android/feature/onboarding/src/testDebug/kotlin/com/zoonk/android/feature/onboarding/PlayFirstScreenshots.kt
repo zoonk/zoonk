@@ -109,7 +109,7 @@ class PlayFirstScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun editedChoice() {
-        val api = FakeOnboardingApi().apply { draft = understoodDraft(understanding = learnGoal(), opening = OPENING, tailor = TAILOR) }
+        val api = FakeOnboardingApi().apply { draft = understoodDraft(understanding = learnGoal(), opening = OPENING, guide = TAILOR) }
         compose.setContent { ZoonkTheme { Surface { Start(api) } } }
         compose.waitForIdle()
         compose.onNodeWithText(appString(R.string.onboarding_edit)).tapForRender()
@@ -179,7 +179,7 @@ class PlayFirstScreenshots {
     private companion object {
         const val LOST_AFTER_MILLIS = 10_000L
         const val OPENING = """{"lessonId":"0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d","title":"Hello and goodbye","minutes":3}"""
-        const val TAILOR = """{"questions":3,"testMinutes":3,"minutes":4}"""
+        val TAILOR = draftGuide(preparationMinutes = null, planQuestions = 3, testMinutes = 3)
         const val LESSON_ONE = """"id":"3d4e5f6a-7b8c-4d9e-8f0a-2b3c4d5e6f7a","title":"An empire that outlived Rome","minutes":4"""
         const val WRITING = """{$LESSON_ONE,"status":"writing"}"""
         const val READY = """{$LESSON_ONE,"status":"ready"}"""
@@ -209,14 +209,18 @@ class PlayFirstScreenshots {
                 "entry-start" to { Start(FakeOnboardingApi(), AppRoute.StartGoal()) },
                 "entry-start-visitor" to { Start(FakeOnboardingApi(), AppRoute.StartGoal(), visitor = true) },
                 "choice-ready" to {
-                    Start(drafted(understoodDraft(understanding = learnGoal(), opening = OPENING, tailor = TAILOR)))
+                    Start(drafted(understoodDraft(understanding = learnGoal(), opening = OPENING, guide = TAILOR)))
                 },
-                "choice-unwritten" to { Start(drafted(understoodDraft(understanding = learnGoal(), preparationMinutes = 2))) },
+                "choice-unwritten" to
+                    { Start(drafted(understoodDraft(understanding = learnGoal(), guide = draftGuide(preparationMinutes = 2)))) },
                 "choice-unwritten-exam" to {
-                    Start(drafted(understoodDraft(preparationMinutes = 4)))
+                    Start(drafted(understoodDraft(guide = draftGuide(preparationMinutes = 4))))
                 },
                 "choice-unwritten-empty" to {
-                    Start(drafted(understoodDraft(understanding = learnGoal(), preparationMinutes = 2)), lessons = false)
+                    Start(
+                        drafted(understoodDraft(understanding = learnGoal(), guide = draftGuide(preparationMinutes = 2))),
+                        lessons = false,
+                    )
                 },
                 "wait-question" to { Setup(writingSetup()) },
                 "wait-question-preparing" to {

@@ -38,8 +38,6 @@
   "today_plan_use_my_date": "da415fbdc71884d69897eb1b3cc944e68933dce0831581dd309b0a1dee6115da",
   "today_practice_anytime": "09df3a703d50624d7f2b2d37b6312e64e4b33316110c0b3405441cd0622bedb2",
   "today_practice_instead": "738c6b4aef4a497f6e38ae72fbe3fb09da912f84b987cd25512f65f4645138a4",
-  "today_profile_for_examples": "9e23322e41d3f47c827fab2567dc010887b084428a21f426d754fdfae0622476",
-  "today_profile_for_lessons": "a7d6bd220b320fd11cb0047b03ad183685a1f21adcb6a31493ccd13e740b72dd",
   "today_quick_explanation": "9ce3878ce22c95901ce8e7cde9a330294512c5b441c0fcb1899610ddca75f44e",
   "today_resume": "cbb1f1e0d5df999e74d1c4c2c711c2ed436d462ddb1514a7d4e86e14313e7736",
   "today_save_failed": "06e5f28ad6b0c4e80f0eebc64adc9bb7c1e487e23c60afc07faf805ee7f5df05",
@@ -171,9 +169,7 @@
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->
     <string name="today_plan_ready_title">Seu plano está pronto</string>
     <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
-    <string name="today_profile_for_lessons">Para suas aulas</string>
     <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->
-    <string name="today_profile_for_examples">Para seus exemplos</string>
     <!-- A short notice after the learner skipped a lesson, beside an Undo button. -->
     <string name="today_lesson_skipped">Aula pulada</string>
 </resources>

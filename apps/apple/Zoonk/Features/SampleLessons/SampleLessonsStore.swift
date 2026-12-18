@@ -1,33 +1,35 @@
 import Foundation
 import Observation
 
-typealias SampleLesson = Components.Schemas.SampleLesson
+typealias SampleLesson = Components.Schemas.ReadyLesson
 
 struct SampleLessonsAPI: Sendable {
+  /// The screens still show a short list; the ready-lessons sheet with search replaces it.
+  static let shown = 3
+
   let clients: APIClientFactory
 
   func lessons(language: String) async throws -> [SampleLesson] {
     let output = try await clients.perform(token: nil) {
-      try await $0.listSampleLessons(query: .init(language: language))
+      try await $0.listReadyLessons(query: .init(language: language))
     }
 
     switch output {
     case .ok(let response):
-      return try response.body.json.lessons
-    case .badRequest, .internalServerError, .undocumented:
+      return try Array(response.body.json.lessons.prefix(Self.shown))
+    case .badRequest, .unauthorized, .notFound, .internalServerError, .undocumented:
       throw APIError.unavailable
     }
   }
 
   func lessons(goalID: String, language: String, token: String) async throws -> [SampleLesson] {
     let output = try await clients.perform(token: token) {
-      try await $0.listGoalSampleLessons(
-        path: .init(goalId: goalID), query: .init(language: language))
+      try await $0.listReadyLessons(query: .init(goalId: goalID, language: language))
     }
 
     switch output {
     case .ok(let response):
-      return try response.body.json.lessons
+      return try Array(response.body.json.lessons.prefix(Self.shown))
     case .unauthorized:
       throw APIError.unauthorized
     case .notFound:

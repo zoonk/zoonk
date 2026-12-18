@@ -217,13 +217,12 @@ filter:
     - listCurrentUserMilestones
     - listCurrentUserMistakes
     - listGoalMindMaps
-    - listGoalSampleLessons
     - listGoals
     - listInstrumentWaitlist
     - listMocks
     - listOwnMindMaps
     - listPronunciationReviews
-    - listSampleLessons
+    - listReadyLessons
     - listSavedLessons
     - listUnitCalls
     - markCertificateShown

@@ -305,11 +305,6 @@ struct AppSheetView: View {
         SharedPlanRoomSheet(displayName: name)
       case .mindMapMaker:
         MindMapMakerSheet()
-      case .profileQuestion(let goalId, let question):
-        NavigationStack {
-          AboutYouQuestionView(question: question, skipsForGoal: goalId)
-            .sheetClose { router.sheet = nil }
-        }
       case .signIn:
         AccountSheet(signsIn: true)
       case .signInAfterLesson:

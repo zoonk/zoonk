@@ -38,8 +38,6 @@
   "today_plan_use_my_date": "ddc69a7bc9518d1855fe55929e4a239fe6274bc6aa6bc0b2e1f2e5c73b0bdb9a",
   "today_practice_anytime": "3fee9a6fe550f4fc89196a234e5b37be25a1c6152588d73ea1cb0de01746f325",
   "today_practice_instead": "239f27f23abca4918545f41790db87c5f46efae0db82e1cbc4826613a2998328",
-  "today_profile_for_examples": "3fac71bac2aa0881d9e9f86162d91ba49a9028dd59977d6ea9beec67431bb919",
-  "today_profile_for_lessons": "f261be5d4b5e7c3b7d714d64a2234aebe255b22d0da841bee604324010c7ff5f",
   "today_quick_explanation": "03bafe9c0e49323f09819e5b7df0de68bef2e0f434081d82efc9fde1098e78aa",
   "today_resume": "dafb9cc28c2004c29a525decca70aae6b5027e097b88d5b9d37abc7e4398f9de",
   "today_save_failed": "ca5717af334b6d429544622986612cb7566eac9662c58f7df97829081d584a8b",
@@ -167,9 +165,7 @@
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->
     <string name="today_plan_ready_title">Dein Plan ist fertig</string>
     <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
-    <string name="today_profile_for_lessons">Für deine Lektionen</string>
     <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->
-    <string name="today_profile_for_examples">Für deine Beispiele</string>
     <!-- A short notice after the learner skipped a lesson, beside an Undo button. -->
     <string name="today_lesson_skipped">Lektion übersprungen</string>
 </resources>

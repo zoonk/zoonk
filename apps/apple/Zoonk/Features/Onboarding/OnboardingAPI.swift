@@ -571,7 +571,7 @@ struct OnboardingAPI: Sendable {
     }
 
     switch output {
-    case .noContent:
+    case .ok:
       return
     case .unauthorized:
       throw APIError.unauthorized

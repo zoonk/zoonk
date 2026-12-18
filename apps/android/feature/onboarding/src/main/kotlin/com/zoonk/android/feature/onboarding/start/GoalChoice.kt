@@ -48,13 +48,13 @@ import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.OnboardingGuide
 import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.PathOnboardingDraft
 import com.zoonk.api.models.PathOnboardingDraftOpening
-import com.zoonk.api.models.PathOnboardingDraftTailor
 import com.zoonk.api.models.PathUnderstoodGoal
-import com.zoonk.api.models.SampleLesson
 import com.zoonk.api.models.SourceReadStatus
+import com.zoonk.api.models.ReadyLesson as SampleLesson
 
 /** Main's `offersChoice`: one goal read, with room to follow it; anything else keeps the card. */
 internal fun PathOnboardingDraft.offersChoice(goals: List<PathUnderstoodGoal>): Boolean =
@@ -91,12 +91,19 @@ internal fun ColumnScope.GoalChoice(
     if (opening != null) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             LessonCard(opening, busy = creating == GoalOpens.Play) { start(GoalOpens.Play) }
-            draft.tailor?.takeIf { it.questions > 0 || it.testMinutes != null }?.let { tailor ->
+            draft.guide?.let(::Tailor)?.takeIf { it.questions > 0 || it.testMinutes != null }?.let { tailor ->
                 TailorCard(tailor, busy = creating == GoalOpens.Tailor) { start(GoalOpens.Tailor) }
             }
         }
     } else {
-        UnwrittenLesson(isExam = goal.draft.kind.value == PathGoal.Kind.EXAM.value, minutes = draft.preparationMinutes?.toInt())
+        UnwrittenLesson(
+            isExam = goal.draft.kind.value == PathGoal.Kind.EXAM.value,
+            minutes =
+                draft.guide
+                    ?.lesson
+                    ?.preparationMinutes
+                    ?.toInt(),
+        )
         val shown = lessons.filterNot { lesson -> goal.draft.targetLanguage?.let { it == lesson.course.targetLanguage } == true }
         if (shown.isEmpty()) {
             PlanLine()
@@ -171,9 +178,22 @@ private fun LessonCard(
     }
 }
 
+/** The goal's questions and how long they take, from the draft's guide; a median answer takes about 10 seconds. */
+private data class Tailor(
+    val questions: Long,
+    val testMinutes: Long?,
+    val minutes: Long,
+) {
+    constructor(guide: OnboardingGuide) : this(
+        questions = guide.planQuestions + guide.aboutYouQuestions,
+        testMinutes = guide.testMinutes,
+        minutes = (guide.planQuestions + guide.aboutYouQuestions + 5) / 6 + (guide.testMinutes ?: 0),
+    )
+}
+
 @Composable
 private fun TailorCard(
-    tailor: PathOnboardingDraftTailor,
+    tailor: Tailor,
     busy: Boolean,
     onClick: () -> Unit,
 ) {
@@ -194,7 +214,7 @@ private fun TailorCard(
 }
 
 @Composable
-private fun tailorFacts(tailor: PathOnboardingDraftTailor): String {
+private fun tailorFacts(tailor: Tailor): String {
     val questions = tailor.questions.toInt()
     val what =
         when {
