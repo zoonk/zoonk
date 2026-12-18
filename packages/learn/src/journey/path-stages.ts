@@ -3,14 +3,18 @@ import { type PlanPathFields } from "@zoonk/core/plans/plan-path-view-contract";
 export type PathStageView = PlanPathFields["stages"][number];
 export type PathChapterView = PathStageView["chapters"][number];
 
-type ListedStage = Pick<PathStageView, "number" | "state">;
+type ListedStage = Pick<PathStageView, "number" | "state"> &
+  Partial<Pick<PathStageView, "lessonsKnown" | "lessonsTotal">>;
+
+/** How a stage is over: every lesson studied or known, or every lesson known before it was studied. */
+type Over = "done" | "known";
 
 /**
- * One row of the Plan's path: a run of two or more finished stages folded into one row, a stage of
- * its own, or the far stages folded behind their count.
+ * One row of the Plan's path: a run of two or more stages over the same way folded into one row, a
+ * stage of its own, or the far stages folded behind their count.
  */
 export type PathStageRow<Stage extends ListedStage> =
-  | { kind: "finished"; stages: readonly Stage[] }
+  | { kind: "finished"; over: Over; stages: readonly Stage[] }
   | { kind: "stage"; stage: Stage }
   | { kind: "far"; stages: readonly Stage[] };
 
@@ -20,27 +24,41 @@ const NEAR_STAGES = 2;
 /** Folding fewer than this many stages behind one row would save no room. */
 const SMALLEST_FAR_FOLD = 3;
 
+export function getStageOver({
+  lessonsKnown,
+  lessonsTotal,
+  state,
+}: Omit<ListedStage, "number">): Over | null {
+  if (state !== "done") {
+    return null;
+  }
+
+  return lessonsKnown !== undefined && lessonsKnown === lessonsTotal ? "known" : "done";
+}
+
 function addStage<Stage extends ListedStage>(
   rows: readonly PathStageRow<Stage>[],
   stage: Stage,
 ): PathStageRow<Stage>[] {
   const last = rows.at(-1);
   const earlier = rows.slice(0, -1);
+  const over = getStageOver(stage);
 
-  if (stage.state === "done" && last?.kind === "finished") {
-    return [...earlier, { kind: "finished", stages: [...last.stages, stage] }];
+  if (over && last?.kind === "finished" && last.over === over) {
+    return [...earlier, { kind: "finished", over, stages: [...last.stages, stage] }];
   }
 
-  if (stage.state === "done" && last?.kind === "stage" && last.stage.state === "done") {
-    return [...earlier, { kind: "finished", stages: [last.stage, stage] }];
+  if (over && last?.kind === "stage" && getStageOver(last.stage) === over) {
+    return [...earlier, { kind: "finished", over, stages: [last.stage, stage] }];
   }
 
   return [...rows, { kind: "stage", stage }];
 }
 
 /**
- * Each run of finished stages becomes one row where it sits; a lone finished stage, and every other
- * stage, keeps its own, since a fold around one stage would only repeat its name.
+ * Each run of stages over the same way (studied, or known before they were studied) becomes one row
+ * where it sits; a lone one, and every other stage, keeps its own, since a fold around one stage
+ * would only repeat its name.
  */
 export function foldFinishedStages<Stage extends ListedStage>(
   stages: readonly Stage[],

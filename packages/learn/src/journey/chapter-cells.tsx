@@ -12,11 +12,13 @@ const CELL_CLASS: Record<Cell, string> = {
   known: "bg-success",
   next: "ring-success ring-[1.5px] ring-inset",
   todo: AHEAD_STEP_CLASS,
+  writing: "border-muted-foreground border border-dashed",
 };
 
 /**
  * The current chapter's lessons in this stage as a cell each: done in blue, the next one outlined,
- * the rest as lessons ahead, which hold on the current row's fill.
+ * the rest as lessons ahead, which hold on the current row's fill, and one not written yet
+ * dashed, as a mind map not drawn yet is.
  */
 export function ChapterCells({ cells }: { cells: readonly Cell[] }) {
   const t = useExtracted();

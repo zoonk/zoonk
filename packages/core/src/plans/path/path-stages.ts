@@ -17,6 +17,7 @@ export type PathStageRows<Item> = {
   id: number | null;
   items: Item[];
   lessonsDone: number;
+  lessonsKnown: number;
   lessonsTotal: number;
   /** Null for a stage with no lesson left in it, and for a plan with no stages. */
   number: number | null;
@@ -64,6 +65,7 @@ export function listPathStages<Item extends Row>(items: readonly Item[]): PathSt
       id,
       items: rows,
       lessonsDone: known + studied,
+      lessonsKnown: known,
       lessonsTotal: total,
       number: numbered ? cursor.number : null,
     };

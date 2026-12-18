@@ -20,6 +20,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -92,7 +100,7 @@ fun PathStageList(
     finish: String? = null,
 ) {
     Column(modifier.dividedRows()) {
-        listPathStageRows(stages, PlanPathStage::isDone).forEachIndexed { index, row ->
+        listPathStageRows(stages, PlanPathStage::over).forEachIndexed { index, row ->
             if (index > 0) ListDivider()
             StageRowItem(row, links)
         }
@@ -114,7 +122,7 @@ private fun StageRowItem(
         }
 
         is PathStageRow.Finished -> {
-            PathStagesFold(stagesName(row.stages.first().number, row.stages.last().number), done = true) {
+            PathStagesFold(stagesName(row.stages.first().number, row.stages.last().number), over = row.over) {
                 row.stages.forEachIndexed { index, stage ->
                     if (index > 0) ListDivider()
                     StageItem(stage, links)
@@ -123,8 +131,8 @@ private fun StageRowItem(
         }
 
         is PathStageRow.Far -> {
-            PathStagesFold(pluralStringResource(R.plurals.plan_more_stages, row.stages.size, row.stages.size), done = false) {
-                foldFinishedStages(row.stages, PlanPathStage::isDone).forEachIndexed { index, farRow ->
+            PathStagesFold(pluralStringResource(R.plurals.plan_more_stages, row.stages.size, row.stages.size), over = null) {
+                foldFinishedStages(row.stages, PlanPathStage::over).forEachIndexed { index, farRow ->
                     if (index > 0) ListDivider()
                     StageRowItem(farRow, links)
                 }
@@ -150,6 +158,7 @@ private fun StageItem(
             stage.state,
             value = stageValue(stage),
             lessonsDone = stage.lessonsDone,
+            known = stage.over == StageOver.Known,
             onClick = if (opens) ({ open = !open }) else null,
             expanded = open.takeIf { opens },
             chevronSpace = !opens,
@@ -170,7 +179,7 @@ private fun stageValue(stage: PlanPathStage): String =
     }
 
 /**
- * Main's `PathStageRowContent`: where a stage stands as the mark a lesson's row has (done, where the learner is, ahead),
+ * Main's `PathStageRowContent`: where a stage stands as the mark a lesson's row has (done, [known], where the learner is, ahead),
  * its name, and its lessons as [value] ("5 of 12" where the learner is). With no [state] of its own to show (a shared
  * plan nobody has walked, or over the lesson a test starts the learner on, whose row shows it), it has no mark and its name
  * starts on the column's edge, its rows one level under it ([nestedRowsIndent]). One that opens nothing among stages that do
@@ -184,6 +193,7 @@ fun PathStageRowContent(
     value: String?,
     modifier: Modifier = Modifier,
     lessonsDone: Long = 0,
+    known: Boolean = false,
     onClick: (() -> Unit)? = null,
     expanded: Boolean? = null,
     chevronSpace: Boolean = false,
@@ -191,6 +201,7 @@ fun PathStageRowContent(
     val name = stageName(number)
     val spoken =
         when {
+            known -> stringResource(R.string.plan_skipped_suffix)
             state == PlanPathStage.State.CURRENT -> stringResource(R.string.plan_you_are_here_suffix)
             state == PlanPathStage.State.DONE -> stringResource(R.string.plan_done_suffix)
             lessonsDone > 0 -> stringResource(R.string.plan_in_progress_suffix)
@@ -220,9 +231,10 @@ fun PathStageRowContent(
             state?.let {
                 {
                     MarkColumn {
-                        when (it) {
-                            PlanPathStage.State.DONE -> DoneMark()
-                            PlanPathStage.State.CURRENT -> StatusMark(MarkStatus.Next)
+                        when {
+                            known -> StatusMark(MarkStatus.Skipped)
+                            it == PlanPathStage.State.DONE -> DoneMark()
+                            it == PlanPathStage.State.CURRENT -> StatusMark(MarkStatus.Next)
                             else -> StatusMark(MarkStatus.Todo)
                         }
                     }
@@ -232,6 +244,21 @@ fun PathStageRowContent(
     )
 }
 
+@Composable
+private fun StageOverMark(over: StageOver?) {
+    when (over) {
+        StageOver.Done -> {
+            DoneMark()
+        }
+
+        StageOver.Known -> {
+            StatusMark(MarkStatus.Skipped)
+        }
+
+        null -> {}
+    }
+}
+
 /** A stage's mark, a fold's check or the goal's flag share this column; a row with none in a list of marked rows keeps it. */
 @Composable
 private fun MarkColumn(content: @Composable () -> Unit) {
@@ -239,25 +266,37 @@ private fun MarkColumn(content: @Composable () -> Unit) {
 }
 
 /**
- * Main's fold row of stages: "Stages 1–3" behind a check, or the far stages behind their count. Open, a finished run's
+ * Main's fold row of stages: "Stages 1–3" behind the mark of how they're [over], or the far stages behind their count. Open, a finished run's
  * stages carry their own checks, so the fold's would count one more; its label stays where it was. In a list with no
  * marks ([markColumn] off), its label starts on the column's edge.
  */
 @Composable
 fun PathStagesFold(
     label: String,
-    done: Boolean,
+    over: StageOver?,
     markColumn: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     var open by rememberSaveable(label) { mutableStateOf(false) }
+    val spoken =
+        when (over) {
+            StageOver.Done -> label + stringResource(R.string.plan_done_suffix)
+            StageOver.Known -> label + stringResource(R.string.plan_skipped_suffix)
+            null -> label
+        }
     Column(Modifier.layoutHolds()) {
         ListRow(
-            headline = { Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            headline = {
+                Text(
+                    label,
+                    Modifier.clearAndSetSemantics { contentDescription = spoken },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
             onClick = { open = !open },
             expanded = open,
             leadingIsGlyph = false,
-            leading = if (markColumn) ({ MarkColumn { if (done && !open) DoneMark() } }) else null,
+            leading = if (markColumn) ({ MarkColumn { if (!open) StageOverMark(over) } }) else null,
         )
         if (open) {
             ListDivider()
@@ -306,12 +345,18 @@ private fun PathChapterRow(
     val known = chapter.skills.isNotEmpty() && links != null
     var open by rememberSaveable(chapter.key) { mutableStateOf(false) }
     val pending = chapter.writing && !chapter.far && chapter.chapterId == null
+    val title = chapterTitle(chapter)
+    val notReady = if (pending) stringResource(R.string.plan_outside_not_ready) else null
+    // An exam's subject chip takes the cells' place, so its row says it in words.
+    val notReadyLine = notReady?.takeIf { chapter.subject != null }
+    val spokenNotReady = notReady?.takeIf { chapter.subject == null }
 
     Column(Modifier.layoutHolds()) {
         ListRow(
             headline = {
                 Text(
-                    chapterTitle(chapter),
+                    title,
+                    if (spokenNotReady != null) Modifier.semantics { contentDescription = "$title, $spokenNotReady" } else Modifier,
                     color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 )
             },
@@ -320,7 +365,7 @@ private fun PathChapterRow(
             chevron = false,
             highlighted = current,
             indent = ROWS_INDENT,
-            supporting = if (pending) ({ Text(stringResource(R.string.plan_outside_not_ready)) }) else null,
+            supporting = notReadyLine?.let { { Text(it) } },
             leading = { PathChapterMark(chapter, current) },
             meta = chapterValue(chapter),
         )
@@ -359,13 +404,17 @@ private fun PathChapterMark(
     }
 }
 
-/** Main's `ChapterCells`: the current chapter's lessons in this stage, done in blue, the next one outlined, the rest ahead. */
+/**
+ * Main's `ChapterCells`: the current chapter's lessons in this stage, done in blue, the next one outlined, the rest ahead,
+ * one not written yet dashed.
+ */
 @Composable
 fun ChapterCells(cells: List<PathChapter.Cells>) {
     val done = cells.count { it == PathChapter.Cells.DONE || it == PathChapter.Cells.KNOWN }
     val spoken = lessonsDoneSpoken(done.toLong(), cells.size.toLong())
     val success = MaterialTheme.colorScheme.tertiary
     val track = studyTrackColor()
+    val unwritten = MaterialTheme.colorScheme.onSurfaceVariant
     val shape = RoundedCornerShape(2.dp)
     Row(Modifier.layoutNoWords().clearAndSetSemantics { contentDescription = spoken }, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         cells.forEach { cell ->
@@ -373,10 +422,22 @@ fun ChapterCells(cells: List<PathChapter.Cells>) {
             when (cell) {
                 PathChapter.Cells.DONE, PathChapter.Cells.KNOWN -> Box(box.background(success, shape))
                 PathChapter.Cells.NEXT -> Box(box.border(1.5.dp, success, shape))
+                PathChapter.Cells.WRITING -> Box(box.drawBehind { drawDashedCell(unwritten) })
                 else -> Box(box.background(track, shape))
             }
         }
     }
+}
+
+private fun DrawScope.drawDashedCell(color: Color) {
+    val width = 1.dp.toPx()
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(width / 2, width / 2),
+        size = Size(size.width - width, size.height - width),
+        cornerRadius = CornerRadius(2.dp.toPx()),
+        style = Stroke(width, pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 1.5.dp.toPx()))),
+    )
 }
 
 /** A chapter's mark wherever it's listed: next, part done as a ring, known, done or ahead. */

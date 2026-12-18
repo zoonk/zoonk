@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Main's `ChapterCells`: the current chapter's lessons in this stage as a cell each, done in blue,
-/// the next one outlined, the rest as lessons ahead, which hold on the current row's fill.
+/// the next one outlined, the rest as lessons ahead, which hold on the current row's fill, and
+/// one not written yet dashed.
 struct ChapterCells: View {
   let cells: [PlanChapter.Cell]
 
@@ -21,6 +22,12 @@ struct ChapterCells: View {
           shape.strokeBorder(.success, lineWidth: 1.5).frame(width: 8, height: 8)
         case .todo:
           shape.fill(Color.studyTrack(contrast)).frame(width: 8, height: 8)
+        case .writing:
+          shape
+            .strokeBorder(
+              Color.mutedForeground, style: StrokeStyle(lineWidth: 1, dash: [2, 1.5])
+            )
+            .frame(width: 8, height: 8)
         }
       }
     }
