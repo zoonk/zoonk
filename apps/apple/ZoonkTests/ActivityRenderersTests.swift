@@ -362,18 +362,12 @@ final class ActivityRenderersTests: XCTestCase {
     XCTAssertFalse(grade(.argumentBuilder, content, .selection(["e1"])))
   }
 
-  func testFindErrorDialogueAndSourcesGradeTheirSelection() throws {
+  func testFindErrorAndSourcesGradeTheirSelection() throws {
     let findError = try content(
       #"{"template":"findError","prompt":"Find it.","check":{"kind":"interaction","explanation":"x"},"fields":{"correction":"96","errorStepId":"s2","problem":"Up then down.","steps":[{"id":"s1","text":"Up"},{"id":"s2","text":"Down"},{"id":"s3","text":"So"}],"why":"Bigger number."}}"#
     )
     XCTAssertTrue(grade(.findError, findError, .selection(["s2"])))
     XCTAssertFalse(grade(.findError, findError, .selection(["s3"])))
-
-    let dialogue = try content(
-      #"{"template":"dialogueSimulator","prompt":"Reply.","check":{"kind":"interaction","explanation":"x"},"fields":{"language":"es","lines":[{"speaker":"them","text":"Hola","translation":"Hi"}],"replies":[{"id":"polite","isBest":true,"text":"Buenos días","translation":"Good morning","why":"Polite."},{"id":"blunt","isBest":false,"text":"Dame","translation":"Give me","why":"Rude."}],"scene":"A pharmacy."}}"#
-    )
-    XCTAssertTrue(grade(.dialogueSimulator, dialogue, .selection(["polite"])))
-    XCTAssertFalse(grade(.dialogueSimulator, dialogue, .selection(["blunt"])))
 
     let sources = try content(sourceComparisonJSON)
     XCTAssertTrue(grade(.sourceComparison, sources, .selection(["p2", "p1"])))

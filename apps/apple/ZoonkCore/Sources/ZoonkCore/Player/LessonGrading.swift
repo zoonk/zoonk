@@ -274,7 +274,8 @@ public enum LessonGrading {
         answerText: fillBlankSentence(template, answers: userAnswers),
         correctAnswer: fillBlankSentence(template, answers: answers),
         feedback: exercise.content.feedback)
-    case (.reading, .reading(let words)), (.listening, .listening(let words)):
+    case (.reading, .reading(let words)), (.reply, .reply(let words)),
+      (.listening, .listening(let words)):
       guard let sentence = exercise.sentence, let expected = arrangedWords(exercise) else {
         return nil
       }

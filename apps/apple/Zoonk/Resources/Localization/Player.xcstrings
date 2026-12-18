@@ -15818,6 +15818,18 @@
           }
         }
       }
+    },
+    "Send" : {
+      "comment" : "Send a reply built from word tiles in a conversation"
+    },
+    "The conversation so far" : {
+      "comment" : "VoiceOver: the conversation before a reply"
+    },
+    "They say: %@" : {
+      "comment" : "VoiceOver: the other person's line in a conversation"
+    },
+    "You said: %@" : {
+      "comment" : "VoiceOver: a previous reply in a conversation"
     }
   },
   "version" : "1.0"

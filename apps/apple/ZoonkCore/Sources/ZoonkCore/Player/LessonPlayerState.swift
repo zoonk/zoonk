@@ -1608,7 +1608,7 @@ extension LessonStep {
   public func hasWordBank(answer: LessonAnswer?, spokenMode: SpokenAnswerMode? = nil) -> Bool {
     switch content {
     case .language(let exercise, _):
-      return [.fillBlank, .listening, .reading].contains(exercise.kind)
+      return [.fillBlank, .listening, .reading, .reply].contains(exercise.kind)
     case .spokenAnswer(_, .some):
       if case .listening = answer { return true }
       return spokenMode == .listen

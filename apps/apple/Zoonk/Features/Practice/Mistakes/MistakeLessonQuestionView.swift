@@ -195,6 +195,7 @@ struct MistakeLessonQuestionView: View {
       actionRow
     }
     .environment(work)
+    .environment(\.replyLine, ReplyLine(step: replay.step, language: replay.targetLanguage))
     .environment(recordInBar)
     .trackQuestionTime($shownAt)
     .environment(prompt)
@@ -279,11 +280,13 @@ struct MistakeLessonQuestionView: View {
         // A board checked pair by pair sends itself with its last pair, so its action waits as
         // Continue.
         PracticeMainButton(
-          title: replay.step.checksEachPair
-            ? LocalizedStringResource(
-              "Continue", table: "Practice")
-            : LocalizedStringResource(
-              "Check", table: "Practice"),
+          title: replay.step.kind == .reply
+            ? LessonActionBar.sendTitle
+            : replay.step.checksEachPair
+              ? LocalizedStringResource(
+                "Continue", table: "Practice")
+              : LocalizedStringResource(
+                "Check", table: "Practice"),
           isBusy: (state.phase == .checking && !sentDontKnow) || speechChecking,
           isDisabled: !canCheck
         ) {

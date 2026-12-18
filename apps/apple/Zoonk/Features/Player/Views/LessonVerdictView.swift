@@ -54,7 +54,7 @@ extension ShownVerdict {
   static let answerLength = 120
 
   private static let sentenceKinds: Set<LessonStepKind> = [
-    .fillBlank, .listening, .reading, .spokenAnswer, .typedAnswer,
+    .fillBlank, .listening, .reading, .reply, .spokenAnswer, .typedAnswer,
   ]
 
   var correctAnswer: String? {
@@ -184,7 +184,7 @@ extension ShownVerdict {
     guard let result, result.isCorrect, result.checked else { return nil }
 
     switch answer {
-    case .reading, .listening: return result.correctAnswer
+    case .reading, .reply, .listening: return result.correctAnswer
     default: return nil
     }
   }
@@ -368,6 +368,7 @@ extension ShownVerdict {
       && (answer == nil || answer?.isMissing == true)
 
     return [
+      step.kind == .reply,
       reason(language: language).more,
       isLong,
       alsoCorrect != nil,
@@ -455,6 +456,10 @@ struct LessonExplainView: View {
       {
         LessonTextBlocks(feedback)
           .typeStyle(.reading)
+      }
+
+      if case .language(let exercise, _) = shown.step.content, exercise.kind == .reply {
+        ReplyExplanation(exercise: exercise)
       }
 
       boardMisses

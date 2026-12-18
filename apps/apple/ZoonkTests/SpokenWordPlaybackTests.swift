@@ -48,7 +48,7 @@ private final class WordOutput {
         XCTFail("No recording supplied")
         return .failed
       },
-      speak: { _, _, _, rate, _ in self.rates.append(rate) },
+      speak: { _, _, _, rate, _, _ in self.rates.append(rate) },
       playTake: { data, range, _ in
         XCTAssertEqual(range, 300..<700)
         self.takes.append(data)

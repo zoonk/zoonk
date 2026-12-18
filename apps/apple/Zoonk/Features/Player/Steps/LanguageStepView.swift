@@ -23,7 +23,7 @@ struct LanguageStepView: View {
       }
     case (.fillBlank, .turn):
       FillBlankView(exercise: exercise, context: context)
-    case (.reading, _), (.listening, _):
+    case (.reading, _), (.reply, _), (.listening, _):
       ArrangeWordsView(exercise: exercise, context: context, part: part, cantListen: $cantListen)
     case (.matchColumns, .screen):
       LessonQuestionText(
@@ -53,12 +53,17 @@ struct LessonAudioButton: View {
   let style: Style
   /// The same recording slower. Each button shows Pause only for the sound it started.
   var slow = false
+  var line: ReplyLine?
 
   var body: some View {
-    if let url {
-      let isPlaying = prompt.isPlaying(url, slow: slow)
+    if url != nil || line != nil {
+      let isPlaying = url.map { prompt.isPlaying($0, slow: slow) } ?? (prompt.playingLine == line)
       let button = Button {
-        prompt.toggle(url, slow: slow, audio: audio)
+        if let url {
+          prompt.toggle(url, slow: slow, audio: audio)
+        } else if let line {
+          prompt.toggle(line, audio: audio)
+        }
       } label: {
         Label {
           if isPlaying {
@@ -175,6 +180,8 @@ struct LessonPromptControls: View {
 @MainActor
 @Observable
 final class LessonPromptAudio {
+  private(set) var playingLine: ReplyLine?
+  @ObservationIgnored private var seenReplies: Set<String> = []
   private(set) var playing: URL?
   private(set) var failed: URL?
   private(set) var isSlow = false
@@ -193,6 +200,30 @@ final class LessonPromptAudio {
     }
   }
 
+  func arrive(_ line: ReplyLine, autoplay: Bool, audio: LessonAudio) {
+    guard seenReplies.insert(line.id).inserted, autoplay else { return }
+    play(line, audio: audio, autoplay: true)
+  }
+
+  func toggle(_ line: ReplyLine, audio: LessonAudio) {
+    if playingLine == line {
+      stop(audio: audio)
+    } else {
+      play(line, audio: audio, autoplay: false)
+    }
+  }
+
+  private func play(_ line: ReplyLine, audio: LessonAudio, autoplay: Bool) {
+    guard let speak = audio.speak(autoplay: autoplay) else { return }
+    stop(audio: audio)
+    playingLine = line
+    task = Task {
+      guard !Task.isCancelled else { return }
+      await speak(line.text, line.language, nil, 1)
+      if !Task.isCancelled { playingLine = nil }
+    }
+  }
+
   func toggle(_ url: URL, slow: Bool? = nil, audio: LessonAudio) {
     if isPlaying(url, slow: slow) {
       stop(audio: audio)
@@ -206,10 +237,11 @@ final class LessonPromptAudio {
   }
 
   private func stop(audio: LessonAudio) {
-    guard playing != nil else { return }
+    guard playing != nil || playingLine != nil else { return }
     task?.cancel()
     task = nil
     playing = nil
+    playingLine = nil
     audio.stop()
   }
 
@@ -615,11 +647,13 @@ struct ArrangeWordsView: View {
   let part: LessonStepPart
   @Binding var cantListen: Bool
 
+  @Environment(\.replyLine) private var replyLine
   private var isListening: Bool { exercise.kind == .listening }
+  private var isReply: Bool { exercise.kind == .reply }
 
   private var arranged: [String] {
     switch context.answer {
-    case .reading(let words), .listening(let words): words
+    case .reading(let words), .reply(let words), .listening(let words): words
     default: []
     }
   }
@@ -639,7 +673,9 @@ struct ArrangeWordsView: View {
 
   @ViewBuilder
   private func screen(_ sentence: LanguageExercise.Sentence) -> some View {
-    if isListening {
+    if isReply {
+      ReplyPrompt(exercise: exercise)
+    } else if isListening {
       ClosingColumn(spacing: 12) {
         if exercise.promptAudio(cantListen: cantListen) != nil || sentence.readsItself {
           Text(
@@ -713,8 +749,8 @@ struct ArrangeWordsView: View {
     let slots = self.slots
     let arranged = self.arranged
     let marks = self.marks
-    FlowLayout(spacing: 8) {
-      if arranged.isEmpty && !context.isLocked {
+    let tiles = FlowLayout(spacing: 8) {
+      if arranged.isEmpty && !context.isLocked && !isReply {
         Text(
           "Pick words to build your answer", tableName: "Player",
           comment: "Hint in an empty answer made from word tiles"
@@ -723,24 +759,31 @@ struct ArrangeWordsView: View {
         .foregroundStyle(.mutedForeground)
       }
       ForEach(arranged.indices, id: \.self) { position in
-        let word = slots[position].map { exercise.wordBankOptions[$0].label } ?? arranged[position]
+        let option = slots[position].map { exercise.wordBankOptions[$0] }
+        let word = option?.label ?? arranged[position]
 
-        if let marks, context.isLocked {
-          CheckedWord(word: word, isRight: marks[position])
-        } else if let marks {
-          Button {
-            remove(at: position)
-          } label: {
-            CheckedWord(word: word, isRight: marks[position])
+        if marks != nil || isReply {
+          let mark = marks?[position]
+          let tile = CheckedWord(
+            word: word, romanization: option?.romanization, isRight: mark, isReply: isReply)
+          if context.isLocked {
+            tile
+          } else {
+            Button {
+              remove(at: position)
+            } label: {
+              tile
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(placedWord(word, at: position))
+            .accessibilityValue(mark.map { CheckedWord.verdict(isRight: $0) } ?? Text(verbatim: ""))
+            .accessibilityFocused($focus, equals: .placed(position))
           }
-          .buttonStyle(.plain)
-          .accessibilityLabel(placedWord(word, at: position), isEnabled: !context.isLocked)
-          .accessibilityFocused($focus, equals: .placed(position))
         } else {
           Button {
             remove(at: position)
           } label: {
-            Text(word)
+            LessonWordLabel(word: word, romanization: option?.romanization)
           }
           .buttonStyle(.outline)
           .tint(.primary)
@@ -750,12 +793,26 @@ struct ArrangeWordsView: View {
         }
       }
     }
-    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-    .padding(8)
-    .panel()
-    .revealsAnswer(context)
+    if isReply {
+      ReplyBubble(
+        cue: exercise.content.cue ?? "", isEmpty: arranged.isEmpty,
+        isRight: context.result?.isCorrect == true,
+        hasReadings: exercise.wordBankOptions.contains { $0.romanization != nil }
+      ) {
+        tiles
+          .typeStyle(.button)
+          .environment(\.layoutDirection, replyLine?.direction ?? .leftToRight)
+      }
+      .revealsAnswer(context)
+    } else {
+      tiles
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .padding(8)
+        .panel()
+        .revealsAnswer(context)
+    }
 
-    LessonWordBank(isChecked: context.isLocked && context.result != nil) {
+    LessonWordBank(isChecked: !isReply && context.isLocked && context.result != nil) {
       ForEach(exercise.wordBankOptions.indices, id: \.self) { index in
         let option = exercise.wordBankOptions[index]
 
@@ -793,6 +850,8 @@ struct ArrangeWordsView: View {
   private func set(_ words: [String]) {
     if words.isEmpty && !isListening {
       context.select(nil)
+    } else if isReply {
+      context.select(.reply(arrangedWords: words))
     } else {
       context.select(
         isListening ? .listening(arrangedWords: words) : .reading(arrangedWords: words))
@@ -846,7 +905,7 @@ private struct ReadingPromptText: View {
 }
 
 /// Main's dotted underline: the word has more to show, without reading as a link.
-private struct HintedWord: View {
+struct HintedWord: View {
   let word: String
   let translation: String
   @Binding var isShown: Bool
@@ -933,14 +992,24 @@ private struct DottedUnderline: TextRenderer {
 /// Not a disabled button, which would gray out the learner's checked answer.
 private struct CheckedWord: View {
   let word: String
-  let isRight: Bool
+  let romanization: String?
+  let isRight: Bool?
+  let isReply: Bool
+
+  private var tone: AnswerTone {
+    guard let isRight else { return .idle }
+    return isRight ? .right : .wrong
+  }
 
   var body: some View {
-    Text(word)
+    LessonWordLabel(word: word, romanization: romanization)
       .padding(.horizontal, 12)
       .padding(.vertical, 6)
-      .answerSurface(isRight ? .right : .wrong, cornerRadius: Radius.lg)
-      .accessibilityValue(Self.verdict(isRight: isRight))
+      .frame(minHeight: isReply ? 44 : nil)
+      .answerSurface(tone, cornerRadius: Radius.lg)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(Text(verbatim: word))
+      .accessibilityValue(isRight.map { Self.verdict(isRight: $0) } ?? Text(verbatim: ""))
   }
 
   static func verdict(isRight: Bool) -> Text {

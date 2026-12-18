@@ -364,19 +364,28 @@ struct LessonWordTile: View {
 
   var body: some View {
     Button(action: action) {
-      VStack(spacing: 0) {
-        Text(word)
-        if let romanization {
-          Text(romanization)
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-        }
-      }
+      LessonWordLabel(word: word, romanization: romanization)
     }
     .buttonStyle(.outline)
     .disabled(isUsed || isLocked)
     .opacity(isUsed ? 0 : 1)
     .background(isUsed ? Color.muted : .clear, in: .rect(cornerRadius: Radius.lg))
     .accessibilityHidden(isUsed)
+  }
+}
+
+struct LessonWordLabel: View {
+  let word: String
+  let romanization: String?
+
+  var body: some View {
+    VStack(spacing: 0) {
+      Text(word)
+      if let romanization {
+        Text(romanization)
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
+      }
+    }
   }
 }

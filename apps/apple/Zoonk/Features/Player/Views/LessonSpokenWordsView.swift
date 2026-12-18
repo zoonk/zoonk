@@ -137,7 +137,7 @@ struct LessonSpokenWordsView: View {
 
   private func canPlay(_ word: SpokenHeard.PracticeWord) -> Bool {
     word.audioUrl.flatMap(URL.init(string:)) != nil
-      || (word.respelling == nil && audio.speak != nil)
+      || (word.respelling == nil && audio.speak() != nil)
   }
 
   private func select(_ index: Int) {
@@ -190,7 +190,7 @@ final class SpokenWordPlayback {
       for rate in rates {
         guard !Task.isCancelled else { return }
 
-        if word.respelling == nil, let speak = audio.speak {
+        if word.respelling == nil, let speak = audio.speak() {
           await speak(word.text, language, recording, rate)
         } else if let recording {
           await audio.play(recording, rate: rate)
