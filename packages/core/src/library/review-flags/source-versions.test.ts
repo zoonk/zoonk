@@ -28,7 +28,8 @@ import {
   publishStagedLessonVersion,
   stageLessonVersion,
 } from "../lessons/_utils/save-lesson-content";
-import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
+import { readingTemperatureLesson } from "../quality/_test-utils/reading-lessons";
+import { temperatureSpec } from "../quality/_test-utils/written-lessons";
 import { checkPublishedLesson, publishFixedVersion } from "../quality/published-lesson-check";
 import { createSourceChangeNotice } from "../sources/content-review-flags";
 import { recordSourceChangeNotice } from "../sources/source-change-notices";
@@ -99,7 +100,7 @@ function modelOutput<T>(data: T) {
 function mockDraft(during?: () => Promise<unknown>) {
   vi.mocked(writeLessonDraft).mockImplementationOnce(async () => {
     await during?.();
-    return modelOutput(writtenTemperatureLesson()) as never;
+    return modelOutput(readingTemperatureLesson()) as never;
   });
 }
 
@@ -355,8 +356,8 @@ describe("content written while its source changes", () => {
       modelOutput({
         changedScreens: [4],
         lesson: {
-          ...writtenTemperatureLesson(),
-          screens: writtenTemperatureLesson().screens.map((screen, index) =>
+          ...readingTemperatureLesson(),
+          screens: readingTemperatureLesson().screens.map((screen, index) =>
             index === 4 && screen.kind === "explanation"
               ? { ...screen, text: "A rise moves the mark up, even below zero." }
               : screen,
