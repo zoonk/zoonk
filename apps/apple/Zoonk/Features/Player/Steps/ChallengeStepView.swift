@@ -89,7 +89,10 @@ struct ChallengeStepView: View {
       }
 
       if let panel = jump.panel {
-        self.panel(panel)
+        self.panel(
+          panel,
+          showsTitle: panel.title?.trimmingCharacters(in: .whitespaces)
+            != jump.label.trimmingCharacters(in: .whitespaces))
       }
     }
   }
@@ -132,11 +135,11 @@ struct ChallengeStepView: View {
       .layoutPriority(compact && isFigure ? 1 : 0)
   }
 
-  private func panel(_ panel: ChallengeContent.Panel) -> some View {
+  private func panel(_ panel: ChallengeContent.Panel, showsTitle: Bool = true) -> some View {
     let columns = stacksContent || panel.metrics.count < 2 ? 1 : 2
 
     return VStack(alignment: .leading, spacing: 12) {
-      if let title = panel.title {
+      if showsTitle, let title = panel.title {
         Text(named(title))
           .typeStyle(.note.weight(.medium))
           .foregroundStyle(.mutedForeground)
