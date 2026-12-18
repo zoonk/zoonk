@@ -21,7 +21,7 @@ export async function recordLessonOrderEvidence(
     runId,
     userId,
   }: { goalId: string; now: Date; override: LessonOrder | null; runId: string; userId: string },
-): Promise<void> {
+): Promise<boolean> {
   const [row, profile] = await Promise.all([
     tx.goalLens.findFirst({ where: { goalId, userId } }),
     tx.userLearningProfile.findUnique({ select: { memoryEnabled: true }, where: { userId } }),
@@ -51,7 +51,7 @@ export async function recordLessonOrderEvidence(
     : { ...noticeSeen, ...(decision && { orderEvidence: decision.evidence }) };
 
   if (Object.keys(data).length === 0) {
-    return;
+    return false;
   }
 
   await tx.goalLens.upsert({
@@ -59,4 +59,44 @@ export async function recordLessonOrderEvidence(
     update: data,
     where: { goalId },
   });
+
+  return true;
+}
+
+/**
+ * For a completion: counts only a lesson's first finish that reported an order, toward the goal
+ * its study block belongs to, else the learner's active goal.
+ */
+export async function recordFinishedLessonOrder(
+  tx: TransactionClient,
+  {
+    isFirstCompletion,
+    now,
+    override,
+    runId,
+    sessionGoalId,
+    userId,
+  }: {
+    isFirstCompletion: boolean;
+    now: Date;
+    override: LessonOrder | null | undefined;
+    runId: string;
+    sessionGoalId: string | null | undefined;
+    userId: string;
+  },
+): Promise<boolean> {
+  if (override === undefined || !isFirstCompletion) {
+    return false;
+  }
+
+  const profile = sessionGoalId
+    ? null
+    : await tx.userLearningProfile.findUnique({
+        select: { activeGoalId: true },
+        where: { userId },
+      });
+
+  const goalId = sessionGoalId ?? profile?.activeGoalId;
+
+  return goalId ? recordLessonOrderEvidence(tx, { goalId, now, override, runId, userId }) : false;
 }

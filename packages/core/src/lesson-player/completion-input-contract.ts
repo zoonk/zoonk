@@ -1,6 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { answerTimeZoneSchema } from "../learner/contract";
+import { lessonOrderSchema } from "../profile/lens/lens-contract";
 import { lessonRunIdSchema } from "./_utils/lesson-run-id";
 
 const MAX_LEFT_OUT_STEPS = 200;
@@ -8,6 +9,13 @@ const MAX_LEFT_OUT_STEPS = 200;
 export const libraryLessonCompletionInputSchema = z
   .object({
     dismissPlacementOffer: z.boolean().optional(),
+    orderOverride: lessonOrderSchema
+      .nullable()
+      .optional()
+      .meta({
+        description:
+          "Set only for a lesson with explanations linked to its decisions, finished without the quick check: the order the learner switched it to before answering its first acting screen and kept to the end, or null when they kept the goal's order. Omitted for any other lesson. Counted once, on the lesson's first finish, toward the goal's order",
+      }),
     runId: lessonRunIdSchema,
     skippedWritingStepIds: z
       .array(uuidSchema())
