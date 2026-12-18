@@ -923,6 +923,7 @@ struct SyllabusSubjectRow: View {
             bar.frame(width: Self.barWidth(width))
           } else {
             note
+              .multilineTextAlignment(width >= Self.questionsFrom ? .leading : .trailing)
               .frame(
                 minWidth: width >= Self.questionsFrom
                   ? Self.barWidth(width) + (shownShare == nil ? shareWidth + 12 : 0) : nil,
@@ -964,6 +965,7 @@ struct SyllabusSubjectRow: View {
     }
     .typeStyle(.meta)
     .foregroundStyle(.mutedForeground)
+    .balancedLines()
     .layoutPart(.note)
   }
 
