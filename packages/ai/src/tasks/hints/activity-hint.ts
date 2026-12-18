@@ -1,0 +1,204 @@
+import "server-only";
+import { aimForCharacters } from "@zoonk/utils/character-target";
+import { Output, generateText } from "ai";
+import { z } from "zod";
+import { formatUntrustedInput } from "../../evaluate/untrusted-input";
+import { type AiGenerationContext } from "../../provenance/ai-generation-event";
+import { runTaskGeneration } from "../../provenance/run-task-generation";
+import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { NEUTRAL_ADDRESS_PROMPT } from "../_utils/address-form";
+import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
+import taskPrompt from "./activity-hint.prompt.md";
+
+const basePrompt = `${taskPrompt}\n${NEUTRAL_ADDRESS_PROMPT}`;
+
+const HINT_TARGET = 220;
+
+const defaultModel = "openai/gpt-6-luna";
+const fallbackModels = ["google/gemini-3.8-flash"] as const;
+
+const focusSchema = z
+  .object({ index: z.number().int().positive(), kind: z.enum(["line", "input", "outputRow"]) })
+  .strict();
+
+const schema = z.object({
+  focus: focusSchema.nullable(),
+  text: aimForCharacters(z.string(), HINT_TARGET),
+});
+
+export type ActivityHintSchema = z.infer<typeof schema>;
+export type ActivityHintFocus = z.infer<typeof focusSchema>;
+
+/** A program's last run on the work as it is now; absent when the learner edited since. */
+export type ActivityHintRun = { error: string | null; output: string; readLines: number | null };
+
+export type ActivityHintWork =
+  | {
+      kind: "code";
+      /** The whole program as it is now, the learner's edits in place. */
+      code: string;
+      /** The input lines the program reads, as the learner left them. */
+      input: readonly string[];
+      run: ActivityHintRun | null;
+    }
+  | {
+      kind: "sql";
+      query: string;
+      run: { columns: readonly string[]; error: string | null; rows: readonly string[][] } | null;
+    };
+
+export type ActivityHintReference =
+  | {
+      kind: "code";
+      editableLines: readonly number[];
+      expectedOutput: string;
+      input: readonly string[];
+      language: string;
+      solution: string;
+      starterCode: string;
+    }
+  | {
+      kind: "sql";
+      expected: { columns: readonly string[]; rows: readonly string[][] };
+      solution: string;
+      tables: string;
+    };
+
+export type ActivityHintParams = {
+  analytics?: AiGenerationContext;
+  /** What a known mistake looks like (an output, or a described query) and what it means. */
+  commonMistakes: readonly { feedback: string; sign: string }[];
+  explanation: string;
+  language: string;
+  model?: string;
+  previousHint: string | null;
+  prompt: string;
+  reasoning?: Reasoning;
+  reference: ActivityHintReference;
+  taught: readonly string[];
+  useFallback?: boolean;
+  work: ActivityHintWork;
+};
+
+function numbered(text: string): string {
+  return text
+    .split("\n")
+    .map((line, index) => `${index + 1}| ${line}`)
+    .join("\n");
+}
+
+function formatReference(reference: ActivityHintReference, explanation: string): string {
+  if (reference.kind === "sql") {
+    return `
+TABLES:
+${reference.tables}
+EXPECTED_RESULT (columns: ${reference.expected.columns.join(", ")}):
+${reference.expected.rows.map((row) => row.join(" | ")).join("\n")}
+SOLUTION:
+${reference.solution}
+WHY_IT_WORKS: ${explanation}`;
+  }
+
+  return `
+PROGRAM_LANGUAGE: ${reference.language}
+STARTER_CODE:
+${numbered(reference.starterCode)}
+EDITABLE_LINES: ${reference.editableLines.join(", ")}
+PROGRAM_INPUT (lines the program can read):
+${reference.input.length > 0 ? numbered(reference.input.join("\n")) : "none"}
+EXPECTED_OUTPUT:
+${numbered(reference.expectedOutput)}
+SOLUTION:
+${numbered(reference.solution)}
+WHY_IT_WORKS: ${explanation}`;
+}
+
+function formatRun(work: ActivityHintWork): string {
+  if (!work.run) {
+    return "not run since the last edit";
+  }
+
+  if (work.kind === "sql") {
+    return work.run.error
+      ? `error: ${work.run.error}`
+      : `columns: ${work.run.columns.join(", ")}\n${work.run.rows.map((row) => row.join(" | ")).join("\n")}`;
+  }
+
+  const read = work.run.readLines === null ? "" : `\n(read ${work.run.readLines} input line(s))`;
+
+  return `${work.run.output || "(printed nothing)"}${work.run.error ? `\nerror: ${work.run.error}` : ""}${read}`;
+}
+
+function formatWork(work: ActivityHintWork, previousHint: string | null): Record<string, string> {
+  const fields: Record<string, string> =
+    work.kind === "sql"
+      ? { LEARNER_QUERY: work.query, LEARNER_RESULT: formatRun(work) }
+      : {
+          LEARNER_CODE: numbered(work.code),
+          LEARNER_INPUT: work.input.length > 0 ? numbered(work.input.join("\n")) : "none",
+          LEARNER_RUN: formatRun(work),
+        };
+
+  return previousHint ? { ...fields, PREVIOUS_HINT: previousHint } : fields;
+}
+
+/** A hint about one learner's own work, which they wait for and nobody else sees. */
+export async function activityHint({
+  analytics,
+  commonMistakes,
+  explanation,
+  language,
+  model = defaultModel,
+  previousHint,
+  prompt,
+  reasoning,
+  reference,
+  taught,
+  useFallback = true,
+  work,
+}: ActivityHintParams) {
+  const mistakes =
+    commonMistakes.length > 0
+      ? commonMistakes
+          .map((mistake) => `- looks like:\n${mistake.sign}\n  means: ${mistake.feedback}`)
+          .join("\n")
+      : "none";
+
+  const userPrompt = `
+LANGUAGE: ${getPromptLanguageName({ language })}
+EXERCISE: ${prompt}
+REFERENCE:${formatReference(reference, explanation)}
+TAUGHT:
+${taught.length > 0 ? taught.map((text) => `- ${text}`).join("\n") : "none"}
+COMMON_MISTAKES:
+${mistakes}
+
+${formatUntrustedInput(formatWork(work, previousHint))}
+`;
+
+  const systemPrompt = fillPromptLanguages({ learnerLanguage: language, template: basePrompt });
+
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("activity-hint"),
+    useFallback,
+  });
+
+  const { provenance, result } = await runTaskGeneration({
+    analytics,
+    generate: () =>
+      generateText({
+        instructions: systemPrompt,
+        model,
+        output: Output.object({ schema }),
+        prompt: userPrompt,
+        providerOptions,
+        reasoning,
+      }),
+    systemPrompt,
+    task: "activity-hint",
+  });
+
+  return { data: result.output, provenance, systemPrompt, usage: result.usage, userPrompt };
+}

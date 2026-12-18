@@ -2,6 +2,7 @@ import { type CallWait } from "./provider-options";
 
 /** For calls with several waits, compare models on the path the learner can be waiting for. */
 export const TASK_WAITS = {
+  "activity-hint": "learner",
   "alphabet-lesson": "learner",
   "alphabet-lesson-fix": "later",
   "answer-from-material": "learner",

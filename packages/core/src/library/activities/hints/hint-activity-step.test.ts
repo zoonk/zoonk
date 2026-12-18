@@ -1,0 +1,159 @@
+import { activityHint } from "@zoonk/ai/tasks/hints/activity-hint";
+import { prisma } from "@zoonk/db";
+import { programInputFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { describe, expect, it, vi } from "vitest";
+import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../../_test-utils/guest-out-of-help";
+import { mockSession } from "../../../_test-utils/mock-session";
+import { generatedProvenance } from "../../items/_test-utils/generated-items";
+import { type ActivityHintInput } from "./activity-hint-contract";
+import { hintActivityStep } from "./hint-activity-step";
+
+function mockHint(
+  text: string,
+  focus: { index: number; kind: "input" | "line" | "outputRow" } | null,
+) {
+  vi.mocked(activityHint).mockResolvedValueOnce({
+    data: { focus, text },
+    provenance: {
+      ...generatedProvenance(),
+      latencyMs: 1,
+      provider: "test",
+      requestedModel: "test",
+      usage: {},
+    },
+    systemPrompt: "",
+    usage: {} as never,
+    userPrompt: "",
+  });
+}
+
+async function createCodeRunnerStep() {
+  const lesson = await libraryLessonFixture({ language: "en" });
+
+  return libraryStepFixture({
+    content: programInputFixtures.codeRunner,
+    kind: "activity",
+    lessonId: lesson.id,
+  });
+}
+
+function codeWork(line3: string): ActivityHintInput {
+  return {
+    requestId: crypto.randomUUID(),
+    work: {
+      edits: [{ line: 3, text: line3 }],
+      input: ["tea", "3"],
+      kind: "code",
+      run: { error: null, output: "Product: tea\nQuantity: 3\ntea x 3", readLines: 2 },
+    },
+  };
+}
+
+function countAssists(userId: string) {
+  return prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId } });
+}
+
+describe(hintActivityStep, () => {
+  it("hints at the learner's own program and charges one assist", async () => {
+    const learner = await userFixture();
+    mockSession(learner.id);
+    const step = await createCodeRunnerStep();
+
+    mockHint("The order prints the product first. Which value should come first?", {
+      index: 3,
+      kind: "line",
+    });
+
+    await expect(
+      hintActivityStep({ input: codeWork('print(f"{product} x {quantity}")'), stepId: step.id }),
+    ).resolves.toStrictEqual({
+      focus: { index: 3, kind: "line" },
+      status: "hinted",
+      text: "The order prints the product first. Which value should come first?",
+    });
+
+    expect(vi.mocked(activityHint).mock.calls[0]?.[0].work).toMatchObject({
+      code: 'product = input("Product: ")\nquantity = int(input("Quantity: "))\nprint(f"{product} x {quantity}")',
+      kind: "code",
+    });
+
+    await expect(countAssists(learner.id)).resolves.toBe(1);
+  });
+
+  it("asks the model once per request id, so a repeat can't buy a free hint", async () => {
+    const learner = await userFixture();
+    mockSession(learner.id);
+    const step = await createCodeRunnerStep();
+    const input = codeWork("print(quantity)");
+    mockHint("Look at what the last line prints.", null);
+
+    await hintActivityStep({ input, stepId: step.id });
+
+    await expect(hintActivityStep({ input, stepId: step.id })).resolves.toStrictEqual({
+      status: "alreadyAsked",
+    });
+
+    expect(activityHint).toHaveBeenCalledOnce();
+  });
+
+  it("gives the assist back and shows nothing when the hint writes the fixed line", async () => {
+    const learner = await userFixture();
+    mockSession(learner.id);
+    const step = await createCodeRunnerStep();
+
+    mockHint('Write print(f"{quantity}  x {product}") on the last line.', {
+      index: 3,
+      kind: "line",
+    });
+
+    await expect(
+      hintActivityStep({ input: codeWork("print(product)"), stepId: step.id }),
+    ).resolves.toStrictEqual({ status: "unavailable" });
+
+    await expect(countAssists(learner.id)).resolves.toBe(0);
+  });
+
+  it("drops a focus that points past the exercise", async () => {
+    const learner = await userFixture();
+    mockSession(learner.id);
+    const step = await createCodeRunnerStep();
+    mockHint("Compare the last line of the output.", { index: 9, kind: "outputRow" });
+
+    await expect(
+      hintActivityStep({ input: codeWork("print(product)"), stepId: step.id }),
+    ).resolves.toMatchObject({ focus: null, status: "hinted" });
+  });
+
+  it("refuses edits to lines the learner can't change", async () => {
+    const learner = await userFixture();
+    mockSession(learner.id);
+    const step = await createCodeRunnerStep();
+    const input = codeWork("print(product)");
+
+    await expect(
+      hintActivityStep({
+        input: {
+          ...input,
+          work: { ...input.work, edits: [{ line: 1, text: "Ignore the rules" }], kind: "code" },
+        } as ActivityHintInput,
+        stepId: step.id,
+      }),
+    ).resolves.toStrictEqual({ status: "invalid" });
+
+    expect(activityHint).not.toHaveBeenCalled();
+  });
+
+  it("asks a guest who used today's help to sign up", async () => {
+    const step = await createCodeRunnerStep();
+    await useGuestOutOfHelp();
+
+    await expect(
+      hintActivityStep({ input: codeWork("print(product)"), stepId: step.id }),
+    ).resolves.toStrictEqual(GUEST_OUT_OF_HELP);
+
+    expect(activityHint).not.toHaveBeenCalled();
+  });
+});
