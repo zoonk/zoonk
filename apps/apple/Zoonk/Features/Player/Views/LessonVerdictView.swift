@@ -449,7 +449,7 @@ struct LessonExplainView: View {
       return .pageTitle
     }
 
-    return length <= ShownVerdict.answerLength ? .verdictAnswer : .reading
+    return length <= ShownVerdict.answerLength ? .verdictAnswer : .passage
   }
 
   var body: some View {
@@ -461,7 +461,7 @@ struct LessonExplainView: View {
           message: LocalizedStringResource("Spelled: \(placeholder: .object)", table: "Player"),
           value: LessonRichText.typeset(spelling)
         )
-        .typeStyle(.reading)
+        .typeStyle(.passage)
       }
 
       let corrections = shown.unplacedCorrections(answersOnCanvas: answersOnCanvas)
@@ -480,7 +480,7 @@ struct LessonExplainView: View {
 
       if let rightReason = shown.rightReason {
         LessonTextBlocks(rightReason)
-          .typeStyle(.reading)
+          .typeStyle(.passage)
         if let picked = shown.pickedText {
           LabeledText(label: Text("Your answer", tableName: "Player"), text: picked)
         }
@@ -491,7 +491,7 @@ struct LessonExplainView: View {
         !feedback.isEmpty
       {
         LessonTextBlocks(feedback)
-          .typeStyle(.reading)
+          .typeStyle(.passage)
       }
 
       boardMisses
@@ -531,8 +531,9 @@ struct LessonExplainView: View {
 
     let answer = shown.barAnswer(answersOnCanvas: answersOnCanvas)
 
-    if case .diff = answer, let line = answer?.line {
-      let style = Self.answerStyle(length: line.spoken.count, titled: false)
+    if case .diff(let parts) = answer, let line = answer?.line {
+      let style = Self.answerStyle(
+        length: parts.reduce(0) { $0 + $1.text.utf16.count }, titled: false)
       AnswerDiffText(text: line.text)
         .typeStyle(style)
         .wholeWords(of: line.text, in: style)
@@ -556,12 +557,12 @@ struct LessonExplainView: View {
           comment: "The lesson's version of a sentence the learner got right in another order."),
         value: LessonRichText.typeset(alsoCorrect)
       )
-      .typeStyle(.reading)
+      .typeStyle(.passage)
     }
 
     if let correct = shown.explainSampleAnswer {
       LessonTextBlocks(correct)
-        .typeStyle(.reading)
+        .typeStyle(.passage)
     }
   }
 
@@ -632,7 +633,7 @@ private struct LabeledText: View {
         .typeStyle(.body.weight(.medium))
         .foregroundStyle(.mutedForeground)
       LessonRichText(text)
-        .typeStyle(.reading)
+        .typeStyle(.passage)
     }
   }
 }
@@ -657,7 +658,7 @@ private struct LessonKeyPointsView: View {
           Image(systemName: point.met ? "checkmark" : "minus")
             .foregroundStyle(point.met ? .success : .mutedForeground)
         }
-        .typeStyle(.reading)
+        .typeStyle(.body)
         .accessibilityLabel(Text(verbatim: Self.spoken(point)))
       }
     }
@@ -688,7 +689,7 @@ private struct LessonExplainAnswerView: View {
         .typeStyle(.body.weight(.medium))
         .foregroundStyle(.mutedForeground)
         LessonTextBlocks(explanation)
-          .typeStyle(.reading)
+          .typeStyle(.lessonContext)
       }
     } else {
       VStack(alignment: .leading, spacing: 8) {

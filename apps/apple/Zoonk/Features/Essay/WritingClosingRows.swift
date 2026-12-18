@@ -116,13 +116,13 @@ struct WritingQuestionText: View {
     VStack(alignment: .leading, spacing: 12) {
       if let context = question.context, !context.isEmpty {
         SectionTitle(Text("Support text", tableName: "Essay"))
-        QuotedPassage(context, isItalic: false)
+        QuotedPassage(context, isItalic: false, style: .smallPassage)
           .padding(.bottom, 12)
       }
 
       SectionTitle(Text("What to write", tableName: "Essay"))
       LessonTextBlocks(question.text)
-        .typeStyle(.reading)
+        .typeStyle(.passage)
     }
   }
 }

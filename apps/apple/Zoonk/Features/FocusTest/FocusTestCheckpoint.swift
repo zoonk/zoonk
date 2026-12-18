@@ -152,7 +152,7 @@ struct FocusTestCheckpoint: View {
   private func answerLead(_ decision: PlanChangeDecision) -> some View {
     FlowLayout(spacing: 12, rowSpacing: 8) {
       Text(Self.answerLine(decision))
-        .typeStyle(.reading)
+        .typeStyle(.body)
         .foregroundStyle(.mutedForeground)
 
       if decision == .applied, let answered, answered.canUndo {

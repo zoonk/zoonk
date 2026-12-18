@@ -38,6 +38,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockResult
 import com.zoonk.api.models.MockScoreNotes
@@ -59,7 +60,7 @@ internal fun ScoreStep(
 
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         ScoreHeader(view, result)
-        verdict?.let { Text(it, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium) }
+        verdict?.let { Text(it, style = MaterialTheme.zoonkType.shortReading, fontWeight = FontWeight.Medium) }
         val points = result.points
         if (!points?.written.isNullOrEmpty()) {
             Column {

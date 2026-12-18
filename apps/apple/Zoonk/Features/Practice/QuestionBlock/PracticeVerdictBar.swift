@@ -146,14 +146,14 @@ struct PracticeExplainView<Notes: View>: View {
         FeedbackLine(
           message: PracticeAnswerText.rightAnswer, value: listed, labelStyle: .meta.weight(.medium)
         )
-        .typeStyle(.reading)
+        .typeStyle(.passage)
       }
 
       checked.misses
 
       if let explanation = checked.explanation {
         LessonTextBlocks(explanation)
-          .typeStyle(.reading)
+          .typeStyle(.passage)
       }
 
       if !checked.workedSteps.isEmpty {

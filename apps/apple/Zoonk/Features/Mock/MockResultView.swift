@@ -564,7 +564,7 @@ struct MockScoreSections: View {
 
         if let verdict {
           Text(verdict)
-            .typeStyle(.reading.weight(.medium))
+            .typeStyle(.shortReading.weight(.medium))
             .foregroundStyle(Color(.foreground))
             .padding(.top, 18)
         }

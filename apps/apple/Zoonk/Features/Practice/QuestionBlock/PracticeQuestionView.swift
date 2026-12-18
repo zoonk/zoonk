@@ -166,7 +166,6 @@ struct PracticeQuestionView: View {
 }
 
 struct QuestionTitle: View {
-  @Environment(\.passageBeside) private var passageBeside
   let text: String
   var isMuted = false
   /// False where the question is a sentence in a list, not the screen's heading.
@@ -174,7 +173,7 @@ struct QuestionTitle: View {
 
   var body: some View {
     LessonTextBlocks(text, wordTraits: isHeading ? .isHeader : [])
-      .typeStyle(passageBeside ? .reading.weight(.semibold) : .section)
+      .typeStyle(.question)
       .foregroundStyle(isMuted ? .mutedForeground : Color(.foreground))
   }
 }

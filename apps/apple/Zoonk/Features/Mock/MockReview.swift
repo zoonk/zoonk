@@ -300,7 +300,9 @@ private struct MockAnswerRow: View {
         if let correct {
           MistakeAnswerRow(text: correct, isRight: true, isLiteral: item.format == "typed")
         }
-        if let explanation = item.explanation { LessonTextBlocks(explanation).typeStyle(.reading) }
+        if let explanation = item.explanation {
+          LessonTextBlocks(explanation).typeStyle(.shortReading)
+        }
         HStack {
           if let citation = item.citation { CitationNote(citation: citation) }
           Spacer(minLength: 0)

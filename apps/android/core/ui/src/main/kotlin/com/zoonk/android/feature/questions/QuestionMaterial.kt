@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.IconNote
@@ -44,6 +45,7 @@ import com.zoonk.android.ui.components.SourcesChip
 import com.zoonk.android.ui.components.foldedPassage
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.spaceAfterSentence
+import com.zoonk.android.ui.theme.zoonkType
 import java.time.Instant
 
 val Question.hasPassage: Boolean
@@ -62,7 +64,7 @@ fun ItemSupport(
     image: QuestionImage?,
     visual: LessonVisual?,
     modifier: Modifier = Modifier,
-    contextStyle: TextStyle = MaterialTheme.typography.bodyLarge,
+    contextStyle: TextStyle = MaterialTheme.zoonkType.passage,
 ) {
     if (context == null && image == null && visual == null) return
 
@@ -93,14 +95,23 @@ fun ItemSetText(
 ) {
     val folds = continued && !inAside && isLongText(set.text)
     var expanded by rememberSaveable(set.id) { mutableStateOf(!folds) }
-    val foldedHeight = MaterialTheme.typography.bodyMedium.lineHeightDp() * FOLDED_LINES
+    val foldedHeight = MaterialTheme.zoonkType.passage.lineHeightDp() * FOLDED_LINES
 
     Row(modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         if (!inAside && set.kind != ItemSet.Kind.Chart) VerticalDivider(Modifier.fillMaxHeight(), thickness = 2.dp)
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SetPlace(set)
-            set.title?.let { Text(text = it, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium) }
+            set.title?.let {
+                Text(
+                    text = it,
+                    modifier =
+                        Modifier.semantics {
+                            heading()
+                        },
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                )
+            }
             set.text?.let { text ->
                 ItemText(
                     text = text,
@@ -110,7 +121,7 @@ fun ItemSetText(
                         } else {
                             Modifier
                         },
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.zoonkType.passage,
                 )
             }
 

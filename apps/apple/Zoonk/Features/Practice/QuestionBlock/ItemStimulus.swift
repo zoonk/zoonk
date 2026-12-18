@@ -91,7 +91,7 @@ private struct SetTextView: View {
 
       if let text = set.text {
         LessonTextBlocks(text)
-          .typeStyle(.reading)
+          .typeStyle(.passage)
           .lineLimit(expanded ? nil : 4)
       }
 
@@ -137,13 +137,16 @@ struct ItemSupportView: View {
   let context: String?
   let image: PracticeImage?
   let visual: LessonVisual?
-  /// The mistakes notebook sets a missed question's situation back in the muted color.
+  /// A mock's review and the mistakes notebook set a question's situation back in the muted color.
   var isMuted = false
+  /// A lesson's check reads its context at `.lessonContext` (main's `LessonContext`), the mistakes
+  /// notebook at `.smallPassage`.
+  var style = TypeStyle.passage
 
   var body: some View {
     if let context {
       LessonTextBlocks(context)
-        .typeStyle(.reading)
+        .typeStyle(style)
         .foregroundStyle(isMuted ? .mutedForeground : Color(.foreground))
     }
 
@@ -308,7 +311,7 @@ private struct ListeningPlayerView: View {
       }
 
       if let task = listening.task {
-        LessonTextBlocks(task).typeStyle(.reading)
+        LessonTextBlocks(task).typeStyle(.body).foregroundStyle(.mutedForeground)
       }
 
       Text(rule(answered: answered, playsLeft: playsLeft, isPlaying: isPlaying))

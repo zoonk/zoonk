@@ -117,8 +117,8 @@ internal val ZoonkMaterialTypography =
             // `text-headline`: a course's, chapter's or lesson's name, a ceremony.
             displaySmall = displaySmall.role(34f, 640, 38f, -0.035f).balanced(),
             // `text-title`: a page's title (`PageTitle`).
-            headlineLarge = headlineLarge.role(30f, 620, 33f, -0.035f).balanced(),
-            headlineMedium = headlineMedium.role(30f, 620, 33f, -0.035f).balanced(),
+            headlineLarge = headlineLarge.role(30f, 620, 34f, -0.035f).balanced(),
+            headlineMedium = headlineMedium.role(30f, 620, 34f, -0.035f).balanced(),
             // `text-readout` at a block's size (`BigQuantity`), and headings that size.
             headlineSmall = headlineSmall.role(24f, 600, 30f, -0.04f).balanced(),
             // `text-section`, and a top app bar's title.
@@ -165,6 +165,12 @@ data class ZoonkTypography(
     val sheetTitle: TextStyle,
     /** The words under a sheet's title (`text-reading leading-normal`). */
     val sheetText: TextStyle,
+    /** `text-reading leading-relaxed`: text read at length beside a question, such as Explain's reasons, a passage or the learner's writing. */
+    val passage: TextStyle,
+    /** `text-reading`: short text read in a list or a card, such as a mind map's outline. */
+    val shortReading: TextStyle,
+    /** A lesson's answer field from main's `sm:` up (`text-lg`): what the learner types on a wide screen. */
+    val wideAnswer: TextStyle,
     /** `text-compact`: a suggestion line's words under its summary. */
     val compact: TextStyle,
     val verdictLabel: TextStyle,
@@ -193,6 +199,9 @@ internal val ZoonkTypeRoles =
             question = titleMedium.role(20f, 560, 27f, -0.02f).balanced(),
             sheetTitle = titleMedium.role(18f, 600, 22.5f).balanced(),
             sheetText = bodyLarge.role(15f, 400, 22.5f),
+            passage = bodyLarge.role(15f, 400, 24.375f),
+            shortReading = bodyLarge.role(15f, 400, 22f),
+            wideAnswer = bodyLarge.role(18f, 400, 28f),
             compact = bodyMedium.role(13f, 400, 18f),
             verdictLabel = labelLarge.role(14f, 500, 20f).balanced(),
             tag = labelSmall.role(11.5f, 550, 16f).balanced(),
@@ -275,6 +284,9 @@ internal fun ZoonkTypography.wrappedFor(language: String): ZoonkTypography {
         question = question.byPhrase(phrase),
         sheetTitle = sheetTitle.byPhrase(phrase),
         sheetText = sheetText.byPhrase(phrase),
+        passage = passage.byPhrase(phrase),
+        shortReading = shortReading.byPhrase(phrase),
+        wideAnswer = wideAnswer.byPhrase(phrase),
         compact = compact.byPhrase(phrase),
         message = message.byPhrase(phrase),
     )
@@ -316,6 +328,9 @@ internal fun ZoonkTypography.startingOn(direction: LayoutDirection): ZoonkTypogr
         lessonText = lessonText.startingOn(direction),
         context = context.startingOn(direction),
         question = question.startingOn(direction),
+        passage = passage.startingOn(direction),
+        shortReading = shortReading.startingOn(direction),
+        wideAnswer = wideAnswer.startingOn(direction),
         verdictLabel = verdictLabel.startingOn(direction),
         tag = tag.startingOn(direction),
         message = message.startingOn(direction),

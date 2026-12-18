@@ -127,7 +127,7 @@ private struct TestOfferCardView: View {
 
         VStack(alignment: .leading, spacing: 2) {
           Text(verbatim: card.label)
-            .typeStyle(.reading)
+            .typeStyle(.shortReading)
             .fontWeight(.medium)
             .foregroundStyle(Color(.foreground))
 

@@ -12,7 +12,7 @@ struct WritingMarkedText: View {
       WritingMarks.attributed(
         grade: grade, lines: lines, text: text, noteFont: TypeStyle.data.font(in: environment))
     )
-    .typeStyle(.reading)
+    .typeStyle(.passage)
     .textSelection(.enabled)
     .accessibilityLabel(
       Text(verbatim: WritingMarks.spoken(grade: grade, lines: lines, text: text)))

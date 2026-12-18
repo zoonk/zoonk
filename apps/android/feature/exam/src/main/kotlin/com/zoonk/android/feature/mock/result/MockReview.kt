@@ -88,6 +88,7 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockExamReviewInner
@@ -425,7 +426,7 @@ private fun ReviewEntry(
     app: AppContainer,
     modifier: Modifier,
 ) {
-    val muted = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val muted = MaterialTheme.zoonkType.passage.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val unsure = showsUnsure && entry.unsure
 
     Column(modifier) {
@@ -459,7 +460,7 @@ private fun ReviewEntry(
                     contextStyle = muted,
                 )
                 ReviewAnswers(entry, words)
-                entry.explanation?.let { ItemText(it, style = MaterialTheme.typography.bodyMedium) }
+                entry.explanation?.let { ItemText(it, style = MaterialTheme.zoonkType.shortReading) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f)) { entry.citation?.let { ItemCitationNote(it.recode<_, Citation>()) } }
                     Box(Modifier.iconButtonEdge(ButtonEdge.End)) {

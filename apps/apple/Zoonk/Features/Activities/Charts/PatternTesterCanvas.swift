@@ -58,7 +58,7 @@ struct PatternTesterCanvas: View {
     ChartsCanvas {
       if context.phase != .explore {
         LessonRichText(fields.task, literalNumbers: isRegex)
-          .typeStyle(.reading.weight(.medium))
+          .typeStyle(.snugReading.weight(.medium))
       }
 
       VStack(alignment: .leading, spacing: 8) {

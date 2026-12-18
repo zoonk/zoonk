@@ -454,7 +454,8 @@ private struct MistakeEntryView: View {
       ItemSupportView(
         context: snapshot.context,
         image: try? snapshot.image.map { try PracticeJSON.recode($0.value1) },
-        visual: try? snapshot.visual.map { try PracticeJSON.recode($0) }, isMuted: true)
+        visual: try? snapshot.visual.map { try PracticeJSON.recode($0) }, isMuted: true,
+        style: .smallPassage)
 
       QuestionTitle(text: snapshot.question, isHeading: false)
 
