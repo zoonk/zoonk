@@ -2648,7 +2648,6 @@
                                   "type": "string",
                                   "enum": [
                                     "field",
-                                    "tool",
                                     "__unknown_api_value__"
                                   ]
                                 }
