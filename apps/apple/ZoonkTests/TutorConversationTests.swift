@@ -1065,6 +1065,16 @@ private final class TutorAPIStub: TutorAPIClient, @unchecked Sendable {
     undoneChanges.append(changes)
     return try undoResults.isEmpty ? true : undoResults.removeFirst().get()
   }
+
+  func decideTeachingChange(
+    changeId: String, decision: TeachingChangeDecision, quote: PlanChangeQuote?, token: String
+  ) async throws -> Components.Schemas.TeachingChangeDecision {
+    throw APIError.unavailable
+  }
+
+  func learnedSuggestion(stepId: String, token: String) async throws -> String? {
+    nil
+  }
 }
 
 extension TutorMemoryChange {

@@ -19,6 +19,7 @@ enum LessonStepPart {
 
 struct LessonStepView: View {
   @Environment(\.activityRenderers) private var activityRenderers
+  @Environment(AppliedFigures.self) private var appliedFigures: AppliedFigures?
 
   let step: LessonStep
   let state: LessonPlayerState
@@ -30,6 +31,16 @@ struct LessonStepView: View {
       .environment(store.work(for: step.id, round: state.rounds[step.id] ?? 0))
       .environment(
         \.highlightsLessonTerms, step.isExplaining && store.lesson?.targetLanguage == nil)
+
+    // A buddy drawing applied to an acting screen sits under it; the screen keeps its grading.
+    if part == .screen, step.kind != .explanation,
+      let applied = appliedFigures?.figure(for: step.id, read: store.forms?.readApplied ?? [])
+    {
+      ExploredActivityView(explore: applied.explore)
+        .environment(store.work(for: "\(step.id)#\(applied.changeId)", round: 0))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Drawing", tableName: "Tutor"))
+    }
   }
 
   @ViewBuilder
@@ -40,11 +51,13 @@ struct LessonStepView: View {
         step: step, content: content, context: context, part: part,
         openingMap: store.lesson?.openingMap, replayedPick: replayedPick(content))
     case .explanation(let content):
-      ExplanationStepView(step: step, content: content, part: part)
+      ExplanationStepView(
+        step: step, content: content, part: part, forms: store.forms,
+        work: { store.work(for: "\(step.id)#\($0.rawValue)", round: 0) })
     case .workedExample(let content):
       WorkedExampleStepView(
         step: step, content: content, shown: state.revealed[step.id] ?? 1, part: part)
-    case .check, .typedAnswer, .spokenAnswer, .activity, .challenge, .language:
+    case .check, .typedAnswer, .spokenAnswer, .activity, .chapterCase, .language:
       LessonQuestionStepView(
         step: step, state: state, context: context, part: part,
         cantTalk: Binding(get: { store.cantTalkToday }, set: { store.cantTalkToday = $0 }),
@@ -128,8 +141,8 @@ struct LessonQuestionStepView: View {
       LanguageStepView(
         exercise: exercise, wordHints: hints, context: context, part: part,
         cantListen: $cantListen)
-    case .challenge(let content):
-      ChallengeStepView(
+    case .chapterCase(let content):
+      CaseStepView(
         step: step, content: content, state: state, select: context.select, team: team, part: part)
     default: EmptyView()
     }
@@ -251,12 +264,24 @@ private struct HookStepView: View {
 /// It leads with its picture and follows its text with its chart or map, as main's read screens do;
 /// a spread has both on the facing page.
 struct ExplanationStepView: View {
-  @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.isPaneSplit) private var isPaneSplit
+  @Environment(AppliedFigures.self) private var appliedFigures: AppliedFigures?
 
   let step: LessonStep
   let content: ExplanationContent
   let part: LessonStepPart
+  /// The lesson's forms, for a learner with a goal.
+  var forms: LessonForms?
+  /// Each form keeps what the learner moved on it, so a flip back finds it as they left it.
+  var work: (LessonForm) -> ActivityWork = { _ in ActivityWork() }
+
+  private var applied: AppliedFigure? {
+    appliedFigures?.figure(for: step.id, read: forms?.readApplied ?? [])
+  }
+
+  private var showsOriginal: Bool {
+    forms?.showsOriginal(step.id, applied: applied) ?? (applied == nil)
+  }
 
   /// A labeled diagram's key means nothing without the picture it labels.
   private var isExploredPictureLost: Bool {
@@ -266,7 +291,7 @@ struct ExplanationStepView: View {
   var body: some View {
     switch part {
     case .screen:
-      if !isPaneSplit {
+      if !isPaneSplit, showsOriginal {
         StepMedia(step: step, visual: nil, hero: true)
       }
 
@@ -283,25 +308,50 @@ struct ExplanationStepView: View {
           .typeStyle(.lessonText)
       }
 
-      if !isPaneSplit, let visual = content.visual {
+      if !isPaneSplit, showsOriginal, let visual = content.visual {
         LessonVisualView(visual: visual)
       }
     case .turn:
-      if isPaneSplit {
-        StepMedia(step: step, visual: content.visual, hero: true)
+      if let forms {
+        LessonFormFlips(stepId: step.id, forms: forms, applied: applied)
       }
 
-      if let explore = content.explore, !isExploredPictureLost,
-        let renderer = activityRenderers.renderer(for: explore.template)
-      {
-        renderer.canvas(
-          ActivityCanvasContext(
-            template: explore.template, payload: explore.payload, check: nil, phase: .explore,
-            answer: nil, setAnswer: { _ in }, complete: { _ in }, data: explore.data,
-            baseMap: explore.baseMap,
-            codeLanguage: explore.codeLanguage))
+      if showsOriginal {
+        if isPaneSplit {
+          StepMedia(step: step, visual: content.visual, hero: true)
+        }
+
+        if let explore = content.explore, !isExploredPictureLost {
+          ExploredActivityView(explore: explore)
+        }
+      } else if let shown = shownForm {
+        LessonFormDrawing(content: shown)
+          .environment(work(shown.form))
+          .id(shown.form)
+      }
+
+      if forms?.unavailable.contains(step.id) == true {
+        Text("This view is unavailable.", tableName: "Player")
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+          .frame(maxWidth: .infinity)
+          .onAppear {
+            announcePolitely(String(localized: "This view is unavailable.", table: "Player"))
+          }
+      }
+
+      if let line = forms?.worldLine(step.id) {
+        LessonWorldLine(text: line)
       }
     }
+  }
+
+  private var shownForm: LessonFormContent? {
+    let selected = forms?.selected(step.id, applied: applied) ?? applied?.form
+    let ready =
+      forms?.ready(step.id, applied: applied)
+      ?? applied.map { [.drawing(form: $0.form, explore: $0.explore)] } ?? []
+    return ready.first { $0.form == selected }
   }
 }
 

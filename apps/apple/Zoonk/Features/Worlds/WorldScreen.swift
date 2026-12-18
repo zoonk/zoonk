@@ -62,7 +62,8 @@ struct WorldScreen: View {
   private func open() {
     guard worlds == nil, let goalId, let player else { return }
 
-    worlds = player.cache.resource(audience: .signedIn) { [api = player.api] session in
+    worlds = player.cache.resource(audience: .signedIn, domains: [.worlds]) {
+      [api = player.api] session in
       guard let session else { return nil }
       return try await api.worlds(goalId: goalId, token: session.bearerToken)
     }
@@ -83,7 +84,7 @@ struct WorldScreen: View {
               EmptyView()
             } trailing: {
               HStack(spacing: 12) {
-                RecordDots(done: record.count - record.remaining, total: record.count)
+                WorldRecordDots(done: record.count - record.remaining, total: record.count)
                 Text(
                   verbatim: SituationEngine.format(
                     abs(record.amount), unit: record.unit, locale: locale)
@@ -107,11 +108,6 @@ struct WorldScreen: View {
                 .monospacedDigit()
             }
           }
-        } header: {
-          SectionTitle(
-            Text(
-              "Carried over", tableName: "Player",
-              comment: "What the learner's earlier decisions left in their world"))
         }
       }
 
@@ -120,13 +116,29 @@ struct WorldScreen: View {
           ForEach(world.rules, id: \.slot) { rule in
             Text(verbatim: sentence(rule, locale: locale))
           }
-        } header: {
-          SectionTitle(Text("My rules", tableName: "Player", comment: "Rules the learner saved"))
         }
       }
 
-      if !world.decisions.isEmpty {
+      if !world.decisions.isEmpty || !world.dropped.isEmpty {
         Section {
+          // A later lesson's choice that stopped applying when an earlier one was replayed.
+          ForEach(world.dropped, id: \.stepId) { lesson in
+            Button {
+              router.open(.lesson(lessonId: lesson.lessonId))
+            } label: {
+              ListRow(Text(verbatim: lesson.lessonTitle).foregroundStyle(.mutedForeground)) {
+                EmptyView()
+              } trailing: {
+                Label {
+                  Text("Replay", tableName: "Player", comment: "Plays a dropped lesson again")
+                } icon: {
+                  Image(systemName: "arrow.counterclockwise")
+                }
+                .foregroundStyle(.mutedForeground)
+              }
+            }
+          }
+
           ForEach(world.decisions, id: \.stepId) { decision in
             Button {
               router.open(.lesson(lessonId: decision.lessonId))
@@ -139,24 +151,23 @@ struct WorldScreen: View {
               }
             }
           }
-        } header: {
-          SectionTitle(
-            Text("Decisions", tableName: "Player", comment: "Decisions the learner kept"))
         }
       }
 
-      Section {
-        Button {
-          startOver(world)
-        } label: {
-          Label {
-            Text("Start over", tableName: "Player", comment: "Returns the world to its start")
-          } icon: {
-            Image(systemName: "arrow.counterclockwise")
+      if !world.decisions.isEmpty || !world.dropped.isEmpty {
+        Section {
+          Button {
+            startOver(world)
+          } label: {
+            Label {
+              Text("Start over", tableName: "Player", comment: "Returns the world to its start")
+            } icon: {
+              Image(systemName: "arrow.counterclockwise")
+            }
           }
+          .disabled(restart.isRunning)
+          .frame(maxWidth: .infinity)
         }
-        .disabled(restart.isRunning)
-        .frame(maxWidth: .infinity)
       }
     }
     .barTitleAfterHero(world.title)
@@ -187,7 +198,7 @@ struct WorldScreen: View {
     let cache = player.cache
 
     restart.run {
-      let result = await cache.mutate(invalidating: []) { identity in
+      let result = await cache.mutate(invalidating: [.worlds]) { identity in
         try await api.restartWorld(
           goalId: goalId, worldId: world.worldId, token: identity.bearerToken)
       }
@@ -195,22 +206,6 @@ struct WorldScreen: View {
       guard case .done(let restarted) = result else { return false }
       worlds.update { list in list.map { $0.worldId == restarted.worldId ? restarted : $0 } }
       return true
-    }
-  }
-}
-
-/// A record's turns as dots: filled for each one done, empty for each still to run.
-private struct RecordDots: View {
-  let done: Int
-  let total: Int
-
-  var body: some View {
-    HStack(spacing: 6) {
-      ForEach(0..<max(total, 0), id: \.self) { index in
-        Circle()
-          .fill(index < done ? Color(.foreground) : .muted)
-          .frame(width: 10, height: 10)
-      }
     }
   }
 }

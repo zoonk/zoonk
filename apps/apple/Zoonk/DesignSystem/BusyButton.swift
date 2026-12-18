@@ -105,6 +105,8 @@ enum ActionIcon: String {
   case setDate = "calendar.badge.checkmark"
   case skip = "forward.end"
   case stop = "stop.circle"
+  /// Shows the same screen another way: a lesson screen's other form.
+  case swap = "arrow.left.arrow.right"
   case undo = "arrow.uturn.backward"
 
   var trails: Bool { self == .forward }

@@ -15,12 +15,15 @@ typeOverrides:
     # A syntax profile with a field this build doesn't know still colors, and a language that
     # doesn't decode is skipped instead of failing the catalog.
     CodeLanguageCatalog: ZoonkWire.CodeLanguageCatalog
+    LessonFigureActivity: ZoonkWire.ActivityExploreContent
+    LessonFormContent: ZoonkWire.LessonFormContent
     LessonMap: ZoonkWire.LessonSummary
     LessonPlace: ZoonkWire.LessonPlace
-    LessonPlaceChallenge: ZoonkWire.LessonPlace.Challenge
+    LessonPlaceCase: ZoonkWire.LessonPlace.Case
     LessonPlaceExample: ZoonkWire.LessonPlace.Example
     LessonPlaceGuess: ZoonkWire.LessonPlace.Guess
     LessonPlaceMissing: ZoonkWire.LessonPlace.Missing
+    LessonPresentation: ZoonkWire.LessonPresentation
     LessonStepAnswer: ZoonkWire.LessonAnswer
     LessonStepAnswerOutput: ZoonkWire.LessonAnswer
     # A visual of a kind this build doesn't know draws nothing instead of failing the response.
@@ -28,6 +31,7 @@ typeOverrides:
     PlayableLibraryStep: ZoonkWire.LessonStep
     SituationChoice: ZoonkWire.SituationChoice
     SituationUnit: ZoonkWire.SituationUnit
+    TutorFigure: ZoonkWire.TutorFigure
     StudyCheckpoint: "ZoonkWire.CheckpointResponse<Components.Schemas.StudyCheckpointMock, Components.Schemas.StudyCheckpointLesson>"
 filter:
   operations:
@@ -43,6 +47,7 @@ filter:
     - askMaterialQuestion
     - cancelStripeSubscription
     - changeChapterLessons
+    - changeLessonPresentation
     - checkLanguageConversationObjectives
     - claimCourseCertificate
     - claimCurrentUserStudyReminderOffer
@@ -103,6 +108,7 @@ filter:
     - createUploadToken
     - createWritingBlock
     - decidePlanChange
+    - decideTeachingChange
     - deferGoalMock
     - deleteBuddyConversation
     - deleteCurrentSession
@@ -174,7 +180,9 @@ filter:
     - getLanguageToday
     - getLanguageUnit
     - getLanguageUnits
+    - getLearnedTutorSuggestion
     - getLessonOrder
+    - getLessonPresentation
     - getLessonQuestion
     - getLessonQuestionThread
     - getLibraryLesson

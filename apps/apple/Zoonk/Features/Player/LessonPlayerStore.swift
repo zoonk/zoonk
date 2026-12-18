@@ -209,6 +209,11 @@ final class LessonPlayerStore {
   @ObservationIgnored let promptAudio = LessonPromptAudio()
   /// By screen and round: a retry's work stays while the learner looks back at its first attempt.
   @ObservationIgnored private var works: [WorkKey: ActivityWork] = [:]
+  /// The forms the lesson's first explanation flips between, for a learner with a goal.
+  private(set) var forms: LessonForms?
+  /// The worlds this lesson kept a run or a rule in, so its end can open them.
+  private(set) var keptWorlds: [SituationWorld] = []
+  @ObservationIgnored private var situationWrites: Task<Void, Never>?
 
   init(
     lessonId: String, studySessionId: String?, fromCatalog: Bool = false,
@@ -268,6 +273,21 @@ final class LessonPlayerStore {
 
       return try await operation(identity.bearerToken)
     }
+  }
+
+  private func changePresentation(
+    goalId: String, action: String, form: LessonForm, stepId: String
+  ) async -> LessonPresentation? {
+    let api = api
+    let lessonId = lessonId
+    let result = await write { token in
+      try await api.changePresentation(
+        goalId: goalId, lessonId: lessonId, action: action, form: form, stepId: stepId,
+        token: token)
+    }
+
+    if case .done(let view) = result { return view }
+    return nil
   }
 
   func work(for stepId: String, round: Int) -> ActivityWork {
@@ -409,6 +429,12 @@ final class LessonPlayerStore {
     var state = LessonPlayerState(
       lessonId: lesson.id, steps: lesson.steps.map(playable), hasMap: lesson.summary != nil,
       order: lesson.order.value, orderNoticeOwed: lesson.order.noticeOwed)
+    if let situations = lesson.situations {
+      for case .simulation(let content) in lesson.steps.map(\.content) {
+        state.situationContexts[content.situation.id] = situations.context(
+          content.situation, lessonId: lesson.id)
+      }
+    }
     leaveOutDictation(&state)
     localPlace = nil
     let known = lesson.resume.filter { state.steps[$0.stepId] != nil }
@@ -427,6 +453,7 @@ final class LessonPlayerStore {
 
   func leave() {
     hasLeft = true
+    forms?.leave()
     scriptSwitch?.cancel()
     settingSaveFailed = false
     guard localPlace == nil || state?.runId != nil else { return }
@@ -598,7 +625,7 @@ final class LessonPlayerStore {
     let preferences = preferences
     async let sounds: Void = preferences.load()
     async let team =
-      lesson.steps.contains { $0.kind == .challenge }
+      lesson.steps.contains(where: \.isChapterCase)
       ? api.getChallengeTeam(lessonId: lesson.id, token: token) : []
 
     // Answers held from an earlier visit go first, so the run they place the learner by has them;
@@ -664,6 +691,12 @@ final class LessonPlayerStore {
 
     self.lesson = lesson
     self.state = state
+    forms = lesson.order.goalId.map { goalId in
+      LessonForms(view: lesson.presentation) { [weak self] action, form, stepId in
+        await self?.changePresentation(
+          goalId: goalId, action: action, form: form, stepId: stepId)
+      }
+    }
     openRecap = nil
     soundsEnabled = preferences.value?.soundsEnabled ?? true
     self.challengeTeam = challengeTeam
@@ -1057,7 +1090,7 @@ final class LessonPlayerStore {
     sendUnsaved()
     leaveSpokenTake()
     let quick = state?.quickCheck != nil
-    if let step = state?.currentStep, step.kind == .challenge || step.kind == .workedExample {
+    if let step = state?.currentStep, step.isChapterCase || step.kind == .workedExample {
       workedHere.insert(step.id)
     }
     leaveSituation()
@@ -1136,12 +1169,11 @@ final class LessonPlayerStore {
     {
       let api = api
       let stepId = step.id
-      learnerWrites.append(
-        Task {
-          _ = await self.write { token in
-            try await api.saveRule(goalId: goalId, stepId: stepId, rule: rule, token: token)
-          }
-        })
+      writeInOrder {
+        await self.write(invalidating: [.worlds]) { token in
+          try await api.saveRule(goalId: goalId, stepId: stepId, rule: rule, token: token)
+        }
+      }
     }
   }
 
@@ -1149,19 +1181,37 @@ final class LessonPlayerStore {
   private func keep(
     _ choices: [SituationChoice], of situation: Situation, stepId: String, goalId: String
   ) {
-    guard SituationEngine.run(situation, choices).isEnded else { return }
+    let context = state?.situationContexts[situation.id] ?? SituationEngine.Context()
+    guard SituationEngine.run(situation, choices, context: context).isEnded else { return }
     let api = api
 
-    learnerWrites.append(
-      Task {
-        _ = await self.write { token in
-          try await api.saveExploration(
-            goalId: goalId, stepId: stepId, choices: choices, token: token)
-        }
-        _ = await self.write { token in
-          try await api.keepRun(goalId: goalId, stepId: stepId, choices: choices, token: token)
-        }
-      })
+    writeInOrder {
+      _ = await self.write { token in
+        try await api.saveExploration(
+          goalId: goalId, stepId: stepId, choices: choices, token: token)
+      }
+
+      return await self.write(invalidating: [.worlds]) { token in
+        try await api.keepRun(goalId: goalId, stepId: stepId, choices: choices, token: token)
+      }
+    }
+  }
+
+  /// A lesson's runs and rules reach the world in the order the learner left their screens, so a
+  /// later keep replays on the earlier one. The world each one changed is kept for the lesson's end.
+  private func writeInOrder(
+    _ write: @escaping @MainActor () async -> MutationResult<SituationWorld?>
+  ) {
+    let previous = situationWrites
+    let task = Task {
+      await previous?.value
+      guard case .done(let world?) = await write() else { return }
+      keptWorlds.removeAll { $0.worldId == world.worldId }
+      keptWorlds.append(world)
+    }
+
+    situationWrites = task
+    learnerWrites.append(task)
   }
 
   func knowThis() {
@@ -1582,7 +1632,7 @@ extension LessonAnswer: PickableAnswer {
 
   var isPick: Bool {
     switch self {
-    case .typedAnswer, .spokenAnswer, .challenge: false
+    case .typedAnswer, .spokenAnswer, .simulation: false
     default: true
     }
   }

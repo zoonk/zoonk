@@ -29,7 +29,20 @@ struct TutorTurnView: View {
 
       // A card comes with the words that say it, never alone under "Thinking…".
       if turn.showsCards {
-        if let change = turn.planChange {
+        let changeOwnsPlan = turn.teachingChange?.reach.contains(.plan) == true
+
+        if let teaching = turn.teachingChange {
+          TutorTeachingCard(
+            change: teaching, figure: turn.figure, plan: changeOwnsPlan ? turn.planChange : nil,
+            lessonId: conversation.scope.lessonId, decisions: decisions
+          ) { decision in
+            await conversation.decide(teaching, in: turn.id, as: decision)
+          }
+        } else if let figure = turn.figure {
+          TutorFigureView(figure: figure)
+        }
+
+        if !changeOwnsPlan, let change = turn.planChange {
           TutorPlanChangeCard(
             change: change, lessonId: conversation.scope.lessonId, decisions: decisions
           ) { decision in

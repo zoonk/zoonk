@@ -28,12 +28,12 @@ struct LessonStageView: View {
   private static let verdictRise = 250
 
   /// What a step has added under the rest, where the page may have run out of room: "Show the
-  /// next step" adds a worked example's step, and each decision a challenge's replies and what
-  /// comes next. As on main, a challenge's first screen after its intro adds nothing.
+  /// next step" adds a worked example's step, and each decision a case's replies and what comes
+  /// next. As on main, a case's first screen after its intro adds nothing.
   private func addedBelow(_ step: LessonStep) -> Int? {
-    switch step.kind {
+    switch step.content {
     case .workedExample: state.revealed[step.id]
-    case .challenge: max((state.revealed[step.id] ?? 0) - 1, 0)
+    case .chapterCase: max((state.revealed[step.id] ?? 0) - 1, 0)
     default: nil
     }
   }
@@ -41,18 +41,19 @@ struct LessonStageView: View {
   /// The open decision's chart scrolls into view ahead of the turn, so the learner reads the data
   /// before the choices.
   private func decisionVisual(_ step: LessonStep) -> String? {
-    guard case .challenge(let content) = step.content else {
+    guard case .chapterCase(let content) = step.content else {
       return nil
     }
 
-    return ChallengeProgress(
-      content: content, picks: state.challengePicks(step.id), shown: state.revealed[step.id] ?? 0
+    return CaseProgress(
+      content: content, picks: state.simulationChoices(step.id),
+      shown: state.revealed[step.id] ?? 0
     ).decisionVisual
   }
 
   private func showDecisionVisual(_ scroll: ScrollViewProxy) {
     withAnimation(reduceMotion ? nil : .default) {
-      scroll.scrollTo(ChallengeStepView.decisionVisualId)
+      scroll.scrollTo(CaseStepView.decisionVisualId)
     }
   }
 
@@ -195,8 +196,8 @@ struct LessonStageView: View {
                   recapView(recap, on: step)
                 }
               }
-              // A worked example adds its steps beside this page; a challenge adds to its end.
-              .onChange(of: step.kind == .challenge ? addedBelow(step) : nil) {
+              // A worked example adds its steps beside this page; a case adds to its end.
+              .onChange(of: step.isChapterCase ? addedBelow(step) : nil) {
                 guard decisionVisual(step) == nil else { return }
                 withAnimation(reduceMotion ? nil : .default) {
                   scroll.scrollTo(Self.screenId, anchor: .bottom)
@@ -270,13 +271,13 @@ struct LessonStageView: View {
             .onChange(of: step.showsOwnResult && state.currentResult != nil) {
               if $1 { scroll.scrollTo(Self.turnId, anchor: .top) }
             }
-            // A worked example's newest step is its last. A challenge's turn is its newest
+            // A worked example's newest step is its last. A case's turn is its newest
             // decision, which main scrolls into view as little as it can.
             .onChange(of: addedBelow(step)) {
               // A spread shows the chart on the other page; this one still shows the turn.
               guard spread != nil || decisionVisual(step) == nil else { return }
               withAnimation(reduceMotion ? nil : .default) {
-                scroll.scrollTo(Self.turnId, anchor: step.kind == .challenge ? nil : .bottom)
+                scroll.scrollTo(Self.turnId, anchor: step.isChapterCase ? nil : .bottom)
               }
             }
             .onChange(of: decisionVisual(step)) { _, visual in
@@ -653,10 +654,11 @@ struct LessonActionBar: View {
       }
     }
 
-    static func challenge(_ step: LessonStep, state: LessonPlayerState) -> PrimaryAction? {
-      guard case .challenge(let content) = step.content else { return nil }
-      switch ChallengeProgress(
-        content: content, picks: state.challengePicks(step.id), shown: state.revealed[step.id] ?? 0)
+    static func chapterCase(_ step: LessonStep, state: LessonPlayerState) -> PrimaryAction? {
+      guard case .chapterCase(let content) = step.content else { return nil }
+      switch CaseProgress(
+        content: content, picks: state.simulationChoices(step.id),
+        shown: state.revealed[step.id] ?? 0)
       {
       case .intro:
         return PrimaryAction(
@@ -727,7 +729,7 @@ struct LessonActionBar: View {
       return PrimaryAction(action: .continueLesson, title: Self.continueTitle)
     }
 
-    if let challenge = PrimaryAction.challenge(step, state: state) { return challenge }
+    if let chapterCase = PrimaryAction.chapterCase(step, state: state) { return chapterCase }
 
     // The opening guess reveals with or without a pick, under one label. The reveal often points at
     // the picture, so it waits for one still being drawn, as the options do.

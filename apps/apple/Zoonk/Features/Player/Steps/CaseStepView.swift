@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The team's names fill `{{slotId}}`.
-struct ChallengeStepView: View {
+/// A chapter case: the team's names fill `{{slotId}}`.
+struct CaseStepView: View {
   static let decisionVisualId = "challenge-decision-visual"
 
   private struct StartingFiguresID: Hashable {
@@ -9,7 +9,7 @@ struct ChallengeStepView: View {
   }
 
   let step: LessonStep
-  let content: ChallengeContent
+  let content: ChapterCase
   let state: LessonPlayerState
   let select: @MainActor (LessonAnswer?) -> Void
   var team: [String] = []
@@ -21,34 +21,37 @@ struct ChallengeStepView: View {
   @ScaledMetric(relativeTo: .subheadline) private var avatarSize = 36.0
 
   var body: some View {
-    let progress = ChallengeProgress(
-      content: content, picks: state.challengePicks(step.id), shown: state.revealed[step.id] ?? 0)
+    let progress = CaseProgress(
+      content: content, picks: state.simulationChoices(step.id),
+      shown: state.revealed[step.id] ?? 0)
 
     switch (progress, part) {
     case (.intro, .screen):
       intro
     case (.intro, .turn):
       EmptyView()
-    case (.deciding(_, _, let decisions, _), .screen), (.ended(_, _, let decisions), .screen):
-      played(decisions, upcoming: upcoming(progress))
-    case (.deciding(let node, let confirmed, _, let pending), .turn):
-      LessonQuestionText(text: named(node.prompt))
+    case (.deciding(_, let confirmed, let steps, _), .screen),
+      (.ended(_, let confirmed, let steps), .screen):
+      played(steps, confirmed: confirmed, upcoming: upcoming(progress))
+    case (.deciding(let beat, let confirmed, _, let pending), .turn):
+      LessonQuestionText(text: named(beat.prompt))
       if !content.panels.isEmpty {
-        startingFigures.id(StartingFiguresID(node: node.id))
+        startingFigures.id(StartingFiguresID(node: beat.id))
       }
       LessonOptionList(
-        options: node.choices.map { LessonOption(id: $0.id, text: named($0.text)) },
+        options: beat.moves.map { LessonOption(id: $0.id, text: named($0.label)) },
         selectedId: pending,
         isChecked: false,
         isLocked: state.phase != .playing
-      ) { choiceId in
-        select(.challenge(choiceIds: confirmed + [choiceId]))
+      ) { moveId in
+        let choice = SituationChoice(beat: beat.id, move: moveId)
+        select(.simulation(choices: confirmed + [choice], optionId: nil))
       }
-    case (.ended(let ending, _, let decisions), .turn):
-      if let result = state.currentResult {
-        debrief(ending: ending, decisions: decisions, isCorrect: result.isCorrect)
+    case (.ended(let outcome, _, let steps), .turn):
+      if state.currentResult != nil {
+        debrief(outcome: outcome, steps: steps)
       } else {
-        outcome(ending)
+        self.outcome(outcome)
       }
     }
   }
@@ -134,12 +137,14 @@ struct ChallengeStepView: View {
   }
 
   /// One view while deciding and once ended, so what the last decision brings is read out too.
-  private func played(_ decisions: [ChallengeWalk.Decision], upcoming: ChallengeContent.Node?)
+  private func played(
+    _ steps: [CaseStep], confirmed: [SituationChoice], upcoming: ChapterCase.Beat?
+  )
     -> some View
   {
     VStack(alignment: .leading, spacing: 20) {
-      meters(decisions)
-      conversation(decisions)
+      meters(confirmed)
+      conversation(steps, confirmed: confirmed)
 
       if let upcoming {
         ForEach(Array(upcoming.messages.enumerated()), id: \.offset) { _, message in
@@ -152,39 +157,41 @@ struct ChallengeStepView: View {
         }
       }
     }
-    .onChange(of: decisions.count) { previous, count in
-      if count > previous, let line = newest(decisions, upcoming: upcoming) {
+    .onChange(of: steps.count) { previous, count in
+      if count > previous, let line = newest(steps, confirmed: confirmed, upcoming: upcoming) {
         announcePolitely(line)
       }
     }
   }
 
-  private func upcoming(_ progress: ChallengeProgress) -> ChallengeContent.Node? {
-    guard case .deciding(let node, _, _, _) = progress else {
+  private func upcoming(_ progress: CaseProgress) -> ChapterCase.Beat? {
+    guard case .deciding(let beat, _, _, _) = progress else {
       return nil
     }
 
-    return node
+    return beat
   }
 
   /// Main's meters and conversation log read what a decision brings, in the order it shows: once
   /// per decision, even one that brings the same as the last.
-  private func newest(_ decisions: [ChallengeWalk.Decision], upcoming: ChallengeContent.Node?)
+  private func newest(
+    _ steps: [CaseStep], confirmed: [SituationChoice], upcoming: ChapterCase.Beat?
+  )
     -> String?
   {
-    guard let latest = decisions.last else {
+    guard let latest = steps.last else {
       return nil
     }
 
-    let moved = ChallengeWalk.meters(content, decisions: decisions).filter { $0.change != 0 }.map {
+    let moved = CasePath.meters(content, choices: confirmed).filter { $0.change != 0 }.map {
       "\(named($0.meter.label)) \(Self.moveWords($0.change))"
     }
     let jump =
-      latest.choice.timeJump.map {
+      latest.move.timeJump.map {
         [([named($0.label)] + ($0.panel.map(panelLines) ?? [])).joined(separator: "\n")]
       } ?? []
     let lines =
-      latest.choice.replies.map(said) + jump + (upcoming?.messages ?? []).map(said)
+      latest.move.replies.map(said) + jump + (upcoming?.messages ?? []).map(said)
       + [upcoming?.visual?.title].compactMap(\.self)
 
     let parts = [
@@ -197,7 +204,7 @@ struct ChallengeStepView: View {
 
   /// In the order main and Android read a panel, with the team's names filled in everywhere but a
   /// metric's value, as they do.
-  private func panelLines(_ panel: ChallengeContent.Panel) -> [String] {
+  private func panelLines(_ panel: ChapterCase.Panel) -> [String] {
     [panel.title.map(named)].compactMap(\.self)
       + panel.metrics.flatMap {
         [named($0.label), $0.value] + [$0.note.map(named)].compactMap(\.self)
@@ -205,7 +212,7 @@ struct ChallengeStepView: View {
       + [panel.note.map(named)].compactMap(\.self)
   }
 
-  private func said(_ message: ChallengeContent.Message) -> String {
+  private func said(_ message: ChapterCase.Message) -> String {
     String(
       localized:
         "\(name(for: message.from)): \(LessonRichText.typeset(named(message.text)).said)",
@@ -213,10 +220,10 @@ struct ChallengeStepView: View {
   }
 
   @ViewBuilder
-  private func meters(_ decisions: [ChallengeWalk.Decision]) -> some View {
+  private func meters(_ confirmed: [SituationChoice]) -> some View {
     if !content.meters.isEmpty {
       VStack(alignment: .leading, spacing: 12) {
-        ForEach(ChallengeWalk.meters(content, decisions: decisions), id: \.meter.id) { meter in
+        ForEach(CasePath.meters(content, choices: confirmed), id: \.meter.id) { meter in
           VStack(alignment: .leading, spacing: 6) {
             AccessibilityStack(alignment: .firstTextBaseline, spacing: 12, stackedSpacing: 2) {
               Text(named(meter.meter.label))
@@ -224,7 +231,7 @@ struct ChallengeStepView: View {
 
               FlowLayout(spacing: 6, alignment: .firstTextBaseline, rowSpacing: 2) {
                 Text(meter.value, format: .number)
-                if !decisions.isEmpty {
+                if !confirmed.isEmpty {
                   move(meter.change, of: meter.meter)
                 }
               }
@@ -248,7 +255,7 @@ struct ChallengeStepView: View {
   }
 
   @ViewBuilder
-  private func move(_ change: Int, of meter: ChallengeContent.Meter) -> some View {
+  private func move(_ change: Int, of meter: ChapterCase.Meter) -> some View {
     if change == 0 {
       Text(Self.moveWords(change))
         .foregroundStyle(.mutedForeground)
@@ -289,29 +296,29 @@ struct ChallengeStepView: View {
   }
 
   @ViewBuilder
-  private func conversation(_ decisions: [ChallengeWalk.Decision]) -> some View {
-    ForEach(Array(decisions.enumerated()), id: \.offset) { _, decision in
-      ForEach(Array(decision.node.messages.enumerated()), id: \.offset) { _, message in
+  private func conversation(_ steps: [CaseStep], confirmed: [SituationChoice]) -> some View {
+    ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+      ForEach(Array(step.beat.messages.enumerated()), id: \.offset) { _, message in
         self.message(message)
       }
       // Stays where it was while deciding, so the pick moves nothing.
-      if let visual = decision.node.visual {
+      if let visual = step.beat.visual {
         LessonVisualView(visual: visual, isQuestion: true)
       }
       VStack(alignment: .trailing, spacing: 8) {
-        pick(decision.choice.text)
-        effects(decision.choice)
+        pick(step.move.label)
+        effects(CasePath.meters(content, choices: Array(confirmed.prefix(index + 1))))
       }
-      ForEach(Array(decision.choice.replies.enumerated()), id: \.offset) { _, reply in
+      ForEach(Array(step.move.replies.enumerated()), id: \.offset) { _, reply in
         message(reply)
       }
-      if let jump = decision.choice.timeJump {
+      if let jump = step.move.timeJump {
         timeJump(jump)
       }
     }
   }
 
-  private func timeJump(_ jump: ChallengeContent.Choice.TimeJump) -> some View {
+  private func timeJump(_ jump: ChapterCase.Move.TimeJump) -> some View {
     VStack(spacing: 12) {
       HStack(spacing: 12) {
         VStack { Divider() }
@@ -328,7 +335,7 @@ struct ChallengeStepView: View {
     }
   }
 
-  private func panel(_ panel: ChallengeContent.Panel) -> some View {
+  private func panel(_ panel: ChapterCase.Panel) -> some View {
     let columns = stacksContent || panel.metrics.count < 2 ? 1 : 2
 
     return VStack(alignment: .leading, spacing: 12) {
@@ -375,7 +382,7 @@ struct ChallengeStepView: View {
       .foregroundStyle(.faint)
   }
 
-  private func message(_ message: ChallengeContent.Message) -> some View {
+  private func message(_ message: ChapterCase.Message) -> some View {
     let slot = content.team.first { $0.id == message.from }
     let name = name(for: message.from)
 
@@ -393,7 +400,7 @@ struct ChallengeStepView: View {
     .accessibilityElement(children: .combine)
   }
 
-  private func avatar(_ name: String, slot: ChallengeContent.TeamSlot?) -> some View {
+  private func avatar(_ name: String, slot: ChapterCase.TeamSlot?) -> some View {
     let isAI = slot?.ai == true
 
     return Group {
@@ -436,11 +443,8 @@ struct ChallengeStepView: View {
 
   /// VoiceOver skips these, as on main: the meters above say the last move.
   @ViewBuilder
-  private func effects(_ choice: ChallengeContent.Choice) -> some View {
-    let moved = choice.effects.compactMap { effect in
-      content.meters.first { $0.id == effect.meter && effect.change != 0 }
-        .map { (meter: $0, change: effect.change) }
-    }
+  private func effects(_ meters: [CaseMeterState]) -> some View {
+    let moved = meters.filter { $0.change != 0 }
 
     if !moved.isEmpty {
       FlowLayout(spacing: 16, rowAlignment: .trailing, rowSpacing: 4) {
@@ -457,7 +461,7 @@ struct ChallengeStepView: View {
     }
   }
 
-  private func outcome(_ ending: ChallengeContent.Ending) -> some View {
+  private func outcome(_ outcome: ChapterCase.Outcome) -> some View {
     VStack(alignment: .leading, spacing: 8) {
       panelLabel(
         Text(
@@ -466,19 +470,15 @@ struct ChallengeStepView: View {
             "[challenge-heading] Above how a challenge's path ended, before the learner checks it")
       )
       .accessibilityAddTraits(.isHeader)
-      LessonRichText(named(ending.outcome))
+      LessonRichText(named(outcome.text))
     }
     .padding(16)
     .frame(maxWidth: .infinity, alignment: .leading)
     .well()
   }
 
-  private func debrief(
-    ending: ChallengeContent.Ending, decisions: [ChallengeWalk.Decision], isCorrect: Bool
-  )
-    -> some View
-  {
-    let notes = decisions.flatMap(\.choice.notes)
+  private func debrief(outcome: ChapterCase.Outcome, steps: [CaseStep]) -> some View {
+    let notes = steps.flatMap(\.move.notes)
     let good = notes.filter { $0.kind == .good }
     let improve = notes.filter { $0.kind == .improve }
 
@@ -493,7 +493,7 @@ struct ChallengeStepView: View {
       .typeStyle(.pageTitle)
       .accessibilityAddTraits(.isHeader)
 
-      LessonRichText(named(ending.outcome))
+      LessonRichText(named(outcome.text))
         .foregroundStyle(.mutedForeground)
 
       if !good.isEmpty || !improve.isEmpty {
@@ -564,10 +564,7 @@ struct ChallengeStepView: View {
         }
       }
 
-      let counts = Dictionary(grouping: improve, by: \.skill).mapValues(\.count)
-      if let best = counts.values.max(),
-        let practice = content.skills.first(where: { counts[$0.id] == best })
-      {
+      if let practice = CasePath.practice(content, steps: steps) {
         SectionLabel(
           Text(
             "Next time, try…", tableName: "Player",

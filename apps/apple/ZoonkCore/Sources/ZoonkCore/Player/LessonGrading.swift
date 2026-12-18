@@ -37,8 +37,8 @@ public enum LessonGrading {
     case (.activity(let content), .activity(let activityAnswer)):
       return gradeActivityAnswer(
         content, answer: activityAnswer, locale: locale, gradeInteraction: gradeActivity)
-    case (.challenge(let content), .challenge(let choiceIds)):
-      return ChallengeWalk.grade(content, choiceIds: choiceIds)
+    case (.chapterCase(let content), .simulation(let choices?, _)):
+      return CasePath.grade(content, choices: choices)
     case (.simulation(let content), .simulation(let choices, let optionId)):
       return gradeTwist(content, choices: choices, optionId: optionId, locale: locale)
     case (.spokenAnswer(_, let listening?), .listening):
