@@ -34,4 +34,8 @@
     <string name="country_rebuild_ready">Your new plan is ready.</string>
     <string name="country_rebuild_failed_title">Your new plan couldn’t be made</string>
     <string name="country_rebuild_failed_body">Your plan is as it was.</string>
+    <!-- Over "Your plan is as it was.": the new plan the learner asked for (after a new country or audience) wasn't made because they used today's allowance for new content. -->
+    <string name="country_rebuild_limit_title">Your new plan couldn’t be made today</string>
+    <!-- Over "Your plan is as it was.", beside "Create a free account": the new plan the learner asked for (after a new country or audience) is made once they create a free account. -->
+    <string name="country_rebuild_sign_up_title">Your new plan needs a free account</string>
 </resources>

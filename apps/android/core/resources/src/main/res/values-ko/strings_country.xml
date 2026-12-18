@@ -14,7 +14,9 @@
   "country_rebuild_body": "cdefaf9d5abd3a7afcca345fed9e9afa64b6a3021a4995208fab78ca6cbd5269",
   "country_rebuild_failed_body": "aa6f1c98ac75914115403956baa68293af3bf0f8ba60c2fcd268fada68869d88",
   "country_rebuild_failed_title": "290cf2a50a6075425e375201b5b6856b0ba59e00d3c840d566889b3d7db84279",
+  "country_rebuild_limit_title": "9f79d2875740b8d6c5a6eaa39b3441c7af623a4e844bab78cdc8817f9666e172",
   "country_rebuild_ready": "858ea67dffc58543301f134b607efc1fea512970ec6e69458815ae1711526d50",
+  "country_rebuild_sign_up_title": "d5b0716c5effd749fbde2517424f55eeed972b7e4f911d99c183cafb30776afb",
   "country_rebuild_title": "12f5881005727c79bcbe4d06045a3d4943c9e7fc1e8b7c268504614dc5ee2f70",
   "country_result_count": "85b93f97b33e10730f8c8371fa06c6f5bd3e6da2f95d58c081f3bdb865e1958a",
   "country_search": "5e4a9d6e5e2ae5ca812651980e804f7061f2dfac264029929e36ef363a0e0965",
@@ -55,4 +57,8 @@
     <string name="country_rebuild_ready">새 계획이 준비됐어요.</string>
     <string name="country_rebuild_failed_title">새 계획을 만들지 못했어요</string>
     <string name="country_rebuild_failed_body">계획은 그대로예요.</string>
+    <!-- Over "Your plan is as it was.": the new plan the learner asked for (after a new country or audience) wasn't made because they used today's allowance for new content. -->
+    <string name="country_rebuild_limit_title">오늘은 새 계획을 만들 수 없어요</string>
+    <!-- Over "Your plan is as it was.", beside "Create a free account": the new plan the learner asked for (after a new country or audience) is made once they create a free account. -->
+    <string name="country_rebuild_sign_up_title">새 계획을 만들려면 무료 계정이 필요해요</string>
 </resources>

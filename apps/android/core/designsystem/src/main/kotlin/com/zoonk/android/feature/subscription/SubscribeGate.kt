@@ -65,9 +65,11 @@ fun SubscribeButton(
 fun CreateAccountButton(
     onClick: () -> Unit,
     size: ButtonSize = ButtonSize.Small,
+    modifier: Modifier = Modifier,
 ) {
     OutlinedButton(
         onClick = onClick,
+        modifier = modifier,
         size = size,
         leadingIcon = { ButtonIcon(R.drawable.ic_person_add) },
     ) { Text(stringResource(R.string.limit_create_account)) }

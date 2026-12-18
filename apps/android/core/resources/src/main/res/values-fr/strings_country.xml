@@ -14,7 +14,9 @@
   "country_rebuild_body": "de4283b70d591ec3b8ddeabd410fa96d47c64377a85efa6568617225c95bc81e",
   "country_rebuild_failed_body": "e5828dcbb33e631921eb33cdda27389b3566ac9218d83bd8d7a9f06fa6c9fb5f",
   "country_rebuild_failed_title": "644563d1bcc2e7c161b42084173609a7a7bbe064d853bb070726cc123d0beb6a",
+  "country_rebuild_limit_title": "7c87b949ae44c51ef8615612a1615be6af46974c0ab9f56488ab264ba352a3a7",
   "country_rebuild_ready": "c5ef1732dd45eb75340ab0ef814e8faae62be8ea5e80222e0a99c800fde5fd84",
+  "country_rebuild_sign_up_title": "1c7b05c8789936b8891863f11016279753fa93ebaae91001b963ac5539812e34",
   "country_rebuild_title": "d8d26e8f139dc6e58b2a30bb6a2a4286a2f70b0b5daba1c291308f172f1fa024",
   "country_result_count": "c5c35dd976831a00d8bb4e1f0c2a68fff8aaf4614182b463b018b3fd1befb4de",
   "country_search": "35b0098fd48419d6672c10f2e2a8b0c09bee6ea8501705af9366e4fc428a3daa",
@@ -57,4 +59,8 @@
     <string name="country_rebuild_ready">Ton nouveau plan est prêt.</string>
     <string name="country_rebuild_failed_title">Ton nouveau plan n’a pas pu être préparé</string>
     <string name="country_rebuild_failed_body">Ton plan n’a pas changé.</string>
+    <!-- Over "Your plan is as it was.": the new plan the learner asked for (after a new country or audience) wasn't made because they used today's allowance for new content. -->
+    <string name="country_rebuild_limit_title">Ton nouveau plan n’a pas pu être créé aujourd’hui</string>
+    <!-- Over "Your plan is as it was.", beside "Create a free account": the new plan the learner asked for (after a new country or audience) is made once they create a free account. -->
+    <string name="country_rebuild_sign_up_title">Ton nouveau plan nécessite un compte gratuit</string>
 </resources>

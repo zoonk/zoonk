@@ -9,7 +9,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LearnerSummaryStore
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.value
-import com.zoonk.api.models.GoalContentCountry
+import com.zoonk.api.models.LearnerSummaryGoal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -153,7 +153,7 @@ class PlanStoreTest {
             assertTrue(store.setContentCountry(goalId, "PT") is MutationResult.Done)
             advanceUntilIdle()
             assertEquals("PT", shown().contentCountry?.code)
-            assertEquals(GoalContentCountry.Rebuild.PREPARING, shown().contentCountry?.rebuild)
+            assertEquals(LearnerSummaryGoal.Rebuild.PREPARING, shown().rebuild)
             screen.cancel()
         }
 
