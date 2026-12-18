@@ -16,10 +16,11 @@ protocol TutorAPIClient: Sendable {
   /// False when one of the changes was undone or changed since.
   func undoMemoryChanges(_ changes: [TutorMemoryChange], token: String) async throws -> Bool
   /// Applies a teaching change (its plan change too) or undoes it; refused while its drawing is
-  /// still being made.
+  /// still being made. Nil when the plan moved on since, so Undo can't take its plan change back
+  /// and nothing changed.
   func decideTeachingChange(
     changeId: String, decision: TeachingChangeDecision, quote: PlanChangeQuote?, token: String
-  ) async throws -> Components.Schemas.TeachingChangeDecision
+  ) async throws -> Components.Schemas.TeachingChangeDecision?
   /// The question this learner keeps asking on screens like this one, worded for it; nil keeps the
   /// comparison.
   func learnedSuggestion(stepId: String, token: String) async throws -> String?
@@ -187,7 +188,7 @@ struct TutorAPI: TutorAPIClient {
 
   func decideTeachingChange(
     changeId: String, decision: TeachingChangeDecision, quote: PlanChangeQuote?, token: String
-  ) async throws -> Components.Schemas.TeachingChangeDecision {
+  ) async throws -> Components.Schemas.TeachingChangeDecision? {
     let body = try TeachingChangeDecisionBody(status: decision.rawValue, quote: quote).input
 
     return try await clients.perform(token: token) { client in
@@ -201,6 +202,8 @@ struct TutorAPI: TutorAPIClient {
         throw APIError.unauthorized
       case .notFound:
         throw APIError.notFound
+      case .conflict where decision == .undone:
+        return nil
       case .badRequest, .conflict, .internalServerError, .undocumented:
         throw APIError.unavailable
       }

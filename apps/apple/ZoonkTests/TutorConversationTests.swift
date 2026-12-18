@@ -1068,7 +1068,7 @@ private final class TutorAPIStub: TutorAPIClient, @unchecked Sendable {
 
   func decideTeachingChange(
     changeId: String, decision: TeachingChangeDecision, quote: PlanChangeQuote?, token: String
-  ) async throws -> Components.Schemas.TeachingChangeDecision {
+  ) async throws -> Components.Schemas.TeachingChangeDecision? {
     throw APIError.unavailable
   }
 

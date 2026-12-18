@@ -313,12 +313,13 @@ final class TutorConversation {
   }
 
   /// Apply takes the teaching change and its plan change together; Undo takes both back. The
-  /// drawing goes onto the lesson screen the question was asked from, and off it again.
+  /// drawing goes onto the lesson screen the question was asked from, and off it again. False when
+  /// the plan moved on since, so Undo was refused and everything stays applied.
   func decide(
     _ change: Components.Schemas.TeachingChange, in turnID: String,
     as decision: TeachingChangeDecision
   )
-    async -> MutationResult<Void>
+    async -> MutationResult<Bool>
   {
     let turn = thread.value?.turns.first { $0.id == turnID }
     let quote = change.reach.contains(.plan) ? turn?.planChange?.quote?.value1 : nil
@@ -326,13 +327,15 @@ final class TutorConversation {
       change.reach.contains(.plan) ? [.learningProfile, .goals, .userSession] : [.learningProfile]
 
     return await saves.save { [self] in
-      let result = await cache.mutate(invalidating: domains) { identity in
+      let result = await cache.mutate(invalidating: domains, wrote: { $0 != nil }) { identity in
         try await api.decideTeachingChange(
           changeId: change.id, decision: decision, quote: quote, token: identity.bearerToken)
       }
 
       switch result {
-      case .done(let answer):
+      case .done(nil):
+        return .done(false)
+      case .done(let answer?):
         update(turnID) { turn in
           turn.teachingChange = answer.change
           turn.figure = answer.figure?.value1
@@ -345,7 +348,7 @@ final class TutorConversation {
           appliedFigures?.record(answer, stepId: stepId)
         }
 
-        return .done(())
+        return .done(true)
       case .failed(let error): return .failed(error)
       case .obsolete: return .obsolete
       }

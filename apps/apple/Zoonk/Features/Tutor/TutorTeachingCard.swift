@@ -74,10 +74,11 @@ struct TutorFigureView: View {
   }
 }
 
-/// Main's `TutorTeachingCard`: a change to how the goal's lessons teach. It leads with this screen
-/// drawn in the new form, marks what it reaches, and changes nothing until Apply, which shows only
-/// once the drawing passed its checks. A plan change it applies sits inside it, with no buttons of
-/// its own.
+/// Main's `TutorTeachingCard`: a change to how the goal's lessons teach. Apply, labeled with what it
+/// reaches, comes right under the title, so a phone reaches it without scrolling past the drawing
+/// of this screen in the new form, which follows as its preview. Apply shows once the drawing
+/// passed its checks, and again after Undo. A plan change it applies sits inside it, with no
+/// buttons of its own.
 struct TutorTeachingCard: View {
   @Environment(\.tutorPrimaryAction) private var primaryAction
 
@@ -86,7 +87,7 @@ struct TutorTeachingCard: View {
   let plan: Components.Schemas.PlanChange?
   let lessonId: String?
   let decisions: TutorPlanDecisions
-  let decide: @MainActor (TeachingChangeDecision) async -> MutationResult<Void>
+  let decide: @MainActor (TeachingChangeDecision) async -> MutationResult<Bool>
 
   @AccessibilityFocusState private var isResultFocused: Bool
 
@@ -101,17 +102,13 @@ struct TutorTeachingCard: View {
           .accessibilityValue(Text(statusLine ?? ""))
           .accessibilityFocused($isResultFocused)
 
-        if let figure, change.reach.contains(.screen) {
-          TutorFigureFrame(figure: figure)
-        }
-
-        reach
-
         if let plan, change.reach.contains(.plan) {
           TutorPlanChangeCard(
             change: plan, lessonId: lessonId, decisions: decisions, isEmbedded: true
           ) { _ in .done(()) }
         }
+
+        actions
 
         if let statusLine {
           Text(statusLine)
@@ -120,13 +117,15 @@ struct TutorTeachingCard: View {
             .foregroundStyle(.mutedForeground)
         }
 
-        actions
-
         if request?.outcome == .failed {
           FailureLine(
             message: LocalizedStringResource("That didn’t save. Try again.", table: "Tutor")
           )
           .typeStyle(.note)
+        }
+
+        if let figure, change.reach.contains(.screen) {
+          TutorFigureFrame(figure: figure)
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -141,35 +140,21 @@ struct TutorTeachingCard: View {
     change.forms.first?.name.map { String(localized: $0) } ?? change.text
   }
 
-  private var reach: some View {
-    FlowLayout(spacing: 20, rowSpacing: 4) {
-      ForEach(change.reach, id: \.self) { part in
-        switch part {
-        case .screen:
-          Label {
-            Text("This screen", tableName: "Tutor")
-          } icon: {
-            Image(systemName: "iphone")
-          }
-        case .lessons:
-          Label {
-            Text("Next lessons", tableName: "Tutor")
-          } icon: {
-            Image(systemName: "square.3.layers.3d")
-          }
-        case .plan:
-          Label {
-            Text("Plan", tableName: "Tutor", comment: "A change card's mark: it changes the plan")
-          } icon: {
-            Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
-          }
-        case .unrecognized:
-          EmptyView()
-        }
-      }
+  /// Apply says what it reaches, so the scope needs no words of its own.
+  private var applyLabel: LocalizedStringResource {
+    let here = change.reach.contains(.screen)
+    let plan = change.reach.contains(.plan)
+
+    return switch (here, plan) {
+    case (true, true):
+      LocalizedStringResource("Apply here, to next lessons and your plan", table: "Tutor")
+    case (true, false):
+      LocalizedStringResource("Apply here and to next lessons", table: "Tutor")
+    case (false, true):
+      LocalizedStringResource("Apply to next lessons and your plan", table: "Tutor")
+    case (false, false):
+      LocalizedStringResource("Apply to next lessons", table: "Tutor")
     }
-    .typeStyle(.note)
-    .foregroundStyle(.mutedForeground)
   }
 
   @ViewBuilder
@@ -177,14 +162,16 @@ struct TutorTeachingCard: View {
     let isSaving = request?.isRunning == true
 
     switch change.status {
-    case .proposed where change.canApply:
+    case .proposed where change.canApply, .undone where change.canApply:
       BusyButton(isBusy: isSaving, icon: .check) {
         answer(.applied)
       } label: {
-        Text("Apply", tableName: "Tutor", comment: "Applies a change the buddy proposed")
+        Text(applyLabel)
       }
       .buttonStyle(primaryAction?.changeStyle ?? .mainAction)
       .buttonSizing(.flexible)
+    case .applied where request?.outcome == .refused:
+      UndoRefusedLine()
     case .applied:
       BusyButton(isBusy: isSaving, icon: .undo) {
         answer(.undone)

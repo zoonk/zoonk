@@ -8,6 +8,8 @@ final class TutorPlanDecisions {
   enum Outcome: Equatable {
     case saved(PlanChangeDecision)
     case applied
+    /// The plan moved on since the change, so its Undo was refused.
+    case refused
     case failed
   }
 
@@ -33,10 +35,11 @@ final class TutorPlanDecisions {
   }
 
   /// A teaching change's Apply or Undo.
-  func teach(id: String, save: @escaping @MainActor () async -> MutationResult<Void>) {
+  func teach(id: String, save: @escaping @MainActor () async -> MutationResult<Bool>) {
     run(id) {
       switch await save() {
-      case .done: .applied
+      case .done(true): .applied
+      case .done(false): .refused
       case .failed: .failed
       case .obsolete: nil
       }
