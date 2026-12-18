@@ -515,6 +515,12 @@ private struct SimulationRuleView: View {
         SituationDrawingView(
           situation: content.situation, shown: SituationEngine.shownAt(practice(slot)),
           facts: slot.practice.facts)
+        if case .ended(_, _, let run) = practice(slot),
+          let readout = words.reading(slot.readout.reading, state: run)
+        {
+          RuleReadout(
+            text: slot.readout.text.replacingOccurrences(of: "{value}", with: readout.text))
+        }
       case .turn:
         turn(slot)
       }
@@ -537,12 +543,6 @@ private struct SimulationRuleView: View {
   private func turn(_ slot: Situation.RuleSlot) -> some View {
     let draft = draft(slot)
     let action = slot.actions.first { $0.id == draft.action } ?? slot.actions.first
-    let readout: (label: String, text: String)? =
-      if case .ended(_, _, let run) = practice(slot) {
-        words.reading(slot.readout.reading, state: run)
-      } else {
-        nil
-      }
     let update = { (change: (inout SituationRuleDraft) -> Void) in
       var next = draft
       change(&next)
@@ -616,10 +616,6 @@ private struct SimulationRuleView: View {
         }
       }
       .typeStyle(.lessonText)
-
-      if let readout {
-        RuleReadout(text: slot.readout.text.replacingOccurrences(of: "{value}", with: readout.text))
-      }
 
       if store.canKeep(content.situation) {
         RuleNotNow { store.skipRule(draft) }

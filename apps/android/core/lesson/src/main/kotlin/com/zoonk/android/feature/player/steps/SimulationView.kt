@@ -205,6 +205,10 @@ internal fun SimulationView(
                 if (part.showsScreen) {
                     QuestionText(slot.prompt)
                     if (scene.view.kind == "drawing") Drawing(scene.view, scene.drawingValues(practice, context))
+                    if (practice is SituationRun.Ended) {
+                        val reading = scene.readings.first { it.id == slot.readout.reading }
+                        RuleReadout(slot.readout.text.replace("{value}", scene.reading(reading, practice, locale)))
+                    }
                 }
                 if (part.showsTurn) {
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -233,10 +237,6 @@ internal fun SimulationView(
                                 }
                             }
                         }
-                    }
-                    if (practice is SituationRun.Ended) {
-                        val reading = scene.readings.first { it.id == slot.readout.reading }
-                        RuleReadout(slot.readout.text.replace("{value}", scene.reading(reading, practice, locale)))
                     }
                     if (step.canSaveRule) {
                         RuleNotNow(enabled = !locked) {

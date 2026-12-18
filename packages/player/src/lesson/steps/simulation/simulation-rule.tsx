@@ -54,7 +54,8 @@ function Chip({
 
 /**
  * Never graded; "Not now" leaves the rule unsaved, and shows only where a rule would save. A
- * drawing shows the practice case as the rule leaves it.
+ * drawing shows the practice case as the rule leaves it, with the rule's result right under it so
+ * both read together before the controls.
  */
 export function SimulationRuleView({ isLocked, step }: LessonStepViewProps<SimulationStep>) {
   const { actions } = useLessonPlayer();
@@ -104,6 +105,7 @@ export function SimulationRuleView({ isLocked, step }: LessonStepViewProps<Simul
           shown={practice.status === "invalid" ? null : shownAt(practice)}
           situation={situation}
         />
+        {readout && <RuleReadout>{slot.readout.text.replace("{value}", readout.text)}</RuleReadout>}
       </PlayerChoiceScenePrompt>
 
       <div className="grid w-full grid-cols-1 gap-y-2 text-lg sm:grid-cols-[auto_1fr] sm:items-center sm:gap-x-6 sm:gap-y-4">
@@ -144,8 +146,6 @@ export function SimulationRuleView({ isLocked, step }: LessonStepViewProps<Simul
           </>
         )}
       </div>
-
-      {readout && <RuleReadout>{slot.readout.text.replace("{value}", readout.text)}</RuleReadout>}
 
       {canKeep(host, situation) && <RuleNotNow onClick={skip} />}
     </PlayerChoiceScene>
