@@ -20,7 +20,9 @@ export type Ended<TSituation extends SituationEngine = Situation> = Extract<
 
 function grid(input: Pick<SituationInput, "max" | "min" | "step">): number[] {
   const count = Math.round((input.max - input.min) / input.step);
-  return Array.from({ length: count + 1 }, (_, index) => input.min + index * input.step);
+  return Array.from({ length: count + 1 }, (_, index) =>
+    Math.min(input.max, input.min + index * input.step),
+  );
 }
 
 function product(sets: readonly (readonly Record<string, number>[])[]): Record<string, number>[] {
