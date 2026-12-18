@@ -171,7 +171,17 @@ internal fun ChallengeView(
                             )
                             HorizontalDivider(Modifier.weight(1f))
                         }
-                        jump.panel?.let { ChallengePanelView(it, names) }
+                        jump.panel?.let {
+                            ChallengePanelView(
+                                it,
+                                names,
+                                title =
+                                    it.title?.takeUnless { title ->
+                                        title.trim() ==
+                                            jump.label.trim()
+                                    },
+                            )
+                        }
                     }
                     choice.replies.forEach { ChallengeMessageView(it, content.team, names) }
                 }
@@ -273,10 +283,11 @@ private fun DecisionPanel(
 private fun ChallengePanelView(
     panel: ChallengePanel,
     names: ChallengeNames,
+    title: String? = panel.title,
 ) {
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            panel.title?.let {
+            title?.let {
                 Text(
                     names.fill(it),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
