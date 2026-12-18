@@ -136,7 +136,7 @@
   "activities_code_your_result_rows": "e5c0543d85d689e8984d899d1cc32479bbb4986d882f2fd8b72e87151d0ef2e0"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_code_runtime_failed">%1$sを読み込めませんでした。接続を確認して、もう一度試してください。</string>
     <string name="activities_code_run">実行する</string>
     <string name="activities_code_run_again">もう一度実行する</string>
@@ -145,13 +145,13 @@
     <string name="activities_code_solution">解答</string>
     <string name="activities_code_hint_failed">ヒントを取得できませんでした。少し待ってからもう一度お試しください。</string>
     <string name="activities_code_hint_input_not_read">プログラムで入力を一度も読み取っていません。値を自分で入力するのではなく、コードで読み取ってください。</string>
-    <string name="activities_code_hint_input_partly_read">入力%2$d行のうち、%1$d行を読み取りました。</string>
+    <string name="activities_code_hint_input_partly_read" tools:ignore="PluralsCandidate">入力%2$d行のうち、%1$d行を読み取りました。</string>
     <string name="activities_code_hint_missing">出力の%1$d行目がありません。そこには`%2$s`が必要です。</string>
     <string name="activities_code_hint_extra">出力の%1$d行目の`%2$s`は、想定より1行多くなっています。</string>
     <string name="activities_code_hint_missing_blank">出力の%1$d行目がありません。ここには空行が必要です。</string>
     <string name="activities_code_hint_extra_blank">出力の%1$d行目は、余分な空行です。</string>
     <string name="activities_code_hint_blank">出力の%1$d行目が空ですが、`%2$s`が必要です。</string>
-    <string name="activities_code_hint_should_be_blank">出力の%1$d行目は空にする必要がありますが、`%2$s`になっています。</string>
+    <string name="activities_code_hint_should_be_blank" tools:ignore="PluralsCandidate">出力の%1$d行目は空にする必要がありますが、`%2$s`になっています。</string>
     <string name="activities_code_hint_decimal">出力の%1$d行目は`%2$s`ですが、`%3$s`が必要です。同じ数に小数点が付いている場合は、整数として出力してください。</string>
     <string name="activities_code_hint_number_format">出力の%1$d行目は`%2$s`ですが、`%3$s`が必要です。同じ数を別の書き方で表しています。</string>
     <string name="activities_code_hint_spacing">出力の%1$d行目は`%2$s`ですが、`%3$s`が必要です。違うのは空白だけです。</string>

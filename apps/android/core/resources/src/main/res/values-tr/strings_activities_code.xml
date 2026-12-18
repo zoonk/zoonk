@@ -136,7 +136,7 @@
   "activities_code_your_result_rows": "8c8ac678081831a2f7a9db30bbf6db9e08162f6eccd802d41211f7707b024309"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_code_runtime_failed">%1$s yüklenemedi. Bağlantını kontrol edip tekrar dene.</string>
     <string name="activities_code_run">Çalıştır</string>
     <string name="activities_code_run_again">Tekrar çalıştır</string>
@@ -145,13 +145,13 @@
     <string name="activities_code_solution">Çözüm</string>
     <string name="activities_code_hint_failed">İpucu alamadık. Birazdan tekrar dene.</string>
     <string name="activities_code_hint_input_not_read">Programın Girdiyi hiç okumadı. Değeri kendin yazmak yerine kodunda oku.</string>
-    <string name="activities_code_hint_input_partly_read">Programın %2$d Girdi satırından %1$d tanesini okudu.</string>
+    <string name="activities_code_hint_input_partly_read" tools:ignore="PluralsCandidate">Programın %2$d Girdi satırından %1$d tanesini okudu.</string>
     <string name="activities_code_hint_missing">%1$d. çıktı satırı eksik. Burada `%2$s` olması bekleniyor.</string>
     <string name="activities_code_hint_extra">%1$d. çıktı satırı `%2$s`, beklenenden bir satır fazla.</string>
     <string name="activities_code_hint_missing_blank">Çıktıda %1$d numaralı satır eksik. Burada boş bir satır olması bekleniyor.</string>
     <string name="activities_code_hint_extra_blank">Çıktıdaki %1$d numaralı satır, olması gerekenden fazla bir boş satır.</string>
     <string name="activities_code_hint_blank">%1$d. çıktı satırı boş, ama `%2$s` olması bekleniyor.</string>
-    <string name="activities_code_hint_should_be_blank">%1$d. çıktı satırı boş olmalı, ama `%2$s`.</string>
+    <string name="activities_code_hint_should_be_blank" tools:ignore="PluralsCandidate">%1$d. çıktı satırı boş olmalı, ama `%2$s`.</string>
     <string name="activities_code_hint_decimal">%1$d. çıktı satırı `%2$s`, ama `%3$s` olması bekleniyor. Ondalık noktalı aynı sayı tam sayı olarak yazdırılmalı.</string>
     <string name="activities_code_hint_number_format">%1$d. çıktı satırı `%2$s`, ama `%3$s` olması bekleniyor. Aynı sayı farklı biçimde yazılmış.</string>
     <string name="activities_code_hint_spacing">%1$d. çıktı satırı `%2$s`, ama `%3$s` olması bekleniyor. Yalnızca boşluklar farklı.</string>

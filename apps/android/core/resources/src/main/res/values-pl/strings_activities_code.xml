@@ -136,7 +136,7 @@
   "activities_code_your_result_rows": "8afd5c0857504a32fabe8b419842a658b6d5c1e8f11e1cd757ad1fd398b05479"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_code_runtime_failed">Nie udało się wczytać: %1$s. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="activities_code_run">Uruchom</string>
     <string name="activities_code_run_again">Uruchom ponownie</string>
@@ -145,13 +145,13 @@
     <string name="activities_code_solution">Rozwiązanie</string>
     <string name="activities_code_hint_failed">Nie udało się uzyskać wskazówki. Spróbuj ponownie za chwilę.</string>
     <string name="activities_code_hint_input_not_read">Twój program w ogóle nie odczytał danych wejściowych. Odczytaj je w kodzie zamiast samodzielnie wpisywać wartość.</string>
-    <string name="activities_code_hint_input_partly_read">Twój program odczytał %1$d z %2$d wierszy danych wejściowych.</string>
+    <string name="activities_code_hint_input_partly_read" tools:ignore="PluralsCandidate">Twój program odczytał %1$d z %2$d wierszy danych wejściowych.</string>
     <string name="activities_code_hint_missing">Brakuje wiersza %1$d w wyniku. W tym miejscu powinno być `%2$s`.</string>
     <string name="activities_code_hint_extra">Wynik ma o jeden wiersz za dużo: wiersz %1$d zawiera `%2$s`.</string>
     <string name="activities_code_hint_missing_blank">Brakuje wiersza %1$d w wyniku. W tym miejscu powinien być pusty wiersz.</string>
     <string name="activities_code_hint_extra_blank">Wiersz %1$d w wyniku jest dodatkowym pustym wierszem.</string>
     <string name="activities_code_hint_blank">Wiersz %1$d wyniku jest pusty, ale powinno być `%2$s`.</string>
-    <string name="activities_code_hint_should_be_blank">Wiersz %1$d wyniku powinien być pusty, ale zawiera `%2$s`.</string>
+    <string name="activities_code_hint_should_be_blank" tools:ignore="PluralsCandidate">Wiersz %1$d wyniku powinien być pusty, ale zawiera `%2$s`.</string>
     <string name="activities_code_hint_decimal">Wiersz %1$d zawiera `%2$s`, ale powinno być `%3$s`. To ta sama liczba zapisana z kropką dziesiętną. Wypisz ją jako liczbę całkowitą.</string>
     <string name="activities_code_hint_number_format">Wiersz %1$d zawiera `%2$s`, ale powinno być `%3$s`. Ta sama liczba, zapisana inaczej.</string>
     <string name="activities_code_hint_spacing">Wiersz %1$d zawiera `%2$s`, ale powinno być `%3$s`. Różnią się tylko odstępy.</string>

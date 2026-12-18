@@ -136,7 +136,7 @@
   "activities_code_your_result_rows": "6a0775414440fe18c3f7204064b6873c890775affbef0a9589439a73e899e6f2"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_code_runtime_failed">%1$s konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.</string>
     <string name="activities_code_run">Ausführen</string>
     <string name="activities_code_run_again">Noch einmal ausführen</string>
@@ -145,13 +145,13 @@
     <string name="activities_code_solution">Lösung</string>
     <string name="activities_code_hint_failed">Wir konnten keinen Hinweis abrufen. Versuch es gleich noch einmal.</string>
     <string name="activities_code_hint_input_not_read">Dein Programm hat die Eingabe nie gelesen. Lies sie in deinem Code aus, statt den Wert selbst einzutippen.</string>
-    <string name="activities_code_hint_input_partly_read">Dein Programm hat %1$d von %2$d Eingabezeilen gelesen.</string>
+    <string name="activities_code_hint_input_partly_read" tools:ignore="PluralsCandidate">Dein Programm hat %1$d von %2$d Eingabezeilen gelesen.</string>
     <string name="activities_code_hint_missing">In Ausgabezeile %1$d fehlt etwas. Dort wird `%2$s` erwartet.</string>
     <string name="activities_code_hint_extra">In Ausgabezeile %1$d steht `%2$s`. Das ist eine Zeile mehr als erwartet.</string>
     <string name="activities_code_hint_missing_blank">In der Ausgabe fehlt Zeile %1$d. Dort wird eine Leerzeile erwartet.</string>
     <string name="activities_code_hint_extra_blank">Zeile %1$d in der Ausgabe ist eine Leerzeile zu viel.</string>
     <string name="activities_code_hint_blank">Ausgabezeile %1$d ist leer, aber dort wird `%2$s` erwartet.</string>
-    <string name="activities_code_hint_should_be_blank">Ausgabezeile %1$d sollte leer sein, enthält aber `%2$s`.</string>
+    <string name="activities_code_hint_should_be_blank" tools:ignore="PluralsCandidate">Ausgabezeile %1$d sollte leer sein, enthält aber `%2$s`.</string>
     <string name="activities_code_hint_decimal">In Ausgabezeile %1$d steht `%2$s`, erwartet wird aber `%3$s`. Dieselbe Zahl mit Dezimalpunkt: Gib sie als ganze Zahl aus.</string>
     <string name="activities_code_hint_number_format">In Ausgabezeile %1$d steht `%2$s`, erwartet wird aber `%3$s`. Dieselbe Zahl, nur anders geschrieben.</string>
     <string name="activities_code_hint_spacing">In Ausgabezeile %1$d steht `%2$s`, erwartet wird aber `%3$s`. Nur die Leerzeichen sind anders.</string>

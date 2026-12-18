@@ -136,7 +136,7 @@
   "activities_code_your_result_rows": "863312cbf014a13fb40895ebc54b599dd9bef18aaf96f97ef87e4b05566b7870"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_code_runtime_failed">%1$s não carregou. Confira sua conexão e tente de novo.</string>
     <string name="activities_code_run">Executar</string>
     <string name="activities_code_run_again">Executar de novo</string>
@@ -145,13 +145,13 @@
     <string name="activities_code_solution">Solução</string>
     <string name="activities_code_hint_failed">Não conseguimos gerar uma dica. Tente de novo daqui a pouco.</string>
     <string name="activities_code_hint_input_not_read">Seu programa nunca leu a Entrada. Leia esse valor pelo código, em vez de digitar você mesmo.</string>
-    <string name="activities_code_hint_input_partly_read">Seu programa leu %1$d das %2$d linhas da Entrada.</string>
+    <string name="activities_code_hint_input_partly_read" tools:ignore="PluralsCandidate">Seu programa leu %1$d das %2$d linhas da Entrada.</string>
     <string name="activities_code_hint_missing">Falta a linha %1$d da saída. `%2$s` era esperado nessa linha.</string>
     <string name="activities_code_hint_extra">A linha %1$d da saída, `%2$s`, tem uma linha a mais do que o esperado.</string>
     <string name="activities_code_hint_missing_blank">A linha %1$d da saída está faltando. Era esperado que houvesse uma linha em branco nesse lugar.</string>
     <string name="activities_code_hint_extra_blank">A linha %1$d da saída é uma linha em branco a mais do que o esperado.</string>
     <string name="activities_code_hint_blank">A linha %1$d da saída está em branco, mas `%2$s` era esperado.</string>
-    <string name="activities_code_hint_should_be_blank">A linha %1$d da saída deveria estar em branco, mas contém `%2$s`.</string>
+    <string name="activities_code_hint_should_be_blank" tools:ignore="PluralsCandidate">A linha %1$d da saída deveria estar em branco, mas contém `%2$s`.</string>
     <string name="activities_code_hint_decimal">A linha %1$d da saída contém `%2$s`, mas o esperado era `%3$s`. É o mesmo número com ponto decimal: imprima-o como um número inteiro.</string>
     <string name="activities_code_hint_number_format">A linha %1$d da saída contém `%2$s`, mas o esperado era `%3$s`. É o mesmo número, escrito de outra forma.</string>
     <string name="activities_code_hint_spacing">A linha %1$d da saída contém `%2$s`, mas o esperado era `%3$s`. Só os espaços são diferentes.</string>

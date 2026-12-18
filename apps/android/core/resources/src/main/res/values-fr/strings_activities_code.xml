@@ -136,7 +136,7 @@
   "activities_code_your_result_rows": "0b91b8cb0952a7361012f968c090123269a3c8fc77f21c3d61fc9c77e580c08c"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_code_runtime_failed">Impossible de charger %1$s. Vérifie ta connexion et réessaie.</string>
     <string name="activities_code_run">Exécuter</string>
     <string name="activities_code_run_again">Relancer</string>
@@ -145,13 +145,13 @@
     <string name="activities_code_solution">Solution</string>
     <string name="activities_code_hint_failed">Impossible d’obtenir un indice. Réessaie dans un instant.</string>
     <string name="activities_code_hint_input_not_read">Ton programme n’a jamais lu l’entrée. Lis-la dans ton code au lieu de saisir toi-même la valeur.</string>
-    <string name="activities_code_hint_input_partly_read">Ton programme a lu %1$d lignes d’entrée sur %2$d.</string>
+    <string name="activities_code_hint_input_partly_read" tools:ignore="PluralsCandidate">Ton programme a lu %1$d lignes d’entrée sur %2$d.</string>
     <string name="activities_code_hint_missing">La ligne de sortie %1$d est manquante. `%2$s` est attendu à cet endroit.</string>
     <string name="activities_code_hint_extra">La ligne de sortie %1$d, `%2$s`, dépasse le nombre de lignes attendu d’une ligne.</string>
     <string name="activities_code_hint_missing_blank">La ligne %1$d de la sortie est manquante. Une ligne vide est attendue à cet endroit.</string>
     <string name="activities_code_hint_extra_blank">La ligne %1$d de la sortie est une ligne vide en trop.</string>
     <string name="activities_code_hint_blank">La ligne de sortie %1$d est vide, mais `%2$s` est attendu.</string>
-    <string name="activities_code_hint_should_be_blank">La ligne de sortie %1$d devrait être vide, mais contient `%2$s`.</string>
+    <string name="activities_code_hint_should_be_blank" tools:ignore="PluralsCandidate">La ligne de sortie %1$d devrait être vide, mais contient `%2$s`.</string>
     <string name="activities_code_hint_decimal">La ligne de sortie %1$d contient `%2$s`, mais `%3$s` est attendu. C’est le même nombre avec une virgule décimale : affiche-le sans décimales.</string>
     <string name="activities_code_hint_number_format">La ligne de sortie %1$d contient `%2$s`, mais `%3$s` est attendu. C’est le même nombre, écrit autrement.</string>
     <string name="activities_code_hint_spacing">La ligne de sortie %1$d contient `%2$s`, mais `%3$s` est attendu. Seuls les espaces diffèrent.</string>

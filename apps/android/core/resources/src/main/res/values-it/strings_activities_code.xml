@@ -136,7 +136,7 @@
   "activities_code_your_result_rows": "40b776feeddab92735f65896b7c2e5e0b5d54ab85eddc7fadc9e5905922924a0"
 }
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_code_runtime_failed">Non siamo riusciti a caricare %1$s. Controlla la connessione e riprova.</string>
     <string name="activities_code_run">Esegui</string>
     <string name="activities_code_run_again">Esegui di nuovo</string>
@@ -145,13 +145,13 @@
     <string name="activities_code_solution">Soluzione</string>
     <string name="activities_code_hint_failed">Non siamo riusciti a ottenere un suggerimento. Riprova tra poco.</string>
     <string name="activities_code_hint_input_not_read">Il tuo programma non ha mai letto l’Input. Leggilo nel codice invece di digitare tu il valore.</string>
-    <string name="activities_code_hint_input_partly_read">Il tuo programma ha letto %1$d delle %2$d righe di Input.</string>
+    <string name="activities_code_hint_input_partly_read" tools:ignore="PluralsCandidate">Il tuo programma ha letto %1$d delle %2$d righe di Input.</string>
     <string name="activities_code_hint_missing">Manca la riga di Output %1$d. In quella posizione è previsto `%2$s`.</string>
     <string name="activities_code_hint_extra">La riga di Output %1$d, `%2$s`, è una riga in più rispetto a quelle previste.</string>
     <string name="activities_code_hint_missing_blank">La riga di output %1$d non è presente. In quel punto è prevista una riga vuota.</string>
     <string name="activities_code_hint_extra_blank">La riga di output %1$d è una riga vuota in più rispetto al previsto.</string>
     <string name="activities_code_hint_blank">La riga di Output %1$d è vuota, ma è previsto `%2$s`.</string>
-    <string name="activities_code_hint_should_be_blank">La riga di Output %1$d dovrebbe essere vuota, ma contiene `%2$s`.</string>
+    <string name="activities_code_hint_should_be_blank" tools:ignore="PluralsCandidate">La riga di Output %1$d dovrebbe essere vuota, ma contiene `%2$s`.</string>
     <string name="activities_code_hint_decimal">La riga di Output %1$d contiene `%2$s`, ma è previsto `%3$s`. È lo stesso numero con la virgola decimale: stampalo come numero intero.</string>
     <string name="activities_code_hint_number_format">La riga di Output %1$d contiene `%2$s`, ma è previsto `%3$s`. È lo stesso numero, scritto in un altro modo.</string>
     <string name="activities_code_hint_spacing">La riga di Output %1$d contiene `%2$s`, ma è previsto `%3$s`. Cambiano solo gli spazi.</string>
