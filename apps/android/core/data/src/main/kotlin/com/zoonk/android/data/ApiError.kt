@@ -1,10 +1,13 @@
 package com.zoonk.android.data
 
 import com.zoonk.api.ApiJson
+import com.zoonk.api.UnreadableAnswer
 import com.zoonk.api.models.Error
 import com.zoonk.api.models.ErrorError
+import com.zoonk.api.operation
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonElement
+import retrofit2.Invocation
 import retrofit2.Response
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
@@ -14,13 +17,16 @@ enum class ApiError { Network, NotFound, Unauthorized, Unavailable }
 /**
  * [code] is the API's error code (`RATE_LIMIT_EXCEEDED`) when it sent one, with its [details];
  * [status] is the HTTP status, for refusals the error alone doesn't tell apart (402, 403, 429).
+ * [operation] names the request (`GET /v1/me/summary`), and [cause] is why an answer couldn't be read.
  */
 class ApiException(
     val error: ApiError,
     val code: String? = null,
     val status: Int? = null,
     val details: JsonElement? = null,
-) : Exception(code ?: error.name)
+    val operation: String? = null,
+    cause: Throwable? = null,
+) : Exception(code ?: error.name, cause)
 
 fun Throwable.toApiError(): ApiError =
     when (this) {
@@ -38,7 +44,8 @@ suspend inline fun <reified T> perform(noinline call: suspend () -> Response<T>)
     val response = send(call)
     // Retrofit gives no body for a 204.
     @Suppress("UNCHECKED_CAST")
-    return response.body() ?: if (T::class == Unit::class) Unit as T else throw ApiException(ApiError.Unavailable)
+    return response.body()
+        ?: if (T::class == Unit::class) Unit as T else throw ApiException(ApiError.Unavailable, operation = response.operation)
 }
 
 /** Like [perform], for the operations that answer `null` when there's nothing yet (a conversation before its first question). */
@@ -53,15 +60,28 @@ internal suspend fun <T> send(call: suspend () -> Response<T>): Response<T> {
             throw e
         } catch (e: IOException) {
             throw ApiException(ApiError.Network)
+        } catch (e: UnreadableAnswer) {
+            throw ApiException(ApiError.Unavailable, operation = e.operation, cause = e.cause)
         } catch (e: SerializationException) {
-            throw ApiException(ApiError.Unavailable)
+            throw ApiException(ApiError.Unavailable, cause = e)
         }
     if (response.isSuccessful) return response
-    throw apiRefusal(response.code()) { response.errorBody()?.string() }
+    throw apiRefusal(response.code(), response.operation) { response.errorBody()?.string() }
 }
+
+@PublishedApi
+internal val Response<*>.operation: String?
+    get() =
+        raw()
+            .request
+            .tag(Invocation::class.java)
+            ?.method()
+            ?.annotations
+            ?.operation()
 
 internal fun apiRefusal(
     status: Int,
+    operation: String? = null,
     body: () -> String?,
 ): ApiException {
     val error =
@@ -71,7 +91,7 @@ internal fun apiRefusal(
             else -> ApiError.Unavailable
         }
     val refusal = errorBody(body)
-    return ApiException(error, refusal?.code, status, refusal?.details)
+    return ApiException(error, refusal?.code, status, refusal?.details, operation)
 }
 
 private fun errorBody(body: () -> String?): ErrorError? =

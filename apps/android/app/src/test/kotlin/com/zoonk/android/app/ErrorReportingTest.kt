@@ -64,13 +64,35 @@ class ErrorReportingTest {
         val captured = mutableListOf<SentryEvent>()
         val report = shownFailureReporter(online = { true }, capture = { captured += it })
 
-        report(ShownFailureReport("a change that didn't save", "plan", 400, "VALIDATION_ERROR"))
+        report(ShownFailureReport("a change that didn't save", "plan", 400, "VALIDATION_ERROR", "POST /v1/goals"))
+        report(
+            ShownFailureReport(
+                "content that didn't load",
+                "start",
+                operation = "GET /v1/me/summary",
+                cause = "MissingFieldException",
+                reason = "Field 'rebuild' is required",
+            ),
+        )
 
-        val event = captured.single()
-        assertEquals("A learner was shown: a change that didn't save", event.message?.message)
-        assertEquals(SentryLevel.WARNING, event.level)
-        assertEquals(listOf("shown-failure", "a change that didn't save", "plan"), event.fingerprints)
-        assertEquals(mapOf("failure.route" to "/plan", "failure.status" to "400", "failure.code" to "VALIDATION_ERROR"), event.tags)
+        val (refused, unreadable) = captured
+        assertEquals("A learner was shown: a change that didn't save", refused.message?.message)
+        assertEquals(SentryLevel.WARNING, refused.level)
+        assertEquals(listOf("shown-failure", "a change that didn't save", "plan"), refused.fingerprints)
+        assertEquals(
+            mapOf(
+                "failure.route" to "/plan",
+                "failure.status" to "400",
+                "failure.code" to "VALIDATION_ERROR",
+                "failure.operation" to "POST /v1/goals",
+            ),
+            refused.tags,
+        )
+        assertEquals(
+            mapOf("failure.route" to "/start", "failure.operation" to "GET /v1/me/summary", "failure.cause" to "MissingFieldException"),
+            unreadable.tags,
+        )
+        assertEquals("Field 'rebuild' is required", unreadable.getExtra("failure.reason"))
     }
 
     @Test
