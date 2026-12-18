@@ -1,5 +1,6 @@
 import { normalizeIdentityText } from "@zoonk/utils/identity-key";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
+import { type LensForm } from "../profile/lens-catalog";
 import { type LessonVisualKind } from "./lesson-visuals";
 
 /**
@@ -51,21 +52,8 @@ export type LessonScreen = {
 /** The job a situation lesson puts the learner in; `goal` is the title of its acting screens. */
 export type LessonSituation = { role: string; goal: string; stakes: string };
 
-export const LESSON_FORMS = [
-  "exactDiagram",
-  "explorable",
-  "table",
-  "chart",
-  "timeline",
-  "workedSteps",
-  "code",
-  "scene",
-] as const;
-
-export type LessonForm = (typeof LESSON_FORMS)[number];
-
 /** The lead form is paid with the lesson; each alternate is drawn when a learner asks for it. */
-export type LessonForms = { lead: LessonForm; alternates: { form: LessonForm; brief: string }[] };
+export type LessonForms = { lead: LensForm; alternates: { form: LensForm; brief: string }[] };
 
 export const MAX_ALTERNATE_FORMS = 2;
 

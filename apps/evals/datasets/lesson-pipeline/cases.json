@@ -266,7 +266,7 @@
       "level": "overview",
       "practitioner": false,
       "skills": ["Represent displacement as a vector"],
-      "lens": { "lead": "exactDiagram", "excluded": ["scene"] }
+      "lens": { "lead": "diagram", "excluded": ["scene"] }
     },
     "lessonId": "01a27a30-7c9d-7fe7-b4b0-e9cfa4d8147d",
     "origin": "production",

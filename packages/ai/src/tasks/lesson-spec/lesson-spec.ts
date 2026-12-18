@@ -19,11 +19,10 @@ import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getVerbForm } from "../_utils/verb-form";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
+import { LENS_FORMS, type LensForm } from "../profile/lens-catalog";
 import activityRules from "./activities.prompt.md";
 import {
-  LESSON_FORMS,
   LESSON_SCREEN_KINDS,
-  type LessonForm,
   type LessonSpec,
   getDeepeningTitleProblem,
   getLessonSpecIssues,
@@ -88,8 +87,8 @@ const screenSchema = z.object({
 });
 
 const formsSchema = z.object({
-  alternates: z.array(z.object({ brief: z.string(), form: z.enum(LESSON_FORMS) })),
-  lead: z.enum(LESSON_FORMS),
+  alternates: z.array(z.object({ brief: z.string(), form: z.enum(LENS_FORMS) })),
+  lead: z.enum(LENS_FORMS),
 });
 
 const lessonSchema = z.object({
@@ -121,7 +120,7 @@ const secondTakeSchema = z.object({
 });
 
 /** How a learner said they learn, for the lesson their goal writes first. */
-export type LessonLens = { lead?: LessonForm; excluded?: LessonForm[]; world?: string };
+export type LessonLens = { lead?: LensForm; excluded?: LensForm[]; world?: string };
 
 type ActivityTemplateOption = { id: string; description: string; explore: boolean };
 
@@ -307,7 +306,8 @@ async function planLesson(params: LessonSpecParams) {
         providerOptions,
         reasoning,
       }),
-    libraryInput: !params.deepening,
+    // A lens comes from what a learner said, so its plan isn't Library input alone.
+    libraryInput: !params.deepening && !params.lens,
     systemPrompt: instructions,
     task: "lesson-spec",
   });
