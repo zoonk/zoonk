@@ -487,7 +487,8 @@ private struct LessonPlayerContent: View {
     Binding {
       store.explaining != nil && !store.isSpread
     } set: { isShown in
-      if !isShown {
+      // The sheet also goes when the lesson spreads, and Explain stays open beside it.
+      if !isShown, !store.isSpread {
         store.closeExplain()
       }
     }

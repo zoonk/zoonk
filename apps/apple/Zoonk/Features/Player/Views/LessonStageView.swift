@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct LessonStageView: View {
+  @Environment(\.windowWidth) private var windowWidth
   @Environment(\.windowHeight) private var windowHeight
   @Environment(\.stacksContent) private var isStacked
   @Environment(\.lessonTutor) private var tutor
@@ -151,7 +152,8 @@ struct LessonStageView: View {
       // A reader, so a wide screen never shows the one-column version first.
       GeometryReader { proxy in
         let space = PaneSpace(proxy)
-        let pages = space.panes(primaryShare: 0.5, stacked: isStacked)
+        let window = CGSize(width: windowWidth, height: windowHeight)
+        let pages = space.panes(primaryShare: 0.5, stacked: isStacked, window: window)
         let isExplainingBeside = pages != nil && isExplaining
         let isAskingBeside = pages != nil && store.isAsking && !isExplainingBeside
         let isPanelBeside = isAskingBeside || isExplainingBeside
@@ -159,9 +161,7 @@ struct LessonStageView: View {
           isPanelBeside
           ? nil
           : space.panes(
-            primaryShare: 0.5, stacked: isStacked,
-            passageHeight: step.hasPassage ? windowHeight : nil
-          )
+            primaryShare: 0.5, stacked: isStacked, window: window, hasPassage: step.hasPassage)
         // Help that's always beside a teaching screen leaves its pause nothing to offer.
         let offersHelp =
           spread != nil && step.teachesInText && tutor.panel != nil && !store.isGuest

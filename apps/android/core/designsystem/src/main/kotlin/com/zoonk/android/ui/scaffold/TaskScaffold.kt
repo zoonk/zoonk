@@ -341,10 +341,12 @@ private fun TaskBottomBar(
     tone: FeedbackTone? = null,
     arrives: Boolean = false,
 ) {
-    // Below a wide layout the bar keeps to the task's column, and so does its note; on one it spans the frame.
+    // Below a wide layout the bar keeps to the task's column, and so does its note; on one its buttons span the frame. A verdict's
+    // band stays in the column at every width, so what it says starts on the question's edge, as main's does.
     BottomBar(
         note = note,
         columnWidth = if (isWideBar()) Dp.Unspecified else TASK_COLUMN_WIDTH,
+        bandColumnWidth = TASK_COLUMN_WIDTH,
         columnAtStart = spreadShows(),
         noteRoom = noteRoom,
         band = band,
