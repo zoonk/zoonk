@@ -273,6 +273,7 @@ export function ConversationScreen({
     finishedBlock: view.finishedBlock,
     id: view.id,
     missions: view.missionMoment,
+    onboardingMissions: view.onboardingMissions,
     reached: view.reached,
     stageWon: view.stageWon,
   });

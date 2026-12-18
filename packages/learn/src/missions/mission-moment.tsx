@@ -1,11 +1,16 @@
 "use client";
 
+import { type OnboardingMissionKey } from "@zoonk/core/onboarding-missions/catalog";
 import { type Mission } from "@zoonk/core/sessions/missions";
 import { useCelebration } from "@zoonk/ui/hooks/use-celebration";
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { MissionTrack } from "./mission-track";
+import { useMissionName } from "./onboarding-mission-words";
+
+const MOMENT_CLASS =
+  "border-brain/25 bg-brain/5 dark:bg-brain/10 contrast-more:bg-card flex w-full flex-col rounded-xl border p-4";
 
 /**
  * Says the missions moved, with the day's as a track; the list itself stays on Today and the buddy's
@@ -40,7 +45,7 @@ export function MissionMoment({
   return (
     <section
       aria-labelledby={titleId}
-      className="border-brain/25 bg-brain/5 dark:bg-brain/10 contrast-more:bg-card flex w-full flex-col rounded-xl border p-4"
+      className={MOMENT_CLASS}
       data-slot="mission-moment"
     >
       <div role="status">
@@ -63,4 +68,23 @@ export function MissionMoment({
       />
     </section>
   );
+}
+
+/** Whole onboarding missions a question to the buddy finished, said where the chat says the day's. */
+export function OnboardingMissionMoment({
+  finished,
+}: {
+  finished: readonly OnboardingMissionKey[];
+}) {
+  const t = useExtracted();
+  const missionName = useMissionName();
+
+  return finished.map((mission) => (
+    <section className={MOMENT_CLASS} data-slot="onboarding-mission-moment" key={mission}>
+      <div className="flex flex-col gap-1" role="status">
+        <h3 className="text-lg leading-tight font-semibold text-balance">{t("Mission done")}</h3>
+        <p className="text-muted-foreground text-sm">{missionName(mission)}</p>
+      </div>
+    </section>
+  ));
 }

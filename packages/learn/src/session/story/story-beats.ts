@@ -58,7 +58,7 @@ export function getOnboardingMissionBeats(
 }
 
 /** A finished mission's screen, after what the task earned and before its milestones. */
-function withOnboardingMissions(
+export function withOnboardingMissions(
   beats: StoryBeat[],
   onboardingMissions: OnboardingMissionsView | null | undefined,
 ): StoryBeat[] {

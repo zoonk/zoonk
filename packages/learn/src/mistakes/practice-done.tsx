@@ -9,7 +9,7 @@ import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../learn-context";
 import { PendingMoment } from "../session/pending-moment";
 import { Story } from "../session/story/story";
-import { type StoryBeat, getShownBeats } from "../session/story/story-beats";
+import { type StoryBeat, getShownBeats, withOnboardingMissions } from "../session/story/story-beats";
 import { TaskMainLink } from "../shell/task-frame";
 import { type MistakePracticeSummary } from "./mistake-practice-state";
 
@@ -104,7 +104,9 @@ export function PracticeDone({
   const t = useExtracted();
   const { track } = useLearnAnalytics();
 
-  const beats = summary ? getShownBeats(summary.story.beats) : [toUnsavedDone(score)];
+  const beats = summary
+    ? withOnboardingMissions(getShownBeats(summary.story.beats), summary.onboardingMissions)
+    : [toUnsavedDone(score)];
 
   return (
     <Story

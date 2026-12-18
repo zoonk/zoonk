@@ -1,8 +1,15 @@
 "use client";
 
-import { type MissionMomentView } from "@zoonk/core/sessions/completion-contract";
-import { MissionMoment } from "@zoonk/learn/missions/mission-moment";
+import { type CreatedLessonQuestion } from "@zoonk/core/lesson-questions/contract";
+import { MissionMoment, OnboardingMissionMoment } from "@zoonk/learn/missions/mission-moment";
 import { useCallback, useEffect, useRef, useState } from "react";
+
+/** What a question to the buddy finished: one of the day's missions, or whole onboarding missions. */
+export type ChatMissions = Pick<CreatedLessonQuestion, "missionMoment" | "onboardingMissions">;
+
+function hasMissions(missions: ChatMissions) {
+  return Boolean(missions.missionMoment || missions.onboardingMissions?.finished.length);
+}
 
 /** A moment belongs to the conversation whose question earned it, and shows only there. */
 export function useConversationMissionMoment({
@@ -10,11 +17,11 @@ export function useConversationMissionMoment({
   onMoment,
 }: {
   conversationId: string;
-  onMoment?: (moment: MissionMomentView) => void;
+  onMoment?: (missions: ChatMissions) => void;
 }) {
   const [latest, setLatest] = useState<{
     conversationId: string;
-    moment: MissionMomentView;
+    missions: ChatMissions;
   } | null>(null);
 
   const onMomentRef = useRef(onMoment);
@@ -24,23 +31,38 @@ export function useConversationMissionMoment({
   }, [onMoment]);
 
   const receive = useCallback(
-    (next: MissionMomentView | null) => {
-      setLatest(next ? { conversationId, moment: next } : null);
+    (next: ChatMissions) => {
+      const earned = hasMissions(next);
+      setLatest(earned ? { conversationId, missions: next } : null);
 
-      if (next) {
+      if (earned) {
         onMomentRef.current?.(next);
       }
     },
     [conversationId],
   );
 
-  return { moment: latest?.conversationId === conversationId ? latest.moment : null, receive };
+  return {
+    moment: latest?.conversationId === conversationId ? latest.missions : null,
+    receive,
+  };
 }
 
-export function ConversationMissionMoment({ moment }: { moment: MissionMomentView | null }) {
+/** Said in the chat's own lines, so the buddy's answer is never covered. */
+export function ConversationMissionMoment({ moment }: { moment: ChatMissions | null }) {
   if (!moment) {
     return null;
   }
 
-  return <MissionMoment completed={moment.completed} missions={moment.missions} />;
+  return (
+    <>
+      {moment.missionMoment && (
+        <MissionMoment
+          completed={moment.missionMoment.completed}
+          missions={moment.missionMoment.missions}
+        />
+      )}
+      <OnboardingMissionMoment finished={moment.onboardingMissions?.finished ?? []} />
+    </>
+  );
 }
