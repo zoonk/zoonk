@@ -26,8 +26,8 @@ import { answerCapacityIssues, issue } from "./templates/_utils/template-helpers
 const CHOICE_VALUE_TOLERANCE = 0.2;
 const MIN_CHOICE_GAP = 1e-9;
 
-type ActivityValidationResult =
-  | { content: ActivityStepContent; ok: true }
+type ValidationResult<TContent> =
+  | { content: TContent; ok: true }
   | { issues: ActivityIssue[]; ok: false };
 
 function toIssue(zodIssue: z.core.$ZodIssue): ActivityIssue {
@@ -237,10 +237,43 @@ function fieldIssues(
   ];
 }
 
+function validateParsed<TContent extends ActivityStepContent | ExploreActivityContent>({
+  answerIssues,
+  before,
+  parsed,
+  template,
+}: {
+  answerIssues: (content: TContent) => ActivityIssue[];
+  before?: unknown;
+  parsed: z.ZodSafeParseResult<TContent>;
+  template: ActivityTemplate;
+}): ValidationResult<TContent> {
+  if (!parsed.success) {
+    return { issues: parsed.error.issues.map((zodIssue) => toIssue(zodIssue)), ok: false };
+  }
+
+  const { data: content } = parsed;
+
+  const issues = [
+    ...fieldIssues(template, content, before),
+    ...familyIssues(content),
+    ...answerIssues(content),
+  ];
+
+  if (issues.length > 0) {
+    return { issues, ok: false };
+  }
+
+  return {
+    content: showsActivityData(content) ? content : { ...content, data: undefined },
+    ok: true,
+  };
+}
+
 export function validateActivity(
   input: unknown,
   { before }: { before?: unknown } = {},
-): ActivityValidationResult {
+): ValidationResult<ActivityStepContent> {
   if (!isJsonObject(input)) {
     return { issues: [issue("invalidSchema", "", "An activity must be an object")], ok: false };
   }
@@ -269,32 +302,13 @@ export function validateActivity(
     };
   }
 
-  const parsed = activityContentSchema.safeParse(input);
-
-  if (!parsed.success) {
-    return { issues: parsed.error.issues.map((zodIssue) => toIssue(zodIssue)), ok: false };
-  }
-
-  const issues = [
-    ...fieldIssues(template, parsed.data, before),
-    ...familyIssues(parsed.data),
-    ...checkIssues(template, parsed.data),
-  ];
-
-  if (issues.length > 0) {
-    return { issues, ok: false };
-  }
-
-  const content = showsActivityData(parsed.data)
-    ? parsed.data
-    : { ...parsed.data, data: undefined };
-
-  return { content, ok: true };
+  return validateParsed({
+    answerIssues: (content) => checkIssues(template, content),
+    before,
+    parsed: activityContentSchema.safeParse(input),
+    template,
+  });
 }
-
-type ExploreValidationResult =
-  | { content: ExploreActivityContent; ok: true }
-  | { issues: ActivityIssue[]; ok: false };
 
 function solvedStateIssues(template: ActivityTemplate, fields: unknown): ActivityIssue[] {
   return exploresSolved(template.id) && !template.computeExpected(fields)
@@ -302,7 +316,7 @@ function solvedStateIssues(template: ActivityTemplate, fields: unknown): Activit
     : [];
 }
 
-export function validateExploreActivity(input: unknown): ExploreValidationResult {
+export function validateExploreActivity(input: unknown): ValidationResult<ExploreActivityContent> {
   if (!isJsonObject(input) || typeof input.template !== "string") {
     return {
       issues: [issue("invalidSchema", "", "An explored activity names its template")],
@@ -325,25 +339,9 @@ export function validateExploreActivity(input: unknown): ExploreValidationResult
     };
   }
 
-  const parsed = exploreActivitySchema.safeParse(input);
-
-  if (!parsed.success) {
-    return { issues: parsed.error.issues.map((zodIssue) => toIssue(zodIssue)), ok: false };
-  }
-
-  const issues = [
-    ...fieldIssues(template, parsed.data),
-    ...familyIssues(parsed.data),
-    ...solvedStateIssues(template, parsed.data.fields),
-  ];
-
-  if (issues.length > 0) {
-    return { issues, ok: false };
-  }
-
-  const content = showsActivityData(parsed.data)
-    ? parsed.data
-    : { ...parsed.data, data: undefined };
-
-  return { content, ok: true };
+  return validateParsed({
+    answerIssues: (content) => solvedStateIssues(template, content.fields),
+    parsed: exploreActivitySchema.safeParse(input),
+    template,
+  });
 }
