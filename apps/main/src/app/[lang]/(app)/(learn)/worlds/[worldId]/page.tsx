@@ -42,7 +42,6 @@ async function WorldBody({ params }: Props) {
           <WorldRestart goalId={goal.id} worldId={world.worldId} />
         )
       }
-      subtitle={goal.displayName}
       world={world}
     />
   );

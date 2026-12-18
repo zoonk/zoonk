@@ -2,7 +2,6 @@ import { formatSituationValue } from "@zoonk/core/library/simulations/situation-
 import { type SituationWorld } from "@zoonk/core/situations/contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
-import { RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { DetailLayout } from "../_components/detail-page";
 import { EnterLink } from "../_components/enter-button";
@@ -25,7 +24,6 @@ export type WorldHrefs = {
   replay: (decision: { lessonId: string; stepId: string }) => string;
 };
 
-/** Each row says what it is, so a section's title is for screen readers. */
 function Section({
   children,
   id,
@@ -37,7 +35,7 @@ function Section({
 }) {
   return (
     <PageSection aria-labelledby={id}>
-      <PageSectionHeader className="sr-only">
+      <PageSectionHeader>
         <PageSectionTitle id={id}>{title}</PageSectionTitle>
       </PageSectionHeader>
       <ListGroup as="ul">{children}</ListGroup>
@@ -48,12 +46,10 @@ function Section({
 export function WorldScreen({
   hrefs,
   restart,
-  subtitle,
   world,
 }: {
   hrefs: WorldHrefs;
   restart: React.ReactNode;
-  subtitle: string | null;
   world: SituationWorld;
 }) {
   const t = useExtracted();
@@ -74,7 +70,6 @@ export function WorldScreen({
     >
       <DetailHero>
         <DetailHeroText>
-          {subtitle && <p className="text-muted-foreground text-sm">{subtitle}</p>}
           <DetailTitle>{world.title}</DetailTitle>
         </DetailHeroText>
       </DetailHero>
@@ -140,35 +135,20 @@ export function WorldScreen({
         <Section id="world-decisions" title={t("Decisions")}>
           {world.dropped.map((lesson) => (
             <li key={lesson.stepId}>
-              <ListRowLink
-                end={
-                  <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 self-center">
-                    <RotateCcwIcon aria-hidden="true" className="size-5" />
-                    {t("Replay")}
-                  </span>
-                }
-                href={hrefs.replay(lesson)}
-              >
+              <ListRowLink href={hrefs.replay(lesson)}>
                 <ListRowContent>
                   <ListRowTitle className="text-muted-foreground">
                     {lesson.lessonTitle}
                   </ListRowTitle>
                 </ListRowContent>
+                <ListRowTrailing>{t("Replay")}</ListRowTrailing>
               </ListRowLink>
             </li>
           ))}
 
           {world.decisions.map((decision) => (
             <li key={decision.stepId}>
-              <ListRowLink
-                end={
-                  <RotateCcwIcon
-                    aria-hidden="true"
-                    className="text-muted-foreground size-5 shrink-0 self-center"
-                  />
-                }
-                href={hrefs.replay(decision)}
-              >
+              <ListRowLink href={hrefs.replay(decision)}>
                 <ListRowContent>
                   <ListRowTitle>{`${decision.label} · ${decision.turn}`}</ListRowTitle>
                 </ListRowContent>

@@ -21,7 +21,7 @@ export function WorldRecordDots({ count, remaining }: WorldRecordTurns) {
       <span aria-hidden="true" className="flex gap-1.5">
         {Array.from({ length: count }, (_, index) => (
           <span
-            className={cn("size-2.5 rounded-full", index < done ? "bg-foreground" : "bg-muted")}
+            className={cn("size-2.5 rounded-full", index < done ? "bg-success" : "bg-muted")}
             key={index}
           />
         ))}
